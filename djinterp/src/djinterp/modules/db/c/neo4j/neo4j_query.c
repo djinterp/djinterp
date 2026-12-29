@@ -18,7 +18,7 @@
 * path:      /src/djinterp/modules/db/c/neo4j/neo4j_query.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/db/c/neo4j/neo4j_query.h"  // corresponding header
 // std
@@ -67,7 +67,10 @@ d_internal_quote(
                                                      &_quote,
                                                      1u);
 
-    for (const char* at = _text; (*at != '\0') && (good); ++at)
+    for (const char* at = _text;
+         ( (*at != '\0') &&
+           (good) );
+         ++at)
     {
         const char* const other = (*at == _quote) ? _double
                                   : (*at == '\\') ? _slash

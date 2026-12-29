@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/modules/db/c/sqlite/sqlite_statement.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -116,7 +116,8 @@ D_EXTERN_C_BEGIN
  *         one.
  * @post On success the caller releases `*_statement` with d_sqlite_finalize.
  */
-int d_sqlite_prepare(
+int
+d_sqlite_prepare(
     struct sqlite3*       _db,
     struct sqlite3_stmt** _statement,
     const char*           _sql
@@ -135,7 +136,8 @@ int d_sqlite_prepare(
  *         memory; SQLITE_MISUSE for a shared-dialect format it refuses.
  * @post As for d_sqlite_prepare.
  */
-int d_sqlite_preparef(
+int
+d_sqlite_preparef(
     struct sqlite3*       _db,
     struct sqlite3_stmt** _statement,
     const char*           _format,
@@ -152,7 +154,8 @@ int d_sqlite_preparef(
  *         statement's last run, which the run itself has already reported.)
  * @post `_statement` is invalid.
  */
-int d_sqlite_finalize(
+int
+d_sqlite_finalize(
     struct sqlite3_stmt* _statement
 ) D_NOTHROW;
 
@@ -164,17 +167,20 @@ int d_sqlite_finalize(
 // only then, D_DB_NOT_FOUND, or SQLITE_MISUSE for a NULL argument;
 // _statement_connection is the connection the statement belongs to, NULL for
 // NULL
-size_t d_sqlite_parameter_count(
+size_t
+d_sqlite_parameter_count(
     struct sqlite3_stmt* _statement
 ) D_NOTHROW;
 
-int d_sqlite_parameter_index(
+int
+d_sqlite_parameter_index(
     struct sqlite3_stmt* _statement,
     const char*          _name,
     size_t*              _index
 ) D_NOTHROW;
 
-struct sqlite3* d_sqlite_statement_connection(
+struct sqlite3*
+d_sqlite_statement_connection(
     struct sqlite3_stmt* _statement
 ) D_NOTHROW;
 
@@ -194,36 +200,42 @@ struct sqlite3* d_sqlite_statement_connection(
 // past SQLite's limit; SQLITE_NOMEM; or SQLITE_MISUSE for a NULL statement,
 // or for one part-way through a run (section 3.3), whose values SQLite reads
 // as it goes.
-int d_sqlite_bind_null(
+int
+d_sqlite_bind_null(
     struct sqlite3_stmt* _statement,
     size_t               _index
 ) D_NOTHROW;
 
-int d_sqlite_bind_bool(
+int
+d_sqlite_bind_bool(
     struct sqlite3_stmt* _statement,
     size_t               _index,
     bool                 _value
 ) D_NOTHROW;
 
-int d_sqlite_bind_int64(
+int
+d_sqlite_bind_int64(
     struct sqlite3_stmt* _statement,
     size_t               _index,
     int64_t              _value
 ) D_NOTHROW;
 
-int d_sqlite_bind_double(
+int
+d_sqlite_bind_double(
     struct sqlite3_stmt* _statement,
     size_t               _index,
     double               _value
 ) D_NOTHROW;
 
-int d_sqlite_bind_text(
+int
+d_sqlite_bind_text(
     struct sqlite3_stmt* _statement,
     size_t               _index,
     const char*          _text
 ) D_NOTHROW;
 
-int d_sqlite_bind_blob(
+int
+d_sqlite_bind_blob(
     struct sqlite3_stmt* _statement,
     size_t               _index,
     const void*          _bytes,
@@ -234,7 +246,8 @@ int d_sqlite_bind_blob(
 //------------------------------------------------------------------------------
 // clearing - every parameter NULL again: SQLITE_OK, or SQLITE_MISUSE for a
 // NULL statement, or for one part-way through a run, as binding
-int d_sqlite_clear_bindings(
+int
+d_sqlite_clear_bindings(
     struct sqlite3_stmt* _statement
 ) D_NOTHROW;
 
@@ -257,7 +270,8 @@ int d_sqlite_clear_bindings(
  *         for a `NULL` statement.
  * @post The statement is reset, its values kept, whatever the result.
  */
-int d_sqlite_execute_update(
+int
+d_sqlite_execute_update(
     struct sqlite3_stmt* _statement,
     int64_t*             _changes
 ) D_NOTHROW;
@@ -276,7 +290,8 @@ int d_sqlite_execute_update(
  * @post The statement is reset, its values kept, whatever the result. On
  *       success the caller releases `_rows` with d_db_rows_free.
  */
-int d_sqlite_execute_query(
+int
+d_sqlite_execute_query(
     struct sqlite3_stmt* _statement,
     struct dj_db_rows*   _rows
 ) D_NOTHROW;
@@ -298,7 +313,8 @@ int d_sqlite_execute_query(
  * @return SQLITE_OK; SQLITE_MISUSE for a `NULL` statement.
  * @post The statement is reset, its values kept.
  */
-int d_sqlite_open_cursor(
+int
+d_sqlite_open_cursor(
     struct sqlite3_stmt* _statement
 ) D_NOTHROW;
 
@@ -317,7 +333,8 @@ int d_sqlite_open_cursor(
  *         SQLITE_MISUSE for a `NULL` argument or no rows asked for.
  * @post On success the caller releases `_rows` with d_db_rows_free.
  */
-int d_sqlite_fetch_rows(
+int
+d_sqlite_fetch_rows(
     struct sqlite3_stmt* _statement,
     size_t               _max,
     struct dj_db_rows*   _rows
@@ -326,7 +343,8 @@ int d_sqlite_fetch_rows(
 // ending a run - _close_cursor ends the run d_sqlite_open_cursor began,
 // whatever rows it had left, and resets the statement, its values kept:
 // SQLITE_OK, or SQLITE_MISUSE for NULL
-int d_sqlite_close_cursor(
+int
+d_sqlite_close_cursor(
     struct sqlite3_stmt* _statement
 ) D_NOTHROW;
 

@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/modules/db/cpp/mongodb/mongodb_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -195,13 +195,19 @@ public:
           m_keyless(false)
     {}
 
-    DMongoTable(const DMongoTable&)            = delete;
-    DMongoTable& operator=(const DMongoTable&) = delete;
+    DMongoTable(
+        const DMongoTable& _other
+    ) = delete;
+
+    DMongoTable& operator=(
+        const DMongoTable& _other
+    ) = delete;
 
     DMongoTable(
         DMongoTable&& _other
     ) noexcept
-        : m_connection(std::exchange(_other.m_connection, nullptr)),
+        : m_connection(std::exchange(_other.m_connection,
+                                     nullptr)),
           m_collection(std::move(_other.m_collection)),
           m_filter(std::move(_other.m_filter)),
           m_sort(std::move(_other.m_sort)),
@@ -217,15 +223,15 @@ public:
         _other.m_reset_moved();
     }
 
-    DMongoTable&
-    operator=(
+    DMongoTable& operator=(
         DMongoTable&& _other
     ) noexcept
     {
         // the other's state, and the other left bound to nothing
         if (this != &_other)
         {
-            m_connection = std::exchange(_other.m_connection, nullptr);
+            m_connection = std::exchange(_other.m_connection,
+                                         nullptr);
             m_collection = std::move(_other.m_collection);
             m_filter     = std::move(_other.m_filter);
             m_sort       = std::move(_other.m_sort);
@@ -246,48 +252,43 @@ public:
     ~DMongoTable() = default;
 
     // capacity - the documents the cache holds
-    size_type
-    size() const noexcept
+    size_type size() const noexcept
     {
         return m_documents.size();
     }
 
-    bool
-    empty() const noexcept
+    bool empty() const noexcept
     {
         return m_documents.empty();
     }
 
     // access - a document of the cache, its key, and its text, by position;
     // a position past the end breaks a precondition, std::out_of_range
-    const DMongoDocument&
-    at(
+    const DMongoDocument& at(
         size_type _index
     ) const
     {
-        m_check_index(_index, "at");
+        m_check_index(_index,
+                      "at");
 
         return m_documents[_index];
     }
 
-    const DMongoDocument&
-    operator[](
+    const DMongoDocument& operator[](
         size_type _index
     ) const
     {
         return at(_index);
     }
 
-    const std::optional<std::string>&
-    key(
+    const std::optional<std::string>& key(
         size_type _index
     ) const
     {
         return at(_index).m_key;
     }
 
-    const std::string&
-    document(
+    const std::string& document(
         size_type _index
     ) const
     {
@@ -296,14 +297,12 @@ public:
 
     // iteration - over the cache's documents, which change through the
     // members below alone
-    const_iterator
-    begin() const noexcept
+    const_iterator begin() const noexcept
     {
         return m_documents.cbegin();
     }
 
-    const_iterator
-    end() const noexcept
+    const_iterator end() const noexcept
     {
         return m_documents.cend();
     }
@@ -313,21 +312,20 @@ public:
     // removed, which commit() deletes where it was read; and every one
     // removed. A position past the end breaks a precondition,
     // std::out_of_range; nothing reaches the database before commit()
-    void
-    set_document(
+    void set_document(
         size_type   _index,
         std::string _document
     )
     {
-        m_check_index(_index, "set_document");
+        m_check_index(_index,
+                      "set_document");
         m_documents[_index].m_document = std::move(_document);
         m_dirty                      = true;
 
         return;
     }
 
-    size_type
-    add_document(
+    size_type add_document(
         std::string _document
     )
     {
@@ -337,12 +335,12 @@ public:
         return (m_documents.size() - 1u);
     }
 
-    void
-    remove_document(
+    void remove_document(
         size_type _index
     )
     {
-        m_check_index(_index, "remove_document");
+        m_check_index(_index,
+                      "remove_document");
         m_documents.erase(m_documents.begin() +
                           static_cast<std::ptrdiff_t>(_index));
         m_dirty = true;
@@ -350,8 +348,7 @@ public:
         return;
     }
 
-    void
-    clear() noexcept
+    void clear() noexcept
     {
         m_dirty = ( (m_dirty) ||
                     (!m_documents.empty()) );
@@ -363,20 +360,17 @@ public:
     // connection - the connection the table is bound to, nullptr for none;
     // binding another forgets the documents read, the cache keeping its
     // documents as ones the new connection's collection has not seen
-    DMongoConnection*
-    get_connection() noexcept
+    DMongoConnection* get_connection() noexcept
     {
         return m_connection;
     }
 
-    const DMongoConnection*
-    get_connection() const noexcept
+    const DMongoConnection* get_connection() const noexcept
     {
         return m_connection;
     }
 
-    void
-    set_connection(
+    void set_connection(
         DMongoConnection* _connection
     )
     {
@@ -387,8 +381,7 @@ public:
     }
 
     // is_connected - whether the table is bound to a connection that is open
-    bool
-    is_connected() const noexcept
+    bool is_connected() const noexcept
     {
         return ( (m_connection) &&
                  (m_connection->is_connected()) );
@@ -397,14 +390,12 @@ public:
     // identity - the collection's name, in the connection's current
     // database; setting another forgets the documents read, as
     // set_connection does
-    const std::string&
-    table_name() const noexcept
+    const std::string& table_name() const noexcept
     {
         return m_collection;
     }
 
-    void
-    set_table_name(
+    void set_table_name(
         std::string _collection
     )
     {
@@ -418,8 +409,7 @@ public:
     // every document); the sort, a JSON document ({"qty": -1}); and a page,
     // its size and the documents before it skipped; each makes the cache
     // stale
-    void
-    set_filter(
+    void set_filter(
         std::string _filter
     )
     {
@@ -429,14 +419,12 @@ public:
         return;
     }
 
-    const std::string&
-    get_filter() const noexcept
+    const std::string& get_filter() const noexcept
     {
         return m_filter;
     }
 
-    void
-    set_sort(
+    void set_sort(
         std::string _sort
     )
     {
@@ -446,14 +434,12 @@ public:
         return;
     }
 
-    const std::string&
-    get_sort() const noexcept
+    const std::string& get_sort() const noexcept
     {
         return m_sort;
     }
 
-    void
-    set_limit(
+    void set_limit(
         std::optional<size_type> _limit
     )
     {
@@ -463,14 +449,12 @@ public:
         return;
     }
 
-    std::optional<size_type>
-    get_limit() const noexcept
+    std::optional<size_type> get_limit() const noexcept
     {
         return m_limit;
     }
 
-    void
-    set_offset(
+    void set_offset(
         std::optional<size_type> _offset
     )
     {
@@ -480,16 +464,14 @@ public:
         return;
     }
 
-    std::optional<size_type>
-    get_offset() const noexcept
+    std::optional<size_type> get_offset() const noexcept
     {
         return m_offset;
     }
 
     // atomic - whether commit() must write as one unit, and so refuses on a
     // deployment without transactions; true unless set false
-    void
-    set_atomic(
+    void set_atomic(
         bool _atomic
     ) noexcept
     {
@@ -498,8 +480,7 @@ public:
         return;
     }
 
-    bool
-    is_atomic() const noexcept
+    bool is_atomic() const noexcept
     {
         return m_atomic;
     }
@@ -507,14 +488,12 @@ public:
     // state - whether the cache was changed since it was read or written;
     // and whether it may be behind its query: never read, or its query
     // changed since
-    bool
-    is_dirty() const noexcept
+    bool is_dirty() const noexcept
     {
         return m_dirty;
     }
 
-    bool
-    is_stale() const noexcept
+    bool is_stale() const noexcept
     {
         return m_stale;
     }
@@ -530,8 +509,7 @@ public:
      *       stale, and is what commit() compares with; on failure it is as
      *       it was.
      */
-    D_NODISCARD DResult<void>
-    refresh()
+    D_NODISCARD DResult<void> refresh()
     {
         DResult<void> ready = validate_connected("refresh");
 
@@ -559,7 +537,10 @@ public:
                 return internal::fail(std::move(found.error()));
             }
 
-            ready = m_take(*found, documents, read, keyless);
+            ready = m_take(*found,
+                           documents,
+                           read,
+                           keyless);
 
             if (!ready)
             {
@@ -597,8 +578,7 @@ public:
      *       the _id each was given. On failure the database is as it was,
      *       save as the banner says, and the cache as it was.
      */
-    D_NODISCARD DResult<void>
-    commit()
+    D_NODISCARD DResult<void> commit()
     {
         DResult<void> ready = validate_connected("commit");
 
@@ -612,7 +592,9 @@ public:
         re_std::int64_t replaced = 0;
         re_std::int64_t inserted = 0;
 
-        ready = m_plan(operations, replaced, inserted);
+        ready = m_plan(operations,
+                       replaced,
+                       inserted);
 
         if (!ready)
         {
@@ -627,7 +609,8 @@ public:
             return DResult<void>();
         }
 
-        ready = m_write(operations, replaced);
+        ready = m_write(operations,
+                        replaced);
 
         if (!ready)
         {
@@ -653,8 +636,7 @@ public:
      *         no open connection; a query failure, with the layer's result,
      *         when the database cannot tell.
      */
-    D_NODISCARD DResult<bool>
-    exists() const
+    D_NODISCARD DResult<bool> exists() const
     {
         DResult<void> ready = validate_connected("exists");
 
@@ -683,8 +665,7 @@ public:
      * @return the count; 0 for a collection that is not there; a failure as
      *         exists()'.
      */
-    D_NODISCARD DResult<re_std::int64_t>
-    row_count_remote() const
+    D_NODISCARD DResult<re_std::int64_t> row_count_remote() const
     {
         DResult<void> ready = validate_connected("row_count_remote");
 
@@ -694,7 +675,8 @@ public:
             return internal::fail(std::move(ready.error()));
         }
 
-        return m_connection->count_documents(m_collection, m_filter);
+        return m_connection->count_documents(m_collection,
+                                             m_filter);
     }
 
     // the collection itself - creating it, with the create command's
@@ -704,8 +686,7 @@ public:
     // deleting every document, its indexes kept, the cache emptied. Each
     // fails as exists() does, and as a query with the server's code when it
     // refuses
-    D_NODISCARD DResult<void>
-    create_table(
+    D_NODISCARD DResult<void> create_table(
         bool               _if_not_exists = true,
         const std::string& _options       = ""
     )
@@ -723,8 +704,7 @@ public:
                                                _if_not_exists);
     }
 
-    D_NODISCARD DResult<void>
-    drop_table(
+    D_NODISCARD DResult<void> drop_table(
         bool _if_exists = true
     )
     {
@@ -733,7 +713,8 @@ public:
         // an open connection, then the collection dropped
         if (done)
         {
-            done = m_connection->drop_collection(m_collection, _if_exists);
+            done = m_connection->drop_collection(m_collection,
+                                                 _if_exists);
         }
 
         if (!done)
@@ -748,8 +729,7 @@ public:
         return DResult<void>();
     }
 
-    D_NODISCARD DResult<void>
-    rename_table(
+    D_NODISCARD DResult<void> rename_table(
         const std::string& _new_name,
         bool               _drop_target = false
     )
@@ -774,8 +754,7 @@ public:
         return DResult<void>();
     }
 
-    D_NODISCARD DResult<void>
-    truncate_table()
+    D_NODISCARD DResult<void> truncate_table()
     {
         DResult<void> ready = validate_connected("truncate_table");
 
@@ -786,7 +765,8 @@ public:
         }
 
         DResult<re_std::int64_t> deleted =
-            m_connection->delete_many(m_collection, "");
+            m_connection->delete_many(m_collection,
+                                      "");
 
         if (!deleted)
         {
@@ -804,8 +784,7 @@ public:
 private:
     // validate_connected - a connection failure unless the table is bound to
     // an open connection
-    DResult<void>
-    validate_connected(
+    DResult<void> validate_connected(
         const char* _operation
     ) const
     {
@@ -823,8 +802,7 @@ private:
 
     // m_check_index - a position past the end breaks a precondition,
     // std::out_of_range
-    void
-    m_check_index(
+    void m_check_index(
         size_type   _index,
         const char* _operation
     ) const
@@ -842,8 +820,7 @@ private:
     }
 
     // m_find_options - refresh()'s options: the sort and the page
-    std::string
-    m_find_options() const
+    std::string m_find_options() const
     {
         std::string options;
 
@@ -871,8 +848,7 @@ private:
 
     // m_take - the documents a keyed find read, and each by its key; a
     // conversion failure for a cell that is no text
-    static DResult<void>
-    m_take(
+    static DResult<void> m_take(
         DBufferedResultSet&                 _found,
         storage_type&                       _documents,
         std::map<std::string, std::string>& _read,
@@ -927,8 +903,7 @@ private:
      * @return nothing; a query failure, D_DB_UNSUPPORTED, for documents read
      *         without an _id.
      */
-    DResult<void>
-    m_plan(
+    DResult<void> m_plan(
         std::string&     _operations,
         re_std::int64_t& _replaced,
         re_std::int64_t& _inserted
@@ -988,8 +963,10 @@ private:
             }
         }
 
-        m_add_model(_operations, replaces);
-        m_add_model(_operations, inserts);
+        m_add_model(_operations,
+                    replaces);
+        m_add_model(_operations,
+                    inserts);
 
         if (!_operations.empty())
         {
@@ -1000,8 +977,7 @@ private:
     }
 
     // m_add_model - a model, or models, after those before, a comma between
-    static void
-    m_add_model(
+    static void m_add_model(
         std::string&       _models,
         const std::string& _model
     )
@@ -1027,8 +1003,7 @@ private:
      *                         match its document.
      * @return nothing; a failure as commit()'s.
      */
-    DResult<void>
-    m_write(
+    DResult<void> m_write(
         const std::string& _operations,
         re_std::int64_t    _replaced
     )
@@ -1036,7 +1011,8 @@ private:
         // inside the program's transaction, as part of it
         if (m_connection->in_transaction())
         {
-            return m_send(_operations, _replaced);
+            return m_send(_operations,
+                          _replaced);
         }
 
         // without transactions, only where the table allows it
@@ -1052,7 +1028,8 @@ private:
                                       "set_atomic(false) writes without one");
             }
 
-            return m_send(_operations, _replaced);
+            return m_send(_operations,
+                          _replaced);
         }
 
         DTransaction<DMongoConnection> unit(*m_connection);
@@ -1063,7 +1040,8 @@ private:
             return unit.result();
         }
 
-        DResult<void> sent = m_send(_operations, _replaced);
+        DResult<void> sent = m_send(_operations,
+                                    _replaced);
 
         // the writes undone as the guard goes, uncommitted
         if (!sent)
@@ -1077,14 +1055,15 @@ private:
     // m_send - the bulk write, ordered; a query failure, D_DB_NOT_FOUND,
     // where a replacement found no document, another session having deleted
     // it
-    DResult<void>
-    m_send(
+    DResult<void> m_send(
         const std::string& _operations,
         re_std::int64_t    _replaced
     )
     {
         DResult<DMongoWriteResult> written =
-            m_connection->bulk_write(m_collection, _operations, true);
+            m_connection->bulk_write(m_collection,
+                                     _operations,
+                                     true);
 
         if (!written)
         {
@@ -1107,8 +1086,7 @@ private:
     }
 
     // m_settle - the cache, written, as the documents read
-    void
-    m_settle()
+    void m_settle()
     {
         std::map<std::string, std::string> read;
 
@@ -1129,8 +1107,7 @@ private:
 
     // m_forget_read - the documents held no longer stand for any read: a
     // commit inserts each
-    void
-    m_forget_read() noexcept
+    void m_forget_read() noexcept
     {
         for (DMongoDocument& held_one : m_documents)
         {
@@ -1148,8 +1125,7 @@ private:
 
     // m_reset_moved - the table moved from: bound to nothing, holding
     // nothing
-    void
-    m_reset_moved() noexcept
+    void m_reset_moved() noexcept
     {
         m_connection = nullptr;
         m_collection.clear();

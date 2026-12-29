@@ -84,7 +84,7 @@
 * path:      /inc/djinterp/modules/db/cpp/arangodb/arangodb.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.06
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -220,7 +220,8 @@ enum class DArangoCollectionType : int
 // DFieldType. Because ArangoDB is schema-free and JSON-based, many
 // VPack types map to string or custom.
 inline
-DFieldType vpack_type_to_field_type(
+DFieldType
+vpack_type_to_field_type(
     DVpackType _vpack
 ) noexcept
 {
@@ -275,7 +276,8 @@ DFieldType vpack_type_to_field_type(
 // DFieldType as it would appear in ArangoDB schema validation
 // definitions.
 inline
-const char* field_type_to_arango_json(
+const char*
+field_type_to_arango_json(
     DFieldType _type
 ) noexcept
 {
@@ -751,25 +753,28 @@ struct DArangoConnectConfig
     std::map<std::string, std::string> m_extra_headers;
 
     DArangoConnectConfig()
-        : m_endpoint("http://localhost:8529")
-        , m_database_name("_system")
-        , m_auth_method(DArangoAuthMethod::basic)
-        , m_cursor_batch_size(1000)
-        , m_connect_timeout_seconds(10)
-        , m_request_timeout_seconds(300)
-        , m_use_vst(false)
-        , m_verify_ssl(true)
+        : m_endpoint("http://localhost:8529"),
+          m_database_name("_system"),
+          m_auth_method(DArangoAuthMethod::basic),
+          m_cursor_batch_size(1000),
+          m_connect_timeout_seconds(10),
+          m_request_timeout_seconds(300),
+          m_use_vst(false),
+          m_verify_ssl(true)
     {}
 
-    explicit DArangoConnectConfig(const std::string& _endpoint)
-        : m_endpoint(_endpoint)
-        , m_database_name("_system")
-        , m_auth_method(DArangoAuthMethod::basic)
-        , m_cursor_batch_size(1000)
-        , m_connect_timeout_seconds(10)
-        , m_request_timeout_seconds(300)
-        , m_use_vst(false)
-        , m_verify_ssl(true)
+    explicit
+    DArangoConnectConfig(
+        const std::string& _endpoint
+    )
+        : m_endpoint(_endpoint),
+          m_database_name("_system"),
+          m_auth_method(DArangoAuthMethod::basic),
+          m_cursor_batch_size(1000),
+          m_connect_timeout_seconds(10),
+          m_request_timeout_seconds(300),
+          m_use_vst(false),
+          m_verify_ssl(true)
     {}
 
     // with_jwt
@@ -842,13 +847,19 @@ public:
         : base_type()
     {}
 
-    explicit DArangoConnection(const DConnectionConfig& _config)
+    explicit
+    DArangoConnection(
+        const DConnectionConfig& _config
+    )
         : base_type(_config)
     {}
 
-    explicit DArangoConnection(const DArangoConnectConfig& _config)
-        : base_type()
-        , m_arango_config(_config)
+    explicit
+    DArangoConnection(
+        const DArangoConnectConfig& _config
+    )
+        : base_type(),
+          m_arango_config(_config)
     {
         // map arango endpoint into the generic config
         this->m_config.m_host     = _config.m_endpoint;
@@ -861,18 +872,20 @@ public:
 
     // disable copying
     DArangoConnection(
-        const DArangoConnection&
+        const DArangoConnection& _other
     ) = delete;
+
     DArangoConnection& operator=(
-        const DArangoConnection&
+        const DArangoConnection& _other
     ) = delete;
 
     // enable moving
     DArangoConnection(
-        DArangoConnection&&
+        DArangoConnection&& _other
     ) noexcept = default;
+
     DArangoConnection& operator=(
-        DArangoConnection&&
+        DArangoConnection&& _other
     ) noexcept = default;
 
     // -----------------------------------------------------------------
@@ -886,11 +899,10 @@ public:
         const std::string& _aql
     )
     {
-        return this->run_guarded(
-            [this, &_aql]()
-            {
-                return self().execute_aql_impl(_aql);
-            });
+        return this->run_guarded([this, &_aql]()
+                                 {
+                                     return self().execute_aql_impl(_aql);
+                                 });
     }
 
     // execute_aql (with bind variables)
@@ -901,10 +913,11 @@ public:
     )
     {
         return this->run_guarded(
-            [this, &_aql, &_bind_vars]()
-            {
-                return self().execute_aql_bind_impl(_aql, _bind_vars);
-            });
+                   [this, &_aql, &_bind_vars]()
+                   {
+                       return self().execute_aql_bind_impl(_aql,
+                                                           _bind_vars);
+                   });
     }
 
     // explain_aql
@@ -914,11 +927,10 @@ public:
         const std::string& _aql
     ) const
     {
-        return this->ask_guarded(
-            [this, &_aql]()
-            {
-                return self().explain_aql_impl(_aql);
-            });
+        return this->ask_guarded([this, &_aql]()
+                                 {
+                                     return self().explain_aql_impl(_aql);
+                                 });
     }
 
     // -----------------------------------------------------------------
@@ -934,11 +946,11 @@ public:
     )
     {
         return this->run_guarded(
-            [this, &_collection, &_json_document]()
-            {
-                return self().insert_document_impl(_collection,
-                                           _json_document);
-            });
+                   [this, &_collection, &_json_document]()
+                   {
+                       return self().insert_document_impl(_collection,
+                                                          _json_document);
+                   });
     }
 
     // get_document
@@ -950,10 +962,11 @@ public:
     ) const
     {
         return this->ask_guarded(
-            [this, &_collection, &_key]()
-            {
-                return self().get_document_impl(_collection, _key);
-            });
+                   [this, &_collection, &_key]()
+                   {
+                       return self().get_document_impl(_collection,
+                                                       _key);
+                   });
     }
 
     // update_document
@@ -965,12 +978,12 @@ public:
     )
     {
         return this->run_guarded(
-            [this, &_collection, &_key, &_json_patch]()
-            {
-                return self().update_document_impl(_collection,
-                                                   _key,
-                                                   _json_patch);
-            });
+                   [this, &_collection, &_key, &_json_patch]()
+                   {
+                       return self().update_document_impl(_collection,
+                                                          _key,
+                                                          _json_patch);
+                   });
     }
 
     // replace_document
@@ -982,11 +995,12 @@ public:
     )
     {
         return this->run_guarded(
-            [this, &_collection, &_key, &_json_document]()
-            {
-                return self().replace_document_impl(_collection, _key,
-                                     _json_document);
-            });
+                   [this, &_collection, &_key, &_json_document]()
+                   {
+                       return self().replace_document_impl(_collection,
+                                                           _key,
+                                                           _json_document);
+                   });
     }
 
     // remove_document
@@ -997,10 +1011,11 @@ public:
     )
     {
         return this->run_guarded(
-            [this, &_collection, &_key]()
-            {
-                return self().remove_document_impl(_collection, _key);
-            });
+                   [this, &_collection, &_key]()
+                   {
+                       return self().remove_document_impl(_collection,
+                                                          _key);
+                   });
     }
 
     // -----------------------------------------------------------------
@@ -1010,15 +1025,15 @@ public:
     // create_collection
     //   function: creates a new collection.
     D_NODISCARD DResult<void> create_collection(
-        const std::string&     _name,
-        DArangoCollectionType  _type = DArangoCollectionType::document
+        const std::string&    _name,
+        DArangoCollectionType _type = DArangoCollectionType::document
     )
     {
         return this->run_guarded(
             [this, &_name, _type]()
             {
                 return self().create_collection_impl(_name,
-                                      static_cast<int>(_type));
+                                                     static_cast<int>(_type));
             });
     }
 
@@ -1028,11 +1043,10 @@ public:
         const std::string& _name
     )
     {
-        return this->run_guarded(
-            [this, &_name]()
-            {
-                return self().drop_collection_impl(_name);
-            });
+        return this->run_guarded([this, &_name]()
+                                 {
+                                     return self().drop_collection_impl(_name);
+                                 });
     }
 
     // has_collection
@@ -1041,11 +1055,10 @@ public:
         const std::string& _name
     ) const
     {
-        return this->ask_guarded(
-            [this, &_name]()
-            {
-                return self().has_collection_impl(_name);
-            });
+        return this->ask_guarded([this, &_name]()
+                                 {
+                                     return self().has_collection_impl(_name);
+                                 });
     }
 
     // list_collections
@@ -1053,11 +1066,10 @@ public:
     // database.
     D_NODISCARD DResult<std::vector<std::string>> list_collections() const
     {
-        return this->ask_guarded(
-            [this]()
-            {
-                return self().list_collections_impl();
-            });
+        return this->ask_guarded([this]()
+                                 {
+                                     return self().list_collections_impl();
+                                 });
     }
 
     // -----------------------------------------------------------------
@@ -1071,11 +1083,10 @@ public:
         const std::string& _name
     )
     {
-        return this->run_guarded(
-            [this, &_name]()
-            {
-                return self().create_graph_impl(_name);
-            });
+        return this->run_guarded([this, &_name]()
+                                 {
+                                     return self().create_graph_impl(_name);
+                                 });
     }
 
     // traverse
@@ -1088,12 +1099,12 @@ public:
     )
     {
         return this->run_guarded(
-            [this, &_graph_name, &_start_vertex, _max_depth]()
-            {
-                return self().traverse_impl(_graph_name,
-                                     _start_vertex,
-                                     _max_depth);
-            });
+                   [this, &_graph_name, &_start_vertex, _max_depth]()
+                   {
+                       return self().traverse_impl(_graph_name,
+                                                   _start_vertex,
+                                                   _max_depth);
+                   });
     }
 
     // shortest_path
@@ -1106,10 +1117,12 @@ public:
     )
     {
         return this->run_guarded(
-            [this, &_graph_name, &_from, &_to]()
-            {
-                return self().shortest_path_impl(_graph_name, _from, _to);
-            });
+                   [this, &_graph_name, &_from, &_to]()
+                   {
+                       return self().shortest_path_impl(_graph_name,
+                                                        _from,
+                                                        _to);
+                   });
     }
 
     // -----------------------------------------------------------------
@@ -1124,10 +1137,10 @@ public:
     )
     {
         return this->run_guarded(
-            [this, &_collections]()
-            {
-                return self().begin_stream_trx_impl(_collections);
-            });
+                   [this, &_collections]()
+                   {
+                       return self().begin_stream_trx_impl(_collections);
+                   });
     }
 
     // commit_trx
@@ -1136,11 +1149,10 @@ public:
         const std::string& _trx_id
     )
     {
-        return this->run_guarded(
-            [this, &_trx_id]()
-            {
-                return self().commit_trx_impl(_trx_id);
-            });
+        return this->run_guarded([this, &_trx_id]()
+                                 {
+                                     return self().commit_trx_impl(_trx_id);
+                                 });
     }
 
     // abort_trx
@@ -1149,11 +1161,10 @@ public:
         const std::string& _trx_id
     )
     {
-        return this->run_guarded(
-            [this, &_trx_id]()
-            {
-                return self().abort_trx_impl(_trx_id);
-            });
+        return this->run_guarded([this, &_trx_id]()
+                                 {
+                                     return self().abort_trx_impl(_trx_id);
+                                 });
     }
 
     // -----------------------------------------------------------------
@@ -1167,11 +1178,10 @@ public:
         const std::string& _aql
     )
     {
-        return this->run_guarded(
-            [this, &_aql]()
-            {
-                return self().create_cursor_impl(_aql);
-            });
+        return this->run_guarded([this, &_aql]()
+                                 {
+                                     return self().create_cursor_impl(_aql);
+                                 });
     }
 
     // next_batch
@@ -1181,11 +1191,10 @@ public:
         const std::string& _cursor_id
     )
     {
-        return this->run_guarded(
-            [this, &_cursor_id]()
-            {
-                return self().next_batch_impl(_cursor_id);
-            });
+        return this->run_guarded([this, &_cursor_id]()
+                                 {
+                                     return self().next_batch_impl(_cursor_id);
+                                 });
     }
 
     // -----------------------------------------------------------------
@@ -1201,10 +1210,11 @@ public:
     )
     {
         return this->run_guarded(
-            [this, &_collection, &_index_def_json]()
-            {
-                return self().create_index_impl(_collection, _index_def_json);
-            });
+                   [this, &_collection, &_index_def_json]()
+                   {
+                       return self().create_index_impl(_collection,
+                                                       _index_def_json);
+                   });
     }
 
     // list_indexes
@@ -1214,10 +1224,10 @@ public:
     ) const
     {
         return this->ask_guarded(
-            [this, &_collection]()
-            {
-                return self().list_indexes_impl(_collection);
-            });
+                   [this, &_collection]()
+                   {
+                       return self().list_indexes_impl(_collection);
+                   });
     }
 
     // -----------------------------------------------------------------
@@ -1233,10 +1243,11 @@ public:
     )
     {
         return this->run_guarded(
-            [this, &_name, &_view_def_json]()
-            {
-                return self().create_view_impl(_name, _view_def_json);
-            });
+                   [this, &_name, &_view_def_json]()
+                   {
+                       return self().create_view_impl(_name,
+                                                      _view_def_json);
+                   });
     }
 
     // -----------------------------------------------------------------
@@ -1254,11 +1265,10 @@ public:
     //   function: returns the names of all accessible databases.
     D_NODISCARD DResult<std::vector<std::string>> list_databases() const
     {
-        return this->ask_guarded(
-            [this]()
-            {
-                return self().list_databases_impl();
-            });
+        return this->ask_guarded([this]()
+                                 {
+                                     return self().list_databases_impl();
+                                 });
     }
 
     // -----------------------------------------------------------------
@@ -1351,6 +1361,8 @@ public:
         this->m_config.m_database = _config.m_database_name;
         this->m_config.m_username = _config.m_username;
         this->m_config.m_password = _config.m_password;
+
+        return;
     }
 
     // -----------------------------------------------------------------
@@ -1358,116 +1370,151 @@ public:
     // -----------------------------------------------------------------
 
     DResult<void> connect_impl();
+
     void disconnect_impl();
+
     bool is_connected_impl() const;
+
     bool ping_impl() const;
 
     // generic execute_query/execute_update map to AQL
     auto execute_query_impl(
         const std::string& _query
     ) -> DResult<std::unique_ptr< DResultSet<struct DArangoResultSetImpl>>>;
+
     DResult<re_std::int64_t> execute_update_impl(
         const std::string& _query
     );
+
     DResult<bool> execute_impl(
         const std::string& _query
     );
 
     std::string get_server_version_impl() const;
+
     std::string get_last_error_impl() const;
+
     int get_last_error_code_impl() const;
+
     DResult<re_std::int64_t> get_last_insert_id_impl() const;
+
     re_std::int64_t get_affected_rows_impl() const;
 
     // ArangoDB-specific _impl methods
     DResult<std::string> execute_aql_impl(
         const std::string& _aql
     );
+
     DResult<std::string> execute_aql_bind_impl(
         const std::string&                        _aql,
         const std::map<std::string, std::string>& _bind_vars
     );
+
     DResult<std::string> explain_aql_impl(
         const std::string& _aql
     ) const;
+
     DResult<std::string> insert_document_impl(
         const std::string& _collection,
         const std::string& _json
     );
+
     DResult<std::string> get_document_impl(
         const std::string& _collection,
         const std::string& _key
     ) const;
+
     DResult<void> update_document_impl(
         const std::string& _collection,
         const std::string& _key,
         const std::string& _json
     );
+
     DResult<void> replace_document_impl(
         const std::string& _collection,
         const std::string& _key,
         const std::string& _json
     );
+
     DResult<void> remove_document_impl(
         const std::string& _collection,
         const std::string& _key
     );
+
     DResult<void> create_collection_impl(
         const std::string& _name,
         int                _type
     );
+
     DResult<void> drop_collection_impl(
         const std::string& _name
     );
+
     DResult<bool> has_collection_impl(
         const std::string& _name
     ) const;
+
     DResult<std::vector<std::string>> list_collections_impl() const;
+
     DResult<void> create_graph_impl(
         const std::string& _name
     );
+
     DResult<std::string> traverse_impl(
         const std::string& _graph,
         const std::string& _start,
         int                _depth
     );
+
     DResult<std::string> shortest_path_impl(
         const std::string& _graph,
         const std::string& _from,
         const std::string& _to
     );
+
     DResult<std::string> begin_stream_trx_impl(
         const std::vector<std::string>& _collections
     );
+
     DResult<void> commit_trx_impl(
         const std::string& _trx_id
     );
+
     DResult<void> abort_trx_impl(
         const std::string& _trx_id
     );
+
     DResult<std::string> create_cursor_impl(
         const std::string& _aql
     );
+
     DResult<std::string> next_batch_impl(
         const std::string& _cursor_id
     );
+
     DResult<void> create_index_impl(
         const std::string& _collection,
         const std::string& _index_def
     );
+
     DResult<std::string> list_indexes_impl(
         const std::string& _collection
     ) const;
+
     DResult<void> create_view_impl(
         const std::string& _name,
         const std::string& _view_def
     );
+
     std::string current_database_impl() const;
+
     DResult<std::vector<std::string>> list_databases_impl() const;
 
     // transaction _impl (for the generic CRTP chain)
     DResult<void> begin_transaction_impl();
+
     DResult<void> commit_impl();
+
     DResult<void> rollback_impl();
 
     // version-gated methods
@@ -1516,6 +1563,7 @@ public:
     // create_hot_backup / restore_hot_backup
     //   functions: cluster-wide hot backup. Enterprise only, 3.5.1+.
     D_NODISCARD DResult<std::string> create_hot_backup();
+
     D_NODISCARD DResult<void> restore_hot_backup(
         const std::string& _backup_id
     );
@@ -1565,13 +1613,13 @@ struct DArangoResultSetImpl;
 //   detector: execute_aql(const std::string&) method.
 template<typename Type>
 using arango_execute_aql_t = decltype(std::declval<Type&>().execute_aql(
-                                 std::declval<const std::string&>()));
+                                          std::declval<const std::string&>()));
 
 // arango_explain_aql_t
 //   detector: explain_aql(const std::string&) const method.
 template<typename Type>
 using arango_explain_aql_t = decltype(std::declval<const Type&>().explain_aql(
-                                 std::declval<const std::string&>()));
+                                          std::declval<const std::string&>()));
 
 // 9.2    document CRUD
 //------------------------------------------------------------------------------
@@ -1580,25 +1628,25 @@ using arango_explain_aql_t = decltype(std::declval<const Type&>().explain_aql(
 // method.
 template<typename Type>
 using arango_insert_document_t = decltype(std::declval<Type&>().insert_document(
-                                     std::declval<const std::string&>(),
-                                     std::declval<const std::string&>()));
+    std::declval<const std::string&>(),
+    std::declval<const std::string&>()));
 
 // arango_get_document_t
 //   detector: get_document(const std::string&, const std::string&)
 // const method.
 template<typename Type>
 using arango_get_document_t = decltype(std::declval<const Type&>().get_document(
-                                  std::declval<const std::string&>(),
-                                  std::declval<const std::string&>()));
+                                           std::declval<const std::string&>(),
+                                           std::declval<const std::string&>()));
 
 // arango_update_document_t
 //   detector: update_document(const std::string&, const std::string&,
 // const std::string&) method.
 template<typename Type>
 using arango_update_document_t = decltype(std::declval<Type&>().update_document(
-                                     std::declval<const std::string&>(),
-                                     std::declval<const std::string&>(),
-                                     std::declval<const std::string&>()));
+    std::declval<const std::string&>(),
+    std::declval<const std::string&>(),
+    std::declval<const std::string&>()));
 
 // arango_replace_document_t
 //   detector: replace_document(const std::string&, const std::string&,
@@ -1606,17 +1654,17 @@ using arango_update_document_t = decltype(std::declval<Type&>().update_document(
 template<typename Type>
 using arango_replace_document_t =
     decltype(std::declval<Type&>().replace_document(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+                 std::declval<const std::string&>(),
+                 std::declval<const std::string&>(),
+                 std::declval<const std::string&>()));
 
 // arango_remove_document_t
 //   detector: remove_document(const std::string&, const std::string&)
 // method.
 template<typename Type>
 using arango_remove_document_t = decltype(std::declval<Type&>().remove_document(
-                                     std::declval<const std::string&>(),
-                                     std::declval<const std::string&>()));
+    std::declval<const std::string&>(),
+    std::declval<const std::string&>()));
 
 // 9.3    collection management
 //------------------------------------------------------------------------------
@@ -1625,21 +1673,21 @@ using arango_remove_document_t = decltype(std::declval<Type&>().remove_document(
 template<typename Type>
 using arango_create_collection_t =
     decltype(std::declval<Type&>().create_collection(
-        std::declval<const std::string&>(),
-        std::declval<int>()));
+                 std::declval<const std::string&>(),
+                 std::declval<int>()));
 
 // arango_drop_collection_t
 //   detector: drop_collection(const std::string&) method.
 template<typename Type>
 using arango_drop_collection_t = decltype(std::declval<Type&>().drop_collection(
-                                     std::declval<const std::string&>()));
+    std::declval<const std::string&>()));
 
 // arango_has_collection_t
 //   detector: has_collection(const std::string&) const method.
 template<typename Type>
 using arango_has_collection_t =
     decltype(std::declval<const Type&>().has_collection(
-        std::declval<const std::string&>()));
+                 std::declval<const std::string&>()));
 
 // arango_list_collections_t
 //   detector: list_collections() const method.
@@ -1653,25 +1701,25 @@ using arango_list_collections_t =
 //   detector: create_graph(const std::string&) method.
 template<typename Type>
 using arango_create_graph_t = decltype(std::declval<Type&>().create_graph(
-                                  std::declval<const std::string&>()));
+                                           std::declval<const std::string&>()));
 
 // arango_traverse_t
 //   detector: traverse(const std::string&, const std::string&, int)
 // method.
 template<typename Type>
-using arango_traverse_t = decltype(std::declval<Type&>().traverse(
-                              std::declval<const std::string&>(),
-                              std::declval<const std::string&>(),
-                              std::declval<int>()));
+using arango_traverse_t =
+    decltype(std::declval<Type&>().traverse(std::declval<const std::string&>(),
+                                            std::declval<const std::string&>(),
+                                            std::declval<int>()));
 
 // arango_shortest_path_t
 //   detector: shortest_path(const std::string&, const std::string&,
 // const std::string&) method.
 template<typename Type>
 using arango_shortest_path_t = decltype(std::declval<Type&>().shortest_path(
-                                   std::declval<const std::string&>(),
-                                   std::declval<const std::string&>(),
-                                   std::declval<const std::string&>()));
+    std::declval<const std::string&>(),
+    std::declval<const std::string&>(),
+    std::declval<const std::string&>()));
 
 // 9.5    streaming transactions
 //------------------------------------------------------------------------------
@@ -1680,19 +1728,19 @@ using arango_shortest_path_t = decltype(std::declval<Type&>().shortest_path(
 template<typename Type>
 using arango_begin_stream_trx_t =
     decltype(std::declval<Type&>().begin_stream_trx(
-        std::declval<const std::vector<std::string>&>()));
+                 std::declval<const std::vector<std::string>&>()));
 
 // arango_commit_trx_t
 //   detector: commit_trx(const std::string&) method.
 template<typename Type>
 using arango_commit_trx_t = decltype(std::declval<Type&>().commit_trx(
-                                std::declval<const std::string&>()));
+                                         std::declval<const std::string&>()));
 
 // arango_abort_trx_t
 //   detector: abort_trx(const std::string&) method.
 template<typename Type>
 using arango_abort_trx_t = decltype(std::declval<Type&>().abort_trx(
-                               std::declval<const std::string&>()));
+                                        std::declval<const std::string&>()));
 
 // 9.6    cursor
 //------------------------------------------------------------------------------
@@ -1700,13 +1748,13 @@ using arango_abort_trx_t = decltype(std::declval<Type&>().abort_trx(
 //   detector: create_cursor(const std::string&) method.
 template<typename Type>
 using arango_create_cursor_t = decltype(std::declval<Type&>().create_cursor(
-                                   std::declval<const std::string&>()));
+    std::declval<const std::string&>()));
 
 // arango_next_batch_t
 //   detector: next_batch(const std::string&) method.
 template<typename Type>
 using arango_next_batch_t = decltype(std::declval<Type&>().next_batch(
-                                std::declval<const std::string&>()));
+                                         std::declval<const std::string&>()));
 
 // 9.7    index management
 //------------------------------------------------------------------------------
@@ -1715,14 +1763,14 @@ using arango_next_batch_t = decltype(std::declval<Type&>().next_batch(
 // method.
 template<typename Type>
 using arango_create_index_t = decltype(std::declval<Type&>().create_index(
-                                  std::declval<const std::string&>(),
-                                  std::declval<const std::string&>()));
+                                           std::declval<const std::string&>(),
+                                           std::declval<const std::string&>()));
 
 // arango_list_indexes_t
 //   detector: list_indexes(const std::string&) const method.
 template<typename Type>
 using arango_list_indexes_t = decltype(std::declval<const Type&>().list_indexes(
-                                  std::declval<const std::string&>()));
+                                           std::declval<const std::string&>()));
 
 // 9.8    database-level operations
 //------------------------------------------------------------------------------
@@ -1744,8 +1792,8 @@ using arango_list_databases_t =
 //   detector: create_view(const std::string&, const std::string&) method.
 template<typename Type>
 using arango_create_view_t = decltype(std::declval<Type&>().create_view(
-                                 std::declval<const std::string&>(),
-                                 std::declval<const std::string&>()));
+                                          std::declval<const std::string&>(),
+                                          std::declval<const std::string&>()));
 
 
 //==============================================================================
@@ -1909,70 +1957,80 @@ struct is_arango_connection : djinterp::conjunction<
 
 // 11.1   individual capability tags
 //------------------------------------------------------------------------------
-template<typename Type, typename = void>
+template<typename Type,
+         typename = void>
 constexpr bool arango_can_execute_aql = false;
 
 template<typename Type>
 constexpr bool arango_can_execute_aql<Type,
     std::void_t<arango_execute_aql_t<Type>>> = true;
 
-template<typename Type, typename = void>
+template<typename Type,
+         typename = void>
 constexpr bool arango_can_insert_document = false;
 
 template<typename Type>
 constexpr bool arango_can_insert_document<Type,
     std::void_t<arango_insert_document_t<Type>>> = true;
 
-template<typename Type, typename = void>
+template<typename Type,
+         typename = void>
 constexpr bool arango_can_get_document = false;
 
 template<typename Type>
 constexpr bool arango_can_get_document<Type,
     std::void_t<arango_get_document_t<Type>>> = true;
 
-template<typename Type, typename = void>
+template<typename Type,
+         typename = void>
 constexpr bool arango_can_replace_document = false;
 
 template<typename Type>
 constexpr bool arango_can_replace_document<Type,
     std::void_t<arango_replace_document_t<Type>>> = true;
 
-template<typename Type, typename = void>
+template<typename Type,
+         typename = void>
 constexpr bool arango_can_traverse = false;
 
 template<typename Type>
 constexpr bool arango_can_traverse<Type,
     std::void_t<arango_traverse_t<Type>>> = true;
 
-template<typename Type, typename = void>
+template<typename Type,
+         typename = void>
 constexpr bool arango_can_create_collection = false;
 
 template<typename Type>
 constexpr bool arango_can_create_collection<Type,
     std::void_t<arango_create_collection_t<Type>>> = true;
 
-template<typename Type, typename = void>
+template<typename Type,
+         typename = void>
 constexpr bool arango_can_stream_trx = false;
 
 template<typename Type>
 constexpr bool arango_can_stream_trx<Type,
     std::void_t<arango_begin_stream_trx_t<Type>>> = true;
 
-template<typename Type, typename = void>
+template<typename Type,
+         typename = void>
 constexpr bool arango_can_create_view = false;
 
 template<typename Type>
 constexpr bool arango_can_create_view<Type,
     std::void_t<arango_create_view_t<Type>>> = true;
 
-template<typename Type, typename = void>
+template<typename Type,
+         typename = void>
 constexpr bool arango_can_create_index = false;
 
 template<typename Type>
 constexpr bool arango_can_create_index<Type,
     std::void_t<arango_create_index_t<Type>>> = true;
 
-template<typename Type, typename = void>
+template<typename Type,
+         typename = void>
 constexpr bool arango_can_list_databases = false;
 
 template<typename Type>
@@ -1983,7 +2041,8 @@ constexpr bool arango_can_list_databases<Type,
 //------------------------------------------------------------------------------
 // arango_does_document_crud
 //   tagless trait: true if Type supports full document CRUD.
-template<typename Type, typename = void>
+template<typename Type,
+         typename = void>
 constexpr bool arango_does_document_crud = false;
 
 template<typename Type>
@@ -1996,7 +2055,8 @@ constexpr bool arango_does_document_crud<Type, std::void_t<
 
 // arango_does_graph
 //   tagless trait: true if Type supports graph operations.
-template<typename Type, typename = void>
+template<typename Type,
+         typename = void>
 constexpr bool arango_does_graph = false;
 
 template<typename Type>
@@ -2007,7 +2067,8 @@ constexpr bool arango_does_graph<Type, std::void_t<
 
 // arango_does_stream_trx
 //   tagless trait: true if Type supports streaming transactions.
-template<typename Type, typename = void>
+template<typename Type,
+         typename = void>
 constexpr bool arango_does_stream_trx = false;
 
 template<typename Type>
@@ -2018,7 +2079,8 @@ constexpr bool arango_does_stream_trx<Type, std::void_t<
 
 // arango_does_database_ops
 //   tagless trait: true if Type supports database-level operations.
-template<typename Type, typename = void>
+template<typename Type,
+         typename = void>
 constexpr bool arango_does_database_ops = false;
 
 template<typename Type>

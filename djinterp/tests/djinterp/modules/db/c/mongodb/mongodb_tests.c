@@ -40,7 +40,7 @@
 * path:      /tests/djinterp/modules/db/c/mongodb/mongodb_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // WIN32_LEAN_AND_MEAN, NOMINMAX
 //   knobs (Windows'): <windows.h>, which mongoc.h includes through
@@ -132,13 +132,18 @@ d_tests_mongodb_expect
 open last.
 */
 static
-void d_tests_mongodb_expect(
+void
+d_tests_mongodb_expect(
     bool        _ok,
     const char* _what,
     int         _line
 )
 {
-    (void)d_test_suite_check(g_suite, _ok, _what, __FILE__, _line);
+    (void)d_test_suite_check(g_suite,
+                             _ok,
+                             _what,
+                             __FILE__,
+                             _line);
 
     return;
 }
@@ -148,20 +153,24 @@ d_tests_mongodb_start
   Opens a test, and the block of the header it tests when that changes.
 */
 static
-void d_tests_mongodb_start(
+void
+d_tests_mongodb_start(
     const char* _block,
     const char* _test
 )
 {
     // a test of another header opens that header's block
     if ( (!g_block) ||
-         (strcmp(g_block, _block) != 0) )
+         (strcmp(g_block,
+                 _block) != 0) )
     {
-        (void)d_test_suite_block(g_suite, _block);
+        (void)d_test_suite_block(g_suite,
+                                 _block);
         g_block = _block;
     }
 
-    (void)d_test_suite_test(g_suite, _test);
+    (void)d_test_suite_test(g_suite,
+                            _test);
 
     return;
 }
@@ -178,7 +187,8 @@ d_tests_mongodb_expect_result
 result is not the one expected.
 */
 static
-void d_tests_mongodb_expect_result(
+void
+d_tests_mongodb_expect_result(
     const struct dj_mongodb* _db,
     int                      _result,
     int                      _expected,
@@ -186,7 +196,9 @@ void d_tests_mongodb_expect_result(
     int                      _line
 )
 {
-    d_tests_mongodb_expect(_result == _expected, _what, _line);
+    d_tests_mongodb_expect(_result == _expected,
+                           _what,
+                           _line);
 
     // the result, its domain and code, and what the handle says
     if (_result != _expected)
@@ -232,14 +244,16 @@ d_tests_mongodb_setting
 is copied into `*_copy`, which the suite keeps until it ends.
 */
 static
-const char* d_tests_mongodb_setting(
+const char*
+d_tests_mongodb_setting(
     const char* _name,
     char**      _copy,
     const char* _default
 )
 {
     // a value that is set and not empty
-    if ( (d_getenv_dup(_name, _copy) == 0) &&
+    if ( (d_getenv_dup(_name,
+                       _copy) == 0) &&
          ((*_copy)[0] != '\0') )
     {
         return *_copy;
@@ -257,7 +271,8 @@ d_tests_mongodb_release
 freed.
 */
 static
-void d_tests_mongodb_release(void)
+void
+d_tests_mongodb_release(void)
 {
     g_uri        = D_TESTS_MONGODB_DEFAULT_URI;
     g_standalone = NULL;
@@ -276,7 +291,8 @@ d_tests_mongodb_connect
 when none can be made.
 */
 static
-struct dj_mongodb* d_tests_mongodb_connect(
+struct dj_mongodb*
+d_tests_mongodb_connect(
     const char* _uri
 )
 {
@@ -288,7 +304,11 @@ struct dj_mongodb* d_tests_mongodb_connect(
     options.uri = _uri;
 
     // a handle, or a reason
-    if (d_mongodb_connect_with(&options, NULL, 0u, &db, &reason) != 0)
+    if (d_mongodb_connect_with(&options,
+                               NULL,
+                               0u,
+                               &db,
+                               &reason) != 0)
     {
         (void)d_test_suite_note(g_suite,
                                 "cannot connect: %s",
@@ -310,7 +330,8 @@ d_tests_mongodb_begin
 a run before left it, and current.
 */
 static
-struct dj_mongodb* d_tests_mongodb_begin(
+struct dj_mongodb*
+d_tests_mongodb_begin(
     const char* _word,
     char*       _name,
     size_t      _size
@@ -318,14 +339,22 @@ struct dj_mongodb* d_tests_mongodb_begin(
 {
     struct dj_mongodb* const db = d_tests_mongodb_connect(g_uri);
 
-    snprintf(_name, _size, "%s_%s", g_run, _word);
+    snprintf(_name,
+             _size,
+             "%s_%s",
+             g_run,
+             _word);
 
     // the database, empty and current
     if (db)
     {
         D_TESTS_MONGODB_OK(db,
-                           d_mongodb_drop_database(db, _name, D_DB_IF_EXISTS));
-        D_TESTS_MONGODB_OK(db, d_mongodb_use_database(db, _name));
+                           d_mongodb_drop_database(db,
+                                                   _name,
+                                                   D_DB_IF_EXISTS));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_use_database(db,
+                                                  _name));
     }
 
     return db;
@@ -337,7 +366,8 @@ d_tests_mongodb_end
 is rolled back first.
 */
 static
-void d_tests_mongodb_end(
+void
+d_tests_mongodb_end(
     struct dj_mongodb* _db,
     const char*        _name
 )
@@ -353,10 +383,12 @@ void d_tests_mongodb_end(
         (void)d_mongodb_rollback(_db);
     }
 
-    D_TESTS_MONGODB_OK(_db, d_mongodb_drop_database(_db,
-                                                    _name,
-                                                    D_DB_IF_EXISTS));
-    D_TESTS_MONGODB_OK(_db, d_mongodb_close(_db));
+    D_TESTS_MONGODB_OK(_db,
+                       d_mongodb_drop_database(_db,
+                                               _name,
+                                               D_DB_IF_EXISTS));
+    D_TESTS_MONGODB_OK(_db,
+                       d_mongodb_close(_db));
 
     return;
 }
@@ -366,12 +398,15 @@ d_tests_mongodb_row
   A row's document as text, or "" for no such row or a value not text.
 */
 static
-const char* d_tests_mongodb_row(
+const char*
+d_tests_mongodb_row(
     const struct dj_db_rows* _rows,
     size_t                   _row
 )
 {
-    const struct dj_db_value* const value = d_db_rows_value(_rows, _row, 0u);
+    const struct dj_db_value* const value = d_db_rows_value(_rows,
+                                                            _row,
+                                                            0u);
 
     return ( (value) &&
              (value->type == D_DB_VALUE_TEXT) ) ? value->as.text : "";
@@ -382,13 +417,15 @@ d_tests_mongodb_contains
   Whether text holds a part, and says what it held where it does not.
 */
 static
-bool d_tests_mongodb_contains(
+bool
+d_tests_mongodb_contains(
     const char* _text,
     const char* _part
 )
 {
     const bool found = ( (_text) &&
-                         (strstr(_text, _part) != NULL) );
+                         (strstr(_text,
+                                 _part) != NULL) );
 
     // what was there instead
     if (!found)
@@ -407,14 +444,17 @@ d_tests_mongodb_rows_hold
   Whether some row of the rows holds a part.
 */
 static
-bool d_tests_mongodb_rows_hold(
+bool
+d_tests_mongodb_rows_hold(
     const struct dj_db_rows* _rows,
     const char*              _part
 )
 {
     for (size_t i = 0u; i < _rows->row_count; ++i)
     {
-        if (strstr(d_tests_mongodb_row(_rows, i), _part))
+        if (strstr(d_tests_mongodb_row(_rows,
+                                       i),
+                   _part))
         {
             return true;
         }
@@ -433,14 +473,16 @@ d_tests_mongodb_has_name
   Whether a name list holds a name, exactly.
 */
 static
-bool d_tests_mongodb_has_name(
+bool
+d_tests_mongodb_has_name(
     const struct dj_db_name_list* _names,
     const char*                   _name
 )
 {
     for (size_t i = 0u; i < _names->count; ++i)
     {
-        if (strcmp(_names->names[i], _name) == 0)
+        if (strcmp(_names->names[i],
+                   _name) == 0)
         {
             return true;
         }
@@ -454,7 +496,8 @@ d_tests_mongodb_count
   The documents a filter matches, or -1 on a failure.
 */
 static
-int64_t d_tests_mongodb_count(
+int64_t
+d_tests_mongodb_count(
     struct dj_mongodb* _db,
     const char*        _collection,
     const char*        _filter
@@ -475,7 +518,8 @@ d_tests_mongodb_no_counts
   Whether counts are those of no writes.
 */
 static
-bool d_tests_mongodb_no_counts(
+bool
+d_tests_mongodb_no_counts(
     const struct dj_mongodb_write_counts* _counts
 )
 {
@@ -491,7 +535,8 @@ d_tests_mongodb_driver_at_least
   Whether the driver loaded is of a release or later.
 */
 static
-bool d_tests_mongodb_driver_at_least(
+bool
+d_tests_mongodb_driver_at_least(
     unsigned _major,
     unsigned _minor
 )
@@ -508,7 +553,8 @@ marked skipped, so a deployment without the feature passes nothing it did
 not run.
 */
 static
-void d_tests_mongodb_skip(
+void
+d_tests_mongodb_skip(
     const char* _what,
     const char* _why
 )
@@ -517,7 +563,8 @@ void d_tests_mongodb_skip(
                             "skipped: %s (%s)",
                             _what,
                             _why);
-    (void)d_test_suite_skip(g_suite, _why);
+    (void)d_test_suite_skip(g_suite,
+                            _why);
 
     return;
 }
@@ -543,19 +590,21 @@ d_tests_mongodb_results
     driver's - a connection string it cannot read - are packed so
 */
 static
-void d_tests_mongodb_results(void)
+void
+d_tests_mongodb_results(void)
 {
     const int driver = D_MONGODB_CLIENT_ERRORS + (13 * 65536) + 5;
     const int bson   = D_MONGODB_CLIENT_ERRORS +
                        ((D_MONGODB_DOMAIN_BSON + 1) * 65536) + 2;
 
-    d_tests_mongodb_start("results", "results");
+    d_tests_mongodb_start("results",
+                          "results");
 
     // what is not packed
     D_TESTS_MONGODB_CHECK(!d_mongodb_result_is_client(0));
     D_TESTS_MONGODB_CHECK(!d_mongodb_result_is_client(D_DB_INVALID_ARGUMENT));
-    D_TESTS_MONGODB_CHECK(!d_mongodb_result_is_client(
-                              D_MONGODB_ERROR_DUPLICATE_KEY));
+    D_TESTS_MONGODB_CHECK(
+        !d_mongodb_result_is_client(D_MONGODB_ERROR_DUPLICATE_KEY));
     D_TESTS_MONGODB_CHECK(d_mongodb_result_domain(11000) == 0u);
     D_TESTS_MONGODB_CHECK(d_mongodb_result_code(11000) == 11000u);
     D_TESTS_MONGODB_CHECK(d_mongodb_result_code(D_DB_NOT_FOUND) == 0u);
@@ -563,16 +612,16 @@ void d_tests_mongodb_results(void)
     D_TESTS_MONGODB_CHECK(d_mongodb_result_domain(D_DB_UNSUPPORTED) == 0u);
 
     // the layer's constants
-    D_TESTS_MONGODB_CHECK(d_mongodb_result_is_client(
-                              D_MONGODB_LAYER_NO_MEMORY));
+    D_TESTS_MONGODB_CHECK(
+        d_mongodb_result_is_client(D_MONGODB_LAYER_NO_MEMORY));
     D_TESTS_MONGODB_CHECK(d_mongodb_result_domain(D_MONGODB_LAYER_NO_MEMORY) ==
                           (unsigned)D_MONGODB_DOMAIN_LAYER);
     D_TESTS_MONGODB_CHECK(d_mongodb_result_code(D_MONGODB_LAYER_NO_MEMORY) ==
                           1u);
     D_TESTS_MONGODB_CHECK(d_mongodb_result_code(D_MONGODB_LAYER_TOO_LARGE) ==
                           2u);
-    D_TESTS_MONGODB_CHECK(d_mongodb_result_code(
-                              D_MONGODB_LAYER_UNDESCRIBED) == 3u);
+    D_TESTS_MONGODB_CHECK(
+        d_mongodb_result_code(D_MONGODB_LAYER_UNDESCRIBED) == 3u);
 
     // the driver's and libbson's, packed
     D_TESTS_MONGODB_CHECK(d_mongodb_result_is_client(driver));
@@ -592,12 +641,11 @@ void d_tests_mongodb_results(void)
                                     65536u) + 2));
     D_TESTS_MONGODB_CHECK(!d_mongodb_result_is_unreachable(driver));
     D_TESTS_MONGODB_CHECK(!d_mongodb_result_is_unreachable(bson));
-    D_TESTS_MONGODB_CHECK(!d_mongodb_result_is_unreachable(
-                              D_MONGODB_LAYER_NO_MEMORY));
+    D_TESTS_MONGODB_CHECK(
+        !d_mongodb_result_is_unreachable(D_MONGODB_LAYER_NO_MEMORY));
     D_TESTS_MONGODB_CHECK(!d_mongodb_result_is_unreachable(11000));
     D_TESTS_MONGODB_CHECK(!d_mongodb_result_is_unreachable(0));
-    D_TESTS_MONGODB_CHECK(!d_mongodb_result_is_unreachable(
-                              D_DB_UNSUPPORTED));
+    D_TESTS_MONGODB_CHECK(!d_mongodb_result_is_unreachable(D_DB_UNSUPPORTED));
 
     // words for each
     D_TESTS_MONGODB_CHECK(strcmp(d_mongodb_result_message(0),
@@ -605,34 +653,31 @@ void d_tests_mongodb_results(void)
     D_TESTS_MONGODB_CHECK(strcmp(d_mongodb_result_message(D_DB_NOT_FOUND),
                                  d_db_status_message(D_DB_NOT_FOUND)) == 0);
     D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(
-                              d_mongodb_result_message(
-                                  D_MONGODB_LAYER_NO_MEMORY),
-                              "allocate"));
+        d_mongodb_result_message(D_MONGODB_LAYER_NO_MEMORY),
+        "allocate"));
     D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(
-                              d_mongodb_result_message(
-                                  D_MONGODB_LAYER_TOO_LARGE),
-                              "too large"));
+        d_mongodb_result_message(D_MONGODB_LAYER_TOO_LARGE),
+        "too large"));
     D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(
-                              d_mongodb_result_message(
-                                  D_MONGODB_LAYER_UNDESCRIBED),
-                              "described none"));
+        d_mongodb_result_message(D_MONGODB_LAYER_UNDESCRIBED),
+        "described none"));
+    D_TESTS_MONGODB_CHECK(
+        d_tests_mongodb_contains(d_mongodb_result_message(11000),
+                                 "server"));
+    D_TESTS_MONGODB_CHECK(
+        d_tests_mongodb_contains(d_mongodb_result_message(driver),
+                                 "driver's"));
+    D_TESTS_MONGODB_CHECK(
+        d_tests_mongodb_contains(d_mongodb_result_message(bson),
+                                 "libbson's"));
     D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(
-                              d_mongodb_result_message(11000),
-                              "server"));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(
-                              d_mongodb_result_message(driver),
-                              "driver's"));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(
-                              d_mongodb_result_message(bson),
-                              "libbson's"));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(
-                              d_mongodb_result_message(
-                                  D_MONGODB_CLIENT_ERRORS +
-                                  (D_MONGODB_DOMAIN_LAYER * 65536) + 99),
-                              "unknown"));
+        d_mongodb_result_message(D_MONGODB_CLIENT_ERRORS +
+                                 (D_MONGODB_DOMAIN_LAYER * 65536) + 99),
+        "unknown"));
 
     struct dj_mongodb* db     = NULL;
-    const int         result = d_mongodb_connect_uri("notauri", &db);
+    const int         result = d_mongodb_connect_uri("notauri",
+                                                     &db);
 
     // a real failure of the driver's, and of libbson's
     D_TESTS_MONGODB_CHECK(db == NULL);
@@ -644,13 +689,16 @@ void d_tests_mongodb_results(void)
 
     if (db)
     {
-        const int json = d_mongodb_exec(db, "admin", "{\"ping\": 1");
+        const int json = d_mongodb_exec(db,
+                                        "admin",
+                                        "{\"ping\": 1");
 
         D_TESTS_MONGODB_CHECK(d_mongodb_result_domain(json) ==
                               (unsigned)(D_MONGODB_DOMAIN_BSON +
                                          BSON_ERROR_JSON));
         D_TESTS_MONGODB_CHECK(d_mongodb_error_code(db) == json);
-        D_TESTS_MONGODB_OK(db, d_mongodb_close(db));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_close(db));
     }
 
     return;
@@ -666,13 +714,15 @@ d_tests_mongodb_library
     is refused, the level kept; each level sets and reads back, -1 too
 */
 static
-void d_tests_mongodb_library(void)
+void
+d_tests_mongodb_library(void)
 {
     unsigned major = 0u;
     unsigned minor = 0u;
     unsigned patch = 0u;
 
-    d_tests_mongodb_start("library", "library");
+    d_tests_mongodb_start("library",
+                          "library");
 
     // the versions
     D_TESTS_MONGODB_CHECK(strcmp(d_mongodb_client_version(),
@@ -703,13 +753,15 @@ void d_tests_mongodb_library(void)
 
     for (int level = -1; level <= 6; ++level)
     {
-        D_TESTS_MONGODB_OK(NULL, d_mongodb_set_log_level(level));
+        D_TESTS_MONGODB_OK(NULL,
+                           d_mongodb_set_log_level(level));
         D_TESTS_MONGODB_CHECK(d_mongodb_get_log_level() == level);
     }
 
     // the harness's own: nothing passed on, so that the failures it makes
     // on purpose print none of the driver's errors
-    D_TESTS_MONGODB_OK(NULL, d_mongodb_set_log_level(-1));
+    D_TESTS_MONGODB_OK(NULL,
+                       d_mongodb_set_log_level(-1));
 
     return;
 }
@@ -725,13 +777,15 @@ d_tests_mongodb_server
   - a NULL handle answers NULL, 0, false and UNKNOWN
 */
 static
-void d_tests_mongodb_server(void)
+void
+d_tests_mongodb_server(void)
 {
     struct dj_mongodb* const db = d_tests_mongodb_connect(g_uri);
     char*                   reply = NULL;
     char                    quoted[80];
 
-    d_tests_mongodb_start("server", "server");
+    d_tests_mongodb_start("server",
+                          "server");
 
     // a handle to ask
     if (!db)
@@ -754,27 +808,38 @@ void d_tests_mongodb_server(void)
                             d_mongodb_client_version());
 
     // the version, as buildInfo writes it
-    D_TESTS_MONGODB_OK(db, d_mongodb_command(db,
-                                             "admin",
-                                             &reply,
-                                             "{\"buildInfo\": 1}"));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_command(db,
+                                         "admin",
+                                         &reply,
+                                         "{\"buildInfo\": 1}"));
     snprintf(quoted,
              sizeof(quoted),
              "\"version\" : \"%s\"",
              d_mongodb_server_version(db));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(reply, quoted));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(reply,
+                                                   quoted));
     d_db_free(reply);
     D_TESTS_MONGODB_CHECK(number >= (unsigned long)
                                     D_MONGODB_FLOOR_SERVER_VERSION);
 
     // at the version, below it, above it
-    D_TESTS_MONGODB_CHECK(d_mongodb_server_at_least(db, major, minor, patch));
-    D_TESTS_MONGODB_CHECK(d_mongodb_server_at_least(db, 4u, 2u, 0u));
+    D_TESTS_MONGODB_CHECK(d_mongodb_server_at_least(db,
+                                                    major,
+                                                    minor,
+                                                    patch));
+    D_TESTS_MONGODB_CHECK(d_mongodb_server_at_least(db,
+                                                    4u,
+                                                    2u,
+                                                    0u));
     D_TESTS_MONGODB_CHECK(!d_mongodb_server_at_least(db,
                                                      major,
                                                      minor,
                                                      patch + 1u));
-    D_TESTS_MONGODB_CHECK(!d_mongodb_server_at_least(db, 99u, 0u, 0u));
+    D_TESTS_MONGODB_CHECK(!d_mongodb_server_at_least(db,
+                                                     99u,
+                                                     0u,
+                                                     0u));
     D_TESTS_MONGODB_CHECK(d_mongodb_server_wire_version(db) >= 8);
 
     // the deployment
@@ -791,14 +856,18 @@ void d_tests_mongodb_server(void)
     // no handle, no server
     D_TESTS_MONGODB_CHECK(d_mongodb_server_version(NULL) == NULL);
     D_TESTS_MONGODB_CHECK(d_mongodb_server_version_number(NULL) == 0ul);
-    D_TESTS_MONGODB_CHECK(!d_mongodb_server_at_least(NULL, 0u, 0u, 0u));
+    D_TESTS_MONGODB_CHECK(!d_mongodb_server_at_least(NULL,
+                                                     0u,
+                                                     0u,
+                                                     0u));
     D_TESTS_MONGODB_CHECK(d_mongodb_server_wire_version(NULL) == 0);
     D_TESTS_MONGODB_CHECK(d_mongodb_server_topology(NULL) ==
                           D_MONGODB_TOPOLOGY_UNKNOWN);
     D_TESTS_MONGODB_CHECK(d_mongodb_server_replica_set(NULL) == NULL);
     D_TESTS_MONGODB_CHECK(!d_mongodb_supports(NULL,
                                               D_MONGODB_FEATURE_TRANSACTIONS));
-    D_TESTS_MONGODB_OK(db, d_mongodb_close(db));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_close(db));
 
     return;
 }
@@ -809,7 +878,8 @@ d_tests_mongodb_try
 saying what refused it where it did not and the feature is claimed.
 */
 static
-bool d_tests_mongodb_try(
+bool
+d_tests_mongodb_try(
     struct dj_mongodb* _db,
     int                _result,
     bool               _claimed,
@@ -847,12 +917,14 @@ d_tests_mongodb_features
   - a feature outside the enum is not supported
 */
 static
-void d_tests_mongodb_features(void)
+void
+d_tests_mongodb_features(void)
 {
     char                           name[64];
-    struct dj_mongodb* const        db     = d_tests_mongodb_begin("features",
-                                                                  name,
-                                                                  sizeof(name));
+    struct dj_mongodb* const        db     =
+        d_tests_mongodb_begin("features",
+                              name,
+                              sizeof(name));
     struct dj_mongodb_change_stream* stream = NULL;
     struct dj_mongodb*              api    = NULL;
     struct dj_db_rows               rows;
@@ -865,7 +937,8 @@ void d_tests_mongodb_features(void)
     struct dj_mongodb_options       options = { NULL, NULL, NULL, NULL,
                                                0u,   NULL, NULL, NULL };
 
-    d_tests_mongodb_start("features", "features");
+    d_tests_mongodb_start("features",
+                          "features");
 
     if (!db)
     {
@@ -875,46 +948,79 @@ void d_tests_mongodb_features(void)
     }
 
     // transactions
-    claim  = d_mongodb_supports(db, D_MONGODB_FEATURE_TRANSACTIONS);
+    claim  = d_mongodb_supports(db,
+                                D_MONGODB_FEATURE_TRANSACTIONS);
     result = d_mongodb_begin_transaction(db);
     result = (result == 0) ? d_mongodb_commit(db) : result;
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_try(db, result, claim,
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_try(db,
+                                              result,
+                                              claim,
                                               "transaction") == claim);
 
     // change streams
-    claim  = d_mongodb_supports(db, D_MONGODB_FEATURE_CHANGE_STREAMS);
-    result = d_mongodb_watch_database(db, NULL, NULL, NULL, &stream);
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_try(db, result, claim,
+    claim  = d_mongodb_supports(db,
+                                D_MONGODB_FEATURE_CHANGE_STREAMS);
+    result = d_mongodb_watch_database(db,
+                                      NULL,
+                                      NULL,
+                                      NULL,
+                                      &stream);
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_try(db,
+                                              result,
+                                              claim,
                                               "change stream") == claim);
     d_mongodb_change_stream_close(stream);
 
     // collections of three kinds
-    claim  = d_mongodb_supports(db, D_MONGODB_FEATURE_TIME_SERIES);
-    result = d_mongodb_create_collection(db, NULL, "ts",
+    claim  = d_mongodb_supports(db,
+                                D_MONGODB_FEATURE_TIME_SERIES);
+    result = d_mongodb_create_collection(db,
+                                         NULL,
+                                         "ts",
                                          "{\"timeseries\": "
-                                         "{\"timeField\": \"t\"}}", 0u);
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_try(db, result, claim,
+                                         "{\"timeField\": \"t\"}}",
+                                         0u);
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_try(db,
+                                              result,
+                                              claim,
                                               "time series") == claim);
-    claim  = d_mongodb_supports(db, D_MONGODB_FEATURE_CLUSTERED);
-    result = d_mongodb_create_collection(db, NULL, "cl",
+    claim  = d_mongodb_supports(db,
+                                D_MONGODB_FEATURE_CLUSTERED);
+    result = d_mongodb_create_collection(db,
+                                         NULL,
+                                         "cl",
                                          "{\"clusteredIndex\": {\"key\": "
                                          "{\"_id\": 1}, \"unique\": true}}",
                                          0u);
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_try(db, result, claim,
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_try(db,
+                                              result,
+                                              claim,
                                               "clustered") == claim);
-    claim  = d_mongodb_supports(db, D_MONGODB_FEATURE_PRE_POST_IMAGES);
-    result = d_mongodb_create_collection(db, NULL, "pp",
+    claim  = d_mongodb_supports(db,
+                                D_MONGODB_FEATURE_PRE_POST_IMAGES);
+    result = d_mongodb_create_collection(db,
+                                         NULL,
+                                         "pp",
                                          "{\"changeStreamPreAndPostImages\": "
-                                         "{\"enabled\": true}}", 0u);
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_try(db, result, claim,
+                                         "{\"enabled\": true}}",
+                                         0u);
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_try(db,
+                                              result,
+                                              claim,
                                               "pre- and post-images") ==
                           claim);
 
     // the stable API
-    claim       = d_mongodb_supports(db, D_MONGODB_FEATURE_STABLE_API);
+    claim       = d_mongodb_supports(db,
+                                     D_MONGODB_FEATURE_STABLE_API);
     options.uri = g_uri;
-    result      = d_mongodb_connect_with(&options, declare, 1u, &api, NULL);
-    result      = (result == 0) ? d_mongodb_exec(api, "admin",
+    result      = d_mongodb_connect_with(&options,
+                                         declare,
+                                         1u,
+                                         &api,
+                                         NULL);
+    result      = (result == 0) ? d_mongodb_exec(api,
+                                                 "admin",
                                                  "{\"buildInfo\": 1}")
                                 : result;
     D_TESTS_MONGODB_CHECK((result == 323) == claim);
@@ -931,12 +1037,23 @@ void d_tests_mongodb_features(void)
     d_mongodb_close(api);
 
     // snapshot reads
-    claim  = d_mongodb_supports(db, D_MONGODB_FEATURE_SNAPSHOT_READS);
-    D_TESTS_MONGODB_OK(db, d_mongodb_insert_one(db, NULL, "s", "{}", NULL));
-    result = d_mongodb_find(db, NULL, "s", NULL,
+    claim  = d_mongodb_supports(db,
+                                D_MONGODB_FEATURE_SNAPSHOT_READS);
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_insert_one(db,
+                                            NULL,
+                                            "s",
+                                            "{}",
+                                            NULL));
+    result = d_mongodb_find(db,
+                            NULL,
+                            "s",
+                            NULL,
                             "{\"readConcern\": {\"level\": \"snapshot\"}}",
                             &rows);
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_try(db, result, claim,
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_try(db,
+                                              result,
+                                              claim,
                                               "snapshot read") == claim);
 
     if (result == 0)
@@ -945,7 +1062,8 @@ void d_tests_mongodb_features(void)
     }
 
     // the client bulk write
-    claim  = d_mongodb_supports(db, D_MONGODB_FEATURE_BULK_WRITE);
+    claim  = d_mongodb_supports(db,
+                                D_MONGODB_FEATURE_BULK_WRITE);
     result = d_mongodb_client_bulk_write(
                  db,
                  "[{\"deleteMany\": {\"namespace\": \"admin.nothing_here\", "
@@ -953,28 +1071,46 @@ void d_tests_mongodb_features(void)
                  0u,
                  NULL,
                  NULL);
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_try(db, result, claim,
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_try(db,
+                                              result,
+                                              claim,
                                               "client bulk write") == claim);
     D_TESTS_MONGODB_CHECK( (claim) ||
                            (result == D_DB_UNSUPPORTED) );
 
     // indexes of two kinds
-    claim  = d_mongodb_supports(db, D_MONGODB_FEATURE_HIDDEN_INDEXES);
-    result = d_mongodb_create_index(db, NULL, "i", "h", "{\"h\": 1}",
-                                    "{\"hidden\": true}", 0u);
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_try(db, result, claim,
+    claim  = d_mongodb_supports(db,
+                                D_MONGODB_FEATURE_HIDDEN_INDEXES);
+    result = d_mongodb_create_index(db,
+                                    NULL,
+                                    "i",
+                                    "h",
+                                    "{\"h\": 1}",
+                                    "{\"hidden\": true}",
+                                    0u);
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_try(db,
+                                              result,
+                                              claim,
                                               "hidden index") == claim);
-    claim  = d_mongodb_supports(db, D_MONGODB_FEATURE_WILDCARD_INDEXES);
-    result = d_mongodb_create_index(db, NULL, "i", "w", "{\"$**\": 1}",
-                                    NULL, 0u);
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_try(db, result, claim,
+    claim  = d_mongodb_supports(db,
+                                D_MONGODB_FEATURE_WILDCARD_INDEXES);
+    result = d_mongodb_create_index(db,
+                                    NULL,
+                                    "i",
+                                    "w",
+                                    "{\"$**\": 1}",
+                                    NULL,
+                                    0u);
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_try(db,
+                                              result,
+                                              claim,
                                               "wildcard index") == claim);
 
     // no such feature
-    D_TESTS_MONGODB_CHECK(!d_mongodb_supports(
-                              db,
-                              (enum dj_mongodb_feature)99));
-    d_tests_mongodb_end(db, name);
+    D_TESTS_MONGODB_CHECK(!d_mongodb_supports(db,
+                                              (enum dj_mongodb_feature)99));
+    d_tests_mongodb_end(db,
+                        name);
 
     return;
 }
@@ -993,15 +1129,17 @@ d_tests_mongodb_errors
   - a NULL handle answers 0, "", "", false; NULL arguments are refused
 */
 static
-void d_tests_mongodb_errors(void)
+void
+d_tests_mongodb_errors(void)
 {
     char                    name[64];
     struct dj_mongodb* const db    = d_tests_mongodb_begin("errors",
-                                                          name,
-                                                          sizeof(name));
+                                                           name,
+                                                           sizeof(name));
     char*                   reply = NULL;
 
-    d_tests_mongodb_start("errors", "errors");
+    d_tests_mongodb_start("errors",
+                          "errors");
 
     if (!db)
     {
@@ -1012,70 +1150,102 @@ void d_tests_mongodb_errors(void)
 
     // none yet: the begin's drop and use succeeded
     D_TESTS_MONGODB_CHECK(d_mongodb_error_code(db) == 0);
-    D_TESTS_MONGODB_CHECK(strcmp(d_mongodb_error_message(db), "") == 0);
-    D_TESTS_MONGODB_CHECK(strcmp(d_mongodb_error_name(db), "") == 0);
+    D_TESTS_MONGODB_CHECK(strcmp(d_mongodb_error_message(db),
+                                 "") == 0);
+    D_TESTS_MONGODB_CHECK(strcmp(d_mongodb_error_name(db),
+                                 "") == 0);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_error_reply(db, &reply),
+                           d_mongodb_error_reply(db,
+                                                 &reply),
                            D_DB_NOT_FOUND);
 
     // a duplicate key
-    D_TESTS_MONGODB_OK(db, d_mongodb_insert_one(db, NULL, "c",
-                                                "{\"_id\": 1}", NULL));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_insert_one(db,
+                                            NULL,
+                                            "c",
+                                            "{\"_id\": 1}",
+                                            NULL));
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_insert_one(db, NULL, "c",
-                                                "{\"_id\": 1}", NULL),
+                           d_mongodb_insert_one(db,
+                                                NULL,
+                                                "c",
+                                                "{\"_id\": 1}",
+                                                NULL),
                            D_MONGODB_ERROR_DUPLICATE_KEY);
     D_TESTS_MONGODB_CHECK(d_mongodb_error_code(db) == 11000);
     D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(d_mongodb_error_message(db),
                                                    "E11000"));
-    D_TESTS_MONGODB_CHECK(strcmp(d_mongodb_error_name(db), "DuplicateKey") ==
+    D_TESTS_MONGODB_CHECK(strcmp(d_mongodb_error_name(db),
+                                 "DuplicateKey") ==
                           0);
-    D_TESTS_MONGODB_OK(db, d_mongodb_error_reply(db, &reply));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(reply, "writeErrors"));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_error_reply(db,
+                                             &reply));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(reply,
+                                                   "writeErrors"));
     d_db_free(reply);
-    D_TESTS_MONGODB_CHECK(!d_mongodb_error_has_label(db, "NoSuchLabel"));
-    D_TESTS_MONGODB_CHECK(!d_mongodb_error_has_label(db, NULL));
+    D_TESTS_MONGODB_CHECK(!d_mongodb_error_has_label(db,
+                                                     "NoSuchLabel"));
+    D_TESTS_MONGODB_CHECK(!d_mongodb_error_has_label(db,
+                                                     NULL));
 
     // a success leaves it
-    D_TESTS_MONGODB_OK(db, d_mongodb_ping(db));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_ping(db));
     D_TESTS_MONGODB_CHECK(d_mongodb_error_code(db) == 11000);
 
     // a command of no such name
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_exec(db, NULL, "{\"noSuchCommand\": 1}"),
+                           d_mongodb_exec(db,
+                                          NULL,
+                                          "{\"noSuchCommand\": 1}"),
                            D_MONGODB_ERROR_COMMAND_NOT_FOUND);
     D_TESTS_MONGODB_CHECK(strcmp(d_mongodb_error_name(db),
                                  "CommandNotFound") == 0);
-    D_TESTS_MONGODB_OK(db, d_mongodb_error_reply(db, &reply));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(reply, "\"codeName\""));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_error_reply(db,
+                                             &reply));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(reply,
+                                                   "\"codeName\""));
     d_db_free(reply);
 
     // the layer's own refusal
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_exec(db, NULL, "[1]"),
+                           d_mongodb_exec(db,
+                                          NULL,
+                                          "[1]"),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_CHECK(d_mongodb_error_code(db) == D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(d_mongodb_error_message(db),
                                                    "array"));
-    D_TESTS_MONGODB_CHECK(strcmp(d_mongodb_error_name(db), "") == 0);
+    D_TESTS_MONGODB_CHECK(strcmp(d_mongodb_error_name(db),
+                                 "") == 0);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_error_reply(db, &reply),
+                           d_mongodb_error_reply(db,
+                                                 &reply),
                            D_DB_NOT_FOUND);
 
     // NULL
     D_TESTS_MONGODB_CHECK(d_mongodb_error_code(NULL) == 0);
-    D_TESTS_MONGODB_CHECK(strcmp(d_mongodb_error_message(NULL), "") == 0);
-    D_TESTS_MONGODB_CHECK(strcmp(d_mongodb_error_name(NULL), "") == 0);
-    D_TESTS_MONGODB_CHECK(!d_mongodb_error_has_label(NULL, "x"));
+    D_TESTS_MONGODB_CHECK(strcmp(d_mongodb_error_message(NULL),
+                                 "") == 0);
+    D_TESTS_MONGODB_CHECK(strcmp(d_mongodb_error_name(NULL),
+                                 "") == 0);
+    D_TESTS_MONGODB_CHECK(!d_mongodb_error_has_label(NULL,
+                                                     "x"));
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_error_reply(NULL, &reply),
+                           d_mongodb_error_reply(NULL,
+                                                 &reply),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_error_reply(db, NULL),
+                           d_mongodb_error_reply(db,
+                                                 NULL),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_CHECK(d_mongodb_native(NULL) == NULL);
     D_TESTS_MONGODB_CHECK(d_mongodb_native(db) != NULL);
-    d_tests_mongodb_end(db, name);
+    d_tests_mongodb_end(db,
+                        name);
 
     return;
 }
@@ -1091,7 +1261,8 @@ d_tests_mongodb_native_uri
 parsed it.
 */
 static
-const mongoc_uri_t* d_tests_mongodb_native_uri(
+const mongoc_uri_t*
+d_tests_mongodb_native_uri(
     struct dj_mongodb* _db
 )
 {
@@ -1109,11 +1280,13 @@ apart by the driver.
   - a handle made without a database has none
 */
 static
-void d_tests_mongodb_connect_fields(void)
+void
+d_tests_mongodb_connect_fields(void)
 {
     mongoc_uri_t* const uri = mongoc_uri_new(g_uri);
 
-    d_tests_mongodb_start("connect", "fields");
+    d_tests_mongodb_start("connect",
+                          "fields");
 
     // the string, read apart
     if ( (!uri) ||
@@ -1142,27 +1315,40 @@ void d_tests_mongodb_connect_fields(void)
     char*                           current = NULL;
 
     // a handle from the fields, its database current
-    D_TESTS_MONGODB_OK(NULL, d_mongodb_connect(&options, &db));
-    D_TESTS_MONGODB_OK(db, d_mongodb_ping(db));
-    D_TESTS_MONGODB_OK(db, d_mongodb_current_database(db, &current));
+    D_TESTS_MONGODB_OK(NULL,
+                       d_mongodb_connect(&options,
+                                         &db));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_ping(db));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_current_database(db,
+                                                  &current));
     D_TESTS_MONGODB_CHECK( (current) &&
-                           (strcmp(current, "fields_db") == 0) );
+                           (strcmp(current,
+                                   "fields_db") == 0) );
     d_db_free(current);
     D_TESTS_MONGODB_CHECK(d_mongodb_server_topology(db) !=
                           D_MONGODB_TOPOLOGY_UNKNOWN);
-    D_TESTS_MONGODB_OK(db, d_mongodb_close(db));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_close(db));
 
     // without a database, none
     options.database = NULL;
     db               = NULL;
-    D_TESTS_MONGODB_OK(NULL, d_mongodb_connect(&options, &db));
+    D_TESTS_MONGODB_OK(NULL,
+                       d_mongodb_connect(&options,
+                                         &db));
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_current_database(db, &current),
+                           d_mongodb_current_database(db,
+                                                      &current),
                            D_DB_NOT_FOUND);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_exec(db, NULL, "{\"ping\": 1}"),
+                           d_mongodb_exec(db,
+                                          NULL,
+                                          "{\"ping\": 1}"),
                            D_DB_INVALID_ARGUMENT);
-    D_TESTS_MONGODB_OK(db, d_mongodb_close(db));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_close(db));
     mongoc_uri_destroy(uri);
 
     return;
@@ -1181,7 +1367,8 @@ d_tests_mongodb_connect_failures
   - a message is NULL on success
 */
 static
-void d_tests_mongodb_connect_failures(void)
+void
+d_tests_mongodb_connect_failures(void)
 {
     struct dj_mongodb*        db      = (struct dj_mongodb*)&db;
     char*                    message = NULL;
@@ -1192,31 +1379,44 @@ void d_tests_mongodb_connect_failures(void)
         { D_MONGODB_SETTING_SERVER_SELECTION_TIMEOUT, 400ul, NULL, NULL }
     };
 
-    d_tests_mongodb_start("connect", "failures");
+    d_tests_mongodb_start("connect",
+                          "failures");
 
     // arguments
     D_TESTS_MONGODB_RESULT(NULL,
-                           d_mongodb_connect(NULL, NULL),
+                           d_mongodb_connect(NULL,
+                                             NULL),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(NULL,
-                           d_mongodb_connect_uri(NULL, &db),
+                           d_mongodb_connect_uri(NULL,
+                                                 &db),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_CHECK(db == NULL);
     options.uri  = g_uri;
     options.host = "localhost";
     D_TESTS_MONGODB_RESULT(NULL,
-                           d_mongodb_connect_with(&options, NULL, 0u, &db,
+                           d_mongodb_connect_with(&options,
+                                                  NULL,
+                                                  0u,
+                                                  &db,
                                                   &message),
                            D_DB_INVALID_ARGUMENT);
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(message, "beside"));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(message,
+                                                   "beside"));
     d_db_free(message);
     options.host = NULL;
     D_TESTS_MONGODB_RESULT(NULL,
-                           d_mongodb_connect_with(&options, NULL, 1u, &db,
+                           d_mongodb_connect_with(&options,
+                                                  NULL,
+                                                  1u,
+                                                  &db,
                                                   NULL),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(NULL,
-                           d_mongodb_connect_with(&options, NULL, 0u, NULL,
+                           d_mongodb_connect_with(&options,
+                                                  NULL,
+                                                  0u,
+                                                  NULL,
                                                   &message),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_CHECK(message != NULL);
@@ -1225,7 +1425,10 @@ void d_tests_mongodb_connect_failures(void)
     // a string the driver cannot read
     options.uri = "mongodb://";
     message     = NULL;
-    const int unread = d_mongodb_connect_with(&options, NULL, 0u, &db,
+    const int unread = d_mongodb_connect_with(&options,
+                                              NULL,
+                                              0u,
+                                              &db,
                                               &message);
 
     D_TESTS_MONGODB_CHECK(d_mongodb_result_is_client(unread));
@@ -1239,11 +1442,15 @@ void d_tests_mongodb_connect_failures(void)
     options.password = "wrong";
     message          = NULL;
 
-    const int refused = d_mongodb_connect_with(&options, quick, 1u, &db,
+    const int refused = d_mongodb_connect_with(&options,
+                                               quick,
+                                               1u,
+                                               &db,
                                                &message);
 
     D_TESTS_MONGODB_CHECK(d_mongodb_result_is_client(refused));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(message, "uthenticat"));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(message,
+                                                   "uthenticat"));
     D_TESTS_MONGODB_CHECK(db == NULL);
     d_db_free(message);
 
@@ -1253,11 +1460,15 @@ void d_tests_mongodb_connect_failures(void)
     options.password = NULL;
     message          = NULL;
 
-    const int nothing = d_mongodb_connect_with(&options, quick, 1u, &db,
+    const int nothing = d_mongodb_connect_with(&options,
+                                               quick,
+                                               1u,
+                                               &db,
                                                &message);
 
     D_TESTS_MONGODB_CHECK(d_mongodb_result_is_client(nothing));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(message, "suitable"));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(message,
+                                                   "suitable"));
     D_TESTS_MONGODB_CHECK(d_mongodb_result_is_unreachable(nothing));
     D_TESTS_MONGODB_CHECK(!d_mongodb_result_is_unreachable(refused));
     D_TESTS_MONGODB_CHECK(!d_mongodb_result_is_unreachable(unread));
@@ -1266,10 +1477,15 @@ void d_tests_mongodb_connect_failures(void)
     // success leaves no message
     options.uri = g_uri;
     message     = (char*)&message;
-    D_TESTS_MONGODB_OK(NULL, d_mongodb_connect_with(&options, NULL, 0u, &db,
-                                                    &message));
+    D_TESTS_MONGODB_OK(NULL,
+                       d_mongodb_connect_with(&options,
+                                              NULL,
+                                              0u,
+                                              &db,
+                                              &message));
     D_TESTS_MONGODB_CHECK(message == NULL);
-    D_TESTS_MONGODB_OK(db, d_mongodb_close(db));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_close(db));
 
     return;
 }
@@ -1294,7 +1510,8 @@ client.
     wire version, its string empty, where the server is 5.0 or later
 */
 static
-void d_tests_mongodb_connect_settings(void)
+void
+d_tests_mongodb_connect_settings(void)
 {
     struct dj_mongodb*        db      = NULL;
     char*                    concern = NULL;
@@ -1326,55 +1543,73 @@ void d_tests_mongodb_connect_settings(void)
 
     mongoc_uri_destroy(named);
 
-    d_tests_mongodb_start("connect", "settings");
+    d_tests_mongodb_start("connect",
+                          "settings");
 
     // the layer's defaults
-    D_TESTS_MONGODB_OK(NULL, d_mongodb_connect_with(&options, NULL, 0u, &db,
-                                                    NULL));
+    D_TESTS_MONGODB_OK(NULL,
+                       d_mongodb_connect_with(&options,
+                                              NULL,
+                                              0u,
+                                              &db,
+                                              NULL));
     D_TESTS_MONGODB_CHECK(mongoc_uri_get_option_as_int32(
                               d_tests_mongodb_native_uri(db),
                               MONGOC_URI_SERVERSELECTIONTIMEOUTMS,
                               0) == D_CFG_MONGODB_SERVER_SELECTION_TIMEOUT_MS);
-    D_TESTS_MONGODB_CHECK(mongoc_uri_get_appname(
-                              d_tests_mongodb_native_uri(db)) == NULL);
-    D_TESTS_MONGODB_OK(db, d_mongodb_close(db));
+    D_TESTS_MONGODB_CHECK(
+        mongoc_uri_get_appname(d_tests_mongodb_native_uri(db)) == NULL);
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_close(db));
 
     // each setting, read back
-    D_TESTS_MONGODB_OK(NULL, d_mongodb_connect_with(&options,
-                                                    several,
-                                                    count,
-                                                    &db,
-                                                    NULL));
+    D_TESTS_MONGODB_OK(NULL,
+                       d_mongodb_connect_with(&options,
+                                              several,
+                                              count,
+                                              &db,
+                                              NULL));
 
     const mongoc_uri_t* const uri = d_tests_mongodb_native_uri(db);
 
-    D_TESTS_MONGODB_CHECK(mongoc_uri_get_option_as_int32(
-                              uri, MONGOC_URI_SERVERSELECTIONTIMEOUTMS, 0) ==
-                          7000);
-    D_TESTS_MONGODB_CHECK(mongoc_uri_get_option_as_int32(
-                              uri, MONGOC_URI_CONNECTTIMEOUTMS, 0) == 6000);
+    D_TESTS_MONGODB_CHECK(
+        mongoc_uri_get_option_as_int32(uri,
+                                       MONGOC_URI_SERVERSELECTIONTIMEOUTMS,
+                                       0) ==
+        7000);
+    D_TESTS_MONGODB_CHECK(
+        mongoc_uri_get_option_as_int32(uri,
+                                       MONGOC_URI_CONNECTTIMEOUTMS,
+                                       0) == 6000);
     // the driver's getter answers its fallback for a 0, so the option is
     // read from the options themselves
     bson_iter_t socket;
 
-    D_TESTS_MONGODB_CHECK( (bson_iter_init_find_case(
-                                &socket,
-                                mongoc_uri_get_options(uri),
-                                MONGOC_URI_SOCKETTIMEOUTMS))  &&
-                           (BSON_ITER_HOLDS_INT32(&socket))   &&
-                           (bson_iter_int32(&socket) == 0) );
-    D_TESTS_MONGODB_CHECK(!mongoc_uri_get_option_as_bool(
-                              uri, MONGOC_URI_RETRYWRITES, true));
-    D_TESTS_MONGODB_CHECK(!mongoc_uri_get_option_as_bool(
-                              uri, MONGOC_URI_RETRYREADS, true));
+    D_TESTS_MONGODB_CHECK(
+        (bson_iter_init_find_case(&socket,
+                                  mongoc_uri_get_options(uri),
+                                  MONGOC_URI_SOCKETTIMEOUTMS))  &&
+        (BSON_ITER_HOLDS_INT32(&socket))                        &&
+        (bson_iter_int32(&socket) == 0) );
+    D_TESTS_MONGODB_CHECK(!mongoc_uri_get_option_as_bool(uri,
+                                                         MONGOC_URI_RETRYWRITES,
+                                                         true));
+    D_TESTS_MONGODB_CHECK(!mongoc_uri_get_option_as_bool(uri,
+                                                         MONGOC_URI_RETRYREADS,
+                                                         true));
     D_TESTS_MONGODB_CHECK( (mongoc_uri_get_appname(uri)) &&
                            (strcmp(mongoc_uri_get_appname(uri),
                                    "djinterp tests") == 0) );
-    D_TESTS_MONGODB_OK(db, d_mongodb_ping(db));
-    D_TESTS_MONGODB_OK(db, d_mongodb_get_write_concern(db, &concern));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(concern, "majority"));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_ping(db));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_get_write_concern(db,
+                                                   &concern));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(concern,
+                                                   "majority"));
     d_db_free(concern);
-    D_TESTS_MONGODB_OK(db, d_mongodb_close(db));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_close(db));
 
     // refusals
     {
@@ -1416,21 +1651,24 @@ void d_tests_mongodb_connect_settings(void)
             { D_MONGODB_SETTING_LOAD_BALANCED, 1ul, NULL, NULL }
         };
 
-        D_TESTS_MONGODB_CHECK(d_mongodb_result_is_client(
-                                  d_mongodb_connect_with(&options, unread, 1u,
-                                                         &db, NULL)));
+        D_TESTS_MONGODB_CHECK(
+            d_mongodb_result_is_client(d_mongodb_connect_with(&options,
+                                                              unread,
+                                                              1u,
+                                                              &db,
+                                                              NULL)));
 
         mongoc_uri_t* const parsed = mongoc_uri_new(g_uri);
 
         if ( (parsed) &&
              (mongoc_uri_get_replica_set(parsed) != NULL) )
         {
-            D_TESTS_MONGODB_CHECK(d_mongodb_result_is_client(
-                                      d_mongodb_connect_with(&options,
-                                                             balanced,
-                                                             1u,
-                                                             &db,
-                                                             NULL)));
+            D_TESTS_MONGODB_CHECK(
+                d_mongodb_result_is_client(d_mongodb_connect_with(&options,
+                                                                  balanced,
+                                                                  1u,
+                                                                  &db,
+                                                                  NULL)));
         }
 
         mongoc_uri_destroy(parsed);
@@ -1440,7 +1678,8 @@ void d_tests_mongodb_connect_settings(void)
     db = d_tests_mongodb_connect(g_uri);
 
     if ( (db) &&
-         (d_mongodb_supports(db, D_MONGODB_FEATURE_STABLE_API)) )
+         (d_mongodb_supports(db,
+                             D_MONGODB_FEATURE_STABLE_API)) )
     {
         const unsigned long      release = d_mongodb_server_version_number(db);
         struct dj_mongodb*        strict  = NULL;
@@ -1452,15 +1691,22 @@ void d_tests_mongodb_connect_settings(void)
               NULL }
         };
 
-        D_TESTS_MONGODB_OK(NULL, d_mongodb_connect_with(&options, declare,
-                                                        1u, &strict, NULL));
-        D_TESTS_MONGODB_OK(strict, d_mongodb_ping(strict));
-        D_TESTS_MONGODB_CHECK(strcmp(d_mongodb_server_version(strict), "") ==
+        D_TESTS_MONGODB_OK(NULL,
+                           d_mongodb_connect_with(&options,
+                                                  declare,
+                                                  1u,
+                                                  &strict,
+                                                  NULL));
+        D_TESTS_MONGODB_OK(strict,
+                           d_mongodb_ping(strict));
+        D_TESTS_MONGODB_CHECK(strcmp(d_mongodb_server_version(strict),
+                                     "") ==
                               0);
         D_TESTS_MONGODB_CHECK(d_mongodb_server_version_number(strict) ==
                               ((release / 100ul) * 100ul));
         D_TESTS_MONGODB_CHECK(d_mongodb_error_code(strict) == 0);
-        D_TESTS_MONGODB_OK(strict, d_mongodb_close(strict));
+        D_TESTS_MONGODB_OK(strict,
+                           d_mongodb_close(strict));
     }
 
     d_mongodb_close(db);
@@ -1474,7 +1720,8 @@ d_tests_mongodb_adopt_error_api
 where it is the second, refused where it is the first for good.
 */
 static
-void d_tests_mongodb_adopt_error_api(void)
+void
+d_tests_mongodb_adopt_error_api(void)
 {
     mongoc_client_t*      client = mongoc_client_new(g_uri);
     mongoc_uri_t* const   uri    = mongoc_uri_new(g_uri);
@@ -1483,27 +1730,40 @@ void d_tests_mongodb_adopt_error_api(void)
     struct dj_mongodb*     other  = NULL;
 
     // never set: the second, its codes the server's
-    D_TESTS_MONGODB_OK(NULL, d_mongodb_adopt(client, true, &db));
+    D_TESTS_MONGODB_OK(NULL,
+                       d_mongodb_adopt(client,
+                                       true,
+                                       &db));
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_exec(db, "admin", "{\"dtmNo\": 1}"),
+                           d_mongodb_exec(db,
+                                          "admin",
+                                          "{\"dtmNo\": 1}"),
                            D_MONGODB_ERROR_COMMAND_NOT_FOUND);
 
     // another handle's client, in the second already
-    D_TESTS_MONGODB_OK(NULL, d_mongodb_adopt(d_mongodb_native(db), false,
-                                             &other));
+    D_TESTS_MONGODB_OK(NULL,
+                       d_mongodb_adopt(d_mongodb_native(db),
+                                       false,
+                                       &other));
     D_TESTS_MONGODB_RESULT(other,
-                           d_mongodb_exec(other, "admin", "{\"dtmNo\": 1}"),
+                           d_mongodb_exec(other,
+                                          "admin",
+                                          "{\"dtmNo\": 1}"),
                            D_MONGODB_ERROR_COMMAND_NOT_FOUND);
-    D_TESTS_MONGODB_OK(other, d_mongodb_close(other));
-    D_TESTS_MONGODB_OK(db, d_mongodb_close(db));
+    D_TESTS_MONGODB_OK(other,
+                       d_mongodb_close(other));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_close(db));
 
     // set to the first by its maker
     client = mongoc_client_new(g_uri);
-    D_TESTS_MONGODB_CHECK(mongoc_client_set_error_api(
-                              client,
-                              MONGOC_ERROR_API_VERSION_LEGACY));
+    D_TESTS_MONGODB_CHECK(
+        mongoc_client_set_error_api(client,
+                                    MONGOC_ERROR_API_VERSION_LEGACY));
     D_TESTS_MONGODB_RESULT(NULL,
-                           d_mongodb_adopt(client, true, &db),
+                           d_mongodb_adopt(client,
+                                           true,
+                                           &db),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_CHECK(db == NULL);
     mongoc_client_destroy(client);
@@ -1511,21 +1771,31 @@ void d_tests_mongodb_adopt_error_api(void)
     // a pool's, left in the first, and one set to the second
     client = mongoc_client_pool_pop(pool);
     D_TESTS_MONGODB_RESULT(NULL,
-                           d_mongodb_adopt(client, false, &db),
+                           d_mongodb_adopt(client,
+                                           false,
+                                           &db),
                            D_DB_INVALID_ARGUMENT);
-    mongoc_client_pool_push(pool, client);
+    mongoc_client_pool_push(pool,
+                            client);
     mongoc_client_pool_destroy(pool);
     pool = mongoc_client_pool_new(uri);
-    D_TESTS_MONGODB_CHECK(mongoc_client_pool_set_error_api(
-                              pool,
-                              MONGOC_ERROR_API_VERSION_2));
+    D_TESTS_MONGODB_CHECK(
+        mongoc_client_pool_set_error_api(pool,
+                                         MONGOC_ERROR_API_VERSION_2));
     client = mongoc_client_pool_pop(pool);
-    D_TESTS_MONGODB_OK(NULL, d_mongodb_adopt(client, false, &db));
+    D_TESTS_MONGODB_OK(NULL,
+                       d_mongodb_adopt(client,
+                                       false,
+                                       &db));
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_exec(db, "admin", "{\"dtmNo\": 1}"),
+                           d_mongodb_exec(db,
+                                          "admin",
+                                          "{\"dtmNo\": 1}"),
                            D_MONGODB_ERROR_COMMAND_NOT_FOUND);
-    D_TESTS_MONGODB_OK(db, d_mongodb_close(db));
-    mongoc_client_pool_push(pool, client);
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_close(db));
+    mongoc_client_pool_push(pool,
+                            client);
     mongoc_client_pool_destroy(pool);
     mongoc_uri_destroy(uri);
 
@@ -1547,7 +1817,8 @@ d_tests_mongodb_adopt
   - NULL arguments; close of NULL is 0; ping of NULL is refused
 */
 static
-void d_tests_mongodb_adopt(void)
+void
+d_tests_mongodb_adopt(void)
 {
     mongoc_client_t* client = mongoc_client_new(g_uri);
     struct dj_mongodb* db    = NULL;
@@ -1555,22 +1826,34 @@ void d_tests_mongodb_adopt(void)
     bson_t            reply;
     bson_error_t      error;
 
-    d_tests_mongodb_start("adopt", "adopt");
+    d_tests_mongodb_start("adopt",
+                          "adopt");
 
     // owned
     D_TESTS_MONGODB_CHECK(client != NULL);
-    D_TESTS_MONGODB_OK(NULL, d_mongodb_adopt(client, true, &db));
+    D_TESTS_MONGODB_OK(NULL,
+                       d_mongodb_adopt(client,
+                                       true,
+                                       &db));
     D_TESTS_MONGODB_CHECK(d_mongodb_native(db) == (void*)client);
-    D_TESTS_MONGODB_OK(db, d_mongodb_ping(db));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_ping(db));
     D_TESTS_MONGODB_CHECK(d_mongodb_server_version_number(db) >= 40200ul);
-    D_TESTS_MONGODB_OK(db, d_mongodb_close(db));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_close(db));
 
     // not owned: the client outlives the handle
     client = mongoc_client_new(g_uri);
-    D_TESTS_MONGODB_OK(NULL, d_mongodb_adopt(client, false, &db));
-    D_TESTS_MONGODB_OK(db, d_mongodb_close(db));
+    D_TESTS_MONGODB_OK(NULL,
+                       d_mongodb_adopt(client,
+                                       false,
+                                       &db));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_close(db));
     bson_init(&ping);
-    BSON_APPEND_INT32(&ping, "ping", 1);
+    BSON_APPEND_INT32(&ping,
+                      "ping",
+                      1);
     D_TESTS_MONGODB_CHECK(mongoc_client_command_simple(client,
                                                        "admin",
                                                        &ping,
@@ -1584,8 +1867,9 @@ void d_tests_mongodb_adopt(void)
     client = mongoc_client_new("mongodb://127.0.0.1:1/"
                                "?serverSelectionTimeoutMS=300");
     db     = (struct dj_mongodb*)&db;
-    D_TESTS_MONGODB_CHECK(d_mongodb_result_is_client(
-                              d_mongodb_adopt(client, true, &db)));
+    D_TESTS_MONGODB_CHECK(d_mongodb_result_is_client(d_mongodb_adopt(client,
+                                                                     true,
+                                                                     &db)));
     D_TESTS_MONGODB_CHECK(db == NULL);
     mongoc_client_destroy(client);
     bson_destroy(&ping);
@@ -1593,12 +1877,17 @@ void d_tests_mongodb_adopt(void)
 
     // NULL
     D_TESTS_MONGODB_RESULT(NULL,
-                           d_mongodb_adopt(NULL, true, &db),
+                           d_mongodb_adopt(NULL,
+                                           true,
+                                           &db),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(NULL,
-                           d_mongodb_adopt((void*)&db, true, NULL),
+                           d_mongodb_adopt((void*)&db,
+                                           true,
+                                           NULL),
                            D_DB_INVALID_ARGUMENT);
-    D_TESTS_MONGODB_OK(NULL, d_mongodb_close(NULL));
+    D_TESTS_MONGODB_OK(NULL,
+                       d_mongodb_close(NULL));
     D_TESTS_MONGODB_RESULT(NULL,
                            d_mongodb_ping(NULL),
                            D_DB_INVALID_ARGUMENT);
@@ -1618,12 +1907,13 @@ d_tests_mongodb_latest_write
   - NULL arguments are refused
 */
 static
-void d_tests_mongodb_latest_write(void)
+void
+d_tests_mongodb_latest_write(void)
 {
     char                          name[64];
     struct dj_mongodb* const       db     = d_tests_mongodb_begin("latest",
-                                                                 name,
-                                                                 sizeof(name));
+                                                                  name,
+                                                                  sizeof(name));
     char*                         id     = NULL;
     char*                         given  = NULL;
     struct dj_mongodb_write_counts counts = { 0, 0, 0, 0, 0 };
@@ -1642,61 +1932,91 @@ void d_tests_mongodb_latest_write(void)
     D_TESTS_MONGODB_CHECK(d_mongodb_changes(db) == 0);
     D_TESTS_MONGODB_CHECK(d_mongodb_changes(NULL) == 0);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_last_insert_id(db, &id),
+                           d_mongodb_last_insert_id(db,
+                                                    &id),
                            D_DB_NOT_FOUND);
 
     // an insert, its id the layer's
-    D_TESTS_MONGODB_OK(db, d_mongodb_insert_one(db, NULL, "c",
-                                                "{\"n\": 1}", &given));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_insert_one(db,
+                                            NULL,
+                                            "c",
+                                            "{\"n\": 1}",
+                                            &given));
     D_TESTS_MONGODB_CHECK(d_mongodb_changes(db) == 1);
-    D_TESTS_MONGODB_OK(db, d_mongodb_last_insert_id(db, &id));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_last_insert_id(db,
+                                                &id));
     D_TESTS_MONGODB_CHECK( (id)     &&
                            (given)  &&
-                           (strcmp(id, given) == 0) );
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(id, "$oid"));
+                           (strcmp(id,
+                                   given) == 0) );
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(id,
+                                                   "$oid"));
     d_db_free(id);
     d_db_free(given);
 
     // an update that changes nothing
-    D_TESTS_MONGODB_OK(db, d_mongodb_update_one(db, NULL, "c", NULL,
-                                                "{\"$set\": {\"n\": 1}}",
-                                                NULL, &counts));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_update_one(db,
+                                            NULL,
+                                            "c",
+                                            NULL,
+                                            "{\"$set\": {\"n\": 1}}",
+                                            NULL,
+                                            &counts));
     D_TESTS_MONGODB_CHECK( (counts.matched == 1) &&
                            (counts.modified == 0) );
     D_TESTS_MONGODB_CHECK(d_mongodb_changes(db) == 0);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_last_insert_id(db, &id),
+                           d_mongodb_last_insert_id(db,
+                                                    &id),
                            D_DB_NOT_FOUND);
 
     // an upsert
-    D_TESTS_MONGODB_OK(db, d_mongodb_update_one(db, NULL, "c",
-                                                "{\"_id\": \"u\"}",
-                                                "{\"$set\": {\"n\": 2}}",
-                                                "{\"upsert\": true}",
-                                                &counts));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_update_one(db,
+                                            NULL,
+                                            "c",
+                                            "{\"_id\": \"u\"}",
+                                            "{\"$set\": {\"n\": 2}}",
+                                            "{\"upsert\": true}",
+                                            &counts));
     D_TESTS_MONGODB_CHECK(counts.upserted == 1);
     D_TESTS_MONGODB_CHECK(d_mongodb_changes(db) == 1);
-    D_TESTS_MONGODB_OK(db, d_mongodb_last_insert_id(db, &id));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_last_insert_id(db,
+                                                &id));
     D_TESTS_MONGODB_CHECK( (id) &&
-                           (strcmp(id, "\"u\"") == 0) );
+                           (strcmp(id,
+                                   "\"u\"") == 0) );
     d_db_free(id);
 
     // a delete
-    D_TESTS_MONGODB_OK(db, d_mongodb_delete_many(db, NULL, "c", NULL, NULL,
-                                                 NULL));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_delete_many(db,
+                                             NULL,
+                                             "c",
+                                             NULL,
+                                             NULL,
+                                             NULL));
     D_TESTS_MONGODB_CHECK(d_mongodb_changes(db) == 2);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_last_insert_id(db, &id),
+                           d_mongodb_last_insert_id(db,
+                                                    &id),
                            D_DB_NOT_FOUND);
 
     // NULL
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_last_insert_id(NULL, &id),
+                           d_mongodb_last_insert_id(NULL,
+                                                    &id),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_last_insert_id(db, NULL),
+                           d_mongodb_last_insert_id(db,
+                                                    NULL),
                            D_DB_INVALID_ARGUMENT);
-    d_tests_mongodb_end(db, name);
+    d_tests_mongodb_end(db,
+                        name);
 
     return;
 }
@@ -1722,17 +2042,19 @@ d_tests_mongodb_commands
   - NULL arguments and no current database are refused
 */
 static
-void d_tests_mongodb_commands(void)
+void
+d_tests_mongodb_commands(void)
 {
     char                    name[64];
     struct dj_mongodb* const db      = d_tests_mongodb_begin("commands",
-                                                            name,
-                                                            sizeof(name));
+                                                             name,
+                                                             sizeof(name));
     int64_t                 changes = -1;
     char*                   reply   = NULL;
     struct dj_db_rows        rows;
 
-    d_tests_mongodb_start("commands", "commands");
+    d_tests_mongodb_start("commands",
+                          "commands");
 
     if (!db)
     {
@@ -1742,19 +2064,33 @@ void d_tests_mongodb_commands(void)
     }
 
     // exec, here and on another database
-    D_TESTS_MONGODB_OK(db, d_mongodb_exec(db, NULL, "{\"create\": \"c\"}"));
-    D_TESTS_MONGODB_CHECK(d_mongodb_has_collection(db, NULL, "c"));
-    D_TESTS_MONGODB_OK(db, d_mongodb_exec(db, "admin", "{\"ping\": 1}"));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_exec(db,
+                                      NULL,
+                                      "{\"create\": \"c\"}"));
+    D_TESTS_MONGODB_CHECK(d_mongodb_has_collection(db,
+                                                   NULL,
+                                                   "c"));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_exec(db,
+                                      "admin",
+                                      "{\"ping\": 1}"));
 
     // counts by the command
-    D_TESTS_MONGODB_OK(db, d_mongodb_exec_changes(
-                               db, NULL, &changes,
+    D_TESTS_MONGODB_OK(
+        db,
+        d_mongodb_exec_changes(db,
+                               NULL,
+                               &changes,
                                "{\"insert\": \"c\", \"documents\": "
                                "[{\"_id\": 1}, {\"_id\": 2}, {\"_id\": 3}]}"));
     D_TESTS_MONGODB_CHECK(changes == 3);
     D_TESTS_MONGODB_CHECK(d_mongodb_changes(db) == 3);
-    D_TESTS_MONGODB_OK(db, d_mongodb_exec_changes(
-                               db, NULL, &changes,
+    D_TESTS_MONGODB_OK(
+        db,
+        d_mongodb_exec_changes(db,
+                               NULL,
+                               &changes,
                                "{\"update\": \"c\", \"updates\": ["
                                "{\"q\": {\"_id\": 1}, \"u\": "
                                "{\"$set\": {\"a\": 1}}}, "
@@ -1763,28 +2099,43 @@ void d_tests_mongodb_commands(void)
                                "{\"q\": {\"_id\": 9}, \"u\": "
                                "{\"$set\": {\"a\": 9}}, \"upsert\": true}]}"));
     D_TESTS_MONGODB_CHECK(changes == 2);
-    D_TESTS_MONGODB_OK(db, d_mongodb_last_insert_id(db, &reply));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(reply, "\"9\""));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_last_insert_id(db,
+                                                &reply));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(reply,
+                                                   "\"9\""));
     d_db_free(reply);
-    D_TESTS_MONGODB_OK(db, d_mongodb_exec_changes(
-                               db, NULL, &changes,
+    D_TESTS_MONGODB_OK(
+        db,
+        d_mongodb_exec_changes(db,
+                               NULL,
+                               &changes,
                                "{\"findAndModify\": \"c\", \"query\": "
                                "{\"_id\": 3}, \"update\": "
                                "{\"$set\": {\"b\": 1}}}"));
     D_TESTS_MONGODB_CHECK(changes == 1);
-    D_TESTS_MONGODB_OK(db, d_mongodb_exec_changes(
-                               db, NULL, &changes,
+    D_TESTS_MONGODB_OK(
+        db,
+        d_mongodb_exec_changes(db,
+                               NULL,
+                               &changes,
                                "{\"delete\": \"c\", \"deletes\": "
                                "[{\"q\": {\"_id\": {\"$gt\": 2}}, "
                                "\"limit\": 0}]}"));
     D_TESTS_MONGODB_CHECK(changes == 2);
-    D_TESTS_MONGODB_OK(db, d_mongodb_exec_changes(db, NULL, &changes,
-                                                  "{\"count\": \"c\"}"));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_exec_changes(db,
+                                              NULL,
+                                              &changes,
+                                              "{\"count\": \"c\"}"));
     D_TESTS_MONGODB_CHECK(changes == 0);
 
     // the reply
-    D_TESTS_MONGODB_OK(db, d_mongodb_command(db, NULL, &reply,
-                                             "{\"count\": \"c\"}"));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_command(db,
+                                         NULL,
+                                         &reply,
+                                         "{\"count\": \"c\"}"));
     D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(reply,
                                                    "\"n\" : { \"$numberInt\" "
                                                    ": \"2\" }"));
@@ -1792,94 +2143,151 @@ void d_tests_mongodb_commands(void)
 
     // failures in the reply: ok 0, and write errors under ok 1
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_exec(db, NULL, "{\"noSuchCommand\": 1}"),
+                           d_mongodb_exec(db,
+                                          NULL,
+                                          "{\"noSuchCommand\": 1}"),
                            D_MONGODB_ERROR_COMMAND_NOT_FOUND);
-    D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_exec_changes(
-                               db, NULL, &changes,
+    D_TESTS_MONGODB_RESULT(
+        db,
+        d_mongodb_exec_changes(db,
+                               NULL,
+                               &changes,
                                "{\"insert\": \"c\", \"documents\": "
                                "[{\"_id\": 1}]}"),
-                           D_MONGODB_ERROR_DUPLICATE_KEY);
+        D_MONGODB_ERROR_DUPLICATE_KEY);
     D_TESTS_MONGODB_CHECK(changes == 0);
 
     // the f forms
-    D_TESTS_MONGODB_OK(db, d_mongodb_execf(
-                               db, NULL,
-                               "{\"insert\": %Q, \"documents\": [{\"_id\": "
-                               "%d, \"s\": %Q, \"n\": %s, \"x\": %g, %I: "
-                               "%lld}]}",
-                               "c", 10, "q\"\\\n\t\x01 \xc3\xa9", NULL, 0.25,
-                               "k", 42ll));
-    D_TESTS_MONGODB_OK(db, d_mongodb_find(db, NULL, "c", "{\"_id\": 10}",
-                                          NULL, &rows));
+    D_TESTS_MONGODB_OK(
+        db,
+        d_mongodb_execf(db,
+                        NULL,
+                        "{\"insert\": %Q, \"documents\": [{\"_id\": "
+                        "%d, \"s\": %Q, \"n\": %s, \"x\": %g, %I: "
+                        "%lld}]}",
+                        "c",
+                        10,
+                        "q\"\\\n\t\x01 \xc3\xa9",
+                        NULL,
+                        0.25,
+                        "k",
+                        42ll));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_find(db,
+                                      NULL,
+                                      "c",
+                                      "{\"_id\": 10}",
+                                      NULL,
+                                      &rows));
     D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(
-                              d_tests_mongodb_row(&rows, 0u),
+                              d_tests_mongodb_row(&rows,
+                                                  0u),
                               "\"s\" : \"q\\\"\\\\\\n\\t\\u0001 \xc3\xa9\""));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(
-                              d_tests_mongodb_row(&rows, 0u),
-                              "\"n\" : null"));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(
-                              d_tests_mongodb_row(&rows, 0u),
-                              "\"x\" : { \"$numberDouble\" : \"0.25\" }"));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(
-                              d_tests_mongodb_row(&rows, 0u),
-                              "\"k\" : { \"$numberInt\" : \"42\" }"));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(d_tests_mongodb_row(&rows,
+                                                                       0u),
+                                                   "\"n\" : null"));
+    D_TESTS_MONGODB_CHECK(
+        d_tests_mongodb_contains(d_tests_mongodb_row(&rows,
+                                                     0u),
+                                 "\"x\" : { \"$numberDouble\" : \"0.25\" }"));
+    D_TESTS_MONGODB_CHECK(
+        d_tests_mongodb_contains(d_tests_mongodb_row(&rows,
+                                                     0u),
+                                 "\"k\" : { \"$numberInt\" : \"42\" }"));
     d_db_rows_free(&rows);
-    D_TESTS_MONGODB_OK(db, d_mongodb_execf_changes(
-                               db, NULL, &changes,
-                               "{\"delete\": %Q, \"deletes\": [{\"q\": "
-                               "{\"_id\": %u}, \"limit\": 1}]}",
-                               "c", 10u));
+    D_TESTS_MONGODB_OK(
+        db,
+        d_mongodb_execf_changes(db,
+                                NULL,
+                                &changes,
+                                "{\"delete\": %Q, \"deletes\": [{\"q\": "
+                                "{\"_id\": %u}, \"limit\": 1}]}",
+                                "c",
+                                10u));
     D_TESTS_MONGODB_CHECK(changes == 1);
-    D_TESTS_MONGODB_OK(db, d_mongodb_commandf(db, "admin", &reply,
-                                              "{\"ping\": %d}", 1));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(reply, "\"ok\""));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_commandf(db,
+                                          "admin",
+                                          &reply,
+                                          "{\"ping\": %d}",
+                                          1));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(reply,
+                                                   "\"ok\""));
     d_db_free(reply);
 
     // values the formats cannot write, and formats the layer cannot read
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_execf(db, NULL, "{\"ping\": %Q}",
+                           d_mongodb_execf(db,
+                                           NULL,
+                                           "{\"ping\": %Q}",
                                            "bad\xff"),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_execf(db, NULL, "{\"ping\": %T}", "a",
+                           d_mongodb_execf(db,
+                                           NULL,
+                                           "{\"ping\": %T}",
+                                           "a",
                                            "b"),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_execf(db, NULL, "{\"ping\": %I}",
+                           d_mongodb_execf(db,
+                                           NULL,
+                                           "{\"ping\": %I}",
                                            (const char*)NULL),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_execf(db, NULL, "{\"ping\": %5d}", 1),
+                           d_mongodb_execf(db,
+                                           NULL,
+                                           "{\"ping\": %5d}",
+                                           1),
                            D_DB_INVALID_ARGUMENT);
 
     // NULL arguments, and no database
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_exec(NULL, NULL, "{\"ping\": 1}"),
+                           d_mongodb_exec(NULL,
+                                          NULL,
+                                          "{\"ping\": 1}"),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_exec(db, NULL, NULL),
+                           d_mongodb_exec(db,
+                                          NULL,
+                                          NULL),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_execf(db, NULL, NULL),
+                           d_mongodb_execf(db,
+                                           NULL,
+                                           NULL),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_exec_changes(db, NULL, NULL,
+                           d_mongodb_exec_changes(db,
+                                                  NULL,
+                                                  NULL,
                                                   "{\"ping\": 1}"),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_command(db, NULL, NULL,
+                           d_mongodb_command(db,
+                                             NULL,
+                                             NULL,
                                              "{\"ping\": 1}"),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_exec(db, "", "{\"ping\": 1}"),
+                           d_mongodb_exec(db,
+                                          "",
+                                          "{\"ping\": 1}"),
                            D_MONGODB_ERROR_INVALID_NAMESPACE);
-    D_TESTS_MONGODB_OK(db, d_mongodb_use_database(db, NULL));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_use_database(db,
+                                              NULL));
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_exec(db, NULL, "{\"ping\": 1}"),
+                           d_mongodb_exec(db,
+                                          NULL,
+                                          "{\"ping\": 1}"),
                            D_DB_INVALID_ARGUMENT);
-    D_TESTS_MONGODB_OK(db, d_mongodb_use_database(db, name));
-    d_tests_mongodb_end(db, name);
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_use_database(db,
+                                              name));
+    d_tests_mongodb_end(db,
+                        name);
 
     return;
 }
@@ -1901,15 +2309,17 @@ d_tests_mongodb_json
   - space around the document is passed over
 */
 static
-void d_tests_mongodb_json(void)
+void
+d_tests_mongodb_json(void)
 {
     char                    name[64];
     struct dj_mongodb* const db   = d_tests_mongodb_begin("json",
-                                                         name,
-                                                         sizeof(name));
+                                                          name,
+                                                          sizeof(name));
     struct dj_db_rows        rows;
 
-    d_tests_mongodb_start("json", "json");
+    d_tests_mongodb_start("json",
+                          "json");
 
     if (!db)
     {
@@ -1919,24 +2329,35 @@ void d_tests_mongodb_json(void)
     }
 
     // each form
-    D_TESTS_MONGODB_OK(db, d_mongodb_insert_one(
-                               db, NULL, "c",
-                               " \n {\"_id\": 1, \"l\": {\"$numberLong\": "
-                               "\"5\"}, \"r\": 2.5, \"d\": {\"$date\": "
-                               "\"2020-01-02T03:04:05Z\"}, \"o\": {\"$oid\": "
-                               "\"0123456789abcdef01234567\"}} \t",
-                               NULL));
-    D_TESTS_MONGODB_OK(db, d_mongodb_find(db, NULL, "c", NULL, NULL, &rows));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(
-                              d_tests_mongodb_row(&rows, 0u),
-                              "\"l\" : { \"$numberLong\" : \"5\" }"));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(
-                              d_tests_mongodb_row(&rows, 0u),
-                              "\"$date\" : { \"$numberLong\" : "
-                              "\"1577934245000\" }"));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(
-                              d_tests_mongodb_row(&rows, 0u),
-                              "0123456789abcdef01234567"));
+    D_TESTS_MONGODB_OK(
+        db,
+        d_mongodb_insert_one(db,
+                             NULL,
+                             "c",
+                             " \n {\"_id\": 1, \"l\": {\"$numberLong\": "
+                             "\"5\"}, \"r\": 2.5, \"d\": {\"$date\": "
+                             "\"2020-01-02T03:04:05Z\"}, \"o\": {\"$oid\": "
+                             "\"0123456789abcdef01234567\"}} \t",
+                             NULL));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_find(db,
+                                      NULL,
+                                      "c",
+                                      NULL,
+                                      NULL,
+                                      &rows));
+    D_TESTS_MONGODB_CHECK(
+        d_tests_mongodb_contains(d_tests_mongodb_row(&rows,
+                                                     0u),
+                                 "\"l\" : { \"$numberLong\" : \"5\" }"));
+    D_TESTS_MONGODB_CHECK(
+        d_tests_mongodb_contains(d_tests_mongodb_row(&rows,
+                                                     0u),
+                                 "\"$date\" : { \"$numberLong\" : "
+                                 "\"1577934245000\" }"));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(d_tests_mongodb_row(&rows,
+                                                                       0u),
+                                                   "0123456789abcdef01234567"));
     d_db_rows_free(&rows);
 
     // not one document
@@ -1950,8 +2371,11 @@ void d_tests_mongodb_json(void)
         for (size_t i = 0u; i < (sizeof(NOT_ONE) / sizeof(NOT_ONE[0])); ++i)
         {
             D_TESTS_MONGODB_RESULT(db,
-                                   d_mongodb_insert_one(db, NULL, "c",
-                                                        NOT_ONE[i], NULL),
+                                   d_mongodb_insert_one(db,
+                                                        NULL,
+                                                        "c",
+                                                        NOT_ONE[i],
+                                                        NULL),
                                    D_DB_INVALID_ARGUMENT);
         }
     }
@@ -1969,11 +2393,15 @@ void d_tests_mongodb_json(void)
             "{\"a\": [1 2]}"
         };
 
-        for (size_t i = 0u; i < (sizeof(NOT_JSON) / sizeof(NOT_JSON[0]));
+        for (size_t i = 0u;
+             i < (sizeof(NOT_JSON) / sizeof(NOT_JSON[0]));
              ++i)
         {
-            const int result = d_mongodb_insert_one(db, NULL, "c",
-                                                    NOT_JSON[i], NULL);
+            const int result = d_mongodb_insert_one(db,
+                                                    NULL,
+                                                    "c",
+                                                    NOT_JSON[i],
+                                                    NULL);
 
             D_TESTS_MONGODB_CHECK(d_mongodb_result_domain(result) ==
                                   (unsigned)(D_MONGODB_DOMAIN_BSON +
@@ -1992,11 +2420,14 @@ void d_tests_mongodb_json(void)
     }
 
     // the message counts from the text given
-    D_TESTS_MONGODB_CHECK(d_mongodb_result_domain(
-                              d_mongodb_insert_one(db, NULL, "c",
-                                                   "  {\"a\": NaN}", NULL)) ==
-                          (unsigned)(D_MONGODB_DOMAIN_BSON +
-                                     BSON_ERROR_JSON));
+    D_TESTS_MONGODB_CHECK(
+        d_mongodb_result_domain(d_mongodb_insert_one(db,
+                                                     NULL,
+                                                     "c",
+                                                     "  {\"a\": NaN}",
+                                                     NULL)) ==
+        (unsigned)(D_MONGODB_DOMAIN_BSON +
+                   BSON_ERROR_JSON));
     D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(d_mongodb_error_message(db),
                                                    "at byte 8"));
 
@@ -2008,15 +2439,23 @@ void d_tests_mongodb_json(void)
 
         for (size_t level = 0u; level < levels; ++level)
         {
-            memcpy(deep + length, "{\"a\": ", 6u);
+            memcpy(deep + length,
+                   "{\"a\": ",
+                   6u);
             length += 6u;
         }
 
         deep[length] = '1';
-        memset(deep + length + 1u, '}', levels);
+        memset(deep + length + 1u,
+               '}',
+               levels);
         deep[length + 1u + levels] = '\0';
 
-        const int result = d_mongodb_insert_one(db, NULL, "c", deep, NULL);
+        const int result = d_mongodb_insert_one(db,
+                                                NULL,
+                                                "c",
+                                                deep,
+                                                NULL);
 
         D_TESTS_MONGODB_CHECK( (levels == 98u)
                                    ? (result == 0)
@@ -2025,18 +2464,29 @@ void d_tests_mongodb_json(void)
                                                  BSON_ERROR_JSON)) );
     }
 
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_count(db, "c", NULL) == 2);
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_count(db,
+                                                "c",
+                                                NULL) == 2);
 
     // an array is refused where a document is due, and the reverse
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_aggregate(db, NULL, "c",
-                                               "{\"$match\": {}}", NULL,
+                           d_mongodb_aggregate(db,
+                                               NULL,
+                                               "c",
+                                               "{\"$match\": {}}",
+                                               NULL,
                                                &rows),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_find(db, NULL, "c", "[]", NULL, &rows),
+                           d_mongodb_find(db,
+                                          NULL,
+                                          "c",
+                                          "[]",
+                                          NULL,
+                                          &rows),
                            D_DB_INVALID_ARGUMENT);
-    d_tests_mongodb_end(db, name);
+    d_tests_mongodb_end(db,
+                        name);
 
     return;
 }
@@ -2052,12 +2502,13 @@ d_tests_mongodb_query_rows
   - NULL arguments are refused
 */
 static
-void d_tests_mongodb_query_rows(void)
+void
+d_tests_mongodb_query_rows(void)
 {
     char                    name[64];
     struct dj_mongodb* const db   = d_tests_mongodb_begin("rows",
-                                                         name,
-                                                         sizeof(name));
+                                                          name,
+                                                          sizeof(name));
     struct dj_db_rows        rows;
     char                    many[16384];
     int                     used = 0;
@@ -2072,61 +2523,89 @@ void d_tests_mongodb_query_rows(void)
         return;
     }
 
-    used = snprintf(many, sizeof(many),
+    used = snprintf(many,
+                    sizeof(many),
                     "{\"insert\": \"c\", \"documents\": [");
 
     for (int i = 0; i < 250; ++i)
     {
-        used += snprintf(many + used, sizeof(many) - (size_t)used,
-                         "%s{\"_id\": %d}", (i) ? ", " : "", i);
+        used += snprintf(many + used,
+                         sizeof(many) - (size_t)used,
+                         "%s{\"_id\": %d}",
+                         (i) ? ", " : "",
+                         i);
     }
 
-    snprintf(many + used, sizeof(many) - (size_t)used, "]}");
-    D_TESTS_MONGODB_OK(db, d_mongodb_exec(db, NULL, many));
+    snprintf(many + used,
+             sizeof(many) - (size_t)used,
+             "]}");
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_exec(db,
+                                      NULL,
+                                      many));
 
     // every batch
-    D_TESTS_MONGODB_OK(db, d_mongodb_query_rows(
-                               db, NULL, &rows,
-                               "{\"find\": \"c\", \"batchSize\": 7, "
-                               "\"sort\": {\"_id\": 1}}"));
+    D_TESTS_MONGODB_OK(
+        db,
+        d_mongodb_query_rows(db,
+                             NULL,
+                             &rows,
+                             "{\"find\": \"c\", \"batchSize\": 7, "
+                             "\"sort\": {\"_id\": 1}}"));
     D_TESTS_MONGODB_CHECK(rows.row_count == 250u);
     D_TESTS_MONGODB_CHECK(rows.column_count == 1u);
-    D_TESTS_MONGODB_CHECK(strcmp(rows.columns[0].name, "document") == 0);
+    D_TESTS_MONGODB_CHECK(strcmp(rows.columns[0].name,
+                                 "document") == 0);
     D_TESTS_MONGODB_CHECK(rows.columns[0].type == D_DB_TYPE_JSON);
-    D_TESTS_MONGODB_CHECK(strcmp(rows.columns[0].type_name, "document") ==
+    D_TESTS_MONGODB_CHECK(strcmp(rows.columns[0].type_name,
+                                 "document") ==
                           0);
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(
-                              d_tests_mongodb_row(&rows, 249u),
-                              "\"249\""));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(d_tests_mongodb_row(&rows,
+                                                                       249u),
+                                                   "\"249\""));
     d_db_rows_free(&rows);
 
     // a reply without a cursor
-    D_TESTS_MONGODB_OK(db, d_mongodb_query_rowsf(db, NULL, &rows,
-                                                 "{\"count\": %Q}", "c"));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_query_rowsf(db,
+                                             NULL,
+                                             &rows,
+                                             "{\"count\": %Q}",
+                                             "c"));
     D_TESTS_MONGODB_CHECK(rows.row_count == 1u);
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(
-                              d_tests_mongodb_row(&rows, 0u),
-                              "\"250\""));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(d_tests_mongodb_row(&rows,
+                                                                       0u),
+                                                   "\"250\""));
     d_db_rows_free(&rows);
 
     // the server's refusal, and the arguments
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_query_rows(db, NULL, &rows,
+                           d_mongodb_query_rows(db,
+                                                NULL,
+                                                &rows,
                                                 "{\"find\": \"c\", "
                                                 "\"filter\": {\"$frob\": 1}}"),
                            D_MONGODB_ERROR_BAD_VALUE);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_query_rows(db, NULL, NULL,
+                           d_mongodb_query_rows(db,
+                                                NULL,
+                                                NULL,
                                                 "{\"find\": \"c\"}"),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_query_rows(NULL, NULL, &rows,
+                           d_mongodb_query_rows(NULL,
+                                                NULL,
+                                                &rows,
                                                 "{\"find\": \"c\"}"),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_query_rowsf(db, NULL, &rows, NULL),
+                           d_mongodb_query_rowsf(db,
+                                                 NULL,
+                                                 &rows,
+                                                 NULL),
                            D_DB_INVALID_ARGUMENT);
-    d_tests_mongodb_end(db, name);
+    d_tests_mongodb_end(db,
+                        name);
 
     return;
 }
@@ -2151,17 +2630,19 @@ d_tests_mongodb_insert
     handle's count is 0 too
 */
 static
-void d_tests_mongodb_insert(void)
+void
+d_tests_mongodb_insert(void)
 {
     char                    name[64];
     struct dj_mongodb* const db       = d_tests_mongodb_begin("insert",
-                                                             name,
-                                                             sizeof(name));
+                                                              name,
+                                                              sizeof(name));
     char*                   id       = NULL;
     int64_t                 inserted = -1;
     struct dj_db_rows        rows;
 
-    d_tests_mongodb_start("insert", "insert");
+    d_tests_mongodb_start("insert",
+                          "insert");
 
     if (!db)
     {
@@ -2171,92 +2652,165 @@ void d_tests_mongodb_insert(void)
     }
 
     // one, its _id the layer's and first
-    D_TESTS_MONGODB_OK(db, d_mongodb_insert_one(db, NULL, "c",
-                                                "{\"a\": 1}", &id));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(id, "{ \"$oid\" : \""));
-    D_TESTS_MONGODB_OK(db, d_mongodb_find(db, NULL, "c", NULL, NULL, &rows));
-    D_TESTS_MONGODB_CHECK(strncmp(d_tests_mongodb_row(&rows, 0u),
-                                  "{ \"_id\" : { \"$oid\"", 18u) == 0);
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_insert_one(db,
+                                            NULL,
+                                            "c",
+                                            "{\"a\": 1}",
+                                            &id));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(id,
+                                                   "{ \"$oid\" : \""));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_find(db,
+                                      NULL,
+                                      "c",
+                                      NULL,
+                                      NULL,
+                                      &rows));
+    D_TESTS_MONGODB_CHECK(strncmp(d_tests_mongodb_row(&rows,
+                                                      0u),
+                                  "{ \"_id\" : { \"$oid\"",
+                                  18u) == 0);
     D_TESTS_MONGODB_CHECK( (id) &&
-                           (strstr(d_tests_mongodb_row(&rows, 0u), id)) );
+                           (strstr(d_tests_mongodb_row(&rows,
+                                                       0u),
+                                   id)) );
     d_db_rows_free(&rows);
     d_db_free(id);
     id = NULL;
 
     // one with its own _id
-    D_TESTS_MONGODB_OK(db, d_mongodb_insert_one(db, NULL, "c",
-                                                "{\"_id\": \"x\"}", &id));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_insert_one(db,
+                                            NULL,
+                                            "c",
+                                            "{\"_id\": \"x\"}",
+                                            &id));
     D_TESTS_MONGODB_CHECK( (id) &&
-                           (strcmp(id, "\"x\"") == 0) );
+                           (strcmp(id,
+                                   "\"x\"") == 0) );
     d_db_free(id);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_insert_one(db, NULL, "c",
-                                                "{\"_id\": \"x\"}", NULL),
+                           d_mongodb_insert_one(db,
+                                                NULL,
+                                                "c",
+                                                "{\"_id\": \"x\"}",
+                                                NULL),
                            D_MONGODB_ERROR_DUPLICATE_KEY);
 
     // many, ordered and not
-    D_TESTS_MONGODB_OK(db, d_mongodb_insert_many(db, NULL, "m",
-                                                 "[{\"_id\": 1}, {\"_id\": 2}, "
-                                                 "{}]", 0u, &inserted));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_insert_many(db,
+                                             NULL,
+                                             "m",
+                                             "[{\"_id\": 1}, {\"_id\": 2}, "
+                                             "{}]",
+                                             0u,
+                                             &inserted));
     D_TESTS_MONGODB_CHECK(inserted == 3);
     D_TESTS_MONGODB_CHECK(d_mongodb_changes(db) == 3);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_insert_many(db, NULL, "m",
+                           d_mongodb_insert_many(db,
+                                                 NULL,
+                                                 "m",
                                                  "[{\"_id\": 3}, {\"_id\": 1}, "
                                                  "{\"_id\": 4}]",
-                                                 0u, &inserted),
+                                                 0u,
+                                                 &inserted),
                            D_MONGODB_ERROR_DUPLICATE_KEY);
     D_TESTS_MONGODB_CHECK(inserted == 1);
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_count(db, "m", "{\"_id\": 4}") ==
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_count(db,
+                                                "m",
+                                                "{\"_id\": 4}") ==
                           0);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_insert_many(db, NULL, "m",
+                           d_mongodb_insert_many(db,
+                                                 NULL,
+                                                 "m",
                                                  "[{\"_id\": 5}, {\"_id\": 1}, "
                                                  "{\"_id\": 6}]",
                                                  D_MONGODB_UNORDERED,
                                                  &inserted),
                            D_MONGODB_ERROR_DUPLICATE_KEY);
     D_TESTS_MONGODB_CHECK(inserted == 2);
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_count(db, "m", "{\"_id\": 6}") ==
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_count(db,
+                                                "m",
+                                                "{\"_id\": 6}") ==
                           1);
 
     // refusals
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_insert_many(db, NULL, "m",
-                                                 "[{\"_id\": 7}, 8]", 0u,
+                           d_mongodb_insert_many(db,
+                                                 NULL,
+                                                 "m",
+                                                 "[{\"_id\": 7}, 8]",
+                                                 0u,
                                                  NULL),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_insert_many(db, NULL, "m", "[]", 0u,
+                           d_mongodb_insert_many(db,
+                                                 NULL,
+                                                 "m",
+                                                 "[]",
+                                                 0u,
                                                  &inserted),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_CHECK(inserted == 0);
     inserted = -1;
-    D_TESTS_MONGODB_CHECK(d_mongodb_insert_many(NULL, NULL, "m", "[{}]", 0u,
+    D_TESTS_MONGODB_CHECK(d_mongodb_insert_many(NULL,
+                                                NULL,
+                                                "m",
+                                                "[{}]",
+                                                0u,
                                                 &inserted) ==
                           D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_CHECK(inserted == 0);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_insert_many(db, NULL, "m",
-                                                 "{\"_id\": 7}", 0u, NULL),
+                           d_mongodb_insert_many(db,
+                                                 NULL,
+                                                 "m",
+                                                 "{\"_id\": 7}",
+                                                 0u,
+                                                 NULL),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_insert_many(db, NULL, "m", "[{}]",
-                                                 0x8000u, NULL),
+                           d_mongodb_insert_many(db,
+                                                 NULL,
+                                                 "m",
+                                                 "[{}]",
+                                                 0x8000u,
+                                                 NULL),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_insert_one(NULL, NULL, "c", "{}", NULL),
+                           d_mongodb_insert_one(NULL,
+                                                NULL,
+                                                "c",
+                                                "{}",
+                                                NULL),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_insert_one(db, NULL, NULL, "{}", NULL),
+                           d_mongodb_insert_one(db,
+                                                NULL,
+                                                NULL,
+                                                "{}",
+                                                NULL),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_insert_one(db, NULL, "", "{}", NULL),
+                           d_mongodb_insert_one(db,
+                                                NULL,
+                                                "",
+                                                "{}",
+                                                NULL),
                            D_MONGODB_ERROR_INVALID_NAMESPACE);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_insert_one(db, NULL, "c", NULL, NULL),
+                           d_mongodb_insert_one(db,
+                                                NULL,
+                                                "c",
+                                                NULL,
+                                                NULL),
                            D_DB_INVALID_ARGUMENT);
-    d_tests_mongodb_end(db, name);
+    d_tests_mongodb_end(db,
+                        name);
 
     return;
 }
@@ -2273,15 +2827,17 @@ d_tests_mongodb_find
   - the server's refusal of an operator; NULL arguments
 */
 static
-void d_tests_mongodb_find(void)
+void
+d_tests_mongodb_find(void)
 {
     char                    name[64];
     struct dj_mongodb* const db   = d_tests_mongodb_begin("find",
-                                                         name,
-                                                         sizeof(name));
+                                                          name,
+                                                          sizeof(name));
     struct dj_db_rows        rows;
 
-    d_tests_mongodb_start("find", "find");
+    d_tests_mongodb_start("find",
+                          "find");
 
     if (!db)
     {
@@ -2290,68 +2846,122 @@ void d_tests_mongodb_find(void)
         return;
     }
 
-    D_TESTS_MONGODB_OK(db, d_mongodb_insert_many(
-                               db, NULL, "c",
-                               "[{\"_id\": 1, \"g\": \"a\"}, {\"_id\": 2, "
-                               "\"g\": \"b\"}, {\"_id\": 3, \"g\": \"a\"}, "
-                               "{\"_id\": 4, \"g\": \"b\"}]",
-                               0u, NULL));
+    D_TESTS_MONGODB_OK(
+        db,
+        d_mongodb_insert_many(db,
+                              NULL,
+                              "c",
+                              "[{\"_id\": 1, \"g\": \"a\"}, {\"_id\": 2, "
+                              "\"g\": \"b\"}, {\"_id\": 3, \"g\": \"a\"}, "
+                              "{\"_id\": 4, \"g\": \"b\"}]",
+                              0u,
+                              NULL));
 
     // a filter and options
-    D_TESTS_MONGODB_OK(db, d_mongodb_find(db, NULL, "c", "{\"g\": \"a\"}",
-                                          "{\"sort\": {\"_id\": -1}, "
-                                          "\"projection\": {\"g\": 0}}",
-                                          &rows));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_find(db,
+                                      NULL,
+                                      "c",
+                                      "{\"g\": \"a\"}",
+                                      "{\"sort\": {\"_id\": -1}, "
+                                      "\"projection\": {\"g\": 0}}",
+                                      &rows));
     D_TESTS_MONGODB_CHECK(rows.row_count == 2u);
-    D_TESTS_MONGODB_CHECK(strcmp(d_tests_mongodb_row(&rows, 0u),
+    D_TESTS_MONGODB_CHECK(strcmp(d_tests_mongodb_row(&rows,
+                                                     0u),
                                  "{ \"_id\" : { \"$numberInt\" : \"3\" } }") ==
                           0);
     d_db_rows_free(&rows);
-    D_TESTS_MONGODB_OK(db, d_mongodb_find(db, NULL, "c", "{}",
-                                          "{\"skip\": 1, \"limit\": 2, "
-                                          "\"sort\": {\"_id\": 1}}", &rows));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_find(db,
+                                      NULL,
+                                      "c",
+                                      "{}",
+                                      "{\"skip\": 1, \"limit\": 2, "
+                                      "\"sort\": {\"_id\": 1}}",
+                                      &rows));
     D_TESTS_MONGODB_CHECK(rows.row_count == 2u);
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(
-                              d_tests_mongodb_row(&rows, 0u), "\"2\""));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(d_tests_mongodb_row(&rows,
+                                                                       0u),
+                                                   "\"2\""));
     d_db_rows_free(&rows);
-    D_TESTS_MONGODB_OK(db, d_mongodb_find(db, NULL, "c", NULL, NULL, &rows));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_find(db,
+                                      NULL,
+                                      "c",
+                                      NULL,
+                                      NULL,
+                                      &rows));
     D_TESTS_MONGODB_CHECK(rows.row_count == 4u);
     d_db_rows_free(&rows);
-    D_TESTS_MONGODB_OK(db, d_mongodb_find(db, NULL, "none", NULL, NULL,
-                                          &rows));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_find(db,
+                                      NULL,
+                                      "none",
+                                      NULL,
+                                      NULL,
+                                      &rows));
     D_TESTS_MONGODB_CHECK(rows.row_count == 0u);
     d_db_rows_free(&rows);
 
     // the first
-    D_TESTS_MONGODB_OK(db, d_mongodb_find_one(db, NULL, "c",
-                                              "{\"g\": \"b\"}",
-                                              "{\"sort\": {\"_id\": -1}, "
-                                              "\"limit\": 3}", &rows));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_find_one(db,
+                                          NULL,
+                                          "c",
+                                          "{\"g\": \"b\"}",
+                                          "{\"sort\": {\"_id\": -1}, "
+                                          "\"limit\": 3}",
+                                          &rows));
     D_TESTS_MONGODB_CHECK(rows.row_count == 1u);
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(
-                              d_tests_mongodb_row(&rows, 0u), "\"4\""));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(d_tests_mongodb_row(&rows,
+                                                                       0u),
+                                                   "\"4\""));
     d_db_rows_free(&rows);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_find_one(db, NULL, "c",
-                                              "{\"g\": \"z\"}", NULL, &rows),
+                           d_mongodb_find_one(db,
+                                              NULL,
+                                              "c",
+                                              "{\"g\": \"z\"}",
+                                              NULL,
+                                              &rows),
                            D_DB_NOT_FOUND);
 
     // refusals
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_find(db, NULL, "c", "{\"$frob\": 1}",
-                                          NULL, &rows),
+                           d_mongodb_find(db,
+                                          NULL,
+                                          "c",
+                                          "{\"$frob\": 1}",
+                                          NULL,
+                                          &rows),
                            D_MONGODB_ERROR_BAD_VALUE);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_find(db, NULL, "c", NULL, NULL, NULL),
+                           d_mongodb_find(db,
+                                          NULL,
+                                          "c",
+                                          NULL,
+                                          NULL,
+                                          NULL),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_find_one(db, NULL, "c", NULL, NULL,
+                           d_mongodb_find_one(db,
+                                              NULL,
+                                              "c",
+                                              NULL,
+                                              NULL,
                                               NULL),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_find(NULL, NULL, "c", NULL, NULL, &rows),
+                           d_mongodb_find(NULL,
+                                          NULL,
+                                          "c",
+                                          NULL,
+                                          NULL,
+                                          &rows),
                            D_DB_INVALID_ARGUMENT);
-    d_tests_mongodb_end(db, name);
+    d_tests_mongodb_end(db,
+                        name);
 
     return;
 }
@@ -2362,15 +2972,16 @@ d_tests_mongodb_cell
 for a NULL.
 */
 static
-const char* d_tests_mongodb_cell(
+const char*
+d_tests_mongodb_cell(
     const struct dj_db_rows* _rows,
     size_t                   _row,
     size_t                   _column
 )
 {
     const struct dj_db_value* const value = d_db_rows_value(_rows,
-                                                           _row,
-                                                           _column);
+                                                            _row,
+                                                            _column);
 
     // NULL, text, or nothing to read
     if ( (value) &&
@@ -2398,17 +3009,19 @@ d_tests_mongodb_find_keyed
   - the server's refusal; NULL arguments
 */
 static
-void d_tests_mongodb_find_keyed(void)
+void
+d_tests_mongodb_find_keyed(void)
 {
     char                    name[64];
     struct dj_mongodb* const db   = d_tests_mongodb_begin("keyed",
-                                                         name,
-                                                         sizeof(name));
+                                                          name,
+                                                          sizeof(name));
     struct dj_db_rows        rows;
     struct dj_db_rows        again;
     char*                   id   = NULL;
 
-    d_tests_mongodb_start("find_keyed", "find_keyed");
+    d_tests_mongodb_start("find_keyed",
+                          "find_keyed");
 
     if (!db)
     {
@@ -2417,41 +3030,59 @@ void d_tests_mongodb_find_keyed(void)
         return;
     }
 
-    D_TESTS_MONGODB_OK(db, d_mongodb_set_document_format(
-                               db,
-                               D_MONGODB_JSON_RELAXED));
-    D_TESTS_MONGODB_OK(db, d_mongodb_insert_one(
-                               db, NULL, "c",
-                               "{\"n\": {\"$numberLong\": \"7\"}, "
-                               "\"k\": 1}",
-                               &id));
-    D_TESTS_MONGODB_OK(db, d_mongodb_insert_many(
-                               db, NULL, "c",
-                               "[{\"_id\": \"s\", \"k\": 2}, "
-                               "{\"_id\": {\"a\": 1}, \"k\": 3}]",
-                               0u, NULL));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_set_document_format(db,
+                                                     D_MONGODB_JSON_RELAXED));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_insert_one(db,
+                                            NULL,
+                                            "c",
+                                            "{\"n\": {\"$numberLong\": \"7\"}, "
+                                            "\"k\": 1}",
+                                            &id));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_insert_many(db,
+                                             NULL,
+                                             "c",
+                                             "[{\"_id\": \"s\", \"k\": 2}, "
+                                             "{\"_id\": {\"a\": 1}, \"k\": 3}]",
+                                             0u,
+                                             NULL));
 
     // every document, sorted, and the columns
-    D_TESTS_MONGODB_OK(db, d_mongodb_find_keyed(db, NULL, "c", NULL,
-                                                "{\"sort\": {\"k\": 1}}",
-                                                &rows));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_find_keyed(db,
+                                            NULL,
+                                            "c",
+                                            NULL,
+                                            "{\"sort\": {\"k\": 1}}",
+                                            &rows));
     D_TESTS_MONGODB_CHECK( (rows.row_count == 3u) &&
                            (rows.column_count == 2u) );
-    D_TESTS_MONGODB_CHECK( (rows.columns)                                   &&
-                           (strcmp(rows.columns[0].name, "_id") == 0)       &&
-                           (rows.columns[0].type == D_DB_TYPE_JSON)         &&
-                           (strcmp(rows.columns[1].name, "document") == 0)  &&
+    D_TESTS_MONGODB_CHECK( (rows.columns)                            &&
+                           (strcmp(rows.columns[0].name,
+                                   "_id") == 0)                      &&
+                           (rows.columns[0].type == D_DB_TYPE_JSON)  &&
+                           (strcmp(rows.columns[1].name,
+                                   "document") == 0)                 &&
                            (rows.columns[1].type == D_DB_TYPE_JSON) );
     D_TESTS_MONGODB_CHECK( (id) &&
-                           (d_tests_mongodb_contains(
-                                d_tests_mongodb_cell(&rows, 0u, 0u),
-                                id)) );
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(
-                              d_tests_mongodb_cell(&rows, 0u, 1u),
-                              "{ \"$numberLong\" : \"7\" }"));
-    D_TESTS_MONGODB_CHECK(strcmp(d_tests_mongodb_cell(&rows, 1u, 0u),
+                           (d_tests_mongodb_contains(d_tests_mongodb_cell(&rows,
+                                                                          0u,
+                                                                          0u),
+                                                     id)) );
+    D_TESTS_MONGODB_CHECK(
+        d_tests_mongodb_contains(d_tests_mongodb_cell(&rows,
+                                                      0u,
+                                                      1u),
+                                 "{ \"$numberLong\" : \"7\" }"));
+    D_TESTS_MONGODB_CHECK(strcmp(d_tests_mongodb_cell(&rows,
+                                                      1u,
+                                                      0u),
                                  "{ \"_id\" : \"s\" }") == 0);
-    D_TESTS_MONGODB_CHECK(strcmp(d_tests_mongodb_cell(&rows, 2u, 0u),
+    D_TESTS_MONGODB_CHECK(strcmp(d_tests_mongodb_cell(&rows,
+                                                      2u,
+                                                      0u),
                                  "{ \"_id\" : { \"a\" : "
                                  "{ \"$numberInt\" : \"1\" } } }") == 0);
 
@@ -2461,28 +3092,50 @@ void d_tests_mongodb_find_keyed(void)
     {
         int64_t counted = 0;
 
-        D_TESTS_MONGODB_OK(db, d_mongodb_count_documents(
-                                   db, NULL, "c",
-                                   d_tests_mongodb_cell(&rows, r, 0u),
-                                   NULL, &counted));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_count_documents(db,
+                                                     NULL,
+                                                     "c",
+                                                     d_tests_mongodb_cell(&rows,
+                                                                          r,
+                                                                          0u),
+                                                     NULL,
+                                                     &counted));
         D_TESTS_MONGODB_CHECK(counted == 1);
-        D_TESTS_MONGODB_OK(db, d_mongodb_replace_one(
-                                   db, NULL, "c",
-                                   d_tests_mongodb_cell(&rows, r, 0u),
-                                   d_tests_mongodb_cell(&rows, r, 1u),
-                                   NULL, NULL));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_replace_one(db,
+                                                 NULL,
+                                                 "c",
+                                                 d_tests_mongodb_cell(&rows,
+                                                                      r,
+                                                                      0u),
+                                                 d_tests_mongodb_cell(&rows,
+                                                                      r,
+                                                                      1u),
+                                                 NULL,
+                                                 NULL));
     }
 
-    D_TESTS_MONGODB_OK(db, d_mongodb_find_keyed(db, NULL, "c", NULL,
-                                                "{\"sort\": {\"k\": 1}}",
-                                                &again));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_find_keyed(db,
+                                            NULL,
+                                            "c",
+                                            NULL,
+                                            "{\"sort\": {\"k\": 1}}",
+                                            &again));
     D_TESTS_MONGODB_CHECK(again.row_count == rows.row_count);
 
-    for (size_t r = 0u; ( (r < rows.row_count) &&
-                          (r < again.row_count) ); ++r)
+    for (size_t r = 0u;
+         ( (r < rows.row_count) &&
+           (r < again.row_count) );
+         ++r)
     {
-        D_TESTS_MONGODB_CHECK(strcmp(d_tests_mongodb_cell(&rows, r, 1u),
-                                     d_tests_mongodb_cell(&again, r, 1u)) ==
+        D_TESTS_MONGODB_CHECK(strcmp(d_tests_mongodb_cell(&rows,
+                                                          r,
+                                                          1u),
+                                     d_tests_mongodb_cell(&again,
+                                                          r,
+                                                          1u)) ==
                               0);
     }
 
@@ -2490,54 +3143,88 @@ void d_tests_mongodb_find_keyed(void)
     d_db_rows_free(&rows);
 
     // a filter, and a projection that leaves the _id out
-    D_TESTS_MONGODB_OK(db, d_mongodb_find_keyed(db, NULL, "c",
-                                                "{\"k\": {\"$gte\": 2}}",
-                                                "{\"projection\": "
-                                                "{\"_id\": 0}}",
-                                                &rows));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_find_keyed(db,
+                                            NULL,
+                                            "c",
+                                            "{\"k\": {\"$gte\": 2}}",
+                                            "{\"projection\": "
+                                            "{\"_id\": 0}}",
+                                            &rows));
     D_TESTS_MONGODB_CHECK(rows.row_count == 2u);
-    D_TESTS_MONGODB_CHECK( (rows.row_count == 2u)                         &&
-                           (d_tests_mongodb_cell(&rows, 0u, 0u) == NULL)  &&
-                           (d_tests_mongodb_cell(&rows, 1u, 0u) == NULL) );
+    D_TESTS_MONGODB_CHECK( (rows.row_count == 2u)              &&
+                           (d_tests_mongodb_cell(&rows,
+                                                 0u,
+                                                 0u) == NULL)  &&
+                           (d_tests_mongodb_cell(&rows,
+                                                 1u,
+                                                 0u) == NULL) );
     d_db_rows_free(&rows);
-    D_TESTS_MONGODB_OK(db, d_mongodb_find_keyed(db, NULL, "none", NULL, NULL,
-                                                &rows));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_find_keyed(db,
+                                            NULL,
+                                            "none",
+                                            NULL,
+                                            NULL,
+                                            &rows));
     D_TESTS_MONGODB_CHECK( (rows.row_count == 0u) &&
                            (rows.column_count == 2u) );
     d_db_rows_free(&rows);
 
     // a transaction's own writes
-    if (d_mongodb_supports(db, D_MONGODB_FEATURE_TRANSACTIONS))
+    if (d_mongodb_supports(db,
+                           D_MONGODB_FEATURE_TRANSACTIONS))
     {
-        D_TESTS_MONGODB_OK(db, d_mongodb_begin_transaction(db));
-        D_TESTS_MONGODB_OK(db, d_mongodb_insert_one(db, NULL, "c",
-                                                    "{\"_id\": 9, "
-                                                    "\"k\": 9}",
-                                                    NULL));
-        D_TESTS_MONGODB_OK(db, d_mongodb_find_keyed(db, NULL, "c",
-                                                    "{\"k\": 9}", NULL,
-                                                    &rows));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_begin_transaction(db));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_insert_one(db,
+                                                NULL,
+                                                "c",
+                                                "{\"_id\": 9, "
+                                                "\"k\": 9}",
+                                                NULL));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_find_keyed(db,
+                                                NULL,
+                                                "c",
+                                                "{\"k\": 9}",
+                                                NULL,
+                                                &rows));
         D_TESTS_MONGODB_CHECK(rows.row_count == 1u);
         d_db_rows_free(&rows);
-        D_TESTS_MONGODB_OK(db, d_mongodb_rollback(db));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_rollback(db));
     }
 
     // refusals
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_find_keyed(db, NULL, "c",
-                                                "{\"$frob\": 1}", NULL,
+                           d_mongodb_find_keyed(db,
+                                                NULL,
+                                                "c",
+                                                "{\"$frob\": 1}",
+                                                NULL,
                                                 &rows),
                            D_MONGODB_ERROR_BAD_VALUE);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_find_keyed(db, NULL, "c", NULL, NULL,
+                           d_mongodb_find_keyed(db,
+                                                NULL,
+                                                "c",
+                                                NULL,
+                                                NULL,
                                                 NULL),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_find_keyed(NULL, NULL, "c", NULL, NULL,
+                           d_mongodb_find_keyed(NULL,
+                                                NULL,
+                                                "c",
+                                                NULL,
+                                                NULL,
                                                 &rows),
                            D_DB_INVALID_ARGUMENT);
     d_db_free(id);
-    d_tests_mongodb_end(db, name);
+    d_tests_mongodb_end(db,
+                        name);
 
     return;
 }
@@ -2555,16 +3242,18 @@ d_tests_mongodb_update
     driver's code; NULL and the wrong shapes are refused
 */
 static
-void d_tests_mongodb_update(void)
+void
+d_tests_mongodb_update(void)
 {
     char                          name[64];
     struct dj_mongodb* const       db     = d_tests_mongodb_begin("update",
-                                                                 name,
-                                                                 sizeof(name));
+                                                                  name,
+                                                                  sizeof(name));
     struct dj_mongodb_write_counts counts = { 0, 0, 0, 0, 0 };
     struct dj_db_rows              rows;
 
-    d_tests_mongodb_start("update", "update");
+    d_tests_mongodb_start("update",
+                          "update");
 
     if (!db)
     {
@@ -2573,97 +3262,161 @@ void d_tests_mongodb_update(void)
         return;
     }
 
-    D_TESTS_MONGODB_OK(db, d_mongodb_insert_many(
-                               db, NULL, "c",
-                               "[{\"_id\": 1, \"n\": 1, \"a\": [1, 5]}, "
-                               "{\"_id\": 2, \"n\": 1}, {\"_id\": 3, "
-                               "\"n\": 2}]",
-                               0u, NULL));
+    D_TESTS_MONGODB_OK(
+        db,
+        d_mongodb_insert_many(db,
+                              NULL,
+                              "c",
+                              "[{\"_id\": 1, \"n\": 1, \"a\": [1, 5]}, "
+                              "{\"_id\": 2, \"n\": 1}, {\"_id\": 3, "
+                              "\"n\": 2}]",
+                              0u,
+                              NULL));
 
     // one, many, the counts
-    D_TESTS_MONGODB_OK(db, d_mongodb_update_one(db, NULL, "c",
-                                                "{\"n\": 1}",
-                                                "{\"$inc\": {\"n\": 10}}",
-                                                NULL, &counts));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_update_one(db,
+                                            NULL,
+                                            "c",
+                                            "{\"n\": 1}",
+                                            "{\"$inc\": {\"n\": 10}}",
+                                            NULL,
+                                            &counts));
     D_TESTS_MONGODB_CHECK( (counts.matched == 1)   &&
                            (counts.modified == 1)  &&
                            (counts.upserted == 0) );
-    D_TESTS_MONGODB_OK(db, d_mongodb_update_many(db, NULL, "c", NULL,
-                                                 "{\"$set\": {\"n\": 2}}",
-                                                 NULL, &counts));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_update_many(db,
+                                             NULL,
+                                             "c",
+                                             NULL,
+                                             "{\"$set\": {\"n\": 2}}",
+                                             NULL,
+                                             &counts));
     D_TESTS_MONGODB_CHECK( (counts.matched == 3) &&
                            (counts.modified == 2) );
     D_TESTS_MONGODB_CHECK(d_mongodb_changes(db) == 2);
 
     // a pipeline
-    D_TESTS_MONGODB_OK(db, d_mongodb_update_many(db, NULL, "c", NULL,
-                                                 "[{\"$set\": {\"m\": "
-                                                 "{\"$add\": [\"$n\", "
-                                                 "\"$_id\"]}}}]",
-                                                 NULL, &counts));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_update_many(db,
+                                             NULL,
+                                             "c",
+                                             NULL,
+                                             "[{\"$set\": {\"m\": "
+                                             "{\"$add\": [\"$n\", "
+                                             "\"$_id\"]}}}]",
+                                             NULL,
+                                             &counts));
     D_TESTS_MONGODB_CHECK(counts.modified == 3);
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_count(db, "c", "{\"m\": 5}") == 1);
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_count(db,
+                                                "c",
+                                                "{\"m\": 5}") == 1);
 
     // arrayFilters
-    D_TESTS_MONGODB_OK(db, d_mongodb_update_one(db, NULL, "c",
-                                                "{\"_id\": 1}",
-                                                "{\"$set\": {\"a.$[e]\": 0}}",
-                                                "{\"arrayFilters\": "
-                                                "[{\"e\": {\"$gt\": 2}}]}",
-                                                &counts));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_count(db, "c", "{\"a\": [1, 0]}") ==
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_update_one(db,
+                                            NULL,
+                                            "c",
+                                            "{\"_id\": 1}",
+                                            "{\"$set\": {\"a.$[e]\": 0}}",
+                                            "{\"arrayFilters\": "
+                                            "[{\"e\": {\"$gt\": 2}}]}",
+                                            &counts));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_count(db,
+                                                "c",
+                                                "{\"a\": [1, 0]}") ==
                           1);
 
     // an upsert, and a replacement
-    D_TESTS_MONGODB_OK(db, d_mongodb_replace_one(db, NULL, "c",
-                                                 "{\"_id\": 9}",
-                                                 "{\"r\": true}",
-                                                 "{\"upsert\": true}",
-                                                 &counts));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_replace_one(db,
+                                             NULL,
+                                             "c",
+                                             "{\"_id\": 9}",
+                                             "{\"r\": true}",
+                                             "{\"upsert\": true}",
+                                             &counts));
     D_TESTS_MONGODB_CHECK( (counts.upserted == 1) &&
                            (counts.matched == 0) );
-    D_TESTS_MONGODB_OK(db, d_mongodb_replace_one(db, NULL, "c",
-                                                 "{\"_id\": 9}",
-                                                 "{\"r\": false}", NULL,
-                                                 &counts));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_replace_one(db,
+                                             NULL,
+                                             "c",
+                                             "{\"_id\": 9}",
+                                             "{\"r\": false}",
+                                             NULL,
+                                             &counts));
     D_TESTS_MONGODB_CHECK( (counts.matched == 1) &&
                            (counts.modified == 1) );
-    D_TESTS_MONGODB_OK(db, d_mongodb_find_one(db, NULL, "c",
-                                              "{\"_id\": 9}", NULL, &rows));
-    D_TESTS_MONGODB_CHECK(strcmp(d_tests_mongodb_row(&rows, 0u),
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_find_one(db,
+                                          NULL,
+                                          "c",
+                                          "{\"_id\": 9}",
+                                          NULL,
+                                          &rows));
+    D_TESTS_MONGODB_CHECK(strcmp(d_tests_mongodb_row(&rows,
+                                                     0u),
                                  "{ \"_id\" : { \"$numberInt\" : \"9\" }, "
                                  "\"r\" : false }") == 0);
     d_db_rows_free(&rows);
 
     // refusals
-    D_TESTS_MONGODB_CHECK(d_mongodb_result_is_client(
-                              d_mongodb_update_one(db, NULL, "c", NULL,
-                                                   "{\"n\": 1}", NULL,
-                                                   NULL)));
-    D_TESTS_MONGODB_CHECK(d_mongodb_result_is_client(
-                              d_mongodb_replace_one(db, NULL, "c", NULL,
-                                                    "{\"$set\": {}}", NULL,
-                                                    NULL)));
+    D_TESTS_MONGODB_CHECK(
+        d_mongodb_result_is_client(d_mongodb_update_one(db,
+                                                        NULL,
+                                                        "c",
+                                                        NULL,
+                                                        "{\"n\": 1}",
+                                                        NULL,
+                                                        NULL)));
+    D_TESTS_MONGODB_CHECK(
+        d_mongodb_result_is_client(d_mongodb_replace_one(db,
+                                                         NULL,
+                                                         "c",
+                                                         NULL,
+                                                         "{\"$set\": {}}",
+                                                         NULL,
+                                                         NULL)));
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_replace_one(db, NULL, "c", NULL,
-                                                 "[{\"$set\": {}}]", NULL,
+                           d_mongodb_replace_one(db,
+                                                 NULL,
+                                                 "c",
+                                                 NULL,
+                                                 "[{\"$set\": {}}]",
+                                                 NULL,
                                                  NULL),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_update_one(db, NULL, "c", NULL, NULL,
-                                                NULL, NULL),
-                           D_DB_INVALID_ARGUMENT);
-    D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_update_one(db, NULL, "c", "[]",
-                                                "{\"$set\": {}}", NULL,
+                           d_mongodb_update_one(db,
+                                                NULL,
+                                                "c",
+                                                NULL,
+                                                NULL,
+                                                NULL,
                                                 NULL),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_update_many(NULL, NULL, "c", NULL,
-                                                 "{\"$set\": {}}", NULL,
+                           d_mongodb_update_one(db,
+                                                NULL,
+                                                "c",
+                                                "[]",
+                                                "{\"$set\": {}}",
+                                                NULL,
+                                                NULL),
+                           D_DB_INVALID_ARGUMENT);
+    D_TESTS_MONGODB_RESULT(db,
+                           d_mongodb_update_many(NULL,
+                                                 NULL,
+                                                 "c",
+                                                 NULL,
+                                                 "{\"$set\": {}}",
+                                                 NULL,
                                                  NULL),
                            D_DB_INVALID_ARGUMENT);
-    d_tests_mongodb_end(db, name);
+    d_tests_mongodb_end(db,
+                        name);
 
     return;
 }
@@ -2683,12 +3436,13 @@ _estimated_document_count and _distinct.
   - NULL arguments
 */
 static
-void d_tests_mongodb_delete_count(void)
+void
+d_tests_mongodb_delete_count(void)
 {
     char                    name[64];
     struct dj_mongodb* const db    = d_tests_mongodb_begin("delete",
-                                                          name,
-                                                          sizeof(name));
+                                                           name,
+                                                           sizeof(name));
     int64_t                 count = -1;
     struct dj_db_rows        rows;
 
@@ -2702,100 +3456,182 @@ void d_tests_mongodb_delete_count(void)
         return;
     }
 
-    D_TESTS_MONGODB_OK(db, d_mongodb_insert_many(
-                               db, NULL, "c",
-                               "[{\"g\": 1, \"s\": {\"t\": \"x\"}}, "
-                               "{\"g\": 1, \"s\": {\"t\": \"y\"}}, "
-                               "{\"g\": 2, \"s\": {\"t\": \"x\"}}, "
-                               "{\"g\": 3}, {\"g\": 3}]",
-                               0u, NULL));
+    D_TESTS_MONGODB_OK(
+        db,
+        d_mongodb_insert_many(db,
+                              NULL,
+                              "c",
+                              "[{\"g\": 1, \"s\": {\"t\": \"x\"}}, "
+                              "{\"g\": 1, \"s\": {\"t\": \"y\"}}, "
+                              "{\"g\": 2, \"s\": {\"t\": \"x\"}}, "
+                              "{\"g\": 3}, {\"g\": 3}]",
+                              0u,
+                              NULL));
 
     // counts
-    D_TESTS_MONGODB_OK(db, d_mongodb_count_documents(db, NULL, "c",
-                                                     "{\"g\": 1}", NULL,
-                                                     &count));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_count_documents(db,
+                                                 NULL,
+                                                 "c",
+                                                 "{\"g\": 1}",
+                                                 NULL,
+                                                 &count));
     D_TESTS_MONGODB_CHECK(count == 2);
-    D_TESTS_MONGODB_OK(db, d_mongodb_count_documents(db, NULL, "c", NULL,
-                                                     "{\"skip\": 1, "
-                                                     "\"limit\": 3}",
-                                                     &count));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_count_documents(db,
+                                                 NULL,
+                                                 "c",
+                                                 NULL,
+                                                 "{\"skip\": 1, "
+                                                 "\"limit\": 3}",
+                                                 &count));
     D_TESTS_MONGODB_CHECK(count == 3);
-    D_TESTS_MONGODB_OK(db, d_mongodb_estimated_document_count(db, NULL, "c",
-                                                              NULL, &count));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_estimated_document_count(db,
+                                                          NULL,
+                                                          "c",
+                                                          NULL,
+                                                          &count));
     D_TESTS_MONGODB_CHECK(count == 5);
-    D_TESTS_MONGODB_OK(db, d_mongodb_count_documents(db, NULL, "none", NULL,
-                                                     NULL, &count));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_count_documents(db,
+                                                 NULL,
+                                                 "none",
+                                                 NULL,
+                                                 NULL,
+                                                 &count));
     D_TESTS_MONGODB_CHECK(count == 0);
-    D_TESTS_MONGODB_OK(db, d_mongodb_estimated_document_count(db, NULL,
-                                                              "none", NULL,
-                                                              &count));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_estimated_document_count(db,
+                                                          NULL,
+                                                          "none",
+                                                          NULL,
+                                                          &count));
     D_TESTS_MONGODB_CHECK(count == 0);
 
     // distinct
-    D_TESTS_MONGODB_OK(db, d_mongodb_distinct(db, NULL, "c", "s.t", NULL,
-                                              NULL, &rows));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_distinct(db,
+                                          NULL,
+                                          "c",
+                                          "s.t",
+                                          NULL,
+                                          NULL,
+                                          &rows));
     D_TESTS_MONGODB_CHECK(rows.row_count == 2u);
-    D_TESTS_MONGODB_CHECK(strcmp(rows.columns[0].name, "value") == 0);
+    D_TESTS_MONGODB_CHECK(strcmp(rows.columns[0].name,
+                                 "value") == 0);
     D_TESTS_MONGODB_CHECK(rows.columns[0].type == D_DB_TYPE_JSON);
-    D_TESTS_MONGODB_CHECK(strcmp(rows.columns[0].type_name, "value") == 0);
-    D_TESTS_MONGODB_CHECK( (d_tests_mongodb_rows_hold(&rows, "\"x\"")) &&
-                           (d_tests_mongodb_rows_hold(&rows, "\"y\"")) );
+    D_TESTS_MONGODB_CHECK(strcmp(rows.columns[0].type_name,
+                                 "value") == 0);
+    D_TESTS_MONGODB_CHECK( (d_tests_mongodb_rows_hold(&rows,
+                                                      "\"x\"")) &&
+                           (d_tests_mongodb_rows_hold(&rows,
+                                                      "\"y\"")) );
     d_db_rows_free(&rows);
-    D_TESTS_MONGODB_OK(db, d_mongodb_distinct(db, NULL, "c", "g",
-                                              "{\"g\": {\"$gt\": 1}}", NULL,
-                                              &rows));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_distinct(db,
+                                          NULL,
+                                          "c",
+                                          "g",
+                                          "{\"g\": {\"$gt\": 1}}",
+                                          NULL,
+                                          &rows));
     D_TESTS_MONGODB_CHECK(rows.row_count == 2u);
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_rows_hold(
-                              &rows,
-                              "{ \"$numberInt\" : \"2\" }"));
+    D_TESTS_MONGODB_CHECK(
+        d_tests_mongodb_rows_hold(&rows,
+                                  "{ \"$numberInt\" : \"2\" }"));
     d_db_rows_free(&rows);
 
     // in a transaction
-    if (d_mongodb_supports(db, D_MONGODB_FEATURE_TRANSACTIONS))
+    if (d_mongodb_supports(db,
+                           D_MONGODB_FEATURE_TRANSACTIONS))
     {
-        D_TESTS_MONGODB_OK(db, d_mongodb_begin_transaction(db));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_begin_transaction(db));
         D_TESTS_MONGODB_RESULT(db,
-                               d_mongodb_estimated_document_count(
-                                   db, NULL, "c", NULL, &count),
+                               d_mongodb_estimated_document_count(db,
+                                                                  NULL,
+                                                                  "c",
+                                                                  NULL,
+                                                                  &count),
                                D_DB_UNSUPPORTED);
         D_TESTS_MONGODB_CHECK(!d_mongodb_in_failed_transaction(db));
-        D_TESTS_MONGODB_OK(db, d_mongodb_count_documents(db, NULL, "c",
-                                                         NULL, NULL,
-                                                         &count));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_count_documents(db,
+                                                     NULL,
+                                                     "c",
+                                                     NULL,
+                                                     NULL,
+                                                     &count));
         D_TESTS_MONGODB_CHECK(count == 5);
-        D_TESTS_MONGODB_OK(db, d_mongodb_commit(db));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_commit(db));
     }
 
     // deletes
-    D_TESTS_MONGODB_OK(db, d_mongodb_delete_one(db, NULL, "c", "{\"g\": 3}",
-                                                NULL, &count));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_delete_one(db,
+                                            NULL,
+                                            "c",
+                                            "{\"g\": 3}",
+                                            NULL,
+                                            &count));
     D_TESTS_MONGODB_CHECK(count == 1);
-    D_TESTS_MONGODB_OK(db, d_mongodb_delete_many(db, NULL, "c",
-                                                 "{\"g\": {\"$lt\": 3}}",
-                                                 NULL, &count));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_delete_many(db,
+                                             NULL,
+                                             "c",
+                                             "{\"g\": {\"$lt\": 3}}",
+                                             NULL,
+                                             &count));
     D_TESTS_MONGODB_CHECK(count == 3);
-    D_TESTS_MONGODB_OK(db, d_mongodb_delete_one(db, NULL, "c", "{\"g\": 9}",
-                                                NULL, &count));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_delete_one(db,
+                                            NULL,
+                                            "c",
+                                            "{\"g\": 9}",
+                                            NULL,
+                                            &count));
     D_TESTS_MONGODB_CHECK(count == 0);
 
     // NULL
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_distinct(db, NULL, "c", NULL, NULL, NULL,
+                           d_mongodb_distinct(db,
+                                              NULL,
+                                              "c",
+                                              NULL,
+                                              NULL,
+                                              NULL,
                                               &rows),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_distinct(db, NULL, "c", "g", NULL, NULL,
+                           d_mongodb_distinct(db,
+                                              NULL,
+                                              "c",
+                                              "g",
+                                              NULL,
+                                              NULL,
                                               NULL),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_count_documents(NULL, NULL, "c", NULL,
-                                                     NULL, &count),
+                           d_mongodb_count_documents(NULL,
+                                                     NULL,
+                                                     "c",
+                                                     NULL,
+                                                     NULL,
+                                                     &count),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_delete_one(db, NULL, NULL, NULL, NULL,
+                           d_mongodb_delete_one(db,
+                                                NULL,
+                                                NULL,
+                                                NULL,
+                                                NULL,
                                                 NULL),
                            D_DB_INVALID_ARGUMENT);
-    d_tests_mongodb_end(db, name);
+    d_tests_mongodb_end(db,
+                        name);
 
     return;
 }
@@ -2810,15 +3646,17 @@ d_tests_mongodb_aggregate
   - a document where the pipeline is due, and NULL, are refused
 */
 static
-void d_tests_mongodb_aggregate(void)
+void
+d_tests_mongodb_aggregate(void)
 {
     char                    name[64];
     struct dj_mongodb* const db   = d_tests_mongodb_begin("aggregate",
-                                                         name,
-                                                         sizeof(name));
+                                                          name,
+                                                          sizeof(name));
     struct dj_db_rows        rows;
 
-    d_tests_mongodb_start("aggregate", "aggregate");
+    d_tests_mongodb_start("aggregate",
+                          "aggregate");
 
     if (!db)
     {
@@ -2827,62 +3665,95 @@ void d_tests_mongodb_aggregate(void)
         return;
     }
 
-    D_TESTS_MONGODB_OK(db, d_mongodb_insert_many(
-                               db, NULL, "c",
-                               "[{\"g\": 1, \"v\": 2}, {\"g\": 1, \"v\": 3}, "
-                               "{\"g\": 2, \"v\": 4}]",
-                               0u, NULL));
+    D_TESTS_MONGODB_OK(
+        db,
+        d_mongodb_insert_many(db,
+                              NULL,
+                              "c",
+                              "[{\"g\": 1, \"v\": 2}, {\"g\": 1, \"v\": 3}, "
+                              "{\"g\": 2, \"v\": 4}]",
+                              0u,
+                              NULL));
 
     // the collection's
-    D_TESTS_MONGODB_OK(db, d_mongodb_aggregate(
-                               db, NULL, "c",
-                               "[{\"$group\": {\"_id\": \"$g\", \"s\": "
-                               "{\"$sum\": \"$v\"}}}, {\"$sort\": "
-                               "{\"_id\": 1}}]",
-                               "{\"batchSize\": 1}", &rows));
+    D_TESTS_MONGODB_OK(
+        db,
+        d_mongodb_aggregate(db,
+                            NULL,
+                            "c",
+                            "[{\"$group\": {\"_id\": \"$g\", \"s\": "
+                            "{\"$sum\": \"$v\"}}}, {\"$sort\": "
+                            "{\"_id\": 1}}]",
+                            "{\"batchSize\": 1}",
+                            &rows));
     D_TESTS_MONGODB_CHECK(rows.row_count == 2u);
-    D_TESTS_MONGODB_CHECK(strcmp(d_tests_mongodb_row(&rows, 0u),
+    D_TESTS_MONGODB_CHECK(strcmp(d_tests_mongodb_row(&rows,
+                                                     0u),
                                  "{ \"_id\" : { \"$numberInt\" : \"1\" }, "
                                  "\"s\" : { \"$numberInt\" : \"5\" } }") ==
                           0);
     d_db_rows_free(&rows);
 
     // the database's
-    if (d_mongodb_server_at_least(db, 5u, 1u, 0u))
+    if (d_mongodb_server_at_least(db,
+                                  5u,
+                                  1u,
+                                  0u))
     {
-        D_TESTS_MONGODB_OK(db, d_mongodb_aggregate(
-                                   db, NULL, NULL,
-                                   "[{\"$documents\": [{\"x\": 1}, "
-                                   "{\"x\": 2}]}]",
-                                   NULL, &rows));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_aggregate(db,
+                                               NULL,
+                                               NULL,
+                                               "[{\"$documents\": [{\"x\": 1}, "
+                                               "{\"x\": 2}]}]",
+                                               NULL,
+                                               &rows));
         D_TESTS_MONGODB_CHECK(rows.row_count == 2u);
         d_db_rows_free(&rows);
     }
 
     // $out
-    D_TESTS_MONGODB_OK(db, d_mongodb_aggregate(db, NULL, "c",
-                                               "[{\"$match\": {\"g\": 1}}, "
-                                               "{\"$out\": \"o\"}]",
-                                               NULL, &rows));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_aggregate(db,
+                                           NULL,
+                                           "c",
+                                           "[{\"$match\": {\"g\": 1}}, "
+                                           "{\"$out\": \"o\"}]",
+                                           NULL,
+                                           &rows));
     D_TESTS_MONGODB_CHECK(rows.row_count == 0u);
     d_db_rows_free(&rows);
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_count(db, "o", NULL) == 2);
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_count(db,
+                                                "o",
+                                                NULL) == 2);
 
     // refusals
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_aggregate(db, NULL, "c", NULL, NULL,
+                           d_mongodb_aggregate(db,
+                                               NULL,
+                                               "c",
+                                               NULL,
+                                               NULL,
                                                &rows),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_aggregate(db, NULL, "c",
-                                               "[{\"$frob\": {}}]", NULL,
+                           d_mongodb_aggregate(db,
+                                               NULL,
+                                               "c",
+                                               "[{\"$frob\": {}}]",
+                                               NULL,
                                                &rows),
                            40324);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_aggregate(db, NULL, "c", "[]", NULL,
+                           d_mongodb_aggregate(db,
+                                               NULL,
+                                               "c",
+                                               "[]",
+                                               NULL,
                                                NULL),
                            D_DB_INVALID_ARGUMENT);
-    d_tests_mongodb_end(db, name);
+    d_tests_mongodb_end(db,
+                        name);
 
     return;
 }
@@ -2903,12 +3774,13 @@ d_tests_mongodb_find_and_modify
   - each counts as the handle's latest write
 */
 static
-void d_tests_mongodb_find_and_modify(void)
+void
+d_tests_mongodb_find_and_modify(void)
 {
     char                    name[64];
     struct dj_mongodb* const db   = d_tests_mongodb_begin("fam",
-                                                         name,
-                                                         sizeof(name));
+                                                          name,
+                                                          sizeof(name));
     struct dj_db_rows        rows;
     char*                   id   = NULL;
 
@@ -2922,66 +3794,108 @@ void d_tests_mongodb_find_and_modify(void)
         return;
     }
 
-    D_TESTS_MONGODB_OK(db, d_mongodb_insert_many(
-                               db, NULL, "c",
-                               "[{\"_id\": 1, \"n\": 1}, {\"_id\": 2, "
-                               "\"n\": 1}]",
-                               0u, NULL));
+    D_TESTS_MONGODB_OK(
+        db,
+        d_mongodb_insert_many(db,
+                              NULL,
+                              "c",
+                              "[{\"_id\": 1, \"n\": 1}, {\"_id\": 2, "
+                              "\"n\": 1}]",
+                              0u,
+                              NULL));
 
     // before and after, the first in the sort
-    D_TESTS_MONGODB_OK(db, d_mongodb_find_one_and_update(
-                               db, NULL, "c", "{\"n\": 1}",
-                               "{\"$inc\": {\"n\": 1}}",
-                               "{\"sort\": {\"_id\": -1}}", &rows));
-    D_TESTS_MONGODB_CHECK(strcmp(d_tests_mongodb_row(&rows, 0u),
+    D_TESTS_MONGODB_OK(
+        db,
+        d_mongodb_find_one_and_update(db,
+                                      NULL,
+                                      "c",
+                                      "{\"n\": 1}",
+                                      "{\"$inc\": {\"n\": 1}}",
+                                      "{\"sort\": {\"_id\": -1}}",
+                                      &rows));
+    D_TESTS_MONGODB_CHECK(strcmp(d_tests_mongodb_row(&rows,
+                                                     0u),
                                  "{ \"_id\" : { \"$numberInt\" : \"2\" }, "
                                  "\"n\" : { \"$numberInt\" : \"1\" } }") ==
                           0);
     d_db_rows_free(&rows);
     D_TESTS_MONGODB_CHECK(d_mongodb_changes(db) == 1);
-    D_TESTS_MONGODB_OK(db, d_mongodb_find_one_and_update(
-                               db, NULL, "c", "{\"_id\": 1}",
-                               "[{\"$set\": {\"n\": {\"$add\": [\"$n\", "
-                               "10]}}}]",
-                               "{\"returnDocument\": \"after\", "
-                               "\"projection\": {\"_id\": 0}}", &rows));
-    D_TESTS_MONGODB_CHECK(strcmp(d_tests_mongodb_row(&rows, 0u),
+    D_TESTS_MONGODB_OK(
+        db,
+        d_mongodb_find_one_and_update(db,
+                                      NULL,
+                                      "c",
+                                      "{\"_id\": 1}",
+                                      "[{\"$set\": {\"n\": {\"$add\": [\"$n\", "
+                                      "10]}}}]",
+                                      "{\"returnDocument\": \"after\", "
+                                      "\"projection\": {\"_id\": 0}}",
+                                      &rows));
+    D_TESTS_MONGODB_CHECK(strcmp(d_tests_mongodb_row(&rows,
+                                                     0u),
                                  "{ \"n\" : { \"$numberInt\" : \"11\" } }") ==
                           0);
     d_db_rows_free(&rows);
 
     // replace, and an upsert asked for as it was
-    D_TESTS_MONGODB_OK(db, d_mongodb_find_one_and_replace(
-                               db, NULL, "c", "{\"_id\": 2}", "{\"r\": 1}",
-                               "{\"returnDocument\": \"after\"}", &rows));
-    D_TESTS_MONGODB_CHECK(strcmp(d_tests_mongodb_row(&rows, 0u),
+    D_TESTS_MONGODB_OK(
+        db,
+        d_mongodb_find_one_and_replace(db,
+                                       NULL,
+                                       "c",
+                                       "{\"_id\": 2}",
+                                       "{\"r\": 1}",
+                                       "{\"returnDocument\": \"after\"}",
+                                       &rows));
+    D_TESTS_MONGODB_CHECK(strcmp(d_tests_mongodb_row(&rows,
+                                                     0u),
                                  "{ \"_id\" : { \"$numberInt\" : \"2\" }, "
                                  "\"r\" : { \"$numberInt\" : \"1\" } }") ==
                           0);
     d_db_rows_free(&rows);
-    D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_find_one_and_update(
-                               db, NULL, "c", "{\"_id\": 3}",
-                               "{\"$set\": {\"u\": 1}}",
-                               "{\"upsert\": true}", &rows),
-                           D_DB_NOT_FOUND);
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_count(db, "c", "{\"_id\": 3}") ==
+    D_TESTS_MONGODB_RESULT(
+        db,
+        d_mongodb_find_one_and_update(db,
+                                      NULL,
+                                      "c",
+                                      "{\"_id\": 3}",
+                                      "{\"$set\": {\"u\": 1}}",
+                                      "{\"upsert\": true}",
+                                      &rows),
+        D_DB_NOT_FOUND);
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_count(db,
+                                                "c",
+                                                "{\"_id\": 3}") ==
                           1);
-    D_TESTS_MONGODB_OK(db, d_mongodb_last_insert_id(db, &id));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_last_insert_id(db,
+                                                &id));
     D_TESTS_MONGODB_CHECK( (id) &&
-                           (strcmp(id, "{ \"$numberInt\" : \"3\" }") == 0) );
+                           (strcmp(id,
+                                   "{ \"$numberInt\" : \"3\" }") == 0) );
     d_db_free(id);
 
     // delete
-    D_TESTS_MONGODB_OK(db, d_mongodb_find_one_and_delete(
-                               db, NULL, "c", "{\"_id\": 3}", NULL, &rows));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(
-                              d_tests_mongodb_row(&rows, 0u), "\"u\""));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_find_one_and_delete(db,
+                                                     NULL,
+                                                     "c",
+                                                     "{\"_id\": 3}",
+                                                     NULL,
+                                                     &rows));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(d_tests_mongodb_row(&rows,
+                                                                       0u),
+                                                   "\"u\""));
     d_db_rows_free(&rows);
     D_TESTS_MONGODB_CHECK(d_mongodb_changes(db) == 1);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_find_one_and_delete(
-                               db, NULL, "c", "{\"_id\": 3}", NULL, &rows),
+                           d_mongodb_find_one_and_delete(db,
+                                                         NULL,
+                                                         "c",
+                                                         "{\"_id\": 3}",
+                                                         NULL,
+                                                         &rows),
                            D_DB_NOT_FOUND);
 
     // refusals
@@ -2993,47 +3907,77 @@ void d_tests_mongodb_find_and_modify(void)
         };
 
         D_TESTS_MONGODB_RESULT(db,
-                               d_mongodb_find_one_and_update(
-                                   db, NULL, "c", NULL, "{\"n\": 1}", NULL,
-                                   &rows),
+                               d_mongodb_find_one_and_update(db,
+                                                             NULL,
+                                                             "c",
+                                                             NULL,
+                                                             "{\"n\": 1}",
+                                                             NULL,
+                                                             &rows),
                                D_DB_INVALID_ARGUMENT);
         D_TESTS_MONGODB_RESULT(db,
-                               d_mongodb_find_one_and_replace(
-                                   db, NULL, "c", NULL, "{\"$set\": {}}",
-                                   NULL, &rows),
+                               d_mongodb_find_one_and_replace(db,
+                                                              NULL,
+                                                              "c",
+                                                              NULL,
+                                                              "{\"$set\": {}}",
+                                                              NULL,
+                                                              &rows),
                                D_DB_INVALID_ARGUMENT);
-        D_TESTS_MONGODB_RESULT(db,
-                               d_mongodb_find_one_and_delete(
-                                   db, NULL, "c", NULL,
-                                   "{\"returnDocument\": \"after\"}", &rows),
-                               D_DB_INVALID_ARGUMENT);
-        D_TESTS_MONGODB_RESULT(db,
-                               d_mongodb_find_one_and_delete(
-                                   db, NULL, "c", NULL,
-                                   "{\"upsert\": true}", &rows),
-                               D_DB_INVALID_ARGUMENT);
+        D_TESTS_MONGODB_RESULT(
+            db,
+            d_mongodb_find_one_and_delete(db,
+                                          NULL,
+                                          "c",
+                                          NULL,
+                                          "{\"returnDocument\": \"after\"}",
+                                          &rows),
+            D_DB_INVALID_ARGUMENT);
+        D_TESTS_MONGODB_RESULT(
+            db,
+            d_mongodb_find_one_and_delete(db,
+                                          NULL,
+                                          "c",
+                                          NULL,
+                                          "{\"upsert\": true}",
+                                          &rows),
+            D_DB_INVALID_ARGUMENT);
 
         for (size_t i = 0u; i < (sizeof(OPTIONS) / sizeof(OPTIONS[0])); ++i)
         {
-            D_TESTS_MONGODB_RESULT(db,
-                                   d_mongodb_find_one_and_update(
-                                       db, NULL, "c", NULL,
-                                       "{\"$set\": {}}", OPTIONS[i], &rows),
-                                   D_DB_INVALID_ARGUMENT);
+            D_TESTS_MONGODB_RESULT(
+                db,
+                d_mongodb_find_one_and_update(db,
+                                              NULL,
+                                              "c",
+                                              NULL,
+                                              "{\"$set\": {}}",
+                                              OPTIONS[i],
+                                              &rows),
+                D_DB_INVALID_ARGUMENT);
         }
 
-        D_TESTS_MONGODB_CHECK(d_mongodb_find_one_and_update(
-                                  db, NULL, "c", NULL,
-                                  "{\"$set\": {\"q\": 1}}",
-                                  "{\"dtmBogus\": 1}", &rows) > 0);
+        D_TESTS_MONGODB_CHECK(
+            d_mongodb_find_one_and_update(db,
+                                          NULL,
+                                          "c",
+                                          NULL,
+                                          "{\"$set\": {\"q\": 1}}",
+                                          "{\"dtmBogus\": 1}",
+                                          &rows) > 0);
         D_TESTS_MONGODB_RESULT(db,
-                               d_mongodb_find_one_and_update(
-                                   db, NULL, "c", NULL,
-                                   "{\"$set\": {}}", NULL, NULL),
+                               d_mongodb_find_one_and_update(db,
+                                                             NULL,
+                                                             "c",
+                                                             NULL,
+                                                             "{\"$set\": {}}",
+                                                             NULL,
+                                                             NULL),
                                D_DB_INVALID_ARGUMENT);
     }
 
-    d_tests_mongodb_end(db, name);
+    d_tests_mongodb_end(db,
+                        name);
 
     return;
 }
@@ -3057,17 +4001,19 @@ d_tests_mongodb_bulk
     before, D_DB_UNSUPPORTED
 */
 static
-void d_tests_mongodb_bulk(void)
+void
+d_tests_mongodb_bulk(void)
 {
     char                          name[64];
     char                          writes[1024];
     struct dj_mongodb* const       db     = d_tests_mongodb_begin("bulk",
-                                                                 name,
-                                                                 sizeof(name));
+                                                                  name,
+                                                                  sizeof(name));
     struct dj_mongodb_write_counts counts = { 0, 0, 0, 0, 0 };
     char*                         reply  = NULL;
 
-    d_tests_mongodb_start("bulk", "bulk");
+    d_tests_mongodb_start("bulk",
+                          "bulk");
 
     if (!db)
     {
@@ -3077,21 +4023,26 @@ void d_tests_mongodb_bulk(void)
     }
 
     // every model
-    D_TESTS_MONGODB_OK(db, d_mongodb_bulk_write(
-                               db, NULL, "c",
-                               "[{\"insertOne\": {\"document\": {\"_id\": 1}}},"
-                               " {\"insertOne\": {\"document\": {\"_id\": 2}}},"
-                               " {\"updateOne\": {\"filter\": {\"_id\": 1}, "
-                               "\"update\": {\"$set\": {\"a\": 1}}}},"
-                               " {\"updateMany\": {\"filter\": {}, \"update\": "
-                               "[{\"$set\": {\"b\": 1}}]}},"
-                               " {\"replaceOne\": {\"filter\": {\"_id\": 3}, "
-                               "\"replacement\": {\"r\": 1}, \"upsert\": "
-                               "true}},"
-                               " {\"deleteOne\": {\"filter\": {\"_id\": 2}}},"
-                               " {\"deleteMany\": {\"filter\": {\"_id\": "
-                               "{\"$gt\": 5}}}}]",
-                               0u, NULL, &counts));
+    D_TESTS_MONGODB_OK(
+        db,
+        d_mongodb_bulk_write(db,
+                             NULL,
+                             "c",
+                             "[{\"insertOne\": {\"document\": {\"_id\": 1}}},"
+                             " {\"insertOne\": {\"document\": {\"_id\": 2}}},"
+                             " {\"updateOne\": {\"filter\": {\"_id\": 1}, "
+                             "\"update\": {\"$set\": {\"a\": 1}}}},"
+                             " {\"updateMany\": {\"filter\": {}, \"update\": "
+                             "[{\"$set\": {\"b\": 1}}]}},"
+                             " {\"replaceOne\": {\"filter\": {\"_id\": 3}, "
+                             "\"replacement\": {\"r\": 1}, \"upsert\": "
+                             "true}},"
+                             " {\"deleteOne\": {\"filter\": {\"_id\": 2}}},"
+                             " {\"deleteMany\": {\"filter\": {\"_id\": "
+                             "{\"$gt\": 5}}}}]",
+                             0u,
+                             NULL,
+                             &counts));
     D_TESTS_MONGODB_CHECK( (counts.inserted == 2)  &&
                            (counts.matched == 3)   &&
                            (counts.modified == 3)  &&
@@ -3099,48 +4050,71 @@ void d_tests_mongodb_bulk(void)
                            (counts.deleted == 1) );
 
     // ordered and unordered failures
-    D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_bulk_write(
-                               db, NULL, "c",
-                               "[{\"insertOne\": {\"document\": {\"_id\": "
-                               "4}}}, {\"insertOne\": {\"document\": "
-                               "{\"_id\": 1}}}, {\"insertOne\": "
-                               "{\"document\": {\"_id\": 5}}}]",
-                               0u, NULL, &counts),
-                           D_MONGODB_ERROR_DUPLICATE_KEY);
+    D_TESTS_MONGODB_RESULT(
+        db,
+        d_mongodb_bulk_write(db,
+                             NULL,
+                             "c",
+                             "[{\"insertOne\": {\"document\": {\"_id\": "
+                             "4}}}, {\"insertOne\": {\"document\": "
+                             "{\"_id\": 1}}}, {\"insertOne\": "
+                             "{\"document\": {\"_id\": 5}}}]",
+                             0u,
+                             NULL,
+                             &counts),
+        D_MONGODB_ERROR_DUPLICATE_KEY);
     D_TESTS_MONGODB_CHECK(counts.inserted == 1);
-    D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_bulk_write(
-                               db, NULL, "c",
-                               "[{\"insertOne\": {\"document\": {\"_id\": "
-                               "1}}}, {\"insertOne\": {\"document\": "
-                               "{\"_id\": 4}}}, {\"insertOne\": "
-                               "{\"document\": {\"_id\": 6}}}]",
-                               D_MONGODB_UNORDERED, NULL, &counts),
-                           D_MONGODB_ERROR_DUPLICATE_KEY);
+    D_TESTS_MONGODB_RESULT(
+        db,
+        d_mongodb_bulk_write(db,
+                             NULL,
+                             "c",
+                             "[{\"insertOne\": {\"document\": {\"_id\": "
+                             "1}}}, {\"insertOne\": {\"document\": "
+                             "{\"_id\": 4}}}, {\"insertOne\": "
+                             "{\"document\": {\"_id\": 6}}}]",
+                             D_MONGODB_UNORDERED,
+                             NULL,
+                             &counts),
+        D_MONGODB_ERROR_DUPLICATE_KEY);
     D_TESTS_MONGODB_CHECK(counts.inserted == 1);
-    D_TESTS_MONGODB_OK(db, d_mongodb_error_reply(db, &reply));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(reply, "writeErrors"));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_error_reply(db,
+                                             &reply));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(reply,
+                                                   "writeErrors"));
     d_db_free(reply);
 
     // bypassing a validator
-    D_TESTS_MONGODB_OK(db, d_mongodb_create_collection(
-                               db, NULL, "v",
-                               "{\"validator\": {\"n\": {\"$type\": "
-                               "\"int\"}}}", 0u));
-    D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_bulk_write(
-                               db, NULL, "v",
-                               "[{\"insertOne\": {\"document\": {\"n\": "
-                               "\"s\"}}}]",
-                               0u, NULL, NULL),
-                           121);
-    D_TESTS_MONGODB_OK(db, d_mongodb_bulk_write(
-                               db, NULL, "v",
-                               "[{\"insertOne\": {\"document\": {\"n\": "
-                               "\"s\"}}}]",
-                               0u, "{\"bypassDocumentValidation\": true}",
-                               NULL));
+    D_TESTS_MONGODB_OK(
+        db,
+        d_mongodb_create_collection(db,
+                                    NULL,
+                                    "v",
+                                    "{\"validator\": {\"n\": {\"$type\": "
+                                    "\"int\"}}}",
+                                    0u));
+    D_TESTS_MONGODB_RESULT(
+        db,
+        d_mongodb_bulk_write(db,
+                             NULL,
+                             "v",
+                             "[{\"insertOne\": {\"document\": {\"n\": "
+                             "\"s\"}}}]",
+                             0u,
+                             NULL,
+                             NULL),
+        121);
+    D_TESTS_MONGODB_OK(
+        db,
+        d_mongodb_bulk_write(db,
+                             NULL,
+                             "v",
+                             "[{\"insertOne\": {\"document\": {\"n\": "
+                             "\"s\"}}}]",
+                             0u,
+                             "{\"bypassDocumentValidation\": true}",
+                             NULL));
 
     // comment and let, where the driver takes them, and the server
     {
@@ -3148,33 +4122,39 @@ void d_tests_mongodb_bulk(void)
                                                                       22u);
         const unsigned long server  = d_mongodb_server_version_number(db);
         const int           comment =
-            d_mongodb_bulk_write(db, NULL, "c",
+            d_mongodb_bulk_write(db,
+                                 NULL,
+                                 "c",
                                  "[{\"deleteMany\": {\"filter\": "
                                  "{\"_id\": -1}}}]",
-                                 0u, "{\"comment\": \"dtm\"}",
+                                 0u,
+                                 "{\"comment\": \"dtm\"}",
                                  NULL);
         const int           let     =
-            d_mongodb_bulk_write(db, NULL, "c",
+            d_mongodb_bulk_write(db,
+                                 NULL,
+                                 "c",
                                  "[{\"deleteMany\": {\"filter\": "
                                  "{\"$expr\": {\"$eq\": [\"$_id\", "
                                  "\"$$x\"]}}}}]",
-                                 0u, "{\"let\": {\"x\": -1}}",
+                                 0u,
+                                 "{\"let\": {\"x\": -1}}",
                                  NULL);
 
-        D_TESTS_MONGODB_CHECK( (!driver)
-                                   ? d_mongodb_result_is_client(comment)
-                                   : (server >= 40400ul)
-                                         ? (comment == 0)
-                                         : ( (comment > 0) &&
-                                             (!d_mongodb_result_is_client(
-                                                  comment)) ) );
-        D_TESTS_MONGODB_CHECK( (!driver)
-                                   ? d_mongodb_result_is_client(let)
-                                   : (server >= 50000ul)
-                                         ? (let == 0)
-                                         : ( (let > 0) &&
-                                             (!d_mongodb_result_is_client(
-                                                  let)) ) );
+        D_TESTS_MONGODB_CHECK(
+            (!driver)
+                ? d_mongodb_result_is_client(comment)
+                : (server >= 40400ul)
+                      ? (comment == 0)
+                      : ( (comment > 0) &&
+                          (!d_mongodb_result_is_client(comment)) ));
+        D_TESTS_MONGODB_CHECK(
+            (!driver)
+                ? d_mongodb_result_is_client(let)
+                : (server >= 50000ul)
+                      ? (let == 0)
+                      : ( (let > 0) &&
+                          (!d_mongodb_result_is_client(let)) ));
     }
 
     // refusals
@@ -3188,70 +4168,105 @@ void d_tests_mongodb_bulk(void)
              "{\"filter\": {}}}]")
         };
 
-        for (size_t i = 0u; i < (sizeof(NOT_WRITES) / sizeof(NOT_WRITES[0]));
+        for (size_t i = 0u;
+             i < (sizeof(NOT_WRITES) / sizeof(NOT_WRITES[0]));
              ++i)
         {
             D_TESTS_MONGODB_RESULT(db,
-                                   d_mongodb_bulk_write(db, NULL, "c",
-                                                        NOT_WRITES[i], 0u,
-                                                        NULL, NULL),
+                                   d_mongodb_bulk_write(db,
+                                                        NULL,
+                                                        "c",
+                                                        NOT_WRITES[i],
+                                                        0u,
+                                                        NULL,
+                                                        NULL),
                                    D_DB_INVALID_ARGUMENT);
         }
 
-        D_TESTS_MONGODB_RESULT(db,
-                               d_mongodb_bulk_write(
-                                   db, NULL, "c",
-                                   "[{\"deleteOne\": {\"filter\": {}}}]", 0u,
-                                   "{\"ordered\": false}", NULL),
-                               D_DB_INVALID_ARGUMENT);
-        D_TESTS_MONGODB_RESULT(db,
-                               d_mongodb_bulk_write(
-                                   db, NULL, "c",
-                                   "[{\"deleteOne\": {\"filter\": {}}}]",
-                                   0x8000u, NULL, NULL),
-                               D_DB_INVALID_ARGUMENT);
+        D_TESTS_MONGODB_RESULT(
+            db,
+            d_mongodb_bulk_write(db,
+                                 NULL,
+                                 "c",
+                                 "[{\"deleteOne\": {\"filter\": {}}}]",
+                                 0u,
+                                 "{\"ordered\": false}",
+                                 NULL),
+            D_DB_INVALID_ARGUMENT);
+        D_TESTS_MONGODB_RESULT(
+            db,
+            d_mongodb_bulk_write(db,
+                                 NULL,
+                                 "c",
+                                 "[{\"deleteOne\": {\"filter\": {}}}]",
+                                 0x8000u,
+                                 NULL,
+                                 NULL),
+            D_DB_INVALID_ARGUMENT);
         D_TESTS_MONGODB_CHECK(d_mongodb_result_is_client(
-                                  d_mongodb_bulk_write(
-                                      db, NULL, "c",
-                                      "[{\"deleteOne\": {\"filter\": {}, "
-                                      "\"dtmBogus\": 1}}]",
-                                      0u, NULL, NULL)));
+            d_mongodb_bulk_write(db,
+                                 NULL,
+                                 "c",
+                                 "[{\"deleteOne\": {\"filter\": {}, "
+                                 "\"dtmBogus\": 1}}]",
+                                 0u,
+                                 NULL,
+                                 NULL)));
 
         // a refusal's counts, and a NULL handle's: none
         struct dj_mongodb_write_counts stale = { 9, 9, 9, 9, 9 };
 
         D_TESTS_MONGODB_RESULT(db,
-                               d_mongodb_bulk_write(db, NULL, "c", "[]", 0u,
-                                                    NULL, &stale),
+                               d_mongodb_bulk_write(db,
+                                                    NULL,
+                                                    "c",
+                                                    "[]",
+                                                    0u,
+                                                    NULL,
+                                                    &stale),
                                D_DB_INVALID_ARGUMENT);
         D_TESTS_MONGODB_CHECK(d_tests_mongodb_no_counts(&stale));
         stale.inserted = 9;
-        D_TESTS_MONGODB_CHECK(d_mongodb_bulk_write(NULL, NULL, "c", "[]", 0u,
-                                                   NULL, &stale) ==
+        D_TESTS_MONGODB_CHECK(d_mongodb_bulk_write(NULL,
+                                                   NULL,
+                                                   "c",
+                                                   "[]",
+                                                   0u,
+                                                   NULL,
+                                                   &stale) ==
                               D_DB_INVALID_ARGUMENT);
         D_TESTS_MONGODB_CHECK(d_tests_mongodb_no_counts(&stale));
         stale.deleted = 9;
-        D_TESTS_MONGODB_CHECK(d_mongodb_client_bulk_write(NULL, "[]", 0u,
-                                                          NULL, &stale) ==
+        D_TESTS_MONGODB_CHECK(d_mongodb_client_bulk_write(NULL,
+                                                          "[]",
+                                                          0u,
+                                                          NULL,
+                                                          &stale) ==
                               D_DB_INVALID_ARGUMENT);
         D_TESTS_MONGODB_CHECK(d_tests_mongodb_no_counts(&stale));
     }
 
     // the client's bulk write
-    if (!d_mongodb_supports(db, D_MONGODB_FEATURE_BULK_WRITE))
+    if (!d_mongodb_supports(db,
+                            D_MONGODB_FEATURE_BULK_WRITE))
     {
-        D_TESTS_MONGODB_RESULT(db,
-                               d_mongodb_client_bulk_write(
-                                   db, "[{\"insertOne\": {\"namespace\": "
-                                   "\"a.b\", \"document\": {}}}]",
-                                   0u, NULL, NULL),
-                               D_DB_UNSUPPORTED);
-        d_tests_mongodb_end(db, name);
+        D_TESTS_MONGODB_RESULT(
+            db,
+            d_mongodb_client_bulk_write(db,
+                                        "[{\"insertOne\": {\"namespace\": "
+                                        "\"a.b\", \"document\": {}}}]",
+                                        0u,
+                                        NULL,
+                                        NULL),
+            D_DB_UNSUPPORTED);
+        d_tests_mongodb_end(db,
+                            name);
 
         return;
     }
 
-    snprintf(writes, sizeof(writes),
+    snprintf(writes,
+             sizeof(writes),
              "[{\"insertOne\": {\"namespace\": \"%s.x\", \"document\": "
              "{\"_id\": 1}}},"
              " {\"insertOne\": {\"namespace\": \"%s.y\", \"document\": "
@@ -3265,12 +4280,20 @@ void d_tests_mongodb_bulk(void)
              "{\"_id\": 1}, \"replacement\": {\"r\": 1}}},"
              " {\"deleteMany\": {\"namespace\": \"%s.x\", \"filter\": "
              "{\"_id\": 9}}}]",
-             name, name, name, name, name, name);
-    D_TESTS_MONGODB_OK(db, d_mongodb_client_bulk_write(
-                               db, writes, 0u,
-                               "{\"writeConcern\": {\"w\": \"majority\"}, "
-                               "\"comment\": \"dtm\"}",
-                               &counts));
+             name,
+             name,
+             name,
+             name,
+             name,
+             name);
+    D_TESTS_MONGODB_OK(
+        db,
+        d_mongodb_client_bulk_write(db,
+                                    writes,
+                                    0u,
+                                    "{\"writeConcern\": {\"w\": \"majority\"}, "
+                                    "\"comment\": \"dtm\"}",
+                                    &counts));
     D_TESTS_MONGODB_CHECK( (counts.inserted == 2)  &&
                            (counts.matched == 2)   &&
                            (counts.modified == 2)  &&
@@ -3279,50 +4302,71 @@ void d_tests_mongodb_bulk(void)
     D_TESTS_MONGODB_CHECK(d_mongodb_changes(db) == 5);
 
     // its failures, by place
-    snprintf(writes, sizeof(writes),
+    snprintf(writes,
+             sizeof(writes),
              "[{\"insertOne\": {\"namespace\": \"%s.x\", \"document\": "
              "{\"_id\": 7}}},"
              " {\"insertOne\": {\"namespace\": \"%s.x\", \"document\": "
              "{\"_id\": 1}}},"
              " {\"insertOne\": {\"namespace\": \"%s.y\", \"document\": "
              "{\"_id\": 1}}}]",
-             name, name, name);
+             name,
+             name,
+             name);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_client_bulk_write(db, writes,
+                           d_mongodb_client_bulk_write(db,
+                                                       writes,
                                                        D_MONGODB_UNORDERED,
-                                                       NULL, &counts),
+                                                       NULL,
+                                                       &counts),
                            D_MONGODB_ERROR_DUPLICATE_KEY);
     D_TESTS_MONGODB_CHECK(counts.inserted == 1);
-    D_TESTS_MONGODB_OK(db, d_mongodb_error_reply(db, &reply));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(
-                              reply,
-                              "\"index\" : { \"$numberLong\" : \"1\" }"));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(reply, "\"2\" : {"));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_error_reply(db,
+                                             &reply));
+    D_TESTS_MONGODB_CHECK(
+        d_tests_mongodb_contains(reply,
+                                 "\"index\" : { \"$numberLong\" : \"1\" }"));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(reply,
+                                                   "\"2\" : {"));
     d_db_free(reply);
 
     // its refusals
+    D_TESTS_MONGODB_RESULT(
+        db,
+        d_mongodb_client_bulk_write(db,
+                                    "[{\"insertOne\": {\"document\": {}}}]",
+                                    0u,
+                                    NULL,
+                                    NULL),
+        D_DB_INVALID_ARGUMENT);
+    D_TESTS_MONGODB_RESULT(
+        db,
+        d_mongodb_client_bulk_write(db,
+                                    "[{\"deleteOne\": {\"namespace\": \"a.b\", "
+                                    "\"filter\": {}, \"upsert\": true}}]",
+                                    0u,
+                                    NULL,
+                                    NULL),
+        D_DB_INVALID_ARGUMENT);
+    D_TESTS_MONGODB_RESULT(
+        db,
+        d_mongodb_client_bulk_write(db,
+                                    "[{\"deleteOne\": {\"namespace\": \"a.b\", "
+                                    "\"filter\": {}}}]",
+                                    0u,
+                                    "{\"frob\": 1}",
+                                    NULL),
+        D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_client_bulk_write(
-                               db, "[{\"insertOne\": {\"document\": {}}}]",
-                               0u, NULL, NULL),
-                           D_DB_INVALID_ARGUMENT);
-    D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_client_bulk_write(
-                               db, "[{\"deleteOne\": {\"namespace\": \"a.b\", "
-                               "\"filter\": {}, \"upsert\": true}}]",
-                               0u, NULL, NULL),
-                           D_DB_INVALID_ARGUMENT);
-    D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_client_bulk_write(
-                               db, "[{\"deleteOne\": {\"namespace\": \"a.b\", "
-                               "\"filter\": {}}}]",
-                               0u, "{\"frob\": 1}", NULL),
-                           D_DB_INVALID_ARGUMENT);
-    D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_client_bulk_write(db, "[]", 0u, NULL,
+                           d_mongodb_client_bulk_write(db,
+                                                       "[]",
+                                                       0u,
+                                                       NULL,
                                                        NULL),
                            D_DB_INVALID_ARGUMENT);
-    d_tests_mongodb_end(db, name);
+    d_tests_mongodb_end(db,
+                        name);
 
     return;
 }
@@ -3350,19 +4394,21 @@ d_tests_mongodb_cursors
     close of NULL is 0
 */
 static
-void d_tests_mongodb_cursors(void)
+void
+d_tests_mongodb_cursors(void)
 {
     char                     name[64];
     struct dj_mongodb* const  db     = d_tests_mongodb_begin("cursors",
-                                                            name,
-                                                            sizeof(name));
+                                                             name,
+                                                             sizeof(name));
     struct dj_mongodb_cursor* cursor = NULL;
     struct dj_db_rows         rows;
     char                     many[8192];
     int                      used   = 0;
     size_t                   seen   = 0u;
 
-    d_tests_mongodb_start("cursors", "cursors");
+    d_tests_mongodb_start("cursors",
+                          "cursors");
 
     if (!db)
     {
@@ -3371,28 +4417,47 @@ void d_tests_mongodb_cursors(void)
         return;
     }
 
-    used = snprintf(many, sizeof(many), "[");
+    used = snprintf(many,
+                    sizeof(many),
+                    "[");
 
     for (int i = 0; i < 25; ++i)
     {
-        used += snprintf(many + used, sizeof(many) - (size_t)used,
-                         "%s{\"_id\": %d}", (i) ? ", " : "", i);
+        used += snprintf(many + used,
+                         sizeof(many) - (size_t)used,
+                         "%s{\"_id\": %d}",
+                         (i) ? ", " : "",
+                         i);
     }
 
-    snprintf(many + used, sizeof(many) - (size_t)used, "]");
-    D_TESTS_MONGODB_OK(db, d_mongodb_insert_many(db, NULL, "c", many, 0u,
-                                                 NULL));
+    snprintf(many + used,
+             sizeof(many) - (size_t)used,
+             "]");
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_insert_many(db,
+                                             NULL,
+                                             "c",
+                                             many,
+                                             0u,
+                                             NULL));
 
     // a page at a time
-    D_TESTS_MONGODB_OK(db, d_mongodb_find_cursor(db, NULL, "c", NULL,
-                                                 "{\"sort\": {\"_id\": 1}, "
-                                                 "\"batchSize\": 4}",
-                                                 &cursor));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_find_cursor(db,
+                                             NULL,
+                                             "c",
+                                             NULL,
+                                             "{\"sort\": {\"_id\": 1}, "
+                                             "\"batchSize\": 4}",
+                                             &cursor));
     D_TESTS_MONGODB_CHECK(!d_mongodb_cursor_is_done(cursor));
 
     while (!d_mongodb_cursor_is_done(cursor))
     {
-        D_TESTS_MONGODB_OK(db, d_mongodb_cursor_fetch(cursor, 10u, &rows));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_cursor_fetch(cursor,
+                                                  10u,
+                                                  &rows));
         D_TESTS_MONGODB_CHECK(rows.row_count <= 10u);
 
         // the first of each page, in order
@@ -3400,142 +4465,238 @@ void d_tests_mongodb_cursors(void)
         {
             char first[48];
 
-            snprintf(first, sizeof(first), "\"%lu\"", (unsigned long)seen);
-            D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(
-                                      d_tests_mongodb_row(&rows, 0u),
-                                      first));
+            snprintf(first,
+                     sizeof(first),
+                     "\"%lu\"",
+                     (unsigned long)seen);
+            D_TESTS_MONGODB_CHECK(
+                d_tests_mongodb_contains(d_tests_mongodb_row(&rows,
+                                                             0u),
+                                         first));
         }
 
         seen += rows.row_count;
         d_db_rows_free(&rows);
 
         // the handle does other work meanwhile
-        D_TESTS_MONGODB_OK(db, d_mongodb_ping(db));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_ping(db));
     }
 
     D_TESTS_MONGODB_CHECK(seen == 25u);
-    D_TESTS_MONGODB_OK(db, d_mongodb_cursor_fetch(cursor, 5u, &rows));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_cursor_fetch(cursor,
+                                              5u,
+                                              &rows));
     D_TESTS_MONGODB_CHECK(rows.row_count == 0u);
     d_db_rows_free(&rows);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_cursor_fetch(cursor, 0u, &rows),
+                           d_mongodb_cursor_fetch(cursor,
+                                                  0u,
+                                                  &rows),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_cursor_fetch(cursor, 1u, NULL),
+                           d_mongodb_cursor_fetch(cursor,
+                                                  1u,
+                                                  NULL),
                            D_DB_INVALID_ARGUMENT);
-    D_TESTS_MONGODB_OK(db, d_mongodb_cursor_close(cursor));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_cursor_close(cursor));
 
     // an aggregation's, and a command's
-    D_TESTS_MONGODB_OK(db, d_mongodb_aggregate_cursor(
-                               db, NULL, "c",
-                               "[{\"$match\": {\"_id\": {\"$lt\": 3}}}]",
-                               NULL, &cursor));
-    D_TESTS_MONGODB_OK(db, d_mongodb_cursor_fetch(cursor, 100u, &rows));
+    D_TESTS_MONGODB_OK(
+        db,
+        d_mongodb_aggregate_cursor(db,
+                                   NULL,
+                                   "c",
+                                   "[{\"$match\": {\"_id\": {\"$lt\": 3}}}]",
+                                   NULL,
+                                   &cursor));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_cursor_fetch(cursor,
+                                              100u,
+                                              &rows));
     D_TESTS_MONGODB_CHECK(rows.row_count == 3u);
     d_db_rows_free(&rows);
-    D_TESTS_MONGODB_OK(db, d_mongodb_cursor_close(cursor));
-    D_TESTS_MONGODB_OK(db, d_mongodb_command_cursor(
-                               db, NULL, "{\"listCollections\": 1}",
-                               &cursor));
-    D_TESTS_MONGODB_OK(db, d_mongodb_cursor_fetch(cursor, 100u, &rows));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_rows_hold(&rows, "\"c\""));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_cursor_close(cursor));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_command_cursor(db,
+                                                NULL,
+                                                "{\"listCollections\": 1}",
+                                                &cursor));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_cursor_fetch(cursor,
+                                              100u,
+                                              &rows));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_rows_hold(&rows,
+                                                    "\"c\""));
     d_db_rows_free(&rows);
-    D_TESTS_MONGODB_OK(db, d_mongodb_cursor_close(cursor));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_cursor_close(cursor));
     cursor = (struct dj_mongodb_cursor*)&cursor;
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_command_cursor(db, NULL,
+                           d_mongodb_command_cursor(db,
+                                                    NULL,
                                                     "{\"ping\": 1}",
                                                     &cursor),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_CHECK(cursor == NULL);
 
     // in a transaction, and after it
-    if (d_mongodb_supports(db, D_MONGODB_FEATURE_TRANSACTIONS))
+    if (d_mongodb_supports(db,
+                           D_MONGODB_FEATURE_TRANSACTIONS))
     {
         struct dj_mongodb_cursor* other = NULL;
         struct dj_mongodb_cursor* read  = NULL;
         struct dj_mongodb_cursor* out   = NULL;
 
-        D_TESTS_MONGODB_OK(db, d_mongodb_find_cursor(db, NULL, "c", NULL,
-                                                     "{\"batchSize\": 2}",
-                                                     &out));
-        D_TESTS_MONGODB_OK(db, d_mongodb_begin_transaction(db));
-        D_TESTS_MONGODB_OK(db, d_mongodb_find_cursor(db, NULL, "c", NULL,
-                                                     "{\"batchSize\": 2}",
-                                                     &cursor));
-        D_TESTS_MONGODB_OK(db, d_mongodb_find_cursor(db, NULL, "c", NULL,
-                                                     "{\"batchSize\": 2}",
-                                                     &other));
-        D_TESTS_MONGODB_OK(db, d_mongodb_find_cursor(
-                                   db, NULL, "c",
-                                   "{\"_id\": {\"$lt\": 2}}", NULL, &read));
-        D_TESTS_MONGODB_OK(db, d_mongodb_cursor_fetch(cursor, 2u, &rows));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_find_cursor(db,
+                                                 NULL,
+                                                 "c",
+                                                 NULL,
+                                                 "{\"batchSize\": 2}",
+                                                 &out));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_begin_transaction(db));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_find_cursor(db,
+                                                 NULL,
+                                                 "c",
+                                                 NULL,
+                                                 "{\"batchSize\": 2}",
+                                                 &cursor));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_find_cursor(db,
+                                                 NULL,
+                                                 "c",
+                                                 NULL,
+                                                 "{\"batchSize\": 2}",
+                                                 &other));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_find_cursor(db,
+                                                 NULL,
+                                                 "c",
+                                                 "{\"_id\": {\"$lt\": 2}}",
+                                                 NULL,
+                                                 &read));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_cursor_fetch(cursor,
+                                                  2u,
+                                                  &rows));
         d_db_rows_free(&rows);
-        D_TESTS_MONGODB_OK(db, d_mongodb_cursor_fetch(read, 10u, &rows));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_cursor_fetch(read,
+                                                  10u,
+                                                  &rows));
         D_TESTS_MONGODB_CHECK(rows.row_count == 2u);
         d_db_rows_free(&rows);
         D_TESTS_MONGODB_CHECK(d_mongodb_cursor_is_done(read));
-        D_TESTS_MONGODB_OK(db, d_mongodb_cursor_fetch(out, 2u, &rows));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_cursor_fetch(out,
+                                                  2u,
+                                                  &rows));
         D_TESTS_MONGODB_CHECK(rows.row_count == 2u);
         d_db_rows_free(&rows);
-        D_TESTS_MONGODB_OK(db, d_mongodb_commit(db));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_commit(db));
 
         // ended, outside any transaction
         D_TESTS_MONGODB_RESULT(db,
-                               d_mongodb_cursor_fetch(cursor, 10u, &rows),
+                               d_mongodb_cursor_fetch(cursor,
+                                                      10u,
+                                                      &rows),
                                D_MONGODB_ERROR_TRANSACTION_CURSOR);
         D_TESTS_MONGODB_CHECK(strcmp(d_mongodb_error_name(db),
                                      "Location50740") == 0);
         D_TESTS_MONGODB_CHECK(d_mongodb_cursor_is_done(cursor));
-        D_TESTS_MONGODB_OK(db, d_mongodb_cursor_fetch(read, 10u, &rows));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_cursor_fetch(read,
+                                                  10u,
+                                                  &rows));
         D_TESTS_MONGODB_CHECK(rows.row_count == 0u);
         d_db_rows_free(&rows);
 
         // and inside the next, which it leaves sound
-        D_TESTS_MONGODB_OK(db, d_mongodb_begin_transaction(db));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_begin_transaction(db));
         D_TESTS_MONGODB_RESULT(db,
-                               d_mongodb_cursor_fetch(cursor, 10u, &rows),
+                               d_mongodb_cursor_fetch(cursor,
+                                                      10u,
+                                                      &rows),
                                D_MONGODB_ERROR_TRANSACTION_CURSOR);
         D_TESTS_MONGODB_CHECK(!d_mongodb_in_failed_transaction(db));
-        D_TESTS_MONGODB_OK(db, d_mongodb_cursor_close(other));
-        D_TESTS_MONGODB_OK(db, d_mongodb_cursor_fetch(out, 2u, &rows));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_cursor_close(other));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_cursor_fetch(out,
+                                                  2u,
+                                                  &rows));
         D_TESTS_MONGODB_CHECK(rows.row_count == 2u);
         d_db_rows_free(&rows);
-        D_TESTS_MONGODB_OK(db, d_mongodb_insert_one(db, NULL, "c",
-                                                    "{\"_id\": 100}", NULL));
-        D_TESTS_MONGODB_OK(db, d_mongodb_commit(db));
-        D_TESTS_MONGODB_OK(db, d_mongodb_cursor_close(cursor));
-        D_TESTS_MONGODB_OK(db, d_mongodb_cursor_close(read));
-        D_TESTS_MONGODB_OK(db, d_mongodb_cursor_close(out));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_insert_one(db,
+                                                NULL,
+                                                "c",
+                                                "{\"_id\": 100}",
+                                                NULL));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_commit(db));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_cursor_close(cursor));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_cursor_close(read));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_cursor_close(out));
 
         // a rollback ends them too
-        D_TESTS_MONGODB_OK(db, d_mongodb_begin_transaction(db));
-        D_TESTS_MONGODB_OK(db, d_mongodb_find_cursor(db, NULL, "c", NULL,
-                                                     "{\"batchSize\": 2}",
-                                                     &cursor));
-        D_TESTS_MONGODB_OK(db, d_mongodb_rollback(db));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_begin_transaction(db));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_find_cursor(db,
+                                                 NULL,
+                                                 "c",
+                                                 NULL,
+                                                 "{\"batchSize\": 2}",
+                                                 &cursor));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_rollback(db));
         D_TESTS_MONGODB_RESULT(db,
-                               d_mongodb_cursor_fetch(cursor, 1u, &rows),
+                               d_mongodb_cursor_fetch(cursor,
+                                                      1u,
+                                                      &rows),
                                D_MONGODB_ERROR_TRANSACTION_CURSOR);
-        D_TESTS_MONGODB_OK(db, d_mongodb_cursor_close(cursor));
-        D_TESTS_MONGODB_OK(db, d_mongodb_exec(db, NULL,
-                                              "{\"delete\": \"c\", "
-                                              "\"deletes\": [{\"q\": "
-                                              "{\"_id\": 100}, \"limit\": "
-                                              "1}]}"));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_cursor_close(cursor));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_exec(db,
+                                          NULL,
+                                          "{\"delete\": \"c\", "
+                                          "\"deletes\": [{\"q\": "
+                                          "{\"_id\": 100}, \"limit\": "
+                                          "1}]}"));
     }
 
     // NULL
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_find_cursor(db, NULL, "c", NULL, NULL,
+                           d_mongodb_find_cursor(db,
+                                                 NULL,
+                                                 "c",
+                                                 NULL,
+                                                 NULL,
                                                  NULL),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_cursor_fetch(NULL, 1u, &rows),
+                           d_mongodb_cursor_fetch(NULL,
+                                                  1u,
+                                                  &rows),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_CHECK(d_mongodb_cursor_is_done(NULL));
-    D_TESTS_MONGODB_OK(db, d_mongodb_cursor_close(NULL));
-    d_tests_mongodb_end(db, name);
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_cursor_close(NULL));
+    d_tests_mongodb_end(db,
+                        name);
 
     return;
 }
@@ -3546,7 +4707,8 @@ d_tests_mongodb_wait_events
 have gone by, into one count; the event read last is kept in `_last`.
 */
 static
-size_t d_tests_mongodb_wait_events(
+size_t
+d_tests_mongodb_wait_events(
     struct dj_mongodb*               _db,
     struct dj_mongodb_change_stream* _stream,
     size_t                           _want,
@@ -3558,16 +4720,23 @@ size_t d_tests_mongodb_wait_events(
     struct dj_db_rows rows;
 
     // a few waits, each of the options' maxAwaitTimeMS
-    for (int wait = 0; (wait < 20) && (got < _want); ++wait)
+    for (int wait = 0;
+         ( (wait < 20) &&
+           (got < _want) );
+         ++wait)
     {
-        D_TESTS_MONGODB_OK(_db, d_mongodb_change_stream_fetch(_stream,
-                                                              10u,
-                                                              &rows));
+        D_TESTS_MONGODB_OK(_db,
+                           d_mongodb_change_stream_fetch(_stream,
+                                                         10u,
+                                                         &rows));
 
         if (rows.row_count > 0u)
         {
-            snprintf(_last, _size, "%s",
-                     d_tests_mongodb_row(&rows, rows.row_count - 1u));
+            snprintf(_last,
+                     _size,
+                     "%s",
+                     d_tests_mongodb_row(&rows,
+                                         rows.row_count - 1u));
         }
 
         got += rows.row_count;
@@ -3591,7 +4760,8 @@ d_tests_mongodb_change_streams
   - NULL arguments; close of NULL is 0
 */
 static
-void d_tests_mongodb_change_streams(void)
+void
+d_tests_mongodb_change_streams(void)
 {
     char                            name[64];
     char                            last[1024]   = "";
@@ -3615,25 +4785,35 @@ void d_tests_mongodb_change_streams(void)
         return;
     }
 
-    if (!d_mongodb_supports(db, D_MONGODB_FEATURE_CHANGE_STREAMS))
+    if (!d_mongodb_supports(db,
+                            D_MONGODB_FEATURE_CHANGE_STREAMS))
     {
-        d_tests_mongodb_skip("change streams", "the deployment has none");
-        d_tests_mongodb_end(db, name);
+        d_tests_mongodb_skip("change streams",
+                             "the deployment has none");
+        d_tests_mongodb_end(db,
+                            name);
 
         return;
     }
 
-    D_TESTS_MONGODB_OK(db, d_mongodb_create_collection(db, NULL, "c", NULL,
-                                                       0u));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_create_collection(db,
+                                                   NULL,
+                                                   "c",
+                                                   NULL,
+                                                   0u));
 
     // a collection's stream
-    D_TESTS_MONGODB_OK(db, d_mongodb_watch_collection(
-                               db, NULL, "c",
-                               "[{\"$match\": {\"operationType\": {\"$in\": "
-                               "[\"insert\", \"update\", \"delete\"]}}}]",
-                               "{\"maxAwaitTimeMS\": 200, \"fullDocument\": "
-                               "\"updateLookup\"}",
-                               &stream));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_watch_collection(
+                           db,
+                           NULL,
+                           "c",
+                           "[{\"$match\": {\"operationType\": {\"$in\": "
+                           "[\"insert\", \"update\", \"delete\"]}}}]",
+                           "{\"maxAwaitTimeMS\": 200, \"fullDocument\": "
+                           "\"updateLookup\"}",
+                           &stream));
     {
         // a token from the opening batch's postBatchResumeToken, or none
         const int result = d_mongodb_change_stream_resume_token(stream,
@@ -3643,83 +4823,164 @@ void d_tests_mongodb_change_streams(void)
                                (result == D_DB_NOT_FOUND) );
     }
 
-    D_TESTS_MONGODB_OK(db, d_mongodb_change_stream_fetch(stream, 5u, &rows));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_change_stream_fetch(stream,
+                                                     5u,
+                                                     &rows));
     D_TESTS_MONGODB_CHECK(rows.row_count == 0u);
     d_db_rows_free(&rows);
     d_db_free(token);
     token = NULL;
-    D_TESTS_MONGODB_OK(db, d_mongodb_insert_one(db, NULL, "c",
-                                                "{\"_id\": 1, \"n\": 1}",
-                                                NULL));
-    D_TESTS_MONGODB_OK(db, d_mongodb_update_one(db, NULL, "c",
-                                                "{\"_id\": 1}",
-                                                "{\"$set\": {\"n\": 2}}",
-                                                NULL, NULL));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_wait_events(db, stream, 2u, last,
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_insert_one(db,
+                                            NULL,
+                                            "c",
+                                            "{\"_id\": 1, \"n\": 1}",
+                                            NULL));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_update_one(db,
+                                            NULL,
+                                            "c",
+                                            "{\"_id\": 1}",
+                                            "{\"$set\": {\"n\": 2}}",
+                                            NULL,
+                                            NULL));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_wait_events(db,
+                                                      stream,
+                                                      2u,
+                                                      last,
                                                       sizeof(last)) == 2u);
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(last, "\"update\""));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(last, "\"fullDocument\""));
-    D_TESTS_MONGODB_OK(db, d_mongodb_change_stream_resume_token(stream,
-                                                                &token));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(token, "\"_data\""));
-    snprintf(resume, sizeof(resume), "%s", (token) ? token : "{}");
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(last,
+                                                   "\"update\""));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(last,
+                                                   "\"fullDocument\""));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_change_stream_resume_token(stream,
+                                                            &token));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(token,
+                                                   "\"_data\""));
+    snprintf(resume,
+             sizeof(resume),
+             "%s",
+             (token) ? token : "{}");
     d_db_free(token);
-    D_TESTS_MONGODB_OK(db, d_mongodb_change_stream_close(stream));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_change_stream_close(stream));
 
     // resumed after the update: the delete, and not the insert
-    D_TESTS_MONGODB_OK(db, d_mongodb_delete_one(db, NULL, "c",
-                                                "{\"_id\": 1}", NULL, NULL));
-    snprintf(options, sizeof(options),
-             "{\"maxAwaitTimeMS\": 200, \"resumeAfter\": %s}", resume);
-    D_TESTS_MONGODB_OK(db, d_mongodb_watch_collection(db, NULL, "c", NULL,
-                                                      options, &stream));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_wait_events(db, stream, 1u, last,
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_delete_one(db,
+                                            NULL,
+                                            "c",
+                                            "{\"_id\": 1}",
+                                            NULL,
+                                            NULL));
+    snprintf(options,
+             sizeof(options),
+             "{\"maxAwaitTimeMS\": 200, \"resumeAfter\": %s}",
+             resume);
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_watch_collection(db,
+                                                  NULL,
+                                                  "c",
+                                                  NULL,
+                                                  options,
+                                                  &stream));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_wait_events(db,
+                                                      stream,
+                                                      1u,
+                                                      last,
                                                       sizeof(last)) == 1u);
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(last, "\"delete\""));
-    D_TESTS_MONGODB_OK(db, d_mongodb_change_stream_close(stream));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(last,
+                                                   "\"delete\""));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_change_stream_close(stream));
 
     // a database's and the deployment's
-    D_TESTS_MONGODB_OK(db, d_mongodb_watch_database(
-                               db, NULL, NULL, "{\"maxAwaitTimeMS\": 200}",
-                               &stream));
-    D_TESTS_MONGODB_OK(db, d_mongodb_insert_one(db, NULL, "d", "{}", NULL));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_wait_events(db, stream, 1u, last,
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_watch_database(db,
+                                                NULL,
+                                                NULL,
+                                                "{\"maxAwaitTimeMS\": 200}",
+                                                &stream));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_insert_one(db,
+                                            NULL,
+                                            "d",
+                                            "{}",
+                                            NULL));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_wait_events(db,
+                                                      stream,
+                                                      1u,
+                                                      last,
                                                       sizeof(last)) >= 1u);
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(last, "\"d\""));
-    D_TESTS_MONGODB_OK(db, d_mongodb_change_stream_close(stream));
-    snprintf(options, sizeof(options),
-             "[{\"$match\": {\"ns.db\": \"%s\"}}]", name);
-    D_TESTS_MONGODB_OK(db, d_mongodb_watch_deployment(
-                               db, options, "{\"maxAwaitTimeMS\": 200}",
-                               &stream));
-    D_TESTS_MONGODB_OK(db, d_mongodb_insert_one(db, NULL, "e", "{}", NULL));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_wait_events(db, stream, 1u, last,
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(last,
+                                                   "\"d\""));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_change_stream_close(stream));
+    snprintf(options,
+             sizeof(options),
+             "[{\"$match\": {\"ns.db\": \"%s\"}}]",
+             name);
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_watch_deployment(db,
+                                                  options,
+                                                  "{\"maxAwaitTimeMS\": 200}",
+                                                  &stream));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_insert_one(db,
+                                            NULL,
+                                            "e",
+                                            "{}",
+                                            NULL));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_wait_events(db,
+                                                      stream,
+                                                      1u,
+                                                      last,
                                                       sizeof(last)) >= 1u);
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(last, "\"e\""));
-    D_TESTS_MONGODB_OK(db, d_mongodb_change_stream_close(stream));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(last,
+                                                   "\"e\""));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_change_stream_close(stream));
 
     // refused at once, and NULL
     stream = (struct dj_mongodb_change_stream*)&stream;
-    D_TESTS_MONGODB_CHECK(d_mongodb_watch_collection(
-                              db, NULL, "c", "[{\"$frob\": {}}]", NULL,
-                              &stream) > 0);
+    D_TESTS_MONGODB_CHECK(d_mongodb_watch_collection(db,
+                                                     NULL,
+                                                     "c",
+                                                     "[{\"$frob\": {}}]",
+                                                     NULL,
+                                                     &stream) > 0);
     D_TESTS_MONGODB_CHECK(stream == NULL);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_watch_collection(db, NULL, "c", NULL,
-                                                      NULL, NULL),
+                           d_mongodb_watch_collection(db,
+                                                      NULL,
+                                                      "c",
+                                                      NULL,
+                                                      NULL,
+                                                      NULL),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_watch_collection(db, NULL, NULL, NULL,
-                                                      NULL, &stream),
+                           d_mongodb_watch_collection(db,
+                                                      NULL,
+                                                      NULL,
+                                                      NULL,
+                                                      NULL,
+                                                      &stream),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_change_stream_fetch(NULL, 1u, &rows),
+                           d_mongodb_change_stream_fetch(NULL,
+                                                         1u,
+                                                         &rows),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_change_stream_resume_token(NULL, &token),
+                           d_mongodb_change_stream_resume_token(NULL,
+                                                                &token),
                            D_DB_INVALID_ARGUMENT);
-    D_TESTS_MONGODB_OK(db, d_mongodb_change_stream_close(NULL));
-    d_tests_mongodb_end(db, name);
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_change_stream_close(NULL));
+    d_tests_mongodb_end(db,
+                        name);
 
     return;
 }
@@ -3744,18 +5005,20 @@ d_tests_mongodb_databases
   - NULL arguments
 */
 static
-void d_tests_mongodb_databases(void)
+void
+d_tests_mongodb_databases(void)
 {
     char                    name[64];
     char                    other[96];
     struct dj_mongodb* const db      = d_tests_mongodb_begin("databases",
-                                                            name,
-                                                            sizeof(name));
+                                                             name,
+                                                             sizeof(name));
     bool                    exists  = true;
     char*                   current = NULL;
     struct dj_db_name_list   names;
 
-    d_tests_mongodb_start("databases", "databases");
+    d_tests_mongodb_start("databases",
+                          "databases");
 
     if (!db)
     {
@@ -3764,45 +5027,84 @@ void d_tests_mongodb_databases(void)
         return;
     }
 
-    snprintf(other, sizeof(other), "%s_other", name);
+    snprintf(other,
+             sizeof(other),
+             "%s_other",
+             name);
 
     // none until a collection
-    D_TESTS_MONGODB_OK(db, d_mongodb_has_database_s(db, name, &exists));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_has_database_s(db,
+                                                name,
+                                                &exists));
     D_TESTS_MONGODB_CHECK(!exists);
-    D_TESTS_MONGODB_OK(db, d_mongodb_insert_one(db, NULL, "c", "{}", NULL));
-    D_TESTS_MONGODB_CHECK(d_mongodb_has_database(db, name));
-    D_TESTS_MONGODB_OK(db, d_mongodb_list_databases(db, &names));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_has_name(&names, name));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_has_name(&names, "admin"));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_insert_one(db,
+                                            NULL,
+                                            "c",
+                                            "{}",
+                                            NULL));
+    D_TESTS_MONGODB_CHECK(d_mongodb_has_database(db,
+                                                 name));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_list_databases(db,
+                                                &names));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_has_name(&names,
+                                                   name));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_has_name(&names,
+                                                   "admin"));
     D_TESTS_MONGODB_CHECK(names.names[names.count] == NULL);
     d_db_name_list_free(&names);
 
     // drops
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_drop_database(db, other, 0u),
+                           d_mongodb_drop_database(db,
+                                                   other,
+                                                   0u),
                            D_DB_NOT_FOUND);
-    D_TESTS_MONGODB_OK(db, d_mongodb_drop_database(db, other,
-                                                   D_DB_IF_EXISTS));
-    D_TESTS_MONGODB_OK(db, d_mongodb_insert_one(db, other, "c", "{}", NULL));
-    D_TESTS_MONGODB_OK(db, d_mongodb_drop_database(db, other, 0u));
-    D_TESTS_MONGODB_CHECK(!d_mongodb_has_database(db, other));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_drop_database(db,
+                                               other,
+                                               D_DB_IF_EXISTS));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_insert_one(db,
+                                            other,
+                                            "c",
+                                            "{}",
+                                            NULL));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_drop_database(db,
+                                               other,
+                                               0u));
+    D_TESTS_MONGODB_CHECK(!d_mongodb_has_database(db,
+                                                  other));
 
-    if (d_mongodb_supports(db, D_MONGODB_FEATURE_TRANSACTIONS))
+    if (d_mongodb_supports(db,
+                           D_MONGODB_FEATURE_TRANSACTIONS))
     {
-        D_TESTS_MONGODB_OK(db, d_mongodb_begin_transaction(db));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_begin_transaction(db));
         D_TESTS_MONGODB_RESULT(db,
-                               d_mongodb_drop_database(db, name, 0u),
+                               d_mongodb_drop_database(db,
+                                                       name,
+                                                       0u),
                                D_DB_UNSUPPORTED);
         D_TESTS_MONGODB_CHECK(d_mongodb_in_transaction(db));
         D_TESTS_MONGODB_CHECK(!d_mongodb_in_failed_transaction(db));
-        D_TESTS_MONGODB_OK(db, d_mongodb_rollback(db));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_rollback(db));
     }
 
     // the current database
-    D_TESTS_MONGODB_OK(db, d_mongodb_use_database(db, other));
-    D_TESTS_MONGODB_OK(db, d_mongodb_current_database(db, &current));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_use_database(db,
+                                              other));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_current_database(db,
+                                                  &current));
     D_TESTS_MONGODB_CHECK( (current) &&
-                           (strcmp(current, other) == 0) );
+                           (strcmp(current,
+                                   other) == 0) );
     d_db_free(current);
 
     {
@@ -3812,46 +5114,65 @@ void d_tests_mongodb_databases(void)
             "a234567890123456789012345678901234567890123456789012345678901234"
         };
 
-        for (size_t i = 0u; i < (sizeof(FORBIDDEN) / sizeof(FORBIDDEN[0]));
+        for (size_t i = 0u;
+             i < (sizeof(FORBIDDEN) / sizeof(FORBIDDEN[0]));
              ++i)
         {
             D_TESTS_MONGODB_RESULT(db,
-                                   d_mongodb_use_database(db, FORBIDDEN[i]),
+                                   d_mongodb_use_database(db,
+                                                          FORBIDDEN[i]),
                                    D_MONGODB_ERROR_INVALID_NAMESPACE);
         }
     }
 
     D_TESTS_MONGODB_CHECK(strcmp(d_mongodb_error_name(db),
                                  "InvalidNamespace") == 0);
-    D_TESTS_MONGODB_OK(db, d_mongodb_current_database(db, &current));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_current_database(db,
+                                                  &current));
     D_TESTS_MONGODB_CHECK( (current) &&
-                           (strcmp(current, other) == 0) );
+                           (strcmp(current,
+                                   other) == 0) );
     d_db_free(current);
-    D_TESTS_MONGODB_OK(db, d_mongodb_use_database(db, NULL));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_use_database(db,
+                                              NULL));
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_current_database(db, &current),
+                           d_mongodb_current_database(db,
+                                                      &current),
                            D_DB_NOT_FOUND);
-    D_TESTS_MONGODB_OK(db, d_mongodb_use_database(db, name));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_use_database(db,
+                                              name));
 
     // NULL
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_has_database_s(db, NULL, &exists),
+                           d_mongodb_has_database_s(db,
+                                                    NULL,
+                                                    &exists),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_CHECK(!exists);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_has_database_s(db, name, NULL),
+                           d_mongodb_has_database_s(db,
+                                                    name,
+                                                    NULL),
                            D_DB_INVALID_ARGUMENT);
-    D_TESTS_MONGODB_CHECK(!d_mongodb_has_database(NULL, name));
+    D_TESTS_MONGODB_CHECK(!d_mongodb_has_database(NULL,
+                                                  name));
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_list_databases(db, NULL),
+                           d_mongodb_list_databases(db,
+                                                    NULL),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_use_database(NULL, name),
+                           d_mongodb_use_database(NULL,
+                                                  name),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_current_database(db, NULL),
+                           d_mongodb_current_database(db,
+                                                      NULL),
                            D_DB_INVALID_ARGUMENT);
-    d_tests_mongodb_end(db, name);
+    d_tests_mongodb_end(db,
+                        name);
 
     return;
 }
@@ -3873,18 +5194,20 @@ d_tests_mongodb_collections
   - unknown flags, NULL arguments, and an empty name, 73
 */
 static
-void d_tests_mongodb_collections(void)
+void
+d_tests_mongodb_collections(void)
 {
     char                    name[64];
     char                    other[96];
     struct dj_mongodb* const db     = d_tests_mongodb_begin("collections",
-                                                           name,
-                                                           sizeof(name));
+                                                            name,
+                                                            sizeof(name));
     bool                    exists = true;
     char*                   info   = NULL;
     struct dj_db_name_list   names;
 
-    d_tests_mongodb_start("collections", "collections");
+    d_tests_mongodb_start("collections",
+                          "collections");
 
     if (!db)
     {
@@ -3893,135 +5216,277 @@ void d_tests_mongodb_collections(void)
         return;
     }
 
-    snprintf(other, sizeof(other), "%s_to", name);
+    snprintf(other,
+             sizeof(other),
+             "%s_to",
+             name);
 
     // create, with options
-    D_TESTS_MONGODB_OK(db, d_mongodb_has_collection_s(db, NULL, "c",
-                                                      &exists));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_has_collection_s(db,
+                                                  NULL,
+                                                  "c",
+                                                  &exists));
     D_TESTS_MONGODB_CHECK(!exists);
-    D_TESTS_MONGODB_OK(db, d_mongodb_create_collection(
-                               db, NULL, "c",
-                               "{\"capped\": true, \"size\": 65536}", 0u));
-    D_TESTS_MONGODB_CHECK(d_mongodb_has_collection(db, NULL, "c"));
-    D_TESTS_MONGODB_OK(db, d_mongodb_collection_info(db, NULL, "c", &info));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(info, "\"capped\" : true"));
+    D_TESTS_MONGODB_OK(
+        db,
+        d_mongodb_create_collection(db,
+                                    NULL,
+                                    "c",
+                                    "{\"capped\": true, \"size\": 65536}",
+                                    0u));
+    D_TESTS_MONGODB_CHECK(d_mongodb_has_collection(db,
+                                                   NULL,
+                                                   "c"));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_collection_info(db,
+                                                 NULL,
+                                                 "c",
+                                                 &info));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(info,
+                                                   "\"capped\" : true"));
     D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(info,
                                                    "\"type\" : "
                                                    "\"collection\""));
     d_db_free(info);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_create_collection(db, NULL, "c", NULL,
+                           d_mongodb_create_collection(db,
+                                                       NULL,
+                                                       "c",
+                                                       NULL,
                                                        0u),
                            D_MONGODB_ERROR_NAMESPACE_EXISTS);
     D_TESTS_MONGODB_CHECK(strcmp(d_mongodb_error_name(db),
                                  "NamespaceExists") == 0);
-    D_TESTS_MONGODB_OK(db, d_mongodb_create_collection(db, NULL, "c", NULL,
-                                                       D_DB_IF_NOT_EXISTS));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_create_collection(db,
+                                                   NULL,
+                                                   "c",
+                                                   NULL,
+                                                   D_DB_IF_NOT_EXISTS));
 
     // the list, views left out
-    D_TESTS_MONGODB_OK(db, d_mongodb_create_view(db, NULL, "v", "c", NULL,
-                                                 NULL, 0u));
-    D_TESTS_MONGODB_OK(db, d_mongodb_create_collection(db, NULL, "d", NULL,
-                                                       0u));
-    D_TESTS_MONGODB_OK(db, d_mongodb_list_collections(db, NULL, &names));
-    D_TESTS_MONGODB_CHECK( (d_tests_mongodb_has_name(&names, "c"))  &&
-                           (d_tests_mongodb_has_name(&names, "d"))  &&
-                           (!d_tests_mongodb_has_name(&names, "v")) );
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_create_view(db,
+                                             NULL,
+                                             "v",
+                                             "c",
+                                             NULL,
+                                             NULL,
+                                             0u));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_create_collection(db,
+                                                   NULL,
+                                                   "d",
+                                                   NULL,
+                                                   0u));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_list_collections(db,
+                                                  NULL,
+                                                  &names));
+    D_TESTS_MONGODB_CHECK( (d_tests_mongodb_has_name(&names,
+                                                     "c"))  &&
+                           (d_tests_mongodb_has_name(&names,
+                                                     "d"))  &&
+                           (!d_tests_mongodb_has_name(&names,
+                                                      "v")) );
     d_db_name_list_free(&names);
-    D_TESTS_MONGODB_CHECK(!d_mongodb_has_collection(db, NULL, "v"));
+    D_TESTS_MONGODB_CHECK(!d_mongodb_has_collection(db,
+                                                    NULL,
+                                                    "v"));
 
     // renames
-    D_TESTS_MONGODB_OK(db, d_mongodb_rename_collection(db, NULL, "d", NULL,
-                                                       "e", 0u));
-    D_TESTS_MONGODB_CHECK( (!d_mongodb_has_collection(db, NULL, "d")) &&
-                           (d_mongodb_has_collection(db, NULL, "e")) );
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_rename_collection(db,
+                                                   NULL,
+                                                   "d",
+                                                   NULL,
+                                                   "e",
+                                                   0u));
+    D_TESTS_MONGODB_CHECK( (!d_mongodb_has_collection(db,
+                                                      NULL,
+                                                      "d")) &&
+                           (d_mongodb_has_collection(db,
+                                                     NULL,
+                                                     "e")) );
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_rename_collection(db, NULL, "e", NULL,
-                                                       "c", 0u),
-                           D_MONGODB_ERROR_NAMESPACE_EXISTS);
-    D_TESTS_MONGODB_OK(db, d_mongodb_insert_one(db, NULL, "e", "{\"k\": 1}",
-                                                NULL));
-    D_TESTS_MONGODB_OK(db, d_mongodb_rename_collection(db, NULL, "e", NULL,
+                           d_mongodb_rename_collection(db,
+                                                       NULL,
+                                                       "e",
+                                                       NULL,
                                                        "c",
-                                                       D_MONGODB_DROP_TARGET));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_count(db, "c", "{\"k\": 1}") == 1);
+                                                       0u),
+                           D_MONGODB_ERROR_NAMESPACE_EXISTS);
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_insert_one(db,
+                                            NULL,
+                                            "e",
+                                            "{\"k\": 1}",
+                                            NULL));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_rename_collection(db,
+                                                   NULL,
+                                                   "e",
+                                                   NULL,
+                                                   "c",
+                                                   D_MONGODB_DROP_TARGET));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_count(db,
+                                                "c",
+                                                "{\"k\": 1}") == 1);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_rename_collection(db, NULL, "nothing",
-                                                       NULL, "x", 0u),
+                           d_mongodb_rename_collection(db,
+                                                       NULL,
+                                                       "nothing",
+                                                       NULL,
+                                                       "x",
+                                                       0u),
                            D_MONGODB_ERROR_NAMESPACE_NOT_FOUND);
-    D_TESTS_MONGODB_OK(db, d_mongodb_rename_collection(db, NULL, "c", other,
-                                                       "moved", 0u));
-    D_TESTS_MONGODB_CHECK(d_mongodb_has_collection(db, other, "moved"));
-    D_TESTS_MONGODB_OK(db, d_mongodb_drop_database(db, other, 0u));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_rename_collection(db,
+                                                   NULL,
+                                                   "c",
+                                                   other,
+                                                   "moved",
+                                                   0u));
+    D_TESTS_MONGODB_CHECK(d_mongodb_has_collection(db,
+                                                   other,
+                                                   "moved"));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_drop_database(db,
+                                               other,
+                                               0u));
 
     // drops
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_drop_collection(db, NULL, "c", 0u),
+                           d_mongodb_drop_collection(db,
+                                                     NULL,
+                                                     "c",
+                                                     0u),
                            D_MONGODB_ERROR_NAMESPACE_NOT_FOUND);
-    D_TESTS_MONGODB_OK(db, d_mongodb_drop_collection(db, NULL, "c",
-                                                     D_DB_IF_EXISTS));
-    D_TESTS_MONGODB_OK(db, d_mongodb_drop_collection(db, NULL, "v", 0u));
-    D_TESTS_MONGODB_CHECK(!d_mongodb_has_view(db, NULL, "v"));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_drop_collection(db,
+                                                 NULL,
+                                                 "c",
+                                                 D_DB_IF_EXISTS));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_drop_collection(db,
+                                                 NULL,
+                                                 "v",
+                                                 0u));
+    D_TESTS_MONGODB_CHECK(!d_mongodb_has_view(db,
+                                              NULL,
+                                              "v"));
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_collection_info(db, NULL, "c", &info),
+                           d_mongodb_collection_info(db,
+                                                     NULL,
+                                                     "c",
+                                                     &info),
                            D_MONGODB_ERROR_NAMESPACE_NOT_FOUND);
 
     // in a transaction
-    if (d_mongodb_supports(db, D_MONGODB_FEATURE_TRANSACTIONS))
+    if (d_mongodb_supports(db,
+                           D_MONGODB_FEATURE_TRANSACTIONS))
     {
-        D_TESTS_MONGODB_OK(db, d_mongodb_create_collection(db, NULL, "t",
-                                                           NULL, 0u));
-        D_TESTS_MONGODB_OK(db, d_mongodb_begin_transaction(db));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_create_collection(db,
+                                                       NULL,
+                                                       "t",
+                                                       NULL,
+                                                       0u));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_begin_transaction(db));
         D_TESTS_MONGODB_RESULT(db,
-                               d_mongodb_drop_collection(db, NULL, "t", 0u),
+                               d_mongodb_drop_collection(db,
+                                                         NULL,
+                                                         "t",
+                                                         0u),
                                D_DB_UNSUPPORTED);
         D_TESTS_MONGODB_RESULT(db,
-                               d_mongodb_rename_collection(db, NULL, "t",
-                                                           NULL, "u", 0u),
+                               d_mongodb_rename_collection(db,
+                                                           NULL,
+                                                           "t",
+                                                           NULL,
+                                                           "u",
+                                                           0u),
                                D_DB_UNSUPPORTED);
         D_TESTS_MONGODB_RESULT(db,
-                               d_mongodb_create_collection(db, NULL, "n",
-                                                           NULL, 0u),
-                               (d_mongodb_server_at_least(db, 4u, 4u, 0u))
+                               d_mongodb_create_collection(db,
+                                                           NULL,
+                                                           "n",
+                                                           NULL,
+                                                           0u),
+                               (d_mongodb_server_at_least(db,
+                                                          4u,
+                                                          4u,
+                                                          0u))
                                    ? 0
                                    : D_DB_UNSUPPORTED);
         D_TESTS_MONGODB_CHECK(!d_mongodb_in_failed_transaction(db));
-        D_TESTS_MONGODB_OK(db, d_mongodb_commit(db));
-        D_TESTS_MONGODB_CHECK(d_mongodb_has_collection(db, NULL, "n") ==
-                              d_mongodb_server_at_least(db, 4u, 4u, 0u));
+        D_TESTS_MONGODB_OK(db,
+                           d_mongodb_commit(db));
+        D_TESTS_MONGODB_CHECK(d_mongodb_has_collection(db,
+                                                       NULL,
+                                                       "n") ==
+                              d_mongodb_server_at_least(db,
+                                                        4u,
+                                                        4u,
+                                                        0u));
     }
 
     // refusals
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_create_collection(db, NULL, "c", NULL,
+                           d_mongodb_create_collection(db,
+                                                       NULL,
+                                                       "c",
+                                                       NULL,
                                                        D_DB_IF_EXISTS),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_drop_collection(db, NULL, "c",
+                           d_mongodb_drop_collection(db,
+                                                     NULL,
+                                                     "c",
                                                      D_DB_IF_NOT_EXISTS),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_create_collection(db, NULL, NULL, NULL,
+                           d_mongodb_create_collection(db,
+                                                       NULL,
+                                                       NULL,
+                                                       NULL,
                                                        0u),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_create_collection(db, NULL, "", NULL,
+                           d_mongodb_create_collection(db,
+                                                       NULL,
+                                                       "",
+                                                       NULL,
                                                        0u),
                            D_MONGODB_ERROR_INVALID_NAMESPACE);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_create_collection(db, NULL, "x", "[]",
+                           d_mongodb_create_collection(db,
+                                                       NULL,
+                                                       "x",
+                                                       "[]",
                                                        0u),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_has_collection_s(db, NULL, "x", NULL),
+                           d_mongodb_has_collection_s(db,
+                                                      NULL,
+                                                      "x",
+                                                      NULL),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_list_collections(db, NULL, NULL),
+                           d_mongodb_list_collections(db,
+                                                      NULL,
+                                                      NULL),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_collection_info(db, NULL, "x", NULL),
+                           d_mongodb_collection_info(db,
+                                                     NULL,
+                                                     "x",
+                                                     NULL),
                            D_DB_INVALID_ARGUMENT);
-    d_tests_mongodb_end(db, name);
+    d_tests_mongodb_end(db,
+                        name);
 
     return;
 }
@@ -4041,16 +5506,18 @@ d_tests_mongodb_views
   - no source, a document where the pipeline is due: refused
 */
 static
-void d_tests_mongodb_views(void)
+void
+d_tests_mongodb_views(void)
 {
     char                    name[64];
     struct dj_mongodb* const db   = d_tests_mongodb_begin("views",
-                                                         name,
-                                                         sizeof(name));
+                                                          name,
+                                                          sizeof(name));
     struct dj_db_name_list   names;
     struct dj_db_rows        rows;
 
-    d_tests_mongodb_start("views", "views");
+    d_tests_mongodb_start("views",
+                          "views");
 
     if (!db)
     {
@@ -4059,90 +5526,178 @@ void d_tests_mongodb_views(void)
         return;
     }
 
-    D_TESTS_MONGODB_OK(db, d_mongodb_insert_many(
-                               db, NULL, "c",
-                               "[{\"n\": 1}, {\"n\": 2}, {\"n\": 3}]", 0u,
-                               NULL));
+    D_TESTS_MONGODB_OK(
+        db,
+        d_mongodb_insert_many(db,
+                              NULL,
+                              "c",
+                              "[{\"n\": 1}, {\"n\": 2}, {\"n\": 3}]",
+                              0u,
+                              NULL));
 
     // a view, and a view of it
-    D_TESTS_MONGODB_OK(db, d_mongodb_create_view(
-                               db, NULL, "v", "c",
-                               "[{\"$match\": {\"n\": {\"$gt\": 1}}}]",
-                               "{\"collation\": {\"locale\": \"en\"}}", 0u));
-    D_TESTS_MONGODB_OK(db, d_mongodb_create_view(
-                               db, NULL, "w", "v",
-                               "[{\"$project\": {\"_id\": 0}}]",
-                               "{\"collation\": {\"locale\": \"en\"}}", 0u));
+    D_TESTS_MONGODB_OK(
+        db,
+        d_mongodb_create_view(db,
+                              NULL,
+                              "v",
+                              "c",
+                              "[{\"$match\": {\"n\": {\"$gt\": 1}}}]",
+                              "{\"collation\": {\"locale\": \"en\"}}",
+                              0u));
+    D_TESTS_MONGODB_OK(
+        db,
+        d_mongodb_create_view(db,
+                              NULL,
+                              "w",
+                              "v",
+                              "[{\"$project\": {\"_id\": 0}}]",
+                              "{\"collation\": {\"locale\": \"en\"}}",
+                              0u));
 
     const int conflict =
-        d_mongodb_create_view(db, NULL, "x", "v", NULL,
-                              "{\"collation\": {\"locale\": \"fr\"}}", 0u);
+        d_mongodb_create_view(db,
+                              NULL,
+                              "x",
+                              "v",
+                              NULL,
+                              "{\"collation\": {\"locale\": \"fr\"}}",
+                              0u);
 
     D_TESTS_MONGODB_CHECK( (conflict > 0) &&
                            (!d_mongodb_result_is_client(conflict)) );
-    D_TESTS_MONGODB_CHECK(!d_mongodb_has_view(db, NULL, "x"));
-    D_TESTS_MONGODB_OK(db, d_mongodb_find(db, NULL, "w", NULL,
-                                          "{\"sort\": {\"n\": 1}}", &rows));
+    D_TESTS_MONGODB_CHECK(!d_mongodb_has_view(db,
+                                              NULL,
+                                              "x"));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_find(db,
+                                      NULL,
+                                      "w",
+                                      NULL,
+                                      "{\"sort\": {\"n\": 1}}",
+                                      &rows));
     D_TESTS_MONGODB_CHECK(rows.row_count == 2u);
-    D_TESTS_MONGODB_CHECK(strcmp(d_tests_mongodb_row(&rows, 0u),
+    D_TESTS_MONGODB_CHECK(strcmp(d_tests_mongodb_row(&rows,
+                                                     0u),
                                  "{ \"n\" : { \"$numberInt\" : \"2\" } }") ==
                           0);
     d_db_rows_free(&rows);
-    D_TESTS_MONGODB_CHECK(d_mongodb_has_view(db, NULL, "v"));
-    D_TESTS_MONGODB_CHECK(!d_mongodb_has_view(db, NULL, "c"));
-    D_TESTS_MONGODB_OK(db, d_mongodb_list_views(db, NULL, &names));
-    D_TESTS_MONGODB_CHECK( (names.count == 2u)                      &&
-                           (d_tests_mongodb_has_name(&names, "v"))  &&
-                           (d_tests_mongodb_has_name(&names, "w")) );
+    D_TESTS_MONGODB_CHECK(d_mongodb_has_view(db,
+                                             NULL,
+                                             "v"));
+    D_TESTS_MONGODB_CHECK(!d_mongodb_has_view(db,
+                                              NULL,
+                                              "c"));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_list_views(db,
+                                            NULL,
+                                            &names));
+    D_TESTS_MONGODB_CHECK( (names.count == 2u)              &&
+                           (d_tests_mongodb_has_name(&names,
+                                                     "v"))  &&
+                           (d_tests_mongodb_has_name(&names,
+                                                     "w")) );
     d_db_name_list_free(&names);
 
     // names taken
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_create_view(db, NULL, "v", "c", NULL,
-                                                 NULL, 0u),
+                           d_mongodb_create_view(db,
+                                                 NULL,
+                                                 "v",
+                                                 "c",
+                                                 NULL,
+                                                 NULL,
+                                                 0u),
                            D_MONGODB_ERROR_NAMESPACE_EXISTS);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_create_view(db, NULL, "c", "c", NULL,
-                                                 NULL, 0u),
+                           d_mongodb_create_view(db,
+                                                 NULL,
+                                                 "c",
+                                                 "c",
+                                                 NULL,
+                                                 NULL,
+                                                 0u),
                            D_MONGODB_ERROR_NAMESPACE_EXISTS);
-    D_TESTS_MONGODB_OK(db, d_mongodb_create_view(db, NULL, "c", "c", NULL,
-                                                 NULL, D_DB_IF_NOT_EXISTS));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_create_view(db,
+                                             NULL,
+                                             "c",
+                                             "c",
+                                             NULL,
+                                             NULL,
+                                             D_DB_IF_NOT_EXISTS));
 
     // written to never
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_insert_one(db, NULL, "v", "{}", NULL),
+                           d_mongodb_insert_one(db,
+                                                NULL,
+                                                "v",
+                                                "{}",
+                                                NULL),
                            D_MONGODB_ERROR_COMMAND_NOT_SUPPORTED_ON_VIEW);
 
     // drops
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_drop_view(db, NULL, "c", 0u),
+                           d_mongodb_drop_view(db,
+                                               NULL,
+                                               "c",
+                                               0u),
                            D_MONGODB_ERROR_NAMESPACE_NOT_FOUND);
-    D_TESTS_MONGODB_OK(db, d_mongodb_drop_view(db, NULL, "c",
-                                               D_DB_IF_EXISTS));
-    D_TESTS_MONGODB_CHECK(d_mongodb_has_collection(db, NULL, "c"));
-    D_TESTS_MONGODB_OK(db, d_mongodb_drop_view(db, NULL, "w", 0u));
-    D_TESTS_MONGODB_CHECK(!d_mongodb_has_view(db, NULL, "w"));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_drop_view(db,
+                                           NULL,
+                                           "c",
+                                           D_DB_IF_EXISTS));
+    D_TESTS_MONGODB_CHECK(d_mongodb_has_collection(db,
+                                                   NULL,
+                                                   "c"));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_drop_view(db,
+                                           NULL,
+                                           "w",
+                                           0u));
+    D_TESTS_MONGODB_CHECK(!d_mongodb_has_view(db,
+                                              NULL,
+                                              "w"));
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_drop_view(db, NULL, "w", 0u),
+                           d_mongodb_drop_view(db,
+                                               NULL,
+                                               "w",
+                                               0u),
                            D_MONGODB_ERROR_NAMESPACE_NOT_FOUND);
 
     // refusals
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_create_view(db, NULL, "x", NULL, NULL,
-                                                 NULL, 0u),
-                           D_DB_INVALID_ARGUMENT);
-    D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_create_view(db, NULL, "x", "c",
-                                                 "{\"$match\": {}}", NULL,
+                           d_mongodb_create_view(db,
+                                                 NULL,
+                                                 "x",
+                                                 NULL,
+                                                 NULL,
+                                                 NULL,
                                                  0u),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_has_view_s(db, NULL, NULL, NULL),
+                           d_mongodb_create_view(db,
+                                                 NULL,
+                                                 "x",
+                                                 "c",
+                                                 "{\"$match\": {}}",
+                                                 NULL,
+                                                 0u),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_list_views(NULL, NULL, &names),
+                           d_mongodb_has_view_s(db,
+                                                NULL,
+                                                NULL,
+                                                NULL),
                            D_DB_INVALID_ARGUMENT);
-    d_tests_mongodb_end(db, name);
+    D_TESTS_MONGODB_RESULT(db,
+                           d_mongodb_list_views(NULL,
+                                                NULL,
+                                                &names),
+                           D_DB_INVALID_ARGUMENT);
+    d_tests_mongodb_end(db,
+                        name);
 
     return;
 }
@@ -4165,17 +5720,19 @@ d_tests_mongodb_indexes
     D_DB_UNIQUE, no keys, no name, unknown flags
 */
 static
-void d_tests_mongodb_indexes(void)
+void
+d_tests_mongodb_indexes(void)
 {
     char                    name[64];
     struct dj_mongodb* const db     = d_tests_mongodb_begin("indexes",
-                                                           name,
-                                                           sizeof(name));
+                                                            name,
+                                                            sizeof(name));
     bool                    exists = true;
     struct dj_db_name_list   names;
     struct dj_db_rows        rows;
 
-    d_tests_mongodb_start("indexes", "indexes");
+    d_tests_mongodb_start("indexes",
+                          "indexes");
 
     if (!db)
     {
@@ -4185,73 +5742,156 @@ void d_tests_mongodb_indexes(void)
     }
 
     // nothing yet
-    D_TESTS_MONGODB_OK(db, d_mongodb_has_index_s(db, NULL, "c", "_id_",
-                                                 &exists));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_has_index_s(db,
+                                             NULL,
+                                             "c",
+                                             "_id_",
+                                             &exists));
     D_TESTS_MONGODB_CHECK(!exists);
-    D_TESTS_MONGODB_OK(db, d_mongodb_list_indexes(db, NULL, "c", &names));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_list_indexes(db,
+                                              NULL,
+                                              "c",
+                                              &names));
     D_TESTS_MONGODB_CHECK(names.count == 0u);
     d_db_name_list_free(&names);
 
     // create, unique, with options
-    D_TESTS_MONGODB_OK(db, d_mongodb_create_index(db, NULL, "c", "k",
-                                                  "{\"k\": 1}", NULL,
-                                                  D_DB_UNIQUE));
-    D_TESTS_MONGODB_CHECK(d_mongodb_has_collection(db, NULL, "c"));
-    D_TESTS_MONGODB_OK(db, d_mongodb_create_index(
-                               db, NULL, "c", "p", "{\"p\": -1, \"q\": 1}",
-                               "{\"sparse\": true}", 0u));
-    D_TESTS_MONGODB_OK(db, d_mongodb_create_index(
-                               db, NULL, "c", "partial", "{\"r\": 1}",
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_create_index(db,
+                                              NULL,
+                                              "c",
+                                              "k",
+                                              "{\"k\": 1}",
+                                              NULL,
+                                              D_DB_UNIQUE));
+    D_TESTS_MONGODB_CHECK(d_mongodb_has_collection(db,
+                                                   NULL,
+                                                   "c"));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_create_index(db,
+                                              NULL,
+                                              "c",
+                                              "p",
+                                              "{\"p\": -1, \"q\": 1}",
+                                              "{\"sparse\": true}",
+                                              0u));
+    D_TESTS_MONGODB_OK(
+        db,
+        d_mongodb_create_index(db,
+                               NULL,
+                               "c",
+                               "partial",
+                               "{\"r\": 1}",
                                "{\"partialFilterExpression\": {\"r\": "
-                               "{\"$gt\": 5}}}", 0u));
-    D_TESTS_MONGODB_CHECK(d_mongodb_has_index(db, NULL, "c", "p"));
-    D_TESTS_MONGODB_OK(db, d_mongodb_list_indexes(db, NULL, "c", &names));
-    D_TESTS_MONGODB_CHECK( (names.count == 4u)                    &&
-                           (strcmp(names.names[0], "_id_") == 0)  &&
-                           (d_tests_mongodb_has_name(&names, "partial")) );
+                               "{\"$gt\": 5}}}",
+                               0u));
+    D_TESTS_MONGODB_CHECK(d_mongodb_has_index(db,
+                                              NULL,
+                                              "c",
+                                              "p"));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_list_indexes(db,
+                                              NULL,
+                                              "c",
+                                              &names));
+    D_TESTS_MONGODB_CHECK( (names.count == 4u)    &&
+                           (strcmp(names.names[0],
+                                   "_id_") == 0)  &&
+                           (d_tests_mongodb_has_name(&names,
+                                                     "partial")) );
     d_db_name_list_free(&names);
-    D_TESTS_MONGODB_OK(db, d_mongodb_describe_indexes(db, NULL, "c", &rows));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_describe_indexes(db,
+                                                  NULL,
+                                                  "c",
+                                                  &rows));
     D_TESTS_MONGODB_CHECK(rows.row_count == 4u);
     D_TESTS_MONGODB_CHECK(d_tests_mongodb_rows_hold(&rows,
                                                     "\"unique\" : true"));
     D_TESTS_MONGODB_CHECK(d_tests_mongodb_rows_hold(&rows,
                                                     "\"sparse\" : true"));
     d_db_rows_free(&rows);
-    D_TESTS_MONGODB_OK(db, d_mongodb_insert_one(db, NULL, "c", "{\"k\": 1}",
-                                                NULL));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_insert_one(db,
+                                            NULL,
+                                            "c",
+                                            "{\"k\": 1}",
+                                            NULL));
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_insert_one(db, NULL, "c", "{\"k\": 1}",
+                           d_mongodb_insert_one(db,
+                                                NULL,
+                                                "c",
+                                                "{\"k\": 1}",
                                                 NULL),
                            D_MONGODB_ERROR_DUPLICATE_KEY);
 
     // names and keys taken
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_create_index(db, NULL, "c", "p",
+                           d_mongodb_create_index(db,
+                                                  NULL,
+                                                  "c",
+                                                  "p",
                                                   "{\"p\": -1, \"q\": 1}",
-                                                  "{\"sparse\": true}", 0u),
+                                                  "{\"sparse\": true}",
+                                                  0u),
                            D_DB_EXISTS);
-    D_TESTS_MONGODB_OK(db, d_mongodb_create_index(db, NULL, "c", "p",
-                                                  "{\"other\": 1}", NULL,
-                                                  D_DB_IF_NOT_EXISTS));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_create_index(db,
+                                              NULL,
+                                              "c",
+                                              "p",
+                                              "{\"other\": 1}",
+                                              NULL,
+                                              D_DB_IF_NOT_EXISTS));
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_create_index(db, NULL, "c", "p2",
+                           d_mongodb_create_index(db,
+                                                  NULL,
+                                                  "c",
+                                                  "p2",
                                                   "{\"p\": -1, \"q\": 1}",
-                                                  "{\"sparse\": true}", 0u),
+                                                  "{\"sparse\": true}",
+                                                  0u),
                            D_MONGODB_ERROR_INDEX_OPTIONS_CONFLICT);
 
     // drops
-    D_TESTS_MONGODB_OK(db, d_mongodb_drop_index(db, NULL, "c", "p", 0u));
-    D_TESTS_MONGODB_CHECK(!d_mongodb_has_index(db, NULL, "c", "p"));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_drop_index(db,
+                                            NULL,
+                                            "c",
+                                            "p",
+                                            0u));
+    D_TESTS_MONGODB_CHECK(!d_mongodb_has_index(db,
+                                               NULL,
+                                               "c",
+                                               "p"));
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_drop_index(db, NULL, "c", "p", 0u),
+                           d_mongodb_drop_index(db,
+                                                NULL,
+                                                "c",
+                                                "p",
+                                                0u),
                            D_MONGODB_ERROR_INDEX_NOT_FOUND);
     D_TESTS_MONGODB_CHECK(strcmp(d_mongodb_error_name(db),
                                  "IndexNotFound") == 0);
-    D_TESTS_MONGODB_OK(db, d_mongodb_drop_index(db, NULL, "c", "p",
-                                                D_DB_IF_EXISTS));
-    D_TESTS_MONGODB_OK(db, d_mongodb_drop_index(db, NULL, "none", "p",
-                                                D_DB_IF_EXISTS));
-    D_TESTS_MONGODB_CHECK(d_mongodb_drop_index(db, NULL, "c", "_id_", 0u) >
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_drop_index(db,
+                                            NULL,
+                                            "c",
+                                            "p",
+                                            D_DB_IF_EXISTS));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_drop_index(db,
+                                            NULL,
+                                            "none",
+                                            "p",
+                                            D_DB_IF_EXISTS));
+    D_TESTS_MONGODB_CHECK(d_mongodb_drop_index(db,
+                                               NULL,
+                                               "c",
+                                               "_id_",
+                                               0u) >
                           0);
 
     // refusals
@@ -4264,43 +5904,74 @@ void d_tests_mongodb_indexes(void)
         for (size_t i = 0u; i < (sizeof(OPTIONS) / sizeof(OPTIONS[0])); ++i)
         {
             D_TESTS_MONGODB_RESULT(db,
-                                   d_mongodb_create_index(db, NULL, "c", "z",
+                                   d_mongodb_create_index(db,
+                                                          NULL,
+                                                          "c",
+                                                          "z",
                                                           "{\"z\": 1}",
-                                                          OPTIONS[i], 0u),
+                                                          OPTIONS[i],
+                                                          0u),
                                    D_DB_INVALID_ARGUMENT);
         }
     }
 
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_create_index(db, NULL, "c", "z",
+                           d_mongodb_create_index(db,
+                                                  NULL,
+                                                  "c",
+                                                  "z",
                                                   "{\"z\": 1}",
                                                   "{\"unique\": false}",
                                                   D_DB_UNIQUE),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_create_index(db, NULL, "c", "z", NULL,
-                                                  NULL, 0u),
+                           d_mongodb_create_index(db,
+                                                  NULL,
+                                                  "c",
+                                                  "z",
+                                                  NULL,
+                                                  NULL,
+                                                  0u),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_create_index(db, NULL, "c", NULL,
-                                                  "{\"z\": 1}", NULL, 0u),
+                           d_mongodb_create_index(db,
+                                                  NULL,
+                                                  "c",
+                                                  NULL,
+                                                  "{\"z\": 1}",
+                                                  NULL,
+                                                  0u),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_create_index(db, NULL, "c", "z",
-                                                  "{\"z\": 1}", NULL,
+                           d_mongodb_create_index(db,
+                                                  NULL,
+                                                  "c",
+                                                  "z",
+                                                  "{\"z\": 1}",
+                                                  NULL,
                                                   D_DB_IF_EXISTS),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_has_index_s(db, NULL, "c", NULL,
+                           d_mongodb_has_index_s(db,
+                                                 NULL,
+                                                 "c",
+                                                 NULL,
                                                  &exists),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_list_indexes(db, NULL, "c", NULL),
+                           d_mongodb_list_indexes(db,
+                                                  NULL,
+                                                  "c",
+                                                  NULL),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_describe_indexes(db, NULL, "c", NULL),
+                           d_mongodb_describe_indexes(db,
+                                                      NULL,
+                                                      "c",
+                                                      NULL),
                            D_DB_INVALID_ARGUMENT);
-    d_tests_mongodb_end(db, name);
+    d_tests_mongodb_end(db,
+                        name);
 
     return;
 }
@@ -4328,15 +5999,17 @@ d_tests_mongodb_transactions
   - NULL arguments; state of NULL is false
 */
 static
-void d_tests_mongodb_transactions(void)
+void
+d_tests_mongodb_transactions(void)
 {
     char                    name[64];
     struct dj_mongodb* const db      = d_tests_mongodb_begin("transactions",
-                                                            name,
-                                                            sizeof(name));
+                                                             name,
+                                                             sizeof(name));
     struct dj_mongodb*       watcher = NULL;
 
-    d_tests_mongodb_start("transactions", "transactions");
+    d_tests_mongodb_start("transactions",
+                          "transactions");
 
     if (!db)
     {
@@ -4345,10 +6018,13 @@ void d_tests_mongodb_transactions(void)
         return;
     }
 
-    if (!d_mongodb_supports(db, D_MONGODB_FEATURE_TRANSACTIONS))
+    if (!d_mongodb_supports(db,
+                            D_MONGODB_FEATURE_TRANSACTIONS))
     {
-        d_tests_mongodb_skip("transactions", "the deployment has none");
-        d_tests_mongodb_end(db, name);
+        d_tests_mongodb_skip("transactions",
+                             "the deployment has none");
+        d_tests_mongodb_end(db,
+                            name);
 
         return;
     }
@@ -4360,43 +6036,75 @@ void d_tests_mongodb_transactions(void)
     D_TESTS_MONGODB_CHECK(d_mongodb_result_is_client(d_mongodb_rollback(db)));
     D_TESTS_MONGODB_CHECK(!d_mongodb_in_transaction(db));
 
-    D_TESTS_MONGODB_OK(db, d_mongodb_create_collection(db, NULL, "c", NULL,
-                                                       0u));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_create_collection(db,
+                                                   NULL,
+                                                   "c",
+                                                   NULL,
+                                                   0u));
     watcher = d_tests_mongodb_connect(g_uri);
-    D_TESTS_MONGODB_OK(watcher, d_mongodb_use_database(watcher, name));
+    D_TESTS_MONGODB_OK(watcher,
+                       d_mongodb_use_database(watcher,
+                                              name));
 
     // commit
-    D_TESTS_MONGODB_OK(db, d_mongodb_begin_transaction(db));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_begin_transaction(db));
     D_TESTS_MONGODB_CHECK(d_mongodb_in_transaction(db));
-    D_TESTS_MONGODB_OK(db, d_mongodb_insert_one(db, NULL, "c",
-                                                "{\"_id\": 1}", NULL));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_count(db, "c", NULL) == 1);
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_count(watcher, "c", NULL) == 0);
-    D_TESTS_MONGODB_OK(db, d_mongodb_commit(db));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_insert_one(db,
+                                            NULL,
+                                            "c",
+                                            "{\"_id\": 1}",
+                                            NULL));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_count(db,
+                                                "c",
+                                                NULL) == 1);
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_count(watcher,
+                                                "c",
+                                                NULL) == 0);
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_commit(db));
     D_TESTS_MONGODB_CHECK(!d_mongodb_in_transaction(db));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_count(watcher, "c", NULL) == 1);
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_count(watcher,
+                                                "c",
+                                                NULL) == 1);
 
     // rollback
-    D_TESTS_MONGODB_OK(db, d_mongodb_begin_transaction(db));
-    D_TESTS_MONGODB_OK(db, d_mongodb_insert_one(db, NULL, "c",
-                                                "{\"_id\": 2}", NULL));
-    D_TESTS_MONGODB_OK(db, d_mongodb_rollback(db));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_count(watcher, "c", NULL) == 1);
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_begin_transaction(db));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_insert_one(db,
+                                            NULL,
+                                            "c",
+                                            "{\"_id\": 2}",
+                                            NULL));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_rollback(db));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_count(watcher,
+                                                "c",
+                                                NULL) == 1);
     D_TESTS_MONGODB_CHECK(d_mongodb_result_is_client(d_mongodb_rollback(db)));
 
     // options
-    D_TESTS_MONGODB_OK(db, d_mongodb_begin_transaction_with(
-                               db,
-                               "{\"readConcern\": {\"level\": \"snapshot\"}, "
-                               "\"writeConcern\": {\"w\": \"majority\"}, "
-                               "\"readPreference\": {\"mode\": \"primary\"}, "
-                               "\"maxCommitTimeMS\": 5000}"));
-    D_TESTS_MONGODB_CHECK(d_mongodb_result_is_client(
-                              d_mongodb_begin_transaction(db)));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_begin_transaction_with(
+                           db,
+                           "{\"readConcern\": {\"level\": \"snapshot\"}, "
+                           "\"writeConcern\": {\"w\": \"majority\"}, "
+                           "\"readPreference\": {\"mode\": \"primary\"}, "
+                           "\"maxCommitTimeMS\": 5000}"));
+    D_TESTS_MONGODB_CHECK(
+        d_mongodb_result_is_client(d_mongodb_begin_transaction(db)));
     D_TESTS_MONGODB_CHECK(d_mongodb_in_transaction(db));
-    D_TESTS_MONGODB_OK(db, d_mongodb_insert_one(db, NULL, "c",
-                                                "{\"_id\": 3}", NULL));
-    D_TESTS_MONGODB_OK(db, d_mongodb_commit(db));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_insert_one(db,
+                                            NULL,
+                                            "c",
+                                            "{\"_id\": 3}",
+                                            NULL));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_commit(db));
 
     {
         static const char* const OPTIONS[] =
@@ -4410,37 +6118,48 @@ void d_tests_mongodb_transactions(void)
         for (size_t i = 0u; i < (sizeof(OPTIONS) / sizeof(OPTIONS[0])); ++i)
         {
             D_TESTS_MONGODB_RESULT(db,
-                                   d_mongodb_begin_transaction_with(
-                                       db,
-                                       OPTIONS[i]),
+                                   d_mongodb_begin_transaction_with(db,
+                                                                    OPTIONS[i]),
                                    D_DB_INVALID_ARGUMENT);
             D_TESTS_MONGODB_CHECK(!d_mongodb_in_transaction(db));
         }
     }
 
     // a failure the server reports ends it
-    D_TESTS_MONGODB_OK(db, d_mongodb_begin_transaction(db));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_begin_transaction(db));
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_exec(db, NULL, "[]"),
+                           d_mongodb_exec(db,
+                                          NULL,
+                                          "[]"),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_CHECK(!d_mongodb_in_failed_transaction(db));
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_insert_one(db, NULL, "c",
-                                                "{\"_id\": 1}", NULL),
+                           d_mongodb_insert_one(db,
+                                                NULL,
+                                                "c",
+                                                "{\"_id\": 1}",
+                                                NULL),
                            D_MONGODB_ERROR_DUPLICATE_KEY);
     D_TESTS_MONGODB_CHECK(d_mongodb_in_transaction(db));
     D_TESTS_MONGODB_CHECK(d_mongodb_in_failed_transaction(db));
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_insert_one(db, NULL, "c",
-                                                "{\"_id\": 4}", NULL),
+                           d_mongodb_insert_one(db,
+                                                NULL,
+                                                "c",
+                                                "{\"_id\": 4}",
+                                                NULL),
                            D_MONGODB_ERROR_NO_SUCH_TRANSACTION);
-    D_TESTS_MONGODB_CHECK(d_mongodb_error_has_label(
-                              db,
-                              "TransientTransactionError"));
-    D_TESTS_MONGODB_OK(db, d_mongodb_rollback(db));
+    D_TESTS_MONGODB_CHECK(
+        d_mongodb_error_has_label(db,
+                                  "TransientTransactionError"));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_rollback(db));
     D_TESTS_MONGODB_CHECK( (!d_mongodb_in_transaction(db)) &&
                            (!d_mongodb_in_failed_transaction(db)) );
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_count(watcher, "c", NULL) == 2);
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_count(watcher,
+                                                "c",
+                                                NULL) == 2);
 
     // NULL
     D_TESTS_MONGODB_RESULT(db,
@@ -4455,7 +6174,8 @@ void d_tests_mongodb_transactions(void)
     D_TESTS_MONGODB_CHECK(!d_mongodb_in_transaction(NULL));
     D_TESTS_MONGODB_CHECK(!d_mongodb_in_failed_transaction(NULL));
     d_mongodb_close(watcher);
-    d_tests_mongodb_end(db, name);
+    d_tests_mongodb_end(db,
+                        name);
 
     return;
 }
@@ -4478,16 +6198,18 @@ d_tests_mongodb_settings
   - NULL arguments
 */
 static
-void d_tests_mongodb_settings(void)
+void
+d_tests_mongodb_settings(void)
 {
     char                    name[64];
     struct dj_mongodb* const db   = d_tests_mongodb_begin("settings",
-                                                         name,
-                                                         sizeof(name));
+                                                          name,
+                                                          sizeof(name));
     char*                   text = NULL;
     struct dj_db_rows        rows;
 
-    d_tests_mongodb_start("settings", "settings");
+    d_tests_mongodb_start("settings",
+                          "settings");
 
     if (!db)
     {
@@ -4497,73 +6219,127 @@ void d_tests_mongodb_settings(void)
     }
 
     // the read concern
-    D_TESTS_MONGODB_OK(db, d_mongodb_get_read_concern(db, &text));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_get_read_concern(db,
+                                                  &text));
     D_TESTS_MONGODB_CHECK( (text) &&
-                           (strcmp(text, "{ }") == 0) );
+                           (strcmp(text,
+                                   "{ }") == 0) );
     d_db_free(text);
-    D_TESTS_MONGODB_OK(db, d_mongodb_set_read_concern(db,
-                                                      "{\"level\": "
-                                                      "\"majority\"}"));
-    D_TESTS_MONGODB_OK(db, d_mongodb_get_read_concern(db, &text));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_set_read_concern(db,
+                                                  "{\"level\": "
+                                                  "\"majority\"}"));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_get_read_concern(db,
+                                                  &text));
     D_TESTS_MONGODB_CHECK( (text) &&
-                           (strcmp(text, "{ \"level\" : \"majority\" }") ==
+                           (strcmp(text,
+                                   "{ \"level\" : \"majority\" }") ==
                             0) );
     d_db_free(text);
-    D_TESTS_MONGODB_OK(db, d_mongodb_find(db, NULL, "c", NULL, NULL, &rows));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_find(db,
+                                      NULL,
+                                      "c",
+                                      NULL,
+                                      NULL,
+                                      &rows));
     d_db_rows_free(&rows);
-    D_TESTS_MONGODB_OK(db, d_mongodb_set_read_concern(db, NULL));
-    D_TESTS_MONGODB_OK(db, d_mongodb_get_read_concern(db, &text));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_set_read_concern(db,
+                                                  NULL));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_get_read_concern(db,
+                                                  &text));
     D_TESTS_MONGODB_CHECK( (text) &&
-                           (strcmp(text, "{ }") == 0) );
+                           (strcmp(text,
+                                   "{ }") == 0) );
     d_db_free(text);
 
     // the write concern
-    D_TESTS_MONGODB_OK(db, d_mongodb_get_write_concern(db, &text));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_get_write_concern(db,
+                                                   &text));
     D_TESTS_MONGODB_CHECK( (text) &&
-                           (strcmp(text, "{ }") == 0) );
+                           (strcmp(text,
+                                   "{ }") == 0) );
     d_db_free(text);
-    D_TESTS_MONGODB_OK(db, d_mongodb_set_write_concern(
-                               db,
-                               "{\"w\": \"majority\", \"j\": true, "
-                               "\"wtimeout\": 5000}"));
-    D_TESTS_MONGODB_OK(db, d_mongodb_get_write_concern(db, &text));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(text, "\"majority\""));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(text, "\"j\" : true"));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(text, "\"wtimeout\""));
+    D_TESTS_MONGODB_OK(
+        db,
+        d_mongodb_set_write_concern(db,
+                                    "{\"w\": \"majority\", \"j\": true, "
+                                    "\"wtimeout\": 5000}"));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_get_write_concern(db,
+                                                   &text));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(text,
+                                                   "\"majority\""));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(text,
+                                                   "\"j\" : true"));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(text,
+                                                   "\"wtimeout\""));
     d_db_free(text);
-    D_TESTS_MONGODB_OK(db, d_mongodb_insert_one(db, NULL, "c", "{}", NULL));
-    D_TESTS_MONGODB_OK(db, d_mongodb_set_write_concern(db, "{\"w\": 1}"));
-    D_TESTS_MONGODB_OK(db, d_mongodb_get_write_concern(db, &text));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(text, "\"w\""));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_insert_one(db,
+                                            NULL,
+                                            "c",
+                                            "{}",
+                                            NULL));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_set_write_concern(db,
+                                                   "{\"w\": 1}"));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_get_write_concern(db,
+                                                   &text));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(text,
+                                                   "\"w\""));
     d_db_free(text);
-    D_TESTS_MONGODB_OK(db, d_mongodb_set_write_concern(db, NULL));
-    D_TESTS_MONGODB_OK(db, d_mongodb_get_write_concern(db, &text));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_set_write_concern(db,
+                                                   NULL));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_get_write_concern(db,
+                                                   &text));
     D_TESTS_MONGODB_CHECK( (text) &&
-                           (strcmp(text, "{ }") == 0) );
+                           (strcmp(text,
+                                   "{ }") == 0) );
     d_db_free(text);
 
     // the read preference
-    D_TESTS_MONGODB_OK(db, d_mongodb_get_read_preference(db, &text));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_get_read_preference(db,
+                                                     &text));
     D_TESTS_MONGODB_CHECK( (text) &&
-                           (strcmp(text, "{ \"mode\" : \"primary\" }") ==
+                           (strcmp(text,
+                                   "{ \"mode\" : \"primary\" }") ==
                             0) );
     d_db_free(text);
-    D_TESTS_MONGODB_OK(db, d_mongodb_set_read_preference(
-                               db,
-                               "{\"mode\": \"secondaryPreferred\", \"tags\": "
-                               "[{\"dc\": \"east\"}, {}], "
-                               "\"maxStalenessSeconds\": 120}"));
-    D_TESTS_MONGODB_OK(db, d_mongodb_get_read_preference(db, &text));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_set_read_preference(
+                           db,
+                           "{\"mode\": \"secondaryPreferred\", \"tags\": "
+                           "[{\"dc\": \"east\"}, {}], "
+                           "\"maxStalenessSeconds\": 120}"));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_get_read_preference(db,
+                                                     &text));
     D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(text,
                                                    "\"secondaryPreferred\""));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(text, "\"east\""));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(text,
+                                                   "\"east\""));
     D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(text,
                                                    "\"maxStalenessSeconds\""));
     d_db_free(text);
-    D_TESTS_MONGODB_OK(db, d_mongodb_set_read_preference(db, NULL));
-    D_TESTS_MONGODB_OK(db, d_mongodb_get_read_preference(db, &text));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_set_read_preference(db,
+                                                     NULL));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_get_read_preference(db,
+                                                     &text));
     D_TESTS_MONGODB_CHECK( (text) &&
-                           (strcmp(text, "{ \"mode\" : \"primary\" }") ==
+                           (strcmp(text,
+                                   "{ \"mode\" : \"primary\" }") ==
                             0) );
     d_db_free(text);
 
@@ -4599,7 +6375,8 @@ void d_tests_mongodb_settings(void)
         for (size_t i = 0u; i < (sizeof(WRITES) / sizeof(WRITES[0])); ++i)
         {
             D_TESTS_MONGODB_RESULT(db,
-                                   d_mongodb_set_write_concern(db, WRITES[i]),
+                                   d_mongodb_set_write_concern(db,
+                                                               WRITES[i]),
                                    D_DB_INVALID_ARGUMENT);
         }
 
@@ -4607,32 +6384,38 @@ void d_tests_mongodb_settings(void)
              i < (sizeof(PREFERENCES) / sizeof(PREFERENCES[0]));
              ++i)
         {
-            D_TESTS_MONGODB_RESULT(db,
-                                   d_mongodb_set_read_preference(
-                                       db,
-                                       PREFERENCES[i]),
-                                   D_DB_INVALID_ARGUMENT);
+            D_TESTS_MONGODB_RESULT(
+                db,
+                d_mongodb_set_read_preference(db,
+                                              PREFERENCES[i]),
+                D_DB_INVALID_ARGUMENT);
         }
     }
 
-    D_TESTS_MONGODB_CHECK(d_mongodb_result_domain(
-                              d_mongodb_set_read_concern(db, "{\"level\"")) ==
-                          (unsigned)(D_MONGODB_DOMAIN_BSON + BSON_ERROR_JSON));
+    D_TESTS_MONGODB_CHECK(
+        d_mongodb_result_domain(d_mongodb_set_read_concern(db,
+                                                           "{\"level\"")) ==
+        (unsigned)(D_MONGODB_DOMAIN_BSON + BSON_ERROR_JSON));
 
     // NULL
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_set_read_concern(NULL, NULL),
+                           d_mongodb_set_read_concern(NULL,
+                                                      NULL),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_get_read_concern(db, NULL),
+                           d_mongodb_get_read_concern(db,
+                                                      NULL),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_get_write_concern(NULL, &text),
+                           d_mongodb_get_write_concern(NULL,
+                                                       &text),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_get_read_preference(db, NULL),
+                           d_mongodb_get_read_preference(db,
+                                                         NULL),
                            D_DB_INVALID_ARGUMENT);
-    d_tests_mongodb_end(db, name);
+    d_tests_mongodb_end(db,
+                        name);
 
     return;
 }
@@ -4648,12 +6431,13 @@ d_tests_mongodb_document_format
   - the format of no such value is refused; NULL reads canonical
 */
 static
-void d_tests_mongodb_document_format(void)
+void
+d_tests_mongodb_document_format(void)
 {
     char                    name[64];
     struct dj_mongodb* const db   = d_tests_mongodb_begin("format",
-                                                         name,
-                                                         sizeof(name));
+                                                          name,
+                                                          sizeof(name));
     struct dj_db_rows        rows;
 
     (void)d_test_suite_note(g_suite,
@@ -4666,17 +6450,27 @@ void d_tests_mongodb_document_format(void)
         return;
     }
 
-    D_TESTS_MONGODB_OK(db, d_mongodb_insert_one(
-                               db, NULL, "c",
-                               "{\"_id\": 1, \"l\": {\"$numberLong\": \"7\"}, "
-                               "\"d\": 1.5}",
-                               NULL));
+    D_TESTS_MONGODB_OK(
+        db,
+        d_mongodb_insert_one(db,
+                             NULL,
+                             "c",
+                             "{\"_id\": 1, \"l\": {\"$numberLong\": \"7\"}, "
+                             "\"d\": 1.5}",
+                             NULL));
 
     // canonical
     D_TESTS_MONGODB_CHECK(d_mongodb_get_document_format(db) ==
                           D_MONGODB_JSON_CANONICAL);
-    D_TESTS_MONGODB_OK(db, d_mongodb_find(db, NULL, "c", NULL, NULL, &rows));
-    D_TESTS_MONGODB_CHECK(strcmp(d_tests_mongodb_row(&rows, 0u),
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_find(db,
+                                      NULL,
+                                      "c",
+                                      NULL,
+                                      NULL,
+                                      &rows));
+    D_TESTS_MONGODB_CHECK(strcmp(d_tests_mongodb_row(&rows,
+                                                     0u),
                                  "{ \"_id\" : { \"$numberInt\" : \"1\" }, "
                                  "\"l\" : { \"$numberLong\" : \"7\" }, "
                                  "\"d\" : { \"$numberDouble\" : \"1.5\" } }") ==
@@ -4684,23 +6478,40 @@ void d_tests_mongodb_document_format(void)
     d_db_rows_free(&rows);
 
     // relaxed
-    D_TESTS_MONGODB_OK(db, d_mongodb_set_document_format(
-                               db, D_MONGODB_JSON_RELAXED));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_set_document_format(db,
+                                                     D_MONGODB_JSON_RELAXED));
     D_TESTS_MONGODB_CHECK(d_mongodb_get_document_format(db) ==
                           D_MONGODB_JSON_RELAXED);
-    D_TESTS_MONGODB_OK(db, d_mongodb_find(db, NULL, "c", NULL, NULL, &rows));
-    D_TESTS_MONGODB_CHECK(strcmp(d_tests_mongodb_row(&rows, 0u),
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_find(db,
+                                      NULL,
+                                      "c",
+                                      NULL,
+                                      NULL,
+                                      &rows));
+    D_TESTS_MONGODB_CHECK(strcmp(d_tests_mongodb_row(&rows,
+                                                     0u),
                                  "{ \"_id\" : 1, \"l\" : 7, \"d\" : 1.5 }") ==
                           0);
     d_db_rows_free(&rows);
 
     // BSON
-    D_TESTS_MONGODB_OK(db, d_mongodb_set_document_format(db,
-                                                         D_MONGODB_BSON));
-    D_TESTS_MONGODB_OK(db, d_mongodb_find(db, NULL, "c", NULL, NULL, &rows));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_set_document_format(db,
+                                                     D_MONGODB_BSON));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_find(db,
+                                      NULL,
+                                      "c",
+                                      NULL,
+                                      NULL,
+                                      &rows));
 
     {
-        const struct dj_db_value* const value = d_db_rows_value(&rows, 0u, 0u);
+        const struct dj_db_value* const value = d_db_rows_value(&rows,
+                                                                0u,
+                                                                0u);
         bson_t                         document;
 
         D_TESTS_MONGODB_CHECK( (value) &&
@@ -4714,28 +6525,36 @@ void d_tests_mongodb_document_format(void)
     }
 
     d_db_rows_free(&rows);
-    D_TESTS_MONGODB_OK(db, d_mongodb_distinct(db, NULL, "c", "l", NULL, NULL,
-                                              &rows));
-    D_TESTS_MONGODB_CHECK(strcmp(d_tests_mongodb_row(&rows, 0u),
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_distinct(db,
+                                          NULL,
+                                          "c",
+                                          "l",
+                                          NULL,
+                                          NULL,
+                                          &rows));
+    D_TESTS_MONGODB_CHECK(strcmp(d_tests_mongodb_row(&rows,
+                                                     0u),
                                  "{ \"$numberLong\" : \"7\" }") == 0);
     d_db_rows_free(&rows);
 
     // refusals, and NULL
-    D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_set_document_format(
-                               db,
-                               (enum dj_mongodb_document_format)7),
-                           D_DB_INVALID_ARGUMENT);
+    D_TESTS_MONGODB_RESULT(
+        db,
+        d_mongodb_set_document_format(db,
+                                      (enum dj_mongodb_document_format)7),
+        D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_CHECK(d_mongodb_get_document_format(db) ==
                           D_MONGODB_BSON);
     D_TESTS_MONGODB_CHECK(d_mongodb_get_document_format(NULL) ==
                           D_MONGODB_JSON_CANONICAL);
-    D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_set_document_format(
-                               NULL,
-                               D_MONGODB_JSON_RELAXED),
-                           D_DB_INVALID_ARGUMENT);
-    d_tests_mongodb_end(db, name);
+    D_TESTS_MONGODB_RESULT(
+        db,
+        d_mongodb_set_document_format(NULL,
+                                      D_MONGODB_JSON_RELAXED),
+        D_DB_INVALID_ARGUMENT);
+    d_tests_mongodb_end(db,
+                        name);
 
     return;
 }
@@ -4751,12 +6570,13 @@ d_tests_mongodb_time_limit
   - 0 takes the limit off
 */
 static
-void d_tests_mongodb_time_limit(void)
+void
+d_tests_mongodb_time_limit(void)
 {
     char                    name[64];
     struct dj_mongodb* const db    = d_tests_mongodb_begin("time",
-                                                          name,
-                                                          sizeof(name));
+                                                           name,
+                                                           sizeof(name));
     struct dj_db_rows        rows;
     int64_t                 count = 0;
     static const char       SLOW[] = "{\"$where\": \"sleep(100) || true\"}";
@@ -4778,19 +6598,32 @@ void d_tests_mongodb_time_limit(void)
         return;
     }
 
-    D_TESTS_MONGODB_OK(db, d_mongodb_insert_many(db, NULL, "c",
-                                                 "[{}, {}, {}]", 0u, NULL));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_insert_many(db,
+                                             NULL,
+                                             "c",
+                                             "[{}, {}, {}]",
+                                             0u,
+                                             NULL));
     D_TESTS_MONGODB_CHECK(d_mongodb_get_max_time_ms(db) == 0);
     D_TESTS_MONGODB_CHECK(d_mongodb_get_max_time_ms(NULL) == 0);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_set_max_time_ms(db, -1),
+                           d_mongodb_set_max_time_ms(db,
+                                                     -1),
                            D_DB_INVALID_ARGUMENT);
 
     // past the limit
-    D_TESTS_MONGODB_OK(db, d_mongodb_set_max_time_ms(db, 50));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_set_max_time_ms(db,
+                                                 50));
     D_TESTS_MONGODB_CHECK(d_mongodb_get_max_time_ms(db) == 50);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_find(db, NULL, "c", SLOW, NULL, &rows),
+                           d_mongodb_find(db,
+                                          NULL,
+                                          "c",
+                                          SLOW,
+                                          NULL,
+                                          &rows),
                            D_MONGODB_ERROR_MAX_TIME_MS_EXPIRED);
     D_TESTS_MONGODB_CHECK(strcmp(d_mongodb_error_name(db),
                                  "MaxTimeMSExpired") == 0);
@@ -4798,8 +6631,12 @@ void d_tests_mongodb_time_limit(void)
     // a count's, where it can be slowed
     if (counts)
     {
-        const int slow = d_mongodb_count_documents(db, NULL, "c", SLOW_COUNT,
-                                                   NULL, &count);
+        const int slow = d_mongodb_count_documents(db,
+                                                   NULL,
+                                                   "c",
+                                                   SLOW_COUNT,
+                                                   NULL,
+                                                   &count);
 
         // 5.0 can report the time run out inside the JavaScript as 11601,
         // Interrupted
@@ -4808,25 +6645,39 @@ void d_tests_mongodb_time_limit(void)
     }
     else
     {
-        d_tests_mongodb_skip("a count past the limit", "$function from 4.4");
+        d_tests_mongodb_skip("a count past the limit",
+                             "$function from 4.4");
     }
 
     // the options' own
-    D_TESTS_MONGODB_OK(db, d_mongodb_find(db, NULL, "c", SLOW,
-                                          "{\"maxTimeMS\": 60000}", &rows));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_find(db,
+                                      NULL,
+                                      "c",
+                                      SLOW,
+                                      "{\"maxTimeMS\": 60000}",
+                                      &rows));
     D_TESTS_MONGODB_CHECK(rows.row_count == 3u);
     d_db_rows_free(&rows);
 
     // none
-    D_TESTS_MONGODB_OK(db, d_mongodb_set_max_time_ms(db, 0));
-    D_TESTS_MONGODB_OK(db, d_mongodb_count_documents(
-                               db, NULL, "c", (counts) ? SLOW_COUNT : NULL,
-                               NULL, &count));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_set_max_time_ms(db,
+                                                 0));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_count_documents(db,
+                                                 NULL,
+                                                 "c",
+                                                 (counts) ? SLOW_COUNT : NULL,
+                                                 NULL,
+                                                 &count));
     D_TESTS_MONGODB_CHECK(count == 3);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_set_max_time_ms(NULL, 5),
+                           d_mongodb_set_max_time_ms(NULL,
+                                                     5),
                            D_DB_INVALID_ARGUMENT);
-    d_tests_mongodb_end(db, name);
+    d_tests_mongodb_end(db,
+                        name);
 
     return;
 }
@@ -4841,20 +6692,26 @@ d_tests_mongodb_write_file
   Writes bytes to a local file; whether it could.
 */
 static
-bool d_tests_mongodb_write_file(
+bool
+d_tests_mongodb_write_file(
     const char* _path,
     const void* _data,
     size_t      _size
 )
 {
-    FILE* const file = d_file_open_stream(_path, "wb");
+    FILE* const file = d_file_open_stream(_path,
+                                          "wb");
     bool        ok   = (file != NULL);
 
     // the bytes, then the close
     if (file)
     {
-        ok = (fwrite(_data, 1u, _size, file) == _size);
-        ok = (d_file_close_stream(file) == 0) && (ok);
+        ok = (fwrite(_data,
+                     1u,
+                     _size,
+                     file) == _size);
+        ok = ( (d_file_close_stream(file) == 0) &&
+               (ok) );
     }
 
     return ok;
@@ -4865,13 +6722,15 @@ d_tests_mongodb_same_file
   Whether a local file holds exactly the bytes given.
 */
 static
-bool d_tests_mongodb_same_file(
+bool
+d_tests_mongodb_same_file(
     const char*          _path,
     const unsigned char* _data,
     size_t               _size
 )
 {
-    FILE* const   file = d_file_open_stream(_path, "rb");
+    FILE* const   file = d_file_open_stream(_path,
+                                            "rb");
     unsigned char piece[4096];
     size_t        done = 0u;
     bool          same = (file != NULL);
@@ -4879,7 +6738,10 @@ bool d_tests_mongodb_same_file(
     // each piece, against the bytes
     while (same)
     {
-        const size_t got = fread(piece, 1u, sizeof(piece), file);
+        const size_t got = fread(piece,
+                                 1u,
+                                 sizeof(piece),
+                                 file);
 
         if (got == 0u)
         {
@@ -4887,7 +6749,9 @@ bool d_tests_mongodb_same_file(
         }
 
         same  = ( ((done + got) <= _size) &&
-                  (memcmp(piece, _data + done, got) == 0) );
+                  (memcmp(piece,
+                          _data + done,
+                          got) == 0) );
         done += got;
     }
 
@@ -4917,14 +6781,15 @@ d_tests_mongodb_gridfs
     NULL arguments are refused
 */
 static
-void d_tests_mongodb_gridfs(void)
+void
+d_tests_mongodb_gridfs(void)
 {
     char                    name[64];
     char                    from[96];
     char                    into[96];
     struct dj_mongodb* const db     = d_tests_mongodb_begin("gridfs",
-                                                           name,
-                                                           sizeof(name));
+                                                            name,
+                                                            sizeof(name));
     static unsigned char    big[600000];
     char*                   id     = NULL;
     char*                   newest = NULL;
@@ -4933,7 +6798,8 @@ void d_tests_mongodb_gridfs(void)
     size_t                  size   = 0u;
     struct dj_db_rows        rows;
 
-    d_tests_mongodb_start("gridfs", "gridfs");
+    d_tests_mongodb_start("gridfs",
+                          "gridfs");
 
     if (!db)
     {
@@ -4948,148 +6814,292 @@ void d_tests_mongodb_gridfs(void)
     }
 
     // a few bytes, with metadata
-    D_TESTS_MONGODB_OK(db, d_mongodb_gridfs_upload(db, NULL, NULL, "a.txt",
-                                                   "hello", 5u,
-                                                   "{\"kind\": \"greeting\"}",
-                                                   &id));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(id, "$oid"));
-    D_TESTS_MONGODB_OK(db, d_mongodb_gridfs_download(db, NULL, NULL, id,
-                                                     &data, &size));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_gridfs_upload(db,
+                                               NULL,
+                                               NULL,
+                                               "a.txt",
+                                               "hello",
+                                               5u,
+                                               "{\"kind\": \"greeting\"}",
+                                               &id));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(id,
+                                                   "$oid"));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_gridfs_download(db,
+                                                 NULL,
+                                                 NULL,
+                                                 id,
+                                                 &data,
+                                                 &size));
     D_TESTS_MONGODB_CHECK( (size == 5u) &&
-                           (memcmp(data, "hello", 6u) == 0) );
+                           (memcmp(data,
+                                   "hello",
+                                   6u) == 0) );
     d_db_free(data);
 
     // revisions
-    D_TESTS_MONGODB_OK(db, d_mongodb_gridfs_upload(db, NULL, NULL, "a.txt",
-                                                   "v2", 2u, NULL, &newest));
-    D_TESTS_MONGODB_OK(db, d_mongodb_gridfs_find_id(db, NULL, NULL, "a.txt",
-                                                    &found));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_gridfs_upload(db,
+                                               NULL,
+                                               NULL,
+                                               "a.txt",
+                                               "v2",
+                                               2u,
+                                               NULL,
+                                               &newest));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_gridfs_find_id(db,
+                                                NULL,
+                                                NULL,
+                                                "a.txt",
+                                                &found));
     D_TESTS_MONGODB_CHECK( (found)   &&
                            (newest)  &&
-                           (strcmp(found, newest) == 0) );
+                           (strcmp(found,
+                                   newest) == 0) );
     d_db_free(found);
-    D_TESTS_MONGODB_OK(db, d_mongodb_gridfs_find(db, NULL, NULL,
-                                                 "{\"filename\": \"a.txt\"}",
-                                                 NULL, &rows));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_gridfs_find(db,
+                                             NULL,
+                                             NULL,
+                                             "{\"filename\": \"a.txt\"}",
+                                             NULL,
+                                             &rows));
     D_TESTS_MONGODB_CHECK(rows.row_count == 2u);
     d_db_rows_free(&rows);
-    D_TESTS_MONGODB_OK(db, d_mongodb_gridfs_find(db, NULL, NULL,
-                                                 "{\"metadata.kind\": "
-                                                 "\"greeting\"}",
-                                                 NULL, &rows));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_gridfs_find(db,
+                                             NULL,
+                                             NULL,
+                                             "{\"metadata.kind\": "
+                                             "\"greeting\"}",
+                                             NULL,
+                                             &rows));
     D_TESTS_MONGODB_CHECK(rows.row_count == 1u);
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(
-                              d_tests_mongodb_row(&rows, 0u), "\"length\""));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(d_tests_mongodb_row(&rows,
+                                                                       0u),
+                                                   "\"length\""));
     d_db_rows_free(&rows);
 
     // none, and many chunks, in another bucket
-    D_TESTS_MONGODB_OK(db, d_mongodb_gridfs_upload(db, NULL, "b", "empty",
-                                                   NULL, 0u, NULL, &found));
-    D_TESTS_MONGODB_OK(db, d_mongodb_gridfs_download(db, NULL, "b", found,
-                                                     &data, &size));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_gridfs_upload(db,
+                                               NULL,
+                                               "b",
+                                               "empty",
+                                               NULL,
+                                               0u,
+                                               NULL,
+                                               &found));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_gridfs_download(db,
+                                                 NULL,
+                                                 "b",
+                                                 found,
+                                                 &data,
+                                                 &size));
     D_TESTS_MONGODB_CHECK( (size == 0u)  &&
                            (data)        &&
                            (((char*)data)[0] == '\0') );
     d_db_free(data);
     d_db_free(found);
-    D_TESTS_MONGODB_OK(db, d_mongodb_gridfs_upload(db, NULL, "b", "big",
-                                                   big, sizeof(big), NULL,
-                                                   &found));
-    D_TESTS_MONGODB_OK(db, d_mongodb_gridfs_download(db, NULL, "b", found,
-                                                     &data, &size));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_gridfs_upload(db,
+                                               NULL,
+                                               "b",
+                                               "big",
+                                               big,
+                                               sizeof(big),
+                                               NULL,
+                                               &found));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_gridfs_download(db,
+                                                 NULL,
+                                                 "b",
+                                                 found,
+                                                 &data,
+                                                 &size));
     D_TESTS_MONGODB_CHECK( (size == sizeof(big)) &&
-                           (memcmp(data, big, sizeof(big)) == 0) );
+                           (memcmp(data,
+                                   big,
+                                   sizeof(big)) == 0) );
     d_db_free(data);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_gridfs_download(db, NULL, NULL, found,
-                                                     &data, &size),
+                           d_mongodb_gridfs_download(db,
+                                                     NULL,
+                                                     NULL,
+                                                     found,
+                                                     &data,
+                                                     &size),
                            D_DB_NOT_FOUND);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_gridfs_find_id(db, NULL, NULL, "big",
+                           d_mongodb_gridfs_find_id(db,
+                                                    NULL,
+                                                    NULL,
+                                                    "big",
                                                     &newest),
                            D_DB_NOT_FOUND);
     d_db_free(found);
     found = NULL;
 
     // local files
-    snprintf(from, sizeof(from), "%s_from.bin", name);
-    snprintf(into, sizeof(into), "%s_into.bin", name);
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_write_file(from, big, sizeof(big)));
-    D_TESTS_MONGODB_OK(db, d_mongodb_gridfs_upload_file(db, NULL, NULL,
-                                                        "local", from, NULL,
-                                                        &found));
-    D_TESTS_MONGODB_OK(db, d_mongodb_gridfs_download_file(db, NULL, NULL,
-                                                          found, into));
-    D_TESTS_MONGODB_CHECK(d_tests_mongodb_same_file(into, big, sizeof(big)));
+    snprintf(from,
+             sizeof(from),
+             "%s_from.bin",
+             name);
+    snprintf(into,
+             sizeof(into),
+             "%s_into.bin",
+             name);
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_write_file(from,
+                                                     big,
+                                                     sizeof(big)));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_gridfs_upload_file(db,
+                                                    NULL,
+                                                    NULL,
+                                                    "local",
+                                                    from,
+                                                    NULL,
+                                                    &found));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_gridfs_download_file(db,
+                                                      NULL,
+                                                      NULL,
+                                                      found,
+                                                      into));
+    D_TESTS_MONGODB_CHECK(d_tests_mongodb_same_file(into,
+                                                    big,
+                                                    sizeof(big)));
     (void)d_file_remove(from);
     (void)d_file_remove(into);
     D_TESTS_MONGODB_CHECK(d_mongodb_result_is_client(
-                              d_mongodb_gridfs_upload_file(
-                                  db, NULL, NULL, "x",
-                                  "dtm_no_such_dir/no_such_file", NULL,
-                                  NULL)));
+        d_mongodb_gridfs_upload_file(db,
+                                     NULL,
+                                     NULL,
+                                     "x",
+                                     "dtm_no_such_dir/no_such_file",
+                                     NULL,
+                                     NULL)));
 
     // deletes
-    D_TESTS_MONGODB_OK(db, d_mongodb_gridfs_delete(db, NULL, NULL, found));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_gridfs_delete(db,
+                                               NULL,
+                                               NULL,
+                                               found));
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_gridfs_download(db, NULL, NULL, found,
-                                                     &data, &size),
+                           d_mongodb_gridfs_download(db,
+                                                     NULL,
+                                                     NULL,
+                                                     found,
+                                                     &data,
+                                                     &size),
                            D_DB_NOT_FOUND);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_gridfs_delete(db, NULL, NULL, found),
+                           d_mongodb_gridfs_delete(db,
+                                                   NULL,
+                                                   NULL,
+                                                   found),
                            D_DB_NOT_FOUND);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_gridfs_find_id(db, NULL, NULL, "none",
+                           d_mongodb_gridfs_find_id(db,
+                                                    NULL,
+                                                    NULL,
+                                                    "none",
                                                     &newest),
                            D_DB_NOT_FOUND);
     d_db_free(found);
 
     // refusals
-    D_TESTS_MONGODB_CHECK(d_mongodb_result_domain(
-                              d_mongodb_gridfs_download(db, NULL, NULL,
-                                                        "nothing", &data,
-                                                        &size)) ==
-                          (unsigned)(D_MONGODB_DOMAIN_BSON +
-                                     BSON_ERROR_JSON));
+    D_TESTS_MONGODB_CHECK(
+        d_mongodb_result_domain(d_mongodb_gridfs_download(db,
+                                                          NULL,
+                                                          NULL,
+                                                          "nothing",
+                                                          &data,
+                                                          &size)) ==
+        (unsigned)(D_MONGODB_DOMAIN_BSON +
+                   BSON_ERROR_JSON));
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_gridfs_download(db, NULL, NULL,
-                                                     "\"a\" b", &data,
+                           d_mongodb_gridfs_download(db,
+                                                     NULL,
+                                                     NULL,
+                                                     "\"a\" b",
+                                                     &data,
                                                      &size),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_gridfs_upload(db, NULL, NULL, NULL,
-                                                   "x", 1u, NULL, NULL),
+                           d_mongodb_gridfs_upload(db,
+                                                   NULL,
+                                                   NULL,
+                                                   NULL,
+                                                   "x",
+                                                   1u,
+                                                   NULL,
+                                                   NULL),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_gridfs_upload(db, NULL, NULL, "x", NULL,
-                                                   1u, NULL, NULL),
+                           d_mongodb_gridfs_upload(db,
+                                                   NULL,
+                                                   NULL,
+                                                   "x",
+                                                   NULL,
+                                                   1u,
+                                                   NULL,
+                                                   NULL),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_gridfs_upload(db, NULL, NULL, "x", "x",
-                                                   1u, "[]", NULL),
+                           d_mongodb_gridfs_upload(db,
+                                                   NULL,
+                                                   NULL,
+                                                   "x",
+                                                   "x",
+                                                   1u,
+                                                   "[]",
+                                                   NULL),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_gridfs_download(db, NULL, NULL, id,
-                                                     NULL, &size),
+                           d_mongodb_gridfs_download(db,
+                                                     NULL,
+                                                     NULL,
+                                                     id,
+                                                     NULL,
+                                                     &size),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_gridfs_download_file(db, NULL, NULL, id,
+                           d_mongodb_gridfs_download_file(db,
+                                                          NULL,
+                                                          NULL,
+                                                          id,
                                                           NULL),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_gridfs_find(db, NULL, NULL, NULL, NULL,
+                           d_mongodb_gridfs_find(db,
+                                                 NULL,
+                                                 NULL,
+                                                 NULL,
+                                                 NULL,
                                                  NULL),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_gridfs_find_id(db, NULL, NULL, NULL,
+                           d_mongodb_gridfs_find_id(db,
+                                                    NULL,
+                                                    NULL,
+                                                    NULL,
                                                     &found),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_gridfs_delete(NULL, NULL, NULL, id),
+                           d_mongodb_gridfs_delete(NULL,
+                                                   NULL,
+                                                   NULL,
+                                                   id),
                            D_DB_INVALID_ARGUMENT);
     d_db_free(id);
     d_db_free(newest);
-    d_tests_mongodb_end(db, name);
+    d_tests_mongodb_end(db,
+                        name);
 
     return;
 }
@@ -5107,18 +7117,20 @@ d_tests_mongodb_maintenance
   - unknown flags and NULL arguments are refused
 */
 static
-void d_tests_mongodb_maintenance(void)
+void
+d_tests_mongodb_maintenance(void)
 {
     char                    name[64];
     char                    other[96];
     struct dj_mongodb* const db     = d_tests_mongodb_begin("maintenance",
-                                                           name,
-                                                           sizeof(name));
+                                                            name,
+                                                            sizeof(name));
     int64_t                 bytes  = 0;
     bool                    valid  = false;
     char*                   report = NULL;
 
-    d_tests_mongodb_start("maintenance", "maintenance");
+    d_tests_mongodb_start("maintenance",
+                          "maintenance");
 
     if (!db)
     {
@@ -5127,74 +7139,138 @@ void d_tests_mongodb_maintenance(void)
         return;
     }
 
-    snprintf(other, sizeof(other), "%s_none", name);
-    D_TESTS_MONGODB_OK(db, d_mongodb_insert_many(
-                               db, NULL, "c",
-                               "[{\"s\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-                               "a\"}, {\"s\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-                               "bbbb\"}]",
-                               0u, NULL));
-    D_TESTS_MONGODB_OK(db, d_mongodb_create_view(db, NULL, "v", "c", NULL,
-                                                 NULL, 0u));
+    snprintf(other,
+             sizeof(other),
+             "%s_none",
+             name);
+    D_TESTS_MONGODB_OK(
+        db,
+        d_mongodb_insert_many(db,
+                              NULL,
+                              "c",
+                              "[{\"s\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                              "a\"}, {\"s\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                              "bbbb\"}]",
+                              0u,
+                              NULL));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_create_view(db,
+                                             NULL,
+                                             "v",
+                                             "c",
+                                             NULL,
+                                             NULL,
+                                             0u));
 
     // sizes
-    D_TESTS_MONGODB_OK(db, d_mongodb_collection_size(db, NULL, "c", &bytes));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_collection_size(db,
+                                                 NULL,
+                                                 "c",
+                                                 &bytes));
     D_TESTS_MONGODB_CHECK(bytes > 0);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_collection_size(db, NULL, "v", &bytes),
-                           D_DB_NOT_FOUND);
-    D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_collection_size(db, NULL, "none",
+                           d_mongodb_collection_size(db,
+                                                     NULL,
+                                                     "v",
                                                      &bytes),
                            D_DB_NOT_FOUND);
-    D_TESTS_MONGODB_OK(db, d_mongodb_database_size(db, NULL, &bytes));
+    D_TESTS_MONGODB_RESULT(db,
+                           d_mongodb_collection_size(db,
+                                                     NULL,
+                                                     "none",
+                                                     &bytes),
+                           D_DB_NOT_FOUND);
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_database_size(db,
+                                               NULL,
+                                               &bytes));
     D_TESTS_MONGODB_CHECK(bytes > 0);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_database_size(db, other, &bytes),
+                           d_mongodb_database_size(db,
+                                                   other,
+                                                   &bytes),
                            D_DB_NOT_FOUND);
 
     // compact and validate
-    D_TESTS_MONGODB_OK(db, d_mongodb_compact(db, NULL, "c"));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_compact(db,
+                                         NULL,
+                                         "c"));
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_compact(db, NULL, "none"),
+                           d_mongodb_compact(db,
+                                             NULL,
+                                             "none"),
                            D_DB_NOT_FOUND);
-    D_TESTS_MONGODB_OK(db, d_mongodb_validate(db, NULL, "c", 0u, &valid,
-                                              &report));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_validate(db,
+                                          NULL,
+                                          "c",
+                                          0u,
+                                          &valid,
+                                          &report));
     D_TESTS_MONGODB_CHECK(valid);
     D_TESTS_MONGODB_CHECK(d_tests_mongodb_contains(report,
                                                    "\"valid\" : true"));
     d_db_free(report);
     valid = false;
-    D_TESTS_MONGODB_OK(db, d_mongodb_validate(db, NULL, "c",
-                                              D_MONGODB_VALIDATE_FULL, &valid,
-                                              NULL));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_validate(db,
+                                          NULL,
+                                          "c",
+                                          D_MONGODB_VALIDATE_FULL,
+                                          &valid,
+                                          NULL));
     D_TESTS_MONGODB_CHECK(valid);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_validate(db, NULL, "v", 0u, &valid,
+                           d_mongodb_validate(db,
+                                              NULL,
+                                              "v",
+                                              0u,
+                                              &valid,
                                               NULL),
                            D_DB_NOT_FOUND);
 
     // refusals
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_validate(db, NULL, "c", 0x8000u, &valid,
+                           d_mongodb_validate(db,
+                                              NULL,
+                                              "c",
+                                              0x8000u,
+                                              &valid,
                                               NULL),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_validate(db, NULL, "c", 0u, NULL, NULL),
+                           d_mongodb_validate(db,
+                                              NULL,
+                                              "c",
+                                              0u,
+                                              NULL,
+                                              NULL),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_collection_size(db, NULL, "c", NULL),
+                           d_mongodb_collection_size(db,
+                                                     NULL,
+                                                     "c",
+                                                     NULL),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_database_size(db, NULL, NULL),
+                           d_mongodb_database_size(db,
+                                                   NULL,
+                                                   NULL),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_compact(db, NULL, NULL),
+                           d_mongodb_compact(db,
+                                             NULL,
+                                             NULL),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_compact(NULL, NULL, "c"),
+                           d_mongodb_compact(NULL,
+                                             NULL,
+                                             "c"),
                            D_DB_INVALID_ARGUMENT);
-    d_tests_mongodb_end(db, name);
+    d_tests_mongodb_end(db,
+                        name);
 
     return;
 }
@@ -5209,13 +7285,15 @@ d_tests_mongodb_standalone
   - it compacts, the force the layer sends taken
 */
 static
-void d_tests_mongodb_standalone(void)
+void
+d_tests_mongodb_standalone(void)
 {
     struct dj_mongodb*               db     = NULL;
     struct dj_mongodb_change_stream* stream =
         (struct dj_mongodb_change_stream*)&db;
 
-    d_tests_mongodb_start("standalone", "standalone");
+    d_tests_mongodb_start("standalone",
+                          "standalone");
 
     // a standalone server, where one is named
     if (!g_standalone)
@@ -5240,14 +7318,16 @@ void d_tests_mongodb_standalone(void)
     D_TESTS_MONGODB_CHECK(d_mongodb_server_replica_set(db) == NULL);
     D_TESTS_MONGODB_CHECK(!d_mongodb_supports(db,
                                               D_MONGODB_FEATURE_TRANSACTIONS));
-    D_TESTS_MONGODB_CHECK(!d_mongodb_supports(
-                              db,
-                              D_MONGODB_FEATURE_CHANGE_STREAMS));
+    D_TESTS_MONGODB_CHECK(
+        !d_mongodb_supports(db,
+                            D_MONGODB_FEATURE_CHANGE_STREAMS));
     D_TESTS_MONGODB_RESULT(db,
                            d_mongodb_begin_transaction(db),
                            D_DB_UNSUPPORTED);
     D_TESTS_MONGODB_RESULT(db,
-                           d_mongodb_watch_deployment(db, NULL, NULL,
+                           d_mongodb_watch_deployment(db,
+                                                      NULL,
+                                                      NULL,
                                                       &stream),
                            D_DB_UNSUPPORTED);
     D_TESTS_MONGODB_CHECK(stream == NULL);
@@ -5255,12 +7335,29 @@ void d_tests_mongodb_standalone(void)
     // a compaction
     char name[64];
 
-    snprintf(name, sizeof(name), "%s_alone", g_run);
-    D_TESTS_MONGODB_OK(db, d_mongodb_use_database(db, name));
-    D_TESTS_MONGODB_OK(db, d_mongodb_insert_one(db, NULL, "c", "{}", NULL));
-    D_TESTS_MONGODB_OK(db, d_mongodb_compact(db, NULL, "c"));
-    D_TESTS_MONGODB_OK(db, d_mongodb_drop_database(db, name, 0u));
-    D_TESTS_MONGODB_OK(db, d_mongodb_close(db));
+    snprintf(name,
+             sizeof(name),
+             "%s_alone",
+             g_run);
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_use_database(db,
+                                              name));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_insert_one(db,
+                                            NULL,
+                                            "c",
+                                            "{}",
+                                            NULL));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_compact(db,
+                                         NULL,
+                                         "c"));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_drop_database(db,
+                                               name,
+                                               0u));
+    D_TESTS_MONGODB_OK(db,
+                       d_mongodb_close(db));
 
     return;
 }
@@ -5316,7 +7413,8 @@ d_tests_mongodb
 then runs every test, in the order of the headers. Without a deployment to
 reach, its one test fails and says how to name one.
 */
-void d_tests_mongodb(
+void
+d_tests_mongodb(
     struct dj_test_suite* _suite
 )
 {
@@ -5329,7 +7427,8 @@ void d_tests_mongodb(
     g_suite = _suite;
     g_block = NULL;
 
-    (void)d_test_suite_module(_suite, "mongodb");
+    (void)d_test_suite_module(_suite,
+                              "mongodb");
     (void)d_test_suite_describe(_suite,
                                 "modules/db/c/mongodb against a MongoDB "
                                 "deployment");
@@ -5344,9 +7443,11 @@ void d_tests_mongodb(
 
     // a deployment to test against: none named, or the one named, which
     // cannot be connected to, and why
-    (void)d_test_suite_test(_suite, "a deployment to test against");
+    (void)d_test_suite_test(_suite,
+                            "a deployment to test against");
 
-    if (!D_TEST_CHECK(_suite, setup != NULL))
+    if (!D_TEST_CHECK(_suite,
+                      setup != NULL))
     {
         if (g_copies.uri)
         {
@@ -5369,9 +7470,14 @@ void d_tests_mongodb(
     }
 
     d_mongodb_close(setup);
-    bson_oid_init(&run, NULL);
-    bson_oid_to_string(&run, oid);
-    snprintf(g_run, sizeof(g_run), "dtm%s", oid);
+    bson_oid_init(&run,
+                  NULL);
+    bson_oid_to_string(&run,
+                       oid);
+    snprintf(g_run,
+             sizeof(g_run),
+             "dtm%s",
+             oid);
 
     for (size_t i = 0u; i < count; ++i)
     {

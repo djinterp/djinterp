@@ -17,7 +17,7 @@
 * path:      /src/djinterp/modules/db/c/neo4j/neo4j_schema.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/db/c/neo4j/neo4j_schema.h"  // corresponding header
 // std
@@ -876,8 +876,10 @@ d_neo4j_create_index(
         return result;
     }
 
-    for (size_t i = 0u; i < (sizeof(dj_internal_index_kinds) /
-                             sizeof(dj_internal_index_kinds[0])); ++i)
+    for (size_t i = 0u;
+         i < (sizeof(dj_internal_index_kinds) /
+              sizeof(dj_internal_index_kinds[0]));
+         ++i)
     {
         if ((_flags & dj_internal_index_kinds[i].flag) != 0u)
         {

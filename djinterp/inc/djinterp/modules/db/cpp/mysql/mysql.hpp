@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/modules/db/cpp/mysql/mysql.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.25
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -637,7 +637,8 @@ struct DOracleMysqlConnectConfig
         m_common.m_base.m_port = 3306;
     }
 
-    explicit DOracleMysqlConnectConfig(
+    explicit
+    DOracleMysqlConnectConfig(
         const DConnectionConfig& _base
     )
         : m_ssl_mode(DMysqlSslMode::preferred),
@@ -687,14 +688,17 @@ public:
     // construction - with MySQL's defaults, or a generic, a family or a
     // MySQL configuration, whose `common` the family keeps
     DMysqlConnection();
+
     explicit
     DMysqlConnection(
         const DConnectionConfig& _config
     );
+
     explicit
     DMysqlConnection(
         const DMysqlConnectConfig& _config
     );
+
     explicit
     DMysqlConnection(
         const DOracleMysqlConnectConfig& _config
@@ -703,17 +707,19 @@ public:
     ~DMysqlConnection() = default;
 
     DMysqlConnection(
-        const DMysqlConnection&
+        const DMysqlConnection& _other
     ) = delete;
+
     DMysqlConnection& operator=(
-        const DMysqlConnection&
+        const DMysqlConnection& _other
     ) = delete;
 
     DMysqlConnection(
-        DMysqlConnection&&
+        DMysqlConnection&& _other
     ) noexcept = default;
+
     DMysqlConnection& operator=(
-        DMysqlConnection&&
+        DMysqlConnection&& _other
     ) noexcept = default;
 
     // feature queries - what the server connected has, by its flavor and
@@ -814,6 +820,7 @@ public:
     // family's and the generic configuration with theirs, for the next
     // connect
     DOracleMysqlConnectConfig get_oracle_config() const;
+
     void set_oracle_config(
         const DOracleMysqlConnectConfig& _config
     );
@@ -825,6 +832,7 @@ public:
     DResult<void> add_settings_impl(
         internal::mariadb_settings& _settings
     ) const;
+
     DResult<void> on_connected_impl(
         face::DMariadb& _db
     );
@@ -869,7 +877,7 @@ using mysql_ora_reset_connection_t =
 template<typename Type>
 using mysql_ora_get_session_track_info_t =
     decltype(std::declval<const Type&>().get_session_track_info(
-        std::declval<DMysqlSessionTrack>()));
+                 std::declval<DMysqlSessionTrack>()));
 
 // 5.3    Query attributes
 //------------------------------------------------------------------------------
@@ -880,8 +888,8 @@ using mysql_ora_get_session_track_info_t =
 template<typename Type>
 using mysql_ora_set_query_attribute_t =
     decltype(std::declval<Type&>().set_query_attribute(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+                 std::declval<const std::string&>(),
+                 std::declval<const std::string&>()));
 
 // 5.4    X Protocol
 //------------------------------------------------------------------------------
@@ -897,7 +905,7 @@ using mysql_ora_has_x_protocol_t =
 //   detector: has_table(const std::string&) const method.
 template<typename Type>
 using mysql_ora_has_table_t = decltype(std::declval<const Type&>().has_table(
-                                  std::declval<const std::string&>()));
+                                           std::declval<const std::string&>()));
 
 // mysql_ora_list_tables_t
 //   detector: list_tables() const method.

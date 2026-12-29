@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/db/c/neo4j/neo4j_wire_tests_results.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./neo4j_wire_tests.h"  // the suite
 // std
@@ -179,8 +179,8 @@ d_tests_neo4j_result_classes(void)
     D_TEST_EXPECT(!d_neo4j_result_is_connection(D_NEO4J_LAYER_NO_MEMORY));
     D_TEST_EXPECT(!d_neo4j_result_is_connection(D_NEO4J_LAYER_TOO_LARGE));
     D_TEST_EXPECT(!d_neo4j_result_is_connection(D_NEO4J_LAYER_TOO_DEEP));
-    D_TEST_EXPECT(!d_neo4j_result_is_connection(
-        D_NEO4J_ERROR_STATEMENT_SYNTAX_ERROR));
+    D_TEST_EXPECT(
+        !d_neo4j_result_is_connection(D_NEO4J_ERROR_STATEMENT_SYNTAX_ERROR));
     D_TEST_EXPECT(!d_neo4j_result_is_connection(0));
 
     return true;
@@ -202,7 +202,8 @@ d_tests_neo4j_result_messages(void)
         D_TEST_REQUIRE(d_neo4j_result_message(result)[0] != '\0');
     }
 
-    for (int result = D_NEO4J_LAYER_NO_MEMORY; result <= D_NEO4J_LAYER_NO_ROUTE;
+    for (int result = D_NEO4J_LAYER_NO_MEMORY;
+         result <= D_NEO4J_LAYER_NO_ROUTE;
          ++result)
     {
         D_TEST_EXPECT(strcmp(d_neo4j_result_message(result),
@@ -222,9 +223,9 @@ d_tests_neo4j_result_messages(void)
     D_TEST_EXPECT(strcmp(d_neo4j_result_message(D_NEO4J_LAYER_TLS +
                                                 D_TLS_ERROR_VERIFY),
                          d_tls_error_name(D_TLS_ERROR_VERIFY)) == 0);
-    D_TEST_EXPECT(strstr(d_neo4j_result_message(
-                             D_NEO4J_ERROR_STATEMENT_SYNTAX_ERROR),
-                         "d_neo4j_error_message") != NULL);
+    D_TEST_EXPECT(
+        strstr(d_neo4j_result_message(D_NEO4J_ERROR_STATEMENT_SYNTAX_ERROR),
+               "d_neo4j_error_message") != NULL);
     D_TEST_EXPECT(strcmp(d_neo4j_result_message(40999),
                          "unknown result") == 0);
 

@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/modules/db/c/sqlite/sqlite_extension.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <stddef.h>  // NULL
@@ -42,7 +42,8 @@ d_tests_answer
   The SQL function d_tests_answer(): 42.
 */
 static
-void d_tests_answer(
+void
+d_tests_answer(
     sqlite3_context* _context,
     int              _argc,
     sqlite3_value**  _argv
@@ -51,7 +52,8 @@ void d_tests_answer(
     (void)_argc;
     (void)_argv;
 
-    sqlite3_result_int(_context, 42);
+    sqlite3_result_int(_context,
+                       42);
 
     return;
 }
@@ -61,7 +63,8 @@ d_tests_named
   The SQL function d_tests_named(): 7.
 */
 static
-void d_tests_named(
+void
+d_tests_named(
     sqlite3_context* _context,
     int              _argc,
     sqlite3_value**  _argv
@@ -70,7 +73,8 @@ void d_tests_named(
     (void)_argc;
     (void)_argv;
 
-    sqlite3_result_int(_context, 7);
+    sqlite3_result_int(_context,
+                       7);
 
     return;
 }
@@ -79,7 +83,8 @@ void d_tests_named(
 sqlite3_extension_init
   SQLite's default entry point: d_tests_answer().
 */
-D_TESTS_SQLITE_EXTENSION_EXPORT int sqlite3_extension_init(
+D_TESTS_SQLITE_EXTENSION_EXPORT int
+sqlite3_extension_init(
     sqlite3*                    _db,
     char**                      _error,
     const sqlite3_api_routines* _api
@@ -103,13 +108,16 @@ D_TESTS_SQLITE_EXTENSION_EXPORT int sqlite3_extension_init(
 d_tests_sqlite_extension_init
   The entry point a load names: d_tests_answer() and d_tests_named().
 */
-D_TESTS_SQLITE_EXTENSION_EXPORT int d_tests_sqlite_extension_init(
+D_TESTS_SQLITE_EXTENSION_EXPORT int
+d_tests_sqlite_extension_init(
     sqlite3*                    _db,
     char**                      _error,
     const sqlite3_api_routines* _api
 )
 {
-    const int result = sqlite3_extension_init(_db, _error, _api);
+    const int result = sqlite3_extension_init(_db,
+                                              _error,
+                                              _api);
 
     // the second function, once the first is there
     if (result != SQLITE_OK)

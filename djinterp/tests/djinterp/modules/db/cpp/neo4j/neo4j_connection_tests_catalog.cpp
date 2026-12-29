@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/db/cpp/neo4j/neo4j_connection_tests_catalog.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./neo4j_connection_tests.hpp"  // corresponding header
 // std
@@ -308,13 +308,14 @@ tests_neo4j_connection_schema()
 
     const DResult<db::DBufferedResultSet> constraints =
         db.describe_constraints();
-    const DResult<db::DBufferedResultSet> indexes     = db.describe_indexes(
-        "KNOWS",
-        entity::relationship);
+    const DResult<db::DBufferedResultSet> indexes     =
+        db.describe_indexes("KNOWS",
+                            entity::relationship);
 
     D_TEST_EXPECT( (constraints.has_value()) &&
                    (constraints->row_count() == 2) );
-    D_TEST_EXPECT( (indexes.has_value()) && (indexes->row_count() == 2) );
+    D_TEST_EXPECT( (indexes.has_value()) &&
+                   (indexes->row_count() == 2) );
     (void)script.sent();
 
     // waited for
@@ -378,14 +379,14 @@ tests_neo4j_connection_options()
     neo4j::DNeo4jConnection& db = script.connection();
 
     D_TEST_EXPECT(db.set_access(neo4j::DNeo4jAccess::read).has_value());
-    D_TEST_EXPECT(db.set_transaction_timeout(std::chrono::milliseconds(
-                                                 1500)).has_value());
+    D_TEST_EXPECT(db.set_transaction_timeout(
+                      std::chrono::milliseconds(1500)).has_value());
     D_TEST_EXPECT(db.set_fetch_size(0).has_value());
     D_TEST_EXPECT(db.set_bookmarks({ "FB:a", "FB:b" }).has_value());
-    D_TEST_EXPECT( (db.get_access() == neo4j::DNeo4jAccess::read)  &&
-                   (db.get_transaction_timeout() == std::chrono::milliseconds(
-                        1500))                                     &&
-                   (db.get_fetch_size() == 0) );
+    D_TEST_EXPECT(
+        (db.get_access() == neo4j::DNeo4jAccess::read)                     &&
+        (db.get_transaction_timeout() == std::chrono::milliseconds(1500))  &&
+        (db.get_fetch_size() == 0) );
     script.say(D_TESTS_NEO4J_ONE("1"));
     D_TEST_EXPECT(db.execute_query("RETURN 1 AS a").has_value());
 
@@ -399,11 +400,11 @@ tests_neo4j_connection_options()
                          "PULL {n: -1}")) );
     D_TEST_EXPECT(says(sent,
                        "bookmarks: ['FB:a', 'FB:b']"));
-    D_TEST_EXPECT( (!db.set_transaction_timeout(std::chrono::milliseconds(
-                                                    -1))) &&
-                   (!db.set_fetch_size(-1)) );
-    D_TEST_EXPECT(db.get_transaction_timeout() == std::chrono::milliseconds(
-                      1500));
+    D_TEST_EXPECT(
+        (!db.set_transaction_timeout(std::chrono::milliseconds(-1))) &&
+        (!db.set_fetch_size(-1)) );
+    D_TEST_EXPECT(
+        db.get_transaction_timeout() == std::chrono::milliseconds(1500));
     D_TEST_EXPECT( (db.set_access(neo4j::DNeo4jAccess::write).has_value()) &&
                    (db.set_bookmarks({}).has_value()) );
 
@@ -470,32 +471,81 @@ tests_neo4j_connection_texts_refused()
 
     const std::vector<std::function<bool(connection&)>> calls =
     {
-        [&](connection& _on) { return refused(_on.has_database(cut)); },
-        [&](connection& _on) { return refused(_on.create_database(cut)); },
-        [&](connection& _on) { return refused(_on.drop_database(cut)); },
-        [&](connection& _on) { return refused(_on.use_database(cut)); },
-        [&](connection& _on) { return refused(_on.has_label(cut)); },
-        [&](connection& _on) { return refused(_on.count_nodes(cut)); },
-        [&](connection& _on) { return refused(_on.delete_nodes(cut)); },
+        [&](connection& _on)
+        {
+            return refused(_on.has_database(cut));
+        },
+        [&](connection& _on)
+        {
+            return refused(_on.create_database(cut));
+        },
+        [&](connection& _on)
+        {
+            return refused(_on.drop_database(cut));
+        },
+        [&](connection& _on)
+        {
+            return refused(_on.use_database(cut));
+        },
+        [&](connection& _on)
+        {
+            return refused(_on.has_label(cut));
+        },
+        [&](connection& _on)
+        {
+            return refused(_on.count_nodes(cut));
+        },
+        [&](connection& _on)
+        {
+            return refused(_on.delete_nodes(cut));
+        },
         [&](connection& _on)
         {
             return refused(_on.has_relationship_type(cut));
         },
-        [&](connection& _on) { return refused(_on.count_relationships(cut)); },
-        [&](connection& _on) { return refused(_on.delete_relationships(cut)); },
-        [&](connection& _on) { return refused(_on.has_property("a", cut)); },
-        [&](connection& _on) { return refused(_on.list_properties(cut)); },
-        [&](connection& _on) { return refused(_on.has_constraint(cut)); },
+        [&](connection& _on)
+        {
+            return refused(_on.count_relationships(cut));
+        },
+        [&](connection& _on)
+        {
+            return refused(_on.delete_relationships(cut));
+        },
+        [&](connection& _on)
+        {
+            return refused(_on.has_property("a",
+                                            cut));
+        },
+        [&](connection& _on)
+        {
+            return refused(_on.list_properties(cut));
+        },
+        [&](connection& _on)
+        {
+            return refused(_on.has_constraint(cut));
+        },
         [&](connection& _on)
         {
             return refused(_on.create_constraint("a",
                                                  "b",
                                                  cut));
         },
-        [&](connection& _on) { return refused(_on.drop_constraint(cut)); },
-        [&](connection& _on) { return refused(_on.list_constraints(cut)); },
-        [&](connection& _on) { return refused(_on.describe_constraints(cut)); },
-        [&](connection& _on) { return refused(_on.has_index(cut)); },
+        [&](connection& _on)
+        {
+            return refused(_on.drop_constraint(cut));
+        },
+        [&](connection& _on)
+        {
+            return refused(_on.list_constraints(cut));
+        },
+        [&](connection& _on)
+        {
+            return refused(_on.describe_constraints(cut));
+        },
+        [&](connection& _on)
+        {
+            return refused(_on.has_index(cut));
+        },
         [&](connection& _on)
         {
             return refused(_on.create_index("a",
@@ -504,20 +554,47 @@ tests_neo4j_connection_texts_refused()
                                             neo4j::DNeo4jIndexKind::range,
                                             cut));
         },
-        [&](connection& _on) { return refused(_on.drop_index(cut)); },
-        [&](connection& _on) { return refused(_on.await_indexes(cut)); },
-        [&](connection& _on) { return refused(_on.list_indexes(cut)); },
-        [&](connection& _on) { return refused(_on.describe_indexes(cut)); },
-        [&](connection& _on) { return refused(_on.get_server_setting(cut)); },
+        [&](connection& _on)
+        {
+            return refused(_on.drop_index(cut));
+        },
+        [&](connection& _on)
+        {
+            return refused(_on.await_indexes(cut));
+        },
+        [&](connection& _on)
+        {
+            return refused(_on.list_indexes(cut));
+        },
+        [&](connection& _on)
+        {
+            return refused(_on.describe_indexes(cut));
+        },
+        [&](connection& _on)
+        {
+            return refused(_on.get_server_setting(cut));
+        },
         [&](connection& _on)
         {
             return refused(_on.set_server_setting("a",
                                                   cut));
         },
-        [&](connection& _on) { return refused(_on.analyze(cut)); },
-        [&](connection& _on) { return refused(_on.set_bookmarks({ cut })); },
-        [&](connection& _on) { return !_on.prepare(cut); },
-        [&](connection& _on) { return !_on.stream_query(cut); }
+        [&](connection& _on)
+        {
+            return refused(_on.analyze(cut));
+        },
+        [&](connection& _on)
+        {
+            return refused(_on.set_bookmarks({ cut }));
+        },
+        [&](connection& _on)
+        {
+            return !_on.prepare(cut);
+        },
+        [&](connection& _on)
+        {
+            return !_on.stream_query(cut);
+        }
     };
     DNeo4jScript script;
 

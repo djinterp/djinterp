@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/modules/db/cpp/postgres/postgres.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.26
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -279,7 +279,8 @@ enum class DPgOid : unsigned int
 // ones. For user-defined array types, query pg_type.typarray at
 // runtime.
 inline
-bool pg_oid_is_array(
+bool
+pg_oid_is_array(
     unsigned int _oid
 ) noexcept
 {
@@ -301,7 +302,8 @@ bool pg_oid_is_array(
 // pg_oid_to_field_type
 //   function: maps a PostgreSQL OID to the generic djinterp DFieldType.
 inline
-DFieldType pg_oid_to_field_type(
+DFieldType
+pg_oid_to_field_type(
     unsigned int _oid
 ) noexcept
 {
@@ -393,7 +395,8 @@ DFieldType pg_oid_to_field_type(
 //   function: returns the SQL type name string for a given DFieldType
 // as it would be used in PostgreSQL DDL.
 inline
-const char* field_type_to_pg_sql(
+const char*
+field_type_to_pg_sql(
     DFieldType _type
 ) noexcept
 {
@@ -978,7 +981,8 @@ struct DPgConnectConfig
         m_base.m_port = 5432;
     }
 
-    explicit DPgConnectConfig(
+    explicit
+    DPgConnectConfig(
         const DConnectionConfig& _base
     )
         : m_base(_base),
@@ -988,7 +992,8 @@ struct DPgConnectConfig
           m_use_binary_results(false)
     {}
 
-    explicit DPgConnectConfig(
+    explicit
+    DPgConnectConfig(
         const std::string& _conn_string
     )
         : m_ssl_mode(DPgSslMode::prefer),
@@ -1070,14 +1075,42 @@ struct DPostgresLayer
         int _result
     ) noexcept
     {
-        return ( (_result == D_POSTGRES_SQLSTATE_CONNECTION_FAILURE)        ||
-                 (_result == D_POSTGRES_SQLSTATE('0', '8', '0', '0', '3'))  ||
-                 (_result == D_POSTGRES_SQLSTATE('5', '7', 'P', '0', '1'))  ||
-                 (_result == D_POSTGRES_SQLSTATE('5', '7', 'P', '0', '2'))  ||
-                 (_result == D_POSTGRES_SQLSTATE('5', '7', 'P', '0', '3'))  ||
-                 (_result == D_POSTGRES_SQLSTATE('5', '7', 'P', '0', '4'))  ||
-                 (_result == D_POSTGRES_SQLSTATE('5', '7', 'P', '0', '5'))  ||
-                 (_result == D_POSTGRES_SQLSTATE('2', '5', 'P', '0', '3')) );
+        return ( (_result == D_POSTGRES_SQLSTATE_CONNECTION_FAILURE)  ||
+                 (_result == D_POSTGRES_SQLSTATE('0',
+                                                 '8',
+                                                 '0',
+                                                 '0',
+                                                 '3'))                ||
+                 (_result == D_POSTGRES_SQLSTATE('5',
+                                                 '7',
+                                                 'P',
+                                                 '0',
+                                                 '1'))                ||
+                 (_result == D_POSTGRES_SQLSTATE('5',
+                                                 '7',
+                                                 'P',
+                                                 '0',
+                                                 '2'))                ||
+                 (_result == D_POSTGRES_SQLSTATE('5',
+                                                 '7',
+                                                 'P',
+                                                 '0',
+                                                 '3'))                ||
+                 (_result == D_POSTGRES_SQLSTATE('5',
+                                                 '7',
+                                                 'P',
+                                                 '0',
+                                                 '4'))                ||
+                 (_result == D_POSTGRES_SQLSTATE('5',
+                                                 '7',
+                                                 'P',
+                                                 '0',
+                                                 '5'))                ||
+                 (_result == D_POSTGRES_SQLSTATE('2',
+                                                 '5',
+                                                 'P',
+                                                 '0',
+                                                 '3')) );
     }
 
     /**
@@ -1228,14 +1261,17 @@ public:
     // connection string, keywords or a URI, alone, libpq's defaults standing
     // in for what it leaves out. Nothing connects before connect()
     DPgConnection();
+
     explicit
     DPgConnection(
         const DConnectionConfig& _config
     );
+
     explicit
     DPgConnection(
         const DPgConnectConfig& _config
     );
+
     explicit
     DPgConnection(
         const std::string& _conn_string
@@ -1247,17 +1283,19 @@ public:
     ~DPgConnection();
 
     DPgConnection(
-        const DPgConnection&
+        const DPgConnection& _other
     ) = delete;
+
     DPgConnection& operator=(
-        const DPgConnection&
+        const DPgConnection& _other
     ) = delete;
 
     DPgConnection(
-        DPgConnection&&
+        DPgConnection&& _other
     ) noexcept = default;
+
     DPgConnection& operator=(
-        DPgConnection&&
+        DPgConnection&& _other
     ) noexcept = default;
 
     /**
@@ -1358,8 +1396,11 @@ public:
     // get_pipeline_status says whether the connection is in the mode, a
     // failure having aborted it or not; off while the connection is not open
     D_NODISCARD DResult<void> exit_pipeline();
+
     D_NODISCARD DResult<void> pipeline_sync();
+
     D_NODISCARD DResult<void> pipeline_flush();
+
     DPgPipelineStatus get_pipeline_status() const noexcept;
 
     /**
@@ -1437,6 +1478,7 @@ public:
         const std::string&              _query,
         const std::vector<std::string>& _params
     );
+
     D_NODISCARD DResult<DBufferedResultSet> exec_params(
         const std::string&                             _query,
         const std::vector<std::optional<std::string>>& _params
@@ -1508,10 +1550,13 @@ public:
     D_NODISCARD DResult<void> listen(
         const std::string& _channel
     );
+
     D_NODISCARD DResult<void> unlisten(
         const std::string& _channel
     );
+
     D_NODISCARD DResult<void> unlisten_all();
+
     D_NODISCARD DResult<void> notify(
         const std::string& _channel,
         const std::string& _payload = ""
@@ -1560,7 +1605,9 @@ public:
     // "application_name", ...), "" for one it does not, or when the
     // connection is not open
     int get_backend_pid() const noexcept;
+
     char get_transaction_status() const noexcept;
+
     std::string get_parameter_status(
         const std::string& _name
     ) const;
@@ -1600,7 +1647,8 @@ public:
     // language, subscripts and the SQL/JSON constructors, as from 16
     bool supports_jsonb() const noexcept
     {
-        return m_server_at_least(9u, 4u);
+        return m_server_at_least(9u,
+                                 4u);
     }
 
     bool supports_jsonpath() const noexcept
@@ -1627,23 +1675,25 @@ public:
     static
     bool supports_chunked_rows() noexcept
     {
-        return face::DPostgres::client_supports(
-            D_POSTGRES_CLIENT_CHUNKED_ROWS);
+        return face::DPostgres::client_supports(D_POSTGRES_CLIENT_CHUNKED_ROWS);
     }
 
     bool supports_logical_repl() const noexcept
     {
-        return m_server_at_least(10u, 0u);
+        return m_server_at_least(10u,
+                                 0u);
     }
 
     bool supports_partitioning() const noexcept
     {
-        return m_server_at_least(10u, 0u);
+        return m_server_at_least(10u,
+                                 0u);
     }
 
     bool supports_parallel_query() const noexcept
     {
-        return m_server_at_least(9u, 6u);
+        return m_server_at_least(9u,
+                                 6u);
     }
 
     bool supports_modern_sql() const noexcept
@@ -1688,6 +1738,7 @@ public:
     // replaces; setting them replaces the generic configuration with
     // theirs, for the next connect
     DPgConnectConfig get_pg_config() const;
+
     void set_pg_config(
         const DPgConnectConfig& _config
     );
@@ -1696,54 +1747,78 @@ public:
     // closing or replacing the connection through it is the connection's to
     // do, not the face's
     face::DPostgres& get_face() noexcept;
+
     const face::DPostgres& get_face() const noexcept;
 
     // hooks (postgres.cpp) - DDatabaseConnection calls these, programs the
     // operations they implement, whose contracts they keep
     DResult<void> connect_impl();
+
     DResult<int> connect_start_impl(
         dj_db_pending& _pending
     );
+
     DResult<int> connect_continue_impl(
         unsigned       _events,
         dj_db_pending& _pending
     );
+
     DResult<void> connect_finish_impl();
+
     void connect_abandon_impl() noexcept;
+
     void disconnect_impl() noexcept;
+
     bool is_connected_impl() const noexcept;
+
     bool ping_impl() const noexcept;
+
     DResult<face::DRows> execute_query_impl(
         const std::string& _query
     );
+
     DResult<re_std::int64_t> execute_update_impl(
         const std::string& _query
     );
+
     DResult<face::DPostgresStatement> prepare_impl(
         const std::string& _query
     );
+
     std::string get_server_version_impl() const;
+
     DResult<re_std::int64_t> get_last_insert_id_impl() const;
+
     DResult<void> begin_transaction_impl();
+
     DResult<void> begin_transaction_impl(
         DIsolationLevel _isolation
     );
+
     DResult<void> commit_impl();
+
     DResult<void> rollback_impl();
+
     bool in_transaction_impl() const noexcept;
+
     DResult<DIsolationLevel> get_isolation_level_impl() const;
+
     DResult<void> set_isolation_level_impl(
         DIsolationLevel _level
     );
+
     DResult<void> create_savepoint_impl(
         const std::string& _name
     );
+
     DResult<void> release_savepoint_impl(
         const std::string& _name
     );
+
     DResult<void> rollback_to_savepoint_impl(
         const std::string& _name
     );
+
     struct ::pg_conn* native_handle_impl() const noexcept;
 
 private:
@@ -1768,6 +1843,7 @@ private:
     bool m_supports(
         dj_postgres_feature _feature
     ) const noexcept;
+
     bool m_server_at_least(
         unsigned _major,
         unsigned _minor
@@ -1809,6 +1885,7 @@ private:
         unsigned       _events,
         dj_db_pending& _pending
     );
+
     DResult<int> m_setup_advance(
         unsigned       _events,
         dj_db_pending& _pending
@@ -1837,8 +1914,8 @@ private:
 //   detector: send_query(const std::string&) method.
 // wraps PQsendQuery().
 template<typename T>
-using pg_send_query_t = decltype(std::declval<T&>().send_query(
-    std::declval<const std::string&>()));
+using pg_send_query_t =
+    decltype(std::declval<T&>().send_query(std::declval<const std::string&>()));
 
 // pg_get_result_t
 //   detector: get_result() method.
@@ -1890,15 +1967,15 @@ using pg_pipeline_flush_t = decltype(std::declval<T&>().pipeline_flush());
 //   detector: copy_in_start(const std::string&) method.
 template<typename T>
 using pg_copy_in_start_t = decltype(std::declval<T&>().copy_in_start(
-                               std::declval<const std::string&>()));
+                                        std::declval<const std::string&>()));
 
 // pg_copy_data_t
 //   detector: copy_data(const char*, std::size_t) method.
 // wraps PQputCopyData().
 template<typename T>
-using pg_copy_data_t = decltype(std::declval<T&>().copy_data(
-    std::declval<const char*>(),
-    std::declval<std::size_t>()));
+using pg_copy_data_t =
+    decltype(std::declval<T&>().copy_data(std::declval<const char*>(),
+                                          std::declval<std::size_t>()));
 
 // pg_copy_end_t
 //   detector: copy_end() method.
@@ -1912,16 +1989,16 @@ using pg_copy_end_t = decltype(std::declval<T&>().copy_end());
 //   detector: listen(const std::string&) method.
 // executes LISTEN <channel>.
 template<typename T>
-using pg_listen_t = decltype(std::declval<T&>().listen(
-    std::declval<const std::string&>()));
+using pg_listen_t =
+    decltype(std::declval<T&>().listen(std::declval<const std::string&>()));
 
 // pg_notify_t
 //   detector: notify(const std::string&, const std::string&) method.
 // executes pg_notify().
 template<typename T>
-using pg_notify_t = decltype(std::declval<T&>().notify(
-    std::declval<const std::string&>(),
-    std::declval<const std::string&>()));
+using pg_notify_t =
+    decltype(std::declval<T&>().notify(std::declval<const std::string&>(),
+                                       std::declval<const std::string&>()));
 
 // pg_get_notification_t
 //   detector: get_notification() method.
@@ -1962,7 +2039,7 @@ using pg_transaction_status_t =
 template<typename T>
 using pg_parameter_status_t =
     decltype(std::declval<const T&>().get_parameter_status(
-        std::declval<const std::string&>()));
+                 std::declval<const std::string&>()));
 
 // 8.7    Schema introspection
 //------------------------------------------------------------------------------
@@ -1970,7 +2047,7 @@ using pg_parameter_status_t =
 //   detector: has_table(const std::string&) const method.
 template<typename T>
 using pg_has_table_t = decltype(std::declval<const T&>().has_table(
-                           std::declval<const std::string&>()));
+                                    std::declval<const std::string&>()));
 
 // pg_list_tables_t
 //   detector: list_tables() const method.
@@ -1984,7 +2061,7 @@ using pg_list_tables_t = decltype(std::declval<const T&>().list_tables());
 // wraps PQescapeLiteral().
 template<typename T>
 using pg_escape_literal_t = decltype(std::declval<const T&>().escape_literal(
-                                std::declval<const std::string&>()));
+                                         std::declval<const std::string&>()));
 
 // pg_escape_identifier_t
 //   detector: escape_identifier(const std::string&) const method.
@@ -1992,22 +2069,22 @@ using pg_escape_literal_t = decltype(std::declval<const T&>().escape_literal(
 template<typename T>
 using pg_escape_identifier_t =
     decltype(std::declval<const T&>().escape_identifier(
-        std::declval<const std::string&>()));
+                 std::declval<const std::string&>()));
 
 // 8.9    Large objects
 //------------------------------------------------------------------------------
 // pg_lo_import_t
 //   detector: lo_import(const std::string&) method.
 template<typename T>
-using pg_lo_import_t = decltype(std::declval<T&>().lo_import(
-    std::declval<const std::string&>()));
+using pg_lo_import_t =
+    decltype(std::declval<T&>().lo_import(std::declval<const std::string&>()));
 
 // pg_lo_export_t
 //   detector: lo_export(unsigned int, const std::string&) method.
 template<typename T>
-using pg_lo_export_t = decltype(std::declval<T&>().lo_export(
-    std::declval<unsigned int>(),
-    std::declval<const std::string&>()));
+using pg_lo_export_t =
+    decltype(std::declval<T&>().lo_export(std::declval<unsigned int>(),
+                                          std::declval<const std::string&>()));
 
 
 //==============================================================================

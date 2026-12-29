@@ -93,7 +93,7 @@
 * path:      /inc/djinterp/modules/db/c/postgres/postgres_protocol.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -167,7 +167,8 @@ D_EXTERN_C_BEGIN
  * @post On success the connection runs nothing but d_postgres_copy_in_data
  *       and d_postgres_copy_in_end until the second ends the COPY.
  */
-int d_postgres_copy_in_start(
+int
+d_postgres_copy_in_start(
     struct pg_conn* _db,
     const char*     _sql
 ) D_NOTHROW;
@@ -184,7 +185,8 @@ int d_postgres_copy_in_start(
  *         data with a nonzero size. A row the server cannot read is reported
  *         by d_postgres_copy_in_end, which the server's refusal reaches.
  */
-int d_postgres_copy_in_data(
+int
+d_postgres_copy_in_data(
     struct pg_conn* _db,
     const void*     _data,
     size_t          _size
@@ -204,7 +206,8 @@ int d_postgres_copy_in_data(
  *         D_DB_INVALID_ARGUMENT for a `NULL` connection.
  * @post No COPY is in progress, and the connection is ready.
  */
-int d_postgres_copy_in_end(
+int
+d_postgres_copy_in_end(
     struct pg_conn* _db,
     const char*     _error,
     int64_t*        _changes
@@ -225,17 +228,20 @@ int d_postgres_copy_in_end(
 // gets it, the sender's own included. Each returns 0, the SQLSTATE of the
 // failure (22023 for a payload too long), or D_DB_INVALID_ARGUMENT for a
 // `NULL` connection or an empty or `NULL` channel.
-int d_postgres_listen(
+int
+d_postgres_listen(
     struct pg_conn* _db,
     const char*     _channel
 ) D_NOTHROW;
 
-int d_postgres_unlisten(
+int
+d_postgres_unlisten(
     struct pg_conn* _db,
     const char*     _channel
 ) D_NOTHROW;
 
-int d_postgres_notify(
+int
+d_postgres_notify(
     struct pg_conn* _db,
     const char*     _channel,
     const char*     _payload
@@ -260,7 +266,8 @@ int d_postgres_notify(
  *         lost with it; D_DB_INVALID_ARGUMENT for a `NULL` connection or
  *         channel.
  */
-int d_postgres_next_notification(
+int
+d_postgres_next_notification(
     struct pg_conn* _db,
     char**          _channel,
     char**          _payload,
@@ -289,7 +296,8 @@ int d_postgres_next_notification(
  *       d_postgres_next_result answers D_DB_NOT_FOUND; a call that runs SQL
  *       first waits for the results still to come, and discards them.
  */
-int d_postgres_send_query(
+int
+d_postgres_send_query(
     struct pg_conn* _db,
     const char*     _sql
 ) D_NOTHROW;
@@ -323,7 +331,8 @@ int d_postgres_send_query(
  *         D_DB_INVALID_ARGUMENT for a `NULL` connection or rows.
  * @post On success the caller releases `_rows` with d_db_rows_free.
  */
-int d_postgres_next_result(
+int
+d_postgres_next_result(
     struct pg_conn*    _db,
     struct dj_db_rows* _rows,
     int64_t*           _changes
@@ -339,11 +348,13 @@ int d_postgres_next_result(
 // _is_busy is false even while the next synchronization point's own result
 // - the next result, when no statement was skipped - is still on its way,
 // which d_postgres_next_result then waits for
-bool d_postgres_is_busy(
+bool
+d_postgres_is_busy(
     struct pg_conn* _db
 ) D_NOTHROW;
 
-int d_postgres_consume_input(
+int
+d_postgres_consume_input(
     struct pg_conn* _db
 ) D_NOTHROW;
 
@@ -370,7 +381,8 @@ int d_postgres_consume_input(
  *         than one row with a libpq before 17; D_DB_INVALID_ARGUMENT for a
  *         `NULL` connection, or fewer than one row.
  */
-int d_postgres_set_chunked_rows(
+int
+d_postgres_set_chunked_rows(
     struct pg_conn* _db,
     int             _rows
 ) D_NOTHROW;
@@ -408,7 +420,8 @@ int d_postgres_set_chunked_rows(
  *       subsection reads them - once everything is written, for the
  *       latter.
  */
-int d_postgres_send_query_start(
+int
+d_postgres_send_query_start(
     struct pg_conn*       _db,
     const char*           _sql,
     struct dj_db_pending* _pending
@@ -424,7 +437,8 @@ int d_postgres_send_query_start(
  * @return as d_postgres_send_query_start; D_DB_INVALID_ARGUMENT for a
  *         `NULL` argument.
  */
-int d_postgres_send_query_continue(
+int
+d_postgres_send_query_continue(
     struct pg_conn*       _db,
     unsigned              _events,
     struct dj_db_pending* _pending
@@ -444,7 +458,8 @@ int d_postgres_send_query_continue(
  *         `NULL` connection, pending call or rows.
  * @post On success the caller releases `_rows` with d_db_rows_free.
  */
-int d_postgres_next_result_start(
+int
+d_postgres_next_result_start(
     struct pg_conn*       _db,
     struct dj_db_pending* _pending,
     struct dj_db_rows*    _rows,
@@ -464,7 +479,8 @@ int d_postgres_next_result_start(
  * @return as d_postgres_next_result_start.
  * @post As for d_postgres_next_result_start.
  */
-int d_postgres_next_result_continue(
+int
+d_postgres_next_result_continue(
     struct pg_conn*       _db,
     unsigned              _events,
     struct dj_db_pending* _pending,
@@ -499,7 +515,8 @@ enum dj_postgres_pipeline
 
 // the connection's mode; D_POSTGRES_PIPELINE_OFF for NULL, or a libpq without
 // pipelines
-enum dj_postgres_pipeline d_postgres_pipeline_status(
+enum dj_postgres_pipeline
+d_postgres_pipeline_status(
     const struct pg_conn* _db
 ) D_NOTHROW;
 
@@ -513,11 +530,13 @@ enum dj_postgres_pipeline d_postgres_pipeline_status(
 // where it is out already. Each returns 0; 08000 when the connection is not
 // as that needs; D_DB_UNSUPPORTED with a libpq before 14;
 // D_DB_INVALID_ARGUMENT for NULL
-int d_postgres_enter_pipeline(
+int
+d_postgres_enter_pipeline(
     struct pg_conn* _db
 ) D_NOTHROW;
 
-int d_postgres_exit_pipeline(
+int
+d_postgres_exit_pipeline(
     struct pg_conn* _db
 ) D_NOTHROW;
 
@@ -537,7 +556,8 @@ int d_postgres_exit_pipeline(
  *         D_DB_UNSUPPORTED with a libpq before 14; D_DB_INVALID_ARGUMENT for
  *         a `NULL` connection.
  */
-int d_postgres_pipeline_sync(
+int
+d_postgres_pipeline_sync(
     struct pg_conn* _db
 ) D_NOTHROW;
 
@@ -556,7 +576,8 @@ int d_postgres_pipeline_sync(
  *         D_DB_UNSUPPORTED with a libpq before 14; D_DB_INVALID_ARGUMENT for
  *         a `NULL` connection.
  */
-int d_postgres_pipeline_flush(
+int
+d_postgres_pipeline_flush(
     struct pg_conn* _db
 ) D_NOTHROW;
 
@@ -592,7 +613,8 @@ int d_postgres_pipeline_flush(
  *         server's SQLSTATE, packed; D_DB_INVALID_ARGUMENT for a `NULL`
  *         argument.
  */
-int d_postgres_lo_import(
+int
+d_postgres_lo_import(
     struct pg_conn* _db,
     const char*     _path,
     unsigned int*   _oid
@@ -612,7 +634,8 @@ int d_postgres_lo_import(
  *         cannot be made or written; D_DB_NOT_FOUND for a directory that is
  *         not there; otherwise as d_postgres_lo_import.
  */
-int d_postgres_lo_export(
+int
+d_postgres_lo_export(
     struct pg_conn* _db,
     unsigned int    _oid,
     const char*     _path

@@ -82,7 +82,7 @@
 * path:      /inc/djinterp/modules/db/cpp/postgres/postgres_face.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -178,7 +178,8 @@ public:
     // Ownership
     //   a statement made empty holds none; whatever a statement holds, it
     // finalizes when it goes.
-    D_CONSTEXPR DPostgresStatement() D_NOEXCEPT
+    D_CONSTEXPR
+    DPostgresStatement() D_NOEXCEPT
         : m_statement(D_NULLPTR)
     {}
 
@@ -188,7 +189,8 @@ public:
      * @param[in] _owned  the statement, or `NULL` for none.
      * @post The object finalizes `_owned`; the caller no longer does.
      */
-    explicit D_CONSTEXPR DPostgresStatement(
+    explicit D_CONSTEXPR
+    DPostgresStatement(
         struct dj_postgres_statement* _owned
     ) D_NOEXCEPT
         : m_statement(_owned)
@@ -212,8 +214,7 @@ public:
         : m_statement(_other.release())
     {}
 
-    DPostgresStatement&
-    operator=(
+    DPostgresStatement& operator=(
         DPostgresStatement&& _other
     ) D_NOEXCEPT
     {
@@ -225,14 +226,12 @@ public:
 
     // the handle - the statement, for the layer's own calls, NULL when
     // there is none; and whether there is one
-    D_NODISCARD struct dj_postgres_statement*
-    handle() const D_NOEXCEPT
+    D_NODISCARD struct dj_postgres_statement* handle() const D_NOEXCEPT
     {
         return m_statement;
     }
 
-    D_NODISCARD bool
-    is_prepared() const D_NOEXCEPT
+    D_NODISCARD bool is_prepared() const D_NOEXCEPT
     {
         return (m_statement != D_NULLPTR);
     }
@@ -251,8 +250,7 @@ public:
      *         d_postgres_finalize; `NULL` when there is none.
      * @post The object holds no statement.
      */
-    D_NODISCARD struct dj_postgres_statement*
-    release() D_NOEXCEPT
+    D_NODISCARD struct dj_postgres_statement* release() D_NOEXCEPT
     {
         struct dj_postgres_statement* const held = m_statement;
 
@@ -268,8 +266,7 @@ public:
      *                    already held is kept, not finalized.
      * @post The statement that was held, if another, is finalized.
      */
-    void
-    reset(
+    void reset(
         struct dj_postgres_statement* _owned = D_NULLPTR
     ) D_NOEXCEPT
     {
@@ -295,8 +292,7 @@ public:
      *         of a failure to close the server's copy.
      * @post The object holds no statement, whatever the result.
      */
-    int
-    finalize() D_NOEXCEPT
+    int finalize() D_NOEXCEPT
     {
         return d_postgres_finalize(release());
     }
@@ -310,8 +306,7 @@ public:
      * @post The object holds no statement until the prepare fills the slot,
      *       and holds none when the prepare fails.
      */
-    struct dj_postgres_statement**
-    out() D_NOEXCEPT
+    struct dj_postgres_statement** out() D_NOEXCEPT
     {
         reset();
 
@@ -319,8 +314,7 @@ public:
     }
 
     // swap - the two objects trade statements
-    void
-    swap(
+    void swap(
         DPostgresStatement& _other
     ) D_NOEXCEPT
     {
@@ -335,101 +329,105 @@ public:
     // 1.1.1.2
     // Describing, binding and running
     //   postgres_statement.h's functions that take a statement.
-    D_NODISCARD std::size_t
-    parameter_count() const D_NOEXCEPT
+    D_NODISCARD std::size_t parameter_count() const D_NOEXCEPT
     {
         return d_postgres_parameter_count(m_statement);
     }
 
-    D_NODISCARD pg_conn*
-    statement_connection() const D_NOEXCEPT
+    D_NODISCARD pg_conn* statement_connection() const D_NOEXCEPT
     {
         return d_postgres_statement_connection(m_statement);
     }
 
-    int
-    prepare_continue(
+    int prepare_continue(
         unsigned       _events,
         dj_db_pending& _pending
     ) D_NOEXCEPT
     {
-        return d_postgres_prepare_continue(m_statement, _events, &_pending);
+        return d_postgres_prepare_continue(m_statement,
+                                           _events,
+                                           &_pending);
     }
 
-    int
-    bind_null(
+    int bind_null(
         std::size_t _index
     ) D_NOEXCEPT
     {
-        return d_postgres_bind_null(m_statement, _index);
+        return d_postgres_bind_null(m_statement,
+                                    _index);
     }
 
-    int
-    bind_bool(
+    int bind_bool(
         std::size_t _index,
         bool        _value
     ) D_NOEXCEPT
     {
-        return d_postgres_bind_bool(m_statement, _index, _value);
+        return d_postgres_bind_bool(m_statement,
+                                    _index,
+                                    _value);
     }
 
-    int
-    bind_int64(
+    int bind_int64(
         std::size_t     _index,
         re_std::int64_t _value
     ) D_NOEXCEPT
     {
-        return d_postgres_bind_int64(m_statement, _index, _value);
+        return d_postgres_bind_int64(m_statement,
+                                     _index,
+                                     _value);
     }
 
-    int
-    bind_double(
+    int bind_double(
         std::size_t _index,
         double      _value
     ) D_NOEXCEPT
     {
-        return d_postgres_bind_double(m_statement, _index, _value);
+        return d_postgres_bind_double(m_statement,
+                                      _index,
+                                      _value);
     }
 
-    int
-    bind_text(
+    int bind_text(
         std::size_t _index,
         DStringArg  _text
     ) D_NOEXCEPT
     {
-        return d_postgres_bind_text(m_statement, _index, _text.c_str());
+        return d_postgres_bind_text(m_statement,
+                                    _index,
+                                    _text.c_str());
     }
 
-    int
-    bind_blob(
+    int bind_blob(
         std::size_t _index,
         const void* _bytes,
         std::size_t _size
     ) D_NOEXCEPT
     {
-        return d_postgres_bind_blob(m_statement, _index, _bytes, _size);
+        return d_postgres_bind_blob(m_statement,
+                                    _index,
+                                    _bytes,
+                                    _size);
     }
 
-    int
-    clear_bindings() D_NOEXCEPT
+    int clear_bindings() D_NOEXCEPT
     {
         return d_postgres_clear_bindings(m_statement);
     }
 
-    int
-    execute_update(
+    int execute_update(
         re_std::int64_t& _changes
     ) D_NOEXCEPT
     {
-        return d_postgres_execute_update(m_statement, &_changes);
+        return d_postgres_execute_update(m_statement,
+                                         &_changes);
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<re_std::int64_t, int>
-    execute_update() D_NOEXCEPT
+    D_NODISCARD std::expected<re_std::int64_t, int> execute_update() D_NOEXCEPT
     {
         re_std::int64_t value{};
-        const int       result = d_postgres_execute_update(m_statement, &value);
+        const int       result = d_postgres_execute_update(m_statement,
+                                                           &value);
 
         // the value, or the layer's result when it failed
         if (result != 0)
@@ -441,20 +439,20 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    execute_query(
+    int execute_query(
         DRows& _rows
     ) D_NOEXCEPT
     {
-        return d_postgres_execute_query(m_statement, _rows.out());
+        return d_postgres_execute_query(m_statement,
+                                        _rows.out());
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DRows, int>
-    execute_query() D_NOEXCEPT
+    D_NODISCARD std::expected<DRows, int> execute_query() D_NOEXCEPT
     {
         DRows     value{};
-        const int result = d_postgres_execute_query(m_statement, value.out());
+        const int result = d_postgres_execute_query(m_statement,
+                                                    value.out());
 
         // the value, or the layer's result when it failed
         if (result != 0)
@@ -466,24 +464,23 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    open_cursor() D_NOEXCEPT
+    int open_cursor() D_NOEXCEPT
     {
         return d_postgres_open_cursor(m_statement);
     }
 
-    int
-    fetch_rows(
-        std::size_t  _max,
-        DRows&       _rows
+    int fetch_rows(
+        std::size_t _max,
+        DRows&      _rows
     ) D_NOEXCEPT
     {
-        return d_postgres_fetch_rows(m_statement, _max, _rows.out());
+        return d_postgres_fetch_rows(m_statement,
+                                     _max,
+                                     _rows.out());
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DRows, int>
-    fetch_rows(
+    D_NODISCARD std::expected<DRows, int> fetch_rows(
         std::size_t _max
     ) D_NOEXCEPT
     {
@@ -502,22 +499,20 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    close_cursor() D_NOEXCEPT
+    int close_cursor() D_NOEXCEPT
     {
         return d_postgres_close_cursor(m_statement);
     }
 
-    int
-    execute_start(
+    int execute_start(
         dj_db_pending& _pending
     ) D_NOEXCEPT
     {
-        return d_postgres_execute_start(m_statement, &_pending);
+        return d_postgres_execute_start(m_statement,
+                                        &_pending);
     }
 
-    int
-    execute_update_continue(
+    int execute_update_continue(
         unsigned         _events,
         dj_db_pending&   _pending,
         re_std::int64_t& _changes
@@ -529,11 +524,10 @@ public:
                                                   &_changes);
     }
 
-    int
-    execute_query_continue(
-        unsigned        _events,
-        dj_db_pending&  _pending,
-        DRows&          _rows
+    int execute_query_continue(
+        unsigned       _events,
+        dj_db_pending& _pending,
+        DRows&         _rows
     ) D_NOEXCEPT
     {
         return d_postgres_execute_query_continue(m_statement,
@@ -542,28 +536,28 @@ public:
                                                  _rows.out());
     }
 
-    int
-    open_cursor_start(
+    int open_cursor_start(
         dj_db_pending& _pending
     ) D_NOEXCEPT
     {
-        return d_postgres_open_cursor_start(m_statement, &_pending);
+        return d_postgres_open_cursor_start(m_statement,
+                                            &_pending);
     }
 
-    int
-    open_cursor_continue(
+    int open_cursor_continue(
         unsigned       _events,
         dj_db_pending& _pending
     ) D_NOEXCEPT
     {
-        return d_postgres_open_cursor_continue(m_statement, _events, &_pending);
+        return d_postgres_open_cursor_continue(m_statement,
+                                               _events,
+                                               &_pending);
     }
 
-    int
-    fetch_rows_start(
-        std::size_t     _max,
-        dj_db_pending&  _pending,
-        DRows&          _rows
+    int fetch_rows_start(
+        std::size_t    _max,
+        dj_db_pending& _pending,
+        DRows&         _rows
     ) D_NOEXCEPT
     {
         return d_postgres_fetch_rows_start(m_statement,
@@ -572,11 +566,10 @@ public:
                                            _rows.out());
     }
 
-    int
-    fetch_rows_continue(
-        unsigned        _events,
-        dj_db_pending&  _pending,
-        DRows&          _rows
+    int fetch_rows_continue(
+        unsigned       _events,
+        dj_db_pending& _pending,
+        DRows&         _rows
     ) D_NOEXCEPT
     {
         return d_postgres_fetch_rows_continue(m_statement,
@@ -621,7 +614,8 @@ public:
     // Ownership
     //   a face made empty holds no connection; whatever a face holds, it
     // closes when it goes.
-    D_CONSTEXPR DPostgres() D_NOEXCEPT
+    D_CONSTEXPR
+    DPostgres() D_NOEXCEPT
         : m_db(D_NULLPTR)
     {}
 
@@ -632,7 +626,8 @@ public:
      * @param[in] _owned  the connection, or `NULL` for none.
      * @post The face closes `_owned`; the caller no longer does.
      */
-    explicit D_CONSTEXPR DPostgres(
+    explicit D_CONSTEXPR
+    DPostgres(
         struct pg_conn* _owned
     ) D_NOEXCEPT
         : m_db(_owned)
@@ -656,8 +651,7 @@ public:
         : m_db(_other.release())
     {}
 
-    DPostgres&
-    operator=(
+    DPostgres& operator=(
         DPostgres&& _other
     ) D_NOEXCEPT
     {
@@ -669,14 +663,12 @@ public:
 
     // the handle - the connection, for the layer's or libpq's own calls,
     // NULL when there is none; and whether there is one
-    D_NODISCARD struct pg_conn*
-    handle() const D_NOEXCEPT
+    D_NODISCARD struct pg_conn* handle() const D_NOEXCEPT
     {
         return m_db;
     }
 
-    D_NODISCARD bool
-    is_open() const D_NOEXCEPT
+    D_NODISCARD bool is_open() const D_NOEXCEPT
     {
         return (m_db != D_NULLPTR);
     }
@@ -695,8 +687,7 @@ public:
      *         d_postgres_close; `NULL` when there is none.
      * @post The face holds no connection.
      */
-    D_NODISCARD struct pg_conn*
-    release() D_NOEXCEPT
+    D_NODISCARD struct pg_conn* release() D_NOEXCEPT
     {
         struct pg_conn* const held = m_db;
 
@@ -713,8 +704,7 @@ public:
      * @post The connection that was held, if another, is closed, and every
      *       pointer obtained through it is invalid.
      */
-    void
-    reset(
+    void reset(
         struct pg_conn* _owned = D_NULLPTR
     ) D_NOEXCEPT
     {
@@ -734,8 +724,7 @@ public:
     }
 
     // swap - the two faces trade connections
-    void
-    swap(
+    void swap(
         DPostgres& _other
     ) D_NOEXCEPT
     {
@@ -750,8 +739,8 @@ public:
     // default_transaction_mode - how face::DTransaction begins when told
     // nothing: as BEGIN does, in the session's isolation level and access
     // mode
-    D_NODISCARD static D_CONSTEXPR transaction_mode
-    default_transaction_mode() D_NOEXCEPT
+    D_NODISCARD static D_CONSTEXPR
+    transaction_mode default_transaction_mode() D_NOEXCEPT
     {
         return D_POSTGRES_TRANSACTION_DEFAULT;
     }
@@ -760,57 +749,55 @@ public:
     // Results and library
     //   postgres_common.h's results and libpq's version: static, since
     // they need no connection.
-    D_NODISCARD static int
-    result_from_sqlstate(
+    D_NODISCARD static int result_from_sqlstate(
         DStringArg _sqlstate
     ) D_NOEXCEPT
     {
         return d_postgres_result_from_sqlstate(_sqlstate.c_str());
     }
 
-    D_NODISCARD static const char*
-    result_message(
+    D_NODISCARD static const char* result_message(
         int _result
     ) D_NOEXCEPT
     {
         return d_postgres_result_message(_result);
     }
 
-    static dj_db_vendor_kind
-    kind(
+    static dj_db_vendor_kind kind(
         re_std::int32_t _result
     ) D_NOEXCEPT
     {
         return d_postgres_kind(_result);
     }
 
-    static void
-    kind_set(
+    static void kind_set(
         dj_db_kind_fn _fn,
         void*         _user
     ) D_NOEXCEPT
     {
-        return d_postgres_kind_set(_fn, _user);
+        return d_postgres_kind_set(_fn,
+                                   _user);
+
+        return;
     }
 
-    static dj_db_vendor_kind
-    kind_default(
+    static dj_db_vendor_kind kind_default(
         re_std::int32_t _result,
         DStringArg      _sqlstate,
         void*           _user
     ) D_NOEXCEPT
     {
-        return d_postgres_kind_default(_result, _sqlstate.c_str(), _user);
+        return d_postgres_kind_default(_result,
+                                       _sqlstate.c_str(),
+                                       _user);
     }
 
-    D_NODISCARD static int
-    client_version_number() D_NOEXCEPT
+    D_NODISCARD static int client_version_number() D_NOEXCEPT
     {
         return d_postgres_client_version_number();
     }
 
-    D_NODISCARD static bool
-    client_supports(
+    D_NODISCARD static bool client_supports(
         dj_postgres_client_feature _feature
     ) D_NOEXCEPT
     {
@@ -827,13 +814,13 @@ public:
      *                        one no SQLSTATE packs to.
      * @return `true` when the result packs a SQLSTATE, 0 included.
      */
-    static bool
-    result_sqlstate(
+    static bool result_sqlstate(
         int  _result,
         char (&_sqlstate)[6]
     ) D_NOEXCEPT
     {
-        return d_postgres_result_sqlstate(_result, _sqlstate);
+        return d_postgres_result_sqlstate(_result,
+                                          _sqlstate);
     }
 
     /**
@@ -843,14 +830,14 @@ public:
      * @return the five characters: "00000" for 0, and "" for a negative
      *         result or one no SQLSTATE packs to.
      */
-    D_NODISCARD static std::string
-    result_sqlstate(
+    D_NODISCARD static std::string result_sqlstate(
         int _result
     )
     {
         char spelled[6] = "";
 
-        return (d_postgres_result_sqlstate(_result, spelled))
+        return (d_postgres_result_sqlstate(_result,
+                                           spelled))
                    ? std::string(spelled)
                    : std::string();
     }
@@ -859,55 +846,53 @@ public:
     // Servers and errors
     //   postgres_common.h's server versions and features, and the
     // connection's latest error.
-    D_NODISCARD const char*
-    server_version() const D_NOEXCEPT
+    D_NODISCARD const char* server_version() const D_NOEXCEPT
     {
         return d_postgres_server_version(m_db);
     }
 
-    D_NODISCARD int
-    server_version_number() const D_NOEXCEPT
+    D_NODISCARD int server_version_number() const D_NOEXCEPT
     {
         return d_postgres_server_version_number(m_db);
     }
 
-    D_NODISCARD bool
-    server_at_least(
+    D_NODISCARD bool server_at_least(
         unsigned _major,
         unsigned _minor
     ) const D_NOEXCEPT
     {
-        return d_postgres_server_at_least(m_db, _major, _minor);
+        return d_postgres_server_at_least(m_db,
+                                          _major,
+                                          _minor);
     }
 
-    D_NODISCARD bool
-    supports(
+    D_NODISCARD bool supports(
         dj_postgres_feature _feature
     ) const D_NOEXCEPT
     {
-        return d_postgres_supports(m_db, _feature);
+        return d_postgres_supports(m_db,
+                                   _feature);
     }
 
-    D_NODISCARD const char*
-    parameter_status(
+    D_NODISCARD const char* parameter_status(
         DStringArg _name
     ) const D_NOEXCEPT
     {
-        return d_postgres_parameter_status(m_db, _name.c_str());
+        return d_postgres_parameter_status(m_db,
+                                           _name.c_str());
     }
 
-    D_NODISCARD const char*
-    error_message() const D_NOEXCEPT
+    D_NODISCARD const char* error_message() const D_NOEXCEPT
     {
         return d_postgres_error_message(m_db);
     }
 
-    bool
-    result_is_own(
+    bool result_is_own(
         int _result
     ) D_NOEXCEPT
     {
-        return d_postgres_result_is_own(m_db, _result);
+        return d_postgres_result_is_own(m_db,
+                                        _result);
     }
 
     // 1.2.1.4
@@ -924,8 +909,7 @@ public:
      * @post On success the face holds the new connection, and the one it
      *       held is closed; on failure the face is as it was.
      */
-    int
-    connect(
+    int connect(
         const struct dj_postgres_options* _options
     ) D_NOEXCEPT
     {
@@ -934,7 +918,8 @@ public:
                                                     &made,
                                                     D_NULLPTR);
 
-        return m_take(result, made);
+        return m_take(result,
+                      made);
     }
 
     /**
@@ -948,8 +933,7 @@ public:
      * @return d_postgres_connect's result.
      * @post As for connect.
      */
-    int
-    connect(
+    int connect(
         const struct dj_postgres_options* _options,
         DText&                            _message
     ) D_NOEXCEPT
@@ -959,7 +943,8 @@ public:
                                                     &made,
                                                     _message.out());
 
-        return m_take(result, made);
+        return m_take(result,
+                      made);
     }
 
     /**
@@ -971,8 +956,7 @@ public:
      * @return d_postgres_connect_string's result.
      * @post As for connect.
      */
-    int
-    connect_string(
+    int connect_string(
         DStringArg _conninfo
     ) D_NOEXCEPT
     {
@@ -981,7 +965,8 @@ public:
                                                            &made,
                                                            D_NULLPTR);
 
-        return m_take(result, made);
+        return m_take(result,
+                      made);
     }
 
     /**
@@ -996,10 +981,9 @@ public:
      * @return d_postgres_connect_string's result.
      * @post As for connect.
      */
-    int
-    connect_string(
-        DStringArg  _conninfo,
-        DText&      _message
+    int connect_string(
+        DStringArg _conninfo,
+        DText&     _message
     ) D_NOEXCEPT
     {
         struct pg_conn* made   = D_NULLPTR;
@@ -1007,7 +991,8 @@ public:
                                                            &made,
                                                            _message.out());
 
-        return m_take(result, made);
+        return m_take(result,
+                      made);
     }
 
     /**
@@ -1024,8 +1009,7 @@ public:
      * @return d_postgres_connect_with's result.
      * @post As for connect.
      */
-    int
-    connect_with(
+    int connect_with(
         DStringArg         _conninfo,
         const char* const* _keywords,
         const char* const* _values,
@@ -1040,7 +1024,8 @@ public:
                                                          &made,
                                                          D_NULLPTR);
 
-        return m_take(result, made);
+        return m_take(result,
+                      made);
     }
 
     /**
@@ -1059,13 +1044,12 @@ public:
      * @return d_postgres_connect_with's result.
      * @post As for connect.
      */
-    int
-    connect_with(
-        DStringArg          _conninfo,
-        const char* const*  _keywords,
-        const char* const*  _values,
-        std::size_t         _count,
-        DText&              _message
+    int connect_with(
+        DStringArg         _conninfo,
+        const char* const* _keywords,
+        const char* const* _values,
+        std::size_t        _count,
+        DText&             _message
     ) D_NOEXCEPT
     {
         struct pg_conn* made   = D_NULLPTR;
@@ -1076,38 +1060,43 @@ public:
                                                          &made,
                                                          _message.out());
 
-        return m_take(result, made);
+        return m_take(result,
+                      made);
     }
 
     // connect_with - the keywords and values as arrays of one size, the
     // count; from C++20 as std::spans, which must be the same size, or the
     // layer answers D_DB_INVALID_ARGUMENT; each with the reason too
     template<std::size_t Count>
-    int
-    connect_with(
+    int connect_with(
         DStringArg        _conninfo,
         const char* const (&_keywords)[Count],
         const char* const (&_values)[Count]
     ) D_NOEXCEPT
     {
-        return connect_with(_conninfo, _keywords, _values, Count);
+        return connect_with(_conninfo,
+                            _keywords,
+                            _values,
+                            Count);
     }
 
     template<std::size_t Count>
-    int
-    connect_with(
-        DStringArg         _conninfo,
-        const char* const  (&_keywords)[Count],
-        const char* const  (&_values)[Count],
-        DText&             _message
+    int connect_with(
+        DStringArg        _conninfo,
+        const char* const (&_keywords)[Count],
+        const char* const (&_values)[Count],
+        DText&            _message
     ) D_NOEXCEPT
     {
-        return connect_with(_conninfo, _keywords, _values, Count, _message);
+        return connect_with(_conninfo,
+                            _keywords,
+                            _values,
+                            Count,
+                            _message);
     }
 
 #if D_INTERNAL_DB_FACE_SPAN
-    int
-    connect_with(
+    int connect_with(
         DStringArg                   _conninfo,
         std::span<const char* const> _keywords,
         std::span<const char* const> _values
@@ -1125,12 +1114,11 @@ public:
                             _keywords.size());
     }
 
-    int
-    connect_with(
-        DStringArg                    _conninfo,
-        std::span<const char* const>  _keywords,
-        std::span<const char* const>  _values,
-        DText&                        _message
+    int connect_with(
+        DStringArg                   _conninfo,
+        std::span<const char* const> _keywords,
+        std::span<const char* const> _values,
+        DText&                       _message
     ) noexcept
     {
         // keywords without values, or values without keywords
@@ -1155,8 +1143,7 @@ public:
      * @return 0.
      * @post The face holds no connection.
      */
-    int
-    close() D_NOEXCEPT
+    int close() D_NOEXCEPT
     {
         return d_postgres_close(release());
     }
@@ -1172,8 +1159,7 @@ public:
      * @post On D_DB_WAIT the face holds the connection being made, and the
      *       one it held is closed; on failure the face is as it was.
      */
-    int
-    connect_start(
+    int connect_start(
         const struct dj_postgres_options* _options,
         dj_db_pending&                    _pending
     ) D_NOEXCEPT
@@ -1184,7 +1170,8 @@ public:
                                                           &_pending,
                                                           D_NULLPTR);
 
-        return m_take_started(result, made);
+        return m_take_started(result,
+                              made);
     }
 
     /**
@@ -1199,8 +1186,7 @@ public:
      * @return d_postgres_connect_start's result.
      * @post As for connect_start.
      */
-    int
-    connect_start(
+    int connect_start(
         const struct dj_postgres_options* _options,
         dj_db_pending&                    _pending,
         DText&                            _message
@@ -1212,7 +1198,8 @@ public:
                                                           &_pending,
                                                           _message.out());
 
-        return m_take_started(result, made);
+        return m_take_started(result,
+                              made);
     }
 
     /**
@@ -1226,9 +1213,8 @@ public:
      * @return d_postgres_connect_string_start's result.
      * @post As for connect_start.
      */
-    int
-    connect_string_start(
-        DStringArg    _conninfo,
+    int connect_string_start(
+        DStringArg     _conninfo,
         dj_db_pending& _pending
     ) D_NOEXCEPT
     {
@@ -1239,7 +1225,8 @@ public:
                                             &_pending,
                                             D_NULLPTR);
 
-        return m_take_started(result, made);
+        return m_take_started(result,
+                              made);
     }
 
     /**
@@ -1255,9 +1242,8 @@ public:
      * @return d_postgres_connect_string_start's result.
      * @post As for connect_start.
      */
-    int
-    connect_string_start(
-        DStringArg    _conninfo,
+    int connect_string_start(
+        DStringArg     _conninfo,
         dj_db_pending& _pending,
         DText&         _message
     ) D_NOEXCEPT
@@ -1269,7 +1255,8 @@ public:
                                             &_pending,
                                             _message.out());
 
-        return m_take_started(result, made);
+        return m_take_started(result,
+                              made);
     }
 
     /**
@@ -1287,13 +1274,12 @@ public:
      * @return d_postgres_connect_with_start's result.
      * @post As for connect_start.
      */
-    int
-    connect_with_start(
+    int connect_with_start(
         DStringArg         _conninfo,
         const char* const* _keywords,
         const char* const* _values,
         std::size_t        _count,
-        dj_db_pending&      _pending
+        dj_db_pending&     _pending
     ) D_NOEXCEPT
     {
         struct pg_conn* made   = D_NULLPTR;
@@ -1306,7 +1292,8 @@ public:
                                           &_pending,
                                           D_NULLPTR);
 
-        return m_take_started(result, made);
+        return m_take_started(result,
+                              made);
     }
 
     /**
@@ -1326,14 +1313,13 @@ public:
      * @return d_postgres_connect_with_start's result.
      * @post As for connect_start.
      */
-    int
-    connect_with_start(
+    int connect_with_start(
         DStringArg         _conninfo,
         const char* const* _keywords,
         const char* const* _values,
         std::size_t        _count,
-        dj_db_pending&      _pending,
-        DText&              _message
+        dj_db_pending&     _pending,
+        DText&             _message
     ) D_NOEXCEPT
     {
         struct pg_conn* made   = D_NULLPTR;
@@ -1346,7 +1332,8 @@ public:
                                           &_pending,
                                           _message.out());
 
-        return m_take_started(result, made);
+        return m_take_started(result,
+                              made);
     }
 
     /**
@@ -1360,9 +1347,8 @@ public:
      * @post On a failure the face holds no connection: the layer finished
      *       the one being made.
      */
-    int
-    connect_continue(
-        unsigned      _events,
+    int connect_continue(
+        unsigned       _events,
         dj_db_pending& _pending
     ) D_NOEXCEPT
     {
@@ -1390,9 +1376,8 @@ public:
      * @return d_postgres_connect_continue's result.
      * @post As for connect_continue.
      */
-    int
-    connect_continue(
-        unsigned      _events,
+    int connect_continue(
+        unsigned       _events,
         dj_db_pending& _pending,
         DText&         _message
     ) D_NOEXCEPT
@@ -1410,64 +1395,61 @@ public:
 
     // cancel_finish - abandons a cancel request under way, as
     // d_postgres_cancel_finish does; NULL is accepted. Returns 0
-    static int
-    cancel_finish(
+    static int cancel_finish(
         struct pg_cancel_conn* _cancel
     ) D_NOEXCEPT
     {
         return d_postgres_cancel_finish(_cancel);
     }
 
-    int
-    ping() D_NOEXCEPT
+    int ping() D_NOEXCEPT
     {
         return d_postgres_ping(m_db);
     }
 
-    D_NODISCARD int
-    backend_pid() const D_NOEXCEPT
+    D_NODISCARD int backend_pid() const D_NOEXCEPT
     {
         return d_postgres_backend_pid(m_db);
     }
 
-    int
-    reconnect() D_NOEXCEPT
+    int reconnect() D_NOEXCEPT
     {
         return d_postgres_reconnect(m_db);
     }
 
-    int
-    reconnect_start(
+    int reconnect_start(
         dj_db_pending& _pending
     ) D_NOEXCEPT
     {
-        return d_postgres_reconnect_start(m_db, &_pending);
+        return d_postgres_reconnect_start(m_db,
+                                          &_pending);
     }
 
-    int
-    reconnect_continue(
+    int reconnect_continue(
         unsigned       _events,
         dj_db_pending& _pending
     ) D_NOEXCEPT
     {
-        return d_postgres_reconnect_continue(m_db, _events, &_pending);
+        return d_postgres_reconnect_continue(m_db,
+                                             _events,
+                                             &_pending);
     }
 
-    int
-    cancel(
+    int cancel(
         DText& _message
     ) D_NOEXCEPT
     {
-        return d_postgres_cancel(m_db, _message.out());
+        return d_postgres_cancel(m_db,
+                                 _message.out());
     }
 
-    int
-    cancel(
+    int cancel(
         std::string& _message
     )
     {
         DText      text_value;
-        const int  result = d_postgres_cancel(m_db, text_value.out());
+        const int  result = d_postgres_cancel(m_db,
+                                              text_value.out());
 
         _message = text_value.str();
 
@@ -1475,13 +1457,13 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_OPTIONAL
-    int
-    cancel(
+    int cancel(
         std::optional<std::string>& _message
     )
     {
         DText      text_value;
-        const int  result = d_postgres_cancel(m_db, text_value.out());
+        const int  result = d_postgres_cancel(m_db,
+                                              text_value.out());
 
         // the text; nothing for SQL NULL, and for a failure
         if (text_value.is_null())
@@ -1497,11 +1479,10 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_OPTIONAL
 
-    int
-    cancel_start(
-        pg_cancel_conn*&  _cancel,
-        dj_db_pending&    _pending,
-        DText&            _message
+    int cancel_start(
+        pg_cancel_conn*& _cancel,
+        dj_db_pending&   _pending,
+        DText&           _message
     ) D_NOEXCEPT
     {
         return d_postgres_cancel_start(m_db,
@@ -1510,8 +1491,7 @@ public:
                                        _message.out());
     }
 
-    int
-    cancel_start(
+    int cancel_start(
         pg_cancel_conn*& _cancel,
         dj_db_pending&   _pending,
         std::string&     _message
@@ -1529,8 +1509,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_OPTIONAL
-    int
-    cancel_start(
+    int cancel_start(
         pg_cancel_conn*&            _cancel,
         dj_db_pending&              _pending,
         std::optional<std::string>& _message
@@ -1556,12 +1535,11 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_OPTIONAL
 
-    static int
-    cancel_continue(
-        pg_cancel_conn*&  _cancel,
-        unsigned          _events,
-        dj_db_pending&    _pending,
-        DText&            _message
+    static int cancel_continue(
+        pg_cancel_conn*& _cancel,
+        unsigned         _events,
+        dj_db_pending&   _pending,
+        DText&           _message
     ) D_NOEXCEPT
     {
         return d_postgres_cancel_continue(&_cancel,
@@ -1570,8 +1548,7 @@ public:
                                           _message.out());
     }
 
-    int
-    cancel_continue(
+    int cancel_continue(
         pg_cancel_conn*& _cancel,
         unsigned         _events,
         dj_db_pending&   _pending,
@@ -1590,8 +1567,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_OPTIONAL
-    int
-    cancel_continue(
+    int cancel_continue(
         pg_cancel_conn*&            _cancel,
         unsigned                    _events,
         dj_db_pending&              _pending,
@@ -1622,40 +1598,41 @@ public:
     // Queries
     //   postgres_query.h; the f forms from C++11, their formats checked
     // from C++20 (db_face.hpp, 2.2 to 2.5).
-    int
-    exec(
+    int exec(
         DStringArg _sql
     ) D_NOEXCEPT
     {
-        return d_postgres_exec(m_db, _sql.c_str());
+        return d_postgres_exec(m_db,
+                               _sql.c_str());
     }
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     template<typename... Args>
-    int
-    execf(
+    int execf(
         format<Args...> _format,
         Args...         _args
     ) D_NOEXCEPT
     {
         internal::check_varargs<Args...>();
 
-        return d_postgres_execf(m_db, _format.c_str(), _args...);
+        return d_postgres_execf(m_db,
+                                _format.c_str(),
+                                _args...);
     }
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-    int
-    exec_changes(
+    int exec_changes(
         re_std::int64_t& _changes,
         DStringArg       _sql
     ) D_NOEXCEPT
     {
-        return d_postgres_exec_changes(m_db, &_changes, _sql.c_str());
+        return d_postgres_exec_changes(m_db,
+                                       &_changes,
+                                       _sql.c_str());
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<re_std::int64_t, int>
-    exec_changes(
+    D_NODISCARD std::expected<re_std::int64_t, int> exec_changes(
         DStringArg _sql
     ) D_NOEXCEPT
     {
@@ -1676,8 +1653,7 @@ public:
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     template<typename... Args>
-    int
-    execf_changes(
+    int execf_changes(
         re_std::int64_t& _changes,
         format<Args...>  _format,
         Args...          _args
@@ -1694,8 +1670,7 @@ public:
 
 #if D_INTERNAL_DB_FACE_EXPECTED
     template<typename... Args>
-    D_NODISCARD std::expected<re_std::int64_t, int>
-    execf_changes(
+    D_NODISCARD std::expected<re_std::int64_t, int> execf_changes(
         format<Args...> _format,
         Args...         _args
     ) D_NOEXCEPT
@@ -1718,18 +1693,18 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    query_int64(
+    int query_int64(
         re_std::int64_t& _value,
         DStringArg       _sql
     ) D_NOEXCEPT
     {
-        return d_postgres_query_int64(m_db, &_value, _sql.c_str());
+        return d_postgres_query_int64(m_db,
+                                      &_value,
+                                      _sql.c_str());
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<re_std::int64_t, int>
-    query_int64(
+    D_NODISCARD std::expected<re_std::int64_t, int> query_int64(
         DStringArg _sql
     ) D_NOEXCEPT
     {
@@ -1750,8 +1725,7 @@ public:
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     template<typename... Args>
-    int
-    query_int64f(
+    int query_int64f(
         re_std::int64_t& _value,
         format<Args...>  _format,
         Args...          _args
@@ -1768,8 +1742,7 @@ public:
 
 #if D_INTERNAL_DB_FACE_EXPECTED
     template<typename... Args>
-    D_NODISCARD std::expected<re_std::int64_t, int>
-    query_int64f(
+    D_NODISCARD std::expected<re_std::int64_t, int> query_int64f(
         format<Args...> _format,
         Args...         _args
     ) D_NOEXCEPT
@@ -1792,23 +1765,25 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    query_double(
+    int query_double(
         double&    _value,
         DStringArg _sql
     ) D_NOEXCEPT
     {
-        return d_postgres_query_double(m_db, &_value, _sql.c_str());
+        return d_postgres_query_double(m_db,
+                                       &_value,
+                                       _sql.c_str());
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<double, int>
-    query_double(
+    D_NODISCARD std::expected<double, int> query_double(
         DStringArg _sql
     ) D_NOEXCEPT
     {
         double    value{};
-        const int result = d_postgres_query_double(m_db, &value, _sql.c_str());
+        const int result = d_postgres_query_double(m_db,
+                                                   &value,
+                                                   _sql.c_str());
 
         // the value, or the layer's result when it failed
         if (result != 0)
@@ -1822,8 +1797,7 @@ public:
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     template<typename... Args>
-    int
-    query_doublef(
+    int query_doublef(
         double&         _value,
         format<Args...> _format,
         Args...         _args
@@ -1840,8 +1814,7 @@ public:
 
 #if D_INTERNAL_DB_FACE_EXPECTED
     template<typename... Args>
-    D_NODISCARD std::expected<double, int>
-    query_doublef(
+    D_NODISCARD std::expected<double, int> query_doublef(
         format<Args...> _format,
         Args...         _args
     ) D_NOEXCEPT
@@ -1864,17 +1837,17 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    query_text(
-        DText&      _value,
-        DStringArg  _sql
+    int query_text(
+        DText&     _value,
+        DStringArg _sql
     ) D_NOEXCEPT
     {
-        return d_postgres_query_text(m_db, _value.out(), _sql.c_str());
+        return d_postgres_query_text(m_db,
+                                     _value.out(),
+                                     _sql.c_str());
     }
 
-    int
-    query_text(
+    int query_text(
         std::string& _value,
         DStringArg   _sql
     )
@@ -1890,8 +1863,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_OPTIONAL
-    int
-    query_text(
+    int query_text(
         std::optional<std::string>& _value,
         DStringArg                  _sql
     )
@@ -1916,8 +1888,7 @@ public:
 #endif  // D_INTERNAL_DB_FACE_OPTIONAL
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DText, int>
-    query_text(
+    D_NODISCARD std::expected<DText, int> query_text(
         DStringArg _sql
     ) D_NOEXCEPT
     {
@@ -1938,11 +1909,10 @@ public:
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     template<typename... Args>
-    int
-    query_textf(
-        DText&           _value,
-        format<Args...>  _format,
-        Args...          _args
+    int query_textf(
+        DText&          _value,
+        format<Args...> _format,
+        Args...         _args
     ) D_NOEXCEPT
     {
         internal::check_varargs<Args...>();
@@ -1956,8 +1926,7 @@ public:
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     template<typename... Args>
-    int
-    query_textf(
+    int query_textf(
         std::string&    _value,
         format<Args...> _format,
         Args...         _args
@@ -1979,8 +1948,7 @@ public:
 
 #if D_INTERNAL_DB_FACE_OPTIONAL
     template<typename... Args>
-    int
-    query_textf(
+    int query_textf(
         std::optional<std::string>& _value,
         format<Args...>             _format,
         Args...                     _args
@@ -2010,8 +1978,7 @@ public:
 
 #if D_INTERNAL_DB_FACE_EXPECTED
     template<typename... Args>
-    D_NODISCARD std::expected<DText, int>
-    query_textf(
+    D_NODISCARD std::expected<DText, int> query_textf(
         format<Args...> _format,
         Args...         _args
     ) D_NOEXCEPT
@@ -2034,23 +2001,25 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    query_bool(
+    int query_bool(
         bool&      _value,
         DStringArg _sql
     ) D_NOEXCEPT
     {
-        return d_postgres_query_bool(m_db, &_value, _sql.c_str());
+        return d_postgres_query_bool(m_db,
+                                     &_value,
+                                     _sql.c_str());
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<bool, int>
-    query_bool(
+    D_NODISCARD std::expected<bool, int> query_bool(
         DStringArg _sql
     ) D_NOEXCEPT
     {
         bool      value{};
-        const int result = d_postgres_query_bool(m_db, &value, _sql.c_str());
+        const int result = d_postgres_query_bool(m_db,
+                                                 &value,
+                                                 _sql.c_str());
 
         // the value, or the layer's result when it failed
         if (result != 0)
@@ -2064,8 +2033,7 @@ public:
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     template<typename... Args>
-    int
-    query_boolf(
+    int query_boolf(
         bool&           _value,
         format<Args...> _format,
         Args...         _args
@@ -2073,14 +2041,16 @@ public:
     {
         internal::check_varargs<Args...>();
 
-        return d_postgres_query_boolf(m_db, &_value, _format.c_str(), _args...);
+        return d_postgres_query_boolf(m_db,
+                                      &_value,
+                                      _format.c_str(),
+                                      _args...);
     }
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 #if D_INTERNAL_DB_FACE_EXPECTED
     template<typename... Args>
-    D_NODISCARD std::expected<bool, int>
-    query_boolf(
+    D_NODISCARD std::expected<bool, int> query_boolf(
         format<Args...> _format,
         Args...         _args
     ) D_NOEXCEPT
@@ -2103,18 +2073,18 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    query_rows(
-        DRows&      _rows,
-        DStringArg  _sql
+    int query_rows(
+        DRows&     _rows,
+        DStringArg _sql
     ) D_NOEXCEPT
     {
-        return d_postgres_query_rows(m_db, _rows.out(), _sql.c_str());
+        return d_postgres_query_rows(m_db,
+                                     _rows.out(),
+                                     _sql.c_str());
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DRows, int>
-    query_rows(
+    D_NODISCARD std::expected<DRows, int> query_rows(
         DStringArg _sql
     ) D_NOEXCEPT
     {
@@ -2135,11 +2105,10 @@ public:
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     template<typename... Args>
-    int
-    query_rowsf(
-        DRows&           _rows,
-        format<Args...>  _format,
-        Args...          _args
+    int query_rowsf(
+        DRows&          _rows,
+        format<Args...> _format,
+        Args...         _args
     ) D_NOEXCEPT
     {
         internal::check_varargs<Args...>();
@@ -2153,8 +2122,7 @@ public:
 
 #if D_INTERNAL_DB_FACE_EXPECTED
     template<typename... Args>
-    D_NODISCARD std::expected<DRows, int>
-    query_rowsf(
+    D_NODISCARD std::expected<DRows, int> query_rowsf(
         format<Args...> _format,
         Args...         _args
     ) D_NOEXCEPT
@@ -2177,12 +2145,11 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    query_rows_params(
-        DRows&              _rows,
-        DStringArg          _sql,
-        const char* const*  _values,
-        std::size_t         _count
+    int query_rows_params(
+        DRows&             _rows,
+        DStringArg         _sql,
+        const char* const* _values,
+        std::size_t        _count
     ) D_NOEXCEPT
     {
         return d_postgres_query_rows_params(m_db,
@@ -2193,8 +2160,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DRows, int>
-    query_rows_params(
+    D_NODISCARD std::expected<DRows, int> query_rows_params(
         DStringArg         _sql,
         const char* const* _values,
         std::size_t        _count
@@ -2217,10 +2183,9 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    static void
-    quote_identifier(
-        DStringArg  _name,
-        DText&      _quoted
+    static void quote_identifier(
+        DStringArg _name,
+        DText&     _quoted
     ) D_NOEXCEPT
     {
         _quoted.reset(d_postgres_quote_identifier(_name.c_str()));
@@ -2228,8 +2193,7 @@ public:
         return;
     }
 
-    D_NODISCARD static std::string
-    quote_identifier(
+    D_NODISCARD static std::string quote_identifier(
         DStringArg _name
     )
     {
@@ -2238,23 +2202,23 @@ public:
         return result.str();
     }
 
-    void
-    quote_literal(
-        DStringArg  _text,
-        DText&      _quoted
+    void quote_literal(
+        DStringArg _text,
+        DText&     _quoted
     ) const D_NOEXCEPT
     {
-        _quoted.reset(d_postgres_quote_literal(m_db, _text.c_str()));
+        _quoted.reset(d_postgres_quote_literal(m_db,
+                                               _text.c_str()));
 
         return;
     }
 
-    D_NODISCARD std::string
-    quote_literal(
+    D_NODISCARD std::string quote_literal(
         DStringArg _text
     ) const
     {
-        const DText result(d_postgres_quote_literal(m_db, _text.c_str()));
+        const DText result(d_postgres_quote_literal(m_db,
+                                                    _text.c_str()));
 
         return result.str();
     }
@@ -2263,18 +2227,18 @@ public:
     // Statements
     //   postgres_statement.h's preparing, into a
     // face::DPostgresStatement, whose members its other functions are.
-    int
-    prepare(
+    int prepare(
         DPostgresStatement& _statement,
         DStringArg          _sql
     ) D_NOEXCEPT
     {
-        return d_postgres_prepare(m_db, _statement.out(), _sql.c_str());
+        return d_postgres_prepare(m_db,
+                                  _statement.out(),
+                                  _sql.c_str());
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DPostgresStatement, int>
-    prepare(
+    D_NODISCARD std::expected<DPostgresStatement, int> prepare(
         DStringArg _sql
     ) D_NOEXCEPT
     {
@@ -2295,8 +2259,7 @@ public:
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     template<typename... Args>
-    int
-    preparef(
+    int preparef(
         DPostgresStatement& _statement,
         format<Args...>     _format,
         Args...             _args
@@ -2313,8 +2276,7 @@ public:
 
 #if D_INTERNAL_DB_FACE_EXPECTED
     template<typename... Args>
-    D_NODISCARD std::expected<DPostgresStatement, int>
-    preparef(
+    D_NODISCARD std::expected<DPostgresStatement, int> preparef(
         format<Args...> _format,
         Args...         _args
     ) D_NOEXCEPT
@@ -2337,16 +2299,15 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    close_prepared(
+    int close_prepared(
         DStringArg _name
     ) D_NOEXCEPT
     {
-        return d_postgres_close_prepared(m_db, _name.c_str());
+        return d_postgres_close_prepared(m_db,
+                                         _name.c_str());
     }
 
-    int
-    prepare_start(
+    int prepare_start(
         DPostgresStatement& _statement,
         DStringArg          _sql,
         dj_db_pending&      _pending
@@ -2361,26 +2322,26 @@ public:
     // 1.2.1.7
     // Databases, schemas and extensions
     //   postgres_database.h.
-    D_NODISCARD bool
-    has_database(
+    D_NODISCARD bool has_database(
         DStringArg _name
     ) const D_NOEXCEPT
     {
-        return d_postgres_has_database(m_db, _name.c_str());
+        return d_postgres_has_database(m_db,
+                                       _name.c_str());
     }
 
-    int
-    has_database_s(
+    int has_database_s(
         DStringArg _name,
         bool&      _exists
     ) const D_NOEXCEPT
     {
-        return d_postgres_has_database_s(m_db, _name.c_str(), &_exists);
+        return d_postgres_has_database_s(m_db,
+                                         _name.c_str(),
+                                         &_exists);
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<bool, int>
-    has_database_s(
+    D_NODISCARD std::expected<bool, int> has_database_s(
         DStringArg _name
     ) const D_NOEXCEPT
     {
@@ -2399,39 +2360,41 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    create_database(
+    int create_database(
         DStringArg _name,
         unsigned   _flags
     ) D_NOEXCEPT
     {
-        return d_postgres_create_database(m_db, _name.c_str(), _flags);
+        return d_postgres_create_database(m_db,
+                                          _name.c_str(),
+                                          _flags);
     }
 
-    int
-    drop_database(
+    int drop_database(
         DStringArg _name,
         unsigned   _flags
     ) D_NOEXCEPT
     {
-        return d_postgres_drop_database(m_db, _name.c_str(), _flags);
+        return d_postgres_drop_database(m_db,
+                                        _name.c_str(),
+                                        _flags);
     }
 
-    int
-    list_databases(
+    int list_databases(
         DNameList& _names
     ) const D_NOEXCEPT
     {
-        return d_postgres_list_databases(m_db, _names.out());
+        return d_postgres_list_databases(m_db,
+                                         _names.out());
     }
 
-    int
-    list_databases(
+    int list_databases(
         std::vector<std::string>& _names
     ) const
     {
         DNameList names;
-        const int result = d_postgres_list_databases(m_db, names.out());
+        const int result = d_postgres_list_databases(m_db,
+                                                     names.out());
 
         names.to_vector(_names);
 
@@ -2439,11 +2402,11 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DNameList, int>
-    list_databases() const D_NOEXCEPT
+    D_NODISCARD std::expected<DNameList, int> list_databases() const D_NOEXCEPT
     {
         DNameList value{};
-        const int result = d_postgres_list_databases(m_db, value.out());
+        const int result = d_postgres_list_databases(m_db,
+                                                     value.out());
 
         // the value, or the layer's result when it failed
         if (result != 0)
@@ -2455,37 +2418,38 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    D_NODISCARD const char*
-    current_database() const D_NOEXCEPT
+    D_NODISCARD const char* current_database() const D_NOEXCEPT
     {
         return d_postgres_current_database(m_db);
     }
 
-    D_NODISCARD bool
-    has_schema(
+    D_NODISCARD bool has_schema(
         DStringArg _name
     ) const D_NOEXCEPT
     {
-        return d_postgres_has_schema(m_db, _name.c_str());
+        return d_postgres_has_schema(m_db,
+                                     _name.c_str());
     }
 
-    int
-    has_schema_s(
+    int has_schema_s(
         DStringArg _name,
         bool&      _exists
     ) const D_NOEXCEPT
     {
-        return d_postgres_has_schema_s(m_db, _name.c_str(), &_exists);
+        return d_postgres_has_schema_s(m_db,
+                                       _name.c_str(),
+                                       &_exists);
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<bool, int>
-    has_schema_s(
+    D_NODISCARD std::expected<bool, int> has_schema_s(
         DStringArg _name
     ) const D_NOEXCEPT
     {
         bool      value{};
-        const int result = d_postgres_has_schema_s(m_db, _name.c_str(), &value);
+        const int result = d_postgres_has_schema_s(m_db,
+                                                   _name.c_str(),
+                                                   &value);
 
         // the value, or the layer's result when it failed
         if (result != 0)
@@ -2497,39 +2461,41 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    create_schema(
+    int create_schema(
         DStringArg _name,
         unsigned   _flags
     ) D_NOEXCEPT
     {
-        return d_postgres_create_schema(m_db, _name.c_str(), _flags);
+        return d_postgres_create_schema(m_db,
+                                        _name.c_str(),
+                                        _flags);
     }
 
-    int
-    drop_schema(
+    int drop_schema(
         DStringArg _name,
         unsigned   _flags
     ) D_NOEXCEPT
     {
-        return d_postgres_drop_schema(m_db, _name.c_str(), _flags);
+        return d_postgres_drop_schema(m_db,
+                                      _name.c_str(),
+                                      _flags);
     }
 
-    int
-    list_schemas(
+    int list_schemas(
         DNameList& _names
     ) const D_NOEXCEPT
     {
-        return d_postgres_list_schemas(m_db, _names.out());
+        return d_postgres_list_schemas(m_db,
+                                       _names.out());
     }
 
-    int
-    list_schemas(
+    int list_schemas(
         std::vector<std::string>& _names
     ) const
     {
         DNameList names;
-        const int result = d_postgres_list_schemas(m_db, names.out());
+        const int result = d_postgres_list_schemas(m_db,
+                                                   names.out());
 
         names.to_vector(_names);
 
@@ -2537,11 +2503,11 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DNameList, int>
-    list_schemas() const D_NOEXCEPT
+    D_NODISCARD std::expected<DNameList, int> list_schemas() const D_NOEXCEPT
     {
         DNameList value{};
-        const int result = d_postgres_list_schemas(m_db, value.out());
+        const int result = d_postgres_list_schemas(m_db,
+                                                   value.out());
 
         // the value, or the layer's result when it failed
         if (result != 0)
@@ -2553,21 +2519,21 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    current_schema(
+    int current_schema(
         DText& _name
     ) const D_NOEXCEPT
     {
-        return d_postgres_current_schema(m_db, _name.out());
+        return d_postgres_current_schema(m_db,
+                                         _name.out());
     }
 
-    int
-    current_schema(
+    int current_schema(
         std::string& _name
     ) const
     {
         DText      text_value;
-        const int  result = d_postgres_current_schema(m_db, text_value.out());
+        const int  result = d_postgres_current_schema(m_db,
+                                                      text_value.out());
 
         _name = text_value.str();
 
@@ -2575,13 +2541,13 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_OPTIONAL
-    int
-    current_schema(
+    int current_schema(
         std::optional<std::string>& _name
     ) const
     {
         DText      text_value;
-        const int  result = d_postgres_current_schema(m_db, text_value.out());
+        const int  result = d_postgres_current_schema(m_db,
+                                                      text_value.out());
 
         // the text; nothing for SQL NULL, and for a failure
         if (text_value.is_null())
@@ -2598,11 +2564,11 @@ public:
 #endif  // D_INTERNAL_DB_FACE_OPTIONAL
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DText, int>
-    current_schema() const D_NOEXCEPT
+    D_NODISCARD std::expected<DText, int> current_schema() const D_NOEXCEPT
     {
         DText     value{};
-        const int result = d_postgres_current_schema(m_db, value.out());
+        const int result = d_postgres_current_schema(m_db,
+                                                     value.out());
 
         // the value, or the layer's result when it failed
         if (result != 0)
@@ -2614,26 +2580,26 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    D_NODISCARD bool
-    has_extension(
+    D_NODISCARD bool has_extension(
         DStringArg _name
     ) const D_NOEXCEPT
     {
-        return d_postgres_has_extension(m_db, _name.c_str());
+        return d_postgres_has_extension(m_db,
+                                        _name.c_str());
     }
 
-    int
-    has_extension_s(
+    int has_extension_s(
         DStringArg _name,
         bool&      _exists
     ) const D_NOEXCEPT
     {
-        return d_postgres_has_extension_s(m_db, _name.c_str(), &_exists);
+        return d_postgres_has_extension_s(m_db,
+                                          _name.c_str(),
+                                          &_exists);
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<bool, int>
-    has_extension_s(
+    D_NODISCARD std::expected<bool, int> has_extension_s(
         DStringArg _name
     ) const D_NOEXCEPT
     {
@@ -2652,8 +2618,7 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    create_extension(
+    int create_extension(
         DStringArg _name,
         DStringArg _schema,
         unsigned   _flags
@@ -2665,30 +2630,31 @@ public:
                                            _flags);
     }
 
-    int
-    drop_extension(
+    int drop_extension(
         DStringArg _name,
         unsigned   _flags
     ) D_NOEXCEPT
     {
-        return d_postgres_drop_extension(m_db, _name.c_str(), _flags);
+        return d_postgres_drop_extension(m_db,
+                                         _name.c_str(),
+                                         _flags);
     }
 
-    int
-    list_extensions(
+    int list_extensions(
         DNameList& _names
     ) const D_NOEXCEPT
     {
-        return d_postgres_list_extensions(m_db, _names.out());
+        return d_postgres_list_extensions(m_db,
+                                          _names.out());
     }
 
-    int
-    list_extensions(
+    int list_extensions(
         std::vector<std::string>& _names
     ) const
     {
         DNameList names;
-        const int result = d_postgres_list_extensions(m_db, names.out());
+        const int result = d_postgres_list_extensions(m_db,
+                                                      names.out());
 
         names.to_vector(_names);
 
@@ -2696,11 +2662,11 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DNameList, int>
-    list_extensions() const D_NOEXCEPT
+    D_NODISCARD std::expected<DNameList, int> list_extensions() const D_NOEXCEPT
     {
         DNameList value{};
-        const int result = d_postgres_list_extensions(m_db, value.out());
+        const int result = d_postgres_list_extensions(m_db,
+                                                      value.out());
 
         // the value, or the layer's result when it failed
         if (result != 0)
@@ -2715,17 +2681,17 @@ public:
     // 1.2.1.8
     // Schema objects
     //   postgres_schema.h.
-    D_NODISCARD bool
-    has_table(
+    D_NODISCARD bool has_table(
         DStringArg _schema,
         DStringArg _table
     ) const D_NOEXCEPT
     {
-        return d_postgres_has_table(m_db, _schema.c_str(), _table.c_str());
+        return d_postgres_has_table(m_db,
+                                    _schema.c_str(),
+                                    _table.c_str());
     }
 
-    int
-    has_table_s(
+    int has_table_s(
         DStringArg _schema,
         DStringArg _table,
         bool&      _exists
@@ -2738,8 +2704,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<bool, int>
-    has_table_s(
+    D_NODISCARD std::expected<bool, int> has_table_s(
         DStringArg _schema,
         DStringArg _table
     ) const D_NOEXCEPT
@@ -2760,8 +2725,7 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    create_table(
+    int create_table(
         DStringArg          _schema,
         DStringArg          _table,
         const dj_db_column* _columns,
@@ -2778,8 +2742,7 @@ public:
     }
 
     template<std::size_t Count>
-    int
-    create_table(
+    int create_table(
         DStringArg         _schema,
         DStringArg         _table,
         const dj_db_column (&_columns)[Count],
@@ -2795,8 +2758,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_SPAN
-    int
-    create_table(
+    int create_table(
         DStringArg                    _schema,
         DStringArg                    _table,
         std::span<const dj_db_column> _columns,
@@ -2812,8 +2774,7 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_SPAN
 
-    int
-    create_table_sql(
+    int create_table_sql(
         DStringArg _schema,
         DStringArg _table,
         DStringArg _definition,
@@ -2827,8 +2788,7 @@ public:
                                            _flags);
     }
 
-    int
-    drop_table(
+    int drop_table(
         DStringArg _schema,
         DStringArg _table,
         unsigned   _flags
@@ -2840,8 +2800,7 @@ public:
                                      _flags);
     }
 
-    int
-    rename_table(
+    int rename_table(
         DStringArg _schema,
         DStringArg _table,
         DStringArg _new_name
@@ -2853,17 +2812,17 @@ public:
                                        _new_name.c_str());
     }
 
-    int
-    truncate_table(
+    int truncate_table(
         DStringArg _schema,
         DStringArg _table
     ) D_NOEXCEPT
     {
-        return d_postgres_truncate_table(m_db, _schema.c_str(), _table.c_str());
+        return d_postgres_truncate_table(m_db,
+                                         _schema.c_str(),
+                                         _table.c_str());
     }
 
-    int
-    count_rows(
+    int count_rows(
         DStringArg       _schema,
         DStringArg       _table,
         re_std::int64_t& _count
@@ -2876,8 +2835,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<re_std::int64_t, int>
-    count_rows(
+    D_NODISCARD std::expected<re_std::int64_t, int> count_rows(
         DStringArg _schema,
         DStringArg _table
     ) const D_NOEXCEPT
@@ -2898,17 +2856,17 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    list_tables(
+    int list_tables(
         DStringArg _schema,
         DNameList& _names
     ) const D_NOEXCEPT
     {
-        return d_postgres_list_tables(m_db, _schema.c_str(), _names.out());
+        return d_postgres_list_tables(m_db,
+                                      _schema.c_str(),
+                                      _names.out());
     }
 
-    int
-    list_tables(
+    int list_tables(
         DStringArg                _schema,
         std::vector<std::string>& _names
     ) const
@@ -2924,8 +2882,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DNameList, int>
-    list_tables(
+    D_NODISCARD std::expected<DNameList, int> list_tables(
         DStringArg _schema
     ) const D_NOEXCEPT
     {
@@ -2944,8 +2901,7 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    D_NODISCARD bool
-    has_column(
+    D_NODISCARD bool has_column(
         DStringArg _schema,
         DStringArg _table,
         DStringArg _column
@@ -2957,8 +2913,7 @@ public:
                                      _column.c_str());
     }
 
-    int
-    has_column_s(
+    int has_column_s(
         DStringArg _schema,
         DStringArg _table,
         DStringArg _column,
@@ -2973,8 +2928,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<bool, int>
-    has_column_s(
+    D_NODISCARD std::expected<bool, int> has_column_s(
         DStringArg _schema,
         DStringArg _table,
         DStringArg _column
@@ -2997,8 +2951,7 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    add_column(
+    int add_column(
         DStringArg          _schema,
         DStringArg          _table,
         const dj_db_column& _column
@@ -3010,8 +2963,7 @@ public:
                                      &_column);
     }
 
-    int
-    add_column_sql(
+    int add_column_sql(
         DStringArg _schema,
         DStringArg _table,
         DStringArg _definition
@@ -3023,8 +2975,7 @@ public:
                                          _definition.c_str());
     }
 
-    int
-    rename_column(
+    int rename_column(
         DStringArg _schema,
         DStringArg _table,
         DStringArg _column,
@@ -3038,8 +2989,7 @@ public:
                                         _new_name.c_str());
     }
 
-    int
-    drop_column(
+    int drop_column(
         DStringArg _schema,
         DStringArg _table,
         DStringArg _column
@@ -3051,8 +3001,7 @@ public:
                                       _column.c_str());
     }
 
-    int
-    list_columns(
+    int list_columns(
         DStringArg   _schema,
         DStringArg   _table,
         DColumnList& _columns
@@ -3065,8 +3014,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DColumnList, int>
-    list_columns(
+    D_NODISCARD std::expected<DColumnList, int> list_columns(
         DStringArg _schema,
         DStringArg _table
     ) const D_NOEXCEPT
@@ -3087,17 +3035,17 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    D_NODISCARD bool
-    has_index(
+    D_NODISCARD bool has_index(
         DStringArg _schema,
         DStringArg _index
     ) const D_NOEXCEPT
     {
-        return d_postgres_has_index(m_db, _schema.c_str(), _index.c_str());
+        return d_postgres_has_index(m_db,
+                                    _schema.c_str(),
+                                    _index.c_str());
     }
 
-    int
-    has_index_s(
+    int has_index_s(
         DStringArg _schema,
         DStringArg _index,
         bool&      _exists
@@ -3110,8 +3058,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<bool, int>
-    has_index_s(
+    D_NODISCARD std::expected<bool, int> has_index_s(
         DStringArg _schema,
         DStringArg _index
     ) const D_NOEXCEPT
@@ -3132,8 +3079,7 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    create_index(
+    int create_index(
         DStringArg _schema,
         DStringArg _index,
         DStringArg _table,
@@ -3149,8 +3095,7 @@ public:
                                        _flags);
     }
 
-    int
-    drop_index(
+    int drop_index(
         DStringArg _schema,
         DStringArg _index,
         unsigned   _flags
@@ -3162,8 +3107,7 @@ public:
                                      _flags);
     }
 
-    int
-    list_indexes(
+    int list_indexes(
         DStringArg _schema,
         DStringArg _table,
         DNameList& _names
@@ -3175,8 +3119,7 @@ public:
                                        _names.out());
     }
 
-    int
-    list_indexes(
+    int list_indexes(
         DStringArg                _schema,
         DStringArg                _table,
         std::vector<std::string>& _names
@@ -3194,8 +3137,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DNameList, int>
-    list_indexes(
+    D_NODISCARD std::expected<DNameList, int> list_indexes(
         DStringArg _schema,
         DStringArg _table
     ) const D_NOEXCEPT
@@ -3216,17 +3158,17 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    D_NODISCARD bool
-    has_view(
+    D_NODISCARD bool has_view(
         DStringArg _schema,
         DStringArg _view
     ) const D_NOEXCEPT
     {
-        return d_postgres_has_view(m_db, _schema.c_str(), _view.c_str());
+        return d_postgres_has_view(m_db,
+                                   _schema.c_str(),
+                                   _view.c_str());
     }
 
-    int
-    has_view_s(
+    int has_view_s(
         DStringArg _schema,
         DStringArg _view,
         bool&      _exists
@@ -3239,8 +3181,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<bool, int>
-    has_view_s(
+    D_NODISCARD std::expected<bool, int> has_view_s(
         DStringArg _schema,
         DStringArg _view
     ) const D_NOEXCEPT
@@ -3261,8 +3202,7 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    create_view(
+    int create_view(
         DStringArg _schema,
         DStringArg _view,
         DStringArg _select,
@@ -3276,8 +3216,7 @@ public:
                                       _flags);
     }
 
-    int
-    drop_view(
+    int drop_view(
         DStringArg _schema,
         DStringArg _view,
         unsigned   _flags
@@ -3289,17 +3228,17 @@ public:
                                     _flags);
     }
 
-    int
-    list_views(
+    int list_views(
         DStringArg _schema,
         DNameList& _names
     ) const D_NOEXCEPT
     {
-        return d_postgres_list_views(m_db, _schema.c_str(), _names.out());
+        return d_postgres_list_views(m_db,
+                                     _schema.c_str(),
+                                     _names.out());
     }
 
-    int
-    list_views(
+    int list_views(
         DStringArg                _schema,
         std::vector<std::string>& _names
     ) const
@@ -3315,8 +3254,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DNameList, int>
-    list_views(
+    D_NODISCARD std::expected<DNameList, int> list_views(
         DStringArg _schema
     ) const D_NOEXCEPT
     {
@@ -3335,8 +3273,7 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    D_NODISCARD bool
-    has_trigger(
+    D_NODISCARD bool has_trigger(
         DStringArg _schema,
         DStringArg _trigger,
         DStringArg _table
@@ -3348,8 +3285,7 @@ public:
                                       _table.c_str());
     }
 
-    int
-    has_trigger_s(
+    int has_trigger_s(
         DStringArg _schema,
         DStringArg _trigger,
         DStringArg _table,
@@ -3364,8 +3300,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<bool, int>
-    has_trigger_s(
+    D_NODISCARD std::expected<bool, int> has_trigger_s(
         DStringArg _schema,
         DStringArg _trigger,
         DStringArg _table
@@ -3388,8 +3323,7 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    create_trigger(
+    int create_trigger(
         DStringArg _trigger,
         DStringArg _definition,
         unsigned   _flags
@@ -3401,8 +3335,7 @@ public:
                                          _flags);
     }
 
-    int
-    drop_trigger(
+    int drop_trigger(
         DStringArg _schema,
         DStringArg _trigger,
         DStringArg _table,
@@ -3416,8 +3349,7 @@ public:
                                        _flags);
     }
 
-    int
-    list_triggers(
+    int list_triggers(
         DStringArg _schema,
         DStringArg _table,
         DNameList& _names
@@ -3429,8 +3361,7 @@ public:
                                         _names.out());
     }
 
-    int
-    list_triggers(
+    int list_triggers(
         DStringArg                _schema,
         DStringArg                _table,
         std::vector<std::string>& _names
@@ -3448,8 +3379,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DNameList, int>
-    list_triggers(
+    D_NODISCARD std::expected<DNameList, int> list_triggers(
         DStringArg _schema,
         DStringArg _table
     ) const D_NOEXCEPT
@@ -3470,8 +3400,7 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    D_NODISCARD bool
-    has_sequence(
+    D_NODISCARD bool has_sequence(
         DStringArg _schema,
         DStringArg _sequence
     ) const D_NOEXCEPT
@@ -3481,8 +3410,7 @@ public:
                                        _sequence.c_str());
     }
 
-    int
-    has_sequence_s(
+    int has_sequence_s(
         DStringArg _schema,
         DStringArg _sequence,
         bool&      _exists
@@ -3495,8 +3423,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<bool, int>
-    has_sequence_s(
+    D_NODISCARD std::expected<bool, int> has_sequence_s(
         DStringArg _schema,
         DStringArg _sequence
     ) const D_NOEXCEPT
@@ -3517,8 +3444,7 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    create_sequence(
+    int create_sequence(
         DStringArg _schema,
         DStringArg _sequence,
         unsigned   _flags
@@ -3530,8 +3456,7 @@ public:
                                           _flags);
     }
 
-    int
-    drop_sequence(
+    int drop_sequence(
         DStringArg _schema,
         DStringArg _sequence,
         unsigned   _flags
@@ -3543,17 +3468,17 @@ public:
                                         _flags);
     }
 
-    int
-    list_sequences(
+    int list_sequences(
         DStringArg _schema,
         DNameList& _names
     ) const D_NOEXCEPT
     {
-        return d_postgres_list_sequences(m_db, _schema.c_str(), _names.out());
+        return d_postgres_list_sequences(m_db,
+                                         _schema.c_str(),
+                                         _names.out());
     }
 
-    int
-    list_sequences(
+    int list_sequences(
         DStringArg                _schema,
         std::vector<std::string>& _names
     ) const
@@ -3569,8 +3494,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DNameList, int>
-    list_sequences(
+    D_NODISCARD std::expected<DNameList, int> list_sequences(
         DStringArg _schema
     ) const D_NOEXCEPT
     {
@@ -3589,8 +3513,7 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    next_value(
+    int next_value(
         DStringArg       _schema,
         DStringArg       _sequence,
         re_std::int64_t& _value
@@ -3603,8 +3526,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<re_std::int64_t, int>
-    next_value(
+    D_NODISCARD std::expected<re_std::int64_t, int> next_value(
         DStringArg _schema,
         DStringArg _sequence
     ) D_NOEXCEPT
@@ -3625,20 +3547,20 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    last_value(
+    int last_value(
         re_std::int64_t& _value
     ) D_NOEXCEPT
     {
-        return d_postgres_last_value(m_db, &_value);
+        return d_postgres_last_value(m_db,
+                                     &_value);
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<re_std::int64_t, int>
-    last_value() D_NOEXCEPT
+    D_NODISCARD std::expected<re_std::int64_t, int> last_value() D_NOEXCEPT
     {
         re_std::int64_t value{};
-        const int       result = d_postgres_last_value(m_db, &value);
+        const int       result = d_postgres_last_value(m_db,
+                                                       &value);
 
         // the value, or the layer's result when it failed
         if (result != 0)
@@ -3654,94 +3576,90 @@ public:
     // Transactions
     //   postgres_transaction.h; face::DTransaction and face::DSavepoint guard
     // them.
-    int
-    begin_transaction(
+    int begin_transaction(
         dj_postgres_transaction_mode _mode
     ) D_NOEXCEPT
     {
-        return d_postgres_begin_transaction(m_db, _mode);
+        return d_postgres_begin_transaction(m_db,
+                                            _mode);
     }
 
-    int
-    commit() D_NOEXCEPT
+    int commit() D_NOEXCEPT
     {
         return d_postgres_commit(m_db);
     }
 
-    int
-    rollback() D_NOEXCEPT
+    int rollback() D_NOEXCEPT
     {
         return d_postgres_rollback(m_db);
     }
 
-    D_NODISCARD bool
-    in_transaction() const D_NOEXCEPT
+    D_NODISCARD bool in_transaction() const D_NOEXCEPT
     {
         return d_postgres_in_transaction(m_db);
     }
 
-    D_NODISCARD bool
-    in_failed_transaction() const D_NOEXCEPT
+    D_NODISCARD bool in_failed_transaction() const D_NOEXCEPT
     {
         return d_postgres_in_failed_transaction(m_db);
     }
 
-    D_NODISCARD dj_postgres_transaction_state
-    transaction_status() const D_NOEXCEPT
+    D_NODISCARD
+    dj_postgres_transaction_state transaction_status() const D_NOEXCEPT
     {
         return d_postgres_transaction_status(m_db);
     }
 
-    int
-    create_savepoint(
+    int create_savepoint(
         DStringArg _name
     ) D_NOEXCEPT
     {
-        return d_postgres_create_savepoint(m_db, _name.c_str());
+        return d_postgres_create_savepoint(m_db,
+                                           _name.c_str());
     }
 
-    int
-    release_savepoint(
+    int release_savepoint(
         DStringArg _name
     ) D_NOEXCEPT
     {
-        return d_postgres_release_savepoint(m_db, _name.c_str());
+        return d_postgres_release_savepoint(m_db,
+                                            _name.c_str());
     }
 
-    int
-    rollback_to_savepoint(
+    int rollback_to_savepoint(
         DStringArg _name
     ) D_NOEXCEPT
     {
-        return d_postgres_rollback_to_savepoint(m_db, _name.c_str());
+        return d_postgres_rollback_to_savepoint(m_db,
+                                                _name.c_str());
     }
 
     // 1.2.1.10
     // Settings
     //   postgres_settings.h.
-    int
-    set_search_path(
+    int set_search_path(
         DStringArg _path
     ) D_NOEXCEPT
     {
-        return d_postgres_set_search_path(m_db, _path.c_str());
+        return d_postgres_set_search_path(m_db,
+                                          _path.c_str());
     }
 
-    int
-    get_search_path(
+    int get_search_path(
         DText& _path
     ) const D_NOEXCEPT
     {
-        return d_postgres_get_search_path(m_db, _path.out());
+        return d_postgres_get_search_path(m_db,
+                                          _path.out());
     }
 
-    int
-    get_search_path(
+    int get_search_path(
         std::string& _path
     ) const
     {
         DText      text_value;
-        const int  result = d_postgres_get_search_path(m_db, text_value.out());
+        const int  result = d_postgres_get_search_path(m_db,
+                                                       text_value.out());
 
         _path = text_value.str();
 
@@ -3749,13 +3667,13 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_OPTIONAL
-    int
-    get_search_path(
+    int get_search_path(
         std::optional<std::string>& _path
     ) const
     {
         DText      text_value;
-        const int  result = d_postgres_get_search_path(m_db, text_value.out());
+        const int  result = d_postgres_get_search_path(m_db,
+                                                       text_value.out());
 
         // the text; nothing for SQL NULL, and for a failure
         if (text_value.is_null())
@@ -3772,11 +3690,11 @@ public:
 #endif  // D_INTERNAL_DB_FACE_OPTIONAL
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DText, int>
-    get_search_path() const D_NOEXCEPT
+    D_NODISCARD std::expected<DText, int> get_search_path() const D_NOEXCEPT
     {
         DText     value{};
-        const int result = d_postgres_get_search_path(m_db, value.out());
+        const int result = d_postgres_get_search_path(m_db,
+                                                      value.out());
 
         // the value, or the layer's result when it failed
         if (result != 0)
@@ -3788,28 +3706,29 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    set_statement_timeout(
+    int set_statement_timeout(
         unsigned _milliseconds
     ) D_NOEXCEPT
     {
-        return d_postgres_set_statement_timeout(m_db, _milliseconds);
+        return d_postgres_set_statement_timeout(m_db,
+                                                _milliseconds);
     }
 
-    int
-    get_statement_timeout(
+    int get_statement_timeout(
         unsigned& _milliseconds
     ) const D_NOEXCEPT
     {
-        return d_postgres_get_statement_timeout(m_db, &_milliseconds);
+        return d_postgres_get_statement_timeout(m_db,
+                                                &_milliseconds);
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<unsigned, int>
-    get_statement_timeout() const D_NOEXCEPT
+    D_NODISCARD
+    std::expected<unsigned, int> get_statement_timeout() const D_NOEXCEPT
     {
         unsigned  value{};
-        const int result = d_postgres_get_statement_timeout(m_db, &value);
+        const int result = d_postgres_get_statement_timeout(m_db,
+                                                            &value);
 
         // the value, or the layer's result when it failed
         if (result != 0)
@@ -3821,28 +3740,28 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    set_lock_timeout(
+    int set_lock_timeout(
         unsigned _milliseconds
     ) D_NOEXCEPT
     {
-        return d_postgres_set_lock_timeout(m_db, _milliseconds);
+        return d_postgres_set_lock_timeout(m_db,
+                                           _milliseconds);
     }
 
-    int
-    get_lock_timeout(
+    int get_lock_timeout(
         unsigned& _milliseconds
     ) const D_NOEXCEPT
     {
-        return d_postgres_get_lock_timeout(m_db, &_milliseconds);
+        return d_postgres_get_lock_timeout(m_db,
+                                           &_milliseconds);
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<unsigned, int>
-    get_lock_timeout() const D_NOEXCEPT
+    D_NODISCARD std::expected<unsigned, int> get_lock_timeout() const D_NOEXCEPT
     {
         unsigned  value{};
-        const int result = d_postgres_get_lock_timeout(m_db, &value);
+        const int result = d_postgres_get_lock_timeout(m_db,
+                                                       &value);
 
         // the value, or the layer's result when it failed
         if (result != 0)
@@ -3854,25 +3773,25 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    set_isolation_level(
+    int set_isolation_level(
         dj_postgres_isolation _level
     ) D_NOEXCEPT
     {
-        return d_postgres_set_isolation_level(m_db, _level);
+        return d_postgres_set_isolation_level(m_db,
+                                              _level);
     }
 
-    int
-    get_isolation_level(
+    int get_isolation_level(
         dj_postgres_isolation& _level
     ) const D_NOEXCEPT
     {
-        return d_postgres_get_isolation_level(m_db, &_level);
+        return d_postgres_get_isolation_level(m_db,
+                                              &_level);
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<dj_postgres_isolation, int>
-    get_isolation_level() const D_NOEXCEPT
+    D_NODISCARD
+    std::expected<dj_postgres_isolation, int> get_isolation_level() const D_NOEXCEPT
     {
         dj_postgres_isolation value{};
         const int             result = d_postgres_get_isolation_level(m_db,
@@ -3888,24 +3807,23 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    set_client_encoding(
+    int set_client_encoding(
         DStringArg _encoding
     ) D_NOEXCEPT
     {
-        return d_postgres_set_client_encoding(m_db, _encoding.c_str());
+        return d_postgres_set_client_encoding(m_db,
+                                              _encoding.c_str());
     }
 
-    int
-    get_client_encoding(
+    int get_client_encoding(
         DText& _encoding
     ) const D_NOEXCEPT
     {
-        return d_postgres_get_client_encoding(m_db, _encoding.out());
+        return d_postgres_get_client_encoding(m_db,
+                                              _encoding.out());
     }
 
-    int
-    get_client_encoding(
+    int get_client_encoding(
         std::string& _encoding
     ) const
     {
@@ -3919,8 +3837,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_OPTIONAL
-    int
-    get_client_encoding(
+    int get_client_encoding(
         std::optional<std::string>& _encoding
     ) const
     {
@@ -3943,11 +3860,11 @@ public:
 #endif  // D_INTERNAL_DB_FACE_OPTIONAL
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DText, int>
-    get_client_encoding() const D_NOEXCEPT
+    D_NODISCARD std::expected<DText, int> get_client_encoding() const D_NOEXCEPT
     {
         DText     value{};
-        const int result = d_postgres_get_client_encoding(m_db, value.out());
+        const int result = d_postgres_get_client_encoding(m_db,
+                                                          value.out());
 
         // the value, or the layer's result when it failed
         if (result != 0)
@@ -3959,29 +3876,29 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    set_time_zone(
+    int set_time_zone(
         DStringArg _zone
     ) D_NOEXCEPT
     {
-        return d_postgres_set_time_zone(m_db, _zone.c_str());
+        return d_postgres_set_time_zone(m_db,
+                                        _zone.c_str());
     }
 
-    int
-    get_time_zone(
+    int get_time_zone(
         DText& _zone
     ) const D_NOEXCEPT
     {
-        return d_postgres_get_time_zone(m_db, _zone.out());
+        return d_postgres_get_time_zone(m_db,
+                                        _zone.out());
     }
 
-    int
-    get_time_zone(
+    int get_time_zone(
         std::string& _zone
     ) const
     {
         DText      text_value;
-        const int  result = d_postgres_get_time_zone(m_db, text_value.out());
+        const int  result = d_postgres_get_time_zone(m_db,
+                                                     text_value.out());
 
         _zone = text_value.str();
 
@@ -3989,13 +3906,13 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_OPTIONAL
-    int
-    get_time_zone(
+    int get_time_zone(
         std::optional<std::string>& _zone
     ) const
     {
         DText      text_value;
-        const int  result = d_postgres_get_time_zone(m_db, text_value.out());
+        const int  result = d_postgres_get_time_zone(m_db,
+                                                     text_value.out());
 
         // the text; nothing for SQL NULL, and for a failure
         if (text_value.is_null())
@@ -4012,11 +3929,11 @@ public:
 #endif  // D_INTERNAL_DB_FACE_OPTIONAL
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DText, int>
-    get_time_zone() const D_NOEXCEPT
+    D_NODISCARD std::expected<DText, int> get_time_zone() const D_NOEXCEPT
     {
         DText     value{};
-        const int result = d_postgres_get_time_zone(m_db, value.out());
+        const int result = d_postgres_get_time_zone(m_db,
+                                                    value.out());
 
         // the value, or the layer's result when it failed
         if (result != 0)
@@ -4028,26 +3945,27 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    set_parameter(
+    int set_parameter(
         DStringArg _name,
         DStringArg _value
     ) D_NOEXCEPT
     {
-        return d_postgres_set_parameter(m_db, _name.c_str(), _value.c_str());
+        return d_postgres_set_parameter(m_db,
+                                        _name.c_str(),
+                                        _value.c_str());
     }
 
-    int
-    get_parameter(
-        DStringArg  _name,
-        DText&      _value
+    int get_parameter(
+        DStringArg _name,
+        DText&     _value
     ) const D_NOEXCEPT
     {
-        return d_postgres_get_parameter(m_db, _name.c_str(), _value.out());
+        return d_postgres_get_parameter(m_db,
+                                        _name.c_str(),
+                                        _value.out());
     }
 
-    int
-    get_parameter(
+    int get_parameter(
         DStringArg   _name,
         std::string& _value
     ) const
@@ -4063,8 +3981,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_OPTIONAL
-    int
-    get_parameter(
+    int get_parameter(
         DStringArg                  _name,
         std::optional<std::string>& _value
     ) const
@@ -4089,8 +4006,7 @@ public:
 #endif  // D_INTERNAL_DB_FACE_OPTIONAL
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DText, int>
-    get_parameter(
+    D_NODISCARD std::expected<DText, int> get_parameter(
         DStringArg _name
     ) const D_NOEXCEPT
     {
@@ -4112,27 +4028,29 @@ public:
     // 1.2.1.11
     // Maintenance
     //   postgres_maintenance.h.
-    int
-    vacuum(
+    int vacuum(
         DStringArg _schema,
         DStringArg _table,
         unsigned   _flags
     ) D_NOEXCEPT
     {
-        return d_postgres_vacuum(m_db, _schema.c_str(), _table.c_str(), _flags);
+        return d_postgres_vacuum(m_db,
+                                 _schema.c_str(),
+                                 _table.c_str(),
+                                 _flags);
     }
 
-    int
-    analyze(
+    int analyze(
         DStringArg _schema,
         DStringArg _table
     ) D_NOEXCEPT
     {
-        return d_postgres_analyze(m_db, _schema.c_str(), _table.c_str());
+        return d_postgres_analyze(m_db,
+                                  _schema.c_str(),
+                                  _table.c_str());
     }
 
-    int
-    reindex(
+    int reindex(
         DStringArg _schema,
         DStringArg _table,
         unsigned   _flags
@@ -4144,14 +4062,12 @@ public:
                                   _flags);
     }
 
-    int
-    checkpoint() D_NOEXCEPT
+    int checkpoint() D_NOEXCEPT
     {
         return d_postgres_checkpoint(m_db);
     }
 
-    int
-    table_size(
+    int table_size(
         DStringArg       _schema,
         DStringArg       _table,
         re_std::int64_t& _bytes
@@ -4164,8 +4080,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<re_std::int64_t, int>
-    table_size(
+    D_NODISCARD std::expected<re_std::int64_t, int> table_size(
         DStringArg _schema,
         DStringArg _table
     ) const D_NOEXCEPT
@@ -4186,18 +4101,18 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    database_size(
+    int database_size(
         DStringArg       _name,
         re_std::int64_t& _bytes
     ) const D_NOEXCEPT
     {
-        return d_postgres_database_size(m_db, _name.c_str(), &_bytes);
+        return d_postgres_database_size(m_db,
+                                        _name.c_str(),
+                                        &_bytes);
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<re_std::int64_t, int>
-    database_size(
+    D_NODISCARD std::expected<re_std::int64_t, int> database_size(
         DStringArg _name
     ) const D_NOEXCEPT
     {
@@ -4220,35 +4135,36 @@ public:
     // Protocol
     //   postgres_protocol.h: COPY in, notifications, and statements sent
     // without waiting.
-    int
-    copy_in_start(
+    int copy_in_start(
         DStringArg _sql
     ) D_NOEXCEPT
     {
-        return d_postgres_copy_in_start(m_db, _sql.c_str());
+        return d_postgres_copy_in_start(m_db,
+                                        _sql.c_str());
     }
 
-    int
-    copy_in_data(
+    int copy_in_data(
         const void* _data,
         std::size_t _size
     ) D_NOEXCEPT
     {
-        return d_postgres_copy_in_data(m_db, _data, _size);
+        return d_postgres_copy_in_data(m_db,
+                                       _data,
+                                       _size);
     }
 
-    int
-    copy_in_end(
+    int copy_in_end(
         DStringArg       _error,
         re_std::int64_t& _changes
     ) D_NOEXCEPT
     {
-        return d_postgres_copy_in_end(m_db, _error.c_str(), &_changes);
+        return d_postgres_copy_in_end(m_db,
+                                      _error.c_str(),
+                                      &_changes);
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<re_std::int64_t, int>
-    copy_in_end(
+    D_NODISCARD std::expected<re_std::int64_t, int> copy_in_end(
         DStringArg _error
     ) D_NOEXCEPT
     {
@@ -4267,33 +4183,33 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    listen(
+    int listen(
         DStringArg _channel
     ) D_NOEXCEPT
     {
-        return d_postgres_listen(m_db, _channel.c_str());
+        return d_postgres_listen(m_db,
+                                 _channel.c_str());
     }
 
-    int
-    unlisten(
+    int unlisten(
         DStringArg _channel
     ) D_NOEXCEPT
     {
-        return d_postgres_unlisten(m_db, _channel.c_str());
+        return d_postgres_unlisten(m_db,
+                                   _channel.c_str());
     }
 
-    int
-    notify(
+    int notify(
         DStringArg _channel,
         DStringArg _payload
     ) D_NOEXCEPT
     {
-        return d_postgres_notify(m_db, _channel.c_str(), _payload.c_str());
+        return d_postgres_notify(m_db,
+                                 _channel.c_str(),
+                                 _payload.c_str());
     }
 
-    int
-    next_notification(
+    int next_notification(
         DText& _channel,
         DText& _payload,
         int&   _pid
@@ -4305,8 +4221,7 @@ public:
                                             &_pid);
     }
 
-    int
-    next_notification(
+    int next_notification(
         std::string& _channel,
         std::string& _payload,
         int&         _pid
@@ -4326,8 +4241,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_OPTIONAL
-    int
-    next_notification(
+    int next_notification(
         std::optional<std::string>& _channel,
         std::optional<std::string>& _payload,
         int&                        _pid
@@ -4364,66 +4278,66 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_OPTIONAL
 
-    int
-    send_query(
+    int send_query(
         DStringArg _sql
     ) D_NOEXCEPT
     {
-        return d_postgres_send_query(m_db, _sql.c_str());
+        return d_postgres_send_query(m_db,
+                                     _sql.c_str());
     }
 
-    int
-    next_result(
-        DRows&            _rows,
-        re_std::int64_t&  _changes
+    int next_result(
+        DRows&           _rows,
+        re_std::int64_t& _changes
     ) D_NOEXCEPT
     {
-        return d_postgres_next_result(m_db, _rows.out(), &_changes);
+        return d_postgres_next_result(m_db,
+                                      _rows.out(),
+                                      &_changes);
     }
 
-    D_NODISCARD bool
-    is_busy() const D_NOEXCEPT
+    D_NODISCARD bool is_busy() const D_NOEXCEPT
     {
         return d_postgres_is_busy(m_db);
     }
 
-    int
-    consume_input() D_NOEXCEPT
+    int consume_input() D_NOEXCEPT
     {
         return d_postgres_consume_input(m_db);
     }
 
-    int
-    set_chunked_rows(
+    int set_chunked_rows(
         int _rows
     ) D_NOEXCEPT
     {
-        return d_postgres_set_chunked_rows(m_db, _rows);
+        return d_postgres_set_chunked_rows(m_db,
+                                           _rows);
     }
 
-    int
-    send_query_start(
+    int send_query_start(
         DStringArg     _sql,
         dj_db_pending& _pending
     ) D_NOEXCEPT
     {
-        return d_postgres_send_query_start(m_db, _sql.c_str(), &_pending);
+        return d_postgres_send_query_start(m_db,
+                                           _sql.c_str(),
+                                           &_pending);
     }
 
-    int
-    send_query_continue(
+    int send_query_continue(
         unsigned       _events,
         dj_db_pending& _pending
     ) D_NOEXCEPT
     {
-        return d_postgres_send_query_continue(m_db, _events, &_pending);
+        return d_postgres_send_query_continue(m_db,
+                                              _events,
+                                              &_pending);
     }
 
-    int
-    next_result_start(
-        dj_db_pending&    _pending,
-        DRows&            _rows,
-        re_std::int64_t&  _changes
+    int next_result_start(
+        dj_db_pending&   _pending,
+        DRows&           _rows,
+        re_std::int64_t& _changes
     ) D_NOEXCEPT
     {
         return d_postgres_next_result_start(m_db,
@@ -4432,12 +4346,11 @@ public:
                                             &_changes);
     }
 
-    int
-    next_result_continue(
-        unsigned          _events,
-        dj_db_pending&    _pending,
-        DRows&            _rows,
-        re_std::int64_t&  _changes
+    int next_result_continue(
+        unsigned         _events,
+        dj_db_pending&   _pending,
+        DRows&           _rows,
+        re_std::int64_t& _changes
     ) D_NOEXCEPT
     {
         return d_postgres_next_result_continue(m_db,
@@ -4447,53 +4360,50 @@ public:
                                                &_changes);
     }
 
-    D_NODISCARD dj_postgres_pipeline
-    pipeline_status() const D_NOEXCEPT
+    D_NODISCARD dj_postgres_pipeline pipeline_status() const D_NOEXCEPT
     {
         return d_postgres_pipeline_status(m_db);
     }
 
-    int
-    enter_pipeline() D_NOEXCEPT
+    int enter_pipeline() D_NOEXCEPT
     {
         return d_postgres_enter_pipeline(m_db);
     }
 
-    int
-    exit_pipeline() D_NOEXCEPT
+    int exit_pipeline() D_NOEXCEPT
     {
         return d_postgres_exit_pipeline(m_db);
     }
 
-    int
-    pipeline_sync() D_NOEXCEPT
+    int pipeline_sync() D_NOEXCEPT
     {
         return d_postgres_pipeline_sync(m_db);
     }
 
-    int
-    pipeline_flush() D_NOEXCEPT
+    int pipeline_flush() D_NOEXCEPT
     {
         return d_postgres_pipeline_flush(m_db);
     }
 
-    int
-    lo_import(
+    int lo_import(
         DStringArg    _path,
         unsigned int& _oid
     ) D_NOEXCEPT
     {
-        return d_postgres_lo_import(m_db, _path.c_str(), &_oid);
+        return d_postgres_lo_import(m_db,
+                                    _path.c_str(),
+                                    &_oid);
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<unsigned int, int>
-    lo_import(
+    D_NODISCARD std::expected<unsigned int, int> lo_import(
         DStringArg _path
     ) D_NOEXCEPT
     {
         unsigned int value{};
-        const int    result = d_postgres_lo_import(m_db, _path.c_str(), &value);
+        const int    result = d_postgres_lo_import(m_db,
+                                                   _path.c_str(),
+                                                   &value);
 
         // the value, or the layer's result when it failed
         if (result != 0)
@@ -4505,13 +4415,14 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    lo_export(
+    int lo_export(
         unsigned int _oid,
         DStringArg   _path
     ) D_NOEXCEPT
     {
-        return d_postgres_lo_export(m_db, _oid, _path.c_str());
+        return d_postgres_lo_export(m_db,
+                                    _oid,
+                                    _path.c_str());
     }
 
 private:
@@ -4524,8 +4435,7 @@ private:
     // face's when it succeeded. Each connect calls the layer first, in a
     // statement of its own, since the order a call's arguments are
     // evaluated in is the compiler's.
-    int
-    m_take(
+    int m_take(
         int             _result,
         struct pg_conn* _made
     ) D_NOEXCEPT
@@ -4541,8 +4451,7 @@ private:
 
     // m_take_started - a start's result; the connection being made replaces
     // the face's when it answered D_DB_WAIT
-    int
-    m_take_started(
+    int m_take_started(
         int             _result,
         struct pg_conn* _made
     ) D_NOEXCEPT

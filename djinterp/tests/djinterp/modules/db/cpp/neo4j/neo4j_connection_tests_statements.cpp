@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/db/cpp/neo4j/neo4j_connection_tests_statements.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./neo4j_connection_tests.hpp"  // corresponding header
 // std
@@ -304,7 +304,8 @@ tests_neo4j_connection_prepared()
 
         DResult<db::DBufferedResultSet> rows = statement.execute_query();
 
-        D_TEST_REQUIRE( (rows.has_value()) && (rows->next()) );
+        D_TEST_REQUIRE( (rows.has_value()) &&
+                        (rows->next()) );
         D_TEST_EXPECT(rows->get_long("n.a").value_or(std::nullopt) == i);
         D_TEST_EXPECT(says(script.sent(),
                            "{a: " + std::to_string(i) + "}"));
@@ -331,7 +332,8 @@ tests_neo4j_connection_prepared()
     re_std::int64_t changes = -1;
 
     script.say(D_TESTS_NEO4J_DONE);
-    D_TEST_EXPECT( (first.execute_update(changes) == 0) && (changes == 0) );
+    D_TEST_EXPECT( (first.execute_update(changes) == 0) &&
+                   (changes == 0) );
     D_TEST_EXPECT(says(script.sent(),
                        "RUN 'RETURN $a' {a: 'kept'}"));
     D_TEST_EXPECT(!second.is_prepared());
@@ -389,7 +391,8 @@ tests_neo4j_connection_streamed()
                                                  "RETURN i",
                                                  2u);
 
-    D_TEST_REQUIRE( (left.has_value()) && ((*left)->next()) );
+    D_TEST_REQUIRE( (left.has_value()) &&
+                    ((*left)->next()) );
     (void)script.sent();
     script.say("SUCCESS {}\n");
     (*left)->close();
@@ -408,12 +411,13 @@ tests_neo4j_connection_streamed()
 
     auto read = (*prepared)->execute_stream(2u);
 
-    D_TEST_REQUIRE( (read.has_value()) && ((*read)->next()) );
+    D_TEST_REQUIRE( (read.has_value()) &&
+                    ((*read)->next()) );
     D_TEST_EXPECT(!(*prepared)->bind_int(1u,
                                          10));
     D_TEST_EXPECT(!(*prepared)->bind_value(
-                      1u,
-                      DValue(std::chrono::system_clock::time_point())));
+                       1u,
+                       DValue(std::chrono::system_clock::time_point())));
     D_TEST_EXPECT((*read)->next());
 
     // a failure part way

@@ -82,7 +82,7 @@
 * path:      /inc/djinterp/modules/db/cpp/neo4j/neo4j_face.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -843,6 +843,7 @@ D_LONG_LONG_DIAG_PUSH
     ) D_NOEXCEPT
         : dj_neo4j_value(d_neo4j_value_integer(_value))
     {}
+
 D_LONG_LONG_DIAG_POP
 #endif  // D_ENV_HAS_LONG_LONG
 
@@ -946,10 +947,9 @@ D_LONG_LONG_DIAG_POP
     ) D_NOEXCEPT
     {
         return DNeo4jValueArg(
-                   d_neo4j_value_vector(
-                       internal::neo4j_vector_element<Type>::value,
-                       _numbers,
-                       _count));
+            d_neo4j_value_vector(internal::neo4j_vector_element<Type>::value,
+                                 _numbers,
+                                 _count));
     }
 
     template<typename    Type,
@@ -2836,11 +2836,11 @@ public:
             &_work,
             nullptr
         };
-        const int                               result  = d_neo4j_transact(
-            m_db,
-            _options,
-            &internal::neo4j_work<DNeo4j, work_type>::run,
-            &carried);
+        const int                               result  =
+            d_neo4j_transact(m_db,
+                             _options,
+                             &internal::neo4j_work<DNeo4j, work_type>::run,
+                             &carried);
 
         // what was thrown goes on from here
         if (carried.thrown)

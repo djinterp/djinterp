@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/modules/db/c/postgres/postgres_stubs_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./postgres_stubs_tests.h"  // corresponding header
 // std
@@ -53,13 +53,18 @@ d_tests_postgres_stubs_expect
 open last.
 */
 static
-void d_tests_postgres_stubs_expect(
+void
+d_tests_postgres_stubs_expect(
     bool        _ok,
     const char* _what,
     int         _line
 )
 {
-    (void)d_test_suite_check(g_suite, _ok, _what, __FILE__, _line);
+    (void)d_test_suite_check(g_suite,
+                             _ok,
+                             _what,
+                             __FILE__,
+                             _line);
 
     return;
 }
@@ -69,20 +74,24 @@ d_tests_postgres_stubs_start
   Opens a test, and the block of the header it tests when that changes.
 */
 static
-void d_tests_postgres_stubs_start(
+void
+d_tests_postgres_stubs_start(
     const char* _block,
     const char* _test
 )
 {
     // a test of another header opens that header's block
     if ( (!g_block) ||
-         (strcmp(g_block, _block) != 0) )
+         (strcmp(g_block,
+                 _block) != 0) )
     {
-        (void)d_test_suite_block(g_suite, _block);
+        (void)d_test_suite_block(g_suite,
+                                 _block);
         g_block = _block;
     }
 
-    (void)d_test_suite_test(g_suite, _test);
+    (void)d_test_suite_test(g_suite,
+                            _test);
 
     return;
 }
@@ -116,53 +125,62 @@ d_tests_postgres_stubs_common
     manual's words for them; D_DB_UNSUPPORTED says the build is why
 */
 static
-void d_tests_postgres_stubs_common(void)
+void
+d_tests_postgres_stubs_common(void)
 {
     struct pg_conn* const db          = (struct pg_conn*)(void*)&g_marker;
     char                  sqlstate[6] = "";
 
-    d_tests_postgres_stubs_start("postgres_common", "postgres_common");
+    d_tests_postgres_stubs_start("postgres_common",
+                                 "postgres_common");
 
     D_TESTS_POSTGRES_STUBS_CHECK(d_postgres_client_version_number() == 0);
     D_TESTS_POSTGRES_STUBS_CHECK(
         !d_postgres_client_supports(D_POSTGRES_CLIENT_PIPELINE));
     D_TESTS_POSTGRES_STUBS_CHECK(d_postgres_server_version(db) == NULL);
     D_TESTS_POSTGRES_STUBS_CHECK(d_postgres_server_version_number(db) == 0);
-    D_TESTS_POSTGRES_STUBS_CHECK(!d_postgres_server_at_least(db, 0u, 0u));
+    D_TESTS_POSTGRES_STUBS_CHECK(!d_postgres_server_at_least(db,
+                                                             0u,
+                                                             0u));
 
     for (int f = D_POSTGRES_FEATURE_PROCEDURES;
          f <= D_POSTGRES_FEATURE_JSONPATH;
          ++f)
     {
         D_TESTS_POSTGRES_STUBS_CHECK(
-            !d_postgres_supports(db, (enum dj_postgres_feature)f));
+            !d_postgres_supports(db,
+                                 (enum dj_postgres_feature)f));
     }
 
-    D_TESTS_POSTGRES_STUBS_CHECK(strcmp(d_postgres_error_message(db), "") ==
+    D_TESTS_POSTGRES_STUBS_CHECK(strcmp(d_postgres_error_message(db),
+                                        "") ==
                                  0);
     D_TESTS_POSTGRES_STUBS_CHECK(
-        d_postgres_parameter_status(db, "server_version") == NULL);
+        d_postgres_parameter_status(db,
+                                    "server_version") == NULL);
     D_TESTS_POSTGRES_STUBS_CHECK(d_postgres_result_from_sqlstate("42P01") ==
                                  D_POSTGRES_SQLSTATE_UNDEFINED_TABLE);
     D_TESTS_POSTGRES_STUBS_CHECK(
         (d_postgres_result_sqlstate(D_POSTGRES_SQLSTATE_UNIQUE_VIOLATION,
                                     sqlstate)) &&
-        (strcmp(sqlstate, "23505") == 0));
+        (strcmp(sqlstate,
+                "23505") == 0) );
     D_TESTS_POSTGRES_STUBS_CHECK(
         strcmp(d_postgres_result_message(D_POSTGRES_SQLSTATE_UNDEFINED_TABLE),
                "undefined table") == 0);
     D_TESTS_POSTGRES_STUBS_CHECK(
-        strcmp(d_postgres_result_message(D_DB_NOT_FOUND), "not found") == 0);
+        strcmp(d_postgres_result_message(D_DB_NOT_FOUND),
+               "not found") == 0);
     D_TESTS_POSTGRES_STUBS_CHECK(
-        strstr(d_postgres_result_message(D_DB_UNSUPPORTED), "no libpq") !=
+        strstr(d_postgres_result_message(D_DB_UNSUPPORTED),
+               "no libpq") !=
         NULL);
     D_TESTS_POSTGRES_STUBS_CHECK(
         strcmp(d_postgres_result_message(D_DB_MISMATCH),
                d_db_status_message(D_DB_MISMATCH)) == 0);
-    D_TESTS_POSTGRES_STUBS_CHECK(
-        strcmp(d_postgres_result_message(
-                   D_POSTGRES_SQLSTATE_UNDEFINED_PARAMETER),
-               "undefined parameter") == 0);
+    D_TESTS_POSTGRES_STUBS_CHECK(strcmp(
+        d_postgres_result_message(D_POSTGRES_SQLSTATE_UNDEFINED_PARAMETER),
+        "undefined parameter") == 0);
 
     return;
 }
@@ -176,7 +194,8 @@ d_tests_postgres_stubs_connection
   - ping is D_DB_UNSUPPORTED; there is no backend
 */
 static
-void d_tests_postgres_stubs_connection(void)
+void
+d_tests_postgres_stubs_connection(void)
 {
     struct pg_conn* const     marker  = (struct pg_conn*)(void*)&g_marker;
     struct pg_conn*           db      = marker;
@@ -188,17 +207,21 @@ void d_tests_postgres_stubs_connection(void)
     const char* const         keywords[1] = { "application_name" };
     const char* const         values[1]   = { "d_tests" };
 
-    d_tests_postgres_stubs_start("postgres_connection", "postgres_connection");
+    d_tests_postgres_stubs_start("postgres_connection",
+                                 "postgres_connection");
 
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_connect(&options, &db,
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_connect(&options,
+                                                          &db,
                                                           &reason));
-    D_TESTS_POSTGRES_STUBS_CHECK( (db == NULL) && (reason == NULL) );
+    D_TESTS_POSTGRES_STUBS_CHECK( (db == NULL) &&
+                                  (reason == NULL) );
     db     = marker;
     reason = (char*)(void*)&g_marker;
     D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_connect_string("host=x",
                                                                  &db,
                                                                  &reason));
-    D_TESTS_POSTGRES_STUBS_CHECK( (db == NULL) && (reason == NULL) );
+    D_TESTS_POSTGRES_STUBS_CHECK( (db == NULL) &&
+                                  (reason == NULL) );
     db     = marker;
     reason = (char*)(void*)&g_marker;
     D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_connect_with("host=x",
@@ -207,8 +230,11 @@ void d_tests_postgres_stubs_connection(void)
                                                                1u,
                                                                &db,
                                                                &reason));
-    D_TESTS_POSTGRES_STUBS_CHECK( (db == NULL) && (reason == NULL) );
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_connect(NULL, NULL, NULL));
+    D_TESTS_POSTGRES_STUBS_CHECK( (db == NULL) &&
+                                  (reason == NULL) );
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_connect(NULL,
+                                                          NULL,
+                                                          NULL));
     D_TESTS_POSTGRES_STUBS_CHECK(d_postgres_close(NULL) == D_DB_OK);
     D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_close(marker));
     D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_ping(marker));
@@ -222,7 +248,8 @@ d_tests_postgres_stubs_pending
   Whether a pending call was left as a finished one leaves it.
 */
 static
-bool d_tests_postgres_stubs_pending(
+bool
+d_tests_postgres_stubs_pending(
     const struct dj_db_pending* _pending
 )
 {
@@ -244,7 +271,8 @@ reset and cancel.
     and anything else is no request
 */
 static
-void d_tests_postgres_stubs_nonblocking(void)
+void
+d_tests_postgres_stubs_nonblocking(void)
 {
     struct pg_conn* const        marker  = (struct pg_conn*)(void*)&g_marker;
     struct pg_cancel_conn* const request =
@@ -256,9 +284,12 @@ void d_tests_postgres_stubs_nonblocking(void)
     const char* const            keywords[1] = { "application_name" };
     const char* const            values[1]   = { "d_tests" };
 
-    d_tests_postgres_stubs_start("postgres_connection", "without blocking");
+    d_tests_postgres_stubs_start("postgres_connection",
+                                 "without blocking");
 
-    memset(&pending, 0x5a, sizeof(pending));
+    memset(&pending,
+           0x5a,
+           sizeof(pending));
     D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_connect_start(NULL,
                                                                 &db,
                                                                 &pending,
@@ -267,40 +298,41 @@ void d_tests_postgres_stubs_nonblocking(void)
                                   (reason == NULL)  &&
                                   (d_tests_postgres_stubs_pending(&pending)) );
     db = marker;
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_connect_string_start(
-                                           "host=x",
-                                           &db,
-                                           &pending,
-                                           NULL));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_connect_string_start("host=x",
+                                                                       &db,
+                                                                       &pending,
+                                                                       NULL));
     D_TESTS_POSTGRES_STUBS_CHECK(db == NULL);
     db = marker;
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_connect_with_start(
-                                           "host=x",
-                                           keywords,
-                                           values,
-                                           1u,
-                                           &db,
-                                           &pending,
-                                           NULL));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_connect_with_start("host=x",
+                                                                     keywords,
+                                                                     values,
+                                                                     1u,
+                                                                     &db,
+                                                                     &pending,
+                                                                     NULL));
     D_TESTS_POSTGRES_STUBS_CHECK(db == NULL);
     db = marker;
-    memset(&pending, 0x5a, sizeof(pending));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_connect_continue(
-                                           &db,
-                                           D_DB_WAIT_READ,
-                                           &pending,
-                                           NULL));
+    memset(&pending,
+           0x5a,
+           sizeof(pending));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(
+        d_postgres_connect_continue(&db,
+                                    D_DB_WAIT_READ,
+                                    &pending,
+                                    NULL));
     D_TESTS_POSTGRES_STUBS_CHECK( (db == marker) &&
                                   (d_tests_postgres_stubs_pending(&pending)) );
     D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_reconnect(marker));
     D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_reconnect_start(marker,
-                                                              &pending));
+                                                                  &pending));
     D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_reconnect_continue(marker,
-                                                                 0u,
-                                                                 &pending));
+                                                                     0u,
+                                                                     &pending));
     D_TESTS_POSTGRES_STUBS_CHECK(d_tests_postgres_stubs_pending(&pending));
     reason = (char*)(void*)&g_marker;
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_cancel(marker, &reason));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_cancel(marker,
+                                                         &reason));
     D_TESTS_POSTGRES_STUBS_CHECK(reason == NULL);
     D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_cancel_start(marker,
                                                                &cancel,
@@ -326,7 +358,8 @@ d_tests_postgres_stubs_sent_and_statements
     the statement a prepare's start would make NULL
 */
 static
-void d_tests_postgres_stubs_sent_and_statements(void)
+void
+d_tests_postgres_stubs_sent_and_statements(void)
 {
     struct pg_conn* const              marker    =
         (struct pg_conn*)(void*)&g_marker;
@@ -341,25 +374,27 @@ void d_tests_postgres_stubs_sent_and_statements(void)
                             "postgres_protocol, postgres_statement: without "
                             "blocking");
 
-    memset(&pending, 0x5a, sizeof(pending));
+    memset(&pending,
+           0x5a,
+           sizeof(pending));
     D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_send_query_start(marker,
                                                                    "SELECT 1",
                                                                    &pending));
     D_TESTS_POSTGRES_STUBS_CHECK(d_tests_postgres_stubs_pending(&pending));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_send_query_continue(
-                                           marker,
-                                           0u,
-                                           &pending));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(
+        d_postgres_send_query_continue(marker,
+                                       0u,
+                                       &pending));
     D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_next_result_start(marker,
                                                                     &pending,
                                                                     &rows,
                                                                     &changes));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_next_result_continue(
-                                           marker,
-                                           0u,
-                                           &pending,
-                                           &rows,
-                                           &changes));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(
+        d_postgres_next_result_continue(marker,
+                                        0u,
+                                        &pending,
+                                        &rows,
+                                        &changes));
     D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_prepare_start(marker,
                                                                 &statement,
                                                                 "SELECT 1",
@@ -370,31 +405,30 @@ void d_tests_postgres_stubs_sent_and_statements(void)
                                                                    &pending));
     D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_execute_start(fake,
                                                                 &pending));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_execute_update_continue(
-                                           fake,
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(
+        d_postgres_execute_update_continue(fake,
                                            0u,
                                            &pending,
                                            &changes));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_execute_query_continue(
-                                           fake,
-                                           0u,
-                                           &pending,
-                                           &rows));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(
+        d_postgres_execute_query_continue(fake,
+                                          0u,
+                                          &pending,
+                                          &rows));
     D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_open_cursor_start(fake,
                                                                     &pending));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_open_cursor_continue(
-                                           fake,
-                                           0u,
-                                           &pending));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(
+        d_postgres_open_cursor_continue(fake,
+                                        0u,
+                                        &pending));
     D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_fetch_rows_start(fake,
                                                                    1u,
                                                                    &pending,
                                                                    &rows));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_fetch_rows_continue(
-                                           fake,
-                                           0u,
-                                           &pending,
-                                           &rows));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_fetch_rows_continue(fake,
+                                                                      0u,
+                                                                      &pending,
+                                                                      &rows));
     D_TESTS_POSTGRES_STUBS_CHECK( (d_tests_postgres_stubs_pending(&pending)) &&
                                   (changes == 7) );
 
@@ -410,7 +444,8 @@ d_tests_postgres_stubs_query
   - quoting answers NULL
 */
 static
-void d_tests_postgres_stubs_query(void)
+void
+d_tests_postgres_stubs_query(void)
 {
     struct pg_conn* const db    = (struct pg_conn*)(void*)&g_marker;
     int64_t               i     = 7;
@@ -419,42 +454,64 @@ void d_tests_postgres_stubs_query(void)
     bool                  b     = true;
     struct dj_db_rows      rows  = { 7u, 7u, NULL, NULL };
 
-    d_tests_postgres_stubs_start("postgres_query", "postgres_query");
+    d_tests_postgres_stubs_start("postgres_query",
+                                 "postgres_query");
 
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_exec(db, "SELECT 1"));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_execf(db, "SELECT %d", 1));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_exec_changes(db, &i,
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_exec(db,
+                                                       "SELECT 1"));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_execf(db,
+                                                        "SELECT %d",
+                                                        1));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_exec_changes(db,
+                                                               &i,
                                                                "SELECT 1"));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_execf_changes(db, &i,
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_execf_changes(db,
+                                                                &i,
                                                                 "SELECT 1"));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_query_int64(db, &i,
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_query_int64(db,
+                                                              &i,
                                                               "SELECT 1"));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_query_int64f(db, &i,
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_query_int64f(db,
+                                                               &i,
                                                                "SELECT 1"));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_query_double(db, &d,
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_query_double(db,
+                                                               &d,
                                                                "SELECT 1"));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_query_doublef(db, &d,
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_query_doublef(db,
+                                                                &d,
                                                                 "SELECT 1"));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_query_text(db, &text,
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_query_text(db,
+                                                             &text,
                                                              "SELECT 1"));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_query_textf(db, &text,
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_query_textf(db,
+                                                              &text,
                                                               "SELECT 1"));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_query_bool(db, &b,
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_query_bool(db,
+                                                             &b,
                                                              "SELECT 1"));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_query_boolf(db, &b,
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_query_boolf(db,
+                                                              &b,
                                                               "SELECT 1"));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_query_rows(db, &rows,
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_query_rows(db,
+                                                             &rows,
                                                              "SELECT 1"));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_query_rowsf(db, &rows,
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_query_rowsf(db,
+                                                              &rows,
                                                               "SELECT 1"));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(
-        d_postgres_query_rows_params(db, &rows, "SELECT $1", NULL, 0u));
-    D_TESTS_POSTGRES_STUBS_CHECK( (i == 7) && (d == 7.0) && (b) &&
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_query_rows_params(db,
+                                                                    &rows,
+                                                                    "SELECT $1",
+                                                                    NULL,
+                                                                    0u));
+    D_TESTS_POSTGRES_STUBS_CHECK( (i == 7)    &&
+                                  (d == 7.0)  &&
+                                  (b)         &&
                                   (text == (char*)(void*)&g_marker) );
     D_TESTS_POSTGRES_STUBS_CHECK( (rows.column_count == 7u) &&
                                   (rows.row_count == 7u) );
     D_TESTS_POSTGRES_STUBS_CHECK(d_postgres_quote_identifier("a") == NULL);
-    D_TESTS_POSTGRES_STUBS_CHECK(d_postgres_quote_literal(db, "a") == NULL);
+    D_TESTS_POSTGRES_STUBS_CHECK(d_postgres_quote_literal(db,
+                                                          "a") == NULL);
 
     return;
 }
@@ -471,7 +528,8 @@ d_tests_postgres_stubs_statement
     untouched
 */
 static
-void d_tests_postgres_stubs_statement(void)
+void
+d_tests_postgres_stubs_statement(void)
 {
     struct pg_conn* const        db        =
         (struct pg_conn*)(void*)&g_marker;
@@ -480,43 +538,57 @@ void d_tests_postgres_stubs_statement(void)
     int64_t                      changes   = 7;
     struct dj_db_rows             rows      = { 7u, 7u, NULL, NULL };
 
-    d_tests_postgres_stubs_start("postgres_statement", "postgres_statement");
+    d_tests_postgres_stubs_start("postgres_statement",
+                                 "postgres_statement");
 
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(
-        d_postgres_prepare(db, &statement, "SELECT 1"));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_prepare(db,
+                                                          &statement,
+                                                          "SELECT 1"));
     D_TESTS_POSTGRES_STUBS_CHECK(statement == NULL);
     statement = (struct dj_postgres_statement*)(void*)&g_marker;
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(
-        d_postgres_preparef(db, &statement, "SELECT %d", 1));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_preparef(db,
+                                                           &statement,
+                                                           "SELECT %d",
+                                                           1));
     D_TESTS_POSTGRES_STUBS_CHECK(statement == NULL);
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(
-        d_postgres_prepare(db, NULL, "SELECT 1"));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_prepare(db,
+                                                          NULL,
+                                                          "SELECT 1"));
 
     statement = (struct dj_postgres_statement*)(void*)&g_marker;
     D_TESTS_POSTGRES_STUBS_CHECK(d_postgres_finalize(NULL) == 0);
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_close_prepared(db, "p"));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_close_prepared(db,
+                                                                 "p"));
     D_TESTS_POSTGRES_STUBS_CHECK(d_postgres_parameter_count(statement) == 0u);
     D_TESTS_POSTGRES_STUBS_CHECK(d_postgres_statement_connection(statement) ==
                                  NULL);
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_bind_null(statement, 1u));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(
-        d_postgres_bind_bool(statement, 1u, true));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(
-        d_postgres_bind_int64(statement, 1u, 1));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(
-        d_postgres_bind_double(statement, 1u, 1.0));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(
-        d_postgres_bind_text(statement, 1u, "x"));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(
-        d_postgres_bind_blob(statement, 1u, "x", 1u));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_bind_null(statement,
+                                                            1u));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_bind_bool(statement,
+                                                            1u,
+                                                            true));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_bind_int64(statement,
+                                                             1u,
+                                                             1));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_bind_double(statement,
+                                                              1u,
+                                                              1.0));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_bind_text(statement,
+                                                            1u,
+                                                            "x"));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_bind_blob(statement,
+                                                            1u,
+                                                            "x",
+                                                            1u));
     D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_clear_bindings(statement));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(
-        d_postgres_execute_update(statement, &changes));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(
-        d_postgres_execute_query(statement, &rows));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_execute_update(statement,
+                                                                 &changes));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_execute_query(statement,
+                                                                &rows));
     D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_open_cursor(statement));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(
-        d_postgres_fetch_rows(statement, 1u, &rows));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_fetch_rows(statement,
+                                                             1u,
+                                                             &rows));
     D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_close_cursor(statement));
     D_TESTS_POSTGRES_STUBS_CHECK(changes == 7);
     D_TESTS_POSTGRES_STUBS_CHECK( (rows.column_count == 7u) &&
@@ -534,42 +606,67 @@ d_tests_postgres_stubs_database
     list untouched
 */
 static
-void d_tests_postgres_stubs_database(void)
+void
+d_tests_postgres_stubs_database(void)
 {
     struct pg_conn* const db     = (struct pg_conn*)(void*)&g_marker;
     struct dj_db_name_list names  = { 7u, NULL };
     bool                  exists = true;
     char*                 name   = NULL;
 
-    d_tests_postgres_stubs_start("postgres_database", "postgres_database");
+    d_tests_postgres_stubs_start("postgres_database",
+                                 "postgres_database");
 
-    D_TESTS_POSTGRES_STUBS_CHECK(!d_postgres_has_database(db, "d"));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_has_database_s(db, "d",
+    D_TESTS_POSTGRES_STUBS_CHECK(!d_postgres_has_database(db,
+                                                          "d"));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_has_database_s(db,
+                                                                 "d",
                                                                  &exists));
     D_TESTS_POSTGRES_STUBS_CHECK(!exists);
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_create_database(db, "d", 0u));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_drop_database(db, "d", 0u));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_list_databases(db, &names));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_create_database(db,
+                                                                  "d",
+                                                                  0u));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_drop_database(db,
+                                                                "d",
+                                                                0u));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_list_databases(db,
+                                                                 &names));
     D_TESTS_POSTGRES_STUBS_CHECK(d_postgres_current_database(db) == NULL);
     exists = true;
-    D_TESTS_POSTGRES_STUBS_CHECK(!d_postgres_has_schema(db, "s"));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_has_schema_s(db, "s",
+    D_TESTS_POSTGRES_STUBS_CHECK(!d_postgres_has_schema(db,
+                                                        "s"));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_has_schema_s(db,
+                                                               "s",
                                                                &exists));
     D_TESTS_POSTGRES_STUBS_CHECK(!exists);
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_create_schema(db, "s", 0u));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_drop_schema(db, "s", 0u));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_list_schemas(db, &names));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_current_schema(db, &name));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_create_schema(db,
+                                                                "s",
+                                                                0u));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_drop_schema(db,
+                                                              "s",
+                                                              0u));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_list_schemas(db,
+                                                               &names));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_current_schema(db,
+                                                                 &name));
     exists = true;
-    D_TESTS_POSTGRES_STUBS_CHECK(!d_postgres_has_extension(db, "e"));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_has_extension_s(db, "e",
+    D_TESTS_POSTGRES_STUBS_CHECK(!d_postgres_has_extension(db,
+                                                           "e"));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_has_extension_s(db,
+                                                                  "e",
                                                                   &exists));
     D_TESTS_POSTGRES_STUBS_CHECK(!exists);
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_create_extension(db, "e",
-                                                                   NULL, 0u));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_drop_extension(db, "e", 0u));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_list_extensions(db, &names));
-    D_TESTS_POSTGRES_STUBS_CHECK( (names.count == 7u) && (name == NULL) );
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_create_extension(db,
+                                                                   "e",
+                                                                   NULL,
+                                                                   0u));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_drop_extension(db,
+                                                                 "e",
+                                                                 0u));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_list_extensions(db,
+                                                                  &names));
+    D_TESTS_POSTGRES_STUBS_CHECK( (names.count == 7u) &&
+                                  (name == NULL) );
 
     return;
 }
@@ -582,7 +679,8 @@ d_tests_postgres_stubs_tables
   - every other function is D_DB_UNSUPPORTED, its outputs untouched
 */
 static
-void d_tests_postgres_stubs_tables(void)
+void
+d_tests_postgres_stubs_tables(void)
 {
     struct pg_conn* const    db      = (struct pg_conn*)(void*)&g_marker;
     struct dj_db_name_list    names   = { 7u, NULL };
@@ -594,42 +692,77 @@ void d_tests_postgres_stubs_tables(void)
         "a", D_DB_TYPE_INTEGER, 0u, NULL, 0u, 0u, NULL, 0u
     };
 
-    d_tests_postgres_stubs_start("postgres_schema", "tables and columns");
+    d_tests_postgres_stubs_start("postgres_schema",
+                                 "tables and columns");
 
-    D_TESTS_POSTGRES_STUBS_CHECK(!d_postgres_has_table(db, NULL, "t"));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_has_table_s(db, NULL, "t",
+    D_TESTS_POSTGRES_STUBS_CHECK(!d_postgres_has_table(db,
+                                                       NULL,
+                                                       "t"));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_has_table_s(db,
+                                                              NULL,
+                                                              "t",
                                                               &exists));
     D_TESTS_POSTGRES_STUBS_CHECK(!exists);
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_create_table(db, NULL, "t",
-                                                               &column, 1u,
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_create_table(db,
+                                                               NULL,
+                                                               "t",
+                                                               &column,
+                                                               1u,
                                                                0u));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_create_table_sql(db, NULL,
-                                                                   "t", "a int",
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_create_table_sql(db,
+                                                                   NULL,
+                                                                   "t",
+                                                                   "a int",
                                                                    0u));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_drop_table(db, NULL, "t",
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_drop_table(db,
+                                                             NULL,
+                                                             "t",
                                                              0u));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_rename_table(db, NULL, "t",
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_rename_table(db,
+                                                               NULL,
+                                                               "t",
                                                                "u"));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_truncate_table(db, NULL,
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_truncate_table(db,
+                                                                 NULL,
                                                                  "t"));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_count_rows(db, NULL, "t",
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_count_rows(db,
+                                                             NULL,
+                                                             "t",
                                                              &count));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_list_tables(db, NULL,
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_list_tables(db,
+                                                              NULL,
                                                               &names));
     exists = true;
-    D_TESTS_POSTGRES_STUBS_CHECK(!d_postgres_has_column(db, NULL, "t", "a"));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_has_column_s(db, NULL, "t",
-                                                               "a", &exists));
+    D_TESTS_POSTGRES_STUBS_CHECK(!d_postgres_has_column(db,
+                                                        NULL,
+                                                        "t",
+                                                        "a"));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_has_column_s(db,
+                                                               NULL,
+                                                               "t",
+                                                               "a",
+                                                               &exists));
     D_TESTS_POSTGRES_STUBS_CHECK(!exists);
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_add_column(db, NULL, "t",
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_add_column(db,
+                                                             NULL,
+                                                             "t",
                                                              &column));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_add_column_sql(db, NULL, "t",
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_add_column_sql(db,
+                                                                 NULL,
+                                                                 "t",
                                                                  "a int"));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_rename_column(db, NULL, "t",
-                                                                "a", "b"));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_drop_column(db, NULL, "t",
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_rename_column(db,
+                                                                NULL,
+                                                                "t",
+                                                                "a",
+                                                                "b"));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_drop_column(db,
+                                                              NULL,
+                                                              "t",
                                                               "a"));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_list_columns(db, NULL, "t",
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_list_columns(db,
+                                                               NULL,
+                                                               "t",
                                                                &columns));
     D_TESTS_POSTGRES_STUBS_CHECK( (names.count == 7u)    &&
                                   (columns.count == 7u)  &&
@@ -646,7 +779,8 @@ d_tests_postgres_stubs_objects
   - every other function is D_DB_UNSUPPORTED, its outputs untouched
 */
 static
-void d_tests_postgres_stubs_objects(void)
+void
+d_tests_postgres_stubs_objects(void)
 {
     struct pg_conn* const db     = (struct pg_conn*)(void*)&g_marker;
     struct dj_db_name_list names  = { 7u, NULL };
@@ -656,46 +790,94 @@ void d_tests_postgres_stubs_objects(void)
     d_tests_postgres_stubs_start("postgres_schema",
                                  "indexes, views, triggers and sequences");
 
-    D_TESTS_POSTGRES_STUBS_CHECK(!d_postgres_has_index(db, NULL, "i"));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_has_index_s(db, NULL, "i",
+    D_TESTS_POSTGRES_STUBS_CHECK(!d_postgres_has_index(db,
+                                                       NULL,
+                                                       "i"));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_has_index_s(db,
+                                                              NULL,
+                                                              "i",
                                                               &exists));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_create_index(db, NULL, "i",
-                                                               "t", "a", 0u));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_drop_index(db, NULL, "i",
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_create_index(db,
+                                                               NULL,
+                                                               "i",
+                                                               "t",
+                                                               "a",
+                                                               0u));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_drop_index(db,
+                                                             NULL,
+                                                             "i",
                                                              0u));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_list_indexes(db, NULL, NULL,
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_list_indexes(db,
+                                                               NULL,
+                                                               NULL,
                                                                &names));
-    D_TESTS_POSTGRES_STUBS_CHECK(!d_postgres_has_view(db, NULL, "v"));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_has_view_s(db, NULL, "v",
+    D_TESTS_POSTGRES_STUBS_CHECK(!d_postgres_has_view(db,
+                                                      NULL,
+                                                      "v"));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_has_view_s(db,
+                                                             NULL,
+                                                             "v",
                                                              &exists));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_create_view(db, NULL, "v",
-                                                              "SELECT 1", 0u));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_drop_view(db, NULL, "v",
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_create_view(db,
+                                                              NULL,
+                                                              "v",
+                                                              "SELECT 1",
+                                                              0u));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_drop_view(db,
+                                                            NULL,
+                                                            "v",
                                                             0u));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_list_views(db, NULL,
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_list_views(db,
+                                                             NULL,
                                                              &names));
-    D_TESTS_POSTGRES_STUBS_CHECK(!d_postgres_has_trigger(db, NULL, "g", "t"));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_has_trigger_s(db, NULL, "g",
-                                                                "t", &exists));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_create_trigger(db, "g", "x",
+    D_TESTS_POSTGRES_STUBS_CHECK(!d_postgres_has_trigger(db,
+                                                         NULL,
+                                                         "g",
+                                                         "t"));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_has_trigger_s(db,
+                                                                NULL,
+                                                                "g",
+                                                                "t",
+                                                                &exists));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_create_trigger(db,
+                                                                 "g",
+                                                                 "x",
                                                                  0u));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_drop_trigger(db, NULL, "g",
-                                                               "t", 0u));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_list_triggers(db, NULL, NULL,
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_drop_trigger(db,
+                                                               NULL,
+                                                               "g",
+                                                               "t",
+                                                               0u));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_list_triggers(db,
+                                                                NULL,
+                                                                NULL,
                                                                 &names));
-    D_TESTS_POSTGRES_STUBS_CHECK(!d_postgres_has_sequence(db, NULL, "s"));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_has_sequence_s(db, NULL, "s",
+    D_TESTS_POSTGRES_STUBS_CHECK(!d_postgres_has_sequence(db,
+                                                          NULL,
+                                                          "s"));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_has_sequence_s(db,
+                                                                 NULL,
+                                                                 "s",
                                                                  &exists));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_create_sequence(db, NULL,
-                                                                  "s", 0u));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_drop_sequence(db, NULL, "s",
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_create_sequence(db,
+                                                                  NULL,
+                                                                  "s",
+                                                                  0u));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_drop_sequence(db,
+                                                                NULL,
+                                                                "s",
                                                                 0u));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_list_sequences(db, NULL,
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_list_sequences(db,
+                                                                 NULL,
                                                                  &names));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_next_value(db, NULL, "s",
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_next_value(db,
+                                                             NULL,
+                                                             "s",
                                                              &value));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_last_value(db, &value));
-    D_TESTS_POSTGRES_STUBS_CHECK( (!exists) && (names.count == 7u) &&
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_last_value(db,
+                                                             &value));
+    D_TESTS_POSTGRES_STUBS_CHECK( (!exists)            &&
+                                  (names.count == 7u)  &&
                                   (value == 7) );
 
     return;
@@ -709,7 +891,8 @@ d_tests_postgres_stubs_transaction
   - no transaction is open, failed or not, and no state is known
 */
 static
-void d_tests_postgres_stubs_transaction(void)
+void
+d_tests_postgres_stubs_transaction(void)
 {
     struct pg_conn* const db = (struct pg_conn*)(void*)&g_marker;
 
@@ -717,7 +900,8 @@ void d_tests_postgres_stubs_transaction(void)
                                  "postgres_transaction");
 
     D_TESTS_POSTGRES_STUBS_UNSUPPORTED(
-        d_postgres_begin_transaction(db, D_POSTGRES_TRANSACTION_DEFAULT));
+        d_postgres_begin_transaction(db,
+                                     D_POSTGRES_TRANSACTION_DEFAULT));
     D_TESTS_POSTGRES_STUBS_UNSUPPORTED(
         d_postgres_begin_transaction(db,
                                      D_POSTGRES_TRANSACTION_READ_COMMITTED));
@@ -727,8 +911,10 @@ void d_tests_postgres_stubs_transaction(void)
     D_TESTS_POSTGRES_STUBS_CHECK(!d_postgres_in_failed_transaction(db));
     D_TESTS_POSTGRES_STUBS_CHECK(d_postgres_transaction_status(db) ==
                                  D_POSTGRES_STATE_UNKNOWN);
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_create_savepoint(db, "s"));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_release_savepoint(db, "s"));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_create_savepoint(db,
+                                                                   "s"));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_release_savepoint(db,
+                                                                    "s"));
     D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_rollback_to_savepoint(db,
                                                                         "s"));
 
@@ -742,23 +928,29 @@ d_tests_postgres_stubs_settings
   - every set_ and get_ is D_DB_UNSUPPORTED, a get_'s output untouched
 */
 static
-void d_tests_postgres_stubs_settings(void)
+void
+d_tests_postgres_stubs_settings(void)
 {
     struct pg_conn* const     db    = (struct pg_conn*)(void*)&g_marker;
     char*                     text  = NULL;
     unsigned                  ms    = 7u;
     enum dj_postgres_isolation level = D_POSTGRES_ISOLATION_SERIALIZABLE;
 
-    d_tests_postgres_stubs_start("postgres_settings", "postgres_settings");
+    d_tests_postgres_stubs_start("postgres_settings",
+                                 "postgres_settings");
 
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_set_search_path(db, "a"));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_get_search_path(db, &text));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_set_search_path(db,
+                                                                  "a"));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_get_search_path(db,
+                                                                  &text));
     D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_set_statement_timeout(db,
                                                                         1u));
     D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_get_statement_timeout(db,
                                                                         &ms));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_set_lock_timeout(db, 1u));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_get_lock_timeout(db, &ms));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_set_lock_timeout(db,
+                                                                   1u));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_get_lock_timeout(db,
+                                                                   &ms));
     D_TESTS_POSTGRES_STUBS_UNSUPPORTED(
         d_postgres_set_isolation_level(db,
                                        D_POSTGRES_ISOLATION_READ_COMMITTED));
@@ -768,12 +960,18 @@ void d_tests_postgres_stubs_settings(void)
                                                                       "UTF8"));
     D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_get_client_encoding(db,
                                                                       &text));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_set_time_zone(db, "UTC"));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_get_time_zone(db, &text));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_set_parameter(db, "a", "b"));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_get_parameter(db, "a",
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_set_time_zone(db,
+                                                                "UTC"));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_get_time_zone(db,
                                                                 &text));
-    D_TESTS_POSTGRES_STUBS_CHECK( (text == NULL) && (ms == 7u) &&
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_set_parameter(db,
+                                                                "a",
+                                                                "b"));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_get_parameter(db,
+                                                                "a",
+                                                                &text));
+    D_TESTS_POSTGRES_STUBS_CHECK( (text == NULL)  &&
+                                  (ms == 7u)      &&
                                   (level ==
                                    D_POSTGRES_ISOLATION_SERIALIZABLE) );
 
@@ -787,7 +985,8 @@ d_tests_postgres_stubs_maintenance
   - every function is D_DB_UNSUPPORTED, a size untouched
 */
 static
-void d_tests_postgres_stubs_maintenance(void)
+void
+d_tests_postgres_stubs_maintenance(void)
 {
     struct pg_conn* const db    = (struct pg_conn*)(void*)&g_marker;
     int64_t               bytes = 7;
@@ -795,13 +994,24 @@ void d_tests_postgres_stubs_maintenance(void)
     d_tests_postgres_stubs_start("postgres_maintenance",
                                  "postgres_maintenance");
 
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_vacuum(db, NULL, NULL, 0u));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_analyze(db, NULL, NULL));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_reindex(db, NULL, "t", 0u));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_vacuum(db,
+                                                         NULL,
+                                                         NULL,
+                                                         0u));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_analyze(db,
+                                                          NULL,
+                                                          NULL));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_reindex(db,
+                                                          NULL,
+                                                          "t",
+                                                          0u));
     D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_checkpoint(db));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_table_size(db, NULL, "t",
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_table_size(db,
+                                                             NULL,
+                                                             "t",
                                                              &bytes));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_database_size(db, NULL,
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_database_size(db,
+                                                                NULL,
                                                                 &bytes));
     D_TESTS_POSTGRES_STUBS_CHECK(bytes == 7);
 
@@ -817,7 +1027,8 @@ pipelines.
     and no pipeline on
 */
 static
-void d_tests_postgres_stubs_protocol(void)
+void
+d_tests_postgres_stubs_protocol(void)
 {
     struct pg_conn* const db      = (struct pg_conn*)(void*)&g_marker;
     char*                 channel = (char*)(void*)&g_marker;
@@ -827,26 +1038,44 @@ void d_tests_postgres_stubs_protocol(void)
     unsigned int          oid     = 7u;
     struct dj_db_rows      rows    = { 7u, 7u, NULL, NULL };
 
-    d_tests_postgres_stubs_start("postgres_protocol", "postgres_protocol");
+    d_tests_postgres_stubs_start("postgres_protocol",
+                                 "postgres_protocol");
 
     D_TESTS_POSTGRES_STUBS_UNSUPPORTED(
-        d_postgres_copy_in_start(db, "COPY t FROM STDIN"));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_copy_in_data(db, "x", 1u));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_copy_in_end(db, NULL,
+        d_postgres_copy_in_start(db,
+                                 "COPY t FROM STDIN"));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_copy_in_data(db,
+                                                               "x",
+                                                               1u));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_copy_in_end(db,
+                                                              NULL,
                                                               &changes));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_listen(db, "c"));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_unlisten(db, NULL));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_notify(db, "c", "p"));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_lo_import(db, "f", &oid));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_listen(db,
+                                                         "c"));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_unlisten(db,
+                                                           NULL));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_notify(db,
+                                                         "c",
+                                                         "p"));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_lo_import(db,
+                                                            "f",
+                                                            &oid));
     D_TESTS_POSTGRES_STUBS_CHECK(oid == 7u);
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_lo_export(db, 1u, "f"));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(
-        d_postgres_next_notification(db, &channel, &payload, &pid));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_send_query(db, "SELECT 1"));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_next_result(db, &rows,
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_lo_export(db,
+                                                            1u,
+                                                            "f"));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_next_notification(db,
+                                                                    &channel,
+                                                                    &payload,
+                                                                    &pid));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_send_query(db,
+                                                             "SELECT 1"));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_next_result(db,
+                                                              &rows,
                                                               &changes));
     D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_consume_input(db));
-    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_set_chunked_rows(db, 1));
+    D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_set_chunked_rows(db,
+                                                                   1));
     D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_enter_pipeline(db));
     D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_exit_pipeline(db));
     D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_pipeline_sync(db));
@@ -856,7 +1085,8 @@ void d_tests_postgres_stubs_protocol(void)
     D_TESTS_POSTGRES_STUBS_CHECK(!d_postgres_is_busy(db));
     D_TESTS_POSTGRES_STUBS_CHECK( (channel == (char*)(void*)&g_marker)  &&
                                   (payload == (char*)(void*)&g_marker)  &&
-                                  (pid == 7) && (changes == 7)          &&
+                                  (pid == 7)                            &&
+                                  (changes == 7)                        &&
                                   (rows.column_count == 7u) );
 
     return;
@@ -877,7 +1107,8 @@ d_tests_postgres_stubs_kind_fn
 failure as data.
 */
 static
-enum dj_db_vendor_kind d_tests_postgres_stubs_kind_fn(
+enum dj_db_vendor_kind
+d_tests_postgres_stubs_kind_fn(
     int32_t     _code,
     const char* _sqlstate,
     void*       _user
@@ -895,7 +1126,9 @@ enum dj_db_vendor_kind d_tests_postgres_stubs_kind_fn(
                               ? length
                               : (sizeof(g_kind_state) - 1u);
 
-        memcpy(g_kind_state, _sqlstate, kept);
+        memcpy(g_kind_state,
+               _sqlstate,
+               kept);
         g_kind_state[kept] = '\0';
         g_kind_sqlstate = g_kind_state;
     }
@@ -925,13 +1158,18 @@ libpq.
     NULL sets the default again
 */
 static
-void d_tests_postgres_stubs_kinds(void)
+void
+d_tests_postgres_stubs_kinds(void)
 {
-    const int32_t duplicate =
-        (int32_t)D_POSTGRES_SQLSTATE('2', '3', '5', '0', '5');
+    const int32_t duplicate = (int32_t)D_POSTGRES_SQLSTATE('2',
+                                                           '3',
+                                                           '5',
+                                                           '0',
+                                                           '5');
     int           marker    = 0;
 
-    d_tests_postgres_stubs_start("postgres_common", "kinds");
+    d_tests_postgres_stubs_start("postgres_common",
+                                 "kinds");
 
     // no kind
     D_TESTS_POSTGRES_STUBS_CHECK(d_postgres_kind(0) == D_DB_VENDOR_KIND_NONE);
@@ -939,93 +1177,163 @@ void d_tests_postgres_stubs_kinds(void)
         d_postgres_kind(D_DB_INVALID_ARGUMENT) == D_DB_VENDOR_KIND_NONE);
 
     // classes, and class 42 by its condition
-    D_TESTS_POSTGRES_STUBS_CHECK(
-        D_TESTS_POSTGRES_STUBS_KIND('0', '1', '0', '0', '0') ==
-        D_DB_VENDOR_KIND_NONE);
-    D_TESTS_POSTGRES_STUBS_CHECK(
-        D_TESTS_POSTGRES_STUBS_KIND('0', '8', '0', '0', '6') ==
-        D_DB_VENDOR_KIND_CONNECTION);
-    D_TESTS_POSTGRES_STUBS_CHECK(
-        D_TESTS_POSTGRES_STUBS_KIND('2', '8', 'P', '0', '1') ==
-        D_DB_VENDOR_KIND_AUTH);
-    D_TESTS_POSTGRES_STUBS_CHECK(
-        D_TESTS_POSTGRES_STUBS_KIND('2', '3', '5', '0', '5') ==
-        D_DB_VENDOR_KIND_CONSTRAINT);
-    D_TESTS_POSTGRES_STUBS_CHECK(
-        D_TESTS_POSTGRES_STUBS_KIND('2', '2', '0', '1', '2') ==
-        D_DB_VENDOR_KIND_DATA);
-    D_TESTS_POSTGRES_STUBS_CHECK(
-        D_TESTS_POSTGRES_STUBS_KIND('4', '0', 'P', '0', '1') ==
-        D_DB_VENDOR_KIND_BUSY);
-    D_TESTS_POSTGRES_STUBS_CHECK(
-        D_TESTS_POSTGRES_STUBS_KIND('5', '5', 'P', '0', '3') ==
-        D_DB_VENDOR_KIND_BUSY);
-    D_TESTS_POSTGRES_STUBS_CHECK(
-        D_TESTS_POSTGRES_STUBS_KIND('0', 'A', '0', '0', '0') ==
-        D_DB_VENDOR_KIND_UNSUPPORTED);
-    D_TESTS_POSTGRES_STUBS_CHECK(
-        D_TESTS_POSTGRES_STUBS_KIND('X', 'X', '0', '0', '0') ==
-        D_DB_VENDOR_KIND_INTERNAL);
-    D_TESTS_POSTGRES_STUBS_CHECK(
-        D_TESTS_POSTGRES_STUBS_KIND('5', '3', '2', '0', '0') ==
-        D_DB_VENDOR_KIND_INTERNAL);
-    D_TESTS_POSTGRES_STUBS_CHECK(
-        D_TESTS_POSTGRES_STUBS_KIND('5', '3', '3', '0', '0') ==
-        D_DB_VENDOR_KIND_CONNECTION);
-    D_TESTS_POSTGRES_STUBS_CHECK(
-        D_TESTS_POSTGRES_STUBS_KIND('5', '7', '0', '1', '4') ==
-        D_DB_VENDOR_KIND_BUSY);
-    D_TESTS_POSTGRES_STUBS_CHECK(
-        D_TESTS_POSTGRES_STUBS_KIND('3', 'D', '0', '0', '0') ==
-        D_DB_VENDOR_KIND_NOT_FOUND);
-    D_TESTS_POSTGRES_STUBS_CHECK(
-        D_TESTS_POSTGRES_STUBS_KIND('4', '2', '6', '0', '1') ==
-        D_DB_VENDOR_KIND_SYNTAX);
-    D_TESTS_POSTGRES_STUBS_CHECK(
-        D_TESTS_POSTGRES_STUBS_KIND('4', '2', '5', '0', '1') ==
-        D_DB_VENDOR_KIND_DENIED);
-    D_TESTS_POSTGRES_STUBS_CHECK(
-        D_TESTS_POSTGRES_STUBS_KIND('0', 'L', 'P', '0', '1') ==
-        D_DB_VENDOR_KIND_DENIED);
-    D_TESTS_POSTGRES_STUBS_CHECK(
-        D_TESTS_POSTGRES_STUBS_KIND('0', 'P', '0', '0', '0') ==
-        D_DB_VENDOR_KIND_DENIED);
-    D_TESTS_POSTGRES_STUBS_CHECK(
-        D_TESTS_POSTGRES_STUBS_KIND('4', '2', 'P', '0', '1') ==
-        D_DB_VENDOR_KIND_NOT_FOUND);
-    D_TESTS_POSTGRES_STUBS_CHECK(
-        D_TESTS_POSTGRES_STUBS_KIND('4', '2', '7', '0', '3') ==
-        D_DB_VENDOR_KIND_NOT_FOUND);
-    D_TESTS_POSTGRES_STUBS_CHECK(
-        D_TESTS_POSTGRES_STUBS_KIND('4', '2', 'P', '0', '7') ==
-        D_DB_VENDOR_KIND_CONSTRAINT);
-    D_TESTS_POSTGRES_STUBS_CHECK(
-        D_TESTS_POSTGRES_STUBS_KIND('4', '2', '8', '0', '4') ==
-        D_DB_VENDOR_KIND_DATA);
+    D_TESTS_POSTGRES_STUBS_CHECK(D_TESTS_POSTGRES_STUBS_KIND('0',
+                                                             '1',
+                                                             '0',
+                                                             '0',
+                                                             '0') ==
+                                 D_DB_VENDOR_KIND_NONE);
+    D_TESTS_POSTGRES_STUBS_CHECK(D_TESTS_POSTGRES_STUBS_KIND('0',
+                                                             '8',
+                                                             '0',
+                                                             '0',
+                                                             '6') ==
+                                 D_DB_VENDOR_KIND_CONNECTION);
+    D_TESTS_POSTGRES_STUBS_CHECK(D_TESTS_POSTGRES_STUBS_KIND('2',
+                                                             '8',
+                                                             'P',
+                                                             '0',
+                                                             '1') ==
+                                 D_DB_VENDOR_KIND_AUTH);
+    D_TESTS_POSTGRES_STUBS_CHECK(D_TESTS_POSTGRES_STUBS_KIND('2',
+                                                             '3',
+                                                             '5',
+                                                             '0',
+                                                             '5') ==
+                                 D_DB_VENDOR_KIND_CONSTRAINT);
+    D_TESTS_POSTGRES_STUBS_CHECK(D_TESTS_POSTGRES_STUBS_KIND('2',
+                                                             '2',
+                                                             '0',
+                                                             '1',
+                                                             '2') ==
+                                 D_DB_VENDOR_KIND_DATA);
+    D_TESTS_POSTGRES_STUBS_CHECK(D_TESTS_POSTGRES_STUBS_KIND('4',
+                                                             '0',
+                                                             'P',
+                                                             '0',
+                                                             '1') ==
+                                 D_DB_VENDOR_KIND_BUSY);
+    D_TESTS_POSTGRES_STUBS_CHECK(D_TESTS_POSTGRES_STUBS_KIND('5',
+                                                             '5',
+                                                             'P',
+                                                             '0',
+                                                             '3') ==
+                                 D_DB_VENDOR_KIND_BUSY);
+    D_TESTS_POSTGRES_STUBS_CHECK(D_TESTS_POSTGRES_STUBS_KIND('0',
+                                                             'A',
+                                                             '0',
+                                                             '0',
+                                                             '0') ==
+                                 D_DB_VENDOR_KIND_UNSUPPORTED);
+    D_TESTS_POSTGRES_STUBS_CHECK(D_TESTS_POSTGRES_STUBS_KIND('X',
+                                                             'X',
+                                                             '0',
+                                                             '0',
+                                                             '0') ==
+                                 D_DB_VENDOR_KIND_INTERNAL);
+    D_TESTS_POSTGRES_STUBS_CHECK(D_TESTS_POSTGRES_STUBS_KIND('5',
+                                                             '3',
+                                                             '2',
+                                                             '0',
+                                                             '0') ==
+                                 D_DB_VENDOR_KIND_INTERNAL);
+    D_TESTS_POSTGRES_STUBS_CHECK(D_TESTS_POSTGRES_STUBS_KIND('5',
+                                                             '3',
+                                                             '3',
+                                                             '0',
+                                                             '0') ==
+                                 D_DB_VENDOR_KIND_CONNECTION);
+    D_TESTS_POSTGRES_STUBS_CHECK(D_TESTS_POSTGRES_STUBS_KIND('5',
+                                                             '7',
+                                                             '0',
+                                                             '1',
+                                                             '4') ==
+                                 D_DB_VENDOR_KIND_BUSY);
+    D_TESTS_POSTGRES_STUBS_CHECK(D_TESTS_POSTGRES_STUBS_KIND('3',
+                                                             'D',
+                                                             '0',
+                                                             '0',
+                                                             '0') ==
+                                 D_DB_VENDOR_KIND_NOT_FOUND);
+    D_TESTS_POSTGRES_STUBS_CHECK(D_TESTS_POSTGRES_STUBS_KIND('4',
+                                                             '2',
+                                                             '6',
+                                                             '0',
+                                                             '1') ==
+                                 D_DB_VENDOR_KIND_SYNTAX);
+    D_TESTS_POSTGRES_STUBS_CHECK(D_TESTS_POSTGRES_STUBS_KIND('4',
+                                                             '2',
+                                                             '5',
+                                                             '0',
+                                                             '1') ==
+                                 D_DB_VENDOR_KIND_DENIED);
+    D_TESTS_POSTGRES_STUBS_CHECK(D_TESTS_POSTGRES_STUBS_KIND('0',
+                                                             'L',
+                                                             'P',
+                                                             '0',
+                                                             '1') ==
+                                 D_DB_VENDOR_KIND_DENIED);
+    D_TESTS_POSTGRES_STUBS_CHECK(D_TESTS_POSTGRES_STUBS_KIND('0',
+                                                             'P',
+                                                             '0',
+                                                             '0',
+                                                             '0') ==
+                                 D_DB_VENDOR_KIND_DENIED);
+    D_TESTS_POSTGRES_STUBS_CHECK(D_TESTS_POSTGRES_STUBS_KIND('4',
+                                                             '2',
+                                                             'P',
+                                                             '0',
+                                                             '1') ==
+                                 D_DB_VENDOR_KIND_NOT_FOUND);
+    D_TESTS_POSTGRES_STUBS_CHECK(D_TESTS_POSTGRES_STUBS_KIND('4',
+                                                             '2',
+                                                             '7',
+                                                             '0',
+                                                             '3') ==
+                                 D_DB_VENDOR_KIND_NOT_FOUND);
+    D_TESTS_POSTGRES_STUBS_CHECK(D_TESTS_POSTGRES_STUBS_KIND('4',
+                                                             '2',
+                                                             'P',
+                                                             '0',
+                                                             '7') ==
+                                 D_DB_VENDOR_KIND_CONSTRAINT);
+    D_TESTS_POSTGRES_STUBS_CHECK(D_TESTS_POSTGRES_STUBS_KIND('4',
+                                                             '2',
+                                                             '8',
+                                                             '0',
+                                                             '4') ==
+                                 D_DB_VENDOR_KIND_DATA);
 
     // the default, given an SQLSTATE or none
+    D_TESTS_POSTGRES_STUBS_CHECK(d_postgres_kind_default(0,
+                                                         "42S02",
+                                                         NULL) ==
+                                 D_DB_VENDOR_KIND_NOT_FOUND);
+    D_TESTS_POSTGRES_STUBS_CHECK(d_postgres_kind_default(duplicate,
+                                                         NULL,
+                                                         NULL) ==
+                                 D_DB_VENDOR_KIND_CONSTRAINT);
     D_TESTS_POSTGRES_STUBS_CHECK(
-        d_postgres_kind_default(0, "42S02", NULL) ==
-        D_DB_VENDOR_KIND_NOT_FOUND);
-    D_TESTS_POSTGRES_STUBS_CHECK(
-        d_postgres_kind_default(duplicate, NULL, NULL) ==
-        D_DB_VENDOR_KIND_CONSTRAINT);
-    D_TESTS_POSTGRES_STUBS_CHECK(
-        d_postgres_kind_default(0, "4", NULL) == D_DB_VENDOR_KIND_INTERNAL);
+        d_postgres_kind_default(0,
+                                "4",
+                                NULL) == D_DB_VENDOR_KIND_INTERNAL);
 
     // a program's function, and the default again
     g_kind_calls = 0;
-    d_postgres_kind_set(d_tests_postgres_stubs_kind_fn, &marker);
+    d_postgres_kind_set(d_tests_postgres_stubs_kind_fn,
+                        &marker);
     D_TESTS_POSTGRES_STUBS_CHECK(
         d_postgres_kind(duplicate) == D_DB_VENDOR_KIND_DATA);
-    D_TESTS_POSTGRES_STUBS_CHECK( (g_kind_calls == 1)                      &&
-                                  (g_kind_code == duplicate)               &&
-                                  (g_kind_sqlstate != NULL)                &&
-                                  (strcmp(g_kind_sqlstate, "23505") == 0)  &&
+    D_TESTS_POSTGRES_STUBS_CHECK( (g_kind_calls == 1)         &&
+                                  (g_kind_code == duplicate)  &&
+                                  (g_kind_sqlstate != NULL)   &&
+                                  (strcmp(g_kind_sqlstate,
+                                          "23505") == 0)      &&
                                   (g_kind_user == &marker) );
     D_TESTS_POSTGRES_STUBS_CHECK(d_postgres_kind(0) == D_DB_VENDOR_KIND_NONE);
     D_TESTS_POSTGRES_STUBS_CHECK(g_kind_calls == 1);
-    d_postgres_kind_set(NULL, NULL);
+    d_postgres_kind_set(NULL,
+                        NULL);
     D_TESTS_POSTGRES_STUBS_CHECK(
         d_postgres_kind(duplicate) == D_DB_VENDOR_KIND_CONSTRAINT);
 
@@ -1042,14 +1350,16 @@ d_tests_postgres_stubs
   The suite's section: every test of the layer built without libpq, in
 the order of the headers.
 */
-void d_tests_postgres_stubs(
+void
+d_tests_postgres_stubs(
     struct dj_test_suite* _suite
 )
 {
     g_suite = _suite;
     g_block = NULL;
 
-    (void)d_test_suite_module(_suite, "postgres_stubs");
+    (void)d_test_suite_module(_suite,
+                              "postgres_stubs");
     (void)d_test_suite_describe(_suite,
                                 "modules/db/c/postgres built without libpq");
 

@@ -73,7 +73,7 @@
 * path:      /inc/djinterp/modules/db/c/postgres/postgres_statement.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.10.24
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -139,7 +139,8 @@ D_EXTERN_C_BEGIN
  * @post On success the caller releases `*_statement` with
  *       d_postgres_finalize.
  */
-int d_postgres_prepare(
+int
+d_postgres_prepare(
     struct pg_conn*                _db,
     struct dj_postgres_statement** _statement,
     const char*                    _sql
@@ -159,7 +160,8 @@ int d_postgres_prepare(
  *         layer cannot read.
  * @post As for d_postgres_prepare.
  */
-int d_postgres_preparef(
+int
+d_postgres_preparef(
     struct pg_conn*                _db,
     struct dj_postgres_statement** _statement,
     const char*                    _format,
@@ -183,7 +185,8 @@ int d_postgres_preparef(
  *         copy.
  * @post `_statement` is invalid.
  */
-int d_postgres_finalize(
+int
+d_postgres_finalize(
     struct dj_postgres_statement* _statement
 ) D_NOTHROW;
 
@@ -204,7 +207,8 @@ int d_postgres_finalize(
  *         SQLSTATE of the failure, packed; D_DB_INVALID_ARGUMENT for a
  *         `NULL` connection, or a `NULL` or empty name.
  */
-int d_postgres_close_prepared(
+int
+d_postgres_close_prepared(
     struct pg_conn* _db,
     const char*     _name
 ) D_NOTHROW;
@@ -214,11 +218,13 @@ int d_postgres_close_prepared(
 // describing - _parameter_count is the number of the highest parameter the
 // statement uses, 0 for NULL; _statement_connection is the connection it
 // belongs to, NULL for NULL
-size_t d_postgres_parameter_count(
+size_t
+d_postgres_parameter_count(
     const struct dj_postgres_statement* _statement
 ) D_NOTHROW;
 
-struct pg_conn* d_postgres_statement_connection(
+struct pg_conn*
+d_postgres_statement_connection(
     const struct dj_postgres_statement* _statement
 ) D_NOTHROW;
 
@@ -250,7 +256,8 @@ struct pg_conn* d_postgres_statement_connection(
  *       d_postgres_finalize, and continues it with
  *       d_postgres_prepare_continue while the answer is D_DB_WAIT.
  */
-int d_postgres_prepare_start(
+int
+d_postgres_prepare_start(
     struct pg_conn*                _db,
     struct dj_postgres_statement** _statement,
     const char*                    _sql,
@@ -269,7 +276,8 @@ int d_postgres_prepare_start(
  *         statement unprepared; D_DB_INVALID_ARGUMENT for a `NULL` argument,
  *         or a statement with no prepare under way.
  */
-int d_postgres_prepare_continue(
+int
+d_postgres_prepare_continue(
     struct dj_postgres_statement* _statement,
     unsigned                      _events,
     struct dj_db_pending*         _pending
@@ -290,36 +298,42 @@ int d_postgres_prepare_continue(
 // statement does not have; 53200 when memory ran out; or
 // D_DB_INVALID_ARGUMENT for a NULL statement, or text or bytes longer than
 // libpq can send.
-int d_postgres_bind_null(
+int
+d_postgres_bind_null(
     struct dj_postgres_statement* _statement,
     size_t                        _index
 ) D_NOTHROW;
 
-int d_postgres_bind_bool(
+int
+d_postgres_bind_bool(
     struct dj_postgres_statement* _statement,
     size_t                        _index,
     bool                          _value
 ) D_NOTHROW;
 
-int d_postgres_bind_int64(
+int
+d_postgres_bind_int64(
     struct dj_postgres_statement* _statement,
     size_t                        _index,
     int64_t                       _value
 ) D_NOTHROW;
 
-int d_postgres_bind_double(
+int
+d_postgres_bind_double(
     struct dj_postgres_statement* _statement,
     size_t                        _index,
     double                        _value
 ) D_NOTHROW;
 
-int d_postgres_bind_text(
+int
+d_postgres_bind_text(
     struct dj_postgres_statement* _statement,
     size_t                        _index,
     const char*                   _text
 ) D_NOTHROW;
 
-int d_postgres_bind_blob(
+int
+d_postgres_bind_blob(
     struct dj_postgres_statement* _statement,
     size_t                        _index,
     const void*                   _bytes,
@@ -330,7 +344,8 @@ int d_postgres_bind_blob(
 //------------------------------------------------------------------------------
 // clearing - every parameter NULL again: 0, or D_DB_INVALID_ARGUMENT for a
 // NULL statement
-int d_postgres_clear_bindings(
+int
+d_postgres_clear_bindings(
     struct dj_postgres_statement* _statement
 ) D_NOTHROW;
 
@@ -353,7 +368,8 @@ int d_postgres_clear_bindings(
  *         D_DB_INVALID_ARGUMENT for a `NULL` statement.
  * @post Its values stay bound.
  */
-int d_postgres_execute_update(
+int
+d_postgres_execute_update(
     struct dj_postgres_statement* _statement,
     int64_t*                      _changes
 ) D_NOTHROW;
@@ -371,7 +387,8 @@ int d_postgres_execute_update(
  * @post Its values stay bound. On success the caller releases `_rows` with
  *       d_db_rows_free.
  */
-int d_postgres_execute_query(
+int
+d_postgres_execute_query(
     struct dj_postgres_statement* _statement,
     struct dj_db_rows*            _rows
 ) D_NOTHROW;
@@ -392,7 +409,8 @@ int d_postgres_execute_query(
  *         (postgres_protocol.h); 08006 when the connection is lost;
  *         D_DB_INVALID_ARGUMENT for a `NULL` statement.
  */
-int d_postgres_open_cursor(
+int
+d_postgres_open_cursor(
     struct dj_postgres_statement* _statement
 ) D_NOTHROW;
 
@@ -415,7 +433,8 @@ int d_postgres_open_cursor(
  *         or no run open.
  * @post On success the caller releases `_rows` with d_db_rows_free.
  */
-int d_postgres_fetch_rows(
+int
+d_postgres_fetch_rows(
     struct dj_postgres_statement* _statement,
     size_t                        _max,
     struct dj_db_rows*            _rows
@@ -426,7 +445,8 @@ int d_postgres_fetch_rows(
 // again: 0, or the SQLSTATE, packed, of a failure the server reported among
 // them, the run ended all the same; 0 for a statement with no run open;
 // D_DB_INVALID_ARGUMENT for NULL
-int d_postgres_close_cursor(
+int
+d_postgres_close_cursor(
     struct dj_postgres_statement* _statement
 ) D_NOTHROW;
 
@@ -460,7 +480,8 @@ int d_postgres_close_cursor(
  *       d_postgres_execute_update_continue or
  *       d_postgres_execute_query_continue.
  */
-int d_postgres_execute_start(
+int
+d_postgres_execute_start(
     struct dj_postgres_statement* _statement,
     struct dj_db_pending*         _pending
 ) D_NOTHROW;
@@ -479,7 +500,8 @@ int d_postgres_execute_start(
  *         D_DB_INVALID_ARGUMENT for a `NULL` statement or pending call, or a
  *         statement with no run sent.
  */
-int d_postgres_execute_update_continue(
+int
+d_postgres_execute_update_continue(
     struct dj_postgres_statement* _statement,
     unsigned                      _events,
     struct dj_db_pending*         _pending,
@@ -499,7 +521,8 @@ int d_postgres_execute_update_continue(
  *         also for a statement with no run sent.
  * @post On success the caller releases `_rows` with d_db_rows_free.
  */
-int d_postgres_execute_query_continue(
+int
+d_postgres_execute_query_continue(
     struct dj_postgres_statement* _statement,
     unsigned                      _events,
     struct dj_db_pending*         _pending,
@@ -517,7 +540,8 @@ int d_postgres_execute_query_continue(
  *         d_postgres_execute_start gives it; 08006 when the connection is
  *         lost; D_DB_INVALID_ARGUMENT for a `NULL` argument.
  */
-int d_postgres_open_cursor_start(
+int
+d_postgres_open_cursor_start(
     struct dj_postgres_statement* _statement,
     struct dj_db_pending*         _pending
 ) D_NOTHROW;
@@ -532,7 +556,8 @@ int d_postgres_open_cursor_start(
  * @return as d_postgres_open_cursor_start; D_DB_INVALID_ARGUMENT also for a
  *         statement with no run being opened.
  */
-int d_postgres_open_cursor_continue(
+int
+d_postgres_open_cursor_continue(
     struct dj_postgres_statement* _statement,
     unsigned                      _events,
     struct dj_db_pending*         _pending
@@ -552,7 +577,8 @@ int d_postgres_open_cursor_continue(
  *         d_postgres_fetch_rows gives it.
  * @post On success the caller releases `_rows` with d_db_rows_free.
  */
-int d_postgres_fetch_rows_start(
+int
+d_postgres_fetch_rows_start(
     struct dj_postgres_statement* _statement,
     size_t                        _max,
     struct dj_db_pending*         _pending,
@@ -572,7 +598,8 @@ int d_postgres_fetch_rows_start(
  *         statement with no page under way.
  * @post As for d_postgres_fetch_rows_start.
  */
-int d_postgres_fetch_rows_continue(
+int
+d_postgres_fetch_rows_continue(
     struct dj_postgres_statement* _statement,
     unsigned                      _events,
     struct dj_db_pending*         _pending,

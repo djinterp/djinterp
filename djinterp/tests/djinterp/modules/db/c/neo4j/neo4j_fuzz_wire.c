@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/modules/db/c/neo4j/neo4j_fuzz_wire.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <stddef.h>  // size_t
@@ -242,8 +242,10 @@ d_fuzz_neo4j_drain(
         const int result = d_neo4j_cursor_next(_cursor,
                                                &record);
 
-        for (size_t i = 0u; (record) &&
-                            (i < d_neo4j_cursor_column_count(_cursor)); ++i)
+        for (size_t i = 0u;
+             ( (record) &&
+               (i < d_neo4j_cursor_column_count(_cursor)) );
+             ++i)
         {
             d_fuzz_neo4j_use_value(&record[i]);
         }

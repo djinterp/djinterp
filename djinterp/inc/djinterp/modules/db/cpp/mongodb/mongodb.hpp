@@ -67,7 +67,7 @@
 * path:      /inc/djinterp/modules/db/cpp/mongodb/mongodb.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.26
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -241,7 +241,8 @@ enum class DBsonType : re_std::uint8_t
 //   function: a BSON type as the generic DFieldType: an ObjectId as uuid, a
 // document as json, a type DFieldType has no word for as custom.
 inline
-DFieldType bson_type_to_field_type(
+DFieldType
+bson_type_to_field_type(
     DBsonType _bson
 ) noexcept
 {
@@ -303,7 +304,8 @@ DFieldType bson_type_to_field_type(
 //   function: the BSON type name a DFieldType maps to, as $type and
 // $jsonSchema's bsonType spell it; "string" for a type with none.
 inline
-const char* field_type_to_bson_type_name(
+const char*
+field_type_to_bson_type_name(
     DFieldType _type
 ) noexcept
 {
@@ -1016,7 +1018,8 @@ struct DMongoConnectConfig
         m_base.m_port = 27017;
     }
 
-    explicit DMongoConnectConfig(
+    explicit
+    DMongoConnectConfig(
         const DConnectionConfig& _base
     )
         : m_base(_base),
@@ -1026,7 +1029,8 @@ struct DMongoConnectConfig
           m_load_balanced(false)
     {}
 
-    explicit DMongoConnectConfig(
+    explicit
+    DMongoConnectConfig(
         const std::string& _uri
     )
         : m_connection_uri(_uri),
@@ -1243,16 +1247,19 @@ public:
     ~DMongoCursor();
 
     DMongoCursor(
-        const DMongoCursor&
+        const DMongoCursor& _other
     ) = delete;
+
     DMongoCursor& operator=(
-        const DMongoCursor&
+        const DMongoCursor& _other
     ) = delete;
+
     DMongoCursor(
-        DMongoCursor&&
+        DMongoCursor&& _other
     ) = delete;
+
     DMongoCursor& operator=(
-        DMongoCursor&&
+        DMongoCursor&& _other
     ) = delete;
 
     /**
@@ -1273,6 +1280,7 @@ public:
     // state - whether the cursor is open, and whether its documents are
     // done: true once a page came back short, or the cursor closed
     bool is_open() const noexcept;
+
     bool is_done() const noexcept;
 
     /**
@@ -1325,16 +1333,19 @@ public:
     ~DMongoChangeStream();
 
     DMongoChangeStream(
-        const DMongoChangeStream&
+        const DMongoChangeStream& _other
     ) = delete;
+
     DMongoChangeStream& operator=(
-        const DMongoChangeStream&
+        const DMongoChangeStream& _other
     ) = delete;
+
     DMongoChangeStream(
-        DMongoChangeStream&&
+        DMongoChangeStream&& _other
     ) = delete;
+
     DMongoChangeStream& operator=(
-        DMongoChangeStream&&
+        DMongoChangeStream&& _other
     ) = delete;
 
     /**
@@ -1461,14 +1472,17 @@ public:
     // 27017); with a generic configuration; with a MongoDB one; or with a
     // connection string alone. Nothing connects before connect()
     DMongoConnection();
+
     explicit
     DMongoConnection(
         const DConnectionConfig& _config
     );
+
     explicit
     DMongoConnection(
         const DMongoConnectConfig& _config
     );
+
     explicit
     DMongoConnection(
         const std::string& _uri
@@ -1480,17 +1494,19 @@ public:
     ~DMongoConnection();
 
     DMongoConnection(
-        const DMongoConnection&
+        const DMongoConnection& _other
     ) = delete;
+
     DMongoConnection& operator=(
-        const DMongoConnection&
+        const DMongoConnection& _other
     ) = delete;
 
     DMongoConnection(
-        DMongoConnection&&
+        DMongoConnection&& _other
     ) noexcept = default;
+
     DMongoConnection& operator=(
-        DMongoConnection&&
+        DMongoConnection&& _other
     ) noexcept = default;
 
     /**
@@ -1576,17 +1592,19 @@ public:
     // canonical whatever the document format
     D_NODISCARD DResult<DBufferedResultSet> find(
         const std::string& _collection,
-        const std::string& _filter = "",
+        const std::string& _filter  = "",
         const std::string& _options = ""
     );
+
     D_NODISCARD DResult<std::optional<std::string>> find_one(
         const std::string& _collection,
-        const std::string& _filter = "",
+        const std::string& _filter  = "",
         const std::string& _options = ""
     );
+
     D_NODISCARD DResult<DBufferedResultSet> find_keyed(
         const std::string& _collection,
-        const std::string& _filter = "",
+        const std::string& _filter  = "",
         const std::string& _options = ""
     );
 
@@ -1601,12 +1619,14 @@ public:
         const std::string& _update,
         const std::string& _options = ""
     );
+
     D_NODISCARD DResult<DMongoWriteResult> update_many(
         const std::string& _collection,
         const std::string& _filter,
         const std::string& _update,
         const std::string& _options = ""
     );
+
     D_NODISCARD DResult<DMongoWriteResult> replace_one(
         const std::string& _collection,
         const std::string& _filter,
@@ -1621,6 +1641,7 @@ public:
         const std::string& _filter,
         const std::string& _options = ""
     );
+
     D_NODISCARD DResult<re_std::int64_t> delete_many(
         const std::string& _collection,
         const std::string& _filter,
@@ -1633,9 +1654,10 @@ public:
     // (D_DB_UNSUPPORTED). A collection that is not there has none
     D_NODISCARD DResult<re_std::int64_t> count_documents(
         const std::string& _collection,
-        const std::string& _filter = "",
+        const std::string& _filter  = "",
         const std::string& _options = ""
     ) const;
+
     D_NODISCARD DResult<re_std::int64_t> estimated_document_count(
         const std::string& _collection,
         const std::string& _options = ""
@@ -1648,9 +1670,10 @@ public:
     D_NODISCARD DResult<DBufferedResultSet> distinct(
         const std::string& _collection,
         const std::string& _field,
-        const std::string& _filter = "",
+        const std::string& _filter  = "",
         const std::string& _options = ""
     );
+
     D_NODISCARD DResult<DBufferedResultSet> aggregate(
         const std::string& _collection,
         const std::string& _pipeline,
@@ -1667,12 +1690,14 @@ public:
         const std::string& _update,
         const std::string& _options = ""
     );
+
     D_NODISCARD DResult<std::optional<std::string>> find_one_and_replace(
         const std::string& _collection,
         const std::string& _filter,
         const std::string& _replacement,
         const std::string& _options = ""
     );
+
     D_NODISCARD DResult<std::optional<std::string>> find_one_and_delete(
         const std::string& _collection,
         const std::string& _filter,
@@ -1734,14 +1759,16 @@ public:
     // cursor, read a page at a time
     D_NODISCARD DResult<std::unique_ptr<DMongoCursor>> find_cursor(
         const std::string& _collection,
-        const std::string& _filter = "",
+        const std::string& _filter  = "",
         const std::string& _options = ""
     );
+
     D_NODISCARD DResult<std::unique_ptr<DMongoCursor>> aggregate_cursor(
         const std::string& _collection,
         const std::string& _pipeline,
         const std::string& _options = ""
     );
+
     D_NODISCARD DResult<std::unique_ptr<DMongoCursor>> command_cursor(
         const std::string& _command
     );
@@ -1754,15 +1781,17 @@ public:
     D_NODISCARD DResult<std::unique_ptr<DMongoChangeStream>> watch_collection(
         const std::string& _collection,
         const std::string& _pipeline = "",
-        const std::string& _options = ""
+        const std::string& _options  = ""
     );
+
     D_NODISCARD DResult<std::unique_ptr<DMongoChangeStream>> watch_database(
         const std::string& _pipeline = "",
-        const std::string& _options = ""
+        const std::string& _options  = ""
     );
+
     D_NODISCARD DResult<std::unique_ptr<DMongoChangeStream>> watch_deployment(
         const std::string& _pipeline = "",
-        const std::string& _options = ""
+        const std::string& _options  = ""
     );
 
     // 6.4.1.3  Databases, collections, views and indexes
@@ -1779,11 +1808,14 @@ public:
     D_NODISCARD DResult<bool> has_database(
         const std::string& _name
     ) const;
+
     D_NODISCARD DResult<void> drop_database(
         const std::string& _name,
         bool               _if_exists = true
     );
+
     D_NODISCARD DResult<std::vector<std::string>> list_databases() const;
+
     D_NODISCARD DResult<void> use_database(
         const std::string& _name
     );
@@ -1799,21 +1831,26 @@ public:
     D_NODISCARD DResult<bool> has_collection(
         const std::string& _name
     ) const;
+
     D_NODISCARD DResult<void> create_collection(
         const std::string& _name,
-        const std::string& _options = "",
+        const std::string& _options       = "",
         bool               _if_not_exists = true
     );
+
     D_NODISCARD DResult<void> drop_collection(
         const std::string& _name,
         bool               _if_exists = true
     );
+
     D_NODISCARD DResult<void> rename_collection(
         const std::string& _from,
         const std::string& _to,
         bool               _drop_target = false
     );
+
     D_NODISCARD DResult<std::vector<std::string>> list_collections() const;
+
     D_NODISCARD DResult<std::string> get_collection_info(
         const std::string& _name
     ) const;
@@ -1825,17 +1862,20 @@ public:
     D_NODISCARD DResult<bool> has_view(
         const std::string& _name
     ) const;
+
     D_NODISCARD DResult<void> create_view(
         const std::string& _name,
         const std::string& _source,
         const std::string& _pipeline,
-        const std::string& _options = "",
+        const std::string& _options       = "",
         bool               _if_not_exists = true
     );
+
     D_NODISCARD DResult<void> drop_view(
         const std::string& _name,
         bool               _if_exists = true
     );
+
     D_NODISCARD DResult<std::vector<std::string>> list_views() const;
 
     // indexes - whether a collection has one of the name; building one
@@ -1847,22 +1887,26 @@ public:
         const std::string& _collection,
         const std::string& _name
     ) const;
+
     D_NODISCARD DResult<void> create_index(
         const std::string& _collection,
         const std::string& _name,
         const std::string& _keys,
-        bool               _unique = false,
-        const std::string& _options = "",
+        bool               _unique        = false,
+        const std::string& _options       = "",
         bool               _if_not_exists = true
     );
+
     D_NODISCARD DResult<void> drop_index(
         const std::string& _collection,
         const std::string& _name,
         bool               _if_exists = true
     );
+
     D_NODISCARD DResult<std::vector<std::string>> list_indexes(
         const std::string& _collection
     ) const;
+
     D_NODISCARD DResult<DBufferedResultSet> describe_indexes(
         const std::string& _collection
     ) const;
@@ -1900,13 +1944,14 @@ public:
         const std::string&                  _filename,
         const std::vector<re_std::uint8_t>& _data,
         const std::string&                  _metadata = "",
-        const std::string&                  _bucket = ""
+        const std::string&                  _bucket   = ""
     );
+
     D_NODISCARD DResult<std::string> gridfs_upload_file(
         const std::string& _filename,
         const std::string& _path,
         const std::string& _metadata = "",
-        const std::string& _bucket = ""
+        const std::string& _bucket   = ""
     );
 
     // downloading and deleting - a file's bytes, or into a file of the
@@ -1915,11 +1960,13 @@ public:
         const std::string& _id,
         const std::string& _bucket = ""
     );
+
     D_NODISCARD DResult<void> gridfs_download_file(
         const std::string& _id,
         const std::string& _path,
         const std::string& _bucket = ""
     );
+
     D_NODISCARD DResult<void> gridfs_delete(
         const std::string& _id,
         const std::string& _bucket = ""
@@ -1931,10 +1978,11 @@ public:
         const std::string& _filename,
         const std::string& _bucket = ""
     );
+
     D_NODISCARD DResult<DBufferedResultSet> gridfs_find(
-        const std::string& _filter = "",
+        const std::string& _filter  = "",
         const std::string& _options = "",
-        const std::string& _bucket = ""
+        const std::string& _bucket  = ""
     );
 
     // 6.4.1.6  Upkeep
@@ -1946,10 +1994,13 @@ public:
     D_NODISCARD DResult<re_std::int64_t> get_collection_size(
         const std::string& _collection
     ) const;
+
     D_NODISCARD DResult<re_std::int64_t> get_database_size() const;
+
     D_NODISCARD DResult<void> compact(
         const std::string& _collection
     );
+
     D_NODISCARD DResult<DMongoValidation> validate(
         const std::string& _collection,
         bool               _full = false
@@ -1969,23 +2020,31 @@ public:
     D_NODISCARD DResult<void> set_read_concern(
         const std::string& _concern
     );
+
     D_NODISCARD DResult<void> set_read_concern(
         DMongoReadConcern _level
     );
+
     D_NODISCARD DResult<std::string> get_read_concern() const;
+
     D_NODISCARD DResult<void> set_write_concern(
         const std::string& _concern
     );
+
     D_NODISCARD DResult<void> set_write_concern(
         DMongoWriteConcern _concern
     );
+
     D_NODISCARD DResult<std::string> get_write_concern() const;
+
     D_NODISCARD DResult<void> set_read_preference(
         const std::string& _preference
     );
+
     D_NODISCARD DResult<void> set_read_preference(
         DMongoReadPreference _mode
     );
+
     D_NODISCARD DResult<std::string> get_read_preference() const;
 
     // document format and time limit - how the documents returned are
@@ -1995,10 +2054,13 @@ public:
     D_NODISCARD DResult<void> set_document_format(
         DMongoDocumentFormat _format
     );
+
     DMongoDocumentFormat get_document_format() const noexcept;
+
     D_NODISCARD DResult<void> set_max_time_ms(
         re_std::int64_t _milliseconds
     );
+
     re_std::int64_t get_max_time_ms() const noexcept;
 
     // 6.4.1.8  The server, the driver and errors
@@ -2010,13 +2072,17 @@ public:
     // whether it is at a version or later, the newest wire protocol it
     // speaks, what the connection reached, and the replica set's name
     unsigned long server_version_number() const noexcept;
+
     bool server_at_least(
         unsigned _major,
         unsigned _minor,
         unsigned _patch = 0u
     ) const noexcept;
+
     int server_wire_version() const noexcept;
+
     DMongoTopology get_server_topology() const noexcept;
+
     std::string get_replica_set_name() const;
 
     // feature queries - what the server connected, its deployment and the
@@ -2030,22 +2096,33 @@ public:
     // hidden indexes (4.4); wildcard indexes (4.2). client_capabilities
     // answers for the headers, at compile time
     bool supports_transactions() const noexcept;
+
     bool supports_change_streams() const noexcept;
+
     bool supports_time_series() const noexcept;
+
     bool supports_clustered_collections() const noexcept;
+
     bool supports_stable_api() const noexcept;
+
     bool supports_snapshot_reads() const noexcept;
+
     bool supports_pre_post_images() const noexcept;
+
     bool supports_bulk_write() const noexcept;
+
     bool supports_hidden_indexes() const noexcept;
+
     bool supports_wildcard_indexes() const noexcept;
 
     // the driver - its version as the program loaded it, its number, and
     // libbson's version; "" and 0 in a build without the driver
     static
     std::string get_client_version();
+
     static
     unsigned long get_client_version_number() noexcept;
+
     static
     std::string get_bson_version();
 
@@ -2062,6 +2139,7 @@ public:
     DResult<void> set_log_level(
         int _level
     );
+
     static
     int get_log_level() noexcept;
 
@@ -2076,9 +2154,11 @@ public:
     // connection is not open. A label holding a NUL is a query failure,
     // D_DB_INVALID_ARGUMENT, and the reply fails only where memory runs out
     std::string get_error_name() const;
+
     D_NODISCARD DResult<bool> has_error_label(
         const std::string& _label
     ) const;
+
     D_NODISCARD DResult<std::optional<std::string>> get_error_reply() const;
 
     /**
@@ -2091,8 +2171,8 @@ public:
      *         where it is an integer. As every operation when the connection
      *         is not open.
      */
-    D_NODISCARD DResult<std::optional<std::string>>
-    get_last_inserted_id() const;
+    D_NODISCARD
+    DResult<std::optional<std::string>> get_last_inserted_id() const;
 
     // native_client - the driver's mongoc_client_t*, for its own calls,
     // nullptr while the connection is not open: cast it where mongoc.h is
@@ -2125,6 +2205,7 @@ public:
     // replaces; setting them replaces the generic configuration with
     // theirs, for the next connect
     DMongoConnectConfig get_mongo_config() const;
+
     void set_mongo_config(
         const DMongoConnectConfig& _config
     );
@@ -2133,26 +2214,39 @@ public:
     // its f forms, a cursor's own options; closing or replacing the handle
     // through it is the connection's to do, not the face's
     face::DMongodb& get_face() noexcept;
+
     const face::DMongodb& get_face() const noexcept;
 
     // hooks (mongodb.cpp) - DDatabaseConnection calls these, programs the
     // operations they implement, whose contracts they keep
     DResult<void> connect_impl();
+
     void disconnect_impl() noexcept;
+
     bool is_connected_impl() const noexcept;
+
     bool ping_impl() const noexcept;
+
     DResult<face::DRows> execute_query_impl(
         const std::string& _command
     );
+
     DResult<re_std::int64_t> execute_update_impl(
         const std::string& _command
     );
+
     std::string get_server_version_impl() const;
+
     DResult<re_std::int64_t> get_last_insert_id_impl() const;
+
     DResult<void> begin_transaction_impl();
+
     DResult<void> commit_impl();
+
     DResult<void> rollback_impl();
+
     bool in_transaction_impl() const noexcept;
+
     struct ::dj_mongodb* native_handle_impl() const noexcept;
 
 private:
@@ -2216,6 +2310,7 @@ private:
     std::unique_ptr<DMongoCursor> m_cursor(
         face::DMongodbCursor&& _opened
     );
+
     std::unique_ptr<DMongoChangeStream> m_stream(
         face::DMongodbChangeStream&& _opened
     );
@@ -2248,63 +2343,63 @@ private:
 // mongo_insert_one_t
 //   detector: insert_one(collection, document).
 template<typename T>
-using mongo_insert_one_t = decltype(std::declval<T&>().insert_one(
-                               std::declval<const std::string&>(),
-                               std::declval<const std::string&>()));
+using mongo_insert_one_t =
+    decltype(std::declval<T&>().insert_one(std::declval<const std::string&>(),
+                                           std::declval<const std::string&>()));
 
 // mongo_find_one_t
 //   detector: find_one(collection, filter).
 template<typename T>
-using mongo_find_one_t = decltype(std::declval<T&>().find_one(
-                             std::declval<const std::string&>(),
-                             std::declval<const std::string&>()));
+using mongo_find_one_t =
+    decltype(std::declval<T&>().find_one(std::declval<const std::string&>(),
+                                         std::declval<const std::string&>()));
 
 // mongo_update_one_t
 //   detector: update_one(collection, filter, update).
 template<typename T>
-using mongo_update_one_t = decltype(std::declval<T&>().update_one(
-                               std::declval<const std::string&>(),
-                               std::declval<const std::string&>(),
-                               std::declval<const std::string&>()));
+using mongo_update_one_t =
+    decltype(std::declval<T&>().update_one(std::declval<const std::string&>(),
+                                           std::declval<const std::string&>(),
+                                           std::declval<const std::string&>()));
 
 // mongo_delete_one_t
 //   detector: delete_one(collection, filter).
 template<typename T>
-using mongo_delete_one_t = decltype(std::declval<T&>().delete_one(
-                               std::declval<const std::string&>(),
-                               std::declval<const std::string&>()));
+using mongo_delete_one_t =
+    decltype(std::declval<T&>().delete_one(std::declval<const std::string&>(),
+                                           std::declval<const std::string&>()));
 
 // mongo_replace_one_t
 //   detector: replace_one(collection, filter, replacement).
 template<typename T>
 using mongo_replace_one_t = decltype(std::declval<T&>().replace_one(
-                                std::declval<const std::string&>(),
-                                std::declval<const std::string&>(),
-                                std::declval<const std::string&>()));
+                                         std::declval<const std::string&>(),
+                                         std::declval<const std::string&>(),
+                                         std::declval<const std::string&>()));
 
 // 7.2    Finding and aggregating
 //------------------------------------------------------------------------------
 // mongo_find_t
 //   detector: find(collection, filter).
 template<typename T>
-using mongo_find_t = decltype(std::declval<T&>().find(
-                         std::declval<const std::string&>(),
-                         std::declval<const std::string&>()));
+using mongo_find_t =
+    decltype(std::declval<T&>().find(std::declval<const std::string&>(),
+                                     std::declval<const std::string&>()));
 
 // mongo_count_documents_t
 //   detector: count_documents(collection, filter), const.
 template<typename T>
 using mongo_count_documents_t =
     decltype(std::declval<const T&>().count_documents(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+                 std::declval<const std::string&>(),
+                 std::declval<const std::string&>()));
 
 // mongo_aggregate_t
 //   detector: aggregate(collection, pipeline).
 template<typename T>
-using mongo_aggregate_t = decltype(std::declval<T&>().aggregate(
-                              std::declval<const std::string&>(),
-                              std::declval<const std::string&>()));
+using mongo_aggregate_t =
+    decltype(std::declval<T&>().aggregate(std::declval<const std::string&>(),
+                                          std::declval<const std::string&>()));
 
 // 7.3    Collections
 //------------------------------------------------------------------------------
@@ -2312,19 +2407,19 @@ using mongo_aggregate_t = decltype(std::declval<T&>().aggregate(
 //   detector: create_collection(name).
 template<typename T>
 using mongo_create_collection_t = decltype(std::declval<T&>().create_collection(
-                                      std::declval<const std::string&>()));
+    std::declval<const std::string&>()));
 
 // mongo_drop_collection_t
 //   detector: drop_collection(name).
 template<typename T>
 using mongo_drop_collection_t = decltype(std::declval<T&>().drop_collection(
-                                    std::declval<const std::string&>()));
+    std::declval<const std::string&>()));
 
 // mongo_has_collection_t
 //   detector: has_collection(name), const.
 template<typename T>
 using mongo_has_collection_t = decltype(std::declval<const T&>().has_collection(
-                                   std::declval<const std::string&>()));
+    std::declval<const std::string&>()));
 
 // mongo_list_collections_t
 //   detector: list_collections(), const.
@@ -2338,7 +2433,7 @@ using mongo_list_collections_t =
 //   detector: watch_collection(collection).
 template<typename T>
 using mongo_watch_collection_t = decltype(std::declval<T&>().watch_collection(
-                                     std::declval<const std::string&>()));
+    std::declval<const std::string&>()));
 
 // mongo_watch_database_t
 //   detector: watch_database().
@@ -2349,32 +2444,31 @@ using mongo_watch_database_t = decltype(std::declval<T&>().watch_database());
 //   detector: find_cursor(collection).
 template<typename T>
 using mongo_find_cursor_t = decltype(std::declval<T&>().find_cursor(
-                                std::declval<const std::string&>()));
+                                         std::declval<const std::string&>()));
 
 // 7.5    Many writes at once
 //------------------------------------------------------------------------------
 // mongo_bulk_write_t
 //   detector: bulk_write(collection, operations).
 template<typename T>
-using mongo_bulk_write_t = decltype(std::declval<T&>().bulk_write(
-                               std::declval<const std::string&>(),
-                               std::declval<const std::string&>()));
+using mongo_bulk_write_t =
+    decltype(std::declval<T&>().bulk_write(std::declval<const std::string&>(),
+                                           std::declval<const std::string&>()));
 
 // 7.6    GridFS
 //------------------------------------------------------------------------------
 // mongo_gridfs_upload_t
 //   detector: gridfs_upload(filename, bytes).
 template<typename T>
-using mongo_gridfs_upload_t =
-    decltype(std::declval<T&>().gridfs_upload(
-        std::declval<const std::string&>(),
-        std::declval<const std::vector<re_std::uint8_t>&>()));
+using mongo_gridfs_upload_t = decltype(std::declval<T&>().gridfs_upload(
+    std::declval<const std::string&>(),
+    std::declval<const std::vector<re_std::uint8_t>&>()));
 
 // mongo_gridfs_download_t
 //   detector: gridfs_download(id).
 template<typename T>
 using mongo_gridfs_download_t = decltype(std::declval<T&>().gridfs_download(
-                                    std::declval<const std::string&>()));
+    std::declval<const std::string&>()));
 
 // 7.7    Indexes
 //------------------------------------------------------------------------------
@@ -2382,15 +2476,15 @@ using mongo_gridfs_download_t = decltype(std::declval<T&>().gridfs_download(
 //   detector: create_index(collection, name, keys).
 template<typename T>
 using mongo_create_index_t = decltype(std::declval<T&>().create_index(
-                                 std::declval<const std::string&>(),
-                                 std::declval<const std::string&>(),
-                                 std::declval<const std::string&>()));
+                                          std::declval<const std::string&>(),
+                                          std::declval<const std::string&>(),
+                                          std::declval<const std::string&>()));
 
 // mongo_list_indexes_t
 //   detector: list_indexes(collection), const.
 template<typename T>
 using mongo_list_indexes_t = decltype(std::declval<const T&>().list_indexes(
-                                 std::declval<const std::string&>()));
+                                          std::declval<const std::string&>()));
 
 // 7.8    Transactions
 //------------------------------------------------------------------------------
@@ -2416,13 +2510,13 @@ using mongo_rollback_t = decltype(std::declval<T&>().rollback());
 //   detector: set_read_concern(concern).
 template<typename T>
 using mongo_set_read_concern_t = decltype(std::declval<T&>().set_read_concern(
-                                     std::declval<const std::string&>()));
+    std::declval<const std::string&>()));
 
 // mongo_set_write_concern_t
 //   detector: set_write_concern(concern).
 template<typename T>
 using mongo_set_write_concern_t = decltype(std::declval<T&>().set_write_concern(
-                                      std::declval<const std::string&>()));
+    std::declval<const std::string&>()));
 
 
 //==============================================================================
@@ -2551,56 +2645,64 @@ struct is_mongo_connection
 // 9.1    Individual capabilities
 //------------------------------------------------------------------------------
 // mongo_can_insert, ... - whether T has the member each detector names
-template<typename T, typename = void>
+template<typename T,
+         typename = void>
 constexpr bool mongo_can_insert = false;
 
 template<typename T>
 constexpr bool mongo_can_insert<T,
                           std::void_t<mongo_insert_one_t<T>>> = true;
 
-template<typename T, typename = void>
+template<typename T,
+         typename = void>
 constexpr bool mongo_can_find = false;
 
 template<typename T>
 constexpr bool mongo_can_find<T,
                           std::void_t<mongo_find_t<T>>> = true;
 
-template<typename T, typename = void>
+template<typename T,
+         typename = void>
 constexpr bool mongo_can_aggregate = false;
 
 template<typename T>
 constexpr bool mongo_can_aggregate<T,
                           std::void_t<mongo_aggregate_t<T>>> = true;
 
-template<typename T, typename = void>
+template<typename T,
+         typename = void>
 constexpr bool mongo_can_watch = false;
 
 template<typename T>
 constexpr bool mongo_can_watch<T,
                           std::void_t<mongo_watch_collection_t<T>>> = true;
 
-template<typename T, typename = void>
+template<typename T,
+         typename = void>
 constexpr bool mongo_can_bulk_write = false;
 
 template<typename T>
 constexpr bool mongo_can_bulk_write<T,
                           std::void_t<mongo_bulk_write_t<T>>> = true;
 
-template<typename T, typename = void>
+template<typename T,
+         typename = void>
 constexpr bool mongo_can_gridfs = false;
 
 template<typename T>
 constexpr bool mongo_can_gridfs<T,
                           std::void_t<mongo_gridfs_upload_t<T>>> = true;
 
-template<typename T, typename = void>
+template<typename T,
+         typename = void>
 constexpr bool mongo_can_transact = false;
 
 template<typename T>
 constexpr bool mongo_can_transact<T,
                           std::void_t<mongo_begin_transaction_t<T>>> = true;
 
-template<typename T, typename = void>
+template<typename T,
+         typename = void>
 constexpr bool mongo_can_create_collection = false;
 
 template<typename T>
@@ -2610,7 +2712,8 @@ constexpr bool mongo_can_create_collection<T,
 // 9.2    Compound capabilities
 //------------------------------------------------------------------------------
 // mongo_does_document_crud, ... - whether T has every member of a group
-template<typename T, typename = void>
+template<typename T,
+         typename = void>
 constexpr bool mongo_does_document_crud = false;
 
 template<typename T>
@@ -2620,7 +2723,8 @@ constexpr bool mongo_does_document_crud<T,
                                       mongo_update_one_t<T>,
                                       mongo_delete_one_t<T>>> = true;
 
-template<typename T, typename = void>
+template<typename T,
+         typename = void>
 constexpr bool mongo_does_change_streams = false;
 
 template<typename T>
@@ -2628,7 +2732,8 @@ constexpr bool mongo_does_change_streams<T,
                           std::void_t<mongo_watch_collection_t<T>,
                                       mongo_watch_database_t<T>>> = true;
 
-template<typename T, typename = void>
+template<typename T,
+         typename = void>
 constexpr bool mongo_does_transactions = false;
 
 template<typename T>

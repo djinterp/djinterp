@@ -62,7 +62,7 @@
 * path:      /inc/djinterp/modules/db/cpp/db2/db2_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.28
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -139,40 +139,43 @@ NS_DB2
 
         // DDb2Table(connection, name)
         //   constructor: binds to a Db2 connection and table name.
-        explicit DDb2Table(
-                DDb2Connection& _conn,
-                std::string     _table_name,
-                DTableKind      _kind = DTableKind::base_table
-            )
-                : base_type(_conn,
-                            std::move(_table_name),
-                            _kind)
+        explicit
+        DDb2Table(
+            DDb2Connection& _conn,
+            std::string     _table_name,
+            DTableKind      _kind = DTableKind::base_table
+        )
+            : base_type(_conn,
+                        std::move(_table_name),
+                        _kind)
         {}
 
         // DDb2Table(connection, schema)
         //   constructor: binds with an explicit schema.
-        explicit DDb2Table(
-                DDb2Connection& _conn,
-                DTableSchema    _schema,
-                DTableKind      _kind = DTableKind::base_table
-            )
-                : base_type(_conn,
-                            std::move(_schema),
-                            _kind)
+        explicit
+        DDb2Table(
+            DDb2Connection& _conn,
+            DTableSchema    _schema,
+            DTableKind      _kind = DTableKind::base_table
+        )
+            : base_type(_conn,
+                        std::move(_schema),
+                        _kind)
         {}
 
         // DDb2Table(connection, schema, kind, sync)
         //   constructor: binds with schema and sync policy.
-        explicit DDb2Table(
-                DDb2Connection&    _conn,
-                DTableSchema       _schema,
-                DTableKind         _kind,
-                const DSyncConfig& _sync
-            )
-                : base_type(_conn,
-                            std::move(_schema),
-                            _kind,
-                            _sync)
+        explicit
+        DDb2Table(
+            DDb2Connection&    _conn,
+            DTableSchema       _schema,
+            DTableKind         _kind,
+            const DSyncConfig& _sync
+        )
+            : base_type(_conn,
+                        std::move(_schema),
+                        _kind,
+                        _sync)
         {}
 
         // ~DDb2Table()
@@ -181,12 +184,22 @@ NS_DB2
         ~DDb2Table() = default;
 
         // disable copying
-        DDb2Table(const DDb2Table&)            = delete;
-        DDb2Table& operator=(const DDb2Table&) = delete;
+        DDb2Table(
+            const DDb2Table& _other
+        ) = delete;
+
+        DDb2Table& operator=(
+            const DDb2Table& _other
+        ) = delete;
 
         // enable moving
-        DDb2Table(DDb2Table&&) noexcept            = default;
-        DDb2Table& operator=(DDb2Table&&) noexcept = default;
+        DDb2Table(
+            DDb2Table&& _other
+        ) noexcept = default;
+
+        DDb2Table& operator=(
+            DDb2Table&& _other
+        ) noexcept = default;
 
         // =================================================================
         //  schema qualification
@@ -195,7 +208,9 @@ NS_DB2
         // set_schema_name
         //   function: sets the Db2 schema to which the table belongs.
         // Produces "SCHEMA"."TABLE" qualification in generated SQL.
-        void set_schema_name(std::string _schema_name)
+        void set_schema_name(
+            std::string _schema_name
+        )
         {
             m_schema_name = std::move(_schema_name);
 
@@ -227,8 +242,8 @@ NS_DB2
                 return table;
             }
 
-            DResult<std::string> schema =
-                quote_identifier(m_schema_name, DDatabaseType::db2);
+            DResult<std::string> schema = quote_identifier(m_schema_name,
+                                                           DDatabaseType::db2);
 
             if (!schema)
             {
@@ -259,7 +274,9 @@ NS_DB2
         // and restore clustering. Routed through SYSPROC.ADMIN_CMD.
         D_NODISCARD DResult<void> reorg_table()
         {
-            return m_admin_cmd("reorg_table", "REORG TABLE ", "");
+            return m_admin_cmd("reorg_table",
+                               "REORG TABLE ",
+                               "");
         }
 
         // reorg_indexes
@@ -301,7 +318,8 @@ NS_DB2
         // the MERGE INTO <qualified table> header. Returns the number of
         // affected rows, or the failure.
         D_NODISCARD DResult<re_std::int64_t> merge_upsert(
-            const std::string& _using_on_when)
+            const std::string& _using_on_when
+        )
         {
             DResult<std::string> name = m_connected_table_name("merge_upsert");
 
@@ -329,7 +347,8 @@ NS_DB2
         // connection or the base refresh path with a custom WHERE as
         // needed.
         D_NODISCARD DResult<std::string> build_system_time_as_of(
-            const std::string& _timestamp) const
+            const std::string& _timestamp
+        ) const
         {
             DResult<std::string> name    = qualified_table_name();
             DResult<std::string> literal =
@@ -385,7 +404,8 @@ NS_DB2
         // m_connected_table_name
         //   helper: validate_connected, then qualified_table_name().
         DResult<std::string> m_connected_table_name(
-            const char* _caller) const
+            const char* _caller
+        ) const
         {
             DResult<void> ready = this->validate_connected(_caller);
 
@@ -404,7 +424,8 @@ NS_DB2
         DResult<void> m_admin_cmd(
             const char*        _caller,
             const std::string& _before,
-            const std::string& _after)
+            const std::string& _after
+        )
         {
             DResult<std::string> name = m_connected_table_name(_caller);
 
@@ -414,15 +435,17 @@ NS_DB2
             }
 
             return this->m_connection->execute(
-                "CALL SYSPROC.ADMIN_CMD('" +
-                escape_admin_arg(_before + *name + _after) + "')");
+                       "CALL SYSPROC.ADMIN_CMD('" +
+                       escape_admin_arg(_before + *name + _after) + "')");
         }
 
         // escape_admin_arg
         //   helper: escapes a command string for embedding inside the
         // single-quoted SYSPROC.ADMIN_CMD argument by doubling embedded
         // single quotes.
-        static std::string escape_admin_arg(const std::string& _cmd)
+        static std::string escape_admin_arg(
+            const std::string& _cmd
+        )
         {
             std::string out;
             out.reserve(_cmd.size());

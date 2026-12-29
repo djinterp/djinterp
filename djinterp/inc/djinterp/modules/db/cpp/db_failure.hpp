@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/modules/db/cpp/db_failure.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.14
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -178,7 +178,7 @@ NS_INTERNAL
     )
     {
         return re_std::unexpected<DFailure>(
-            DFailure{ _kind, _code, std::move(_message) });
+                   DFailure{ _kind, _code, std::move(_message) });
     }
 
     inline re_std::unexpected<DFailure>
@@ -221,8 +221,8 @@ NS_INTERNAL
     // D_ENV_CPP98_HAS_EXCEPTION, so that no header throws.
     D_NORETURN void
     broken_precondition(
-        DPrecondition       _kind,
-        const std::string&  _what
+        DPrecondition      _kind,
+        const std::string& _what
     );
 
 NS_END  // internal

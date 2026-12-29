@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/db/cpp/neo4j/neo4j_face_tests_levels.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./neo4j_face_tests.hpp"  // corresponding header
 // std
@@ -249,13 +249,12 @@ d_tests_neo4j_level_braces(void)
                                    { "gone", nullptr },
                                    { "yes", true },
                                    { "half", 0.5 } }) == 0);
-    D_TEST_EXPECT(
-        db.query_rows_params(
-            rows,
-            "B",
-            { { "list", face::DNeo4jValueArg::list_of({ 1, "two", nullptr }) },
-              { "map",
-                face::DNeo4jValueArg::map_of({ { "city", "Rome" } }) } }) == 0);
+    D_TEST_EXPECT(db.query_rows_params(
+        rows,
+        "B",
+        { { "list", face::DNeo4jValueArg::list_of({ 1, "two", nullptr }) },
+          { "map",
+            face::DNeo4jValueArg::map_of({ { "city", "Rome" } }) } }) == 0);
     D_TEST_EXPECT(db.query_cursor(cursor,
                                   "C",
                                   { { "x", 1 } }) == 0);
@@ -495,18 +494,17 @@ d_tests_neo4j_level_span(void)
     d_tests_neo4j_say(&server,
                       D_TESTS_NEO4J_FACE_ONE("1"));
     D_TEST_EXPECT(db.set_bookmarks(std::span<const char* const>(marks)) == 0);
-    D_TEST_EXPECT(db.exec_params(
-                      u8"RETURN $a",
-                      std::span<const face::DNeo4jParameter>(grown)) == 0);
+    D_TEST_EXPECT(
+        db.exec_params(u8"RETURN $a",
+                       std::span<const face::DNeo4jParameter>(grown)) == 0);
     D_TEST_EXPECT(d_tests_neo4j_hears(&server,
                                       "RUN 'RETURN $a' {a: 1, b: 'x'} "
                                       "{bookmarks: ['b1']}\nPULL {n: 1000}"));
 
     const face::DNeo4jValueArg vector(
         face::DNeo4jValueArg::vector_of(std::span<const float>(numbers)));
-    const face::DNeo4jValueArg list(
-        face::DNeo4jValueArg::list_of(
-            std::span<const face::DNeo4jValueArg>(items)));
+    const face::DNeo4jValueArg list(face::DNeo4jValueArg::list_of(
+        std::span<const face::DNeo4jValueArg>(items)));
 
     D_TEST_EXPECT( (vector.type == D_NEO4J_TYPE_VECTOR) &&
                    (vector.size == 2u) );

@@ -24,7 +24,7 @@
 * path:      /src/djinterp/modules/db/c/mongodb/mongodb_cursor.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // D_INTERNAL_MONGODB_SOURCE
 //   macro: this file is one of the MongoDB layer's own sources, for which
@@ -61,14 +61,16 @@
  * @return 0, or D_MONGODB_LAYER_NO_MEMORY.
  */
 static
-int d_internal_mongodb_wrap_cursor(
+int
+d_internal_mongodb_wrap_cursor(
     struct dj_mongodb*         _db,
     mongoc_cursor_t*           _native,
     struct dj_mongodb_cursor** _cursor
 )
 {
     struct dj_mongodb_cursor* const cursor =
-        (struct dj_mongodb_cursor*)calloc(1u, sizeof(*cursor));
+        (struct dj_mongodb_cursor*)calloc(1u,
+                                          sizeof(*cursor));
 
     // the layer's cursor
     if (!cursor)
@@ -117,7 +119,8 @@ int d_internal_mongodb_wrap_cursor(
  * @param[in,out] _cursor  the cursor, linked.
  */
 static
-void d_internal_mongodb_unlink_cursor(
+void
+d_internal_mongodb_unlink_cursor(
     struct dj_mongodb_cursor* _cursor
 )
 {
@@ -152,7 +155,8 @@ void d_internal_mongodb_unlink_cursor(
  * @return 0, or D_DB_INVALID_ARGUMENT.
  */
 static
-int d_internal_mongodb_check_open(
+int
+d_internal_mongodb_check_open(
     struct dj_mongodb* _db,
     const void*        _out,
     const char*        _what
@@ -178,7 +182,8 @@ int d_internal_mongodb_check_open(
  * @return `true`, or `false` when memory ran out.
  */
 static
-bool d_internal_mongodb_no_rows(
+bool
+d_internal_mongodb_no_rows(
     struct dj_db_rows* _rows
 )
 {
@@ -189,8 +194,10 @@ bool d_internal_mongodb_no_rows(
                                           0u };
 
     // the column, and no row
-    if ( (!d_internal_mongodb_rows_column(&builder, false)) ||
-         (!d_internal_db_rows_finish(&builder, _rows)) )
+    if ( (!d_internal_mongodb_rows_column(&builder,
+                                          false)) ||
+         (!d_internal_db_rows_finish(&builder,
+                                     _rows)) )
     {
         d_internal_db_rows_release(&builder);
 
@@ -211,7 +218,8 @@ bool d_internal_mongodb_no_rows(
 d_mongodb_find_cursor
   d_mongodb_find's query, kept open.
 */
-int d_mongodb_find_cursor(
+int
+d_mongodb_find_cursor(
     struct dj_mongodb*         _db,
     const char*                _database,
     const char*                _collection,
@@ -239,7 +247,9 @@ int d_mongodb_find_cursor(
     }
 
     return (result == 0)
-               ? d_internal_mongodb_wrap_cursor(_db, native, _cursor)
+               ? d_internal_mongodb_wrap_cursor(_db,
+                                                native,
+                                                _cursor)
                : result;
 }
 
@@ -247,7 +257,8 @@ int d_mongodb_find_cursor(
 d_mongodb_aggregate_cursor
   d_mongodb_aggregate's pipeline, kept open.
 */
-int d_mongodb_aggregate_cursor(
+int
+d_mongodb_aggregate_cursor(
     struct dj_mongodb*         _db,
     const char*                _database,
     const char*                _collection,
@@ -274,7 +285,9 @@ int d_mongodb_aggregate_cursor(
     }
 
     return (result == 0)
-               ? d_internal_mongodb_wrap_cursor(_db, native, _cursor)
+               ? d_internal_mongodb_wrap_cursor(_db,
+                                                native,
+                                                _cursor)
                : result;
 }
 
@@ -283,14 +296,17 @@ d_mongodb_command_cursor
   A command's reply that holds no cursor is refused, its reply recorded as
 the failure's, so that it can still be read.
 */
-int d_mongodb_command_cursor(
+int
+d_mongodb_command_cursor(
     struct dj_mongodb*         _db,
     const char*                _database,
     const char*                _command,
     struct dj_mongodb_cursor** _cursor
 )
 {
-    int result = d_internal_mongodb_check_open(_db, _cursor, "cursor");
+    int result = d_internal_mongodb_check_open(_db,
+                                               _cursor,
+                                               "cursor");
 
     // a handle, and somewhere for the cursor
     if (result != 0)
@@ -298,7 +314,8 @@ int d_mongodb_command_cursor(
         return result;
     }
 
-    const char* const name   = d_internal_mongodb_database(_db, _database);
+    const char* const name   = d_internal_mongodb_database(_db,
+                                                           _database);
     mongoc_cursor_t*  native = NULL;
     bson_t            command;
     bson_t            reply;
@@ -332,7 +349,9 @@ int d_mongodb_command_cursor(
     bson_destroy(&command);
 
     return (result == 0)
-               ? d_internal_mongodb_wrap_cursor(_db, native, _cursor)
+               ? d_internal_mongodb_wrap_cursor(_db,
+                                                native,
+                                                _cursor)
                : result;
 }
 
@@ -343,7 +362,8 @@ d_mongodb_cursor_fetch
   A failure ends the cursor; one opened in a transaction ends the
 transaction too, where it is still the open one.
 */
-int d_mongodb_cursor_fetch(
+int
+d_mongodb_cursor_fetch(
     struct dj_mongodb_cursor* _cursor,
     size_t                    _max,
     struct dj_db_rows*        _rows
@@ -405,7 +425,8 @@ int d_mongodb_cursor_fetch(
 d_mongodb_cursor_is_done
   As the last read left it.
 */
-bool d_mongodb_cursor_is_done(
+bool
+d_mongodb_cursor_is_done(
     const struct dj_mongodb_cursor* _cursor
 )
 {
@@ -420,7 +441,8 @@ d_mongodb_cursor_close
   The driver kills the server's cursor if it is still open; one its
 transaction ended has none left, and is unlinked already.
 */
-int d_mongodb_cursor_close(
+int
+d_mongodb_cursor_close(
     struct dj_mongodb_cursor* _cursor
 )
 {
@@ -463,7 +485,8 @@ int d_mongodb_cursor_close(
  * @return the stream, which reports a failure only when asked.
  */
 static
-mongoc_change_stream_t* d_internal_mongodb_open_stream(
+mongoc_change_stream_t*
+d_internal_mongodb_open_stream(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,
@@ -477,22 +500,31 @@ mongoc_change_stream_t* d_internal_mongodb_open_stream(
     if (_collection)
     {
         mongoc_collection_t* const collection =
-            mongoc_client_get_collection(_db->client, _database, _collection);
+            mongoc_client_get_collection(_db->client,
+                                         _database,
+                                         _collection);
 
-        native = mongoc_collection_watch(collection, _pipeline, _opts);
+        native = mongoc_collection_watch(collection,
+                                         _pipeline,
+                                         _opts);
         mongoc_collection_destroy(collection);
     }
     else if (_database)
     {
         mongoc_database_t* const database =
-            mongoc_client_get_database(_db->client, _database);
+            mongoc_client_get_database(_db->client,
+                                       _database);
 
-        native = mongoc_database_watch(database, _pipeline, _opts);
+        native = mongoc_database_watch(database,
+                                       _pipeline,
+                                       _opts);
         mongoc_database_destroy(database);
     }
     else
     {
-        native = mongoc_client_watch(_db->client, _pipeline, _opts);
+        native = mongoc_client_watch(_db->client,
+                                     _pipeline,
+                                     _opts);
     }
 
     return native;
@@ -508,14 +540,16 @@ mongoc_change_stream_t* d_internal_mongodb_open_stream(
  * @return 0, or D_MONGODB_LAYER_NO_MEMORY.
  */
 static
-int d_internal_mongodb_wrap_stream(
+int
+d_internal_mongodb_wrap_stream(
     struct dj_mongodb*                _db,
     mongoc_change_stream_t*           _native,
     struct dj_mongodb_change_stream** _stream
 )
 {
     struct dj_mongodb_change_stream* const stream =
-        (struct dj_mongodb_change_stream*)calloc(1u, sizeof(*stream));
+        (struct dj_mongodb_change_stream*)calloc(1u,
+                                                 sizeof(*stream));
 
     // the layer's stream around the driver's
     if (!stream)
@@ -552,7 +586,8 @@ int d_internal_mongodb_wrap_stream(
  * server refuses what does not belong.
  */
 static
-int d_internal_mongodb_watch(
+int
+d_internal_mongodb_watch(
     struct dj_mongodb*                _db,
     const char*                       _database,
     const char*                       _collection,
@@ -590,15 +625,21 @@ int d_internal_mongodb_watch(
 
     // a stream that could not be opened says so only when asked
     if ( (native) &&
-         (mongoc_change_stream_error_document(native, &error, &reply)) )
+         (mongoc_change_stream_error_document(native,
+                                              &error,
+                                              &reply)) )
     {
-        result = d_internal_mongodb_fail_outside(_db, &error, reply);
+        result = d_internal_mongodb_fail_outside(_db,
+                                                 &error,
+                                                 reply);
         mongoc_change_stream_destroy(native);
 
         return result;
     }
 
-    return (native) ? d_internal_mongodb_wrap_stream(_db, native, _stream)
+    return (native) ? d_internal_mongodb_wrap_stream(_db,
+                                                     native,
+                                                     _stream)
                     : result;
 }
 
@@ -611,12 +652,15 @@ int d_internal_mongodb_watch(
  * @return 0, D_DB_UNSUPPORTED, or D_DB_INVALID_ARGUMENT.
  */
 static
-int d_internal_mongodb_check_watch(
+int
+d_internal_mongodb_check_watch(
     struct dj_mongodb*                _db,
     struct dj_mongodb_change_stream** _stream
 )
 {
-    const int result = d_internal_mongodb_check_open(_db, _stream, "stream");
+    const int result = d_internal_mongodb_check_open(_db,
+                                                     _stream,
+                                                     "stream");
 
     // a handle, and somewhere for the stream
     if (result != 0)
@@ -626,7 +670,8 @@ int d_internal_mongodb_check_watch(
 
     *_stream = NULL;
 
-    return (d_mongodb_supports(_db, D_MONGODB_FEATURE_CHANGE_STREAMS))
+    return (d_mongodb_supports(_db,
+                               D_MONGODB_FEATURE_CHANGE_STREAMS))
                ? 0
                : d_internal_mongodb_answer(_db,
                                            D_DB_UNSUPPORTED,
@@ -638,7 +683,8 @@ int d_internal_mongodb_check_watch(
 d_mongodb_watch_collection
   One collection's changes.
 */
-int d_mongodb_watch_collection(
+int
+d_mongodb_watch_collection(
     struct dj_mongodb*                _db,
     const char*                       _database,
     const char*                       _collection,
@@ -647,7 +693,8 @@ int d_mongodb_watch_collection(
     struct dj_mongodb_change_stream** _stream
 )
 {
-    int result = d_internal_mongodb_check_watch(_db, _stream);
+    int result = d_internal_mongodb_check_watch(_db,
+                                                _stream);
 
     // the database, and the collection named
     if (result != 0)
@@ -656,7 +703,9 @@ int d_mongodb_watch_collection(
     }
 
     mongoc_collection_t* const collection =
-        d_internal_mongodb_collection(_db, _database, _collection);
+        d_internal_mongodb_collection(_db,
+                                      _database,
+                                      _collection);
 
     if (!collection)
     {
@@ -664,13 +713,13 @@ int d_mongodb_watch_collection(
     }
 
     mongoc_collection_destroy(collection);
-    result =
-        d_internal_mongodb_watch(_db,
-                                 d_internal_mongodb_database(_db, _database),
-                                 _collection,
-                                 _pipeline,
-                                 _options,
-                                 _stream);
+    result = d_internal_mongodb_watch(_db,
+                                      d_internal_mongodb_database(_db,
+                                                                  _database),
+                                      _collection,
+                                      _pipeline,
+                                      _options,
+                                      _stream);
 
     return result;
 }
@@ -679,7 +728,8 @@ int d_mongodb_watch_collection(
 d_mongodb_watch_database
   Every collection's changes in one database.
 */
-int d_mongodb_watch_database(
+int
+d_mongodb_watch_database(
     struct dj_mongodb*                _db,
     const char*                       _database,
     const char*                       _pipeline,
@@ -687,7 +737,8 @@ int d_mongodb_watch_database(
     struct dj_mongodb_change_stream** _stream
 )
 {
-    const int result = d_internal_mongodb_check_watch(_db, _stream);
+    const int result = d_internal_mongodb_check_watch(_db,
+                                                      _stream);
 
     // a database, named or current
     if (result != 0)
@@ -695,7 +746,8 @@ int d_mongodb_watch_database(
         return result;
     }
 
-    const char* const name = d_internal_mongodb_database(_db, _database);
+    const char* const name = d_internal_mongodb_database(_db,
+                                                         _database);
 
     return (name) ? d_internal_mongodb_watch(_db,
                                              name,
@@ -710,14 +762,16 @@ int d_mongodb_watch_database(
 d_mongodb_watch_deployment
   Every database's changes.
 */
-int d_mongodb_watch_deployment(
+int
+d_mongodb_watch_deployment(
     struct dj_mongodb*                _db,
     const char*                       _pipeline,
     const char*                       _options,
     struct dj_mongodb_change_stream** _stream
 )
 {
-    const int result = d_internal_mongodb_check_watch(_db, _stream);
+    const int result = d_internal_mongodb_check_watch(_db,
+                                                      _stream);
 
     return (result == 0) ? d_internal_mongodb_watch(_db,
                                                     NULL,
@@ -736,7 +790,8 @@ d_mongodb_change_stream_fetch
 for a failure; the error document tells them apart. A failure the driver
 could resume from it has resumed from already.
 */
-int d_mongodb_change_stream_fetch(
+int
+d_mongodb_change_stream_fetch(
     struct dj_mongodb_change_stream* _stream,
     size_t                           _max,
     struct dj_db_rows*               _rows
@@ -769,9 +824,12 @@ int d_mongodb_change_stream_fetch(
     // the events, until the page is full or a wait goes by
     while ( (ok)            &&
             (count < _max)  &&
-            (mongoc_change_stream_next(_stream->stream, &event)) )
+            (mongoc_change_stream_next(_stream->stream,
+                                       &event)) )
     {
-        ok = d_internal_mongodb_rows_document(&builder, event, db->format);
+        ok = d_internal_mongodb_rows_document(&builder,
+                                              event,
+                                              db->format);
         ++count;
     }
 
@@ -786,12 +844,15 @@ int d_mongodb_change_stream_fetch(
     {
         d_internal_db_rows_release(&builder);
 
-        return d_internal_mongodb_fail_outside(db, &error, reply);
+        return d_internal_mongodb_fail_outside(db,
+                                               &error,
+                                               reply);
     }
 
     // the events, packed
     if ( (!ok) ||
-         (!d_internal_db_rows_finish(&builder, _rows)) )
+         (!d_internal_db_rows_finish(&builder,
+                                     _rows)) )
     {
         d_internal_db_rows_release(&builder);
 
@@ -808,7 +869,8 @@ d_mongodb_change_stream_resume_token
   The driver's own: the last event's _id, or the batch's
 postBatchResumeToken once its events are read.
 */
-int d_mongodb_change_stream_resume_token(
+int
+d_mongodb_change_stream_resume_token(
     const struct dj_mongodb_change_stream* _stream,
     char**                                 _token
 )
@@ -849,7 +911,8 @@ int d_mongodb_change_stream_resume_token(
 d_mongodb_change_stream_close
   The driver kills the server's cursor.
 */
-int d_mongodb_change_stream_close(
+int
+d_mongodb_change_stream_close(
     struct dj_mongodb_change_stream* _stream
 )
 {
@@ -878,7 +941,8 @@ int d_mongodb_change_stream_close(
 d_mongodb_find_cursor
   Without the driver, D_DB_UNSUPPORTED and no cursor.
 */
-int d_mongodb_find_cursor(
+int
+d_mongodb_find_cursor(
     struct dj_mongodb*         _db,
     const char*                _database,
     const char*                _collection,
@@ -906,7 +970,8 @@ int d_mongodb_find_cursor(
 d_mongodb_aggregate_cursor
   Without the driver, D_DB_UNSUPPORTED and no cursor.
 */
-int d_mongodb_aggregate_cursor(
+int
+d_mongodb_aggregate_cursor(
     struct dj_mongodb*         _db,
     const char*                _database,
     const char*                _collection,
@@ -934,7 +999,8 @@ int d_mongodb_aggregate_cursor(
 d_mongodb_command_cursor
   Without the driver, D_DB_UNSUPPORTED and no cursor.
 */
-int d_mongodb_command_cursor(
+int
+d_mongodb_command_cursor(
     struct dj_mongodb*         _db,
     const char*                _database,
     const char*                _command,
@@ -958,7 +1024,8 @@ int d_mongodb_command_cursor(
 d_mongodb_cursor_fetch
   Without the driver no cursor exists: D_DB_UNSUPPORTED.
 */
-int d_mongodb_cursor_fetch(
+int
+d_mongodb_cursor_fetch(
     struct dj_mongodb_cursor* _cursor,
     size_t                    _max,
     struct dj_db_rows*        _rows
@@ -975,7 +1042,8 @@ int d_mongodb_cursor_fetch(
 d_mongodb_cursor_is_done
   Without the driver, true.
 */
-bool d_mongodb_cursor_is_done(
+bool
+d_mongodb_cursor_is_done(
     const struct dj_mongodb_cursor* _cursor
 )
 {
@@ -988,7 +1056,8 @@ bool d_mongodb_cursor_is_done(
 d_mongodb_cursor_close
   Without the driver no cursor exists: 0.
 */
-int d_mongodb_cursor_close(
+int
+d_mongodb_cursor_close(
     struct dj_mongodb_cursor* _cursor
 )
 {
@@ -1001,7 +1070,8 @@ int d_mongodb_cursor_close(
 d_mongodb_watch_collection
   Without the driver, D_DB_UNSUPPORTED and no stream.
 */
-int d_mongodb_watch_collection(
+int
+d_mongodb_watch_collection(
     struct dj_mongodb*                _db,
     const char*                       _database,
     const char*                       _collection,
@@ -1029,7 +1099,8 @@ int d_mongodb_watch_collection(
 d_mongodb_watch_database
   Without the driver, D_DB_UNSUPPORTED and no stream.
 */
-int d_mongodb_watch_database(
+int
+d_mongodb_watch_database(
     struct dj_mongodb*                _db,
     const char*                       _database,
     const char*                       _pipeline,
@@ -1055,7 +1126,8 @@ int d_mongodb_watch_database(
 d_mongodb_watch_deployment
   Without the driver, D_DB_UNSUPPORTED and no stream.
 */
-int d_mongodb_watch_deployment(
+int
+d_mongodb_watch_deployment(
     struct dj_mongodb*                _db,
     const char*                       _pipeline,
     const char*                       _options,
@@ -1079,7 +1151,8 @@ int d_mongodb_watch_deployment(
 d_mongodb_change_stream_fetch
   Without the driver no stream exists: D_DB_UNSUPPORTED.
 */
-int d_mongodb_change_stream_fetch(
+int
+d_mongodb_change_stream_fetch(
     struct dj_mongodb_change_stream* _stream,
     size_t                           _max,
     struct dj_db_rows*               _rows
@@ -1096,7 +1169,8 @@ int d_mongodb_change_stream_fetch(
 d_mongodb_change_stream_resume_token
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_change_stream_resume_token(
+int
+d_mongodb_change_stream_resume_token(
     const struct dj_mongodb_change_stream* _stream,
     char**                                 _token
 )
@@ -1111,7 +1185,8 @@ int d_mongodb_change_stream_resume_token(
 d_mongodb_change_stream_close
   Without the driver no stream exists: 0.
 */
-int d_mongodb_change_stream_close(
+int
+d_mongodb_change_stream_close(
     struct dj_mongodb_change_stream* _stream
 )
 {

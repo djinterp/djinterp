@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/modules/db/cpp/neo4j/neo4j.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -270,11 +270,11 @@ public:
     ~DNeo4jStatement() = default;
 
     DNeo4jStatement(
-        const DNeo4jStatement&
+        const DNeo4jStatement& _other
     ) = delete;
 
     DNeo4jStatement& operator=(
-        const DNeo4jStatement&
+        const DNeo4jStatement& _other
     ) = delete;
 
     DNeo4jStatement(
@@ -513,19 +513,19 @@ public:
     ~DNeo4jConnection();
 
     DNeo4jConnection(
-        const DNeo4jConnection&
+        const DNeo4jConnection& _other
     ) = delete;
 
     DNeo4jConnection& operator=(
-        const DNeo4jConnection&
+        const DNeo4jConnection& _other
     ) = delete;
 
     DNeo4jConnection(
-        DNeo4jConnection&&
+        DNeo4jConnection&& _other
     ) noexcept = default;
 
     DNeo4jConnection& operator=(
-        DNeo4jConnection&&
+        DNeo4jConnection&& _other
     ) noexcept = default;
 
     /**

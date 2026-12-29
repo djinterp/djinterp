@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/db/c/sqlite/sqlite_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // D_INTERNAL_SQLITE_SOURCE
 //   macro: this file is one of the SQLite layer's own sources, for which
@@ -124,7 +124,8 @@ have it: from 3.36.0 unless built without it, and from 3.23.0 where built with
 it.
 */
 static
-bool d_internal_sqlite_can_serialize(void)
+bool
+d_internal_sqlite_can_serialize(void)
 {
 #if (D_INTERNAL_SQLITE_SERIALIZE == 1)
     return ( ( (d_internal_sqlite_runtime_at_least(3036000)) &&
@@ -142,7 +143,8 @@ d_internal_sqlite_can_load_extensions
 loaded not have left it out.
 */
 static
-bool d_internal_sqlite_can_load_extensions(void)
+bool
+d_internal_sqlite_can_load_extensions(void)
 {
 #if (D_INTERNAL_SQLITE_LOAD_EXTENSION == 1)
     return (sqlite3_compileoption_used("OMIT_LOAD_EXTENSION") == 0);
@@ -158,7 +160,8 @@ SQLite with no row, on a private in-memory database (Zetetic's own advice);
 a library that cannot open one answers `false`.
 */
 static
-bool d_internal_sqlite_is_sqlcipher(void)
+bool
+d_internal_sqlite_is_sqlcipher(void)
 {
     sqlite3*      db        = NULL;
     sqlite3_stmt* statement = NULL;
@@ -198,7 +201,8 @@ bool d_internal_sqlite_is_sqlcipher(void)
 d_sqlite_library_version
   The loaded library's own string, which outlives every connection.
 */
-const char* d_sqlite_library_version(void)
+const char*
+d_sqlite_library_version(void)
 {
     return sqlite3_libversion();
 }
@@ -209,7 +213,8 @@ d_sqlite_library_version_number
 d_sqlite_header_version_number to see whether a shared library differs from
 the header the layer was built against.
 */
-int d_sqlite_library_version_number(void)
+int
+d_sqlite_library_version_number(void)
 {
     return sqlite3_libversion_number();
 }
@@ -220,7 +225,8 @@ d_sqlite_header_version_number
 SQLITE_VERSION_NUMBER, unless the build set D_ENV_SQLITE_DETECTED_VERSION by
 hand to target an older library.
 */
-int d_sqlite_header_version_number(void)
+int
+d_sqlite_header_version_number(void)
 {
     return D_ENV_SQLITE_VERSION_ID;
 }
@@ -231,7 +237,8 @@ d_sqlite_library_at_least
 argument, however large, can overflow an encoded number. A negative part names
 no release and answers `false`.
 */
-bool d_sqlite_library_at_least(
+bool
+d_sqlite_library_at_least(
     int _major,
     int _minor,
     int _patch
@@ -291,8 +298,9 @@ d_sqlite_supports(
 
     // JSON, since it joined the core
     if ( (_feature == D_SQLITE_FEATURE_JSON) &&
-         (d_internal_sqlite_runtime_at_least(
-             D_ENV_SQLITE_ENCODE_VERSION(3, 38, 0))) )
+         (d_internal_sqlite_runtime_at_least(D_ENV_SQLITE_ENCODE_VERSION(3,
+                                                                         38,
+                                                                         0))) )
     {
         return (sqlite3_compileoption_used("OMIT_JSON") == 0);
     }
@@ -330,7 +338,8 @@ d_sqlite_library_threadsafe
   sqlite3_threadsafe reports the SQLITE_THREADSAFE the library was compiled
 with.
 */
-int d_sqlite_library_threadsafe(void)
+int
+d_sqlite_library_threadsafe(void)
 {
     return sqlite3_threadsafe();
 }
@@ -343,7 +352,8 @@ d_sqlite_result_message
 d_db_status_message does; everything else is SQLite's, and sqlite3_errstr
 knows its extended codes too.
 */
-const char* d_sqlite_result_message(
+const char*
+d_sqlite_result_message(
     int _result
 )
 {
@@ -370,7 +380,8 @@ d_sqlite_error_message
   sqlite3_errmsg, which reads a NULL connection as one that ran out of
 memory; the layer answers NULL for it instead.
 */
-const char* d_sqlite_error_message(
+const char*
+d_sqlite_error_message(
     struct sqlite3* _db
 )
 {
@@ -391,7 +402,8 @@ const char* d_sqlite_error_message(
 d_sqlite_library_version
   Without SQLite there is no version: the empty string, never NULL.
 */
-const char* d_sqlite_library_version(void)
+const char*
+d_sqlite_library_version(void)
 {
     return "";
 }
@@ -400,7 +412,8 @@ const char* d_sqlite_library_version(void)
 d_sqlite_library_version_number
   Without SQLite the version is 0, below every release.
 */
-int d_sqlite_library_version_number(void)
+int
+d_sqlite_library_version_number(void)
 {
     return 0;
 }
@@ -409,7 +422,8 @@ int d_sqlite_library_version_number(void)
 d_sqlite_header_version_number
   Without SQLite the version is 0, below every release.
 */
-int d_sqlite_header_version_number(void)
+int
+d_sqlite_header_version_number(void)
 {
     return 0;
 }
@@ -418,7 +432,8 @@ int d_sqlite_header_version_number(void)
 d_sqlite_library_at_least
   Without SQLite, false.
 */
-bool d_sqlite_library_at_least(
+bool
+d_sqlite_library_at_least(
     int _major,
     int _minor,
     int _patch
@@ -449,7 +464,8 @@ d_sqlite_supports(
 d_sqlite_library_threadsafe
   Without SQLite, 0.
 */
-int d_sqlite_library_threadsafe(void)
+int
+d_sqlite_library_threadsafe(void)
 {
     return 0;
 }
@@ -459,7 +475,8 @@ d_sqlite_result_message
   Without SQLite only the layer's own results occur; this build's
 D_DB_UNSUPPORTED says why, and any other value is unknown.
 */
-const char* d_sqlite_result_message(
+const char*
+d_sqlite_result_message(
     int _result
 )
 {
@@ -478,7 +495,8 @@ const char* d_sqlite_result_message(
 d_sqlite_error_message
   Without SQLite there is no connection to have failed: NULL.
 */
-const char* d_sqlite_error_message(
+const char*
+d_sqlite_error_message(
     struct sqlite3* _db
 )
 {
@@ -543,8 +561,12 @@ d_sqlite_kind(
         return D_DB_VENDOR_KIND_NONE;
     }
 
-    return (g_sqlite_kind) ? g_sqlite_kind(_result, NULL, g_sqlite_kind_user)
-                           : d_sqlite_kind_default(_result, NULL, NULL);
+    return (g_sqlite_kind) ? g_sqlite_kind(_result,
+                                           NULL,
+                                           g_sqlite_kind_user)
+                           : d_sqlite_kind_default(_result,
+                                                   NULL,
+                                                   NULL);
 }
 
 /*

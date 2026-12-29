@@ -38,7 +38,7 @@
 * path:      /src/djinterp/modules/db/c/postgres/postgres_statement.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // D_INTERNAL_POSTGRES_SOURCE
 //   macro: this file is one of the PostgreSQL layer's own sources, for which
@@ -170,7 +170,8 @@ static volatile sig_atomic_t dj_internal_postgres_left_behind = 0;
  * @param[in,out] _statement  the statement, whose name is written.
  */
 static
-void d_internal_postgres_name(
+void
+d_internal_postgres_name(
     struct dj_postgres_statement* _statement
 )
 {
@@ -178,7 +179,9 @@ void d_internal_postgres_name(
     uintptr_t         address  = (uintptr_t)(void*)_statement;
     char*             at       = _statement->name;
 
-    memcpy(at, "d_stmt_", 7u);
+    memcpy(at,
+           "d_stmt_",
+           7u);
     at += 7u;
 
     // every digit, the most significant first
@@ -201,7 +204,8 @@ void d_internal_postgres_name(
  * @return the answer.
  */
 static
-bool d_internal_postgres_closes(void)
+bool
+d_internal_postgres_closes(void)
 {
     return d_postgres_client_supports(D_POSTGRES_CLIENT_CLOSE_PREPARED);
 }
@@ -218,7 +222,8 @@ bool d_internal_postgres_closes(void)
  * statement, which a failed transaction refuses.
  */
 static
-int d_internal_postgres_drop(
+int
+d_internal_postgres_drop(
     PGconn*     _db,
     const char* _name
 )
@@ -235,12 +240,16 @@ int d_internal_postgres_drop(
     if (d_internal_postgres_closes())
     {
         return d_internal_postgres_take(_db,
-                                        PQclosePrepared(_db, _name),
+                                        PQclosePrepared(_db,
+                                                        _name),
                                         NULL);
     }
 #endif  // LIBPQ_HAS_CLOSE_PREPARED
 
-    return d_internal_postgres_run(_db, NULL, "DEALLOCATE %I", _name);
+    return d_internal_postgres_run(_db,
+                                   NULL,
+                                   "DEALLOCATE %I",
+                                   _name);
 }
 
 /**
@@ -252,7 +261,8 @@ int d_internal_postgres_drop(
  * @return 0, or the failure's SQLSTATE, packed.
  */
 static
-int d_internal_postgres_held(
+int
+d_internal_postgres_held(
     PGconn*     _db,
     const char* _name,
     bool*       _held
@@ -283,7 +293,8 @@ int d_internal_postgres_held(
  * (dj_internal_postgres_left_behind).
  */
 static
-int d_internal_postgres_clear_stale(
+int
+d_internal_postgres_clear_stale(
     PGconn*     _db,
     const char* _name
 )
@@ -300,10 +311,13 @@ int d_internal_postgres_clear_stale(
         return 0;
     }
 
-    result = d_internal_postgres_held(_db, _name, &held);
+    result = d_internal_postgres_held(_db,
+                                      _name,
+                                      &held);
 
     return ( (result == 0) &&
-             (held) ) ? d_internal_postgres_drop(_db, _name)
+             (held) ) ? d_internal_postgres_drop(_db,
+                                                 _name)
                       : result;
 }
 
@@ -313,7 +327,8 @@ int d_internal_postgres_clear_stale(
  * @param[in,out] _value  the value; NULL after.
  */
 static
-void d_internal_postgres_value_clear(
+void
+d_internal_postgres_value_clear(
     struct dj_internal_postgres_value* _value
 )
 {
@@ -335,7 +350,8 @@ void d_internal_postgres_value_clear(
  *         D_DB_INVALID_ARGUMENT for a `NULL` statement.
  */
 static
-int d_internal_postgres_check(
+int
+d_internal_postgres_check(
     const struct dj_postgres_statement* _statement,
     size_t                              _index
 )
@@ -378,13 +394,14 @@ int d_internal_postgres_check(
 static int
 d_internal_postgres_keep(
     struct dj_postgres_statement* _statement,
-    size_t                       _index,
+    size_t                        _index,
     enum dj_db_value_type         _type,
-    const void*                  _bytes,
-    size_t                       _size
+    const void*                   _bytes,
+    size_t                        _size
 )
 {
-    const int checked = d_internal_postgres_check(_statement, _index);
+    const int checked = d_internal_postgres_check(_statement,
+                                                  _index);
 
     // a parameter the statement has
     if (checked != 0)
@@ -406,7 +423,9 @@ d_internal_postgres_keep(
         return D_POSTGRES_SQLSTATE_OUT_OF_MEMORY;
     }
 
-    memcpy(copy, _bytes, _size);
+    memcpy(copy,
+           _bytes,
+           _size);
     copy[_size] = '\0';
 
     struct dj_internal_postgres_value* const value =
@@ -433,7 +452,8 @@ d_internal_postgres_keep(
  * @return as d_internal_postgres_keep.
  */
 static
-int d_internal_postgres_keep_number(
+int
+d_internal_postgres_keep_number(
     struct dj_postgres_statement* _statement,
     size_t                        _index,
     const char*                   _format,
@@ -442,8 +462,8 @@ int d_internal_postgres_keep_number(
 {
     struct dj_internal_db_buffer text = { NULL, 0u, 0u };
     va_list                     args;
-    int                         result =
-        d_internal_postgres_check(_statement, _index);
+    int                         result = d_internal_postgres_check(_statement,
+                                                                   _index);
 
     // a parameter the statement has
     if (result != 0)
@@ -454,10 +474,13 @@ int d_internal_postgres_keep_number(
     const struct dj_internal_db_quoting quoting =
         d_internal_postgres_quoting(_statement->db);
 
-    va_start(args, _format);
+    va_start(args,
+             _format);
 
-    result = d_internal_postgres_format_result(
-        d_internal_db_vformat(&text, &quoting, _format, args));
+    result = d_internal_postgres_format_result(d_internal_db_vformat(&text,
+                                                                     &quoting,
+                                                                     _format,
+                                                                     args));
 
     va_end(args);
 
@@ -467,8 +490,11 @@ int d_internal_postgres_keep_number(
         return result;
     }
 
-    result = d_internal_postgres_keep(_statement, _index, D_DB_VALUE_TEXT,
-                                      text.data, text.length);
+    result = d_internal_postgres_keep(_statement,
+                                      _index,
+                                      D_DB_VALUE_TEXT,
+                                      text.data,
+                                      text.length);
 
     d_internal_db_buffer_release(&text);
 
@@ -481,7 +507,8 @@ int d_internal_postgres_keep_number(
  * @param[in,out] _statement  the statement.
  */
 static
-void d_internal_postgres_point(
+void
+d_internal_postgres_point(
     struct dj_postgres_statement* _statement
 )
 {
@@ -515,7 +542,8 @@ void d_internal_postgres_point(
  * made meanwhile is a statement the server holds.
  */
 static
-void d_internal_postgres_end_call(
+void
+d_internal_postgres_end_call(
     struct dj_postgres_statement* _statement
 )
 {
@@ -533,7 +561,8 @@ void d_internal_postgres_end_call(
     for (PGresult* next = PQgetResult(db); next; next = PQgetResult(db))
     {
         failed = ( (failed) ||
-                   (d_internal_postgres_result(db, next) != 0) );
+                   (d_internal_postgres_result(db,
+                                               next) != 0) );
         PQclear(next);
     }
 
@@ -545,7 +574,8 @@ void d_internal_postgres_end_call(
 
     if (_statement->turned_on)
     {
-        (void)PQsetnonblocking(db, 0);
+        (void)PQsetnonblocking(db,
+                               0);
     }
 
     if (_statement->held)
@@ -555,7 +585,9 @@ void d_internal_postgres_end_call(
 
     free(_statement->sql);
     d_internal_db_rows_release(&_statement->page);
-    memset(&_statement->page, 0, sizeof(_statement->page));
+    memset(&_statement->page,
+           0,
+           sizeof(_statement->page));
     _statement->phase     = D_INTERNAL_POSTGRES_IDLE;
     _statement->sending   = false;
     _statement->turned_on = false;
@@ -581,7 +613,8 @@ void d_internal_postgres_end_call(
  * transaction's, so it is reported.
  */
 static
-int d_internal_postgres_end_run(
+int
+d_internal_postgres_end_run(
     struct dj_postgres_statement* _statement
 )
 {
@@ -599,12 +632,14 @@ int d_internal_postgres_end_run(
         if (d_internal_postgres_copying(status))
         {
             PQclear(next);
-            d_internal_postgres_end_copy(db, status);
+            d_internal_postgres_end_copy(db,
+                                         status);
 
             return (result != 0) ? result : D_DB_UNSUPPORTED;
         }
 
-        const int code = d_internal_postgres_result(db, next);
+        const int code = d_internal_postgres_result(db,
+                                                    next);
 
         // the first failure is the run's
         if ( (code != 0) &&
@@ -629,7 +664,8 @@ int d_internal_postgres_end_run(
  * @post On success the caller frees `*_result` with PQclear.
  */
 static
-int d_internal_postgres_execute_prepared(
+int
+d_internal_postgres_execute_prepared(
     struct dj_postgres_statement* _statement,
     PGresult**                    _result
 )
@@ -652,16 +688,15 @@ int d_internal_postgres_execute_prepared(
 
     d_internal_postgres_point(_statement);
 
-    return d_internal_postgres_take(
-               _statement->db,
-               PQexecPrepared(_statement->db,
-                              _statement->name,
-                              (int)_statement->count,
-                              _statement->texts,
-                              _statement->lengths,
-                              _statement->formats,
-                              0),
-               _result);
+    return d_internal_postgres_take(_statement->db,
+                                    PQexecPrepared(_statement->db,
+                                                   _statement->name,
+                                                   (int)_statement->count,
+                                                   _statement->texts,
+                                                   _statement->lengths,
+                                                   _statement->formats,
+                                                   0),
+                                    _result);
 }
 
 /**
@@ -670,7 +705,8 @@ int d_internal_postgres_execute_prepared(
  * @param[in] _statement  the statement; may be `NULL`.
  */
 static
-void d_internal_postgres_free(
+void
+d_internal_postgres_free(
     struct dj_postgres_statement* _statement
 )
 {
@@ -681,7 +717,9 @@ void d_internal_postgres_free(
     }
 
     // the values' copies
-    for (size_t i = 0u; ( (_statement->values) && (i < _statement->count) );
+    for (size_t i = 0u;
+         ( (_statement->values) &&
+           (i < _statement->count) );
          ++i)
     {
         free(_statement->values[i].bytes);
@@ -711,7 +749,8 @@ void d_internal_postgres_free(
  * @return the record, or `NULL` when memory ran out.
  */
 static
-struct dj_postgres_statement* d_internal_postgres_made(
+struct dj_postgres_statement*
+d_internal_postgres_made(
     PGconn* _db
 )
 {
@@ -724,7 +763,9 @@ struct dj_postgres_statement* d_internal_postgres_made(
         return NULL;
     }
 
-    memset(made, 0, sizeof(*made));
+    memset(made,
+           0,
+           sizeof(*made));
     made->db    = _db;
     made->phase = D_INTERNAL_POSTGRES_IDLE;
     d_internal_postgres_name(made);
@@ -740,7 +781,8 @@ struct dj_postgres_statement* d_internal_postgres_made(
  * @return 0, or 53200 when memory ran out, the statement then with none.
  */
 static
-int d_internal_postgres_room(
+int
+d_internal_postgres_room(
     struct dj_postgres_statement* _statement,
     int                           _count
 )
@@ -776,8 +818,8 @@ int d_internal_postgres_room(
     }
 
     _statement->count   = count;
-    _statement->values  = (struct dj_internal_postgres_value*)malloc(
-                              value_bytes);
+    _statement->values  =
+        (struct dj_internal_postgres_value*)malloc(value_bytes);
     _statement->texts   = (const char**)malloc(text_bytes);
     _statement->lengths = (int*)malloc(int_bytes);
     _statement->formats = (int*)malloc(int_bytes);
@@ -827,7 +869,8 @@ int d_internal_postgres_room(
  * once more.
  */
 static
-int d_internal_postgres_prepare_text(
+int
+d_internal_postgres_prepare_text(
     PGconn*                        _db,
     struct dj_postgres_statement** _statement,
     const char*                    _sql
@@ -849,7 +892,8 @@ int d_internal_postgres_prepare_text(
         return D_POSTGRES_SQLSTATE_OUT_OF_MEMORY;
     }
 
-    int result = d_internal_postgres_clear_stale(_db, made->name);
+    int result = d_internal_postgres_clear_stale(_db,
+                                                 made->name);
 
     // a name the server held, gone; or a failure to tell
     if (result != 0)
@@ -859,17 +903,27 @@ int d_internal_postgres_prepare_text(
         return result;
     }
 
-    result = d_internal_postgres_take(
-                 _db, PQprepare(_db, made->name, _sql, 0, NULL), NULL);
+    result = d_internal_postgres_take(_db,
+                                      PQprepare(_db,
+                                                made->name,
+                                                _sql,
+                                                0,
+                                                NULL),
+                                      NULL);
 
     // a stale statement of the same name, dropped, and once more
     if (result == D_POSTGRES_SQLSTATE_DUPLICATE_PREPARED_STATEMENT)
     {
-        result = d_internal_postgres_drop(_db, made->name);
+        result = d_internal_postgres_drop(_db,
+                                          made->name);
         result = (result == 0)
-                     ? d_internal_postgres_take(
-                           _db, PQprepare(_db, made->name, _sql, 0, NULL),
-                           NULL)
+                     ? d_internal_postgres_take(_db,
+                                                PQprepare(_db,
+                                                          made->name,
+                                                          _sql,
+                                                          0,
+                                                          NULL),
+                                                NULL)
                      : result;
     }
 
@@ -884,10 +938,10 @@ int d_internal_postgres_prepare_text(
     PGresult* description = NULL;
 
     made->prepared = true;
-    result         =
-        d_internal_postgres_take(_db,
-                                 PQdescribePrepared(_db, made->name),
-                                 &description);
+    result         = d_internal_postgres_take(_db,
+                                              PQdescribePrepared(_db,
+                                                                 made->name),
+                                              &description);
 
     // the parameters, counted, and room for their values
     if (result == 0)
@@ -895,13 +949,15 @@ int d_internal_postgres_prepare_text(
         const int count = PQnparams(description);
 
         PQclear(description);
-        result = d_internal_postgres_room(made, count);
+        result = d_internal_postgres_room(made,
+                                          count);
     }
 
     // a statement the layer cannot hold is dropped again
     if (result != 0)
     {
-        (void)d_internal_postgres_drop(_db, made->name);
+        (void)d_internal_postgres_drop(_db,
+                                       made->name);
         d_internal_postgres_free(made);
 
         return result;
@@ -929,7 +985,8 @@ int d_internal_postgres_prepare_text(
  * succeeded; everything else the call held goes.
  */
 static
-int d_internal_postgres_finish(
+int
+d_internal_postgres_finish(
     struct dj_postgres_statement* _statement,
     int                           _result
 )
@@ -996,7 +1053,8 @@ d_internal_postgres_send_message(
 #if defined(LIBPQ_HAS_CLOSE_PREPARED)
             if (d_internal_postgres_closes())
             {
-                sent = PQsendClosePrepared(db, _statement->name);
+                sent = PQsendClosePrepared(db,
+                                           _statement->name);
 
                 break;
             }
@@ -1010,19 +1068,24 @@ d_internal_postgres_send_message(
                            sizeof(deallocate),
                            "DEALLOCATE \"%s\"",
                            _statement->name);
-            sent = PQsendQuery(db, deallocate);
+            sent = PQsendQuery(db,
+                               deallocate);
 
             break;
         }
 
         case D_INTERNAL_POSTGRES_PREPARING:
-            sent = PQsendPrepare(db, _statement->name, _statement->sql, 0,
+            sent = PQsendPrepare(db,
+                                 _statement->name,
+                                 _statement->sql,
+                                 0,
                                  NULL);
 
             break;
 
         case D_INTERNAL_POSTGRES_DESCRIBING:
-            sent = PQsendDescribePrepared(db, _statement->name);
+            sent = PQsendDescribePrepared(db,
+                                          _statement->name);
 
             break;
 
@@ -1087,7 +1150,8 @@ d_internal_postgres_send_phase(
         _statement->turned_on = d_internal_postgres_nonblocking_on(db);
     }
 
-    sent = d_internal_postgres_send_message(_statement, _phase);
+    sent = d_internal_postgres_send_message(_statement,
+                                            _phase);
 
     // libpq has answered, by its return value and its message
     d_internal_postgres_heard(db);
@@ -1097,7 +1161,8 @@ d_internal_postgres_send_phase(
     {
         if (_statement->turned_on)
         {
-            (void)PQsetnonblocking(db, 0);
+            (void)PQsetnonblocking(db,
+                                   0);
             _statement->turned_on = false;
         }
 
@@ -1124,7 +1189,8 @@ d_internal_postgres_send_phase(
  * but a COPY would hold the connection, so one is ended as everywhere.
  */
 static
-void d_internal_postgres_absorb(
+void
+d_internal_postgres_absorb(
     struct dj_postgres_statement* _statement,
     PGresult*                     _result
 )
@@ -1136,7 +1202,8 @@ void d_internal_postgres_absorb(
     if (d_internal_postgres_copying(status))
     {
         PQclear(_result);
-        d_internal_postgres_end_copy(db, status);
+        d_internal_postgres_end_copy(db,
+                                     status);
 
         if (_statement->failure == 0)
         {
@@ -1146,7 +1213,8 @@ void d_internal_postgres_absorb(
         return;
     }
 
-    const int code = d_internal_postgres_result(db, _result);
+    const int code = d_internal_postgres_result(db,
+                                                _result);
 
     // the first failure is the exchange's
     if (code != 0)
@@ -1179,7 +1247,8 @@ void d_internal_postgres_absorb(
  * @return D_DB_WAIT, the next exchange sent; or the call's result.
  */
 static
-int d_internal_postgres_advance(
+int
+d_internal_postgres_advance(
     struct dj_postgres_statement* _statement
 )
 {
@@ -1200,7 +1269,8 @@ int d_internal_postgres_advance(
 
             if (failure != 0)
             {
-                return d_internal_postgres_finish(_statement, failure);
+                return d_internal_postgres_finish(_statement,
+                                                  failure);
             }
 
             return d_internal_postgres_send_phase(
@@ -1211,7 +1281,8 @@ int d_internal_postgres_advance(
 
         case D_INTERNAL_POSTGRES_CLEARING:
             return (failure != 0)
-                       ? d_internal_postgres_finish(_statement, failure)
+                       ? d_internal_postgres_finish(_statement,
+                                                    failure)
                        : d_internal_postgres_send_phase(
                              _statement,
                              D_INTERNAL_POSTGRES_PREPARING);
@@ -1231,7 +1302,8 @@ int d_internal_postgres_advance(
 
             if (failure != 0)
             {
-                return d_internal_postgres_finish(_statement, failure);
+                return d_internal_postgres_finish(_statement,
+                                                  failure);
             }
 
             _statement->prepared = true;
@@ -1247,14 +1319,14 @@ int d_internal_postgres_advance(
             _statement->undone =
                 (failure != 0)
                     ? failure
-                    : d_internal_postgres_room(
-                          _statement,
-                          (_statement->held)
-                              ? PQnparams(_statement->held)
-                              : 0);
+                    : d_internal_postgres_room(_statement,
+                                               (_statement->held)
+                                                   ? PQnparams(_statement->held)
+                                                   : 0);
 
             return (_statement->undone == 0)
-                       ? d_internal_postgres_finish(_statement, 0)
+                       ? d_internal_postgres_finish(_statement,
+                                                    0)
                        : d_internal_postgres_send_phase(
                              _statement,
                              D_INTERNAL_POSTGRES_UNDOING);
@@ -1267,7 +1339,8 @@ int d_internal_postgres_advance(
                                               _statement->undone);
 
         default:
-            return d_internal_postgres_finish(_statement, failure);
+            return d_internal_postgres_finish(_statement,
+                                              failure);
     }
 }
 
@@ -1282,7 +1355,8 @@ int d_internal_postgres_advance(
  * @return D_DB_WAIT, or the call's result.
  */
 static
-int d_internal_postgres_drive(
+int
+d_internal_postgres_drive(
     struct dj_postgres_statement* _statement,
     unsigned                      _events,
     struct dj_db_pending*         _pending
@@ -1315,16 +1389,19 @@ int d_internal_postgres_drive(
             {
                 _statement->running = false;
 
-                return d_internal_postgres_finish(_statement, written);
+                return d_internal_postgres_finish(_statement,
+                                                  written);
             }
 
             if (_statement->phase == D_INTERNAL_POSTGRES_OPENING)
             {
-                return d_internal_postgres_finish(_statement, 0);
+                return d_internal_postgres_finish(_statement,
+                                                  0);
             }
         }
 
-        const int arrived = d_internal_postgres_arrived(db, _pending);
+        const int arrived = d_internal_postgres_arrived(db,
+                                                        _pending);
 
         // a result still to come; or trouble
         if (arrived == D_DB_WAIT)
@@ -1334,7 +1411,8 @@ int d_internal_postgres_drive(
 
         if (arrived != 0)
         {
-            return d_internal_postgres_finish(_statement, arrived);
+            return d_internal_postgres_finish(_statement,
+                                              arrived);
         }
 
         PGresult* const next = PQgetResult(db);
@@ -1342,7 +1420,8 @@ int d_internal_postgres_drive(
         // a result, kept or counted; or the exchange's end
         if (next)
         {
-            d_internal_postgres_absorb(_statement, next);
+            d_internal_postgres_absorb(_statement,
+                                       next);
 
             continue;
         }
@@ -1368,7 +1447,8 @@ int d_internal_postgres_drive(
  *         COPY - the outcome then in `_statement->failure`.
  */
 static
-bool d_internal_postgres_page_add(
+bool
+d_internal_postgres_page_add(
     struct dj_postgres_statement* _statement,
     PGresult*                     _result
 )
@@ -1380,24 +1460,26 @@ bool d_internal_postgres_page_add(
     if (d_internal_postgres_copying(status))
     {
         PQclear(_result);
-        d_internal_postgres_end_copy(db, status);
+        d_internal_postgres_end_copy(db,
+                                     status);
         _statement->failure = D_DB_UNSUPPORTED;
 
         return false;
     }
 
-    const int code = d_internal_postgres_result(db, _result);
+    const int code = d_internal_postgres_result(db,
+                                                _result);
     bool      kept = true;
 
     // the columns once, from the first result; then any row
     if (code == 0)
     {
-        kept = ( ( (_statement->described) ||
-                   (d_internal_postgres_describe_columns(
-                        _result,
-                        &_statement->page)) ) &&
-                 (d_internal_postgres_keep_rows(_result,
-                                                &_statement->page)) );
+        kept =
+            ( ( (_statement->described) ||
+                (d_internal_postgres_describe_columns(_result,
+                                                      &_statement->page)) ) &&
+              (d_internal_postgres_keep_rows(_result,
+                                             &_statement->page)) );
         _statement->described  = true;
         _statement->gathered  += (size_t)PQntuples(_result);
     }
@@ -1430,7 +1512,8 @@ bool d_internal_postgres_page_add(
  * @return `_result`, or 53200 when the page could not be finished.
  */
 static
-int d_internal_postgres_page_give(
+int
+d_internal_postgres_page_give(
     struct dj_postgres_statement* _statement,
     int                           _result,
     struct dj_db_rows*            _rows
@@ -1440,7 +1523,8 @@ int d_internal_postgres_page_give(
 
     // the page built, or memory ran out for its last step
     if ( (result == 0) &&
-         (!d_internal_db_rows_finish(&_statement->page, _rows)) )
+         (!d_internal_db_rows_finish(&_statement->page,
+                                     _rows)) )
     {
         result = D_POSTGRES_SQLSTATE_OUT_OF_MEMORY;
     }
@@ -1451,11 +1535,14 @@ int d_internal_postgres_page_give(
         d_internal_db_rows_release(&_statement->page);
     }
 
-    memset(&_statement->page, 0, sizeof(_statement->page));
+    memset(&_statement->page,
+           0,
+           sizeof(_statement->page));
     _statement->described = false;
     _statement->gathered  = 0u;
 
-    return d_internal_postgres_finish(_statement, result);
+    return d_internal_postgres_finish(_statement,
+                                      result);
 }
 
 /**
@@ -1469,7 +1556,8 @@ int d_internal_postgres_page_give(
  * @return D_DB_WAIT; or as d_postgres_fetch_rows.
  */
 static
-int d_internal_postgres_page_drive(
+int
+d_internal_postgres_page_drive(
     struct dj_postgres_statement* _statement,
     struct dj_db_pending*         _pending,
     struct dj_db_rows*            _rows
@@ -1483,10 +1571,13 @@ int d_internal_postgres_page_drive(
         if ( (_statement->phase == D_INTERNAL_POSTGRES_FETCHING) &&
              (_statement->gathered >= _statement->max) )
         {
-            return d_internal_postgres_page_give(_statement, 0, _rows);
+            return d_internal_postgres_page_give(_statement,
+                                                 0,
+                                                 _rows);
         }
 
-        const int arrived = d_internal_postgres_arrived(db, _pending);
+        const int arrived = d_internal_postgres_arrived(db,
+                                                        _pending);
 
         // a result still to come; or trouble, which ends the run
         if (arrived == D_DB_WAIT)
@@ -1498,7 +1589,9 @@ int d_internal_postgres_page_drive(
         {
             _statement->running = false;
 
-            return d_internal_postgres_page_give(_statement, arrived, _rows);
+            return d_internal_postgres_page_give(_statement,
+                                                 arrived,
+                                                 _rows);
         }
 
         PGresult* const next = PQgetResult(db);
@@ -1525,7 +1618,8 @@ int d_internal_postgres_page_drive(
         {
             PQclear(next);
         }
-        else if (!d_internal_postgres_page_add(_statement, next))
+        else if (!d_internal_postgres_page_add(_statement,
+                                               next))
         {
             _statement->phase = D_INTERNAL_POSTGRES_ENDING;
         }
@@ -1541,7 +1635,8 @@ int d_internal_postgres_page_drive(
  * @return 0, or 08000 as the layer's own answer.
  */
 static
-int d_internal_postgres_may_start(
+int
+d_internal_postgres_may_start(
     const struct dj_postgres_statement* _statement
 )
 {
@@ -1573,7 +1668,7 @@ int d_internal_postgres_may_start(
 static int
 d_internal_postgres_continue(
     struct dj_postgres_statement*   _statement,
-    unsigned                       _events,
+    unsigned                        _events,
     struct dj_db_pending*           _pending,
     enum dj_internal_postgres_phase _first,
     enum dj_internal_postgres_phase _last
@@ -1612,7 +1707,8 @@ d_internal_postgres_continue(
 d_postgres_prepare
   The server parses the text as it stands, and infers each parameter's type.
 */
-int d_postgres_prepare(
+int
+d_postgres_prepare(
     PGconn*                        _db,
     struct dj_postgres_statement** _statement,
     const char*                    _sql
@@ -1633,14 +1729,17 @@ int d_postgres_prepare(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    return d_internal_postgres_prepare_text(_db, _statement, _sql);
+    return d_internal_postgres_prepare_text(_db,
+                                            _statement,
+                                            _sql);
 }
 
 /*
 d_postgres_preparef
   Formatted with the connection's quoting, then prepared.
 */
-int d_postgres_preparef(
+int
+d_postgres_preparef(
     PGconn*                        _db,
     struct dj_postgres_statement** _statement,
     const char*                    _format,
@@ -1668,10 +1767,14 @@ int d_postgres_preparef(
     const struct dj_internal_db_quoting quoting =
         d_internal_postgres_quoting(_db);
 
-    va_start(args, _format);
+    va_start(args,
+             _format);
 
-    int result = d_internal_postgres_format_result(
-        d_internal_db_vformat(&sql, &quoting, _format, args));
+    int result =
+        d_internal_postgres_format_result(d_internal_db_vformat(&sql,
+                                                                &quoting,
+                                                                _format,
+                                                                args));
 
     va_end(args);
 
@@ -1681,7 +1784,9 @@ int d_postgres_preparef(
         return result;
     }
 
-    result = d_internal_postgres_prepare_text(_db, _statement, sql.data);
+    result = d_internal_postgres_prepare_text(_db,
+                                              _statement,
+                                              sql.data);
 
     d_internal_db_buffer_release(&sql);
 
@@ -1697,7 +1802,8 @@ be the statement's; the memory goes whatever the server said. A copy the
 server keeps is a name left behind, which prepares inside a transaction look
 for from then on.
 */
-int d_postgres_finalize(
+int
+d_postgres_finalize(
     struct dj_postgres_statement* _statement
 )
 {
@@ -1737,7 +1843,8 @@ d_postgres_close_prepared
 DEALLOCATE fails where it has none (26000), so before libpq 17 the name is
 looked for first.
 */
-int d_postgres_close_prepared(
+int
+d_postgres_close_prepared(
     struct pg_conn* _db,
     const char*     _name
 )
@@ -1754,7 +1861,9 @@ int d_postgres_close_prepared(
     // a statement the session has, where the server must be asked
     if (!d_internal_postgres_closes())
     {
-        const int result = d_internal_postgres_held(_db, _name, &held);
+        const int result = d_internal_postgres_held(_db,
+                                                    _name,
+                                                    &held);
 
         if ( (result != 0) ||
              (!held) )
@@ -1763,7 +1872,8 @@ int d_postgres_close_prepared(
         }
     }
 
-    return d_internal_postgres_drop(_db, _name);
+    return d_internal_postgres_drop(_db,
+                                    _name);
 }
 
 // 1.3    Describing
@@ -1772,7 +1882,8 @@ int d_postgres_close_prepared(
 d_postgres_parameter_count
   As PQdescribePrepared counted them when the statement was prepared.
 */
-size_t d_postgres_parameter_count(
+size_t
+d_postgres_parameter_count(
     const struct dj_postgres_statement* _statement
 )
 {
@@ -1783,7 +1894,8 @@ size_t d_postgres_parameter_count(
 d_postgres_statement_connection
   The connection the statement was prepared on.
 */
-PGconn* d_postgres_statement_connection(
+PGconn*
+d_postgres_statement_connection(
     const struct dj_postgres_statement* _statement
 )
 {
@@ -1799,7 +1911,8 @@ sent: the lookup of a stale name where d_internal_postgres_clear_stale would
 make it - inside a transaction, unless libpq's Close has left no name
 behind - and otherwise the prepare.
 */
-int d_postgres_prepare_start(
+int
+d_postgres_prepare_start(
     struct pg_conn*                _db,
     struct dj_postgres_statement** _statement,
     const char*                    _sql,
@@ -1856,7 +1969,9 @@ int d_postgres_prepare_start(
         return D_POSTGRES_SQLSTATE_OUT_OF_MEMORY;
     }
 
-    memcpy(text, _sql, length + 1u);
+    memcpy(text,
+           _sql,
+           length + 1u);
     made->sql = text;
 
     const bool look = ( ( (!d_internal_postgres_closes()) ||
@@ -1888,7 +2003,8 @@ int d_postgres_prepare_start(
 d_postgres_prepare_continue
   The exchanges, one after another (d_internal_postgres_drive).
 */
-int d_postgres_prepare_continue(
+int
+d_postgres_prepare_continue(
     struct dj_postgres_statement* _statement,
     unsigned                      _events,
     struct dj_db_pending*         _pending
@@ -1912,12 +2028,14 @@ int d_postgres_prepare_continue(
 d_postgres_bind_null
   The value emptied: a run passes libpq a NULL for it.
 */
-int d_postgres_bind_null(
+int
+d_postgres_bind_null(
     struct dj_postgres_statement* _statement,
     size_t                        _index
 )
 {
-    const int checked = d_internal_postgres_check(_statement, _index);
+    const int checked = d_internal_postgres_check(_statement,
+                                                  _index);
 
     // a parameter the statement has
     if (checked != 0)
@@ -1935,27 +2053,34 @@ d_postgres_bind_bool
   1 or 0, which boolean input reads as true and false, and integer input as
 the numbers.
 */
-int d_postgres_bind_bool(
+int
+d_postgres_bind_bool(
     struct dj_postgres_statement* _statement,
     size_t                        _index,
     bool                          _value
 )
 {
-    return d_internal_postgres_keep(_statement, _index, D_DB_VALUE_TEXT,
-                                    (_value) ? "1" : "0", 1u);
+    return d_internal_postgres_keep(_statement,
+                                    _index,
+                                    D_DB_VALUE_TEXT,
+                                    (_value) ? "1" : "0",
+                                    1u);
 }
 
 /*
 d_postgres_bind_int64
   Decimal digits, which no locale changes.
 */
-int d_postgres_bind_int64(
+int
+d_postgres_bind_int64(
     struct dj_postgres_statement* _statement,
     size_t                        _index,
     int64_t                       _value
 )
 {
-    return d_internal_postgres_keep_number(_statement, _index, "%lld",
+    return d_internal_postgres_keep_number(_statement,
+                                           _index,
+                                           "%lld",
                                            (long long)_value);
 }
 
@@ -1965,7 +2090,8 @@ d_postgres_bind_double
 double, its point a `.`; it refuses NaN and the infinities, which PostgreSQL
 spells for itself.
 */
-int d_postgres_bind_double(
+int
+d_postgres_bind_double(
     struct dj_postgres_statement* _statement,
     size_t                        _index,
     double                        _value
@@ -1974,38 +2100,52 @@ int d_postgres_bind_double(
     // PostgreSQL's spellings of NaN and the infinities
     if (isnan(_value))
     {
-        return d_internal_postgres_keep(_statement, _index, D_DB_VALUE_TEXT,
-                                        "NaN", 3u);
+        return d_internal_postgres_keep(_statement,
+                                        _index,
+                                        D_DB_VALUE_TEXT,
+                                        "NaN",
+                                        3u);
     }
 
     if (isinf(_value))
     {
         return (_value > 0.0)
-                   ? d_internal_postgres_keep(_statement, _index,
-                                              D_DB_VALUE_TEXT, "Infinity",
+                   ? d_internal_postgres_keep(_statement,
+                                              _index,
+                                              D_DB_VALUE_TEXT,
+                                              "Infinity",
                                               8u)
-                   : d_internal_postgres_keep(_statement, _index,
-                                              D_DB_VALUE_TEXT, "-Infinity",
+                   : d_internal_postgres_keep(_statement,
+                                              _index,
+                                              D_DB_VALUE_TEXT,
+                                              "-Infinity",
                                               9u);
     }
 
-    return d_internal_postgres_keep_number(_statement, _index, "%g", _value);
+    return d_internal_postgres_keep_number(_statement,
+                                           _index,
+                                           "%g",
+                                           _value);
 }
 
 /*
 d_postgres_bind_text
   A copy, sent as text; NULL binds NULL.
 */
-int d_postgres_bind_text(
+int
+d_postgres_bind_text(
     struct dj_postgres_statement* _statement,
     size_t                        _index,
     const char*                   _text
 )
 {
-    return (_text) ? d_internal_postgres_keep(_statement, _index,
-                                              D_DB_VALUE_TEXT, _text,
+    return (_text) ? d_internal_postgres_keep(_statement,
+                                              _index,
+                                              D_DB_VALUE_TEXT,
+                                              _text,
                                               strlen(_text))
-                   : d_postgres_bind_null(_statement, _index);
+                   : d_postgres_bind_null(_statement,
+                                          _index);
 }
 
 /*
@@ -2013,17 +2153,21 @@ d_postgres_bind_blob
   A copy, sent as bytes, the binary format, which a bytea takes as it is;
 NULL binds NULL.
 */
-int d_postgres_bind_blob(
+int
+d_postgres_bind_blob(
     struct dj_postgres_statement* _statement,
     size_t                        _index,
     const void*                   _bytes,
     size_t                        _size
 )
 {
-    return (_bytes) ? d_internal_postgres_keep(_statement, _index,
-                                               D_DB_VALUE_BLOB, _bytes,
+    return (_bytes) ? d_internal_postgres_keep(_statement,
+                                               _index,
+                                               D_DB_VALUE_BLOB,
+                                               _bytes,
                                                _size)
-                    : d_postgres_bind_null(_statement, _index);
+                    : d_postgres_bind_null(_statement,
+                                           _index);
 }
 
 // 2.2    Clearing
@@ -2032,7 +2176,8 @@ int d_postgres_bind_blob(
 d_postgres_clear_bindings
   Every value emptied; nothing is sent.
 */
-int d_postgres_clear_bindings(
+int
+d_postgres_clear_bindings(
     struct dj_postgres_statement* _statement
 )
 {
@@ -2062,7 +2207,8 @@ d_postgres_execute_update
   The count is the command tag's, which a SELECT's carries too; a command
 without one, such as CREATE TABLE, counts none.
 */
-int d_postgres_execute_update(
+int
+d_postgres_execute_update(
     struct dj_postgres_statement* _statement,
     int64_t*                      _changes
 )
@@ -2089,7 +2235,8 @@ int d_postgres_execute_update(
 
     // the tag's count; "" for a command that counts nothing
     const int counted = ( (tuples[0] == '\0') ||
-                          (d_internal_db_parse_integer(tuples, &count)) )
+                          (d_internal_db_parse_integer(tuples,
+                                                       &count)) )
                             ? 0
                             : D_DB_INVALID_ARGUMENT;
 
@@ -2111,7 +2258,8 @@ int d_postgres_execute_update(
 d_postgres_execute_query
   The rows of the result, read as a query's.
 */
-int d_postgres_execute_query(
+int
+d_postgres_execute_query(
     struct dj_postgres_statement* _statement,
     struct dj_db_rows*            _rows
 )
@@ -2134,7 +2282,8 @@ int d_postgres_execute_query(
         return result;
     }
 
-    return d_internal_postgres_collect_rows(result_rows, _rows);
+    return d_internal_postgres_collect_rows(result_rows,
+                                            _rows);
 }
 
 // 3.3    Rows a few at a time
@@ -2145,7 +2294,8 @@ d_postgres_open_cursor
 after the send, before anything is read. A pipeline reads its results its
 own way, statement by statement, and is refused.
 */
-int d_postgres_open_cursor(
+int
+d_postgres_open_cursor(
     struct dj_postgres_statement* _statement
 )
 {
@@ -2260,7 +2410,8 @@ d_internal_postgres_fetch_page(
         if (d_internal_postgres_copying(status))
         {
             PQclear(next);
-            d_internal_postgres_end_copy(db, status);
+            d_internal_postgres_end_copy(db,
+                                         status);
             _statement->running = false;
 
             return D_DB_UNSUPPORTED;
@@ -2268,7 +2419,8 @@ d_internal_postgres_fetch_page(
 
         // the end of the run, a failure among the ways
         *_ended = (status != PGRES_SINGLE_TUPLE);
-        result  = d_internal_postgres_result(db, next);
+        result  = d_internal_postgres_result(db,
+                                             next);
 
         // the columns once, from the first result; then any row
         if (result == 0)
@@ -2276,7 +2428,8 @@ d_internal_postgres_fetch_page(
             kept = ( ( (described) ||
                        (d_internal_postgres_describe_columns(next,
                                                              _builder)) ) &&
-                     (d_internal_postgres_keep_rows(next, _builder)) );
+                     (d_internal_postgres_keep_rows(next,
+                                                    _builder)) );
             described = true;
             count    += (size_t)PQntuples(next);
         }
@@ -2302,7 +2455,8 @@ ends the run: the zero-row result of rows, which carries their columns; a
 command's, which has none; or a failure. The run's end is read to libpq's
 NULL, so that the connection is free when the call returns.
 */
-int d_postgres_fetch_rows(
+int
+d_postgres_fetch_rows(
     struct dj_postgres_statement* _statement,
     size_t                        _max,
     struct dj_db_rows*            _rows
@@ -2344,7 +2498,8 @@ int d_postgres_fetch_rows(
 
     // the page built, or memory ran out for its last step
     if ( (result == 0) &&
-         (!d_internal_db_rows_finish(&builder, _rows)) )
+         (!d_internal_db_rows_finish(&builder,
+                                     _rows)) )
     {
         result = D_POSTGRES_SQLSTATE_OUT_OF_MEMORY;
 
@@ -2368,7 +2523,8 @@ int d_postgres_fetch_rows(
 d_postgres_close_cursor
   The rest of the run read away (d_internal_postgres_end_run).
 */
-int d_postgres_close_cursor(
+int
+d_postgres_close_cursor(
     struct dj_postgres_statement* _statement
 )
 {
@@ -2397,7 +2553,8 @@ d_postgres_execute_start
   The run's message, sent in non-blocking mode; the start never reads, so
 that the result is read by a continuation, which gives it.
 */
-int d_postgres_execute_start(
+int
+d_postgres_execute_start(
     struct dj_postgres_statement* _statement,
     struct dj_db_pending*         _pending
 )
@@ -2452,7 +2609,8 @@ int d_postgres_execute_start(
     {
         d_internal_postgres_settled(_pending);
 
-        return d_internal_postgres_finish(_statement, written);
+        return d_internal_postgres_finish(_statement,
+                                          written);
     }
 
     // written: the result is read by a continuation, which has somewhere
@@ -2467,7 +2625,8 @@ d_postgres_execute_update_continue
   The run's result, once read, counted as d_postgres_execute_update counts
 it: its command tag's count.
 */
-int d_postgres_execute_update_continue(
+int
+d_postgres_execute_update_continue(
     struct dj_postgres_statement* _statement,
     unsigned                      _events,
     struct dj_db_pending*         _pending,
@@ -2494,7 +2653,8 @@ int d_postgres_execute_update_continue(
 
     // the tag's count; "" for a command that counts nothing
     const int counted = ( (tuples[0] == '\0') ||
-                          (d_internal_db_parse_integer(tuples, &count)) )
+                          (d_internal_db_parse_integer(tuples,
+                                                       &count)) )
                             ? 0
                             : D_DB_INVALID_ARGUMENT;
 
@@ -2518,7 +2678,8 @@ int d_postgres_execute_update_continue(
 d_postgres_execute_query_continue
   The run's result, once read, its rows read as a query's.
 */
-int d_postgres_execute_query_continue(
+int
+d_postgres_execute_query_continue(
     struct dj_postgres_statement* _statement,
     unsigned                      _events,
     struct dj_db_pending*         _pending,
@@ -2548,7 +2709,8 @@ int d_postgres_execute_query_continue(
 
     _statement->held = NULL;
 
-    return (held) ? d_internal_postgres_collect_rows(held, _rows)
+    return (held) ? d_internal_postgres_collect_rows(held,
+                                                     _rows)
                   : D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION;
 }
 
@@ -2557,7 +2719,8 @@ d_postgres_open_cursor_start
   PQsendQueryPrepared and single-row mode, as d_postgres_open_cursor; the
 run is open from the send, its message written as the socket takes it.
 */
-int d_postgres_open_cursor_start(
+int
+d_postgres_open_cursor_start(
     struct dj_postgres_statement* _statement,
     struct dj_db_pending*         _pending
 )
@@ -2600,7 +2763,8 @@ int d_postgres_open_cursor_start(
 d_postgres_open_cursor_continue
   The rest of the run's message (d_internal_postgres_drive).
 */
-int d_postgres_open_cursor_continue(
+int
+d_postgres_open_cursor_continue(
     struct dj_postgres_statement* _statement,
     unsigned                      _events,
     struct dj_db_pending*         _pending
@@ -2618,7 +2782,8 @@ d_postgres_fetch_rows_start
   A page begun, filled from whatever has arrived (d_internal_postgres_page_
 drive), the statement keeping it between continuations.
 */
-int d_postgres_fetch_rows_start(
+int
+d_postgres_fetch_rows_start(
     struct dj_postgres_statement* _statement,
     size_t                        _max,
     struct dj_db_pending*         _pending,
@@ -2654,7 +2819,9 @@ int d_postgres_fetch_rows_start(
     _statement->max       = _max;
     _statement->gathered  = 0u;
     _statement->described = false;
-    memset(&_statement->page, 0, sizeof(_statement->page));
+    memset(&_statement->page,
+           0,
+           sizeof(_statement->page));
 
     const int result = d_internal_postgres_page_drive(_statement,
                                                       _pending,
@@ -2674,7 +2841,8 @@ d_postgres_fetch_rows_continue
   More of the page (d_internal_postgres_page_drive); what came is read
 whatever the program says came, PQconsumeInput never waiting.
 */
-int d_postgres_fetch_rows_continue(
+int
+d_postgres_fetch_rows_continue(
     struct dj_postgres_statement* _statement,
     unsigned                      _events,
     struct dj_db_pending*         _pending,
@@ -2721,7 +2889,8 @@ d_postgres_prepare
   Without libpq there is nothing to prepare: D_DB_UNSUPPORTED, and the
 statement NULL, as a failed prepare leaves it.
 */
-int d_postgres_prepare(
+int
+d_postgres_prepare(
     struct pg_conn*                _db,
     struct dj_postgres_statement** _statement,
     const char*                    _sql
@@ -2743,7 +2912,8 @@ int d_postgres_prepare(
 d_postgres_preparef
   As d_postgres_prepare.
 */
-int d_postgres_preparef(
+int
+d_postgres_preparef(
     struct pg_conn*                _db,
     struct dj_postgres_statement** _statement,
     const char*                    _format,
@@ -2766,7 +2936,8 @@ int d_postgres_preparef(
 d_postgres_finalize
   Without libpq no statement exists, and releasing none succeeds.
 */
-int d_postgres_finalize(
+int
+d_postgres_finalize(
     struct dj_postgres_statement* _statement
 )
 {
@@ -2779,7 +2950,8 @@ int d_postgres_finalize(
 d_postgres_close_prepared
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_close_prepared(
+int
+d_postgres_close_prepared(
     struct pg_conn* _db,
     const char*     _name
 )
@@ -2794,7 +2966,8 @@ int d_postgres_close_prepared(
 d_postgres_parameter_count
   Without libpq, 0.
 */
-size_t d_postgres_parameter_count(
+size_t
+d_postgres_parameter_count(
     const struct dj_postgres_statement* _statement
 )
 {
@@ -2807,7 +2980,8 @@ size_t d_postgres_parameter_count(
 d_postgres_statement_connection
   Without libpq, NULL.
 */
-struct pg_conn* d_postgres_statement_connection(
+struct pg_conn*
+d_postgres_statement_connection(
     const struct dj_postgres_statement* _statement
 )
 {
@@ -2820,7 +2994,8 @@ struct pg_conn* d_postgres_statement_connection(
 d_postgres_bind_null
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_bind_null(
+int
+d_postgres_bind_null(
     struct dj_postgres_statement* _statement,
     size_t                        _index
 )
@@ -2835,7 +3010,8 @@ int d_postgres_bind_null(
 d_postgres_bind_bool
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_bind_bool(
+int
+d_postgres_bind_bool(
     struct dj_postgres_statement* _statement,
     size_t                        _index,
     bool                          _value
@@ -2852,7 +3028,8 @@ int d_postgres_bind_bool(
 d_postgres_bind_int64
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_bind_int64(
+int
+d_postgres_bind_int64(
     struct dj_postgres_statement* _statement,
     size_t                        _index,
     int64_t                       _value
@@ -2869,7 +3046,8 @@ int d_postgres_bind_int64(
 d_postgres_bind_double
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_bind_double(
+int
+d_postgres_bind_double(
     struct dj_postgres_statement* _statement,
     size_t                        _index,
     double                        _value
@@ -2886,7 +3064,8 @@ int d_postgres_bind_double(
 d_postgres_bind_text
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_bind_text(
+int
+d_postgres_bind_text(
     struct dj_postgres_statement* _statement,
     size_t                        _index,
     const char*                   _text
@@ -2903,7 +3082,8 @@ int d_postgres_bind_text(
 d_postgres_bind_blob
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_bind_blob(
+int
+d_postgres_bind_blob(
     struct dj_postgres_statement* _statement,
     size_t                        _index,
     const void*                   _bytes,
@@ -2922,7 +3102,8 @@ int d_postgres_bind_blob(
 d_postgres_clear_bindings
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_clear_bindings(
+int
+d_postgres_clear_bindings(
     struct dj_postgres_statement* _statement
 )
 {
@@ -2935,7 +3116,8 @@ int d_postgres_clear_bindings(
 d_postgres_execute_update
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_execute_update(
+int
+d_postgres_execute_update(
     struct dj_postgres_statement* _statement,
     int64_t*                      _changes
 )
@@ -2950,7 +3132,8 @@ int d_postgres_execute_update(
 d_postgres_execute_query
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_execute_query(
+int
+d_postgres_execute_query(
     struct dj_postgres_statement* _statement,
     struct dj_db_rows*            _rows
 )
@@ -2965,7 +3148,8 @@ int d_postgres_execute_query(
 d_postgres_open_cursor
   Without libpq there is nothing to run: D_DB_UNSUPPORTED.
 */
-int d_postgres_open_cursor(
+int
+d_postgres_open_cursor(
     struct dj_postgres_statement* _statement
 )
 {
@@ -2979,7 +3163,8 @@ d_postgres_fetch_rows
   Without libpq there are no rows: D_DB_UNSUPPORTED, and the rows left as
 they were.
 */
-int d_postgres_fetch_rows(
+int
+d_postgres_fetch_rows(
     struct dj_postgres_statement* _statement,
     size_t                        _max,
     struct dj_db_rows*            _rows
@@ -2996,7 +3181,8 @@ int d_postgres_fetch_rows(
 d_postgres_close_cursor
   Without libpq there is no run to end: D_DB_UNSUPPORTED.
 */
-int d_postgres_close_cursor(
+int
+d_postgres_close_cursor(
     struct dj_postgres_statement* _statement
 )
 {
@@ -3011,7 +3197,8 @@ d_internal_postgres_nothing_pending
 D_DB_UNSUPPORTED.
 */
 static
-int d_internal_postgres_nothing_pending(
+int
+d_internal_postgres_nothing_pending(
     struct dj_db_pending* _pending
 )
 {
@@ -3032,7 +3219,8 @@ d_postgres_prepare_start
   Without libpq there is nothing to prepare: D_DB_UNSUPPORTED, the
 statement NULL, nothing pending.
 */
-int d_postgres_prepare_start(
+int
+d_postgres_prepare_start(
     struct pg_conn*                _db,
     struct dj_postgres_statement** _statement,
     const char*                    _sql,
@@ -3054,7 +3242,8 @@ int d_postgres_prepare_start(
 d_postgres_prepare_continue
   Without libpq, D_DB_UNSUPPORTED, nothing pending.
 */
-int d_postgres_prepare_continue(
+int
+d_postgres_prepare_continue(
     struct dj_postgres_statement* _statement,
     unsigned                      _events,
     struct dj_db_pending*         _pending
@@ -3070,7 +3259,8 @@ int d_postgres_prepare_continue(
 d_postgres_execute_start
   Without libpq, D_DB_UNSUPPORTED, nothing pending.
 */
-int d_postgres_execute_start(
+int
+d_postgres_execute_start(
     struct dj_postgres_statement* _statement,
     struct dj_db_pending*         _pending
 )
@@ -3084,7 +3274,8 @@ int d_postgres_execute_start(
 d_postgres_execute_update_continue
   Without libpq, D_DB_UNSUPPORTED, nothing pending, nothing counted.
 */
-int d_postgres_execute_update_continue(
+int
+d_postgres_execute_update_continue(
     struct dj_postgres_statement* _statement,
     unsigned                      _events,
     struct dj_db_pending*         _pending,
@@ -3102,7 +3293,8 @@ int d_postgres_execute_update_continue(
 d_postgres_execute_query_continue
   Without libpq, D_DB_UNSUPPORTED, nothing pending, no rows.
 */
-int d_postgres_execute_query_continue(
+int
+d_postgres_execute_query_continue(
     struct dj_postgres_statement* _statement,
     unsigned                      _events,
     struct dj_db_pending*         _pending,
@@ -3120,7 +3312,8 @@ int d_postgres_execute_query_continue(
 d_postgres_open_cursor_start
   Without libpq, D_DB_UNSUPPORTED, nothing pending.
 */
-int d_postgres_open_cursor_start(
+int
+d_postgres_open_cursor_start(
     struct dj_postgres_statement* _statement,
     struct dj_db_pending*         _pending
 )
@@ -3134,7 +3327,8 @@ int d_postgres_open_cursor_start(
 d_postgres_open_cursor_continue
   Without libpq, D_DB_UNSUPPORTED, nothing pending.
 */
-int d_postgres_open_cursor_continue(
+int
+d_postgres_open_cursor_continue(
     struct dj_postgres_statement* _statement,
     unsigned                      _events,
     struct dj_db_pending*         _pending
@@ -3150,7 +3344,8 @@ int d_postgres_open_cursor_continue(
 d_postgres_fetch_rows_start
   Without libpq, D_DB_UNSUPPORTED, nothing pending, no rows.
 */
-int d_postgres_fetch_rows_start(
+int
+d_postgres_fetch_rows_start(
     struct dj_postgres_statement* _statement,
     size_t                        _max,
     struct dj_db_pending*         _pending,
@@ -3168,7 +3363,8 @@ int d_postgres_fetch_rows_start(
 d_postgres_fetch_rows_continue
   Without libpq, D_DB_UNSUPPORTED, nothing pending, no rows.
 */
-int d_postgres_fetch_rows_continue(
+int
+d_postgres_fetch_rows_continue(
     struct dj_postgres_statement* _statement,
     unsigned                      _events,
     struct dj_db_pending*         _pending,

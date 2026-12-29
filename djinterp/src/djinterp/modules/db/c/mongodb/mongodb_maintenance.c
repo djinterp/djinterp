@@ -19,7 +19,7 @@
 * path:      /src/djinterp/modules/db/c/mongodb/mongodb_maintenance.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // D_INTERNAL_MONGODB_SOURCE
 //   macro: this file is one of the MongoDB layer's own sources, for which
@@ -57,7 +57,8 @@
  *         database or no name; the failure.
  */
 static
-int d_internal_mongodb_collection_there(
+int
+d_internal_mongodb_collection_there(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,
@@ -66,7 +67,8 @@ int d_internal_mongodb_collection_there(
 {
     enum dj_internal_mongodb_kind kind = D_INTERNAL_MONGODB_NOTHING;
 
-    *_name = d_internal_mongodb_database(_db, _database);
+    *_name = d_internal_mongodb_database(_db,
+                                         _database);
 
     // a database, and a collection's name
     if (!*_name)
@@ -104,7 +106,8 @@ int d_internal_mongodb_collection_there(
  * @return the number; 0 where there is none.
  */
 static
-int64_t d_internal_mongodb_size_at(
+int64_t
+d_internal_mongodb_size_at(
     const bson_t* _document,
     const char*   _path
 )
@@ -112,8 +115,11 @@ int64_t d_internal_mongodb_size_at(
     bson_iter_t top;
     bson_iter_t found;
 
-    return ( (bson_iter_init(&top, _document))                 &&
-             (bson_iter_find_descendant(&top, _path, &found))  &&
+    return ( (bson_iter_init(&top,
+                             _document))          &&
+             (bson_iter_find_descendant(&top,
+                                        _path,
+                                        &found))  &&
              (BSON_ITER_HOLDS_NUMBER(&found)) )
                ? bson_iter_as_int64(&found)
                : 0;
@@ -131,7 +137,8 @@ int64_t d_internal_mongodb_size_at(
  * @return 0, or D_MONGODB_LAYER_NO_MEMORY, neither answer written.
  */
 static
-int d_internal_mongodb_validated(
+int
+d_internal_mongodb_validated(
     struct dj_mongodb* _db,
     const bson_t*      _reply,
     bool*              _valid,
@@ -153,7 +160,9 @@ int d_internal_mongodb_validated(
                                          "no memory for the report");
     }
 
-    *_valid = ( (bson_iter_init_find(&field, _reply, "valid")) &&
+    *_valid = ( (bson_iter_init_find(&field,
+                                     _reply,
+                                     "valid")) &&
                 (bson_iter_as_bool(&field)) );
 
     if (_report)
@@ -175,7 +184,8 @@ int d_internal_mongodb_validated(
  * @return 0, or the failure, recorded.
  */
 static
-int d_internal_mongodb_storage_total(
+int
+d_internal_mongodb_storage_total(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,
@@ -183,19 +193,30 @@ int d_internal_mongodb_storage_total(
 )
 {
     mongoc_collection_t* const collection =
-        mongoc_client_get_collection(_db->client, _database, _collection);
+        mongoc_client_get_collection(_db->client,
+                                     _database,
+                                     _collection);
     bson_t                     pipeline;
     bson_t                     stage;
     bson_t                     stats;
     bson_t                     storage;
 
     bson_init(&pipeline);
-    BSON_APPEND_DOCUMENT_BEGIN(&pipeline, "0", &stage);
-    BSON_APPEND_DOCUMENT_BEGIN(&stage, "$collStats", &stats);
-    BSON_APPEND_DOCUMENT_BEGIN(&stats, "storageStats", &storage);
-    bson_append_document_end(&stats, &storage);
-    bson_append_document_end(&stage, &stats);
-    bson_append_document_end(&pipeline, &stage);
+    BSON_APPEND_DOCUMENT_BEGIN(&pipeline,
+                               "0",
+                               &stage);
+    BSON_APPEND_DOCUMENT_BEGIN(&stage,
+                               "$collStats",
+                               &stats);
+    BSON_APPEND_DOCUMENT_BEGIN(&stats,
+                               "storageStats",
+                               &storage);
+    bson_append_document_end(&stats,
+                             &storage);
+    bson_append_document_end(&stage,
+                             &stats);
+    bson_append_document_end(&pipeline,
+                             &stage);
 
     mongoc_cursor_t* const cursor =
         mongoc_collection_aggregate(collection,
@@ -209,7 +230,8 @@ int d_internal_mongodb_storage_total(
     const bson_t*          reply  = NULL;
 
     // each shard's storage and indexes
-    while (mongoc_cursor_next(cursor, &entry))
+    while (mongoc_cursor_next(cursor,
+                              &entry))
     {
         total += d_internal_mongodb_size_at(entry,
                                             "storageStats.storageSize") +
@@ -217,7 +239,9 @@ int d_internal_mongodb_storage_total(
                                             "storageStats.totalIndexSize");
     }
 
-    const int result = (mongoc_cursor_error_document(cursor, &error, &reply))
+    const int result = (mongoc_cursor_error_document(cursor,
+                                                     &error,
+                                                     &reply))
                            ? d_internal_mongodb_fail_outside(_db,
                                                              &error,
                                                              reply)
@@ -248,7 +272,8 @@ d_mongodb_collection_size
   $collStats with storageStats, its storageSize and totalIndexSize summed
 over every document it returns.
 */
-int d_mongodb_collection_size(
+int
+d_mongodb_collection_size(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,
@@ -263,15 +288,15 @@ int d_mongodb_collection_size(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    const int result = (_bytes)
-                           ? d_internal_mongodb_collection_there(_db,
-                                                                 _database,
-                                                                 _collection,
-                                                                 &name)
-                           : d_internal_mongodb_answer(
-                                 _db,
-                                 D_DB_INVALID_ARGUMENT,
-                                 "no place was given for the size");
+    const int result =
+        (_bytes)
+            ? d_internal_mongodb_collection_there(_db,
+                                                  _database,
+                                                  _collection,
+                                                  &name)
+            : d_internal_mongodb_answer(_db,
+                                        D_DB_INVALID_ARGUMENT,
+                                        "no place was given for the size");
 
     return (result == 0) ? d_internal_mongodb_storage_total(_db,
                                                             name,
@@ -285,7 +310,8 @@ d_mongodb_database_size
   dbStats, its storageSize and indexSize summed, for a database that is
 there: one that is not, dbStats reckons at zero.
 */
-int d_mongodb_database_size(
+int
+d_mongodb_database_size(
     struct dj_mongodb* _db,
     const char*        _database,
     int64_t*           _bytes
@@ -299,16 +325,19 @@ int d_mongodb_database_size(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    const char* const name = d_internal_mongodb_database(_db, _database);
+    const char* const name = d_internal_mongodb_database(_db,
+                                                         _database);
 
-    int result = (!name)
-                     ? _db->error
-                     : (!_bytes)
-                           ? d_internal_mongodb_answer(
-                                 _db,
-                                 D_DB_INVALID_ARGUMENT,
-                                 "no place was given for the size")
-                           : d_mongodb_has_database_s(_db, name, &exists);
+    int result =
+        (!name)
+            ? _db->error
+            : (!_bytes)
+                  ? d_internal_mongodb_answer(_db,
+                                              D_DB_INVALID_ARGUMENT,
+                                              "no place was given for the size")
+                  : d_mongodb_has_database_s(_db,
+                                             name,
+                                             &exists);
 
     // a database that is there
     if ( (result == 0) &&
@@ -325,16 +354,24 @@ int d_mongodb_database_size(
 
     bson_init(&command);
     bson_init(&reply);
-    BSON_APPEND_INT32(&command, "dbStats", 1);
+    BSON_APPEND_INT32(&command,
+                      "dbStats",
+                      1);
     result = (result == 0)
-                 ? d_internal_mongodb_run(_db, name, &command, true, &reply)
+                 ? d_internal_mongodb_run(_db,
+                                          name,
+                                          &command,
+                                          true,
+                                          &reply)
                  : result;
 
     // the size, on success
     if (result == 0)
     {
-        *_bytes = d_internal_mongodb_size_at(&reply, "storageSize") +
-                  d_internal_mongodb_size_at(&reply, "indexSize");
+        *_bytes = d_internal_mongodb_size_at(&reply,
+                                             "storageSize") +
+                  d_internal_mongodb_size_at(&reply,
+                                             "indexSize");
     }
 
     bson_destroy(&reply);
@@ -349,7 +386,8 @@ int d_mongodb_database_size(
 d_mongodb_compact
   compact on the collection's database, outside any transaction.
 */
-int d_mongodb_compact(
+int
+d_mongodb_compact(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection
@@ -379,10 +417,18 @@ int d_mongodb_compact(
 
     bson_init(&command);
     bson_init(&reply);
-    BSON_APPEND_UTF8(&command, "compact", _collection);
-    BSON_APPEND_BOOL(&command, "force", true);
+    BSON_APPEND_UTF8(&command,
+                     "compact",
+                     _collection);
+    BSON_APPEND_BOOL(&command,
+                     "force",
+                     true);
 
-    result = d_internal_mongodb_run(_db, name, &command, true, &reply);
+    result = d_internal_mongodb_run(_db,
+                                    name,
+                                    &command,
+                                    true,
+                                    &reply);
 
     bson_destroy(&reply);
     bson_destroy(&command);
@@ -396,7 +442,8 @@ int d_mongodb_compact(
 d_mongodb_validate
   validate, its reply's valid the answer and the reply the report.
 */
-int d_mongodb_validate(
+int
+d_mongodb_validate(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,
@@ -440,11 +487,17 @@ int d_mongodb_validate(
 
     bson_init(&command);
     bson_init(&reply);
-    BSON_APPEND_UTF8(&command, "validate", _collection);
+    BSON_APPEND_UTF8(&command,
+                     "validate",
+                     _collection);
     BSON_APPEND_BOOL(&command,
                      "full",
                      ((_flags & D_MONGODB_VALIDATE_FULL) != 0u));
-    result = d_internal_mongodb_run(_db, name, &command, true, &reply);
+    result = d_internal_mongodb_run(_db,
+                                    name,
+                                    &command,
+                                    true,
+                                    &reply);
     result = (result == 0) ? d_internal_mongodb_validated(_db,
                                                           &reply,
                                                           _valid,
@@ -470,7 +523,8 @@ int d_mongodb_validate(
 d_mongodb_collection_size
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_collection_size(
+int
+d_mongodb_collection_size(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,
@@ -489,7 +543,8 @@ int d_mongodb_collection_size(
 d_mongodb_database_size
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_database_size(
+int
+d_mongodb_database_size(
     struct dj_mongodb* _db,
     const char*        _database,
     int64_t*           _bytes
@@ -506,7 +561,8 @@ int d_mongodb_database_size(
 d_mongodb_compact
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_compact(
+int
+d_mongodb_compact(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection
@@ -523,7 +579,8 @@ int d_mongodb_compact(
 d_mongodb_validate
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_validate(
+int
+d_mongodb_validate(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,

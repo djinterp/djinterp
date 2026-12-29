@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/db/cpp/neo4j/neo4j_table_tests_cache.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./neo4j_table_tests.hpp"  // corresponding header
 // std
@@ -62,7 +62,8 @@ tests_neo4j_table_cells()
     D_TEST_EXPECT( (table.add_column("name") == 0u)  &&
                    (table.add_column("born") == 1u)  &&
                    (table.add_column("name") == 0u) );
-    D_TEST_EXPECT( (table.cols() == 2u) && (!table.is_dirty()) );
+    D_TEST_EXPECT( (table.cols() == 2u) &&
+                   (!table.is_dirty()) );
 
     D_TEST_EXPECT(table.insert_row({ DValue(std::string("Ada")),
                                      DValue(1815) }) == 0u);
@@ -292,7 +293,8 @@ tests_neo4j_table_moved()
                    (!second.get_limit().has_value())  &&
                    (!second.is_detaching()) );
     first.swap(second);
-    D_TEST_EXPECT( (second.rows() == 1u) && (first.empty()) );
+    D_TEST_EXPECT( (second.rows() == 1u) &&
+                   (first.empty()) );
 
     return true;
 }

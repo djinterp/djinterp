@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/modules/db/c/mariadb/mariadb_maintenance.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -84,13 +84,15 @@ D_EXTERN_C_BEGIN
 // statistics and storage - ANALYZE TABLE refreshes the key distribution the
 // optimizer plans by; OPTIMIZE TABLE rebuilds the table to reclaim space,
 // which InnoDB does as a recreate and analyze
-int d_mariadb_analyze_table(
+int
+d_mariadb_analyze_table(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table
 ) D_NOTHROW;
 
-int d_mariadb_optimize_table(
+int
+d_mariadb_optimize_table(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table
@@ -101,14 +103,16 @@ int d_mariadb_optimize_table(
 // checks - CHECK TABLE writes to _ok whether the table is sound; CHECKSUM
 // TABLE writes a checksum of its contents, which two tables share only when
 // they hold the same rows. Each answer is written only on success.
-int d_mariadb_check_table(
+int
+d_mariadb_check_table(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table,
     bool*              _ok
 ) D_NOTHROW;
 
-int d_mariadb_checksum_table(
+int
+d_mariadb_checksum_table(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table,

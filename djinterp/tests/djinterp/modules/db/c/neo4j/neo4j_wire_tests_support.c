@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/db/c/neo4j/neo4j_wire_tests_support.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./neo4j_wire_tests_support.h"  // corresponding header
 // std
@@ -943,7 +943,10 @@ d_tests_neo4j_show_text(
 
     bool same = (_size > 40u);
 
-    for (size_t i = 1u; (i < _size) && (same); ++i)
+    for (size_t i = 1u;
+         ( (i < _size) &&
+           (same) );
+         ++i)
     {
         same = (_view->at[i] == _view->at[0]);
     }
@@ -998,11 +1001,11 @@ d_tests_neo4j_show_key(
 {
     const unsigned marker = (unsigned)d_tests_neo4j_take(_view,
                                                          1u);
-    const size_t   size   = ((marker & 0xF0u) == 0x80u)
-                                ? (marker & 0x0Fu)
-                                : (size_t)d_tests_neo4j_take(
-                                      _view,
-                                      1u << ((marker - 0xD0u) & 3u));
+    const size_t   size   =
+        ((marker & 0xF0u) == 0x80u)
+            ? (marker & 0x0Fu)
+            : (size_t)d_tests_neo4j_take(_view,
+                                         1u << ((marker - 0xD0u) & 3u));
     bool           word   = (size > 0u);
 
     if ( (_view->bad) ||
@@ -1176,7 +1179,10 @@ d_tests_neo4j_show_value(
                             (marker == 0xE0u) ? "uuid#"
                                               : "#");
 
-        for (size_t i = 0u; (i < count) && (!_view->bad); ++i)
+        for (size_t i = 0u;
+             ( (i < count) &&
+               (!_view->bad) );
+             ++i)
         {
             char digits[3];  // filled before it is read
 
@@ -1199,7 +1205,7 @@ d_tests_neo4j_show_value(
         open  = '(';
         close = ')';
     }
-    else if ( (high == 0x90u)      ||
+    else if ( (high == 0x90u) ||
               ( (marker >= 0xD4u) &&
                 (marker <= 0xD6u) ) )
     {
@@ -1210,7 +1216,7 @@ d_tests_neo4j_show_value(
         open  = '[';
         close = ']';
     }
-    else if ( (high == 0xA0u)      ||
+    else if ( (high == 0xA0u) ||
               ( (marker >= 0xD8u) &&
                 (marker <= 0xDAu) ) )
     {
@@ -1235,7 +1241,10 @@ d_tests_neo4j_show_value(
                       &open,
                       1u);
 
-    for (size_t i = 0u; (i < count) && (!_view->bad); ++i)
+    for (size_t i = 0u;
+         ( (i < count) &&
+           (!_view->bad) );
+         ++i)
     {
         d_tests_neo4j_write(_view,
                             (i == 0u) ? ""
@@ -1357,7 +1366,10 @@ d_tests_neo4j_heard(
     d_tests_neo4j_write(&message,
                         dj_internal_tests_neo4j_messages[kind].name);
 
-    for (unsigned i = 0u; (i < (marker & 0x0Fu)) && (!message.bad); ++i)
+    for (unsigned i = 0u;
+         ( (i < (marker & 0x0Fu)) &&
+           (!message.bad) );
+         ++i)
     {
         d_tests_neo4j_write(&message,
                             " ");
@@ -1390,7 +1402,9 @@ d_tests_neo4j_heard_bytes(
     struct dj_tests_neo4j_bytes text = { NULL, 0u, 0u };
 
     for (size_t i = 0u;
-         (i < _count) && (_server->heard_at < _server->heard.size); ++i)
+         ( (i < _count) &&
+           (_server->heard_at < _server->heard.size) );
+         ++i)
     {
         char digits[4];  // filled before it is read
 

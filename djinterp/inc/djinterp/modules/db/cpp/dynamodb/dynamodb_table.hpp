@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/modules/db/cpp/dynamodb/dynamodb_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.28
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -121,7 +121,8 @@ NS_DYNAMODB
     //   function: composes a composite cache key from a partition value
     // and an optional sort value.
     inline
-    std::string make_dynamodb_cache_key(
+    std::string
+    make_dynamodb_cache_key(
         const std::string& _partition_value,
         char               _separator,
         const std::string& _sort_value
@@ -188,51 +189,63 @@ NS_DYNAMODB
         // DDynamodbTable()
         //   constructor: default - empty, disconnected table.
         DDynamodbTable()
-            : m_connection(nullptr)
-            , m_separator(dynamodb_default_key_separator)
-            , m_consistency(DDynamodbReadConsistency::eventual)
+            : m_connection(nullptr),
+              m_separator(dynamodb_default_key_separator),
+              m_consistency(DDynamodbReadConsistency::eventual)
         {}
 
         // DDynamodbTable(connection, table_name)
         //   constructor: binds to a DynamoDB connection and table name
         // with an unspecified key schema (set later via
         // set_key_schema()).
-        explicit DDynamodbTable(
-                DDynamodbConnection& _conn,
-                std::string          _table_name
-            )
-                : m_connection(&_conn)
-                , m_table_name(std::move(_table_name))
-                , m_separator(dynamodb_default_key_separator)
-                , m_consistency(DDynamodbReadConsistency::eventual)
+        explicit
+        DDynamodbTable(
+            DDynamodbConnection& _conn,
+            std::string          _table_name
+        )
+            : m_connection(&_conn),
+              m_table_name(std::move(_table_name)),
+              m_separator(dynamodb_default_key_separator),
+              m_consistency(DDynamodbReadConsistency::eventual)
         {}
 
         // DDynamodbTable(connection, table_name, partition_key, sort_key)
         //   constructor: binds with an explicit key schema. An empty
         // _sort_key denotes a simple (partition-only) key schema.
-        explicit DDynamodbTable(
-                DDynamodbConnection& _conn,
-                std::string          _table_name,
-                std::string          _partition_key,
-                std::string          _sort_key = std::string()
-            )
-                : m_connection(&_conn)
-                , m_table_name(std::move(_table_name))
-                , m_partition_key(std::move(_partition_key))
-                , m_sort_key(std::move(_sort_key))
-                , m_separator(dynamodb_default_key_separator)
-                , m_consistency(DDynamodbReadConsistency::eventual)
+        explicit
+        DDynamodbTable(
+            DDynamodbConnection& _conn,
+            std::string          _table_name,
+            std::string          _partition_key,
+            std::string          _sort_key = std::string()
+        )
+            : m_connection(&_conn),
+              m_table_name(std::move(_table_name)),
+              m_partition_key(std::move(_partition_key)),
+              m_sort_key(std::move(_sort_key)),
+              m_separator(dynamodb_default_key_separator),
+              m_consistency(DDynamodbReadConsistency::eventual)
         {}
 
         ~DDynamodbTable() = default;
 
         // disable copying
-        DDynamodbTable(const DDynamodbTable&)            = delete;
-        DDynamodbTable& operator=(const DDynamodbTable&) = delete;
+        DDynamodbTable(
+            const DDynamodbTable& _other
+        ) = delete;
+
+        DDynamodbTable& operator=(
+            const DDynamodbTable& _other
+        ) = delete;
 
         // enable moving
-        DDynamodbTable(DDynamodbTable&&) noexcept            = default;
-        DDynamodbTable& operator=(DDynamodbTable&&) noexcept = default;
+        DDynamodbTable(
+            DDynamodbTable&& _other
+        ) noexcept = default;
+
+        DDynamodbTable& operator=(
+            DDynamodbTable&& _other
+        ) noexcept = default;
 
         // =================================================================
         //  connection access
@@ -256,7 +269,9 @@ NS_DYNAMODB
         // set_connection
         //   function: rebinds the table to a different DynamoDB
         // connection.
-        void set_connection(DDynamodbConnection& _conn) noexcept
+        void set_connection(
+            DDynamodbConnection& _conn
+        ) noexcept
         {
             m_connection = &_conn;
 
@@ -278,7 +293,9 @@ NS_DYNAMODB
 
         // set_table_name
         //   function: sets the bound table name.
-        void set_table_name(std::string _table_name)
+        void set_table_name(
+            std::string _table_name
+        )
         {
             m_table_name = std::move(_table_name);
 
@@ -295,8 +312,10 @@ NS_DYNAMODB
         // set_key_schema
         //   function: sets the partition key name and an optional sort
         // key name. An empty _sort_key denotes a simple key schema.
-        void set_key_schema(std::string _partition_key,
-                            std::string _sort_key = std::string())
+        void set_key_schema(
+            std::string _partition_key,
+            std::string _sort_key = std::string()
+        )
         {
             m_partition_key = std::move(_partition_key);
             m_sort_key      = std::move(_sort_key);
@@ -330,7 +349,9 @@ NS_DYNAMODB
         // set_separator
         //   function: sets the separator joining partition and sort key
         // values into composite cache keys (default '#').
-        void set_separator(char _sep) noexcept
+        void set_separator(
+            char _sep
+        ) noexcept
         {
             m_separator = _sep;
 
@@ -351,7 +372,9 @@ NS_DYNAMODB
         // build_key
         //   function: composes a DynamoDB primary key from a partition
         // value alone (simple key schema).
-        DDynamodbKey build_key(const std::string& _partition_value) const
+        DDynamodbKey build_key(
+            const std::string& _partition_value
+        ) const
         {
             DDynamodbKey key;
             key.emplace(m_partition_key,
@@ -363,8 +386,10 @@ NS_DYNAMODB
         // build_key
         //   function: composes a DynamoDB primary key from a partition
         // value and a sort value (composite key schema).
-        DDynamodbKey build_key(const std::string& _partition_value,
-                               const std::string& _sort_value) const
+        DDynamodbKey build_key(
+            const std::string& _partition_value,
+            const std::string& _sort_value
+        ) const
         {
             DDynamodbKey key;
             key.emplace(m_partition_key,
@@ -382,7 +407,9 @@ NS_DYNAMODB
         // set_read_consistency
         //   function: sets the default read consistency for this table's
         // reads.
-        void set_read_consistency(DDynamodbReadConsistency _c) noexcept
+        void set_read_consistency(
+            DDynamodbReadConsistency _c
+        ) noexcept
         {
             m_consistency = _c;
 
@@ -405,8 +432,10 @@ NS_DYNAMODB
         // set_row
         //   function: writes (or replaces) an item under the given
         // partition value, which the item's partition attribute takes.
-        D_NODISCARD DResult<bool> set_row(const std::string& _partition_value,
-                                          const item_type&   _item)
+        D_NODISCARD DResult<bool> set_row(
+            const std::string& _partition_value,
+            const item_type&   _item
+        )
         {
             DResult<void> ready = validate_connected("set_row");
 
@@ -417,17 +446,19 @@ NS_DYNAMODB
 
             item_type keyed = _item;
 
-            keyed.insert_or_assign(m_partition_key, DValue{_partition_value});
+            keyed.insert_or_assign(m_partition_key,
+                                   DValue{_partition_value});
 
-            return m_connection->put_item(m_table_name, keyed);
+            return m_connection->put_item(m_table_name,
+                                          keyed);
         }
 
         // get_row
         //   function: reads an item by partition value. Returns an empty
         // optional if the item does not exist.
         D_NODISCARD DResult<std::optional<item_type>> get_row(
-                const std::string& _partition_value
-            ) const
+            const std::string& _partition_value
+        ) const
         {
             DResult<void> ready = validate_connected("get_row");
 
@@ -443,7 +474,8 @@ NS_DYNAMODB
         // delete_row
         //   function: removes an item by partition value.
         D_NODISCARD DResult<bool> delete_row(
-            const std::string& _partition_value)
+            const std::string& _partition_value
+        )
         {
             DResult<void> ready = validate_connected("delete_row");
 
@@ -452,16 +484,16 @@ NS_DYNAMODB
                 return internal::fail(std::move(ready.error()));
             }
 
-            return m_connection->delete_item(
-                m_table_name,
-                build_key(_partition_value));
+            return m_connection->delete_item(m_table_name,
+                                             build_key(_partition_value));
         }
 
         // has_row
         //   function: returns true if an item with the given partition
         // value exists.
         D_NODISCARD DResult<bool> has_row(
-            const std::string& _partition_value) const
+            const std::string& _partition_value
+        ) const
         {
             DResult<std::optional<item_type>> item = get_row(_partition_value);
 
@@ -480,9 +512,9 @@ NS_DYNAMODB
         // get_row
         //   function: reads an item by partition + sort value.
         D_NODISCARD DResult<std::optional<item_type>> get_row(
-                const std::string& _partition_value,
-                const std::string& _sort_value
-            ) const
+            const std::string& _partition_value,
+            const std::string& _sort_value
+        ) const
         {
             DResult<void> ready = validate_connected("get_row");
 
@@ -491,16 +523,17 @@ NS_DYNAMODB
                 return internal::fail(std::move(ready.error()));
             }
 
-            return m_connection->get_item(
-                m_table_name,
-                build_key(_partition_value, _sort_value));
+            return m_connection->get_item(m_table_name,
+                                          build_key(_partition_value,
+                                                    _sort_value));
         }
 
         // delete_row
         //   function: removes an item by partition + sort value.
         D_NODISCARD DResult<bool> delete_row(
             const std::string& _partition_value,
-            const std::string& _sort_value)
+            const std::string& _sort_value
+        )
         {
             DResult<void> ready = validate_connected("delete_row");
 
@@ -509,9 +542,9 @@ NS_DYNAMODB
                 return internal::fail(std::move(ready.error()));
             }
 
-            return m_connection->delete_item(
-                m_table_name,
-                build_key(_partition_value, _sort_value));
+            return m_connection->delete_item(m_table_name,
+                                             build_key(_partition_value,
+                                                       _sort_value));
         }
 
         // has_row
@@ -519,10 +552,11 @@ NS_DYNAMODB
         // sort value exists.
         D_NODISCARD DResult<bool> has_row(
             const std::string& _partition_value,
-            const std::string& _sort_value) const
+            const std::string& _sort_value
+        ) const
         {
-            DResult<std::optional<item_type>> item =
-                get_row(_partition_value, _sort_value);
+            DResult<std::optional<item_type>> item = get_row(_partition_value,
+                                                             _sort_value);
 
             if (!item)
             {
@@ -541,9 +575,9 @@ NS_DYNAMODB
         // by partition value. Returns an empty optional if the item or
         // attribute does not exist.
         D_NODISCARD DResult<std::optional<DValue>> get_field(
-                const std::string& _partition_value,
-                const std::string& _field
-            ) const
+            const std::string& _partition_value,
+            const std::string& _field
+        ) const
         {
             DResult<std::optional<item_type>> item = get_row(_partition_value);
 
@@ -571,9 +605,10 @@ NS_DYNAMODB
         //   function: writes a single attribute into the item identified
         // by partition value via an UpdateItem call.
         D_NODISCARD DResult<bool> set_field(
-            const std::string&  _partition_value,
-            const std::string&  _field,
-            const DValue&       _value)
+            const std::string& _partition_value,
+            const std::string& _field,
+            const DValue&      _value
+        )
         {
             DResult<void> ready = validate_connected("set_field");
 
@@ -583,7 +618,8 @@ NS_DYNAMODB
             }
 
             item_type updates;
-            updates.emplace(_field, _value);
+            updates.emplace(_field,
+                            _value);
 
             return m_connection->update_item(m_table_name,
                                              build_key(_partition_value),
@@ -610,7 +646,8 @@ NS_DYNAMODB
                 return internal::fail(std::move(ready.error()));
             }
 
-            return m_all_items(m_connection->scan(m_table_name), "scan_all");
+            return m_all_items(m_connection->scan(m_table_name),
+                               "scan_all");
         }
 
         // query_partition
@@ -618,8 +655,8 @@ NS_DYNAMODB
         // value. Builds a key condition expression over the partition key
         // attribute; more than one page fails as scan_all's does.
         D_NODISCARD DResult<std::vector<item_type>> query_partition(
-                const std::string& _partition_value
-            ) const
+            const std::string& _partition_value
+        ) const
         {
             DResult<void> ready = validate_connected("query_partition");
 
@@ -631,7 +668,8 @@ NS_DYNAMODB
             const std::string condition =
                 m_partition_key + " = " + _partition_value;
 
-            return m_all_items(m_connection->query(m_table_name, condition),
+            return m_all_items(m_connection->query(m_table_name,
+                                                   condition),
                                "query_partition");
         }
 
@@ -674,7 +712,8 @@ NS_DYNAMODB
 
             for (const auto& item : *items)
             {
-                m_cache.emplace(cache_key_for(item), item);
+                m_cache.emplace(cache_key_for(item),
+                                item);
             }
 
             return DResult<void>();
@@ -704,7 +743,8 @@ NS_DYNAMODB
             if (!items.empty())
             {
                 DResult<bool> written =
-                    m_connection->batch_write_item(m_table_name, items);
+                    m_connection->batch_write_item(m_table_name,
+                                                   items);
 
                 if (!written)
                 {
@@ -816,7 +856,9 @@ NS_DYNAMODB
         //   function: a connection failure if no connection is bound or
         // the bound connection is not live. Naming and behaviour mirror
         // the DDatabaseTable convention so call sites read consistently.
-        DResult<void> validate_connected(const char* _op) const
+        DResult<void> validate_connected(
+            const char* _op
+        ) const
         {
             if (m_connection == nullptr)
             {
@@ -846,7 +888,8 @@ NS_DYNAMODB
         template<typename Page>
         static DResult<std::vector<item_type>> m_all_items(
             DResult<Page> _page,
-            const char*   _op)
+            const char*   _op
+        )
         {
             if (!_page)
             {
@@ -878,7 +921,9 @@ NS_DYNAMODB
         //   function: stringifies a key attribute value. DynamoDB key
         // attributes are restricted to S / N / B; this covers the
         // string and numeric alternatives of the generic value variant.
-        static std::string value_to_key_string(const DValue& _v)
+        static std::string value_to_key_string(
+            const DValue& _v
+        )
         {
             if (std::holds_alternative<std::string>(_v))
             {
@@ -913,7 +958,9 @@ NS_DYNAMODB
         // cache_key_for
         //   function: derives the composite cache key for an item from
         // its partition (and sort) attribute values.
-        std::string cache_key_for(const item_type& _item) const
+        std::string cache_key_for(
+            const item_type& _item
+        ) const
         {
             std::string partition_value;
             std::string sort_value;
@@ -943,7 +990,9 @@ NS_DYNAMODB
         // key_from_item
         //   function: extracts the primary key (partition, plus sort
         // when present) from a full item.
-        DDynamodbKey key_from_item(const item_type& _item) const
+        DDynamodbKey key_from_item(
+            const item_type& _item
+        ) const
         {
             DDynamodbKey key;
 
@@ -951,7 +1000,8 @@ NS_DYNAMODB
 
             if (pit != _item.end())
             {
-                key.emplace(m_partition_key, pit->second);
+                key.emplace(m_partition_key,
+                            pit->second);
             }
 
             if (has_sort_key())
@@ -960,7 +1010,8 @@ NS_DYNAMODB
 
                 if (sit != _item.end())
                 {
-                    key.emplace(m_sort_key, sit->second);
+                    key.emplace(m_sort_key,
+                                sit->second);
                 }
             }
 

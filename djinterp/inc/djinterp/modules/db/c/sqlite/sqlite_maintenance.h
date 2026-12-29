@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/modules/db/c/sqlite/sqlite_maintenance.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -86,12 +86,14 @@ D_EXTERN_C_BEGIN
 // fragmentation; VACUUM INTO writes the rebuilt copy to a new file instead,
 // leaving the database as it was, which makes it a backup as well. The file
 // must not exist, or be empty.
-int d_sqlite_vacuum(
+int
+d_sqlite_vacuum(
     struct sqlite3* _db,
     const char*     _schema
 ) D_NOTHROW;
 
-int d_sqlite_vacuum_into(
+int
+d_sqlite_vacuum_into(
     struct sqlite3* _db,
     const char*     _schema,
     const char*     _path
@@ -102,12 +104,14 @@ int d_sqlite_vacuum_into(
 // statistics - ANALYZE gathers the statistics the query planner chooses
 // indexes by; PRAGMA optimize does so only where they look stale, and is
 // cheap enough to run before closing every long-lived connection
-int d_sqlite_analyze(
+int
+d_sqlite_analyze(
     struct sqlite3* _db,
     const char*     _schema
 ) D_NOTHROW;
 
-int d_sqlite_optimize(
+int
+d_sqlite_optimize(
     struct sqlite3* _db,
     const char*     _schema
 ) D_NOTHROW;
@@ -117,13 +121,15 @@ int d_sqlite_optimize(
 // checking - `_ok` receives whether the database passed, written only on
 // SQLITE_OK. integrity_check reads everything, indexes against their tables
 // included; quick_check skips that comparison and is much faster.
-int d_sqlite_integrity_check(
+int
+d_sqlite_integrity_check(
     struct sqlite3* _db,
     const char*     _schema,
     bool*           _ok
 ) D_NOTHROW;
 
-int d_sqlite_quick_check(
+int
+d_sqlite_quick_check(
     struct sqlite3* _db,
     const char*     _schema,
     bool*           _ok
@@ -162,7 +168,8 @@ enum dj_sqlite_checkpoint_mode
  *         D_DB_UNSUPPORTED for TRUNCATE before 3.8.8; the SQLite result code
  *         of a failure; or SQLITE_MISUSE.
  */
-int d_sqlite_checkpoint(
+int
+d_sqlite_checkpoint(
     struct sqlite3*                _db,
     const char*                    _schema,
     enum dj_sqlite_checkpoint_mode _mode
@@ -190,7 +197,8 @@ int d_sqlite_checkpoint(
  * @return as section 3 describes.
  * @post On success the destination database is a copy of the source.
  */
-int d_sqlite_copy_database(
+int
+d_sqlite_copy_database(
     struct sqlite3* _source,
     const char*     _source_schema,
     struct sqlite3* _destination,
@@ -206,7 +214,8 @@ int d_sqlite_copy_database(
  * @return as section 3 describes, SQLITE_CANTOPEN among them.
  * @post On success `_path` holds a database equal to the one backed up.
  */
-int d_sqlite_backup_to_file(
+int
+d_sqlite_backup_to_file(
     struct sqlite3* _db,
     const char*     _schema,
     const char*     _path
@@ -222,7 +231,8 @@ int d_sqlite_backup_to_file(
  *         them.
  * @post On success the database equals the file.
  */
-int d_sqlite_restore_from_file(
+int
+d_sqlite_restore_from_file(
     struct sqlite3* _db,
     const char*     _schema,
     const char*     _path

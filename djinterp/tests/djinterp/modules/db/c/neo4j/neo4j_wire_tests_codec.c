@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/db/c/neo4j/neo4j_wire_tests_codec.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./neo4j_wire_tests.h"  // the suite
 // std
@@ -383,18 +383,16 @@ d_tests_neo4j_codec_paths(void)
                            "S") == 0)  &&
                    (strcmp(path->relationships[2]->type,
                            "R") == 0) );
-    D_TEST_EXPECT(
-        (strcmp(path->relationships[0]->start_element_id,
-                "a") == 0)                       &&
-        (strcmp(path->relationships[0]->end_element_id,
-                "b") == 0)                       &&
-        (path->relationships[0]->start_id == 1)  &&
-        (path->relationships[0]->end_id == 2) );
-    D_TEST_EXPECT(
-        (strcmp(path->relationships[1]->start_element_id,
-                "a") == 0) &&
-        (strcmp(path->relationships[1]->end_element_id,
-                "b") == 0) );
+    D_TEST_EXPECT( (strcmp(path->relationships[0]->start_element_id,
+                           "a") == 0)                       &&
+                   (strcmp(path->relationships[0]->end_element_id,
+                           "b") == 0)                       &&
+                   (path->relationships[0]->start_id == 1)  &&
+                   (path->relationships[0]->end_id == 2) );
+    D_TEST_EXPECT( (strcmp(path->relationships[1]->start_element_id,
+                           "a") == 0) &&
+                   (strcmp(path->relationships[1]->end_element_id,
+                           "b") == 0) );
     D_TEST_EXPECT(d_neo4j_value_find(&path->relationships[0]->properties,
                                      "w") != NULL);
     D_TEST_EXPECT(d_neo4j_cursor_close(cursor) == 0);
@@ -1547,7 +1545,7 @@ d_tests_neo4j_codec_walks(void)
         if (i == 0)
         {
             D_TEST_REQUIRE( (d_neo4j_cursor_next(cursor,
-                                                 &record) == 0)  &&
+                                                 &record) == 0) &&
                             (record != NULL) );
             D_TEST_REQUIRE(d_neo4j_value_copy(&record[0],
                                               &copy) == 0);

@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/modules/db/cpp/mariadb/mariadb.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -698,9 +698,10 @@ using mariadb_feature_support [[deprecated("mariadb_client_capabilities")]] =
 // generic djinterp DFieldType. Handles the MariaDB JSON alias
 // (LONGBLOB appearing as JSON) when _is_json_column is true.
 inline
-DFieldType mysql_type_to_field_type(
-    DMysqlFieldType  _native_type,
-    bool             _is_json_column = false
+DFieldType
+mysql_type_to_field_type(
+    DMysqlFieldType _native_type,
+    bool            _is_json_column = false
 ) noexcept
 {
     // handle the MariaDB JSON alias: JSON columns arrive as
@@ -795,7 +796,8 @@ DFieldType mysql_type_to_field_type(
 //   function: maps a DMariadbFieldType to the generic djinterp
 // DFieldType.
 inline
-DFieldType mariadb_extended_type_to_field_type(
+DFieldType
+mariadb_extended_type_to_field_type(
     DMariadbFieldType _mariadb_type
 ) noexcept
 {
@@ -821,7 +823,8 @@ DFieldType mariadb_extended_type_to_field_type(
 // as it would be used in MariaDB DDL. Version-dependent types fall
 // back to compatible alternatives.
 inline
-const char* field_type_to_mariadb_sql(
+const char*
+field_type_to_mariadb_sql(
     DFieldType _type
 ) noexcept
 {
@@ -955,7 +958,8 @@ struct DMariadbConnectConfig
         m_mysql_config.m_default_charset = "utf8mb4";
     }
 
-    explicit DMariadbConnectConfig(
+    explicit
+    DMariadbConnectConfig(
         const DConnectionConfig& _base
     )
         : m_mysql_config(_base),
@@ -1005,14 +1009,17 @@ public:
     // construction - with MariaDB's defaults, or a generic, family or
     // MariaDB configuration
     DMariadbConnection();
+
     explicit
     DMariadbConnection(
         const DConnectionConfig& _config
     );
+
     explicit
     DMariadbConnection(
         const mysql::DMysqlConnectConfig& _config
     );
+
     explicit
     DMariadbConnection(
         const DMariadbConnectConfig& _config
@@ -1021,17 +1028,19 @@ public:
     ~DMariadbConnection() = default;
 
     DMariadbConnection(
-        const DMariadbConnection&
+        const DMariadbConnection& _other
     ) = delete;
+
     DMariadbConnection& operator=(
-        const DMariadbConnection&
+        const DMariadbConnection& _other
     ) = delete;
 
     DMariadbConnection(
-        DMariadbConnection&&
+        DMariadbConnection&& _other
     ) noexcept = default;
+
     DMariadbConnection& operator=(
-        DMariadbConnection&&
+        DMariadbConnection&& _other
     ) noexcept = default;
 
     // feature queries - what the server connected has, by its flavor and
@@ -1097,8 +1106,8 @@ public:
     // DFieldType, with awareness of MariaDB's JSON alias behavior.
     static
     DFieldType map_native_type(
-        DMysqlFieldType  _native_type,
-        bool             _is_json_column = false
+        DMysqlFieldType _native_type,
+        bool            _is_json_column = false
     ) noexcept
     {
         return mysql_type_to_field_type(_native_type,
@@ -1131,6 +1140,7 @@ public:
     // family's and the generic configuration with theirs, for the next
     // connect
     DMariadbConnectConfig get_mariadb_config() const;
+
     void set_mariadb_config(
         const DMariadbConnectConfig& _config
     );
@@ -1143,6 +1153,7 @@ public:
     DResult<void> add_settings_impl(
         mysql::internal::mariadb_settings& _settings
     ) const;
+
     DResult<void> on_connected_impl(
         face::DMariadb& _db
     );
@@ -1191,7 +1202,7 @@ using mariadb_reset_connection_t =
 //   detector: has_table(const std::string&) const method.
 template<typename Type>
 using mariadb_has_table_t = decltype(std::declval<const Type&>().has_table(
-                                std::declval<const std::string&>()));
+                                         std::declval<const std::string&>()));
 
 // mariadb_list_tables_t
 //   detector: list_tables() const method.
@@ -1306,7 +1317,7 @@ constexpr bool mariadb_does_schema_query<Type, std::void_t<
 // connection interface (full MySQL-family connection + schema query).
 template<typename Type>
 constexpr bool mariadb_is_full_connection =
-    ( mysql::mysql_is_full_connection<clean_t<Type>>  &&
+    ( mysql::mysql_is_full_connection<clean_t<Type>> &&
       mariadb_can_query_schema<clean_t<Type>> );
 
 

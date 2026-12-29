@@ -79,7 +79,7 @@
 * path:      /inc/djinterp/modules/db/cpp/db2/db2.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.28
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -235,7 +235,8 @@ enum class DDb2Type : re_std::uint16_t
 //   function: maps a Db2 native SQL type to the generic djinterp
 // DFieldType.
 inline
-DFieldType db2_type_to_field_type(
+DFieldType
+db2_type_to_field_type(
     DDb2Type _type
 ) noexcept
 {
@@ -345,7 +346,8 @@ inline constexpr DDb2TypeName db2_type_names[] =
 //   function: maps a Db2 SQL type name to DDb2Type. Length / precision
 // qualifiers are ignored; only the leading keyword is matched.
 inline
-DDb2Type db2_type_from_name(
+DDb2Type
+db2_type_from_name(
     const std::string& _name
 ) noexcept
 {
@@ -366,7 +368,8 @@ DDb2Type db2_type_from_name(
 // DDatabaseTable emits column types through the dialect helpers; this
 // is the Db2-specific source of truth for those helpers).
 inline
-const char* field_type_to_db2_native(
+const char*
+field_type_to_db2_native(
     DFieldType _type
 ) noexcept
 {
@@ -713,23 +716,26 @@ struct DDb2ConnectConfig
     std::map<std::string, std::string> m_extra_params;
 
     DDb2ConnectConfig()
-        : m_isolation(DDb2IsolationLevel::cursor_stability)
-        , m_security(DDb2SecurityMechanism::server)
-        , m_enable_ssl(false)
-        , m_code_page(1208)
-        , m_query_timeout_seconds(0)
+        : m_isolation(DDb2IsolationLevel::cursor_stability),
+          m_security(DDb2SecurityMechanism::server),
+          m_enable_ssl(false),
+          m_code_page(1208),
+          m_query_timeout_seconds(0)
     {
         m_base.m_host = "localhost";
         m_base.m_port = 50000;
     }
 
-    explicit DDb2ConnectConfig(const DConnectionConfig& _base)
-        : m_base(_base)
-        , m_isolation(DDb2IsolationLevel::cursor_stability)
-        , m_security(DDb2SecurityMechanism::server)
-        , m_enable_ssl(false)
-        , m_code_page(1208)
-        , m_query_timeout_seconds(0)
+    explicit
+    DDb2ConnectConfig(
+        const DConnectionConfig& _base
+    )
+        : m_base(_base),
+          m_isolation(DDb2IsolationLevel::cursor_stability),
+          m_security(DDb2SecurityMechanism::server),
+          m_enable_ssl(false),
+          m_code_page(1208),
+          m_query_timeout_seconds(0)
     {
         if (m_base.m_port == 0)
         {
@@ -737,13 +743,16 @@ struct DDb2ConnectConfig
         }
     }
 
-    explicit DDb2ConnectConfig(const std::string& _conn_string)
-        : m_isolation(DDb2IsolationLevel::cursor_stability)
-        , m_security(DDb2SecurityMechanism::server)
-        , m_enable_ssl(false)
-        , m_code_page(1208)
-        , m_query_timeout_seconds(0)
-        , m_connection_string(_conn_string)
+    explicit
+    DDb2ConnectConfig(
+        const std::string& _conn_string
+    )
+        : m_isolation(DDb2IsolationLevel::cursor_stability),
+          m_security(DDb2SecurityMechanism::server),
+          m_enable_ssl(false),
+          m_code_page(1208),
+          m_query_timeout_seconds(0),
+          m_connection_string(_conn_string)
     {}
 };
 
@@ -779,36 +788,47 @@ public:
         : base_type()
     {}
 
-    explicit DDb2Connection(const DConnectionConfig& _config)
+    explicit
+    DDb2Connection(
+        const DConnectionConfig& _config
+    )
         : base_type(_config)
     {}
 
-    explicit DDb2Connection(const DDb2ConnectConfig& _config)
-        : base_type(_config.m_base)
-        , m_db2_config(_config)
+    explicit
+    DDb2Connection(
+        const DDb2ConnectConfig& _config
+    )
+        : base_type(_config.m_base),
+          m_db2_config(_config)
     {}
 
-    explicit DDb2Connection(const std::string& _conn_string)
-        : base_type()
-        , m_db2_config(_conn_string)
+    explicit
+    DDb2Connection(
+        const std::string& _conn_string
+    )
+        : base_type(),
+          m_db2_config(_conn_string)
     {}
 
     ~DDb2Connection() = default;
 
     // disable copying
     DDb2Connection(
-        const DDb2Connection&
+        const DDb2Connection& _other
     ) = delete;
+
     DDb2Connection& operator=(
-        const DDb2Connection&
+        const DDb2Connection& _other
     ) = delete;
 
     // enable moving
     DDb2Connection(
-        DDb2Connection&&
+        DDb2Connection&& _other
     ) noexcept = default;
+
     DDb2Connection& operator=(
-        DDb2Connection&&
+        DDb2Connection&& _other
     ) noexcept = default;
 
     // -----------------------------------------------------------------
@@ -823,11 +843,11 @@ public:
         const std::vector<std::string>& _params
     ) -> DResult<std::unique_ptr<DResultSet<struct DDb2ResultSetImpl>>>
     {
-        return this->run_guarded(
-            [this, &_query, &_params]()
-            {
-                return self().exec_params_impl(_query, _params);
-            });
+        return this->run_guarded([this, &_query, &_params]()
+                                 {
+                                     return self().exec_params_impl(_query,
+                                                                    _params);
+                                 });
     }
 
     // -----------------------------------------------------------------
@@ -842,11 +862,11 @@ public:
         const std::string& _sql
     )
     {
-        return this->run_guarded(
-            [this, &_name, &_sql]()
-            {
-                return self().prepare_named_impl(_name, _sql);
-            });
+        return this->run_guarded([this, &_name, &_sql]()
+                                 {
+                                     return self().prepare_named_impl(_name,
+                                                                      _sql);
+                                 });
     }
 
     // execute_named
@@ -857,11 +877,11 @@ public:
         const std::vector<std::string>& _params
     ) -> DResult<std::unique_ptr<DResultSet<struct DDb2ResultSetImpl>>>
     {
-        return this->run_guarded(
-            [this, &_name, &_params]()
-            {
-                return self().execute_named_impl(_name, _params);
-            });
+        return this->run_guarded([this, &_name, &_params]()
+                                 {
+                                     return self().execute_named_impl(_name,
+                                                                      _params);
+                                 });
     }
 
     // -----------------------------------------------------------------
@@ -875,11 +895,10 @@ public:
         bool _atomic
     )
     {
-        return this->run_guarded(
-            [this, _atomic]()
-            {
-                return self().begin_compound_impl(_atomic);
-            });
+        return this->run_guarded([this, _atomic]()
+                                 {
+                                     return self().begin_compound_impl(_atomic);
+                                 });
     }
 
     // add_compound
@@ -888,22 +907,20 @@ public:
         const std::string& _sql
     )
     {
-        return this->run_guarded(
-            [this, &_sql]()
-            {
-                return self().add_compound_impl(_sql);
-            });
+        return this->run_guarded([this, &_sql]()
+                                 {
+                                     return self().add_compound_impl(_sql);
+                                 });
     }
 
     // end_compound
     //   function: dispatches the pending compound block.
     D_NODISCARD DResult<re_std::int64_t> end_compound()
     {
-        return this->run_guarded(
-            [this]()
-            {
-                return self().end_compound_impl();
-            });
+        return this->run_guarded([this]()
+                                 {
+                                     return self().end_compound_impl();
+                                 });
     }
 
     // -----------------------------------------------------------------
@@ -916,11 +933,10 @@ public:
         const std::string& _table_name
     ) const
     {
-        return this->ask_guarded(
-            [this, &_table_name]()
-            {
-                return self().has_table_impl(_table_name);
-            });
+        return this->ask_guarded([this, &_table_name]()
+                                 {
+                                     return self().has_table_impl(_table_name);
+                                 });
     }
 
     // list_tables
@@ -928,22 +944,20 @@ public:
     // schema (SYSCAT.TABLES).
     D_NODISCARD DResult<std::vector<std::string>> list_tables() const
     {
-        return this->ask_guarded(
-            [this]()
-            {
-                return self().list_tables_impl();
-            });
+        return this->ask_guarded([this]()
+                                 {
+                                     return self().list_tables_impl();
+                                 });
     }
 
     // list_schemas
     //   function: returns the schema names (SYSCAT.SCHEMATA).
     D_NODISCARD DResult<std::vector<std::string>> list_schemas() const
     {
-        return this->ask_guarded(
-            [this]()
-            {
-                return self().list_schemas_impl();
-            });
+        return this->ask_guarded([this]()
+                                 {
+                                     return self().list_schemas_impl();
+                                 });
     }
 
     // -----------------------------------------------------------------
@@ -957,11 +971,10 @@ public:
         const std::string& _input
     ) const
     {
-        return this->ask_guarded(
-            [this, &_input]()
-            {
-                return self().escape_literal_impl(_input);
-            });
+        return this->ask_guarded([this, &_input]()
+                                 {
+                                     return self().escape_literal_impl(_input);
+                                 });
     }
 
     // escape_identifier
@@ -972,10 +985,10 @@ public:
     ) const
     {
         return this->ask_guarded(
-            [this, &_input]()
-            {
-                return self().escape_identifier_impl(_input);
-            });
+                   [this, &_input]()
+                   {
+                       return self().escape_identifier_impl(_input);
+                   });
     }
 
     // -----------------------------------------------------------------
@@ -1017,11 +1030,11 @@ public:
         std::size_t        _length
     )
     {
-        return this->run_guarded(
-            [this, &_locator, _length]()
-            {
-                return self().lob_read_impl(_locator, _length);
-            });
+        return this->run_guarded([this, &_locator, _length]()
+                                 {
+                                     return self().lob_read_impl(_locator,
+                                                                 _length);
+                                 });
     }
 
     // lob_write
@@ -1033,11 +1046,12 @@ public:
         std::size_t        _length
     )
     {
-        return this->run_guarded(
-            [this, &_locator, _data, _length]()
-            {
-                return self().lob_write_impl(_locator, _data, _length);
-            });
+        return this->run_guarded([this, &_locator, _data, _length]()
+                                 {
+                                     return self().lob_write_impl(_locator,
+                                                                  _data,
+                                                                  _length);
+                                 });
     }
 
     // -----------------------------------------------------------------
@@ -1053,10 +1067,11 @@ public:
     )
     {
         return this->run_guarded(
-            [this, &_insert_sql, &_rows]()
-            {
-                return self().array_insert_impl(_insert_sql, _rows);
-            });
+                   [this, &_insert_sql, &_rows]()
+                   {
+                       return self().array_insert_impl(_insert_sql,
+                                                       _rows);
+                   });
     }
 
     // -----------------------------------------------------------------
@@ -1072,10 +1087,11 @@ public:
     )
     {
         return this->run_guarded(
-            [this, &_insert_sql, &_xml_document]()
-            {
-                return self().xml_insert_impl(_insert_sql, _xml_document);
-            });
+                   [this, &_insert_sql, &_xml_document]()
+                   {
+                       return self().xml_insert_impl(_insert_sql,
+                                                     _xml_document);
+                   });
     }
 
     // xquery
@@ -1085,11 +1101,10 @@ public:
         const std::string& _xquery
     ) const -> DResult<std::unique_ptr<DResultSet<struct DDb2ResultSetImpl>>>
     {
-        return this->ask_guarded(
-            [this, &_xquery]()
-            {
-                return self().xquery_impl(_xquery);
-            });
+        return this->ask_guarded([this, &_xquery]()
+                                 {
+                                     return self().xquery_impl(_xquery);
+                                 });
     }
 
     // -----------------------------------------------------------------
@@ -1103,11 +1118,10 @@ public:
         const std::string& _merge_sql
     )
     {
-        return this->run_guarded(
-            [this, &_merge_sql]()
-            {
-                return self().merge_impl(_merge_sql);
-            });
+        return this->run_guarded([this, &_merge_sql]()
+                                 {
+                                     return self().merge_impl(_merge_sql);
+                                 });
     }
 
     // -----------------------------------------------------------------
@@ -1216,6 +1230,8 @@ public:
     {
         m_db2_config   = _config;
         this->m_config = _config.m_base;
+
+        return;
     }
 
     // -----------------------------------------------------------------
@@ -1223,16 +1239,21 @@ public:
     // -----------------------------------------------------------------
 
     DResult<void> connect_impl();
+
     void disconnect_impl();
+
     bool is_connected_impl() const;
+
     bool ping_impl() const;
 
     auto execute_query_impl(
         const std::string& _query
     ) -> DResult<std::unique_ptr< DResultSet<struct DDb2ResultSetImpl>>>;
+
     DResult<re_std::int64_t> execute_update_impl(
         const std::string& _query
     );
+
     DResult<bool> execute_impl(
         const std::string& _query
     );
@@ -1242,9 +1263,13 @@ public:
     ) -> DResult<std::unique_ptr< DStatement<struct DDb2StatementImpl>>>;
 
     std::string get_server_version_impl() const;
+
     std::string get_last_error_impl() const;
+
     int get_last_error_code_impl() const;
+
     DResult<re_std::int64_t> get_last_insert_id_impl() const;
+
     re_std::int64_t get_affected_rows_impl() const;
 
     // Db2-specific _impl methods
@@ -1252,64 +1277,86 @@ public:
         const std::string&              _query,
         const std::vector<std::string>& _params
     ) -> DResult<std::unique_ptr< DResultSet<struct DDb2ResultSetImpl>>>;
+
     DResult<void> prepare_named_impl(
         const std::string& _name,
         const std::string& _sql
     );
+
     auto execute_named_impl(
         const std::string&              _name,
         const std::vector<std::string>& _params
     ) -> DResult<std::unique_ptr< DResultSet<struct DDb2ResultSetImpl>>>;
+
     DResult<void> begin_compound_impl(
         bool _atomic
     );
+
     DResult<void> add_compound_impl(
         const std::string& _sql
     );
+
     DResult<re_std::int64_t> end_compound_impl();
+
     DResult<bool> has_table_impl(
         const std::string& _name
     ) const;
+
     DResult<std::vector<std::string>> list_tables_impl() const;
+
     DResult<std::vector<std::string>> list_schemas_impl() const;
+
     DResult<std::string> escape_literal_impl(
         const std::string& _input
     ) const;
+
     DResult<std::string> escape_identifier_impl(
         const std::string& _input
     ) const;
+
     int get_sqlcode_impl() const;
+
     std::string get_sqlstate_impl() const;
+
     std::string get_warning_impl() const;
+
     DResult<std::string> lob_read_impl(
         const std::string& _locator,
         std::size_t        _length
     );
+
     DResult<re_std::int64_t> lob_write_impl(
         const std::string& _locator,
         const char*        _data,
         std::size_t        _length
     );
+
     DResult<re_std::int64_t> array_insert_impl(
         const std::string&                           _sql,
         const std::vector<std::vector<std::string>>& _rows
     );
+
     DResult<bool> xml_insert_impl(
         const std::string& _insert_sql,
         const std::string& _xml_document
     );
+
     auto xquery_impl(
         const std::string& _xquery
     ) const
         -> DResult<std::unique_ptr<DResultSet<struct DDb2ResultSetImpl>>>;
+
     DResult<re_std::int64_t> merge_impl(
         const std::string& _merge_sql
     );
 
     // transaction _impl methods
     DResult<void> begin_transaction_impl();
+
     DResult<void> commit_impl();
+
     DResult<void> rollback_impl();
+
     DResult<void> set_isolation_impl(
         int _level
     );
@@ -1404,8 +1451,8 @@ using db2_exec_params_t = decltype(std::declval<T&>().exec_params(
 // method. associates a name with a prepared statement handle.
 template<typename T>
 using db2_prepare_named_t = decltype(std::declval<T&>().prepare_named(
-    std::declval<const std::string&>(),
-    std::declval<const std::string&>()));
+                                         std::declval<const std::string&>(),
+                                         std::declval<const std::string&>()));
 
 // db2_execute_named_t
 //   detector: execute_named(const std::string&,
@@ -1422,15 +1469,15 @@ using db2_execute_named_t = decltype(std::declval<T&>().execute_named(
 //   detector: begin_compound(bool) method.
 // begins a compound SQL block (atomic when the flag is set).
 template<typename T>
-using db2_begin_compound_t = decltype(std::declval<T&>().begin_compound(
-    std::declval<bool>()));
+using db2_begin_compound_t =
+    decltype(std::declval<T&>().begin_compound(std::declval<bool>()));
 
 // db2_add_compound_t
 //   detector: add_compound(const std::string&) method.
 // appends a statement to the pending compound block.
 template<typename T>
 using db2_add_compound_t = decltype(std::declval<T&>().add_compound(
-    std::declval<const std::string&>()));
+                                        std::declval<const std::string&>()));
 
 // db2_end_compound_t
 //   detector: end_compound() method.
@@ -1445,7 +1492,7 @@ using db2_end_compound_t = decltype(std::declval<T&>().end_compound());
 // probes SYSCAT.TABLES.
 template<typename T>
 using db2_has_table_t = decltype(std::declval<const T&>().has_table(
-                            std::declval<const std::string&>()));
+                                     std::declval<const std::string&>()));
 
 // db2_list_tables_t
 //   detector: list_tables() const method.
@@ -1465,14 +1512,14 @@ using db2_list_schemas_t = decltype(std::declval<const T&>().list_schemas());
 //   detector: escape_literal(const std::string&) const method.
 template<typename T>
 using db2_escape_literal_t = decltype(std::declval<const T&>().escape_literal(
-                                 std::declval<const std::string&>()));
+                                          std::declval<const std::string&>()));
 
 // db2_escape_identifier_t
 //   detector: escape_identifier(const std::string&) const method.
 template<typename T>
 using db2_escape_identifier_t =
     decltype(std::declval<const T&>().escape_identifier(
-        std::declval<const std::string&>()));
+                 std::declval<const std::string&>()));
 
 // 9.6    diagnostics
 //------------------------------------------------------------------------------
@@ -1499,18 +1546,18 @@ using db2_get_warning_t = decltype(std::declval<const T&>().get_warning());
 // db2_lob_read_t
 //   detector: lob_read(const std::string&, std::size_t) method.
 template<typename T>
-using db2_lob_read_t = decltype(std::declval<T&>().lob_read(
-    std::declval<const std::string&>(),
-    std::declval<std::size_t>()));
+using db2_lob_read_t =
+    decltype(std::declval<T&>().lob_read(std::declval<const std::string&>(),
+                                         std::declval<std::size_t>()));
 
 // db2_lob_write_t
 //   detector: lob_write(const std::string&, const char*, std::size_t)
 // method.
 template<typename T>
-using db2_lob_write_t = decltype(std::declval<T&>().lob_write(
-    std::declval<const std::string&>(),
-    std::declval<const char*>(),
-    std::declval<std::size_t>()));
+using db2_lob_write_t =
+    decltype(std::declval<T&>().lob_write(std::declval<const std::string&>(),
+                                          std::declval<const char*>(),
+                                          std::declval<std::size_t>()));
 
 // 9.8    array / row-set bulk insert
 //------------------------------------------------------------------------------
@@ -1529,16 +1576,16 @@ using db2_array_insert_t = decltype(std::declval<T&>().array_insert(
 //   detector: xml_insert(const std::string&, const std::string&)
 // method. inserts an XML document into an XML column.
 template<typename T>
-using db2_xml_insert_t = decltype(std::declval<T&>().xml_insert(
-    std::declval<const std::string&>(),
-    std::declval<const std::string&>()));
+using db2_xml_insert_t =
+    decltype(std::declval<T&>().xml_insert(std::declval<const std::string&>(),
+                                           std::declval<const std::string&>()));
 
 // db2_xquery_t
 //   detector: xquery(const std::string&) const method.
 // executes a native XQuery expression.
 template<typename T>
 using db2_xquery_t = decltype(std::declval<const T&>().xquery(
-    std::declval<const std::string&>()));
+                                  std::declval<const std::string&>()));
 
 // 9.10   MERGE upsert
 //------------------------------------------------------------------------------
@@ -1546,8 +1593,8 @@ using db2_xquery_t = decltype(std::declval<const T&>().xquery(
 //   detector: merge(const std::string&) method.
 // executes a MERGE INTO ... statement.
 template<typename T>
-using db2_merge_t = decltype(std::declval<T&>().merge(
-    std::declval<const std::string&>()));
+using db2_merge_t =
+    decltype(std::declval<T&>().merge(std::declval<const std::string&>()));
 
 
 //==============================================================================

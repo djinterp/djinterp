@@ -21,7 +21,7 @@
 * path:      /src/djinterp/modules/db/c/db_internal.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./db_internal.h"  // corresponding header
 // std
@@ -67,7 +67,8 @@ struct dj_internal_db_column_record
  * reads offsets that way.
  */
 static
-void d_internal_db_columns_resolve(
+void
+d_internal_db_columns_resolve(
     struct dj_db_column_info* _block,
     char*                     _text,
     const char*               _records,
@@ -79,7 +80,9 @@ void d_internal_db_columns_resolve(
         struct dj_internal_db_column_record record = { 0u, 0u, 0u, 0, false,
                                                       false };
 
-        memcpy(&record, _records + (i * sizeof(record)), sizeof(record));
+        memcpy(&record,
+               _records + (i * sizeof(record)),
+               sizeof(record));
 
         _block[i].name        = _text + record.name;
         _block[i].type        = _text + record.type;
@@ -133,7 +136,8 @@ struct dj_internal_db_value_alignment
  * @return `true`, or `false` when memory ran out, the builder unchanged.
  */
 static
-bool d_internal_db_rows_add(
+bool
+d_internal_db_rows_add(
     struct dj_internal_db_rows*               _rows,
     const struct dj_internal_db_value_record* _record
 )
@@ -173,8 +177,8 @@ static bool
 d_internal_db_rows_bytes(
     struct dj_internal_db_rows* _rows,
     enum dj_db_value_type       _type,
-    const void*                _bytes,
-    size_t                     _size
+    const void*                 _bytes,
+    size_t                      _size
 )
 {
     const size_t                      length_before = _rows->text.length;
@@ -185,9 +189,14 @@ d_internal_db_rows_bytes(
     };
 
     // the bytes, their terminator, and the record that finds them
-    if ( (!d_internal_db_buffer_append(&_rows->text, _bytes, _size))    ||
-         (!d_internal_db_buffer_append(&_rows->text, &terminator, 1u))  ||
-         (!d_internal_db_rows_add(_rows, &record)) )
+    if ( (!d_internal_db_buffer_append(&_rows->text,
+                                       _bytes,
+                                       _size))  ||
+         (!d_internal_db_buffer_append(&_rows->text,
+                                       &terminator,
+                                       1u))     ||
+         (!d_internal_db_rows_add(_rows,
+                                  &record)) )
     {
         _rows->text.length = length_before;
 
@@ -209,7 +218,8 @@ d_internal_db_rows_bytes(
  * reads offsets that way.
  */
 static
-void d_internal_db_rows_resolve(
+void
+d_internal_db_rows_resolve(
     struct dj_db_field*               _columns,
     struct dj_db_value*               _values,
     const char*                       _text,
@@ -300,12 +310,15 @@ d_internal_db_append_text
   A NUL-terminated string, terminator not included.
 */
 static
-bool d_internal_db_append_text(
+bool
+d_internal_db_append_text(
     struct dj_internal_db_buffer* _out,
     const char*                   _text
 )
 {
-    return d_internal_db_buffer_append(_out, _text, strlen(_text));
+    return d_internal_db_buffer_append(_out,
+                                       _text,
+                                       strlen(_text));
 }
 
 /*
@@ -315,7 +328,8 @@ of 2^64 - 1 and a sign, so no printf dialect - MinGW's msvcrt knows no %lld
 -- is involved.
 */
 static
-bool d_internal_db_append_integer(
+bool
+d_internal_db_append_integer(
     struct dj_internal_db_buffer* _out,
     unsigned long long            _magnitude,
     bool                          _negative
@@ -352,7 +366,8 @@ bool d_internal_db_append_integer(
  * @return `true`, or `false` when memory ran out.
  */
 static
-bool d_internal_db_append_number(
+bool
+d_internal_db_append_number(
     struct dj_internal_db_buffer* _out,
     const char*                   _text,
     size_t                        _length
@@ -360,20 +375,28 @@ bool d_internal_db_append_number(
 {
     char              point[D_FLOAT_TEXT_POINT_MAX] = "";
     const size_t      point_length = d_float_text_point(point);
-    const char* const found        = strstr(_text, point);
+    const char* const found        = strstr(_text,
+                                            point);
 
     // SQL's point already, or no point at all: as written
     if ( (!found) ||
-         (strcmp(point, ".") == 0) )
+         (strcmp(point,
+                 ".") == 0) )
     {
-        return d_internal_db_buffer_append(_out, _text, _length);
+        return d_internal_db_buffer_append(_out,
+                                           _text,
+                                           _length);
     }
 
     const size_t before = (size_t)(found - _text);
 
     // the digits before the point, SQL's point, and the rest
-    return ( (d_internal_db_buffer_append(_out, _text, before))  &&
-             (d_internal_db_buffer_append(_out, ".", 1u))        &&
+    return ( (d_internal_db_buffer_append(_out,
+                                          _text,
+                                          before))  &&
+             (d_internal_db_buffer_append(_out,
+                                          ".",
+                                          1u))      &&
              (d_internal_db_buffer_append(_out,
                                           found + point_length,
                                           _length - before - point_length)) );
@@ -386,25 +409,29 @@ d_internal_db_read_unsigned
 static unsigned long long
 d_internal_db_read_unsigned(
     enum dj_internal_db_length _length,
-    va_list*                  _args
+    va_list*                   _args
 )
 {
     switch (_length)
     {
         case D_INTERNAL_DB_LENGTH_LONG:
-            return va_arg(*_args, unsigned long);
+            return va_arg(*_args,
+                          unsigned long);
 
         case D_INTERNAL_DB_LENGTH_LONG_LONG:
-            return va_arg(*_args, unsigned long long);
+            return va_arg(*_args,
+                          unsigned long long);
 
         case D_INTERNAL_DB_LENGTH_SIZE:
-            return va_arg(*_args, size_t);
+            return va_arg(*_args,
+                          size_t);
 
         default:
             break;
     }
 
-    return va_arg(*_args, unsigned);
+    return va_arg(*_args,
+                  unsigned);
 }
 
 /*
@@ -414,22 +441,25 @@ d_internal_db_read_signed
 static long long
 d_internal_db_read_signed(
     enum dj_internal_db_length _length,
-    va_list*                  _args
+    va_list*                   _args
 )
 {
     switch (_length)
     {
         case D_INTERNAL_DB_LENGTH_LONG:
-            return va_arg(*_args, long);
+            return va_arg(*_args,
+                          long);
 
         case D_INTERNAL_DB_LENGTH_LONG_LONG:
-            return va_arg(*_args, long long);
+            return va_arg(*_args,
+                          long long);
 
         default:
             break;
     }
 
-    return va_arg(*_args, int);
+    return va_arg(*_args,
+                  int);
 }
 
 /*
@@ -442,8 +472,8 @@ static enum dj_internal_db_format_status
 d_internal_db_format_integer(
     struct dj_internal_db_buffer* _out,
     enum dj_internal_db_length    _length,
-    char                         _conversion,
-    va_list*                     _args
+    char                          _conversion,
+    va_list*                      _args
 )
 {
     unsigned long long magnitude = 0u;
@@ -459,18 +489,22 @@ d_internal_db_format_integer(
     // the value, at its width
     if (_conversion == 'u')
     {
-        magnitude = d_internal_db_read_unsigned(_length, _args);
+        magnitude = d_internal_db_read_unsigned(_length,
+                                                _args);
     }
     else
     {
-        const long long value = d_internal_db_read_signed(_length, _args);
+        const long long value = d_internal_db_read_signed(_length,
+                                                          _args);
 
         negative  = (value < 0);
         magnitude = (negative) ? (0u - (unsigned long long)value)
                                : (unsigned long long)value;
     }
 
-    return (d_internal_db_append_integer(_out, magnitude, negative))
+    return (d_internal_db_append_integer(_out,
+                                         magnitude,
+                                         negative))
                ? D_INTERNAL_DB_FORMAT_OK
                : D_INTERNAL_DB_FORMAT_NO_MEMORY;
 }
@@ -485,11 +519,12 @@ and the infinities have no SQL spelling, and are refused.
 static enum dj_internal_db_format_status
 d_internal_db_format_real(
     struct dj_internal_db_buffer* _out,
-    char                         _conversion,
-    va_list*                     _args
+    char                          _conversion,
+    va_list*                      _args
 )
 {
-    const double value     = va_arg(*_args, double);
+    const double value     = va_arg(*_args,
+                                    double);
     char         text[400] = "";
 
     // a value SQL cannot spell
@@ -499,8 +534,14 @@ d_internal_db_format_real(
     }
 
     const int written = (_conversion == 'f')
-                            ? snprintf(text, sizeof(text), "%f", value)
-                            : snprintf(text, sizeof(text), "%.17g", value);
+                            ? snprintf(text,
+                                       sizeof(text),
+                                       "%f",
+                                       value)
+                            : snprintf(text,
+                                       sizeof(text),
+                                       "%.17g",
+                                       value);
 
     // DBL_MAX under %f is 317 characters, well inside the buffer
     if ( (written < 0) ||
@@ -509,7 +550,9 @@ d_internal_db_format_real(
         return D_INTERNAL_DB_FORMAT_REFUSED;
     }
 
-    return (d_internal_db_append_number(_out, text, (size_t)written))
+    return (d_internal_db_append_number(_out,
+                                        text,
+                                        (size_t)written))
                ? D_INTERNAL_DB_FORMAT_OK
                : D_INTERNAL_DB_FORMAT_NO_MEMORY;
 }
@@ -524,14 +567,15 @@ static enum dj_internal_db_format_status
 d_internal_db_format_text(
     struct dj_internal_db_buffer*        _out,
     const struct dj_internal_db_dialect* _dialect,
-    char                                _conversion,
-    va_list*                            _args
+    char                                 _conversion,
+    va_list*                             _args
 )
 {
     // a percent sign, which reads no argument
     if (_conversion == '%')
     {
-        return (d_internal_db_append_text(_out, "%"))
+        return (d_internal_db_append_text(_out,
+                                          "%"))
                    ? D_INTERNAL_DB_FORMAT_OK
                    : D_INTERNAL_DB_FORMAT_NO_MEMORY;
     }
@@ -539,7 +583,8 @@ d_internal_db_format_text(
     // a character, which va_arg reads promoted to int
     if (_conversion == 'c')
     {
-        const char character = (char)va_arg(*_args, int);
+        const char character = (char)va_arg(*_args,
+                                            int);
 
         // NUL cannot stand inside a statement
         if (character == '\0')
@@ -547,12 +592,15 @@ d_internal_db_format_text(
             return D_INTERNAL_DB_FORMAT_REFUSED;
         }
 
-        return (d_internal_db_buffer_append(_out, &character, 1u))
+        return (d_internal_db_buffer_append(_out,
+                                            &character,
+                                            1u))
                    ? D_INTERNAL_DB_FORMAT_OK
                    : D_INTERNAL_DB_FORMAT_NO_MEMORY;
     }
 
-    const char* const text = va_arg(*_args, const char*);
+    const char* const text = va_arg(*_args,
+                                    const char*);
 
     return (d_internal_db_append_text(_out,
                                       (text) ? text : _dialect->null_text))
@@ -574,16 +622,19 @@ d_internal_db_format_quoted(
     struct dj_internal_db_buffer*        _out,
     const struct dj_internal_db_quoting* _quoting,
     const struct dj_internal_db_dialect* _dialect,
-    char                                _conversion,
-    va_list*                            _args
+    char                                 _conversion,
+    va_list*                             _args
 )
 {
-    const char* const first = va_arg(*_args, const char*);
+    const char* const first = va_arg(*_args,
+                                     const char*);
 
     // a value: NULL is the dialect's
     if (_conversion == 'Q')
     {
-        return ( (first) ? _quoting->literal(_quoting->context, _out, first)
+        return ( (first) ? _quoting->literal(_quoting->context,
+                                             _out,
+                                             first)
                          : d_internal_db_append_text(_out,
                                                      _dialect->null_text) )
                    ? D_INTERNAL_DB_FORMAT_OK
@@ -591,7 +642,8 @@ d_internal_db_format_quoted(
     }
 
     const char* const name = (_conversion == 'T')
-                                 ? va_arg(*_args, const char*)
+                                 ? va_arg(*_args,
+                                          const char*)
                                  : first;
     const char* const qualifier = (_conversion == 'T') ? first : NULL;
 
@@ -606,13 +658,18 @@ d_internal_db_format_quoted(
 
     // the qualifier and its dot, when there is one
     if ( (qualifier) &&
-         ( (!_quoting->identifier(_quoting->context, _out, qualifier)) ||
-           (!d_internal_db_append_text(_out, ".")) ) )
+         ( (!_quoting->identifier(_quoting->context,
+                                  _out,
+                                  qualifier)) ||
+           (!d_internal_db_append_text(_out,
+                                       ".")) ) )
     {
         return D_INTERNAL_DB_FORMAT_REFUSED;
     }
 
-    return (_quoting->identifier(_quoting->context, _out, name))
+    return (_quoting->identifier(_quoting->context,
+                                 _out,
+                                 name))
                ? D_INTERNAL_DB_FORMAT_OK
                : D_INTERNAL_DB_FORMAT_REFUSED;
 }
@@ -662,8 +719,8 @@ d_internal_db_format_conversion(
     struct dj_internal_db_buffer*        _out,
     const struct dj_internal_db_quoting* _quoting,
     const struct dj_internal_db_dialect* _dialect,
-    const char**                        _cursor,
-    va_list*                            _args
+    const char**                         _cursor,
+    va_list*                             _args
 )
 {
     const enum dj_internal_db_length length     =
@@ -697,7 +754,9 @@ d_internal_db_format_conversion(
 
         case 'f':
         case 'g':
-            return d_internal_db_format_real(_out, conversion, _args);
+            return d_internal_db_format_real(_out,
+                                             conversion,
+                                             _args);
 
         case '%':
         case 'c':
@@ -743,8 +802,8 @@ d_internal_db_format_runs(
     struct dj_internal_db_buffer*        _out,
     const struct dj_internal_db_quoting* _quoting,
     const struct dj_internal_db_dialect* _dialect,
-    const char*                         _format,
-    va_list*                            _args
+    const char*                          _format,
+    va_list*                             _args
 )
 {
     const char*                      run    = _format;
@@ -788,7 +847,9 @@ d_internal_db_format_runs(
          ( (!d_internal_db_buffer_append(_out,
                                          run,
                                          (size_t)(cursor - run))) ||
-           (!d_internal_db_buffer_append(_out, "", 1u)) ) )
+           (!d_internal_db_buffer_append(_out,
+                                         "",
+                                         1u)) ) )
     {
         status = D_INTERNAL_DB_FORMAT_NO_MEMORY;
     }
@@ -802,7 +863,8 @@ d_internal_db_digits
 not guaranteed to do in every locale.
 */
 static
-size_t d_internal_db_digits(
+size_t
+d_internal_db_digits(
     const char* _text
 )
 {
@@ -830,7 +892,8 @@ size_t d_internal_db_digits(
  * an optional exponent: `e` or `E`, an optional sign, digits.
  */
 static
-bool d_internal_db_is_number(
+bool
+d_internal_db_is_number(
     const char* _text,
     bool        _real
 )
@@ -876,14 +939,16 @@ which no checked text spells. An underflow rounds toward zero, as a server's
 own reading would. errno, which strtod may set, is left as it was.
 */
 static
-bool d_internal_db_read_real(
+bool
+d_internal_db_read_real(
     const char* _text,
     double*     _value
 )
 {
     const int    saved = errno;
     char*        end   = NULL;
-    const double value = strtod(_text, &end);
+    const double value = strtod(_text,
+                                &end);
 
     errno = saved;
 
@@ -914,7 +979,8 @@ bool d_internal_db_read_real(
  * server's number reaches, and on the heap past it.
  */
 static
-bool d_internal_db_read_localized(
+bool
+d_internal_db_read_localized(
     const char* _text,
     size_t      _dot,
     const char* _point,
@@ -935,13 +1001,18 @@ bool d_internal_db_read_localized(
     }
 
     // the digits before the point, the locale's point, and the rest
-    memcpy(copy, _text, _dot);
-    memcpy(copy + _dot, _point, point_length);
+    memcpy(copy,
+           _text,
+           _dot);
+    memcpy(copy + _dot,
+           _point,
+           point_length);
     memcpy(copy + _dot + point_length,
            _text + _dot + 1u,
            (length + 1u) - (_dot + point_length));
 
-    const bool read = d_internal_db_read_real(copy, _value);
+    const bool read = d_internal_db_read_real(copy,
+                                              _value);
 
     // the heap's copy, when there was one
     if (copy != room)
@@ -965,7 +1036,8 @@ d_internal_db_buffer_reserve
 reallocations. The arithmetic is checked before anything is allocated: a
 request that cannot be represented fails rather than wrapping.
 */
-bool d_internal_db_buffer_reserve(
+bool
+d_internal_db_buffer_reserve(
     struct dj_internal_db_buffer* _buffer,
     size_t                        _count
 )
@@ -999,7 +1071,8 @@ bool d_internal_db_buffer_reserve(
         capacity = needed;
     }
 
-    char* const data = (char*)realloc(_buffer->data, capacity);
+    char* const data = (char*)realloc(_buffer->data,
+                                      capacity);
 
     // the old block is still the buffer's when realloc fails
     if (!data)
@@ -1017,7 +1090,8 @@ bool d_internal_db_buffer_reserve(
 d_internal_db_buffer_append
   Room first, then the copy, so a failure leaves the buffer as it was.
 */
-bool d_internal_db_buffer_append(
+bool
+d_internal_db_buffer_append(
     struct dj_internal_db_buffer* _buffer,
     const void*                   _bytes,
     size_t                        _count
@@ -1030,12 +1104,15 @@ bool d_internal_db_buffer_append(
     }
 
     // room for the bytes
-    if (!d_internal_db_buffer_reserve(_buffer, _count))
+    if (!d_internal_db_buffer_reserve(_buffer,
+                                      _count))
     {
         return false;
     }
 
-    memcpy(_buffer->data + _buffer->length, _bytes, _count);
+    memcpy(_buffer->data + _buffer->length,
+           _bytes,
+           _count);
     _buffer->length += _count;
 
     return true;
@@ -1046,7 +1123,8 @@ d_internal_db_buffer_add_text
   The offset is taken before the append, so it names the string's first byte
 wherever the buffer later moves.
 */
-bool d_internal_db_buffer_add_text(
+bool
+d_internal_db_buffer_add_text(
     struct dj_internal_db_buffer* _buffer,
     const char*                   _text,
     size_t*                       _offset
@@ -1063,7 +1141,9 @@ bool d_internal_db_buffer_add_text(
     const size_t offset = _buffer->length;
 
     // the terminator is part of what is stored
-    if (!d_internal_db_buffer_append(_buffer, _text, strlen(_text) + 1u))
+    if (!d_internal_db_buffer_append(_buffer,
+                                     _text,
+                                     strlen(_text) + 1u))
     {
         return false;
     }
@@ -1077,7 +1157,8 @@ bool d_internal_db_buffer_add_text(
 d_internal_db_buffer_release
   Leaves the buffer all zero, which is the empty state, so it can be reused.
 */
-void d_internal_db_buffer_release(
+void
+d_internal_db_buffer_release(
     struct dj_internal_db_buffer* _buffer
 )
 {
@@ -1106,7 +1187,8 @@ d_internal_db_names_add
   The text goes in before the offset. If the offset then cannot be stored, the
 text is trimmed back off, so a failure leaves the builder exactly as it was.
 */
-bool d_internal_db_names_add(
+bool
+d_internal_db_names_add(
     struct dj_internal_db_names* _names,
     const char*                  _name
 )
@@ -1115,7 +1197,9 @@ bool d_internal_db_names_add(
     size_t       offset        = 0u;
 
     // store the name's text
-    if (!d_internal_db_buffer_add_text(&_names->text, _name, &offset))
+    if (!d_internal_db_buffer_add_text(&_names->text,
+                                       _name,
+                                       &offset))
     {
         return false;
     }
@@ -1142,7 +1226,8 @@ list - followed by the text. Offsets are read with memcpy rather than through
 a cast pointer, which says nothing about the buffer's alignment and so cannot
 trip a strict-alignment target.
 */
-bool d_internal_db_names_finish(
+bool
+d_internal_db_names_finish(
     struct dj_internal_db_names* _names,
     struct dj_db_name_list*      _list
 )
@@ -1175,7 +1260,9 @@ bool d_internal_db_names_finish(
     // the text follows the array; an empty list has none
     if (_names->text.length)
     {
-        memcpy(text, _names->text.data, _names->text.length);
+        memcpy(text,
+               _names->text.data,
+               _names->text.length);
     }
 
     // point each entry at its copy of the text
@@ -1203,7 +1290,8 @@ bool d_internal_db_names_finish(
 d_internal_db_names_release
   Both buffers go, and the count with them, so the builder is empty again.
 */
-void d_internal_db_names_release(
+void
+d_internal_db_names_release(
     struct dj_internal_db_names* _names
 )
 {
@@ -1226,7 +1314,8 @@ d_internal_db_columns_add
   Three strings and a record: any of the four can fail, so the text length is
 remembered first and restored on failure, leaving the builder unchanged.
 */
-bool d_internal_db_columns_add(
+bool
+d_internal_db_columns_add(
     struct dj_internal_db_columns*  _columns,
     const struct dj_db_column_info* _column
 )
@@ -1268,7 +1357,8 @@ d_internal_db_columns_finish
   As d_internal_db_names_finish, with column descriptions in place of names
 and no terminating entry. An empty list allocates nothing.
 */
-bool d_internal_db_columns_finish(
+bool
+d_internal_db_columns_finish(
     struct dj_internal_db_columns* _columns,
     struct dj_db_column_list*      _list
 )
@@ -1311,8 +1401,13 @@ bool d_internal_db_columns_finish(
 
     char* const text = (char*)block + head;
 
-    memcpy(text, _columns->text.data, _columns->text.length);
-    d_internal_db_columns_resolve(block, text, _columns->records.data, count);
+    memcpy(text,
+           _columns->text.data,
+           _columns->text.length);
+    d_internal_db_columns_resolve(block,
+                                  text,
+                                  _columns->records.data,
+                                  count);
 
     _list->count   = count;
     _list->columns = block;
@@ -1326,7 +1421,8 @@ bool d_internal_db_columns_finish(
 d_internal_db_columns_release
   Both buffers go, and the count with them, so the builder is empty again.
 */
-void d_internal_db_columns_release(
+void
+d_internal_db_columns_release(
     struct dj_internal_db_columns* _columns
 )
 {
@@ -1353,9 +1449,9 @@ would shift every row, so it is refused.
 bool
 d_internal_db_rows_column(
     struct dj_internal_db_rows* _rows,
-    const char*                _name,
+    const char*                 _name,
     enum dj_db_type             _type,
-    const char*                _type_name
+    const char*                 _type_name
 )
 {
     const size_t                      length_before = _rows->text.length;
@@ -1392,7 +1488,8 @@ d_internal_db_rows_column(
 d_internal_db_rows_null
   A record and nothing else.
 */
-bool d_internal_db_rows_null(
+bool
+d_internal_db_rows_null(
     struct dj_internal_db_rows* _rows
 )
 {
@@ -1401,14 +1498,16 @@ bool d_internal_db_rows_null(
         D_DB_VALUE_NULL, 0u, 0u, 0, 0.0
     };
 
-    return d_internal_db_rows_add(_rows, &record);
+    return d_internal_db_rows_add(_rows,
+                                  &record);
 }
 
 /*
 d_internal_db_rows_integer
   A record holding the value.
 */
-bool d_internal_db_rows_integer(
+bool
+d_internal_db_rows_integer(
     struct dj_internal_db_rows* _rows,
     int64_t                     _value
 )
@@ -1418,14 +1517,16 @@ bool d_internal_db_rows_integer(
         D_DB_VALUE_INTEGER, 0u, 0u, _value, 0.0
     };
 
-    return d_internal_db_rows_add(_rows, &record);
+    return d_internal_db_rows_add(_rows,
+                                  &record);
 }
 
 /*
 d_internal_db_rows_real
   A record holding the value.
 */
-bool d_internal_db_rows_real(
+bool
+d_internal_db_rows_real(
     struct dj_internal_db_rows* _rows,
     double                      _value
 )
@@ -1435,20 +1536,25 @@ bool d_internal_db_rows_real(
         D_DB_VALUE_REAL, 0u, 0u, 0, _value
     };
 
-    return d_internal_db_rows_add(_rows, &record);
+    return d_internal_db_rows_add(_rows,
+                                  &record);
 }
 
 /*
 d_internal_db_rows_text
   The text's bytes and a terminator, which the size does not count.
 */
-bool d_internal_db_rows_text(
+bool
+d_internal_db_rows_text(
     struct dj_internal_db_rows* _rows,
     const char*                 _text,
     size_t                      _size
 )
 {
-    return d_internal_db_rows_bytes(_rows, D_DB_VALUE_TEXT, _text, _size);
+    return d_internal_db_rows_bytes(_rows,
+                                    D_DB_VALUE_TEXT,
+                                    _text,
+                                    _size);
 }
 
 /*
@@ -1456,13 +1562,17 @@ d_internal_db_rows_blob
   As d_internal_db_rows_text: the terminator costs one byte and lets bytes
 that happen to be text read as a C string.
 */
-bool d_internal_db_rows_blob(
+bool
+d_internal_db_rows_blob(
     struct dj_internal_db_rows* _rows,
     const void*                 _bytes,
     size_t                      _size
 )
 {
-    return d_internal_db_rows_bytes(_rows, D_DB_VALUE_BLOB, _bytes, _size);
+    return d_internal_db_rows_bytes(_rows,
+                                    D_DB_VALUE_BLOB,
+                                    _bytes,
+                                    _size);
 }
 
 /*
@@ -1472,7 +1582,8 @@ requires - which on a 32-bit target need not follow the columns directly -
 and then the text. It starts with the columns, so d_db_rows_free releases it
 through `columns`. Rows without columns allocate nothing.
 */
-bool d_internal_db_rows_finish(
+bool
+d_internal_db_rows_finish(
     struct dj_internal_db_rows* _rows,
     struct dj_db_rows*          _out
 )
@@ -1543,8 +1654,13 @@ bool d_internal_db_rows_finish(
         (values) ? (struct dj_db_value*)(block + value_at) : NULL;
     char* const              text        = block + value_at + value_bytes;
 
-    memcpy(text, _rows->text.data, _rows->text.length);
-    d_internal_db_rows_resolve(field_block, value_block, text, _rows);
+    memcpy(text,
+           _rows->text.data,
+           _rows->text.length);
+    d_internal_db_rows_resolve(field_block,
+                               value_block,
+                               text,
+                               _rows);
 
     _out->column_count = columns;
     _out->row_count    = values / columns;
@@ -1561,7 +1677,8 @@ d_internal_db_rows_release
   The three buffers go, and the counts with them, so the builder is empty
 again.
 */
-void d_internal_db_rows_release(
+void
+d_internal_db_rows_release(
     struct dj_internal_db_rows* _rows
 )
 {
@@ -1594,8 +1711,8 @@ enum dj_internal_db_format_status
 d_internal_db_vformat(
     struct dj_internal_db_buffer*        _out,
     const struct dj_internal_db_quoting* _quoting,
-    const char*                         _format,
-    va_list                             _args
+    const char*                          _format,
+    va_list                              _args
 )
 {
     const struct dj_internal_db_dialect sql = D_INTERNAL_DB_SQL_DIALECT;
@@ -1618,16 +1735,21 @@ d_internal_db_vformat_dialect(
     struct dj_internal_db_buffer*        _out,
     const struct dj_internal_db_quoting* _quoting,
     const struct dj_internal_db_dialect* _dialect,
-    const char*                         _format,
-    va_list                             _args
+    const char*                          _format,
+    va_list                              _args
 )
 {
     va_list args;
 
-    va_copy(args, _args);
+    va_copy(args,
+            _args);
 
     const enum dj_internal_db_format_status status =
-        d_internal_db_format_runs(_out, _quoting, _dialect, _format, &args);
+        d_internal_db_format_runs(_out,
+                                  _quoting,
+                                  _dialect,
+                                  _format,
+                                  &args);
 
     va_end(args);
 
@@ -1652,16 +1774,20 @@ enum dj_internal_db_format_status
 d_internal_db_format(
     struct dj_internal_db_buffer*        _out,
     const struct dj_internal_db_quoting* _quoting,
-    const char*                         _format,
+    const char*                          _format,
     ...
 )
 {
     va_list args;
 
-    va_start(args, _format);
+    va_start(args,
+             _format);
 
     const enum dj_internal_db_format_status status =
-        d_internal_db_vformat(_out, _quoting, _format, args);
+        d_internal_db_vformat(_out,
+                              _quoting,
+                              _format,
+                              args);
 
     va_end(args);
 
@@ -1681,14 +1807,16 @@ d_internal_db_parse_integer
 the limit the sign allows, and a digit that would carry past it fails before
 anything wraps.
 */
-bool d_internal_db_parse_integer(
+bool
+d_internal_db_parse_integer(
     const char* _text,
     int64_t*    _value
 )
 {
     // the shape: a sign, digits, and nothing else
     if ( (!_text) ||
-         (!d_internal_db_is_number(_text, false)) )
+         (!d_internal_db_is_number(_text,
+                                   false)) )
     {
         return false;
     }
@@ -1733,26 +1861,30 @@ d_internal_db_parse_real
 spaces, "inf" and C99's hexadecimal. strtod reads the C locale's point, so
 under a locale whose point is not `.` a copy is read in which it is.
 */
-bool d_internal_db_parse_real(
+bool
+d_internal_db_parse_real(
     const char* _text,
     double*     _value
 )
 {
     // the shape a server writes, and nothing else
     if ( (!_text) ||
-         (!d_internal_db_is_number(_text, true)) )
+         (!d_internal_db_is_number(_text,
+                                   true)) )
     {
         return false;
     }
 
     char              point[D_FLOAT_TEXT_POINT_MAX] = "";
-    const char* const dot = strchr(_text, '.');
+    const char* const dot = strchr(_text,
+                                   '.');
 
     (void)d_float_text_point(point);
 
     // a point the locale spells another way
     if ( (dot) &&
-         (strcmp(point, ".") != 0) )
+         (strcmp(point,
+                 ".") != 0) )
     {
         return d_internal_db_read_localized(_text,
                                             (size_t)(dot - _text),
@@ -1760,7 +1892,8 @@ bool d_internal_db_parse_real(
                                             _value);
     }
 
-    return d_internal_db_read_real(_text, _value);
+    return d_internal_db_read_real(_text,
+                                   _value);
 }
 
 
@@ -1777,7 +1910,8 @@ places as key columns, none beyond the count and none repeated, the places
 are 1 to the count. A repeat is found by comparing each place with those
 before it, which a column set's size keeps cheap.
 */
-bool d_internal_db_key_places_ok(
+bool
+d_internal_db_key_places_ok(
     const struct dj_db_column* _columns,
     size_t                     _count
 )
@@ -1823,7 +1957,10 @@ bool d_internal_db_key_places_ok(
             return false;
         }
 
-        for (size_t j = 0u; (place != 0u) && (j < i); ++j)
+        for (size_t j = 0u;
+             ( (place != 0u) &&
+               (j < i) );
+             ++j)
         {
             if (_columns[j].key_place == place)
             {
@@ -1840,7 +1977,8 @@ d_internal_db_key_column
   Whether the set numbers its key is asked first: then the place is the
 number, and otherwise the count of key columns met so far.
 */
-size_t d_internal_db_key_column(
+size_t
+d_internal_db_key_column(
     const struct dj_db_column* _columns,
     size_t                     _count,
     size_t                     _place
@@ -1850,7 +1988,10 @@ size_t d_internal_db_key_column(
     bool   placed = false;
 
     // whether the set numbers its key at all
-    for (size_t i = 0u; (!placed) && (i < _count); ++i)
+    for (size_t i = 0u;
+         ( (!placed) &&
+           (i < _count) );
+         ++i)
     {
         placed = (_columns[i].key_place != 0u);
     }

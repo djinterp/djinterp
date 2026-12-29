@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/db/c/neo4j/neo4j_wire_tests_catalog.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./neo4j_wire_tests.h"  // the suite
 // std
@@ -55,9 +55,9 @@ d_internal_tests_neo4j_sent(
                             _run,
                             1u);
 
-    const bool sent = d_tests_neo4j_hears(_server,
-                                          d_tests_neo4j_add(
-                                              &text,
+    const bool sent =
+        d_tests_neo4j_hears(_server,
+                            d_tests_neo4j_add(&text,
                                               " {}\nPULL {n: 1000}",
                                               1u));
 
@@ -495,18 +495,18 @@ d_tests_neo4j_catalog_lists(void)
                                           "RESET"));
 
         // what is missing
-        D_TEST_EXPECT(d_internal_tests_neo4j_call_list(
-                          row->which,
-                          db,
-                          row->label,
-                          row->flags,
-                          NULL) == D_DB_INVALID_ARGUMENT);
-        D_TEST_EXPECT(d_internal_tests_neo4j_call_list(
-                          row->which,
-                          NULL,
-                          row->label,
-                          row->flags,
-                          &names) == D_DB_INVALID_ARGUMENT);
+        D_TEST_EXPECT(
+            d_internal_tests_neo4j_call_list(row->which,
+                                             db,
+                                             row->label,
+                                             row->flags,
+                                             NULL) == D_DB_INVALID_ARGUMENT);
+        D_TEST_EXPECT(
+            d_internal_tests_neo4j_call_list(row->which,
+                                             NULL,
+                                             row->label,
+                                             row->flags,
+                                             &names) == D_DB_INVALID_ARGUMENT);
         names.count = 0u;
     }
 
@@ -856,9 +856,9 @@ d_tests_neo4j_catalog_databases(void)
                       db,
                       "movies",
                       0u) == D_NEO4J_ERROR_DATABASE_EXISTING_DATABASE_FOUND);
-    D_TEST_EXPECT(d_internal_tests_neo4j_sent(
-                      &server,
-                      "'CREATE DATABASE `movies` WAIT' {}"));
+    D_TEST_EXPECT(
+        d_internal_tests_neo4j_sent(&server,
+                                    "'CREATE DATABASE `movies` WAIT' {}"));
     D_TEST_EXPECT(d_tests_neo4j_hears(&server,
                                       "RESET"));
 
@@ -902,10 +902,10 @@ d_tests_neo4j_catalog_databases(void)
     D_TEST_EXPECT(strcmp(name,
                          "movies") == 0);
     d_db_free(name);
-    D_TEST_EXPECT(d_tests_neo4j_hears(
-                      &server,
-                      "RUN 'CALL db.info() YIELD name RETURN name' {} "
-                      "{db: 'FILMS'}\nPULL {n: 1000}"));
+    D_TEST_EXPECT(
+        d_tests_neo4j_hears(&server,
+                            "RUN 'CALL db.info() YIELD name RETURN name' {} "
+                            "{db: 'FILMS'}\nPULL {n: 1000}"));
     D_TEST_EXPECT(d_neo4j_current_database(db,
                                            NULL) == D_DB_INVALID_ARGUMENT);
     D_TEST_EXPECT(d_neo4j_current_database(NULL,
@@ -1194,10 +1194,10 @@ d_tests_neo4j_catalog_settings(void)
                       "SUCCESS {fields: []}\nSUCCESS {}");
     D_TEST_EXPECT(d_neo4j_exec(db,
                                "X") == 0);
-    D_TEST_EXPECT(d_tests_neo4j_hears(
-                      &server,
-                      "RUN 'X' {} {mode: 'r', tx_timeout: 2500}\n"
-                      "PULL {n: 20}"));
+    D_TEST_EXPECT(
+        d_tests_neo4j_hears(&server,
+                            "RUN 'X' {} {mode: 'r', tx_timeout: 2500}\n"
+                            "PULL {n: 20}"));
 
     // a transaction, by the handle's limit and by its own
     for (int i = 0; i < 2; ++i)
@@ -1231,20 +1231,20 @@ d_tests_neo4j_catalog_settings(void)
                                       "RUN 'X' {} {}\nPULL {n: -1}"));
 
     // values that are none leave it as it was
-    D_TEST_EXPECT(d_neo4j_set_access(
-                      db,
-                      (enum dj_neo4j_access)9) == D_DB_INVALID_ARGUMENT);
-    D_TEST_EXPECT(d_neo4j_set_transaction_timeout(
-                      db,
-                      -1l) == D_DB_INVALID_ARGUMENT);
+    D_TEST_EXPECT(
+        d_neo4j_set_access(db,
+                           (enum dj_neo4j_access)9) == D_DB_INVALID_ARGUMENT);
+    D_TEST_EXPECT(
+        d_neo4j_set_transaction_timeout(db,
+                                        -1l) == D_DB_INVALID_ARGUMENT);
     D_TEST_EXPECT(d_neo4j_set_fetch_size(db,
                                          -1) == D_DB_INVALID_ARGUMENT);
     D_TEST_EXPECT( (d_neo4j_get_access(db) == D_NEO4J_ACCESS_WRITE)  &&
                    (d_neo4j_get_transaction_timeout(db) == 0l)       &&
                    (d_neo4j_get_fetch_size(db) == 0) );
-    D_TEST_EXPECT(d_neo4j_set_access(
-                      NULL,
-                      D_NEO4J_ACCESS_READ) == D_DB_INVALID_ARGUMENT);
+    D_TEST_EXPECT(
+        d_neo4j_set_access(NULL,
+                           D_NEO4J_ACCESS_READ) == D_DB_INVALID_ARGUMENT);
     D_TEST_EXPECT(d_neo4j_set_transaction_timeout(NULL,
                                                   1l) == D_DB_INVALID_ARGUMENT);
     D_TEST_EXPECT(d_neo4j_set_fetch_size(NULL,
@@ -1319,10 +1319,10 @@ d_tests_neo4j_catalog_server_settings(void)
                       "FAILURE {code: 'Neo.ClientError.Procedure."
                       "ProcedureNotFound', message: 'none'}\nIGNORED\n"
                       "SUCCESS {}");
-    D_TEST_EXPECT(d_neo4j_set_server_setting(
-                      db,
-                      "db.x",
-                      NULL) == D_NEO4J_ERROR_PROCEDURE_NOT_FOUND);
+    D_TEST_EXPECT(
+        d_neo4j_set_server_setting(db,
+                                   "db.x",
+                                   NULL) == D_NEO4J_ERROR_PROCEDURE_NOT_FOUND);
     D_TEST_EXPECT(d_internal_tests_neo4j_sent(
         &server,
         "'CALL dbms.setConfigValue($name, $value)' {name: 'db.x', "

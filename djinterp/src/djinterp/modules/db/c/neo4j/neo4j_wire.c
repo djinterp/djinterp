@@ -19,7 +19,7 @@
 * path:      /src/djinterp/modules/db/c/neo4j/neo4j_wire.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./neo4j_internal.h"  // corresponding header
 // std
@@ -1104,10 +1104,10 @@ d_internal_keep_hello(
     (void)d_neo4j_value_to_text(d_neo4j_value_find(_metadata,
                                                    "connection_id"),
                                 &connection);
-    (void)d_neo4j_value_to_int64(d_neo4j_value_find(
-                                     hints,
-                                     "connection.recv_timeout_seconds"),
-                                 &seconds);
+    (void)d_neo4j_value_to_int64(
+              d_neo4j_value_find(hints,
+                                 "connection.recv_timeout_seconds"),
+              &seconds);
     d_internal_copy_text(_db->agent,
                          sizeof(_db->agent),
                          agent);
@@ -1477,7 +1477,10 @@ d_internal_route(
     result = D_NEO4J_LAYER_NO_ROUTE;
 
     // each, until one takes the connection
-    for (size_t i = 0u; (i < hosts.count) && (result != 0); ++i)
+    for (size_t i = 0u;
+         ( (i < hosts.count) &&
+           (result != 0) );
+         ++i)
     {
         const char* const   name = hosts.names[(first + i) % hosts.count];
         struct dj_pack_text host = { NULL, 0u };

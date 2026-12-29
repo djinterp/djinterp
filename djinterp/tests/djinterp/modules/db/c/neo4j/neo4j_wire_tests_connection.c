@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/db/c/neo4j/neo4j_wire_tests_connection.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./neo4j_wire_tests.h"  // the suite
 // std
@@ -93,10 +93,10 @@ d_tests_neo4j_connection_versions(void)
 
         if (rows[i].lists)
         {
-            D_TEST_EXPECT_TEXT(d_test_text_cstr(d_tests_neo4j_heard_bytes(
-                                                    &server,
-                                                    5u)),
-                               d_test_text_cstr(rows[i].answer));
+            D_TEST_EXPECT_TEXT(
+                d_test_text_cstr(d_tests_neo4j_heard_bytes(&server,
+                                                           5u)),
+                d_test_text_cstr(rows[i].answer));
         }
 
         snprintf(want,

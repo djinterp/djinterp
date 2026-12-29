@@ -17,7 +17,7 @@
 * path:      /src/djinterp/modules/db/c/neo4j/neo4j_connection.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/db/c/neo4j/neo4j_connection.h"  // corresponding header
 // std
@@ -242,12 +242,12 @@ d_internal_read_context(
                                           "routing context",
                                           &key);
             result = (result == 0)
-                         ? d_internal_keep_part(_db,
-                                                d_pack_text_from_span(
-                                                    equal + 1,
-                                                    (size - name) - 1u),
-                                                "routing context",
-                                                &value)
+                         ? d_internal_keep_part(
+                               _db,
+                               d_pack_text_from_span(equal + 1,
+                                                     (size - name) - 1u),
+                               "routing context",
+                               &value)
                          : result;
         }
 
@@ -260,7 +260,10 @@ d_internal_read_context(
                       (strcmp(key,
                               "address") != 0) );
 
-        for (size_t j = 0u; (j < i) && (good); ++j)
+        for (size_t j = 0u;
+             ( (j < i) &&
+               (good) );
+             ++j)
         {
             good = (strcmp(pairs[j].key,
                            key) != 0);
@@ -354,12 +357,12 @@ d_internal_read_address_names(
         if ( (result == 0) &&
              (colon) )
         {
-            result = d_internal_keep_part(_db,
-                                          d_pack_text_from_span(
-                                              colon + 1,
-                                              (length - size) - 1u),
-                                          "password",
-                                          &plan->password);
+            result = d_internal_keep_part(
+                         _db,
+                         d_pack_text_from_span(colon + 1,
+                                               (length - size) - 1u),
+                         "password",
+                         &plan->password);
         }
     }
 
@@ -518,7 +521,7 @@ d_internal_read_options(
 
     // one place says where
     if ( ( (_options->uri) &&
-           (where) )  ||
+           (where) ) ||
          ( (_db->given) &&
            ( (_options->uri) ||
              (where) ) ) )
@@ -562,7 +565,10 @@ d_internal_read_options(
         { _options->user, &plan->user }
     };
 
-    for (size_t i = 0u; (i < 2u) && (result == 0); ++i)
+    for (size_t i = 0u;
+         ( (i < 2u) &&
+           (result == 0) );
+         ++i)
     {
         if (texts[i].from)
         {
@@ -1104,7 +1110,8 @@ d_neo4j_close(
                           true,
                           D_NEO4J_LAYER_CLOSED);
 
-    for (struct dj_neo4j_cursor* cursor = _db->cursors; cursor;
+    for (struct dj_neo4j_cursor* cursor = _db->cursors;
+         cursor;
          cursor = cursor->next)
     {
         cursor->db = NULL;

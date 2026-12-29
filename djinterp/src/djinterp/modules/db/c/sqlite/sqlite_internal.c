@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/db/c/sqlite/sqlite_internal.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // D_INTERNAL_SQLITE_SOURCE
 //   macro: this file is one of the SQLite layer's own sources, for which
@@ -64,7 +64,8 @@ struct dj_internal_sqlite_formatted
  * then written a second time.
  */
 static
-bool d_internal_sqlite_append_quoted(
+bool
+d_internal_sqlite_append_quoted(
     struct dj_internal_db_buffer* _out,
     const char*                   _text,
     char                          _quote
@@ -80,19 +81,26 @@ bool d_internal_sqlite_append_quoted(
     while ( (ok) &&
             (*run != '\0') )
     {
-        const char* const quote  = strchr(run, _quote);
+        const char* const quote  = strchr(run,
+                                          _quote);
         const size_t      length = (quote) ? ((size_t)(quote - run) + 1u)
                                            : strlen(run);
 
-        ok   = ( (d_internal_db_buffer_append(_out, run, length)) &&
+        ok   = ( (d_internal_db_buffer_append(_out,
+                                              run,
+                                              length)) &&
                  ( (!quote) ||
-                   (d_internal_db_buffer_append(_out, &_quote, 1u)) ) );
+                   (d_internal_db_buffer_append(_out,
+                                                &_quote,
+                                                1u)) ) );
         run += length;
     }
 
     // the closing quote; a failure takes back everything written
     if ( (!ok) ||
-         (!d_internal_db_buffer_append(_out, &_quote, 1u)) )
+         (!d_internal_db_buffer_append(_out,
+                                       &_quote,
+                                       1u)) )
     {
         _out->length = length_before;
 
@@ -111,7 +119,8 @@ bool d_internal_sqlite_append_quoted(
  * @return `true`, or `false` when memory ran out, the buffer as it was.
  */
 static
-bool d_internal_sqlite_quote_value(
+bool
+d_internal_sqlite_quote_value(
     void*                         _context,
     struct dj_internal_db_buffer* _out,
     const char*                   _text
@@ -119,7 +128,9 @@ bool d_internal_sqlite_quote_value(
 {
     (void)_context;
 
-    return d_internal_sqlite_append_quoted(_out, _text, '\'');
+    return d_internal_sqlite_append_quoted(_out,
+                                           _text,
+                                           '\'');
 }
 
 /**
@@ -131,7 +142,8 @@ bool d_internal_sqlite_quote_value(
  * @return `true`, or `false` when memory ran out, the buffer as it was.
  */
 static
-bool d_internal_sqlite_quote_name(
+bool
+d_internal_sqlite_quote_name(
     void*                         _context,
     struct dj_internal_db_buffer* _out,
     const char*                   _name
@@ -139,7 +151,9 @@ bool d_internal_sqlite_quote_name(
 {
     (void)_context;
 
-    return d_internal_sqlite_append_quoted(_out, _name, '"');
+    return d_internal_sqlite_append_quoted(_out,
+                                           _name,
+                                           '"');
 }
 
 /**
@@ -155,11 +169,13 @@ bool d_internal_sqlite_quote_name(
  * nothing that worked.
  */
 static
-bool d_internal_sqlite_names_shared(
+bool
+d_internal_sqlite_names_shared(
     const char* _format
 )
 {
-    const char* cursor = strchr(_format, '%');
+    const char* cursor = strchr(_format,
+                                '%');
 
     // each conversion; the text between them does not matter
     while (cursor)
@@ -187,7 +203,8 @@ bool d_internal_sqlite_names_shared(
 
         // past the letter, which may be a second percent sign; a format
         // that ends at its conversion has no letter to pass
-        cursor = (*letter != '\0') ? strchr(letter + 1, '%')
+        cursor = (*letter != '\0') ? strchr(letter + 1,
+                                            '%')
                                     : NULL;
     }
 
@@ -207,7 +224,8 @@ bool d_internal_sqlite_names_shared(
  *         infinity.
  */
 static
-int d_internal_sqlite_vformat(
+int
+d_internal_sqlite_vformat(
     struct dj_internal_sqlite_formatted* _formatted,
     const char*                          _format,
     va_list                              _args
@@ -221,7 +239,8 @@ int d_internal_sqlite_vformat(
     // sqlite3_mprintf's dialect, as every format without %I or %T is read
     if (!d_internal_sqlite_names_shared(_format))
     {
-        _formatted->text = sqlite3_vmprintf(_format, _args);
+        _formatted->text = sqlite3_vmprintf(_format,
+                                            _args);
 
         return (_formatted->text) ? SQLITE_OK
                                   : SQLITE_NOMEM;
@@ -234,7 +253,10 @@ int d_internal_sqlite_vformat(
         NULL
     };
     const enum dj_internal_db_format_status status =
-        d_internal_db_vformat(&_formatted->shared, &quoting, _format, _args);
+        d_internal_db_vformat(&_formatted->shared,
+                              &quoting,
+                              _format,
+                              _args);
 
     // memory, or a format or an argument the dialect refuses
     if (status != D_INTERNAL_DB_FORMAT_OK)
@@ -255,7 +277,8 @@ int d_internal_sqlite_vformat(
  * @param[in,out] _formatted  the text; empty after.
  */
 static
-void d_internal_sqlite_formatted_release(
+void
+d_internal_sqlite_formatted_release(
     struct dj_internal_sqlite_formatted* _formatted
 )
 {
@@ -286,7 +309,8 @@ void d_internal_sqlite_formatted_release(
  * none.
  */
 static
-bool d_internal_sqlite_only_space(
+bool
+d_internal_sqlite_only_space(
     const char* _tail
 )
 {
@@ -307,7 +331,8 @@ bool d_internal_sqlite_only_space(
         else if ( (at[0] == '-') &&
                   (at[1] == '-') )
         {
-            const char* const end = strchr(at, '\n');
+            const char* const end = strchr(at,
+                                           '\n');
 
             at = (end) ? (end + 1) : (at + strlen(at));
         }
@@ -344,7 +369,8 @@ bool d_internal_sqlite_only_space(
  * @return `true` when the word appears.
  */
 static
-bool d_internal_sqlite_names_word(
+bool
+d_internal_sqlite_names_word(
     const char* _declared,
     const char* _word
 )
@@ -354,7 +380,9 @@ bool d_internal_sqlite_names_word(
     // the word at each place it could start
     for (const char* at = _declared; *at != '\0'; ++at)
     {
-        if (sqlite3_strnicmp(at, _word, (int)length) == 0)
+        if (sqlite3_strnicmp(at,
+                             _word,
+                             (int)length) == 0)
         {
             return true;
         }
@@ -375,7 +403,8 @@ d_internal_sqlite_schema
   "main" is the database an unqualified CREATE writes to, which makes it the
 least surprising default for every function that takes a schema.
 */
-const char* d_internal_sqlite_schema(
+const char*
+d_internal_sqlite_schema(
     const char* _schema
 )
 {
@@ -389,11 +418,13 @@ arrived only with 3.33.0's sqlite_schema renaming, so this names the one
 spelling every version accepts. SQLite matches schema names ASCII-blind, as
 sqlite3_stricmp does.
 */
-const char* d_internal_sqlite_schema_table(
+const char*
+d_internal_sqlite_schema_table(
     const char* _schema
 )
 {
-    return (sqlite3_stricmp(d_internal_sqlite_schema(_schema), "temp") == 0)
+    return (sqlite3_stricmp(d_internal_sqlite_schema(_schema),
+                            "temp") == 0)
                ? "sqlite_temp_master"
                : "sqlite_master";
 }
@@ -402,11 +433,13 @@ const char* d_internal_sqlite_schema_table(
 d_internal_sqlite_is_main
   As SQLite matches schema names: ASCII-blind.
 */
-bool d_internal_sqlite_is_main(
+bool
+d_internal_sqlite_is_main(
     const char* _schema
 )
 {
-    return (sqlite3_stricmp(d_internal_sqlite_schema(_schema), "main") == 0);
+    return (sqlite3_stricmp(d_internal_sqlite_schema(_schema),
+                            "main") == 0);
 }
 
 /*
@@ -414,7 +447,8 @@ d_internal_sqlite_name_ok
   SQLite would accept an empty quoted name, but a caller passing one has
 almost certainly made a mistake, and the layer says so with SQLITE_MISUSE.
 */
-bool d_internal_sqlite_name_ok(
+bool
+d_internal_sqlite_name_ok(
     const char* _name
 )
 {
@@ -426,7 +460,8 @@ bool d_internal_sqlite_name_ok(
 d_internal_sqlite_schema_ok
   NULL is the documented way to say "main"; an empty name is never one.
 */
-bool d_internal_sqlite_schema_ok(
+bool
+d_internal_sqlite_schema_ok(
     const char* _schema
 )
 {
@@ -438,7 +473,8 @@ bool d_internal_sqlite_schema_ok(
 d_internal_sqlite_runtime_at_least
   The library actually loaded decides, not the header compiled against.
 */
-bool d_internal_sqlite_runtime_at_least(
+bool
+d_internal_sqlite_runtime_at_least(
     int _version
 )
 {
@@ -457,7 +493,8 @@ d_internal_sqlite_vprepare
   The format's dialect does the quoting it asks for, and the formatted text
 is freed as soon as SQLite has compiled it.
 */
-int d_internal_sqlite_vprepare(
+int
+d_internal_sqlite_vprepare(
     sqlite3*       _db,
     sqlite3_stmt** _statement,
     const char*    _format,
@@ -468,7 +505,9 @@ int d_internal_sqlite_vprepare(
 
     *_statement = NULL;
 
-    const int formatted = d_internal_sqlite_vformat(&sql, _format, _args);
+    const int formatted = d_internal_sqlite_vformat(&sql,
+                                                    _format,
+                                                    _args);
 
     // nothing to compile
     if (formatted != SQLITE_OK)
@@ -476,7 +515,11 @@ int d_internal_sqlite_vprepare(
         return formatted;
     }
 
-    const int result = sqlite3_prepare_v2(_db, sql.text, -1, _statement, NULL);
+    const int result = sqlite3_prepare_v2(_db,
+                                          sql.text,
+                                          -1,
+                                          _statement,
+                                          NULL);
 
     d_internal_sqlite_formatted_release(&sql);
 
@@ -487,7 +530,8 @@ int d_internal_sqlite_vprepare(
 d_internal_sqlite_prepare
   The variadic face of d_internal_sqlite_vprepare.
 */
-int d_internal_sqlite_prepare(
+int
+d_internal_sqlite_prepare(
     sqlite3*       _db,
     sqlite3_stmt** _statement,
     const char*    _format,
@@ -496,7 +540,8 @@ int d_internal_sqlite_prepare(
 {
     va_list args;
 
-    va_start(args, _format);
+    va_start(args,
+             _format);
 
     const int result = d_internal_sqlite_vprepare(_db,
                                                   _statement,
@@ -514,7 +559,8 @@ d_internal_sqlite_prepare_one
 rest is read by hand rather than compiled, so a refusal does not replace the
 connection's message with one about the text that follows.
 */
-int d_internal_sqlite_prepare_one(
+int
+d_internal_sqlite_prepare_one(
     sqlite3*       _db,
     sqlite3_stmt** _statement,
     const char*    _sql
@@ -524,7 +570,11 @@ int d_internal_sqlite_prepare_one(
 
     *_statement = NULL;
 
-    const int result = sqlite3_prepare_v2(_db, _sql, -1, _statement, &tail);
+    const int result = sqlite3_prepare_v2(_db,
+                                          _sql,
+                                          -1,
+                                          _statement,
+                                          &tail);
 
     // a statement that did not compile
     if (result != SQLITE_OK)
@@ -550,7 +600,8 @@ d_internal_sqlite_vprepare_one
   The text after the statement is read before the formatted text is freed,
 since the tail points into it.
 */
-int d_internal_sqlite_vprepare_one(
+int
+d_internal_sqlite_vprepare_one(
     sqlite3*       _db,
     sqlite3_stmt** _statement,
     const char*    _format,
@@ -561,7 +612,9 @@ int d_internal_sqlite_vprepare_one(
 
     *_statement = NULL;
 
-    const int formatted = d_internal_sqlite_vformat(&sql, _format, _args);
+    const int formatted = d_internal_sqlite_vformat(&sql,
+                                                    _format,
+                                                    _args);
 
     // nothing to compile
     if (formatted != SQLITE_OK)
@@ -569,7 +622,8 @@ int d_internal_sqlite_vprepare_one(
         return formatted;
     }
 
-    const int result = d_internal_sqlite_prepare_one(_db, _statement,
+    const int result = d_internal_sqlite_prepare_one(_db,
+                                                     _statement,
                                                      sql.text);
 
     d_internal_sqlite_formatted_release(&sql);
@@ -582,14 +636,17 @@ d_internal_sqlite_vexecute
   sqlite3_exec runs every statement in the text and stops at the first
 failure, leaving its message on the connection.
 */
-int d_internal_sqlite_vexecute(
+int
+d_internal_sqlite_vexecute(
     sqlite3*    _db,
     const char* _format,
     va_list     _args
 )
 {
     struct dj_internal_sqlite_formatted sql = { NULL, { NULL, 0u, 0u } };
-    const int formatted = d_internal_sqlite_vformat(&sql, _format, _args);
+    const int formatted = d_internal_sqlite_vformat(&sql,
+                                                    _format,
+                                                    _args);
 
     // nothing to run
     if (formatted != SQLITE_OK)
@@ -597,7 +654,11 @@ int d_internal_sqlite_vexecute(
         return formatted;
     }
 
-    const int result = sqlite3_exec(_db, sql.text, NULL, NULL, NULL);
+    const int result = sqlite3_exec(_db,
+                                    sql.text,
+                                    NULL,
+                                    NULL,
+                                    NULL);
 
     d_internal_sqlite_formatted_release(&sql);
 
@@ -608,7 +669,8 @@ int d_internal_sqlite_vexecute(
 d_internal_sqlite_execute
   The variadic face of d_internal_sqlite_vexecute.
 */
-int d_internal_sqlite_execute(
+int
+d_internal_sqlite_execute(
     sqlite3*    _db,
     const char* _format,
     ...
@@ -616,9 +678,12 @@ int d_internal_sqlite_execute(
 {
     va_list args;
 
-    va_start(args, _format);
+    va_start(args,
+             _format);
 
-    const int result = d_internal_sqlite_vexecute(_db, _format, args);
+    const int result = d_internal_sqlite_vexecute(_db,
+                                                  _format,
+                                                  args);
 
     va_end(args);
 
@@ -631,7 +696,8 @@ d_internal_sqlite_execute_counted
 prepared and run here one at a time, as it would run them, each counted by
 d_internal_sqlite_run; the last count stands.
 */
-int d_internal_sqlite_execute_counted(
+int
+d_internal_sqlite_execute_counted(
     sqlite3*    _db,
     int64_t*    _changes,
     const char* _sql
@@ -646,8 +712,11 @@ int d_internal_sqlite_execute_counted(
     {
         sqlite3_stmt* statement = NULL;
         const char*   tail      = NULL;
-        int           result    = sqlite3_prepare_v2(_db, next, -1,
-                                                     &statement, &tail);
+        int           result    = sqlite3_prepare_v2(_db,
+                                                     next,
+                                                     -1,
+                                                     &statement,
+                                                     &tail);
 
         // a statement that did not compile stops the rest
         if (result != SQLITE_OK)
@@ -658,7 +727,8 @@ int d_internal_sqlite_execute_counted(
         // whitespace and comments compile to no statement
         if (statement)
         {
-            result = d_internal_sqlite_run(statement, &changes);
+            result = d_internal_sqlite_run(statement,
+                                           &changes);
 
             (void)sqlite3_finalize(statement);
 
@@ -682,7 +752,8 @@ d_internal_sqlite_vexecute_counted
   The formatted text outlives every statement prepared from it, since each
 tail points into it.
 */
-int d_internal_sqlite_vexecute_counted(
+int
+d_internal_sqlite_vexecute_counted(
     sqlite3*    _db,
     int64_t*    _changes,
     const char* _format,
@@ -690,7 +761,9 @@ int d_internal_sqlite_vexecute_counted(
 )
 {
     struct dj_internal_sqlite_formatted sql = { NULL, { NULL, 0u, 0u } };
-    const int formatted = d_internal_sqlite_vformat(&sql, _format, _args);
+    const int formatted = d_internal_sqlite_vformat(&sql,
+                                                    _format,
+                                                    _args);
 
     // nothing to run
     if (formatted != SQLITE_OK)
@@ -698,7 +771,8 @@ int d_internal_sqlite_vexecute_counted(
         return formatted;
     }
 
-    const int result = d_internal_sqlite_execute_counted(_db, _changes,
+    const int result = d_internal_sqlite_execute_counted(_db,
+                                                         _changes,
                                                          sql.text);
 
     d_internal_sqlite_formatted_release(&sql);
@@ -712,7 +786,8 @@ d_internal_sqlite_finish
 step; the step's own code is kept because it is the one the caller saw
 happen. A successful step's result is whatever finalizing reports.
 */
-int d_internal_sqlite_finish(
+int
+d_internal_sqlite_finish(
     sqlite3_stmt* _statement,
     int           _result
 )
@@ -736,7 +811,8 @@ int d_internal_sqlite_finish(
 d_internal_sqlite_step_int64
   One step decides: a row carries the value, SQLITE_DONE means there was none.
 */
-int d_internal_sqlite_step_int64(
+int
+d_internal_sqlite_step_int64(
     sqlite3_stmt* _statement,
     int64_t*      _value
 )
@@ -746,10 +822,12 @@ int d_internal_sqlite_step_int64(
     // read the value while the row is current
     if (step == SQLITE_ROW)
     {
-        *_value = (int64_t)sqlite3_column_int64(_statement, 0);
+        *_value = (int64_t)sqlite3_column_int64(_statement,
+                                                0);
     }
 
-    const int result = d_internal_sqlite_finish(_statement, step);
+    const int result = d_internal_sqlite_finish(_statement,
+                                                step);
 
     // a failure stands; a success without a row is not one
     if (result != SQLITE_OK)
@@ -764,7 +842,8 @@ int d_internal_sqlite_step_int64(
 d_internal_sqlite_step_double
   As d_internal_sqlite_step_int64, reading a double.
 */
-int d_internal_sqlite_step_double(
+int
+d_internal_sqlite_step_double(
     sqlite3_stmt* _statement,
     double*       _value
 )
@@ -774,10 +853,12 @@ int d_internal_sqlite_step_double(
     // read the value while the row is current
     if (step == SQLITE_ROW)
     {
-        *_value = sqlite3_column_double(_statement, 0);
+        *_value = sqlite3_column_double(_statement,
+                                        0);
     }
 
-    const int result = d_internal_sqlite_finish(_statement, step);
+    const int result = d_internal_sqlite_finish(_statement,
+                                                step);
 
     // a failure stands; a success without a row is not one
     if (result != SQLITE_OK)
@@ -795,7 +876,8 @@ statement, and copied by length rather than to the first NUL, so text holding
 NULs survives whole. sqlite3_column_text returning NULL for a value that is
 not NULL means SQLite could not allocate the conversion.
 */
-int d_internal_sqlite_step_text(
+int
+d_internal_sqlite_step_text(
     sqlite3_stmt* _statement,
     char**        _value
 )
@@ -805,9 +887,11 @@ int d_internal_sqlite_step_text(
 
     // copy the value while the row is current
     if ( (step == SQLITE_ROW) &&
-         (sqlite3_column_type(_statement, 0) != SQLITE_NULL) )
+         (sqlite3_column_type(_statement,
+                              0) != SQLITE_NULL) )
     {
-        const unsigned char* const text  = sqlite3_column_text(_statement, 0);
+        const unsigned char* const text  = sqlite3_column_text(_statement,
+                                                               0);
         const int                  bytes = sqlite3_column_bytes(_statement,
                                                                 0);
 
@@ -820,12 +904,15 @@ int d_internal_sqlite_step_text(
         }
         else
         {
-            memcpy(copy, text, (size_t)bytes);
+            memcpy(copy,
+                   text,
+                   (size_t)bytes);
             copy[bytes] = '\0';
         }
     }
 
-    const int result = d_internal_sqlite_finish(_statement, step);
+    const int result = d_internal_sqlite_finish(_statement,
+                                                step);
 
     // a failure stands, and the copy goes with it
     if (result != SQLITE_OK)
@@ -854,7 +941,8 @@ d_internal_sqlite_collect_names
 dies with the next step. A failure part-way keeps the step's code and drops
 what was collected, so the caller never receives half a list.
 */
-int d_internal_sqlite_collect_names(
+int
+d_internal_sqlite_collect_names(
     sqlite3_stmt*           _statement,
     int                     _column,
     struct dj_db_name_list* _names
@@ -869,12 +957,13 @@ int d_internal_sqlite_collect_names(
     // collect each row's name until the rows or the memory run out
     while (step == SQLITE_ROW)
     {
-        const char* const name =
-            (const char*)sqlite3_column_text(_statement, _column);
+        const char* const name = (const char*)sqlite3_column_text(_statement,
+                                                                  _column);
 
         // no text for a value that is not NULL: SQLite ran out of memory
         if ( (!name) &&
-             (sqlite3_column_type(_statement, _column) != SQLITE_NULL) )
+             (sqlite3_column_type(_statement,
+                                  _column) != SQLITE_NULL) )
         {
             step = SQLITE_NOMEM;
 
@@ -883,7 +972,8 @@ int d_internal_sqlite_collect_names(
 
         // keep the name; a NULL value has none to keep
         if ( (name) &&
-             (!d_internal_db_names_add(&builder, name)) )
+             (!d_internal_db_names_add(&builder,
+                                       name)) )
         {
             step = SQLITE_NOMEM;
 
@@ -893,7 +983,8 @@ int d_internal_sqlite_collect_names(
         step = sqlite3_step(_statement);
     }
 
-    const int result = d_internal_sqlite_finish(_statement, step);
+    const int result = d_internal_sqlite_finish(_statement,
+                                                step);
 
     // a failure drops whatever was collected
     if (result != SQLITE_OK)
@@ -903,7 +994,8 @@ int d_internal_sqlite_collect_names(
         return result;
     }
 
-    return (d_internal_db_names_finish(&builder, _names))
+    return (d_internal_db_names_finish(&builder,
+                                       _names))
                ? SQLITE_OK
                : SQLITE_NOMEM;
 }
@@ -915,7 +1007,8 @@ d_internal_sqlite_describe_columns
   The columns are described from the statement itself, which SQLite allows
 before the first step.
 */
-int d_internal_sqlite_describe_columns(
+int
+d_internal_sqlite_describe_columns(
     sqlite3_stmt*               _statement,
     struct dj_internal_db_rows* _builder
 )
@@ -925,16 +1018,18 @@ int d_internal_sqlite_describe_columns(
     // each column, described once
     for (int i = 0; i < columns; ++i)
     {
-        const char* const name     = sqlite3_column_name(_statement, i);
-        const char* const declared = sqlite3_column_decltype(_statement, i);
+        const char* const name     = sqlite3_column_name(_statement,
+                                                         i);
+        const char* const declared = sqlite3_column_decltype(_statement,
+                                                             i);
 
         // no name means SQLite ran out of memory
         if ( (!name) ||
              (!d_internal_db_rows_column(
-                  _builder,
-                  name,
-                  d_internal_sqlite_declared_type(declared),
-                  declared)) )
+                   _builder,
+                   name,
+                   d_internal_sqlite_declared_type(declared),
+                   declared)) )
         {
             return SQLITE_NOMEM;
         }
@@ -950,7 +1045,8 @@ next step. sqlite3_column_text is read before sqlite3_column_bytes, the order
 SQLite asks for, so the count is of the text read. A zero-length BLOB reads
 as NULL from sqlite3_column_blob and is still a BLOB.
 */
-int d_internal_sqlite_keep_row(
+int
+d_internal_sqlite_keep_row(
     sqlite3_stmt*               _statement,
     struct dj_internal_db_rows* _builder
 )
@@ -962,27 +1058,31 @@ int d_internal_sqlite_keep_row(
     {
         bool kept = false;
 
-        switch (sqlite3_column_type(_statement, i))
+        switch (sqlite3_column_type(_statement,
+                                    i))
         {
             case SQLITE_INTEGER:
                 kept = d_internal_db_rows_integer(
                            _builder,
-                           (int64_t)sqlite3_column_int64(_statement, i));
+                           (int64_t)sqlite3_column_int64(_statement,
+                                                         i));
 
                 break;
 
             case SQLITE_FLOAT:
-                kept = d_internal_db_rows_real(
-                           _builder,
-                           sqlite3_column_double(_statement, i));
+                kept = d_internal_db_rows_real(_builder,
+                                               sqlite3_column_double(_statement,
+                                                                     i));
 
                 break;
 
             case SQLITE_TEXT:
             {
                 const unsigned char* const text =
-                    sqlite3_column_text(_statement, i);
-                const int bytes = sqlite3_column_bytes(_statement, i);
+                    sqlite3_column_text(_statement,
+                                        i);
+                const int bytes = sqlite3_column_bytes(_statement,
+                                                       i);
 
                 kept = ( (text) &&
                          (d_internal_db_rows_text(_builder,
@@ -994,8 +1094,10 @@ int d_internal_sqlite_keep_row(
 
             case SQLITE_BLOB:
             {
-                const void* const blob  = sqlite3_column_blob(_statement, i);
-                const int         bytes = sqlite3_column_bytes(_statement, i);
+                const void* const blob  = sqlite3_column_blob(_statement,
+                                                              i);
+                const int         bytes = sqlite3_column_bytes(_statement,
+                                                               i);
 
                 kept = ( ( (blob) ||
                            (bytes == 0) ) &&
@@ -1029,7 +1131,8 @@ arrives. The reset before the first step may report the previous run's
 failure, which is not this run's; the one after the last repeats this run's,
 which the caller already has.
 */
-int d_internal_sqlite_collect_rows(
+int
+d_internal_sqlite_collect_rows(
     sqlite3_stmt*      _statement,
     struct dj_db_rows* _rows
 )
@@ -1041,14 +1144,16 @@ int d_internal_sqlite_collect_rows(
 
     (void)sqlite3_reset(_statement);
 
-    int step = d_internal_sqlite_describe_columns(_statement, &builder);
+    int step = d_internal_sqlite_describe_columns(_statement,
+                                                  &builder);
 
     step = (step == SQLITE_OK) ? sqlite3_step(_statement) : step;
 
     // each row, until the rows or the memory run out
     while (step == SQLITE_ROW)
     {
-        const int kept = d_internal_sqlite_keep_row(_statement, &builder);
+        const int kept = d_internal_sqlite_keep_row(_statement,
+                                                    &builder);
 
         step = (kept == SQLITE_OK) ? sqlite3_step(_statement) : kept;
     }
@@ -1063,7 +1168,8 @@ int d_internal_sqlite_collect_rows(
         return step;
     }
 
-    return (d_internal_db_rows_finish(&builder, _rows))
+    return (d_internal_db_rows_finish(&builder,
+                                      _rows))
                ? SQLITE_OK
                : SQLITE_NOMEM;
 }
@@ -1075,7 +1181,8 @@ finish, so after a statement of any other kind it still holds an older
 statement's. The running total moves only when rows change, and so tells the
 two apart; a statement that changed none counts the rows it returned, if any.
 */
-int d_internal_sqlite_run(
+int
+d_internal_sqlite_run(
     sqlite3_stmt* _statement,
     int64_t*      _changes
 )
@@ -1186,33 +1293,43 @@ d_internal_sqlite_declared_type(
     for (size_t i = 0u; i < (sizeof(names) / sizeof(names[0])); ++i)
     {
         if ( (strlen(names[i].name) == length) &&
-             (sqlite3_strnicmp(start, names[i].name, (int)length) == 0) )
+             (sqlite3_strnicmp(start,
+                               names[i].name,
+                               (int)length) == 0) )
         {
             return names[i].type;
         }
     }
 
     // SQLite's affinity rules, in its order
-    if (d_internal_sqlite_names_word(_declared, "INT"))
+    if (d_internal_sqlite_names_word(_declared,
+                                     "INT"))
     {
         return D_DB_TYPE_BIG_INTEGER;
     }
 
-    if ( (d_internal_sqlite_names_word(_declared, "CHAR"))  ||
-         (d_internal_sqlite_names_word(_declared, "CLOB"))  ||
-         (d_internal_sqlite_names_word(_declared, "TEXT")) )
+    if ( (d_internal_sqlite_names_word(_declared,
+                                       "CHAR"))  ||
+         (d_internal_sqlite_names_word(_declared,
+                                       "CLOB"))  ||
+         (d_internal_sqlite_names_word(_declared,
+                                       "TEXT")) )
     {
         return D_DB_TYPE_STRING;
     }
 
-    if (d_internal_sqlite_names_word(_declared, "BLOB"))
+    if (d_internal_sqlite_names_word(_declared,
+                                     "BLOB"))
     {
         return D_DB_TYPE_BINARY;
     }
 
-    if ( (d_internal_sqlite_names_word(_declared, "REAL"))  ||
-         (d_internal_sqlite_names_word(_declared, "FLOA"))  ||
-         (d_internal_sqlite_names_word(_declared, "DOUB")) )
+    if ( (d_internal_sqlite_names_word(_declared,
+                                       "REAL"))  ||
+         (d_internal_sqlite_names_word(_declared,
+                                       "FLOA"))  ||
+         (d_internal_sqlite_names_word(_declared,
+                                       "DOUB")) )
     {
         return D_DB_TYPE_FLOATING_POINT;
     }

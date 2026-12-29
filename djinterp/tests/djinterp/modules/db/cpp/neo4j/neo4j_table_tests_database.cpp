@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/db/cpp/neo4j/neo4j_table_tests_database.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./neo4j_table_tests.hpp"  // corresponding header
 // std
@@ -70,7 +70,8 @@ NS_INTERNAL
 
         (void)_script.sent();
 
-        return ( (read.has_value()) && (_table.rows() == 2u) );
+        return ( (read.has_value()) &&
+                 (_table.rows() == 2u) );
     }
 
 NS_END  // internal
@@ -156,7 +157,8 @@ tests_neo4j_table_refreshed()
                             static_cast<re_std::int64_t>(7)))  &&
                    (is_none(table.cell(0u,
                                        0u))) );
-    D_TEST_EXPECT( (table.commit().has_value()) && (script.sent().empty()) );
+    D_TEST_EXPECT( (table.commit().has_value()) &&
+                   (script.sent().empty()) );
 
     // refused
     table.update_cell(0u,
@@ -185,7 +187,8 @@ tests_neo4j_table_refreshed()
     for (int part = 0; part < 3; ++part)
     {
         script.say(D_TESTS_NEO4J_DONE);
-        D_TEST_EXPECT( (table.refresh().has_value()) && (!table.is_stale()) );
+        D_TEST_EXPECT( (table.refresh().has_value()) &&
+                       (!table.is_stale()) );
 
         if (part == 0)
         {
@@ -268,14 +271,17 @@ tests_neo4j_table_written()
         "RUN 'UNWIND $rows AS row CREATE (n:`Person`) SET n = row.set RETURN "
         "elementId(n), properties(n), row.i' {rows: [{i: 1, set: {name: 'Bea', "
         "age: 7}}]} {}\nPULL {n: 1000}\nCOMMIT\n");
-    D_TEST_EXPECT( (!table.is_dirty()) && (table.rows() == 2u) );
-    D_TEST_EXPECT( (table.id(0u) == "4:a:1") && (table.id(1u) == "4:a:9") );
+    D_TEST_EXPECT( (!table.is_dirty()) &&
+                   (table.rows() == 2u) );
+    D_TEST_EXPECT( (table.id(0u) == "4:a:1") &&
+                   (table.id(1u) == "4:a:9") );
     D_TEST_EXPECT( (is_none(table.cell_by_name(0u,
                                                "born"))) &&
                    (is_held(table.cell_by_name(1u,
                                                "age"),
                             static_cast<re_std::int64_t>(7))) );
-    D_TEST_EXPECT( (table.commit().has_value()) && (script.sent().empty()) );
+    D_TEST_EXPECT( (table.commit().has_value()) &&
+                   (script.sent().empty()) );
 
     // what was written is what is found next
     table.update_cell(1u,
@@ -357,7 +363,8 @@ tests_neo4j_table_unchanged()
     (void)table.insert_row();
     table.remove_row(2u);
     D_TEST_EXPECT(table.is_dirty());
-    D_TEST_EXPECT( (table.commit().has_value()) && (!table.is_dirty()) );
+    D_TEST_EXPECT( (table.commit().has_value()) &&
+                   (!table.is_dirty()) );
     D_TEST_EXPECT(script.sent().empty());
 
     return true;
@@ -378,11 +385,28 @@ tests_neo4j_table_dirty()
 
     const std::function<void(table_type&)> changes[] =
     {
-        [](table_type& _in) { _in.update_cell(0u, 0u, DValue(1)); },
-        [](table_type& _in) { (void)_in.insert_row(); },
-        [](table_type& _in) { _in.remove_row(1u); },
-        [](table_type& _in) { _in.remove_column(0u); },
-        [](table_type& _in) { _in.clear(); }
+        [](table_type& _in)
+        {
+            _in.update_cell(0u,
+                            0u,
+                            DValue(1));
+        },
+        [](table_type& _in)
+        {
+            (void)_in.insert_row();
+        },
+        [](table_type& _in)
+        {
+            _in.remove_row(1u);
+        },
+        [](table_type& _in)
+        {
+            _in.remove_column(0u);
+        },
+        [](table_type& _in)
+        {
+            _in.clear();
+        }
     };
 
     DNeo4jScript script;
@@ -664,9 +688,11 @@ tests_neo4j_table_nan()
         "81 62 92 C1 3F F0 00 00 00 00 00 00 C1 7F F8 00 00 00 00 00 00 81 63 "
         "01 81 64 91 02 81 65 91 C1 7F F8 00 00 00 00 00 00 00 00");
     script.say("SUCCESS {}\n");
-    D_TEST_REQUIRE( (table.refresh().has_value()) && (table.rows() == 1u) );
+    D_TEST_REQUIRE( (table.refresh().has_value()) &&
+                    (table.rows() == 1u) );
     (void)script.sent();
-    D_TEST_EXPECT( (table.commit().has_value()) && (script.sent().empty()) );
+    D_TEST_EXPECT( (table.commit().has_value()) &&
+                   (script.sent().empty()) );
     table.update_cell(0u,
                       "c",
                       DValue(2));
@@ -798,7 +824,8 @@ tests_neo4j_table_label()
                    (!table.is_dirty()) );
     D_TEST_EXPECT(says(script.sent(),
                        "RUN 'MATCH (n:`Person`) DELETE n' {}"));
-    D_TEST_EXPECT( (table.commit().has_value()) && (script.sent().empty()) );
+    D_TEST_EXPECT( (table.commit().has_value()) &&
+                   (script.sent().empty()) );
     script.say(D_TESTS_NEO4J_REFUSED D_TESTS_NEO4J_ONE("0"));
     table.set_detach(true);
     D_TEST_EXPECT( (table.is_detaching()) &&
@@ -889,9 +916,11 @@ tests_neo4j_table_rebound()
                        "{rows: [{i: 0, set: {born: 1815, day: '1815-12-10', "
                        "name: 'Ada'}}, {i: 1, set: {name: 'Alan', ok: true}}]} "
                        "{}\nPULL {n: 1000}\nCOMMIT\n");
-    D_TEST_EXPECT( (table.id(1u) == "4:b:2") && (first.sent().empty()) );
+    D_TEST_EXPECT( (table.id(1u) == "4:b:2") &&
+                   (first.sent().empty()) );
     table.set_table_name("People");
-    D_TEST_EXPECT( (table.id(1u).empty()) && (table.is_dirty()) );
+    D_TEST_EXPECT( (table.id(1u).empty()) &&
+                   (table.is_dirty()) );
 
     return true;
 }

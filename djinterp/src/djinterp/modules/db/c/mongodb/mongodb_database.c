@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/db/c/mongodb/mongodb_database.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // D_INTERNAL_MONGODB_SOURCE
 //   macro: this file is one of the MongoDB layer's own sources, for which
@@ -58,7 +58,8 @@ static const char FORBIDDEN_IN_DATABASE_NAMES[] = "/\\. \"$";
  * @return 0 outside a transaction; else D_DB_UNSUPPORTED, recorded.
  */
 static
-int d_internal_mongodb_not_in_transaction(
+int
+d_internal_mongodb_not_in_transaction(
     struct dj_mongodb* _db,
     const char*        _what
 )
@@ -83,14 +84,17 @@ int d_internal_mongodb_not_in_transaction(
 d_mongodb_has_database
   The _s form, with every failure read as "no".
 */
-bool d_mongodb_has_database(
+bool
+d_mongodb_has_database(
     struct dj_mongodb* _db,
     const char*        _name
 )
 {
     bool exists = false;
 
-    return ( (d_mongodb_has_database_s(_db, _name, &exists) == 0) &&
+    return ( (d_mongodb_has_database_s(_db,
+                                       _name,
+                                       &exists) == 0) &&
              (exists) );
 }
 
@@ -98,7 +102,8 @@ bool d_mongodb_has_database(
 d_mongodb_has_database_s
   listDatabases, its filter on the exact name, outside any transaction.
 */
-int d_mongodb_has_database_s(
+int
+d_mongodb_has_database_s(
     struct dj_mongodb* _db,
     const char*        _name,
     bool*              _exists
@@ -132,11 +137,20 @@ int d_mongodb_has_database_s(
     bson_iter_t found;
 
     bson_init(&command);
-    BSON_APPEND_INT32(&command, "listDatabases", 1);
-    BSON_APPEND_BOOL(&command, "nameOnly", true);
-    BSON_APPEND_DOCUMENT_BEGIN(&command, "filter", &filter);
-    BSON_APPEND_UTF8(&filter, "name", _name);
-    bson_append_document_end(&command, &filter);
+    BSON_APPEND_INT32(&command,
+                      "listDatabases",
+                      1);
+    BSON_APPEND_BOOL(&command,
+                     "nameOnly",
+                     true);
+    BSON_APPEND_DOCUMENT_BEGIN(&command,
+                               "filter",
+                               &filter);
+    BSON_APPEND_UTF8(&filter,
+                     "name",
+                     _name);
+    bson_append_document_end(&command,
+                             &filter);
 
     const int result = d_internal_mongodb_run(_db,
                                               "admin",
@@ -144,8 +158,9 @@ int d_mongodb_has_database_s(
                                               true,
                                               &reply);
 
-    *_exists = ( (result == 0)                   &&
-                 (bson_iter_init(&top, &reply))  &&
+    *_exists = ( (result == 0)             &&
+                 (bson_iter_init(&top,
+                                 &reply))  &&
                  (bson_iter_find_descendant(&top,
                                             "databases.0.name",
                                             &found)) );
@@ -163,7 +178,8 @@ d_mongodb_drop_database
   The driver's drop, with the database's write concern, which is the
 client's.
 */
-int d_mongodb_drop_database(
+int
+d_mongodb_drop_database(
     struct dj_mongodb* _db,
     const char*        _name,
     unsigned           _flags
@@ -181,7 +197,9 @@ int d_mongodb_drop_database(
                                                        "dropDatabase");
 
     // a database that is there, or flags that let it not be
-    result = (result == 0) ? d_mongodb_has_database_s(_db, _name, &exists)
+    result = (result == 0) ? d_mongodb_has_database_s(_db,
+                                                      _name,
+                                                      &exists)
                            : result;
 
     if ( (result == 0) &&
@@ -199,12 +217,17 @@ int d_mongodb_drop_database(
     if (result == 0)
     {
         mongoc_database_t* const database =
-            mongoc_client_get_database(_db->client, _name);
+            mongoc_client_get_database(_db->client,
+                                       _name);
         bson_error_t             error;
 
-        result = (mongoc_database_drop_with_opts(database, NULL, &error))
+        result = (mongoc_database_drop_with_opts(database,
+                                                 NULL,
+                                                 &error))
                      ? 0
-                     : d_internal_mongodb_fail_outside(_db, &error, NULL);
+                     : d_internal_mongodb_fail_outside(_db,
+                                                       &error,
+                                                       NULL);
         mongoc_database_destroy(database);
     }
 
@@ -217,7 +240,8 @@ int d_mongodb_drop_database(
 d_mongodb_list_databases
   The driver's listDatabases of names, outside any transaction.
 */
-int d_mongodb_list_databases(
+int
+d_mongodb_list_databases(
     struct dj_mongodb*      _db,
     struct dj_db_name_list* _names
 )
@@ -236,13 +260,16 @@ int d_mongodb_list_databases(
     }
 
     bson_error_t error;
-    char** const names =
-        mongoc_client_get_database_names_with_opts(_db->client, NULL, &error);
+    char** const names = mongoc_client_get_database_names_with_opts(_db->client,
+                                                                    NULL,
+                                                                    &error);
 
     // the server's list, or its failure
     if (!names)
     {
-        return d_internal_mongodb_fail_outside(_db, &error, NULL);
+        return d_internal_mongodb_fail_outside(_db,
+                                               &error,
+                                               NULL);
     }
 
     struct dj_internal_db_names builder = { { NULL, 0u, 0u },
@@ -252,16 +279,21 @@ int d_mongodb_list_databases(
     size_t                     index   = 0u;
 
     // each name, in the server's order
-    for (index = 0u; (ok) && (names[index]); ++index)
+    for (index = 0u;
+         ( (ok) &&
+           (names[index]) );
+         ++index)
     {
-        ok = d_internal_db_names_add(&builder, names[index]);
+        ok = d_internal_db_names_add(&builder,
+                                     names[index]);
     }
 
     bson_strfreev(names);
 
     // the list, packed
     if ( (!ok) ||
-         (!d_internal_db_names_finish(&builder, _names)) )
+         (!d_internal_db_names_finish(&builder,
+                                      _names)) )
     {
         d_internal_db_names_release(&builder);
 
@@ -281,7 +313,8 @@ d_mongodb_use_database
 them at the first operation: no empty name, none of its forbidden
 characters, 63 bytes at most.
 */
-int d_mongodb_use_database(
+int
+d_mongodb_use_database(
     struct dj_mongodb* _db,
     const char*        _name
 )
@@ -296,7 +329,8 @@ int d_mongodb_use_database(
     if ( (_name) &&
          ( (!*_name)                            ||
            (strlen(_name) > MAX_DATABASE_NAME)  ||
-           (_name[strcspn(_name, FORBIDDEN_IN_DATABASE_NAMES)] != '\0') ) )
+           (_name[strcspn(_name,
+                          FORBIDDEN_IN_DATABASE_NAMES)] != '\0') ) )
     {
         return d_internal_mongodb_answer(_db,
                                          D_MONGODB_ERROR_INVALID_NAMESPACE,
@@ -327,7 +361,8 @@ int d_mongodb_use_database(
 d_mongodb_current_database
   A copy, for d_db_free.
 */
-int d_mongodb_current_database(
+int
+d_mongodb_current_database(
     const struct dj_mongodb* _db,
     char**                   _name
 )
@@ -372,7 +407,8 @@ int d_mongodb_current_database(
 d_mongodb_has_database
   Without the driver, false.
 */
-bool d_mongodb_has_database(
+bool
+d_mongodb_has_database(
     struct dj_mongodb* _db,
     const char*        _name
 )
@@ -388,7 +424,8 @@ d_mongodb_has_database_s
   Without the driver there is nothing to look in: D_DB_UNSUPPORTED, and the
 answer false, as a failure leaves it.
 */
-int d_mongodb_has_database_s(
+int
+d_mongodb_has_database_s(
     struct dj_mongodb* _db,
     const char*        _name,
     bool*              _exists
@@ -410,7 +447,8 @@ int d_mongodb_has_database_s(
 d_mongodb_drop_database
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_drop_database(
+int
+d_mongodb_drop_database(
     struct dj_mongodb* _db,
     const char*        _name,
     unsigned           _flags
@@ -427,7 +465,8 @@ int d_mongodb_drop_database(
 d_mongodb_list_databases
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_list_databases(
+int
+d_mongodb_list_databases(
     struct dj_mongodb*      _db,
     struct dj_db_name_list* _names
 )
@@ -442,7 +481,8 @@ int d_mongodb_list_databases(
 d_mongodb_use_database
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_use_database(
+int
+d_mongodb_use_database(
     struct dj_mongodb* _db,
     const char*        _name
 )
@@ -457,7 +497,8 @@ int d_mongodb_use_database(
 d_mongodb_current_database
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_current_database(
+int
+d_mongodb_current_database(
     const struct dj_mongodb* _db,
     char**                   _name
 )

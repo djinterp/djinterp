@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/modules/db/cpp/mysql/mysql_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -213,35 +213,36 @@ enum class DMysqlClientFlag : unsigned long
 // operator|
 //   function: bitwise OR for combining DMysqlClientFlag values.
 D_INLINE constexpr
-DMysqlClientFlag operator|(
+DMysqlClientFlag
+operator|(
     DMysqlClientFlag _a,
     DMysqlClientFlag _b
 )
 {
-    return static_cast<DMysqlClientFlag>(
-        static_cast<unsigned long>(_a) |
-        static_cast<unsigned long>(_b));
+    return static_cast<DMysqlClientFlag>(static_cast<unsigned long>(_a) |
+                                         static_cast<unsigned long>(_b));
 }
 
 // 1.2.2
 // operator&
 //   function: bitwise AND for testing DMysqlClientFlag values.
 D_INLINE constexpr
-DMysqlClientFlag operator&(
+DMysqlClientFlag
+operator&(
     DMysqlClientFlag _a,
     DMysqlClientFlag _b
 )
 {
-    return static_cast<DMysqlClientFlag>(
-        static_cast<unsigned long>(_a) &
-        static_cast<unsigned long>(_b));
+    return static_cast<DMysqlClientFlag>(static_cast<unsigned long>(_a) &
+                                         static_cast<unsigned long>(_b));
 }
 
 // 1.2.3
 // operator|=
 //   function: bitwise OR assignment for DMysqlClientFlag values.
 D_INLINE constexpr
-DMysqlClientFlag& operator|=(
+DMysqlClientFlag&
+operator|=(
     DMysqlClientFlag& _a,
     DMysqlClientFlag  _b
 )
@@ -287,7 +288,8 @@ struct DMysqlConnectConfig
           m_multi_statements(false)
     {}
 
-    explicit DMysqlConnectConfig(
+    explicit
+    DMysqlConnectConfig(
         const DConnectionConfig& _base
     )
         : m_base(_base),
@@ -458,20 +460,20 @@ NS_INTERNAL
         mariadb_settings() = default;
 
         mariadb_settings(
-            const mariadb_settings&
+            const mariadb_settings& _other
         ) = delete;
+
         mariadb_settings& operator=(
-            const mariadb_settings&
+            const mariadb_settings& _other
         ) = delete;
 
         // adding - a number, a text, a connect attribute, or a native
         // option; each throws std::bad_alloc when memory runs out, where
         // exceptions are on. A text or an attribute holding a NUL is not
         // added, and the first such is the settings' refusal
-        void
-        add_number(
+        void add_number(
             enum dj_mariadb_setting_name _name,
-            unsigned long               _number
+            unsigned long                _number
         )
         {
             m_settings.push_back(
@@ -480,14 +482,14 @@ NS_INTERNAL
             return;
         }
 
-        void
-        add_text(
+        void add_text(
             enum dj_mariadb_setting_name _name,
-            const std::string&          _text
+            const std::string&           _text
         )
         {
-            DResult<void> clean =
-                db::internal::refuse_nul_setting(_text, "connect", "a setting");
+            DResult<void> clean = db::internal::refuse_nul_setting(_text,
+                                                                   "connect",
+                                                                   "a setting");
 
             // text the client reads whole, or the refusal
             if (!clean)
@@ -557,8 +559,7 @@ NS_INTERNAL
         }
 
         // reading - whether a setting of a name is there, and the array
-        bool
-        has(
+        bool has(
             enum dj_mariadb_setting_name _name
         ) const noexcept
         {
@@ -862,13 +863,14 @@ public:
         return this->execute_query(_query);
     }
 
-    D_NODISCARD DResult<std::unique_ptr<DStreamingResultSet<DMariadbLayer>>>
-    use_result(
+    D_NODISCARD
+    DResult<std::unique_ptr<DStreamingResultSet<DMariadbLayer>>> use_result(
         const std::string& _query,
         std::size_t        _page_size = stream_page_size
     )
     {
-        return this->stream_query(_query, _page_size);
+        return this->stream_query(_query,
+                                  _page_size);
     }
 
     /**
@@ -884,7 +886,9 @@ public:
     // statement's warning count and SQLSTATE, as the client keeps them; 0,
     // 0 and "" when closed
     unsigned long get_thread_id() const noexcept;
+
     unsigned int get_warning_count() const noexcept;
+
     std::string get_sqlstate() const;
 
     /**
@@ -952,12 +956,15 @@ public:
 
     // client flags - CLIENT_* bits the next connect asks for
     DMysqlClientFlag get_client_flags() const noexcept;
+
     void set_client_flags(
         DMysqlClientFlag _flags
     ) noexcept;
+
     void add_client_flag(
         DMysqlClientFlag _flag
     ) noexcept;
+
     bool has_client_flag(
         DMysqlClientFlag _flag
     ) const noexcept;
@@ -968,14 +975,15 @@ public:
         const std::string& _key,
         const std::string& _value
     );
-    const std::map<std::string, std::string>&
-    get_connect_attributes() const noexcept;
+
+    const std::map<std::string, std::string>& get_connect_attributes() const noexcept;
 
     // configuration - the family's settings, the generic configuration
     // among them as it now is (connect(config) and use_database change it);
     // setting them replaces the generic configuration with theirs, for the
     // next connect
     DMysqlConnectConfig get_mysql_config() const;
+
     void set_mysql_config(
         const DMysqlConnectConfig& _config
     );
@@ -1025,6 +1033,7 @@ public:
     // closing or replacing the connection through it is the connection's to
     // do, not the face's
     face::DMariadb& get_face() noexcept;
+
     const face::DMariadb& get_face() const noexcept;
 
     // hooks - DDatabaseConnection calls these, programs the operations
@@ -1034,53 +1043,78 @@ public:
     // the server's version and the latest id cannot fail, and are returned
     // plainly
     DResult<void> connect_impl();
+
     DResult<int> connect_start_impl(
         dj_db_pending& _pending
     );
+
     DResult<int> connect_continue_impl(
         unsigned       _events,
         dj_db_pending& _pending
     );
+
     DResult<void> connect_finish_impl();
+
     void connect_abandon_impl() noexcept;
+
     void disconnect_impl() noexcept;
+
     bool is_connected_impl() const noexcept;
+
     bool ping_impl() const noexcept;
+
     DResult<face::DRows> execute_query_impl(
         const std::string& _query
     );
+
     DResult<re_std::int64_t> execute_update_impl(
         const std::string& _query
     );
+
     DResult<face::DMariadbStatement> prepare_impl(
         const std::string& _query
     );
+
     std::string get_server_version_impl() const;
+
     re_std::int64_t get_last_insert_id_impl() const noexcept;
+
     DResult<void> begin_transaction_impl();
+
     DResult<void> begin_transaction_impl(
         DIsolationLevel _isolation
     );
+
     DResult<void> commit_impl();
+
     DResult<void> rollback_impl();
+
     bool in_transaction_impl() const noexcept;
+
     DResult<DIsolationLevel> get_isolation_level_impl() const;
+
     DResult<void> set_isolation_level_impl(
         DIsolationLevel _level
     );
+
     DResult<void> create_savepoint_impl(
         const std::string& _name
     );
+
     DResult<void> release_savepoint_impl(
         const std::string& _name
     );
+
     DResult<void> rollback_to_savepoint_impl(
         const std::string& _name
     );
+
     DResult<void> set_auto_commit_impl(
         bool _enabled
     );
+
     DResult<bool> get_auto_commit_impl() const;
+
     struct ::dj_mariadb* native_handle_impl() const noexcept;
 
 protected:
@@ -1088,10 +1122,12 @@ protected:
     // generic configuration, or with the family's. Nothing connects before
     // connect()
     DMysqlCommonConnection();
+
     explicit
     DMysqlCommonConnection(
         const DConnectionConfig& _config
     );
+
     explicit
     DMysqlCommonConnection(
         const DMysqlConnectConfig& _config
@@ -1103,17 +1139,19 @@ protected:
     ~DMysqlCommonConnection();
 
     DMysqlCommonConnection(
-        const DMysqlCommonConnection&
+        const DMysqlCommonConnection& _other
     ) = delete;
+
     DMysqlCommonConnection& operator=(
-        const DMysqlCommonConnection&
+        const DMysqlCommonConnection& _other
     ) = delete;
 
     DMysqlCommonConnection(
-        DMysqlCommonConnection&&
+        DMysqlCommonConnection&& _other
     ) noexcept = default;
+
     DMysqlCommonConnection& operator=(
-        DMysqlCommonConnection&&
+        DMysqlCommonConnection&& _other
     ) noexcept = default;
 
     /**
@@ -1162,19 +1200,24 @@ private:
     DResult<struct dj_mariadb_options> m_prepare_connect(
         internal::mariadb_settings& _settings
     );
+
     DResult<void> m_check_connect(
         unsigned long _flags
     ) const;
+
     DResult<void> m_add_transport_settings(
         internal::mariadb_settings& _settings
     ) const;
+
     void m_add_family_settings(
         internal::mariadb_settings& _settings,
         unsigned long               _flags
     ) const;
+
     DResult<void> m_finish_connect(
         face::DMariadb& _opened
     );
+
     DFailure m_refuse_connect(
         const face::DText& _reason,
         int                _result
@@ -1253,12 +1296,12 @@ NS_INTERNAL
     //   function: a timeout in whole seconds, rounded up, as the client
     // takes one.
     inline
-    unsigned long mysql_seconds(
+    unsigned long
+    mysql_seconds(
         std::chrono::milliseconds _timeout
     ) noexcept
     {
-        return static_cast<unsigned long>(
-            (_timeout.count() + 999) / 1000);
+        return static_cast<unsigned long>((_timeout.count() + 999) / 1000);
     }
 
     // 4.1.3
@@ -1266,7 +1309,8 @@ NS_INTERNAL
     //   function: a string the client reads as a C string, NULL for empty,
     // which it reads as its default.
     inline
-    const char* mysql_or_null(
+    const char*
+    mysql_or_null(
         const std::string& _text
     ) noexcept
     {
@@ -1327,14 +1371,16 @@ hook is called.
 */
 template<typename      Derived,
          DDatabaseType DbType>
-DMysqlCommonConnection<Derived, DbType>::~DMysqlCommonConnection()
+DMysqlCommonConnection<Derived, DbType>::
+~DMysqlCommonConnection()
 {
     this->close_session_noexcept();
 }
 
 template<typename      Derived,
          DDatabaseType DbType>
-DResult<void> DMysqlCommonConnection<Derived, DbType>::set_charset(
+DResult<void>
+DMysqlCommonConnection<Derived, DbType>::set_charset(
     const std::string& _charset
 )
 {
@@ -1372,26 +1418,27 @@ DResult<std::string>
 DMysqlCommonConnection<Derived, DbType>::get_charset() const
 {
     return this->ask_guarded(
-        [this]() -> DResult<std::string>
-        {
-            std::string charset;
-            DResult<void> read = m_check(m_db.get_charset(charset),
-                                         DFailureKind::query,
-                                         "get_charset");
+               [this]() -> DResult<std::string>
+               {
+                   std::string charset;
+                   DResult<void> read = m_check(m_db.get_charset(charset),
+                                                DFailureKind::query,
+                                                "get_charset");
 
-            // the answer, once the client gave it
-            if (!read)
-            {
-                return db::internal::fail(std::move(read.error()));
-            }
+                   // the answer, once the client gave it
+                   if (!read)
+                   {
+                       return db::internal::fail(std::move(read.error()));
+                   }
 
-            return charset;
-        });
+                   return charset;
+               });
 }
 
 template<typename      Derived,
          DDatabaseType DbType>
-DResult<int> DMysqlCommonConnection<Derived, DbType>::next_result()
+DResult<int>
+DMysqlCommonConnection<Derived, DbType>::next_result()
 {
     DResult<void> ready = this->ensure_connected();
 
@@ -1406,14 +1453,16 @@ DResult<int> DMysqlCommonConnection<Derived, DbType>::next_result()
 
 template<typename      Derived,
          DDatabaseType DbType>
-bool DMysqlCommonConnection<Derived, DbType>::more_results() const
+bool
+DMysqlCommonConnection<Derived, DbType>::more_results() const
 {
     return false;
 }
 
 template<typename      Derived,
          DDatabaseType DbType>
-DResult<void> DMysqlCommonConnection<Derived, DbType>::execute_script(
+DResult<void>
+DMysqlCommonConnection<Derived, DbType>::execute_script(
     const std::string& _sql
 )
 {
@@ -1443,7 +1492,8 @@ that the text goes between a caller's own.
 */
 template<typename      Derived,
          DDatabaseType DbType>
-DResult<std::string> DMysqlCommonConnection<Derived, DbType>::escape_string(
+DResult<std::string>
+DMysqlCommonConnection<Derived, DbType>::escape_string(
     const std::string& _input
 ) const
 {
@@ -1451,41 +1501,44 @@ DResult<std::string> DMysqlCommonConnection<Derived, DbType>::escape_string(
     if (_input.find('\0') != std::string::npos)
     {
         return db::internal::fail(DFailureKind::query,
-                              D_DB_INVALID_ARGUMENT,
-                              std::string(traits_type::display_name) +
+                                  D_DB_INVALID_ARGUMENT,
+                                  std::string(traits_type::display_name) +
                                   " escape_string: the text holds a NUL "
                                   "character");
     }
 
     return this->ask_guarded(
-        [this, &_input]() -> DResult<std::string>
-        {
-            face::DText quoted;
+               [this, &_input]() -> DResult<std::string>
+               {
+                   face::DText quoted;
 
-            m_db.quote_literal(_input, quoted);
+                   m_db.quote_literal(_input,
+                                      quoted);
 
-            const std::size_t length = (quoted.is_null())
-                                           ? 0u
-                                           : std::strlen(quoted.c_str());
+                   const std::size_t length = (quoted.is_null())
+                                                  ? 0u
+                                                  : std::strlen(quoted.c_str());
 
-            // the client refused, for memory or for the text
-            if (length < 2u)
-            {
-                return db::internal::fail(
-                    DMariadbLayer::fail(m_db.handle(),
-                                        DFailureKind::query,
-                                        "escape_string",
-                                        D_DB_INVALID_ARGUMENT));
-            }
+                   // the client refused, for memory or for the text
+                   if (length < 2u)
+                   {
+                       return db::internal::fail(
+                                  DMariadbLayer::fail(m_db.handle(),
+                                                      DFailureKind::query,
+                                                      "escape_string",
+                                                      D_DB_INVALID_ARGUMENT));
+                   }
 
-            // the literal without its quotes
-            return std::string(quoted.c_str() + 1, length - 2u);
-        });
+                   // the literal without its quotes
+                   return std::string(quoted.c_str() + 1,
+                                      length - 2u);
+               });
 }
 
 template<typename      Derived,
          DDatabaseType DbType>
-DResult<void> DMysqlCommonConnection<Derived, DbType>::use_database(
+DResult<void>
+DMysqlCommonConnection<Derived, DbType>::use_database(
     const std::string& _database
 )
 {
@@ -1525,7 +1578,8 @@ before the ping, whose success would leave the client no words for it.
 */
 template<typename      Derived,
          DDatabaseType DbType>
-DResult<void> DMysqlCommonConnection<Derived, DbType>::change_user(
+DResult<void>
+DMysqlCommonConnection<Derived, DbType>::change_user(
     const std::string& _user,
     const std::string& _password,
     const std::string& _database
@@ -1566,10 +1620,9 @@ DResult<void> DMysqlCommonConnection<Derived, DbType>::change_user(
             // a refusal, which closed the connection when the ping fails
             if (result != 0)
             {
-                std::string message =
-                    DMariadbLayer::describe(m_db.handle(),
-                                            "change_user",
-                                            result);
+                std::string message = DMariadbLayer::describe(m_db.handle(),
+                                                              "change_user",
+                                                              result);
 
                 return db::internal::fail(DMariadbLayer::fail_as(
                     (m_db.ping() != 0) ? DFailureKind::connection
@@ -1609,7 +1662,8 @@ after which the leaf's set-up runs, as after a connect.
 */
 template<typename      Derived,
          DDatabaseType DbType>
-DResult<void> DMysqlCommonConnection<Derived, DbType>::reset_connection()
+DResult<void>
+DMysqlCommonConnection<Derived, DbType>::reset_connection()
 {
     DResult<void> reset = this->run_guarded(
         [this]() -> DResult<void>
@@ -1661,46 +1715,47 @@ DMysqlCommonConnection<Derived, DbType>::get_session_track_info(
 ) const
 {
     return this->ask_guarded(
-        [this, _kind]() -> DResult<std::vector<std::string>>
-        {
-            std::vector<std::string> entries;
-            DResult<void>            read =
-                m_check(const_cast<face::DMariadb&>(m_db).session_track(
-                            static_cast<dj_mariadb_track>(_kind),
-                            entries),
-                        DFailureKind::query,
-                        "get_session_track_info");
+               [this, _kind]() -> DResult<std::vector<std::string>>
+               {
+                   std::vector<std::string> entries;
+                   DResult<void>            read =
+                       m_check(const_cast<face::DMariadb&>(m_db).session_track(
+                                   static_cast<dj_mariadb_track>(_kind),
+                                   entries),
+                               DFailureKind::query,
+                               "get_session_track_info");
 
-            // the entries, once the client read them
-            if (!read)
-            {
-                return db::internal::fail(std::move(read.error()));
-            }
+                   // the entries, once the client read them
+                   if (!read)
+                   {
+                       return db::internal::fail(std::move(read.error()));
+                   }
 
-            return entries;
-        });
+                   return entries;
+               });
 }
 
 template<typename      Derived,
          DDatabaseType DbType>
-DResult<std::string> DMysqlCommonConnection<Derived, DbType>::get_stat() const
+DResult<std::string>
+DMysqlCommonConnection<Derived, DbType>::get_stat() const
 {
     return this->ask_guarded(
-        [this]() -> DResult<std::string>
-        {
-            std::string status;
-            DResult<void> read = m_check(m_db.server_status(status),
-                                         DFailureKind::query,
-                                         "get_stat");
+               [this]() -> DResult<std::string>
+               {
+                   std::string status;
+                   DResult<void> read = m_check(m_db.server_status(status),
+                                                DFailureKind::query,
+                                                "get_stat");
 
-            // the answer, once the client gave it
-            if (!read)
-            {
-                return db::internal::fail(std::move(read.error()));
-            }
+                   // the answer, once the client gave it
+                   if (!read)
+                   {
+                       return db::internal::fail(std::move(read.error()));
+                   }
 
-            return status;
-        });
+                   return status;
+               });
 }
 
 template<typename      Derived,
@@ -1721,7 +1776,8 @@ DMysqlCommonConnection<Derived, DbType>::get_warning_count() const noexcept
 
 template<typename      Derived,
          DDatabaseType DbType>
-std::string DMysqlCommonConnection<Derived, DbType>::get_sqlstate() const
+std::string
+DMysqlCommonConnection<Derived, DbType>::get_sqlstate() const
 {
     const char* const state = m_db.sqlstate();
 
@@ -1735,22 +1791,23 @@ DResult<std::string>
 DMysqlCommonConnection<Derived, DbType>::get_engine() const
 {
     return this->ask_guarded(
-        [this]() -> DResult<std::string>
-        {
-            std::string   engine;
-            DResult<void> read =
-                m_check(m_db.get_variable("default_storage_engine", engine),
-                        DFailureKind::query,
-                        "get_engine");
+               [this]() -> DResult<std::string>
+               {
+                   std::string   engine;
+                   DResult<void> read =
+                       m_check(m_db.get_variable("default_storage_engine",
+                                                 engine),
+                               DFailureKind::query,
+                               "get_engine");
 
-            // the answer, once the client gave it
-            if (!read)
-            {
-                return db::internal::fail(std::move(read.error()));
-            }
+                   // the answer, once the client gave it
+                   if (!read)
+                   {
+                       return db::internal::fail(std::move(read.error()));
+                   }
 
-            return engine;
-        });
+                   return engine;
+               });
 }
 
 /*
@@ -1761,7 +1818,8 @@ break out of.
 */
 template<typename      Derived,
          DDatabaseType DbType>
-DResult<void> DMysqlCommonConnection<Derived, DbType>::set_engine(
+DResult<void>
+DMysqlCommonConnection<Derived, DbType>::set_engine(
     const std::string& _engine
 )
 {
@@ -1769,37 +1827,39 @@ DResult<void> DMysqlCommonConnection<Derived, DbType>::set_engine(
     if (_engine.find('\0') != std::string::npos)
     {
         return db::internal::fail(DFailureKind::query,
-                              D_DB_INVALID_ARGUMENT,
-                              std::string(traits_type::display_name) +
+                                  D_DB_INVALID_ARGUMENT,
+                                  std::string(traits_type::display_name) +
                                   " set_engine: the name holds a NUL "
                                   "character");
     }
 
     return this->run_guarded(
-        [this, &_engine]() -> DResult<void>
-        {
-            face::DText quoted;
+               [this, &_engine]() -> DResult<void>
+               {
+                   face::DText quoted;
 
-            m_db.quote_literal(_engine, quoted);
+                   m_db.quote_literal(_engine,
+                                      quoted);
 
-            // the client refused, for memory or for the text
-            if (quoted.is_null())
-            {
-                return m_check(D_DB_INVALID_ARGUMENT,
-                               DFailureKind::query,
-                               "set_engine");
-            }
+                   // the client refused, for memory or for the text
+                   if (quoted.is_null())
+                   {
+                       return m_check(D_DB_INVALID_ARGUMENT,
+                                      DFailureKind::query,
+                                      "set_engine");
+                   }
 
-            return m_check(m_db.set_variable("default_storage_engine",
-                                             quoted.c_str()),
-                           DFailureKind::query,
-                           "set_engine");
-        });
+                   return m_check(m_db.set_variable("default_storage_engine",
+                                                    quoted.c_str()),
+                                  DFailureKind::query,
+                                  "set_engine");
+               });
 }
 
 template<typename      Derived,
          DDatabaseType DbType>
-DResult<void> DMysqlCommonConnection<Derived, DbType>::set_autocommit(
+DResult<void>
+DMysqlCommonConnection<Derived, DbType>::set_autocommit(
     bool _enabled
 )
 {
@@ -1808,30 +1868,33 @@ DResult<void> DMysqlCommonConnection<Derived, DbType>::set_autocommit(
 
 template<typename      Derived,
          DDatabaseType DbType>
-void DMysqlCommonConnection<Derived, DbType>::set_option(
+void
+DMysqlCommonConnection<Derived, DbType>::set_option(
     int         _option,
     const void* _value
 )
 {
-    m_native_options.emplace_back(_option, _value);
+    m_native_options.emplace_back(_option,
+                                  _value);
 
     return;
 }
 
 template<typename      Derived,
          DDatabaseType DbType>
-DResult<void> DMysqlCommonConnection<Derived, DbType>::get_option(
+DResult<void>
+DMysqlCommonConnection<Derived, DbType>::get_option(
     int   _option,
     void* _value
 ) const
 {
-    return this->ask_guarded(
-        [this, _option, _value]() -> DResult<void>
-        {
-            return m_check(m_db.get_option(_option, _value),
-                           DFailureKind::query,
-                           "get_option");
-        });
+    return this->ask_guarded([this, _option, _value]() -> DResult<void>
+                             {
+                                 return m_check(m_db.get_option(_option,
+                                                                _value),
+                                                DFailureKind::query,
+                                                "get_option");
+                             });
 }
 
 template<typename      Derived,
@@ -1844,7 +1907,8 @@ DMysqlCommonConnection<Derived, DbType>::get_client_flags() const noexcept
 
 template<typename      Derived,
          DDatabaseType DbType>
-void DMysqlCommonConnection<Derived, DbType>::set_client_flags(
+void
+DMysqlCommonConnection<Derived, DbType>::set_client_flags(
     DMysqlClientFlag _flags
 ) noexcept
 {
@@ -1855,7 +1919,8 @@ void DMysqlCommonConnection<Derived, DbType>::set_client_flags(
 
 template<typename      Derived,
          DDatabaseType DbType>
-void DMysqlCommonConnection<Derived, DbType>::add_client_flag(
+void
+DMysqlCommonConnection<Derived, DbType>::add_client_flag(
     DMysqlClientFlag _flag
 ) noexcept
 {
@@ -1866,7 +1931,8 @@ void DMysqlCommonConnection<Derived, DbType>::add_client_flag(
 
 template<typename      Derived,
          DDatabaseType DbType>
-bool DMysqlCommonConnection<Derived, DbType>::has_client_flag(
+bool
+DMysqlCommonConnection<Derived, DbType>::has_client_flag(
     DMysqlClientFlag _flag
 ) const noexcept
 {
@@ -1876,7 +1942,8 @@ bool DMysqlCommonConnection<Derived, DbType>::has_client_flag(
 
 template<typename      Derived,
          DDatabaseType DbType>
-void DMysqlCommonConnection<Derived, DbType>::set_connect_attribute(
+void
+DMysqlCommonConnection<Derived, DbType>::set_connect_attribute(
     const std::string& _key,
     const std::string& _value
 )
@@ -1915,7 +1982,8 @@ DMysqlCommonConnection<Derived, DbType>::get_mysql_config() const
 
 template<typename      Derived,
          DDatabaseType DbType>
-void DMysqlCommonConnection<Derived, DbType>::set_mysql_config(
+void
+DMysqlCommonConnection<Derived, DbType>::set_mysql_config(
     const DMysqlConnectConfig& _config
 )
 {
@@ -1933,35 +2001,36 @@ void DMysqlCommonConnection<Derived, DbType>::set_mysql_config(
 
 template<typename      Derived,
          DDatabaseType DbType>
-DResult<bool> DMysqlCommonConnection<Derived, DbType>::has_table(
+DResult<bool>
+DMysqlCommonConnection<Derived, DbType>::has_table(
     const std::string& _table_name
 ) const
 {
     return this->ask_guarded(
-        [this, &_table_name]() -> DResult<bool>
-        {
-            bool          exists = false;
-            DResult<void> asked  = db::internal::refuse_nul(_table_name,
-                                                            "has_table",
-                                                            "the name");
+               [this, &_table_name]() -> DResult<bool>
+               {
+                   bool          exists = false;
+                   DResult<void> asked  = db::internal::refuse_nul(_table_name,
+                                                                   "has_table",
+                                                                   "the name");
 
-            // a name the client reads whole, then the server's answer
-            if (asked)
-            {
-                asked = m_check(m_db.has_table_s(face::DStringArg(),
-                                                 _table_name,
-                                                 exists),
-                                DFailureKind::query,
-                                "has_table");
-            }
+                   // a name the client reads whole, then the server's answer
+                   if (asked)
+                   {
+                       asked = m_check(m_db.has_table_s(face::DStringArg(),
+                                                        _table_name,
+                                                        exists),
+                                       DFailureKind::query,
+                                       "has_table");
+                   }
 
-            if (!asked)
-            {
-                return db::internal::fail(std::move(asked.error()));
-            }
+                   if (!asked)
+                   {
+                       return db::internal::fail(std::move(asked.error()));
+                   }
 
-            return exists;
-        });
+                   return exists;
+               });
 }
 
 template<typename      Derived,
@@ -1970,27 +2039,29 @@ DResult<std::vector<std::string>>
 DMysqlCommonConnection<Derived, DbType>::list_tables() const
 {
     return this->ask_guarded(
-        [this]() -> DResult<std::vector<std::string>>
-        {
-            std::vector<std::string> names;
-            DResult<void>            read =
-                m_check(m_db.list_tables(face::DStringArg(), names),
-                        DFailureKind::query,
-                        "list_tables");
+               [this]() -> DResult<std::vector<std::string>>
+               {
+                   std::vector<std::string> names;
+                   DResult<void>            read =
+                       m_check(m_db.list_tables(face::DStringArg(),
+                                                names),
+                               DFailureKind::query,
+                               "list_tables");
 
-            // the answer, once the client gave it
-            if (!read)
-            {
-                return db::internal::fail(std::move(read.error()));
-            }
+                   // the answer, once the client gave it
+                   if (!read)
+                   {
+                       return db::internal::fail(std::move(read.error()));
+                   }
 
-            return names;
-        });
+                   return names;
+               });
 }
 
 template<typename      Derived,
          DDatabaseType DbType>
-face::DMariadb& DMysqlCommonConnection<Derived, DbType>::get_face() noexcept
+face::DMariadb&
+DMysqlCommonConnection<Derived, DbType>::get_face() noexcept
 {
     return m_db;
 }
@@ -2016,7 +2087,8 @@ before it closes what failed.
 */
 template<typename      Derived,
          DDatabaseType DbType>
-DResult<void> DMysqlCommonConnection<Derived, DbType>::connect_impl()
+DResult<void>
+DMysqlCommonConnection<Derived, DbType>::connect_impl()
 {
     internal::mariadb_settings          settings;
     DResult<struct dj_mariadb_options> options = m_prepare_connect(settings);
@@ -2037,7 +2109,8 @@ DResult<void> DMysqlCommonConnection<Derived, DbType>::connect_impl()
     // a failure, in the client's words where it gave some
     if (result != 0)
     {
-        return db::internal::fail(m_refuse_connect(reason, result));
+        return db::internal::fail(m_refuse_connect(reason,
+                                                   result));
     }
 
     return m_finish_connect(opened);
@@ -2050,7 +2123,8 @@ settings are the client's by the time the start returns.
 */
 template<typename      Derived,
          DDatabaseType DbType>
-DResult<int> DMysqlCommonConnection<Derived, DbType>::connect_start_impl(
+DResult<int>
+DMysqlCommonConnection<Derived, DbType>::connect_start_impl(
     dj_db_pending& _pending
 )
 {
@@ -2074,7 +2148,8 @@ DResult<int> DMysqlCommonConnection<Derived, DbType>::connect_start_impl(
     if ( (result != 0) &&
          (result != D_DB_WAIT) )
     {
-        return db::internal::fail(m_refuse_connect(reason, result));
+        return db::internal::fail(m_refuse_connect(reason,
+                                                   result));
     }
 
     return result;
@@ -2082,7 +2157,8 @@ DResult<int> DMysqlCommonConnection<Derived, DbType>::connect_start_impl(
 
 template<typename      Derived,
          DDatabaseType DbType>
-DResult<int> DMysqlCommonConnection<Derived, DbType>::connect_continue_impl(
+DResult<int>
+DMysqlCommonConnection<Derived, DbType>::connect_continue_impl(
     unsigned       _events,
     dj_db_pending& _pending
 )
@@ -2096,7 +2172,8 @@ DResult<int> DMysqlCommonConnection<Derived, DbType>::connect_continue_impl(
     if ( (result != 0) &&
          (result != D_DB_WAIT) )
     {
-        return db::internal::fail(m_refuse_connect(reason, result));
+        return db::internal::fail(m_refuse_connect(reason,
+                                                   result));
     }
 
     return result;
@@ -2111,7 +2188,8 @@ through among them.
 */
 template<typename      Derived,
          DDatabaseType DbType>
-DResult<void> DMysqlCommonConnection<Derived, DbType>::connect_finish_impl()
+DResult<void>
+DMysqlCommonConnection<Derived, DbType>::connect_finish_impl()
 {
     // closer
     //   struct: closes the face it names as it goes.
@@ -2132,7 +2210,8 @@ DResult<void> DMysqlCommonConnection<Derived, DbType>::connect_finish_impl()
 
 template<typename      Derived,
          DDatabaseType DbType>
-void DMysqlCommonConnection<Derived, DbType>::connect_abandon_impl() noexcept
+void
+DMysqlCommonConnection<Derived, DbType>::connect_abandon_impl() noexcept
 {
     (void)m_opening.close();
 
@@ -2171,7 +2250,7 @@ DMysqlCommonConnection<Derived, DbType>::m_prepare_connect(
          (!m_mysql_config.m_init_command.empty()) )
     {
         _settings.add_text(D_MARIADB_SETTING_INIT_COMMAND,
-                          m_mysql_config.m_init_command);
+                           m_mysql_config.m_init_command);
     }
 
     // the leaf's settings, or its refusal, or one of a text it added
@@ -2198,7 +2277,8 @@ DMysqlCommonConnection<Derived, DbType>::m_prepare_connect(
 
     if (added)
     {
-        m_add_family_settings(_settings, flags);
+        m_add_family_settings(_settings,
+                              flags);
         added = _settings.refusal();
     }
 
@@ -2271,10 +2351,10 @@ DMysqlCommonConnection<Derived, DbType>::m_check_connect(
     // a socket and a character set the client reads whole
     if (clean)
     {
-        clean = db::internal::refuse_nul_setting(
-                    m_mysql_config.m_default_charset,
-                    "connect",
-                    "default_charset");
+        clean =
+            db::internal::refuse_nul_setting(m_mysql_config.m_default_charset,
+                                             "connect",
+                                             "default_charset");
     }
 
     return clean;
@@ -2299,19 +2379,19 @@ DMysqlCommonConnection<Derived, DbType>::m_add_transport_settings(
     if (config.m_connect_timeout.count() > 0)
     {
         _settings.add_number(D_MARIADB_SETTING_CONNECT_TIMEOUT,
-                            internal::mysql_seconds(config.m_connect_timeout));
+                             internal::mysql_seconds(config.m_connect_timeout));
     }
 
     if (config.m_read_timeout.count() > 0)
     {
         _settings.add_number(D_MARIADB_SETTING_READ_TIMEOUT,
-                            internal::mysql_seconds(config.m_read_timeout));
+                             internal::mysql_seconds(config.m_read_timeout));
     }
 
     if (config.m_write_timeout.count() > 0)
     {
         _settings.add_number(D_MARIADB_SETTING_WRITE_TIMEOUT,
-                            internal::mysql_seconds(config.m_write_timeout));
+                             internal::mysql_seconds(config.m_write_timeout));
     }
 
     // the largest packet the client takes, as many bytes as the client's
@@ -2348,17 +2428,20 @@ DMysqlCommonConnection<Derived, DbType>::m_add_transport_settings(
 
     if (config.m_ssl_key)
     {
-        _settings.add_text(D_MARIADB_SETTING_SSL_KEY, *config.m_ssl_key);
+        _settings.add_text(D_MARIADB_SETTING_SSL_KEY,
+                           *config.m_ssl_key);
     }
 
     if (config.m_ssl_cert)
     {
-        _settings.add_text(D_MARIADB_SETTING_SSL_CERT, *config.m_ssl_cert);
+        _settings.add_text(D_MARIADB_SETTING_SSL_CERT,
+                           *config.m_ssl_cert);
     }
 
     if (config.m_ssl_ca)
     {
-        _settings.add_text(D_MARIADB_SETTING_SSL_CA, *config.m_ssl_ca);
+        _settings.add_text(D_MARIADB_SETTING_SSL_CA,
+                           *config.m_ssl_ca);
     }
 
     return DResult<void>();
@@ -2384,23 +2467,27 @@ DMysqlCommonConnection<Derived, DbType>::m_add_family_settings(
     // the family's own settings
     if (m_mysql_config.m_use_compression)
     {
-        _settings.add_number(D_MARIADB_SETTING_COMPRESS, 1ul);
+        _settings.add_number(D_MARIADB_SETTING_COMPRESS,
+                             1ul);
     }
 
     if (m_mysql_config.m_use_local_infile)
     {
-        _settings.add_number(D_MARIADB_SETTING_LOCAL_INFILE, 1ul);
+        _settings.add_number(D_MARIADB_SETTING_LOCAL_INFILE,
+                             1ul);
     }
 
     for (const std::pair<const std::string, std::string>& attribute :
          m_mysql_config.m_connect_attributes)
     {
-        _settings.add_attribute(attribute.first, attribute.second);
+        _settings.add_attribute(attribute.first,
+                                attribute.second);
     }
 
     if (_flags != 0ul)
     {
-        _settings.add_number(D_MARIADB_SETTING_CLIENT_FLAGS, _flags);
+        _settings.add_number(D_MARIADB_SETTING_CLIENT_FLAGS,
+                             _flags);
     }
 
     // a character set other than the one the layer asks for: the
@@ -2412,12 +2499,14 @@ DMysqlCommonConnection<Derived, DbType>::m_add_family_settings(
     if ( (!charset.empty()) &&
          (charset != D_CFG_MARIADB_CHARSET) )
     {
-        _settings.add_text(D_MARIADB_SETTING_CHARSET, charset);
+        _settings.add_text(D_MARIADB_SETTING_CHARSET,
+                           charset);
     }
 
     for (const std::pair<int, const void*>& option : m_native_options)
     {
-        _settings.add_native(option.first, option.second);
+        _settings.add_native(option.first,
+                             option.second);
     }
 
     return;
@@ -2431,7 +2520,8 @@ object takes it.
 */
 template<typename      Derived,
          DDatabaseType DbType>
-DResult<void> DMysqlCommonConnection<Derived, DbType>::m_finish_connect(
+DResult<void>
+DMysqlCommonConnection<Derived, DbType>::m_finish_connect(
     face::DMariadb& _opened
 )
 {
@@ -2448,7 +2538,8 @@ DResult<void> DMysqlCommonConnection<Derived, DbType>::m_finish_connect(
 
 template<typename      Derived,
          DDatabaseType DbType>
-DFailure DMysqlCommonConnection<Derived, DbType>::m_refuse_connect(
+DFailure
+DMysqlCommonConnection<Derived, DbType>::m_refuse_connect(
     const face::DText& _reason,
     int                _result
 ) const
@@ -2464,7 +2555,8 @@ DFailure DMysqlCommonConnection<Derived, DbType>::m_refuse_connect(
 
 template<typename      Derived,
          DDatabaseType DbType>
-void DMysqlCommonConnection<Derived, DbType>::disconnect_impl() noexcept
+void
+DMysqlCommonConnection<Derived, DbType>::disconnect_impl() noexcept
 {
     (void)m_db.close();
 
@@ -2486,7 +2578,8 @@ face's is not const, so the face is reached through const_cast.
 */
 template<typename      Derived,
          DDatabaseType DbType>
-bool DMysqlCommonConnection<Derived, DbType>::ping_impl() const noexcept
+bool
+DMysqlCommonConnection<Derived, DbType>::ping_impl() const noexcept
 {
     return (const_cast<face::DMariadb&>(m_db).ping() == 0);
 }
@@ -2499,7 +2592,8 @@ DMysqlCommonConnection<Derived, DbType>::execute_query_impl(
 )
 {
     face::DRows    found;
-    DResult<void>  ran = m_check(m_db.query_rows(found, _query),
+    DResult<void>  ran = m_check(m_db.query_rows(found,
+                                                 _query),
                                  DFailureKind::query,
                                  "execute_query");
 
@@ -2520,7 +2614,8 @@ DMysqlCommonConnection<Derived, DbType>::execute_update_impl(
 )
 {
     re_std::int64_t changes = 0;
-    DResult<void>   ran     = m_check(m_db.exec_changes(changes, _query),
+    DResult<void>   ran     = m_check(m_db.exec_changes(changes,
+                                                        _query),
                                       DFailureKind::query,
                                       "execute_update");
 
@@ -2541,7 +2636,8 @@ DMysqlCommonConnection<Derived, DbType>::prepare_impl(
 )
 {
     face::DMariadbStatement prepared;
-    DResult<void>           done = m_check(m_db.prepare(prepared, _query),
+    DResult<void>           done = m_check(m_db.prepare(prepared,
+                                                        _query),
                                            DFailureKind::query,
                                            "prepare");
 
@@ -2576,12 +2672,13 @@ DMysqlCommonConnection<Derived, DbType>::get_last_insert_id_impl(
 
 template<typename      Derived,
          DDatabaseType DbType>
-DResult<void> DMysqlCommonConnection<Derived, DbType>::begin_transaction_impl()
+DResult<void>
+DMysqlCommonConnection<Derived, DbType>::begin_transaction_impl()
 {
-    return m_check(m_db.begin_transaction(
-                       face::DMariadb::default_transaction_mode()),
-                   DFailureKind::transaction,
-                   "begin_transaction");
+    return m_check(
+        m_db.begin_transaction(face::DMariadb::default_transaction_mode()),
+        DFailureKind::transaction,
+        "begin_transaction");
 }
 
 /*
@@ -2592,7 +2689,8 @@ nothing.
 */
 template<typename      Derived,
          DDatabaseType DbType>
-DResult<void> DMysqlCommonConnection<Derived, DbType>::begin_transaction_impl(
+DResult<void>
+DMysqlCommonConnection<Derived, DbType>::begin_transaction_impl(
     DIsolationLevel _isolation
 )
 {
@@ -2600,8 +2698,7 @@ DResult<void> DMysqlCommonConnection<Derived, DbType>::begin_transaction_impl(
     if (_isolation != DIsolationLevel::default_level)
     {
         DResult<void> set = m_check(m_db.set_next_isolation_level(
-                                        internal::mysql_isolation_to_layer(
-                                            _isolation)),
+            internal::mysql_isolation_to_layer(_isolation)),
                                     DFailureKind::transaction,
                                     "begin_transaction");
 
@@ -2616,16 +2713,22 @@ DResult<void> DMysqlCommonConnection<Derived, DbType>::begin_transaction_impl(
 
 template<typename      Derived,
          DDatabaseType DbType>
-DResult<void> DMysqlCommonConnection<Derived, DbType>::commit_impl()
+DResult<void>
+DMysqlCommonConnection<Derived, DbType>::commit_impl()
 {
-    return m_check(m_db.commit(), DFailureKind::transaction, "commit");
+    return m_check(m_db.commit(),
+                   DFailureKind::transaction,
+                   "commit");
 }
 
 template<typename      Derived,
          DDatabaseType DbType>
-DResult<void> DMysqlCommonConnection<Derived, DbType>::rollback_impl()
+DResult<void>
+DMysqlCommonConnection<Derived, DbType>::rollback_impl()
 {
-    return m_check(m_db.rollback(), DFailureKind::transaction, "rollback");
+    return m_check(m_db.rollback(),
+                   DFailureKind::transaction,
+                   "rollback");
 }
 
 template<typename      Derived,
@@ -2662,15 +2765,16 @@ DMysqlCommonConnection<Derived, DbType>::set_isolation_level_impl(
     DIsolationLevel _level
 )
 {
-    return m_check(m_db.set_isolation_level(
-                       internal::mysql_isolation_to_layer(_level)),
-                   DFailureKind::transaction,
-                   "set_isolation_level");
+    return m_check(
+        m_db.set_isolation_level(internal::mysql_isolation_to_layer(_level)),
+        DFailureKind::transaction,
+        "set_isolation_level");
 }
 
 template<typename      Derived,
          DDatabaseType DbType>
-DResult<void> DMysqlCommonConnection<Derived, DbType>::create_savepoint_impl(
+DResult<void>
+DMysqlCommonConnection<Derived, DbType>::create_savepoint_impl(
     const std::string& _name
 )
 {
@@ -2681,7 +2785,8 @@ DResult<void> DMysqlCommonConnection<Derived, DbType>::create_savepoint_impl(
 
 template<typename      Derived,
          DDatabaseType DbType>
-DResult<void> DMysqlCommonConnection<Derived, DbType>::release_savepoint_impl(
+DResult<void>
+DMysqlCommonConnection<Derived, DbType>::release_savepoint_impl(
     const std::string& _name
 )
 {
@@ -2704,7 +2809,8 @@ DMysqlCommonConnection<Derived, DbType>::rollback_to_savepoint_impl(
 
 template<typename      Derived,
          DDatabaseType DbType>
-DResult<void> DMysqlCommonConnection<Derived, DbType>::set_auto_commit_impl(
+DResult<void>
+DMysqlCommonConnection<Derived, DbType>::set_auto_commit_impl(
     bool _enabled
 )
 {
@@ -2742,7 +2848,8 @@ DMysqlCommonConnection<Derived, DbType>::native_handle_impl() const noexcept
 
 template<typename      Derived,
          DDatabaseType DbType>
-DResult<void> DMysqlCommonConnection<Derived, DbType>::m_check(
+DResult<void>
+DMysqlCommonConnection<Derived, DbType>::m_check(
     int          _result,
     DFailureKind _kind,
     const char*  _operation
@@ -2752,9 +2859,9 @@ DResult<void> DMysqlCommonConnection<Derived, DbType>::m_check(
     if (_result != 0)
     {
         return db::internal::fail(DMariadbLayer::fail(m_db.handle(),
-                                                  _kind,
-                                                  _operation,
-                                                  _result));
+                                                      _kind,
+                                                      _operation,
+                                                      _result));
     }
 
     return DResult<void>();
@@ -2762,7 +2869,8 @@ DResult<void> DMysqlCommonConnection<Derived, DbType>::m_check(
 
 template<typename      Derived,
          DDatabaseType DbType>
-bool DMysqlCommonConnection<Derived, DbType>::m_supports(
+bool
+DMysqlCommonConnection<Derived, DbType>::m_supports(
     dj_mariadb_feature _feature
 ) const noexcept
 {
@@ -2789,7 +2897,8 @@ DMysqlCommonConnection<Derived, DbType>::m_supports_modern_sql() const noexcept
 
 template<typename      Derived,
          DDatabaseType DbType>
-Derived& DMysqlCommonConnection<Derived, DbType>::m_derived() noexcept
+Derived&
+DMysqlCommonConnection<Derived, DbType>::m_derived() noexcept
 {
     return static_cast<Derived&>(*this);
 }
@@ -2812,7 +2921,7 @@ Derived& DMysqlCommonConnection<Derived, DbType>::m_derived() noexcept
 //   detector: set_charset(const std::string&) method.
 template<typename Type>
 using mysql_set_charset_t = decltype(std::declval<Type&>().set_charset(
-    std::declval<const std::string&>()));
+                                         std::declval<const std::string&>()));
 
 // mysql_get_charset_t
 //   detector: get_charset() const method.
@@ -2843,17 +2952,17 @@ using mysql_more_results_t =
 // wraps mysql_options() for setting connection options before
 // connecting.
 template<typename Type>
-using mysql_set_option_t = decltype(std::declval<Type&>().set_option(
-    std::declval<int>(),
-    std::declval<const void*>()));
+using mysql_set_option_t =
+    decltype(std::declval<Type&>().set_option(std::declval<int>(),
+                                              std::declval<const void*>()));
 
 // mysql_get_option_t
 //   detector: get_option(int, void*) const method.
 // wraps mysql_get_option() for querying connection option values.
 template<typename Type>
-using mysql_get_option_t = decltype(std::declval<const Type&>().get_option(
-    std::declval<int>(),
-    std::declval<void*>()));
+using mysql_get_option_t =
+    decltype(std::declval<const Type&>().get_option(std::declval<int>(),
+                                                    std::declval<void*>()));
 
 // 5.4    Server diagnostics
 //------------------------------------------------------------------------------
@@ -2891,14 +3000,14 @@ using mysql_get_sqlstate_t =
 // query runs (mysql_store_result).
 template<typename Type>
 using mysql_store_result_t = decltype(std::declval<Type&>().store_result(
-    std::declval<const std::string&>()));
+                                          std::declval<const std::string&>()));
 
 // mysql_use_result_t
 //   detector: use_result(const std::string&) method: rows read a page at a
 // time (mysql_use_result).
 template<typename Type>
 using mysql_use_result_t = decltype(std::declval<Type&>().use_result(
-    std::declval<const std::string&>()));
+                                        std::declval<const std::string&>()));
 
 // 5.6    Auto-commit
 //------------------------------------------------------------------------------
@@ -2906,8 +3015,8 @@ using mysql_use_result_t = decltype(std::declval<Type&>().use_result(
 //   detector: set_autocommit(bool) method.
 // wraps mysql_autocommit().
 template<typename Type>
-using mysql_set_autocommit_t = decltype(std::declval<Type&>().set_autocommit(
-    std::declval<bool>()));
+using mysql_set_autocommit_t =
+    decltype(std::declval<Type&>().set_autocommit(std::declval<bool>()));
 
 // 5.7    Escape and select
 //------------------------------------------------------------------------------
@@ -2917,23 +3026,23 @@ using mysql_set_autocommit_t = decltype(std::declval<Type&>().set_autocommit(
 template<typename Type>
 using mysql_escape_string_t =
     decltype(std::declval<const Type&>().escape_string(
-        std::declval<const std::string&>()));
+                 std::declval<const std::string&>()));
 
 // mysql_use_database_t
 //   detector: use_database(const std::string&) method.
 // wraps mysql_select_db() for switching the active database.
 template<typename Type>
 using mysql_use_database_t = decltype(std::declval<Type&>().use_database(
-    std::declval<const std::string&>()));
+                                          std::declval<const std::string&>()));
 
 // mysql_change_user_t
 //   detector: change_user(const std::string&, const std::string&,
 // const std::string&) method. wraps mysql_change_user().
 template<typename Type>
 using mysql_change_user_t = decltype(std::declval<Type&>().change_user(
-    std::declval<const std::string&>(),
-    std::declval<const std::string&>(),
-    std::declval<const std::string&>()));
+                                         std::declval<const std::string&>(),
+                                         std::declval<const std::string&>(),
+                                         std::declval<const std::string&>()));
 
 // 5.8    Storage engine
 //------------------------------------------------------------------------------
@@ -2948,7 +3057,7 @@ using mysql_get_engine_t = decltype(std::declval<const Type&>().get_engine());
 // sets the session default storage engine.
 template<typename Type>
 using mysql_set_engine_t = decltype(std::declval<Type&>().set_engine(
-    std::declval<const std::string&>()));
+                                        std::declval<const std::string&>()));
 
 
 //==============================================================================
@@ -3265,7 +3374,7 @@ constexpr bool mysql_does_charset =
 // (next_result + more_results).
 template<typename Type>
 constexpr bool mysql_does_multi_result =
-    ( mysql_can_iterate_results<clean_t<Type>>    &&
+    ( mysql_can_iterate_results<clean_t<Type>> &&
       mysql_can_check_more_results<clean_t<Type>> );
 
 // mysql_does_result_modes
@@ -3281,7 +3390,7 @@ constexpr bool mysql_does_result_modes =
 // (stat + sqlstate).
 template<typename Type>
 constexpr bool mysql_does_diagnostics =
-    ( mysql_can_get_stat<clean_t<Type>>     &&
+    ( mysql_can_get_stat<clean_t<Type>> &&
       mysql_can_get_sqlstate<clean_t<Type>> );
 
 // mysql_is_full_connection

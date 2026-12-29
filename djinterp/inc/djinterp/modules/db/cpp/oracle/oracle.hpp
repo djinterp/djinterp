@@ -78,7 +78,7 @@
 * path:      /inc/djinterp/modules/db/cpp/oracle/oracle.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.26
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -218,7 +218,8 @@ enum class DOciSqlt : re_std::uint16_t
 //   function: maps an OCI SQLT_* type code to the generic djinterp
 // DFieldType.
 inline
-DFieldType oci_sqlt_to_field_type(
+DFieldType
+oci_sqlt_to_field_type(
     re_std::uint16_t _sqlt_code
 ) noexcept
 {
@@ -305,7 +306,8 @@ DFieldType oci_sqlt_to_field_type(
 // as it would be used in Oracle DDL. Version-dependent types fall
 // back to compatible alternatives.
 inline
-const char* field_type_to_oracle_sql(
+const char*
+field_type_to_oracle_sql(
     DFieldType _type
 ) noexcept
 {
@@ -807,25 +809,28 @@ struct DOraConnectConfig
     std::map<std::string, std::string> m_session_attributes;
 
     DOraConnectConfig()
-        : m_session_mode(DOciSessionMode::default_mode)
-        , m_nls_lang("AMERICAN_AMERICA.AL32UTF8")
-        , m_statement_cache_size(20)
-        , m_use_statement_cache(true)
-        , m_enable_events(false)
-        , m_prelim_auth(false)
+        : m_session_mode(DOciSessionMode::default_mode),
+          m_nls_lang("AMERICAN_AMERICA.AL32UTF8"),
+          m_statement_cache_size(20),
+          m_use_statement_cache(true),
+          m_enable_events(false),
+          m_prelim_auth(false)
     {
         m_base.m_host = "localhost";
         m_base.m_port = 1521;
     }
 
-    explicit DOraConnectConfig(const DConnectionConfig& _base)
-        : m_base(_base)
-        , m_session_mode(DOciSessionMode::default_mode)
-        , m_nls_lang("AMERICAN_AMERICA.AL32UTF8")
-        , m_statement_cache_size(20)
-        , m_use_statement_cache(true)
-        , m_enable_events(false)
-        , m_prelim_auth(false)
+    explicit
+    DOraConnectConfig(
+        const DConnectionConfig& _base
+    )
+        : m_base(_base),
+          m_session_mode(DOciSessionMode::default_mode),
+          m_nls_lang("AMERICAN_AMERICA.AL32UTF8"),
+          m_statement_cache_size(20),
+          m_use_statement_cache(true),
+          m_enable_events(false),
+          m_prelim_auth(false)
     {}
 
     // easy_connect
@@ -908,31 +913,39 @@ public:
         : base_type()
     {}
 
-    explicit DOracleConnection(const DConnectionConfig& _config)
+    explicit
+    DOracleConnection(
+        const DConnectionConfig& _config
+    )
         : base_type(_config)
     {}
 
-    explicit DOracleConnection(const DOraConnectConfig& _config)
-        : base_type(_config.m_base)
-        , m_ora_config(_config)
+    explicit
+    DOracleConnection(
+        const DOraConnectConfig& _config
+    )
+        : base_type(_config.m_base),
+          m_ora_config(_config)
     {}
 
     ~DOracleConnection() = default;
 
     // disable copying
     DOracleConnection(
-        const DOracleConnection&
+        const DOracleConnection& _other
     ) = delete;
+
     DOracleConnection& operator=(
-        const DOracleConnection&
+        const DOracleConnection& _other
     ) = delete;
 
     // enable moving
     DOracleConnection(
-        DOracleConnection&&
+        DOracleConnection&& _other
     ) noexcept = default;
+
     DOracleConnection& operator=(
-        DOracleConnection&&
+        DOracleConnection&& _other
     ) noexcept = default;
 
     // -----------------------------------------------------------------
@@ -946,13 +959,13 @@ public:
     )
     {
         return this->run_guarded(
-            [this, _size]()
-            {
-                m_ora_config.m_statement_cache_size = _size;
-                m_ora_config.m_use_statement_cache  = true;
+                   [this, _size]()
+                   {
+                       m_ora_config.m_statement_cache_size = _size;
+                       m_ora_config.m_use_statement_cache  = true;
 
-                return self().enable_statement_cache_impl(_size);
-            });
+                       return self().enable_statement_cache_impl(_size);
+                   });
     }
 
     // get_statement_cache_size
@@ -975,10 +988,11 @@ public:
     )
     {
         return this->run_guarded(
-            [this, &_query, _row_count]()
-            {
-                return self().execute_batch_impl(_query, _row_count);
-            });
+                   [this, &_query, _row_count]()
+                   {
+                       return self().execute_batch_impl(_query,
+                                                        _row_count);
+                   });
     }
 
     // -----------------------------------------------------------------
@@ -992,10 +1006,10 @@ public:
     )
     {
         return this->run_guarded(
-            [this, &_plsql_block]()
-            {
-                return self().execute_plsql_impl(_plsql_block);
-            });
+                   [this, &_plsql_block]()
+                   {
+                       return self().execute_plsql_impl(_plsql_block);
+                   });
     }
 
     // -----------------------------------------------------------------
@@ -1009,21 +1023,20 @@ public:
     )
     {
         return this->run_guarded(
-            [this, _enabled]()
-            {
-                return self().enable_server_output_impl(_enabled);
-            });
+                   [this, _enabled]()
+                   {
+                       return self().enable_server_output_impl(_enabled);
+                   });
     }
 
     // get_server_output
     //   function: retrieves captured DBMS_OUTPUT lines.
     D_NODISCARD DResult<std::vector<std::string>> get_server_output()
     {
-        return this->run_guarded(
-            [this]()
-            {
-                return self().get_server_output_impl();
-            });
+        return this->run_guarded([this]()
+                                 {
+                                     return self().get_server_output_impl();
+                                 });
     }
 
     // -----------------------------------------------------------------
@@ -1036,11 +1049,10 @@ public:
         re_std::uint64_t _scn
     )
     {
-        return this->run_guarded(
-            [this, _scn]()
-            {
-                return self().set_scn_impl(_scn);
-            });
+        return this->run_guarded([this, _scn]()
+                                 {
+                                     return self().set_scn_impl(_scn);
+                                 });
     }
 
     // set_as_of_timestamp
@@ -1050,10 +1062,10 @@ public:
     )
     {
         return this->run_guarded(
-            [this, &_timestamp]()
-            {
-                return self().set_as_of_timestamp_impl(_timestamp);
-            });
+                   [this, &_timestamp]()
+                   {
+                       return self().set_as_of_timestamp_impl(_timestamp);
+                   });
     }
 
     // -----------------------------------------------------------------
@@ -1066,11 +1078,10 @@ public:
         const std::string& _edition
     )
     {
-        return this->run_guarded(
-            [this, &_edition]()
-            {
-                return self().set_edition_impl(_edition);
-            });
+        return this->run_guarded([this, &_edition]()
+                                 {
+                                     return self().set_edition_impl(_edition);
+                                 });
     }
 
     // -----------------------------------------------------------------
@@ -1106,20 +1117,18 @@ public:
         const std::string& _table_name
     ) const
     {
-        return this->ask_guarded(
-            [this, &_table_name]()
-            {
-                return self().has_table_impl(_table_name);
-            });
+        return this->ask_guarded([this, &_table_name]()
+                                 {
+                                     return self().has_table_impl(_table_name);
+                                 });
     }
 
     D_NODISCARD DResult<std::vector<std::string>> list_tables() const
     {
-        return this->ask_guarded(
-            [this]()
-            {
-                return self().list_tables_impl();
-            });
+        return this->ask_guarded([this]()
+                                 {
+                                     return self().list_tables_impl();
+                                 });
     }
 
     // -----------------------------------------------------------------
@@ -1221,6 +1230,8 @@ public:
     {
         m_ora_config   = _config;
         this->m_config = _config.m_base;
+
+        return;
     }
 
     // -----------------------------------------------------------------
@@ -1228,16 +1239,21 @@ public:
     // -----------------------------------------------------------------
 
     DResult<void> connect_impl();
+
     void disconnect_impl();
+
     bool is_connected_impl() const;
+
     bool ping_impl() const;
 
     auto execute_query_impl(
         const std::string& _query
     ) -> DResult<std::unique_ptr< DResultSet<struct DOracleResultSetImpl>>>;
+
     DResult<re_std::int64_t> execute_update_impl(
         const std::string& _query
     );
+
     DResult<bool> execute_impl(
         const std::string& _query
     );
@@ -1247,46 +1263,64 @@ public:
     ) -> DResult<std::unique_ptr< DStatement<struct DOracleStatementImpl>>>;
 
     std::string get_server_version_impl() const;
+
     std::string get_last_error_impl() const;
+
     int get_last_error_code_impl() const;
+
     DResult<re_std::int64_t> get_last_insert_id_impl() const;
+
     re_std::int64_t get_affected_rows_impl() const;
 
     // Oracle-specific _impl methods
     DResult<void> enable_statement_cache_impl(
         std::size_t _size
     );
+
     DResult<re_std::int64_t> execute_batch_impl(
         const std::string& _query,
         std::size_t        _row_count
     );
+
     DResult<void> execute_plsql_impl(
         const std::string& _plsql_block
     );
+
     DResult<void> enable_server_output_impl(
         bool _enabled
     );
+
     DResult<std::vector<std::string>> get_server_output_impl();
+
     DResult<void> set_scn_impl(
         re_std::uint64_t _scn
     );
+
     DResult<void> set_as_of_timestamp_impl(
         const std::string& _timestamp
     );
+
     DResult<void> set_edition_impl(
         const std::string& _edition
     );
+
     std::string get_instance_name_impl() const;
+
     std::string get_service_name_impl() const;
+
     re_std::int64_t get_session_id_impl() const;
+
     DResult<bool> has_table_impl(
         const std::string& _name
     ) const;
+
     DResult<std::vector<std::string>> list_tables_impl() const;
 
     // transaction _impl methods
     DResult<void> begin_transaction_impl();
+
     DResult<void> commit_impl();
+
     DResult<void> rollback_impl();
 
     // version-gated methods
@@ -1298,6 +1332,7 @@ public:
     D_NODISCARD DResult<void> soda_create_collection(
         const std::string& _name
     );
+
     auto soda_get_collection(
         const std::string& _name
     ) -> DResult<std::optional<std::string>>;
@@ -1317,6 +1352,7 @@ public:
     D_NODISCARD DResult<void> subscribe(
         const std::string& _query
     );
+
     D_NODISCARD DResult<void> unsubscribe();
     #endif
 
@@ -1377,7 +1413,7 @@ struct DOracleStatementImpl;
 template<typename T>
 using oci_enable_statement_cache_t =
     decltype(std::declval<T&>().enable_statement_cache(
-        std::declval<std::size_t>()));
+                 std::declval<std::size_t>()));
 
 // oci_get_statement_cache_size_t
 //   detector: get_statement_cache_size() const method.
@@ -1391,8 +1427,8 @@ using oci_get_statement_cache_size_t =
 //   detector: execute_batch(const std::string&, std::size_t) method.
 template<typename T>
 using oci_execute_batch_t = decltype(std::declval<T&>().execute_batch(
-    std::declval<const std::string&>(),
-    std::declval<std::size_t>()));
+                                         std::declval<const std::string&>(),
+                                         std::declval<std::size_t>()));
 
 // 9.3    LOB operations
 //------------------------------------------------------------------------------
@@ -1427,7 +1463,7 @@ using oci_get_implicit_results_t =
 template<typename T>
 using oci_create_session_pool_t =
     decltype(std::declval<T&>().create_session_pool(
-        std::declval<std::size_t>()));
+                 std::declval<std::size_t>()));
 
 // oci_get_session_t
 //   detector: get_session() method.
@@ -1440,8 +1476,7 @@ using oci_get_session_t = decltype(std::declval<T&>().get_session());
 //   detector: enable_server_output(bool) method.
 template<typename T>
 using oci_enable_server_output_t =
-    decltype(std::declval<T&>().enable_server_output(
-        std::declval<bool>()));
+    decltype(std::declval<T&>().enable_server_output(std::declval<bool>()));
 
 // oci_get_server_output_t
 //   detector: get_server_output() method.
@@ -1454,15 +1489,15 @@ using oci_get_server_output_t =
 // oci_set_scn_t
 //   detector: set_scn(re_std::uint64_t) method.
 template<typename T>
-using oci_set_scn_t = decltype(std::declval<T&>().set_scn(
-    std::declval<re_std::uint64_t>()));
+using oci_set_scn_t =
+    decltype(std::declval<T&>().set_scn(std::declval<re_std::uint64_t>()));
 
 // oci_set_as_of_timestamp_t
 //   detector: set_as_of_timestamp(const std::string&) method.
 template<typename T>
 using oci_set_as_of_timestamp_t =
     decltype(std::declval<T&>().set_as_of_timestamp(
-        std::declval<const std::string&>()));
+                 std::declval<const std::string&>()));
 
 // 9.8    PL/SQL execution
 //------------------------------------------------------------------------------
@@ -1470,7 +1505,7 @@ using oci_set_as_of_timestamp_t =
 //   detector: execute_plsql(const std::string&) method.
 template<typename T>
 using oci_execute_plsql_t = decltype(std::declval<T&>().execute_plsql(
-    std::declval<const std::string&>()));
+                                         std::declval<const std::string&>()));
 
 // 9.9    edition-based redefinition
 //------------------------------------------------------------------------------
@@ -1478,7 +1513,7 @@ using oci_execute_plsql_t = decltype(std::declval<T&>().execute_plsql(
 //   detector: set_edition(const std::string&) method.
 template<typename T>
 using oci_set_edition_t = decltype(std::declval<T&>().set_edition(
-    std::declval<const std::string&>()));
+                                       std::declval<const std::string&>()));
 
 // 9.10   SODA
 //------------------------------------------------------------------------------
@@ -1487,14 +1522,14 @@ using oci_set_edition_t = decltype(std::declval<T&>().set_edition(
 template<typename T>
 using oci_soda_create_collection_t =
     decltype(std::declval<T&>().soda_create_collection(
-        std::declval<const std::string&>()));
+                 std::declval<const std::string&>()));
 
 // oci_soda_get_collection_t
 //   detector: soda_get_collection(const std::string&) method.
 template<typename T>
 using oci_soda_get_collection_t =
     decltype(std::declval<T&>().soda_get_collection(
-        std::declval<const std::string&>()));
+                 std::declval<const std::string&>()));
 
 // 9.11   connection diagnostics
 //------------------------------------------------------------------------------
@@ -1522,7 +1557,7 @@ using oci_get_session_id_t =
 //   detector: has_table(const std::string&) const method.
 template<typename T>
 using oci_has_table_t = decltype(std::declval<const T&>().has_table(
-                            std::declval<const std::string&>()));
+                                     std::declval<const std::string&>()));
 
 // oci_list_tables_t
 //   detector: list_tables() const method.
@@ -1534,8 +1569,8 @@ using oci_list_tables_t = decltype(std::declval<const T&>().list_tables());
 // oci_subscribe_t
 //   detector: subscribe(const std::string&) method.
 template<typename T>
-using oci_subscribe_t = decltype(std::declval<T&>().subscribe(
-    std::declval<const std::string&>()));
+using oci_subscribe_t =
+    decltype(std::declval<T&>().subscribe(std::declval<const std::string&>()));
 
 // oci_unsubscribe_t
 //   detector: unsubscribe() method.
@@ -1745,7 +1780,8 @@ struct is_oci_connection : djinterp::conjunction<
 //------------------------------------------------------------------------------
 // oci_can_execute_batch
 //   tagless trait: true if T has execute_batch().
-template<typename T, typename = void>
+template<typename T,
+         typename = void>
 constexpr bool oci_can_execute_batch = false;
 
 template<typename T>
@@ -1754,7 +1790,8 @@ constexpr bool oci_can_execute_batch<T,
 
 // oci_can_execute_plsql
 //   tagless trait: true if T has execute_plsql().
-template<typename T, typename = void>
+template<typename T,
+         typename = void>
 constexpr bool oci_can_execute_plsql = false;
 
 template<typename T>
@@ -1763,7 +1800,8 @@ constexpr bool oci_can_execute_plsql<T,
 
 // oci_can_read_lob
 //   tagless trait: true if T has read_lob().
-template<typename T, typename = void>
+template<typename T,
+         typename = void>
 constexpr bool oci_can_read_lob = false;
 
 template<typename T>
@@ -1772,7 +1810,8 @@ constexpr bool oci_can_read_lob<T,
 
 // oci_can_lob_length
 //   tagless trait: true if T has lob_length().
-template<typename T, typename = void>
+template<typename T,
+         typename = void>
 constexpr bool oci_can_lob_length = false;
 
 template<typename T>
@@ -1781,7 +1820,8 @@ constexpr bool oci_can_lob_length<T,
 
 // oci_can_get_implicit_results
 //   tagless trait: true if T has get_implicit_results().
-template<typename T, typename = void>
+template<typename T,
+         typename = void>
 constexpr bool oci_can_get_implicit_results = false;
 
 template<typename T>
@@ -1790,7 +1830,8 @@ constexpr bool oci_can_get_implicit_results<T,
 
 // oci_can_create_session_pool
 //   tagless trait: true if T has create_session_pool().
-template<typename T, typename = void>
+template<typename T,
+         typename = void>
 constexpr bool oci_can_create_session_pool = false;
 
 template<typename T>
@@ -1799,7 +1840,8 @@ constexpr bool oci_can_create_session_pool<T,
 
 // oci_can_get_session
 //   tagless trait: true if T has get_session().
-template<typename T, typename = void>
+template<typename T,
+         typename = void>
 constexpr bool oci_can_get_session = false;
 
 template<typename T>
@@ -1808,7 +1850,8 @@ constexpr bool oci_can_get_session<T,
 
 // oci_can_set_scn
 //   tagless trait: true if T has set_scn().
-template<typename T, typename = void>
+template<typename T,
+         typename = void>
 constexpr bool oci_can_set_scn = false;
 
 template<typename T>
@@ -1817,7 +1860,8 @@ constexpr bool oci_can_set_scn<T,
 
 // oci_can_set_edition
 //   tagless trait: true if T has set_edition().
-template<typename T, typename = void>
+template<typename T,
+         typename = void>
 constexpr bool oci_can_set_edition = false;
 
 template<typename T>
@@ -1826,7 +1870,8 @@ constexpr bool oci_can_set_edition<T,
 
 // oci_can_subscribe
 //   tagless trait: true if T has subscribe().
-template<typename T, typename = void>
+template<typename T,
+         typename = void>
 constexpr bool oci_can_subscribe = false;
 
 template<typename T>
@@ -1835,7 +1880,8 @@ constexpr bool oci_can_subscribe<T,
 
 // oci_can_query_schema
 //   tagless trait: true if T has has_table().
-template<typename T, typename = void>
+template<typename T,
+         typename = void>
 constexpr bool oci_can_query_schema = false;
 
 template<typename T>
@@ -1846,7 +1892,8 @@ constexpr bool oci_can_query_schema<T,
 //------------------------------------------------------------------------------
 // oci_does_lob
 //   tagless trait: true if T supports full LOB operations.
-template<typename T, typename = void>
+template<typename T,
+         typename = void>
 constexpr bool oci_does_lob = false;
 
 template<typename T>
@@ -1856,7 +1903,8 @@ constexpr bool oci_does_lob<T, std::void_t<
 
 // oci_does_flashback
 //   tagless trait: true if T supports flashback query.
-template<typename T, typename = void>
+template<typename T,
+         typename = void>
 constexpr bool oci_does_flashback = false;
 
 template<typename T>
@@ -1866,7 +1914,8 @@ constexpr bool oci_does_flashback<T, std::void_t<
 
 // oci_does_soda
 //   tagless trait: true if T supports SODA.
-template<typename T, typename = void>
+template<typename T,
+         typename = void>
 constexpr bool oci_does_soda = false;
 
 template<typename T>
@@ -1876,7 +1925,8 @@ constexpr bool oci_does_soda<T, std::void_t<
 
 // oci_does_server_output
 //   tagless trait: true if T supports DBMS_OUTPUT capture.
-template<typename T, typename = void>
+template<typename T,
+         typename = void>
 constexpr bool oci_does_server_output = false;
 
 template<typename T>
@@ -1886,7 +1936,8 @@ constexpr bool oci_does_server_output<T, std::void_t<
 
 // oci_does_session_pool
 //   tagless trait: true if T supports session pooling.
-template<typename T, typename = void>
+template<typename T,
+         typename = void>
 constexpr bool oci_does_session_pool = false;
 
 template<typename T>

@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/db/c/neo4j/neo4j_wire_tests_statements.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./neo4j_wire_tests.h"  // the suite
 // std
@@ -976,11 +976,11 @@ d_tests_neo4j_statement_formats(void)
                                 -5,
                                 (char*)NULL,
                                 0.5) == 0);
-    D_TEST_EXPECT(d_tests_neo4j_hears(
-                      &server,
-                      "RUN 'CREATE (:`a``b` {a: \\'it\\\\\\'s\\'"
-                      ", b: -5, c: NULL, d: $d, e: 0.5})' {} "
-                      "{}\nPULL {n: 1000}"));
+    D_TEST_EXPECT(
+        d_tests_neo4j_hears(&server,
+                            "RUN 'CREATE (:`a``b` {a: \\'it\\\\\\'s\\'"
+                            ", b: -5, c: NULL, d: $d, e: 0.5})' {} "
+                            "{}\nPULL {n: 1000}"));
     d_tests_neo4j_say(&server,
                       "SUCCESS {fields: ['x']}\nRECORD [1]\nSUCCESS {}\n"
                       "SUCCESS {fields: ['x']}\nRECORD [1.5]\nSUCCESS {}\n"

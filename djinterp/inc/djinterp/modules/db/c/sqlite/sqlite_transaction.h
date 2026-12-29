@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/modules/db/c/sqlite/sqlite_transaction.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -93,7 +93,8 @@ enum dj_sqlite_transaction_mode
  *         them (use a savepoint); or SQLITE_MISUSE for a `NULL` connection or
  *         an unknown mode.
  */
-int d_sqlite_begin_transaction(
+int
+d_sqlite_begin_transaction(
     struct sqlite3*                 _db,
     enum dj_sqlite_transaction_mode _mode
 ) D_NOTHROW;
@@ -106,7 +107,8 @@ int d_sqlite_begin_transaction(
  *         - the transaction is still open, and the commit can be retried;
  *         SQLITE_ERROR outside a transaction; or SQLITE_MISUSE.
  */
-int d_sqlite_commit(
+int
+d_sqlite_commit(
     struct sqlite3* _db
 ) D_NOTHROW;
 
@@ -117,7 +119,8 @@ int d_sqlite_commit(
  * @return SQLITE_OK; SQLITE_ERROR outside a transaction; or SQLITE_MISUSE.
  * @post No transaction is open.
  */
-int d_sqlite_rollback(
+int
+d_sqlite_rollback(
     struct sqlite3* _db
 ) D_NOTHROW;
 
@@ -125,7 +128,8 @@ int d_sqlite_rollback(
 //------------------------------------------------------------------------------
 // state - true while a transaction is open: one begun here, or natively, or
 // by a savepoint; false for a NULL connection
-bool d_sqlite_in_transaction(
+bool
+d_sqlite_in_transaction(
     struct sqlite3* _db
 ) D_NOTHROW;
 
@@ -142,17 +146,20 @@ bool d_sqlite_in_transaction(
 // argument or an empty name. Releasing the outermost savepoint commits, when
 // it began the transaction. Rolling back to a savepoint undoes the work since
 // it and leaves it open; release it to close it.
-int d_sqlite_create_savepoint(
+int
+d_sqlite_create_savepoint(
     struct sqlite3* _db,
     const char*     _name
 ) D_NOTHROW;
 
-int d_sqlite_release_savepoint(
+int
+d_sqlite_release_savepoint(
     struct sqlite3* _db,
     const char*     _name
 ) D_NOTHROW;
 
-int d_sqlite_rollback_to_savepoint(
+int
+d_sqlite_rollback_to_savepoint(
     struct sqlite3* _db,
     const char*     _name
 ) D_NOTHROW;

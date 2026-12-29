@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/db/c/mariadb/mariadb_stubs_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_DB_MARIADB_STUBS_TESTS_H
@@ -25,7 +25,8 @@ d_tests_mariadb_stubs
   section: every test of the suite, under its module, each test in the
 block of the header it tests.
 */
-void d_tests_mariadb_stubs(
+void
+d_tests_mariadb_stubs(
     struct dj_test_suite* _suite
 );
 

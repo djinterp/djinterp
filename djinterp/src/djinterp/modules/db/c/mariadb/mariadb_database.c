@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/db/c/mariadb/mariadb_database.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // D_INTERNAL_MARIADB_SOURCE
 //   macro: this file is one of the MariaDB layer's own sources, for which
@@ -42,14 +42,17 @@
 d_mariadb_has_database
   The _s form, with every failure read as "no".
 */
-bool d_mariadb_has_database(
+bool
+d_mariadb_has_database(
     struct dj_mariadb* _db,
     const char*        _name
 )
 {
     bool exists = false;
 
-    return ( (d_mariadb_has_database_s(_db, _name, &exists) == 0) &&
+    return ( (d_mariadb_has_database_s(_db,
+                                       _name,
+                                       &exists) == 0) &&
              (exists) );
 }
 
@@ -57,7 +60,8 @@ bool d_mariadb_has_database(
 d_mariadb_has_database_s
   A row of SCHEMATA, which lists the databases the user can see.
 */
-int d_mariadb_has_database_s(
+int
+d_mariadb_has_database_s(
     struct dj_mariadb* _db,
     const char*        _name,
     bool*              _exists
@@ -78,7 +82,8 @@ d_mariadb_create_database
   The layer's character set, unless the build left it to the server, is the
 new database's default, which its tables then inherit.
 */
-int d_mariadb_create_database(
+int
+d_mariadb_create_database(
     struct dj_mariadb* _db,
     const char*        _name,
     unsigned           _flags
@@ -116,7 +121,8 @@ int d_mariadb_create_database(
 d_mariadb_drop_database
   The servers' own DROP DATABASE [IF EXISTS].
 */
-int d_mariadb_drop_database(
+int
+d_mariadb_drop_database(
     struct dj_mariadb* _db,
     const char*        _name,
     unsigned           _flags
@@ -145,7 +151,8 @@ int d_mariadb_drop_database(
 d_mariadb_list_databases
   Every row of SCHEMATA, in byte order.
 */
-int d_mariadb_list_databases(
+int
+d_mariadb_list_databases(
     struct dj_mariadb*      _db,
     struct dj_db_name_list* _names
 )
@@ -171,7 +178,8 @@ d_mariadb_use_database
 connection was; the server's reply reports the change, where the client
 reads it (D_INTERNAL_MARIADB_READS_SIMPLE_OK).
 */
-int d_mariadb_use_database(
+int
+d_mariadb_use_database(
     struct dj_mariadb* _db,
     const char*        _name
 )
@@ -191,14 +199,14 @@ int d_mariadb_use_database(
         return idle;
     }
 
-    const int result = (mysql_select_db(_db->native, _name) == 0)
+    const int result = (mysql_select_db(_db->native,
+                                        _name) == 0)
                            ? 0
                            : (int)mysql_errno(_db->native);
 
-    d_internal_mariadb_replied(
-        _db,
-        ( (result == 0) &&
-          (D_INTERNAL_MARIADB_READS_SIMPLE_OK == 1) ));
+    d_internal_mariadb_replied(_db,
+                               ( (result == 0) &&
+                                 (D_INTERNAL_MARIADB_READS_SIMPLE_OK == 1) ));
 
     return result;
 }
@@ -208,7 +216,8 @@ d_mariadb_current_database
   DATABASE() is NULL when no database is current, which is D_DB_NOT_FOUND
 here.
 */
-int d_mariadb_current_database(
+int
+d_mariadb_current_database(
     struct dj_mariadb* _db,
     char**             _name
 )
@@ -256,7 +265,8 @@ int d_mariadb_current_database(
 d_mariadb_has_database
   Without a client, false.
 */
-bool d_mariadb_has_database(
+bool
+d_mariadb_has_database(
     struct dj_mariadb* _db,
     const char*        _name
 )
@@ -272,7 +282,8 @@ d_mariadb_has_database_s
   Without a client there is nothing to look in: D_DB_UNSUPPORTED, and the
 answer false, as a failure leaves it.
 */
-int d_mariadb_has_database_s(
+int
+d_mariadb_has_database_s(
     struct dj_mariadb* _db,
     const char*        _name,
     bool*              _exists
@@ -294,7 +305,8 @@ int d_mariadb_has_database_s(
 d_mariadb_create_database
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_create_database(
+int
+d_mariadb_create_database(
     struct dj_mariadb* _db,
     const char*        _name,
     unsigned           _flags
@@ -311,7 +323,8 @@ int d_mariadb_create_database(
 d_mariadb_drop_database
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_drop_database(
+int
+d_mariadb_drop_database(
     struct dj_mariadb* _db,
     const char*        _name,
     unsigned           _flags
@@ -328,7 +341,8 @@ int d_mariadb_drop_database(
 d_mariadb_list_databases
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_list_databases(
+int
+d_mariadb_list_databases(
     struct dj_mariadb*      _db,
     struct dj_db_name_list* _names
 )
@@ -343,7 +357,8 @@ int d_mariadb_list_databases(
 d_mariadb_use_database
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_use_database(
+int
+d_mariadb_use_database(
     struct dj_mariadb* _db,
     const char*        _name
 )
@@ -358,7 +373,8 @@ int d_mariadb_use_database(
 d_mariadb_current_database
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_current_database(
+int
+d_mariadb_current_database(
     struct dj_mariadb* _db,
     char**             _name
 )

@@ -16,7 +16,7 @@
 * path:      /src/djinterp/modules/db/c/neo4j/neo4j_value.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/db/c/neo4j/neo4j_value.h"  // corresponding header
 // std
@@ -869,8 +869,8 @@ d_internal_copy_node(
         (struct dj_neo4j_node*)d_internal_copy_take(_copier,
                                                     sizeof(*made));
     const char** const labels = (const char**)d_internal_copy_take(
-                                    _copier,
-                                    _from->label_count * sizeof(*labels));
+        _copier,
+        _from->label_count * sizeof(*labels));
 
     *_copy = made;
     made   = (made) ? made
@@ -1036,19 +1036,22 @@ d_internal_copy_path(
                                                     sizeof(*made));
     const struct dj_neo4j_node** const nodes =
         (const struct dj_neo4j_node**)d_internal_copy_take(
-            _copier,
-            (length + 1u) * sizeof(*nodes));
+                                          _copier,
+                                          (length + 1u) * sizeof(*nodes));
     const struct dj_neo4j_relationship** const links =
         (const struct dj_neo4j_relationship**)d_internal_copy_take(
-            _copier,
-            length * sizeof(*links));
+                                                  _copier,
+                                                  length * sizeof(*links));
 
     if (!twins)
     {
         return D_NEO4J_LAYER_NO_MEMORY;
     }
 
-    for (size_t i = 0u; (i <= length) && (result == 0); ++i)
+    for (size_t i = 0u;
+         ( (i <= length) &&
+           (result == 0) );
+         ++i)
     {
         struct dj_internal_twin* const twin =
             d_internal_find_twin(twins,
@@ -1073,7 +1076,10 @@ d_internal_copy_path(
         }
     }
 
-    for (size_t i = 0u; (i < length) && (result == 0); ++i)
+    for (size_t i = 0u;
+         ( (i < length) &&
+           (result == 0) );
+         ++i)
     {
         struct dj_internal_twin* const twin =
             d_internal_find_twin(twins,
@@ -1141,7 +1147,10 @@ d_internal_copy_collection(
                                                  : (struct dj_neo4j_value*)room;
     int result = 0;
 
-    for (size_t i = 0u; (i < _from->size) && (result == 0); ++i)
+    for (size_t i = 0u;
+         ( (i < _from->size) &&
+           (result == 0) );
+         ++i)
     {
         struct dj_neo4j_entry        aside;  // filled before it is read
         struct dj_neo4j_entry* const entry = (entries) ? &entries[i]
@@ -1918,8 +1927,8 @@ d_internal_put_part(
 static
 void
 d_internal_put_duration(
-    struct dj_internal_text*         _text,
-    const struct dj_neo4j_duration*  _duration
+    struct dj_internal_text*        _text,
+    const struct dj_neo4j_duration* _duration
 )
 {
     const bool    back    = (_duration->seconds < 0);
@@ -2284,7 +2293,10 @@ d_internal_put_path(
     d_internal_put_words(_text,
                          "{\"nodes\":[");
 
-    for (size_t i = 0u; (i <= _path->length) && (_text->result == 0); ++i)
+    for (size_t i = 0u;
+         ( (i <= _path->length) &&
+           (_text->result == 0) );
+         ++i)
     {
         d_internal_put_words(_text,
                              (i == 0u) ? ""
@@ -2297,7 +2309,10 @@ d_internal_put_path(
     d_internal_put_words(_text,
                          "],\"relationships\":[");
 
-    for (size_t i = 0u; (i < _path->length) && (_text->result == 0); ++i)
+    for (size_t i = 0u;
+         ( (i < _path->length) &&
+           (_text->result == 0) );
+         ++i)
     {
         d_internal_put_words(_text,
                              (i == 0u) ? ""
@@ -2334,7 +2349,10 @@ d_internal_put_collection(
                          (map) ? "{"
                                : "[");
 
-    for (size_t i = 0u; (i < _value->size) && (_text->result == 0); ++i)
+    for (size_t i = 0u;
+         ( (i < _value->size) &&
+           (_text->result == 0) );
+         ++i)
     {
         d_internal_put_words(_text,
                              (i == 0u) ? ""

@@ -17,7 +17,7 @@
 * path:      /src/djinterp/modules/db/c/neo4j/neo4j_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/db/c/neo4j/neo4j_common.h"  // corresponding header
 // std
@@ -709,8 +709,8 @@ d_internal_net_message(
                    (enum dj_net_error)(_result - D_NEO4J_LAYER_NET));
     }
 
-    const char* const name = d_tls_error_name(
-        (enum dj_tls_error)(_result - D_NEO4J_LAYER_TLS));
+    const char* const name =
+        d_tls_error_name((enum dj_tls_error)(_result - D_NEO4J_LAYER_TLS));
 
     return (name) ? name
                   : "unknown result";

@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/db/c/neo4j/neo4j_stubs_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./neo4j_stubs_tests.h"  // corresponding header
 // std
@@ -535,10 +535,10 @@ d_tests_neo4j_stubs_catalog(void)
     D_TEST_EXPECT(d_neo4j_has_label_s(db,
                                       "a",
                                       &exists[1]) == D_DB_UNSUPPORTED);
-    D_TEST_EXPECT(d_neo4j_has_relationship_type_s(
-                      db,
-                      "a",
-                      &exists[2]) == D_DB_UNSUPPORTED);
+    D_TEST_EXPECT(
+        d_neo4j_has_relationship_type_s(db,
+                                        "a",
+                                        &exists[2]) == D_DB_UNSUPPORTED);
     D_TEST_EXPECT(d_neo4j_has_constraint_s(db,
                                            "a",
                                            &exists[3]) == D_DB_UNSUPPORTED);
@@ -599,11 +599,10 @@ d_tests_neo4j_stubs_catalog(void)
                                          &number) == D_DB_UNSUPPORTED) &&
                    (number == 0) );
     number = 7;
-    D_TEST_EXPECT( (d_neo4j_delete_relationships(
-                        db,
-                        "a",
-                        &number) == D_DB_UNSUPPORTED) &&
-                   (number == 0) );
+    D_TEST_EXPECT((d_neo4j_delete_relationships(db,
+                                                "a",
+                                                &number) == D_DB_UNSUPPORTED) &&
+                  (number == 0) );
 
     // creating, dropping, waiting
     D_TEST_EXPECT(d_neo4j_create_database(db,

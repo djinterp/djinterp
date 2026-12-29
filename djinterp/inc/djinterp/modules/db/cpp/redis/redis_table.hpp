@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/modules/db/cpp/redis/redis_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.27
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -119,7 +119,8 @@ NS_REDIS
     //   function: composes a Redis key from a prefix, separator, and
     // suffix. Used for row-key and index-key composition.
     inline
-    std::string make_redis_key(
+    std::string
+    make_redis_key(
         const std::string& _prefix,
         char               _separator,
         const std::string& _suffix
@@ -181,49 +182,61 @@ NS_REDIS
         // DRedisTable()
         //   constructor: default - empty, disconnected table.
         DRedisTable()
-            : m_connection(nullptr)
-            , m_separator(redis_default_separator)
-            , m_default_ttl(std::chrono::seconds::zero())
-            , m_use_index_set(true)
+            : m_connection(nullptr),
+              m_separator(redis_default_separator),
+              m_default_ttl(std::chrono::seconds::zero()),
+              m_use_index_set(true)
         {}
 
         // DRedisTable(connection, key_prefix)
         //   constructor: binds to a Redis connection and key prefix.
-        explicit DRedisTable(
-                DRedisConnection& _conn,
-                std::string       _key_prefix
-            )
-                : m_connection(&_conn)
-                , m_key_prefix(std::move(_key_prefix))
-                , m_separator(redis_default_separator)
-                , m_default_ttl(std::chrono::seconds::zero())
-                , m_use_index_set(true)
+        explicit
+        DRedisTable(
+            DRedisConnection& _conn,
+            std::string       _key_prefix
+        )
+            : m_connection(&_conn),
+              m_key_prefix(std::move(_key_prefix)),
+              m_separator(redis_default_separator),
+              m_default_ttl(std::chrono::seconds::zero()),
+              m_use_index_set(true)
         {}
 
         // DRedisTable(connection, key_prefix, ttl)
         //   constructor: binds with a default TTL applied to row hashes
         // on commit.
-        explicit DRedisTable(
-                DRedisConnection&    _conn,
-                std::string          _key_prefix,
-                std::chrono::seconds _default_ttl
-            )
-                : m_connection(&_conn)
-                , m_key_prefix(std::move(_key_prefix))
-                , m_separator(redis_default_separator)
-                , m_default_ttl(_default_ttl)
-                , m_use_index_set(true)
+        explicit
+        DRedisTable(
+            DRedisConnection&    _conn,
+            std::string          _key_prefix,
+            std::chrono::seconds _default_ttl
+        )
+            : m_connection(&_conn),
+              m_key_prefix(std::move(_key_prefix)),
+              m_separator(redis_default_separator),
+              m_default_ttl(_default_ttl),
+              m_use_index_set(true)
         {}
 
         ~DRedisTable() = default;
 
         // disable copying
-        DRedisTable(const DRedisTable&)            = delete;
-        DRedisTable& operator=(const DRedisTable&) = delete;
+        DRedisTable(
+            const DRedisTable& _other
+        ) = delete;
+
+        DRedisTable& operator=(
+            const DRedisTable& _other
+        ) = delete;
 
         // enable moving
-        DRedisTable(DRedisTable&&) noexcept            = default;
-        DRedisTable& operator=(DRedisTable&&) noexcept = default;
+        DRedisTable(
+            DRedisTable&& _other
+        ) noexcept = default;
+
+        DRedisTable& operator=(
+            DRedisTable&& _other
+        ) noexcept = default;
 
         // =================================================================
         //  connection access
@@ -246,7 +259,9 @@ NS_REDIS
 
         // set_connection
         //   function: rebinds the table to a different Redis connection.
-        void set_connection(DRedisConnection& _conn) noexcept
+        void set_connection(
+            DRedisConnection& _conn
+        ) noexcept
         {
             m_connection = &_conn;
 
@@ -269,7 +284,9 @@ NS_REDIS
         // set_key_prefix
         //   function: sets the namespace prefix under which row hashes
         // are stored.
-        void set_key_prefix(std::string _prefix)
+        void set_key_prefix(
+            std::string _prefix
+        )
         {
             m_key_prefix = std::move(_prefix);
 
@@ -286,7 +303,9 @@ NS_REDIS
         // set_separator
         //   function: sets the separator character between prefix and
         // row ID (default ':').
-        void set_separator(char _sep) noexcept
+        void set_separator(
+            char _sep
+        ) noexcept
         {
             m_separator = _sep;
 
@@ -303,7 +322,9 @@ NS_REDIS
         // row_key
         //   function: composes the full Redis key for a row with the
         // given ID.
-        std::string row_key(const std::string& _row_id) const
+        std::string row_key(
+            const std::string& _row_id
+        ) const
         {
             return make_redis_key(m_key_prefix,
                                   m_separator,
@@ -327,7 +348,9 @@ NS_REDIS
         // set_default_ttl
         //   function: configures a default TTL applied to row hashes on
         // commit. A zero or negative duration disables TTL.
-        void set_default_ttl(std::chrono::seconds _ttl) noexcept
+        void set_default_ttl(
+            std::chrono::seconds _ttl
+        ) noexcept
         {
             m_default_ttl = _ttl;
 
@@ -349,7 +372,9 @@ NS_REDIS
         //   function: enables (default) or disables maintenance of the
         // companion index set. Disable when row IDs are derivable from
         // an external source and the SET memory overhead is unwelcome.
-        void set_use_index_set(bool _enabled) noexcept
+        void set_use_index_set(
+            bool _enabled
+        ) noexcept
         {
             m_use_index_set = _enabled;
 
@@ -373,8 +398,10 @@ NS_REDIS
         // Applies the default TTL if set, and updates the index set
         // when enabled. A failed command stops it, the fields before
         // it written.
-        D_NODISCARD DResult<void> set_row(const std::string& _row_id,
-                                          const row_type&    _row)
+        D_NODISCARD DResult<void> set_row(
+            const std::string& _row_id,
+            const row_type&    _row
+        )
         {
             DResult<void> ready = validate_connected("set_row");
 
@@ -418,7 +445,9 @@ NS_REDIS
         // get_row
         //   function: reads a row from Redis. Returns an empty map if
         // the row does not exist.
-        D_NODISCARD DResult<row_type> get_row(const std::string& _row_id) const
+        D_NODISCARD DResult<row_type> get_row(
+            const std::string& _row_id
+        ) const
         {
             DResult<void> ready = validate_connected("get_row");
 
@@ -433,7 +462,9 @@ NS_REDIS
         // delete_row
         //   function: removes a row from Redis. Also removes it from
         // the index set when enabled.
-        D_NODISCARD DResult<bool> delete_row(const std::string& _row_id)
+        D_NODISCARD DResult<bool> delete_row(
+            const std::string& _row_id
+        )
         {
             DResult<void> ready = validate_connected("delete_row");
 
@@ -453,7 +484,8 @@ NS_REDIS
             if (m_use_index_set)
             {
                 DResult<re_std::int64_t> removed =
-                    m_connection->srem(index_key(), _row_id);
+                    m_connection->srem(index_key(),
+                                       _row_id);
 
                 if (!removed)
                 {
@@ -466,7 +498,9 @@ NS_REDIS
 
         // has_row
         //   function: returns true if a row with the given ID exists.
-        D_NODISCARD DResult<bool> has_row(const std::string& _row_id) const
+        D_NODISCARD DResult<bool> has_row(
+            const std::string& _row_id
+        ) const
         {
             DResult<void> ready = validate_connected("has_row");
 
@@ -481,9 +515,9 @@ NS_REDIS
         // get_field
         //   function: reads a single field from a row.
         D_NODISCARD DResult<std::optional<std::string>> get_field(
-                const std::string& _row_id,
-                const std::string& _field
-            ) const
+            const std::string& _row_id,
+            const std::string& _field
+        ) const
         {
             DResult<void> ready = validate_connected("get_field");
 
@@ -498,9 +532,11 @@ NS_REDIS
 
         // set_field
         //   function: writes a single field into a row.
-        D_NODISCARD DResult<void> set_field(const std::string& _row_id,
-                                            const std::string& _field,
-                                            const std::string& _value)
+        D_NODISCARD DResult<void> set_field(
+            const std::string& _row_id,
+            const std::string& _field,
+            const std::string& _value
+        )
         {
             DResult<void> ready = validate_connected("set_field");
 
@@ -570,8 +606,8 @@ NS_REDIS
         // prefix. Useful for inspecting the raw key-space without going
         // through the index set abstraction.
         D_NODISCARD DResult<std::vector<std::string>> scan_keys(
-                const std::string& _suffix_pattern = "*"
-            ) const
+            const std::string& _suffix_pattern = "*"
+        ) const
         {
             DResult<void> ready = validate_connected("scan_keys");
 
@@ -589,7 +625,8 @@ NS_REDIS
 
             do
             {
-                auto batch = m_connection->scan(cursor, pattern);
+                auto batch = m_connection->scan(cursor,
+                                                pattern);
 
                 if (!batch)
                 {
@@ -636,7 +673,8 @@ NS_REDIS
                     return internal::fail(std::move(fields.error()));
                 }
 
-                fresh.emplace(id, std::move(*fields));
+                fresh.emplace(id,
+                              std::move(*fields));
             }
 
             m_cache = std::move(fresh);
@@ -660,7 +698,8 @@ NS_REDIS
                     break;
                 }
 
-                ready = set_row(entry.first, entry.second);
+                ready = set_row(entry.first,
+                                entry.second);
             }
 
             return ready;
@@ -775,7 +814,9 @@ NS_REDIS
         //   function: a connection failure if no connection is bound or
         // the bound connection is not live. Naming and behaviour mirror
         // the DDatabaseTable convention so call sites read consistently.
-        DResult<void> validate_connected(const char* _op) const
+        DResult<void> validate_connected(
+            const char* _op
+        ) const
         {
             if (m_connection == nullptr)
             {
@@ -800,12 +841,14 @@ NS_REDIS
 
         // m_index
         //   function: adds _row_id to the index set when it is enabled.
-        DResult<void> m_index(const std::string& _row_id)
+        DResult<void> m_index(
+            const std::string& _row_id
+        )
         {
             if (m_use_index_set)
             {
-                DResult<re_std::int64_t> added =
-                    m_connection->sadd(index_key(), _row_id);
+                DResult<re_std::int64_t> added = m_connection->sadd(index_key(),
+                                                                    _row_id);
 
                 if (!added)
                 {

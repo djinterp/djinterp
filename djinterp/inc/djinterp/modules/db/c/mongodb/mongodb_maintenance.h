@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/modules/db/c/mongodb/mongodb_maintenance.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -99,14 +99,16 @@ D_EXTERN_C_BEGIN
 // them; a database's, its collections' and its indexes' storage, as dbStats
 // does, NULL meaning the current one. A view has no storage: its size is
 // D_DB_NOT_FOUND, as for nothing of the name
-int d_mongodb_collection_size(
+int
+d_mongodb_collection_size(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,
     int64_t*           _bytes
 ) D_NOTHROW;
 
-int d_mongodb_database_size(
+int
+d_mongodb_database_size(
     struct dj_mongodb* _db,
     const char*        _database,
     int64_t*           _bytes
@@ -116,7 +118,8 @@ int d_mongodb_database_size(
 // 2.2    Compaction
 //------------------------------------------------------------------------------
 // compaction - compacts a collection's storage and its indexes'
-int d_mongodb_compact(
+int
+d_mongodb_compact(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection
@@ -141,7 +144,8 @@ int d_mongodb_compact(
  * @post On success, when `_report` is not `NULL`, the caller releases
  *       `*_report` with d_db_free.
  */
-int d_mongodb_validate(
+int
+d_mongodb_validate(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,

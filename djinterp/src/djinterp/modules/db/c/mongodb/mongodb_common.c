@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/db/c/mongodb/mongodb_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // D_INTERNAL_MONGODB_SOURCE
 //   macro: this file is one of the MongoDB layer's own sources, for which
@@ -53,7 +53,8 @@ d_mongodb_result_is_client
   Everything the server reports is below 2^30; everything packed, at or
 above it.
 */
-bool d_mongodb_result_is_client(
+bool
+d_mongodb_result_is_client(
     int _result
 )
 {
@@ -64,7 +65,8 @@ bool d_mongodb_result_is_client(
 d_mongodb_result_domain
   The bits above the code's 16, past the base.
 */
-unsigned d_mongodb_result_domain(
+unsigned
+d_mongodb_result_domain(
     int _result
 )
 {
@@ -78,7 +80,8 @@ d_mongodb_result_code
   A packed code's low 16 bits; a server's code as it is; nothing for 0 and
 db_common.h's negatives.
 */
-unsigned d_mongodb_result_code(
+unsigned
+d_mongodb_result_code(
     int _result
 )
 {
@@ -95,7 +98,8 @@ unsigned d_mongodb_result_code(
 d_mongodb_result_is_unreachable
   The two domains alone, whatever the code within them.
 */
-bool d_mongodb_result_is_unreachable(
+bool
+d_mongodb_result_is_unreachable(
     int _result
 )
 {
@@ -114,7 +118,8 @@ without the driver, which the build explains - the layer's for the codes it
 packs itself, and a pointer to d_mongodb_error_message for the server's and
 the driver's, whose words only the handle keeps.
 */
-const char* d_mongodb_result_message(
+const char*
+d_mongodb_result_message(
     int _result
 )
 {
@@ -196,7 +201,8 @@ D_STATIC_ASSERT( (D_MONGODB_DOMAIN_SERVER_SELECTION ==
 d_mongodb_client_version
   The loaded library's own string, which may be newer than the headers.
 */
-const char* d_mongodb_client_version(void)
+const char*
+d_mongodb_client_version(void)
 {
     return mongoc_get_version();
 }
@@ -205,7 +211,8 @@ const char* d_mongodb_client_version(void)
 d_mongodb_client_version_number
   Read from the loaded library, as its string is.
 */
-unsigned long d_mongodb_client_version_number(void)
+unsigned long
+d_mongodb_client_version_number(void)
 {
     return ((unsigned long)mongoc_get_major_version() * 10000ul) +
            ((unsigned long)mongoc_get_minor_version() * 100ul) +
@@ -216,7 +223,8 @@ unsigned long d_mongodb_client_version_number(void)
 d_mongodb_bson_version
   libbson's, loaded.
 */
-const char* d_mongodb_bson_version(void)
+const char*
+d_mongodb_bson_version(void)
 {
     return bson_get_version();
 }
@@ -227,7 +235,8 @@ const char* d_mongodb_bson_version(void)
 d_mongodb_set_log_level
   The level is checked here; mongodb_internal.c installs it.
 */
-int d_mongodb_set_log_level(
+int
+d_mongodb_set_log_level(
     int _level
 )
 {
@@ -246,7 +255,8 @@ int d_mongodb_set_log_level(
 d_mongodb_get_log_level
   mongodb_internal.c keeps it.
 */
-int d_mongodb_get_log_level(void)
+int
+d_mongodb_get_log_level(void)
 {
     return d_internal_mongodb_log_get();
 }
@@ -262,7 +272,8 @@ int d_mongodb_get_log_level(void)
 d_mongodb_server_version
   buildInfo's string, kept when the handle was made.
 */
-const char* d_mongodb_server_version(
+const char*
+d_mongodb_server_version(
     const struct dj_mongodb* _db
 )
 {
@@ -273,7 +284,8 @@ const char* d_mongodb_server_version(
 d_mongodb_server_version_number
   Kept with the string.
 */
-unsigned long d_mongodb_server_version_number(
+unsigned long
+d_mongodb_server_version_number(
     const struct dj_mongodb* _db
 )
 {
@@ -285,7 +297,8 @@ d_mongodb_server_at_least
   The version given is encoded as the handle's is, a part past 99 standing
 for more than any server has.
 */
-bool d_mongodb_server_at_least(
+bool
+d_mongodb_server_at_least(
     const struct dj_mongodb* _db,
     unsigned                 _major,
     unsigned                 _minor,
@@ -304,7 +317,8 @@ bool d_mongodb_server_at_least(
 d_mongodb_server_wire_version
   hello's maxWireVersion.
 */
-int d_mongodb_server_wire_version(
+int
+d_mongodb_server_wire_version(
     const struct dj_mongodb* _db
 )
 {
@@ -329,7 +343,8 @@ d_mongodb_server_topology(
 d_mongodb_server_replica_set
   hello's setName.
 */
-const char* d_mongodb_server_replica_set(
+const char*
+d_mongodb_server_replica_set(
     const struct dj_mongodb* _db
 )
 {
@@ -346,7 +361,8 @@ const char* d_mongodb_server_replica_set(
  * @return `true` for any of the three.
  */
 static
-bool d_internal_mongodb_not_standalone(
+bool
+d_internal_mongodb_not_standalone(
     const struct dj_mongodb* _db
 )
 {
@@ -435,7 +451,8 @@ d_mongodb_supports(
 d_mongodb_native
   The client itself; the layer keeps it.
 */
-void* d_mongodb_native(
+void*
+d_mongodb_native(
     struct dj_mongodb* _db
 )
 {
@@ -448,7 +465,8 @@ void* d_mongodb_native(
 d_mongodb_error_code
   As recorded.
 */
-int d_mongodb_error_code(
+int
+d_mongodb_error_code(
     const struct dj_mongodb* _db
 )
 {
@@ -459,7 +477,8 @@ int d_mongodb_error_code(
 d_mongodb_error_message
   As recorded, cut at a character's start where it was long.
 */
-const char* d_mongodb_error_message(
+const char*
+d_mongodb_error_message(
     const struct dj_mongodb* _db
 )
 {
@@ -470,7 +489,8 @@ const char* d_mongodb_error_message(
 d_mongodb_error_name
   The server's codeName, or the layer's for a code it answered itself.
 */
-const char* d_mongodb_error_name(
+const char*
+d_mongodb_error_name(
     const struct dj_mongodb* _db
 )
 {
@@ -482,7 +502,8 @@ d_mongodb_error_has_label
   The labels are in the reply's errorLabels, where the server and the driver
 both put them.
 */
-bool d_mongodb_error_has_label(
+bool
+d_mongodb_error_has_label(
     const struct dj_mongodb* _db,
     const char*              _label
 )
@@ -490,7 +511,8 @@ bool d_mongodb_error_has_label(
     return ( (_db)         &&
              (_label)      &&
              (_db->reply)  &&
-             (mongoc_error_has_label(_db->reply, _label)) );
+             (mongoc_error_has_label(_db->reply,
+                                     _label)) );
 }
 
 /*
@@ -498,7 +520,8 @@ d_mongodb_error_reply
   Written in the handle's format, canonical for BSON; nothing is recorded,
 since the handle is read only and its last failure is what is asked for.
 */
-int d_mongodb_error_reply(
+int
+d_mongodb_error_reply(
     const struct dj_mongodb* _db,
     char**                   _reply
 )
@@ -516,7 +539,8 @@ int d_mongodb_error_reply(
         return D_DB_NOT_FOUND;
     }
 
-    char* const text = d_internal_mongodb_json(_db->reply, _db->format);
+    char* const text = d_internal_mongodb_json(_db->reply,
+                                               _db->format);
 
     // no room for it
     if (!text)
@@ -543,7 +567,8 @@ int d_mongodb_error_reply(
 d_mongodb_client_version
   Without the driver, "".
 */
-const char* d_mongodb_client_version(void)
+const char*
+d_mongodb_client_version(void)
 {
     return "";
 }
@@ -552,7 +577,8 @@ const char* d_mongodb_client_version(void)
 d_mongodb_client_version_number
   Without the driver, 0.
 */
-unsigned long d_mongodb_client_version_number(void)
+unsigned long
+d_mongodb_client_version_number(void)
 {
     return 0ul;
 }
@@ -561,7 +587,8 @@ unsigned long d_mongodb_client_version_number(void)
 d_mongodb_bson_version
   Without libbson, "".
 */
-const char* d_mongodb_bson_version(void)
+const char*
+d_mongodb_bson_version(void)
 {
     return "";
 }
@@ -570,7 +597,8 @@ const char* d_mongodb_bson_version(void)
 d_mongodb_set_log_level
   Without the driver there is no log: D_DB_UNSUPPORTED, whatever the level.
 */
-int d_mongodb_set_log_level(
+int
+d_mongodb_set_log_level(
     int _level
 )
 {
@@ -583,7 +611,8 @@ int d_mongodb_set_log_level(
 d_mongodb_get_log_level
   Without the driver, -1.
 */
-int d_mongodb_get_log_level(void)
+int
+d_mongodb_get_log_level(void)
 {
     return -1;
 }
@@ -592,7 +621,8 @@ int d_mongodb_get_log_level(void)
 d_mongodb_server_version
   Without the driver, NULL.
 */
-const char* d_mongodb_server_version(
+const char*
+d_mongodb_server_version(
     const struct dj_mongodb* _db
 )
 {
@@ -605,7 +635,8 @@ const char* d_mongodb_server_version(
 d_mongodb_server_version_number
   Without the driver, 0.
 */
-unsigned long d_mongodb_server_version_number(
+unsigned long
+d_mongodb_server_version_number(
     const struct dj_mongodb* _db
 )
 {
@@ -618,7 +649,8 @@ unsigned long d_mongodb_server_version_number(
 d_mongodb_server_at_least
   Without the driver, false.
 */
-bool d_mongodb_server_at_least(
+bool
+d_mongodb_server_at_least(
     const struct dj_mongodb* _db,
     unsigned                 _major,
     unsigned                 _minor,
@@ -637,7 +669,8 @@ bool d_mongodb_server_at_least(
 d_mongodb_server_wire_version
   Without the driver, 0.
 */
-int d_mongodb_server_wire_version(
+int
+d_mongodb_server_wire_version(
     const struct dj_mongodb* _db
 )
 {
@@ -664,7 +697,8 @@ d_mongodb_server_topology(
 d_mongodb_server_replica_set
   Without the driver, NULL.
 */
-const char* d_mongodb_server_replica_set(
+const char*
+d_mongodb_server_replica_set(
     const struct dj_mongodb* _db
 )
 {
@@ -693,7 +727,8 @@ d_mongodb_supports(
 d_mongodb_native
   Without the driver, NULL.
 */
-void* d_mongodb_native(
+void*
+d_mongodb_native(
     struct dj_mongodb* _db
 )
 {
@@ -706,7 +741,8 @@ void* d_mongodb_native(
 d_mongodb_error_code
   Without the driver, 0.
 */
-int d_mongodb_error_code(
+int
+d_mongodb_error_code(
     const struct dj_mongodb* _db
 )
 {
@@ -719,7 +755,8 @@ int d_mongodb_error_code(
 d_mongodb_error_message
   Without the driver, "".
 */
-const char* d_mongodb_error_message(
+const char*
+d_mongodb_error_message(
     const struct dj_mongodb* _db
 )
 {
@@ -732,7 +769,8 @@ const char* d_mongodb_error_message(
 d_mongodb_error_name
   Without the driver, "".
 */
-const char* d_mongodb_error_name(
+const char*
+d_mongodb_error_name(
     const struct dj_mongodb* _db
 )
 {
@@ -745,7 +783,8 @@ const char* d_mongodb_error_name(
 d_mongodb_error_has_label
   Without the driver, false.
 */
-bool d_mongodb_error_has_label(
+bool
+d_mongodb_error_has_label(
     const struct dj_mongodb* _db,
     const char*              _label
 )
@@ -760,7 +799,8 @@ bool d_mongodb_error_has_label(
 d_mongodb_error_reply
   Without the driver, D_DB_UNSUPPORTED, the reply untouched.
 */
-int d_mongodb_error_reply(
+int
+d_mongodb_error_reply(
     const struct dj_mongodb* _db,
     char**                   _reply
 )

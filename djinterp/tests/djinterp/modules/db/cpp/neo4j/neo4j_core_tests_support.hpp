@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/db/cpp/neo4j/neo4j_core_tests_support.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_DB_NEO4J_CORE_TESTS_SUPPORT_HPP
@@ -94,11 +94,11 @@ public:
     }
 
     DNeo4jScript(
-        const DNeo4jScript&
+        const DNeo4jScript& _other
     ) = delete;
 
     DNeo4jScript& operator=(
-        const DNeo4jScript&
+        const DNeo4jScript& _other
     ) = delete;
 
     db::neo4j::DNeo4jConnection& connection() noexcept

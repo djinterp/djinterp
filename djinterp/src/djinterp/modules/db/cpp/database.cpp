@@ -17,7 +17,7 @@
 * path:      /src/djinterp/modules/db/cpp/database.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/db/cpp/database.hpp"  // corresponding header
 
@@ -68,7 +68,8 @@ namespace
  * @return `true` for a space, tab, line feed, carriage return, vertical tab
  *         or form feed.
  */
-bool ascii_space(
+bool
+ascii_space(
     char _c
 ) noexcept
 {
@@ -86,7 +87,8 @@ bool ascii_space(
  * @param[in] _c  the character.
  * @return `true` for `0` to `9`.
  */
-bool ascii_digit(
+bool
+ascii_digit(
     char _c
 ) noexcept
 {
@@ -100,7 +102,8 @@ bool ascii_digit(
  * @param[in] _text  the string.
  * @return the folded copy; every other byte is kept.
  */
-std::string ascii_lower(
+std::string
+ascii_lower(
     const std::string& _text
 )
 {
@@ -125,7 +128,8 @@ std::string ascii_lower(
  * @param[in] _text  the string.
  * @return the trimmed copy.
  */
-std::string ascii_trim(
+std::string
+ascii_trim(
     const std::string& _text
 )
 {
@@ -145,7 +149,8 @@ std::string ascii_trim(
         --end;
     }
 
-    return _text.substr(begin, end - begin);
+    return _text.substr(begin,
+                        end - begin);
 }
 
 /**
@@ -154,7 +159,8 @@ std::string ascii_trim(
  * @param[in] _c  the character.
  * @return 0 to 15, or -1 for a character that is no hexadecimal digit.
  */
-int hex_value(
+int
+hex_value(
     char _c
 ) noexcept
 {
@@ -210,7 +216,8 @@ refuse_value(
 {
     // a long text is named by its start, so that the message stays a line
     const std::string shown = (_text.size() > 64u)
-                                  ? _text.substr(0u, 64u) + "..."
+                                  ? _text.substr(0u,
+                                                 64u) + "..."
                                   : _text;
 
     return internal::fail(DFailureKind::conversion,
@@ -224,7 +231,8 @@ refuse_value(
  * @param[in] _text  the text; it must outlive the value.
  * @return a TEXT value over the text.
  */
-struct dj_db_value text_value(
+struct dj_db_value
+text_value(
     const std::string& _text
 ) noexcept
 {
@@ -246,7 +254,8 @@ struct dj_db_value text_value(
  *         nothing else; a NUL inside, which would end the C reader's text
  *         early, is never one.
  */
-bool read_int64(
+bool
+read_int64(
     const std::string& _text,
     re_std::int64_t&   _value
 ) noexcept
@@ -254,7 +263,8 @@ bool read_int64(
     const struct dj_db_value described = text_value(_text);
 
     return ( (_text.find('\0') == std::string::npos) &&
-             (d_db_value_int64(&described, &_value) == 0) );
+             (d_db_value_int64(&described,
+                               &_value) == 0) );
 }
 
 /**
@@ -265,7 +275,8 @@ bool read_int64(
  * @return `true` for a number, its point a `.`; NaN and the infinities are
  *         read by the caller.
  */
-bool read_double(
+bool
+read_double(
     const std::string& _text,
     double&            _value
 ) noexcept
@@ -273,7 +284,8 @@ bool read_double(
     const struct dj_db_value described = text_value(_text);
 
     return ( (_text.find('\0') == std::string::npos) &&
-             (d_db_value_double(&described, &_value) == 0) );
+             (d_db_value_double(&described,
+                                &_value) == 0) );
 }
 
 /**
@@ -284,7 +296,8 @@ bool read_double(
  * @return the value; a conversion failure, D_DB_MISMATCH, for text that is
  *         neither.
  */
-DResult<double> read_floating(
+DResult<double>
+read_floating(
     const std::string& _str
 )
 {
@@ -308,9 +321,11 @@ DResult<double> read_floating(
         return -std::numeric_limits<double>::infinity();
     }
 
-    if (!read_double(_str, read))
+    if (!read_double(_str,
+                     read))
     {
-        return refuse_value(_str, "a number");
+        return refuse_value(_str,
+                            "a number");
     }
 
     return read;
@@ -327,7 +342,8 @@ DResult<double> read_floating(
  * the trailing zeros, so the first that reads back is the shortest: no
  * double needs more than seventeen.
  */
-std::string format_double(
+std::string
+format_double(
     double _value
 )
 {
@@ -355,7 +371,8 @@ std::string format_double(
         out << std::setprecision(precision) << _value;
         written = out.str();
 
-        if ( (read_double(written, read)) &&
+        if ( (read_double(written,
+                          read)) &&
              (read == _value) )
         {
             break;
@@ -377,7 +394,8 @@ std::string format_double(
  * Howard Hinnant's days_from_civil: years counted from March, so that the
  * leap day ends a year, in 400-year eras of 146097 days.
  */
-re_std::int64_t days_from_civil(
+re_std::int64_t
+days_from_civil(
     re_std::int64_t _year,
     unsigned        _month,
     unsigned        _day
@@ -412,7 +430,8 @@ struct DCivilDate
  *
  * Howard Hinnant's civil_from_days, days_from_civil's inverse.
  */
-DCivilDate civil_from_days(
+DCivilDate
+civil_from_days(
     re_std::int64_t _days
 ) noexcept
 {
@@ -445,7 +464,8 @@ DCivilDate civil_from_days(
  * @param[in] _month  the month, 1 to 12.
  * @return 28 to 31.
  */
-unsigned days_in_month(
+unsigned
+days_in_month(
     re_std::int64_t _year,
     unsigned        _month
 ) noexcept
@@ -468,7 +488,8 @@ unsigned days_in_month(
  * @param[in]     _value  the number.
  * @param[in]     _width  the fewest digits to write.
  */
-void append_padded(
+void
+append_padded(
     std::string&       _out,
     unsigned long long _value,
     std::size_t        _width
@@ -479,7 +500,8 @@ void append_padded(
     // zeros, then the digits
     if (digits.size() < _width)
     {
-        _out.append(_width - digits.size(), '0');
+        _out.append(_width - digits.size(),
+                    '0');
     }
 
     _out += digits;
@@ -494,7 +516,8 @@ void append_padded(
  * @return `YYYY-MM-DD HH:MM:SS`, with a fraction of a second where there is
  *         one, to nine digits at most and without trailing zeros.
  */
-std::string format_time_point(
+std::string
+format_time_point(
     std::chrono::system_clock::time_point _point
 )
 {
@@ -528,17 +551,25 @@ std::string format_time_point(
     }
 
     text += '-';
-    append_padded(text, date.month, 2u);
+    append_padded(text,
+                  date.month,
+                  2u);
     text += '-';
-    append_padded(text, date.day, 2u);
+    append_padded(text,
+                  date.day,
+                  2u);
     text += ' ';
-    append_padded(text, static_cast<unsigned long long>(of_day / 3600), 2u);
+    append_padded(text,
+                  static_cast<unsigned long long>(of_day / 3600),
+                  2u);
     text += ':';
     append_padded(text,
                   static_cast<unsigned long long>((of_day / 60) % 60),
                   2u);
     text += ':';
-    append_padded(text, static_cast<unsigned long long>(of_day % 60), 2u);
+    append_padded(text,
+                  static_cast<unsigned long long>(of_day % 60),
+                  2u);
 
     // a fraction, to the clock's precision, without trailing zeros
     if (fraction.count() != 0)
@@ -632,7 +663,8 @@ struct DTimeReader
  *                         UTC: 0 for Z.
  * @return `true` when an offset was read.
  */
-bool read_utc_offset(
+bool
+read_utc_offset(
     DTimeReader&     _reader,
     re_std::int64_t& _offset
 ) noexcept
@@ -650,8 +682,9 @@ bool read_utc_offset(
     unsigned   offset_minutes = 0u;
 
     if ( ( (!_reader.skip('+')) &&
-           (!_reader.skip('-')) )             ||
-         (!_reader.number(2u, offset_hours))  ||
+           (!_reader.skip('-')) )         ||
+         (!_reader.number(2u,
+                          offset_hours))  ||
          (offset_hours > 23u) )
     {
         return false;
@@ -662,7 +695,8 @@ bool read_utc_offset(
     {
         (void)_reader.skip(':');
 
-        if ( (!_reader.number(2u, offset_minutes)) ||
+        if ( (!_reader.number(2u,
+                              offset_minutes)) ||
              (offset_minutes > 59u) )
         {
             return false;
@@ -690,7 +724,8 @@ bool read_utc_offset(
  * @return `true` when the rest of the text is a time and an offset, or
  *         nothing.
  */
-bool read_time_of_day(
+bool
+read_time_of_day(
     DTimeReader&     _reader,
     re_std::int64_t& _seconds,
     re_std::int64_t& _nanos
@@ -711,11 +746,13 @@ bool read_time_of_day(
 
     // HH:MM, with :SS and a fraction optional
     if ( ( (!_reader.skip(' ')) &&
-           (!_reader.skip('T')) )       ||
-         (!_reader.number(2u, hour))    ||
-         (!_reader.skip(':'))           ||
-         (!_reader.number(2u, minute))  ||
-         (hour > 23u)                   ||
+           (!_reader.skip('T')) )   ||
+         (!_reader.number(2u,
+                          hour))    ||
+         (!_reader.skip(':'))       ||
+         (!_reader.number(2u,
+                          minute))  ||
+         (hour > 23u)               ||
          (minute > 59u) )
     {
         return false;
@@ -724,7 +761,8 @@ bool read_time_of_day(
     // seconds, and a fraction of one
     if (_reader.skip(':'))
     {
-        if ( (!_reader.number(2u, second)) ||
+        if ( (!_reader.number(2u,
+                              second)) ||
              (second > 59u) )
         {
             return false;
@@ -765,7 +803,8 @@ bool read_time_of_day(
     // Z, or a sign, hours, and minutes with or without a colon
     re_std::int64_t offset = 0;
 
-    if (!read_utc_offset(_reader, offset))
+    if (!read_utc_offset(_reader,
+                         offset))
     {
         return false;
     }
@@ -783,7 +822,8 @@ bool read_time_of_day(
  * @return `true` for a date of the calendar, a time, and an offset that the
  *         clock can hold.
  */
-bool read_time_point(
+bool
+read_time_point(
     const std::string&                     _text,
     std::chrono::system_clock::time_point& _point
 ) noexcept
@@ -796,21 +836,27 @@ bool read_time_point(
     re_std::int64_t nanos  = 0;
 
     // YYYY-MM-DD, a day the month has
-    if ( (!reader.number(4u, year))   ||
-         (!reader.skip('-'))          ||
-         (!reader.number(2u, month))  ||
-         (!reader.skip('-'))          ||
-         (!reader.number(2u, day))    ||
-         (month < 1u)                 ||
-         (month > 12u)                ||
-         (day < 1u)                   ||
-         (day > days_in_month(year, month)) )
+    if ( (!reader.number(4u,
+                         year))   ||
+         (!reader.skip('-'))      ||
+         (!reader.number(2u,
+                         month))  ||
+         (!reader.skip('-'))      ||
+         (!reader.number(2u,
+                         day))    ||
+         (month < 1u)             ||
+         (month > 12u)            ||
+         (day < 1u)               ||
+         (day > days_in_month(year,
+                              month)) )
     {
         return false;
     }
 
     // the time, the offset, and nothing after them
-    if (!read_time_of_day(reader, within, nanos))
+    if (!read_time_of_day(reader,
+                          within,
+                          nanos))
     {
         return false;
     }
@@ -818,7 +864,9 @@ bool read_time_point(
     using clock_duration = std::chrono::system_clock::duration;
 
     const re_std::int64_t seconds =
-        (days_from_civil(year, month, day) * 86400) + within;
+        (days_from_civil(year,
+                         month,
+                         day) * 86400) + within;
     const re_std::int64_t limit =
         std::chrono::duration_cast<std::chrono::seconds>(
             (clock_duration::max)()).count() - 1;
@@ -831,10 +879,10 @@ bool read_time_point(
     }
 
     _point = std::chrono::system_clock::time_point(
-        std::chrono::duration_cast<clock_duration>(
-            std::chrono::seconds(seconds)) +
-        std::chrono::duration_cast<clock_duration>(
-            std::chrono::nanoseconds(nanos)));
+                 std::chrono::duration_cast<clock_duration>(
+                     std::chrono::seconds(seconds)) +
+                 std::chrono::duration_cast<clock_duration>(
+                     std::chrono::nanoseconds(nanos)));
 
     return true;
 }
@@ -846,7 +894,8 @@ bool read_time_point(
  * @param[out] _bytes  receives the bytes; written only on success.
  * @return `true` for pairs of hexadecimal digits, and nothing else.
  */
-bool read_hex(
+bool
+read_hex(
     const std::string&            _text,
     std::vector<re_std::uint8_t>& _bytes
 )
@@ -855,9 +904,15 @@ bool read_hex(
 
     // the prefixes PostgreSQL and C write
     if ( (_text.size() >= 2u) &&
-         ( (_text.compare(0u, 2u, "\\x") == 0)  ||
-           (_text.compare(0u, 2u, "0x") == 0)   ||
-           (_text.compare(0u, 2u, "0X") == 0) ) )
+         ( (_text.compare(0u,
+                          2u,
+                          "\\x") == 0)  ||
+           (_text.compare(0u,
+                          2u,
+                          "0x") == 0)   ||
+           (_text.compare(0u,
+                          2u,
+                          "0X") == 0) ) )
     {
         at = 2u;
     }
@@ -899,7 +954,8 @@ bool read_hex(
  * @return the decoded part; a connection failure, D_DB_INVALID_ARGUMENT, for
  *         a `%` not followed by two hexadecimal digits.
  */
-DResult<std::string> percent_decode(
+DResult<std::string>
+percent_decode(
     const std::string& _part
 )
 {
@@ -941,18 +997,20 @@ DResult<std::string> percent_decode(
  * @return the port; a connection failure, D_DB_INVALID_ARGUMENT, for
  *         anything but a number from 1 to 65535.
  */
-DResult<re_std::uint16_t> read_port(
+DResult<re_std::uint16_t>
+read_port(
     const std::string& _text
 )
 {
     re_std::int64_t port = 0;
 
     // digits only, a port's range
-    if ( (_text.empty())             ||
-         (_text[0] == '+')           ||
-         (_text[0] == '-')           ||
-         (!read_int64(_text, port))  ||
-         (port < 1)                  ||
+    if ( (_text.empty())      ||
+         (_text[0] == '+')    ||
+         (_text[0] == '-')    ||
+         (!read_int64(_text,
+                      port))  ||
+         (port < 1)           ||
          (port > 65535) )
     {
         return refuse_string("'" + _text + "' is not a port from 1 to 65535");
@@ -970,7 +1028,8 @@ DResult<re_std::uint16_t> read_port(
  * @return nothing; a connection failure, D_DB_INVALID_ARGUMENT, for a word
  *         that is not a mode.
  */
-DResult<void> apply_sslmode(
+DResult<void>
+apply_sslmode(
     DConnectionConfig& _config,
     const std::string& _value
 )
@@ -1011,17 +1070,19 @@ DResult<void> apply_sslmode(
  * @return the timeout; a connection failure, D_DB_INVALID_ARGUMENT, for any
  *         other value.
  */
-DResult<std::chrono::seconds> read_connect_timeout(
+DResult<std::chrono::seconds>
+read_connect_timeout(
     const std::string& _value
 )
 {
     re_std::int64_t seconds = 0;
 
     // whole seconds, none of them negative
-    if ( (_value.empty())                ||
-         (_value[0] == '+')              ||
-         (_value[0] == '-')              ||
-         (!read_int64(_value, seconds))  ||
+    if ( (_value.empty())        ||
+         (_value[0] == '+')      ||
+         (_value[0] == '-')      ||
+         (!read_int64(_value,
+                      seconds))  ||
          (seconds > 86400) )
     {
         return refuse_string("'" + _value + "' is not a connect_timeout in "
@@ -1040,7 +1101,8 @@ DResult<std::chrono::seconds> read_connect_timeout(
  * @return nothing; a connection failure, D_DB_INVALID_ARGUMENT, for a value
  *         its key cannot take: a port, an sslmode, a timeout.
  */
-DResult<void> apply_keyword(
+DResult<void>
+apply_keyword(
     DConnectionConfig& _config,
     const std::string& _key,
     const std::string& _value
@@ -1098,7 +1160,8 @@ DResult<void> apply_keyword(
     }
     else if (key == "sslmode")
     {
-        return apply_sslmode(_config, _value);
+        return apply_sslmode(_config,
+                             _value);
     }
     else if (key == "sslcert")
     {
@@ -1139,7 +1202,8 @@ DResult<void> apply_keyword(
  * @param[in] _text  the string.
  * @return `true` when it does.
  */
-bool has_bare_semicolon(
+bool
+has_bare_semicolon(
     const std::string& _text
 ) noexcept
 {
@@ -1178,7 +1242,8 @@ bool has_bare_semicolon(
  * @return the value, unquoted; a connection failure, D_DB_INVALID_ARGUMENT,
  *         for an unterminated quote.
  */
-DResult<std::string> read_libpq_value(
+DResult<std::string>
+read_libpq_value(
     const std::string& _text,
     std::size_t&       _at,
     const std::string& _key
@@ -1220,8 +1285,10 @@ DResult<std::string> read_libpq_value(
     }
     else
     {
-        for (; ( (_at < _text.size()) &&
-                 (!ascii_space(_text[_at])) ); ++_at)
+        for (;
+             ( (_at < _text.size()) &&
+               (!ascii_space(_text[_at])) );
+             ++_at)
         {
             if ( (_text[_at] == '\\') &&
                  (_at + 1u < _text.size()) )
@@ -1246,7 +1313,8 @@ DResult<std::string> read_libpq_value(
  * @return nothing; a connection failure, D_DB_INVALID_ARGUMENT, for a pair
  *         without `=` or an unterminated quote, and as apply_keyword.
  */
-DResult<void> read_libpq_keywords(
+DResult<void>
+read_libpq_keywords(
     const std::string& _text,
     DConnectionConfig& _config
 )
@@ -1277,7 +1345,8 @@ DResult<void> read_libpq_keywords(
             ++at;
         }
 
-        const std::string key = _text.substr(key_start, at - key_start);
+        const std::string key = _text.substr(key_start,
+                                             at - key_start);
 
         while ( (at < _text.size()) &&
                 (ascii_space(_text[at])) )
@@ -1301,14 +1370,18 @@ DResult<void> read_libpq_keywords(
             ++at;
         }
 
-        DResult<std::string> value = read_libpq_value(_text, at, key);
+        DResult<std::string> value = read_libpq_value(_text,
+                                                      at,
+                                                      key);
 
         if (!value)
         {
             return internal::fail(std::move(value.error()));
         }
 
-        DResult<void> applied = apply_keyword(_config, key, *value);
+        DResult<void> applied = apply_keyword(_config,
+                                              key,
+                                              *value);
 
         if (!applied)
         {
@@ -1329,7 +1402,8 @@ DResult<void> read_libpq_keywords(
  * @return where the closing `}` is followed; a connection failure,
  *         D_DB_INVALID_ARGUMENT, where no `}` closes it.
  */
-DResult<std::size_t> read_odbc_braced(
+DResult<std::size_t>
+read_odbc_braced(
     const std::string& _text,
     std::size_t        _open,
     const std::string& _key,
@@ -1369,7 +1443,8 @@ DResult<std::size_t> read_odbc_braced(
  * @return nothing; a connection failure, D_DB_INVALID_ARGUMENT, for a pair
  *         without `=` or an unterminated brace, and as apply_keyword.
  */
-DResult<void> read_odbc_keywords(
+DResult<void>
+read_odbc_keywords(
     const std::string& _text,
     DConnectionConfig& _config
 )
@@ -1379,8 +1454,10 @@ DResult<void> read_odbc_keywords(
     // pair after pair; empty ones, such as a trailing `;` leaves, are skipped
     while (at < _text.size())
     {
-        const std::size_t equals = _text.find('=', at);
-        const std::size_t ends   = _text.find(';', at);
+        const std::size_t equals = _text.find('=',
+                                              at);
+        const std::size_t ends   = _text.find(';',
+                                              at);
 
         // a segment with no `=` is empty, or wrong
         if ( (equals == std::string::npos) ||
@@ -1391,10 +1468,12 @@ DResult<void> read_odbc_keywords(
                                          ? _text.size()
                                          : ends;
 
-            if (!ascii_trim(_text.substr(at, stop - at)).empty())
+            if (!ascii_trim(_text.substr(at,
+                                         stop - at)).empty())
             {
                 return refuse_string("'" +
-                                     ascii_trim(_text.substr(at, stop - at)) +
+                                     ascii_trim(_text.substr(at,
+                                                             stop - at)) +
                                      "' has no '=' and value");
             }
 
@@ -1403,7 +1482,8 @@ DResult<void> read_odbc_keywords(
             continue;
         }
 
-        const std::string key = ascii_trim(_text.substr(at, equals - at));
+        const std::string key = ascii_trim(_text.substr(at,
+                                                        equals - at));
         std::size_t       pos = equals + 1u;
 
         while ( (pos < _text.size()) &&
@@ -1418,22 +1498,26 @@ DResult<void> read_odbc_keywords(
         if ( (pos < _text.size()) &&
              (_text[pos] == '{') )
         {
-            DResult<std::size_t> after =
-                read_odbc_braced(_text, pos, key, value);
+            DResult<std::size_t> after = read_odbc_braced(_text,
+                                                          pos,
+                                                          key,
+                                                          value);
 
             if (!after)
             {
                 return internal::fail(std::move(after.error()));
             }
 
-            const std::size_t next = _text.find(';', *after);
+            const std::size_t next = _text.find(';',
+                                                *after);
 
             at = (next == std::string::npos) ? _text.size()
                                              : next + 1u;
         }
         else
         {
-            const std::size_t next = _text.find(';', pos);
+            const std::size_t next = _text.find(';',
+                                                pos);
 
             value = ascii_trim(_text.substr(pos,
                                             (next == std::string::npos)
@@ -1449,7 +1533,9 @@ DResult<void> read_odbc_keywords(
             return refuse_string("a value has no key");
         }
 
-        DResult<void> applied = apply_keyword(_config, key, value);
+        DResult<void> applied = apply_keyword(_config,
+                                              key,
+                                              value);
 
         if (!applied)
         {
@@ -1471,7 +1557,8 @@ DResult<void> read_odbc_keywords(
  *         bracket left open, a port that is not one, or an escape that
  *         decodes to no byte.
  */
-DResult<void> read_uri_host(
+DResult<void>
+read_uri_host(
     const std::string& _authority,
     const std::string& _text,
     DConnectionConfig& _config
@@ -1490,7 +1577,8 @@ DResult<void> read_uri_host(
                                  "']'");
         }
 
-        _config.m_host = _authority.substr(1u, close - 1u);
+        _config.m_host = _authority.substr(1u,
+                                           close - 1u);
 
         if (close + 1u < _authority.size())
         {
@@ -1510,8 +1598,8 @@ DResult<void> read_uri_host(
             (_authority.find(',') != std::string::npos)
                 ? std::string::npos
                 : _authority.find(':');
-        DResult<std::string> host  =
-            percent_decode(_authority.substr(0u, colon));
+        DResult<std::string> host  = percent_decode(_authority.substr(0u,
+                                                                      colon));
 
         if (!host)
         {
@@ -1551,7 +1639,8 @@ DResult<void> read_uri_host(
  * @return nothing; a connection failure, D_DB_INVALID_ARGUMENT, for a pair
  *         without `=`; and apply_keyword's and percent_decode's.
  */
-DResult<void> read_uri_query(
+DResult<void>
+read_uri_query(
     const std::string& _query,
     DConnectionConfig& _config
 )
@@ -1560,7 +1649,8 @@ DResult<void> read_uri_query(
 
     while (at < _query.size())
     {
-        const std::size_t amp   = _query.find('&', at);
+        const std::size_t amp   = _query.find('&',
+                                              at);
         const std::string pair  = _query.substr(at,
                                                 (amp == std::string::npos)
                                                     ? std::string::npos
@@ -1582,7 +1672,8 @@ DResult<void> read_uri_query(
                                  "'='");
         }
 
-        DResult<std::string> key   = percent_decode(pair.substr(0u, equal));
+        DResult<std::string> key   = percent_decode(pair.substr(0u,
+                                                                equal));
         DResult<std::string> value = percent_decode(pair.substr(equal + 1u));
 
         if (!key)
@@ -1595,7 +1686,9 @@ DResult<void> read_uri_query(
             return internal::fail(std::move(value.error()));
         }
 
-        DResult<void> applied = apply_keyword(_config, *key, *value);
+        DResult<void> applied = apply_keyword(_config,
+                                              *key,
+                                              *value);
 
         if (!applied)
         {
@@ -1615,13 +1708,15 @@ DResult<void> read_uri_query(
  * @return nothing; a connection failure, D_DB_INVALID_ARGUMENT, for a
  *         malformed percent escape.
  */
-DResult<void> read_uri_userinfo(
+DResult<void>
+read_uri_userinfo(
     const std::string& _userinfo,
     DConnectionConfig& _config
 )
 {
     const std::size_t    colon = _userinfo.find(':');
-    DResult<std::string> user  = percent_decode(_userinfo.substr(0u, colon));
+    DResult<std::string> user  = percent_decode(_userinfo.substr(0u,
+                                                                 colon));
 
     if (!user)
     {
@@ -1656,33 +1751,39 @@ DResult<void> read_uri_userinfo(
  * @return nothing; a connection failure, D_DB_INVALID_ARGUMENT, for a
  *         malformed URI, and as apply_keyword.
  */
-DResult<void> read_uri(
+DResult<void>
+read_uri(
     const std::string& _text,
     std::size_t        _colon,
     DConnectionConfig& _config
 )
 {
-    const std::string scheme = ascii_lower(_text.substr(0u, _colon));
+    const std::string scheme = ascii_lower(_text.substr(0u,
+                                                        _colon));
     std::string       rest   = _text.substr(_colon + 1u);
     std::string       query;
 
     _config.m_custom_options["scheme"] = scheme;
 
     // the fragment means nothing to a connection, the query is read last
-    rest = rest.substr(0u, rest.find('#'));
+    rest = rest.substr(0u,
+                       rest.find('#'));
 
     if (rest.find('?') != std::string::npos)
     {
         query = rest.substr(rest.find('?') + 1u);
-        rest  = rest.substr(0u, rest.find('?'));
+        rest  = rest.substr(0u,
+                            rest.find('?'));
     }
 
     // SQLite's: everything after the scheme, or after `//`, is the file
     if (scheme == "sqlite")
     {
         DResult<std::string> file =
-            percent_decode((rest.compare(0u, 2u, "//") == 0) ? rest.substr(2u)
-                                                             : rest);
+            percent_decode((rest.compare(0u,
+                                         2u,
+                                         "//") == 0) ? rest.substr(2u)
+                                                     : rest);
 
         if (!file)
         {
@@ -1694,7 +1795,9 @@ DResult<void> read_uri(
     else
     {
         // a server's: //[user[:password]@]host[:port][/database]
-        if (rest.compare(0u, 2u, "//") != 0)
+        if (rest.compare(0u,
+                         2u,
+                         "//") != 0)
         {
             return refuse_string("'" + _text + "' has no '//' after its "
                                  "scheme");
@@ -1703,7 +1806,8 @@ DResult<void> read_uri(
         rest = rest.substr(2u);
 
         const std::size_t slash     = rest.find('/');
-        std::string       authority = rest.substr(0u, slash);
+        std::string       authority = rest.substr(0u,
+                                                  slash);
 
         // the database, after the authority
         if (slash != std::string::npos)
@@ -1724,8 +1828,9 @@ DResult<void> read_uri(
         {
             const std::size_t at = authority.rfind('@');
 
-            DResult<void> user =
-                read_uri_userinfo(authority.substr(0u, at), _config);
+            DResult<void> user = read_uri_userinfo(authority.substr(0u,
+                                                                    at),
+                                                   _config);
 
             if (!user)
             {
@@ -1736,7 +1841,9 @@ DResult<void> read_uri(
         }
 
         // the host - an IPv6 address in brackets - and the port
-        DResult<void> host = read_uri_host(authority, _text, _config);
+        DResult<void> host = read_uri_host(authority,
+                                           _text,
+                                           _config);
 
         if (!host)
         {
@@ -1745,7 +1852,8 @@ DResult<void> read_uri(
     }
 
     // the query's pairs, as keywords
-    return read_uri_query(query, _config);
+    return read_uri_query(query,
+                          _config);
 }
 
 /**
@@ -1757,7 +1865,8 @@ DResult<void> read_uri(
  *                     it is the URI form.
  * @return `true` when it is.
  */
-bool is_uri(
+bool
+is_uri(
     const std::string& _text,
     std::size_t&       _colon
 ) noexcept
@@ -1766,18 +1875,22 @@ bool is_uri(
 
     // a scheme: a letter, then letters, digits, `+`, `-` and `.`
     if ( (_text.empty()) ||
-         (!( ( (_text[0] >= 'a') && (_text[0] <= 'z') ) ||
-             ( (_text[0] >= 'A') && (_text[0] <= 'Z') ) )) )
+         (!( ( (_text[0] >= 'a') &&
+               (_text[0] <= 'z') ) ||
+             ( (_text[0] >= 'A') &&
+               (_text[0] <= 'Z') ) )) )
     {
         return false;
     }
 
     while ( (at < _text.size()) &&
-            ( ( (_text[at] >= 'a') && (_text[at] <= 'z') )  ||
-              ( (_text[at] >= 'A') && (_text[at] <= 'Z') )  ||
-              (ascii_digit(_text[at]))                      ||
-              (_text[at] == '+')                            ||
-              (_text[at] == '-')                            ||
+            ( ( (_text[at] >= 'a') &&
+                (_text[at] <= 'z') )    ||
+              ( (_text[at] >= 'A') &&
+                (_text[at] <= 'Z') )    ||
+              (ascii_digit(_text[at]))  ||
+              (_text[at] == '+')        ||
+              (_text[at] == '-')        ||
               (_text[at] == '.') ) )
     {
         ++at;
@@ -1790,8 +1903,11 @@ bool is_uri(
         return false;
     }
 
-    if ( (_text.compare(at + 1u, 2u, "//") == 0) ||
-         (ascii_lower(_text.substr(0u, at)) == "sqlite") )
+    if ( (_text.compare(at + 1u,
+                        2u,
+                        "//") == 0) ||
+         (ascii_lower(_text.substr(0u,
+                                   at)) == "sqlite") )
     {
         _colon = at;
 
@@ -1812,7 +1928,8 @@ bool is_uri(
  *      white space, `=`, `'`, `;` or `\`; otherwise a broken precondition,
  *      std::invalid_argument.
  */
-void append_keyword(
+void
+append_keyword(
     std::string&       _out,
     const std::string& _key,
     const std::string& _value
@@ -1897,7 +2014,7 @@ void append_keyword(
  */
 bool
 to_layer_type(
-    DFieldType      _type,
+    DFieldType       _type,
     enum dj_db_type& _out
 ) noexcept
 {
@@ -1941,7 +2058,8 @@ to_layer_type(
 internal::relabel
   Only the message changes: the kind and the code are the failure's own.
 */
-DFailure internal::relabel(
+DFailure
+internal::relabel(
     DFailure    _failure,
     const char* _from,
     const char* _to
@@ -1958,7 +2076,9 @@ DFailure internal::relabel(
     // the label where a label stands: first, or after the vendor's name
     if (placed)
     {
-        message.replace(at, label.size(), std::string(_to) + ": ");
+        message.replace(at,
+                        label.size(),
+                        std::string(_to) + ": ");
     }
 
     return _failure;
@@ -1973,9 +2093,10 @@ DFailure internal::relabel(
 internal::broken_precondition
   The standard exception the kind names, made from the words given.
 */
-D_NORETURN void internal::broken_precondition(
-    DPrecondition       _kind,
-    const std::string&  _what
+D_NORETURN void
+internal::broken_precondition(
+    DPrecondition      _kind,
+    const std::string& _what
 )
 {
     // the exception the kind names; a call out of its order otherwise
@@ -1996,9 +2117,10 @@ D_NORETURN void internal::broken_precondition(
 internal::broken_precondition
   Nothing can be thrown, and the call cannot return: the program ends.
 */
-D_NORETURN void internal::broken_precondition(
-    DPrecondition       /*_kind*/,
-    const std::string&  /*_what*/
+D_NORETURN void
+internal::broken_precondition(
+    DPrecondition      /*_kind*/,
+    const std::string& /*_what*/
 )
 {
     std::abort();
@@ -2049,7 +2171,8 @@ scheme) is a URI; otherwise a `;` outside quotes is ODBC's keyword form, and
 anything else libpq's. Every field the string names is applied in order, so a
 key named twice keeps its last value, as libpq keeps it.
 */
-DResult<DConnectionConfig> parse_connection_string(
+DResult<DConnectionConfig>
+parse_connection_string(
     const std::string& _connection_string
 )
 {
@@ -2059,17 +2182,22 @@ DResult<DConnectionConfig> parse_connection_string(
     DResult<void>     read;
 
     // the URI form, then the two keyword forms
-    if (is_uri(text, colon))
+    if (is_uri(text,
+               colon))
     {
-        read = read_uri(text, colon, config);
+        read = read_uri(text,
+                        colon,
+                        config);
     }
     else if (has_bare_semicolon(text))
     {
-        read = read_odbc_keywords(text, config);
+        read = read_odbc_keywords(text,
+                                  config);
     }
     else
     {
-        read = read_libpq_keywords(text, config);
+        read = read_libpq_keywords(text,
+                                   config);
     }
 
     // a string read to its end, or the failure that stopped it
@@ -2087,7 +2215,8 @@ build_connection_string
 default, except the ones a connection always needs, so that the string
 says what was set; parse_connection_string reads back the same connection.
 */
-std::string build_connection_string(
+std::string
+build_connection_string(
     const DConnectionConfig& _config
 )
 {
@@ -2097,38 +2226,52 @@ std::string build_connection_string(
     // where and as whom
     if (!_config.m_host.empty())
     {
-        append_keyword(text, "host", _config.m_host);
+        append_keyword(text,
+                       "host",
+                       _config.m_host);
     }
 
     if (_config.m_port != 0u)
     {
-        append_keyword(text, "port", std::to_string(_config.m_port));
+        append_keyword(text,
+                       "port",
+                       std::to_string(_config.m_port));
     }
 
     if (!_config.m_database.empty())
     {
-        append_keyword(text, "dbname", _config.m_database);
+        append_keyword(text,
+                       "dbname",
+                       _config.m_database);
     }
 
     if (!_config.m_username.empty())
     {
-        append_keyword(text, "user", _config.m_username);
+        append_keyword(text,
+                       "user",
+                       _config.m_username);
     }
 
     if (!_config.m_password.empty())
     {
-        append_keyword(text, "password", _config.m_password);
+        append_keyword(text,
+                       "password",
+                       _config.m_password);
     }
 
     // the session's settings, the character set by libpq's name for it
     if (_config.m_charset)
     {
-        append_keyword(text, "client_encoding", *_config.m_charset);
+        append_keyword(text,
+                       "client_encoding",
+                       *_config.m_charset);
     }
 
     if (_config.m_schema)
     {
-        append_keyword(text, "schema", *_config.m_schema);
+        append_keyword(text,
+                       "schema",
+                       *_config.m_schema);
     }
 
     // TLS: a mode only when it is asked for, then the files
@@ -2142,17 +2285,23 @@ std::string build_connection_string(
 
     if (_config.m_ssl_cert)
     {
-        append_keyword(text, "sslcert", *_config.m_ssl_cert);
+        append_keyword(text,
+                       "sslcert",
+                       *_config.m_ssl_cert);
     }
 
     if (_config.m_ssl_key)
     {
-        append_keyword(text, "sslkey", *_config.m_ssl_key);
+        append_keyword(text,
+                       "sslkey",
+                       *_config.m_ssl_key);
     }
 
     if (_config.m_ssl_ca)
     {
-        append_keyword(text, "sslrootcert", *_config.m_ssl_ca);
+        append_keyword(text,
+                       "sslrootcert",
+                       *_config.m_ssl_ca);
     }
 
     // a timeout of its own, in whole seconds, rounded up
@@ -2171,7 +2320,9 @@ std::string build_connection_string(
     for (const std::pair<const std::string, std::string>& option :
          _config.m_custom_options)
     {
-        append_keyword(text, option.first, option.second);
+        append_keyword(text,
+                       option.first,
+                       option.second);
     }
 
     return text;
@@ -2179,12 +2330,14 @@ std::string build_connection_string(
 
 // 6.2    Quoting and escaping
 //------------------------------------------------------------------------------
-DResult<std::string> escape_string(
+DResult<std::string>
+escape_string(
     const std::string& _input
 )
 {
     std::string   escaped;
-    DResult<void> clean = internal::refuse_nul(_input, "escape_string");
+    DResult<void> clean = internal::refuse_nul(_input,
+                                               "escape_string");
 
     // no SQL string literal can hold a NUL
     if (!clean)
@@ -2213,7 +2366,8 @@ quote_identifier
   The closing quote is the one doubled inside: a backtick for backticks, a
 double quote for double quotes, and `]` - not `[` - for brackets.
 */
-DResult<std::string> quote_identifier(
+DResult<std::string>
+quote_identifier(
     const std::string& _identifier,
     DDatabaseType      _database_type
 )
@@ -2273,7 +2427,8 @@ DResult<std::string> quote_identifier(
 
 // 6.3    Values as text
 //------------------------------------------------------------------------------
-std::string value_to_string(
+std::string
+value_to_string(
     const DValue& _value
 )
 {
@@ -2331,7 +2486,8 @@ std::string value_to_string(
         _value);
 }
 
-DResult<DValue> string_to_value(
+DResult<DValue>
+string_to_value(
     const std::string& _str,
     DFieldType         _type
 )
@@ -2348,9 +2504,11 @@ DResult<DValue> string_to_value(
             bool                    read      = false;
 
             if ( (_str.find('\0') != std::string::npos) ||
-                 (d_db_value_bool(&described, &read) != 0) )
+                 (d_db_value_bool(&described,
+                                  &read) != 0) )
             {
-                return refuse_value(_str, "a boolean");
+                return refuse_value(_str,
+                                    "a boolean");
             }
 
             return read;
@@ -2360,11 +2518,13 @@ DResult<DValue> string_to_value(
         {
             re_std::int64_t read = 0;
 
-            if ( (!read_int64(_str, read))                               ||
+            if ( (!read_int64(_str,
+                              read))                                     ||
                  (read < (std::numeric_limits<re_std::int32_t>::min)())  ||
                  (read > (std::numeric_limits<re_std::int32_t>::max)()) )
             {
-                return refuse_value(_str, "a 32-bit integer");
+                return refuse_value(_str,
+                                    "a 32-bit integer");
             }
 
             return static_cast<re_std::int32_t>(read);
@@ -2374,9 +2534,11 @@ DResult<DValue> string_to_value(
         {
             re_std::int64_t read = 0;
 
-            if (!read_int64(_str, read))
+            if (!read_int64(_str,
+                            read))
             {
-                return refuse_value(_str, "a 64-bit integer");
+                return refuse_value(_str,
+                                    "a 64-bit integer");
             }
 
             return read;
@@ -2398,9 +2560,11 @@ DResult<DValue> string_to_value(
         {
             std::vector<re_std::uint8_t> bytes;
 
-            if (!read_hex(_str, bytes))
+            if (!read_hex(_str,
+                          bytes))
             {
-                return refuse_value(_str, "hexadecimal");
+                return refuse_value(_str,
+                                    "hexadecimal");
             }
 
             return bytes;
@@ -2412,9 +2576,11 @@ DResult<DValue> string_to_value(
         {
             std::chrono::system_clock::time_point point;
 
-            if (!read_time_point(_str, point))
+            if (!read_time_point(_str,
+                                 point))
             {
-                return refuse_value(_str, "a date and time");
+                return refuse_value(_str,
+                                    "a date and time");
             }
 
             return point;
@@ -2435,7 +2601,8 @@ DResult<DValue> string_to_value(
 
 // 6.4    Names
 //------------------------------------------------------------------------------
-std::string get_type_name(
+std::string
+get_type_name(
     DDatabaseType _type
 )
 {
@@ -2463,14 +2630,16 @@ std::string get_type_name(
     }
 }
 
-std::string get_field_type_name(
+std::string
+get_field_type_name(
     DFieldType _type
 )
 {
     enum dj_db_type shared = D_DB_TYPE_NONE;
 
     // the C layers name what the two vocabularies share
-    if (to_layer_type(_type, shared))
+    if (to_layer_type(_type,
+                      shared))
     {
         return d_db_type_name(shared);
     }

@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/db/c/sqlite/sqlite_maintenance.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // D_INTERNAL_SQLITE_SOURCE
 //   macro: this file is one of the SQLite layer's own sources, for which
@@ -50,7 +50,8 @@
  * a description of what is wrong.
  */
 static
-int d_internal_sqlite_check(
+int
+d_internal_sqlite_check(
     sqlite3*    _db,
     const char* _schema,
     const char* _pragma,
@@ -77,14 +78,16 @@ int d_internal_sqlite_check(
     // the verdict is the first row
     if (result == SQLITE_OK)
     {
-        result = d_internal_sqlite_step_text(statement, &verdict);
+        result = d_internal_sqlite_step_text(statement,
+                                             &verdict);
     }
 
     // a value only on success
     if (result == SQLITE_OK)
     {
         *_ok = ( (verdict) &&
-                 (strcmp(verdict, "ok") == 0) );
+                 (strcmp(verdict,
+                         "ok") == 0) );
     }
 
     free(verdict);
@@ -104,7 +107,8 @@ d_sqlite_vacuum
   From 3.15.0 the schema is named; before it, only "main" can be vacuumed, and
 plain VACUUM is the statement that does it.
 */
-int d_sqlite_vacuum(
+int
+d_sqlite_vacuum(
     sqlite3*    _db,
     const char* _schema
 )
@@ -125,7 +129,11 @@ int d_sqlite_vacuum(
     }
 
     return (d_internal_sqlite_is_main(_schema))
-               ? sqlite3_exec(_db, "VACUUM", NULL, NULL, NULL)
+               ? sqlite3_exec(_db,
+                              "VACUUM",
+                              NULL,
+                              NULL,
+                              NULL)
                : D_DB_UNSUPPORTED;
 }
 
@@ -134,7 +142,8 @@ d_sqlite_vacuum_into
   VACUUM INTO (3.27.0) writes the copy through the same machinery as VACUUM,
 so it is consistent without a backup's page-by-page copy.
 */
-int d_sqlite_vacuum_into(
+int
+d_sqlite_vacuum_into(
     sqlite3*    _db,
     const char* _schema,
     const char* _path
@@ -166,7 +175,8 @@ int d_sqlite_vacuum_into(
 d_sqlite_analyze
   ANALYZE with a schema name analyzes every table in it, on every version.
 */
-int d_sqlite_analyze(
+int
+d_sqlite_analyze(
     sqlite3*    _db,
     const char* _schema
 )
@@ -188,7 +198,8 @@ d_sqlite_optimize
   Before 3.18.0 SQLite ignores the unknown PRAGMA without a word, so the
 version is checked rather than the call trusted.
 */
-int d_sqlite_optimize(
+int
+d_sqlite_optimize(
     sqlite3*    _db,
     const char* _schema
 )
@@ -217,26 +228,34 @@ int d_sqlite_optimize(
 d_sqlite_integrity_check
   The thorough check.
 */
-int d_sqlite_integrity_check(
+int
+d_sqlite_integrity_check(
     sqlite3*    _db,
     const char* _schema,
     bool*       _ok
 )
 {
-    return d_internal_sqlite_check(_db, _schema, "integrity_check", _ok);
+    return d_internal_sqlite_check(_db,
+                                   _schema,
+                                   "integrity_check",
+                                   _ok);
 }
 
 /*
 d_sqlite_quick_check
   The fast check.
 */
-int d_sqlite_quick_check(
+int
+d_sqlite_quick_check(
     sqlite3*    _db,
     const char* _schema,
     bool*       _ok
 )
 {
-    return d_internal_sqlite_check(_db, _schema, "quick_check", _ok);
+    return d_internal_sqlite_check(_db,
+                                   _schema,
+                                   "quick_check",
+                                   _ok);
 }
 
 
@@ -253,8 +272,8 @@ absent from headers older than 3.8.8, which is why none is named here.
 */
 int
 d_sqlite_checkpoint(
-    sqlite3*                      _db,
-    const char*                   _schema,
+    sqlite3*                       _db,
+    const char*                    _schema,
     enum dj_sqlite_checkpoint_mode _mode
 )
 {
@@ -269,8 +288,9 @@ d_sqlite_checkpoint(
 
     // TRUNCATE arrived in 3.8.8
     if ( (_mode == D_SQLITE_CHECKPOINT_TRUNCATE) &&
-         (!d_internal_sqlite_runtime_at_least(
-             D_ENV_SQLITE_ENCODE_VERSION(3, 8, 8))) )
+         (!d_internal_sqlite_runtime_at_least(D_ENV_SQLITE_ENCODE_VERSION(3,
+                                                                          8,
+                                                                          8))) )
     {
         return D_DB_UNSUPPORTED;
     }
@@ -296,7 +316,8 @@ in a return code. A step of -1 copies every page at once, ending in
 SQLITE_DONE; finish then reports any error the step met, and releases the
 backup either way.
 */
-int d_sqlite_copy_database(
+int
+d_sqlite_copy_database(
     sqlite3*    _source,
     const char* _source_schema,
     sqlite3*    _destination,
@@ -324,7 +345,8 @@ int d_sqlite_copy_database(
         return sqlite3_errcode(_destination);
     }
 
-    const int step     = sqlite3_backup_step(backup, -1);
+    const int step     = sqlite3_backup_step(backup,
+                                             -1);
     const int finished = sqlite3_backup_finish(backup);
 
     return (step == SQLITE_DONE) ? finished : step;
@@ -335,7 +357,8 @@ d_sqlite_backup_to_file
   The file is opened as a database in its own right and the copy goes into its
 "main"; it is closed whatever happens.
 */
-int d_sqlite_backup_to_file(
+int
+d_sqlite_backup_to_file(
     sqlite3*    _db,
     const char* _schema,
     const char* _path
@@ -359,7 +382,10 @@ int d_sqlite_backup_to_file(
     // copy into the file once it is open
     if (result == SQLITE_OK)
     {
-        result = d_sqlite_copy_database(_db, _schema, file, "main");
+        result = d_sqlite_copy_database(_db,
+                                        _schema,
+                                        file,
+                                        "main");
     }
 
     sqlite3_close(file);
@@ -371,7 +397,8 @@ int d_sqlite_backup_to_file(
 d_sqlite_restore_from_file
   The file is opened read-only, so a restore can never change it.
 */
-int d_sqlite_restore_from_file(
+int
+d_sqlite_restore_from_file(
     sqlite3*    _db,
     const char* _schema,
     const char* _path
@@ -394,7 +421,10 @@ int d_sqlite_restore_from_file(
     // copy out of the file once it is open
     if (result == SQLITE_OK)
     {
-        result = d_sqlite_copy_database(file, "main", _db, _schema);
+        result = d_sqlite_copy_database(file,
+                                        "main",
+                                        _db,
+                                        _schema);
     }
 
     sqlite3_close(file);
@@ -416,7 +446,8 @@ int d_sqlite_restore_from_file(
 d_sqlite_vacuum
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_vacuum(
+int
+d_sqlite_vacuum(
     struct sqlite3* _db,
     const char*     _schema
 )
@@ -431,7 +462,8 @@ int d_sqlite_vacuum(
 d_sqlite_vacuum_into
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_vacuum_into(
+int
+d_sqlite_vacuum_into(
     struct sqlite3* _db,
     const char*     _schema,
     const char*     _path
@@ -448,7 +480,8 @@ int d_sqlite_vacuum_into(
 d_sqlite_analyze
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_analyze(
+int
+d_sqlite_analyze(
     struct sqlite3* _db,
     const char*     _schema
 )
@@ -463,7 +496,8 @@ int d_sqlite_analyze(
 d_sqlite_optimize
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_optimize(
+int
+d_sqlite_optimize(
     struct sqlite3* _db,
     const char*     _schema
 )
@@ -478,7 +512,8 @@ int d_sqlite_optimize(
 d_sqlite_integrity_check
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_integrity_check(
+int
+d_sqlite_integrity_check(
     struct sqlite3* _db,
     const char*     _schema,
     bool*           _ok
@@ -495,7 +530,8 @@ int d_sqlite_integrity_check(
 d_sqlite_quick_check
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_quick_check(
+int
+d_sqlite_quick_check(
     struct sqlite3* _db,
     const char*     _schema,
     bool*           _ok
@@ -514,8 +550,8 @@ d_sqlite_checkpoint
 */
 int
 d_sqlite_checkpoint(
-    struct sqlite3*               _db,
-    const char*                   _schema,
+    struct sqlite3*                _db,
+    const char*                    _schema,
     enum dj_sqlite_checkpoint_mode _mode
 )
 {
@@ -530,7 +566,8 @@ d_sqlite_checkpoint(
 d_sqlite_copy_database
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_copy_database(
+int
+d_sqlite_copy_database(
     struct sqlite3* _source,
     const char*     _source_schema,
     struct sqlite3* _destination,
@@ -549,7 +586,8 @@ int d_sqlite_copy_database(
 d_sqlite_backup_to_file
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_backup_to_file(
+int
+d_sqlite_backup_to_file(
     struct sqlite3* _db,
     const char*     _schema,
     const char*     _path
@@ -566,7 +604,8 @@ int d_sqlite_backup_to_file(
 d_sqlite_restore_from_file
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_restore_from_file(
+int
+d_sqlite_restore_from_file(
     struct sqlite3* _db,
     const char*     _schema,
     const char*     _path

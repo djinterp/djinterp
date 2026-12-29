@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/db/cpp/neo4j/neo4j.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/db/cpp/neo4j/neo4j.hpp"  // corresponding header
 
@@ -170,8 +170,8 @@ limit_of(
     std::chrono::milliseconds _timeout
 ) noexcept
 {
-    const re_std::int64_t count = static_cast<re_std::int64_t>(
-        _timeout.count());
+    const re_std::int64_t count =
+        static_cast<re_std::int64_t>(_timeout.count());
 
     return ( (count < 0) ||
              (count > static_cast<re_std::int64_t>(LONG_MAX)) )
@@ -595,26 +595,26 @@ add_base_settings(
 {
     if (_base.m_connect_timeout.count() > 0)
     {
-        _settings.number(D_NEO4J_SETTING_CONNECT_TIMEOUT,
-                         static_cast<unsigned long>(
-                             _base.m_connect_timeout.count()));
+        _settings.number(
+            D_NEO4J_SETTING_CONNECT_TIMEOUT,
+            static_cast<unsigned long>(_base.m_connect_timeout.count()));
     }
 
     if (_base.m_read_timeout.count() > 0)
     {
-        _settings.number(D_NEO4J_SETTING_IO_TIMEOUT,
-                         static_cast<unsigned long>(
-                             _base.m_read_timeout.count()));
+        _settings.number(
+            D_NEO4J_SETTING_IO_TIMEOUT,
+            static_cast<unsigned long>(_base.m_read_timeout.count()));
     }
 
     // TLS as asked for; without it, as the address says
     if (_base.m_enable_ssl)
     {
-        _settings.number(D_NEO4J_SETTING_TLS,
-                         (_base.m_verify_ssl)
-                             ? static_cast<unsigned long>(D_NEO4J_TLS_VERIFY)
-                             : static_cast<unsigned long>(
-                                   D_NEO4J_TLS_ANY_CERTIFICATE));
+        _settings.number(
+            D_NEO4J_SETTING_TLS,
+            (_base.m_verify_ssl)
+                ? static_cast<unsigned long>(D_NEO4J_TLS_VERIFY)
+                : static_cast<unsigned long>(D_NEO4J_TLS_ANY_CERTIFICATE));
     }
 
     if (_base.m_ssl_ca)
@@ -844,11 +844,11 @@ value_of(
             const re_std::uint8_t* const bytes =
                 static_cast<const re_std::uint8_t*>(value->as.bytes);
 
-            return DValue((value->size == 0u)
-                              ? std::vector<re_std::uint8_t>()
-                              : std::vector<re_std::uint8_t>(
-                                    bytes,
-                                    bytes + value->size));
+            return DValue(
+                       (value->size == 0u)
+                           ? std::vector<re_std::uint8_t>()
+                           : std::vector<re_std::uint8_t>(bytes,
+                                                          bytes + value->size));
         }
         case D_NEO4J_TYPE_DATE_TIME:
         {
@@ -860,13 +860,11 @@ value_of(
             if ( (since < reach) &&
                  (since > -reach) )
             {
-                return DValue(
-                    clock_type::time_point(
-                        std::chrono::duration_cast<clock_type::duration>(
-                            since) +
-                        std::chrono::duration_cast<clock_type::duration>(
-                            std::chrono::nanoseconds(
-                                value->as.date_time.nanoseconds))));
+                return DValue(clock_type::time_point(
+                    std::chrono::duration_cast<clock_type::duration>(since) +
+                    std::chrono::duration_cast<clock_type::duration>(
+                        std::chrono::nanoseconds(
+                            value->as.date_time.nanoseconds))));
             }
 
             break;
@@ -937,7 +935,8 @@ DNeo4jStatement::DNeo4jStatement(
       m_cursor(std::move(_other.m_cursor))
 {}
 
-DNeo4jStatement& DNeo4jStatement::operator=(
+DNeo4jStatement&
+DNeo4jStatement::operator=(
     DNeo4jStatement&& _other
 ) noexcept
 {
@@ -955,7 +954,8 @@ DNeo4jStatement& DNeo4jStatement::operator=(
     return *this;
 }
 
-int DNeo4jStatement::bind_null(
+int
+DNeo4jStatement::bind_null(
     std::size_t _index
 )
 {
@@ -963,7 +963,8 @@ int DNeo4jStatement::bind_null(
                       face::DNeo4jValueArg());
 }
 
-int DNeo4jStatement::bind_bool(
+int
+DNeo4jStatement::bind_bool(
     std::size_t _index,
     bool        _value
 )
@@ -972,7 +973,8 @@ int DNeo4jStatement::bind_bool(
                       face::DNeo4jValueArg(_value));
 }
 
-int DNeo4jStatement::bind_int64(
+int
+DNeo4jStatement::bind_int64(
     std::size_t     _index,
     re_std::int64_t _value
 )
@@ -981,7 +983,8 @@ int DNeo4jStatement::bind_int64(
                       face::DNeo4jValueArg(_value));
 }
 
-int DNeo4jStatement::bind_double(
+int
+DNeo4jStatement::bind_double(
     std::size_t _index,
     double      _value
 )
@@ -990,7 +993,8 @@ int DNeo4jStatement::bind_double(
                       face::DNeo4jValueArg(_value));
 }
 
-int DNeo4jStatement::bind_text(
+int
+DNeo4jStatement::bind_text(
     std::size_t      _index,
     face::DStringArg _text
 )
@@ -999,7 +1003,8 @@ int DNeo4jStatement::bind_text(
                       face::DNeo4jValueArg(_text.c_str()));
 }
 
-int DNeo4jStatement::bind_blob(
+int
+DNeo4jStatement::bind_blob(
     std::size_t _index,
     const void* _bytes,
     std::size_t _size
@@ -1010,7 +1015,8 @@ int DNeo4jStatement::bind_blob(
                                           _size));
 }
 
-int DNeo4jStatement::bind_time_point(
+int
+DNeo4jStatement::bind_time_point(
     std::size_t                           _index,
     std::chrono::system_clock::time_point _value
 )
@@ -1024,7 +1030,8 @@ DNeo4jStatement::bind_neo4j
   Every other binding is this one: the value is copied, in place of the one the
 parameter had.
 */
-int DNeo4jStatement::bind_neo4j(
+int
+DNeo4jStatement::bind_neo4j(
     std::size_t                 _index,
     const face::DNeo4jValueArg& _value
 )
@@ -1035,12 +1042,14 @@ int DNeo4jStatement::bind_neo4j(
                          : m_values[_index - 1u].copy(_value);
 }
 
-std::size_t DNeo4jStatement::parameter_count() const noexcept
+std::size_t
+DNeo4jStatement::parameter_count() const noexcept
 {
     return m_names.size();
 }
 
-int DNeo4jStatement::parameter_index(
+int
+DNeo4jStatement::parameter_index(
     face::DStringArg _name,
     std::size_t&     _index
 ) const noexcept
@@ -1064,7 +1073,8 @@ int DNeo4jStatement::parameter_index(
     return 0;
 }
 
-int DNeo4jStatement::clear_bindings()
+int
+DNeo4jStatement::clear_bindings()
 {
     for (face::DNeo4jValue& value : m_values)
     {
@@ -1074,7 +1084,8 @@ int DNeo4jStatement::clear_bindings()
     return 0;
 }
 
-int DNeo4jStatement::execute_query(
+int
+DNeo4jStatement::execute_query(
     face::DRows& _rows
 )
 {
@@ -1087,7 +1098,8 @@ int DNeo4jStatement::execute_query(
                                      given.count());
 }
 
-int DNeo4jStatement::execute_update(
+int
+DNeo4jStatement::execute_update(
     re_std::int64_t& _changes
 )
 {
@@ -1103,7 +1115,8 @@ int DNeo4jStatement::execute_update(
                                       _changes);
 }
 
-int DNeo4jStatement::open_cursor()
+int
+DNeo4jStatement::open_cursor()
 {
     const face::DNeo4jParametersArg given = m_bound();
 
@@ -1114,7 +1127,8 @@ int DNeo4jStatement::open_cursor()
                                 given.count());
 }
 
-int DNeo4jStatement::fetch_rows(
+int
+DNeo4jStatement::fetch_rows(
     std::size_t  _max,
     face::DRows& _rows
 )
@@ -1123,17 +1137,20 @@ int DNeo4jStatement::fetch_rows(
                           _rows);
 }
 
-int DNeo4jStatement::close_cursor() noexcept
+int
+DNeo4jStatement::close_cursor() noexcept
 {
     return m_cursor.close();
 }
 
-bool DNeo4jStatement::is_prepared() const noexcept
+bool
+DNeo4jStatement::is_prepared() const noexcept
 {
     return (m_db != nullptr);
 }
 
-int DNeo4jStatement::finalize() noexcept
+int
+DNeo4jStatement::finalize() noexcept
 {
     (void)m_cursor.close();
     m_values.clear();
@@ -1143,17 +1160,20 @@ int DNeo4jStatement::finalize() noexcept
     return 0;
 }
 
-const std::string& DNeo4jStatement::text() const noexcept
+const std::string&
+DNeo4jStatement::text() const noexcept
 {
     return m_cypher;
 }
 
-struct ::dj_neo4j* DNeo4jStatement::handle() const noexcept
+struct ::dj_neo4j*
+DNeo4jStatement::handle() const noexcept
 {
     return m_db;
 }
 
-struct ::dj_neo4j* DNeo4jStatement::statement_connection() const noexcept
+struct ::dj_neo4j*
+DNeo4jStatement::statement_connection() const noexcept
 {
     return m_db;
 }
@@ -1163,7 +1183,8 @@ DNeo4jStatement::m_bound
   What is bound, by name; a parameter without a value is left out, for the
 server to miss by its name.
 */
-face::DNeo4jParametersArg DNeo4jStatement::m_bound()
+face::DNeo4jParametersArg
+DNeo4jStatement::m_bound()
 {
     m_entries.clear();
 
@@ -1179,7 +1200,8 @@ face::DNeo4jParametersArg DNeo4jStatement::m_bound()
                                      m_entries.size());
 }
 
-int DNeo4jStatement::m_place(
+int
+DNeo4jStatement::m_place(
     std::size_t _index
 ) const noexcept
 {
@@ -1195,7 +1217,8 @@ int DNeo4jStatement::m_place(
 
 // 3.2    The layer
 //------------------------------------------------------------------------------
-bool DNeo4jLayer::connection_lost(
+bool
+DNeo4jLayer::connection_lost(
     int _result
 ) noexcept
 {
@@ -1208,7 +1231,8 @@ DNeo4jLayer::describe
 is no handle, the result's own words stand in. A server's failure is named as
 the server names it, one the layer does not know too.
 */
-std::string DNeo4jLayer::describe(
+std::string
+DNeo4jLayer::describe(
     handle_type _db,
     const char* _operation,
     int         _result
@@ -1233,7 +1257,8 @@ std::string DNeo4jLayer::describe(
            ")";
 }
 
-DFailure DNeo4jLayer::fail_as(
+DFailure
+DNeo4jLayer::fail_as(
     DFailureKind _kind,
     std::string  _message,
     int          _result
@@ -1245,7 +1270,8 @@ DFailure DNeo4jLayer::fail_as(
                      std::move(_message) };
 }
 
-DFailure DNeo4jLayer::fail(
+DFailure
+DNeo4jLayer::fail(
     handle_type  _db,
     DFailureKind _kind,
     const char*  _operation,
@@ -1305,7 +1331,8 @@ DNeo4jConnection::~DNeo4jConnection
   The statements go first, closed while the handle they run on is open; the face
 closes that as it goes.
 */
-DNeo4jConnection::~DNeo4jConnection()
+DNeo4jConnection::
+~DNeo4jConnection()
 {
     this->close_session_noexcept();
 }
@@ -1316,7 +1343,8 @@ DNeo4jConnection::adopt
 address. It is forgotten as the call ends, however it ends: where exceptions are
 on, std::bad_alloc passing through too.
 */
-DResult<void> DNeo4jConnection::adopt(
+DResult<void>
+DNeo4jConnection::adopt(
     struct ::dj_net_connection* _transport,
     bool                        _owned
 )
@@ -1342,7 +1370,8 @@ DResult<void> DNeo4jConnection::adopt(
 }
 
 // statements
-DResult<DBufferedResultSet> DNeo4jConnection::execute_query(
+DResult<DBufferedResultSet>
+DNeo4jConnection::execute_query(
     const std::string&   _cypher,
     const DParameterMap& _parameters
 )
@@ -1382,56 +1411,58 @@ DResult<DBufferedResultSet> DNeo4jConnection::execute_query(
         });
 }
 
-DResult<re_std::int64_t> DNeo4jConnection::execute_update(
+DResult<re_std::int64_t>
+DNeo4jConnection::execute_update(
     const std::string&   _cypher,
     const DParameterMap& _parameters
 )
 {
     return this->run_guarded(
-        [this, &_cypher, &_parameters]() -> DResult<re_std::int64_t>
-        {
-            DResult<void> clean = refuse_nuls("execute_update",
-                                              _cypher,
-                                              "the statement");
+               [this, &_cypher, &_parameters]() -> DResult<re_std::int64_t>
+               {
+                   DResult<void> clean = refuse_nuls("execute_update",
+                                                     _cypher,
+                                                     "the statement");
 
-            clean = (clean) ? refuse_names("execute_update",
-                                           _parameters)
-                            : std::move(clean);
+                   clean = (clean) ? refuse_names("execute_update",
+                                                  _parameters)
+                                   : std::move(clean);
 
-            // texts the layer reads whole
-            if (!clean)
-            {
-                return internal::fail(std::move(clean.error()));
-            }
+                   // texts the layer reads whole
+                   if (!clean)
+                   {
+                       return internal::fail(std::move(clean.error()));
+                   }
 
-            const std::vector<face::DNeo4jParameter> given =
-                parameters_of(_parameters);
-            re_std::int64_t                          changes = 0;
-            int                                      result  =
-                m_db.exec_params(_cypher,
-                                 given);
+                   const std::vector<face::DNeo4jParameter> given =
+                       parameters_of(_parameters);
+                   re_std::int64_t                          changes = 0;
+                   int                                      result  =
+                       m_db.exec_params(_cypher,
+                                        given);
 
-            result = (result == 0) ? changes_of(m_db.handle(),
-                                                changes)
-                                   : result;
+                   result = (result == 0) ? changes_of(m_db.handle(),
+                                                       changes)
+                                          : result;
 
-            DResult<void> ran = m_check(result,
-                                        DFailureKind::query,
-                                        "execute_update");
+                   DResult<void> ran = m_check(result,
+                                               DFailureKind::query,
+                                               "execute_update");
 
-            // what it changed, once it ran
-            if (!ran)
-            {
-                return internal::fail(std::move(ran.error()));
-            }
+                   // what it changed, once it ran
+                   if (!ran)
+                   {
+                       return internal::fail(std::move(ran.error()));
+                   }
 
-            this->record_changes(changes);
+                   this->record_changes(changes);
 
-            return changes;
-        });
+                   return changes;
+               });
 }
 
-DResult<DNeo4jSummary> DNeo4jConnection::get_summary() const
+DResult<DNeo4jSummary>
+DNeo4jConnection::get_summary() const
 {
     DNeo4jSummary kept;
     DResult<void> asked = this->ask_layer(
@@ -1468,7 +1499,8 @@ DResult<DNeo4jSummary> DNeo4jConnection::get_summary() const
 }
 
 // transactions
-DResult<void> DNeo4jConnection::begin_transaction(
+DResult<void>
+DNeo4jConnection::begin_transaction(
     DNeo4jAccess              _access,
     std::chrono::milliseconds _timeout
 )
@@ -1482,15 +1514,14 @@ DResult<void> DNeo4jConnection::begin_transaction(
         0l
     };
 
-    DResult<void> begun = this->run_layer(
-        "begin_transaction",
-        [&options](
+    DResult<void> begun = this->run_layer("begin_transaction",
+                                          [&options](
             face::DNeo4j& _db
-        )
-        {
-            return _db.begin_with(&options);
-        },
-        DFailureKind::transaction);
+                                          )
+                                          {
+                                              return _db.begin_with(&options);
+                                          },
+                                          DFailureKind::transaction);
 
     // the transaction's state, as the server left it
     if (begun)
@@ -1501,13 +1532,15 @@ DResult<void> DNeo4jConnection::begin_transaction(
     return begun;
 }
 
-bool DNeo4jConnection::in_failed_transaction() const noexcept
+bool
+DNeo4jConnection::in_failed_transaction() const noexcept
 {
     return m_db.in_failed_transaction();
 }
 
 // databases
-DResult<bool> DNeo4jConnection::has_database(
+DResult<bool>
+DNeo4jConnection::has_database(
     const std::string& _name
 ) const
 {
@@ -1522,15 +1555,14 @@ DResult<bool> DNeo4jConnection::has_database(
     }
 
     bool          exists = false;
-    DResult<void> asked = this->ask_layer(
-        "has_database",
-        [&_name, &exists](
+    DResult<void> asked = this->ask_layer("has_database",
+                                          [&_name, &exists](
             const face::DNeo4j& _db
-        )
-        {
-            return _db.has_database_s(_name,
-                                      exists);
-        });
+                                          )
+                                          {
+                                              return _db.has_database_s(_name,
+                                                                        exists);
+                                          });
 
     // the answer, once there is one
     if (!asked)
@@ -1541,17 +1573,18 @@ DResult<bool> DNeo4jConnection::has_database(
     return exists;
 }
 
-DResult<std::vector<std::string>> DNeo4jConnection::list_databases() const
+DResult<std::vector<std::string>>
+DNeo4jConnection::list_databases() const
 {
     std::vector<std::string> names;
-    DResult<void>            asked = this->ask_layer(
-        "list_databases",
-        [&names](
+    DResult<void>            asked =
+        this->ask_layer("list_databases",
+                        [&names](
             const face::DNeo4j& _db
-        )
-        {
-            return _db.list_databases(names);
-        });
+                        )
+                        {
+                            return _db.list_databases(names);
+                        });
 
     // the answer, once there is one
     if (!asked)
@@ -1562,7 +1595,8 @@ DResult<std::vector<std::string>> DNeo4jConnection::list_databases() const
     return names;
 }
 
-DResult<void> DNeo4jConnection::create_database(
+DResult<void>
+DNeo4jConnection::create_database(
     const std::string& _name,
     bool               _if_not_exists
 )
@@ -1578,17 +1612,18 @@ DResult<void> DNeo4jConnection::create_database(
     }
 
     return this->run_layer(
-        "create_database",
-        [&_name, _if_not_exists](
+               "create_database",
+               [&_name, _if_not_exists](
             face::DNeo4j& _db
-        )
-        {
-            return _db.create_database(_name,
-                                       exists_flag(_if_not_exists));
-        });
+               )
+               {
+                   return _db.create_database(_name,
+                                              exists_flag(_if_not_exists));
+               });
 }
 
-DResult<void> DNeo4jConnection::drop_database(
+DResult<void>
+DNeo4jConnection::drop_database(
     const std::string& _name,
     bool               _if_exists
 )
@@ -1604,14 +1639,14 @@ DResult<void> DNeo4jConnection::drop_database(
     }
 
     return this->run_layer(
-        "drop_database",
-        [&_name, _if_exists](
+               "drop_database",
+               [&_name, _if_exists](
             face::DNeo4j& _db
-        )
-        {
-            return _db.drop_database(_name,
-                                     missing_flag(_if_exists));
-        });
+               )
+               {
+                   return _db.drop_database(_name,
+                                            missing_flag(_if_exists));
+               });
 }
 
 /*
@@ -1619,7 +1654,8 @@ DNeo4jConnection::use_database
   The configuration names the database from then on, for a reconnect; the server
 hears of it with the next statement.
 */
-DResult<void> DNeo4jConnection::use_database(
+DResult<void>
+DNeo4jConnection::use_database(
     const std::string& _name
 )
 {
@@ -1633,14 +1669,14 @@ DResult<void> DNeo4jConnection::use_database(
         return clean;
     }
 
-    DResult<void> used = this->run_layer(
-        "use_database",
-        [&_name](
+    DResult<void> used =
+        this->run_layer("use_database",
+                        [&_name](
             face::DNeo4j& _db
-        )
-        {
-            return _db.use(optional_arg(_name));
-        });
+                        )
+                        {
+                            return _db.use(optional_arg(_name));
+                        });
 
     // the configuration's, once the layer took it
     if (used)
@@ -1651,17 +1687,17 @@ DResult<void> DNeo4jConnection::use_database(
     return used;
 }
 
-DResult<std::string> DNeo4jConnection::get_current_database() const
+DResult<std::string>
+DNeo4jConnection::get_current_database() const
 {
     std::string   name;
-    DResult<void> asked = this->ask_layer(
-        "get_current_database",
-        [&name](
+    DResult<void> asked = this->ask_layer("get_current_database",
+                                          [&name](
             const face::DNeo4j& _db
-        )
-        {
-            return _db.current_database(name);
-        });
+                                          )
+                                          {
+                                              return _db.current_database(name);
+                                          });
 
     // the answer, once there is one
     if (!asked)
@@ -1673,7 +1709,8 @@ DResult<std::string> DNeo4jConnection::get_current_database() const
 }
 
 // labels, types and properties
-DResult<bool> DNeo4jConnection::has_label(
+DResult<bool>
+DNeo4jConnection::has_label(
     const std::string& _label
 ) const
 {
@@ -1688,15 +1725,14 @@ DResult<bool> DNeo4jConnection::has_label(
     }
 
     bool          exists = false;
-    DResult<void> asked = this->ask_layer(
-        "has_label",
-        [&_label, &exists](
+    DResult<void> asked = this->ask_layer("has_label",
+                                          [&_label, &exists](
             const face::DNeo4j& _db
-        )
-        {
-            return _db.has_label_s(_label,
-                                   exists);
-        });
+                                          )
+                                          {
+                                              return _db.has_label_s(_label,
+                                                                     exists);
+                                          });
 
     // the answer, once there is one
     if (!asked)
@@ -1707,17 +1743,18 @@ DResult<bool> DNeo4jConnection::has_label(
     return exists;
 }
 
-DResult<std::vector<std::string>> DNeo4jConnection::list_labels() const
+DResult<std::vector<std::string>>
+DNeo4jConnection::list_labels() const
 {
     std::vector<std::string> names;
-    DResult<void>            asked = this->ask_layer(
-        "list_labels",
-        [&names](
+    DResult<void>            asked =
+        this->ask_layer("list_labels",
+                        [&names](
             const face::DNeo4j& _db
-        )
-        {
-            return _db.list_labels(names);
-        });
+                        )
+                        {
+                            return _db.list_labels(names);
+                        });
 
     // the answer, once there is one
     if (!asked)
@@ -1728,7 +1765,8 @@ DResult<std::vector<std::string>> DNeo4jConnection::list_labels() const
     return names;
 }
 
-DResult<re_std::int64_t> DNeo4jConnection::count_nodes(
+DResult<re_std::int64_t>
+DNeo4jConnection::count_nodes(
     const std::string& _label
 ) const
 {
@@ -1743,15 +1781,15 @@ DResult<re_std::int64_t> DNeo4jConnection::count_nodes(
     }
 
     re_std::int64_t count = 0;
-    DResult<void>   asked = this->ask_layer(
-        "count_nodes",
-        [&_label, &count](
+    DResult<void>   asked =
+        this->ask_layer("count_nodes",
+                        [&_label, &count](
             const face::DNeo4j& _db
-        )
-        {
-            return _db.count_nodes(optional_arg(_label),
-                                   count);
-        });
+                        )
+                        {
+                            return _db.count_nodes(optional_arg(_label),
+                                                   count);
+                        });
 
     // the answer, once there is one
     if (!asked)
@@ -1762,7 +1800,8 @@ DResult<re_std::int64_t> DNeo4jConnection::count_nodes(
     return count;
 }
 
-DResult<re_std::int64_t> DNeo4jConnection::delete_nodes(
+DResult<re_std::int64_t>
+DNeo4jConnection::delete_nodes(
     const std::string& _label
 )
 {
@@ -1777,15 +1816,15 @@ DResult<re_std::int64_t> DNeo4jConnection::delete_nodes(
     }
 
     re_std::int64_t deleted = 0;
-    DResult<void>   asked = this->run_layer(
-        "delete_nodes",
-        [&_label, &deleted](
+    DResult<void>   asked =
+        this->run_layer("delete_nodes",
+                        [&_label, &deleted](
             face::DNeo4j& _db
-        )
-        {
-            return _db.delete_nodes(_label,
-                                    deleted);
-        });
+                        )
+                        {
+                            return _db.delete_nodes(_label,
+                                                    deleted);
+                        });
 
     // the answer, once there is one
     if (!asked)
@@ -1796,7 +1835,8 @@ DResult<re_std::int64_t> DNeo4jConnection::delete_nodes(
     return deleted;
 }
 
-DResult<bool> DNeo4jConnection::has_relationship_type(
+DResult<bool>
+DNeo4jConnection::has_relationship_type(
     const std::string& _type
 ) const
 {
@@ -1811,15 +1851,15 @@ DResult<bool> DNeo4jConnection::has_relationship_type(
     }
 
     bool          exists = false;
-    DResult<void> asked = this->ask_layer(
-        "has_relationship_type",
-        [&_type, &exists](
+    DResult<void> asked =
+        this->ask_layer("has_relationship_type",
+                        [&_type, &exists](
             const face::DNeo4j& _db
-        )
-        {
-            return _db.has_relationship_type_s(_type,
-                                               exists);
-        });
+                        )
+                        {
+                            return _db.has_relationship_type_s(_type,
+                                                               exists);
+                        });
 
     // the answer, once there is one
     if (!asked)
@@ -1830,17 +1870,18 @@ DResult<bool> DNeo4jConnection::has_relationship_type(
     return exists;
 }
 
-DResult<std::vector<std::string>> DNeo4jConnection::list_relationship_types() const
+DResult<std::vector<std::string>>
+DNeo4jConnection::list_relationship_types() const
 {
     std::vector<std::string> names;
-    DResult<void>            asked = this->ask_layer(
-        "list_relationship_types",
-        [&names](
+    DResult<void>            asked =
+        this->ask_layer("list_relationship_types",
+                        [&names](
             const face::DNeo4j& _db
-        )
-        {
-            return _db.list_relationship_types(names);
-        });
+                        )
+                        {
+                            return _db.list_relationship_types(names);
+                        });
 
     // the answer, once there is one
     if (!asked)
@@ -1851,7 +1892,8 @@ DResult<std::vector<std::string>> DNeo4jConnection::list_relationship_types() co
     return names;
 }
 
-DResult<re_std::int64_t> DNeo4jConnection::count_relationships(
+DResult<re_std::int64_t>
+DNeo4jConnection::count_relationships(
     const std::string& _type
 ) const
 {
@@ -1866,15 +1908,15 @@ DResult<re_std::int64_t> DNeo4jConnection::count_relationships(
     }
 
     re_std::int64_t count = 0;
-    DResult<void>   asked = this->ask_layer(
-        "count_relationships",
-        [&_type, &count](
+    DResult<void>   asked =
+        this->ask_layer("count_relationships",
+                        [&_type, &count](
             const face::DNeo4j& _db
-        )
-        {
-            return _db.count_relationships(optional_arg(_type),
-                                           count);
-        });
+                        )
+                        {
+                            return _db.count_relationships(optional_arg(_type),
+                                                           count);
+                        });
 
     // the answer, once there is one
     if (!asked)
@@ -1885,7 +1927,8 @@ DResult<re_std::int64_t> DNeo4jConnection::count_relationships(
     return count;
 }
 
-DResult<re_std::int64_t> DNeo4jConnection::delete_relationships(
+DResult<re_std::int64_t>
+DNeo4jConnection::delete_relationships(
     const std::string& _type
 )
 {
@@ -1900,15 +1943,15 @@ DResult<re_std::int64_t> DNeo4jConnection::delete_relationships(
     }
 
     re_std::int64_t deleted = 0;
-    DResult<void>   asked = this->run_layer(
-        "delete_relationships",
-        [&_type, &deleted](
+    DResult<void>   asked =
+        this->run_layer("delete_relationships",
+                        [&_type, &deleted](
             face::DNeo4j& _db
-        )
-        {
-            return _db.delete_relationships(_type,
-                                            deleted);
-        });
+                        )
+                        {
+                            return _db.delete_relationships(_type,
+                                                            deleted);
+                        });
 
     // the answer, once there is one
     if (!asked)
@@ -1919,7 +1962,8 @@ DResult<re_std::int64_t> DNeo4jConnection::delete_relationships(
     return deleted;
 }
 
-DResult<bool> DNeo4jConnection::has_property(
+DResult<bool>
+DNeo4jConnection::has_property(
     const std::string& _label,
     const std::string& _property,
     DNeo4jEntity       _of
@@ -1938,17 +1982,17 @@ DResult<bool> DNeo4jConnection::has_property(
     }
 
     bool          exists = false;
-    DResult<void> asked = this->ask_layer(
-        "has_property",
-        [&_label, &_property, _of, &exists](
+    DResult<void> asked =
+        this->ask_layer("has_property",
+                        [&_label, &_property, _of, &exists](
             const face::DNeo4j& _db
-        )
-        {
-            return _db.has_property_s(_label,
-                                      _property,
-                                      entity_flag(_of),
-                                      exists);
-        });
+                        )
+                        {
+                            return _db.has_property_s(_label,
+                                                      _property,
+                                                      entity_flag(_of),
+                                                      exists);
+                        });
 
     // the answer, once there is one
     if (!asked)
@@ -1959,7 +2003,8 @@ DResult<bool> DNeo4jConnection::has_property(
     return exists;
 }
 
-DResult<std::vector<std::string>> DNeo4jConnection::list_properties(
+DResult<std::vector<std::string>>
+DNeo4jConnection::list_properties(
     const std::string& _label,
     DNeo4jEntity       _of
 ) const
@@ -1975,16 +2020,16 @@ DResult<std::vector<std::string>> DNeo4jConnection::list_properties(
     }
 
     std::vector<std::string> names;
-    DResult<void>            asked = this->ask_layer(
-        "list_properties",
-        [&_label, _of, &names](
+    DResult<void>            asked =
+        this->ask_layer("list_properties",
+                        [&_label, _of, &names](
             const face::DNeo4j& _db
-        )
-        {
-            return _db.list_properties(optional_arg(_label),
-                                       entity_flag(_of),
-                                       names);
-        });
+                        )
+                        {
+                            return _db.list_properties(optional_arg(_label),
+                                                       entity_flag(_of),
+                                                       names);
+                        });
 
     // the answer, once there is one
     if (!asked)
@@ -1996,7 +2041,8 @@ DResult<std::vector<std::string>> DNeo4jConnection::list_properties(
 }
 
 // constraints and indexes
-DResult<bool> DNeo4jConnection::has_constraint(
+DResult<bool>
+DNeo4jConnection::has_constraint(
     const std::string& _name
 ) const
 {
@@ -2011,15 +2057,15 @@ DResult<bool> DNeo4jConnection::has_constraint(
     }
 
     bool          exists = false;
-    DResult<void> asked = this->ask_layer(
-        "has_constraint",
-        [&_name, &exists](
+    DResult<void> asked =
+        this->ask_layer("has_constraint",
+                        [&_name, &exists](
             const face::DNeo4j& _db
-        )
-        {
-            return _db.has_constraint_s(_name,
-                                        exists);
-        });
+                        )
+                        {
+                            return _db.has_constraint_s(_name,
+                                                        exists);
+                        });
 
     // the answer, once there is one
     if (!asked)
@@ -2030,7 +2076,8 @@ DResult<bool> DNeo4jConnection::has_constraint(
     return exists;
 }
 
-DResult<void> DNeo4jConnection::create_constraint(
+DResult<void>
+DNeo4jConnection::create_constraint(
     const std::string& _name,
     const std::string& _label,
     const std::string& _requirement,
@@ -2055,20 +2102,20 @@ DResult<void> DNeo4jConnection::create_constraint(
     const unsigned flags = exists_flag(_if_not_exists) |
                            entity_flag(_of);
 
-    return this->run_layer(
-        "create_constraint",
-        [&_name, &_label, &_requirement, flags](
+    return this->run_layer("create_constraint",
+                           [&_name, &_label, &_requirement, flags](
             face::DNeo4j& _db
-        )
-        {
-            return _db.create_constraint(optional_arg(_name),
-                                         _label,
-                                         _requirement,
-                                         flags);
-        });
+                           )
+                           {
+                               return _db.create_constraint(optional_arg(_name),
+                                                            _label,
+                                                            _requirement,
+                                                            flags);
+                           });
 }
 
-DResult<void> DNeo4jConnection::drop_constraint(
+DResult<void>
+DNeo4jConnection::drop_constraint(
     const std::string& _name,
     bool               _if_exists
 )
@@ -2084,17 +2131,18 @@ DResult<void> DNeo4jConnection::drop_constraint(
     }
 
     return this->run_layer(
-        "drop_constraint",
-        [&_name, _if_exists](
+               "drop_constraint",
+               [&_name, _if_exists](
             face::DNeo4j& _db
-        )
-        {
-            return _db.drop_constraint(_name,
-                                       missing_flag(_if_exists));
-        });
+               )
+               {
+                   return _db.drop_constraint(_name,
+                                              missing_flag(_if_exists));
+               });
 }
 
-DResult<std::vector<std::string>> DNeo4jConnection::list_constraints(
+DResult<std::vector<std::string>>
+DNeo4jConnection::list_constraints(
     const std::string& _label,
     DNeo4jEntity       _of
 ) const
@@ -2110,16 +2158,16 @@ DResult<std::vector<std::string>> DNeo4jConnection::list_constraints(
     }
 
     std::vector<std::string> names;
-    DResult<void>            asked = this->ask_layer(
-        "list_constraints",
-        [&_label, _of, &names](
+    DResult<void>            asked =
+        this->ask_layer("list_constraints",
+                        [&_label, _of, &names](
             const face::DNeo4j& _db
-        )
-        {
-            return _db.list_constraints(optional_arg(_label),
-                                        entity_flag(_of),
-                                        names);
-        });
+                        )
+                        {
+                            return _db.list_constraints(optional_arg(_label),
+                                                        entity_flag(_of),
+                                                        names);
+                        });
 
     // the answer, once there is one
     if (!asked)
@@ -2130,7 +2178,8 @@ DResult<std::vector<std::string>> DNeo4jConnection::list_constraints(
     return names;
 }
 
-DResult<DBufferedResultSet> DNeo4jConnection::describe_constraints(
+DResult<DBufferedResultSet>
+DNeo4jConnection::describe_constraints(
     const std::string& _label,
     DNeo4jEntity       _of
 ) const
@@ -2166,7 +2215,8 @@ DResult<DBufferedResultSet> DNeo4jConnection::describe_constraints(
     return DBufferedResultSet(std::move(rows));
 }
 
-DResult<bool> DNeo4jConnection::has_index(
+DResult<bool>
+DNeo4jConnection::has_index(
     const std::string& _name
 ) const
 {
@@ -2181,15 +2231,14 @@ DResult<bool> DNeo4jConnection::has_index(
     }
 
     bool          exists = false;
-    DResult<void> asked = this->ask_layer(
-        "has_index",
-        [&_name, &exists](
+    DResult<void> asked = this->ask_layer("has_index",
+                                          [&_name, &exists](
             const face::DNeo4j& _db
-        )
-        {
-            return _db.has_index_s(_name,
-                                   exists);
-        });
+                                          )
+                                          {
+                                              return _db.has_index_s(_name,
+                                                                     exists);
+                                          });
 
     // the answer, once there is one
     if (!asked)
@@ -2200,7 +2249,8 @@ DResult<bool> DNeo4jConnection::has_index(
     return exists;
 }
 
-DResult<void> DNeo4jConnection::create_index(
+DResult<void>
+DNeo4jConnection::create_index(
     const std::string& _name,
     const std::string& _label,
     const std::string& _properties,
@@ -2230,21 +2280,21 @@ DResult<void> DNeo4jConnection::create_index(
                            entity_flag(_of)            |
                            kind_flag(_kind);
 
-    return this->run_layer(
-        "create_index",
-        [&_name, &_label, &_properties, &_options, flags](
+    return this->run_layer("create_index",
+                           [&_name, &_label, &_properties, &_options, flags](
             face::DNeo4j& _db
-        )
-        {
-            return _db.create_index(optional_arg(_name),
-                                    _label,
-                                    _properties,
-                                    optional_arg(_options),
-                                    flags);
-        });
+                           )
+                           {
+                               return _db.create_index(optional_arg(_name),
+                                                       _label,
+                                                       _properties,
+                                                       optional_arg(_options),
+                                                       flags);
+                           });
 }
 
-DResult<void> DNeo4jConnection::drop_index(
+DResult<void>
+DNeo4jConnection::drop_index(
     const std::string& _name,
     bool               _if_exists
 )
@@ -2259,18 +2309,18 @@ DResult<void> DNeo4jConnection::drop_index(
         return clean;
     }
 
-    return this->run_layer(
-        "drop_index",
-        [&_name, _if_exists](
+    return this->run_layer("drop_index",
+                           [&_name, _if_exists](
             face::DNeo4j& _db
-        )
-        {
-            return _db.drop_index(_name,
-                                  missing_flag(_if_exists));
-        });
+                           )
+                           {
+                               return _db.drop_index(_name,
+                                                     missing_flag(_if_exists));
+                           });
 }
 
-DResult<void> DNeo4jConnection::await_indexes(
+DResult<void>
+DNeo4jConnection::await_indexes(
     const std::string&   _name,
     std::chrono::seconds _limit
 )
@@ -2297,18 +2347,18 @@ DResult<void> DNeo4jConnection::await_indexes(
 
     const unsigned seconds = static_cast<unsigned>(_limit.count());
 
-    return this->run_layer(
-        "await_indexes",
-        [&_name, seconds](
+    return this->run_layer("await_indexes",
+                           [&_name, seconds](
             face::DNeo4j& _db
-        )
-        {
-            return _db.await_indexes(optional_arg(_name),
-                                     seconds);
-        });
+                           )
+                           {
+                               return _db.await_indexes(optional_arg(_name),
+                                                        seconds);
+                           });
 }
 
-DResult<std::vector<std::string>> DNeo4jConnection::list_indexes(
+DResult<std::vector<std::string>>
+DNeo4jConnection::list_indexes(
     const std::string& _label,
     DNeo4jEntity       _of
 ) const
@@ -2324,16 +2374,16 @@ DResult<std::vector<std::string>> DNeo4jConnection::list_indexes(
     }
 
     std::vector<std::string> names;
-    DResult<void>            asked = this->ask_layer(
-        "list_indexes",
-        [&_label, _of, &names](
+    DResult<void>            asked =
+        this->ask_layer("list_indexes",
+                        [&_label, _of, &names](
             const face::DNeo4j& _db
-        )
-        {
-            return _db.list_indexes(optional_arg(_label),
-                                    entity_flag(_of),
-                                    names);
-        });
+                        )
+                        {
+                            return _db.list_indexes(optional_arg(_label),
+                                                    entity_flag(_of),
+                                                    names);
+                        });
 
     // the answer, once there is one
     if (!asked)
@@ -2344,7 +2394,8 @@ DResult<std::vector<std::string>> DNeo4jConnection::list_indexes(
     return names;
 }
 
-DResult<DBufferedResultSet> DNeo4jConnection::describe_indexes(
+DResult<DBufferedResultSet>
+DNeo4jConnection::describe_indexes(
     const std::string& _label,
     DNeo4jEntity       _of
 ) const
@@ -2360,16 +2411,16 @@ DResult<DBufferedResultSet> DNeo4jConnection::describe_indexes(
     }
 
     face::DRows   rows;
-    DResult<void> asked = this->ask_layer(
-        "describe_indexes",
-        [&_label, _of, &rows](
+    DResult<void> asked =
+        this->ask_layer("describe_indexes",
+                        [&_label, _of, &rows](
             const face::DNeo4j& _db
-        )
-        {
-            return _db.describe_indexes(optional_arg(_label),
-                                        entity_flag(_of),
-                                        rows);
-        });
+                        )
+                        {
+                            return _db.describe_indexes(optional_arg(_label),
+                                                        entity_flag(_of),
+                                                        rows);
+                        });
 
     // the answer, once there is one
     if (!asked)
@@ -2381,7 +2432,8 @@ DResult<DBufferedResultSet> DNeo4jConnection::describe_indexes(
 }
 
 // settings and upkeep
-DResult<void> DNeo4jConnection::set_access(
+DResult<void>
+DNeo4jConnection::set_access(
     DNeo4jAccess _access
 )
 {
@@ -2395,7 +2447,8 @@ DResult<void> DNeo4jConnection::set_access(
         });
 }
 
-DNeo4jAccess DNeo4jConnection::get_access() const noexcept
+DNeo4jAccess
+DNeo4jConnection::get_access() const noexcept
 {
     return static_cast<DNeo4jAccess>(m_db.get_access());
 }
@@ -2404,47 +2457,50 @@ DNeo4jAccess DNeo4jConnection::get_access() const noexcept
 DNeo4jConnection::set_transaction_timeout
   The layer refuses a limit below 0, as it does one past a long's.
 */
-DResult<void> DNeo4jConnection::set_transaction_timeout(
+DResult<void>
+DNeo4jConnection::set_transaction_timeout(
     std::chrono::milliseconds _timeout
 )
 {
     const long limit = limit_of(_timeout);
 
-    return this->run_layer(
-        "set_transaction_timeout",
-        [limit](
+    return this->run_layer("set_transaction_timeout",
+                           [limit](
             face::DNeo4j& _db
-        )
-        {
-            return _db.set_transaction_timeout(limit);
-        });
+                           )
+                           {
+                               return _db.set_transaction_timeout(limit);
+                           });
 }
 
-std::chrono::milliseconds DNeo4jConnection::get_transaction_timeout() const noexcept
+std::chrono::milliseconds
+DNeo4jConnection::get_transaction_timeout() const noexcept
 {
     return std::chrono::milliseconds(m_db.get_transaction_timeout());
 }
 
-DResult<void> DNeo4jConnection::set_fetch_size(
+DResult<void>
+DNeo4jConnection::set_fetch_size(
     re_std::int64_t _records
 )
 {
-    return this->run_layer(
-        "set_fetch_size",
-        [_records](
+    return this->run_layer("set_fetch_size",
+                           [_records](
             face::DNeo4j& _db
-        )
-        {
-            return _db.set_fetch_size(_records);
-        });
+                           )
+                           {
+                               return _db.set_fetch_size(_records);
+                           });
 }
 
-re_std::int64_t DNeo4jConnection::get_fetch_size() const noexcept
+re_std::int64_t
+DNeo4jConnection::get_fetch_size() const noexcept
 {
     return m_db.get_fetch_size();
 }
 
-DResult<std::string> DNeo4jConnection::get_server_setting(
+DResult<std::string>
+DNeo4jConnection::get_server_setting(
     const std::string& _name
 ) const
 {
@@ -2459,15 +2515,15 @@ DResult<std::string> DNeo4jConnection::get_server_setting(
     }
 
     std::string   value;
-    DResult<void> asked = this->ask_layer(
-        "get_server_setting",
-        [&_name, &value](
+    DResult<void> asked =
+        this->ask_layer("get_server_setting",
+                        [&_name, &value](
             const face::DNeo4j& _db
-        )
-        {
-            return _db.get_server_setting(_name,
-                                          value);
-        });
+                        )
+                        {
+                            return _db.get_server_setting(_name,
+                                                          value);
+                        });
 
     // the answer, once there is one
     if (!asked)
@@ -2478,7 +2534,8 @@ DResult<std::string> DNeo4jConnection::get_server_setting(
     return value;
 }
 
-DResult<void> DNeo4jConnection::set_server_setting(
+DResult<void>
+DNeo4jConnection::set_server_setting(
     const std::string& _name,
     const std::string& _value
 )
@@ -2496,17 +2553,18 @@ DResult<void> DNeo4jConnection::set_server_setting(
     }
 
     return this->run_layer(
-        "set_server_setting",
-        [&_name, &_value](
+               "set_server_setting",
+               [&_name, &_value](
             face::DNeo4j& _db
-        )
-        {
-            return _db.set_server_setting(_name,
-                                          optional_arg(_value));
-        });
+               )
+               {
+                   return _db.set_server_setting(_name,
+                                                 optional_arg(_value));
+               });
 }
 
-DResult<void> DNeo4jConnection::analyze(
+DResult<void>
+DNeo4jConnection::analyze(
     const std::string& _index
 )
 {
@@ -2520,47 +2578,48 @@ DResult<void> DNeo4jConnection::analyze(
         return clean;
     }
 
-    return this->run_layer(
-        "analyze",
-        [&_index](
+    return this->run_layer("analyze",
+                           [&_index](
             face::DNeo4j& _db
-        )
-        {
-            return _db.analyze(optional_arg(_index));
-        });
+                           )
+                           {
+                               return _db.analyze(optional_arg(_index));
+                           });
 }
 
-DResult<void> DNeo4jConnection::clear_query_caches()
+DResult<void>
+DNeo4jConnection::clear_query_caches()
 {
-    return this->run_layer(
-        "clear_query_caches",
-        [](
+    return this->run_layer("clear_query_caches",
+                           [](
             face::DNeo4j& _db
-        )
-        {
-            return _db.clear_query_caches();
-        });
+                           )
+                           {
+                               return _db.clear_query_caches();
+                           });
 }
 
-DResult<void> DNeo4jConnection::checkpoint()
+DResult<void>
+DNeo4jConnection::checkpoint()
 {
-    return this->run_layer(
-        "checkpoint",
-        [](
+    return this->run_layer("checkpoint",
+                           [](
             face::DNeo4j& _db
-        )
-        {
-            return _db.checkpoint();
-        });
+                           )
+                           {
+                               return _db.checkpoint();
+                           });
 }
 
 // bookmarks
-std::string DNeo4jConnection::get_bookmark() const
+std::string
+DNeo4jConnection::get_bookmark() const
 {
     return m_db.bookmark();
 }
 
-DResult<void> DNeo4jConnection::set_bookmarks(
+DResult<void>
+DNeo4jConnection::set_bookmarks(
     const std::vector<std::string>& _bookmarks
 )
 {
@@ -2583,24 +2642,25 @@ DResult<void> DNeo4jConnection::set_bookmarks(
         given.push_back(bookmark.c_str());
     }
 
-    return this->run_layer(
-        "set_bookmarks",
-        [&given](
+    return this->run_layer("set_bookmarks",
+                           [&given](
             face::DNeo4j& _db
-        )
-        {
-            return _db.set_bookmarks(given.data(),
-                                     given.size());
-        });
+                           )
+                           {
+                               return _db.set_bookmarks(given.data(),
+                                                        given.size());
+                           });
 }
 
 // the server
-unsigned long DNeo4jConnection::server_version_number() const noexcept
+unsigned long
+DNeo4jConnection::server_version_number() const noexcept
 {
     return m_db.server_version_number();
 }
 
-bool DNeo4jConnection::server_at_least(
+bool
+DNeo4jConnection::server_at_least(
     unsigned _major,
     unsigned _minor,
     unsigned _patch
@@ -2611,22 +2671,26 @@ bool DNeo4jConnection::server_at_least(
                                 _patch);
 }
 
-std::string DNeo4jConnection::get_server_agent() const
+std::string
+DNeo4jConnection::get_server_agent() const
 {
     return m_db.server_agent();
 }
 
-unsigned DNeo4jConnection::get_bolt_version() const noexcept
+unsigned
+DNeo4jConnection::get_bolt_version() const noexcept
 {
     return m_db.bolt_version();
 }
 
-std::string DNeo4jConnection::get_connection_id() const
+std::string
+DNeo4jConnection::get_connection_id() const
 {
     return m_db.connection_id();
 }
 
-bool DNeo4jConnection::supports(
+bool
+DNeo4jConnection::supports(
     enum dj_neo4j_feature _feature
 ) const noexcept
 {
@@ -2634,12 +2698,14 @@ bool DNeo4jConnection::supports(
 }
 
 // the latest failure
-std::string DNeo4jConnection::get_error_name() const
+std::string
+DNeo4jConnection::get_error_name() const
 {
     return m_db.error_name();
 }
 
-std::string DNeo4jConnection::get_error_gql_status() const
+std::string
+DNeo4jConnection::get_error_gql_status() const
 {
     return m_db.error_gql_status();
 }
@@ -2650,7 +2716,8 @@ DNeo4jConnection::get_neo4j_config
   The base is the connection's own, which connect(config) and use_database
 change.
 */
-DNeo4jConnectConfig DNeo4jConnection::get_neo4j_config() const
+DNeo4jConnectConfig
+DNeo4jConnection::get_neo4j_config() const
 {
     DNeo4jConnectConfig config = m_neo4j_config;
 
@@ -2659,7 +2726,8 @@ DNeo4jConnectConfig DNeo4jConnection::get_neo4j_config() const
     return config;
 }
 
-void DNeo4jConnection::set_neo4j_config(
+void
+DNeo4jConnection::set_neo4j_config(
     const DNeo4jConnectConfig& _config
 )
 {
@@ -2669,12 +2737,14 @@ void DNeo4jConnection::set_neo4j_config(
     return;
 }
 
-face::DNeo4j& DNeo4jConnection::get_face() noexcept
+face::DNeo4j&
+DNeo4jConnection::get_face() noexcept
 {
     return m_db;
 }
 
-const face::DNeo4j& DNeo4jConnection::get_face() const noexcept
+const face::DNeo4j&
+DNeo4jConnection::get_face() const noexcept
 {
     return m_db;
 }
@@ -2686,7 +2756,8 @@ DNeo4jConnection::connect_impl
 is open. An address may name a database, which is the configuration's from then
 on.
 */
-DResult<void> DNeo4jConnection::connect_impl()
+DResult<void>
+DNeo4jConnection::connect_impl()
 {
     const DConnectionConfig& base  = this->m_config;
     face::DNeo4j             opened;
@@ -2765,14 +2836,16 @@ DResult<void> DNeo4jConnection::connect_impl()
     return DResult<void>();
 }
 
-void DNeo4jConnection::disconnect_impl() noexcept
+void
+DNeo4jConnection::disconnect_impl() noexcept
 {
     (void)m_db.close();
 
     return;
 }
 
-bool DNeo4jConnection::is_connected_impl() const noexcept
+bool
+DNeo4jConnection::is_connected_impl() const noexcept
 {
     return m_db.is_open();
 }
@@ -2781,12 +2854,14 @@ bool DNeo4jConnection::is_connected_impl() const noexcept
 DNeo4jConnection::ping_impl
   A ping changes nothing a caller can see, and the face's is not const.
 */
-bool DNeo4jConnection::ping_impl() const noexcept
+bool
+DNeo4jConnection::ping_impl() const noexcept
 {
     return (const_cast<face::DNeo4j&>(m_db).ping() == 0);
 }
 
-DResult<face::DRows> DNeo4jConnection::execute_query_impl(
+DResult<face::DRows>
+DNeo4jConnection::execute_query_impl(
     const std::string& _cypher
 )
 {
@@ -2805,7 +2880,8 @@ DResult<face::DRows> DNeo4jConnection::execute_query_impl(
     return rows;
 }
 
-DResult<re_std::int64_t> DNeo4jConnection::execute_update_impl(
+DResult<re_std::int64_t>
+DNeo4jConnection::execute_update_impl(
     const std::string& _cypher
 )
 {
@@ -2829,7 +2905,8 @@ DResult<re_std::int64_t> DNeo4jConnection::execute_update_impl(
     return changes;
 }
 
-DResult<DNeo4jStatement> DNeo4jConnection::prepare_impl(
+DResult<DNeo4jStatement>
+DNeo4jConnection::prepare_impl(
     const std::string& _cypher
 )
 {
@@ -2837,7 +2914,8 @@ DResult<DNeo4jStatement> DNeo4jConnection::prepare_impl(
                            _cypher);
 }
 
-std::string DNeo4jConnection::get_server_version_impl() const
+std::string
+DNeo4jConnection::get_server_version_impl() const
 {
     return m_db.server_version();
 }
@@ -2847,7 +2925,8 @@ DNeo4jConnection::get_last_insert_id_impl
   A statement makes any number of nodes, each named by a text, so none is the
 last: RETURN elementId(n) gives them.
 */
-DResult<re_std::int64_t> DNeo4jConnection::get_last_insert_id_impl() const
+DResult<re_std::int64_t>
+DNeo4jConnection::get_last_insert_id_impl() const
 {
     return internal::fail(DFailureKind::query,
                           D_DB_UNSUPPORTED,
@@ -2855,39 +2934,45 @@ DResult<re_std::int64_t> DNeo4jConnection::get_last_insert_id_impl() const
                           "statement returns it, RETURN elementId(n)");
 }
 
-DResult<void> DNeo4jConnection::begin_transaction_impl()
+DResult<void>
+DNeo4jConnection::begin_transaction_impl()
 {
     return m_check(m_db.begin(),
                    DFailureKind::transaction,
                    "begin_transaction");
 }
 
-DResult<void> DNeo4jConnection::commit_impl()
+DResult<void>
+DNeo4jConnection::commit_impl()
 {
     return m_check(m_db.commit(),
                    DFailureKind::transaction,
                    "commit");
 }
 
-DResult<void> DNeo4jConnection::rollback_impl()
+DResult<void>
+DNeo4jConnection::rollback_impl()
 {
     return m_check(m_db.rollback(),
                    DFailureKind::transaction,
                    "rollback");
 }
 
-bool DNeo4jConnection::in_transaction_impl() const noexcept
+bool
+DNeo4jConnection::in_transaction_impl() const noexcept
 {
     return m_db.in_transaction();
 }
 
-struct ::dj_neo4j* DNeo4jConnection::native_handle_impl() const noexcept
+struct ::dj_neo4j*
+DNeo4jConnection::native_handle_impl() const noexcept
 {
     return m_db.handle();
 }
 
 // private
-DResult<void> DNeo4jConnection::m_check(
+DResult<void>
+DNeo4jConnection::m_check(
     int          _result,
     DFailureKind _kind,
     const char*  _operation

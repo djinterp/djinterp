@@ -27,7 +27,7 @@
 * path:      /src/djinterp/modules/db/c/mongodb/mongodb_internal.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // D_INTERNAL_MONGODB_SOURCE
 //   macro: this file is one of the MongoDB layer's own sources, for which
@@ -187,13 +187,14 @@ and a write concern's in MONGOC_ERROR_WRITE_CONCERN, the code the server's;
 those come back as they are. Every other domain is under 256 - libmongoc's
 end in the twenties, libbson's at four - so its low byte loses nothing.
 */
-int d_internal_mongodb_pack(
+int
+d_internal_mongodb_pack(
     const bson_error_t* _error,
     bool                _from_bson
 )
 {
     // a failure that describes nothing of itself
-    if ( (!_error)            ||
+    if ( (!_error) ||
          ( (_error->domain == 0u) &&
            (_error->code == 0u) ) )
     {
@@ -231,7 +232,8 @@ int d_internal_mongodb_pack(
  * @param[in]  _length  how many bytes of it there are.
  */
 static
-void d_internal_mongodb_copy_text(
+void
+d_internal_mongodb_copy_text(
     char*       _out,
     size_t      _size,
     const char* _text,
@@ -255,7 +257,9 @@ void d_internal_mongodb_copy_text(
     // the text, when there is any
     if (length > 0u)
     {
-        memcpy(_out, _text, length);
+        memcpy(_out,
+               _text,
+               length);
     }
 
     _out[length] = '\0';
@@ -272,7 +276,8 @@ void d_internal_mongodb_copy_text(
  * @return the name, valid while the reply is, or `NULL` for none.
  */
 static
-const char* d_internal_mongodb_reply_name(
+const char*
+d_internal_mongodb_reply_name(
     const bson_t* _reply
 )
 {
@@ -297,11 +302,15 @@ const char* d_internal_mongodb_reply_name(
         bson_iter_t top;
         bson_iter_t found;
 
-        if ( (bson_iter_init(&top, _reply))                           &&
-             (bson_iter_find_descendant(&top, PATHS[index], &found))  &&
+        if ( (bson_iter_init(&top,
+                             _reply))             &&
+             (bson_iter_find_descendant(&top,
+                                        PATHS[index],
+                                        &found))  &&
              (BSON_ITER_HOLDS_UTF8(&found)) )
         {
-            return bson_iter_utf8(&found, NULL);
+            return bson_iter_utf8(&found,
+                                  NULL);
         }
     }
 
@@ -315,7 +324,8 @@ const char* d_internal_mongodb_reply_name(
  * @return the name, or "" for a code of no name the layer knows.
  */
 static
-const char* d_internal_mongodb_code_name(
+const char*
+d_internal_mongodb_code_name(
     int _code
 )
 {
@@ -353,7 +363,8 @@ const char* d_internal_mongodb_code_name(
  * layer answers itself is named as the server would name it.
  */
 static
-int d_internal_mongodb_record(
+int
+d_internal_mongodb_record(
     struct dj_mongodb* _db,
     int                _result,
     const char*        _message,
@@ -426,7 +437,8 @@ int d_internal_mongodb_record(
  * @return the message's length in bytes.
  */
 static
-size_t d_internal_mongodb_error_length(
+size_t
+d_internal_mongodb_error_length(
     const bson_error_t* _error
 )
 {
@@ -453,7 +465,8 @@ size_t d_internal_mongodb_error_length(
  * is one the server's transaction did not survive.
  */
 static
-int d_internal_mongodb_fail_with(
+int
+d_internal_mongodb_fail_with(
     struct dj_mongodb*  _db,
     const bson_error_t* _error,
     const bson_t*       _reply,
@@ -463,17 +476,18 @@ int d_internal_mongodb_fail_with(
     static const char UNDESCRIBED[] =
         "the driver reported a failure, and described none";
 
-    const int result = d_internal_mongodb_pack(_error, false);
+    const int result = d_internal_mongodb_pack(_error,
+                                               false);
 
-    const bool aborts = ( (_session) &&
-                          ( (_error->domain ==
-                             (uint32_t)MONGOC_ERROR_SERVER)         ||
-                            (_error->domain ==
-                             (uint32_t)MONGOC_ERROR_WRITE_CONCERN)  ||
-                            ( (_reply) &&
-                              (mongoc_error_has_label(
-                                  _reply,
-                                  "TransientTransactionError")) ) ) );
+    const bool aborts =
+        ( (_session) &&
+          ( (_error->domain ==
+             (uint32_t)MONGOC_ERROR_SERVER)         ||
+            (_error->domain ==
+             (uint32_t)MONGOC_ERROR_WRITE_CONCERN)  ||
+            ( (_reply) &&
+              (mongoc_error_has_label(_reply,
+                                      "TransientTransactionError")) ) ) );
 
     const size_t length = d_internal_mongodb_error_length(_error);
 
@@ -500,13 +514,17 @@ int d_internal_mongodb_fail_with(
 d_internal_mongodb_fail
   An operation that carried the session, if one is open.
 */
-int d_internal_mongodb_fail(
+int
+d_internal_mongodb_fail(
     struct dj_mongodb*  _db,
     const bson_error_t* _error,
     const bson_t*       _reply
 )
 {
-    return d_internal_mongodb_fail_with(_db, _error, _reply, true);
+    return d_internal_mongodb_fail_with(_db,
+                                        _error,
+                                        _reply,
+                                        true);
 }
 
 /*
@@ -514,13 +532,17 @@ d_internal_mongodb_fail_outside
   An operation that ran outside the transaction: the catalog, GridFS. Its
 failure leaves the transaction as it was.
 */
-int d_internal_mongodb_fail_outside(
+int
+d_internal_mongodb_fail_outside(
     struct dj_mongodb*  _db,
     const bson_error_t* _error,
     const bson_t*       _reply
 )
 {
-    return d_internal_mongodb_fail_with(_db, _error, _reply, false);
+    return d_internal_mongodb_fail_with(_db,
+                                        _error,
+                                        _reply,
+                                        false);
 }
 
 /*
@@ -528,13 +550,15 @@ d_internal_mongodb_fail_bson
   libbson's failures never reach the server; its domains are packed apart
 from libmongoc's.
 */
-int d_internal_mongodb_fail_bson(
+int
+d_internal_mongodb_fail_bson(
     struct dj_mongodb*  _db,
     const bson_error_t* _error
 )
 {
     return d_internal_mongodb_record(_db,
-                                     d_internal_mongodb_pack(_error, true),
+                                     d_internal_mongodb_pack(_error,
+                                                             true),
                                      _error->message,
                                      d_internal_mongodb_error_length(_error),
                                      NULL,
@@ -546,7 +570,8 @@ d_internal_mongodb_answer
   The message is formatted into the handle's own buffer, the cut, where one
 is needed, moved back to a character's start.
 */
-int d_internal_mongodb_answer(
+int
+d_internal_mongodb_answer(
     struct dj_mongodb* _db,
     int                _result,
     const char*        _format,
@@ -562,8 +587,12 @@ int d_internal_mongodb_answer(
     char    text[D_INTERNAL_MONGODB_MESSAGE_SIZE];  // filled before it is read
     va_list args;
 
-    va_start(args, _format);
-    const int written = vsnprintf(text, sizeof(text), _format, args);
+    va_start(args,
+             _format);
+    const int written = vsnprintf(text,
+                                  sizeof(text),
+                                  _format,
+                                  args);
     va_end(args);
 
     const size_t length = (written < 0)
@@ -590,7 +619,8 @@ int d_internal_mongodb_answer(
  * @return 0 where the reply reports none; else the failure's code.
  */
 static
-int d_internal_mongodb_reply_failure_with(
+int
+d_internal_mongodb_reply_failure_with(
     struct dj_mongodb* _db,
     const bson_t*      _reply,
     bool               _session
@@ -601,13 +631,17 @@ int d_internal_mongodb_reply_failure_with(
     bson_iter_t message;
 
     // the first write error, or else the write concern's
-    const bool written =
-        ( (bson_iter_init(&top, _reply)) &&
-          (bson_iter_find_descendant(&top, "writeErrors.0.code", &code)) );
-    const bool concern =
-        ( (!written)                      &&
-          (bson_iter_init(&top, _reply))  &&
-          (bson_iter_find_descendant(&top, "writeConcernError.code", &code)) );
+    const bool written = ( (bson_iter_init(&top,
+                                           _reply)) &&
+                           (bson_iter_find_descendant(&top,
+                                                      "writeErrors.0.code",
+                                                      &code)) );
+    const bool concern = ( (!written)                &&
+                           (bson_iter_init(&top,
+                                           _reply))  &&
+                           (bson_iter_find_descendant(&top,
+                                                      "writeConcernError.code",
+                                                      &code)) );
 
     // nothing failed
     if ( (!written) &&
@@ -625,7 +659,8 @@ int d_internal_mongodb_reply_failure_with(
                            : D_MONGODB_LAYER_UNDESCRIBED;
 
     const bool has_message =
-        ( (bson_iter_init(&top, _reply))         &&
+        ( (bson_iter_init(&top,
+                          _reply))               &&
           (bson_iter_find_descendant(&top,
                                      (written) ? "writeErrors.0.errmsg"
                                                : "writeConcernError.errmsg",
@@ -634,7 +669,8 @@ int d_internal_mongodb_reply_failure_with(
 
     uint32_t          length = 0u;
     const char* const text   = (has_message)
-                                   ? bson_iter_utf8(&message, &length)
+                                   ? bson_iter_utf8(&message,
+                                                    &length)
                                    : NULL;
 
     return d_internal_mongodb_record(_db,
@@ -650,12 +686,15 @@ d_internal_mongodb_reply_failure
   A write error, or a write concern's, is the server's: one inside a
 transaction ends it.
 */
-int d_internal_mongodb_reply_failure(
+int
+d_internal_mongodb_reply_failure(
     struct dj_mongodb* _db,
     const bson_t*      _reply
 )
 {
-    return d_internal_mongodb_reply_failure_with(_db, _reply, true);
+    return d_internal_mongodb_reply_failure_with(_db,
+                                                 _reply,
+                                                 true);
 }
 
 
@@ -673,7 +712,8 @@ int d_internal_mongodb_reply_failure(
  *         or a line feed.
  */
 static
-const char* d_internal_mongodb_skip_space(
+const char*
+d_internal_mongodb_skip_space(
     const char* _text
 )
 {
@@ -703,7 +743,8 @@ const char* d_internal_mongodb_skip_space(
  * on reading what this finds.
  */
 static
-const char* d_internal_mongodb_container_end(
+const char*
+d_internal_mongodb_container_end(
     const char* _text
 )
 {
@@ -762,7 +803,8 @@ const char* d_internal_mongodb_container_end(
  * @return the character after the scalar.
  */
 static
-const char* d_internal_mongodb_scalar_end(
+const char*
+d_internal_mongodb_scalar_end(
     const char* _text
 )
 {
@@ -782,8 +824,9 @@ const char* d_internal_mongodb_scalar_end(
     }
 
     // a number, true, false, null: to space or punctuation
-    while ( (*cursor)                    &&
-            (!strchr(" \t\r\n{}[],:\"", *cursor)) )
+    while ( (*cursor) &&
+            (!strchr(" \t\r\n{}[],:\"",
+                     *cursor)) )
     {
         ++cursor;
     }
@@ -798,7 +841,8 @@ const char* d_internal_mongodb_scalar_end(
  * @return the character; '\0' past the text's end.
  */
 static
-char d_internal_mongodb_peek(
+char
+d_internal_mongodb_peek(
     const struct dj_internal_mongodb_scan* _scan
 )
 {
@@ -813,7 +857,8 @@ char d_internal_mongodb_peek(
  * @return `false`.
  */
 static
-bool d_internal_mongodb_refuse(
+bool
+d_internal_mongodb_refuse(
     struct dj_internal_mongodb_scan* _scan,
     const char*                      _why
 )
@@ -829,7 +874,8 @@ bool d_internal_mongodb_refuse(
  * @param[in,out] _scan  the check.
  */
 static
-void d_internal_mongodb_scan_space(
+void
+d_internal_mongodb_scan_space(
     struct dj_internal_mongodb_scan* _scan
 )
 {
@@ -854,7 +900,8 @@ void d_internal_mongodb_scan_space(
  *         escape JSON has.
  */
 static
-size_t d_internal_mongodb_escape_length(
+size_t
+d_internal_mongodb_escape_length(
     const struct dj_internal_mongodb_scan* _scan
 )
 {
@@ -866,7 +913,8 @@ size_t d_internal_mongodb_escape_length(
     // one of JSON's eight
     if ( (kind != '\0')  &&
          (kind != 'u')   &&
-         (strchr("\"\\/bfnrt", kind)) )
+         (strchr("\"\\/bfnrt",
+                 kind)) )
     {
         return 2u;
     }
@@ -876,7 +924,8 @@ size_t d_internal_mongodb_escape_length(
             (digits < 4u)                          &&
             (_scan->at + 2 + digits < _scan->end)  &&
             (_scan->at[2 + digits] != '\0')        &&
-            (strchr(HEX, _scan->at[2 + digits])) )
+            (strchr(HEX,
+                    _scan->at[2 + digits])) )
     {
         ++digits;
     }
@@ -893,7 +942,8 @@ size_t d_internal_mongodb_escape_length(
  * @return whether it is one; libbson checks its UTF-8 and its code points.
  */
 static
-bool d_internal_mongodb_scan_string(
+bool
+d_internal_mongodb_scan_string(
     struct dj_internal_mongodb_scan* _scan
 )
 {
@@ -936,7 +986,8 @@ bool d_internal_mongodb_scan_string(
         _scan->at += escape;
     }
 
-    return d_internal_mongodb_refuse(_scan, "the text ends inside a string");
+    return d_internal_mongodb_refuse(_scan,
+                                     "the text ends inside a string");
 }
 
 /**
@@ -946,7 +997,8 @@ bool d_internal_mongodb_scan_string(
  * @return how many there were.
  */
 static
-size_t d_internal_mongodb_scan_digits(
+size_t
+d_internal_mongodb_scan_digits(
     struct dj_internal_mongodb_scan* _scan
 )
 {
@@ -971,7 +1023,8 @@ size_t d_internal_mongodb_scan_digits(
  * @return whether it is one; libbson decides its type and its range.
  */
 static
-bool d_internal_mongodb_scan_number(
+bool
+d_internal_mongodb_scan_number(
     struct dj_internal_mongodb_scan* _scan
 )
 {
@@ -1043,7 +1096,8 @@ bool d_internal_mongodb_scan_number(
  * @return whether it is one.
  */
 static
-bool d_internal_mongodb_scan_literal(
+bool
+d_internal_mongodb_scan_literal(
     struct dj_internal_mongodb_scan* _scan
 )
 {
@@ -1062,11 +1116,17 @@ bool d_internal_mongodb_scan_literal(
 
     // one of the three
     if ( ( (length == 4u) &&
-           (memcmp(start, "true", 4u) == 0) )   ||
+           (memcmp(start,
+                   "true",
+                   4u) == 0) )  ||
          ( (length == 5u) &&
-           (memcmp(start, "false", 5u) == 0) )  ||
+           (memcmp(start,
+                   "false",
+                   5u) == 0) )  ||
          ( (length == 4u) &&
-           (memcmp(start, "null", 4u) == 0) ) )
+           (memcmp(start,
+                   "null",
+                   4u) == 0) ) )
     {
         return true;
     }
@@ -1087,7 +1147,8 @@ bool d_internal_mongodb_scan_literal(
  * @return whether it has.
  */
 static
-bool d_internal_mongodb_scan_room(
+bool
+d_internal_mongodb_scan_room(
     struct dj_internal_mongodb_scan* _scan
 )
 {
@@ -1105,7 +1166,8 @@ bool d_internal_mongodb_scan_room(
  * @return whether they are there.
  */
 static
-bool d_internal_mongodb_scan_key(
+bool
+d_internal_mongodb_scan_key(
     struct dj_internal_mongodb_scan* _scan
 )
 {
@@ -1133,7 +1195,8 @@ bool d_internal_mongodb_scan_key(
 
     if (d_internal_mongodb_peek(_scan) != ':')
     {
-        return d_internal_mongodb_refuse(_scan, "a colon is due after a key");
+        return d_internal_mongodb_refuse(_scan,
+                                         "a colon is due after a key");
     }
 
     ++_scan->at;
@@ -1150,7 +1213,8 @@ bool d_internal_mongodb_scan_key(
  * @return whether it may open there.
  */
 static
-bool d_internal_mongodb_scan_open(
+bool
+d_internal_mongodb_scan_open(
     struct dj_internal_mongodb_scan* _scan
 )
 {
@@ -1190,7 +1254,8 @@ bool d_internal_mongodb_scan_open(
  * @return whether one begins there, whole for a scalar.
  */
 static
-bool d_internal_mongodb_scan_value(
+bool
+d_internal_mongodb_scan_value(
     struct dj_internal_mongodb_scan* _scan
 )
 {
@@ -1250,7 +1315,8 @@ bool d_internal_mongodb_scan_value(
  * @return whether one of them is there.
  */
 static
-bool d_internal_mongodb_scan_after(
+bool
+d_internal_mongodb_scan_after(
     struct dj_internal_mongodb_scan* _scan
 )
 {
@@ -1298,7 +1364,8 @@ bool d_internal_mongodb_scan_after(
  * @return 0, or libbson's code for corrupt JSON, packed and recorded.
  */
 static
-int d_internal_mongodb_check_json(
+int
+d_internal_mongodb_check_json(
     struct dj_mongodb* _db,
     const char*        _base,
     const char*        _text,
@@ -1343,7 +1410,8 @@ int d_internal_mongodb_check_json(
                        (unsigned long)(scan.at - _base),
                        scan.why);
 
-        return d_internal_mongodb_fail_bson(_db, &error);
+        return d_internal_mongodb_fail_bson(_db,
+                                            &error);
     }
 
     return 0;
@@ -1362,20 +1430,28 @@ int d_internal_mongodb_check_json(
  * it finds no document in - is JSON that ended too soon.
  */
 static
-int d_internal_mongodb_parse(
+int
+d_internal_mongodb_parse(
     struct dj_mongodb* _db,
     const char*        _text,
     size_t             _length,
     bson_t*            _out
 )
 {
-    bson_json_reader_t* const reader = bson_json_data_reader_new(false, 0u);
+    bson_json_reader_t* const reader = bson_json_data_reader_new(false,
+                                                                 0u);
     bson_error_t              error;
 
-    memset(&error, 0, sizeof(error));
-    bson_json_data_reader_ingest(reader, (const uint8_t*)_text, _length);
+    memset(&error,
+           0,
+           sizeof(error));
+    bson_json_data_reader_ingest(reader,
+                                 (const uint8_t*)_text,
+                                 _length);
 
-    const int read = bson_json_reader_read(reader, _out, &error);
+    const int read = bson_json_reader_read(reader,
+                                           _out,
+                                           &error);
 
     bson_json_reader_destroy(reader);
 
@@ -1391,10 +1467,13 @@ int d_internal_mongodb_parse(
     {
         error.domain = BSON_ERROR_JSON;
         error.code   = BSON_JSON_ERROR_READ_CORRUPT_JS;
-        bson_strncpy(error.message, "Incomplete JSON", sizeof(error.message));
+        bson_strncpy(error.message,
+                     "Incomplete JSON",
+                     sizeof(error.message));
     }
 
-    return d_internal_mongodb_fail_bson(_db, &error);
+    return d_internal_mongodb_fail_bson(_db,
+                                        &error);
 }
 
 /**
@@ -1404,7 +1483,8 @@ int d_internal_mongodb_parse(
  * @return the description.
  */
 static
-const char* d_internal_mongodb_describe(
+const char*
+d_internal_mongodb_describe(
     const char* _start
 )
 {
@@ -1437,7 +1517,8 @@ const char* d_internal_mongodb_describe(
  *         libbson's failure, packed.
  */
 static
-int d_internal_mongodb_read_container(
+int
+d_internal_mongodb_read_container(
     struct dj_mongodb* _db,
     const char*        _json,
     bool               _required,
@@ -1499,7 +1580,10 @@ int d_internal_mongodb_read_container(
                                       D_INTERNAL_MONGODB_JSON_LEVELS);
 
     return (result == 0)
-               ? d_internal_mongodb_parse(_db, start, length, _out)
+               ? d_internal_mongodb_parse(_db,
+                                          start,
+                                          length,
+                                          _out)
                : result;
 }
 
@@ -1507,7 +1591,8 @@ int d_internal_mongodb_read_container(
 d_internal_mongodb_read_document
   One document; an array is refused, which libbson would read as one.
 */
-int d_internal_mongodb_read_document(
+int
+d_internal_mongodb_read_document(
     struct dj_mongodb* _db,
     const char*        _json,
     bool               _required,
@@ -1526,7 +1611,8 @@ d_internal_mongodb_read_array
   One array, which libbson reads as the document BSON keeps an array as, its
 keys "0", "1" and on.
 */
-int d_internal_mongodb_read_array(
+int
+d_internal_mongodb_read_array(
     struct dj_mongodb* _db,
     const char*        _json,
     bool               _required,
@@ -1545,7 +1631,8 @@ d_internal_mongodb_read_either
   The first character says which; text that opens neither is refused as a
 document's would be.
 */
-int d_internal_mongodb_read_either(
+int
+d_internal_mongodb_read_either(
     struct dj_mongodb* _db,
     const char*        _json,
     bson_t*            _out,
@@ -1574,7 +1661,8 @@ int d_internal_mongodb_read_either(
  * @return 0; libbson's failure, packed; D_MONGODB_LAYER_NO_MEMORY.
  */
 static
-int d_internal_mongodb_parse_value(
+int
+d_internal_mongodb_parse_value(
     struct dj_mongodb* _db,
     const char*        _text,
     size_t             _length,
@@ -1585,9 +1673,15 @@ int d_internal_mongodb_parse_value(
     struct dj_internal_db_buffer wrapped = { NULL, 0u, 0u };
 
     // {"v": the value}
-    if ( (!d_internal_db_buffer_append(&wrapped, "{\"v\":", 5u))   ||
-         (!d_internal_db_buffer_append(&wrapped, _text, _length))  ||
-         (!d_internal_db_buffer_append(&wrapped, "}", 1u)) )
+    if ( (!d_internal_db_buffer_append(&wrapped,
+                                       "{\"v\":",
+                                       5u))       ||
+         (!d_internal_db_buffer_append(&wrapped,
+                                       _text,
+                                       _length))  ||
+         (!d_internal_db_buffer_append(&wrapped,
+                                       "}",
+                                       1u)) )
     {
         d_internal_db_buffer_release(&wrapped);
 
@@ -1606,7 +1700,9 @@ int d_internal_mongodb_parse_value(
 
     // the value, inside its holder
     if ( (result == 0) &&
-         (bson_iter_init_find(&field, _holder, "v")) )
+         (bson_iter_init_find(&field,
+                              _holder,
+                              "v")) )
     {
         *_value = *bson_iter_value(&field);
     }
@@ -1623,7 +1719,8 @@ scalar up to space or punctuation, and checked against JSON's grammar. The
 grammar's refusals count bytes from the text given; libbson's, from the
 start of that wrapping, five before the value's own.
 */
-int d_internal_mongodb_read_value(
+int
+d_internal_mongodb_read_value(
     struct dj_mongodb* _db,
     const char*        _json,
     bson_t*            _holder,
@@ -1679,7 +1776,11 @@ int d_internal_mongodb_read_value(
         return checked;
     }
 
-    return d_internal_mongodb_parse_value(_db, start, length, _holder, _value);
+    return d_internal_mongodb_parse_value(_db,
+                                          start,
+                                          length,
+                                          _holder,
+                                          _value);
 }
 
 // 2.2    Writing
@@ -1694,14 +1795,16 @@ int d_internal_mongodb_read_value(
  */
 static char*
 d_internal_mongodb_write(
-    const bson_t*                  _document,
+    const bson_t*                   _document,
     enum dj_mongodb_document_format _format,
-    size_t*                        _length
+    size_t*                         _length
 )
 {
     return (_format == D_MONGODB_JSON_RELAXED)
-               ? bson_as_relaxed_extended_json(_document, _length)
-               : bson_as_canonical_extended_json(_document, _length);
+               ? bson_as_relaxed_extended_json(_document,
+                                               _length)
+               : bson_as_canonical_extended_json(_document,
+                                                 _length);
 }
 
 /*
@@ -1710,7 +1813,7 @@ d_internal_mongodb_json
 */
 char*
 d_internal_mongodb_json(
-    const bson_t*                  _document,
+    const bson_t*                   _document,
     enum dj_mongodb_document_format _format
 )
 {
@@ -1730,7 +1833,9 @@ d_internal_mongodb_json(
     // the copy, when there is room
     if (copy)
     {
-        memcpy(copy, text, length);
+        memcpy(copy,
+               text,
+               length);
         copy[length] = '\0';
     }
 
@@ -1746,7 +1851,7 @@ of { "v" : ... } and cut out of it; the writers' spacing is fixed.
 */
 char*
 d_internal_mongodb_value_json(
-    const bson_value_t*            _value,
+    const bson_value_t*             _value,
     enum dj_mongodb_document_format _format
 )
 {
@@ -1757,7 +1862,10 @@ d_internal_mongodb_value_json(
     bson_init(&holder);
 
     size_t      length = 0u;
-    char* const text   = (bson_append_value(&holder, "v", 1, _value))
+    char* const text   = (bson_append_value(&holder,
+                                            "v",
+                                            1,
+                                            _value))
                              ? d_internal_mongodb_write(&holder,
                                                         _format,
                                                         &length)
@@ -1766,10 +1874,14 @@ d_internal_mongodb_value_json(
     bson_destroy(&holder);
 
     // the writer's text must be the shape it always is
-    if ( (!text)                                    ||
-         (length < (prefix + suffix))               ||
-         (memcmp(text, VALUE_PREFIX, prefix) != 0)  ||
-         (memcmp(text + length - suffix, VALUE_SUFFIX, suffix) != 0) )
+    if ( (!text)                       ||
+         (length < (prefix + suffix))  ||
+         (memcmp(text,
+                 VALUE_PREFIX,
+                 prefix) != 0)         ||
+         (memcmp(text + length - suffix,
+                 VALUE_SUFFIX,
+                 suffix) != 0) )
     {
         bson_free(text);
 
@@ -1782,7 +1894,9 @@ d_internal_mongodb_value_json(
     // the value, when there is room
     if (copy)
     {
-        memcpy(copy, text + prefix, size);
+        memcpy(copy,
+               text + prefix,
+               size);
         copy[size] = '\0';
     }
 
@@ -1795,7 +1909,8 @@ d_internal_mongodb_value_json(
 d_internal_mongodb_strdup
   strdup is POSIX's, not C's.
 */
-char* d_internal_mongodb_strdup(
+char*
+d_internal_mongodb_strdup(
     const char* _text
 )
 {
@@ -1811,7 +1926,9 @@ char* d_internal_mongodb_strdup(
     // the copy, when there is room
     if (copy)
     {
-        memcpy(copy, _text, size);
+        memcpy(copy,
+               _text,
+               size);
     }
 
     return copy;
@@ -1831,7 +1948,8 @@ char* d_internal_mongodb_strdup(
  *         hold, or when memory ran out, the buffer's length as it was.
  */
 static
-bool d_internal_mongodb_quote(
+bool
+d_internal_mongodb_quote(
     void*                         _context,
     struct dj_internal_db_buffer* _out,
     const char*                   _text
@@ -1845,15 +1963,22 @@ bool d_internal_mongodb_quote(
     size_t       index  = 0u;
 
     // JSON is UTF-8
-    if (!bson_utf8_validate(_text, length, false))
+    if (!bson_utf8_validate(_text,
+                            length,
+                            false))
     {
         return false;
     }
 
-    ok = d_internal_db_buffer_append(_out, "\"", 1u);
+    ok = d_internal_db_buffer_append(_out,
+                                     "\"",
+                                     1u);
 
     // each byte, escaped where JSON requires it
-    for (index = 0u; (ok) && (index < length); ++index)
+    for (index = 0u;
+         ( (ok) &&
+           (index < length) );
+         ++index)
     {
         const unsigned char c = (unsigned char)_text[index];
         char                escape[6] = { '\\', 'u', '0', '0', '0', '0' };
@@ -1862,21 +1987,30 @@ bool d_internal_mongodb_quote(
              (c == '\\') )
         {
             escape[1] = (char)c;
-            ok        = d_internal_db_buffer_append(_out, escape, 2u);
+            ok        = d_internal_db_buffer_append(_out,
+                                                    escape,
+                                                    2u);
         }
         else if (c < 0x20u)
         {
             escape[4] = HEX[c >> 4];
             escape[5] = HEX[c & 0x0Fu];
-            ok        = d_internal_db_buffer_append(_out, escape, 6u);
+            ok        = d_internal_db_buffer_append(_out,
+                                                    escape,
+                                                    6u);
         }
         else
         {
-            ok = d_internal_db_buffer_append(_out, &_text[index], 1u);
+            ok = d_internal_db_buffer_append(_out,
+                                             &_text[index],
+                                             1u);
         }
     }
 
-    ok = (ok) && (d_internal_db_buffer_append(_out, "\"", 1u));
+    ok = ( (ok) &&
+           (d_internal_db_buffer_append(_out,
+                                        "\"",
+                                        1u)) );
 
     // a failure leaves the buffer as it was, and says why
     if (!ok)
@@ -1896,7 +2030,8 @@ d_internal_mongodb_vformat
 %I alike. Its one refusal covers both a value it cannot write and a quote
 that ran out of memory; the quoting's flag tells them apart.
 */
-int d_internal_mongodb_vformat(
+int
+d_internal_mongodb_vformat(
     struct dj_mongodb* _db,
     char**             _text,
     const char*        _format,
@@ -1964,7 +2099,8 @@ d_internal_mongodb_database
   An empty name is refused here, as the server refuses it, since the
 driver would send it as written.
 */
-const char* d_internal_mongodb_database(
+const char*
+d_internal_mongodb_database(
     struct dj_mongodb* _db,
     const char*        _database
 )
@@ -2001,7 +2137,8 @@ const char* d_internal_mongodb_database(
 d_internal_mongodb_options
   maxTimeMS is added as an int64, as the drivers send it.
 */
-int d_internal_mongodb_options(
+int
+d_internal_mongodb_options(
     struct dj_mongodb* _db,
     const char*        _json,
     unsigned           _what,
@@ -2022,13 +2159,17 @@ int d_internal_mongodb_options(
     // the handle's time limit, for a read that names none
     if ( ((_what & D_INTERNAL_MONGODB_READ) != 0u)  &&
          (_db->max_time_ms > 0)                     &&
-         (!bson_has_field(_opts, "maxTimeMS")) )
+         (!bson_has_field(_opts,
+                          "maxTimeMS")) )
     {
-        BSON_APPEND_INT64(_opts, "maxTimeMS", _db->max_time_ms);
+        BSON_APPEND_INT64(_opts,
+                          "maxTimeMS",
+                          _db->max_time_ms);
     }
 
     return ((_what & D_INTERNAL_MONGODB_SESSION) != 0u)
-               ? d_internal_mongodb_session(_db, _opts)
+               ? d_internal_mongodb_session(_db,
+                                            _opts)
                : 0;
 }
 
@@ -2038,7 +2179,8 @@ d_internal_mongodb_session
 open, since outside one every operation may run in an implicit session of
 the driver's own.
 */
-int d_internal_mongodb_session(
+int
+d_internal_mongodb_session(
     struct dj_mongodb* _db,
     bson_t*            _opts
 )
@@ -2052,9 +2194,13 @@ int d_internal_mongodb_session(
         return 0;
     }
 
-    return (mongoc_client_session_append(_db->session, _opts, &error))
+    return (mongoc_client_session_append(_db->session,
+                                         _opts,
+                                         &error))
                ? 0
-               : d_internal_mongodb_fail(_db, &error, NULL);
+               : d_internal_mongodb_fail(_db,
+                                         &error,
+                                         NULL);
 }
 
 // 3.3    Commands
@@ -2066,7 +2212,8 @@ preference, only what the options say, which is what "as written" means;
 with no read preference it sends to the primary. It initializes the reply
 on every path, over the empty one here, which holds no memory.
 */
-int d_internal_mongodb_run(
+int
+d_internal_mongodb_run(
     struct dj_mongodb* _db,
     const char*        _database,
     const bson_t*      _command,
@@ -2080,7 +2227,8 @@ int d_internal_mongodb_run(
     bson_init(_reply);
     bson_init(&opts);
 
-    int result = (_outside) ? 0 : d_internal_mongodb_session(_db, &opts);
+    int result = (_outside) ? 0 : d_internal_mongodb_session(_db,
+                                                             &opts);
 
     // the command, then what its reply says
     if (result == 0)
@@ -2112,7 +2260,8 @@ int d_internal_mongodb_run(
 d_internal_mongodb_rows_column
   Both are typed JSON; a value is named as one, a document as one.
 */
-bool d_internal_mongodb_rows_column(
+bool
+d_internal_mongodb_rows_column(
     struct dj_internal_db_rows* _rows,
     bool                        _values
 )
@@ -2130,7 +2279,7 @@ d_internal_mongodb_rows_document
 bool
 d_internal_mongodb_rows_document(
     struct dj_internal_db_rows*     _rows,
-    const bson_t*                  _document,
+    const bson_t*                   _document,
     enum dj_mongodb_document_format _format
 )
 {
@@ -2146,8 +2295,10 @@ d_internal_mongodb_rows_document(
     char* const text   = d_internal_mongodb_write(_document,
                                                   _format,
                                                   &length);
-    const bool  added  = (text) &&
-                         (d_internal_db_rows_text(_rows, text, length));
+    const bool  added  = ( (text) &&
+                           (d_internal_db_rows_text(_rows,
+                                                    text,
+                                                    length)) );
 
     bson_free(text);
 
@@ -2161,13 +2312,16 @@ d_internal_mongodb_rows_value
 bool
 d_internal_mongodb_rows_value(
     struct dj_internal_db_rows*     _rows,
-    const bson_value_t*            _value,
+    const bson_value_t*             _value,
     enum dj_mongodb_document_format _format
 )
 {
-    char* const text  = d_internal_mongodb_value_json(_value, _format);
-    const bool  added = (text) &&
-                        (d_internal_db_rows_text(_rows, text, strlen(text)));
+    char* const text  = d_internal_mongodb_value_json(_value,
+                                                      _format);
+    const bool  added = ( (text) &&
+                          (d_internal_db_rows_text(_rows,
+                                                   text,
+                                                   strlen(text))) );
 
     free(text);
 
@@ -2187,7 +2341,8 @@ d_internal_mongodb_rows_value(
  * @return `true`, or `false` where memory ran out.
  */
 static
-bool d_internal_mongodb_rows_page(
+bool
+d_internal_mongodb_rows_page(
     const struct dj_mongodb*    _db,
     mongoc_cursor_t*            _cursor,
     size_t                      _max,
@@ -2206,11 +2361,12 @@ bool d_internal_mongodb_rows_page(
             (*_more)  &&
             (count < _max) )
     {
-        *_more = mongoc_cursor_next(_cursor, &document);
-        ok     = (!*_more) ||
-                 (d_internal_mongodb_rows_document(_builder,
-                                                   document,
-                                                   _db->format));
+        *_more = mongoc_cursor_next(_cursor,
+                                    &document);
+        ok     = ( (!*_more) ||
+                   (d_internal_mongodb_rows_document(_builder,
+                                                     document,
+                                                     _db->format)) );
         count += (*_more) ? 1u : 0u;
     }
 
@@ -2224,7 +2380,8 @@ it is asked then, and only then. Done is the driver's guess when the page
 filled - mongoc_cursor_more may say there are more and find none - and
 certain when the cursor ran out.
 */
-int d_internal_mongodb_cursor_rows(
+int
+d_internal_mongodb_cursor_rows(
     struct dj_mongodb* _db,
     mongoc_cursor_t*   _cursor,
     size_t             _max,
@@ -2240,7 +2397,8 @@ int d_internal_mongodb_cursor_rows(
                                           0u };
     bool                      more     = true;
     const bool                ok       =
-        ( (d_internal_mongodb_rows_column(&builder, false)) &&
+        ( (d_internal_mongodb_rows_column(&builder,
+                                          false)) &&
           (d_internal_mongodb_rows_page(_db,
                                         _cursor,
                                         _max,
@@ -2252,7 +2410,9 @@ int d_internal_mongodb_cursor_rows(
     // the cursor's failure, which ends it
     if ( (ok)     &&
          (!more)  &&
-         (mongoc_cursor_error_document(_cursor, &error, &reply)) )
+         (mongoc_cursor_error_document(_cursor,
+                                       &error,
+                                       &reply)) )
     {
         d_internal_db_rows_release(&builder);
 
@@ -2261,12 +2421,16 @@ int d_internal_mongodb_cursor_rows(
             *_done = true;
         }
 
-        return d_internal_mongodb_fail_with(_db, &error, reply, _session);
+        return d_internal_mongodb_fail_with(_db,
+                                            &error,
+                                            reply,
+                                            _session);
     }
 
     // the rows, packed
     if ( (!ok) ||
-         (!d_internal_db_rows_finish(&builder, _rows)) )
+         (!d_internal_db_rows_finish(&builder,
+                                     _rows)) )
     {
         d_internal_db_rows_release(&builder);
 
@@ -2303,7 +2467,8 @@ int d_internal_mongodb_cursor_rows(
  * may use, as the drivers' listCollectionNames does.
  */
 static
-mongoc_cursor_t* d_internal_mongodb_list_cursor(
+mongoc_cursor_t*
+d_internal_mongodb_list_cursor(
     struct dj_mongodb*  _db,
     const char*         _database,
     const bson_t*       _filter,
@@ -2313,14 +2478,22 @@ mongoc_cursor_t* d_internal_mongodb_list_cursor(
     bson_t opts;
 
     bson_init(&opts);
-    BSON_APPEND_DOCUMENT(&opts, "filter", _filter);
-    BSON_APPEND_BOOL(&opts, "nameOnly", true);
-    BSON_APPEND_BOOL(&opts, "authorizedCollections", true);
+    BSON_APPEND_DOCUMENT(&opts,
+                         "filter",
+                         _filter);
+    BSON_APPEND_BOOL(&opts,
+                     "nameOnly",
+                     true);
+    BSON_APPEND_BOOL(&opts,
+                     "authorizedCollections",
+                     true);
 
-    *_handle = mongoc_client_get_database(_db->client, _database);
+    *_handle = mongoc_client_get_database(_db->client,
+                                          _database);
 
     mongoc_cursor_t* const cursor =
-        mongoc_database_find_collections_with_opts(*_handle, &opts);
+        mongoc_database_find_collections_with_opts(*_handle,
+                                                   &opts);
 
     bson_destroy(&opts);
 
@@ -2337,7 +2510,8 @@ mongoc_cursor_t* d_internal_mongodb_list_cursor(
  * @return 0, or the failure.
  */
 static
-int d_internal_mongodb_list_end(
+int
+d_internal_mongodb_list_end(
     struct dj_mongodb* _db,
     mongoc_cursor_t*   _cursor,
     mongoc_database_t* _handle
@@ -2367,15 +2541,17 @@ only a view is not a collection here.
 int
 d_internal_mongodb_kind_of(
     struct dj_mongodb*             _db,
-    const char*                   _database,
-    const char*                   _name,
+    const char*                    _database,
+    const char*                    _name,
     enum dj_internal_mongodb_kind* _kind
 )
 {
     bson_t filter;
 
     bson_init(&filter);
-    BSON_APPEND_UTF8(&filter, "name", _name);
+    BSON_APPEND_UTF8(&filter,
+                     "name",
+                     _name);
     *_kind = D_INTERNAL_MONGODB_NOTHING;
 
     mongoc_database_t*     handle = NULL;
@@ -2386,18 +2562,25 @@ d_internal_mongodb_kind_of(
     const bson_t*          entry  = NULL;
 
     // the entry, if the name has one
-    while (mongoc_cursor_next(cursor, &entry))
+    while (mongoc_cursor_next(cursor,
+                              &entry))
     {
         bson_iter_t type;
 
-        *_kind = ( (bson_iter_init_find(&type, entry, "type"))  &&
-                   (BSON_ITER_HOLDS_UTF8(&type))                &&
-                   (strcmp(bson_iter_utf8(&type, NULL), "view") == 0) )
+        *_kind = ( (bson_iter_init_find(&type,
+                                        entry,
+                                        "type"))  &&
+                   (BSON_ITER_HOLDS_UTF8(&type))  &&
+                   (strcmp(bson_iter_utf8(&type,
+                                          NULL),
+                           "view") == 0) )
                      ? D_INTERNAL_MONGODB_VIEW
                      : D_INTERNAL_MONGODB_COLLECTION;
     }
 
-    const int result = d_internal_mongodb_list_end(_db, cursor, handle);
+    const int result = d_internal_mongodb_list_end(_db,
+                                                   cursor,
+                                                   handle);
 
     bson_destroy(&filter);
 
@@ -2418,7 +2601,7 @@ anything else.
 int
 d_internal_mongodb_list_kind(
     struct dj_mongodb*            _db,
-    const char*                  _database,
+    const char*                   _database,
     enum dj_internal_mongodb_kind _kind,
     struct dj_db_name_list*       _names
 )
@@ -2430,15 +2613,22 @@ d_internal_mongodb_list_kind(
     // {type: "view"}, or {type: {$ne: "view"}}
     if (_kind == D_INTERNAL_MONGODB_VIEW)
     {
-        BSON_APPEND_UTF8(&filter, "type", "view");
+        BSON_APPEND_UTF8(&filter,
+                         "type",
+                         "view");
     }
     else
     {
         bson_t not_view;
 
-        BSON_APPEND_DOCUMENT_BEGIN(&filter, "type", &not_view);
-        BSON_APPEND_UTF8(&not_view, "$ne", "view");
-        bson_append_document_end(&filter, &not_view);
+        BSON_APPEND_DOCUMENT_BEGIN(&filter,
+                                   "type",
+                                   &not_view);
+        BSON_APPEND_UTF8(&not_view,
+                         "$ne",
+                         "view");
+        bson_append_document_end(&filter,
+                                 &not_view);
     }
 
     struct dj_internal_db_names builder = { { NULL, 0u, 0u },
@@ -2455,24 +2645,31 @@ d_internal_mongodb_list_kind(
 
     // each name, in the server's order
     while ( (ok) &&
-            (mongoc_cursor_next(cursor, &entry)) )
+            (mongoc_cursor_next(cursor,
+                                &entry)) )
     {
         bson_iter_t name;
 
-        ok = ( (!bson_iter_init_find(&name, entry, "name"))  ||
-               (!BSON_ITER_HOLDS_UTF8(&name))                ||
+        ok = ( (!bson_iter_init_find(&name,
+                                     entry,
+                                     "name"))  ||
+               (!BSON_ITER_HOLDS_UTF8(&name))  ||
                (d_internal_db_names_add(&builder,
-                                        bson_iter_utf8(&name, NULL))) );
+                                        bson_iter_utf8(&name,
+                                                       NULL))) );
     }
 
-    int result = d_internal_mongodb_list_end(_db, cursor, handle);
+    int result = d_internal_mongodb_list_end(_db,
+                                             cursor,
+                                             handle);
 
     bson_destroy(&filter);
 
     // the names, packed
     if ( (result == 0) &&
          ( (!ok) ||
-           (!d_internal_db_names_finish(&builder, _names)) ) )
+           (!d_internal_db_names_finish(&builder,
+                                        _names)) ) )
     {
         result = d_internal_mongodb_answer(_db,
                                            D_MONGODB_LAYER_NO_MEMORY,
@@ -2495,7 +2692,8 @@ d_internal_mongodb_list_kind(
  * @return the count; 0 where neither is there.
  */
 static
-int64_t d_internal_mongodb_count(
+int64_t
+d_internal_mongodb_count(
     const bson_t* _reply,
     const char*   _first,
     const char*   _second
@@ -2504,9 +2702,13 @@ int64_t d_internal_mongodb_count(
     bson_iter_t field;
 
     // the first name, then the second
-    if ( ( (bson_iter_init_find(&field, _reply, _first)) ||
+    if ( ( (bson_iter_init_find(&field,
+                                _reply,
+                                _first)) ||
            ( (_second) &&
-             (bson_iter_init_find(&field, _reply, _second)) ) ) &&
+             (bson_iter_init_find(&field,
+                                  _reply,
+                                  _second)) ) ) &&
          (BSON_ITER_HOLDS_NUMBER(&field)) )
     {
         return bson_iter_as_int64(&field);
@@ -2520,7 +2722,8 @@ d_internal_mongodb_counts
   The CRUD functions' replies name their counts insertedCount and the like;
 a bulk write's nInserted, nRemoved and the like.
 */
-void d_internal_mongodb_counts(
+void
+d_internal_mongodb_counts(
     const bson_t*                   _reply,
     struct dj_mongodb_write_counts* _counts
 )
@@ -2550,7 +2753,8 @@ d_internal_mongodb_wrote
 mongodb_new_id records after it, replaces the last id: a write that made no
 new document leaves none.
 */
-void d_internal_mongodb_wrote(
+void
+d_internal_mongodb_wrote(
     struct dj_mongodb*                    _db,
     const struct dj_mongodb_write_counts* _counts
 )
@@ -2560,7 +2764,8 @@ void d_internal_mongodb_wrote(
                    _counts->deleted  +
                    _counts->upserted;
 
-    d_internal_mongodb_new_id(_db, NULL);
+    d_internal_mongodb_new_id(_db,
+                              NULL);
 
     return;
 }
@@ -2569,7 +2774,8 @@ void d_internal_mongodb_wrote(
 d_internal_mongodb_new_id
   The value is copied, since what it points into is the reply's.
 */
-void d_internal_mongodb_new_id(
+void
+d_internal_mongodb_new_id(
     struct dj_mongodb*  _db,
     const bson_value_t* _id
 )
@@ -2584,7 +2790,8 @@ void d_internal_mongodb_new_id(
     // the new one, if there is one
     if (_id)
     {
-        bson_value_copy(_id, &_db->id);
+        bson_value_copy(_id,
+                        &_db->id);
         _db->has_id = true;
     }
 
@@ -2606,7 +2813,8 @@ void d_internal_mongodb_new_id(
  * which the setter replaces through the driver, under that lock.
  */
 static
-void d_internal_mongodb_log_handler(
+void
+d_internal_mongodb_log_handler(
     mongoc_log_level_t _level,
     const char*        _domain,
     const char*        _message,
@@ -2618,7 +2826,10 @@ void d_internal_mongodb_log_handler(
     // what is at the level passed, or more urgent
     if ((int)_level <= passed)
     {
-        mongoc_log_default_handler(_level, _domain, _message, NULL);
+        mongoc_log_default_handler(_level,
+                                   _domain,
+                                   _message,
+                                   NULL);
     }
 
     return;
@@ -2633,7 +2844,8 @@ void d_internal_mongodb_log_handler(
  * mongodb_connection.h promises.
  */
 static
-void d_internal_mongodb_initialize(void)
+void
+d_internal_mongodb_initialize(void)
 {
     mongoc_init();
     dj_internal_mongodb_log_ready =
@@ -2648,7 +2860,8 @@ void d_internal_mongodb_initialize(void)
  * @param[in] _level  the level, from -1 to 6.
  */
 static
-void d_internal_mongodb_install(
+void
+d_internal_mongodb_install(
     int _level
 )
 {
@@ -2665,9 +2878,11 @@ d_internal_mongodb_start
   The knob's -1 installs nothing, leaving the handler the driver's or the
 program's; a setter that ran first has the say.
 */
-void d_internal_mongodb_start(void)
+void
+d_internal_mongodb_start(void)
 {
-    d_call_once(&dj_internal_mongodb_log_once, d_internal_mongodb_initialize);
+    d_call_once(&dj_internal_mongodb_log_once,
+                d_internal_mongodb_initialize);
 
     // the log, once, at the knob's level
     if ( (dj_internal_mongodb_log_ready) &&
@@ -2691,11 +2906,13 @@ d_internal_mongodb_log_set
 driver's own; the handler never takes the layer's, so the two locks are
 only ever taken in that order.
 */
-bool d_internal_mongodb_log_set(
+bool
+d_internal_mongodb_log_set(
     int _level
 )
 {
-    d_call_once(&dj_internal_mongodb_log_once, d_internal_mongodb_initialize);
+    d_call_once(&dj_internal_mongodb_log_once,
+                d_internal_mongodb_initialize);
 
     // no lock, no change
     if ( (!dj_internal_mongodb_log_ready) ||
@@ -2714,9 +2931,11 @@ bool d_internal_mongodb_log_set(
 d_internal_mongodb_log_get
   Read under the lock, as it is written.
 */
-int d_internal_mongodb_log_get(void)
+int
+d_internal_mongodb_log_get(void)
 {
-    d_call_once(&dj_internal_mongodb_log_once, d_internal_mongodb_initialize);
+    d_call_once(&dj_internal_mongodb_log_once,
+                d_internal_mongodb_initialize);
 
     // without the lock, nothing was installed: the knob's
     if ( (!dj_internal_mongodb_log_ready) ||
@@ -2739,13 +2958,15 @@ d_internal_mongodb_collection
   The driver asserts on a NULL name and sends an empty one as written; the
 layer refuses both first.
 */
-mongoc_collection_t* d_internal_mongodb_collection(
+mongoc_collection_t*
+d_internal_mongodb_collection(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _name
 )
 {
-    const char* const database = d_internal_mongodb_database(_db, _database);
+    const char* const database = d_internal_mongodb_database(_db,
+                                                             _database);
 
     // a database, and a collection's name
     if (!database)
@@ -2766,7 +2987,9 @@ mongoc_collection_t* d_internal_mongodb_collection(
         return NULL;
     }
 
-    return mongoc_client_get_collection(_db->client, database, _name);
+    return mongoc_client_get_collection(_db->client,
+                                        database,
+                                        _name);
 }
 
 // 3.9    Concerns
@@ -2780,7 +3003,8 @@ mongoc_collection_t* d_internal_mongodb_collection(
  * @return `true`, or `false` for a field that is not such a number.
  */
 static
-bool d_internal_mongodb_integer(
+bool
+d_internal_mongodb_integer(
     const bson_iter_t* _field,
     int64_t*           _value
 )
@@ -2821,7 +3045,8 @@ bool d_internal_mongodb_integer(
  * @return D_DB_INVALID_ARGUMENT.
  */
 static
-int d_internal_mongodb_refuse_field(
+int
+d_internal_mongodb_refuse_field(
     struct dj_mongodb* _db,
     const char*        _what,
     const char*        _field
@@ -2854,7 +3079,8 @@ struct dj_internal_mongodb_wc_fields
  *         cannot take.
  */
 static
-bool d_internal_mongodb_wc_field(
+bool
+d_internal_mongodb_wc_field(
     const bson_iter_t*                    _field,
     struct dj_internal_mongodb_wc_fields* _fields
 )
@@ -2862,22 +3088,26 @@ bool d_internal_mongodb_wc_field(
     const char* const key = bson_iter_key(_field);
 
     // w: text, or a count above 0
-    if (strcmp(key, "w") == 0)
+    if (strcmp(key,
+               "w") == 0)
     {
         if (BSON_ITER_HOLDS_UTF8(_field))
         {
-            _fields->tag = bson_iter_utf8(_field, NULL);
+            _fields->tag = bson_iter_utf8(_field,
+                                          NULL);
 
             return true;
         }
 
-        return ( (d_internal_mongodb_integer(_field, &_fields->w))  &&
-                 (_fields->w > 0)                                   &&
+        return ( (d_internal_mongodb_integer(_field,
+                                             &_fields->w))  &&
+                 (_fields->w > 0)                           &&
                  (_fields->w <= INT32_MAX) );
     }
 
     // j: a boolean
-    if (strcmp(key, "j") == 0)
+    if (strcmp(key,
+               "j") == 0)
     {
         if (!BSON_ITER_HOLDS_BOOL(_field))
         {
@@ -2890,10 +3120,13 @@ bool d_internal_mongodb_wc_field(
     }
 
     // the timeout, by either name
-    if ( (strcmp(key, "wtimeout") == 0) ||
-         (strcmp(key, "wtimeoutMS") == 0) )
+    if ( (strcmp(key,
+                 "wtimeout") == 0) ||
+         (strcmp(key,
+                 "wtimeoutMS") == 0) )
     {
-        return ( (d_internal_mongodb_integer(_field, &_fields->timeout)) &&
+        return ( (d_internal_mongodb_integer(_field,
+                                             &_fields->timeout)) &&
                  (_fields->timeout >= 0) );
     }
 
@@ -2906,7 +3139,8 @@ d_internal_mongodb_write_concern
 which for "majority" resets the timeout, then j, then the timeout. wtimeout
 is the server's name; wtimeoutMS, a connection string's, is read too.
 */
-int d_internal_mongodb_write_concern(
+int
+d_internal_mongodb_write_concern(
     struct dj_mongodb*       _db,
     const bson_t*            _document,
     mongoc_write_concern_t** _out
@@ -2918,11 +3152,13 @@ int d_internal_mongodb_write_concern(
     *_out = NULL;
 
     // each field, read and checked
-    if (bson_iter_init(&field, _document))
+    if (bson_iter_init(&field,
+                       _document))
     {
         while (bson_iter_next(&field))
         {
-            if (!d_internal_mongodb_wc_field(&field, &fields))
+            if (!d_internal_mongodb_wc_field(&field,
+                                             &fields))
             {
                 return d_internal_mongodb_refuse_field(_db,
                                                        "a write concern",
@@ -2944,28 +3180,34 @@ int d_internal_mongodb_write_concern(
 
     // w: majority, a tag set's name, or a count
     if ( (fields.tag) &&
-         (strcmp(fields.tag, "majority") == 0) )
+         (strcmp(fields.tag,
+                 "majority") == 0) )
     {
-        mongoc_write_concern_set_wmajority(*_out, 0);
+        mongoc_write_concern_set_wmajority(*_out,
+                                           0);
     }
     else if (fields.tag)
     {
-        mongoc_write_concern_set_wtag(*_out, fields.tag);
+        mongoc_write_concern_set_wtag(*_out,
+                                      fields.tag);
     }
     else if (fields.w > 0)
     {
-        mongoc_write_concern_set_w(*_out, (int32_t)fields.w);
+        mongoc_write_concern_set_w(*_out,
+                                   (int32_t)fields.w);
     }
 
     // j, then the timeout
     if (fields.journal >= 0)
     {
-        mongoc_write_concern_set_journal(*_out, (fields.journal != 0));
+        mongoc_write_concern_set_journal(*_out,
+                                         (fields.journal != 0));
     }
 
     if (fields.timeout >= 0)
     {
-        mongoc_write_concern_set_wtimeout_int64(*_out, fields.timeout);
+        mongoc_write_concern_set_wtimeout_int64(*_out,
+                                                fields.timeout);
     }
 
     return 0;
@@ -2976,7 +3218,8 @@ d_internal_mongodb_read_concern
   The level is checked against the server's five, which the driver would
 send whatever they were.
 */
-int d_internal_mongodb_read_concern(
+int
+d_internal_mongodb_read_concern(
     struct dj_mongodb*      _db,
     const bson_t*           _document,
     mongoc_read_concern_t** _out
@@ -2994,11 +3237,13 @@ int d_internal_mongodb_read_concern(
     *_out = NULL;
 
     // level, the one field
-    if (bson_iter_init(&field, _document))
+    if (bson_iter_init(&field,
+                       _document))
     {
         while (bson_iter_next(&field))
         {
-            if ( (strcmp(bson_iter_key(&field), "level") != 0) ||
+            if ( (strcmp(bson_iter_key(&field),
+                         "level") != 0) ||
                  (!BSON_ITER_HOLDS_UTF8(&field)) )
             {
                 return d_internal_mongodb_refuse_field(_db,
@@ -3006,7 +3251,8 @@ int d_internal_mongodb_read_concern(
                                                        bson_iter_key(&field));
             }
 
-            level = bson_iter_utf8(&field, NULL);
+            level = bson_iter_utf8(&field,
+                                   NULL);
         }
     }
 
@@ -3019,10 +3265,12 @@ int d_internal_mongodb_read_concern(
     // one of the five
     for (index = 0u; index < (sizeof(LEVELS) / sizeof(LEVELS[0])); ++index)
     {
-        if (strcmp(level, LEVELS[index]) == 0)
+        if (strcmp(level,
+                   LEVELS[index]) == 0)
         {
             *_out = mongoc_read_concern_new();
-            (void)mongoc_read_concern_set_level(*_out, level);
+            (void)mongoc_read_concern_set_level(*_out,
+                                                level);
 
             return 0;
         }
@@ -3042,7 +3290,8 @@ int d_internal_mongodb_read_concern(
  * @return `true`, or `false` for a name of no mode.
  */
 static
-bool d_internal_mongodb_read_mode(
+bool
+d_internal_mongodb_read_mode(
     const char*         _name,
     mongoc_read_mode_t* _mode
 )
@@ -3064,7 +3313,8 @@ bool d_internal_mongodb_read_mode(
     // the name's mode
     for (index = 0u; index < (sizeof(NAMES) / sizeof(NAMES[0])); ++index)
     {
-        if (strcmp(_name, NAMES[index]) == 0)
+        if (strcmp(_name,
+                   NAMES[index]) == 0)
         {
             *_mode = MODES[index];
 
@@ -3084,7 +3334,8 @@ bool d_internal_mongodb_read_mode(
  *         cannot take.
  */
 static
-bool d_internal_mongodb_read_pref(
+bool
+d_internal_mongodb_read_pref(
     const bson_iter_t*                _field,
     struct dj_internal_mongodb_prefs* _prefs
 )
@@ -3094,29 +3345,38 @@ bool d_internal_mongodb_read_pref(
     const uint8_t*    data   = NULL;
 
     // a mode of the five, by name
-    if (strcmp(key, "mode") == 0)
+    if (strcmp(key,
+               "mode") == 0)
     {
-        _prefs->has_mode = ( (BSON_ITER_HOLDS_UTF8(_field)) &&
-                             (d_internal_mongodb_read_mode(
-                                  bson_iter_utf8(_field, NULL),
-                                  &_prefs->mode)) );
+        _prefs->has_mode =
+            ( (BSON_ITER_HOLDS_UTF8(_field)) &&
+              (d_internal_mongodb_read_mode(bson_iter_utf8(_field,
+                                                           NULL),
+                                            &_prefs->mode)) );
 
         return _prefs->has_mode;
     }
 
     // tags: an array of documents, read in place
-    if ( (strcmp(key, "tags") == 0) &&
+    if ( (strcmp(key,
+                 "tags") == 0) &&
          (BSON_ITER_HOLDS_ARRAY(_field)) )
     {
-        bson_iter_array(_field, &length, &data);
-        _prefs->has_tags = bson_init_static(&_prefs->tags, data, length);
+        bson_iter_array(_field,
+                        &length,
+                        &data);
+        _prefs->has_tags = bson_init_static(&_prefs->tags,
+                                            data,
+                                            length);
 
         return _prefs->has_tags;
     }
 
     // a staleness of -1, none, or of 90 seconds at least
-    return ( (strcmp(key, "maxStalenessSeconds") == 0)                 &&
-             (d_internal_mongodb_integer(_field, &_prefs->staleness))  &&
+    return ( (strcmp(key,
+                     "maxStalenessSeconds") == 0)              &&
+             (d_internal_mongodb_integer(_field,
+                                         &_prefs->staleness))  &&
              ( (_prefs->staleness == -1) ||
                (_prefs->staleness >= 90) ) );
 }
@@ -3126,7 +3386,8 @@ d_internal_mongodb_read_prefs
   maxStalenessSeconds of -1 is the driver's "none", and is taken as the
 absence it means; any other under 90 is refused, as the server would.
 */
-int d_internal_mongodb_read_prefs(
+int
+d_internal_mongodb_read_prefs(
     struct dj_mongodb*    _db,
     const bson_t*         _document,
     mongoc_read_prefs_t** _out
@@ -3135,22 +3396,25 @@ int d_internal_mongodb_read_prefs(
     struct dj_internal_mongodb_prefs prefs;  // filled before it is read
     bson_iter_t                     field;
 
-    memset(&prefs, 0, sizeof(prefs));
+    memset(&prefs,
+           0,
+           sizeof(prefs));
     prefs.mode      = MONGOC_READ_PRIMARY;
     prefs.staleness = -1;
     *_out           = NULL;
 
     // each field, read and checked
-    if (bson_iter_init(&field, _document))
+    if (bson_iter_init(&field,
+                       _document))
     {
         while (bson_iter_next(&field))
         {
-            if (!d_internal_mongodb_read_pref(&field, &prefs))
+            if (!d_internal_mongodb_read_pref(&field,
+                                              &prefs))
             {
-                return d_internal_mongodb_refuse_field(
-                           _db,
-                           "a read preference",
-                           bson_iter_key(&field));
+                return d_internal_mongodb_refuse_field(_db,
+                                                       "a read preference",
+                                                       bson_iter_key(&field));
             }
         }
     }
@@ -3175,12 +3439,14 @@ int d_internal_mongodb_read_prefs(
     // tags and staleness, where given
     if (prefs.has_tags)
     {
-        mongoc_read_prefs_set_tags(*_out, &prefs.tags);
+        mongoc_read_prefs_set_tags(*_out,
+                                   &prefs.tags);
     }
 
     if (prefs.staleness >= 0)
     {
-        mongoc_read_prefs_set_max_staleness_seconds(*_out, prefs.staleness);
+        mongoc_read_prefs_set_max_staleness_seconds(*_out,
+                                                    prefs.staleness);
     }
 
     return 0;
@@ -3190,7 +3456,8 @@ int d_internal_mongodb_read_prefs(
 d_internal_mongodb_subdocument
   bson_init_static reads the bytes where they are.
 */
-bool d_internal_mongodb_subdocument(
+bool
+d_internal_mongodb_subdocument(
     const bson_t* _document,
     const char*   _field,
     bson_t*       _out
@@ -3198,15 +3465,19 @@ bool d_internal_mongodb_subdocument(
 {
     bson_iter_t field;
 
-    return ( (bson_iter_init_find(&field, _document, _field)) &&
-             (d_internal_mongodb_field_document(&field, _out)) );
+    return ( (bson_iter_init_find(&field,
+                                  _document,
+                                  _field)) &&
+             (d_internal_mongodb_field_document(&field,
+                                                _out)) );
 }
 
 /*
 d_internal_mongodb_field_document
   bson_init_static reads the bytes where they are.
 */
-bool d_internal_mongodb_field_document(
+bool
+d_internal_mongodb_field_document(
     const bson_iter_t* _field,
     bson_t*            _out
 )
@@ -3220,9 +3491,13 @@ bool d_internal_mongodb_field_document(
         return false;
     }
 
-    bson_iter_document(_field, &length, &data);
+    bson_iter_document(_field,
+                       &length,
+                       &data);
 
-    return bson_init_static(_out, data, length);
+    return bson_init_static(_out,
+                            data,
+                            length);
 }
 
 // 3.10   Cursors
@@ -3232,7 +3507,8 @@ d_internal_mongodb_open_find
   The driver's cursor copies the namespace, the preference and the concern
 it needs, so the collection goes before the cursor is read.
 */
-int d_internal_mongodb_open_find(
+int
+d_internal_mongodb_open_find(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,
@@ -3243,7 +3519,9 @@ int d_internal_mongodb_open_find(
 )
 {
     mongoc_collection_t* const collection =
-        d_internal_mongodb_collection(_db, _database, _collection);
+        d_internal_mongodb_collection(_db,
+                                      _database,
+                                      _collection);
 
     *_cursor = NULL;
 
@@ -3279,12 +3557,17 @@ int d_internal_mongodb_open_find(
                                       "limit",
                                       "singleBatch",
                                       NULL);
-        BSON_APPEND_INT64(&opts, "limit", 1);
-        BSON_APPEND_BOOL(&opts, "singleBatch", true);
+        BSON_APPEND_INT64(&opts,
+                          "limit",
+                          1);
+        BSON_APPEND_BOOL(&opts,
+                         "singleBatch",
+                         true);
     }
     else
     {
-        bson_concat(&opts, &given);
+        bson_concat(&opts,
+                    &given);
     }
 
     *_cursor = (result == 0)
@@ -3307,7 +3590,8 @@ d_internal_mongodb_open_aggregate
   A database's aggregation is {aggregate: 1}, the driver's
 mongoc_database_aggregate.
 */
-int d_internal_mongodb_open_aggregate(
+int
+d_internal_mongodb_open_aggregate(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,
@@ -3322,7 +3606,9 @@ int d_internal_mongodb_open_aggregate(
     mongoc_collection_t* const collection =
         ( (name) &&
           (_collection) )
-            ? d_internal_mongodb_collection(_db, name, _collection)
+            ? d_internal_mongodb_collection(_db,
+                                            name,
+                                            _collection)
             : NULL;
 
     *_cursor = NULL;
@@ -3364,9 +3650,13 @@ int d_internal_mongodb_open_aggregate(
     else if (result == 0)
     {
         mongoc_database_t* const database =
-            mongoc_client_get_database(_db->client, name);
+            mongoc_client_get_database(_db->client,
+                                       name);
 
-        *_cursor = mongoc_database_aggregate(database, &pipeline, &opts, NULL);
+        *_cursor = mongoc_database_aggregate(database,
+                                             &pipeline,
+                                             &opts,
+                                             NULL);
         mongoc_database_destroy(database);
     }
 
@@ -3389,7 +3679,8 @@ int d_internal_mongodb_open_aggregate(
  * @return 0, or the failure, recorded.
  */
 static
-int d_internal_mongodb_run_pinned(
+int
+d_internal_mongodb_run_pinned(
     struct dj_mongodb* _db,
     const char*        _name,
     const bson_t*      _command,
@@ -3406,7 +3697,8 @@ int d_internal_mongodb_run_pinned(
     if ( (_db->session) &&
          (mongoc_client_session_in_transaction(_db->session)) )
     {
-        const int result = d_internal_mongodb_session(_db, _opts);
+        const int result = d_internal_mongodb_session(_db,
+                                                      _opts);
 
         if (result != 0)
         {
@@ -3416,11 +3708,16 @@ int d_internal_mongodb_run_pinned(
     else
     {
         mongoc_server_description_t* const server =
-            mongoc_client_select_server(_db->client, true, NULL, &error);
+            mongoc_client_select_server(_db->client,
+                                        true,
+                                        NULL,
+                                        &error);
 
         if (!server)
         {
-            return d_internal_mongodb_fail(_db, &error, NULL);
+            return d_internal_mongodb_fail(_db,
+                                           &error,
+                                           NULL);
         }
 
         BSON_APPEND_INT32(_opts,
@@ -3436,8 +3733,11 @@ int d_internal_mongodb_run_pinned(
                                             _opts,
                                             _reply,
                                             &error))
-               ? d_internal_mongodb_reply_failure(_db, _reply)
-               : d_internal_mongodb_fail(_db, &error, _reply);
+               ? d_internal_mongodb_reply_failure(_db,
+                                                  _reply)
+               : d_internal_mongodb_fail(_db,
+                                         &error,
+                                         _reply);
 }
 
 /*
@@ -3447,7 +3747,8 @@ firstBatch. The driver's cursor takes the reply and destroys it, and the
 reply is initialized again, empty, so that the caller destroys it either
 way.
 */
-int d_internal_mongodb_run_cursor(
+int
+d_internal_mongodb_run_cursor(
     struct dj_mongodb* _db,
     const char*        _name,
     const bson_t*      _command,
@@ -3467,11 +3768,15 @@ int d_internal_mongodb_run_cursor(
     *_cursor = NULL;
 
     // a cursor, which takes the reply
-    if ( (result == 0)                                    &&
-         (bson_iter_init_find(&field, _reply, "cursor"))  &&
-         (BSON_ITER_HOLDS_DOCUMENT(&field))               &&
-         (bson_iter_recurse(&field, &batch))              &&
-         (bson_iter_find(&batch, "firstBatch")) )
+    if ( (result == 0)                       &&
+         (bson_iter_init_find(&field,
+                              _reply,
+                              "cursor"))     &&
+         (BSON_ITER_HOLDS_DOCUMENT(&field))  &&
+         (bson_iter_recurse(&field,
+                            &batch))         &&
+         (bson_iter_find(&batch,
+                         "firstBatch")) )
     {
         *_cursor = mongoc_cursor_new_from_command_reply_with_opts(_db->client,
                                                                   _reply,
@@ -3489,7 +3794,8 @@ d_internal_mongodb_end_cursors
   Each cursor is unlinked as it ends; one whose documents were all read is
 done, and reads as done does, rather than ended.
 */
-void d_internal_mongodb_end_cursors(
+void
+d_internal_mongodb_end_cursors(
     struct dj_mongodb* _db
 )
 {

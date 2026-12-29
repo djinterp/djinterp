@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/db/c/sqlite/sqlite_database.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // D_INTERNAL_SQLITE_SOURCE
 //   macro: this file is one of the SQLite layer's own sources, for which
@@ -61,13 +61,16 @@
  * SQLITE_IOERR_DELETE_NOENT, and have since before the layer's floor.
  */
 static
-int d_internal_sqlite_delete_file(
+int
+d_internal_sqlite_delete_file(
     sqlite3_vfs* _vfs,
     const char*  _path,
     bool*        _missing
 )
 {
-    const int result = _vfs->xDelete(_vfs, _path, 0);
+    const int result = _vfs->xDelete(_vfs,
+                                     _path,
+                                     0);
 
     // report whether there was anything to delete
     if (_missing)
@@ -91,7 +94,8 @@ int d_internal_sqlite_delete_file(
  *         delete, the rest then left alone.
  */
 static
-int d_internal_sqlite_delete_companions(
+int
+d_internal_sqlite_delete_companions(
     sqlite3_vfs* _vfs,
     char*        _path
 )
@@ -102,10 +106,17 @@ int d_internal_sqlite_delete_companions(
     int               result     = SQLITE_OK;
 
     // each in turn, until one fails
-    for (size_t i = 0u; (i < count) && (result == SQLITE_OK); ++i)
+    for (size_t i = 0u;
+         ( (i < count) &&
+           (result == SQLITE_OK) );
+         ++i)
     {
-        memcpy(_path + length, suffixes[i], strlen(suffixes[i]) + 1u);
-        result = d_internal_sqlite_delete_file(_vfs, _path, NULL);
+        memcpy(_path + length,
+               suffixes[i],
+               strlen(suffixes[i]) + 1u);
+        result = d_internal_sqlite_delete_file(_vfs,
+                                               _path,
+                                               NULL);
     }
 
     _path[length] = '\0';
@@ -124,14 +135,17 @@ int d_internal_sqlite_delete_companions(
 d_sqlite_has_database
   The _s form, with every failure read as "no".
 */
-bool d_sqlite_has_database(
+bool
+d_sqlite_has_database(
     sqlite3*    _db,
     const char* _name
 )
 {
     bool exists = false;
 
-    return ( (d_sqlite_has_database_s(_db, _name, &exists) == SQLITE_OK) &&
+    return ( (d_sqlite_has_database_s(_db,
+                                      _name,
+                                      &exists) == SQLITE_OK) &&
              (exists) );
 }
 
@@ -141,7 +155,8 @@ d_sqlite_has_database_s
 SQLite has created its file, so both answer yes without asking. For any other
 name, sqlite3_db_readonly (3.7.11) is -1 exactly when it is not attached.
 */
-int d_sqlite_has_database_s(
+int
+d_sqlite_has_database_s(
     sqlite3*    _db,
     const char* _name,
     bool*       _exists
@@ -161,9 +176,12 @@ int d_sqlite_has_database_s(
         return SQLITE_MISUSE;
     }
 
-    *_exists = ( (sqlite3_stricmp(_name, "main") == 0)  ||
-                 (sqlite3_stricmp(_name, "temp") == 0)  ||
-                 (sqlite3_db_readonly(_db, _name) >= 0) );
+    *_exists = ( (sqlite3_stricmp(_name,
+                                  "main") == 0)  ||
+                 (sqlite3_stricmp(_name,
+                                  "temp") == 0)  ||
+                 (sqlite3_db_readonly(_db,
+                                      _name) >= 0) );
 
     return SQLITE_OK;
 }
@@ -175,7 +193,8 @@ d_sqlite_attach_database
   The path is a string literal and the name an identifier, each quoted for
 what it is.
 */
-int d_sqlite_attach_database(
+int
+d_sqlite_attach_database(
     sqlite3*    _db,
     const char* _path,
     const char* _name
@@ -199,7 +218,8 @@ int d_sqlite_attach_database(
 d_sqlite_detach_database
   SQLite itself refuses "main" and "temp", with its own message.
 */
-int d_sqlite_detach_database(
+int
+d_sqlite_detach_database(
     sqlite3*    _db,
     const char* _name
 )
@@ -211,7 +231,9 @@ int d_sqlite_detach_database(
         return SQLITE_MISUSE;
     }
 
-    return d_internal_sqlite_execute(_db, "DETACH DATABASE \"%w\"", _name);
+    return d_internal_sqlite_execute(_db,
+                                     "DETACH DATABASE \"%w\"",
+                                     _name);
 }
 
 // 1.3    Listing
@@ -221,7 +243,8 @@ d_sqlite_list_databases
   PRAGMA database_list has one row per database, the name in column 1, in
 the order SQLite numbers them.
 */
-int d_sqlite_list_databases(
+int
+d_sqlite_list_databases(
     sqlite3*                _db,
     struct dj_db_name_list* _names
 )
@@ -244,7 +267,9 @@ int d_sqlite_list_databases(
         return result;
     }
 
-    return d_internal_sqlite_collect_names(statement, 1, _names);
+    return d_internal_sqlite_collect_names(statement,
+                                           1,
+                                           _names);
 }
 
 
@@ -262,7 +287,8 @@ created by opening with CREATE and then committing an empty transaction,
 which makes SQLite write the header: an open alone leaves no file, or an empty
 one, behind.
 */
-int d_sqlite_create_database_file(
+int
+d_sqlite_create_database_file(
     const char* _path,
     unsigned    _flags
 )
@@ -275,7 +301,10 @@ int d_sqlite_create_database_file(
     }
 
     sqlite3* db     = NULL;
-    int      result = sqlite3_open_v2(_path, &db, SQLITE_OPEN_READWRITE, NULL);
+    int      result = sqlite3_open_v2(_path,
+                                      &db,
+                                      SQLITE_OPEN_READWRITE,
+                                      NULL);
 
     // the file is there: refuse it, or accept it if it is a database
     if (result == SQLITE_OK)
@@ -303,7 +332,11 @@ int d_sqlite_create_database_file(
     // write the header, so the file exists and is recognisably a database
     if (result == SQLITE_OK)
     {
-        result = sqlite3_exec(db, "BEGIN IMMEDIATE; COMMIT", NULL, NULL, NULL);
+        result = sqlite3_exec(db,
+                              "BEGIN IMMEDIATE; COMMIT",
+                              NULL,
+                              NULL,
+                              NULL);
     }
 
     sqlite3_close(db);
@@ -318,7 +351,8 @@ buffer with room for the companions' suffixes after it. The main file goes
 first, so an error deleting it leaves its companions - which may hold its
 only copy of committed changes - untouched.
 */
-int d_sqlite_delete_database_file(
+int
+d_sqlite_delete_database_file(
     const char* _path,
     unsigned    _flags
 )
@@ -349,12 +383,17 @@ int d_sqlite_delete_database_file(
     }
 
     bool missing = false;
-    int  result  = vfs->xFullPathname(vfs, _path, (int)capacity, full);
+    int  result  = vfs->xFullPathname(vfs,
+                                      _path,
+                                      (int)capacity,
+                                      full);
 
     // the file itself
     if (result == SQLITE_OK)
     {
-        result = d_internal_sqlite_delete_file(vfs, full, &missing);
+        result = d_internal_sqlite_delete_file(vfs,
+                                               full,
+                                               &missing);
     }
 
     // a file that was not there is an error unless the caller allowed it
@@ -368,7 +407,8 @@ int d_sqlite_delete_database_file(
     // then its companions
     if (result == SQLITE_OK)
     {
-        result = d_internal_sqlite_delete_companions(vfs, full);
+        result = d_internal_sqlite_delete_companions(vfs,
+                                                     full);
     }
 
     free(full);
@@ -383,19 +423,24 @@ d_sqlite_is_database_file
   Read-only, so a check never creates or changes a file. ":memory:" names no
 file, and is answered before SQLite would happily open one.
 */
-bool d_sqlite_is_database_file(
+bool
+d_sqlite_is_database_file(
     const char* _path
 )
 {
     // parameter validation
     if ( (!d_internal_sqlite_name_ok(_path)) ||
-         (strcmp(_path, ":memory:") == 0) )
+         (strcmp(_path,
+                 ":memory:") == 0) )
     {
         return false;
     }
 
     sqlite3* db     = NULL;
-    int      result = sqlite3_open_v2(_path, &db, SQLITE_OPEN_READONLY, NULL);
+    int      result = sqlite3_open_v2(_path,
+                                      &db,
+                                      SQLITE_OPEN_READONLY,
+                                      NULL);
 
     // reading the catalogue is what makes SQLite judge the file
     if (result == SQLITE_OK)
@@ -432,7 +477,8 @@ bool d_sqlite_is_database_file(
  * cannot be read with the connection's own message.
  */
 static
-int d_internal_sqlite_serialize_ready(
+int
+d_internal_sqlite_serialize_ready(
     sqlite3*    _db,
     const char* _schema
 )
@@ -440,7 +486,9 @@ int d_internal_sqlite_serialize_ready(
     sqlite3_stmt* statement = NULL;
     int64_t       pages     = 0;
     bool          exists    = false;
-    int           result    = d_sqlite_has_database_s(_db, _schema, &exists);
+    int           result    = d_sqlite_has_database_s(_db,
+                                                      _schema,
+                                                      &exists);
 
     if (result != SQLITE_OK)
     {
@@ -459,7 +507,8 @@ int d_internal_sqlite_serialize_ready(
 
     if (result == SQLITE_OK)
     {
-        result = d_internal_sqlite_step_int64(statement, &pages);
+        result = d_internal_sqlite_step_int64(statement,
+                                              &pages);
     }
 
     return result;
@@ -476,7 +525,8 @@ no trace of. SQLite's block is asked for without copying where SQLite holds
 the database in one (one deserialized), and made otherwise; either is copied
 into the C runtime's memory, which d_db_free releases.
 */
-int d_sqlite_serialize(
+int
+d_sqlite_serialize(
     sqlite3*    _db,
     const char* _schema,
     void**      _bytes,
@@ -500,7 +550,8 @@ int d_sqlite_serialize(
 
 #if (D_INTERNAL_SQLITE_SERIALIZE == 1)
     const char* schema = d_internal_sqlite_schema(_schema);
-    int         result = d_internal_sqlite_serialize_ready(_db, schema);
+    int         result = d_internal_sqlite_serialize_ready(_db,
+                                                           schema);
 
     // a database that is there, and can be read
     if (result != SQLITE_OK)
@@ -517,11 +568,17 @@ int d_sqlite_serialize(
     void*                copy   = NULL;
 
     sqlite3_mutex_enter(mutex);
-    shared = sqlite3_serialize(_db, schema, &size, SQLITE_SERIALIZE_NOCOPY);
+    shared = sqlite3_serialize(_db,
+                               schema,
+                               &size,
+                               SQLITE_SERIALIZE_NOCOPY);
 
     if (!shared)
     {
-        made   = sqlite3_serialize(_db, schema, &size, 0u);
+        made   = sqlite3_serialize(_db,
+                                   schema,
+                                   &size,
+                                   0u);
         shared = made;
     }
 
@@ -541,7 +598,9 @@ int d_sqlite_serialize(
 
         if (copy)
         {
-            memcpy(copy, shared, (size_t)size);
+            memcpy(copy,
+                   shared,
+                   (size_t)size);
         }
         else
         {
@@ -574,7 +633,8 @@ which it frees when the database closes (FREEONCLOSE), and on a failure
 before it returns, and may grow as the database does (RESIZEABLE); a read-only
 database never grows. An empty database is no block at all.
 */
-int d_sqlite_deserialize(
+int
+d_sqlite_deserialize(
     sqlite3*    _db,
     const char* _schema,
     const void* _bytes,
@@ -616,7 +676,9 @@ int d_sqlite_deserialize(
             return SQLITE_NOMEM;
         }
 
-        memcpy(copy, _bytes, _size);
+        memcpy(copy,
+               _bytes,
+               _size);
     }
 
     const unsigned flags =
@@ -652,7 +714,8 @@ int d_sqlite_deserialize(
 d_sqlite_has_database
   Without SQLite, false.
 */
-bool d_sqlite_has_database(
+bool
+d_sqlite_has_database(
     struct sqlite3* _db,
     const char*     _name
 )
@@ -668,7 +731,8 @@ d_sqlite_has_database_s
   Without SQLite there is nothing to look in: D_DB_UNSUPPORTED, and the
 answer false, as a failure leaves it.
 */
-int d_sqlite_has_database_s(
+int
+d_sqlite_has_database_s(
     struct sqlite3* _db,
     const char*     _name,
     bool*           _exists
@@ -690,7 +754,8 @@ int d_sqlite_has_database_s(
 d_sqlite_attach_database
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_attach_database(
+int
+d_sqlite_attach_database(
     struct sqlite3* _db,
     const char*     _path,
     const char*     _name
@@ -707,7 +772,8 @@ int d_sqlite_attach_database(
 d_sqlite_detach_database
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_detach_database(
+int
+d_sqlite_detach_database(
     struct sqlite3* _db,
     const char*     _name
 )
@@ -722,7 +788,8 @@ int d_sqlite_detach_database(
 d_sqlite_list_databases
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_list_databases(
+int
+d_sqlite_list_databases(
     struct sqlite3*         _db,
     struct dj_db_name_list* _names
 )
@@ -737,7 +804,8 @@ int d_sqlite_list_databases(
 d_sqlite_create_database_file
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_create_database_file(
+int
+d_sqlite_create_database_file(
     const char* _path,
     unsigned    _flags
 )
@@ -752,7 +820,8 @@ int d_sqlite_create_database_file(
 d_sqlite_delete_database_file
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_delete_database_file(
+int
+d_sqlite_delete_database_file(
     const char* _path,
     unsigned    _flags
 )
@@ -767,7 +836,8 @@ int d_sqlite_delete_database_file(
 d_sqlite_is_database_file
   Without SQLite, false.
 */
-bool d_sqlite_is_database_file(
+bool
+d_sqlite_is_database_file(
     const char* _path
 )
 {
@@ -780,7 +850,8 @@ bool d_sqlite_is_database_file(
 d_sqlite_serialize
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_serialize(
+int
+d_sqlite_serialize(
     struct sqlite3* _db,
     const char*     _schema,
     void**          _bytes,
@@ -799,7 +870,8 @@ int d_sqlite_serialize(
 d_sqlite_deserialize
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_deserialize(
+int
+d_sqlite_deserialize(
     struct sqlite3* _db,
     const char*     _schema,
     const void*     _bytes,

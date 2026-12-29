@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/modules/db/c/mongodb/mongodb_gridfs.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -100,7 +100,8 @@ D_EXTERN_C_BEGIN
  * @post On success, when `_id` is not `NULL`, the caller releases `*_id`
  *       with d_db_free.
  */
-int d_mongodb_gridfs_upload(
+int
+d_mongodb_gridfs_upload(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _bucket,
@@ -113,7 +114,8 @@ int d_mongodb_gridfs_upload(
 
 // uploads a local file's bytes, as d_mongodb_gridfs_upload, the file at
 // _path read whole
-int d_mongodb_gridfs_upload_file(
+int
+d_mongodb_gridfs_upload_file(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _bucket,
@@ -140,7 +142,8 @@ int d_mongodb_gridfs_upload_file(
  * @return as the header describes.
  * @post On success the caller releases `*_data` with d_db_free.
  */
-int d_mongodb_gridfs_download(
+int
+d_mongodb_gridfs_download(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _bucket,
@@ -151,7 +154,8 @@ int d_mongodb_gridfs_download(
 
 // downloads a file's bytes into a local file at _path, created or replaced;
 // a failure part-way leaves what was written
-int d_mongodb_gridfs_download_file(
+int
+d_mongodb_gridfs_download_file(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _bucket,
@@ -162,7 +166,8 @@ int d_mongodb_gridfs_download_file(
 // 1.3    Deleting
 //------------------------------------------------------------------------------
 // deleting - deletes a file, its document and its chunks
-int d_mongodb_gridfs_delete(
+int
+d_mongodb_gridfs_delete(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _bucket,
@@ -184,7 +189,8 @@ int d_mongodb_gridfs_delete(
  * @return as the header describes.
  * @post On success the caller releases `*_id` with d_db_free.
  */
-int d_mongodb_gridfs_find_id(
+int
+d_mongodb_gridfs_find_id(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _bucket,
@@ -209,7 +215,8 @@ int d_mongodb_gridfs_find_id(
  * @return as the header describes.
  * @post On success the caller releases `_rows` with d_db_rows_free.
  */
-int d_mongodb_gridfs_find(
+int
+d_mongodb_gridfs_find(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _bucket,

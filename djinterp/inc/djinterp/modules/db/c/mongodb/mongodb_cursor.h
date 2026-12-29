@@ -65,7 +65,7 @@
 * path:      /inc/djinterp/modules/db/c/mongodb/mongodb_cursor.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.10.28
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -121,7 +121,8 @@ D_EXTERN_C_BEGIN
 // what the query's failure is, as there, the cursor NULL;
 // D_DB_INVALID_ARGUMENT also for a NULL _cursor, and for a command whose
 // reply holds no cursor
-int d_mongodb_find_cursor(
+int
+d_mongodb_find_cursor(
     struct dj_mongodb*         _db,
     const char*                _database,
     const char*                _collection,
@@ -130,7 +131,8 @@ int d_mongodb_find_cursor(
     struct dj_mongodb_cursor** _cursor
 ) D_NOTHROW;
 
-int d_mongodb_aggregate_cursor(
+int
+d_mongodb_aggregate_cursor(
     struct dj_mongodb*         _db,
     const char*                _database,
     const char*                _collection,
@@ -139,7 +141,8 @@ int d_mongodb_aggregate_cursor(
     struct dj_mongodb_cursor** _cursor
 ) D_NOTHROW;
 
-int d_mongodb_command_cursor(
+int
+d_mongodb_command_cursor(
     struct dj_mongodb*         _db,
     const char*                _database,
     const char*                _command,
@@ -166,7 +169,8 @@ int d_mongodb_command_cursor(
  *         as often as it is read.
  * @post On success the caller releases `_rows` with d_db_rows_free.
  */
-int d_mongodb_cursor_fetch(
+int
+d_mongodb_cursor_fetch(
     struct dj_mongodb_cursor* _cursor,
     size_t                    _max,
     struct dj_db_rows*        _rows
@@ -175,7 +179,8 @@ int d_mongodb_cursor_fetch(
 // whether the cursor's documents are done - the server has sent its last
 // batch and every document of it has been read - or it failed, or its
 // transaction ended it; true for a NULL cursor
-bool d_mongodb_cursor_is_done(
+bool
+d_mongodb_cursor_is_done(
     const struct dj_mongodb_cursor* _cursor
 ) D_NOTHROW;
 
@@ -183,7 +188,8 @@ bool d_mongodb_cursor_is_done(
 //------------------------------------------------------------------------------
 // closes a cursor, telling the server it is done with it if it is not;
 // NULL is accepted. Returns 0
-int d_mongodb_cursor_close(
+int
+d_mongodb_cursor_close(
     struct dj_mongodb_cursor* _cursor
 ) D_NOTHROW;
 
@@ -209,7 +215,8 @@ int d_mongodb_cursor_close(
 // or the failure, the stream NULL: D_DB_UNSUPPORTED for a standalone server;
 // the server's code, as d_mongodb_aggregate's; D_DB_INVALID_ARGUMENT also
 // for a NULL _stream
-int d_mongodb_watch_collection(
+int
+d_mongodb_watch_collection(
     struct dj_mongodb*                _db,
     const char*                       _database,
     const char*                       _collection,
@@ -218,7 +225,8 @@ int d_mongodb_watch_collection(
     struct dj_mongodb_change_stream** _stream
 ) D_NOTHROW;
 
-int d_mongodb_watch_database(
+int
+d_mongodb_watch_database(
     struct dj_mongodb*                _db,
     const char*                       _database,
     const char*                       _pipeline,
@@ -226,7 +234,8 @@ int d_mongodb_watch_database(
     struct dj_mongodb_change_stream** _stream
 ) D_NOTHROW;
 
-int d_mongodb_watch_deployment(
+int
+d_mongodb_watch_deployment(
     struct dj_mongodb*                _db,
     const char*                       _pipeline,
     const char*                       _options,
@@ -253,7 +262,8 @@ int d_mongodb_watch_deployment(
  *         D_DB_INVALID_ARGUMENT for a `NULL` argument or a `_max` of 0.
  * @post On success the caller releases `_rows` with d_db_rows_free.
  */
-int d_mongodb_change_stream_fetch(
+int
+d_mongodb_change_stream_fetch(
     struct dj_mongodb_change_stream* _stream,
     size_t                           _max,
     struct dj_db_rows*               _rows
@@ -272,7 +282,8 @@ int d_mongodb_change_stream_fetch(
  *         argument.
  * @post On success the caller releases `*_token` with d_db_free.
  */
-int d_mongodb_change_stream_resume_token(
+int
+d_mongodb_change_stream_resume_token(
     const struct dj_mongodb_change_stream* _stream,
     char**                                 _token
 ) D_NOTHROW;
@@ -280,7 +291,8 @@ int d_mongodb_change_stream_resume_token(
 // 2.3    Closing
 //------------------------------------------------------------------------------
 // closes a stream; NULL is accepted. Returns 0
-int d_mongodb_change_stream_close(
+int
+d_mongodb_change_stream_close(
     struct dj_mongodb_change_stream* _stream
 ) D_NOTHROW;
 

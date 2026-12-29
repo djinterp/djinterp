@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/db/c/neo4j/neo4j_wire_tests_transactions.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./neo4j_wire_tests.h"  // the suite
 // std
@@ -713,11 +713,11 @@ d_tests_neo4j_transact_again(void)
                       "'Neo.TransientError.Transaction.Outdated', message: "
                       "'b'}\n"
                       "SUCCESS {}");
-    D_TEST_EXPECT(d_neo4j_transact(
-                      db,
-                      &options,
-                      d_internal_tests_neo4j_work_fn,
-                      &work) == D_NEO4J_ERROR_TRANSACTION_OUTDATED);
+    D_TEST_EXPECT(
+        d_neo4j_transact(db,
+                         &options,
+                         d_internal_tests_neo4j_work_fn,
+                         &work) == D_NEO4J_ERROR_TRANSACTION_OUTDATED);
     D_TEST_EXPECT(work.runs == 2);
     D_TEST_EXPECT(d_tests_neo4j_hears(&server,
                                       "BEGIN {}\nCOMMIT\nRESET\n"

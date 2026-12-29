@@ -28,7 +28,7 @@
 * path:      /src/djinterp/modules/db/c/mariadb/mariadb_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -640,13 +640,15 @@ struct dj_mariadb
 // _case_rule reads the server's lower_case_table_names once, and the copy the
 // handle keeps after that: 0 and the rule, or the client's error number for
 // the query that failed
-bool d_internal_mariadb_at_least(
+bool
+d_internal_mariadb_at_least(
     const struct dj_mariadb* _db,
     enum dj_mariadb_flavor   _flavor,
     unsigned long            _version
 );
 
-int d_internal_mariadb_case_rule(
+int
+d_internal_mariadb_case_rule(
     struct dj_mariadb* _db,
     int*               _rule
 );
@@ -663,12 +665,14 @@ int d_internal_mariadb_case_rule(
 // server says so; _rows_end_ok answers whether a result's rows end in one,
 // as they do where the client and the server agreed on CLIENT_DEPRECATE_EOF
 // (libmysqlclient from 5.7.5), and never through Connector/C
-void d_internal_mariadb_replied(
+void
+d_internal_mariadb_replied(
     struct dj_mariadb* _db,
     bool               _ok
 );
 
-bool d_internal_mariadb_rows_end_ok(
+bool
+d_internal_mariadb_rows_end_ok(
     const struct dj_mariadb* _db
 );
 
@@ -679,11 +683,13 @@ bool d_internal_mariadb_rows_end_ok(
 // a query that never left drops them too), and the layer frees its copies;
 // _release frees the copies alone, for a reset, a change of user and a
 // close, which drop the client's binds themselves
-void d_internal_mariadb_attributes_sent(
+void
+d_internal_mariadb_attributes_sent(
     struct dj_mariadb* _db
 );
 
-void d_internal_mariadb_attributes_release(
+void
+d_internal_mariadb_attributes_release(
     struct dj_mariadb* _db
 );
 
@@ -700,15 +706,18 @@ void d_internal_mariadb_attributes_release(
 // where `_read_rest` says, since a connection about to close needs nothing
 // read - and leaves every statement prepared on the connection without it,
 // only to be finalized (mariadb_statement.c)
-int d_internal_mariadb_idle(
+int
+d_internal_mariadb_idle(
     const struct dj_mariadb* _db
 );
 
-void d_internal_mariadb_close_retired(
+void
+d_internal_mariadb_close_retired(
     struct dj_mariadb* _db
 );
 
-void d_internal_mariadb_detach(
+void
+d_internal_mariadb_detach(
     struct dj_mariadb* _db,
     bool               _read_rest
 );
@@ -737,41 +746,49 @@ void d_internal_mariadb_detach(
 // the client cannot make without blocking. _unpend leaves a pending call
 // as a finished one leaves it. _keep_text copies text into the record, NULL
 // kept as NULL; false when memory ran out.
-struct dj_internal_mariadb_async* d_internal_mariadb_async_get(
+struct dj_internal_mariadb_async*
+d_internal_mariadb_async_get(
     struct dj_mariadb* _db
 );
 
-void d_internal_mariadb_async_free(
+void
+d_internal_mariadb_async_free(
     struct dj_mariadb* _db
 );
 
-bool d_internal_mariadb_busy(
+bool
+d_internal_mariadb_busy(
     const struct dj_mariadb* _db
 );
 
-int d_internal_mariadb_begin(
+int
+d_internal_mariadb_begin(
     struct dj_mariadb*    _db,
     int (*_advance)( struct dj_mariadb*, struct dj_db_pending*),
     struct dj_db_pending* _pending
 );
 
-int d_internal_mariadb_drive(
+int
+d_internal_mariadb_drive(
     struct dj_mariadb*    _db,
     unsigned              _events,
     struct dj_db_pending* _pending
 );
 
-int d_internal_mariadb_step(
+int
+d_internal_mariadb_step(
     struct dj_mariadb*            _db,
     enum dj_internal_mariadb_step _step,
     struct dj_db_pending*         _pending
 );
 
-void d_internal_mariadb_unpend(
+void
+d_internal_mariadb_unpend(
     struct dj_db_pending* _pending
 );
 
-bool d_internal_mariadb_keep_text(
+bool
+d_internal_mariadb_keep_text(
     char**      _to,
     const char* _text
 );
@@ -785,11 +802,13 @@ bool d_internal_mariadb_keep_text(
 // certificate, an authority, a cipher or a fingerprint given, and an option
 // it cannot report, or a defaults file it reads while connecting, counts as
 // asking. Neither fails; both are false with a client that can.
-bool d_internal_mariadb_tls_blocks(
+bool
+d_internal_mariadb_tls_blocks(
     const struct dj_mariadb* _db
 );
 
-bool d_internal_mariadb_tls_blocks_connect(
+bool
+d_internal_mariadb_tls_blocks_connect(
     MYSQL* _native
 );
 
@@ -801,11 +820,13 @@ bool d_internal_mariadb_tls_blocks_connect(
 // it. _mode_off turns that mode off as a step where a failed script left it
 // on: stage `_stage` begins it and `_stage` + 1 reads its answer; it
 // answers D_DB_WAIT, 0 once off or never on, or the client's error number.
-int d_internal_mariadb_tidy(
+int
+d_internal_mariadb_tidy(
     struct dj_mariadb* _db
 );
 
-int d_internal_mariadb_mode_off(
+int
+d_internal_mariadb_mode_off(
     struct dj_mariadb*    _db,
     int                   _stage,
     struct dj_db_pending* _pending
@@ -826,7 +847,8 @@ int d_internal_mariadb_mode_off(
  * its last result's end records whether the reply carried the session's
  * changes, as for any statement the layer runs.
  */
-int d_internal_mariadb_run_async(
+int
+d_internal_mariadb_run_async(
     struct dj_mariadb*    _db,
     struct dj_db_pending* _pending
 );
@@ -842,15 +864,18 @@ int d_internal_mariadb_run_async(
 // empty name; _schema_ok for an empty one, NULL meaning the current database;
 // _variable_ok for anything but a letter or underscore followed by letters,
 // digits and underscores, the shape of every system variable's name
-bool d_internal_mariadb_name_ok(
+bool
+d_internal_mariadb_name_ok(
     const char* _name
 );
 
-bool d_internal_mariadb_schema_ok(
+bool
+d_internal_mariadb_schema_ok(
     const char* _schema
 );
 
-bool d_internal_mariadb_variable_ok(
+bool
+d_internal_mariadb_variable_ok(
     const char* _name
 );
 
@@ -862,19 +887,22 @@ bool d_internal_mariadb_variable_ok(
 // connection `_context` points to. Each fails only for want of memory,
 // leaving the buffer's length as it was. _quoting gathers both, for
 // d_internal_db_format.
-bool d_internal_mariadb_quote_name(
+bool
+d_internal_mariadb_quote_name(
     void*                         _context,
     struct dj_internal_db_buffer* _out,
     const char*                   _name
 );
 
-bool d_internal_mariadb_quote_value(
+bool
+d_internal_mariadb_quote_value(
     void*                         _context,
     struct dj_internal_db_buffer* _out,
     const char*                   _text
 );
 
-struct dj_internal_db_quoting d_internal_mariadb_quoting(
+struct dj_internal_db_quoting
+d_internal_mariadb_quoting(
     struct dj_mariadb* _db
 );
 
@@ -893,7 +921,8 @@ struct dj_internal_db_quoting d_internal_mariadb_quoting(
 // the layer's result for how formatting ended: 0, or
 // D_INTERNAL_MARIADB_OUT_OF_MEMORY, or D_DB_INVALID_ARGUMENT for a format or
 // value the formatter would not write
-int d_internal_mariadb_format_result(
+int
+d_internal_mariadb_format_result(
     enum dj_internal_db_format_status _status
 );
 
@@ -909,7 +938,8 @@ int d_internal_mariadb_format_result(
  *         the connection, having done nothing; or the client's error number
  *         when the mode could not be turned off.
  */
-int d_internal_mariadb_ready(
+int
+d_internal_mariadb_ready(
     struct dj_mariadb* _db
 );
 
@@ -929,7 +959,8 @@ int d_internal_mariadb_ready(
  * Every result after the first, which only a CALL or a script produces, is
  * read and discarded, so the connection is ready for the next statement.
  */
-int d_internal_mariadb_send(
+int
+d_internal_mariadb_send(
     struct dj_mariadb* _db,
     const char*        _sql,
     size_t             _length,
@@ -945,7 +976,8 @@ int d_internal_mariadb_send(
  * @param[in]  _args    the format's arguments.
  * @return as section 4 says.
  */
-int d_internal_mariadb_vrun(
+int
+d_internal_mariadb_vrun(
     struct dj_mariadb* _db,
     MYSQL_RES**        _rows,
     const char*        _format,
@@ -953,7 +985,8 @@ int d_internal_mariadb_vrun(
 );
 
 // as d_internal_mariadb_vrun, taking the arguments directly
-int d_internal_mariadb_run(
+int
+d_internal_mariadb_run(
     struct dj_mariadb* _db,
     MYSQL_RES**        _rows,
     const char*        _format,
@@ -970,35 +1003,40 @@ int d_internal_mariadb_run(
 // fraction truncated toward zero; _double rounds to the nearest double;
 // either reads text that is not a number, or not one the type can hold, as
 // D_DB_INVALID_ARGUMENT.
-int d_internal_mariadb_vquery(
+int
+d_internal_mariadb_vquery(
     struct dj_mariadb* _db,
     char**             _value,
     const char*        _format,
     va_list            _args
 );
 
-int d_internal_mariadb_query(
+int
+d_internal_mariadb_query(
     struct dj_mariadb* _db,
     char**             _value,
     const char*        _format,
     ...
 );
 
-int d_internal_mariadb_vquery_int64(
+int
+d_internal_mariadb_vquery_int64(
     struct dj_mariadb* _db,
     int64_t*           _value,
     const char*        _format,
     va_list            _args
 );
 
-int d_internal_mariadb_query_int64(
+int
+d_internal_mariadb_query_int64(
     struct dj_mariadb* _db,
     int64_t*           _value,
     const char*        _format,
     ...
 );
 
-int d_internal_mariadb_vquery_double(
+int
+d_internal_mariadb_vquery_double(
     struct dj_mariadb* _db,
     double*            _value,
     const char*        _format,
@@ -1012,21 +1050,25 @@ int d_internal_mariadb_vquery_double(
 // construction; _rows_value adds one value, as the protocol sent it in text,
 // read as its field's type says: `_text` NULL for SQL NULL, and `_length` its
 // bytes. Each of the last two returns `true`, or `false` when memory ran out.
-enum dj_db_type d_internal_mariadb_field_type(
+enum dj_db_type
+d_internal_mariadb_field_type(
     const MYSQL_FIELD* _field
 );
 
-const char* d_internal_mariadb_field_type_name(
+const char*
+d_internal_mariadb_field_type_name(
     const MYSQL_FIELD* _field
 );
 
-bool d_internal_mariadb_rows_columns(
+bool
+d_internal_mariadb_rows_columns(
     struct dj_internal_db_rows* _rows,
     const MYSQL_FIELD*          _fields,
     unsigned                    _count
 );
 
-bool d_internal_mariadb_rows_value(
+bool
+d_internal_mariadb_rows_value(
     struct dj_internal_db_rows* _rows,
     const MYSQL_FIELD*          _field,
     const char*                 _text,
@@ -1044,7 +1086,8 @@ bool d_internal_mariadb_rows_value(
  * @post `_result` is freed whatever happens. On success the caller releases
  *       `_rows` with d_db_rows_free.
  */
-int d_internal_mariadb_collect_rows(
+int
+d_internal_mariadb_collect_rows(
     MYSQL_RES*         _result,
     struct dj_db_rows* _rows
 );
@@ -1103,7 +1146,8 @@ struct dj_internal_mariadb_path
  *         D_DB_INVALID_ARGUMENT for a `NULL` argument, a name that is `NULL`
  *         or empty, or a table missing where the object needs one.
  */
-int d_internal_mariadb_has(
+int
+d_internal_mariadb_has(
     struct dj_mariadb*                     _db,
     enum dj_internal_mariadb_object        _object,
     const struct dj_internal_mariadb_path* _path,
@@ -1122,7 +1166,8 @@ int d_internal_mariadb_has(
  *         d_internal_mariadb_has.
  * @post On success the caller releases `_names` with d_db_name_list_free.
  */
-int d_internal_mariadb_list(
+int
+d_internal_mariadb_list(
     struct dj_mariadb*                     _db,
     enum dj_internal_mariadb_object        _object,
     const struct dj_internal_mariadb_path* _path,
@@ -1143,7 +1188,8 @@ int d_internal_mariadb_list(
  * Writes ` AND column = name`, and with `_exact` also
  * ` AND HEX(column) = HEX(name)`.
  */
-enum dj_internal_db_format_status d_internal_mariadb_match(
+enum dj_internal_db_format_status
+d_internal_mariadb_match(
     struct dj_mariadb*            _db,
     struct dj_internal_db_buffer* _sql,
     const char*                   _column,

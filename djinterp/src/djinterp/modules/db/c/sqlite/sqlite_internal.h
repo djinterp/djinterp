@@ -22,7 +22,7 @@
 * path:      /src/djinterp/modules/db/c/sqlite/sqlite_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -164,27 +164,33 @@ TABLE OF CONTENTS
 // "main" as SQLite does, ignoring ASCII case; _name_ok is false for a NULL or
 // empty name, and _schema_ok for an empty one, NULL meaning "main";
 // _runtime_at_least compares the library loaded now
-const char* d_internal_sqlite_schema(
+const char*
+d_internal_sqlite_schema(
     const char* _schema
 );
 
-const char* d_internal_sqlite_schema_table(
+const char*
+d_internal_sqlite_schema_table(
     const char* _schema
 );
 
-bool d_internal_sqlite_is_main(
+bool
+d_internal_sqlite_is_main(
     const char* _schema
 );
 
-bool d_internal_sqlite_name_ok(
+bool
+d_internal_sqlite_name_ok(
     const char* _name
 );
 
-bool d_internal_sqlite_schema_ok(
+bool
+d_internal_sqlite_schema_ok(
     const char* _schema
 );
 
-bool d_internal_sqlite_runtime_at_least(
+bool
+d_internal_sqlite_runtime_at_least(
     int _version
 );
 
@@ -212,7 +218,8 @@ bool d_internal_sqlite_runtime_at_least(
  *         result of sqlite3_prepare_v2.
  * @post On success the caller finalizes `*_statement`.
  */
-int d_internal_sqlite_vprepare(
+int
+d_internal_sqlite_vprepare(
     sqlite3*       _db,
     sqlite3_stmt** _statement,
     const char*    _format,
@@ -220,7 +227,8 @@ int d_internal_sqlite_vprepare(
 );
 
 // as d_internal_sqlite_vprepare, taking the arguments directly
-int d_internal_sqlite_prepare(
+int
+d_internal_sqlite_prepare(
     sqlite3*       _db,
     sqlite3_stmt** _statement,
     const char*    _format,
@@ -240,7 +248,8 @@ int d_internal_sqlite_prepare(
  * The text after the statement is read, not compiled, so refusing it leaves
  * the connection's error state as the first statement's preparation left it.
  */
-int d_internal_sqlite_prepare_one(
+int
+d_internal_sqlite_prepare_one(
     sqlite3*       _db,
     sqlite3_stmt** _statement,
     const char*    _sql
@@ -249,7 +258,8 @@ int d_internal_sqlite_prepare_one(
 // as d_internal_sqlite_prepare_one, the statement formatted first: SQLITE_NOMEM
 // when formatting ran out of memory, SQLITE_MISUSE for a shared-dialect format
 // it refuses
-int d_internal_sqlite_vprepare_one(
+int
+d_internal_sqlite_vprepare_one(
     sqlite3*       _db,
     sqlite3_stmt** _statement,
     const char*    _format,
@@ -266,14 +276,16 @@ int d_internal_sqlite_vprepare_one(
  *         SQLITE_MISUSE for a shared-dialect format it refuses; or the
  *         result of the statement that failed.
  */
-int d_internal_sqlite_vexecute(
+int
+d_internal_sqlite_vexecute(
     sqlite3*    _db,
     const char* _format,
     va_list     _args
 );
 
 // as d_internal_sqlite_vexecute, taking the arguments directly
-int d_internal_sqlite_execute(
+int
+d_internal_sqlite_execute(
     sqlite3*    _db,
     const char* _format,
     ...
@@ -293,7 +305,8 @@ int d_internal_sqlite_execute(
  * Each statement is prepared where the last ended, as sqlite3_exec prepares
  * them; text that holds none counts 0.
  */
-int d_internal_sqlite_execute_counted(
+int
+d_internal_sqlite_execute_counted(
     sqlite3*    _db,
     int64_t*    _changes,
     const char* _sql
@@ -302,7 +315,8 @@ int d_internal_sqlite_execute_counted(
 // as d_internal_sqlite_execute_counted, the statements formatted first:
 // SQLITE_NOMEM when formatting ran out of memory, SQLITE_MISUSE for a
 // shared-dialect format it refuses
-int d_internal_sqlite_vexecute_counted(
+int
+d_internal_sqlite_vexecute_counted(
     sqlite3*    _db,
     int64_t*    _changes,
     const char* _format,
@@ -318,7 +332,8 @@ int d_internal_sqlite_vexecute_counted(
  *         sees; otherwise what sqlite3_finalize returned.
  * @post `_statement` is invalid.
  */
-int d_internal_sqlite_finish(
+int
+d_internal_sqlite_finish(
     sqlite3_stmt* _statement,
     int           _result
 );
@@ -330,17 +345,20 @@ int d_internal_sqlite_finish(
 // yields SQLITE_OK and the value, written only then; no row is D_DB_NOT_FOUND;
 // a failure is its SQLite result code. A NULL reads as 0, or as a NULL string.
 // _text's string is the caller's, released with d_db_free.
-int d_internal_sqlite_step_int64(
+int
+d_internal_sqlite_step_int64(
     sqlite3_stmt* _statement,
     int64_t*      _value
 );
 
-int d_internal_sqlite_step_double(
+int
+d_internal_sqlite_step_double(
     sqlite3_stmt* _statement,
     double*       _value
 );
 
-int d_internal_sqlite_step_text(
+int
+d_internal_sqlite_step_text(
     sqlite3_stmt* _statement,
     char**        _value
 );
@@ -358,7 +376,8 @@ int d_internal_sqlite_step_text(
  *         SQLite result code of the step that failed.
  * @post On success the caller releases `_names` with d_db_name_list_free.
  */
-int d_internal_sqlite_collect_names(
+int
+d_internal_sqlite_collect_names(
     sqlite3_stmt*           _statement,
     int                     _column,
     struct dj_db_name_list* _names
@@ -371,12 +390,14 @@ int d_internal_sqlite_collect_names(
 // _keep_row copies the row a step has just produced, every value as SQLite
 // gives it. Each returns SQLITE_OK, or SQLITE_NOMEM, the builder then left
 // for its owner to release
-int d_internal_sqlite_describe_columns(
+int
+d_internal_sqlite_describe_columns(
     sqlite3_stmt*               _statement,
     struct dj_internal_db_rows* _builder
 );
 
-int d_internal_sqlite_keep_row(
+int
+d_internal_sqlite_keep_row(
     sqlite3_stmt*               _statement,
     struct dj_internal_db_rows* _builder
 );
@@ -392,7 +413,8 @@ int d_internal_sqlite_keep_row(
  *         SQLite result code of the step that failed.
  * @post On success the caller releases `_rows` with d_db_rows_free.
  */
-int d_internal_sqlite_collect_rows(
+int
+d_internal_sqlite_collect_rows(
     sqlite3_stmt*      _statement,
     struct dj_db_rows* _rows
 );
@@ -411,14 +433,16 @@ int d_internal_sqlite_collect_rows(
  * statement that changed rows from one that did not, for which
  * sqlite3_changes still holds an earlier statement's count.
  */
-int d_internal_sqlite_run(
+int
+d_internal_sqlite_run(
     sqlite3_stmt* _statement,
     int64_t*      _changes
 );
 
 // the type a declared type names, as sqlite_query.h tabulates; NULL, for an
 // expression's column, is D_DB_TYPE_NONE
-enum dj_db_type d_internal_sqlite_declared_type(
+enum dj_db_type
+d_internal_sqlite_declared_type(
     const char* _declared
 );
 

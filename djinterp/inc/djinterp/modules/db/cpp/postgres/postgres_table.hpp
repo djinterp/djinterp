@@ -34,7 +34,7 @@
 * path:      /inc/djinterp/modules/db/cpp/postgres/postgres_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -91,7 +91,8 @@ NS_POSTGRES
 //   function: an identifier quoted as PostgreSQL and the standard quote one,
 // in double quotes, each double quote inside doubled.
 inline
-std::string double_quote(
+std::string
+double_quote(
     const std::string& _id
 )
 {
@@ -172,59 +173,76 @@ public:
           m_use_copy_on_commit(false)
     {}
 
-    explicit DPostgresTable(
+    explicit
+    DPostgresTable(
         DPgConnection& _conn,
         std::string    _table_name,
         DTableKind     _kind = DTableKind::base_table
     )
-        : base_type(_conn, std::move(_table_name), _kind),
+        : base_type(_conn,
+                    std::move(_table_name),
+                    _kind),
           m_use_copy_on_commit(false)
     {}
 
-    explicit DPostgresTable(
+    explicit
+    DPostgresTable(
         DPgConnection& _conn,
         DTableSchema   _schema,
         DTableKind     _kind = DTableKind::base_table
     )
-        : base_type(_conn, std::move(_schema), _kind),
+        : base_type(_conn,
+                    std::move(_schema),
+                    _kind),
           m_use_copy_on_commit(false)
     {}
 
-    explicit DPostgresTable(
+    explicit
+    DPostgresTable(
         DPgConnection&     _conn,
         DTableSchema       _schema,
         DTableKind         _kind,
         const DSyncConfig& _sync
     )
-        : base_type(_conn, std::move(_schema), _kind, _sync),
+        : base_type(_conn,
+                    std::move(_schema),
+                    _kind,
+                    _sync),
           m_use_copy_on_commit(false)
     {}
 
     ~DPostgresTable() = default;
 
-    DPostgresTable(const DPostgresTable&)            = delete;
-    DPostgresTable& operator=(const DPostgresTable&) = delete;
+    DPostgresTable(
+        const DPostgresTable& _other
+    ) = delete;
 
-    DPostgresTable(DPostgresTable&&) noexcept            = default;
-    DPostgresTable& operator=(DPostgresTable&&) noexcept = default;
+    DPostgresTable& operator=(
+        const DPostgresTable& _other
+    ) = delete;
+
+    DPostgresTable(
+        DPostgresTable&& _other
+    ) noexcept = default;
+
+    DPostgresTable& operator=(
+        DPostgresTable&& _other
+    ) noexcept = default;
 
     // get_schema_name - the table's schema, as schema_name()
-    const std::string&
-    get_schema_name() const noexcept
+    const std::string& get_schema_name() const noexcept
     {
         return this->schema_name();
     }
 
     // qualified_table_name - the table's name for SQL, as qualified_name()
-    D_NODISCARD DResult<std::string>
-    qualified_table_name() const
+    D_NODISCARD DResult<std::string> qualified_table_name() const
     {
         return this->qualified_name();
     }
 
     // COPY - whether a commit sends the rows it inserts as one COPY
-    void
-    set_use_copy_on_commit(
+    void set_use_copy_on_commit(
         bool _enabled
     ) noexcept
     {
@@ -233,8 +251,7 @@ public:
         return;
     }
 
-    bool
-    uses_copy_on_commit() const noexcept
+    bool uses_copy_on_commit() const noexcept
     {
         return m_use_copy_on_commit;
     }
@@ -248,8 +265,7 @@ public:
      *         refuses fails the COPY, with its SQLSTATE, and the whole commit
      *         is rolled back.
      */
-    D_NODISCARD DResult<void>
-    commit()
+    D_NODISCARD DResult<void> commit()
     {
         // without COPY, as every table commits
         if (!m_use_copy_on_commit)
@@ -270,8 +286,7 @@ public:
     // REINDEX TABLE, CONCURRENTLY from PostgreSQL 12 (D_DB_UNSUPPORTED
     // before), without blocking writes, and then outside a transaction. Each
     // fails as DDatabaseTable's members do.
-    D_NODISCARD DResult<void>
-    analyze_table()
+    D_NODISCARD DResult<void> analyze_table()
     {
         DResult<void> ready = this->validate_connected("analyze_table");
 
@@ -282,28 +297,27 @@ public:
         }
 
         return this->m_connection->run_layer(
-            "analyze",
-            [this](face::DPostgres& _db) -> int
-            {
-                return _db.analyze(this->layer_scope(),
-                                   face::DStringArg(this->table_name()));
-            });
+                   "analyze",
+                   [this](face::DPostgres& _db) -> int
+                   {
+                       return _db.analyze(this->layer_scope(),
+                                          face::DStringArg(this->table_name()));
+                   });
     }
 
-    D_NODISCARD DResult<void>
-    vacuum_table()
+    D_NODISCARD DResult<void> vacuum_table()
     {
-        return m_vacuum("vacuum_table", 0u);
+        return m_vacuum("vacuum_table",
+                        0u);
     }
 
-    D_NODISCARD DResult<void>
-    vacuum_full_table()
+    D_NODISCARD DResult<void> vacuum_full_table()
     {
-        return m_vacuum("vacuum_full_table", D_POSTGRES_FULL);
+        return m_vacuum("vacuum_full_table",
+                        D_POSTGRES_FULL);
     }
 
-    D_NODISCARD DResult<void>
-    reindex_table(
+    D_NODISCARD DResult<void> reindex_table(
         bool _concurrently = false
     )
     {
@@ -331,8 +345,7 @@ protected:
 
 private:
     // m_vacuum - VACUUM of the table, with the layer's flags
-    DResult<void>
-    m_vacuum(
+    DResult<void> m_vacuum(
         const char* _caller,
         unsigned    _flags
     )
@@ -346,13 +359,13 @@ private:
         }
 
         return this->m_connection->run_layer(
-            "vacuum",
-            [this, _flags](face::DPostgres& _db) -> int
-            {
-                return _db.vacuum(this->layer_scope(),
-                                  face::DStringArg(this->table_name()),
-                                  _flags);
-            });
+                   "vacuum",
+                   [this, _flags](face::DPostgres& _db) -> int
+                   {
+                       return _db.vacuum(this->layer_scope(),
+                                         face::DStringArg(this->table_name()),
+                                         _flags);
+                   });
     }
 
     /**
@@ -363,8 +376,7 @@ private:
      * @return whether a value was left to the database; the COPY's failure,
      *         after ending it.
      */
-    DResult<bool>
-    m_copy_rows(
+    DResult<bool> m_copy_rows(
         const std::vector<const row_type*>& _rows
     )
     {
@@ -402,7 +414,9 @@ private:
         {
             for (size_type c = 0; c < this->cols(); ++c)
             {
-                if (this->left_to_database((*record)[c], c, keys))
+                if (this->left_to_database((*record)[c],
+                                           c,
+                                           keys))
                 {
                     return this->insert_cached_rows(_rows);
                 }
@@ -441,14 +455,16 @@ private:
             for (size_type c = 0; c < this->cols(); ++c)
             {
                 chunk += (c > 0) ? "\t" : "";
-                m_append_copy_text(chunk, (*record)[c]);
+                m_append_copy_text(chunk,
+                                   (*record)[c]);
             }
 
             chunk += '\n';
 
             if (chunk.size() >= 65536u)
             {
-                copied = db.copy_data(chunk.data(), chunk.size());
+                copied = db.copy_data(chunk.data(),
+                                      chunk.size());
 
                 if (!copied)
                 {
@@ -461,7 +477,8 @@ private:
 
         if (!chunk.empty())
         {
-            copied = db.copy_data(chunk.data(), chunk.size());
+            copied = db.copy_data(chunk.data(),
+                                  chunk.size());
 
             if (!copied)
             {
@@ -486,8 +503,7 @@ private:
     // NULL, t or f, numbers as value_to_string writes them, bytes as bytea's
     // hexadecimal, a point in time in UTC, and every backslash, tab, newline
     // and carriage return escaped
-    static void
-    m_append_copy_text(
+    static void m_append_copy_text(
         std::string&      _text,
         const value_type& _cell
     )
@@ -521,7 +537,8 @@ private:
                 }
                 else
                 {
-                    m_append_escaped(_text, value_to_string(DValue(_held)));
+                    m_append_escaped(_text,
+                                     value_to_string(DValue(_held)));
                 }
 
                 return;
@@ -532,8 +549,7 @@ private:
     }
 
     // m_append_escaped - text with COPY's escapes
-    static void
-    m_append_escaped(
+    static void m_append_escaped(
         std::string&       _text,
         const std::string& _raw
     )

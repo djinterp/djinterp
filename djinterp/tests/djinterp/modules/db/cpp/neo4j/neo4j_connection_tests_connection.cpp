@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/db/cpp/neo4j/neo4j_connection_tests_connection.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./neo4j_connection_tests.hpp"  // corresponding header
 // std
@@ -152,25 +152,55 @@ tests_neo4j_connection_settings_refused()
     } rows[] =
     {
         { "a NUL", D_DB_INVALID_ARGUMENT,
-          [&](config_type& _to) { _to.m_connection_uri = "bolt://" + cut; } },
+          [&](config_type& _to)
+          {
+              _to.m_connection_uri = "bolt://" + cut;
+          } },
         { "a NUL", D_DB_INVALID_ARGUMENT,
-          [&](config_type& _to) { _to.m_base.m_host = cut; } },
+          [&](config_type& _to)
+          {
+              _to.m_base.m_host = cut;
+          } },
         { "a NUL", D_DB_INVALID_ARGUMENT,
-          [&](config_type& _to) { _to.m_base.m_username = cut; } },
+          [&](config_type& _to)
+          {
+              _to.m_base.m_username = cut;
+          } },
         { "a NUL", D_DB_INVALID_ARGUMENT,
-          [&](config_type& _to) { _to.m_base.m_password = cut; } },
+          [&](config_type& _to)
+          {
+              _to.m_base.m_password = cut;
+          } },
         { "a NUL", D_DB_INVALID_ARGUMENT,
-          [&](config_type& _to) { _to.m_base.m_database = cut; } },
+          [&](config_type& _to)
+          {
+              _to.m_base.m_database = cut;
+          } },
         { "a NUL", D_DB_INVALID_ARGUMENT,
-          [&](config_type& _to) { _to.m_user_agent = cut; } },
+          [&](config_type& _to)
+          {
+              _to.m_user_agent = cut;
+          } },
         { "a NUL", D_DB_INVALID_ARGUMENT,
-          [&](config_type& _to) { _to.m_bookmarks = { "FB:one", cut }; } },
+          [&](config_type& _to)
+          {
+              _to.m_bookmarks = { "FB:one", cut };
+          } },
         { "named x", D_DB_UNSUPPORTED,
-          [](config_type& _to) { _to.m_base.m_custom_options["x"] = "y"; } },
+          [](config_type& _to)
+          {
+              _to.m_base.m_custom_options["x"] = "y";
+          } },
         { "fetch", D_DB_INVALID_ARGUMENT,
-          [](config_type& _to) { _to.m_fetch_size = -1; } },
+          [](config_type& _to)
+          {
+              _to.m_fetch_size = -1;
+          } },
         { "neo4j", D_DB_INVALID_ARGUMENT,
-          [](config_type& _to) { _to.m_connection_uri = "http://localhost"; } }
+          [](config_type& _to)
+          {
+              _to.m_connection_uri = "http://localhost";
+          } }
     };
 
     for (const auto& row : rows)
@@ -190,7 +220,8 @@ tests_neo4j_connection_settings_refused()
                              "Neo4j connect: "))  &&
                        (says(refused.error().m_message,
                              row.m_words)) );
-        D_TEST_EXPECT( (!db.is_connected()) && (!db.get_native_handle()) );
+        D_TEST_EXPECT( (!db.is_connected()) &&
+                       (!db.get_native_handle()) );
     }
 
     // the server's own refusal
@@ -247,10 +278,24 @@ tests_neo4j_connection_tls()
         std::function<void(base_type&)> m_ask;
     } rows[] =
     {
-        { "16 03", [](base_type& _to) { _to.m_verify_ssl = true; } },
-        { "16 03", [](base_type& _to) { _to.m_verify_ssl = false; } },
-        { "",      [](base_type& _to) { _to.m_ssl_ca = "/no/such/file"; } },
-        { "",      [](base_type& _to) { _to.m_ssl_cert = "/no/such/file"; } }
+        {
+            "16 03", [](base_type& _to)
+                     {
+                         _to.m_verify_ssl = true;
+                     }
+        },
+        { "16 03", [](base_type& _to)
+                   {
+                       _to.m_verify_ssl = false;
+                   } },
+        { "",      [](base_type& _to)
+                   {
+                       _to.m_ssl_ca = "/no/such/file";
+                   } },
+        { "",      [](base_type& _to)
+                   {
+                       _to.m_ssl_cert = "/no/such/file";
+                   } }
     };
 
     for (const auto& row : rows)
@@ -347,9 +392,9 @@ tests_neo4j_connection_queries()
                        "PULL {n: 1000}\n");
     script.say("SUCCESS {fields: []}\n"
                "SUCCESS {stats: {contains-updates: true, nodes-created: 2}}\n");
-    D_TEST_EXPECT(db.execute_update("CREATE (), ({a: $a})",
-                                    { { "a", std::string("x") } }).value_or(
-                      -1) == 2);
+    D_TEST_EXPECT(
+        db.execute_update("CREATE (), ({a: $a})",
+                          { { "a", std::string("x") } }).value_or(-1) == 2);
     D_TEST_EXPECT(db.get_affected_rows() == 2);
     D_TESTS_NEO4J_TEXT(script.sent(),
                        "RUN 'CREATE (), ({a: $a})' {a: 'x'} {}\n"
@@ -381,7 +426,8 @@ tests_neo4j_connection_queries()
     D_TEST_EXPECT(script.sent().empty());
 
     db.disconnect();
-    D_TEST_EXPECT( (rows->row_count() == 2) && (rows->next()) );
+    D_TEST_EXPECT( (rows->row_count() == 2) &&
+                   (rows->next()) );
     D_TEST_EXPECT(rows->get_string("name").value_or(std::nullopt) ==
                   std::string("Ada"));
     D_TEST_EXPECT(rows->get_long(static_cast<std::size_t>(1)).value_or(
@@ -434,8 +480,8 @@ tests_neo4j_connection_changes()
         script.say(std::string("SUCCESS {fields: []}\nSUCCESS {stats: {") +
                    row.m_stats + "}}\n");
 
-        const re_std::int64_t changes = script.connection().execute_update(
-            "X").value_or(-1);
+        const re_std::int64_t changes =
+            script.connection().execute_update("X").value_or(-1);
 
         if (!D_TEST_EXPECT( (changes == row.m_changes) &&
                             (script.connection().get_affected_rows() ==
@@ -517,9 +563,9 @@ tests_neo4j_connection_failures()
 
     D_TEST_EXPECT( (!other) &&
                    (other.error().m_message == neo4j::DNeo4jLayer::describe(
-                        nullptr,
-                        "own",
-                        D_DB_NOT_FOUND)) );
+                                                   nullptr,
+                                                   "own",
+                                                   D_DB_NOT_FOUND)) );
     D_TEST_EXPECT(says(neo4j::DNeo4jLayer::describe(nullptr,
                                                     "x",
                                                     D_DB_NOT_FOUND),
@@ -562,7 +608,8 @@ tests_neo4j_connection_transactions()
                D_TESTS_NEO4J_DONE
                "SUCCESS {bookmark: 'FB:two'}\n");
     D_TEST_EXPECT(db.begin_transaction().has_value());
-    D_TEST_EXPECT( (db.in_transaction()) && (!db.in_failed_transaction()) );
+    D_TEST_EXPECT( (db.in_transaction()) &&
+                   (!db.in_failed_transaction()) );
     D_TEST_EXPECT(db.execute("CREATE ()").has_value());
     D_TEST_EXPECT(!db.begin_transaction());
     D_TEST_EXPECT(db.commit().has_value());
@@ -587,9 +634,9 @@ tests_neo4j_connection_transactions()
 
     // reading alone, and not for long
     script.say("SUCCESS {}\nSUCCESS {}\n");
-    D_TEST_EXPECT(db.begin_transaction(neo4j::DNeo4jAccess::read,
-                                       std::chrono::milliseconds(
-                                           250)).has_value());
+    D_TEST_EXPECT(
+        db.begin_transaction(neo4j::DNeo4jAccess::read,
+                             std::chrono::milliseconds(250)).has_value());
     D_TEST_EXPECT(db.rollback().has_value());
 
     const std::string sent = script.sent();
@@ -617,8 +664,10 @@ tests_neo4j_connection_transactions()
 
     D_TEST_EXPECT( (!uncommitted) &&
                    (uncommitted.error().m_kind == DFailureKind::transaction) );
-    D_TEST_EXPECT( (db.rollback().has_value()) || (!db.in_transaction()) );
-    D_TEST_EXPECT( (!db.in_transaction()) && (!db.in_failed_transaction()) );
+    D_TEST_EXPECT( (db.rollback().has_value()) ||
+                   (!db.in_transaction()) );
+    D_TEST_EXPECT( (!db.in_transaction()) &&
+                   (!db.in_failed_transaction()) );
 
     return true;
 }
@@ -652,7 +701,8 @@ tests_neo4j_connection_summary()
     D_TEST_EXPECT(db.execute("X").has_value());
     D_TEST_EXPECT( (summary->m_type == D_NEO4J_QUERY_WRITE) &&
                    (summary->m_counters.nodes_created == 2) );
-    D_TEST_EXPECT( (summary->m_available == 3) && (summary->m_consumed == 5) );
+    D_TEST_EXPECT( (summary->m_available == 3) &&
+                   (summary->m_consumed == 5) );
     D_TESTS_NEO4J_TEXT(summary->m_database,
                        "movies");
     D_TEST_EXPECT(says(summary->m_metadata,
@@ -677,7 +727,8 @@ tests_neo4j_connection_moved()
     auto                     prepared = script.connection().prepare("RETURN 1 "
                                                                     "AS a");
 
-    D_TEST_REQUIRE( (handle) && (prepared.has_value()) );
+    D_TEST_REQUIRE( (handle) &&
+                    (prepared.has_value()) );
 
     {
         neo4j::DNeo4jConnection first(std::move(script.connection()));
@@ -715,7 +766,7 @@ struct has_isolation<
     Type,
     std::void_t<
         decltype(std::declval<Type&>().begin_transaction(
-            db::DIsolationLevel::serializable))>>
+                     db::DIsolationLevel::serializable))>>
     : std::true_type
 {};
 

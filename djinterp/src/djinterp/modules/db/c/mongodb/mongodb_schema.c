@@ -20,7 +20,7 @@
 * path:      /src/djinterp/modules/db/c/mongodb/mongodb_schema.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // D_INTERNAL_MONGODB_SOURCE
 //   macro: this file is one of the MongoDB layer's own sources, for which
@@ -58,14 +58,16 @@
  *         an empty one.
  */
 static
-int d_internal_mongodb_names(
+int
+d_internal_mongodb_names(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _name,
     const char**       _out
 )
 {
-    *_out = d_internal_mongodb_database(_db, _database);
+    *_out = d_internal_mongodb_database(_db,
+                                        _database);
 
     // a database, and a name in it
     if (!*_out)
@@ -96,7 +98,8 @@ int d_internal_mongodb_names(
  * @return 0, or D_DB_INVALID_ARGUMENT, recorded.
  */
 static
-int d_internal_mongodb_flags(
+int
+d_internal_mongodb_flags(
     struct dj_mongodb* _db,
     unsigned           _flags,
     unsigned           _allowed
@@ -120,15 +123,16 @@ int d_internal_mongodb_flags(
  * @return 0, or D_DB_UNSUPPORTED, recorded.
  */
 static
-int d_internal_mongodb_ddl_allowed(
+int
+d_internal_mongodb_ddl_allowed(
     struct dj_mongodb* _db,
     const char*        _what,
     bool               _create
 )
 {
-    const bool in_transaction = ( (_db->session) &&
-                                  (mongoc_client_session_in_transaction(
-                                       _db->session)) );
+    const bool in_transaction =
+        ( (_db->session) &&
+          (mongoc_client_session_in_transaction(_db->session)) );
 
     // outside a transaction, anything; inside, a create from 4.4
     if ( (!in_transaction) ||
@@ -157,7 +161,8 @@ int d_internal_mongodb_ddl_allowed(
  * @return 0, or the failure, recorded.
  */
 static
-int d_internal_mongodb_run_ddl(
+int
+d_internal_mongodb_run_ddl(
     struct dj_mongodb* _db,
     const char*        _name,
     const bson_t*      _command
@@ -170,7 +175,11 @@ int d_internal_mongodb_run_ddl(
     if ( (_db->session) &&
          (mongoc_client_session_in_transaction(_db->session)) )
     {
-        result = d_internal_mongodb_run(_db, _name, _command, false, &reply);
+        result = d_internal_mongodb_run(_db,
+                                        _name,
+                                        _command,
+                                        false,
+                                        &reply);
         bson_destroy(&reply);
 
         return result;
@@ -181,18 +190,24 @@ int d_internal_mongodb_run_ddl(
     bson_t                              command;
 
     bson_init(&command);
-    bson_concat(&command, _command);
+    bson_concat(&command,
+                _command);
 
     // the client's write concern, where it has one
     if (!mongoc_write_concern_is_default(concern))
     {
         mongoc_write_concern_t* const copy = mongoc_write_concern_copy(concern);
 
-        (void)mongoc_write_concern_append(copy, &command);
+        (void)mongoc_write_concern_append(copy,
+                                          &command);
         mongoc_write_concern_destroy(copy);
     }
 
-    result = d_internal_mongodb_run(_db, _name, &command, true, &reply);
+    result = d_internal_mongodb_run(_db,
+                                    _name,
+                                    &command,
+                                    true,
+                                    &reply);
     bson_destroy(&reply);
     bson_destroy(&command);
 
@@ -213,10 +228,10 @@ int d_internal_mongodb_run_ddl(
 static int
 d_internal_mongodb_has_kind(
     struct dj_mongodb*            _db,
-    const char*                  _database,
-    const char*                  _name,
+    const char*                   _database,
+    const char*                   _name,
     enum dj_internal_mongodb_kind _kind,
-    bool*                        _exists
+    bool*                         _exists
 )
 {
     enum dj_internal_mongodb_kind kind = D_INTERNAL_MONGODB_NOTHING;
@@ -244,7 +259,10 @@ d_internal_mongodb_has_kind(
                                  "no place was given for the answer");
 
     result = (result == 0)
-                 ? d_internal_mongodb_kind_of(_db, name, _name, &kind)
+                 ? d_internal_mongodb_kind_of(_db,
+                                              name,
+                                              _name,
+                                              &kind)
                  : result;
 
     // the answer, on success
@@ -268,7 +286,7 @@ d_internal_mongodb_has_kind(
 static int
 d_internal_mongodb_list_of(
     struct dj_mongodb*            _db,
-    const char*                  _database,
+    const char*                   _database,
     enum dj_internal_mongodb_kind _kind,
     struct dj_db_name_list*       _names
 )
@@ -286,9 +304,13 @@ d_internal_mongodb_list_of(
                                          "no place was given for the names");
     }
 
-    const char* const name = d_internal_mongodb_database(_db, _database);
+    const char* const name = d_internal_mongodb_database(_db,
+                                                         _database);
 
-    return (name) ? d_internal_mongodb_list_kind(_db, name, _kind, _names)
+    return (name) ? d_internal_mongodb_list_kind(_db,
+                                                 name,
+                                                 _kind,
+                                                 _names)
                   : _db->error;
 }
 
@@ -304,7 +326,8 @@ d_internal_mongodb_list_of(
  * @return 0; 48 for a name that is there; the failure.
  */
 static
-int d_internal_mongodb_create_kind(
+int
+d_internal_mongodb_create_kind(
     struct dj_mongodb* _db,
     const char*        _name,
     const bson_t*      _command,
@@ -319,7 +342,10 @@ int d_internal_mongodb_create_kind(
                                        true);
 
     result = (result == 0)
-                 ? d_internal_mongodb_kind_of(_db, _name, _what, &kind)
+                 ? d_internal_mongodb_kind_of(_db,
+                                              _name,
+                                              _what,
+                                              &kind)
                  : result;
 
     // something of the name already
@@ -337,7 +363,9 @@ int d_internal_mongodb_create_kind(
                          _what);
     }
 
-    return (result == 0) ? d_internal_mongodb_run_ddl(_db, _name, _command)
+    return (result == 0) ? d_internal_mongodb_run_ddl(_db,
+                                                      _name,
+                                                      _command)
                          : result;
 }
 
@@ -353,7 +381,8 @@ int d_internal_mongodb_create_kind(
  * @return 0; 26 for nothing of the kinds; the failure.
  */
 static
-int d_internal_mongodb_drop_kind(
+int
+d_internal_mongodb_drop_kind(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _name,
@@ -370,16 +399,26 @@ int d_internal_mongodb_drop_kind(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    int result = d_internal_mongodb_flags(_db, _flags, D_DB_IF_EXISTS);
+    int result = d_internal_mongodb_flags(_db,
+                                          _flags,
+                                          D_DB_IF_EXISTS);
 
     result = (result == 0)
-                 ? d_internal_mongodb_names(_db, _database, _name, &name)
+                 ? d_internal_mongodb_names(_db,
+                                            _database,
+                                            _name,
+                                            &name)
                  : result;
     result = (result == 0)
-                 ? d_internal_mongodb_ddl_allowed(_db, "drop", false)
+                 ? d_internal_mongodb_ddl_allowed(_db,
+                                                  "drop",
+                                                  false)
                  : result;
     result = (result == 0)
-                 ? d_internal_mongodb_kind_of(_db, name, _name, &kind)
+                 ? d_internal_mongodb_kind_of(_db,
+                                              name,
+                                              _name,
+                                              &kind)
                  : result;
 
     // a failure, which sends nothing
@@ -406,8 +445,12 @@ int d_internal_mongodb_drop_kind(
     bson_t command;
 
     bson_init(&command);
-    BSON_APPEND_UTF8(&command, "drop", _name);
-    result = d_internal_mongodb_run_ddl(_db, name, &command);
+    BSON_APPEND_UTF8(&command,
+                     "drop",
+                     _name);
+    result = d_internal_mongodb_run_ddl(_db,
+                                        name,
+                                        &command);
     bson_destroy(&command);
 
     return result;
@@ -424,7 +467,8 @@ int d_internal_mongodb_drop_kind(
 d_mongodb_has_collection
   The _s form, with every failure read as "no".
 */
-bool d_mongodb_has_collection(
+bool
+d_mongodb_has_collection(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _name
@@ -432,7 +476,10 @@ bool d_mongodb_has_collection(
 {
     bool exists = false;
 
-    return ( (d_mongodb_has_collection_s(_db, _database, _name, &exists) ==
+    return ( (d_mongodb_has_collection_s(_db,
+                                         _database,
+                                         _name,
+                                         &exists) ==
               0) &&
              (exists) );
 }
@@ -441,7 +488,8 @@ bool d_mongodb_has_collection(
 d_mongodb_has_collection_s
   listCollections by name; a view is not a collection.
 */
-int d_mongodb_has_collection_s(
+int
+d_mongodb_has_collection_s(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _name,
@@ -461,7 +509,8 @@ int d_mongodb_has_collection_s(
 d_mongodb_create_collection
   {create: name, ...options}, after asking whether the name is taken.
 */
-int d_mongodb_create_collection(
+int
+d_mongodb_create_collection(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _name,
@@ -482,10 +531,15 @@ int d_mongodb_create_collection(
     bson_init(&options);
     bson_init(&command);
 
-    int result = d_internal_mongodb_flags(_db, _flags, D_DB_IF_NOT_EXISTS);
+    int result = d_internal_mongodb_flags(_db,
+                                          _flags,
+                                          D_DB_IF_NOT_EXISTS);
 
     result = (result == 0)
-                 ? d_internal_mongodb_names(_db, _database, _name, &name)
+                 ? d_internal_mongodb_names(_db,
+                                            _database,
+                                            _name,
+                                            &name)
                  : result;
     result = (result == 0) ? d_internal_mongodb_read_document(_db,
                                                               _options,
@@ -496,8 +550,11 @@ int d_mongodb_create_collection(
     // the command, then the create
     if (result == 0)
     {
-        BSON_APPEND_UTF8(&command, "create", _name);
-        bson_concat(&command, &options);
+        BSON_APPEND_UTF8(&command,
+                         "create",
+                         _name);
+        bson_concat(&command,
+                    &options);
         result = d_internal_mongodb_create_kind(_db,
                                                 name,
                                                 &command,
@@ -515,14 +572,19 @@ int d_mongodb_create_collection(
 d_mongodb_drop_collection
   A collection, or a view: drop takes either.
 */
-int d_mongodb_drop_collection(
+int
+d_mongodb_drop_collection(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _name,
     unsigned           _flags
 )
 {
-    return d_internal_mongodb_drop_kind(_db, _database, _name, _flags, false);
+    return d_internal_mongodb_drop_kind(_db,
+                                        _database,
+                                        _name,
+                                        _flags,
+                                        false);
 }
 
 // 2.3    Renaming
@@ -531,7 +593,8 @@ int d_mongodb_drop_collection(
 d_mongodb_rename_collection
   renameCollection on admin, the namespaces whole: "db.collection".
 */
-int d_mongodb_rename_collection(
+int
+d_mongodb_rename_collection(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _from,
@@ -549,10 +612,15 @@ int d_mongodb_rename_collection(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    int result = d_internal_mongodb_flags(_db, _flags, D_MONGODB_DROP_TARGET);
+    int result = d_internal_mongodb_flags(_db,
+                                          _flags,
+                                          D_MONGODB_DROP_TARGET);
 
     result = (result == 0)
-                 ? d_internal_mongodb_names(_db, _database, _from, &name)
+                 ? d_internal_mongodb_names(_db,
+                                            _database,
+                                            _from,
+                                            &name)
                  : result;
     result = (result == 0)
                  ? d_internal_mongodb_names(_db,
@@ -570,17 +638,27 @@ int d_mongodb_rename_collection(
     // the namespaces, whole
     if (result == 0)
     {
-        char* const from_ns = bson_strdup_printf("%s.%s", name, _from);
-        char* const to_ns   = bson_strdup_printf("%s.%s", to, _to);
+        char* const from_ns = bson_strdup_printf("%s.%s",
+                                                 name,
+                                                 _from);
+        char* const to_ns   = bson_strdup_printf("%s.%s",
+                                                 to,
+                                                 _to);
         bson_t      command;
 
         bson_init(&command);
-        BSON_APPEND_UTF8(&command, "renameCollection", from_ns);
-        BSON_APPEND_UTF8(&command, "to", to_ns);
+        BSON_APPEND_UTF8(&command,
+                         "renameCollection",
+                         from_ns);
+        BSON_APPEND_UTF8(&command,
+                         "to",
+                         to_ns);
         BSON_APPEND_BOOL(&command,
                          "dropTarget",
                          ((_flags & D_MONGODB_DROP_TARGET) != 0u));
-        result = d_internal_mongodb_run_ddl(_db, "admin", &command);
+        result = d_internal_mongodb_run_ddl(_db,
+                                            "admin",
+                                            &command);
         bson_destroy(&command);
         bson_free(to_ns);
         bson_free(from_ns);
@@ -595,7 +673,8 @@ int d_mongodb_rename_collection(
 d_mongodb_list_collections
   listCollections of every type but "view".
 */
-int d_mongodb_list_collections(
+int
+d_mongodb_list_collections(
     struct dj_mongodb*      _db,
     const char*             _database,
     struct dj_db_name_list* _names
@@ -621,7 +700,8 @@ int d_mongodb_list_collections(
  *         D_MONGODB_LAYER_NO_MEMORY.
  */
 static
-int d_internal_mongodb_first_entry(
+int
+d_internal_mongodb_first_entry(
     struct dj_mongodb* _db,
     mongoc_cursor_t*   _cursor,
     const char*        _name,
@@ -633,10 +713,15 @@ int d_internal_mongodb_first_entry(
     const bson_t* reply = NULL;
 
     // no entry, or the cursor's failure
-    if (!mongoc_cursor_next(_cursor, &entry))
+    if (!mongoc_cursor_next(_cursor,
+                            &entry))
     {
-        return (mongoc_cursor_error_document(_cursor, &error, &reply))
-                   ? d_internal_mongodb_fail_outside(_db, &error, reply)
+        return (mongoc_cursor_error_document(_cursor,
+                                             &error,
+                                             &reply))
+                   ? d_internal_mongodb_fail_outside(_db,
+                                                     &error,
+                                                     reply)
                    : d_internal_mongodb_answer(
                          _db,
                          D_MONGODB_ERROR_NAMESPACE_NOT_FOUND,
@@ -665,7 +750,8 @@ d_mongodb_collection_info
   listCollections by name, not nameOnly, so that the server reads the
 options and the info; outside any transaction.
 */
-int d_mongodb_collection_info(
+int
+d_mongodb_collection_info(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _name,
@@ -695,20 +781,29 @@ int d_mongodb_collection_info(
         return result;
     }
 
-    mongoc_database_t* const database =
-        mongoc_client_get_database(_db->client, name);
+    mongoc_database_t* const database = mongoc_client_get_database(_db->client,
+                                                                   name);
     bson_t                   opts;
     bson_t                   filter;
 
     bson_init(&opts);
-    BSON_APPEND_DOCUMENT_BEGIN(&opts, "filter", &filter);
-    BSON_APPEND_UTF8(&filter, "name", _name);
-    bson_append_document_end(&opts, &filter);
+    BSON_APPEND_DOCUMENT_BEGIN(&opts,
+                               "filter",
+                               &filter);
+    BSON_APPEND_UTF8(&filter,
+                     "name",
+                     _name);
+    bson_append_document_end(&opts,
+                             &filter);
 
     mongoc_cursor_t* const cursor =
-        mongoc_database_find_collections_with_opts(database, &opts);
+        mongoc_database_find_collections_with_opts(database,
+                                                   &opts);
 
-    result = d_internal_mongodb_first_entry(_db, cursor, _name, _info);
+    result = d_internal_mongodb_first_entry(_db,
+                                            cursor,
+                                            _name,
+                                            _info);
     mongoc_cursor_destroy(cursor);
     bson_destroy(&opts);
     mongoc_database_destroy(database);
@@ -727,7 +822,8 @@ int d_mongodb_collection_info(
 d_mongodb_has_view
   The _s form, with every failure read as "no".
 */
-bool d_mongodb_has_view(
+bool
+d_mongodb_has_view(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _name
@@ -735,7 +831,10 @@ bool d_mongodb_has_view(
 {
     bool exists = false;
 
-    return ( (d_mongodb_has_view_s(_db, _database, _name, &exists) == 0) &&
+    return ( (d_mongodb_has_view_s(_db,
+                                   _database,
+                                   _name,
+                                   &exists) == 0) &&
              (exists) );
 }
 
@@ -743,7 +842,8 @@ bool d_mongodb_has_view(
 d_mongodb_has_view_s
   listCollections by name, of type "view".
 */
-int d_mongodb_has_view_s(
+int
+d_mongodb_has_view_s(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _name,
@@ -763,7 +863,8 @@ int d_mongodb_has_view_s(
 d_mongodb_create_view
   {create: name, viewOn: source, pipeline: [...], ...options}.
 */
-int d_mongodb_create_view(
+int
+d_mongodb_create_view(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _name,
@@ -788,10 +889,15 @@ int d_mongodb_create_view(
     bson_init(&options);
     bson_init(&command);
 
-    int result = d_internal_mongodb_flags(_db, _flags, D_DB_IF_NOT_EXISTS);
+    int result = d_internal_mongodb_flags(_db,
+                                          _flags,
+                                          D_DB_IF_NOT_EXISTS);
 
     result = (result == 0)
-                 ? d_internal_mongodb_names(_db, _database, _name, &name)
+                 ? d_internal_mongodb_names(_db,
+                                            _database,
+                                            _name,
+                                            &name)
                  : result;
     result = ( (result == 0) &&
                ( (!_source) ||
@@ -814,10 +920,17 @@ int d_mongodb_create_view(
     // the command, then the create
     if (result == 0)
     {
-        BSON_APPEND_UTF8(&command, "create", _name);
-        BSON_APPEND_UTF8(&command, "viewOn", _source);
-        BSON_APPEND_ARRAY(&command, "pipeline", &pipeline);
-        bson_concat(&command, &options);
+        BSON_APPEND_UTF8(&command,
+                         "create",
+                         _name);
+        BSON_APPEND_UTF8(&command,
+                         "viewOn",
+                         _source);
+        BSON_APPEND_ARRAY(&command,
+                          "pipeline",
+                          &pipeline);
+        bson_concat(&command,
+                    &options);
         result = d_internal_mongodb_create_kind(_db,
                                                 name,
                                                 &command,
@@ -836,14 +949,19 @@ int d_mongodb_create_view(
 d_mongodb_drop_view
   A view, and never a collection of the name.
 */
-int d_mongodb_drop_view(
+int
+d_mongodb_drop_view(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _name,
     unsigned           _flags
 )
 {
-    return d_internal_mongodb_drop_kind(_db, _database, _name, _flags, true);
+    return d_internal_mongodb_drop_kind(_db,
+                                        _database,
+                                        _name,
+                                        _flags,
+                                        true);
 }
 
 // 3.3    Listing
@@ -852,7 +970,8 @@ int d_mongodb_drop_view(
 d_mongodb_list_views
   listCollections of type "view".
 */
-int d_mongodb_list_views(
+int
+d_mongodb_list_views(
     struct dj_mongodb*      _db,
     const char*             _database,
     struct dj_db_name_list* _names
@@ -883,7 +1002,8 @@ int d_mongodb_list_views(
  * as the Index Enumeration specification has it.
  */
 static
-int d_internal_mongodb_index_cursor(
+int
+d_internal_mongodb_index_cursor(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,
@@ -891,7 +1011,9 @@ int d_internal_mongodb_index_cursor(
 )
 {
     mongoc_collection_t* const collection =
-        d_internal_mongodb_collection(_db, _database, _collection);
+        d_internal_mongodb_collection(_db,
+                                      _database,
+                                      _collection);
 
     *_cursor = NULL;
 
@@ -901,7 +1023,8 @@ int d_internal_mongodb_index_cursor(
         return _db->error;
     }
 
-    *_cursor = mongoc_collection_find_indexes_with_opts(collection, NULL);
+    *_cursor = mongoc_collection_find_indexes_with_opts(collection,
+                                                        NULL);
     mongoc_collection_destroy(collection);
 
     return 0;
@@ -918,7 +1041,8 @@ int d_internal_mongodb_index_cursor(
  * @return 0, or the failure.
  */
 static
-int d_internal_mongodb_index_exists(
+int
+d_internal_mongodb_index_exists(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,
@@ -940,21 +1064,30 @@ int d_internal_mongodb_index_exists(
     // each index, by its name
     while ( (result == 0)  &&
             (!*_exists)    &&
-            (mongoc_cursor_next(cursor, &entry)) )
+            (mongoc_cursor_next(cursor,
+                                &entry)) )
     {
         bson_iter_t name;
 
-        *_exists = ( (bson_iter_init_find(&name, entry, "name"))  &&
-                     (BSON_ITER_HOLDS_UTF8(&name))                &&
-                     (strcmp(bson_iter_utf8(&name, NULL), _name) == 0) );
+        *_exists = ( (bson_iter_init_find(&name,
+                                          entry,
+                                          "name"))  &&
+                     (BSON_ITER_HOLDS_UTF8(&name))  &&
+                     (strcmp(bson_iter_utf8(&name,
+                                            NULL),
+                             _name) == 0) );
     }
 
     // the cursor's failure
     if ( (result == 0) &&
-         (mongoc_cursor_error_document(cursor, &error, &reply)) )
+         (mongoc_cursor_error_document(cursor,
+                                       &error,
+                                       &reply)) )
     {
         *_exists = false;
-        result   = d_internal_mongodb_fail_outside(_db, &error, reply);
+        result   = d_internal_mongodb_fail_outside(_db,
+                                                   &error,
+                                                   reply);
     }
 
     mongoc_cursor_destroy(cursor);
@@ -968,7 +1101,8 @@ int d_internal_mongodb_index_exists(
 d_mongodb_has_index
   The _s form, with every failure read as "no".
 */
-bool d_mongodb_has_index(
+bool
+d_mongodb_has_index(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,
@@ -989,7 +1123,8 @@ bool d_mongodb_has_index(
 d_mongodb_has_index_s
   listIndexes, by name.
 */
-int d_mongodb_has_index_s(
+int
+d_mongodb_has_index_s(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,
@@ -1042,7 +1177,8 @@ int d_mongodb_has_index_s(
  *         against D_DB_UNIQUE.
  */
 static
-int d_internal_mongodb_index_command(
+int
+d_internal_mongodb_index_command(
     struct dj_mongodb* _db,
     const char*        _collection,
     const char*        _name,
@@ -1059,10 +1195,13 @@ int d_internal_mongodb_index_command(
     bson_init(_command);
 
     // the arguments say the keys and the name, and the flag uniqueness
-    if ( (bson_has_field(_options, "key"))   ||
-         (bson_has_field(_options, "name"))  ||
+    if ( (bson_has_field(_options,
+                         "key"))   ||
+         (bson_has_field(_options,
+                         "name"))  ||
          ( (unique) &&
-           (bson_has_field(_options, "unique")) ) )
+           (bson_has_field(_options,
+                           "unique")) ) )
     {
         return d_internal_mongodb_answer(_db,
                                          D_DB_INVALID_ARGUMENT,
@@ -1071,21 +1210,35 @@ int d_internal_mongodb_index_command(
                                          "beside D_DB_UNIQUE");
     }
 
-    BSON_APPEND_UTF8(_command, "createIndexes", _collection);
+    BSON_APPEND_UTF8(_command,
+                     "createIndexes",
+                     _collection);
     bson_init(&indexes);
-    BSON_APPEND_DOCUMENT_BEGIN(&indexes, "0", &index);
-    BSON_APPEND_DOCUMENT(&index, "key", _keys);
-    BSON_APPEND_UTF8(&index, "name", _name);
+    BSON_APPEND_DOCUMENT_BEGIN(&indexes,
+                               "0",
+                               &index);
+    BSON_APPEND_DOCUMENT(&index,
+                         "key",
+                         _keys);
+    BSON_APPEND_UTF8(&index,
+                     "name",
+                     _name);
 
     // uniqueness, where the flag asks
     if (unique)
     {
-        BSON_APPEND_BOOL(&index, "unique", true);
+        BSON_APPEND_BOOL(&index,
+                         "unique",
+                         true);
     }
 
-    bson_concat(&index, _options);
-    bson_append_document_end(&indexes, &index);
-    BSON_APPEND_ARRAY(_command, "indexes", &indexes);
+    bson_concat(&index,
+                _options);
+    bson_append_document_end(&indexes,
+                             &index);
+    BSON_APPEND_ARRAY(_command,
+                      "indexes",
+                      &indexes);
     bson_destroy(&indexes);
 
     return 0;
@@ -1107,7 +1260,8 @@ int d_internal_mongodb_index_command(
  *         d_internal_mongodb_index_command's.
  */
 static
-int d_internal_mongodb_index_read(
+int
+d_internal_mongodb_index_read(
     struct dj_mongodb* _db,
     const char*        _collection,
     const char*        _name,
@@ -1129,7 +1283,10 @@ int d_internal_mongodb_index_read(
                                          "an index needs its name");
     }
 
-    int result = d_internal_mongodb_read_document(_db, _keys, true, &keys);
+    int result = d_internal_mongodb_read_document(_db,
+                                                  _keys,
+                                                  true,
+                                                  &keys);
 
     bson_init(&options);
     result = (result == 0) ? d_internal_mongodb_read_document(_db,
@@ -1158,7 +1315,8 @@ d_mongodb_create_index
 reports: each takes the same index again in silence, and refuses another
 of the name with 86.
 */
-int d_mongodb_create_index(
+int
+d_mongodb_create_index(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,
@@ -1185,7 +1343,10 @@ int d_mongodb_create_index(
                                           D_DB_IF_NOT_EXISTS | D_DB_UNIQUE);
 
     result = (result == 0)
-                 ? d_internal_mongodb_names(_db, _database, _collection, &name)
+                 ? d_internal_mongodb_names(_db,
+                                            _database,
+                                            _collection,
+                                            &name)
                  : result;
     result = (result == 0) ? d_internal_mongodb_index_read(_db,
                                                            _collection,
@@ -1196,7 +1357,9 @@ int d_mongodb_create_index(
                                                            &command)
                            : result;
     result = (result == 0)
-                 ? d_internal_mongodb_ddl_allowed(_db, "createIndexes", true)
+                 ? d_internal_mongodb_ddl_allowed(_db,
+                                                  "createIndexes",
+                                                  true)
                  : result;
     result = (result == 0) ? d_internal_mongodb_index_exists(_db,
                                                              name,
@@ -1219,7 +1382,9 @@ int d_mongodb_create_index(
     }
     else if (result == 0)
     {
-        result = d_internal_mongodb_run_ddl(_db, name, &command);
+        result = d_internal_mongodb_run_ddl(_db,
+                                            name,
+                                            &command);
     }
 
     bson_destroy(&command);
@@ -1232,7 +1397,8 @@ d_mongodb_drop_index
   dropIndexes of the one name, after asking, so that one that is not there
 is 27 on every server, 8.3's included, which drops nothing in silence.
 */
-int d_mongodb_drop_index(
+int
+d_mongodb_drop_index(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,
@@ -1249,10 +1415,15 @@ int d_mongodb_drop_index(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    int result = d_internal_mongodb_flags(_db, _flags, D_DB_IF_EXISTS);
+    int result = d_internal_mongodb_flags(_db,
+                                          _flags,
+                                          D_DB_IF_EXISTS);
 
     result = (result == 0)
-                 ? d_internal_mongodb_names(_db, _database, _collection, &name)
+                 ? d_internal_mongodb_names(_db,
+                                            _database,
+                                            _collection,
+                                            &name)
                  : result;
     result = ( (result == 0) &&
                (!_name) )
@@ -1261,7 +1432,9 @@ int d_mongodb_drop_index(
                                              "no index was named")
                  : result;
     result = (result == 0)
-                 ? d_internal_mongodb_ddl_allowed(_db, "dropIndexes", false)
+                 ? d_internal_mongodb_ddl_allowed(_db,
+                                                  "dropIndexes",
+                                                  false)
                  : result;
     result = (result == 0) ? d_internal_mongodb_index_exists(_db,
                                                              name,
@@ -1281,19 +1454,24 @@ int d_mongodb_drop_index(
     {
         return ((_flags & D_DB_IF_EXISTS) != 0u)
                    ? 0
-                   : d_internal_mongodb_answer(
-                         _db,
-                         D_MONGODB_ERROR_INDEX_NOT_FOUND,
-                         "no index named \"%s\"",
-                         _name);
+                   : d_internal_mongodb_answer(_db,
+                                               D_MONGODB_ERROR_INDEX_NOT_FOUND,
+                                               "no index named \"%s\"",
+                                               _name);
     }
 
     bson_t command;
 
     bson_init(&command);
-    BSON_APPEND_UTF8(&command, "dropIndexes", _collection);
-    BSON_APPEND_UTF8(&command, "index", _name);
-    result = d_internal_mongodb_run_ddl(_db, name, &command);
+    BSON_APPEND_UTF8(&command,
+                     "dropIndexes",
+                     _collection);
+    BSON_APPEND_UTF8(&command,
+                     "index",
+                     _name);
+    result = d_internal_mongodb_run_ddl(_db,
+                                        name,
+                                        &command);
     bson_destroy(&command);
 
     return result;
@@ -1305,7 +1483,8 @@ int d_mongodb_drop_index(
 d_mongodb_list_indexes
   listIndexes' names, in its order, which puts "_id_" first.
 */
-int d_mongodb_list_indexes(
+int
+d_mongodb_list_indexes(
     struct dj_mongodb*      _db,
     const char*             _database,
     const char*             _collection,
@@ -1340,25 +1519,34 @@ int d_mongodb_list_indexes(
     // each name
     while ( (result == 0)  &&
             (ok)           &&
-            (mongoc_cursor_next(cursor, &entry)) )
+            (mongoc_cursor_next(cursor,
+                                &entry)) )
     {
         bson_iter_t name;
 
-        ok = ( (!bson_iter_init_find(&name, entry, "name"))  ||
-               (!BSON_ITER_HOLDS_UTF8(&name))                ||
+        ok = ( (!bson_iter_init_find(&name,
+                                     entry,
+                                     "name"))  ||
+               (!BSON_ITER_HOLDS_UTF8(&name))  ||
                (d_internal_db_names_add(&builder,
-                                        bson_iter_utf8(&name, NULL))) );
+                                        bson_iter_utf8(&name,
+                                                       NULL))) );
     }
 
     // the cursor's failure, or the names, packed
     if ( (result == 0) &&
-         (mongoc_cursor_error_document(cursor, &error, &reply)) )
+         (mongoc_cursor_error_document(cursor,
+                                       &error,
+                                       &reply)) )
     {
-        result = d_internal_mongodb_fail_outside(_db, &error, reply);
+        result = d_internal_mongodb_fail_outside(_db,
+                                                 &error,
+                                                 reply);
     }
     else if ( (result == 0) &&
               ( (!ok) ||
-                (!d_internal_db_names_finish(&builder, _names)) ) )
+                (!d_internal_db_names_finish(&builder,
+                                             _names)) ) )
     {
         result = d_internal_mongodb_answer(_db,
                                            D_MONGODB_LAYER_NO_MEMORY,
@@ -1375,7 +1563,8 @@ int d_mongodb_list_indexes(
 d_mongodb_describe_indexes
   listIndexes' documents, as rows.
 */
-int d_mongodb_describe_indexes(
+int
+d_mongodb_describe_indexes(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,
@@ -1390,14 +1579,14 @@ int d_mongodb_describe_indexes(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    int result = (_rows) ? d_internal_mongodb_index_cursor(_db,
-                                                           _database,
-                                                           _collection,
-                                                           &cursor)
-                         : d_internal_mongodb_answer(
-                               _db,
-                               D_DB_INVALID_ARGUMENT,
-                               "no place was given for the rows");
+    int result =
+        (_rows) ? d_internal_mongodb_index_cursor(_db,
+                                                  _database,
+                                                  _collection,
+                                                  &cursor)
+                : d_internal_mongodb_answer(_db,
+                                            D_DB_INVALID_ARGUMENT,
+                                            "no place was given for the rows");
 
     result = (result == 0) ? d_internal_mongodb_cursor_rows(_db,
                                                             cursor,
@@ -1425,7 +1614,8 @@ int d_mongodb_describe_indexes(
 d_mongodb_has_collection
   Without the driver, false.
 */
-bool d_mongodb_has_collection(
+bool
+d_mongodb_has_collection(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _name
@@ -1442,7 +1632,8 @@ bool d_mongodb_has_collection(
 d_mongodb_has_collection_s
   Without the driver, D_DB_UNSUPPORTED, and the answer false.
 */
-int d_mongodb_has_collection_s(
+int
+d_mongodb_has_collection_s(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _name,
@@ -1466,7 +1657,8 @@ int d_mongodb_has_collection_s(
 d_mongodb_create_collection
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_create_collection(
+int
+d_mongodb_create_collection(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _name,
@@ -1487,7 +1679,8 @@ int d_mongodb_create_collection(
 d_mongodb_drop_collection
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_drop_collection(
+int
+d_mongodb_drop_collection(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _name,
@@ -1506,7 +1699,8 @@ int d_mongodb_drop_collection(
 d_mongodb_rename_collection
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_rename_collection(
+int
+d_mongodb_rename_collection(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _from,
@@ -1529,7 +1723,8 @@ int d_mongodb_rename_collection(
 d_mongodb_list_collections
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_list_collections(
+int
+d_mongodb_list_collections(
     struct dj_mongodb*      _db,
     const char*             _database,
     struct dj_db_name_list* _names
@@ -1546,7 +1741,8 @@ int d_mongodb_list_collections(
 d_mongodb_collection_info
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_collection_info(
+int
+d_mongodb_collection_info(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _name,
@@ -1565,7 +1761,8 @@ int d_mongodb_collection_info(
 d_mongodb_has_view
   Without the driver, false.
 */
-bool d_mongodb_has_view(
+bool
+d_mongodb_has_view(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _name
@@ -1582,7 +1779,8 @@ bool d_mongodb_has_view(
 d_mongodb_has_view_s
   Without the driver, D_DB_UNSUPPORTED, and the answer false.
 */
-int d_mongodb_has_view_s(
+int
+d_mongodb_has_view_s(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _name,
@@ -1606,7 +1804,8 @@ int d_mongodb_has_view_s(
 d_mongodb_create_view
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_create_view(
+int
+d_mongodb_create_view(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _name,
@@ -1631,7 +1830,8 @@ int d_mongodb_create_view(
 d_mongodb_drop_view
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_drop_view(
+int
+d_mongodb_drop_view(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _name,
@@ -1650,7 +1850,8 @@ int d_mongodb_drop_view(
 d_mongodb_list_views
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_list_views(
+int
+d_mongodb_list_views(
     struct dj_mongodb*      _db,
     const char*             _database,
     struct dj_db_name_list* _names
@@ -1667,7 +1868,8 @@ int d_mongodb_list_views(
 d_mongodb_has_index
   Without the driver, false.
 */
-bool d_mongodb_has_index(
+bool
+d_mongodb_has_index(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,
@@ -1686,7 +1888,8 @@ bool d_mongodb_has_index(
 d_mongodb_has_index_s
   Without the driver, D_DB_UNSUPPORTED, and the answer false.
 */
-int d_mongodb_has_index_s(
+int
+d_mongodb_has_index_s(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,
@@ -1712,7 +1915,8 @@ int d_mongodb_has_index_s(
 d_mongodb_create_index
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_create_index(
+int
+d_mongodb_create_index(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,
@@ -1737,7 +1941,8 @@ int d_mongodb_create_index(
 d_mongodb_drop_index
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_drop_index(
+int
+d_mongodb_drop_index(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,
@@ -1758,7 +1963,8 @@ int d_mongodb_drop_index(
 d_mongodb_list_indexes
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_list_indexes(
+int
+d_mongodb_list_indexes(
     struct dj_mongodb*      _db,
     const char*             _database,
     const char*             _collection,
@@ -1777,7 +1983,8 @@ int d_mongodb_list_indexes(
 d_mongodb_describe_indexes
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_describe_indexes(
+int
+d_mongodb_describe_indexes(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,

@@ -20,7 +20,7 @@
 * path:      /src/djinterp/modules/db/c/neo4j/neo4j_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./neo4j_internal.h"  // corresponding header
 // std
@@ -383,7 +383,9 @@ d_neo4j_internal_settle(
     int result = d_internal_drain(_db);
 
     for (struct dj_neo4j_cursor* cursor = _db->cursors;
-         (cursor) && (result == 0) && (!_db->transaction);
+         ( (cursor)       &&
+           (result == 0)  &&
+           (!_db->transaction) );
          cursor = cursor->next)
     {
         if (cursor->state != D_INTERNAL_NEO4J_CURSOR_MORE)
@@ -439,7 +441,10 @@ d_neo4j_internal_recover(
     result = (result == 0) ? d_neo4j_internal_send(_db)
                            : result;
 
-    for (unsigned i = 0u; (i <= _awaiting) && (result == 0); ++i)
+    for (unsigned i = 0u;
+         ( (i <= _awaiting) &&
+           (result == 0) );
+         ++i)
     {
         const unsigned due = (i < _awaiting) ? D_INTERNAL_NEO4J_REPLY_IGNORED
                                              : D_INTERNAL_NEO4J_REPLY_SUCCESS;
@@ -613,7 +618,10 @@ d_internal_name_columns(
                                        "its columns");
     }
 
-    for (size_t i = 0u; (i < fields->size) && (kept); ++i)
+    for (size_t i = 0u;
+         ( (i < fields->size) &&
+           (kept) );
+         ++i)
     {
         const char* name = "";
 
@@ -1273,7 +1281,11 @@ d_internal_walk_page(
                                   values);
         }
 
-        for (size_t i = 0u; (i < count) && (result == 0) && (_rows); ++i)
+        for (size_t i = 0u;
+             ( (i < count)    &&
+               (result == 0)  &&
+               (_rows) );
+             ++i)
         {
             result = d_internal_add_value(_rows,
                                           &values[i]);
@@ -1313,9 +1325,9 @@ d_neo4j_internal_rows(
     if (result == 0)
     {
         columns = (struct dj_internal_neo4j_column*)d_neo4j_internal_arena_take(
-                      &arena,
-                      count,
-                      sizeof(*columns));
+                                                        &arena,
+                                                        count,
+                                                        sizeof(*columns));
         result  = (columns) ? d_internal_walk_page(_cursor,
                                                    &page,
                                                    columns,
@@ -1324,7 +1336,10 @@ d_neo4j_internal_rows(
         own     = true;
     }
 
-    for (size_t i = 0u; (i < count) && (result == 0); ++i)
+    for (size_t i = 0u;
+         ( (i < count) &&
+           (result == 0) );
+         ++i)
     {
         const enum dj_neo4j_type type =
             (columns[i].mixed) ? D_NEO4J_TYPE_NULL
@@ -1541,7 +1556,10 @@ d_neo4j_internal_let_go(
     int result = d_internal_drain(_db);
 
     for (struct dj_neo4j_cursor* cursor = _db->cursors;
-         (cursor) && (result == 0) && (!_db->failed); cursor = cursor->next)
+         ( (cursor)       &&
+           (result == 0)  &&
+           (!_db->failed) );
+         cursor = cursor->next)
     {
         if (cursor->state != D_INTERNAL_NEO4J_CURSOR_MORE)
         {
@@ -1587,7 +1605,8 @@ d_neo4j_internal_roll_back(
     bool                            coming = (_db->coming != NULL);
     bool                            open   = false;
 
-    for (const struct dj_neo4j_cursor* cursor = _db->cursors; cursor;
+    for (const struct dj_neo4j_cursor* cursor = _db->cursors;
+         cursor;
          cursor = cursor->next)
     {
         open = ( (open) ||
@@ -1647,7 +1666,8 @@ d_neo4j_internal_end_cursors(
     bool             _cut
 )
 {
-    for (struct dj_neo4j_cursor* cursor = _db->cursors; cursor;
+    for (struct dj_neo4j_cursor* cursor = _db->cursors;
+         cursor;
          cursor = cursor->next)
     {
         if (cursor->state == D_INTERNAL_NEO4J_CURSOR_ENDED)

@@ -81,7 +81,7 @@
 * path:      /inc/djinterp/modules/db/c/mariadb/mariadb_query.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.25
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -139,18 +139,21 @@ D_EXTERN_C_BEGIN
 // ones before it having run. A script that fails leaves the client's
 // multi-statement mode on until the layer next runs a statement, so that
 // d_mariadb_error_message can still describe the failure.
-int d_mariadb_exec(
+int
+d_mariadb_exec(
     struct dj_mariadb* _db,
     const char*        _sql
 ) D_NOTHROW;
 
-int d_mariadb_execf(
+int
+d_mariadb_execf(
     struct dj_mariadb* _db,
     const char*        _format,
     ...
 ) D_NOTHROW;
 
-int d_mariadb_exec_script(
+int
+d_mariadb_exec_script(
     struct dj_mariadb* _db,
     const char*        _sql
 ) D_NOTHROW;
@@ -162,13 +165,15 @@ int d_mariadb_exec_script(
 // affected (an UPDATE counts those it changed, not those it matched), or the
 // rows it returned; 0 for a statement that counts none, such as CREATE TABLE.
 // Written only on success.
-int d_mariadb_exec_changes(
+int
+d_mariadb_exec_changes(
     struct dj_mariadb* _db,
     int64_t*           _changes,
     const char*        _sql
 ) D_NOTHROW;
 
-int d_mariadb_execf_changes(
+int
+d_mariadb_execf_changes(
     struct dj_mariadb* _db,
     int64_t*           _changes,
     const char*        _format,
@@ -186,39 +191,45 @@ int d_mariadb_execf_changes(
 // fraction or an exponent truncated toward zero; _double rounds to the
 // nearest double. A value that is not a number, or not one the type can
 // hold, is D_DB_INVALID_ARGUMENT, the statement having run.
-int d_mariadb_query_int64(
+int
+d_mariadb_query_int64(
     struct dj_mariadb* _db,
     int64_t*           _value,
     const char*        _sql
 ) D_NOTHROW;
 
-int d_mariadb_query_int64f(
+int
+d_mariadb_query_int64f(
     struct dj_mariadb* _db,
     int64_t*           _value,
     const char*        _format,
     ...
 ) D_NOTHROW;
 
-int d_mariadb_query_double(
+int
+d_mariadb_query_double(
     struct dj_mariadb* _db,
     double*            _value,
     const char*        _sql
 ) D_NOTHROW;
 
-int d_mariadb_query_doublef(
+int
+d_mariadb_query_doublef(
     struct dj_mariadb* _db,
     double*            _value,
     const char*        _format,
     ...
 ) D_NOTHROW;
 
-int d_mariadb_query_text(
+int
+d_mariadb_query_text(
     struct dj_mariadb* _db,
     char**             _value,
     const char*        _sql
 ) D_NOTHROW;
 
-int d_mariadb_query_textf(
+int
+d_mariadb_query_textf(
     struct dj_mariadb* _db,
     char**             _value,
     const char*        _format,
@@ -242,7 +253,8 @@ int d_mariadb_query_textf(
  *       no columns. Every result after the first, which only a CALL
  *       produces, is read and discarded.
  */
-int d_mariadb_query_rows(
+int
+d_mariadb_query_rows(
     struct dj_mariadb* _db,
     struct dj_db_rows* _rows,
     const char*        _sql
@@ -260,7 +272,8 @@ int d_mariadb_query_rows(
  *         the layer cannot read.
  * @post As for d_mariadb_query_rows.
  */
-int d_mariadb_query_rowsf(
+int
+d_mariadb_query_rowsf(
     struct dj_mariadb* _db,
     struct dj_db_rows* _rows,
     const char*        _format,
@@ -276,7 +289,8 @@ int d_mariadb_query_rowsf(
  * @return the quoted name, which the caller releases with d_db_free; `NULL`
  *         for a `NULL` name, or when memory ran out.
  */
-char* d_mariadb_quote_identifier(
+char*
+d_mariadb_quote_identifier(
     const char* _name
 ) D_NOTHROW;
 
@@ -289,7 +303,8 @@ char* d_mariadb_quote_identifier(
  * @return the quoted value, which the caller releases with d_db_free; `NULL`
  *         for a `NULL` handle, or when memory ran out or the client refused.
  */
-char* d_mariadb_quote_literal(
+char*
+d_mariadb_quote_literal(
     struct dj_mariadb* _db,
     const char*        _text
 ) D_NOTHROW;
@@ -323,7 +338,8 @@ char* d_mariadb_quote_literal(
  *         before 8.0.23); D_DB_INVALID_ARGUMENT for a `NULL` argument, an
  *         empty name, or a value longer than the client's lengths carry.
  */
-int d_mariadb_set_query_attribute(
+int
+d_mariadb_set_query_attribute(
     struct dj_mariadb* _db,
     const char*        _name,
     const char*        _value
@@ -331,7 +347,8 @@ int d_mariadb_set_query_attribute(
 
 // drops the attributes set and not yet sent: 0, whether any were, and
 // wherever there can be none; D_DB_INVALID_ARGUMENT for a NULL handle
-int d_mariadb_clear_query_attributes(
+int
+d_mariadb_clear_query_attributes(
     struct dj_mariadb* _db
 ) D_NOTHROW;
 
@@ -375,7 +392,8 @@ int d_mariadb_clear_query_attributes(
  * @post On 0 the results are read with d_mariadb_next_result_start until it
  *       answers D_DB_NOT_FOUND, or a failure.
  */
-int d_mariadb_send_query_start(
+int
+d_mariadb_send_query_start(
     struct dj_mariadb*    _db,
     const char*           _sql,
     struct dj_db_pending* _pending
@@ -402,7 +420,8 @@ int d_mariadb_send_query_start(
  *         connection, pending call or rows.
  * @post On success the caller releases `_rows` with d_db_rows_free.
  */
-int d_mariadb_next_result_start(
+int
+d_mariadb_next_result_start(
     struct dj_mariadb*    _db,
     struct dj_db_pending* _pending,
     struct dj_db_rows*    _rows,
@@ -414,13 +433,15 @@ int d_mariadb_next_result_start(
 // and what the start or the last continuation wrote, which receives what to
 // wait for next; each answers as its start does, and D_DB_INVALID_ARGUMENT
 // for a NULL argument or no such call under way
-int d_mariadb_send_query_continue(
+int
+d_mariadb_send_query_continue(
     struct dj_mariadb*    _db,
     unsigned              _events,
     struct dj_db_pending* _pending
 ) D_NOTHROW;
 
-int d_mariadb_next_result_continue(
+int
+d_mariadb_next_result_continue(
     struct dj_mariadb*    _db,
     unsigned              _events,
     struct dj_db_pending* _pending,

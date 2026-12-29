@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/db/cpp/neo4j/neo4j_face_tests_values.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./neo4j_face_tests.hpp"  // corresponding header
 // std
@@ -159,9 +159,9 @@ d_tests_neo4j_value_collections(void)
     D_TEST_EXPECT( (vectors[1].size == 3u) &&
                    (vectors[1].as.vector.data == shorts) );
 
-    const face::DNeo4jValueArg vector(face::DNeo4jValueArg::vector_of(
-                                                                &floats[0],
-                                                                2u));
+    const face::DNeo4jValueArg vector(
+                                   face::DNeo4jValueArg::vector_of(&floats[0],
+                                                                   2u));
 
     D_TEST_EXPECT( (vector.type == D_NEO4J_TYPE_VECTOR)               &&
                    (vector.size == 2u)                                &&

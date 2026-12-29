@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/modules/db/c/db_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -171,7 +171,8 @@ enum dj_db_status
 // status messages - an English description of a dj_db_status value, or NULL
 // for any other value, which a vendor layer then describes itself; never to
 // be freed
-const char* d_db_status_message(
+const char*
+d_db_status_message(
     int _status
 ) D_NOTHROW;
 
@@ -447,7 +448,8 @@ struct dj_db_column
 //------------------------------------------------------------------------------
 // type names - never NULL, never allocate; "unknown" for a value outside
 // enum dj_db_type
-const char* d_db_type_name(
+const char*
+d_db_type_name(
     enum dj_db_type _type
 ) D_NOTHROW;
 
@@ -507,7 +509,8 @@ struct dj_db_column_list
  * @post `_list` is empty - `count` 0 and `names` `NULL` - and every string
  *       it held is invalid.
  */
-void d_db_name_list_free(
+void
+d_db_name_list_free(
     struct dj_db_name_list* _list
 ) D_NOTHROW;
 
@@ -517,7 +520,8 @@ void d_db_name_list_free(
  * @param[in,out] _list  the list; may be `NULL`, or empty.
  * @post `_list` is empty, and every string it held is invalid.
  */
-void d_db_column_list_free(
+void
+d_db_column_list_free(
     struct dj_db_column_list* _list
 ) D_NOTHROW;
 
@@ -528,7 +532,8 @@ void d_db_column_list_free(
  * @param[in] _block  the block; may be `NULL`.
  * @post `_block` is invalid.
  */
-void d_db_free(
+void
+d_db_free(
     void* _block
 ) D_NOTHROW;
 
@@ -622,7 +627,8 @@ struct dj_db_rows
  * @return the value, valid until the rows are released; `NULL` when `_rows`
  *         is `NULL` or either index is out of range.
  */
-const struct dj_db_value* d_db_rows_value(
+const struct dj_db_value*
+d_db_rows_value(
     const struct dj_db_rows* _rows,
     size_t                   _row,
     size_t                   _column
@@ -640,7 +646,8 @@ const struct dj_db_value* d_db_rows_value(
  * @return 0; D_DB_NOT_FOUND when no column matches; D_DB_INVALID_ARGUMENT
  *         for a `NULL` argument.
  */
-int d_db_rows_column_index(
+int
+d_db_rows_column_index(
     const struct dj_db_rows* _rows,
     const char*              _name,
     size_t*                  _index
@@ -661,17 +668,20 @@ int d_db_rows_column_index(
 //              or f, false, n, no, off and 0
 // Anything else - NULL among it - is D_DB_MISMATCH, and writes nothing. A
 // `NULL` argument is D_DB_INVALID_ARGUMENT.
-int d_db_value_int64(
+int
+d_db_value_int64(
     const struct dj_db_value* _value,
     int64_t*                  _out
 ) D_NOTHROW;
 
-int d_db_value_double(
+int
+d_db_value_double(
     const struct dj_db_value* _value,
     double*                   _out
 ) D_NOTHROW;
 
-int d_db_value_bool(
+int
+d_db_value_bool(
     const struct dj_db_value* _value,
     bool*                     _out
 ) D_NOTHROW;
@@ -685,7 +695,8 @@ int d_db_value_bool(
  * @post `_rows` is empty - all zero - and every value, name and string it
  *       held is invalid.
  */
-void d_db_rows_free(
+void
+d_db_rows_free(
     struct dj_db_rows* _rows
 ) D_NOTHROW;
 

@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/db/c/neo4j/neo4j_wire_tests_loopback.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./neo4j_wire_tests.h"  // the suite
 // std
@@ -1206,12 +1206,12 @@ d_tests_neo4j_loopback_tls(void)
 
         if (speaks)
         {
-            D_TEST_REQUIRE(d_internal_tests_neo4j_tls_server(
-                               &context,
-                               files[rows[i].certificate][0],
-                               files[rows[i].certificate][1],
-                               (rows[i].asks) ? pki.ca
-                                              : NULL));
+            D_TEST_REQUIRE(
+                d_internal_tests_neo4j_tls_server(&context,
+                                                  files[rows[i].certificate][0],
+                                                  files[rows[i].certificate][1],
+                                                  (rows[i].asks) ? pki.ca
+                                                                 : NULL));
         }
 
         struct dj_internal_tests_neo4j_host* const host =

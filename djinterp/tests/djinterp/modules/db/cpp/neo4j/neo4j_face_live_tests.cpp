@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/db/cpp/neo4j/neo4j_face_live_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./neo4j_face_live_tests.hpp"  // corresponding header
 // std
@@ -71,8 +71,9 @@ d_internal_tests_neo4j_face_variable(
     const bool        found = ( (d_getenv_dup(_name,
                                               &value) == 0) &&
                                 (value != 0) );
-    const std::string kept(( (found) && (value[0] != '\0') ) ? value
-                                                             : _default);
+    const std::string kept(( (found) &&
+                             (value[0] != '\0') ) ? value
+                                                  : _default);
 
     std::free(value);
 
@@ -509,12 +510,12 @@ d_tests_neo4j_face_live_transactions(void)
     try
     {
         (void)db.transact([&label](face::DNeo4j& _db) -> int
-        {
-            (void)_db.execf("CREATE (:%I)",
-                            label.c_str());
+                          {
+                              (void)_db.execf("CREATE (:%I)",
+                                              label.c_str());
 
-            throw label;
-        });
+                              throw label;
+                          });
     }
     catch (const std::string& _thrown)
     {

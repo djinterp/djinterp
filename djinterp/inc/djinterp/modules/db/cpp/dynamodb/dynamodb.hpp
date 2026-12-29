@@ -86,7 +86,7 @@
 * path:      /inc/djinterp/modules/db/cpp/dynamodb/dynamodb.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.28
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -230,7 +230,8 @@ enum class DDynamodbAttributeType : re_std::uint16_t
 // DFieldType. Aggregate types (map, list, sets) have no single field-
 // level mapping and resolve to DFieldType::custom.
 inline
-DFieldType dynamodb_attribute_type_to_field_type(
+DFieldType
+dynamodb_attribute_type_to_field_type(
     DDynamodbAttributeType _type
 ) noexcept
 {
@@ -275,7 +276,8 @@ DFieldType dynamodb_attribute_type_to_field_type(
 //   function: maps the wire descriptor ("S", "N", "B", "BOOL",
 // "NULL", "M", "L", "SS", "NS", "BS") to DDynamodbAttributeType.
 inline
-DDynamodbAttributeType dynamodb_attribute_type_from_descriptor(
+DDynamodbAttributeType
+dynamodb_attribute_type_from_descriptor(
     const std::string& _descriptor
 ) noexcept
 {
@@ -337,7 +339,8 @@ DDynamodbAttributeType dynamodb_attribute_type_from_descriptor(
 // given DFieldType. Used by the table layer when laying out item
 // attributes.
 inline
-const char* field_type_to_dynamodb_descriptor(
+const char*
+field_type_to_dynamodb_descriptor(
     DFieldType _type
 ) noexcept
 {
@@ -695,13 +698,13 @@ struct DDynamodbConnectConfig
     std::map<std::string, std::string> m_default_tags;
 
     DDynamodbConnectConfig()
-        : m_region("us-east-1")
-        , m_endpoint_mode(DDynamodbEndpointMode::standard)
-        , m_use_profile(false)
-        , m_default_consistency(DDynamodbReadConsistency::eventual)
-        , m_default_capacity_mode(DDynamodbCapacityMode::on_demand)
-        , m_max_retries(3)
-        , m_request_timeout(std::chrono::milliseconds(10000))
+        : m_region("us-east-1"),
+          m_endpoint_mode(DDynamodbEndpointMode::standard),
+          m_use_profile(false),
+          m_default_consistency(DDynamodbReadConsistency::eventual),
+          m_default_capacity_mode(DDynamodbCapacityMode::on_demand),
+          m_max_retries(3),
+          m_request_timeout(std::chrono::milliseconds(10000))
     {
         // DynamoDB is reached over HTTPS; host/port in the generic
         // config are informational and overridden by region/endpoint.
@@ -710,15 +713,18 @@ struct DDynamodbConnectConfig
         m_base.m_enable_ssl  = true;
     }
 
-    explicit DDynamodbConnectConfig(const DConnectionConfig& _base)
-        : m_base(_base)
-        , m_region("us-east-1")
-        , m_endpoint_mode(DDynamodbEndpointMode::standard)
-        , m_use_profile(false)
-        , m_default_consistency(DDynamodbReadConsistency::eventual)
-        , m_default_capacity_mode(DDynamodbCapacityMode::on_demand)
-        , m_max_retries(3)
-        , m_request_timeout(std::chrono::milliseconds(10000))
+    explicit
+    DDynamodbConnectConfig(
+        const DConnectionConfig& _base
+    )
+        : m_base(_base),
+          m_region("us-east-1"),
+          m_endpoint_mode(DDynamodbEndpointMode::standard),
+          m_use_profile(false),
+          m_default_consistency(DDynamodbReadConsistency::eventual),
+          m_default_capacity_mode(DDynamodbCapacityMode::on_demand),
+          m_max_retries(3),
+          m_request_timeout(std::chrono::milliseconds(10000))
     {
         if (m_base.m_port == 0)
         {
@@ -781,11 +787,17 @@ public:
         : base_type()
     {}
 
-    explicit DDynamodbConnection(const DConnectionConfig& _config)
+    explicit
+    DDynamodbConnection(
+        const DConnectionConfig& _config
+    )
         : base_type(_config)
     {}
 
-    explicit DDynamodbConnection(const DDynamodbConnectConfig& _config)
+    explicit
+    DDynamodbConnection(
+        const DDynamodbConnectConfig& _config
+    )
         : base_type(_config.m_base),
           m_dynamodb_config(_config)
     {}
@@ -794,18 +806,20 @@ public:
 
     // disable copying
     DDynamodbConnection(
-        const DDynamodbConnection&
+        const DDynamodbConnection& _other
     ) = delete;
+
     DDynamodbConnection& operator=(
-        const DDynamodbConnection&
+        const DDynamodbConnection& _other
     ) = delete;
 
     // enable moving
     DDynamodbConnection(
-        DDynamodbConnection&&
+        DDynamodbConnection&& _other
     ) noexcept = default;
+
     DDynamodbConnection& operator=(
-        DDynamodbConnection&&
+        DDynamodbConnection&& _other
     ) noexcept = default;
 
     // -----------------------------------------------------------------
@@ -819,11 +833,11 @@ public:
         const DDynamodbItem& _item
     )
     {
-        return this->run_guarded(
-            [this, &_table, _item]()
-            {
-                return self().put_item_impl(_table, _item);
-            });
+        return this->run_guarded([this, &_table, _item]()
+                                 {
+                                     return self().put_item_impl(_table,
+                                                                 _item);
+                                 });
     }
 
     // get_item
@@ -833,11 +847,11 @@ public:
         const DDynamodbKey& _key
     ) const
     {
-        return this->ask_guarded(
-            [this, &_table, _key]()
-            {
-                return self().get_item_impl(_table, _key);
-            });
+        return this->ask_guarded([this, &_table, _key]()
+                                 {
+                                     return self().get_item_impl(_table,
+                                                                 _key);
+                                 });
     }
 
     // update_item
@@ -848,11 +862,12 @@ public:
         const DDynamodbItem& _updates
     )
     {
-        return this->run_guarded(
-            [this, &_table, _key, &_updates]()
-            {
-                return self().update_item_impl(_table, _key, _updates);
-            });
+        return this->run_guarded([this, &_table, _key, &_updates]()
+                                 {
+                                     return self().update_item_impl(_table,
+                                                                    _key,
+                                                                    _updates);
+                                 });
     }
 
     // delete_item
@@ -862,11 +877,11 @@ public:
         const DDynamodbKey& _key
     )
     {
-        return this->run_guarded(
-            [this, &_table, _key]()
-            {
-                return self().delete_item_impl(_table, _key);
-            });
+        return this->run_guarded([this, &_table, _key]()
+                                 {
+                                     return self().delete_item_impl(_table,
+                                                                    _key);
+                                 });
     }
 
     // -----------------------------------------------------------------
@@ -880,11 +895,11 @@ public:
         const std::vector<DDynamodbKey>& _keys
     ) const
     {
-        return this->ask_guarded(
-            [this, &_table, &_keys]()
-            {
-                return self().batch_get_item_impl(_table, _keys);
-            });
+        return this->ask_guarded([this, &_table, &_keys]()
+                                 {
+                                     return self().batch_get_item_impl(_table,
+                                                                       _keys);
+                                 });
     }
 
     // batch_write_item
@@ -895,10 +910,11 @@ public:
     )
     {
         return this->run_guarded(
-            [this, &_table, &_items]()
-            {
-                return self().batch_write_item_impl(_table, _items);
-            });
+                   [this, &_table, &_items]()
+                   {
+                       return self().batch_write_item_impl(_table,
+                                                           _items);
+                   });
     }
 
     // -----------------------------------------------------------------
@@ -914,11 +930,11 @@ public:
         const std::string& _key_condition
     ) const
     {
-        return this->ask_guarded(
-            [this, &_table, &_key_condition]()
-            {
-                return self().query_impl(_table, _key_condition);
-            });
+        return this->ask_guarded([this, &_table, &_key_condition]()
+                                 {
+                                     return self().query_impl(_table,
+                                                              _key_condition);
+                                 });
     }
 
     // scan
@@ -928,11 +944,10 @@ public:
         const std::string& _table
     ) const
     {
-        return this->ask_guarded(
-            [this, &_table]()
-            {
-                return self().scan_impl(_table);
-            });
+        return this->ask_guarded([this, &_table]()
+                                 {
+                                     return self().scan_impl(_table);
+                                 });
     }
 
     // -----------------------------------------------------------------
@@ -947,10 +962,10 @@ public:
     )
     {
         return this->run_guarded(
-            [this, &_items]()
-            {
-                return self().transact_write_items_impl(_items);
-            });
+                   [this, &_items]()
+                   {
+                       return self().transact_write_items_impl(_items);
+                   });
     }
 
     // transact_get_items
@@ -961,10 +976,10 @@ public:
     ) const
     {
         return this->ask_guarded(
-            [this, &_keys]()
-            {
-                return self().transact_get_items_impl(_keys);
-            });
+                   [this, &_keys]()
+                   {
+                       return self().transact_get_items_impl(_keys);
+                   });
     }
 
     // -----------------------------------------------------------------
@@ -978,10 +993,10 @@ public:
     )
     {
         return this->run_guarded(
-            [this, &_statement]()
-            {
-                return self().execute_statement_impl(_statement);
-            });
+                   [this, &_statement]()
+                   {
+                       return self().execute_statement_impl(_statement);
+                   });
     }
 
     // batch_execute_statement
@@ -991,10 +1006,10 @@ public:
     )
     {
         return this->run_guarded(
-            [this, &_statements]()
-            {
-                return self().batch_execute_statement_impl(_statements);
-            });
+                   [this, &_statements]()
+                   {
+                       return self().batch_execute_statement_impl(_statements);
+                   });
     }
 
     // execute_transaction
@@ -1004,10 +1019,10 @@ public:
     )
     {
         return this->run_guarded(
-            [this, &_statements]()
-            {
-                return self().execute_transaction_impl(_statements);
-            });
+                   [this, &_statements]()
+                   {
+                       return self().execute_transaction_impl(_statements);
+                   });
     }
 
     // -----------------------------------------------------------------
@@ -1024,12 +1039,12 @@ public:
     )
     {
         return this->run_guarded(
-            [this, &_table, _item, &_condition]()
-            {
-                return self().put_item_conditional_impl(_table,
-                                                _item,
-                                                _condition);
-            });
+                   [this, &_table, _item, &_condition]()
+                   {
+                       return self().put_item_conditional_impl(_table,
+                                                               _item,
+                                                               _condition);
+                   });
     }
 
     // delete_item_conditional
@@ -1042,12 +1057,12 @@ public:
     )
     {
         return this->run_guarded(
-            [this, &_table, _key, &_condition]()
-            {
-                return self().delete_item_conditional_impl(_table,
-                                                   _key,
-                                                   _condition);
-            });
+                   [this, &_table, _key, &_condition]()
+                   {
+                       return self().delete_item_conditional_impl(_table,
+                                                                  _key,
+                                                                  _condition);
+                   });
     }
 
     // -----------------------------------------------------------------
@@ -1064,12 +1079,12 @@ public:
     )
     {
         return this->run_guarded(
-            [this, &_table, &_partition_key, &_sort_key]()
-            {
-                return self().create_table_impl(_table,
-                                        _partition_key,
-                                        _sort_key);
-            });
+                   [this, &_table, &_partition_key, &_sort_key]()
+                   {
+                       return self().create_table_impl(_table,
+                                                       _partition_key,
+                                                       _sort_key);
+                   });
     }
 
     // drop_table
@@ -1078,11 +1093,10 @@ public:
         const std::string& _table
     )
     {
-        return this->run_guarded(
-            [this, &_table]()
-            {
-                return self().drop_table_impl(_table);
-            });
+        return this->run_guarded([this, &_table]()
+                                 {
+                                     return self().drop_table_impl(_table);
+                                 });
     }
 
     // describe_table
@@ -1091,11 +1105,10 @@ public:
         const std::string& _table
     ) const
     {
-        return this->ask_guarded(
-            [this, &_table]()
-            {
-                return self().describe_table_impl(_table);
-            });
+        return this->ask_guarded([this, &_table]()
+                                 {
+                                     return self().describe_table_impl(_table);
+                                 });
     }
 
     // update_table
@@ -1106,11 +1119,11 @@ public:
         const std::string& _spec
     )
     {
-        return this->run_guarded(
-            [this, &_table, &_spec]()
-            {
-                return self().update_table_impl(_table, _spec);
-            });
+        return this->run_guarded([this, &_table, &_spec]()
+                                 {
+                                     return self().update_table_impl(_table,
+                                                                     _spec);
+                                 });
     }
 
     // list_tables
@@ -1118,11 +1131,10 @@ public:
     // and region.
     D_NODISCARD DResult<std::vector<std::string>> list_tables() const
     {
-        return this->ask_guarded(
-            [this]()
-            {
-                return self().list_tables_impl();
-            });
+        return this->ask_guarded([this]()
+                                 {
+                                     return self().list_tables_impl();
+                                 });
     }
 
     // -----------------------------------------------------------------
@@ -1138,12 +1150,13 @@ public:
     )
     {
         return this->run_guarded(
-            [this, &_table, &_index, &_partition_key]()
-            {
-                return self().create_global_secondary_index_impl(_table,
-                                                         _index,
-                                                         _partition_key);
-            });
+                   [this, &_table, &_index, &_partition_key]()
+                   {
+                       return self().create_global_secondary_index_impl(
+                                  _table,
+                                  _index,
+                                  _partition_key);
+                   });
     }
 
     // delete_global_secondary_index
@@ -1154,11 +1167,11 @@ public:
     )
     {
         return this->run_guarded(
-            [this, &_table, &_index]()
-            {
-                return self().delete_global_secondary_index_impl(_table,
-                                                        _index);
-            });
+                   [this, &_table, &_index]()
+                   {
+                       return self().delete_global_secondary_index_impl(_table,
+                                                                        _index);
+                   });
     }
 
     // query_index
@@ -1171,10 +1184,12 @@ public:
     ) const
     {
         return this->ask_guarded(
-            [this, &_table, &_index, &_key_condition]()
-            {
-                return self().query_index_impl(_table, _index, _key_condition);
-            });
+                   [this, &_table, &_index, &_key_condition]()
+                   {
+                       return self().query_index_impl(_table,
+                                                      _index,
+                                                      _key_condition);
+                   });
     }
 
     // -----------------------------------------------------------------
@@ -1188,10 +1203,10 @@ public:
     ) const
     {
         return this->ask_guarded(
-            [this, &_stream_arn]()
-            {
-                return self().describe_stream_impl(_stream_arn);
-            });
+                   [this, &_stream_arn]()
+                   {
+                       return self().describe_stream_impl(_stream_arn);
+                   });
     }
 
     // get_shard_iterator
@@ -1202,10 +1217,11 @@ public:
     ) const
     {
         return this->ask_guarded(
-            [this, &_stream_arn, &_shard_id]()
-            {
-                return self().get_shard_iterator_impl(_stream_arn, _shard_id);
-            });
+                   [this, &_stream_arn, &_shard_id]()
+                   {
+                       return self().get_shard_iterator_impl(_stream_arn,
+                                                             _shard_id);
+                   });
     }
 
     // get_records
@@ -1216,10 +1232,10 @@ public:
     ) const
     {
         return this->ask_guarded(
-            [this, &_shard_iterator]()
-            {
-                return self().get_records_impl(_shard_iterator);
-            });
+                   [this, &_shard_iterator]()
+                   {
+                       return self().get_records_impl(_shard_iterator);
+                   });
     }
 
     // list_streams
@@ -1228,11 +1244,10 @@ public:
         const std::string& _table
     ) const
     {
-        return this->ask_guarded(
-            [this, &_table]()
-            {
-                return self().list_streams_impl(_table);
-            });
+        return this->ask_guarded([this, &_table]()
+                                 {
+                                     return self().list_streams_impl(_table);
+                                 });
     }
 
     // -----------------------------------------------------------------
@@ -1248,12 +1263,12 @@ public:
     )
     {
         return this->run_guarded(
-            [this, &_table, &_attribute, _enabled]()
-            {
-                return self().update_time_to_live_impl(_table,
-                                              _attribute,
-                                              _enabled);
-            });
+                   [this, &_table, &_attribute, _enabled]()
+                   {
+                       return self().update_time_to_live_impl(_table,
+                                                              _attribute,
+                                                              _enabled);
+                   });
     }
 
     // describe_time_to_live
@@ -1263,10 +1278,10 @@ public:
     ) const
     {
         return this->ask_guarded(
-            [this, &_table]()
-            {
-                return self().describe_time_to_live_impl(_table);
-            });
+                   [this, &_table]()
+                   {
+                       return self().describe_time_to_live_impl(_table);
+                   });
     }
 
     // -----------------------------------------------------------------
@@ -1282,10 +1297,11 @@ public:
     )
     {
         return this->run_guarded(
-            [this, &_table, &_backup_name]()
-            {
-                return self().create_backup_impl(_table, _backup_name);
-            });
+                   [this, &_table, &_backup_name]()
+                   {
+                       return self().create_backup_impl(_table,
+                                                        _backup_name);
+                   });
     }
 
     // restore_table_from_backup
@@ -1299,7 +1315,7 @@ public:
             [this, &_table, &_backup_arn]()
             {
                 return self().restore_table_from_backup_impl(_table,
-                                                    _backup_arn);
+                                                             _backup_arn);
             });
     }
 
@@ -1310,10 +1326,10 @@ public:
     ) const
     {
         return this->ask_guarded(
-            [this, &_table]()
-            {
-                return self().describe_continuous_backups_impl(_table);
-            });
+                   [this, &_table]()
+                   {
+                       return self().describe_continuous_backups_impl(_table);
+                   });
     }
 
     // -----------------------------------------------------------------
@@ -1324,22 +1340,20 @@ public:
     //   function: DescribeLimits — account/table capacity limits.
     D_NODISCARD DResult<std::string> describe_limits() const
     {
-        return this->ask_guarded(
-            [this]()
-            {
-                return self().describe_limits_impl();
-            });
+        return this->ask_guarded([this]()
+                                 {
+                                     return self().describe_limits_impl();
+                                 });
     }
 
     // describe_endpoints
     //   function: DescribeEndpoints — regional endpoint discovery.
     D_NODISCARD DResult<std::string> describe_endpoints() const
     {
-        return this->ask_guarded(
-            [this]()
-            {
-                return self().describe_endpoints_impl();
-            });
+        return this->ask_guarded([this]()
+                                 {
+                                     return self().describe_endpoints_impl();
+                                 });
     }
 
     // table_status
@@ -1349,11 +1363,10 @@ public:
         const std::string& _table
     ) const
     {
-        return this->ask_guarded(
-            [this, &_table]()
-            {
-                return self().table_status_impl(_table);
-            });
+        return this->ask_guarded([this, &_table]()
+                                 {
+                                     return self().table_status_impl(_table);
+                                 });
     }
 
     // -----------------------------------------------------------------
@@ -1368,10 +1381,11 @@ public:
     )
     {
         return this->run_guarded(
-            [this, &_table, &_regions]()
-            {
-                return self().create_global_table_impl(_table, _regions);
-            });
+                   [this, &_table, &_regions]()
+                   {
+                       return self().create_global_table_impl(_table,
+                                                              _regions);
+                   });
     }
 
     // describe_global_table
@@ -1381,10 +1395,10 @@ public:
     ) const
     {
         return this->ask_guarded(
-            [this, &_table]()
-            {
-                return self().describe_global_table_impl(_table);
-            });
+                   [this, &_table]()
+                   {
+                       return self().describe_global_table_impl(_table);
+                   });
     }
 
     // update_global_table
@@ -1395,10 +1409,11 @@ public:
     )
     {
         return this->run_guarded(
-            [this, &_table, &_regions]()
-            {
-                return self().update_global_table_impl(_table, _regions);
-            });
+                   [this, &_table, &_regions]()
+                   {
+                       return self().update_global_table_impl(_table,
+                                                              _regions);
+                   });
     }
 
     // -----------------------------------------------------------------
@@ -1412,11 +1427,11 @@ public:
         const std::map<std::string, std::string>& _tags
     )
     {
-        return this->run_guarded(
-            [this, &_arn, &_tags]()
-            {
-                return self().tag_resource_impl(_arn, _tags);
-            });
+        return this->run_guarded([this, &_arn, &_tags]()
+                                 {
+                                     return self().tag_resource_impl(_arn,
+                                                                     _tags);
+                                 });
     }
 
     // untag_resource
@@ -1426,25 +1441,25 @@ public:
         const std::vector<std::string>& _keys
     )
     {
-        return this->run_guarded(
-            [this, &_arn, &_keys]()
-            {
-                return self().untag_resource_impl(_arn, _keys);
-            });
+        return this->run_guarded([this, &_arn, &_keys]()
+                                 {
+                                     return self().untag_resource_impl(_arn,
+                                                                       _keys);
+                                 });
     }
 
     // list_tags_of_resource
     //   function: ListTagsOfResource.
-    D_NODISCARD DResult<std::map<std::string, std::string>>
-    list_tags_of_resource(
+    D_NODISCARD
+    DResult<std::map<std::string, std::string>> list_tags_of_resource(
         const std::string& _arn
     ) const
     {
         return this->ask_guarded(
-            [this, &_arn]()
-            {
-                return self().list_tags_of_resource_impl(_arn);
-            });
+                   [this, &_arn]()
+                   {
+                       return self().list_tags_of_resource_impl(_arn);
+                   });
     }
 
     // -----------------------------------------------------------------
@@ -1559,6 +1574,8 @@ public:
     {
         m_dynamodb_config = _config;
         this->m_config    = _config.m_base;
+
+        return;
     }
 
     // get_default_consistency / set_default_consistency
@@ -1582,11 +1599,17 @@ public:
     // -----------------------------------------------------------------
 
     DResult<void> connect_impl();
+
     void disconnect_impl();
+
     bool is_connected_impl() const;
+
     bool ping_impl() const;
+
     std::string get_server_version_impl() const;
+
     std::string get_last_error_impl() const;
+
     int get_last_error_code_impl() const;
 
     // item operations
@@ -1594,15 +1617,18 @@ public:
         const std::string&   _table,
         const DDynamodbItem& _item
     );
+
     DResult<std::optional<DDynamodbItem>> get_item_impl(
         const std::string&  _table,
         const DDynamodbKey& _key
     ) const;
+
     DResult<bool> update_item_impl(
         const std::string&   _table,
         const DDynamodbKey&  _key,
         const DDynamodbItem& _updates
     );
+
     DResult<bool> delete_item_impl(
         const std::string&  _table,
         const DDynamodbKey& _key
@@ -1613,6 +1639,7 @@ public:
         const std::string&               _table,
         const std::vector<DDynamodbKey>& _keys
     ) const;
+
     DResult<bool> batch_write_item_impl(
         const std::string&                _table,
         const std::vector<DDynamodbItem>& _items
@@ -1623,6 +1650,7 @@ public:
         const std::string& _table,
         const std::string& _key_condition
     ) const;
+
     DResult<result_page> scan_impl(
         const std::string& _table
     ) const;
@@ -1631,6 +1659,7 @@ public:
     DResult<bool> transact_write_items_impl(
         const std::vector<DDynamodbItem>& _items
     );
+
     DResult<std::vector<DDynamodbItem>> transact_get_items_impl(
         const std::vector<DDynamodbKey>& _keys
     ) const;
@@ -1639,9 +1668,11 @@ public:
     auto execute_statement_impl(
         const std::string& _statement
     ) -> DResult<std::unique_ptr< DResultSet<struct DDynamodbResultSetImpl>>>;
+
     auto batch_execute_statement_impl(
         const std::vector<std::string>& _statements
     ) -> DResult<std::unique_ptr< DResultSet<struct DDynamodbResultSetImpl>>>;
+
     auto execute_transaction_impl(
         const std::vector<std::string>& _statements
     ) -> DResult<std::unique_ptr< DResultSet<struct DDynamodbResultSetImpl>>>;
@@ -1652,6 +1683,7 @@ public:
         const DDynamodbItem& _item,
         const std::string&   _condition
     );
+
     DResult<bool> delete_item_conditional_impl(
         const std::string&  _table,
         const DDynamodbKey& _key,
@@ -1664,16 +1696,20 @@ public:
         const std::string& _partition_key,
         const std::string& _sort_key
     );
+
     DResult<bool> drop_table_impl(
         const std::string& _table
     );
+
     DResult<std::string> describe_table_impl(
         const std::string& _table
     ) const;
+
     DResult<bool> update_table_impl(
         const std::string& _table,
         const std::string& _spec
     );
+
     DResult<std::vector<std::string>> list_tables_impl() const;
 
     // secondary indexes
@@ -1682,10 +1718,12 @@ public:
         const std::string& _index,
         const std::string& _partition_key
     );
+
     DResult<bool> delete_global_secondary_index_impl(
         const std::string& _table,
         const std::string& _index
     );
+
     DResult<result_page> query_index_impl(
         const std::string& _table,
         const std::string& _index,
@@ -1696,13 +1734,16 @@ public:
     DResult<std::string> describe_stream_impl(
         const std::string& _stream_arn
     ) const;
+
     DResult<std::string> get_shard_iterator_impl(
         const std::string& _stream_arn,
         const std::string& _shard_id
     ) const;
+
     DResult<std::vector<DDynamodbItem>> get_records_impl(
         const std::string& _shard_iterator
     ) const;
+
     DResult<std::vector<std::string>> list_streams_impl(
         const std::string& _table
     ) const;
@@ -1713,6 +1754,7 @@ public:
         const std::string& _attribute,
         bool               _enabled
     );
+
     DResult<std::string> describe_time_to_live_impl(
         const std::string& _table
     ) const;
@@ -1722,17 +1764,21 @@ public:
         const std::string& _table,
         const std::string& _backup_name
     );
+
     DResult<bool> restore_table_from_backup_impl(
         const std::string& _table,
         const std::string& _backup_arn
     );
+
     DResult<std::string> describe_continuous_backups_impl(
         const std::string& _table
     ) const;
 
     // diagnostics
     DResult<std::string> describe_limits_impl() const;
+
     DResult<std::string> describe_endpoints_impl() const;
+
     DResult<std::string> table_status_impl(
         const std::string& _table
     ) const;
@@ -1742,9 +1788,11 @@ public:
         const std::string&              _table,
         const std::vector<std::string>& _regions
     );
+
     DResult<std::string> describe_global_table_impl(
         const std::string& _table
     ) const;
+
     DResult<bool> update_global_table_impl(
         const std::string&              _table,
         const std::vector<std::string>& _regions
@@ -1755,10 +1803,12 @@ public:
         const std::string&                        _arn,
         const std::map<std::string, std::string>& _tags
     );
+
     DResult<bool> untag_resource_impl(
         const std::string&              _arn,
         const std::vector<std::string>& _keys
     );
+
     DResult<std::map<std::string, std::string>> list_tags_of_resource_impl(
         const std::string& _arn
     ) const;
@@ -1774,8 +1824,8 @@ public:
     //   function: switches a table between provisioned and on-demand
     // capacity. Requires on-demand capacity support.
     D_NODISCARD DResult<bool> set_billing_mode(
-        const std::string&     _table,
-        DDynamodbCapacityMode  _mode
+        const std::string&    _table,
+        DDynamodbCapacityMode _mode
     );
     #endif
 
@@ -1854,33 +1904,33 @@ using DDynamodbKey = std::map<std::string, DValue>;
 // wraps PutItem — writes (or replaces) a single item.
 template<typename Type>
 using dynamodb_put_item_t = decltype(std::declval<Type&>().put_item(
-                                std::declval<const std::string&>(),
-                                std::declval<const DDynamodbItem&>()));
+                                         std::declval<const std::string&>(),
+                                         std::declval<const DDynamodbItem&>()));
 
 // dynamodb_get_item_t
 //   detector: get_item(table, key) const method.
 // wraps GetItem — reads a single item by primary key.
 template<typename Type>
 using dynamodb_get_item_t = decltype(std::declval<const Type&>().get_item(
-                                std::declval<const std::string&>(),
-                                std::declval<const DDynamodbKey&>()));
+                                         std::declval<const std::string&>(),
+                                         std::declval<const DDynamodbKey&>()));
 
 // dynamodb_update_item_t
 //   detector: update_item(table, key, updates) method.
 // wraps UpdateItem — mutates attributes of an existing item.
 template<typename Type>
 using dynamodb_update_item_t = decltype(std::declval<Type&>().update_item(
-                                   std::declval<const std::string&>(),
-                                   std::declval<const DDynamodbKey&>(),
-                                   std::declval<const DDynamodbItem&>()));
+    std::declval<const std::string&>(),
+    std::declval<const DDynamodbKey&>(),
+    std::declval<const DDynamodbItem&>()));
 
 // dynamodb_delete_item_t
 //   detector: delete_item(table, key) method.
 // wraps DeleteItem — removes a single item by primary key.
 template<typename Type>
 using dynamodb_delete_item_t = decltype(std::declval<Type&>().delete_item(
-                                   std::declval<const std::string&>(),
-                                   std::declval<const DDynamodbKey&>()));
+    std::declval<const std::string&>(),
+    std::declval<const DDynamodbKey&>()));
 
 // 10.2   batch operations
 //------------------------------------------------------------------------------
@@ -1890,8 +1940,8 @@ using dynamodb_delete_item_t = decltype(std::declval<Type&>().delete_item(
 template<typename Type>
 using dynamodb_batch_get_item_t =
     decltype(std::declval<const Type&>().batch_get_item(
-        std::declval<const std::string&>(),
-        std::declval<const std::vector<DDynamodbKey>&>()));
+                 std::declval<const std::string&>(),
+                 std::declval<const std::vector<DDynamodbKey>&>()));
 
 // dynamodb_batch_write_item_t
 //   detector: batch_write_item(table, items) method.
@@ -1900,8 +1950,8 @@ using dynamodb_batch_get_item_t =
 template<typename Type>
 using dynamodb_batch_write_item_t =
     decltype(std::declval<Type&>().batch_write_item(
-        std::declval<const std::string&>(),
-        std::declval<const std::vector<DDynamodbItem>&>()));
+                 std::declval<const std::string&>(),
+                 std::declval<const std::vector<DDynamodbItem>&>()));
 
 // 10.3   query and scan
 //------------------------------------------------------------------------------
@@ -1911,15 +1961,15 @@ using dynamodb_batch_write_item_t =
 // sort-key condition expression.
 template<typename Type>
 using dynamodb_query_t = decltype(std::declval<const Type&>().query(
-                             std::declval<const std::string&>(),
-                             std::declval<const std::string&>()));
+                                      std::declval<const std::string&>(),
+                                      std::declval<const std::string&>()));
 
 // dynamodb_scan_t
 //   detector: scan(table) const method.
 // wraps Scan — full-table sequential read (expensive; prefer query).
 template<typename Type>
 using dynamodb_scan_t = decltype(std::declval<const Type&>().scan(
-                            std::declval<const std::string&>()));
+                                     std::declval<const std::string&>()));
 
 // 10.4   transactions
 //------------------------------------------------------------------------------
@@ -1929,7 +1979,7 @@ using dynamodb_scan_t = decltype(std::declval<const Type&>().scan(
 template<typename Type>
 using dynamodb_transact_write_items_t =
     decltype(std::declval<Type&>().transact_write_items(
-        std::declval<const std::vector<DDynamodbItem>&>()));
+                 std::declval<const std::vector<DDynamodbItem>&>()));
 
 // dynamodb_transact_get_items_t
 //   detector: transact_get_items(keys) const method.
@@ -1937,7 +1987,7 @@ using dynamodb_transact_write_items_t =
 template<typename Type>
 using dynamodb_transact_get_items_t =
     decltype(std::declval<const Type&>().transact_get_items(
-        std::declval<const std::vector<DDynamodbKey>&>()));
+                 std::declval<const std::vector<DDynamodbKey>&>()));
 
 // 10.5   PartiQL
 //------------------------------------------------------------------------------
@@ -1947,7 +1997,7 @@ using dynamodb_transact_get_items_t =
 template<typename Type>
 using dynamodb_execute_statement_t =
     decltype(std::declval<Type&>().execute_statement(
-        std::declval<const std::string&>()));
+                 std::declval<const std::string&>()));
 
 // dynamodb_batch_execute_statement_t
 //   detector: batch_execute_statement(statements) method.
@@ -1955,7 +2005,7 @@ using dynamodb_execute_statement_t =
 template<typename Type>
 using dynamodb_batch_execute_statement_t =
     decltype(std::declval<Type&>().batch_execute_statement(
-        std::declval<const std::vector<std::string>&>()));
+                 std::declval<const std::vector<std::string>&>()));
 
 // dynamodb_execute_transaction_t
 //   detector: execute_transaction(statements) method.
@@ -1963,7 +2013,7 @@ using dynamodb_batch_execute_statement_t =
 template<typename Type>
 using dynamodb_execute_transaction_t =
     decltype(std::declval<Type&>().execute_transaction(
-        std::declval<const std::vector<std::string>&>()));
+                 std::declval<const std::vector<std::string>&>()));
 
 // 10.6   conditional writes
 //------------------------------------------------------------------------------
@@ -1973,9 +2023,9 @@ using dynamodb_execute_transaction_t =
 template<typename Type>
 using dynamodb_put_item_conditional_t =
     decltype(std::declval<Type&>().put_item_conditional(
-        std::declval<const std::string&>(),
-        std::declval<const DDynamodbItem&>(),
-        std::declval<const std::string&>()));
+                 std::declval<const std::string&>(),
+                 std::declval<const DDynamodbItem&>(),
+                 std::declval<const std::string&>()));
 
 // dynamodb_delete_item_conditional_t
 //   detector: delete_item_conditional(table, key, condition) method.
@@ -1983,9 +2033,9 @@ using dynamodb_put_item_conditional_t =
 template<typename Type>
 using dynamodb_delete_item_conditional_t =
     decltype(std::declval<Type&>().delete_item_conditional(
-        std::declval<const std::string&>(),
-        std::declval<const DDynamodbKey&>(),
-        std::declval<const std::string&>()));
+                 std::declval<const std::string&>(),
+                 std::declval<const DDynamodbKey&>(),
+                 std::declval<const std::string&>()));
 
 // 10.7   table management (control plane)
 //------------------------------------------------------------------------------
@@ -1995,16 +2045,16 @@ using dynamodb_delete_item_conditional_t =
 // key schema.
 template<typename Type>
 using dynamodb_create_table_t = decltype(std::declval<Type&>().create_table(
-                                    std::declval<const std::string&>(),
-                                    std::declval<const std::string&>(),
-                                    std::declval<const std::string&>()));
+    std::declval<const std::string&>(),
+    std::declval<const std::string&>(),
+    std::declval<const std::string&>()));
 
 // dynamodb_drop_table_t
 //   detector: drop_table(table) method.
 // wraps DeleteTable.
 template<typename Type>
 using dynamodb_drop_table_t = decltype(std::declval<Type&>().drop_table(
-                                  std::declval<const std::string&>()));
+                                           std::declval<const std::string&>()));
 
 // dynamodb_describe_table_t
 //   detector: describe_table(table) const method.
@@ -2012,15 +2062,15 @@ using dynamodb_drop_table_t = decltype(std::declval<Type&>().drop_table(
 template<typename Type>
 using dynamodb_describe_table_t =
     decltype(std::declval<const Type&>().describe_table(
-        std::declval<const std::string&>()));
+                 std::declval<const std::string&>()));
 
 // dynamodb_update_table_t
 //   detector: update_table(table, spec) method.
 // wraps UpdateTable — throughput / billing / index changes.
 template<typename Type>
 using dynamodb_update_table_t = decltype(std::declval<Type&>().update_table(
-                                    std::declval<const std::string&>(),
-                                    std::declval<const std::string&>()));
+    std::declval<const std::string&>(),
+    std::declval<const std::string&>()));
 
 // dynamodb_list_tables_t
 //   detector: list_tables() const method.
@@ -2037,9 +2087,9 @@ using dynamodb_list_tables_t =
 template<typename Type>
 using dynamodb_create_gsi_t =
     decltype(std::declval<Type&>().create_global_secondary_index(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+                 std::declval<const std::string&>(),
+                 std::declval<const std::string&>(),
+                 std::declval<const std::string&>()));
 
 // dynamodb_delete_gsi_t
 //   detector: delete_global_secondary_index(table, index) method.
@@ -2047,17 +2097,17 @@ using dynamodb_create_gsi_t =
 template<typename Type>
 using dynamodb_delete_gsi_t =
     decltype(std::declval<Type&>().delete_global_secondary_index(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+                 std::declval<const std::string&>(),
+                 std::declval<const std::string&>()));
 
 // dynamodb_query_index_t
 //   detector: query_index(table, index, key_condition) const method.
 // wraps Query against a secondary index.
 template<typename Type>
 using dynamodb_query_index_t = decltype(std::declval<const Type&>().query_index(
-                                   std::declval<const std::string&>(),
-                                   std::declval<const std::string&>(),
-                                   std::declval<const std::string&>()));
+    std::declval<const std::string&>(),
+    std::declval<const std::string&>(),
+    std::declval<const std::string&>()));
 
 // 10.9   DynamoDB Streams
 //------------------------------------------------------------------------------
@@ -2067,7 +2117,7 @@ using dynamodb_query_index_t = decltype(std::declval<const Type&>().query_index(
 template<typename Type>
 using dynamodb_describe_stream_t =
     decltype(std::declval<const Type&>().describe_stream(
-        std::declval<const std::string&>()));
+                 std::declval<const std::string&>()));
 
 // dynamodb_get_shard_iterator_t
 //   detector: get_shard_iterator(stream_arn, shard_id) const method.
@@ -2075,15 +2125,15 @@ using dynamodb_describe_stream_t =
 template<typename Type>
 using dynamodb_get_shard_iterator_t =
     decltype(std::declval<const Type&>().get_shard_iterator(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+                 std::declval<const std::string&>(),
+                 std::declval<const std::string&>()));
 
 // dynamodb_get_records_t
 //   detector: get_records(shard_iterator) const method.
 // wraps GetRecords.
 template<typename Type>
 using dynamodb_get_records_t = decltype(std::declval<const Type&>().get_records(
-                                   std::declval<const std::string&>()));
+    std::declval<const std::string&>()));
 
 // dynamodb_list_streams_t
 //   detector: list_streams(table) const method.
@@ -2091,7 +2141,7 @@ using dynamodb_get_records_t = decltype(std::declval<const Type&>().get_records(
 template<typename Type>
 using dynamodb_list_streams_t =
     decltype(std::declval<const Type&>().list_streams(
-        std::declval<const std::string&>()));
+                 std::declval<const std::string&>()));
 
 // 10.10  TTL management
 //------------------------------------------------------------------------------
@@ -2101,9 +2151,9 @@ using dynamodb_list_streams_t =
 template<typename Type>
 using dynamodb_update_ttl_t =
     decltype(std::declval<Type&>().update_time_to_live(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>(),
-        std::declval<bool>()));
+                 std::declval<const std::string&>(),
+                 std::declval<const std::string&>(),
+                 std::declval<bool>()));
 
 // dynamodb_describe_ttl_t
 //   detector: describe_time_to_live(table) const method.
@@ -2111,7 +2161,7 @@ using dynamodb_update_ttl_t =
 template<typename Type>
 using dynamodb_describe_ttl_t =
     decltype(std::declval<const Type&>().describe_time_to_live(
-        std::declval<const std::string&>()));
+                 std::declval<const std::string&>()));
 
 // 10.11  backup / point-in-time recovery
 //------------------------------------------------------------------------------
@@ -2120,8 +2170,8 @@ using dynamodb_describe_ttl_t =
 // wraps CreateBackup — on-demand backup.
 template<typename Type>
 using dynamodb_create_backup_t = decltype(std::declval<Type&>().create_backup(
-                                     std::declval<const std::string&>(),
-                                     std::declval<const std::string&>()));
+    std::declval<const std::string&>(),
+    std::declval<const std::string&>()));
 
 // dynamodb_restore_from_backup_t
 //   detector: restore_table_from_backup(table, backup_arn) method.
@@ -2129,8 +2179,8 @@ using dynamodb_create_backup_t = decltype(std::declval<Type&>().create_backup(
 template<typename Type>
 using dynamodb_restore_from_backup_t =
     decltype(std::declval<Type&>().restore_table_from_backup(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+                 std::declval<const std::string&>(),
+                 std::declval<const std::string&>()));
 
 // dynamodb_describe_continuous_backups_t
 //   detector: describe_continuous_backups(table) const method.
@@ -2138,7 +2188,7 @@ using dynamodb_restore_from_backup_t =
 template<typename Type>
 using dynamodb_describe_continuous_backups_t =
     decltype(std::declval<const Type&>().describe_continuous_backups(
-        std::declval<const std::string&>()));
+                 std::declval<const std::string&>()));
 
 // 10.12  diagnostics
 //------------------------------------------------------------------------------
@@ -2163,7 +2213,7 @@ using dynamodb_describe_endpoints_t =
 template<typename Type>
 using dynamodb_table_status_t =
     decltype(std::declval<const Type&>().table_status(
-        std::declval<const std::string&>()));
+                 std::declval<const std::string&>()));
 
 // 10.13  global tables
 //------------------------------------------------------------------------------
@@ -2173,8 +2223,8 @@ using dynamodb_table_status_t =
 template<typename Type>
 using dynamodb_create_global_table_t =
     decltype(std::declval<Type&>().create_global_table(
-        std::declval<const std::string&>(),
-        std::declval<const std::vector<std::string>&>()));
+                 std::declval<const std::string&>(),
+                 std::declval<const std::vector<std::string>&>()));
 
 // dynamodb_describe_global_table_t
 //   detector: describe_global_table(table) const method.
@@ -2182,7 +2232,7 @@ using dynamodb_create_global_table_t =
 template<typename Type>
 using dynamodb_describe_global_table_t =
     decltype(std::declval<const Type&>().describe_global_table(
-        std::declval<const std::string&>()));
+                 std::declval<const std::string&>()));
 
 // dynamodb_update_global_table_t
 //   detector: update_global_table(table, regions) method.
@@ -2190,8 +2240,8 @@ using dynamodb_describe_global_table_t =
 template<typename Type>
 using dynamodb_update_global_table_t =
     decltype(std::declval<Type&>().update_global_table(
-        std::declval<const std::string&>(),
-        std::declval<const std::vector<std::string>&>()));
+                 std::declval<const std::string&>(),
+                 std::declval<const std::vector<std::string>&>()));
 
 // 10.14  resource tagging
 //------------------------------------------------------------------------------
@@ -2199,19 +2249,17 @@ using dynamodb_update_global_table_t =
 //   detector: tag_resource(arn, tags) method.
 // wraps TagResource.
 template<typename Type>
-using dynamodb_tag_resource_t =
-    decltype(std::declval<Type&>().tag_resource(
-        std::declval<const std::string&>(),
-        std::declval<const std::map<std::string, std::string>&>()));
+using dynamodb_tag_resource_t = decltype(std::declval<Type&>().tag_resource(
+    std::declval<const std::string&>(),
+    std::declval<const std::map<std::string, std::string>&>()));
 
 // dynamodb_untag_resource_t
 //   detector: untag_resource(arn, keys) method.
 // wraps UntagResource.
 template<typename Type>
-using dynamodb_untag_resource_t =
-    decltype(std::declval<Type&>().untag_resource(
-        std::declval<const std::string&>(),
-        std::declval<const std::vector<std::string>&>()));
+using dynamodb_untag_resource_t = decltype(std::declval<Type&>().untag_resource(
+    std::declval<const std::string&>(),
+    std::declval<const std::vector<std::string>&>()));
 
 // dynamodb_list_tags_of_resource_t
 //   detector: list_tags_of_resource(arn) const method.
@@ -2219,7 +2267,7 @@ using dynamodb_untag_resource_t =
 template<typename Type>
 using dynamodb_list_tags_of_resource_t =
     decltype(std::declval<const Type&>().list_tags_of_resource(
-        std::declval<const std::string&>()));
+                 std::declval<const std::string&>()));
 
 
 //==============================================================================

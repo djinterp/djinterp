@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/modules/db/cpp/neo4j/neo4j_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -189,11 +189,11 @@ public:
     ~DNeo4jTable() = default;
 
     DNeo4jTable(
-        const DNeo4jTable&
+        const DNeo4jTable& _other
     ) = delete;
 
     DNeo4jTable& operator=(
-        const DNeo4jTable&
+        const DNeo4jTable& _other
     ) = delete;
 
     DNeo4jTable(
@@ -733,17 +733,17 @@ public:
         const std::string     cypher = m_select();
 
         ready = m_connection->run_layer(
-            "refresh",
-            [this, &cypher, &read](
+                    "refresh",
+                    [this, &cypher, &read](
                 face::DNeo4j& _db
-            )
-            {
-                return m_run(_db,
-                             cypher,
-                             parameters_of(m_parameters),
-                             2u,
-                             read);
-            });
+                    )
+                    {
+                        return m_run(_db,
+                                     cypher,
+                                     parameters_of(m_parameters),
+                                     2u,
+                                     read);
+                    });
 
         if (!ready)
         {
@@ -809,23 +809,22 @@ public:
 
         std::vector<DWritten> written;
 
-        ready = m_in_unit(
-            [this, &deleted, &changed, &created, &written]()
-            {
-                DResult<void> done = m_write(m_delete_text(),
-                                             deleted,
-                                             nullptr);
+        ready = m_in_unit([this, &deleted, &changed, &created, &written]()
+                          {
+                              DResult<void> done = m_write(m_delete_text(),
+                                                           deleted,
+                                                           nullptr);
 
-                done = (done) ? m_write(m_change_text(),
-                                        changed,
-                                        &written)
-                              : std::move(done);
+                              done = (done) ? m_write(m_change_text(),
+                                                      changed,
+                                                      &written)
+                                            : std::move(done);
 
-                return (done) ? m_write(m_create_text(),
-                                        created,
-                                        &written)
-                              : std::move(done);
-            });
+                              return (done) ? m_write(m_create_text(),
+                                                      created,
+                                                      &written)
+                                            : std::move(done);
+                          });
 
         if (!ready)
         {
@@ -901,8 +900,7 @@ public:
             return ready;
         }
 
-        const std::string renamed =
-            face::DNeo4j::quote_identifier(_new_label);
+        const std::string renamed = face::DNeo4j::quote_identifier(_new_label);
         DResult<re_std::int64_t> done = m_connection->execute_update(
             "MATCH " + m_pattern() + " SET n:" + renamed + " REMOVE n:" +
             face::DNeo4j::quote_identifier(m_label));
@@ -978,7 +976,10 @@ public:
             m_connection->list_constraints(m_label);
 
         // an index that a constraint made goes with it
-        for (std::size_t i = 0u; (names) && (i < names->size()); ++i)
+        for (std::size_t i = 0u;
+             ( (names) &&
+               (i < names->size()) );
+             ++i)
         {
             ready = m_connection->drop_constraint((*names)[i]);
 
@@ -991,7 +992,10 @@ public:
         names = (names) ? m_connection->list_indexes(m_label)
                         : std::move(names);
 
-        for (std::size_t i = 0u; (names) && (i < names->size()); ++i)
+        for (std::size_t i = 0u;
+             ( (names) &&
+               (i < names->size()) );
+             ++i)
         {
             ready = m_connection->drop_index((*names)[i]);
 
@@ -1064,7 +1068,10 @@ private:
                                                "the order")
                         : std::move(clean);
 
-        for (std::size_t i = 0u; (clean) && (i < m_columns.size()); ++i)
+        for (std::size_t i = 0u;
+             ( (clean) &&
+               (i < m_columns.size()) );
+             ++i)
         {
             clean = internal::refuse_nul(m_columns[i],
                                          named.c_str(),
@@ -1218,10 +1225,9 @@ private:
     {
         face::DNeo4jCursor             cursor;
         const struct ::dj_neo4j_value* record = nullptr;
-        int                            result =
-            _db.query_cursor(cursor,
-                             _cypher,
-                             _parameters);
+        int                            result = _db.query_cursor(cursor,
+                                                                 _cypher,
+                                                                 _parameters);
 
         result = (result == 0) ? cursor.next(record)
                                : result;
@@ -1598,18 +1604,18 @@ private:
             std::vector<DWritten>       found;
 
             DResult<void> ran = m_connection->run_layer(
-                "commit",
-                [this, &_cypher, &rows, &found, _written](
+                                    "commit",
+                                    [this, &_cypher, &rows, &found, _written](
                     face::DNeo4j& _db
-                )
-                {
-                    return m_run(_db,
-                                 _cypher,
-                                 { { "rows", rows } },
-                                 (_written) ? 3u
-                                            : 1u,
-                                 found);
-                });
+                                    )
+                                    {
+                                        return m_run(_db,
+                                                     _cypher,
+                                                     { { "rows", rows } },
+                                                     (_written) ? 3u
+                                                                : 1u,
+                                                     found);
+                                    });
 
             if (!ran)
             {
@@ -1627,7 +1633,10 @@ private:
                                "were read");
             }
 
-            for (std::size_t i = 0u; (_written) && (i < found.size()); ++i)
+            for (std::size_t i = 0u;
+                 ( (_written) &&
+                   (i < found.size()) );
+                 ++i)
             {
                 _written->push_back(std::move(found[i]));
             }

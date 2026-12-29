@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/db/cpp/mariadb/mariadb.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/db/cpp/mariadb/mariadb.hpp"  // corresponding header
 
@@ -82,7 +82,8 @@ DMariadbConnection::get_mariadb_config
   The family's settings, and the generic configuration in them, as they now
 are (get_mysql_config); the copy kept here is only what was set.
 */
-DMariadbConnectConfig DMariadbConnection::get_mariadb_config() const
+DMariadbConnectConfig
+DMariadbConnection::get_mariadb_config() const
 {
     DMariadbConnectConfig config = m_mariadb_config;
 
@@ -91,7 +92,8 @@ DMariadbConnectConfig DMariadbConnection::get_mariadb_config() const
     return config;
 }
 
-void DMariadbConnection::set_mariadb_config(
+void
+DMariadbConnection::set_mariadb_config(
     const DMariadbConnectConfig& _config
 )
 {
@@ -112,7 +114,8 @@ that refuses either failing the connect; a reset runs them again. An
 engine's name is an identifier, refused otherwise, since no connection is
 there yet to quote it.
 */
-DResult<void> DMariadbConnection::add_settings_impl(
+DResult<void>
+DMariadbConnection::add_settings_impl(
     mysql::internal::mariadb_settings& _settings
 ) const
 {
@@ -131,9 +134,12 @@ DResult<void> DMariadbConnection::add_settings_impl(
     {
         for (const char letter : engine)
         {
-            const bool word = ( ( (letter >= 'a') && (letter <= 'z') )  ||
-                                ( (letter >= 'A') && (letter <= 'Z') )  ||
-                                ( (letter >= '0') && (letter <= '9') )  ||
+            const bool word = ( ( (letter >= 'a') &&
+                                  (letter <= 'z') )  ||
+                                ( (letter >= 'A') &&
+                                  (letter <= 'Z') )  ||
+                                ( (letter >= '0') &&
+                                  (letter <= '9') )  ||
                                 (letter == '_') );
 
             if (!word)
@@ -159,7 +165,8 @@ DMariadbConnection::on_connected_impl
   Nothing: the leaf's session set-up runs within the connect, as init
 commands (add_settings_impl).
 */
-DResult<void> DMariadbConnection::on_connected_impl(
+DResult<void>
+DMariadbConnection::on_connected_impl(
     face::DMariadb& _db
 )
 {

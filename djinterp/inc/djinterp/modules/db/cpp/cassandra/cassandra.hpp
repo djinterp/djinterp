@@ -88,7 +88,7 @@
 * path:      /inc/djinterp/modules/db/cpp/cassandra/cassandra.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.28
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -246,7 +246,8 @@ enum class DCassandraType : re_std::uint16_t
 // have no single field-level mapping at this layer and resolve to
 // DFieldType::array or DFieldType::custom.
 inline
-DFieldType cassandra_type_to_field_type(
+DFieldType
+cassandra_type_to_field_type(
     DCassandraType _type
 ) noexcept
 {
@@ -376,7 +377,8 @@ inline constexpr DCassandraTypeName cassandra_type_prefixes[] =
 // DCassandraType. Collection types are recognised by their outer
 // keyword only; the element types are not parsed here.
 inline
-DCassandraType cassandra_type_from_name(
+DCassandraType
+cassandra_type_from_name(
     const std::string& _name
 ) noexcept
 {
@@ -390,7 +392,8 @@ DCassandraType cassandra_type_from_name(
 
     for (const DCassandraTypeName& entry : cassandra_type_prefixes)
     {
-        if (_name.rfind(entry.m_name, 0) == 0)
+        if (_name.rfind(entry.m_name,
+                        0) == 0)
         {
             return entry.m_type;
         }
@@ -404,7 +407,8 @@ DCassandraType cassandra_type_from_name(
 // given DFieldType. Used by the table layer when generating column
 // definitions.
 inline
-const char* field_type_to_cassandra_native(
+const char*
+field_type_to_cassandra_native(
     DFieldType _type
 ) noexcept
 {
@@ -873,43 +877,46 @@ struct DCassandraConnectConfig
     int                           m_max_connections_per_host;
 
     DCassandraConnectConfig()
-        : m_default_consistency(DCassandraConsistencyLevel::local_quorum)
-        , m_default_serial_consistency(
-              DCassandraConsistencyLevel::local_serial)
-        , m_protocol_version(DCassandraProtocolVersion::auto_negotiate)
-        , m_compression(DCassandraCompression::lz4)
-        , m_enable_tls(false)
-        , m_enable_token_aware_routing(true)
-        , m_enable_latency_aware_routing(false)
-        , m_enable_speculative_execution(false)
-        , m_speculative_max_executions(2)
-        , m_speculative_delay(std::chrono::milliseconds(500))
-        , m_default_page_size(5000)
-        , m_request_timeout(std::chrono::milliseconds(12000))
-        , m_core_connections_per_host(1)
-        , m_max_connections_per_host(2)
+        : m_default_consistency(DCassandraConsistencyLevel::local_quorum),
+          m_default_serial_consistency(
+              DCassandraConsistencyLevel::local_serial),
+          m_protocol_version(DCassandraProtocolVersion::auto_negotiate),
+          m_compression(DCassandraCompression::lz4),
+          m_enable_tls(false),
+          m_enable_token_aware_routing(true),
+          m_enable_latency_aware_routing(false),
+          m_enable_speculative_execution(false),
+          m_speculative_max_executions(2),
+          m_speculative_delay(std::chrono::milliseconds(500)),
+          m_default_page_size(5000),
+          m_request_timeout(std::chrono::milliseconds(12000)),
+          m_core_connections_per_host(1),
+          m_max_connections_per_host(2)
     {
         m_base.m_host = "localhost";
         m_base.m_port = 9042;
     }
 
-    explicit DCassandraConnectConfig(const DConnectionConfig& _base)
-        : m_base(_base)
-        , m_default_consistency(DCassandraConsistencyLevel::local_quorum)
-        , m_default_serial_consistency(
-              DCassandraConsistencyLevel::local_serial)
-        , m_protocol_version(DCassandraProtocolVersion::auto_negotiate)
-        , m_compression(DCassandraCompression::lz4)
-        , m_enable_tls(false)
-        , m_enable_token_aware_routing(true)
-        , m_enable_latency_aware_routing(false)
-        , m_enable_speculative_execution(false)
-        , m_speculative_max_executions(2)
-        , m_speculative_delay(std::chrono::milliseconds(500))
-        , m_default_page_size(5000)
-        , m_request_timeout(std::chrono::milliseconds(12000))
-        , m_core_connections_per_host(1)
-        , m_max_connections_per_host(2)
+    explicit
+    DCassandraConnectConfig(
+        const DConnectionConfig& _base
+    )
+        : m_base(_base),
+          m_default_consistency(DCassandraConsistencyLevel::local_quorum),
+          m_default_serial_consistency(
+              DCassandraConsistencyLevel::local_serial),
+          m_protocol_version(DCassandraProtocolVersion::auto_negotiate),
+          m_compression(DCassandraCompression::lz4),
+          m_enable_tls(false),
+          m_enable_token_aware_routing(true),
+          m_enable_latency_aware_routing(false),
+          m_enable_speculative_execution(false),
+          m_speculative_max_executions(2),
+          m_speculative_delay(std::chrono::milliseconds(500)),
+          m_default_page_size(5000),
+          m_request_timeout(std::chrono::milliseconds(12000)),
+          m_core_connections_per_host(1),
+          m_max_connections_per_host(2)
     {
         if (m_base.m_port == 0)
         {
@@ -957,13 +964,17 @@ public:
         : base_type()
     {}
 
-    explicit DCassandraConnection(const DConnectionConfig& _config)
+    explicit
+    DCassandraConnection(
+        const DConnectionConfig& _config
+    )
         : base_type(_config)
     {}
 
-    explicit DCassandraConnection(
-            const DCassandraConnectConfig& _config
-        )
+    explicit
+    DCassandraConnection(
+        const DCassandraConnectConfig& _config
+    )
         : base_type(_config.m_base),
           m_cassandra_config(_config)
     {}
@@ -972,18 +983,20 @@ public:
 
     // disable copying
     DCassandraConnection(
-        const DCassandraConnection&
+        const DCassandraConnection& _other
     ) = delete;
+
     DCassandraConnection& operator=(
-        const DCassandraConnection&
+        const DCassandraConnection& _other
     ) = delete;
 
     // enable moving
     DCassandraConnection(
-        DCassandraConnection&&
+        DCassandraConnection&& _other
     ) noexcept = default;
+
     DCassandraConnection& operator=(
-        DCassandraConnection&&
+        DCassandraConnection&& _other
     ) noexcept = default;
 
     // -----------------------------------------------------------------
@@ -997,11 +1010,10 @@ public:
         const std::string& _cql
     )
     {
-        return this->run_guarded(
-            [this, &_cql]()
-            {
-                return self().execute_cql_impl(_cql);
-            });
+        return this->run_guarded([this, &_cql]()
+                                 {
+                                     return self().execute_cql_impl(_cql);
+                                 });
     }
 
     // prepare_cql
@@ -1011,11 +1023,10 @@ public:
         const std::string& _cql
     )
     {
-        return this->run_guarded(
-            [this, &_cql]()
-            {
-                return self().prepare_cql_impl(_cql);
-            });
+        return this->run_guarded([this, &_cql]()
+                                 {
+                                     return self().prepare_cql_impl(_cql);
+                                 });
     }
 
     // execute_prepared
@@ -1027,10 +1038,11 @@ public:
     )
     {
         return this->run_guarded(
-            [this, &_query_id, &_params]()
-            {
-                return self().execute_prepared_impl(_query_id, _params);
-            });
+                   [this, &_query_id, &_params]()
+                   {
+                       return self().execute_prepared_impl(_query_id,
+                                                           _params);
+                   });
     }
 
     // ping
@@ -1052,11 +1064,10 @@ public:
         const std::string& _cql
     )
     {
-        return this->run_guarded(
-            [this, &_cql]()
-            {
-                return self().async_execute_impl(_cql);
-            });
+        return this->run_guarded([this, &_cql]()
+                                 {
+                                     return self().async_execute_impl(_cql);
+                                 });
     }
 
     // async_prepare
@@ -1066,11 +1077,10 @@ public:
         const std::string& _cql
     )
     {
-        return this->run_guarded(
-            [this, &_cql]()
-            {
-                return self().async_prepare_impl(_cql);
-            });
+        return this->run_guarded([this, &_cql]()
+                                 {
+                                     return self().async_prepare_impl(_cql);
+                                 });
     }
 
     // -----------------------------------------------------------------
@@ -1084,11 +1094,10 @@ public:
         int _type
     )
     {
-        return this->run_guarded(
-            [this, _type]()
-            {
-                return self().batch_start_impl(_type);
-            });
+        return this->run_guarded([this, _type]()
+                                 {
+                                     return self().batch_start_impl(_type);
+                                 });
     }
 
     // batch_add
@@ -1097,33 +1106,30 @@ public:
         const std::string& _cql
     )
     {
-        return this->run_guarded(
-            [this, &_cql]()
-            {
-                return self().batch_add_impl(_cql);
-            });
+        return this->run_guarded([this, &_cql]()
+                                 {
+                                     return self().batch_add_impl(_cql);
+                                 });
     }
 
     // batch_execute
     //   function: dispatches the pending batch.
     D_NODISCARD DResult<DResultRows> batch_execute()
     {
-        return this->run_guarded(
-            [this]()
-            {
-                return self().batch_execute_impl();
-            });
+        return this->run_guarded([this]()
+                                 {
+                                     return self().batch_execute_impl();
+                                 });
     }
 
     // batch_discard
     //   function: drops the pending batch without dispatching.
     D_NODISCARD DResult<void> batch_discard()
     {
-        return this->run_guarded(
-            [this]()
-            {
-                return self().batch_discard_impl();
-            });
+        return this->run_guarded([this]()
+                                 {
+                                     return self().batch_discard_impl();
+                                 });
     }
 
     // -----------------------------------------------------------------
@@ -1138,10 +1144,11 @@ public:
     )
     {
         return this->run_guarded(
-            [this, &_name, &_replication_spec]()
-            {
-                return self().create_keyspace_impl(_name, _replication_spec);
-            });
+                   [this, &_name, &_replication_spec]()
+                   {
+                       return self().create_keyspace_impl(_name,
+                                                          _replication_spec);
+                   });
     }
 
     // drop_keyspace
@@ -1150,11 +1157,10 @@ public:
         const std::string& _name
     )
     {
-        return this->run_guarded(
-            [this, &_name]()
-            {
-                return self().drop_keyspace_impl(_name);
-            });
+        return this->run_guarded([this, &_name]()
+                                 {
+                                     return self().drop_keyspace_impl(_name);
+                                 });
     }
 
     // use_keyspace
@@ -1164,22 +1170,20 @@ public:
         const std::string& _name
     )
     {
-        return this->run_guarded(
-            [this, &_name]()
-            {
-                return self().use_keyspace_impl(_name);
-            });
+        return this->run_guarded([this, &_name]()
+                                 {
+                                     return self().use_keyspace_impl(_name);
+                                 });
     }
 
     // list_keyspaces
     //   function: queries system_schema.keyspaces.
     D_NODISCARD DResult<std::vector<std::string>> list_keyspaces() const
     {
-        return this->ask_guarded(
-            [this]()
-            {
-                return self().list_keyspaces_impl();
-            });
+        return this->ask_guarded([this]()
+                                 {
+                                     return self().list_keyspaces_impl();
+                                 });
     }
 
     // -----------------------------------------------------------------
@@ -1196,12 +1200,12 @@ public:
     )
     {
         return this->run_guarded(
-            [this, &_keyspace, &_table, &_schema_spec]()
-            {
-                return self().create_table_impl(_keyspace,
-                                        _table,
-                                        _schema_spec);
-            });
+                   [this, &_keyspace, &_table, &_schema_spec]()
+                   {
+                       return self().create_table_impl(_keyspace,
+                                                       _table,
+                                                       _schema_spec);
+                   });
     }
 
     // drop_table
@@ -1211,11 +1215,11 @@ public:
         const std::string& _table
     )
     {
-        return this->run_guarded(
-            [this, &_keyspace, &_table]()
-            {
-                return self().drop_table_impl(_keyspace, _table);
-            });
+        return this->run_guarded([this, &_keyspace, &_table]()
+                                 {
+                                     return self().drop_table_impl(_keyspace,
+                                                                   _table);
+                                 });
     }
 
     // alter_table
@@ -1227,10 +1231,12 @@ public:
     )
     {
         return this->run_guarded(
-            [this, &_keyspace, &_table, &_alter_spec]()
-            {
-                return self().alter_table_impl(_keyspace, _table, _alter_spec);
-            });
+                   [this, &_keyspace, &_table, &_alter_spec]()
+                   {
+                       return self().alter_table_impl(_keyspace,
+                                                      _table,
+                                                      _alter_spec);
+                   });
     }
 
     // describe_table
@@ -1242,10 +1248,11 @@ public:
     ) const
     {
         return this->ask_guarded(
-            [this, &_keyspace, &_table]()
-            {
-                return self().describe_table_impl(_keyspace, _table);
-            });
+                   [this, &_keyspace, &_table]()
+                   {
+                       return self().describe_table_impl(_keyspace,
+                                                         _table);
+                   });
     }
 
     // list_tables
@@ -1254,11 +1261,10 @@ public:
         const std::string& _keyspace
     ) const
     {
-        return this->ask_guarded(
-            [this, &_keyspace]()
-            {
-                return self().list_tables_impl(_keyspace);
-            });
+        return this->ask_guarded([this, &_keyspace]()
+                                 {
+                                     return self().list_tables_impl(_keyspace);
+                                 });
     }
 
     // -----------------------------------------------------------------
@@ -1268,16 +1274,17 @@ public:
     // insert_row
     //   function: builds and executes an INSERT INTO from a row map.
     D_NODISCARD DResult<bool> insert_row(
-        const std::string&  _keyspace,
-        const std::string&  _table,
-        const DRow&         _row
+        const std::string& _keyspace,
+        const std::string& _table,
+        const DRow&        _row
     )
     {
-        return this->run_guarded(
-            [this, &_keyspace, &_table, &_row]()
-            {
-                return self().insert_row_impl(_keyspace, _table, _row);
-            });
+        return this->run_guarded([this, &_keyspace, &_table, &_row]()
+                                 {
+                                     return self().insert_row_impl(_keyspace,
+                                                                   _table,
+                                                                   _row);
+                                 });
     }
 
     // select_rows
@@ -1286,11 +1293,10 @@ public:
         const std::string& _cql
     ) const
     {
-        return this->ask_guarded(
-            [this, &_cql]()
-            {
-                return self().select_rows_impl(_cql);
-            });
+        return this->ask_guarded([this, &_cql]()
+                                 {
+                                     return self().select_rows_impl(_cql);
+                                 });
     }
 
     // update_row
@@ -1298,50 +1304,51 @@ public:
     // primary key columns; _updates carries the non-key columns to
     // mutate.
     D_NODISCARD DResult<bool> update_row(
-        const std::string&  _keyspace,
-        const std::string&  _table,
-        const DRow&         _key,
-        const DRow&         _updates
+        const std::string& _keyspace,
+        const std::string& _table,
+        const DRow&        _key,
+        const DRow&        _updates
     )
     {
-        return this->run_guarded(
-            [this, &_keyspace, &_table, &_key, &_updates]()
-            {
-                return self().update_row_impl(_keyspace,
-                                      _table,
-                                      _key,
-                                      _updates);
-            });
+        return this->run_guarded([this, &_keyspace, &_table, &_key, &_updates]()
+                                 {
+                                     return self().update_row_impl(_keyspace,
+                                                                   _table,
+                                                                   _key,
+                                                                   _updates);
+                                 });
     }
 
     // delete_row
     //   function: builds and executes a DELETE.
     D_NODISCARD DResult<bool> delete_row(
-        const std::string&  _keyspace,
-        const std::string&  _table,
-        const DRow&         _key
+        const std::string& _keyspace,
+        const std::string& _table,
+        const DRow&        _key
     )
     {
-        return this->run_guarded(
-            [this, &_keyspace, &_table, &_key]()
-            {
-                return self().delete_row_impl(_keyspace, _table, _key);
-            });
+        return this->run_guarded([this, &_keyspace, &_table, &_key]()
+                                 {
+                                     return self().delete_row_impl(_keyspace,
+                                                                   _table,
+                                                                   _key);
+                                 });
     }
 
     // has_row
     //   function: returns true if a row matching the given key exists.
     D_NODISCARD DResult<bool> has_row(
-        const std::string&  _keyspace,
-        const std::string&  _table,
-        const DRow&         _key
+        const std::string& _keyspace,
+        const std::string& _table,
+        const DRow&        _key
     ) const
     {
-        return this->ask_guarded(
-            [this, &_keyspace, &_table, &_key]()
-            {
-                return self().has_row_impl(_keyspace, _table, _key);
-            });
+        return this->ask_guarded([this, &_keyspace, &_table, &_key]()
+                                 {
+                                     return self().has_row_impl(_keyspace,
+                                                                _table,
+                                                                _key);
+                                 });
     }
 
     // -----------------------------------------------------------------
@@ -1352,60 +1359,60 @@ public:
     //   function: INSERT ... IF NOT EXISTS. Returns false when an
     // existing row blocks the insert.
     D_NODISCARD DResult<bool> insert_if_not_exists(
-        const std::string&  _keyspace,
-        const std::string&  _table,
-        const DRow&         _row
+        const std::string& _keyspace,
+        const std::string& _table,
+        const DRow&        _row
     )
     {
         return this->run_guarded(
-            [this, &_keyspace, &_table, &_row]()
-            {
-                return self().insert_if_not_exists_impl(_keyspace,
-                                                _table,
-                                                _row);
-            });
+                   [this, &_keyspace, &_table, &_row]()
+                   {
+                       return self().insert_if_not_exists_impl(_keyspace,
+                                                               _table,
+                                                               _row);
+                   });
     }
 
     // update_if
     //   function: UPDATE ... IF <condition>. Returns false when the
     // condition fails.
     D_NODISCARD DResult<bool> update_if(
-        const std::string&  _keyspace,
-        const std::string&  _table,
-        const DRow&         _key,
-        const DRow&         _updates,
-        const std::string&  _condition
+        const std::string& _keyspace,
+        const std::string& _table,
+        const DRow&        _key,
+        const DRow&        _updates,
+        const std::string& _condition
     )
     {
         return this->run_guarded(
-            [this, &_keyspace, &_table, &_key, &_updates, &_condition]()
-            {
-                return self().update_if_impl(_keyspace,
-                                     _table,
-                                     _key,
-                                     _updates,
-                                     _condition);
-            });
+                   [this, &_keyspace, &_table, &_key, &_updates, &_condition]()
+                   {
+                       return self().update_if_impl(_keyspace,
+                                                    _table,
+                                                    _key,
+                                                    _updates,
+                                                    _condition);
+                   });
     }
 
     // delete_if
     //   function: DELETE ... IF <condition>. Returns false when the
     // condition fails.
     D_NODISCARD DResult<bool> delete_if(
-        const std::string&  _keyspace,
-        const std::string&  _table,
-        const DRow&         _key,
-        const std::string&  _condition
+        const std::string& _keyspace,
+        const std::string& _table,
+        const DRow&        _key,
+        const std::string& _condition
     )
     {
         return this->run_guarded(
-            [this, &_keyspace, &_table, &_key, &_condition]()
-            {
-                return self().delete_if_impl(_keyspace,
-                                     _table,
-                                     _key,
-                                     _condition);
-            });
+                   [this, &_keyspace, &_table, &_key, &_condition]()
+                   {
+                       return self().delete_if_impl(_keyspace,
+                                                    _table,
+                                                    _key,
+                                                    _condition);
+                   });
     }
 
     // -----------------------------------------------------------------
@@ -1419,11 +1426,11 @@ public:
         const std::string& _type_def
     )
     {
-        return this->run_guarded(
-            [this, &_keyspace, &_type_def]()
-            {
-                return self().create_type_impl(_keyspace, _type_def);
-            });
+        return this->run_guarded([this, &_keyspace, &_type_def]()
+                                 {
+                                     return self().create_type_impl(_keyspace,
+                                                                    _type_def);
+                                 });
     }
 
     // drop_type
@@ -1433,11 +1440,11 @@ public:
         const std::string& _type_name
     )
     {
-        return this->run_guarded(
-            [this, &_keyspace, &_type_name]()
-            {
-                return self().drop_type_impl(_keyspace, _type_name);
-            });
+        return this->run_guarded([this, &_keyspace, &_type_name]()
+                                 {
+                                     return self().drop_type_impl(_keyspace,
+                                                                  _type_name);
+                                 });
     }
 
     // alter_type
@@ -1448,13 +1455,12 @@ public:
         const std::string& _alter_spec
     )
     {
-        return this->run_guarded(
-            [this, &_keyspace, &_type_name, &_alter_spec]()
-            {
-                return self().alter_type_impl(_keyspace,
-                                      _type_name,
-                                      _alter_spec);
-            });
+        return this->run_guarded([this, &_keyspace, &_type_name, &_alter_spec]()
+                                 {
+                                     return self().alter_type_impl(_keyspace,
+                                                                   _type_name,
+                                                                   _alter_spec);
+                                 });
     }
 
     // -----------------------------------------------------------------
@@ -1471,13 +1477,13 @@ public:
     )
     {
         return this->run_guarded(
-            [this, &_keyspace, &_view, &_base_table, &_definition]()
-            {
-                return self().create_materialized_view_impl(_keyspace,
-                                                    _view,
-                                                    _base_table,
-                                                    _definition);
-            });
+                   [this, &_keyspace, &_view, &_base_table, &_definition]()
+                   {
+                       return self().create_materialized_view_impl(_keyspace,
+                                                                   _view,
+                                                                   _base_table,
+                                                                   _definition);
+                   });
     }
 
     // drop_materialized_view
@@ -1488,10 +1494,11 @@ public:
     )
     {
         return this->run_guarded(
-            [this, &_keyspace, &_view]()
-            {
-                return self().drop_materialized_view_impl(_keyspace, _view);
-            });
+                   [this, &_keyspace, &_view]()
+                   {
+                       return self().drop_materialized_view_impl(_keyspace,
+                                                                 _view);
+                   });
     }
 
     // -----------------------------------------------------------------
@@ -1508,13 +1515,13 @@ public:
     )
     {
         return this->run_guarded(
-            [this, &_keyspace, &_table, &_index_name, &_column]()
-            {
-                return self().create_index_impl(_keyspace,
-                                        _table,
-                                        _index_name,
-                                        _column);
-            });
+                   [this, &_keyspace, &_table, &_index_name, &_column]()
+                   {
+                       return self().create_index_impl(_keyspace,
+                                                       _table,
+                                                       _index_name,
+                                                       _column);
+                   });
     }
 
     // drop_index
@@ -1524,11 +1531,11 @@ public:
         const std::string& _index_name
     )
     {
-        return this->run_guarded(
-            [this, &_keyspace, &_index_name]()
-            {
-                return self().drop_index_impl(_keyspace, _index_name);
-            });
+        return this->run_guarded([this, &_keyspace, &_index_name]()
+                                 {
+                                     return self().drop_index_impl(_keyspace,
+                                                                   _index_name);
+                                 });
     }
 
     // -----------------------------------------------------------------
@@ -1543,11 +1550,10 @@ public:
         int _level
     )
     {
-        return this->run_guarded(
-            [this, _level]()
-            {
-                return self().set_consistency_impl(_level);
-            });
+        return this->run_guarded([this, _level]()
+                                 {
+                                     return self().set_consistency_impl(_level);
+                                 });
     }
 
     // get_consistency
@@ -1563,11 +1569,10 @@ public:
         bool _enabled
     )
     {
-        return this->run_guarded(
-            [this, _enabled]()
-            {
-                return self().set_tracing_impl(_enabled);
-            });
+        return this->run_guarded([this, _enabled]()
+                                 {
+                                     return self().set_tracing_impl(_enabled);
+                                 });
     }
 
     // get_last_trace
@@ -1575,11 +1580,10 @@ public:
     // traced statement.
     D_NODISCARD DResult<std::string> get_last_trace() const
     {
-        return this->ask_guarded(
-            [this]()
-            {
-                return self().get_last_trace_impl();
-            });
+        return this->ask_guarded([this]()
+                                 {
+                                     return self().get_last_trace_impl();
+                                 });
     }
 
     // -----------------------------------------------------------------
@@ -1627,10 +1631,11 @@ public:
     )
     {
         return this->run_guarded(
-            [this, &_keyspace, &_function_def]()
-            {
-                return self().create_function_impl(_keyspace, _function_def);
-            });
+                   [this, &_keyspace, &_function_def]()
+                   {
+                       return self().create_function_impl(_keyspace,
+                                                          _function_def);
+                   });
     }
 
     // drop_function
@@ -1641,10 +1646,11 @@ public:
     )
     {
         return this->run_guarded(
-            [this, &_keyspace, &_function_name]()
-            {
-                return self().drop_function_impl(_keyspace, _function_name);
-            });
+                   [this, &_keyspace, &_function_name]()
+                   {
+                       return self().drop_function_impl(_keyspace,
+                                                        _function_name);
+                   });
     }
 
     // create_aggregate
@@ -1655,11 +1661,11 @@ public:
     )
     {
         return this->run_guarded(
-            [this, &_keyspace, &_aggregate_def]()
-            {
-                return self().create_aggregate_impl(_keyspace,
-                                            _aggregate_def);
-            });
+                   [this, &_keyspace, &_aggregate_def]()
+                   {
+                       return self().create_aggregate_impl(_keyspace,
+                                                           _aggregate_def);
+                   });
     }
 
     // drop_aggregate
@@ -1670,10 +1676,11 @@ public:
     )
     {
         return this->run_guarded(
-            [this, &_keyspace, &_aggregate_name]()
-            {
-                return self().drop_aggregate_impl(_keyspace, _aggregate_name);
-            });
+                   [this, &_keyspace, &_aggregate_name]()
+                   {
+                       return self().drop_aggregate_impl(_keyspace,
+                                                         _aggregate_name);
+                   });
     }
 
     // -----------------------------------------------------------------
@@ -1689,10 +1696,11 @@ public:
     ) const
     {
         return this->ask_guarded(
-            [this, &_cql, _page_size]()
-            {
-                return self().execute_paged_impl(_cql, _page_size);
-            });
+                   [this, &_cql, _page_size]()
+                   {
+                       return self().execute_paged_impl(_cql,
+                                                        _page_size);
+                   });
     }
 
     // fetch_next_page
@@ -1703,10 +1711,10 @@ public:
     )
     {
         return this->run_guarded(
-            [this, &_paging_state]()
-            {
-                return self().fetch_next_page_impl(_paging_state);
-            });
+                   [this, &_paging_state]()
+                   {
+                       return self().fetch_next_page_impl(_paging_state);
+                   });
     }
 
     // -----------------------------------------------------------------
@@ -1833,6 +1841,8 @@ public:
     {
         m_cassandra_config = _config;
         this->m_config     = _config.m_base;
+
+        return;
     }
 
     // -----------------------------------------------------------------
@@ -1840,20 +1850,28 @@ public:
     // -----------------------------------------------------------------
 
     DResult<void> connect_impl();
+
     void disconnect_impl();
+
     bool is_connected_impl() const;
+
     bool ping_impl() const;
+
     std::string get_server_version_impl() const;
+
     std::string get_last_error_impl() const;
+
     int get_last_error_code_impl() const;
 
     // CQL execution
     DResult<DResultRows> execute_cql_impl(
         const std::string& _cql
     );
+
     DResult<std::string> prepare_cql_impl(
         const std::string& _cql
     );
+
     DResult<DResultRows> execute_prepared_impl(
         const std::string&   _query_id,
         const DParameterMap& _params
@@ -1863,6 +1881,7 @@ public:
     DResult<std::string> async_execute_impl(
         const std::string& _cql
     );
+
     DResult<std::string> async_prepare_impl(
         const std::string& _cql
     );
@@ -1871,10 +1890,13 @@ public:
     DResult<void> batch_start_impl(
         int _type
     );
+
     DResult<void> batch_add_impl(
         const std::string& _cql
     );
+
     DResult<DResultRows> batch_execute_impl();
+
     DResult<void> batch_discard_impl();
 
     // keyspace
@@ -1882,12 +1904,15 @@ public:
         const std::string& _name,
         const std::string& _replication_spec
     );
+
     DResult<bool> drop_keyspace_impl(
         const std::string& _name
     );
+
     DResult<void> use_keyspace_impl(
         const std::string& _name
     );
+
     DResult<std::vector<std::string>> list_keyspaces_impl() const;
 
     // table
@@ -1896,67 +1921,77 @@ public:
         const std::string& _table,
         const std::string& _schema_spec
     );
+
     DResult<bool> drop_table_impl(
         const std::string& _keyspace,
         const std::string& _table
     );
+
     DResult<bool> alter_table_impl(
         const std::string& _keyspace,
         const std::string& _table,
         const std::string& _alter_spec
     );
+
     DResult<std::string> describe_table_impl(
         const std::string& _keyspace,
         const std::string& _table
     ) const;
+
     DResult<std::vector<std::string>> list_tables_impl(
         const std::string& _keyspace
     ) const;
 
     // CRUD
     DResult<bool> insert_row_impl(
-        const std::string&  _keyspace,
-        const std::string&  _table,
-        const DRow&         _row
+        const std::string& _keyspace,
+        const std::string& _table,
+        const DRow&        _row
     );
+
     DResult<DResultRows> select_rows_impl(
         const std::string& _cql
     ) const;
+
     DResult<bool> update_row_impl(
-        const std::string&  _keyspace,
-        const std::string&  _table,
-        const DRow&         _key,
-        const DRow&         _updates
+        const std::string& _keyspace,
+        const std::string& _table,
+        const DRow&        _key,
+        const DRow&        _updates
     );
+
     DResult<bool> delete_row_impl(
-        const std::string&  _keyspace,
-        const std::string&  _table,
-        const DRow&         _key
+        const std::string& _keyspace,
+        const std::string& _table,
+        const DRow&        _key
     );
+
     DResult<bool> has_row_impl(
-        const std::string&  _keyspace,
-        const std::string&  _table,
-        const DRow&         _key
+        const std::string& _keyspace,
+        const std::string& _table,
+        const DRow&        _key
     ) const;
 
     // LWT
     DResult<bool> insert_if_not_exists_impl(
-        const std::string&  _keyspace,
-        const std::string&  _table,
-        const DRow&         _row
+        const std::string& _keyspace,
+        const std::string& _table,
+        const DRow&        _row
     );
+
     DResult<bool> update_if_impl(
-        const std::string&  _keyspace,
-        const std::string&  _table,
-        const DRow&         _key,
-        const DRow&         _updates,
-        const std::string&  _condition
+        const std::string& _keyspace,
+        const std::string& _table,
+        const DRow&        _key,
+        const DRow&        _updates,
+        const std::string& _condition
     );
+
     DResult<bool> delete_if_impl(
-        const std::string&  _keyspace,
-        const std::string&  _table,
-        const DRow&         _key,
-        const std::string&  _condition
+        const std::string& _keyspace,
+        const std::string& _table,
+        const DRow&        _key,
+        const std::string& _condition
     );
 
     // UDT
@@ -1964,10 +1999,12 @@ public:
         const std::string& _keyspace,
         const std::string& _type_def
     );
+
     DResult<bool> drop_type_impl(
         const std::string& _keyspace,
         const std::string& _type_name
     );
+
     DResult<bool> alter_type_impl(
         const std::string& _keyspace,
         const std::string& _type_name,
@@ -1981,6 +2018,7 @@ public:
         const std::string& _base_table,
         const std::string& _definition
     );
+
     DResult<bool> drop_materialized_view_impl(
         const std::string& _keyspace,
         const std::string& _view
@@ -1993,6 +2031,7 @@ public:
         const std::string& _index_name,
         const std::string& _column
     );
+
     DResult<bool> drop_index_impl(
         const std::string& _keyspace,
         const std::string& _index_name
@@ -2002,16 +2041,22 @@ public:
     DResult<void> set_consistency_impl(
         int _level
     );
+
     int get_consistency_impl() const;
+
     DResult<void> set_tracing_impl(
         bool _enabled
     );
+
     DResult<std::string> get_last_trace_impl() const;
 
     // topology
     std::string cluster_name_impl() const;
+
     std::string partitioner_impl() const;
+
     DRow local_node_impl() const;
+
     DResultRows peers_impl() const;
 
     // UDF / UDA
@@ -2019,14 +2064,17 @@ public:
         const std::string& _keyspace,
         const std::string& _function_def
     );
+
     DResult<bool> drop_function_impl(
         const std::string& _keyspace,
         const std::string& _function_name
     );
+
     DResult<bool> create_aggregate_impl(
         const std::string& _keyspace,
         const std::string& _aggregate_def
     );
+
     DResult<bool> drop_aggregate_impl(
         const std::string& _keyspace,
         const std::string& _aggregate_name
@@ -2037,6 +2085,7 @@ public:
         const std::string& _cql,
         int                _page_size
     ) const;
+
     DResult<paged_result> fetch_next_page_impl(
         const std::string& _paging_state
     );
@@ -2136,7 +2185,7 @@ struct DCassandraResultSetImpl;
 // wraps cass_session_execute() with a simple statement.
 template<typename Type>
 using cassandra_execute_cql_t = decltype(std::declval<Type&>().execute_cql(
-                                    std::declval<const std::string&>()));
+    std::declval<const std::string&>()));
 
 // cassandra_prepare_cql_t
 //   detector: prepare_cql(const std::string&) method.
@@ -2144,7 +2193,7 @@ using cassandra_execute_cql_t = decltype(std::declval<Type&>().execute_cql(
 // statement.
 template<typename Type>
 using cassandra_prepare_cql_t = decltype(std::declval<Type&>().prepare_cql(
-                                    std::declval<const std::string&>()));
+    std::declval<const std::string&>()));
 
 // cassandra_execute_prepared_t
 //   detector: execute_prepared(query_id, params) method.
@@ -2152,8 +2201,8 @@ using cassandra_prepare_cql_t = decltype(std::declval<Type&>().prepare_cql(
 template<typename Type>
 using cassandra_execute_prepared_t =
     decltype(std::declval<Type&>().execute_prepared(
-        std::declval<const std::string&>(),
-        std::declval<const DParameterMap&>()));
+                 std::declval<const std::string&>(),
+                 std::declval<const DParameterMap&>()));
 
 // cassandra_ping_t
 //   detector: ping() const method.
@@ -2168,14 +2217,14 @@ using cassandra_ping_t = decltype(std::declval<const Type&>().ping());
 // wraps cass_session_execute() returning a future-like handle.
 template<typename Type>
 using cassandra_async_execute_t = decltype(std::declval<Type&>().async_execute(
-                                      std::declval<const std::string&>()));
+    std::declval<const std::string&>()));
 
 // cassandra_async_prepare_t
 //   detector: async_prepare(const std::string&) method.
 // wraps cass_session_prepare() returning a future-like handle.
 template<typename Type>
 using cassandra_async_prepare_t = decltype(std::declval<Type&>().async_prepare(
-                                      std::declval<const std::string&>()));
+    std::declval<const std::string&>()));
 
 // 9.3    batch operations
 //------------------------------------------------------------------------------
@@ -2183,15 +2232,15 @@ using cassandra_async_prepare_t = decltype(std::declval<Type&>().async_prepare(
 //   detector: batch_start(int) method.
 // begins a batch (LOGGED / UNLOGGED / COUNTER).
 template<typename Type>
-using cassandra_batch_start_t = decltype(std::declval<Type&>().batch_start(
-                                    std::declval<int>()));
+using cassandra_batch_start_t =
+    decltype(std::declval<Type&>().batch_start(std::declval<int>()));
 
 // cassandra_batch_add_t
 //   detector: batch_add(const std::string&) method.
 // appends a CQL statement to the pending batch.
 template<typename Type>
 using cassandra_batch_add_t = decltype(std::declval<Type&>().batch_add(
-                                  std::declval<const std::string&>()));
+                                           std::declval<const std::string&>()));
 
 // cassandra_batch_execute_t
 //   detector: batch_execute() method.
@@ -2217,22 +2266,22 @@ using cassandra_batch_discard_t =
 template<typename Type>
 using cassandra_create_keyspace_t =
     decltype(std::declval<Type&>().create_keyspace(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+                 std::declval<const std::string&>(),
+                 std::declval<const std::string&>()));
 
 // cassandra_drop_keyspace_t
 //   detector: drop_keyspace(name) method.
 // DROP KEYSPACE.
 template<typename Type>
 using cassandra_drop_keyspace_t = decltype(std::declval<Type&>().drop_keyspace(
-                                      std::declval<const std::string&>()));
+    std::declval<const std::string&>()));
 
 // cassandra_use_keyspace_t
 //   detector: use_keyspace(name) method.
 // USE <keyspace> — sets the session's default keyspace.
 template<typename Type>
 using cassandra_use_keyspace_t = decltype(std::declval<Type&>().use_keyspace(
-                                     std::declval<const std::string&>()));
+    std::declval<const std::string&>()));
 
 // cassandra_list_keyspaces_t
 //   detector: list_keyspaces() const method.
@@ -2248,26 +2297,26 @@ using cassandra_list_keyspaces_t =
 // CREATE TABLE — schema_spec is a CQL column-definition fragment.
 template<typename Type>
 using cassandra_create_table_t = decltype(std::declval<Type&>().create_table(
-                                     std::declval<const std::string&>(),
-                                     std::declval<const std::string&>(),
-                                     std::declval<const std::string&>()));
+    std::declval<const std::string&>(),
+    std::declval<const std::string&>(),
+    std::declval<const std::string&>()));
 
 // cassandra_drop_table_t
 //   detector: drop_table(keyspace, table) method.
 // DROP TABLE.
 template<typename Type>
 using cassandra_drop_table_t = decltype(std::declval<Type&>().drop_table(
-                                   std::declval<const std::string&>(),
-                                   std::declval<const std::string&>()));
+    std::declval<const std::string&>(),
+    std::declval<const std::string&>()));
 
 // cassandra_alter_table_t
 //   detector: alter_table(keyspace, table, alter_spec) method.
 // ALTER TABLE — adds/drops/renames columns or changes options.
 template<typename Type>
 using cassandra_alter_table_t = decltype(std::declval<Type&>().alter_table(
-                                    std::declval<const std::string&>(),
-                                    std::declval<const std::string&>(),
-                                    std::declval<const std::string&>()));
+    std::declval<const std::string&>(),
+    std::declval<const std::string&>(),
+    std::declval<const std::string&>()));
 
 // cassandra_describe_table_t
 //   detector: describe_table(keyspace, table) const method.
@@ -2275,8 +2324,8 @@ using cassandra_alter_table_t = decltype(std::declval<Type&>().alter_table(
 template<typename Type>
 using cassandra_describe_table_t =
     decltype(std::declval<const Type&>().describe_table(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+                 std::declval<const std::string&>(),
+                 std::declval<const std::string&>()));
 
 // cassandra_list_tables_t
 //   detector: list_tables(keyspace) const method.
@@ -2284,7 +2333,7 @@ using cassandra_describe_table_t =
 template<typename Type>
 using cassandra_list_tables_t =
     decltype(std::declval<const Type&>().list_tables(
-        std::declval<const std::string&>()));
+                 std::declval<const std::string&>()));
 
 // 9.6    data operations (CRUD)
 //------------------------------------------------------------------------------
@@ -2293,9 +2342,9 @@ using cassandra_list_tables_t =
 // builds and executes an INSERT INTO from a row map.
 template<typename Type>
 using cassandra_insert_row_t = decltype(std::declval<Type&>().insert_row(
-                                   std::declval<const std::string&>(),
-                                   std::declval<const std::string&>(),
-                                   std::declval<const DRow&>()));
+                                            std::declval<const std::string&>(),
+                                            std::declval<const std::string&>(),
+                                            std::declval<const DRow&>()));
 
 // cassandra_select_rows_t
 //   detector: select_rows(cql) const method.
@@ -2303,35 +2352,35 @@ using cassandra_insert_row_t = decltype(std::declval<Type&>().insert_row(
 template<typename Type>
 using cassandra_select_rows_t =
     decltype(std::declval<const Type&>().select_rows(
-        std::declval<const std::string&>()));
+                 std::declval<const std::string&>()));
 
 // cassandra_update_row_t
 //   detector: update_row(keyspace, table, key, updates) method.
 // builds and executes an UPDATE.
 template<typename Type>
 using cassandra_update_row_t = decltype(std::declval<Type&>().update_row(
-                                   std::declval<const std::string&>(),
-                                   std::declval<const std::string&>(),
-                                   std::declval<const DRow&>(),
-                                   std::declval<const DRow&>()));
+                                            std::declval<const std::string&>(),
+                                            std::declval<const std::string&>(),
+                                            std::declval<const DRow&>(),
+                                            std::declval<const DRow&>()));
 
 // cassandra_delete_row_t
 //   detector: delete_row(keyspace, table, key) method.
 // builds and executes a DELETE.
 template<typename Type>
 using cassandra_delete_row_t = decltype(std::declval<Type&>().delete_row(
-                                   std::declval<const std::string&>(),
-                                   std::declval<const std::string&>(),
-                                   std::declval<const DRow&>()));
+                                            std::declval<const std::string&>(),
+                                            std::declval<const std::string&>(),
+                                            std::declval<const DRow&>()));
 
 // cassandra_has_row_t
 //   detector: has_row(keyspace, table, key) const method.
 // SELECT COUNT(*) WHERE <key> — note Cassandra COUNTs are bounded.
 template<typename Type>
 using cassandra_has_row_t = decltype(std::declval<const Type&>().has_row(
-                                std::declval<const std::string&>(),
-                                std::declval<const std::string&>(),
-                                std::declval<const DRow&>()));
+                                         std::declval<const std::string&>(),
+                                         std::declval<const std::string&>(),
+                                         std::declval<const DRow&>()));
 
 // 9.7    lightweight transactions (LWT / Paxos)
 //------------------------------------------------------------------------------
@@ -2341,30 +2390,30 @@ using cassandra_has_row_t = decltype(std::declval<const Type&>().has_row(
 template<typename Type>
 using cassandra_insert_if_not_exists_t =
     decltype(std::declval<Type&>().insert_if_not_exists(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>(),
-        std::declval<const DRow&>()));
+                 std::declval<const std::string&>(),
+                 std::declval<const std::string&>(),
+                 std::declval<const DRow&>()));
 
 // cassandra_update_if_t
 //   detector: update_if(keyspace, table, key, updates, condition) method.
 // UPDATE ... IF <condition>.
 template<typename Type>
 using cassandra_update_if_t = decltype(std::declval<Type&>().update_if(
-                                  std::declval<const std::string&>(),
-                                  std::declval<const std::string&>(),
-                                  std::declval<const DRow&>(),
-                                  std::declval<const DRow&>(),
-                                  std::declval<const std::string&>()));
+                                           std::declval<const std::string&>(),
+                                           std::declval<const std::string&>(),
+                                           std::declval<const DRow&>(),
+                                           std::declval<const DRow&>(),
+                                           std::declval<const std::string&>()));
 
 // cassandra_delete_if_t
 //   detector: delete_if(keyspace, table, key, condition) method.
 // DELETE ... IF <condition>.
 template<typename Type>
 using cassandra_delete_if_t = decltype(std::declval<Type&>().delete_if(
-                                  std::declval<const std::string&>(),
-                                  std::declval<const std::string&>(),
-                                  std::declval<const DRow&>(),
-                                  std::declval<const std::string&>()));
+                                           std::declval<const std::string&>(),
+                                           std::declval<const std::string&>(),
+                                           std::declval<const DRow&>(),
+                                           std::declval<const std::string&>()));
 
 // 9.8    user-defined types (UDT)
 //------------------------------------------------------------------------------
@@ -2373,25 +2422,25 @@ using cassandra_delete_if_t = decltype(std::declval<Type&>().delete_if(
 // CREATE TYPE.
 template<typename Type>
 using cassandra_create_type_t = decltype(std::declval<Type&>().create_type(
-                                    std::declval<const std::string&>(),
-                                    std::declval<const std::string&>()));
+    std::declval<const std::string&>(),
+    std::declval<const std::string&>()));
 
 // cassandra_drop_type_t
 //   detector: drop_type(keyspace, type_name) method.
 // DROP TYPE.
 template<typename Type>
 using cassandra_drop_type_t = decltype(std::declval<Type&>().drop_type(
-                                  std::declval<const std::string&>(),
-                                  std::declval<const std::string&>()));
+                                           std::declval<const std::string&>(),
+                                           std::declval<const std::string&>()));
 
 // cassandra_alter_type_t
 //   detector: alter_type(keyspace, type_name, alter_spec) method.
 // ALTER TYPE.
 template<typename Type>
 using cassandra_alter_type_t = decltype(std::declval<Type&>().alter_type(
-                                   std::declval<const std::string&>(),
-                                   std::declval<const std::string&>(),
-                                   std::declval<const std::string&>()));
+    std::declval<const std::string&>(),
+    std::declval<const std::string&>(),
+    std::declval<const std::string&>()));
 
 // 9.9    materialized views
 //------------------------------------------------------------------------------
@@ -2401,10 +2450,10 @@ using cassandra_alter_type_t = decltype(std::declval<Type&>().alter_type(
 template<typename Type>
 using cassandra_create_mv_t =
     decltype(std::declval<Type&>().create_materialized_view(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+                 std::declval<const std::string&>(),
+                 std::declval<const std::string&>(),
+                 std::declval<const std::string&>(),
+                 std::declval<const std::string&>()));
 
 // cassandra_drop_mv_t
 //   detector: drop_materialized_view(keyspace, view) method.
@@ -2412,8 +2461,8 @@ using cassandra_create_mv_t =
 template<typename Type>
 using cassandra_drop_mv_t =
     decltype(std::declval<Type&>().drop_materialized_view(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+                 std::declval<const std::string&>(),
+                 std::declval<const std::string&>()));
 
 // 9.10   secondary indexes
 //------------------------------------------------------------------------------
@@ -2422,18 +2471,18 @@ using cassandra_drop_mv_t =
 // CREATE INDEX.
 template<typename Type>
 using cassandra_create_index_t = decltype(std::declval<Type&>().create_index(
-                                     std::declval<const std::string&>(),
-                                     std::declval<const std::string&>(),
-                                     std::declval<const std::string&>(),
-                                     std::declval<const std::string&>()));
+    std::declval<const std::string&>(),
+    std::declval<const std::string&>(),
+    std::declval<const std::string&>(),
+    std::declval<const std::string&>()));
 
 // cassandra_drop_index_t
 //   detector: drop_index(keyspace, index_name) method.
 // DROP INDEX.
 template<typename Type>
 using cassandra_drop_index_t = decltype(std::declval<Type&>().drop_index(
-                                   std::declval<const std::string&>(),
-                                   std::declval<const std::string&>()));
+    std::declval<const std::string&>(),
+    std::declval<const std::string&>()));
 
 // 9.11   consistency level and tracing
 //------------------------------------------------------------------------------
@@ -2443,8 +2492,7 @@ using cassandra_drop_index_t = decltype(std::declval<Type&>().drop_index(
 // LOCAL_QUORUM / ALL / etc.).
 template<typename Type>
 using cassandra_set_consistency_t =
-    decltype(std::declval<Type&>().set_consistency(
-        std::declval<int>()));
+    decltype(std::declval<Type&>().set_consistency(std::declval<int>()));
 
 // cassandra_get_consistency_t
 //   detector: get_consistency() const method.
@@ -2457,8 +2505,8 @@ using cassandra_get_consistency_t =
 //   detector: set_tracing(bool) method.
 // enables/disables request tracing for subsequent statements.
 template<typename Type>
-using cassandra_set_tracing_t = decltype(std::declval<Type&>().set_tracing(
-                                    std::declval<bool>()));
+using cassandra_set_tracing_t =
+    decltype(std::declval<Type&>().set_tracing(std::declval<bool>()));
 
 // cassandra_get_trace_t
 //   detector: get_last_trace() const method.
@@ -2504,16 +2552,16 @@ using cassandra_peers_t = decltype(std::declval<const Type&>().peers());
 template<typename Type>
 using cassandra_create_function_t =
     decltype(std::declval<Type&>().create_function(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+                 std::declval<const std::string&>(),
+                 std::declval<const std::string&>()));
 
 // cassandra_drop_function_t
 //   detector: drop_function(keyspace, function_name) method.
 // DROP FUNCTION.
 template<typename Type>
 using cassandra_drop_function_t = decltype(std::declval<Type&>().drop_function(
-                                      std::declval<const std::string&>(),
-                                      std::declval<const std::string&>()));
+    std::declval<const std::string&>(),
+    std::declval<const std::string&>()));
 
 // cassandra_create_aggregate_t
 //   detector: create_aggregate(keyspace, aggregate_def) method.
@@ -2521,8 +2569,8 @@ using cassandra_drop_function_t = decltype(std::declval<Type&>().drop_function(
 template<typename Type>
 using cassandra_create_aggregate_t =
     decltype(std::declval<Type&>().create_aggregate(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+                 std::declval<const std::string&>(),
+                 std::declval<const std::string&>()));
 
 // cassandra_drop_aggregate_t
 //   detector: drop_aggregate(keyspace, aggregate_name) method.
@@ -2530,8 +2578,8 @@ using cassandra_create_aggregate_t =
 template<typename Type>
 using cassandra_drop_aggregate_t =
     decltype(std::declval<Type&>().drop_aggregate(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()));
+                 std::declval<const std::string&>(),
+                 std::declval<const std::string&>()));
 
 // 9.14   paging
 //------------------------------------------------------------------------------
@@ -2542,8 +2590,8 @@ using cassandra_drop_aggregate_t =
 template<typename Type>
 using cassandra_execute_paged_t =
     decltype(std::declval<const Type&>().execute_paged(
-        std::declval<const std::string&>(),
-        std::declval<int>()));
+                 std::declval<const std::string&>(),
+                 std::declval<int>()));
 
 // cassandra_fetch_next_page_t
 //   detector: fetch_next_page(paging_state) method.
@@ -2552,7 +2600,7 @@ using cassandra_execute_paged_t =
 template<typename Type>
 using cassandra_fetch_next_page_t =
     decltype(std::declval<Type&>().fetch_next_page(
-        std::declval<const std::string&>()));
+                 std::declval<const std::string&>()));
 
 
 //==============================================================================

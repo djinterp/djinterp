@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/modules/db/c/sqlite/sqlite_database.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -86,12 +86,14 @@ D_EXTERN_C_BEGIN
 // "main" and "temp" always are. Names match as SQLite matches them, ignoring
 // ASCII case. The plain form answers false for a failure or a bad argument;
 // the _s form returns SQLITE_OK and writes the answer, or SQLITE_MISUSE.
-bool d_sqlite_has_database(
+bool
+d_sqlite_has_database(
     struct sqlite3* _db,
     const char*     _name
 ) D_NOTHROW;
 
-int d_sqlite_has_database_s(
+int
+d_sqlite_has_database_s(
     struct sqlite3* _db,
     const char*     _name,
     bool*           _exists
@@ -114,7 +116,8 @@ int d_sqlite_has_database_s(
  *         SQLITE_ERROR for a name already in use, or too many attached -
  *         or SQLITE_MISUSE for a `NULL` argument or an empty name.
  */
-int d_sqlite_attach_database(
+int
+d_sqlite_attach_database(
     struct sqlite3* _db,
     const char*     _path,
     const char*     _name
@@ -130,7 +133,8 @@ int d_sqlite_attach_database(
  *         when no such database is attached, or it is in use - or
  *         SQLITE_MISUSE for a `NULL` argument or an empty name.
  */
-int d_sqlite_detach_database(
+int
+d_sqlite_detach_database(
     struct sqlite3* _db,
     const char*     _name
 ) D_NOTHROW;
@@ -148,7 +152,8 @@ int d_sqlite_detach_database(
  *         argument.
  * @post On success the caller releases `_names` with d_db_name_list_free.
  */
-int d_sqlite_list_databases(
+int
+d_sqlite_list_databases(
     struct sqlite3*         _db,
     struct dj_db_name_list* _names
 ) D_NOTHROW;
@@ -175,7 +180,8 @@ int d_sqlite_list_databases(
  *         `NULL` or empty path or an unknown flag.
  * @post On success `_path` holds a database a later open finds valid.
  */
-int d_sqlite_create_database_file(
+int
+d_sqlite_create_database_file(
     const char* _path,
     unsigned    _flags
 ) D_NOTHROW;
@@ -197,7 +203,8 @@ int d_sqlite_create_database_file(
  *         an unknown flag.
  * @post On success neither the file nor any of the three beside it exists.
  */
-int d_sqlite_delete_database_file(
+int
+d_sqlite_delete_database_file(
     const char* _path,
     unsigned    _flags
 ) D_NOTHROW;
@@ -208,7 +215,8 @@ int d_sqlite_delete_database_file(
 // database, an empty file included (SQLite treats one as an empty database);
 // false for a missing file, anything else, or an encrypted database whose key
 // is not given
-bool d_sqlite_is_database_file(
+bool
+d_sqlite_is_database_file(
     const char* _path
 ) D_NOTHROW;
 
@@ -248,7 +256,8 @@ bool d_sqlite_is_database_file(
  *         layer's build has no sqlite3_serialize; SQLITE_MISUSE for a `NULL`
  *         connection or out-parameter, or an empty name.
  */
-int d_sqlite_serialize(
+int
+d_sqlite_serialize(
     struct sqlite3* _db,
     const char*     _schema,
     void**          _bytes,
@@ -283,7 +292,8 @@ int d_sqlite_serialize(
  *         SQLITE_MISUSE for a `NULL` connection, `NULL` bytes of a size, or
  *         an empty name.
  */
-int d_sqlite_deserialize(
+int
+d_sqlite_deserialize(
     struct sqlite3* _db,
     const char*     _schema,
     const void*     _bytes,

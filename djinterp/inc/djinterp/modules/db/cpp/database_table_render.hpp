@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/modules/db/cpp/database_table_render.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -126,18 +126,19 @@ NS_INTERNAL
     template<typename Connection,
              typename ValueType,
              typename Config>
-    std::true_type database_table_base_test(
-        const DDatabaseTable<Connection, ValueType, Config>*
+    std::true_type
+    database_table_base_test(
+        const DDatabaseTable<Connection, ValueType, Config>* _table
     );
 
-    std::false_type database_table_base_test(
+    std::false_type
+    database_table_base_test(
         ...
     );
 
     template<typename Type>
-    using is_database_table_impl =
-        decltype(database_table_base_test(
-            std::declval<std::remove_reference_t<Type>*>()));
+    using is_database_table_impl = decltype(database_table_base_test(
+        std::declval<std::remove_reference_t<Type>*>()));
 
 NS_END  // internal
 
@@ -217,7 +218,8 @@ public:
         std::string m_target_column;
     };
 
-    explicit DRelationalTableView(
+    explicit
+    DRelationalTableView(
         const Table& _table
     ) noexcept
         : m_table(std::addressof(_table))
@@ -250,7 +252,8 @@ public:
         size_type _col
     ) const
     {
-        return m_table->cell(_row, _col);
+        return m_table->cell(_row,
+                             _col);
     }
 
     // column_name, column_field_type - a column's name, and its type as
@@ -385,7 +388,8 @@ private:
 //   function template: a DRelationalTableView of a table, its type
 // deduced.
 template<typename Table>
-DRelationalTableView<Table> make_relational_table_view(
+DRelationalTableView<Table>
+make_relational_table_view(
     const Table& _table
 ) noexcept
 {
@@ -409,7 +413,8 @@ NS_INTERNAL
     // a kind the table cannot bind to does not compile
     template<typename Connection,
              typename Table>
-    DResult<void> refuse_other_store(
+    DResult<void>
+    refuse_other_store(
         const Connection& _connection,
         const Table&      _table,
         const char*       _caller
@@ -455,7 +460,8 @@ NS_END  // internal
 //     store_table(db, scores);                   // scores.commit()
 template<typename Connection,
          typename RenderableTable>
-DResult<void> store_table(
+DResult<void>
+store_table(
     Connection&       _connection,
     RenderableTable&& _table
 )
@@ -503,7 +509,8 @@ DResult<void> store_table(
 // serial layer, and is refused at compile time.
 template<typename Connection,
          typename RenderableTable>
-DResult<void> load_table(
+DResult<void>
+load_table(
     Connection&      _connection,
     RenderableTable& _table
 )

@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/db/cpp/neo4j/neo4j_face_tests_calls.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./neo4j_face_tests.hpp"  // corresponding header
 // std
@@ -238,16 +238,15 @@ d_tests_neo4j_calls_connection(void)
                    (std::strcmp(db.database(),
                                 "") == 0) );
     D_TEST_EXPECT(db.set_bookmarks(bookmarks) == 0);
-    D_TESTS_NEO4J_FACE_SAME(D_TESTS_NEO4J_FACE_DONE,
-                            d_internal_tests_neo4j_after(d_neo4j_set_bookmarks(
-                                                             raw,
-                                                             bookmarks,
-                                                             2u),
-                                                         raw),
-                            d_internal_tests_neo4j_after(db.set_bookmarks(
-                                                             bookmarks,
-                                                             2u),
-                                                         raw));
+    D_TESTS_NEO4J_FACE_SAME(
+        D_TESTS_NEO4J_FACE_DONE,
+        d_internal_tests_neo4j_after(d_neo4j_set_bookmarks(raw,
+                                                           bookmarks,
+                                                           2u),
+                                     raw),
+        d_internal_tests_neo4j_after(db.set_bookmarks(bookmarks,
+                                                      2u),
+                                     raw));
     D_TEST_EXPECT(db.bookmark() == d_neo4j_bookmark(raw));
 
     return d_tests_neo4j_done(db.release(),
@@ -348,9 +347,9 @@ d_tests_neo4j_calls_statements(void)
                                          "RETURN $x",
                                          one) == 0) &&
                    (found.row_count() == 1u) );
-    D_TEST_EXPECT(d_tests_neo4j_hears(
-                      &server,
-                      "RUN 'RETURN $x' {x: 1} {}\nPULL {n: 1000}"));
+    D_TEST_EXPECT(
+        d_tests_neo4j_hears(&server,
+                            "RUN 'RETURN $x' {x: 1} {}\nPULL {n: 1000}"));
     d_tests_neo4j_say(&server,
                       "SUCCESS {fields: []}\n"
                       "SUCCESS {type: 'w', stats: {'nodes-created': 3}}");
@@ -500,9 +499,9 @@ d_tests_neo4j_calls_cursors(void)
     D_TEST_EXPECT(db.query_cursor(cursor,
                                   "RETURN $x",
                                   one) == 0);
-    D_TEST_EXPECT(d_tests_neo4j_hears(
-                      &server,
-                      "RUN 'RETURN $x' {x: 1} {}\nPULL {n: 1000}"));
+    D_TEST_EXPECT(
+        d_tests_neo4j_hears(&server,
+                            "RUN 'RETURN $x' {x: 1} {}\nPULL {n: 1000}"));
     d_tests_neo4j_say(&server,
                       says);
     D_TEST_EXPECT(db.query_cursor(cursor,
@@ -547,25 +546,24 @@ d_tests_neo4j_calls_transactions(void)
                             d_internal_tests_neo4j_end(db.begin(),
                                                        raw,
                                                        true));
-    D_TESTS_NEO4J_FACE_SAME(says,
-                            d_internal_tests_neo4j_end(d_neo4j_begin_with(
-                                                           raw,
-                                                           &options),
-                                                       raw,
-                                                       false),
-                            d_internal_tests_neo4j_end(db.begin_with(&options),
-                                                       raw,
-                                                       false));
-    D_TESTS_NEO4J_FACE_SAME(says,
-                            d_internal_tests_neo4j_end(d_neo4j_begin_with(
-                                                           raw,
-                                                           &options),
-                                                       raw,
-                                                       false),
-                            d_internal_tests_neo4j_end(
-                                db.begin_transaction(&options),
-                                raw,
-                                false));
+    D_TESTS_NEO4J_FACE_SAME(
+        says,
+        d_internal_tests_neo4j_end(d_neo4j_begin_with(raw,
+                                                      &options),
+                                   raw,
+                                   false),
+        d_internal_tests_neo4j_end(db.begin_with(&options),
+                                   raw,
+                                   false));
+    D_TESTS_NEO4J_FACE_SAME(
+        says,
+        d_internal_tests_neo4j_end(d_neo4j_begin_with(raw,
+                                                      &options),
+                                   raw,
+                                   false),
+        d_internal_tests_neo4j_end(db.begin_transaction(&options),
+                                   raw,
+                                   false));
     d_tests_neo4j_say(&server,
                       says);
     D_TEST_EXPECT( (db.begin() == 0) &&
@@ -575,8 +573,8 @@ d_tests_neo4j_calls_transactions(void)
     D_TEST_EXPECT(db.commit() == D_DB_UNSUPPORTED);
     d_tests_neo4j_say(&server,
                       "SUCCESS {}\n" D_TESTS_NEO4J_FACE_FAILED);
-    D_TEST_EXPECT(db.begin_transaction(
-                      face::DNeo4j::default_transaction_mode()) == 0);
+    D_TEST_EXPECT(
+        db.begin_transaction(face::DNeo4j::default_transaction_mode()) == 0);
     D_TEST_EXPECT( (db.in_transaction()) &&
                    (!db.in_failed_transaction()) );
     D_TEST_EXPECT( (db.exec("X") != 0) &&

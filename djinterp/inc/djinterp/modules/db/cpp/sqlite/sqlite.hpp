@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/modules/db/cpp/sqlite/sqlite.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.25
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -268,7 +268,8 @@ enum class DSqliteDeclaredType : re_std::uint8_t
 //   function: maps a DSqliteAffinity to the generic djinterp
 // DFieldType.
 inline
-DFieldType sqlite_affinity_to_field_type(
+DFieldType
+sqlite_affinity_to_field_type(
     DSqliteAffinity _affinity
 ) noexcept
 {
@@ -301,7 +302,8 @@ DFieldType sqlite_affinity_to_field_type(
 // interpreting conventional type names (e.g. BOOLEAN -> boolean,
 // DATETIME -> datetime, DECIMAL -> decimal).
 inline
-DFieldType sqlite_declared_type_to_field_type(
+DFieldType
+sqlite_declared_type_to_field_type(
     DSqliteDeclaredType _declared
 ) noexcept
 {
@@ -369,7 +371,8 @@ DFieldType sqlite_declared_type_to_field_type(
 //   function: returns the SQL type name string for a given DFieldType
 // as it would be used in SQLite CREATE TABLE statements.
 inline
-const char* field_type_to_sqlite_sql(
+const char*
+field_type_to_sqlite_sql(
     DFieldType _type
 ) noexcept
 {
@@ -402,7 +405,8 @@ const char* field_type_to_sqlite_sql(
 // (SQLITE_INTEGER=1, SQLITE_FLOAT=2, SQLITE_TEXT=3, SQLITE_BLOB=4,
 // SQLITE_NULL=5) to the DSqliteAffinity enum.
 inline
-DSqliteAffinity sqlite_column_type_to_affinity(
+DSqliteAffinity
+sqlite_column_type_to_affinity(
     int _sqlite_type
 ) noexcept
 {
@@ -451,33 +455,36 @@ enum class DSqliteOpenFlag : int
 // operator|
 //   function: bitwise OR for combining DSqliteOpenFlag values.
 inline constexpr
-DSqliteOpenFlag operator|(
+DSqliteOpenFlag
+operator|(
     DSqliteOpenFlag _a,
     DSqliteOpenFlag _b
 )
 {
     return static_cast<DSqliteOpenFlag>(
-        static_cast<int>(_a) | static_cast<int>(_b));
+               static_cast<int>(_a) | static_cast<int>(_b));
 }
 
 // 3.2.2
 // operator&
 //   function: bitwise AND for testing DSqliteOpenFlag values.
 inline constexpr
-DSqliteOpenFlag operator&(
+DSqliteOpenFlag
+operator&(
     DSqliteOpenFlag _a,
     DSqliteOpenFlag _b
 )
 {
     return static_cast<DSqliteOpenFlag>(
-        static_cast<int>(_a) & static_cast<int>(_b));
+               static_cast<int>(_a) & static_cast<int>(_b));
 }
 
 // 3.2.3
 // operator|=
 //   function: bitwise OR assignment for DSqliteOpenFlag.
 inline constexpr
-DSqliteOpenFlag& operator|=(
+DSqliteOpenFlag&
+operator|=(
     DSqliteOpenFlag& _a,
     DSqliteOpenFlag  _b
 )
@@ -1016,7 +1023,8 @@ struct DSqliteConnectConfig
           m_enable_shared_cache(false)
     {}
 
-    explicit DSqliteConnectConfig(
+    explicit
+    DSqliteConnectConfig(
         const std::string& _path
     )
         : m_file_path(_path),
@@ -1194,14 +1202,17 @@ public:
     // whose `database` is the file; with an SQLite one; or with a path.
     // Nothing opens before connect() or open()
     DSqliteConnection();
+
     explicit
     DSqliteConnection(
         const DConnectionConfig& _config
     );
+
     explicit
     DSqliteConnection(
         const DSqliteConnectConfig& _config
     );
+
     explicit
     DSqliteConnection(
         const std::string& _file_path
@@ -1213,17 +1224,19 @@ public:
     ~DSqliteConnection();
 
     DSqliteConnection(
-        const DSqliteConnection&
+        const DSqliteConnection& _other
     ) = delete;
+
     DSqliteConnection& operator=(
-        const DSqliteConnection&
+        const DSqliteConnection& _other
     ) = delete;
 
     DSqliteConnection(
-        DSqliteConnection&&
+        DSqliteConnection&& _other
     ) noexcept = default;
+
     DSqliteConnection& operator=(
-        DSqliteConnection&&
+        DSqliteConnection&& _other
     ) noexcept = default;
 
     /**
@@ -1421,7 +1434,9 @@ public:
     // needs, beyond the busy timeout; SQLITE_ERROR inside a transaction
     // already
     D_NODISCARD DResult<void> begin_deferred();
+
     D_NODISCARD DResult<void> begin_immediate();
+
     D_NODISCARD DResult<void> begin_exclusive();
 
     /**
@@ -1572,7 +1587,7 @@ public:
     ) noexcept
     {
         return sqlite_affinity_to_field_type(
-            sqlite_column_type_to_affinity(_sqlite_type));
+                   sqlite_column_type_to_affinity(_sqlite_type));
     }
 
     static
@@ -1588,6 +1603,7 @@ public:
     // open change it); setting them names the file too, and both apply at
     // the next open
     DSqliteConnectConfig get_sqlite_config() const;
+
     void set_sqlite_config(
         const DSqliteConnectConfig& _config
     );
@@ -1604,46 +1620,66 @@ public:
     // closing or replacing the connection through it is the connection's to
     // do, not the face's
     face::DSqlite& get_face() noexcept;
+
     const face::DSqlite& get_face() const noexcept;
 
     // hooks (sqlite.cpp) - DDatabaseConnection calls these, programs the
     // operations they implement, whose contracts they keep; the server's
     // version and the latest id cannot fail, and are returned plainly
     DResult<void> connect_impl();
+
     void disconnect_impl() noexcept;
+
     bool is_connected_impl() const noexcept;
+
     bool ping_impl() const noexcept;
+
     DResult<face::DRows> execute_query_impl(
         const std::string& _query
     );
+
     DResult<re_std::int64_t> execute_update_impl(
         const std::string& _query
     );
+
     DResult<face::DSqliteStatement> prepare_impl(
         const std::string& _query
     );
+
     std::string get_server_version_impl() const;
+
     re_std::int64_t get_last_insert_id_impl() const noexcept;
+
     DResult<void> begin_transaction_impl();
+
     DResult<void> begin_transaction_impl(
         DIsolationLevel _isolation
     );
+
     DResult<void> commit_impl();
+
     DResult<void> rollback_impl();
+
     bool in_transaction_impl() const noexcept;
+
     DResult<DIsolationLevel> get_isolation_level_impl() const;
+
     DResult<void> set_isolation_level_impl(
         DIsolationLevel _level
     );
+
     DResult<void> create_savepoint_impl(
         const std::string& _name
     );
+
     DResult<void> release_savepoint_impl(
         const std::string& _name
     );
+
     DResult<void> rollback_to_savepoint_impl(
         const std::string& _name
     );
+
     struct ::sqlite3* native_handle_impl() const noexcept;
 
     /**
@@ -1690,7 +1726,7 @@ public:
      */
     D_NODISCARD DResult<void> deserialize(
         const std::vector<re_std::uint8_t>& _data,
-        const std::string&                  _schema = "main",
+        const std::string&                  _schema    = "main",
         bool                                _read_only = false
     );
 
@@ -1781,16 +1817,16 @@ private:
 //   detector: open(const std::string&) method.
 // wraps sqlite3_open() or sqlite3_open_v2().
 template<typename T>
-using sqlite_open_t = decltype(std::declval<T&>().open(
-    std::declval<const std::string&>()));
+using sqlite_open_t =
+    decltype(std::declval<T&>().open(std::declval<const std::string&>()));
 
 // sqlite_open_with_flags_t
 //   detector: open(const std::string&, DSqliteOpenFlag) method.
 // wraps sqlite3_open_v2() with flags parameter.
 template<typename T>
-using sqlite_open_with_flags_t = decltype(std::declval<T&>().open(
-    std::declval<const std::string&>(),
-    std::declval<DSqliteOpenFlag>()));
+using sqlite_open_with_flags_t =
+    decltype(std::declval<T&>().open(std::declval<const std::string&>(),
+                                     std::declval<DSqliteOpenFlag>()));
 
 // sqlite_close_t
 //   detector: close() method.
@@ -1803,7 +1839,7 @@ using sqlite_close_t = decltype(std::declval<T&>().close());
 //   detector: set_journal_mode(const std::string&) method.
 template<typename T>
 using sqlite_set_journal_mode_t = decltype(std::declval<T&>().set_journal_mode(
-                                      std::declval<const std::string&>()));
+    std::declval<const std::string&>()));
 
 // sqlite_get_journal_mode_t
 //   detector: get_journal_mode() const method.
@@ -1815,8 +1851,8 @@ using sqlite_get_journal_mode_t =
 //   detector: checkpoint(int) method.
 // wraps sqlite3_wal_checkpoint_v2().
 template<typename T>
-using sqlite_checkpoint_t = decltype(std::declval<T&>().checkpoint(
-    std::declval<int>()));
+using sqlite_checkpoint_t =
+    decltype(std::declval<T&>().checkpoint(std::declval<int>()));
 
 // 9.3    PRAGMA interface
 //------------------------------------------------------------------------------
@@ -1824,37 +1860,37 @@ using sqlite_checkpoint_t = decltype(std::declval<T&>().checkpoint(
 //   detector: set_pragma(const std::string&, const std::string&)
 // method.
 template<typename T>
-using sqlite_set_pragma_t = decltype(std::declval<T&>().set_pragma(
-                                std::declval<const std::string&>(),
-                                std::declval<const std::string&>()));
+using sqlite_set_pragma_t =
+    decltype(std::declval<T&>().set_pragma(std::declval<const std::string&>(),
+                                           std::declval<const std::string&>()));
 
 // sqlite_get_pragma_t
 //   detector: get_pragma(const std::string&) const method.
 template<typename T>
 using sqlite_get_pragma_t = decltype(std::declval<const T&>().get_pragma(
-                                std::declval<const std::string&>()));
+                                         std::declval<const std::string&>()));
 
 // 9.4    Backup API
 //------------------------------------------------------------------------------
 // sqlite_backup_to_t
 //   detector: backup_to(const std::string&) method.
 template<typename T>
-using sqlite_backup_to_t = decltype(std::declval<T&>().backup_to(
-    std::declval<const std::string&>()));
+using sqlite_backup_to_t =
+    decltype(std::declval<T&>().backup_to(std::declval<const std::string&>()));
 
 // sqlite_backup_from_t
 //   detector: backup_from(const std::string&) method.
 template<typename T>
 using sqlite_backup_from_t = decltype(std::declval<T&>().backup_from(
-    std::declval<const std::string&>()));
+                                          std::declval<const std::string&>()));
 
 // 9.5    Busy handler and timeout
 //------------------------------------------------------------------------------
 // sqlite_set_busy_timeout_t
 //   detector: set_busy_timeout(int) method.
 template<typename T>
-using sqlite_set_busy_timeout_t = decltype(std::declval<T&>().set_busy_timeout(
-                                      std::declval<int>()));
+using sqlite_set_busy_timeout_t =
+    decltype(std::declval<T&>().set_busy_timeout(std::declval<int>()));
 
 // 9.6    Database attachment
 //------------------------------------------------------------------------------
@@ -1863,14 +1899,14 @@ using sqlite_set_busy_timeout_t = decltype(std::declval<T&>().set_busy_timeout(
 // method.
 template<typename T>
 using sqlite_attach_t = decltype(std::declval<T&>().attach_database(
-    std::declval<const std::string&>(),
-    std::declval<const std::string&>()));
+                                     std::declval<const std::string&>(),
+                                     std::declval<const std::string&>()));
 
 // sqlite_detach_t
 //   detector: detach_database(const std::string&) method.
 template<typename T>
 using sqlite_detach_t = decltype(std::declval<T&>().detach_database(
-    std::declval<const std::string&>()));
+                                     std::declval<const std::string&>()));
 
 // 9.7    Schema introspection
 //------------------------------------------------------------------------------
@@ -1878,7 +1914,7 @@ using sqlite_detach_t = decltype(std::declval<T&>().detach_database(
 //   detector: has_table(const std::string&) const method.
 template<typename T>
 using sqlite_has_table_t = decltype(std::declval<const T&>().has_table(
-                               std::declval<const std::string&>()));
+                                        std::declval<const std::string&>()));
 
 // sqlite_list_tables_t
 //   detector: list_tables() const method.
@@ -1891,14 +1927,13 @@ using sqlite_list_tables_t = decltype(std::declval<const T&>().list_tables());
 //   detector: load_extension(const std::string&) method.
 template<typename T>
 using sqlite_load_extension_t = decltype(std::declval<T&>().load_extension(
-                                    std::declval<const std::string&>()));
+    std::declval<const std::string&>()));
 
 // sqlite_enable_load_extension_t
 //   detector: enable_load_extension(bool) method.
 template<typename T>
 using sqlite_enable_load_extension_t =
-    decltype(std::declval<T&>().enable_load_extension(
-        std::declval<bool>()));
+    decltype(std::declval<T&>().enable_load_extension(std::declval<bool>()));
 
 // 9.9    Serialization
 //------------------------------------------------------------------------------

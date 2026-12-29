@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/db/c/sqlite/sqlite_transaction.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // D_INTERNAL_SQLITE_SOURCE
 //   macro: this file is one of the SQLite layer's own sources, for which
@@ -41,7 +41,7 @@ statement says what it does.
 */
 int
 d_sqlite_begin_transaction(
-    sqlite3*                       _db,
+    sqlite3*                        _db,
     enum dj_sqlite_transaction_mode _mode
 )
 {
@@ -54,13 +54,25 @@ d_sqlite_begin_transaction(
     switch (_mode)
     {
         case D_SQLITE_TRANSACTION_DEFERRED:
-            return sqlite3_exec(_db, "BEGIN DEFERRED", NULL, NULL, NULL);
+            return sqlite3_exec(_db,
+                                "BEGIN DEFERRED",
+                                NULL,
+                                NULL,
+                                NULL);
 
         case D_SQLITE_TRANSACTION_IMMEDIATE:
-            return sqlite3_exec(_db, "BEGIN IMMEDIATE", NULL, NULL, NULL);
+            return sqlite3_exec(_db,
+                                "BEGIN IMMEDIATE",
+                                NULL,
+                                NULL,
+                                NULL);
 
         case D_SQLITE_TRANSACTION_EXCLUSIVE:
-            return sqlite3_exec(_db, "BEGIN EXCLUSIVE", NULL, NULL, NULL);
+            return sqlite3_exec(_db,
+                                "BEGIN EXCLUSIVE",
+                                NULL,
+                                NULL,
+                                NULL);
 
         default:
             break;
@@ -73,7 +85,8 @@ d_sqlite_begin_transaction(
 d_sqlite_commit
   COMMIT; on SQLITE_BUSY SQLite leaves the transaction open for a retry.
 */
-int d_sqlite_commit(
+int
+d_sqlite_commit(
     sqlite3* _db
 )
 {
@@ -83,14 +96,19 @@ int d_sqlite_commit(
         return SQLITE_MISUSE;
     }
 
-    return sqlite3_exec(_db, "COMMIT", NULL, NULL, NULL);
+    return sqlite3_exec(_db,
+                        "COMMIT",
+                        NULL,
+                        NULL,
+                        NULL);
 }
 
 /*
 d_sqlite_rollback
   ROLLBACK, which also closes every savepoint.
 */
-int d_sqlite_rollback(
+int
+d_sqlite_rollback(
     sqlite3* _db
 )
 {
@@ -100,7 +118,11 @@ int d_sqlite_rollback(
         return SQLITE_MISUSE;
     }
 
-    return sqlite3_exec(_db, "ROLLBACK", NULL, NULL, NULL);
+    return sqlite3_exec(_db,
+                        "ROLLBACK",
+                        NULL,
+                        NULL,
+                        NULL);
 }
 
 // 1.3    State
@@ -109,7 +131,8 @@ int d_sqlite_rollback(
 d_sqlite_in_transaction
   Autocommit is off exactly while a transaction is open.
 */
-bool d_sqlite_in_transaction(
+bool
+d_sqlite_in_transaction(
     sqlite3* _db
 )
 {
@@ -133,7 +156,8 @@ bool d_sqlite_in_transaction(
 d_sqlite_create_savepoint
   SAVEPOINT, its name quoted.
 */
-int d_sqlite_create_savepoint(
+int
+d_sqlite_create_savepoint(
     sqlite3*    _db,
     const char* _name
 )
@@ -145,14 +169,17 @@ int d_sqlite_create_savepoint(
         return SQLITE_MISUSE;
     }
 
-    return d_internal_sqlite_execute(_db, "SAVEPOINT \"%w\"", _name);
+    return d_internal_sqlite_execute(_db,
+                                     "SAVEPOINT \"%w\"",
+                                     _name);
 }
 
 /*
 d_sqlite_release_savepoint
   RELEASE, which also releases every savepoint opened after this one.
 */
-int d_sqlite_release_savepoint(
+int
+d_sqlite_release_savepoint(
     sqlite3*    _db,
     const char* _name
 )
@@ -164,14 +191,17 @@ int d_sqlite_release_savepoint(
         return SQLITE_MISUSE;
     }
 
-    return d_internal_sqlite_execute(_db, "RELEASE SAVEPOINT \"%w\"", _name);
+    return d_internal_sqlite_execute(_db,
+                                     "RELEASE SAVEPOINT \"%w\"",
+                                     _name);
 }
 
 /*
 d_sqlite_rollback_to_savepoint
   ROLLBACK TO undoes back to the savepoint and leaves it open.
 */
-int d_sqlite_rollback_to_savepoint(
+int
+d_sqlite_rollback_to_savepoint(
     sqlite3*    _db,
     const char* _name
 )
@@ -204,7 +234,7 @@ d_sqlite_begin_transaction
 */
 int
 d_sqlite_begin_transaction(
-    struct sqlite3*                _db,
+    struct sqlite3*                 _db,
     enum dj_sqlite_transaction_mode _mode
 )
 {
@@ -218,7 +248,8 @@ d_sqlite_begin_transaction(
 d_sqlite_commit
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_commit(
+int
+d_sqlite_commit(
     struct sqlite3* _db
 )
 {
@@ -231,7 +262,8 @@ int d_sqlite_commit(
 d_sqlite_rollback
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_rollback(
+int
+d_sqlite_rollback(
     struct sqlite3* _db
 )
 {
@@ -244,7 +276,8 @@ int d_sqlite_rollback(
 d_sqlite_in_transaction
   Without SQLite, false.
 */
-bool d_sqlite_in_transaction(
+bool
+d_sqlite_in_transaction(
     struct sqlite3* _db
 )
 {
@@ -257,7 +290,8 @@ bool d_sqlite_in_transaction(
 d_sqlite_create_savepoint
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_create_savepoint(
+int
+d_sqlite_create_savepoint(
     struct sqlite3* _db,
     const char*     _name
 )
@@ -272,7 +306,8 @@ int d_sqlite_create_savepoint(
 d_sqlite_release_savepoint
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_release_savepoint(
+int
+d_sqlite_release_savepoint(
     struct sqlite3* _db,
     const char*     _name
 )
@@ -287,7 +322,8 @@ int d_sqlite_release_savepoint(
 d_sqlite_rollback_to_savepoint
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_rollback_to_savepoint(
+int
+d_sqlite_rollback_to_savepoint(
     struct sqlite3* _db,
     const char*     _name
 )

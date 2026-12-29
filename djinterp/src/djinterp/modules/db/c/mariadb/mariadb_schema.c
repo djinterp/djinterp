@@ -18,7 +18,7 @@
 * path:      /src/djinterp/modules/db/c/mariadb/mariadb_schema.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // D_INTERNAL_MARIADB_SOURCE
 //   macro: this file is one of the MariaDB layer's own sources, for which
@@ -107,7 +107,8 @@ d_internal_mariadb_listed
   Whether a string is one of a list's.
 */
 static
-bool d_internal_mariadb_listed(
+bool
+d_internal_mariadb_listed(
     const char*        _text,
     const char* const* _list,
     size_t             _count
@@ -115,7 +116,8 @@ bool d_internal_mariadb_listed(
 {
     for (size_t i = 0u; i < _count; ++i)
     {
-        if (strcmp(_text, _list[i]) == 0)
+        if (strcmp(_text,
+                   _list[i]) == 0)
         {
             return true;
         }
@@ -140,7 +142,7 @@ d_internal_mariadb_append_type(
     struct dj_mariadb*            _db,
     struct dj_internal_db_buffer* _sql,
     const struct dj_db_column*    _column,
-    bool                         _keyed
+    bool                          _keyed
 )
 {
     const struct dj_internal_db_quoting quoting =
@@ -151,7 +153,10 @@ d_internal_mariadb_append_type(
     // the caller's own spelling wins
     if (_column->type_sql)
     {
-        return d_internal_db_format(_sql, &quoting, " %s", _column->type_sql);
+        return d_internal_db_format(_sql,
+                                    &quoting,
+                                    " %s",
+                                    _column->type_sql);
     }
 
     // DECIMAL takes two numbers, the first defaulting to the servers' 10
@@ -213,7 +218,7 @@ d_internal_mariadb_append_column(
     struct dj_mariadb*            _db,
     struct dj_internal_db_buffer* _sql,
     const struct dj_db_column*    _column,
-    unsigned                     _written
+    unsigned                      _written
 )
 {
     const struct dj_internal_db_quoting quoting =
@@ -235,12 +240,18 @@ d_internal_mariadb_append_column(
                               (!keyed) );
     const char* dflt      = _column->default_sql;
     enum dj_internal_db_format_status status =
-        d_internal_db_format(_sql, &quoting, "%I", _column->name);
+        d_internal_db_format(_sql,
+                             &quoting,
+                             "%I",
+                             _column->name);
 
     // the type, then the attributes, in the order the grammar lists them
     if (status == D_INTERNAL_DB_FORMAT_OK)
     {
-        status = d_internal_mariadb_append_type(_db, _sql, _column, keyed);
+        status = d_internal_mariadb_append_type(_db,
+                                                _sql,
+                                                _column,
+                                                keyed);
     }
 
     if (status == D_INTERNAL_DB_FORMAT_OK)
@@ -276,7 +287,8 @@ d_internal_mariadb_append_column(
  *         (d_internal_db_key_places_ok).
  */
 static
-bool d_internal_mariadb_count_keys(
+bool
+d_internal_mariadb_count_keys(
     const struct dj_db_column* _columns,
     size_t                     _count,
     size_t*                    _keys
@@ -307,7 +319,8 @@ bool d_internal_mariadb_count_keys(
     // and on a composite key; the key's places sound
     return ( ( (!auto_increment) ||
                (keys == 1u) ) &&
-             (d_internal_db_key_places_ok(_columns, _count)) );
+             (d_internal_db_key_places_ok(_columns,
+                                          _count)) );
 }
 
 /**
@@ -329,7 +342,7 @@ d_internal_mariadb_build_definition(
     struct dj_mariadb*            _db,
     struct dj_internal_db_buffer* _sql,
     const struct dj_db_column*    _columns,
-    size_t                       _count
+    size_t                        _count
 )
 {
     const struct dj_internal_db_quoting quoting   =
@@ -337,15 +350,21 @@ d_internal_mariadb_build_definition(
     size_t                             keys      = 0u;
     const char*                        separator = ", PRIMARY KEY (";
     enum dj_internal_db_format_status   status    =
-        (d_internal_mariadb_count_keys(_columns, _count, &keys))
+        (d_internal_mariadb_count_keys(_columns,
+                                       _count,
+                                       &keys))
             ? D_INTERNAL_DB_FORMAT_OK
             : D_INTERNAL_DB_FORMAT_BAD;
 
     // each column, comma-separated
-    for (size_t i = 0u; (status == D_INTERNAL_DB_FORMAT_OK) && (i < _count);
+    for (size_t i = 0u;
+         ( (status == D_INTERNAL_DB_FORMAT_OK) &&
+           (i < _count) );
          ++i)
     {
-        status = (i) ? d_internal_db_format(_sql, &quoting, ", ")
+        status = (i) ? d_internal_db_format(_sql,
+                                            &quoting,
+                                            ", ")
                      : D_INTERNAL_DB_FORMAT_OK;
 
         if (status == D_INTERNAL_DB_FORMAT_OK)
@@ -361,12 +380,15 @@ d_internal_mariadb_build_definition(
 
     // a composite key, as a constraint naming its columns in the key's
     // order
-    for (size_t place = 1u; (status == D_INTERNAL_DB_FORMAT_OK)  &&
-                            (keys > 1u)                          &&
-                            (place <= keys);
+    for (size_t place = 1u;
+         ( (status == D_INTERNAL_DB_FORMAT_OK)  &&
+           (keys > 1u)                          &&
+           (place <= keys) );
          ++place)
     {
-        const size_t i = d_internal_db_key_column(_columns, _count, place);
+        const size_t i = d_internal_db_key_column(_columns,
+                                                  _count,
+                                                  place);
 
         status    = d_internal_db_format(_sql,
                                          &quoting,
@@ -378,7 +400,9 @@ d_internal_mariadb_build_definition(
 
     return ( (status == D_INTERNAL_DB_FORMAT_OK) &&
              (keys > 1u) )
-               ? d_internal_db_format(_sql, &quoting, ")")
+               ? d_internal_db_format(_sql,
+                                      &quoting,
+                                      ")")
                : status;
 }
 
@@ -388,7 +412,8 @@ d_internal_mariadb_create_table
 unless the build left that to the server.
 */
 static
-int d_internal_mariadb_create_table(
+int
+d_internal_mariadb_create_table(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table,
@@ -438,12 +463,15 @@ d_internal_mariadb_settled(
     struct dj_mariadb*                     _db,
     enum dj_internal_mariadb_object        _object,
     const struct dj_internal_mariadb_path* _path,
-    bool                                  _wanted,
-    bool*                                 _done
+    bool                                   _wanted,
+    bool*                                  _done
 )
 {
     bool      exists = false;
-    const int result = d_internal_mariadb_has(_db, _object, _path, &exists);
+    const int result = d_internal_mariadb_has(_db,
+                                              _object,
+                                              _path,
+                                              &exists);
 
     *_done = ( (result == 0) &&
                (exists != _wanted) );
@@ -459,7 +487,8 @@ CURRENT_TIMESTAMP is, which before that is recognised by its words; numbers
 and bit values are SQL, and from 8.0 a binary value too, in hexadecimal.
 */
 static
-bool d_internal_mariadb_needs_quotes(
+bool
+d_internal_mariadb_needs_quotes(
     const struct dj_mariadb* _db,
     const char*              _extra,
     const char*              _type,
@@ -473,16 +502,21 @@ bool d_internal_mariadb_needs_quotes(
 
     // an expression, marked
     if ( (_extra) &&
-         (strstr(_extra, "DEFAULT_GENERATED")) )
+         (strstr(_extra,
+                 "DEFAULT_GENERATED")) )
     {
         return false;
     }
 
     // CURRENT_TIMESTAMP, unmarked before 8.0.13
-    if ( (_type)                               &&
-         ( (strcmp(_type, "timestamp") == 0) ||
-           (strcmp(_type, "datetime") == 0) )  &&
-         (strncmp(_value, "CURRENT_TIMESTAMP", 17u) == 0) )
+    if ( (_type)                        &&
+         ( (strcmp(_type,
+                   "timestamp") == 0) ||
+           (strcmp(_type,
+                   "datetime") == 0) )  &&
+         (strncmp(_value,
+                  "CURRENT_TIMESTAMP",
+                  17u) == 0) )
     {
         return false;
     }
@@ -492,8 +526,10 @@ bool d_internal_mariadb_needs_quotes(
               ( (d_internal_mariadb_listed(_type,
                                            dj_internal_mariadb_sql_types,
                                            sql_types)) ||
-                ( (_db->version >= 80000ul)         &&
-                  (strncmp(_value, "0x", 2u) == 0)  &&
+                ( (_db->version >= 80000ul)  &&
+                  (strncmp(_value,
+                           "0x",
+                           2u) == 0)         &&
                   (d_internal_mariadb_listed(_type,
                                              dj_internal_mariadb_binary_types,
                                              binary_types)) ) ) );
@@ -515,7 +551,8 @@ bool d_internal_mariadb_needs_quotes(
  * writes NULL as NULL, and needs d_internal_mariadb_needs_quotes.
  */
 static
-bool d_internal_mariadb_default_sql(
+bool
+d_internal_mariadb_default_sql(
     struct dj_mariadb*            _db,
     MYSQL_ROW                     _row,
     struct dj_internal_db_buffer* _quoted,
@@ -528,7 +565,8 @@ bool d_internal_mariadb_default_sql(
     // none; MariaDB's NULL is none too
     if ( (!value) ||
          ( (mariadb) &&
-           (strcmp(value, "NULL") == 0) ) )
+           (strcmp(value,
+                   "NULL") == 0) ) )
     {
         *_sql = NULL;
 
@@ -537,7 +575,10 @@ bool d_internal_mariadb_default_sql(
 
     // SQL already
     if ( (mariadb) ||
-         (!d_internal_mariadb_needs_quotes(_db, _row[4], _row[5], value)) )
+         (!d_internal_mariadb_needs_quotes(_db,
+                                           _row[4],
+                                           _row[5],
+                                           value)) )
     {
         *_sql = value;
 
@@ -545,8 +586,12 @@ bool d_internal_mariadb_default_sql(
     }
 
     // a string's value, quoted as one
-    if ( (!d_internal_mariadb_quote_value(_db, _quoted, value)) ||
-         (!d_internal_db_buffer_append(_quoted, "", 1u)) )
+    if ( (!d_internal_mariadb_quote_value(_db,
+                                          _quoted,
+                                          value)) ||
+         (!d_internal_db_buffer_append(_quoted,
+                                       "",
+                                       1u)) )
     {
         return false;
     }
@@ -565,7 +610,8 @@ PERSISTENT GENERATED, never MySQL's DEFAULT_GENERATED); the builder
 copies every string, so the quoted default's buffer goes at once.
 */
 static
-int d_internal_mariadb_add_column_info(
+int
+d_internal_mariadb_add_column_info(
     struct dj_mariadb*             _db,
     struct dj_internal_db_columns* _columns,
     MYSQL_ROW                      _row
@@ -576,7 +622,10 @@ int d_internal_mariadb_add_column_info(
     int64_t                     position = 0;
 
     // the default, as SQL
-    if (!d_internal_mariadb_default_sql(_db, _row, &quoted, &dflt))
+    if (!d_internal_mariadb_default_sql(_db,
+                                        _row,
+                                        &quoted,
+                                        &dflt))
     {
         d_internal_db_buffer_release(&quoted);
 
@@ -589,18 +638,24 @@ int d_internal_mariadb_add_column_info(
         _row[1],
         dflt,
         ( (_row[6]) &&
-          (d_internal_db_parse_integer(_row[6], &position)) )
+          (d_internal_db_parse_integer(_row[6],
+                                       &position)) )
             ? (int)position
             : 0,
         ( (_row[3]) &&
-          (strcmp(_row[3], "NO") == 0) ),
+          (strcmp(_row[3],
+                  "NO") == 0) ),
         ( (_row[4]) &&
-          ( (strstr(_row[4], "VIRTUAL GENERATED"))  ||
-            (strstr(_row[4], "STORED GENERATED"))   ||
-            (strstr(_row[4], "PERSISTENT GENERATED")) ) )
+          ( (strstr(_row[4],
+                    "VIRTUAL GENERATED"))  ||
+            (strstr(_row[4],
+                    "STORED GENERATED"))   ||
+            (strstr(_row[4],
+                    "PERSISTENT GENERATED")) ) )
     };
     const bool added = ( (_row[0]) &&
-                         (d_internal_db_columns_add(_columns, &info)) );
+                         (d_internal_db_columns_add(_columns,
+                                                    &info)) );
 
     d_internal_db_buffer_release(&quoted);
 
@@ -625,9 +680,9 @@ static enum dj_internal_db_format_status
 d_internal_mariadb_key_sql(
     struct dj_mariadb*            _db,
     struct dj_internal_db_buffer* _sql,
-    const char*                  _schema,
-    const char*                  _table,
-    bool                         _exact
+    const char*                   _schema,
+    const char*                   _table,
+    bool                          _exact
 )
 {
     const struct dj_internal_db_quoting quoting =
@@ -682,9 +737,9 @@ static enum dj_internal_db_format_status
 d_internal_mariadb_columns_sql(
     struct dj_mariadb*            _db,
     struct dj_internal_db_buffer* _sql,
-    const char*                  _schema,
-    const char*                  _table,
-    bool                         _exact
+    const char*                   _schema,
+    const char*                   _table,
+    bool                          _exact
 )
 {
     const struct dj_internal_db_quoting quoting =
@@ -699,12 +754,18 @@ d_internal_mariadb_columns_sql(
     // the key's places, then the table's columns
     if (status == D_INTERNAL_DB_FORMAT_OK)
     {
-        status = d_internal_mariadb_key_sql(_db, _sql, _schema, _table, _exact);
+        status = d_internal_mariadb_key_sql(_db,
+                                            _sql,
+                                            _schema,
+                                            _table,
+                                            _exact);
     }
 
     if (status == D_INTERNAL_DB_FORMAT_OK)
     {
-        status = d_internal_db_format(_sql, &quoting, " WHERE TRUE");
+        status = d_internal_db_format(_sql,
+                                      &quoting,
+                                      " WHERE TRUE");
     }
 
     if (status == D_INTERNAL_DB_FORMAT_OK)
@@ -738,7 +799,8 @@ d_internal_mariadb_read_columns
 table. The rows are freed whatever happens.
 */
 static
-int d_internal_mariadb_read_columns(
+int
+d_internal_mariadb_read_columns(
     struct dj_mariadb*        _db,
     MYSQL_RES*                _rows,
     struct dj_db_column_list* _columns
@@ -755,10 +817,13 @@ int d_internal_mariadb_read_columns(
                            (mysql_num_fields(_rows) >= 7u) )
                              ? mysql_fetch_row(_rows)
                              : NULL;
-         (result == 0) && (row);
+         ( (result == 0) &&
+           (row) );
          row = mysql_fetch_row(_rows))
     {
-        result = d_internal_mariadb_add_column_info(_db, &builder, row);
+        result = d_internal_mariadb_add_column_info(_db,
+                                                    &builder,
+                                                    row);
     }
 
     mysql_free_result(_rows);
@@ -777,7 +842,8 @@ int d_internal_mariadb_read_columns(
         return result;
     }
 
-    return (d_internal_db_columns_finish(&builder, _columns))
+    return (d_internal_db_columns_finish(&builder,
+                                         _columns))
                ? 0
                : D_INTERNAL_MARIADB_OUT_OF_MEMORY;
 }
@@ -793,7 +859,8 @@ int d_internal_mariadb_read_columns(
 d_mariadb_has_table
   The _s form, with every failure read as "no".
 */
-bool d_mariadb_has_table(
+bool
+d_mariadb_has_table(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table
@@ -801,7 +868,10 @@ bool d_mariadb_has_table(
 {
     bool exists = false;
 
-    return ( (d_mariadb_has_table_s(_db, _schema, _table, &exists) == 0) &&
+    return ( (d_mariadb_has_table_s(_db,
+                                    _schema,
+                                    _table,
+                                    &exists) == 0) &&
              (exists) );
 }
 
@@ -811,7 +881,8 @@ d_mariadb_has_table_s
 none on MySQL, and MariaDB's, which have one from 11.2, are left out to
 match.
 */
-int d_mariadb_has_table_s(
+int
+d_mariadb_has_table_s(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table,
@@ -835,7 +906,8 @@ d_mariadb_create_table_sql's. Six parameters, one past the guide's tripwire:
 the columns and their count are one argument, split in two as C passes an
 array.
 */
-int d_mariadb_create_table(
+int
+d_mariadb_create_table(
     struct dj_mariadb*         _db,
     const char*                _schema,
     const char*                _table,
@@ -858,10 +930,10 @@ int d_mariadb_create_table(
     }
 
     int result = d_internal_mariadb_format_result(
-        d_internal_mariadb_build_definition(_db,
-                                            &definition,
-                                            _columns,
-                                            _count));
+                     d_internal_mariadb_build_definition(_db,
+                                                         &definition,
+                                                         _columns,
+                                                         _count));
 
     // the table, once its definition is whole; a column refused part way
     // leaves text behind, which goes with the rest
@@ -883,7 +955,8 @@ int d_mariadb_create_table(
 d_mariadb_create_table_sql
   The caller's definition, between the parentheses as written.
 */
-int d_mariadb_create_table_sql(
+int
+d_mariadb_create_table_sql(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table,
@@ -912,7 +985,8 @@ int d_mariadb_create_table_sql(
 d_mariadb_drop_table
   The servers' own DROP TABLE [IF EXISTS].
 */
-int d_mariadb_drop_table(
+int
+d_mariadb_drop_table(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table,
@@ -944,7 +1018,8 @@ int d_mariadb_drop_table(
 d_mariadb_rename_table
   RENAME TABLE, the new name in the same database.
 */
-int d_mariadb_rename_table(
+int
+d_mariadb_rename_table(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table,
@@ -975,7 +1050,8 @@ int d_mariadb_rename_table(
 d_mariadb_truncate_table
   TRUNCATE TABLE, which the servers carry out as a drop and re-create.
 */
-int d_mariadb_truncate_table(
+int
+d_mariadb_truncate_table(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table
@@ -1000,7 +1076,8 @@ int d_mariadb_truncate_table(
 d_mariadb_count_rows
   SELECT COUNT(*), which InnoDB answers exactly, by reading an index.
 */
-int d_mariadb_count_rows(
+int
+d_mariadb_count_rows(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table,
@@ -1029,7 +1106,8 @@ int d_mariadb_count_rows(
 d_mariadb_list_tables
   The base tables' rows of information_schema.TABLES.
 */
-int d_mariadb_list_tables(
+int
+d_mariadb_list_tables(
     struct dj_mariadb*      _db,
     const char*             _schema,
     struct dj_db_name_list* _names
@@ -1054,7 +1132,8 @@ int d_mariadb_list_tables(
 d_mariadb_has_column
   The _s form, with every failure read as "no".
 */
-bool d_mariadb_has_column(
+bool
+d_mariadb_has_column(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table,
@@ -1075,7 +1154,8 @@ bool d_mariadb_has_column(
 d_mariadb_has_column_s
   A row of information_schema.COLUMNS, which a view's columns have too.
 */
-int d_mariadb_has_column_s(
+int
+d_mariadb_has_column_s(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table,
@@ -1098,7 +1178,8 @@ d_mariadb_add_column
   The column's definition, judged as a table's sole column would be, after
 ADD COLUMN.
 */
-int d_mariadb_add_column(
+int
+d_mariadb_add_column(
     struct dj_mariadb*         _db,
     const char*                _schema,
     const char*                _table,
@@ -1113,17 +1194,19 @@ int d_mariadb_add_column(
          (!d_internal_mariadb_schema_ok(_schema))  ||
          (!d_internal_mariadb_name_ok(_table))     ||
          (!_column)                                ||
-         (!d_internal_mariadb_count_keys(_column, 1u, &keys)) )
+         (!d_internal_mariadb_count_keys(_column,
+                                         1u,
+                                         &keys)) )
     {
         return D_DB_INVALID_ARGUMENT;
     }
 
     int result = d_internal_mariadb_format_result(
-        d_internal_mariadb_append_column(_db,
-                                         &definition,
-                                         _column,
-                                         (D_DB_COLUMN_PRIMARY_KEY |
-                                          D_DB_COLUMN_UNIQUE)));
+                     d_internal_mariadb_append_column(_db,
+                                                      &definition,
+                                                      _column,
+                                                      (D_DB_COLUMN_PRIMARY_KEY |
+                                                       D_DB_COLUMN_UNIQUE)));
 
     // the column, once its definition is whole; one refused part way leaves
     // text behind, which goes with the rest
@@ -1146,7 +1229,8 @@ int d_mariadb_add_column(
 d_mariadb_add_column_sql
   The caller's definition, after ADD COLUMN as written.
 */
-int d_mariadb_add_column_sql(
+int
+d_mariadb_add_column_sql(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table,
@@ -1175,7 +1259,8 @@ d_mariadb_modify_column
   The column's definition, judged as add_column judges one, after MODIFY
 COLUMN, with no key constraint written: the column keeps the keys it has.
 */
-int d_mariadb_modify_column(
+int
+d_mariadb_modify_column(
     struct dj_mariadb*         _db,
     const char*                _schema,
     const char*                _table,
@@ -1190,13 +1275,18 @@ int d_mariadb_modify_column(
          (!d_internal_mariadb_schema_ok(_schema))  ||
          (!d_internal_mariadb_name_ok(_table))     ||
          (!_column)                                ||
-         (!d_internal_mariadb_count_keys(_column, 1u, &keys)) )
+         (!d_internal_mariadb_count_keys(_column,
+                                         1u,
+                                         &keys)) )
     {
         return D_DB_INVALID_ARGUMENT;
     }
 
     int result = d_internal_mariadb_format_result(
-        d_internal_mariadb_append_column(_db, &definition, _column, 0u));
+                     d_internal_mariadb_append_column(_db,
+                                                      &definition,
+                                                      _column,
+                                                      0u));
 
     // the column, once its definition is whole; one refused part way leaves
     // text behind, which goes with the rest
@@ -1221,7 +1311,8 @@ d_mariadb_rename_column
 offer, would need the column's whole definition restated, which the layer
 does not attempt.
 */
-int d_mariadb_rename_column(
+int
+d_mariadb_rename_column(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table,
@@ -1240,7 +1331,8 @@ int d_mariadb_rename_column(
     }
 
     // a server old enough to lack it
-    if (!d_mariadb_supports(_db, D_MARIADB_FEATURE_RENAME_COLUMN))
+    if (!d_mariadb_supports(_db,
+                            D_MARIADB_FEATURE_RENAME_COLUMN))
     {
         return D_DB_UNSUPPORTED;
     }
@@ -1258,7 +1350,8 @@ int d_mariadb_rename_column(
 d_mariadb_drop_column
   DROP COLUMN, which the servers refuse for a table's last column.
 */
-int d_mariadb_drop_column(
+int
+d_mariadb_drop_column(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table,
@@ -1289,7 +1382,8 @@ d_mariadb_list_columns
   The server's case rule decides whether the table's name is matched by its
 bytes; then the query, and its rows read into the list.
 */
-int d_mariadb_list_columns(
+int
+d_mariadb_list_columns(
     struct dj_mariadb*        _db,
     const char*               _schema,
     const char*               _table,
@@ -1309,27 +1403,33 @@ int d_mariadb_list_columns(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    int result = d_internal_mariadb_case_rule(_db, &rule);
+    int result = d_internal_mariadb_case_rule(_db,
+                                              &rule);
 
     // the rule, the query, the rows
     if (result == 0)
     {
         result = d_internal_mariadb_format_result(
-            d_internal_mariadb_columns_sql(_db,
-                                           &sql,
-                                           _schema,
-                                           _table,
-                                           (rule == 0)));
+                     d_internal_mariadb_columns_sql(_db,
+                                                    &sql,
+                                                    _schema,
+                                                    _table,
+                                                    (rule == 0)));
     }
 
     if (result == 0)
     {
-        result = d_internal_mariadb_send(_db, sql.data, sql.length, &rows);
+        result = d_internal_mariadb_send(_db,
+                                         sql.data,
+                                         sql.length,
+                                         &rows);
         d_internal_db_buffer_release(&sql);
     }
 
     return (result == 0)
-               ? d_internal_mariadb_read_columns(_db, rows, _columns)
+               ? d_internal_mariadb_read_columns(_db,
+                                                 rows,
+                                                 _columns)
                : result;
 }
 
@@ -1344,7 +1444,8 @@ int d_mariadb_list_columns(
 d_mariadb_has_index
   The _s form, with every failure read as "no".
 */
-bool d_mariadb_has_index(
+bool
+d_mariadb_has_index(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _index,
@@ -1365,7 +1466,8 @@ bool d_mariadb_has_index(
 d_mariadb_has_index_s
   A row of information_schema.STATISTICS.
 */
-int d_mariadb_has_index_s(
+int
+d_mariadb_has_index_s(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _index,
@@ -1389,7 +1491,8 @@ d_mariadb_create_index
 asked first. Six parameters, one past the guide's tripwire: each is a
 separate part of the statement, and a struct would only rename them.
 */
-int d_mariadb_create_index(
+int
+d_mariadb_create_index(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _index,
@@ -1452,7 +1555,8 @@ d_mariadb_drop_index
   MariaDB has DROP INDEX IF EXISTS (10.1.4); MySQL has not, and is asked
 first.
 */
-int d_mariadb_drop_index(
+int
+d_mariadb_drop_index(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _index,
@@ -1511,7 +1615,8 @@ int d_mariadb_drop_index(
 d_mariadb_list_indexes
   STATISTICS' first key part of each index but PRIMARY.
 */
-int d_mariadb_list_indexes(
+int
+d_mariadb_list_indexes(
     struct dj_mariadb*      _db,
     const char*             _schema,
     const char*             _table,
@@ -1537,7 +1642,8 @@ int d_mariadb_list_indexes(
 d_mariadb_has_view
   The _s form, with every failure read as "no".
 */
-bool d_mariadb_has_view(
+bool
+d_mariadb_has_view(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _view
@@ -1545,7 +1651,10 @@ bool d_mariadb_has_view(
 {
     bool exists = false;
 
-    return ( (d_mariadb_has_view_s(_db, _schema, _view, &exists) == 0) &&
+    return ( (d_mariadb_has_view_s(_db,
+                                   _schema,
+                                   _view,
+                                   &exists) == 0) &&
              (exists) );
 }
 
@@ -1553,7 +1662,8 @@ bool d_mariadb_has_view(
 d_mariadb_has_view_s
   A view's row in information_schema.TABLES.
 */
-int d_mariadb_has_view_s(
+int
+d_mariadb_has_view_s(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _view,
@@ -1576,7 +1686,8 @@ d_mariadb_create_view
 satisfies too; MySQL has not, and is asked after any table or view of the
 name, to match.
 */
-int d_mariadb_create_view(
+int
+d_mariadb_create_view(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _view,
@@ -1634,7 +1745,8 @@ int d_mariadb_create_view(
 d_mariadb_drop_view
   The servers' own DROP VIEW [IF EXISTS].
 */
-int d_mariadb_drop_view(
+int
+d_mariadb_drop_view(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _view,
@@ -1666,7 +1778,8 @@ int d_mariadb_drop_view(
 d_mariadb_list_views
   The views' rows of information_schema.TABLES.
 */
-int d_mariadb_list_views(
+int
+d_mariadb_list_views(
     struct dj_mariadb*      _db,
     const char*             _schema,
     struct dj_db_name_list* _names
@@ -1691,7 +1804,8 @@ int d_mariadb_list_views(
 d_mariadb_has_trigger
   The _s form, with every failure read as "no".
 */
-bool d_mariadb_has_trigger(
+bool
+d_mariadb_has_trigger(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _trigger
@@ -1699,7 +1813,10 @@ bool d_mariadb_has_trigger(
 {
     bool exists = false;
 
-    return ( (d_mariadb_has_trigger_s(_db, _schema, _trigger, &exists) == 0) &&
+    return ( (d_mariadb_has_trigger_s(_db,
+                                      _schema,
+                                      _trigger,
+                                      &exists) == 0) &&
              (exists) );
 }
 
@@ -1707,7 +1824,8 @@ bool d_mariadb_has_trigger(
 d_mariadb_has_trigger_s
   A row of information_schema.TRIGGERS.
 */
-int d_mariadb_has_trigger_s(
+int
+d_mariadb_has_trigger_s(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _trigger,
@@ -1729,7 +1847,8 @@ d_mariadb_create_trigger
   CREATE TRIGGER IF NOT EXISTS is MariaDB's from 10.1.4 and MySQL's from
 8.0.29; an older MySQL is asked first.
 */
-int d_mariadb_create_trigger(
+int
+d_mariadb_create_trigger(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _trigger,
@@ -1751,11 +1870,12 @@ int d_mariadb_create_trigger(
     }
 
     const bool unless = ((_flags & D_DB_IF_NOT_EXISTS) != 0u);
-    const bool native =
-        ( (d_internal_mariadb_at_least(_db,
-                                       D_MARIADB_FLAVOR_MARIADB,
-                                       100104ul)) ||
-          (d_internal_mariadb_at_least(_db, D_MARIADB_FLAVOR_MYSQL, 80029ul)) );
+    const bool native = ( (d_internal_mariadb_at_least(_db,
+                                                       D_MARIADB_FLAVOR_MARIADB,
+                                                       100104ul)) ||
+                          (d_internal_mariadb_at_least(_db,
+                                                       D_MARIADB_FLAVOR_MYSQL,
+                                                       80029ul)) );
 
     // asked first, where the server has no clause for it
     if ( (unless) &&
@@ -1789,7 +1909,8 @@ int d_mariadb_create_trigger(
 d_mariadb_drop_trigger
   The servers' own DROP TRIGGER [IF EXISTS].
 */
-int d_mariadb_drop_trigger(
+int
+d_mariadb_drop_trigger(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _trigger,
@@ -1822,7 +1943,8 @@ d_mariadb_list_triggers
   information_schema.TRIGGERS, narrowed to one table's by
 EVENT_OBJECT_TABLE when a table is named.
 */
-int d_mariadb_list_triggers(
+int
+d_mariadb_list_triggers(
     struct dj_mariadb*      _db,
     const char*             _schema,
     const char*             _table,
@@ -1851,7 +1973,8 @@ int d_mariadb_list_triggers(
 d_mariadb_has_table
   Without a client, false.
 */
-bool d_mariadb_has_table(
+bool
+d_mariadb_has_table(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table
@@ -1869,7 +1992,8 @@ d_mariadb_has_table_s
   Without a client there is nothing to look in: D_DB_UNSUPPORTED, and the
 answer false, as a failure leaves it.
 */
-int d_mariadb_has_table_s(
+int
+d_mariadb_has_table_s(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table,
@@ -1893,7 +2017,8 @@ int d_mariadb_has_table_s(
 d_mariadb_create_table
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_create_table(
+int
+d_mariadb_create_table(
     struct dj_mariadb*         _db,
     const char*                _schema,
     const char*                _table,
@@ -1916,7 +2041,8 @@ int d_mariadb_create_table(
 d_mariadb_create_table_sql
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_create_table_sql(
+int
+d_mariadb_create_table_sql(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table,
@@ -1937,7 +2063,8 @@ int d_mariadb_create_table_sql(
 d_mariadb_drop_table
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_drop_table(
+int
+d_mariadb_drop_table(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table,
@@ -1956,7 +2083,8 @@ int d_mariadb_drop_table(
 d_mariadb_rename_table
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_rename_table(
+int
+d_mariadb_rename_table(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table,
@@ -1975,7 +2103,8 @@ int d_mariadb_rename_table(
 d_mariadb_truncate_table
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_truncate_table(
+int
+d_mariadb_truncate_table(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table
@@ -1992,7 +2121,8 @@ int d_mariadb_truncate_table(
 d_mariadb_count_rows
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_count_rows(
+int
+d_mariadb_count_rows(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table,
@@ -2011,7 +2141,8 @@ int d_mariadb_count_rows(
 d_mariadb_list_tables
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_list_tables(
+int
+d_mariadb_list_tables(
     struct dj_mariadb*      _db,
     const char*             _schema,
     struct dj_db_name_list* _names
@@ -2028,7 +2159,8 @@ int d_mariadb_list_tables(
 d_mariadb_has_column
   Without a client, false.
 */
-bool d_mariadb_has_column(
+bool
+d_mariadb_has_column(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table,
@@ -2048,7 +2180,8 @@ d_mariadb_has_column_s
   Without a client there is nothing to look in: D_DB_UNSUPPORTED, and the
 answer false, as a failure leaves it.
 */
-int d_mariadb_has_column_s(
+int
+d_mariadb_has_column_s(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table,
@@ -2074,7 +2207,8 @@ int d_mariadb_has_column_s(
 d_mariadb_add_column
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_add_column(
+int
+d_mariadb_add_column(
     struct dj_mariadb*         _db,
     const char*                _schema,
     const char*                _table,
@@ -2093,7 +2227,8 @@ int d_mariadb_add_column(
 d_mariadb_add_column_sql
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_add_column_sql(
+int
+d_mariadb_add_column_sql(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table,
@@ -2112,7 +2247,8 @@ int d_mariadb_add_column_sql(
 d_mariadb_modify_column
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_modify_column(
+int
+d_mariadb_modify_column(
     struct dj_mariadb*         _db,
     const char*                _schema,
     const char*                _table,
@@ -2131,7 +2267,8 @@ int d_mariadb_modify_column(
 d_mariadb_rename_column
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_rename_column(
+int
+d_mariadb_rename_column(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table,
@@ -2152,7 +2289,8 @@ int d_mariadb_rename_column(
 d_mariadb_drop_column
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_drop_column(
+int
+d_mariadb_drop_column(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table,
@@ -2171,7 +2309,8 @@ int d_mariadb_drop_column(
 d_mariadb_list_columns
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_list_columns(
+int
+d_mariadb_list_columns(
     struct dj_mariadb*        _db,
     const char*               _schema,
     const char*               _table,
@@ -2190,7 +2329,8 @@ int d_mariadb_list_columns(
 d_mariadb_has_index
   Without a client, false.
 */
-bool d_mariadb_has_index(
+bool
+d_mariadb_has_index(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _index,
@@ -2210,7 +2350,8 @@ d_mariadb_has_index_s
   Without a client there is nothing to look in: D_DB_UNSUPPORTED, and the
 answer false, as a failure leaves it.
 */
-int d_mariadb_has_index_s(
+int
+d_mariadb_has_index_s(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _index,
@@ -2236,7 +2377,8 @@ int d_mariadb_has_index_s(
 d_mariadb_create_index
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_create_index(
+int
+d_mariadb_create_index(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _index,
@@ -2259,7 +2401,8 @@ int d_mariadb_create_index(
 d_mariadb_drop_index
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_drop_index(
+int
+d_mariadb_drop_index(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _index,
@@ -2280,7 +2423,8 @@ int d_mariadb_drop_index(
 d_mariadb_list_indexes
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_list_indexes(
+int
+d_mariadb_list_indexes(
     struct dj_mariadb*      _db,
     const char*             _schema,
     const char*             _table,
@@ -2299,7 +2443,8 @@ int d_mariadb_list_indexes(
 d_mariadb_has_view
   Without a client, false.
 */
-bool d_mariadb_has_view(
+bool
+d_mariadb_has_view(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _view
@@ -2317,7 +2462,8 @@ d_mariadb_has_view_s
   Without a client there is nothing to look in: D_DB_UNSUPPORTED, and the
 answer false, as a failure leaves it.
 */
-int d_mariadb_has_view_s(
+int
+d_mariadb_has_view_s(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _view,
@@ -2341,7 +2487,8 @@ int d_mariadb_has_view_s(
 d_mariadb_create_view
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_create_view(
+int
+d_mariadb_create_view(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _view,
@@ -2362,7 +2509,8 @@ int d_mariadb_create_view(
 d_mariadb_drop_view
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_drop_view(
+int
+d_mariadb_drop_view(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _view,
@@ -2381,7 +2529,8 @@ int d_mariadb_drop_view(
 d_mariadb_list_views
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_list_views(
+int
+d_mariadb_list_views(
     struct dj_mariadb*      _db,
     const char*             _schema,
     struct dj_db_name_list* _names
@@ -2398,7 +2547,8 @@ int d_mariadb_list_views(
 d_mariadb_has_trigger
   Without a client, false.
 */
-bool d_mariadb_has_trigger(
+bool
+d_mariadb_has_trigger(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _trigger
@@ -2416,7 +2566,8 @@ d_mariadb_has_trigger_s
   Without a client there is nothing to look in: D_DB_UNSUPPORTED, and the
 answer false, as a failure leaves it.
 */
-int d_mariadb_has_trigger_s(
+int
+d_mariadb_has_trigger_s(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _trigger,
@@ -2440,7 +2591,8 @@ int d_mariadb_has_trigger_s(
 d_mariadb_create_trigger
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_create_trigger(
+int
+d_mariadb_create_trigger(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _trigger,
@@ -2461,7 +2613,8 @@ int d_mariadb_create_trigger(
 d_mariadb_drop_trigger
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_drop_trigger(
+int
+d_mariadb_drop_trigger(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _trigger,
@@ -2480,7 +2633,8 @@ int d_mariadb_drop_trigger(
 d_mariadb_list_triggers
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_list_triggers(
+int
+d_mariadb_list_triggers(
     struct dj_mariadb*      _db,
     const char*             _schema,
     const char*             _table,

@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/modules/db/cpp/database_connection_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -527,7 +527,8 @@ protected:
         this->m_config = traits_type::make_default_config();
     }
 
-    explicit DConnectionTemplate(
+    explicit
+    DConnectionTemplate(
         const DConnectionConfig& _config
     )
         : base_type()
@@ -544,17 +545,19 @@ protected:
     ~DConnectionTemplate() = default;
 
     DConnectionTemplate(
-        const DConnectionTemplate&
+        const DConnectionTemplate& _other
     ) = delete;
+
     DConnectionTemplate& operator=(
-        const DConnectionTemplate&
+        const DConnectionTemplate& _other
     ) = delete;
 
     DConnectionTemplate(
-        DConnectionTemplate&&
+        DConnectionTemplate&& _other
     ) noexcept = default;
+
     DConnectionTemplate& operator=(
-        DConnectionTemplate&&
+        DConnectionTemplate&& _other
     ) noexcept = default;
 };
 

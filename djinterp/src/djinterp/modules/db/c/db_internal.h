@@ -23,7 +23,7 @@
 * path:      /src/djinterp/modules/db/c/db_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -111,7 +111,8 @@ struct dj_internal_db_buffer
  * @post On success `_count` bytes from `data + length` may be written, and
  *       kept by raising `length`.
  */
-bool d_internal_db_buffer_reserve(
+bool
+d_internal_db_buffer_reserve(
     struct dj_internal_db_buffer* _buffer,
     size_t                        _count
 );
@@ -125,7 +126,8 @@ bool d_internal_db_buffer_reserve(
  * @param[in]     _count   how many bytes.
  * @return `true`, or `false` when memory ran out, the buffer unchanged.
  */
-bool d_internal_db_buffer_append(
+bool
+d_internal_db_buffer_append(
     struct dj_internal_db_buffer* _buffer,
     const void*                   _bytes,
     size_t                        _count
@@ -140,14 +142,16 @@ bool d_internal_db_buffer_append(
  *                         D_INTERNAL_DB_NO_TEXT for a `NULL` string.
  * @return `true`, or `false` when memory ran out, the buffer unchanged.
  */
-bool d_internal_db_buffer_add_text(
+bool
+d_internal_db_buffer_add_text(
     struct dj_internal_db_buffer* _buffer,
     const char*                   _text,
     size_t*                       _offset
 );
 
 // releases the buffer's memory and leaves it empty; NULL is accepted
-void d_internal_db_buffer_release(
+void
+d_internal_db_buffer_release(
     struct dj_internal_db_buffer* _buffer
 );
 
@@ -178,7 +182,8 @@ struct dj_internal_db_names
  * @param[in]     _name   the name, copied; must not be `NULL`.
  * @return `true`, or `false` when memory ran out, the builder unchanged.
  */
-bool d_internal_db_names_add(
+bool
+d_internal_db_names_add(
     struct dj_internal_db_names* _names,
     const char*                  _name
 );
@@ -193,13 +198,15 @@ bool d_internal_db_names_add(
  *         either way.
  * @post On success the caller owns `_list`, released by d_db_name_list_free.
  */
-bool d_internal_db_names_finish(
+bool
+d_internal_db_names_finish(
     struct dj_internal_db_names* _names,
     struct dj_db_name_list*      _list
 );
 
 // frees whatever the builder holds and leaves it empty; NULL is accepted
-void d_internal_db_names_release(
+void
+d_internal_db_names_release(
     struct dj_internal_db_names* _names
 );
 
@@ -224,7 +231,8 @@ struct dj_internal_db_columns
  *                          `default_sql` may be `NULL`.
  * @return `true`, or `false` when memory ran out, the builder unchanged.
  */
-bool d_internal_db_columns_add(
+bool
+d_internal_db_columns_add(
     struct dj_internal_db_columns*  _columns,
     const struct dj_db_column_info* _column
 );
@@ -240,13 +248,15 @@ bool d_internal_db_columns_add(
  * @post On success the caller owns `_list`, released by
  *       d_db_column_list_free.
  */
-bool d_internal_db_columns_finish(
+bool
+d_internal_db_columns_finish(
     struct dj_internal_db_columns* _columns,
     struct dj_db_column_list*      _list
 );
 
 // frees whatever the builder holds and leaves it empty; NULL is accepted
-void d_internal_db_columns_release(
+void
+d_internal_db_columns_release(
     struct dj_internal_db_columns* _columns
 );
 
@@ -277,7 +287,8 @@ struct dj_internal_db_rows
  *                            reads as "".
  * @return `true`, or `false` when memory ran out, the builder unchanged.
  */
-bool d_internal_db_rows_column(
+bool
+d_internal_db_rows_column(
     struct dj_internal_db_rows* _rows,
     const char*                 _name,
     enum dj_db_type             _type,
@@ -288,27 +299,32 @@ bool d_internal_db_rows_column(
 // the row before it is whole: SQL NULL; an integer; a real number; text or
 // bytes, `_size` bytes copied, and a terminator after them. Each returns
 // `true`, or `false` when memory ran out, the builder unchanged.
-bool d_internal_db_rows_null(
+bool
+d_internal_db_rows_null(
     struct dj_internal_db_rows* _rows
 );
 
-bool d_internal_db_rows_integer(
+bool
+d_internal_db_rows_integer(
     struct dj_internal_db_rows* _rows,
     int64_t                     _value
 );
 
-bool d_internal_db_rows_real(
+bool
+d_internal_db_rows_real(
     struct dj_internal_db_rows* _rows,
     double                      _value
 );
 
-bool d_internal_db_rows_text(
+bool
+d_internal_db_rows_text(
     struct dj_internal_db_rows* _rows,
     const char*                 _text,
     size_t                      _size
 );
 
-bool d_internal_db_rows_blob(
+bool
+d_internal_db_rows_blob(
     struct dj_internal_db_rows* _rows,
     const void*                 _bytes,
     size_t                      _size
@@ -324,13 +340,15 @@ bool d_internal_db_rows_blob(
  *         whole; the builder is released either way.
  * @post On success the caller owns `_out`, released by d_db_rows_free.
  */
-bool d_internal_db_rows_finish(
+bool
+d_internal_db_rows_finish(
     struct dj_internal_db_rows* _rows,
     struct dj_db_rows*          _out
 );
 
 // frees whatever the builder holds and leaves it empty; NULL is accepted
-void d_internal_db_rows_release(
+void
+d_internal_db_rows_release(
     struct dj_internal_db_rows* _rows
 );
 
@@ -429,7 +447,8 @@ struct dj_internal_db_dialect
  * @post On failure `_out` is released, text formatted before included; on
  *       success the caller releases it.
  */
-enum dj_internal_db_format_status d_internal_db_vformat(
+enum dj_internal_db_format_status
+d_internal_db_vformat(
     struct dj_internal_db_buffer*        _out,
     const struct dj_internal_db_quoting* _quoting,
     const char*                          _format,
@@ -437,7 +456,8 @@ enum dj_internal_db_format_status d_internal_db_vformat(
 );
 
 // as d_internal_db_vformat, taking the arguments directly
-enum dj_internal_db_format_status d_internal_db_format(
+enum dj_internal_db_format_status
+d_internal_db_format(
     struct dj_internal_db_buffer*        _out,
     const struct dj_internal_db_quoting* _quoting,
     const char*                          _format,
@@ -458,7 +478,8 @@ enum dj_internal_db_format_status d_internal_db_format(
  * @return as d_internal_db_vformat.
  * @post As for d_internal_db_vformat.
  */
-enum dj_internal_db_format_status d_internal_db_vformat_dialect(
+enum dj_internal_db_format_status
+d_internal_db_vformat_dialect(
     struct dj_internal_db_buffer*        _out,
     const struct dj_internal_db_quoting* _quoting,
     const struct dj_internal_db_dialect* _dialect,
@@ -481,12 +502,14 @@ enum dj_internal_db_format_status d_internal_db_vformat_dialect(
 // one outside int64_t, exactly; _real for text that is not a number or one
 // beyond double's range, rounding to the nearest double and reading the point
 // the same whatever the C locale says.
-bool d_internal_db_parse_integer(
+bool
+d_internal_db_parse_integer(
     const char* _text,
     int64_t*    _value
 );
 
-bool d_internal_db_parse_real(
+bool
+d_internal_db_parse_real(
     const char* _text,
     double*     _value
 );
@@ -504,12 +527,14 @@ bool d_internal_db_parse_real(
 // count, each once. _key_column answers the index of the column at a place,
 // from 1, among places _places_ok accepted: the place-th key column in the
 // set's order where every key_place is 0; `_count` for none.
-bool d_internal_db_key_places_ok(
+bool
+d_internal_db_key_places_ok(
     const struct dj_db_column* _columns,
     size_t                     _count
 );
 
-size_t d_internal_db_key_column(
+size_t
+d_internal_db_key_column(
     const struct dj_db_column* _columns,
     size_t                     _count,
     size_t                     _place
@@ -527,7 +552,8 @@ size_t d_internal_db_key_column(
 // for class 42 and a few others, by the condition. 00 and 01, success and a
 // warning, are of no kind; a class it does not sort, malformed text and
 // NULL are internal.
-enum dj_db_vendor_kind d_internal_db_kind_of_sqlstate(
+enum dj_db_vendor_kind
+d_internal_db_kind_of_sqlstate(
     const char* _sqlstate
 );
 

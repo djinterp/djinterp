@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/db/c/db_log.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/db/c/db_log.h"  // corresponding header
 
@@ -25,8 +25,12 @@
 
 // 1.1    The two tables
 //------------------------------------------------------------------------------
-D_LOG_CODES_DEFINE(db, "db", D_DB_LOG_CODES)
-D_LOG_CODES_DEFINE_NAMED(db_vendor, "db.vendor", D_DB_VENDOR_LOG_CODES,
+D_LOG_CODES_DEFINE(db,
+                   "db",
+                   D_DB_LOG_CODES)
+D_LOG_CODES_DEFINE_NAMED(db_vendor,
+                         "db.vendor",
+                         D_DB_VENDOR_LOG_CODES,
                          D_DB_VENDOR_LOG_NAMES)
 
 // 1.2    Registering
@@ -65,8 +69,10 @@ d_db_log_vendor_message(
 {
 #if (D_INTERNAL_DB_LOG_VENDOR_MESSAGE == 1)
     return d_option_env_bool(d_db_djin(),
-                             D_OPTION_ENV_DJIN_SCOPE(db, log),
-                             D_OPTION_ENV_DJIN_VAR(db, vendor_message))
+                             D_OPTION_ENV_DJIN_SCOPE(db,
+                                                     log),
+                             D_OPTION_ENV_DJIN_VAR(db,
+                                                   vendor_message))
                ? _message
                : NULL;
 #else
@@ -89,7 +95,8 @@ d_internal_db_log_system_is(
 )
 {
     return ( (_system != NULL) &&
-             (strcmp(_system, _name) == 0) ) ? 1 : 0;
+             (strcmp(_system,
+                     _name) == 0) ) ? 1 : 0;
 }
 
 /*
@@ -146,22 +153,30 @@ d_db_log_status_code(
 )
 {
     char         digits[12];  // filled before it is read
-    const size_t count    = d_internal_db_log_decimal(_code, digits);
+    const size_t count    = d_internal_db_log_decimal(_code,
+                                                      digits);
     const int    state    = ( (_sqlstate != NULL) &&
                               (strlen(_sqlstate) == 5u) ) ? 1 : 0;
     const int    postgres = d_internal_db_log_system_is(_system,
                                                         "postgresql");
     const int    own      =
-        ( d_internal_db_log_system_is(_system, "mysql")    ||
-          d_internal_db_log_system_is(_system, "mariadb")  ||
-          d_internal_db_log_system_is(_system, "sqlite")   ||
-          d_internal_db_log_system_is(_system, "mongodb") ) ? 1 : 0;
-    const int    with_state = ( state && (own == 0) ) ? 1 : 0;
+        ( (d_internal_db_log_system_is(_system,
+                                       "mysql"))    ||
+          (d_internal_db_log_system_is(_system,
+                                       "mariadb"))  ||
+          (d_internal_db_log_system_is(_system,
+                                       "sqlite"))   ||
+          (d_internal_db_log_system_is(_system,
+                                       "mongodb")) ) ? 1 : 0;
+    const int    with_state = ( (state) &&
+                                (own == 0) ) ? 1 : 0;
     const int    with_code  = ( (postgres == 0) &&
-                                ( own || (state == 0) ||
+                                ( (own)         ||
+                                  (state == 0)  ||
                                   (_code != 0) ) ) ? 1 : 0;
     const size_t length     = (with_state ? 5u : 0u) +
-                              ( (with_state && with_code) ? 1u : 0u ) +
+                              ( ( (with_state) &&
+                                  (with_code) ) ? 1u : 0u ) +
                               (with_code ? count : 0u);
     size_t       at         = 0u;
 
@@ -172,25 +187,32 @@ d_db_log_status_code(
     }
 
     // PostgreSQL without its SQLSTATE has none; or there is no room
-    if ( (length == 0u) || (_text == NULL) || (_size <= length) )
+    if ( (length == 0u)   ||
+         (_text == NULL)  ||
+         (_size <= length) )
     {
         return 0u;
     }
 
     if (with_state)
     {
-        memcpy(_text, _sqlstate, 5u);
+        memcpy(_text,
+               _sqlstate,
+               5u);
         at = 5u;
     }
 
-    if (with_state && with_code)
+    if ( (with_state) &&
+         (with_code) )
     {
         _text[at++] = '/';
     }
 
     if (with_code)
     {
-        memcpy(_text + at, digits, count);
+        memcpy(_text + at,
+               digits,
+               count);
         at += count;
     }
 

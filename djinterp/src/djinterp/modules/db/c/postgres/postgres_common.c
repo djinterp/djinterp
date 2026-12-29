@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/db/c/postgres/postgres_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // D_INTERNAL_POSTGRES_SOURCE
 //   macro: this file is one of the PostgreSQL layer's own sources, for which
@@ -158,12 +158,15 @@ d_internal_postgres_sqlstate_char
 value, as the server writes them in ASCII.
 */
 static
-bool d_internal_postgres_sqlstate_char(
+bool
+d_internal_postgres_sqlstate_char(
     char _character
 )
 {
-    return ( ( (_character >= '0') && (_character <= '9') ) ||
-             ( (_character >= 'A') && (_character <= 'Z') ) );
+    return ( ( (_character >= '0') &&
+               (_character <= '9') ) ||
+             ( (_character >= 'A') &&
+               (_character <= 'Z') ) );
 }
 
 /*
@@ -172,7 +175,8 @@ d_internal_postgres_own_message
 the other conditions its headers name, or NULL for any other result.
 */
 static
-const char* d_internal_postgres_own_message(
+const char*
+d_internal_postgres_own_message(
     int _result
 )
 {
@@ -293,7 +297,8 @@ d_postgres_result_sqlstate
 it; a value with bits above the thirtieth, or a character no SQLSTATE holds,
 was never packed from one.
 */
-bool d_postgres_result_sqlstate(
+bool
+d_postgres_result_sqlstate(
     int  _result,
     char _sqlstate[6]
 )
@@ -337,7 +342,8 @@ bool d_postgres_result_sqlstate(
 d_postgres_result_from_sqlstate
   Five digits or capital letters, and nothing after them.
 */
-int d_postgres_result_from_sqlstate(
+int
+d_postgres_result_from_sqlstate(
     const char* _sqlstate
 )
 {
@@ -370,7 +376,8 @@ without libpq, which the build explains - the layer's for the five codes it
 gives itself, the manual's for the conditions the headers name and for any
 other code's class; a value that is none of these is "unknown result".
 */
-const char* d_postgres_result_message(
+const char*
+d_postgres_result_message(
     int _result
 )
 {
@@ -401,7 +408,8 @@ const char* d_postgres_result_message(
         return own;
     }
 
-    if (d_postgres_result_sqlstate(_result, sqlstate))
+    if (d_postgres_result_sqlstate(_result,
+                                   sqlstate))
     {
         for (size_t i = 0u; i < count; ++i)
         {
@@ -432,7 +440,8 @@ const char* d_postgres_result_message(
 d_postgres_client_version_number
   The loaded library's own number.
 */
-int d_postgres_client_version_number(void)
+int
+d_postgres_client_version_number(void)
 {
     return PQlibVersion();
 }
@@ -476,13 +485,15 @@ d_postgres_server_version
 made; libpq keeps it even after the connection is lost, so the connection's
 state is asked first.
 */
-const char* d_postgres_server_version(
+const char*
+d_postgres_server_version(
     const struct pg_conn* _db
 )
 {
     return ( (_db) &&
              (PQstatus(_db) == CONNECTION_OK) )
-               ? PQparameterStatus(_db, "server_version")
+               ? PQparameterStatus(_db,
+                                   "server_version")
                : NULL;
 }
 
@@ -490,7 +501,8 @@ const char* d_postgres_server_version(
 d_postgres_server_version_number
   libpq's own number, 0 for a lost connection.
 */
-int d_postgres_server_version_number(
+int
+d_postgres_server_version_number(
     const struct pg_conn* _db
 )
 {
@@ -503,7 +515,8 @@ d_postgres_server_at_least
 however large, can overflow a number. Before 10 a version had three parts,
 the minor the middle one (9.6.24 is 90624).
 */
-bool d_postgres_server_at_least(
+bool
+d_postgres_server_at_least(
     const struct pg_conn* _db,
     unsigned              _major,
     unsigned              _minor
@@ -539,7 +552,7 @@ d_postgres_supports
 */
 bool
 d_postgres_supports(
-    const struct pg_conn*   _db,
+    const struct pg_conn*    _db,
     enum dj_postgres_feature _feature
 )
 {
@@ -564,13 +577,15 @@ d_postgres_supports(
 d_postgres_parameter_status
   libpq's copy of what the server last reported.
 */
-const char* d_postgres_parameter_status(
+const char*
+d_postgres_parameter_status(
     const struct pg_conn* _db,
     const char*           _name
 )
 {
     return ( (_db) &&
-             (_name) ) ? PQparameterStatus(_db, _name)
+             (_name) ) ? PQparameterStatus(_db,
+                                           _name)
                        : NULL;
 }
 
@@ -585,7 +600,8 @@ const char* d_postgres_parameter_status(
 d_postgres_error_message
   libpq's record of the last failure on the connection.
 */
-const char* d_postgres_error_message(
+const char*
+d_postgres_error_message(
     const struct pg_conn* _db
 )
 {
@@ -599,14 +615,16 @@ result is; the other six codes are its own when the layer marked them so
 on this connection, on this thread, and libpq has not been heard since
 (d_internal_postgres_answered).
 */
-bool d_postgres_result_is_own(
+bool
+d_postgres_result_is_own(
     const struct pg_conn* _db,
     int                   _result
 )
 {
     return ( (_result <= 0)                                  ||
              (_result == D_POSTGRES_SQLSTATE_OUT_OF_MEMORY)  ||
-             (d_internal_postgres_answered(_db, _result)) );
+             (d_internal_postgres_answered(_db,
+                                           _result)) );
 }
 
 #else
@@ -623,7 +641,8 @@ bool d_postgres_result_is_own(
 d_postgres_client_version_number
   Without libpq there is no library: 0.
 */
-int d_postgres_client_version_number(void)
+int
+d_postgres_client_version_number(void)
 {
     return 0;
 }
@@ -646,7 +665,8 @@ d_postgres_client_supports(
 d_postgres_server_version
   Without libpq there is no server: NULL.
 */
-const char* d_postgres_server_version(
+const char*
+d_postgres_server_version(
     const struct pg_conn* _db
 )
 {
@@ -659,7 +679,8 @@ const char* d_postgres_server_version(
 d_postgres_server_version_number
   Without libpq there is no server: 0.
 */
-int d_postgres_server_version_number(
+int
+d_postgres_server_version_number(
     const struct pg_conn* _db
 )
 {
@@ -672,7 +693,8 @@ int d_postgres_server_version_number(
 d_postgres_server_at_least
   Without libpq there is no server: false.
 */
-bool d_postgres_server_at_least(
+bool
+d_postgres_server_at_least(
     const struct pg_conn* _db,
     unsigned              _major,
     unsigned              _minor
@@ -691,7 +713,7 @@ d_postgres_supports
 */
 bool
 d_postgres_supports(
-    const struct pg_conn*   _db,
+    const struct pg_conn*    _db,
     enum dj_postgres_feature _feature
 )
 {
@@ -705,7 +727,8 @@ d_postgres_supports(
 d_postgres_parameter_status
   Without libpq there is no server: NULL.
 */
-const char* d_postgres_parameter_status(
+const char*
+d_postgres_parameter_status(
     const struct pg_conn* _db,
     const char*           _name
 )
@@ -720,7 +743,8 @@ const char* d_postgres_parameter_status(
 d_postgres_error_message
   Without libpq there is no connection to have failed: "".
 */
-const char* d_postgres_error_message(
+const char*
+d_postgres_error_message(
     const struct pg_conn* _db
 )
 {
@@ -733,7 +757,8 @@ const char* d_postgres_error_message(
 d_postgres_result_is_own
   Without libpq every result is the layer's own.
 */
-bool d_postgres_result_is_own(
+bool
+d_postgres_result_is_own(
     const struct pg_conn* _db,
     int                   _result
 )
@@ -798,14 +823,19 @@ d_postgres_kind(
         return D_DB_VENDOR_KIND_NONE;
     }
 
-    if (d_postgres_result_sqlstate((int)_result, spelled))
+    if (d_postgres_result_sqlstate((int)_result,
+                                   spelled))
     {
         sqlstate = spelled;
     }
 
     return (g_postgres_kind)
-               ? g_postgres_kind(_result, sqlstate, g_postgres_kind_user)
-               : d_postgres_kind_default(_result, sqlstate, NULL);
+               ? g_postgres_kind(_result,
+                                 sqlstate,
+                                 g_postgres_kind_user)
+               : d_postgres_kind_default(_result,
+                                         sqlstate,
+                                         NULL);
 }
 
 /*
@@ -825,7 +855,8 @@ d_postgres_kind_default(
     (void)_user;
 
     if ( (!_sqlstate) &&
-         (d_postgres_result_sqlstate((int)_result, spelled)) )
+         (d_postgres_result_sqlstate((int)_result,
+                                     spelled)) )
     {
         _sqlstate = spelled;
     }

@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/db/c/neo4j/neo4j_wire_tests_values.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./neo4j_wire_tests.h"  // the suite
 // std
@@ -1351,20 +1351,20 @@ d_tests_neo4j_value_text_plain(void)
                                                                    3u),
                                                "\"Zm9v\"",
                                                "Zm9v"));
-    D_TEST_EXPECT(d_internal_tests_neo4j_reads(d_neo4j_value_bytes(
-                                                   "\xFB\xEF\xFF\xFF",
-                                                   4u),
-                                               "\"++///w==\"",
-                                               "++///w=="));
+    D_TEST_EXPECT(
+        d_internal_tests_neo4j_reads(d_neo4j_value_bytes("\xFB\xEF\xFF\xFF",
+                                                         4u),
+                                     "\"++///w==\"",
+                                     "++///w=="));
     D_TEST_EXPECT(d_internal_tests_neo4j_reads(d_neo4j_value_list(NULL,
                                                                   0u),
                                                "[]",
                                                NULL));
-    D_TEST_EXPECT(d_internal_tests_neo4j_reads(
-                      d_neo4j_value_map(entries,
-                                        2u),
-                      "{\"k\\\"\":[1,\"a\",null],\"none\":{}}",
-                      NULL));
+    D_TEST_EXPECT(
+        d_internal_tests_neo4j_reads(d_neo4j_value_map(entries,
+                                                       2u),
+                                     "{\"k\\\"\":[1,\"a\",null],\"none\":{}}",
+                                     NULL));
 
     // a node without an element id, as a program may make one; and nothing
     const char* const    label    = "A";
@@ -1439,13 +1439,13 @@ d_tests_neo4j_value_text_times(void)
                  sizeof(json),
                  "\"%s\"",
                  durations[i].text);
-        D_TEST_EXPECT(d_internal_tests_neo4j_reads(d_neo4j_value_duration(
-            durations[i].months,
-            durations[i].days,
-            durations[i].seconds,
-            durations[i].nanoseconds),
-                                                   json,
-                                                   durations[i].text));
+        D_TEST_EXPECT(d_internal_tests_neo4j_reads(
+                          d_neo4j_value_duration(durations[i].months,
+                                                 durations[i].days,
+                                                 durations[i].seconds,
+                                                 durations[i].nanoseconds),
+                          json,
+                          durations[i].text));
     }
 
     D_TEST_EXPECT(d_internal_tests_neo4j_reads(d_neo4j_value_date(20811),
@@ -1457,14 +1457,14 @@ d_tests_neo4j_value_text_times(void)
     D_TEST_EXPECT(d_internal_tests_neo4j_reads(d_neo4j_value_date(-719529),
                                                "\"-0001-12-31\"",
                                                "-0001-12-31"));
-    D_TEST_EXPECT(d_internal_tests_neo4j_reads(
-                      d_neo4j_value_local_time(86399999999999),
-                      "\"23:59:59.999999999\"",
-                      "23:59:59.999999999"));
-    D_TEST_EXPECT(d_internal_tests_neo4j_reads(
-                      d_neo4j_value_local_time(3600500000000),
-                      "\"01:00:00.5\"",
-                      "01:00:00.5"));
+    D_TEST_EXPECT(
+        d_internal_tests_neo4j_reads(d_neo4j_value_local_time(86399999999999),
+                                     "\"23:59:59.999999999\"",
+                                     "23:59:59.999999999"));
+    D_TEST_EXPECT(
+        d_internal_tests_neo4j_reads(d_neo4j_value_local_time(3600500000000),
+                                     "\"01:00:00.5\"",
+                                     "01:00:00.5"));
     D_TEST_EXPECT(d_internal_tests_neo4j_reads(d_neo4j_value_time(0,
                                                                   0),
                                                "\"00:00:00Z\"",
@@ -1481,33 +1481,33 @@ d_tests_neo4j_value_text_times(void)
                                                                              0),
                                                "\"1969-12-31T23:59:59\"",
                                                "1969-12-31T23:59:59"));
-    D_TEST_EXPECT(d_internal_tests_neo4j_reads(
-                      d_neo4j_value_date_time(0,
-                                              1000000,
-                                              3600,
-                                              NULL),
-                      "\"1970-01-01T01:00:00.001+01:00\"",
-                      "1970-01-01T01:00:00.001+01:00"));
+    D_TEST_EXPECT(
+        d_internal_tests_neo4j_reads(d_neo4j_value_date_time(0,
+                                                             1000000,
+                                                             3600,
+                                                             NULL),
+                                     "\"1970-01-01T01:00:00.001+01:00\"",
+                                     "1970-01-01T01:00:00.001+01:00"));
     D_TEST_EXPECT(d_internal_tests_neo4j_reads(d_neo4j_value_date_time(0,
                                                                        0,
                                                                        -3600,
                                                                        NULL),
                                                "\"1969-12-31T23:00:00-01:00\"",
                                                "1969-12-31T23:00:00-01:00"));
-    D_TEST_EXPECT(d_internal_tests_neo4j_reads(
-                      d_neo4j_value_date_time(0,
-                                              0,
-                                              0,
-                                              "Europe/Paris"),
-                      "\"1970-01-01T00:00:00Z[Europe/Paris]\"",
-                      "1970-01-01T00:00:00Z[Europe/Paris]"));
-    D_TEST_EXPECT(d_internal_tests_neo4j_reads(
-                      d_neo4j_value_date_time(0,
-                                              0,
-                                              0,
-                                              "a\"b"),
-                      "\"1970-01-01T00:00:00Z[a\\\"b]\"",
-                      "1970-01-01T00:00:00Z[a\"b]"));
+    D_TEST_EXPECT(
+        d_internal_tests_neo4j_reads(d_neo4j_value_date_time(0,
+                                                             0,
+                                                             0,
+                                                             "Europe/Paris"),
+                                     "\"1970-01-01T00:00:00Z[Europe/Paris]\"",
+                                     "1970-01-01T00:00:00Z[Europe/Paris]"));
+    D_TEST_EXPECT(
+        d_internal_tests_neo4j_reads(d_neo4j_value_date_time(0,
+                                                             0,
+                                                             0,
+                                                             "a\"b"),
+                                     "\"1970-01-01T00:00:00Z[a\\\"b]\"",
+                                     "1970-01-01T00:00:00Z[a\"b]"));
 
     return true;
 }
@@ -1538,59 +1538,59 @@ d_tests_neo4j_value_text_others(void)
     char*                 text   = NULL;
     static struct dj_neo4j_value nest[D_CFG_NEO4J_DEPTH_MAX + 2];
 
-    D_TEST_EXPECT(d_internal_tests_neo4j_reads(
-                      d_neo4j_value_point(4326,
-                                          12.99,
-                                          55.61),
-                      "\"SRID=4326;POINT (12.99 55.61)\"",
-                      "SRID=4326;POINT (12.99 55.61)"));
-    D_TEST_EXPECT(d_internal_tests_neo4j_reads(
-                      d_neo4j_value_point_3d(9157,
-                                             1.0,
-                                             2.0,
-                                             -3.5),
-                      "\"SRID=9157;POINT Z (1.0 2.0 -3.5)\"",
-                      "SRID=9157;POINT Z (1.0 2.0 -3.5)"));
-    D_TEST_EXPECT(d_internal_tests_neo4j_reads(d_neo4j_value_vector(
-                                                   D_NEO4J_VECTOR_INT8,
-                                                   i8,
-                                                   2u),
-                                               "[-128,127]",
-                                               NULL));
-    D_TEST_EXPECT(d_internal_tests_neo4j_reads(d_neo4j_value_vector(
-                                                   D_NEO4J_VECTOR_INT16,
-                                                   i16,
-                                                   2u),
-                                               "[-32768,32767]",
-                                               NULL));
-    D_TEST_EXPECT(d_internal_tests_neo4j_reads(d_neo4j_value_vector(
-                                                   D_NEO4J_VECTOR_INT32,
-                                                   i32,
-                                                   2u),
-                                               "[-2147483648,2147483647]",
-                                               NULL));
+    D_TEST_EXPECT(
+        d_internal_tests_neo4j_reads(d_neo4j_value_point(4326,
+                                                         12.99,
+                                                         55.61),
+                                     "\"SRID=4326;POINT (12.99 55.61)\"",
+                                     "SRID=4326;POINT (12.99 55.61)"));
+    D_TEST_EXPECT(
+        d_internal_tests_neo4j_reads(d_neo4j_value_point_3d(9157,
+                                                            1.0,
+                                                            2.0,
+                                                            -3.5),
+                                     "\"SRID=9157;POINT Z (1.0 2.0 -3.5)\"",
+                                     "SRID=9157;POINT Z (1.0 2.0 -3.5)"));
+    D_TEST_EXPECT(
+        d_internal_tests_neo4j_reads(d_neo4j_value_vector(D_NEO4J_VECTOR_INT8,
+                                                          i8,
+                                                          2u),
+                                     "[-128,127]",
+                                     NULL));
+    D_TEST_EXPECT(
+        d_internal_tests_neo4j_reads(d_neo4j_value_vector(D_NEO4J_VECTOR_INT16,
+                                                          i16,
+                                                          2u),
+                                     "[-32768,32767]",
+                                     NULL));
+    D_TEST_EXPECT(
+        d_internal_tests_neo4j_reads(d_neo4j_value_vector(D_NEO4J_VECTOR_INT32,
+                                                          i32,
+                                                          2u),
+                                     "[-2147483648,2147483647]",
+                                     NULL));
     D_TEST_EXPECT(d_internal_tests_neo4j_reads(
                       d_neo4j_value_vector(D_NEO4J_VECTOR_INT64,
                                            i64,
                                            2u),
                       "[-9223372036854775808,9223372036854775807]",
                       NULL));
-    D_TEST_EXPECT(d_internal_tests_neo4j_reads(d_neo4j_value_vector(
-                                                   D_NEO4J_VECTOR_FLOAT32,
-                                                   f32,
-                                                   2u),
-                                               "[0.1,-2.0]",
-                                               NULL));
-    D_TEST_EXPECT(d_internal_tests_neo4j_reads(d_neo4j_value_vector(
-                                                   D_NEO4J_VECTOR_FLOAT64,
-                                                   f64,
-                                                   2u),
-                                               "[0.1,1e+100]",
-                                               NULL));
     D_TEST_EXPECT(d_internal_tests_neo4j_reads(
-                      d_neo4j_value_uuid(uuid),
-                      "\"550e8400-e29b-41d4-a716-44665544000f\"",
-                      "550e8400-e29b-41d4-a716-44665544000f"));
+                      d_neo4j_value_vector(D_NEO4J_VECTOR_FLOAT32,
+                                           f32,
+                                           2u),
+                      "[0.1,-2.0]",
+                      NULL));
+    D_TEST_EXPECT(d_internal_tests_neo4j_reads(
+                      d_neo4j_value_vector(D_NEO4J_VECTOR_FLOAT64,
+                                           f64,
+                                           2u),
+                      "[0.1,1e+100]",
+                      NULL));
+    D_TEST_EXPECT(
+        d_internal_tests_neo4j_reads(d_neo4j_value_uuid(uuid),
+                                     "\"550e8400-e29b-41d4-a716-44665544000f\"",
+                                     "550e8400-e29b-41d4-a716-44665544000f"));
 
     value.type = (enum dj_neo4j_type)99;
     D_TEST_EXPECT(d_neo4j_value_to_json(&value,

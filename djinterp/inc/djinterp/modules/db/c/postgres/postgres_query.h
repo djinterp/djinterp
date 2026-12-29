@@ -78,7 +78,7 @@
 * path:      /inc/djinterp/modules/db/c/postgres/postgres_query.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -129,12 +129,14 @@ D_EXTERN_C_BEGIN
 // which the layer ends at once, leaving the connection ready; or
 // D_DB_INVALID_ARGUMENT for a NULL connection or SQL, or a format the layer
 // cannot read. Rows a statement returns are discarded.
-int d_postgres_exec(
+int
+d_postgres_exec(
     struct pg_conn* _db,
     const char*     _sql
 ) D_NOTHROW;
 
-int d_postgres_execf(
+int
+d_postgres_execf(
     struct pg_conn* _db,
     const char*     _format,
     ...
@@ -146,13 +148,15 @@ int d_postgres_execf(
 // last statement inserted, updated, deleted or merged, or returned, for a
 // SELECT; 0 for a statement that counts none, such as CREATE TABLE. Written
 // only on success.
-int d_postgres_exec_changes(
+int
+d_postgres_exec_changes(
     struct pg_conn* _db,
     int64_t*        _changes,
     const char*     _sql
 ) D_NOTHROW;
 
-int d_postgres_execf_changes(
+int
+d_postgres_execf_changes(
     struct pg_conn* _db,
     int64_t*        _changes,
     const char*     _format,
@@ -171,52 +175,60 @@ int d_postgres_execf_changes(
 // _bool reads a boolean as the server writes one, t or f. A value of another
 // shape, or one the type cannot hold, is D_DB_INVALID_ARGUMENT, the
 // statement having run.
-int d_postgres_query_int64(
+int
+d_postgres_query_int64(
     struct pg_conn* _db,
     int64_t*        _value,
     const char*     _sql
 ) D_NOTHROW;
 
-int d_postgres_query_int64f(
+int
+d_postgres_query_int64f(
     struct pg_conn* _db,
     int64_t*        _value,
     const char*     _format,
     ...
 ) D_NOTHROW;
 
-int d_postgres_query_double(
+int
+d_postgres_query_double(
     struct pg_conn* _db,
     double*         _value,
     const char*     _sql
 ) D_NOTHROW;
 
-int d_postgres_query_doublef(
+int
+d_postgres_query_doublef(
     struct pg_conn* _db,
     double*         _value,
     const char*     _format,
     ...
 ) D_NOTHROW;
 
-int d_postgres_query_text(
+int
+d_postgres_query_text(
     struct pg_conn* _db,
     char**          _value,
     const char*     _sql
 ) D_NOTHROW;
 
-int d_postgres_query_textf(
+int
+d_postgres_query_textf(
     struct pg_conn* _db,
     char**          _value,
     const char*     _format,
     ...
 ) D_NOTHROW;
 
-int d_postgres_query_bool(
+int
+d_postgres_query_bool(
     struct pg_conn* _db,
     bool*           _value,
     const char*     _sql
 ) D_NOTHROW;
 
-int d_postgres_query_boolf(
+int
+d_postgres_query_boolf(
     struct pg_conn* _db,
     bool*           _value,
     const char*     _format,
@@ -241,7 +253,8 @@ int d_postgres_query_boolf(
  *       statement that returns no rows - an INSERT without RETURNING, say
  *       - gives rows with no columns.
  */
-int d_postgres_query_rows(
+int
+d_postgres_query_rows(
     struct pg_conn*    _db,
     struct dj_db_rows* _rows,
     const char*        _sql
@@ -259,7 +272,8 @@ int d_postgres_query_rows(
  *         the layer cannot read.
  * @post As for d_postgres_query_rows.
  */
-int d_postgres_query_rowsf(
+int
+d_postgres_query_rowsf(
     struct pg_conn*    _db,
     struct dj_db_rows* _rows,
     const char*        _format,
@@ -291,7 +305,8 @@ int d_postgres_query_rowsf(
  *         nonzero count, or a count past 65535.
  * @post As for d_postgres_query_rows.
  */
-int d_postgres_query_rows_params(
+int
+d_postgres_query_rows_params(
     struct pg_conn*    _db,
     struct dj_db_rows* _rows,
     const char*        _sql,
@@ -309,7 +324,8 @@ int d_postgres_query_rows_params(
  * @return the quoted name, which the caller releases with d_db_free; `NULL`
  *         for a `NULL` name, or when memory ran out.
  */
-char* d_postgres_quote_identifier(
+char*
+d_postgres_quote_identifier(
     const char* _name
 ) D_NOTHROW;
 
@@ -331,7 +347,8 @@ char* d_postgres_quote_identifier(
  *         an older libpq quotes it, and the server then refuses the
  *         statement (22021).
  */
-char* d_postgres_quote_literal(
+char*
+d_postgres_quote_literal(
     struct pg_conn* _db,
     const char*     _text
 ) D_NOTHROW;

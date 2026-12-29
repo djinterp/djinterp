@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/db/c/postgres/postgres_sizes_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_DB_POSTGRES_SIZES_TESTS_H
@@ -26,7 +26,8 @@ d_tests_postgres_sizes
   section: every checked size, under its module, each test in the block of
 the unit it tests.
 */
-void d_tests_postgres_sizes(
+void
+d_tests_postgres_sizes(
     struct dj_test_suite* _suite
 );
 

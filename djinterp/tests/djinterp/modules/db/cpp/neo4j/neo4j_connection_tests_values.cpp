@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/db/cpp/neo4j/neo4j_connection_tests_values.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./neo4j_connection_tests.hpp"  // corresponding header
 // std
@@ -100,19 +100,20 @@ tests_neo4j_connection_values_given()
     const DValue bytes(std::vector<re_std::uint8_t>{ 1u, 0u, 255u });
     const DValue none{ std::vector<re_std::uint8_t>() };
     const DValue after(clock_type::time_point(std::chrono::milliseconds(1500)));
-    const DValue before(clock_type::time_point(std::chrono::milliseconds(
-                                                   -1500)));
+    const DValue before(
+                     clock_type::time_point(std::chrono::milliseconds(-1500)));
 
     D_TEST_EXPECT(neo4j::value_arg(DValue()).type == D_NEO4J_TYPE_NULL);
 
     const struct ::dj_neo4j_value yes = neo4j::value_arg(DValue(true));
 
-    D_TEST_EXPECT( (yes.type == D_NEO4J_TYPE_BOOLEAN) && (yes.as.boolean) );
+    D_TEST_EXPECT( (yes.type == D_NEO4J_TYPE_BOOLEAN) &&
+                   (yes.as.boolean) );
 
-    const struct ::dj_neo4j_value small = neo4j::value_arg(
-        DValue(static_cast<re_std::int32_t>(-7)));
-    const struct ::dj_neo4j_value large = neo4j::value_arg(
-        DValue(static_cast<re_std::int64_t>(1) << 40));
+    const struct ::dj_neo4j_value small =
+        neo4j::value_arg(DValue(static_cast<re_std::int32_t>(-7)));
+    const struct ::dj_neo4j_value large =
+        neo4j::value_arg(DValue(static_cast<re_std::int64_t>(1) << 40));
 
     D_TEST_EXPECT( (small.type == D_NEO4J_TYPE_INTEGER) &&
                    (small.as.integer == -7) );
@@ -123,14 +124,18 @@ tests_neo4j_connection_values_given()
     const struct ::dj_neo4j_value half = neo4j::value_arg(DValue(0.5));
     const struct ::dj_neo4j_value said = neo4j::value_arg(text);
 
-    D_TEST_EXPECT( (half.type == D_NEO4J_TYPE_FLOAT) && (half.as.real == 0.5) );
-    D_TEST_EXPECT( (said.type == D_NEO4J_TYPE_STRING) && (said.size == 3u) );
+    D_TEST_EXPECT( (half.type == D_NEO4J_TYPE_FLOAT) &&
+                   (half.as.real == 0.5) );
+    D_TEST_EXPECT( (said.type == D_NEO4J_TYPE_STRING) &&
+                   (said.size == 3u) );
 
     const struct ::dj_neo4j_value some  = neo4j::value_arg(bytes);
     const struct ::dj_neo4j_value empty = neo4j::value_arg(none);
 
-    D_TEST_EXPECT( (some.type == D_NEO4J_TYPE_BYTES) && (some.size == 3u) );
-    D_TEST_EXPECT( (empty.type == D_NEO4J_TYPE_BYTES) && (empty.size == 0u) );
+    D_TEST_EXPECT( (some.type == D_NEO4J_TYPE_BYTES) &&
+                   (some.size == 3u) );
+    D_TEST_EXPECT( (empty.type == D_NEO4J_TYPE_BYTES) &&
+                   (empty.size == 0u) );
 
     const struct ::dj_neo4j_value late  = neo4j::value_arg(after);
     const struct ::dj_neo4j_value early = neo4j::value_arg(before);
@@ -171,10 +176,12 @@ tests_neo4j_connection_values_read()
 
     D_TEST_EXPECT(is_none(neo4j::value_of(face::DNeo4jValueView())));
     D_TEST_EXPECT(is_none(neo4j::value_of(d_neo4j_value_null())));
-    D_TEST_EXPECT(is_held(neo4j::value_of(d_neo4j_value_boolean(true)), true));
+    D_TEST_EXPECT(is_held(neo4j::value_of(d_neo4j_value_boolean(true)),
+                          true));
     D_TEST_EXPECT(is_held(neo4j::value_of(d_neo4j_value_integer(-5)),
                           static_cast<re_std::int64_t>(-5)));
-    D_TEST_EXPECT(is_held(neo4j::value_of(d_neo4j_value_float(2.5)), 2.5));
+    D_TEST_EXPECT(is_held(neo4j::value_of(d_neo4j_value_float(2.5)),
+                          2.5));
     D_TEST_EXPECT(neo4j::value_of(neo4j::value_arg(text)) == text);
     D_TEST_EXPECT(is_held(neo4j::value_of(d_neo4j_value_bytes("\1\2",
                                                               2u)),
@@ -184,18 +191,18 @@ tests_neo4j_connection_values_read()
                           std::vector<re_std::uint8_t>()));
 
     // a second and a half past 1970, as Paris has it
-    D_TEST_EXPECT(is_held(
-                      neo4j::value_of(d_neo4j_value_date_time(1,
-                                                              500000000,
-                                                              3600,
-                                                              "Europe/Paris")),
-                      clock_type::time_point(std::chrono::milliseconds(1500))));
-    D_TEST_EXPECT(is_held(neo4j::value_of(d_neo4j_value_date_time(-2,
-                                                                  500000000,
-                                                                  0,
-                                                                  nullptr)),
-                          clock_type::time_point(std::chrono::milliseconds(
-                                                     -1500))));
+    D_TEST_EXPECT(
+        is_held(neo4j::value_of(d_neo4j_value_date_time(1,
+                                                        500000000,
+                                                        3600,
+                                                        "Europe/Paris")),
+                clock_type::time_point(std::chrono::milliseconds(1500))));
+    D_TEST_EXPECT(
+        is_held(neo4j::value_of(d_neo4j_value_date_time(-2,
+                                                        500000000,
+                                                        0,
+                                                        nullptr)),
+                clock_type::time_point(std::chrono::milliseconds(-1500))));
 
     // the year 9999, and one long before
     D_TEST_EXPECT(is_held(neo4j::value_of(d_neo4j_value_date_time(253402300799,
@@ -238,8 +245,7 @@ tests_neo4j_connection_values_kept()
                               DValue(std::string()),
                               DValue(std::vector<re_std::uint8_t>{ 7u }),
                               DValue(std::chrono::system_clock::time_point(
-                                         std::chrono::microseconds(
-                                             -1234567))) };
+                                  std::chrono::microseconds(-1234567))) };
 
     for (const DValue& value : values)
     {
@@ -247,8 +253,7 @@ tests_neo4j_connection_values_kept()
     }
 
     D_TEST_EXPECT(is_held(neo4j::value_of(
-                              neo4j::value_arg(
-                                  DValue(static_cast<re_std::int32_t>(3)))),
+        neo4j::value_arg(DValue(static_cast<re_std::int32_t>(3)))),
                           static_cast<re_std::int64_t>(3)));
 
     return true;

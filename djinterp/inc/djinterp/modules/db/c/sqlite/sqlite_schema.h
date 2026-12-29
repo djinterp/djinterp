@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/modules/db/c/sqlite/sqlite_schema.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -163,13 +163,15 @@ D_EXTERN_C_BEGIN
 // included. The plain form answers false for any failure; the _s form returns
 // SQLITE_OK and writes the answer, or the result code of the failure, among
 // them SQLITE_ERROR for a schema that is not attached.
-bool d_sqlite_has_table(
+bool
+d_sqlite_has_table(
     struct sqlite3* _db,
     const char*     _schema,
     const char*     _table
 ) D_NOTHROW;
 
-int d_sqlite_has_table_s(
+int
+d_sqlite_has_table_s(
     struct sqlite3* _db,
     const char*     _schema,
     const char*     _table,
@@ -203,7 +205,8 @@ int d_sqlite_has_table_s(
  *         flag or type, AUTO_INCREMENT without a sole primary key, or key
  *         places that skip, repeat, or fall outside the key.
  */
-int d_sqlite_create_table(
+int
+d_sqlite_create_table(
     struct sqlite3*            _db,
     const char*                _schema,
     const char*                _table,
@@ -224,7 +227,8 @@ int d_sqlite_create_table(
  * @param[in] _flags       as d_sqlite_create_table.
  * @return as d_sqlite_create_table.
  */
-int d_sqlite_create_table_sql(
+int
+d_sqlite_create_table_sql(
     struct sqlite3* _db,
     const char*     _schema,
     const char*     _table,
@@ -243,7 +247,8 @@ int d_sqlite_create_table_sql(
  *         D_DB_IF_EXISTS; SQLITE_CONSTRAINT when enforced foreign keys refuse
  *         it; another SQLite result code; or SQLITE_MISUSE.
  */
-int d_sqlite_drop_table(
+int
+d_sqlite_drop_table(
     struct sqlite3* _db,
     const char*     _schema,
     const char*     _table,
@@ -261,7 +266,8 @@ int d_sqlite_drop_table(
  * @param[in] _new_name  its new name.
  * @return SQLITE_OK, the SQLite result code of the failure, or SQLITE_MISUSE.
  */
-int d_sqlite_rename_table(
+int
+d_sqlite_rename_table(
     struct sqlite3* _db,
     const char*     _schema,
     const char*     _table,
@@ -281,7 +287,8 @@ int d_sqlite_rename_table(
  * @param[in] _table   the table's name.
  * @return SQLITE_OK, the SQLite result code of the failure, or SQLITE_MISUSE.
  */
-int d_sqlite_truncate_table(
+int
+d_sqlite_truncate_table(
     struct sqlite3* _db,
     const char*     _schema,
     const char*     _table
@@ -298,7 +305,8 @@ int d_sqlite_truncate_table(
  * @param[out] _count   receives the count; written only on success.
  * @return SQLITE_OK, the SQLite result code of the failure, or SQLITE_MISUSE.
  */
-int d_sqlite_count_rows(
+int
+d_sqlite_count_rows(
     struct sqlite3* _db,
     const char*     _schema,
     const char*     _table,
@@ -317,7 +325,8 @@ int d_sqlite_count_rows(
  *         SQLITE_MISUSE.
  * @post On success the caller releases `_names` with d_db_name_list_free.
  */
-int d_sqlite_list_tables(
+int
+d_sqlite_list_tables(
     struct sqlite3*         _db,
     const char*             _schema,
     struct dj_db_name_list* _names
@@ -335,14 +344,16 @@ int d_sqlite_list_tables(
 //------------------------------------------------------------------------------
 // existence - whether the table has a column of that name; false, not an
 // error, when the table itself is missing. As has_table for the two forms.
-bool d_sqlite_has_column(
+bool
+d_sqlite_has_column(
     struct sqlite3* _db,
     const char*     _schema,
     const char*     _table,
     const char*     _column
 ) D_NOTHROW;
 
-int d_sqlite_has_column_s(
+int
+d_sqlite_has_column_s(
     struct sqlite3* _db,
     const char*     _schema,
     const char*     _table,
@@ -367,7 +378,8 @@ int d_sqlite_has_column_s(
  *         SQLITE_MISUSE for a `NULL` argument, an empty name or an unknown
  *         type.
  */
-int d_sqlite_add_column(
+int
+d_sqlite_add_column(
     struct sqlite3*            _db,
     const char*                _schema,
     const char*                _table,
@@ -383,7 +395,8 @@ int d_sqlite_add_column(
  * @param[in] _definition  the column definition, e.g. "note TEXT DEFAULT ''".
  * @return SQLITE_OK, the SQLite result code of the failure, or SQLITE_MISUSE.
  */
-int d_sqlite_add_column_sql(
+int
+d_sqlite_add_column_sql(
     struct sqlite3* _db,
     const char*     _schema,
     const char*     _table,
@@ -401,7 +414,8 @@ int d_sqlite_add_column_sql(
  * @return SQLITE_OK; D_DB_UNSUPPORTED before SQLite 3.25.0; the SQLite result
  *         code of the failure; or SQLITE_MISUSE.
  */
-int d_sqlite_rename_column(
+int
+d_sqlite_rename_column(
     struct sqlite3* _db,
     const char*     _schema,
     const char*     _table,
@@ -423,7 +437,8 @@ int d_sqlite_rename_column(
  * @return SQLITE_OK; D_DB_UNSUPPORTED before SQLite 3.35.0; the SQLite result
  *         code of the failure; or SQLITE_MISUSE.
  */
-int d_sqlite_drop_column(
+int
+d_sqlite_drop_column(
     struct sqlite3* _db,
     const char*     _schema,
     const char*     _table,
@@ -448,7 +463,8 @@ int d_sqlite_drop_column(
  *         SQLite result code of the failure; SQLITE_NOMEM; or SQLITE_MISUSE.
  * @post On success the caller releases `_columns` with d_db_column_list_free.
  */
-int d_sqlite_list_columns(
+int
+d_sqlite_list_columns(
     struct sqlite3*           _db,
     const char*               _schema,
     const char*               _table,
@@ -464,13 +480,15 @@ int d_sqlite_list_columns(
 //------------------------------------------------------------------------------
 // existence - whether the schema has an index of that name. As has_table for
 // the two forms.
-bool d_sqlite_has_index(
+bool
+d_sqlite_has_index(
     struct sqlite3* _db,
     const char*     _schema,
     const char*     _index
 ) D_NOTHROW;
 
-int d_sqlite_has_index_s(
+int
+d_sqlite_has_index_s(
     struct sqlite3* _db,
     const char*     _schema,
     const char*     _index,
@@ -500,7 +518,8 @@ int d_sqlite_has_index_s(
  *         SQLITE_CONSTRAINT when D_DB_UNIQUE meets duplicates; or
  *         SQLITE_MISUSE.
  */
-int d_sqlite_create_index(
+int
+d_sqlite_create_index(
     struct sqlite3* _db,
     const char*     _schema,
     const char*     _index,
@@ -519,7 +538,8 @@ int d_sqlite_create_index(
  * @return SQLITE_OK; SQLITE_ERROR when it does not exist without
  *         D_DB_IF_EXISTS, or it belongs to a constraint; or SQLITE_MISUSE.
  */
-int d_sqlite_drop_index(
+int
+d_sqlite_drop_index(
     struct sqlite3* _db,
     const char*     _schema,
     const char*     _index,
@@ -542,7 +562,8 @@ int d_sqlite_drop_index(
  *         SQLITE_MISUSE.
  * @post On success the caller releases `_names` with d_db_name_list_free.
  */
-int d_sqlite_list_indexes(
+int
+d_sqlite_list_indexes(
     struct sqlite3*         _db,
     const char*             _schema,
     const char*             _table,
@@ -558,13 +579,15 @@ int d_sqlite_list_indexes(
 //------------------------------------------------------------------------------
 // existence - whether the schema has a view of that name. As has_table for
 // the two forms.
-bool d_sqlite_has_view(
+bool
+d_sqlite_has_view(
     struct sqlite3* _db,
     const char*     _schema,
     const char*     _view
 ) D_NOTHROW;
 
-int d_sqlite_has_view_s(
+int
+d_sqlite_has_view_s(
     struct sqlite3* _db,
     const char*     _schema,
     const char*     _view,
@@ -584,7 +607,8 @@ int d_sqlite_has_view_s(
  * @return SQLITE_OK; SQLITE_ERROR when it exists without
  *         D_DB_IF_NOT_EXISTS, or SQLite rejects the SELECT; or SQLITE_MISUSE.
  */
-int d_sqlite_create_view(
+int
+d_sqlite_create_view(
     struct sqlite3* _db,
     const char*     _schema,
     const char*     _view,
@@ -602,7 +626,8 @@ int d_sqlite_create_view(
  * @return SQLITE_OK; SQLITE_ERROR when it does not exist without
  *         D_DB_IF_EXISTS; or SQLITE_MISUSE.
  */
-int d_sqlite_drop_view(
+int
+d_sqlite_drop_view(
     struct sqlite3* _db,
     const char*     _schema,
     const char*     _view,
@@ -621,7 +646,8 @@ int d_sqlite_drop_view(
  *         SQLITE_MISUSE.
  * @post On success the caller releases `_names` with d_db_name_list_free.
  */
-int d_sqlite_list_views(
+int
+d_sqlite_list_views(
     struct sqlite3*         _db,
     const char*             _schema,
     struct dj_db_name_list* _names
@@ -636,13 +662,15 @@ int d_sqlite_list_views(
 //------------------------------------------------------------------------------
 // existence - whether the schema has a trigger of that name. As has_table
 // for the two forms.
-bool d_sqlite_has_trigger(
+bool
+d_sqlite_has_trigger(
     struct sqlite3* _db,
     const char*     _schema,
     const char*     _trigger
 ) D_NOTHROW;
 
-int d_sqlite_has_trigger_s(
+int
+d_sqlite_has_trigger_s(
     struct sqlite3* _db,
     const char*     _schema,
     const char*     _trigger,
@@ -665,7 +693,8 @@ int d_sqlite_has_trigger_s(
  *         D_DB_IF_NOT_EXISTS, or SQLite rejects the definition; or
  *         SQLITE_MISUSE.
  */
-int d_sqlite_create_trigger(
+int
+d_sqlite_create_trigger(
     struct sqlite3* _db,
     const char*     _schema,
     const char*     _trigger,
@@ -683,7 +712,8 @@ int d_sqlite_create_trigger(
  * @return SQLITE_OK; SQLITE_ERROR when it does not exist without
  *         D_DB_IF_EXISTS; or SQLITE_MISUSE.
  */
-int d_sqlite_drop_trigger(
+int
+d_sqlite_drop_trigger(
     struct sqlite3* _db,
     const char*     _schema,
     const char*     _trigger,
@@ -703,7 +733,8 @@ int d_sqlite_drop_trigger(
  *         SQLITE_MISUSE.
  * @post On success the caller releases `_names` with d_db_name_list_free.
  */
-int d_sqlite_list_triggers(
+int
+d_sqlite_list_triggers(
     struct sqlite3*         _db,
     const char*             _schema,
     const char*             _table,

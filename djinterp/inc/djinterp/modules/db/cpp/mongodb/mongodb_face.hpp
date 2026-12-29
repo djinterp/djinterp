@@ -86,7 +86,7 @@
 * path:      /inc/djinterp/modules/db/cpp/mongodb/mongodb_face.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -187,7 +187,8 @@ public:
     // Ownership
     //   a cursor made empty holds none; whatever a cursor holds, it closes
     // when it goes.
-    D_CONSTEXPR DMongodbCursor() D_NOEXCEPT
+    D_CONSTEXPR
+    DMongodbCursor() D_NOEXCEPT
         : m_cursor(D_NULLPTR)
     {}
 
@@ -197,7 +198,8 @@ public:
      * @param[in] _owned  the cursor, or `NULL` for none.
      * @post The object closes `_owned`; the caller no longer does.
      */
-    explicit D_CONSTEXPR DMongodbCursor(
+    explicit D_CONSTEXPR
+    DMongodbCursor(
         struct dj_mongodb_cursor* _owned
     ) D_NOEXCEPT
         : m_cursor(_owned)
@@ -221,8 +223,7 @@ public:
         : m_cursor(_other.release())
     {}
 
-    DMongodbCursor&
-    operator=(
+    DMongodbCursor& operator=(
         DMongodbCursor&& _other
     ) D_NOEXCEPT
     {
@@ -234,14 +235,12 @@ public:
 
     // the handle - the cursor, for the layer's own calls, NULL when there
     // is none; and whether there is one
-    D_NODISCARD struct dj_mongodb_cursor*
-    handle() const D_NOEXCEPT
+    D_NODISCARD struct dj_mongodb_cursor* handle() const D_NOEXCEPT
     {
         return m_cursor;
     }
 
-    D_NODISCARD bool
-    is_open() const D_NOEXCEPT
+    D_NODISCARD bool is_open() const D_NOEXCEPT
     {
         return (m_cursor != D_NULLPTR);
     }
@@ -260,8 +259,7 @@ public:
      *         d_mongodb_cursor_close; `NULL` when there is none.
      * @post The object holds no cursor.
      */
-    D_NODISCARD struct dj_mongodb_cursor*
-    release() D_NOEXCEPT
+    D_NODISCARD struct dj_mongodb_cursor* release() D_NOEXCEPT
     {
         struct dj_mongodb_cursor* const held = m_cursor;
 
@@ -277,8 +275,7 @@ public:
      *                    already held is kept, not closed.
      * @post The cursor that was held, if another, is closed.
      */
-    void
-    reset(
+    void reset(
         struct dj_mongodb_cursor* _owned = D_NULLPTR
     ) D_NOEXCEPT
     {
@@ -303,8 +300,7 @@ public:
      * @return 0.
      * @post The object holds no cursor.
      */
-    int
-    close() D_NOEXCEPT
+    int close() D_NOEXCEPT
     {
         return d_mongodb_cursor_close(release());
     }
@@ -318,8 +314,7 @@ public:
      * @post The object holds no cursor until the opening fills the slot,
      *       and holds none when the opening fails.
      */
-    struct dj_mongodb_cursor**
-    out() D_NOEXCEPT
+    struct dj_mongodb_cursor** out() D_NOEXCEPT
     {
         reset();
 
@@ -327,8 +322,7 @@ public:
     }
 
     // swap - the two objects trade cursors
-    void
-    swap(
+    void swap(
         DMongodbCursor& _other
     ) D_NOEXCEPT
     {
@@ -343,23 +337,25 @@ public:
     // 1.1.1.2
     // Reading
     //   mongodb_cursor.h's functions that take a cursor.
-    int
-    fetch(
-        std::size_t  _max,
-        DRows&       _rows
+    int fetch(
+        std::size_t _max,
+        DRows&      _rows
     ) D_NOEXCEPT
     {
-        return d_mongodb_cursor_fetch(m_cursor, _max, _rows.out());
+        return d_mongodb_cursor_fetch(m_cursor,
+                                      _max,
+                                      _rows.out());
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DRows, int>
-    fetch(
+    D_NODISCARD std::expected<DRows, int> fetch(
         std::size_t _max
     ) D_NOEXCEPT
     {
         DRows     value{};
-        const int result = d_mongodb_cursor_fetch(m_cursor, _max, value.out());
+        const int result = d_mongodb_cursor_fetch(m_cursor,
+                                                  _max,
+                                                  value.out());
 
         // the value, or the layer's result when it failed
         if (result != 0)
@@ -371,8 +367,7 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    D_NODISCARD bool
-    is_done() const D_NOEXCEPT
+    D_NODISCARD bool is_done() const D_NOEXCEPT
     {
         return d_mongodb_cursor_is_done(m_cursor);
     }
@@ -403,7 +398,8 @@ public:
     // Ownership
     //   a stream made empty holds none; whatever a stream holds, it closes
     // when it goes.
-    D_CONSTEXPR DMongodbChangeStream() D_NOEXCEPT
+    D_CONSTEXPR
+    DMongodbChangeStream() D_NOEXCEPT
         : m_stream(D_NULLPTR)
     {}
 
@@ -413,7 +409,8 @@ public:
      * @param[in] _owned  the stream, or `NULL` for none.
      * @post The object closes `_owned`; the caller no longer does.
      */
-    explicit D_CONSTEXPR DMongodbChangeStream(
+    explicit D_CONSTEXPR
+    DMongodbChangeStream(
         struct dj_mongodb_change_stream* _owned
     ) D_NOEXCEPT
         : m_stream(_owned)
@@ -437,8 +434,7 @@ public:
         : m_stream(_other.release())
     {}
 
-    DMongodbChangeStream&
-    operator=(
+    DMongodbChangeStream& operator=(
         DMongodbChangeStream&& _other
     ) D_NOEXCEPT
     {
@@ -450,14 +446,12 @@ public:
 
     // the handle - the stream, for the layer's own calls, NULL when there
     // is none; and whether there is one
-    D_NODISCARD struct dj_mongodb_change_stream*
-    handle() const D_NOEXCEPT
+    D_NODISCARD struct dj_mongodb_change_stream* handle() const D_NOEXCEPT
     {
         return m_stream;
     }
 
-    D_NODISCARD bool
-    is_open() const D_NOEXCEPT
+    D_NODISCARD bool is_open() const D_NOEXCEPT
     {
         return (m_stream != D_NULLPTR);
     }
@@ -476,8 +470,7 @@ public:
      *         d_mongodb_change_stream_close; `NULL` when there is none.
      * @post The object holds no stream.
      */
-    D_NODISCARD struct dj_mongodb_change_stream*
-    release() D_NOEXCEPT
+    D_NODISCARD struct dj_mongodb_change_stream* release() D_NOEXCEPT
     {
         struct dj_mongodb_change_stream* const held = m_stream;
 
@@ -493,8 +486,7 @@ public:
      *                    already held is kept, not closed.
      * @post The stream that was held, if another, is closed.
      */
-    void
-    reset(
+    void reset(
         struct dj_mongodb_change_stream* _owned = D_NULLPTR
     ) D_NOEXCEPT
     {
@@ -519,8 +511,7 @@ public:
      * @return 0.
      * @post The object holds no stream.
      */
-    int
-    close() D_NOEXCEPT
+    int close() D_NOEXCEPT
     {
         return d_mongodb_change_stream_close(release());
     }
@@ -534,8 +525,7 @@ public:
      * @post The object holds no stream until the watch fills the slot, and
      *       holds none when the watch fails.
      */
-    struct dj_mongodb_change_stream**
-    out() D_NOEXCEPT
+    struct dj_mongodb_change_stream** out() D_NOEXCEPT
     {
         reset();
 
@@ -543,8 +533,7 @@ public:
     }
 
     // swap - the two objects trade streams
-    void
-    swap(
+    void swap(
         DMongodbChangeStream& _other
     ) D_NOEXCEPT
     {
@@ -559,18 +548,18 @@ public:
     // 1.2.1.2
     // Reading
     //   mongodb_cursor.h's functions that take a stream.
-    int
-    fetch(
-        std::size_t  _max,
-        DRows&       _rows
+    int fetch(
+        std::size_t _max,
+        DRows&      _rows
     ) D_NOEXCEPT
     {
-        return d_mongodb_change_stream_fetch(m_stream, _max, _rows.out());
+        return d_mongodb_change_stream_fetch(m_stream,
+                                             _max,
+                                             _rows.out());
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DRows, int>
-    fetch(
+    D_NODISCARD std::expected<DRows, int> fetch(
         std::size_t _max
     ) D_NOEXCEPT
     {
@@ -589,16 +578,15 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    resume_token(
+    int resume_token(
         DText& _token
     ) const D_NOEXCEPT
     {
-        return d_mongodb_change_stream_resume_token(m_stream, _token.out());
+        return d_mongodb_change_stream_resume_token(m_stream,
+                                                    _token.out());
     }
 
-    int
-    resume_token(
+    int resume_token(
         std::string& _token
     ) const
     {
@@ -613,8 +601,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_OPTIONAL
-    int
-    resume_token(
+    int resume_token(
         std::optional<std::string>& _token
     ) const
     {
@@ -638,8 +625,7 @@ public:
 #endif  // D_INTERNAL_DB_FACE_OPTIONAL
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DText, int>
-    resume_token() const D_NOEXCEPT
+    D_NODISCARD std::expected<DText, int> resume_token() const D_NOEXCEPT
     {
         DText     value{};
         const int result = d_mongodb_change_stream_resume_token(m_stream,
@@ -694,7 +680,8 @@ public:
     // Ownership
     //   a face made empty holds no handle; whatever a face holds, it closes
     // when it goes.
-    D_CONSTEXPR DMongodb() D_NOEXCEPT
+    D_CONSTEXPR
+    DMongodb() D_NOEXCEPT
         : m_db(D_NULLPTR)
     {}
 
@@ -705,7 +692,8 @@ public:
      * @param[in] _owned  the handle, or `NULL` for none.
      * @post The face closes `_owned`; the caller no longer does.
      */
-    explicit D_CONSTEXPR DMongodb(
+    explicit D_CONSTEXPR
+    DMongodb(
         struct dj_mongodb* _owned
     ) D_NOEXCEPT
         : m_db(_owned)
@@ -729,8 +717,7 @@ public:
         : m_db(_other.release())
     {}
 
-    DMongodb&
-    operator=(
+    DMongodb& operator=(
         DMongodb&& _other
     ) D_NOEXCEPT
     {
@@ -742,14 +729,12 @@ public:
 
     // the handle - the layer's, for its own calls, NULL when there is none;
     // and whether there is one
-    D_NODISCARD struct dj_mongodb*
-    handle() const D_NOEXCEPT
+    D_NODISCARD struct dj_mongodb* handle() const D_NOEXCEPT
     {
         return m_db;
     }
 
-    D_NODISCARD bool
-    is_open() const D_NOEXCEPT
+    D_NODISCARD bool is_open() const D_NOEXCEPT
     {
         return (m_db != D_NULLPTR);
     }
@@ -768,8 +753,7 @@ public:
      *         `NULL` when there is none.
      * @post The face holds no handle.
      */
-    D_NODISCARD struct dj_mongodb*
-    release() D_NOEXCEPT
+    D_NODISCARD struct dj_mongodb* release() D_NOEXCEPT
     {
         struct dj_mongodb* const held = m_db;
 
@@ -786,8 +770,7 @@ public:
      * @post The handle that was held, if another, is closed, and every
      *       cursor and stream read through it must have been closed before.
      */
-    void
-    reset(
+    void reset(
         struct dj_mongodb* _owned = D_NULLPTR
     ) D_NOEXCEPT
     {
@@ -807,8 +790,7 @@ public:
     }
 
     // swap - the two faces trade handles
-    void
-    swap(
+    void swap(
         DMongodb& _other
     ) D_NOEXCEPT
     {
@@ -822,8 +804,8 @@ public:
 
     // default_transaction_mode - how face::DTransaction begins when told
     // nothing: with no options, the handle's concerns and preference
-    D_NODISCARD static D_CONSTEXPR transaction_mode
-    default_transaction_mode() D_NOEXCEPT
+    D_NODISCARD static D_CONSTEXPR
+    transaction_mode default_transaction_mode() D_NOEXCEPT
     {
         return D_NULLPTR;
     }
@@ -832,74 +814,64 @@ public:
     // Results and the driver
     //   mongodb_common.h's results, the driver's versions and its log:
     // static, since they need no handle.
-    D_NODISCARD static bool
-    result_is_client(
+    D_NODISCARD static bool result_is_client(
         int _result
     ) D_NOEXCEPT
     {
         return d_mongodb_result_is_client(_result);
     }
 
-    D_NODISCARD static unsigned
-    result_domain(
+    D_NODISCARD static unsigned result_domain(
         int _result
     ) D_NOEXCEPT
     {
         return d_mongodb_result_domain(_result);
     }
 
-    D_NODISCARD static unsigned
-    result_code(
+    D_NODISCARD static unsigned result_code(
         int _result
     ) D_NOEXCEPT
     {
         return d_mongodb_result_code(_result);
     }
 
-    D_NODISCARD static bool
-    result_is_unreachable(
+    D_NODISCARD static bool result_is_unreachable(
         int _result
     ) D_NOEXCEPT
     {
         return d_mongodb_result_is_unreachable(_result);
     }
 
-    D_NODISCARD static const char*
-    result_message(
+    D_NODISCARD static const char* result_message(
         int _result
     ) D_NOEXCEPT
     {
         return d_mongodb_result_message(_result);
     }
 
-    D_NODISCARD static const char*
-    client_version() D_NOEXCEPT
+    D_NODISCARD static const char* client_version() D_NOEXCEPT
     {
         return d_mongodb_client_version();
     }
 
-    D_NODISCARD static unsigned long
-    client_version_number() D_NOEXCEPT
+    D_NODISCARD static unsigned long client_version_number() D_NOEXCEPT
     {
         return d_mongodb_client_version_number();
     }
 
-    D_NODISCARD static const char*
-    bson_version() D_NOEXCEPT
+    D_NODISCARD static const char* bson_version() D_NOEXCEPT
     {
         return d_mongodb_bson_version();
     }
 
-    static int
-    set_log_level(
+    static int set_log_level(
         int _level
     ) D_NOEXCEPT
     {
         return d_mongodb_set_log_level(_level);
     }
 
-    D_NODISCARD static int
-    get_log_level() D_NOEXCEPT
+    D_NODISCARD static int get_log_level() D_NOEXCEPT
     {
         return d_mongodb_get_log_level();
     }
@@ -908,101 +880,94 @@ public:
     // Servers and errors
     //   mongodb_common.h's server, its features, the driver's client, and
     // the handle's latest failure.
-    D_NODISCARD const char*
-    server_version() const D_NOEXCEPT
+    D_NODISCARD const char* server_version() const D_NOEXCEPT
     {
         return d_mongodb_server_version(m_db);
     }
 
-    D_NODISCARD unsigned long
-    server_version_number() const D_NOEXCEPT
+    D_NODISCARD unsigned long server_version_number() const D_NOEXCEPT
     {
         return d_mongodb_server_version_number(m_db);
     }
 
-    D_NODISCARD bool
-    server_at_least(
+    D_NODISCARD bool server_at_least(
         unsigned _major,
         unsigned _minor,
         unsigned _patch
     ) const D_NOEXCEPT
     {
-        return d_mongodb_server_at_least(m_db, _major, _minor, _patch);
+        return d_mongodb_server_at_least(m_db,
+                                         _major,
+                                         _minor,
+                                         _patch);
     }
 
-    D_NODISCARD int
-    server_wire_version() const D_NOEXCEPT
+    D_NODISCARD int server_wire_version() const D_NOEXCEPT
     {
         return d_mongodb_server_wire_version(m_db);
     }
 
-    D_NODISCARD dj_mongodb_topology
-    server_topology() const D_NOEXCEPT
+    D_NODISCARD dj_mongodb_topology server_topology() const D_NOEXCEPT
     {
         return d_mongodb_server_topology(m_db);
     }
 
-    D_NODISCARD const char*
-    server_replica_set() const D_NOEXCEPT
+    D_NODISCARD const char* server_replica_set() const D_NOEXCEPT
     {
         return d_mongodb_server_replica_set(m_db);
     }
 
-    D_NODISCARD bool
-    supports(
+    D_NODISCARD bool supports(
         dj_mongodb_feature _feature
     ) const D_NOEXCEPT
     {
-        return d_mongodb_supports(m_db, _feature);
+        return d_mongodb_supports(m_db,
+                                  _feature);
     }
 
-    D_NODISCARD void*
-    native() const D_NOEXCEPT
+    D_NODISCARD void* native() const D_NOEXCEPT
     {
         return d_mongodb_native(m_db);
     }
 
-    D_NODISCARD int
-    error_code() const D_NOEXCEPT
+    D_NODISCARD int error_code() const D_NOEXCEPT
     {
         return d_mongodb_error_code(m_db);
     }
 
-    D_NODISCARD const char*
-    error_message() const D_NOEXCEPT
+    D_NODISCARD const char* error_message() const D_NOEXCEPT
     {
         return d_mongodb_error_message(m_db);
     }
 
-    D_NODISCARD const char*
-    error_name() const D_NOEXCEPT
+    D_NODISCARD const char* error_name() const D_NOEXCEPT
     {
         return d_mongodb_error_name(m_db);
     }
 
-    D_NODISCARD bool
-    error_has_label(
+    D_NODISCARD bool error_has_label(
         DStringArg _label
     ) const D_NOEXCEPT
     {
-        return d_mongodb_error_has_label(m_db, _label.c_str());
+        return d_mongodb_error_has_label(m_db,
+                                         _label.c_str());
     }
 
-    int
-    error_reply(
+    int error_reply(
         DText& _reply
     ) const D_NOEXCEPT
     {
-        return d_mongodb_error_reply(m_db, _reply.out());
+        return d_mongodb_error_reply(m_db,
+                                     _reply.out());
     }
 
-    int
-    error_reply(
+    int error_reply(
         std::string& _reply
     ) const
     {
         DText      text_value;
-        const int  result = d_mongodb_error_reply(m_db, text_value.out());
+        const int  result = d_mongodb_error_reply(m_db,
+                                                  text_value.out());
 
         _reply = text_value.str();
 
@@ -1010,13 +975,13 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_OPTIONAL
-    int
-    error_reply(
+    int error_reply(
         std::optional<std::string>& _reply
     ) const
     {
         DText      text_value;
-        const int  result = d_mongodb_error_reply(m_db, text_value.out());
+        const int  result = d_mongodb_error_reply(m_db,
+                                                  text_value.out());
 
         // the text; nothing for SQL NULL, and for a failure
         if (text_value.is_null())
@@ -1033,11 +998,11 @@ public:
 #endif  // D_INTERNAL_DB_FACE_OPTIONAL
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DText, int>
-    error_reply() const D_NOEXCEPT
+    D_NODISCARD std::expected<DText, int> error_reply() const D_NOEXCEPT
     {
         DText     value{};
-        const int result = d_mongodb_error_reply(m_db, value.out());
+        const int result = d_mongodb_error_reply(m_db,
+                                                 value.out());
 
         // the value, or the layer's result when it failed
         if (result != 0)
@@ -1063,15 +1028,16 @@ public:
      * @post On success the face holds the new handle, and the one it held
      *       is closed; on failure the face is as it was.
      */
-    int
-    connect(
+    int connect(
         const struct dj_mongodb_options* _options
     ) D_NOEXCEPT
     {
         struct dj_mongodb* made   = D_NULLPTR;
-        const int         result = d_mongodb_connect(_options, &made);
+        const int         result = d_mongodb_connect(_options,
+                                                     &made);
 
-        return m_take(result, made);
+        return m_take(result,
+                      made);
     }
 
     /**
@@ -1082,15 +1048,16 @@ public:
      * @return d_mongodb_connect_uri's result.
      * @post As for connect.
      */
-    int
-    connect_uri(
+    int connect_uri(
         DStringArg _uri
     ) D_NOEXCEPT
     {
         struct dj_mongodb* made   = D_NULLPTR;
-        const int         result = d_mongodb_connect_uri(_uri.c_str(), &made);
+        const int         result = d_mongodb_connect_uri(_uri.c_str(),
+                                                         &made);
 
-        return m_take(result, made);
+        return m_take(result,
+                      made);
     }
 
     /**
@@ -1104,11 +1071,10 @@ public:
      * @return d_mongodb_connect_with's result.
      * @post As for connect.
      */
-    int
-    connect_with(
+    int connect_with(
         const struct dj_mongodb_options* _options,
         const struct dj_mongodb_setting* _settings,
-        std::size_t                     _count
+        std::size_t                      _count
     ) D_NOEXCEPT
     {
         struct dj_mongodb* made   = D_NULLPTR;
@@ -1118,7 +1084,8 @@ public:
                                                           &made,
                                                           D_NULLPTR);
 
-        return m_take(result, made);
+        return m_take(result,
+                      made);
     }
 
     /**
@@ -1135,11 +1102,10 @@ public:
      * @return d_mongodb_connect_with's result.
      * @post As for connect.
      */
-    int
-    connect_with(
+    int connect_with(
         const struct dj_mongodb_options* _options,
         const struct dj_mongodb_setting* _settings,
-        std::size_t                     _count,
+        std::size_t                      _count,
         DText&                           _message
     ) D_NOEXCEPT
     {
@@ -1150,44 +1116,48 @@ public:
                                                           &made,
                                                           _message.out());
 
-        return m_take(result, made);
+        return m_take(result,
+                      made);
     }
 
     // connect_with - the settings as an array, its size the count; from
     // C++20 as a std::span; each with the reason too
     template<std::size_t Count>
-    int
-    connect_with(
+    int connect_with(
         const struct dj_mongodb_options* _options,
         const struct dj_mongodb_setting  (&_settings)[Count]
     ) D_NOEXCEPT
     {
-        return connect_with(_options, _settings, Count);
+        return connect_with(_options,
+                            _settings,
+                            Count);
     }
 
     template<std::size_t Count>
-    int
-    connect_with(
+    int connect_with(
         const struct dj_mongodb_options* _options,
         const struct dj_mongodb_setting  (&_settings)[Count],
         DText&                           _message
     ) D_NOEXCEPT
     {
-        return connect_with(_options, _settings, Count, _message);
+        return connect_with(_options,
+                            _settings,
+                            Count,
+                            _message);
     }
 
 #if D_INTERNAL_DB_FACE_SPAN
-    int
-    connect_with(
+    int connect_with(
         const struct dj_mongodb_options*           _options,
         std::span<const struct dj_mongodb_setting> _settings
     ) noexcept
     {
-        return connect_with(_options, _settings.data(), _settings.size());
+        return connect_with(_options,
+                            _settings.data(),
+                            _settings.size());
     }
 
-    int
-    connect_with(
+    int connect_with(
         const struct dj_mongodb_options*           _options,
         std::span<const struct dj_mongodb_setting> _settings,
         DText&                                     _message
@@ -1210,16 +1180,18 @@ public:
      * @return d_mongodb_adopt's result.
      * @post As for connect; on failure the client is the caller's still.
      */
-    int
-    adopt(
+    int adopt(
         void* _native,
         bool  _owned
     ) D_NOEXCEPT
     {
         struct dj_mongodb* made   = D_NULLPTR;
-        const int         result = d_mongodb_adopt(_native, _owned, &made);
+        const int         result = d_mongodb_adopt(_native,
+                                                   _owned,
+                                                   &made);
 
-        return m_take(result, made);
+        return m_take(result,
+                      made);
     }
 
     /**
@@ -1228,39 +1200,36 @@ public:
      * @return 0.
      * @post The face holds no handle.
      */
-    int
-    close() D_NOEXCEPT
+    int close() D_NOEXCEPT
     {
         return d_mongodb_close(release());
     }
 
-    int
-    ping() D_NOEXCEPT
+    int ping() D_NOEXCEPT
     {
         return d_mongodb_ping(m_db);
     }
 
-    D_NODISCARD re_std::int64_t
-    changes() const D_NOEXCEPT
+    D_NODISCARD re_std::int64_t changes() const D_NOEXCEPT
     {
         return d_mongodb_changes(m_db);
     }
 
-    int
-    last_insert_id(
+    int last_insert_id(
         DText& _id
     ) const D_NOEXCEPT
     {
-        return d_mongodb_last_insert_id(m_db, _id.out());
+        return d_mongodb_last_insert_id(m_db,
+                                        _id.out());
     }
 
-    int
-    last_insert_id(
+    int last_insert_id(
         std::string& _id
     ) const
     {
         DText      text_value;
-        const int  result = d_mongodb_last_insert_id(m_db, text_value.out());
+        const int  result = d_mongodb_last_insert_id(m_db,
+                                                     text_value.out());
 
         _id = text_value.str();
 
@@ -1268,13 +1237,13 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_OPTIONAL
-    int
-    last_insert_id(
+    int last_insert_id(
         std::optional<std::string>& _id
     ) const
     {
         DText      text_value;
-        const int  result = d_mongodb_last_insert_id(m_db, text_value.out());
+        const int  result = d_mongodb_last_insert_id(m_db,
+                                                     text_value.out());
 
         // the text; nothing for SQL NULL, and for a failure
         if (text_value.is_null())
@@ -1291,11 +1260,11 @@ public:
 #endif  // D_INTERNAL_DB_FACE_OPTIONAL
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DText, int>
-    last_insert_id() const D_NOEXCEPT
+    D_NODISCARD std::expected<DText, int> last_insert_id() const D_NOEXCEPT
     {
         DText     value{};
-        const int result = d_mongodb_last_insert_id(m_db, value.out());
+        const int result = d_mongodb_last_insert_id(m_db,
+                                                    value.out());
 
         // the value, or the layer's result when it failed
         if (result != 0)
@@ -1311,19 +1280,19 @@ public:
     // Commands
     //   mongodb_query.h; the f forms from C++11, their formats checked from
     // C++20 (db_face.hpp, 2.2 to 2.5).
-    int
-    exec(
+    int exec(
         DStringArg _database,
         DStringArg _command
     ) D_NOEXCEPT
     {
-        return d_mongodb_exec(m_db, _database.c_str(), _command.c_str());
+        return d_mongodb_exec(m_db,
+                              _database.c_str(),
+                              _command.c_str());
     }
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     template<typename... Args>
-    int
-    execf(
+    int execf(
         DStringArg      _database,
         format<Args...> _format,
         Args...         _args
@@ -1338,8 +1307,7 @@ public:
     }
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-    int
-    exec_changes(
+    int exec_changes(
         DStringArg       _database,
         re_std::int64_t& _changes,
         DStringArg       _command
@@ -1352,8 +1320,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<re_std::int64_t, int>
-    exec_changes(
+    D_NODISCARD std::expected<re_std::int64_t, int> exec_changes(
         DStringArg _database,
         DStringArg _command
     ) D_NOEXCEPT
@@ -1376,8 +1343,7 @@ public:
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     template<typename... Args>
-    int
-    execf_changes(
+    int execf_changes(
         DStringArg       _database,
         re_std::int64_t& _changes,
         format<Args...>  _format,
@@ -1396,8 +1362,7 @@ public:
 
 #if D_INTERNAL_DB_FACE_EXPECTED
     template<typename... Args>
-    D_NODISCARD std::expected<re_std::int64_t, int>
-    execf_changes(
+    D_NODISCARD std::expected<re_std::int64_t, int> execf_changes(
         DStringArg      _database,
         format<Args...> _format,
         Args...         _args
@@ -1422,11 +1387,10 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    command(
-        DStringArg  _database,
-        DText&      _reply,
-        DStringArg  _command
+    int command(
+        DStringArg _database,
+        DText&     _reply,
+        DStringArg _command
     ) D_NOEXCEPT
     {
         return d_mongodb_command(m_db,
@@ -1435,8 +1399,7 @@ public:
                                  _command.c_str());
     }
 
-    int
-    command(
+    int command(
         DStringArg   _database,
         std::string& _reply,
         DStringArg   _command
@@ -1454,8 +1417,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_OPTIONAL
-    int
-    command(
+    int command(
         DStringArg                  _database,
         std::optional<std::string>& _reply,
         DStringArg                  _command
@@ -1482,8 +1444,7 @@ public:
 #endif  // D_INTERNAL_DB_FACE_OPTIONAL
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DText, int>
-    command(
+    D_NODISCARD std::expected<DText, int> command(
         DStringArg _database,
         DStringArg _command
     ) D_NOEXCEPT
@@ -1506,12 +1467,11 @@ public:
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     template<typename... Args>
-    int
-    commandf(
-        DStringArg       _database,
-        DText&           _reply,
-        format<Args...>  _format,
-        Args...          _args
+    int commandf(
+        DStringArg      _database,
+        DText&          _reply,
+        format<Args...> _format,
+        Args...         _args
     ) D_NOEXCEPT
     {
         internal::check_varargs<Args...>();
@@ -1526,8 +1486,7 @@ public:
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     template<typename... Args>
-    int
-    commandf(
+    int commandf(
         DStringArg      _database,
         std::string&    _reply,
         format<Args...> _format,
@@ -1551,8 +1510,7 @@ public:
 
 #if D_INTERNAL_DB_FACE_OPTIONAL
     template<typename... Args>
-    int
-    commandf(
+    int commandf(
         DStringArg                  _database,
         std::optional<std::string>& _reply,
         format<Args...>             _format,
@@ -1584,8 +1542,7 @@ public:
 
 #if D_INTERNAL_DB_FACE_EXPECTED
     template<typename... Args>
-    D_NODISCARD std::expected<DText, int>
-    commandf(
+    D_NODISCARD std::expected<DText, int> commandf(
         DStringArg      _database,
         format<Args...> _format,
         Args...         _args
@@ -1610,11 +1567,10 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    query_rows(
-        DStringArg  _database,
-        DRows&      _rows,
-        DStringArg  _command
+    int query_rows(
+        DStringArg _database,
+        DRows&     _rows,
+        DStringArg _command
     ) D_NOEXCEPT
     {
         return d_mongodb_query_rows(m_db,
@@ -1624,8 +1580,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DRows, int>
-    query_rows(
+    D_NODISCARD std::expected<DRows, int> query_rows(
         DStringArg _database,
         DStringArg _command
     ) D_NOEXCEPT
@@ -1648,12 +1603,11 @@ public:
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     template<typename... Args>
-    int
-    query_rowsf(
-        DStringArg       _database,
-        DRows&           _rows,
-        format<Args...>  _format,
-        Args...          _args
+    int query_rowsf(
+        DStringArg      _database,
+        DRows&          _rows,
+        format<Args...> _format,
+        Args...         _args
     ) D_NOEXCEPT
     {
         internal::check_varargs<Args...>();
@@ -1668,8 +1622,7 @@ public:
 
 #if D_INTERNAL_DB_FACE_EXPECTED
     template<typename... Args>
-    D_NODISCARD std::expected<DRows, int>
-    query_rowsf(
+    D_NODISCARD std::expected<DRows, int> query_rowsf(
         DStringArg      _database,
         format<Args...> _format,
         Args...         _args
@@ -1697,12 +1650,11 @@ public:
     // 1.3.1.6
     // Documents
     //   mongodb_document.h.
-    int
-    insert_one(
-        DStringArg  _database,
-        DStringArg  _collection,
-        DStringArg  _document,
-        DText&      _id
+    int insert_one(
+        DStringArg _database,
+        DStringArg _collection,
+        DStringArg _document,
+        DText&     _id
     ) D_NOEXCEPT
     {
         return d_mongodb_insert_one(m_db,
@@ -1712,8 +1664,7 @@ public:
                                     _id.out());
     }
 
-    int
-    insert_one(
+    int insert_one(
         DStringArg   _database,
         DStringArg   _collection,
         DStringArg   _document,
@@ -1733,8 +1684,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_OPTIONAL
-    int
-    insert_one(
+    int insert_one(
         DStringArg                  _database,
         DStringArg                  _collection,
         DStringArg                  _document,
@@ -1763,8 +1713,7 @@ public:
 #endif  // D_INTERNAL_DB_FACE_OPTIONAL
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DText, int>
-    insert_one(
+    D_NODISCARD std::expected<DText, int> insert_one(
         DStringArg _database,
         DStringArg _collection,
         DStringArg _document
@@ -1787,8 +1736,7 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    insert_many(
+    int insert_many(
         DStringArg       _database,
         DStringArg       _collection,
         DStringArg       _documents,
@@ -1805,8 +1753,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<re_std::int64_t, int>
-    insert_many(
+    D_NODISCARD std::expected<re_std::int64_t, int> insert_many(
         DStringArg _database,
         DStringArg _collection,
         DStringArg _documents,
@@ -1831,13 +1778,12 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    find(
-        DStringArg  _database,
-        DStringArg  _collection,
-        DStringArg  _filter,
-        DStringArg  _options,
-        DRows&      _rows
+    int find(
+        DStringArg _database,
+        DStringArg _collection,
+        DStringArg _filter,
+        DStringArg _options,
+        DRows&     _rows
     ) D_NOEXCEPT
     {
         return d_mongodb_find(m_db,
@@ -1849,8 +1795,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DRows, int>
-    find(
+    D_NODISCARD std::expected<DRows, int> find(
         DStringArg _database,
         DStringArg _collection,
         DStringArg _filter,
@@ -1875,13 +1820,12 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    find_one(
-        DStringArg  _database,
-        DStringArg  _collection,
-        DStringArg  _filter,
-        DStringArg  _options,
-        DRows&      _rows
+    int find_one(
+        DStringArg _database,
+        DStringArg _collection,
+        DStringArg _filter,
+        DStringArg _options,
+        DRows&     _rows
     ) D_NOEXCEPT
     {
         return d_mongodb_find_one(m_db,
@@ -1893,8 +1837,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DRows, int>
-    find_one(
+    D_NODISCARD std::expected<DRows, int> find_one(
         DStringArg _database,
         DStringArg _collection,
         DStringArg _filter,
@@ -1919,13 +1862,12 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    find_keyed(
-        DStringArg  _database,
-        DStringArg  _collection,
-        DStringArg  _filter,
-        DStringArg  _options,
-        DRows&      _rows
+    int find_keyed(
+        DStringArg _database,
+        DStringArg _collection,
+        DStringArg _filter,
+        DStringArg _options,
+        DRows&     _rows
     ) D_NOEXCEPT
     {
         return d_mongodb_find_keyed(m_db,
@@ -1937,8 +1879,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DRows, int>
-    find_keyed(
+    D_NODISCARD std::expected<DRows, int> find_keyed(
         DStringArg _database,
         DStringArg _collection,
         DStringArg _filter,
@@ -1963,8 +1904,7 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    update_one(
+    int update_one(
         DStringArg               _database,
         DStringArg               _collection,
         DStringArg               _filter,
@@ -1983,8 +1923,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<dj_mongodb_write_counts, int>
-    update_one(
+    D_NODISCARD std::expected<dj_mongodb_write_counts, int> update_one(
         DStringArg _database,
         DStringArg _collection,
         DStringArg _filter,
@@ -2012,8 +1951,7 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    update_many(
+    int update_many(
         DStringArg               _database,
         DStringArg               _collection,
         DStringArg               _filter,
@@ -2032,8 +1970,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<dj_mongodb_write_counts, int>
-    update_many(
+    D_NODISCARD std::expected<dj_mongodb_write_counts, int> update_many(
         DStringArg _database,
         DStringArg _collection,
         DStringArg _filter,
@@ -2061,8 +1998,7 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    replace_one(
+    int replace_one(
         DStringArg               _database,
         DStringArg               _collection,
         DStringArg               _filter,
@@ -2081,8 +2017,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<dj_mongodb_write_counts, int>
-    replace_one(
+    D_NODISCARD std::expected<dj_mongodb_write_counts, int> replace_one(
         DStringArg _database,
         DStringArg _collection,
         DStringArg _filter,
@@ -2110,8 +2045,7 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    delete_one(
+    int delete_one(
         DStringArg       _database,
         DStringArg       _collection,
         DStringArg       _filter,
@@ -2128,8 +2062,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<re_std::int64_t, int>
-    delete_one(
+    D_NODISCARD std::expected<re_std::int64_t, int> delete_one(
         DStringArg _database,
         DStringArg _collection,
         DStringArg _filter,
@@ -2154,8 +2087,7 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    delete_many(
+    int delete_many(
         DStringArg       _database,
         DStringArg       _collection,
         DStringArg       _filter,
@@ -2172,8 +2104,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<re_std::int64_t, int>
-    delete_many(
+    D_NODISCARD std::expected<re_std::int64_t, int> delete_many(
         DStringArg _database,
         DStringArg _collection,
         DStringArg _filter,
@@ -2198,8 +2129,7 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    count_documents(
+    int count_documents(
         DStringArg       _database,
         DStringArg       _collection,
         DStringArg       _filter,
@@ -2216,8 +2146,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<re_std::int64_t, int>
-    count_documents(
+    D_NODISCARD std::expected<re_std::int64_t, int> count_documents(
         DStringArg _database,
         DStringArg _collection,
         DStringArg _filter,
@@ -2242,8 +2171,7 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    estimated_document_count(
+    int estimated_document_count(
         DStringArg       _database,
         DStringArg       _collection,
         DStringArg       _options,
@@ -2258,8 +2186,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<re_std::int64_t, int>
-    estimated_document_count(
+    D_NODISCARD std::expected<re_std::int64_t, int> estimated_document_count(
         DStringArg _database,
         DStringArg _collection,
         DStringArg _options
@@ -2283,14 +2210,13 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    distinct(
-        DStringArg  _database,
-        DStringArg  _collection,
-        DStringArg  _field,
-        DStringArg  _filter,
-        DStringArg  _options,
-        DRows&      _rows
+    int distinct(
+        DStringArg _database,
+        DStringArg _collection,
+        DStringArg _field,
+        DStringArg _filter,
+        DStringArg _options,
+        DRows&     _rows
     ) D_NOEXCEPT
     {
         return d_mongodb_distinct(m_db,
@@ -2303,8 +2229,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DRows, int>
-    distinct(
+    D_NODISCARD std::expected<DRows, int> distinct(
         DStringArg _database,
         DStringArg _collection,
         DStringArg _field,
@@ -2331,13 +2256,12 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    aggregate(
-        DStringArg  _database,
-        DStringArg  _collection,
-        DStringArg  _pipeline,
-        DStringArg  _options,
-        DRows&      _rows
+    int aggregate(
+        DStringArg _database,
+        DStringArg _collection,
+        DStringArg _pipeline,
+        DStringArg _options,
+        DRows&     _rows
     ) D_NOEXCEPT
     {
         return d_mongodb_aggregate(m_db,
@@ -2349,8 +2273,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DRows, int>
-    aggregate(
+    D_NODISCARD std::expected<DRows, int> aggregate(
         DStringArg _database,
         DStringArg _collection,
         DStringArg _pipeline,
@@ -2375,14 +2298,13 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    find_one_and_update(
-        DStringArg  _database,
-        DStringArg  _collection,
-        DStringArg  _filter,
-        DStringArg  _update,
-        DStringArg  _options,
-        DRows&      _rows
+    int find_one_and_update(
+        DStringArg _database,
+        DStringArg _collection,
+        DStringArg _filter,
+        DStringArg _update,
+        DStringArg _options,
+        DRows&     _rows
     ) D_NOEXCEPT
     {
         return d_mongodb_find_one_and_update(m_db,
@@ -2395,8 +2317,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DRows, int>
-    find_one_and_update(
+    D_NODISCARD std::expected<DRows, int> find_one_and_update(
         DStringArg _database,
         DStringArg _collection,
         DStringArg _filter,
@@ -2423,14 +2344,13 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    find_one_and_replace(
-        DStringArg  _database,
-        DStringArg  _collection,
-        DStringArg  _filter,
-        DStringArg  _replacement,
-        DStringArg  _options,
-        DRows&      _rows
+    int find_one_and_replace(
+        DStringArg _database,
+        DStringArg _collection,
+        DStringArg _filter,
+        DStringArg _replacement,
+        DStringArg _options,
+        DRows&     _rows
     ) D_NOEXCEPT
     {
         return d_mongodb_find_one_and_replace(m_db,
@@ -2443,8 +2363,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DRows, int>
-    find_one_and_replace(
+    D_NODISCARD std::expected<DRows, int> find_one_and_replace(
         DStringArg _database,
         DStringArg _collection,
         DStringArg _filter,
@@ -2471,13 +2390,12 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    find_one_and_delete(
-        DStringArg  _database,
-        DStringArg  _collection,
-        DStringArg  _filter,
-        DStringArg  _options,
-        DRows&      _rows
+    int find_one_and_delete(
+        DStringArg _database,
+        DStringArg _collection,
+        DStringArg _filter,
+        DStringArg _options,
+        DRows&     _rows
     ) D_NOEXCEPT
     {
         return d_mongodb_find_one_and_delete(m_db,
@@ -2489,8 +2407,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DRows, int>
-    find_one_and_delete(
+    D_NODISCARD std::expected<DRows, int> find_one_and_delete(
         DStringArg _database,
         DStringArg _collection,
         DStringArg _filter,
@@ -2515,8 +2432,7 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    bulk_write(
+    int bulk_write(
         DStringArg               _database,
         DStringArg               _collection,
         DStringArg               _operations,
@@ -2535,8 +2451,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<dj_mongodb_write_counts, int>
-    bulk_write(
+    D_NODISCARD std::expected<dj_mongodb_write_counts, int> bulk_write(
         DStringArg _database,
         DStringArg _collection,
         DStringArg _operations,
@@ -2564,8 +2479,7 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    client_bulk_write(
+    int client_bulk_write(
         DStringArg               _operations,
         unsigned                 _flags,
         DStringArg               _options,
@@ -2580,8 +2494,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<dj_mongodb_write_counts, int>
-    client_bulk_write(
+    D_NODISCARD std::expected<dj_mongodb_write_counts, int> client_bulk_write(
         DStringArg _operations,
         unsigned   _flags,
         DStringArg _options
@@ -2609,8 +2522,7 @@ public:
     // Cursors and change streams
     //   mongodb_cursor.h's openings, into a face::DMongodbCursor or a
     // face::DMongodbChangeStream, whose members its other functions are.
-    int
-    find_cursor(
+    int find_cursor(
         DStringArg      _database,
         DStringArg      _collection,
         DStringArg      _filter,
@@ -2627,8 +2539,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DMongodbCursor, int>
-    find_cursor(
+    D_NODISCARD std::expected<DMongodbCursor, int> find_cursor(
         DStringArg _database,
         DStringArg _collection,
         DStringArg _filter,
@@ -2653,8 +2564,7 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    aggregate_cursor(
+    int aggregate_cursor(
         DStringArg      _database,
         DStringArg      _collection,
         DStringArg      _pipeline,
@@ -2671,8 +2581,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DMongodbCursor, int>
-    aggregate_cursor(
+    D_NODISCARD std::expected<DMongodbCursor, int> aggregate_cursor(
         DStringArg _database,
         DStringArg _collection,
         DStringArg _pipeline,
@@ -2697,8 +2606,7 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    command_cursor(
+    int command_cursor(
         DStringArg      _database,
         DStringArg      _command,
         DMongodbCursor& _cursor
@@ -2711,8 +2619,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DMongodbCursor, int>
-    command_cursor(
+    D_NODISCARD std::expected<DMongodbCursor, int> command_cursor(
         DStringArg _database,
         DStringArg _command
     ) D_NOEXCEPT
@@ -2733,13 +2640,12 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    watch_collection(
-        DStringArg             _database,
-        DStringArg             _collection,
-        DStringArg             _pipeline,
-        DStringArg             _options,
-        DMongodbChangeStream&  _stream
+    int watch_collection(
+        DStringArg            _database,
+        DStringArg            _collection,
+        DStringArg            _pipeline,
+        DStringArg            _options,
+        DMongodbChangeStream& _stream
     ) D_NOEXCEPT
     {
         return d_mongodb_watch_collection(m_db,
@@ -2751,8 +2657,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DMongodbChangeStream, int>
-    watch_collection(
+    D_NODISCARD std::expected<DMongodbChangeStream, int> watch_collection(
         DStringArg _database,
         DStringArg _collection,
         DStringArg _pipeline,
@@ -2778,12 +2683,11 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    watch_database(
-        DStringArg             _database,
-        DStringArg             _pipeline,
-        DStringArg             _options,
-        DMongodbChangeStream&  _stream
+    int watch_database(
+        DStringArg            _database,
+        DStringArg            _pipeline,
+        DStringArg            _options,
+        DMongodbChangeStream& _stream
     ) D_NOEXCEPT
     {
         return d_mongodb_watch_database(m_db,
@@ -2794,8 +2698,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DMongodbChangeStream, int>
-    watch_database(
+    D_NODISCARD std::expected<DMongodbChangeStream, int> watch_database(
         DStringArg _database,
         DStringArg _pipeline,
         DStringArg _options
@@ -2819,11 +2722,10 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    watch_deployment(
-        DStringArg             _pipeline,
-        DStringArg             _options,
-        DMongodbChangeStream&  _stream
+    int watch_deployment(
+        DStringArg            _pipeline,
+        DStringArg            _options,
+        DMongodbChangeStream& _stream
     ) D_NOEXCEPT
     {
         return d_mongodb_watch_deployment(m_db,
@@ -2833,8 +2735,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DMongodbChangeStream, int>
-    watch_deployment(
+    D_NODISCARD std::expected<DMongodbChangeStream, int> watch_deployment(
         DStringArg _pipeline,
         DStringArg _options
     ) D_NOEXCEPT
@@ -2859,26 +2760,26 @@ public:
     // 1.3.1.8
     // Databases
     //   mongodb_database.h.
-    D_NODISCARD bool
-    has_database(
+    D_NODISCARD bool has_database(
         DStringArg _name
     ) const D_NOEXCEPT
     {
-        return d_mongodb_has_database(m_db, _name.c_str());
+        return d_mongodb_has_database(m_db,
+                                      _name.c_str());
     }
 
-    int
-    has_database_s(
+    int has_database_s(
         DStringArg _name,
         bool&      _exists
     ) const D_NOEXCEPT
     {
-        return d_mongodb_has_database_s(m_db, _name.c_str(), &_exists);
+        return d_mongodb_has_database_s(m_db,
+                                        _name.c_str(),
+                                        &_exists);
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<bool, int>
-    has_database_s(
+    D_NODISCARD std::expected<bool, int> has_database_s(
         DStringArg _name
     ) const D_NOEXCEPT
     {
@@ -2897,30 +2798,31 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    drop_database(
+    int drop_database(
         DStringArg _name,
         unsigned   _flags
     ) D_NOEXCEPT
     {
-        return d_mongodb_drop_database(m_db, _name.c_str(), _flags);
+        return d_mongodb_drop_database(m_db,
+                                       _name.c_str(),
+                                       _flags);
     }
 
-    int
-    list_databases(
+    int list_databases(
         DNameList& _names
     ) const D_NOEXCEPT
     {
-        return d_mongodb_list_databases(m_db, _names.out());
+        return d_mongodb_list_databases(m_db,
+                                        _names.out());
     }
 
-    int
-    list_databases(
+    int list_databases(
         std::vector<std::string>& _names
     ) const
     {
         DNameList names;
-        const int result = d_mongodb_list_databases(m_db, names.out());
+        const int result = d_mongodb_list_databases(m_db,
+                                                    names.out());
 
         names.to_vector(_names);
 
@@ -2928,11 +2830,11 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DNameList, int>
-    list_databases() const D_NOEXCEPT
+    D_NODISCARD std::expected<DNameList, int> list_databases() const D_NOEXCEPT
     {
         DNameList value{};
-        const int result = d_mongodb_list_databases(m_db, value.out());
+        const int result = d_mongodb_list_databases(m_db,
+                                                    value.out());
 
         // the value, or the layer's result when it failed
         if (result != 0)
@@ -2944,29 +2846,29 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    use_database(
+    int use_database(
         DStringArg _name
     ) D_NOEXCEPT
     {
-        return d_mongodb_use_database(m_db, _name.c_str());
+        return d_mongodb_use_database(m_db,
+                                      _name.c_str());
     }
 
-    int
-    current_database(
+    int current_database(
         DText& _name
     ) const D_NOEXCEPT
     {
-        return d_mongodb_current_database(m_db, _name.out());
+        return d_mongodb_current_database(m_db,
+                                          _name.out());
     }
 
-    int
-    current_database(
+    int current_database(
         std::string& _name
     ) const
     {
         DText      text_value;
-        const int  result = d_mongodb_current_database(m_db, text_value.out());
+        const int  result = d_mongodb_current_database(m_db,
+                                                       text_value.out());
 
         _name = text_value.str();
 
@@ -2974,13 +2876,13 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_OPTIONAL
-    int
-    current_database(
+    int current_database(
         std::optional<std::string>& _name
     ) const
     {
         DText      text_value;
-        const int  result = d_mongodb_current_database(m_db, text_value.out());
+        const int  result = d_mongodb_current_database(m_db,
+                                                       text_value.out());
 
         // the text; nothing for SQL NULL, and for a failure
         if (text_value.is_null())
@@ -2997,11 +2899,11 @@ public:
 #endif  // D_INTERNAL_DB_FACE_OPTIONAL
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DText, int>
-    current_database() const D_NOEXCEPT
+    D_NODISCARD std::expected<DText, int> current_database() const D_NOEXCEPT
     {
         DText     value{};
-        const int result = d_mongodb_current_database(m_db, value.out());
+        const int result = d_mongodb_current_database(m_db,
+                                                      value.out());
 
         // the value, or the layer's result when it failed
         if (result != 0)
@@ -3016,17 +2918,17 @@ public:
     // 1.3.1.9
     // Collections, views and indexes
     //   mongodb_schema.h.
-    D_NODISCARD bool
-    has_collection(
+    D_NODISCARD bool has_collection(
         DStringArg _database,
         DStringArg _name
     ) const D_NOEXCEPT
     {
-        return d_mongodb_has_collection(m_db, _database.c_str(), _name.c_str());
+        return d_mongodb_has_collection(m_db,
+                                        _database.c_str(),
+                                        _name.c_str());
     }
 
-    int
-    has_collection_s(
+    int has_collection_s(
         DStringArg _database,
         DStringArg _name,
         bool&      _exists
@@ -3039,8 +2941,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<bool, int>
-    has_collection_s(
+    D_NODISCARD std::expected<bool, int> has_collection_s(
         DStringArg _database,
         DStringArg _name
     ) const D_NOEXCEPT
@@ -3061,8 +2962,7 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    create_collection(
+    int create_collection(
         DStringArg _database,
         DStringArg _name,
         DStringArg _options,
@@ -3076,8 +2976,7 @@ public:
                                            _flags);
     }
 
-    int
-    drop_collection(
+    int drop_collection(
         DStringArg _database,
         DStringArg _name,
         unsigned   _flags
@@ -3089,8 +2988,7 @@ public:
                                          _flags);
     }
 
-    int
-    rename_collection(
+    int rename_collection(
         DStringArg _database,
         DStringArg _from,
         DStringArg _to_database,
@@ -3106,8 +3004,7 @@ public:
                                            _flags);
     }
 
-    int
-    list_collections(
+    int list_collections(
         DStringArg _database,
         DNameList& _names
     ) const D_NOEXCEPT
@@ -3117,8 +3014,7 @@ public:
                                           _names.out());
     }
 
-    int
-    list_collections(
+    int list_collections(
         DStringArg                _database,
         std::vector<std::string>& _names
     ) const
@@ -3134,8 +3030,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DNameList, int>
-    list_collections(
+    D_NODISCARD std::expected<DNameList, int> list_collections(
         DStringArg _database
     ) const D_NOEXCEPT
     {
@@ -3154,11 +3049,10 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    collection_info(
-        DStringArg  _database,
-        DStringArg  _name,
-        DText&      _info
+    int collection_info(
+        DStringArg _database,
+        DStringArg _name,
+        DText&     _info
     ) const D_NOEXCEPT
     {
         return d_mongodb_collection_info(m_db,
@@ -3167,8 +3061,7 @@ public:
                                          _info.out());
     }
 
-    int
-    collection_info(
+    int collection_info(
         DStringArg   _database,
         DStringArg   _name,
         std::string& _info
@@ -3186,8 +3079,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_OPTIONAL
-    int
-    collection_info(
+    int collection_info(
         DStringArg                  _database,
         DStringArg                  _name,
         std::optional<std::string>& _info
@@ -3214,8 +3106,7 @@ public:
 #endif  // D_INTERNAL_DB_FACE_OPTIONAL
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DText, int>
-    collection_info(
+    D_NODISCARD std::expected<DText, int> collection_info(
         DStringArg _database,
         DStringArg _name
     ) const D_NOEXCEPT
@@ -3236,17 +3127,17 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    D_NODISCARD bool
-    has_view(
+    D_NODISCARD bool has_view(
         DStringArg _database,
         DStringArg _name
     ) const D_NOEXCEPT
     {
-        return d_mongodb_has_view(m_db, _database.c_str(), _name.c_str());
+        return d_mongodb_has_view(m_db,
+                                  _database.c_str(),
+                                  _name.c_str());
     }
 
-    int
-    has_view_s(
+    int has_view_s(
         DStringArg _database,
         DStringArg _name,
         bool&      _exists
@@ -3259,8 +3150,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<bool, int>
-    has_view_s(
+    D_NODISCARD std::expected<bool, int> has_view_s(
         DStringArg _database,
         DStringArg _name
     ) const D_NOEXCEPT
@@ -3281,8 +3171,7 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    create_view(
+    int create_view(
         DStringArg _database,
         DStringArg _name,
         DStringArg _source,
@@ -3300,8 +3189,7 @@ public:
                                      _flags);
     }
 
-    int
-    drop_view(
+    int drop_view(
         DStringArg _database,
         DStringArg _name,
         unsigned   _flags
@@ -3313,17 +3201,17 @@ public:
                                    _flags);
     }
 
-    int
-    list_views(
+    int list_views(
         DStringArg _database,
         DNameList& _names
     ) const D_NOEXCEPT
     {
-        return d_mongodb_list_views(m_db, _database.c_str(), _names.out());
+        return d_mongodb_list_views(m_db,
+                                    _database.c_str(),
+                                    _names.out());
     }
 
-    int
-    list_views(
+    int list_views(
         DStringArg                _database,
         std::vector<std::string>& _names
     ) const
@@ -3339,8 +3227,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DNameList, int>
-    list_views(
+    D_NODISCARD std::expected<DNameList, int> list_views(
         DStringArg _database
     ) const D_NOEXCEPT
     {
@@ -3359,8 +3246,7 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    D_NODISCARD bool
-    has_index(
+    D_NODISCARD bool has_index(
         DStringArg _database,
         DStringArg _collection,
         DStringArg _name
@@ -3372,8 +3258,7 @@ public:
                                    _name.c_str());
     }
 
-    int
-    has_index_s(
+    int has_index_s(
         DStringArg _database,
         DStringArg _collection,
         DStringArg _name,
@@ -3388,8 +3273,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<bool, int>
-    has_index_s(
+    D_NODISCARD std::expected<bool, int> has_index_s(
         DStringArg _database,
         DStringArg _collection,
         DStringArg _name
@@ -3412,8 +3296,7 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    create_index(
+    int create_index(
         DStringArg _database,
         DStringArg _collection,
         DStringArg _name,
@@ -3431,8 +3314,7 @@ public:
                                       _flags);
     }
 
-    int
-    drop_index(
+    int drop_index(
         DStringArg _database,
         DStringArg _collection,
         DStringArg _name,
@@ -3446,8 +3328,7 @@ public:
                                     _flags);
     }
 
-    int
-    list_indexes(
+    int list_indexes(
         DStringArg _database,
         DStringArg _collection,
         DNameList& _names
@@ -3459,8 +3340,7 @@ public:
                                       _names.out());
     }
 
-    int
-    list_indexes(
+    int list_indexes(
         DStringArg                _database,
         DStringArg                _collection,
         std::vector<std::string>& _names
@@ -3478,8 +3358,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DNameList, int>
-    list_indexes(
+    D_NODISCARD std::expected<DNameList, int> list_indexes(
         DStringArg _database,
         DStringArg _collection
     ) const D_NOEXCEPT
@@ -3500,11 +3379,10 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    describe_indexes(
-        DStringArg  _database,
-        DStringArg  _collection,
-        DRows&      _rows
+    int describe_indexes(
+        DStringArg _database,
+        DStringArg _collection,
+        DRows&     _rows
     ) const D_NOEXCEPT
     {
         return d_mongodb_describe_indexes(m_db,
@@ -3514,8 +3392,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DRows, int>
-    describe_indexes(
+    D_NODISCARD std::expected<DRows, int> describe_indexes(
         DStringArg _database,
         DStringArg _collection
     ) const D_NOEXCEPT
@@ -3548,48 +3425,43 @@ public:
      *                   handle's concerns and preference.
      * @return d_mongodb_begin_transaction_with's result.
      */
-    int
-    begin_transaction(
+    int begin_transaction(
         transaction_mode _mode
     ) D_NOEXCEPT
     {
-        return d_mongodb_begin_transaction_with(m_db, _mode);
+        return d_mongodb_begin_transaction_with(m_db,
+                                                _mode);
     }
 
-    int
-    begin_transaction() D_NOEXCEPT
+    int begin_transaction() D_NOEXCEPT
     {
         return d_mongodb_begin_transaction(m_db);
     }
 
-    int
-    begin_transaction_with(
+    int begin_transaction_with(
         DStringArg _options
     ) D_NOEXCEPT
     {
-        return d_mongodb_begin_transaction_with(m_db, _options.c_str());
+        return d_mongodb_begin_transaction_with(m_db,
+                                                _options.c_str());
     }
 
-    int
-    commit() D_NOEXCEPT
+    int commit() D_NOEXCEPT
     {
         return d_mongodb_commit(m_db);
     }
 
-    int
-    rollback() D_NOEXCEPT
+    int rollback() D_NOEXCEPT
     {
         return d_mongodb_rollback(m_db);
     }
 
-    D_NODISCARD bool
-    in_transaction() const D_NOEXCEPT
+    D_NODISCARD bool in_transaction() const D_NOEXCEPT
     {
         return d_mongodb_in_transaction(m_db);
     }
 
-    D_NODISCARD bool
-    in_failed_transaction() const D_NOEXCEPT
+    D_NODISCARD bool in_failed_transaction() const D_NOEXCEPT
     {
         return d_mongodb_in_failed_transaction(m_db);
     }
@@ -3597,29 +3469,29 @@ public:
     // 1.3.1.11
     // Settings
     //   mongodb_settings.h.
-    int
-    set_read_concern(
+    int set_read_concern(
         DStringArg _concern
     ) D_NOEXCEPT
     {
-        return d_mongodb_set_read_concern(m_db, _concern.c_str());
+        return d_mongodb_set_read_concern(m_db,
+                                          _concern.c_str());
     }
 
-    int
-    get_read_concern(
+    int get_read_concern(
         DText& _concern
     ) const D_NOEXCEPT
     {
-        return d_mongodb_get_read_concern(m_db, _concern.out());
+        return d_mongodb_get_read_concern(m_db,
+                                          _concern.out());
     }
 
-    int
-    get_read_concern(
+    int get_read_concern(
         std::string& _concern
     ) const
     {
         DText      text_value;
-        const int  result = d_mongodb_get_read_concern(m_db, text_value.out());
+        const int  result = d_mongodb_get_read_concern(m_db,
+                                                       text_value.out());
 
         _concern = text_value.str();
 
@@ -3627,13 +3499,13 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_OPTIONAL
-    int
-    get_read_concern(
+    int get_read_concern(
         std::optional<std::string>& _concern
     ) const
     {
         DText      text_value;
-        const int  result = d_mongodb_get_read_concern(m_db, text_value.out());
+        const int  result = d_mongodb_get_read_concern(m_db,
+                                                       text_value.out());
 
         // the text; nothing for SQL NULL, and for a failure
         if (text_value.is_null())
@@ -3650,11 +3522,11 @@ public:
 #endif  // D_INTERNAL_DB_FACE_OPTIONAL
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DText, int>
-    get_read_concern() const D_NOEXCEPT
+    D_NODISCARD std::expected<DText, int> get_read_concern() const D_NOEXCEPT
     {
         DText     value{};
-        const int result = d_mongodb_get_read_concern(m_db, value.out());
+        const int result = d_mongodb_get_read_concern(m_db,
+                                                      value.out());
 
         // the value, or the layer's result when it failed
         if (result != 0)
@@ -3666,29 +3538,29 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    set_write_concern(
+    int set_write_concern(
         DStringArg _concern
     ) D_NOEXCEPT
     {
-        return d_mongodb_set_write_concern(m_db, _concern.c_str());
+        return d_mongodb_set_write_concern(m_db,
+                                           _concern.c_str());
     }
 
-    int
-    get_write_concern(
+    int get_write_concern(
         DText& _concern
     ) const D_NOEXCEPT
     {
-        return d_mongodb_get_write_concern(m_db, _concern.out());
+        return d_mongodb_get_write_concern(m_db,
+                                           _concern.out());
     }
 
-    int
-    get_write_concern(
+    int get_write_concern(
         std::string& _concern
     ) const
     {
         DText      text_value;
-        const int  result = d_mongodb_get_write_concern(m_db, text_value.out());
+        const int  result = d_mongodb_get_write_concern(m_db,
+                                                        text_value.out());
 
         _concern = text_value.str();
 
@@ -3696,13 +3568,13 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_OPTIONAL
-    int
-    get_write_concern(
+    int get_write_concern(
         std::optional<std::string>& _concern
     ) const
     {
         DText      text_value;
-        const int  result = d_mongodb_get_write_concern(m_db, text_value.out());
+        const int  result = d_mongodb_get_write_concern(m_db,
+                                                        text_value.out());
 
         // the text; nothing for SQL NULL, and for a failure
         if (text_value.is_null())
@@ -3719,11 +3591,11 @@ public:
 #endif  // D_INTERNAL_DB_FACE_OPTIONAL
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DText, int>
-    get_write_concern() const D_NOEXCEPT
+    D_NODISCARD std::expected<DText, int> get_write_concern() const D_NOEXCEPT
     {
         DText     value{};
-        const int result = d_mongodb_get_write_concern(m_db, value.out());
+        const int result = d_mongodb_get_write_concern(m_db,
+                                                       value.out());
 
         // the value, or the layer's result when it failed
         if (result != 0)
@@ -3735,24 +3607,23 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    set_read_preference(
+    int set_read_preference(
         DStringArg _preference
     ) D_NOEXCEPT
     {
-        return d_mongodb_set_read_preference(m_db, _preference.c_str());
+        return d_mongodb_set_read_preference(m_db,
+                                             _preference.c_str());
     }
 
-    int
-    get_read_preference(
+    int get_read_preference(
         DText& _preference
     ) const D_NOEXCEPT
     {
-        return d_mongodb_get_read_preference(m_db, _preference.out());
+        return d_mongodb_get_read_preference(m_db,
+                                             _preference.out());
     }
 
-    int
-    get_read_preference(
+    int get_read_preference(
         std::string& _preference
     ) const
     {
@@ -3766,8 +3637,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_OPTIONAL
-    int
-    get_read_preference(
+    int get_read_preference(
         std::optional<std::string>& _preference
     ) const
     {
@@ -3790,11 +3660,11 @@ public:
 #endif  // D_INTERNAL_DB_FACE_OPTIONAL
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DText, int>
-    get_read_preference() const D_NOEXCEPT
+    D_NODISCARD std::expected<DText, int> get_read_preference() const D_NOEXCEPT
     {
         DText     value{};
-        const int result = d_mongodb_get_read_preference(m_db, value.out());
+        const int result = d_mongodb_get_read_preference(m_db,
+                                                         value.out());
 
         // the value, or the layer's result when it failed
         if (result != 0)
@@ -3806,30 +3676,29 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    set_document_format(
+    int set_document_format(
         dj_mongodb_document_format _format
     ) D_NOEXCEPT
     {
-        return d_mongodb_set_document_format(m_db, _format);
+        return d_mongodb_set_document_format(m_db,
+                                             _format);
     }
 
-    D_NODISCARD dj_mongodb_document_format
-    get_document_format() const D_NOEXCEPT
+    D_NODISCARD
+    dj_mongodb_document_format get_document_format() const D_NOEXCEPT
     {
         return d_mongodb_get_document_format(m_db);
     }
 
-    int
-    set_max_time_ms(
+    int set_max_time_ms(
         re_std::int64_t _milliseconds
     ) D_NOEXCEPT
     {
-        return d_mongodb_set_max_time_ms(m_db, _milliseconds);
+        return d_mongodb_set_max_time_ms(m_db,
+                                         _milliseconds);
     }
 
-    D_NODISCARD re_std::int64_t
-    get_max_time_ms() const D_NOEXCEPT
+    D_NODISCARD re_std::int64_t get_max_time_ms() const D_NOEXCEPT
     {
         return d_mongodb_get_max_time_ms(m_db);
     }
@@ -3837,15 +3706,14 @@ public:
     // 1.3.1.12
     // GridFS
     //   mongodb_gridfs.h.
-    int
-    gridfs_upload(
-        DStringArg   _database,
-        DStringArg   _bucket,
-        DStringArg   _filename,
-        const void*  _data,
-        std::size_t  _size,
-        DStringArg   _metadata,
-        DText&       _id
+    int gridfs_upload(
+        DStringArg  _database,
+        DStringArg  _bucket,
+        DStringArg  _filename,
+        const void* _data,
+        std::size_t _size,
+        DStringArg  _metadata,
+        DText&      _id
     ) D_NOEXCEPT
     {
         return d_mongodb_gridfs_upload(m_db,
@@ -3858,8 +3726,7 @@ public:
                                        _id.out());
     }
 
-    int
-    gridfs_upload(
+    int gridfs_upload(
         DStringArg   _database,
         DStringArg   _bucket,
         DStringArg   _filename,
@@ -3885,8 +3752,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_OPTIONAL
-    int
-    gridfs_upload(
+    int gridfs_upload(
         DStringArg                  _database,
         DStringArg                  _bucket,
         DStringArg                  _filename,
@@ -3921,8 +3787,7 @@ public:
 #endif  // D_INTERNAL_DB_FACE_OPTIONAL
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DText, int>
-    gridfs_upload(
+    D_NODISCARD std::expected<DText, int> gridfs_upload(
         DStringArg  _database,
         DStringArg  _bucket,
         DStringArg  _filename,
@@ -3951,14 +3816,13 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    gridfs_upload_file(
-        DStringArg  _database,
-        DStringArg  _bucket,
-        DStringArg  _filename,
-        DStringArg  _path,
-        DStringArg  _metadata,
-        DText&      _id
+    int gridfs_upload_file(
+        DStringArg _database,
+        DStringArg _bucket,
+        DStringArg _filename,
+        DStringArg _path,
+        DStringArg _metadata,
+        DText&     _id
     ) D_NOEXCEPT
     {
         return d_mongodb_gridfs_upload_file(m_db,
@@ -3970,8 +3834,7 @@ public:
                                             _id.out());
     }
 
-    int
-    gridfs_upload_file(
+    int gridfs_upload_file(
         DStringArg   _database,
         DStringArg   _bucket,
         DStringArg   _filename,
@@ -3995,8 +3858,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_OPTIONAL
-    int
-    gridfs_upload_file(
+    int gridfs_upload_file(
         DStringArg                  _database,
         DStringArg                  _bucket,
         DStringArg                  _filename,
@@ -4029,8 +3891,7 @@ public:
 #endif  // D_INTERNAL_DB_FACE_OPTIONAL
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DText, int>
-    gridfs_upload_file(
+    D_NODISCARD std::expected<DText, int> gridfs_upload_file(
         DStringArg _database,
         DStringArg _bucket,
         DStringArg _filename,
@@ -4057,8 +3918,7 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    gridfs_download(
+    int gridfs_download(
         DStringArg   _database,
         DStringArg   _bucket,
         DStringArg   _id,
@@ -4074,8 +3934,7 @@ public:
                                          &_size);
     }
 
-    int
-    gridfs_download_file(
+    int gridfs_download_file(
         DStringArg _database,
         DStringArg _bucket,
         DStringArg _id,
@@ -4089,8 +3948,7 @@ public:
                                               _path.c_str());
     }
 
-    int
-    gridfs_delete(
+    int gridfs_delete(
         DStringArg _database,
         DStringArg _bucket,
         DStringArg _id
@@ -4102,12 +3960,11 @@ public:
                                        _id.c_str());
     }
 
-    int
-    gridfs_find_id(
-        DStringArg  _database,
-        DStringArg  _bucket,
-        DStringArg  _filename,
-        DText&      _id
+    int gridfs_find_id(
+        DStringArg _database,
+        DStringArg _bucket,
+        DStringArg _filename,
+        DText&     _id
     ) D_NOEXCEPT
     {
         return d_mongodb_gridfs_find_id(m_db,
@@ -4117,8 +3974,7 @@ public:
                                         _id.out());
     }
 
-    int
-    gridfs_find_id(
+    int gridfs_find_id(
         DStringArg   _database,
         DStringArg   _bucket,
         DStringArg   _filename,
@@ -4138,8 +3994,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_OPTIONAL
-    int
-    gridfs_find_id(
+    int gridfs_find_id(
         DStringArg                  _database,
         DStringArg                  _bucket,
         DStringArg                  _filename,
@@ -4168,8 +4023,7 @@ public:
 #endif  // D_INTERNAL_DB_FACE_OPTIONAL
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DText, int>
-    gridfs_find_id(
+    D_NODISCARD std::expected<DText, int> gridfs_find_id(
         DStringArg _database,
         DStringArg _bucket,
         DStringArg _filename
@@ -4192,13 +4046,12 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    gridfs_find(
-        DStringArg  _database,
-        DStringArg  _bucket,
-        DStringArg  _filter,
-        DStringArg  _options,
-        DRows&      _rows
+    int gridfs_find(
+        DStringArg _database,
+        DStringArg _bucket,
+        DStringArg _filter,
+        DStringArg _options,
+        DRows&     _rows
     ) D_NOEXCEPT
     {
         return d_mongodb_gridfs_find(m_db,
@@ -4210,8 +4063,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<DRows, int>
-    gridfs_find(
+    D_NODISCARD std::expected<DRows, int> gridfs_find(
         DStringArg _database,
         DStringArg _bucket,
         DStringArg _filter,
@@ -4239,8 +4091,7 @@ public:
     // 1.3.1.13
     // Maintenance
     //   mongodb_maintenance.h.
-    int
-    collection_size(
+    int collection_size(
         DStringArg       _database,
         DStringArg       _collection,
         re_std::int64_t& _bytes
@@ -4253,8 +4104,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<re_std::int64_t, int>
-    collection_size(
+    D_NODISCARD std::expected<re_std::int64_t, int> collection_size(
         DStringArg _database,
         DStringArg _collection
     ) const D_NOEXCEPT
@@ -4275,18 +4125,18 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    database_size(
+    int database_size(
         DStringArg       _database,
         re_std::int64_t& _bytes
     ) const D_NOEXCEPT
     {
-        return d_mongodb_database_size(m_db, _database.c_str(), &_bytes);
+        return d_mongodb_database_size(m_db,
+                                       _database.c_str(),
+                                       &_bytes);
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-    D_NODISCARD std::expected<re_std::int64_t, int>
-    database_size(
+    D_NODISCARD std::expected<re_std::int64_t, int> database_size(
         DStringArg _database
     ) const D_NOEXCEPT
     {
@@ -4305,22 +4155,22 @@ public:
     }
 #endif  // D_INTERNAL_DB_FACE_EXPECTED
 
-    int
-    compact(
+    int compact(
         DStringArg _database,
         DStringArg _collection
     ) D_NOEXCEPT
     {
-        return d_mongodb_compact(m_db, _database.c_str(), _collection.c_str());
+        return d_mongodb_compact(m_db,
+                                 _database.c_str(),
+                                 _collection.c_str());
     }
 
-    int
-    validate(
-        DStringArg  _database,
-        DStringArg  _collection,
-        unsigned    _flags,
-        bool&       _valid,
-        DText&      _report
+    int validate(
+        DStringArg _database,
+        DStringArg _collection,
+        unsigned   _flags,
+        bool&      _valid,
+        DText&     _report
     ) const D_NOEXCEPT
     {
         return d_mongodb_validate(m_db,
@@ -4331,8 +4181,7 @@ public:
                                   _report.out());
     }
 
-    int
-    validate(
+    int validate(
         DStringArg   _database,
         DStringArg   _collection,
         unsigned     _flags,
@@ -4354,8 +4203,7 @@ public:
     }
 
 #if D_INTERNAL_DB_FACE_OPTIONAL
-    int
-    validate(
+    int validate(
         DStringArg                  _database,
         DStringArg                  _collection,
         unsigned                    _flags,
@@ -4393,9 +4241,8 @@ private:
 
     // m_take - a connection's result; the handle made replaces the face's
     // when it succeeded
-    int
-    m_take(
-        int               _result,
+    int m_take(
+        int                _result,
         struct dj_mongodb* _made
     ) D_NOEXCEPT
     {
@@ -4465,10 +4312,9 @@ D_STATIC_ASSERT(sizeof(DMongodbChangeStream) ==
 D_STATIC_ASSERT(sizeof(DMongodb) == sizeof(struct dj_mongodb*),
                 "face::DMongodb is its handle, and no more");
 #if D_MOVE_ENABLED
-D_STATIC_ASSERT(
-    ( (std::is_nothrow_move_constructible<DMongodbCursor>::value) &&
-      (std::is_nothrow_move_assignable<DMongodbCursor>::value) ),
-    "face::DMongodbCursor moves without throwing");
+D_STATIC_ASSERT(( (std::is_nothrow_move_constructible<DMongodbCursor>::value) &&
+                  (std::is_nothrow_move_assignable<DMongodbCursor>::value) ),
+                "face::DMongodbCursor moves without throwing");
 D_STATIC_ASSERT(
     ( (std::is_nothrow_move_constructible<DMongodbChangeStream>::value) &&
       (std::is_nothrow_move_assignable<DMongodbChangeStream>::value) ),

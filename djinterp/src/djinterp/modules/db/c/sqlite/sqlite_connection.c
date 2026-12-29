@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/db/c/sqlite/sqlite_connection.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // D_INTERNAL_SQLITE_SOURCE
 //   macro: this file is one of the SQLite layer's own sources, for which
@@ -54,7 +54,8 @@
  * connection the caller would have used is the one that reports in that mode.
  */
 static
-int d_internal_sqlite_open(
+int
+d_internal_sqlite_open(
     const char* _path,
     int         _flags,
     const char* _vfs,
@@ -62,7 +63,10 @@ int d_internal_sqlite_open(
 )
 {
     sqlite3* handle = NULL;
-    int      result = sqlite3_open_v2(_path, &handle, _flags, _vfs);
+    int      result = sqlite3_open_v2(_path,
+                                      &handle,
+                                      _flags,
+                                      _vfs);
 
     // set the new connection up the way the layer promises
     if (result == SQLITE_OK)
@@ -102,7 +106,8 @@ int d_internal_sqlite_open(
 d_sqlite_open
   READWRITE | CREATE is sqlite3_open's own behaviour, made explicit.
 */
-int d_sqlite_open(
+int
+d_sqlite_open(
     const char* _path,
     sqlite3**   _db
 )
@@ -124,7 +129,8 @@ int d_sqlite_open(
 d_sqlite_open_readonly
   READONLY without CREATE: a missing file is SQLITE_CANTOPEN, not a new one.
 */
-int d_sqlite_open_readonly(
+int
+d_sqlite_open_readonly(
     const char* _path,
     sqlite3**   _db
 )
@@ -136,7 +142,10 @@ int d_sqlite_open_readonly(
         return SQLITE_MISUSE;
     }
 
-    return d_internal_sqlite_open(_path, SQLITE_OPEN_READONLY, NULL, _db);
+    return d_internal_sqlite_open(_path,
+                                  SQLITE_OPEN_READONLY,
+                                  NULL,
+                                  _db);
 }
 
 /*
@@ -144,7 +153,8 @@ d_sqlite_open_memory
   ":memory:" opens a database private to this connection on every version;
 SQLITE_OPEN_MEMORY, the flag form, arrived only in 3.7.13.
 */
-int d_sqlite_open_memory(
+int
+d_sqlite_open_memory(
     sqlite3** _db
 )
 {
@@ -167,7 +177,8 @@ outside its list undefined: one way of opening, no unknown bit, and not both
 of a pair. A flag newer than the library loaded is refused rather than
 passed, which an older library would take silently and ignore.
 */
-int d_sqlite_open_with(
+int
+d_sqlite_open_with(
     const char* _path,
     unsigned    _flags,
     const char* _vfs,
@@ -218,7 +229,10 @@ int d_sqlite_open_with(
         return D_DB_UNSUPPORTED;
     }
 
-    return d_internal_sqlite_open(_path, (int)_flags, _vfs, _db);
+    return d_internal_sqlite_open(_path,
+                                  (int)_flags,
+                                  _vfs,
+                                  _db);
 }
 
 /*
@@ -227,7 +241,8 @@ d_sqlite_apply_defaults
 branches compile in every configuration. Foreign keys go last: their PRAGMA
 is the only step that can fail, and its failure is then the one reported.
 */
-int d_sqlite_apply_defaults(
+int
+d_sqlite_apply_defaults(
     sqlite3* _db
 )
 {
@@ -240,19 +255,25 @@ int d_sqlite_apply_defaults(
     // result codes first, so every later failure reports in the chosen mode
     if (D_INTERNAL_SQLITE_OPEN_EXTENDED_CODES)
     {
-        sqlite3_extended_result_codes(_db, 1);
+        sqlite3_extended_result_codes(_db,
+                                      1);
     }
 
     // wait for other connections' locks rather than failing at once
     if (D_INTERNAL_SQLITE_OPEN_BUSY_TIMEOUT_MS > 0)
     {
-        sqlite3_busy_timeout(_db, (int)D_INTERNAL_SQLITE_OPEN_BUSY_TIMEOUT_MS);
+        sqlite3_busy_timeout(_db,
+                             (int)D_INTERNAL_SQLITE_OPEN_BUSY_TIMEOUT_MS);
     }
 
     // enforce the REFERENCES clauses the schema declares
     if (D_INTERNAL_SQLITE_OPEN_FOREIGN_KEYS)
     {
-        return sqlite3_exec(_db, "PRAGMA foreign_keys = ON", NULL, NULL, NULL);
+        return sqlite3_exec(_db,
+                            "PRAGMA foreign_keys = ON",
+                            NULL,
+                            NULL,
+                            NULL);
     }
 
     return SQLITE_OK;
@@ -264,7 +285,8 @@ d_sqlite_close
 finalized instead of failing with SQLITE_BUSY, which is what a convenience
 close should do.
 */
-int d_sqlite_close(
+int
+d_sqlite_close(
     sqlite3* _db
 )
 {
@@ -279,7 +301,8 @@ d_sqlite_database_path
 and, on some versions, for one held in memory. sqlite3_db_readonly tells them
 apart: it is -1 only for a name that is not attached.
 */
-const char* d_sqlite_database_path(
+const char*
+d_sqlite_database_path(
     sqlite3*    _db,
     const char* _schema
 )
@@ -291,7 +314,8 @@ const char* d_sqlite_database_path(
     }
 
     const char* const schema = d_internal_sqlite_schema(_schema);
-    const char* const path   = sqlite3_db_filename(_db, schema);
+    const char* const path   = sqlite3_db_filename(_db,
+                                                   schema);
 
     // a file, or "" for a database in memory on newer versions
     if (path)
@@ -299,14 +323,16 @@ const char* d_sqlite_database_path(
         return path;
     }
 
-    return (sqlite3_db_readonly(_db, schema) >= 0) ? "" : NULL;
+    return (sqlite3_db_readonly(_db,
+                                schema) >= 0) ? "" : NULL;
 }
 
 /*
 d_sqlite_is_readonly
   sqlite3_db_readonly (3.7.11) is 1, 0, or -1 for no such database.
 */
-bool d_sqlite_is_readonly(
+bool
+d_sqlite_is_readonly(
     sqlite3*    _db,
     const char* _schema
 )
@@ -317,7 +343,8 @@ bool d_sqlite_is_readonly(
         return false;
     }
 
-    return (sqlite3_db_readonly(_db, d_internal_sqlite_schema(_schema)) == 1);
+    return (sqlite3_db_readonly(_db,
+                                d_internal_sqlite_schema(_schema)) == 1);
 }
 
 // 1.3    Rows changed
@@ -326,7 +353,8 @@ bool d_sqlite_is_readonly(
 d_sqlite_last_insert_id
   SQLite's rowid is 64-bit on every version.
 */
-int64_t d_sqlite_last_insert_id(
+int64_t
+d_sqlite_last_insert_id(
     sqlite3* _db
 )
 {
@@ -345,7 +373,8 @@ d_sqlite_changes
 (3.37.0) does not, and D_INTERNAL_SQLITE_CHANGES is the newer where the header
 has it.
 */
-int64_t d_sqlite_changes(
+int64_t
+d_sqlite_changes(
     sqlite3* _db
 )
 {
@@ -362,7 +391,8 @@ int64_t d_sqlite_changes(
 d_sqlite_total_changes
   As d_sqlite_changes, over the connection's lifetime.
 */
-int64_t d_sqlite_total_changes(
+int64_t
+d_sqlite_total_changes(
     sqlite3* _db
 )
 {
@@ -389,7 +419,8 @@ the call, and put back as it was; SQL's load_extension() has the other switch,
 which only d_sqlite_enable_load_extension touches. SQLite's message is in its
 own memory, and is copied into the C runtime's, for d_db_free.
 */
-int d_sqlite_load_extension(
+int
+d_sqlite_load_extension(
     sqlite3*    _db,
     const char* _path,
     const char* _entry_point,
@@ -446,7 +477,10 @@ int d_sqlite_load_extension(
     }
 #endif  // SQLITE_DBCONFIG_ENABLE_LOAD_EXTENSION
 
-    result = sqlite3_load_extension(_db, _path, _entry_point, &error);
+    result = sqlite3_load_extension(_db,
+                                    _path,
+                                    _entry_point,
+                                    &error);
 
 #if defined(SQLITE_DBCONFIG_ENABLE_LOAD_EXTENSION)
     // the switch as it was
@@ -470,7 +504,9 @@ int d_sqlite_load_extension(
 
         if (*_message)
         {
-            memcpy(*_message, error, length + 1u);
+            memcpy(*_message,
+                   error,
+                   length + 1u);
         }
     }
 
@@ -490,7 +526,8 @@ int d_sqlite_load_extension(
 d_sqlite_enable_load_extension
   SQLite's own switch, for SQL and the C API together.
 */
-int d_sqlite_enable_load_extension(
+int
+d_sqlite_enable_load_extension(
     sqlite3* _db,
     bool     _enabled
 )
@@ -508,7 +545,8 @@ int d_sqlite_enable_load_extension(
     }
 
 #if (D_INTERNAL_SQLITE_LOAD_EXTENSION == 1)
-    return sqlite3_enable_load_extension(_db, (_enabled) ? 1 : 0);
+    return sqlite3_enable_load_extension(_db,
+                                         (_enabled) ? 1 : 0);
 #else
     (void)_enabled;
 
@@ -531,7 +569,8 @@ d_sqlite_open
   Without SQLite there is no connection to open: D_DB_UNSUPPORTED, and the
 handle NULL, as a failed open leaves it.
 */
-int d_sqlite_open(
+int
+d_sqlite_open(
     const char*      _path,
     struct sqlite3** _db
 )
@@ -552,7 +591,8 @@ d_sqlite_open_readonly
   Without SQLite there is no connection to open: D_DB_UNSUPPORTED, and the
 handle NULL, as a failed open leaves it.
 */
-int d_sqlite_open_readonly(
+int
+d_sqlite_open_readonly(
     const char*      _path,
     struct sqlite3** _db
 )
@@ -573,7 +613,8 @@ d_sqlite_open_memory
   Without SQLite there is no connection to open: D_DB_UNSUPPORTED, and the
 handle NULL, as a failed open leaves it.
 */
-int d_sqlite_open_memory(
+int
+d_sqlite_open_memory(
     struct sqlite3** _db
 )
 {
@@ -592,7 +633,8 @@ d_sqlite_open_with
   Without SQLite there is no connection to open: D_DB_UNSUPPORTED, and the
 handle NULL, as a failed open leaves it.
 */
-int d_sqlite_open_with(
+int
+d_sqlite_open_with(
     const char*      _path,
     unsigned         _flags,
     const char*      _vfs,
@@ -616,7 +658,8 @@ int d_sqlite_open_with(
 d_sqlite_apply_defaults
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_apply_defaults(
+int
+d_sqlite_apply_defaults(
     struct sqlite3* _db
 )
 {
@@ -630,7 +673,8 @@ d_sqlite_close
   Without SQLite no connection exists: NULL closes as it always does, and
 anything else is no connection.
 */
-int d_sqlite_close(
+int
+d_sqlite_close(
     struct sqlite3* _db
 )
 {
@@ -641,7 +685,8 @@ int d_sqlite_close(
 d_sqlite_database_path
   Without SQLite, NULL.
 */
-const char* d_sqlite_database_path(
+const char*
+d_sqlite_database_path(
     struct sqlite3* _db,
     const char*     _schema
 )
@@ -656,7 +701,8 @@ const char* d_sqlite_database_path(
 d_sqlite_is_readonly
   Without SQLite, false.
 */
-bool d_sqlite_is_readonly(
+bool
+d_sqlite_is_readonly(
     struct sqlite3* _db,
     const char*     _schema
 )
@@ -671,7 +717,8 @@ bool d_sqlite_is_readonly(
 d_sqlite_last_insert_id
   Without SQLite there are no rows: 0.
 */
-int64_t d_sqlite_last_insert_id(
+int64_t
+d_sqlite_last_insert_id(
     struct sqlite3* _db
 )
 {
@@ -684,7 +731,8 @@ int64_t d_sqlite_last_insert_id(
 d_sqlite_changes
   Without SQLite there are no rows: 0.
 */
-int64_t d_sqlite_changes(
+int64_t
+d_sqlite_changes(
     struct sqlite3* _db
 )
 {
@@ -697,7 +745,8 @@ int64_t d_sqlite_changes(
 d_sqlite_total_changes
   Without SQLite there are no rows: 0.
 */
-int64_t d_sqlite_total_changes(
+int64_t
+d_sqlite_total_changes(
     struct sqlite3* _db
 )
 {
@@ -710,7 +759,8 @@ int64_t d_sqlite_total_changes(
 d_sqlite_load_extension
   Without SQLite, D_DB_UNSUPPORTED; nothing said.
 */
-int d_sqlite_load_extension(
+int
+d_sqlite_load_extension(
     struct sqlite3* _db,
     const char*     _path,
     const char*     _entry_point,
@@ -733,7 +783,8 @@ int d_sqlite_load_extension(
 d_sqlite_enable_load_extension
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_enable_load_extension(
+int
+d_sqlite_enable_load_extension(
     struct sqlite3* _db,
     bool            _enabled
 )

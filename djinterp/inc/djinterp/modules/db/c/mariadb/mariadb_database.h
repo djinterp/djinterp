@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/modules/db/c/mariadb/mariadb_database.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -73,12 +73,14 @@ D_EXTERN_C_BEGIN
 // server's own lower_case_table_names setting matches names. The plain form
 // answers false for a failure or a bad argument; the _s form returns 0 and
 // writes the answer, or the failure, the answer then false.
-bool d_mariadb_has_database(
+bool
+d_mariadb_has_database(
     struct dj_mariadb* _db,
     const char*        _name
 ) D_NOTHROW;
 
-int d_mariadb_has_database_s(
+int
+d_mariadb_has_database_s(
     struct dj_mariadb* _db,
     const char*        _name,
     bool*              _exists
@@ -96,7 +98,8 @@ int d_mariadb_has_database_s(
  *         no privilege), or D_DB_INVALID_ARGUMENT for a `NULL` argument, an
  *         empty name or another flag.
  */
-int d_mariadb_create_database(
+int
+d_mariadb_create_database(
     struct dj_mariadb* _db,
     const char*        _name,
     unsigned           _flags
@@ -112,7 +115,8 @@ int d_mariadb_create_database(
  *         database), or D_DB_INVALID_ARGUMENT for a `NULL` argument, an empty
  *         name or another flag.
  */
-int d_mariadb_drop_database(
+int
+d_mariadb_drop_database(
     struct dj_mariadb* _db,
     const char*        _name,
     unsigned           _flags
@@ -132,7 +136,8 @@ int d_mariadb_drop_database(
  *         `NULL` argument.
  * @post On success the caller releases `_names` with d_db_name_list_free.
  */
-int d_mariadb_list_databases(
+int
+d_mariadb_list_databases(
     struct dj_mariadb*      _db,
     struct dj_db_name_list* _names
 ) D_NOTHROW;
@@ -150,12 +155,14 @@ int d_mariadb_list_databases(
 // argument or an empty name. _current_database names it, in a string the
 // caller releases with d_db_free: 0, D_DB_NOT_FOUND when none is current, or a
 // failure as for the queries.
-int d_mariadb_use_database(
+int
+d_mariadb_use_database(
     struct dj_mariadb* _db,
     const char*        _name
 ) D_NOTHROW;
 
-int d_mariadb_current_database(
+int
+d_mariadb_current_database(
     struct dj_mariadb* _db,
     char**             _name
 ) D_NOTHROW;

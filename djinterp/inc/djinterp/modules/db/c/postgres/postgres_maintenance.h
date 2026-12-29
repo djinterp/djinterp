@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/modules/db/c/postgres/postgres_maintenance.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -91,7 +91,8 @@ D_EXTERN_C_BEGIN
  *         transaction); or D_DB_INVALID_ARGUMENT for a `NULL` connection, an
  *         empty name, a schema without a table, or another flag.
  */
-int d_postgres_vacuum(
+int
+d_postgres_vacuum(
     struct pg_conn* _db,
     const char*     _schema,
     const char*     _table,
@@ -101,7 +102,8 @@ int d_postgres_vacuum(
 // analyze - updates the planner's statistics for a table, or, with _table
 // NULL (and _schema then NULL too), for every table of the database. 0, the
 // SQLSTATE of a failure (42P01, no such table), or D_DB_INVALID_ARGUMENT.
-int d_postgres_analyze(
+int
+d_postgres_analyze(
     struct pg_conn* _db,
     const char*     _schema,
     const char*     _table
@@ -115,7 +117,8 @@ int d_postgres_analyze(
 // table), D_DB_UNSUPPORTED for D_POSTGRES_CONCURRENTLY before PostgreSQL 12,
 // or D_DB_INVALID_ARGUMENT for a NULL argument, an empty name or another
 // flag.
-int d_postgres_reindex(
+int
+d_postgres_reindex(
     struct pg_conn* _db,
     const char*     _schema,
     const char*     _table,
@@ -126,7 +129,8 @@ int d_postgres_reindex(
 // does, which needs a superuser, or from PostgreSQL 15 the pg_checkpoint
 // role. 0, the SQLSTATE of a failure (42501, no privilege), or
 // D_DB_INVALID_ARGUMENT for NULL.
-int d_postgres_checkpoint(
+int
+d_postgres_checkpoint(
     struct pg_conn* _db
 ) D_NOTHROW;
 
@@ -138,14 +142,16 @@ int d_postgres_checkpoint(
 // pg_database_size() does, NULL meaning the current one. 0, D_DB_NOT_FOUND
 // for a table or database that does not exist, the SQLSTATE of a failure
 // (42501, no privilege to see another database's), or D_DB_INVALID_ARGUMENT.
-int d_postgres_table_size(
+int
+d_postgres_table_size(
     struct pg_conn* _db,
     const char*     _schema,
     const char*     _table,
     int64_t*        _bytes
 ) D_NOTHROW;
 
-int d_postgres_database_size(
+int
+d_postgres_database_size(
     struct pg_conn* _db,
     const char*     _name,
     int64_t*        _bytes

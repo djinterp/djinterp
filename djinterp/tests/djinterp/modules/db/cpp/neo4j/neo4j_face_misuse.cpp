@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/modules/db/cpp/neo4j/neo4j_face_misuse.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <string>  // std::string
@@ -67,9 +67,12 @@ d_tests_neo4j_face_misused(
     const float                 reals[] = { 0.5f };
     const face::DNeo4jParameter used[]  =
     {
-        face::DNeo4jParameter("name", _name),
-        face::DNeo4jParameter("number", number),
-        face::DNeo4jParameter("reals", face::DNeo4jValueArg::vector_of(reals))
+        face::DNeo4jParameter("name",
+                              _name),
+        face::DNeo4jParameter("number",
+                              number),
+        face::DNeo4jParameter("reals",
+                              face::DNeo4jValueArg::vector_of(reals))
     };
 
     // read by some of the branches alone
@@ -78,14 +81,17 @@ d_tests_neo4j_face_misused(
 #if (D_TESTS_NEO4J_FACE_MISUSE == 1)
     face::DNeo4j copied(_db);
 
-    return copied.exec_params("RETURN $name", used);
+    return copied.exec_params("RETURN $name",
+                              used);
 #elif (D_TESTS_NEO4J_FACE_MISUSE == 2)
     const face::DNeo4jParameter wrong[] =
     {
-        face::DNeo4jParameter("number", &number)
+        face::DNeo4jParameter("number",
+                              &number)
     };
 
-    return _db.exec_params("RETURN $number", wrong);
+    return _db.exec_params("RETURN $number",
+                           wrong);
 #elif (D_TESTS_NEO4J_FACE_MISUSE == 3)
     return static_cast<int>(face::DNeo4jValueArg('a').type);
 #elif (D_TESTS_NEO4J_FACE_MISUSE == 4)
@@ -95,22 +101,29 @@ d_tests_neo4j_face_misused(
 
     return static_cast<int>(face::DNeo4jValueArg::vector_of(flags).type);
 #elif (D_TESTS_NEO4J_FACE_MISUSE == 6)
-    return _db.execf("CREATE (:%I)", _name);
+    return _db.execf("CREATE (:%I)",
+                     _name);
 #elif (D_TESTS_NEO4J_FACE_MISUSE == 7)
-    return _db.execf(_name, 1);
+    return _db.execf(_name,
+                     1);
 #elif (D_TESTS_NEO4J_FACE_MISUSE == 8)
     face::DTransaction<face::DNeo4j>{_db};
 
     return 0;
 #elif (D_TESTS_NEO4J_FACE_MISUSE == 9)
-    return _db.execf("CREATE ({n: %d})", "one");
+    return _db.execf("CREATE ({n: %d})",
+                     "one");
 #elif (D_TESTS_NEO4J_FACE_MISUSE == 10)
-    return _db.execf("CREATE (:%T)", "a", "b");
+    return _db.execf("CREATE (:%T)",
+                     "a",
+                     "b");
 #elif (D_TESTS_NEO4J_FACE_MISUSE == 11)
-    face::DSavepoint<face::DNeo4j> step(_db, "step");
+    face::DSavepoint<face::DNeo4j> step(_db,
+                                        "step");
 
     return step.result();
 #else
-    return _db.exec_params("RETURN $name, $number, $reals", used);
+    return _db.exec_params("RETURN $name, $number, $reals",
+                           used);
 #endif
 }

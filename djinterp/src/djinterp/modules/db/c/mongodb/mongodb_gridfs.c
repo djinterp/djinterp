@@ -19,7 +19,7 @@
 * path:      /src/djinterp/modules/db/c/mongodb/mongodb_gridfs.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // D_INTERNAL_MONGODB_SOURCE
 //   macro: this file is one of the MongoDB layer's own sources, for which
@@ -83,7 +83,8 @@ static const size_t PIECE = (size_t)1 << 20;
  * @return the result.
  */
 static
-int d_internal_mongodb_gridfs_fail(
+int
+d_internal_mongodb_gridfs_fail(
     struct dj_mongodb*  _db,
     const bson_error_t* _error
 )
@@ -99,7 +100,9 @@ int d_internal_mongodb_gridfs_fail(
                                          _error->message);
     }
 
-    return d_internal_mongodb_fail_outside(_db, _error, NULL);
+    return d_internal_mongodb_fail_outside(_db,
+                                           _error,
+                                           NULL);
 }
 
 /**
@@ -111,7 +114,8 @@ int d_internal_mongodb_gridfs_fail(
  * @return the result.
  */
 static
-int d_internal_mongodb_file_fail(
+int
+d_internal_mongodb_file_fail(
     struct dj_mongodb* _db,
     const char*        _path
 )
@@ -119,7 +123,9 @@ int d_internal_mongodb_file_fail(
     bson_error_t error;
     const int    number = errno;
 
-    memset(&error, 0, sizeof(error));
+    memset(&error,
+           0,
+           sizeof(error));
     error.domain = MONGOC_ERROR_GRIDFS;
     error.code   = MONGOC_ERROR_GRIDFS_BUCKET_STREAM;
     bson_snprintf(error.message,
@@ -128,7 +134,9 @@ int d_internal_mongodb_file_fail(
                   _path,
                   number);
 
-    return d_internal_mongodb_fail_outside(_db, &error, NULL);
+    return d_internal_mongodb_fail_outside(_db,
+                                           &error,
+                                           NULL);
 }
 
 /**
@@ -141,14 +149,16 @@ int d_internal_mongodb_file_fail(
  * @return 0, or the failure.
  */
 static
-int d_internal_mongodb_bucket(
+int
+d_internal_mongodb_bucket(
     struct dj_mongodb*       _db,
     const char*              _database,
     const char*              _bucket,
     mongoc_gridfs_bucket_t** _out
 )
 {
-    const char* const name = d_internal_mongodb_database(_db, _database);
+    const char* const name = d_internal_mongodb_database(_db,
+                                                         _database);
     bson_t            opts;
     bson_error_t      error;
 
@@ -168,16 +178,23 @@ int d_internal_mongodb_bucket(
                                          "a bucket's name cannot be empty");
     }
 
-    mongoc_database_t* const database =
-        mongoc_client_get_database(_db->client, name);
+    mongoc_database_t* const database = mongoc_client_get_database(_db->client,
+                                                                   name);
 
     bson_init(&opts);
-    BSON_APPEND_UTF8(&opts, "bucketName", (_bucket) ? _bucket : "fs");
-    *_out = mongoc_gridfs_bucket_new(database, &opts, NULL, &error);
+    BSON_APPEND_UTF8(&opts,
+                     "bucketName",
+                     (_bucket) ? _bucket : "fs");
+    *_out = mongoc_gridfs_bucket_new(database,
+                                     &opts,
+                                     NULL,
+                                     &error);
     bson_destroy(&opts);
     mongoc_database_destroy(database);
 
-    return (*_out) ? 0 : d_internal_mongodb_fail_outside(_db, &error, NULL);
+    return (*_out) ? 0 : d_internal_mongodb_fail_outside(_db,
+                                                         &error,
+                                                         NULL);
 }
 
 /**
@@ -189,7 +206,8 @@ int d_internal_mongodb_bucket(
  * @return 0, or the JSON's failure.
  */
 static
-int d_internal_mongodb_upload_opts(
+int
+d_internal_mongodb_upload_opts(
     struct dj_mongodb* _db,
     const char*        _metadata,
     bson_t*            _opts
@@ -212,7 +230,9 @@ int d_internal_mongodb_upload_opts(
 
     if (result == 0)
     {
-        BSON_APPEND_DOCUMENT(_opts, "metadata", &metadata);
+        BSON_APPEND_DOCUMENT(_opts,
+                             "metadata",
+                             &metadata);
     }
 
     bson_destroy(&metadata);
@@ -229,7 +249,8 @@ int d_internal_mongodb_upload_opts(
  * @return 0, or D_MONGODB_LAYER_NO_MEMORY, the file uploaded all the same.
  */
 static
-int d_internal_mongodb_hand_id(
+int
+d_internal_mongodb_hand_id(
     struct dj_mongodb*  _db,
     const bson_value_t* _id,
     char**              _out
@@ -241,7 +262,8 @@ int d_internal_mongodb_hand_id(
         return 0;
     }
 
-    char* const text = d_internal_mongodb_value_json(_id, _db->format);
+    char* const text = d_internal_mongodb_value_json(_id,
+                                                     _db->format);
 
     // room for it
     if (!text)
@@ -266,7 +288,8 @@ int d_internal_mongodb_hand_id(
  * @return `true`, or `false` when the stream failed.
  */
 static
-bool d_internal_mongodb_write_all(
+bool
+d_internal_mongodb_write_all(
     mongoc_stream_t* _stream,
     const void*      _data,
     size_t           _size
@@ -320,7 +343,8 @@ bool d_internal_mongodb_write_all(
  * written then.
  */
 static
-int d_internal_mongodb_upload_bytes(
+int
+d_internal_mongodb_upload_bytes(
     struct dj_mongodb*      _db,
     mongoc_gridfs_bucket_t* _bucket,
     const char*             _filename,
@@ -342,7 +366,9 @@ int d_internal_mongodb_upload_bytes(
     // a stream to write
     if (!stream)
     {
-        return d_internal_mongodb_fail_outside(_db, &error, NULL);
+        return d_internal_mongodb_fail_outside(_db,
+                                               &error,
+                                               NULL);
     }
 
     const bool ok     = ( (d_internal_mongodb_write_all(stream,
@@ -363,7 +389,9 @@ int d_internal_mongodb_upload_bytes(
                                         "driver described no failure");
 
     mongoc_stream_destroy(stream);
-    result = (result == 0) ? d_internal_mongodb_hand_id(_db, &id, _id)
+    result = (result == 0) ? d_internal_mongodb_hand_id(_db,
+                                                        &id,
+                                                        _id)
                            : result;
     bson_value_destroy(&id);
 
@@ -383,7 +411,8 @@ int d_internal_mongodb_upload_bytes(
  * @return 0, or the failure, recorded.
  */
 static
-int d_internal_mongodb_upload_from(
+int
+d_internal_mongodb_upload_from(
     struct dj_mongodb*      _db,
     mongoc_gridfs_bucket_t* _bucket,
     const char*             _filename,
@@ -395,12 +424,15 @@ int d_internal_mongodb_upload_from(
     bson_error_t           error;
     bson_value_t           id;
     mongoc_stream_t* const source =
-        mongoc_stream_file_new_for_path(_path, O_RDONLY | BINARY_FLAG, 0);
+        mongoc_stream_file_new_for_path(_path,
+                                        O_RDONLY | BINARY_FLAG,
+                                        0);
 
     // a file to read
     if (!source)
     {
-        return d_internal_mongodb_file_fail(_db, _path);
+        return d_internal_mongodb_file_fail(_db,
+                                            _path);
     }
 
     const bool uploaded = mongoc_gridfs_bucket_upload_from_stream(_bucket,
@@ -410,7 +442,9 @@ int d_internal_mongodb_upload_from(
                                                                   &id,
                                                                   &error);
     const int  result   = (uploaded)
-                              ? d_internal_mongodb_hand_id(_db, &id, _id)
+                              ? d_internal_mongodb_hand_id(_db,
+                                                           &id,
+                                                           _id)
                               : d_internal_mongodb_fail_outside(_db,
                                                                 &error,
                                                                 NULL);
@@ -437,7 +471,8 @@ int d_internal_mongodb_upload_from(
  *         name; D_MONGODB_LAYER_NO_MEMORY.
  */
 static
-int d_internal_mongodb_first_id(
+int
+d_internal_mongodb_first_id(
     struct dj_mongodb* _db,
     mongoc_cursor_t*   _cursor,
     const char*        _filename,
@@ -450,11 +485,18 @@ int d_internal_mongodb_first_id(
     const bson_t* reply = NULL;
 
     // no file, or the cursor's failure
-    if ( (!mongoc_cursor_next(_cursor, &entry)) ||
-         (!bson_iter_init_find(&field, entry, "_id")) )
+    if ( (!mongoc_cursor_next(_cursor,
+                              &entry)) ||
+         (!bson_iter_init_find(&field,
+                               entry,
+                               "_id")) )
     {
-        return (mongoc_cursor_error_document(_cursor, &error, &reply))
-                   ? d_internal_mongodb_fail_outside(_db, &error, reply)
+        return (mongoc_cursor_error_document(_cursor,
+                                             &error,
+                                             &reply))
+                   ? d_internal_mongodb_fail_outside(_db,
+                                                     &error,
+                                                     reply)
                    : d_internal_mongodb_answer(_db,
                                                D_DB_NOT_FOUND,
                                                "no file named \"%s\"",
@@ -483,7 +525,8 @@ d_mongodb_gridfs_upload
 writes the file's document, and is where a failure of the last piece
 shows.
 */
-int d_mongodb_gridfs_upload(
+int
+d_mongodb_gridfs_upload(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _bucket,
@@ -512,10 +555,15 @@ int d_mongodb_gridfs_upload(
                                                  D_DB_INVALID_ARGUMENT,
                                                  "a file needs its name, "
                                                  "and its bytes")
-                     : d_internal_mongodb_upload_opts(_db, _metadata, &opts);
+                     : d_internal_mongodb_upload_opts(_db,
+                                                      _metadata,
+                                                      &opts);
 
     result = (result == 0)
-                 ? d_internal_mongodb_bucket(_db, _database, _bucket, &bucket)
+                 ? d_internal_mongodb_bucket(_db,
+                                             _database,
+                                             _bucket,
+                                             &bucket)
                  : result;
 
     result = (result == 0) ? d_internal_mongodb_upload_bytes(_db,
@@ -538,7 +586,8 @@ d_mongodb_gridfs_upload_file
   The driver's file stream as the source of upload_from_stream, which
 gives the file an ObjectId.
 */
-int d_mongodb_gridfs_upload_file(
+int
+d_mongodb_gridfs_upload_file(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _bucket,
@@ -566,10 +615,15 @@ int d_mongodb_gridfs_upload_file(
                                                  "a file needs its name, "
                                                  "and the path it is read "
                                                  "from")
-                     : d_internal_mongodb_upload_opts(_db, _metadata, &opts);
+                     : d_internal_mongodb_upload_opts(_db,
+                                                      _metadata,
+                                                      &opts);
 
     result = (result == 0)
-                 ? d_internal_mongodb_bucket(_db, _database, _bucket, &bucket)
+                 ? d_internal_mongodb_bucket(_db,
+                                             _database,
+                                             _bucket,
+                                             &bucket)
                  : result;
 
     result = (result == 0) ? d_internal_mongodb_upload_from(_db,
@@ -598,7 +652,8 @@ int d_mongodb_gridfs_upload_file(
  * @return 0; D_DB_NOT_FOUND for no such file; the failure.
  */
 static
-int d_internal_mongodb_file_length(
+int
+d_internal_mongodb_file_length(
     struct dj_mongodb*      _db,
     mongoc_gridfs_bucket_t* _bucket,
     const bson_value_t*     _id,
@@ -612,7 +667,9 @@ int d_internal_mongodb_file_length(
     const bson_t* reply = NULL;
 
     bson_init(&filter);
-    BSON_APPEND_VALUE(&filter, "_id", _id);
+    BSON_APPEND_VALUE(&filter,
+                      "_id",
+                      _id);
 
     mongoc_cursor_t* const cursor = mongoc_gridfs_bucket_find(_bucket,
                                                               &filter,
@@ -622,17 +679,24 @@ int d_internal_mongodb_file_length(
     *_length = 0;
 
     // the document's length, or the cursor's failure, or no file
-    if (mongoc_cursor_next(cursor, &entry))
+    if (mongoc_cursor_next(cursor,
+                           &entry))
     {
-        *_length = ( (bson_iter_init_find(&field, entry, "length")) &&
+        *_length = ( (bson_iter_init_find(&field,
+                                          entry,
+                                          "length")) &&
                      (BSON_ITER_HOLDS_NUMBER(&field)) )
                        ? bson_iter_as_int64(&field)
                        : 0;
     }
     else
     {
-        result = (mongoc_cursor_error_document(cursor, &error, &reply))
-                     ? d_internal_mongodb_fail_outside(_db, &error, reply)
+        result = (mongoc_cursor_error_document(cursor,
+                                               &error,
+                                               &reply))
+                     ? d_internal_mongodb_fail_outside(_db,
+                                                       &error,
+                                                       reply)
                      : d_internal_mongodb_answer(_db,
                                                  D_DB_NOT_FOUND,
                                                  "no file of the id given");
@@ -656,7 +720,8 @@ int d_internal_mongodb_file_length(
  *         stream's failure.
  */
 static
-int d_internal_mongodb_read_all(
+int
+d_internal_mongodb_read_all(
     struct dj_mongodb* _db,
     mongoc_stream_t*   _stream,
     int64_t            _length,
@@ -695,18 +760,26 @@ int d_internal_mongodb_read_all(
         const size_t count = ( (length - done) < PIECE ) ? (length - done)
                                                          : PIECE;
 
-        got   = mongoc_stream_read(_stream, bytes + done, count, count, 0);
+        got   = mongoc_stream_read(_stream,
+                                   bytes + done,
+                                   count,
+                                   count,
+                                   0);
         done += (got > 0) ? (size_t)got : 0u;
     }
 
     // the stream's failure, or a file shorter than its length
     if ( (done < length) ||
-         (mongoc_gridfs_bucket_stream_error(_stream, &error)) )
+         (mongoc_gridfs_bucket_stream_error(_stream,
+                                            &error)) )
     {
         free(bytes);
 
-        return (mongoc_gridfs_bucket_stream_error(_stream, &error))
-                   ? d_internal_mongodb_fail_outside(_db, &error, NULL)
+        return (mongoc_gridfs_bucket_stream_error(_stream,
+                                                  &error))
+                   ? d_internal_mongodb_fail_outside(_db,
+                                                     &error,
+                                                     NULL)
                    : d_internal_mongodb_answer(_db,
                                                D_MONGODB_LAYER_UNDESCRIBED,
                                                "the file ended before its "
@@ -724,7 +797,8 @@ int d_internal_mongodb_read_all(
 d_mongodb_gridfs_download
   The file's length first, then its download stream.
 */
-int d_mongodb_gridfs_download(
+int
+d_mongodb_gridfs_download(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _bucket,
@@ -753,13 +827,22 @@ int d_mongodb_gridfs_download(
                                                  D_DB_INVALID_ARGUMENT,
                                                  "no place was given for the "
                                                  "bytes")
-                     : d_internal_mongodb_read_value(_db, _id, &holder, &id);
+                     : d_internal_mongodb_read_value(_db,
+                                                     _id,
+                                                     &holder,
+                                                     &id);
 
     result = (result == 0)
-                 ? d_internal_mongodb_bucket(_db, _database, _bucket, &bucket)
+                 ? d_internal_mongodb_bucket(_db,
+                                             _database,
+                                             _bucket,
+                                             &bucket)
                  : result;
     result = (result == 0)
-                 ? d_internal_mongodb_file_length(_db, bucket, &id, &length)
+                 ? d_internal_mongodb_file_length(_db,
+                                                  bucket,
+                                                  &id,
+                                                  &length)
                  : result;
 
     mongoc_stream_t* const stream =
@@ -772,7 +855,8 @@ int d_mongodb_gridfs_download(
     if ( (result == 0) &&
          (!stream) )
     {
-        result = d_internal_mongodb_gridfs_fail(_db, &error);
+        result = d_internal_mongodb_gridfs_fail(_db,
+                                                &error);
     }
     else if (stream)
     {
@@ -794,7 +878,8 @@ int d_mongodb_gridfs_download(
 d_mongodb_gridfs_download_file
   The driver's file stream as the destination of download_to_stream.
 */
-int d_mongodb_gridfs_download_file(
+int
+d_mongodb_gridfs_download_file(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _bucket,
@@ -820,10 +905,16 @@ int d_mongodb_gridfs_download_file(
                                                  D_DB_INVALID_ARGUMENT,
                                                  "no path was given for the "
                                                  "file")
-                     : d_internal_mongodb_read_value(_db, _id, &holder, &id);
+                     : d_internal_mongodb_read_value(_db,
+                                                     _id,
+                                                     &holder,
+                                                     &id);
 
     result = (result == 0)
-                 ? d_internal_mongodb_bucket(_db, _database, _bucket, &bucket)
+                 ? d_internal_mongodb_bucket(_db,
+                                             _database,
+                                             _bucket,
+                                             &bucket)
                  : result;
 
     mongoc_stream_t* const destination =
@@ -838,7 +929,8 @@ int d_mongodb_gridfs_download_file(
     if ( (result == 0) &&
          (!destination) )
     {
-        result = d_internal_mongodb_file_fail(_db, _path);
+        result = d_internal_mongodb_file_fail(_db,
+                                              _path);
     }
     else if (destination)
     {
@@ -847,7 +939,8 @@ int d_mongodb_gridfs_download_file(
                                                           destination,
                                                           &error))
                      ? 0
-                     : d_internal_mongodb_gridfs_fail(_db, &error);
+                     : d_internal_mongodb_gridfs_fail(_db,
+                                                      &error);
         (void)mongoc_stream_close(destination);
         mongoc_stream_destroy(destination);
     }
@@ -864,7 +957,8 @@ int d_mongodb_gridfs_download_file(
 d_mongodb_gridfs_delete
   The driver's delete_by_id: the file's document, then its chunks.
 */
-int d_mongodb_gridfs_delete(
+int
+d_mongodb_gridfs_delete(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _bucket,
@@ -882,15 +976,24 @@ int d_mongodb_gridfs_delete(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    int result = d_internal_mongodb_read_value(_db, _id, &holder, &id);
+    int result = d_internal_mongodb_read_value(_db,
+                                               _id,
+                                               &holder,
+                                               &id);
 
     result = (result == 0)
-                 ? d_internal_mongodb_bucket(_db, _database, _bucket, &bucket)
+                 ? d_internal_mongodb_bucket(_db,
+                                             _database,
+                                             _bucket,
+                                             &bucket)
                  : result;
     result = (result == 0)
-                 ? ( (mongoc_gridfs_bucket_delete_by_id(bucket, &id, &error))
+                 ? ( (mongoc_gridfs_bucket_delete_by_id(bucket,
+                                                        &id,
+                                                        &error))
                          ? 0
-                         : d_internal_mongodb_gridfs_fail(_db, &error) )
+                         : d_internal_mongodb_gridfs_fail(_db,
+                                                          &error) )
                  : result;
 
     mongoc_gridfs_bucket_destroy(bucket);
@@ -906,7 +1009,8 @@ d_mongodb_gridfs_find_id
   The newest of the name: uploadDate descending, _id after it, which an
 ObjectId orders by its time too.
 */
-int d_mongodb_gridfs_find_id(
+int
+d_mongodb_gridfs_find_id(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _bucket,
@@ -945,18 +1049,32 @@ int d_mongodb_gridfs_find_id(
 
     bson_init(&filter);
     bson_init(&opts);
-    BSON_APPEND_UTF8(&filter, "filename", _filename);
-    BSON_APPEND_DOCUMENT_BEGIN(&opts, "sort", &sort);
-    BSON_APPEND_INT32(&sort, "uploadDate", -1);
-    BSON_APPEND_INT32(&sort, "_id", -1);
-    bson_append_document_end(&opts, &sort);
-    BSON_APPEND_INT64(&opts, "limit", 1);
+    BSON_APPEND_UTF8(&filter,
+                     "filename",
+                     _filename);
+    BSON_APPEND_DOCUMENT_BEGIN(&opts,
+                               "sort",
+                               &sort);
+    BSON_APPEND_INT32(&sort,
+                      "uploadDate",
+                      -1);
+    BSON_APPEND_INT32(&sort,
+                      "_id",
+                      -1);
+    bson_append_document_end(&opts,
+                             &sort);
+    BSON_APPEND_INT64(&opts,
+                      "limit",
+                      1);
 
     mongoc_cursor_t* const cursor = mongoc_gridfs_bucket_find(bucket,
                                                               &filter,
                                                               &opts);
 
-    result = d_internal_mongodb_first_id(_db, cursor, _filename, _id);
+    result = d_internal_mongodb_first_id(_db,
+                                         cursor,
+                                         _filename,
+                                         _id);
     mongoc_cursor_destroy(cursor);
     bson_destroy(&opts);
     bson_destroy(&filter);
@@ -969,7 +1087,8 @@ int d_mongodb_gridfs_find_id(
 d_mongodb_gridfs_find
   The bucket's find over <bucket>.files, outside any transaction.
 */
-int d_mongodb_gridfs_find(
+int
+d_mongodb_gridfs_find(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _bucket,
@@ -1008,7 +1127,10 @@ int d_mongodb_gridfs_find(
                                               &opts)
                  : result;
     result = (result == 0)
-                 ? d_internal_mongodb_bucket(_db, _database, _bucket, &bucket)
+                 ? d_internal_mongodb_bucket(_db,
+                                             _database,
+                                             _bucket,
+                                             &bucket)
                  : result;
 
     // the files' documents
@@ -1047,7 +1169,8 @@ int d_mongodb_gridfs_find(
 d_mongodb_gridfs_upload
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_gridfs_upload(
+int
+d_mongodb_gridfs_upload(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _bucket,
@@ -1074,7 +1197,8 @@ int d_mongodb_gridfs_upload(
 d_mongodb_gridfs_upload_file
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_gridfs_upload_file(
+int
+d_mongodb_gridfs_upload_file(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _bucket,
@@ -1099,7 +1223,8 @@ int d_mongodb_gridfs_upload_file(
 d_mongodb_gridfs_download
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_gridfs_download(
+int
+d_mongodb_gridfs_download(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _bucket,
@@ -1122,7 +1247,8 @@ int d_mongodb_gridfs_download(
 d_mongodb_gridfs_download_file
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_gridfs_download_file(
+int
+d_mongodb_gridfs_download_file(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _bucket,
@@ -1143,7 +1269,8 @@ int d_mongodb_gridfs_download_file(
 d_mongodb_gridfs_delete
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_gridfs_delete(
+int
+d_mongodb_gridfs_delete(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _bucket,
@@ -1162,7 +1289,8 @@ int d_mongodb_gridfs_delete(
 d_mongodb_gridfs_find_id
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_gridfs_find_id(
+int
+d_mongodb_gridfs_find_id(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _bucket,
@@ -1183,7 +1311,8 @@ int d_mongodb_gridfs_find_id(
 d_mongodb_gridfs_find
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_gridfs_find(
+int
+d_mongodb_gridfs_find(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _bucket,

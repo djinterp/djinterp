@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/modules/db/c/mongodb/mongodb_transaction.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -95,11 +95,13 @@ D_EXTERN_C_BEGIN
 // transactions; the driver's code for one already open, or for options it
 // refuses; D_DB_INVALID_ARGUMENT for a NULL handle or options that are not
 // a document
-int d_mongodb_begin_transaction(
+int
+d_mongodb_begin_transaction(
     struct dj_mongodb* _db
 ) D_NOTHROW;
 
-int d_mongodb_begin_transaction_with(
+int
+d_mongodb_begin_transaction_with(
     struct dj_mongodb* _db,
     const char*        _options
 ) D_NOTHROW;
@@ -114,11 +116,13 @@ int d_mongodb_begin_transaction_with(
 // D_DB_INVALID_ARGUMENT for a NULL handle. Either way the transaction is
 // over after, but for a commit whose result is unknown, which may be
 // committed again
-int d_mongodb_commit(
+int
+d_mongodb_commit(
     struct dj_mongodb* _db
 ) D_NOTHROW;
 
-int d_mongodb_rollback(
+int
+d_mongodb_rollback(
     struct dj_mongodb* _db
 ) D_NOTHROW;
 
@@ -127,11 +131,13 @@ int d_mongodb_rollback(
 // state - whether a transaction is open, and whether one is open that an
 // operation in it failed, which only a rollback ends; false for a NULL
 // handle
-bool d_mongodb_in_transaction(
+bool
+d_mongodb_in_transaction(
     const struct dj_mongodb* _db
 ) D_NOTHROW;
 
-bool d_mongodb_in_failed_transaction(
+bool
+d_mongodb_in_failed_transaction(
     const struct dj_mongodb* _db
 ) D_NOTHROW;
 

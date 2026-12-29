@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/modules/db/c/mariadb/mariadb_stubs_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./mariadb_stubs_tests.h"  // corresponding header
 // std
@@ -52,13 +52,18 @@ d_tests_mariadb_stubs_expect
 open last.
 */
 static
-void d_tests_mariadb_stubs_expect(
+void
+d_tests_mariadb_stubs_expect(
     bool        _ok,
     const char* _what,
     int         _line
 )
 {
-    (void)d_test_suite_check(g_suite, _ok, _what, __FILE__, _line);
+    (void)d_test_suite_check(g_suite,
+                             _ok,
+                             _what,
+                             __FILE__,
+                             _line);
 
     return;
 }
@@ -68,20 +73,24 @@ d_tests_mariadb_stubs_start
   Opens a test, and the block of the header it tests when that changes.
 */
 static
-void d_tests_mariadb_stubs_start(
+void
+d_tests_mariadb_stubs_start(
     const char* _block,
     const char* _test
 )
 {
     // a test of another header opens that header's block
     if ( (!g_block) ||
-         (strcmp(g_block, _block) != 0) )
+         (strcmp(g_block,
+                 _block) != 0) )
     {
-        (void)d_test_suite_block(g_suite, _block);
+        (void)d_test_suite_block(g_suite,
+                                 _block);
         g_block = _block;
     }
 
-    (void)d_test_suite_test(g_suite, _test);
+    (void)d_test_suite_test(g_suite,
+                            _test);
 
     return;
 }
@@ -116,13 +125,16 @@ d_tests_mariadb_stubs_common
     D_DB_UNSUPPORTED saying why
 */
 static
-void d_tests_mariadb_stubs_common(void)
+void
+d_tests_mariadb_stubs_common(void)
 {
     struct dj_mariadb* const db = (struct dj_mariadb*)(void*)&g_marker;
 
-    d_tests_mariadb_stubs_start("mariadb_common", "mariadb_common");
+    d_tests_mariadb_stubs_start("mariadb_common",
+                                "mariadb_common");
 
-    D_TESTS_MARIADB_STUBS_CHECK(strcmp(d_mariadb_client_version(), "") == 0);
+    D_TESTS_MARIADB_STUBS_CHECK(strcmp(d_mariadb_client_version(),
+                                       "") == 0);
     D_TESTS_MARIADB_STUBS_CHECK(d_mariadb_client_version_number() == 0ul);
     D_TESTS_MARIADB_STUBS_CHECK(!d_mariadb_client_is_mariadb());
     D_TESTS_MARIADB_STUBS_CHECK(!d_mariadb_client_nonblocking_tls());
@@ -131,22 +143,29 @@ void d_tests_mariadb_stubs_common(void)
     D_TESTS_MARIADB_STUBS_CHECK(d_mariadb_server_version(db) == NULL);
     D_TESTS_MARIADB_STUBS_CHECK(d_mariadb_server_version_number(db) == 0ul);
     D_TESTS_MARIADB_STUBS_CHECK(
-        !d_mariadb_server_at_least(db, D_MARIADB_FLAVOR_MARIADB, 0u, 0u, 0u));
+        !d_mariadb_server_at_least(db,
+                                   D_MARIADB_FLAVOR_MARIADB,
+                                   0u,
+                                   0u,
+                                   0u));
 
     for (int f = D_MARIADB_FEATURE_CTE;
          f <= D_MARIADB_FEATURE_QUERY_ATTRIBUTES;
          ++f)
     {
         D_TESTS_MARIADB_STUBS_CHECK(
-            !d_mariadb_supports(db, (enum dj_mariadb_feature)f));
+            !d_mariadb_supports(db,
+                                (enum dj_mariadb_feature)f));
     }
 
     D_TESTS_MARIADB_STUBS_CHECK(d_mariadb_native(db) == NULL);
     D_TESTS_MARIADB_STUBS_CHECK(d_mariadb_error_code(db) == 0u);
-    D_TESTS_MARIADB_STUBS_CHECK(strcmp(d_mariadb_error_message(db), "") == 0);
-    D_TESTS_MARIADB_STUBS_CHECK(strcmp(d_mariadb_sqlstate(db), "") == 0);
-    D_TESTS_MARIADB_STUBS_CHECK(
-        strcmp(d_mariadb_result_message(D_DB_NOT_FOUND), "not found") == 0);
+    D_TESTS_MARIADB_STUBS_CHECK(strcmp(d_mariadb_error_message(db),
+                                       "") == 0);
+    D_TESTS_MARIADB_STUBS_CHECK(strcmp(d_mariadb_sqlstate(db),
+                                       "") == 0);
+    D_TESTS_MARIADB_STUBS_CHECK(strcmp(d_mariadb_result_message(D_DB_NOT_FOUND),
+                                       "not found") == 0);
     D_TESTS_MARIADB_STUBS_CHECK(
         strcmp(d_mariadb_result_message(D_DB_INVALID_ARGUMENT),
                "invalid argument") == 0);
@@ -156,8 +175,8 @@ void d_tests_mariadb_stubs_common(void)
     D_TESTS_MARIADB_STUBS_CHECK(
         strcmp(d_mariadb_result_message(D_DB_MISMATCH),
                d_db_status_message(D_DB_MISMATCH)) == 0);
-    D_TESTS_MARIADB_STUBS_CHECK(
-        strcmp(d_mariadb_result_message(1146), "unknown result") == 0);
+    D_TESTS_MARIADB_STUBS_CHECK(strcmp(d_mariadb_result_message(1146),
+                                       "unknown result") == 0);
 
     return;
 }
@@ -172,7 +191,8 @@ d_tests_mariadb_stubs_connection
     no option reads back
 */
 static
-void d_tests_mariadb_stubs_connection(void)
+void
+d_tests_mariadb_stubs_connection(void)
 {
     struct dj_mariadb* const db      = (struct dj_mariadb*)(void*)&g_marker;
     struct dj_mariadb*       made    = db;
@@ -183,39 +203,56 @@ void d_tests_mariadb_stubs_connection(void)
     char*                          status  = (char*)(void*)&g_marker;
     unsigned int                   number  = 0u;
 
-    d_tests_mariadb_stubs_start("mariadb_connection", "mariadb_connection");
+    d_tests_mariadb_stubs_start("mariadb_connection",
+                                "mariadb_connection");
 
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_connect(&options, &made));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_connect(&options,
+                                                        &made));
     D_TESTS_MARIADB_STUBS_CHECK(made == NULL);
     made = db;
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_connect(NULL, &made));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_connect(NULL,
+                                                        &made));
     D_TESTS_MARIADB_STUBS_CHECK(made == NULL);
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_connect(&options, NULL));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_connect(&options,
+                                                        NULL));
     made = db;
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_connect_with(&options, &setting, 1u, &made, &status));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_connect_with(&options,
+                                                             &setting,
+                                                             1u,
+                                                             &made,
+                                                             &status));
     D_TESTS_MARIADB_STUBS_CHECK(made == NULL);
     D_TESTS_MARIADB_STUBS_CHECK(status == NULL);
     status = (char*)(void*)&g_marker;
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_connect_with(NULL, NULL, 1u, NULL, NULL));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_connect_with(NULL,
+                                                             NULL,
+                                                             1u,
+                                                             NULL,
+                                                             NULL));
     made = db;
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_adopt(&g_marker, true, &made));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_adopt(&g_marker,
+                                                      true,
+                                                      &made));
     D_TESTS_MARIADB_STUBS_CHECK(made == NULL);
     D_TESTS_MARIADB_STUBS_CHECK(d_mariadb_close(NULL) == D_DB_OK);
     D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_close(db));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_change_user(db, "user", "password", NULL));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_change_user(db,
+                                                            "user",
+                                                            "password",
+                                                            NULL));
     D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_reset_connection(db));
     D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_reset_connection(NULL));
     D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_ping(db));
     D_TESTS_MARIADB_STUBS_CHECK(d_mariadb_connection_id(db) == 0ul);
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_server_status(db, &status));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_server_status(db,
+                                                              &status));
     D_TESTS_MARIADB_STUBS_CHECK(status == (char*)(void*)&g_marker);
     D_TESTS_MARIADB_STUBS_CHECK(d_mariadb_last_insert_id(db) == 0u);
     D_TESTS_MARIADB_STUBS_CHECK(d_mariadb_changes(db) == 0);
     D_TESTS_MARIADB_STUBS_CHECK(d_mariadb_warning_count(db) == 0u);
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_get_option(db, 0, &number));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_get_option(db,
+                                                           0,
+                                                           &number));
 
     return;
 }
@@ -225,7 +262,8 @@ d_tests_mariadb_stubs_pending
   Whether a pending call was left as a finished one leaves it.
 */
 static
-bool d_tests_mariadb_stubs_pending(
+bool
+d_tests_mariadb_stubs_pending(
     const struct dj_db_pending* _pending
 )
 {
@@ -249,7 +287,8 @@ blocking, and the blocking cancel.
   - the blocking cancel is D_DB_UNSUPPORTED, no reason
 */
 static
-void d_tests_mariadb_stubs_nonblocking(void)
+void
+d_tests_mariadb_stubs_nonblocking(void)
 {
     struct dj_mariadb* const        marker   =
         (struct dj_mariadb*)(void*)&g_marker;
@@ -267,14 +306,18 @@ void d_tests_mariadb_stubs_nonblocking(void)
                             "mariadb_connection, _query, _statement: without "
                             "blocking");
 
-    memset(&pending, 0x5a, sizeof(pending));
+    memset(&pending,
+           0x5a,
+           sizeof(pending));
     D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_connect_start(NULL,
                                                               &db,
                                                               &pending));
     D_TESTS_MARIADB_STUBS_CHECK( (db == NULL) &&
                                  (d_tests_mariadb_stubs_pending(&pending)) );
     db = marker;
-    memset(&pending, 0x5a, sizeof(pending));
+    memset(&pending,
+           0x5a,
+           sizeof(pending));
     D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_connect_with_start(NULL,
                                                                    brief,
                                                                    1u,
@@ -286,41 +329,55 @@ void d_tests_mariadb_stubs_nonblocking(void)
                                  (d_tests_mariadb_stubs_pending(&pending)) );
     db     = marker;
     reason = (char*)(void*)&g_marker;
-    memset(&pending, 0x5a, sizeof(pending));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_connect_continue(
-                                          &db,
-                                          D_DB_WAIT_READ,
-                                          &pending,
-                                          &reason));
+    memset(&pending,
+           0x5a,
+           sizeof(pending));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_connect_continue(&db,
+                                                                 D_DB_WAIT_READ,
+                                                                 &pending,
+                                                                 &reason));
     D_TESTS_MARIADB_STUBS_CHECK( (db == marker)    &&
                                  (reason == NULL)  &&
                                  (d_tests_mariadb_stubs_pending(&pending)) );
 
     // the session
-    memset(&pending, 0x5a, sizeof(pending));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_ping_start(marker, &pending));
+    memset(&pending,
+           0x5a,
+           sizeof(pending));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_ping_start(marker,
+                                                           &pending));
     D_TESTS_MARIADB_STUBS_CHECK(d_tests_mariadb_stubs_pending(&pending));
     D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_ping_continue(marker,
                                                               0u,
                                                               &pending));
-    memset(&pending, 0x5a, sizeof(pending));
+    memset(&pending,
+           0x5a,
+           sizeof(pending));
     D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_reset_connection_start(marker, &pending));
+        d_mariadb_reset_connection_start(marker,
+                                         &pending));
     D_TESTS_MARIADB_STUBS_CHECK(d_tests_mariadb_stubs_pending(&pending));
     D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_reset_connection_continue(marker, 0u, &pending));
-    memset(&pending, 0x5a, sizeof(pending));
+        d_mariadb_reset_connection_continue(marker,
+                                            0u,
+                                            &pending));
+    memset(&pending,
+           0x5a,
+           sizeof(pending));
     D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_change_user_start(marker,
                                                                   "u",
                                                                   "p",
                                                                   NULL,
                                                                   &pending));
     D_TESTS_MARIADB_STUBS_CHECK(d_tests_mariadb_stubs_pending(&pending));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_change_user_continue(marker, 0u, &pending));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_change_user_continue(marker,
+                                                                     0u,
+                                                                     &pending));
 
     // SQL sent
-    memset(&pending, 0x5a, sizeof(pending));
+    memset(&pending,
+           0x5a,
+           sizeof(pending));
     D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_send_query_start(marker,
                                                                  "SELECT 1",
                                                                  &pending));
@@ -328,17 +385,18 @@ void d_tests_mariadb_stubs_nonblocking(void)
     D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_send_query_continue(marker,
                                                                     0u,
                                                                     &pending));
-    memset(&pending, 0x5a, sizeof(pending));
+    memset(&pending,
+           0x5a,
+           sizeof(pending));
     D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_next_result_start(marker,
                                                                   &pending,
                                                                   &rows,
                                                                   &changes));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_next_result_continue(
-                                          marker,
-                                          0u,
-                                          &pending,
-                                          &rows,
-                                          &changes));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_next_result_continue(marker,
+                                                                     0u,
+                                                                     &pending,
+                                                                     &rows,
+                                                                     &changes));
     D_TESTS_MARIADB_STUBS_CHECK( (d_tests_mariadb_stubs_pending(&pending))  &&
                                  (rows.column_count == 7u)                  &&
                                  (rows.row_count == 7u)                     &&
@@ -350,21 +408,27 @@ void d_tests_mariadb_stubs_nonblocking(void)
             (struct dj_mariadb_statement*)(void*)&g_marker;
         struct dj_mariadb_statement*       made      = statement;
 
-        memset(&pending, 0x5a, sizeof(pending));
+        memset(&pending,
+               0x5a,
+               sizeof(pending));
         D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_prepare_start(marker,
                                                                   &made,
                                                                   "SELECT 1",
                                                                   &pending));
-        D_TESTS_MARIADB_STUBS_CHECK( (made == NULL) &&
-                                     (d_tests_mariadb_stubs_pending(
-                                         &pending)) );
-        memset(&pending, 0x5a, sizeof(pending));
-        D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-            d_mariadb_prepare_continue(statement, 0u, &pending));
+        D_TESTS_MARIADB_STUBS_CHECK((made == NULL) &&
+                                    (d_tests_mariadb_stubs_pending(&pending)) );
+        memset(&pending,
+               0x5a,
+               sizeof(pending));
+        D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_prepare_continue(statement,
+                                                                     0u,
+                                                                     &pending));
         D_TESTS_MARIADB_STUBS_CHECK(d_tests_mariadb_stubs_pending(&pending));
-        memset(&pending, 0x5a, sizeof(pending));
-        D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-            d_mariadb_execute_start(statement, &pending));
+        memset(&pending,
+               0x5a,
+               sizeof(pending));
+        D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_execute_start(statement,
+                                                                  &pending));
         D_TESTS_MARIADB_STUBS_CHECK(d_tests_mariadb_stubs_pending(&pending));
         D_TESTS_MARIADB_STUBS_UNSUPPORTED(
             d_mariadb_execute_update_continue(statement,
@@ -372,30 +436,46 @@ void d_tests_mariadb_stubs_nonblocking(void)
                                               &pending,
                                               &changes));
         D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-            d_mariadb_execute_query_continue(statement, 0u, &pending, &rows));
-        memset(&pending, 0x5a, sizeof(pending));
+            d_mariadb_execute_query_continue(statement,
+                                             0u,
+                                             &pending,
+                                             &rows));
+        memset(&pending,
+               0x5a,
+               sizeof(pending));
         D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-            d_mariadb_open_cursor_start(statement, &pending));
+            d_mariadb_open_cursor_start(statement,
+                                        &pending));
         D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-            d_mariadb_open_cursor_continue(statement, 0u, &pending));
+            d_mariadb_open_cursor_continue(statement,
+                                           0u,
+                                           &pending));
+        D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_fetch_rows_start(statement,
+                                                                     3u,
+                                                                     &pending,
+                                                                     &rows));
         D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-            d_mariadb_fetch_rows_start(statement, 3u, &pending, &rows));
-        D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-            d_mariadb_fetch_rows_continue(statement, 0u, &pending, &rows));
-        D_TESTS_MARIADB_STUBS_CHECK( (d_tests_mariadb_stubs_pending(
-                                          &pending))            &&
-                                     (rows.column_count == 7u)  &&
-                                     (rows.row_count == 7u)     &&
-                                     (changes == 7) );
+            d_mariadb_fetch_rows_continue(statement,
+                                          0u,
+                                          &pending,
+                                          &rows));
+        D_TESTS_MARIADB_STUBS_CHECK(
+            (d_tests_mariadb_stubs_pending(&pending))  &&
+            (rows.column_count == 7u)                  &&
+            (rows.row_count == 7u)                     &&
+            (changes == 7) );
     }
 
     // cancelling
     reason = (char*)(void*)&g_marker;
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_cancel(marker, &reason));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_cancel(marker,
+                                                       &reason));
     D_TESTS_MARIADB_STUBS_CHECK(reason == NULL);
     db     = marker;
     reason = (char*)(void*)&g_marker;
-    memset(&pending, 0x5a, sizeof(pending));
+    memset(&pending,
+           0x5a,
+           sizeof(pending));
     D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_cancel_start(marker,
                                                              &db,
                                                              &pending,
@@ -405,7 +485,9 @@ void d_tests_mariadb_stubs_nonblocking(void)
                                  (d_tests_mariadb_stubs_pending(&pending)) );
     db     = marker;
     reason = (char*)(void*)&g_marker;
-    memset(&pending, 0x5a, sizeof(pending));
+    memset(&pending,
+           0x5a,
+           sizeof(pending));
     D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_cancel_continue(&db,
                                                                 0u,
                                                                 &pending,
@@ -427,7 +509,8 @@ d_tests_mariadb_stubs_query
   - setting and clearing query attributes are D_DB_UNSUPPORTED
 */
 static
-void d_tests_mariadb_stubs_query(void)
+void
+d_tests_mariadb_stubs_query(void)
 {
     struct dj_mariadb* const db     = (struct dj_mariadb*)(void*)&g_marker;
     int64_t                 number = 7;
@@ -435,41 +518,63 @@ void d_tests_mariadb_stubs_query(void)
     char*                   text   = (char*)(void*)&g_marker;
     struct dj_db_rows        rows   = { 7u, 7u, NULL, NULL };
 
-    d_tests_mariadb_stubs_start("mariadb_query", "mariadb_query");
+    d_tests_mariadb_stubs_start("mariadb_query",
+                                "mariadb_query");
 
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_exec(db, "SELECT 1"));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_execf(db, "SELECT %d", 1));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_exec_script(db, "SELECT 1"));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_query_int64(db, &number, "SELECT 1"));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_query_int64f(db, &number, "SELECT %d", 1));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_query_double(db, &real, "SELECT 1"));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_query_doublef(db, &real, "SELECT %g", 1.0));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_query_text(db, &text, "SELECT 1"));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_query_textf(db, &text, "SELECT %Q", "x"));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_exec(db,
+                                                     "SELECT 1"));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_execf(db,
+                                                      "SELECT %d",
+                                                      1));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_exec_script(db,
+                                                            "SELECT 1"));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_query_int64(db,
+                                                            &number,
+                                                            "SELECT 1"));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_query_int64f(db,
+                                                             &number,
+                                                             "SELECT %d",
+                                                             1));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_query_double(db,
+                                                             &real,
+                                                             "SELECT 1"));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_query_doublef(db,
+                                                              &real,
+                                                              "SELECT %g",
+                                                              1.0));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_query_text(db,
+                                                           &text,
+                                                           "SELECT 1"));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_query_textf(db,
+                                                            &text,
+                                                            "SELECT %Q",
+                                                            "x"));
     D_TESTS_MARIADB_STUBS_CHECK(number == 7);
     D_TESTS_MARIADB_STUBS_CHECK(real == 7.0);
     D_TESTS_MARIADB_STUBS_CHECK(text == (char*)(void*)&g_marker);
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_exec_changes(db, &number, "SELECT 1"));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_execf_changes(db, &number, "SELECT %d", 1));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_query_rows(db, &rows, "SELECT 1"));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_query_rowsf(db, &rows, "SELECT %d", 1));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_exec_changes(db,
+                                                             &number,
+                                                             "SELECT 1"));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_execf_changes(db,
+                                                              &number,
+                                                              "SELECT %d",
+                                                              1));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_query_rows(db,
+                                                           &rows,
+                                                           "SELECT 1"));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_query_rowsf(db,
+                                                            &rows,
+                                                            "SELECT %d",
+                                                            1));
     D_TESTS_MARIADB_STUBS_CHECK(number == 7);
     D_TESTS_MARIADB_STUBS_CHECK( (rows.column_count == 7u) &&
                                  (rows.row_count == 7u) );
     D_TESTS_MARIADB_STUBS_CHECK(d_mariadb_quote_identifier("x") == NULL);
-    D_TESTS_MARIADB_STUBS_CHECK(d_mariadb_quote_literal(db, "x") == NULL);
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_set_query_attribute(db, "name", "value"));
+    D_TESTS_MARIADB_STUBS_CHECK(d_mariadb_quote_literal(db,
+                                                        "x") == NULL);
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_set_query_attribute(db,
+                                                                    "name",
+                                                                    "value"));
     D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_clear_query_attributes(db));
 
     return;
@@ -486,7 +591,8 @@ d_tests_mariadb_stubs_statement
     untouched; so is every cursor call
 */
 static
-void d_tests_mariadb_stubs_statement(void)
+void
+d_tests_mariadb_stubs_statement(void)
 {
     struct dj_mariadb* const     db        =
         (struct dj_mariadb*)(void*)&g_marker;
@@ -495,41 +601,55 @@ void d_tests_mariadb_stubs_statement(void)
     int64_t                     changes   = 7;
     struct dj_db_rows            rows      = { 7u, 7u, NULL, NULL };
 
-    d_tests_mariadb_stubs_start("mariadb_statement", "mariadb_statement");
+    d_tests_mariadb_stubs_start("mariadb_statement",
+                                "mariadb_statement");
 
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_prepare(db, &statement, "SELECT 1"));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_prepare(db,
+                                                        &statement,
+                                                        "SELECT 1"));
     D_TESTS_MARIADB_STUBS_CHECK(statement == NULL);
     statement = (struct dj_mariadb_statement*)(void*)&g_marker;
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_preparef(db, &statement, "SELECT %d", 1));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_preparef(db,
+                                                         &statement,
+                                                         "SELECT %d",
+                                                         1));
     D_TESTS_MARIADB_STUBS_CHECK(statement == NULL);
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_prepare(db, NULL, "SELECT 1"));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_prepare(db,
+                                                        NULL,
+                                                        "SELECT 1"));
 
     statement = (struct dj_mariadb_statement*)(void*)&g_marker;
     D_TESTS_MARIADB_STUBS_CHECK(d_mariadb_finalize(NULL) == 0);
     D_TESTS_MARIADB_STUBS_CHECK(d_mariadb_parameter_count(statement) == 0u);
     D_TESTS_MARIADB_STUBS_CHECK(d_mariadb_statement_connection(statement) ==
                                 NULL);
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_bind_null(statement, 1u));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_bind_bool(statement, 1u, true));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_bind_int64(statement, 1u, 1));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_bind_double(statement, 1u, 1.0));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_bind_text(statement, 1u, "x"));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_bind_blob(statement, 1u, "x", 1u));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_bind_null(statement,
+                                                          1u));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_bind_bool(statement,
+                                                          1u,
+                                                          true));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_bind_int64(statement,
+                                                           1u,
+                                                           1));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_bind_double(statement,
+                                                            1u,
+                                                            1.0));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_bind_text(statement,
+                                                          1u,
+                                                          "x"));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_bind_blob(statement,
+                                                          1u,
+                                                          "x",
+                                                          1u));
     D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_clear_bindings(statement));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_execute_update(statement, &changes));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_execute_query(statement, &rows));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_execute_update(statement,
+                                                               &changes));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_execute_query(statement,
+                                                              &rows));
     D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_open_cursor(statement));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_fetch_rows(statement, 2u, &rows));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_fetch_rows(statement,
+                                                           2u,
+                                                           &rows));
     D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_close_cursor(statement));
     D_TESTS_MARIADB_STUBS_CHECK(changes == 7);
     D_TESTS_MARIADB_STUBS_CHECK( (rows.column_count == 7u) &&
@@ -546,27 +666,39 @@ d_tests_mariadb_stubs_database
   - everything else is D_DB_UNSUPPORTED, its outputs untouched
 */
 static
-void d_tests_mariadb_stubs_database(void)
+void
+d_tests_mariadb_stubs_database(void)
 {
     struct dj_mariadb* const db      = (struct dj_mariadb*)(void*)&g_marker;
     struct dj_db_name_list   names   = { 3u, NULL };
     char*                   current = (char*)(void*)&g_marker;
     bool                    exists  = true;
 
-    d_tests_mariadb_stubs_start("mariadb_database", "mariadb_database");
+    d_tests_mariadb_stubs_start("mariadb_database",
+                                "mariadb_database");
 
-    D_TESTS_MARIADB_STUBS_CHECK(!d_mariadb_has_database(db, "mysql"));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_has_database_s(db, "mysql", &exists));
+    D_TESTS_MARIADB_STUBS_CHECK(!d_mariadb_has_database(db,
+                                                        "mysql"));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_has_database_s(db,
+                                                               "mysql",
+                                                               &exists));
     D_TESTS_MARIADB_STUBS_CHECK(!exists);
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_has_database_s(db, "mysql", NULL));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_create_database(db, "x", 0u));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_drop_database(db, "x", 0u));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_list_databases(db, &names));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_has_database_s(db,
+                                                               "mysql",
+                                                               NULL));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_create_database(db,
+                                                                "x",
+                                                                0u));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_drop_database(db,
+                                                              "x",
+                                                              0u));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_list_databases(db,
+                                                               &names));
     D_TESTS_MARIADB_STUBS_CHECK(names.count == 3u);
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_use_database(db, "x"));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_current_database(db, &current));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_use_database(db,
+                                                             "x"));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_current_database(db,
+                                                                 &current));
     D_TESTS_MARIADB_STUBS_CHECK(current == (char*)(void*)&g_marker);
 
     return;
@@ -580,7 +712,8 @@ d_tests_mariadb_stubs_tables
   - everything else is D_DB_UNSUPPORTED, its outputs untouched
 */
 static
-void d_tests_mariadb_stubs_tables(void)
+void
+d_tests_mariadb_stubs_tables(void)
 {
     struct dj_mariadb* const  db      = (struct dj_mariadb*)(void*)&g_marker;
     const struct dj_db_column column  = { "a", D_DB_TYPE_INTEGER, 0u, NULL, 0u,
@@ -590,43 +723,85 @@ void d_tests_mariadb_stubs_tables(void)
     int64_t                  count   = 7;
     bool                     exists  = true;
 
-    d_tests_mariadb_stubs_start("mariadb_schema", "tables and columns");
+    d_tests_mariadb_stubs_start("mariadb_schema",
+                                "tables and columns");
 
-    D_TESTS_MARIADB_STUBS_CHECK(!d_mariadb_has_table(db, NULL, "t"));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_has_table_s(db, NULL, "t", &exists));
+    D_TESTS_MARIADB_STUBS_CHECK(!d_mariadb_has_table(db,
+                                                     NULL,
+                                                     "t"));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_has_table_s(db,
+                                                            NULL,
+                                                            "t",
+                                                            &exists));
     D_TESTS_MARIADB_STUBS_CHECK(!exists);
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_create_table(db, NULL, "t", &column, 1u, 0u));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_create_table_sql(db, NULL, "t", "a INT", 0u));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_drop_table(db, NULL, "t", 0u));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_rename_table(db, NULL, "t", "u"));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_truncate_table(db, NULL, "t"));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_count_rows(db, NULL, "t", &count));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_create_table(db,
+                                                             NULL,
+                                                             "t",
+                                                             &column,
+                                                             1u,
+                                                             0u));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_create_table_sql(db,
+                                                                 NULL,
+                                                                 "t",
+                                                                 "a INT",
+                                                                 0u));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_drop_table(db,
+                                                           NULL,
+                                                           "t",
+                                                           0u));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_rename_table(db,
+                                                             NULL,
+                                                             "t",
+                                                             "u"));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_truncate_table(db,
+                                                               NULL,
+                                                               "t"));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_count_rows(db,
+                                                           NULL,
+                                                           "t",
+                                                           &count));
     D_TESTS_MARIADB_STUBS_CHECK(count == 7);
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_list_tables(db, NULL, &names));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_list_tables(db,
+                                                            NULL,
+                                                            &names));
     D_TESTS_MARIADB_STUBS_CHECK(names.count == 3u);
 
     exists = true;
-    D_TESTS_MARIADB_STUBS_CHECK(!d_mariadb_has_column(db, NULL, "t", "a"));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_has_column_s(db, NULL, "t", "a", &exists));
+    D_TESTS_MARIADB_STUBS_CHECK(!d_mariadb_has_column(db,
+                                                      NULL,
+                                                      "t",
+                                                      "a"));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_has_column_s(db,
+                                                             NULL,
+                                                             "t",
+                                                             "a",
+                                                             &exists));
     D_TESTS_MARIADB_STUBS_CHECK(!exists);
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_add_column(db, NULL, "t", &column));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_add_column_sql(db, NULL, "t", "b INT"));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_modify_column(db, NULL, "t", &column));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_rename_column(db, NULL, "t", "a", "b"));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_drop_column(db, NULL, "t", "a"));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_list_columns(db, NULL, "t", &columns));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_add_column(db,
+                                                           NULL,
+                                                           "t",
+                                                           &column));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_add_column_sql(db,
+                                                               NULL,
+                                                               "t",
+                                                               "b INT"));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_modify_column(db,
+                                                              NULL,
+                                                              "t",
+                                                              &column));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_rename_column(db,
+                                                              NULL,
+                                                              "t",
+                                                              "a",
+                                                              "b"));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_drop_column(db,
+                                                            NULL,
+                                                            "t",
+                                                            "a"));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_list_columns(db,
+                                                             NULL,
+                                                             "t",
+                                                             &columns));
     D_TESTS_MARIADB_STUBS_CHECK(columns.count == 3u);
 
     return;
@@ -640,7 +815,8 @@ d_tests_mariadb_stubs_objects
   - everything else is D_DB_UNSUPPORTED, its outputs untouched
 */
 static
-void d_tests_mariadb_stubs_objects(void)
+void
+d_tests_mariadb_stubs_objects(void)
 {
     struct dj_mariadb* const db     = (struct dj_mariadb*)(void*)&g_marker;
     struct dj_db_name_list   names  = { 3u, NULL };
@@ -649,40 +825,77 @@ void d_tests_mariadb_stubs_objects(void)
     d_tests_mariadb_stubs_start("mariadb_schema",
                                 "indexes, views and triggers");
 
-    D_TESTS_MARIADB_STUBS_CHECK(!d_mariadb_has_index(db, NULL, "i", "t"));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_has_index_s(db, NULL, "i", "t", &exists));
+    D_TESTS_MARIADB_STUBS_CHECK(!d_mariadb_has_index(db,
+                                                     NULL,
+                                                     "i",
+                                                     "t"));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_has_index_s(db,
+                                                            NULL,
+                                                            "i",
+                                                            "t",
+                                                            &exists));
     D_TESTS_MARIADB_STUBS_CHECK(!exists);
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_create_index(db, NULL, "i", "t", "a", 0u));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_drop_index(db, NULL, "i", "t", 0u));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_list_indexes(db, NULL, "t", &names));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_create_index(db,
+                                                             NULL,
+                                                             "i",
+                                                             "t",
+                                                             "a",
+                                                             0u));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_drop_index(db,
+                                                           NULL,
+                                                           "i",
+                                                           "t",
+                                                           0u));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_list_indexes(db,
+                                                             NULL,
+                                                             "t",
+                                                             &names));
 
     exists = true;
-    D_TESTS_MARIADB_STUBS_CHECK(!d_mariadb_has_view(db, NULL, "v"));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_has_view_s(db, NULL, "v", &exists));
+    D_TESTS_MARIADB_STUBS_CHECK(!d_mariadb_has_view(db,
+                                                    NULL,
+                                                    "v"));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_has_view_s(db,
+                                                           NULL,
+                                                           "v",
+                                                           &exists));
     D_TESTS_MARIADB_STUBS_CHECK(!exists);
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_create_view(db, NULL, "v", "SELECT 1", 0u));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_drop_view(db, NULL, "v", 0u));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_list_views(db, NULL, &names));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_create_view(db,
+                                                            NULL,
+                                                            "v",
+                                                            "SELECT 1",
+                                                            0u));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_drop_view(db,
+                                                          NULL,
+                                                          "v",
+                                                          0u));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_list_views(db,
+                                                           NULL,
+                                                           &names));
 
     exists = true;
-    D_TESTS_MARIADB_STUBS_CHECK(!d_mariadb_has_trigger(db, NULL, "tr"));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_has_trigger_s(db, NULL, "tr", &exists));
+    D_TESTS_MARIADB_STUBS_CHECK(!d_mariadb_has_trigger(db,
+                                                       NULL,
+                                                       "tr"));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_has_trigger_s(db,
+                                                              NULL,
+                                                              "tr",
+                                                              &exists));
     D_TESTS_MARIADB_STUBS_CHECK(!exists);
     D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_create_trigger(db, NULL, "tr",
+        d_mariadb_create_trigger(db,
+                                 NULL,
+                                 "tr",
                                  "BEFORE INSERT ON t FOR EACH ROW SET @a = 1",
                                  0u));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_drop_trigger(db, NULL, "tr", 0u));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_list_triggers(db, NULL, NULL, &names));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_drop_trigger(db,
+                                                             NULL,
+                                                             "tr",
+                                                             0u));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_list_triggers(db,
+                                                              NULL,
+                                                              NULL,
+                                                              &names));
     D_TESTS_MARIADB_STUBS_CHECK(names.count == 3u);
 
     return;
@@ -695,21 +908,26 @@ d_tests_mariadb_stubs_transaction
   - every verb is D_DB_UNSUPPORTED; no transaction is open
 */
 static
-void d_tests_mariadb_stubs_transaction(void)
+void
+d_tests_mariadb_stubs_transaction(void)
 {
     struct dj_mariadb* const db = (struct dj_mariadb*)(void*)&g_marker;
 
-    d_tests_mariadb_stubs_start("mariadb_transaction", "mariadb_transaction");
+    d_tests_mariadb_stubs_start("mariadb_transaction",
+                                "mariadb_transaction");
 
     D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_begin_transaction(db, D_MARIADB_TRANSACTION_READ_WRITE));
+        d_mariadb_begin_transaction(db,
+                                    D_MARIADB_TRANSACTION_READ_WRITE));
     D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_commit(db));
     D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_rollback(db));
     D_TESTS_MARIADB_STUBS_CHECK(!d_mariadb_in_transaction(db));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_create_savepoint(db, "s"));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_release_savepoint(db, "s"));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_rollback_to_savepoint(db, "s"));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_create_savepoint(db,
+                                                                 "s"));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_release_savepoint(db,
+                                                                  "s"));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_rollback_to_savepoint(db,
+                                                                      "s"));
 
     return;
 }
@@ -723,7 +941,8 @@ d_tests_mariadb_stubs_settings
   - the session's changes are D_DB_UNSUPPORTED, the list untouched
 */
 static
-void d_tests_mariadb_stubs_settings(void)
+void
+d_tests_mariadb_stubs_settings(void)
 {
     struct dj_mariadb* const  db      = (struct dj_mariadb*)(void*)&g_marker;
     bool                     enabled = true;
@@ -732,32 +951,48 @@ void d_tests_mariadb_stubs_settings(void)
     char*                    text    = (char*)(void*)&g_marker;
     struct dj_db_name_list    entries = { 7u, NULL };
 
-    d_tests_mariadb_stubs_start("mariadb_settings", "mariadb_settings");
+    d_tests_mariadb_stubs_start("mariadb_settings",
+                                "mariadb_settings");
 
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_set_autocommit(db, false));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_get_autocommit(db, &enabled));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_set_autocommit(db,
+                                                               false));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_get_autocommit(db,
+                                                               &enabled));
     D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_set_isolation_level(db, D_MARIADB_ISOLATION_READ_COMMITTED));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_get_isolation_level(db, &level));
+        d_mariadb_set_isolation_level(db,
+                                      D_MARIADB_ISOLATION_READ_COMMITTED));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_get_isolation_level(db,
+                                                                    &level));
     D_TESTS_MARIADB_STUBS_UNSUPPORTED(
         d_mariadb_set_next_isolation_level(db,
                                            D_MARIADB_ISOLATION_SERIALIZABLE));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_set_lock_wait_timeout(db, 5u));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_set_lock_wait_timeout(db,
+                                                                      5u));
     D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_get_lock_wait_timeout(db, &seconds));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_set_charset(db, "utf8mb4"));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_get_charset(db, &text));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_set_time_zone(db, "+00:00"));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_get_time_zone(db, &text));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_set_sql_mode(db, ""));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_get_sql_mode(db, &text));
+        d_mariadb_get_lock_wait_timeout(db,
+                                        &seconds));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_set_charset(db,
+                                                            "utf8mb4"));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_get_charset(db,
+                                                            &text));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_set_time_zone(db,
+                                                              "+00:00"));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_get_time_zone(db,
+                                                              &text));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_set_sql_mode(db,
+                                                             ""));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_get_sql_mode(db,
+                                                             &text));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_set_variable(db,
+                                                             "wait_timeout",
+                                                             "10"));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_get_variable(db,
+                                                             "wait_timeout",
+                                                             &text));
     D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_set_variable(db, "wait_timeout", "10"));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_get_variable(db, "wait_timeout", &text));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_session_track(db, D_MARIADB_TRACK_SCHEMA, &entries));
+        d_mariadb_session_track(db,
+                                D_MARIADB_TRACK_SCHEMA,
+                                &entries));
     D_TESTS_MARIADB_STUBS_CHECK(enabled);
     D_TESTS_MARIADB_STUBS_CHECK(level == D_MARIADB_ISOLATION_SERIALIZABLE);
     D_TESTS_MARIADB_STUBS_CHECK(seconds == 7u);
@@ -775,20 +1010,30 @@ d_tests_mariadb_stubs_maintenance
   - every operation is D_DB_UNSUPPORTED, its answer untouched
 */
 static
-void d_tests_mariadb_stubs_maintenance(void)
+void
+d_tests_mariadb_stubs_maintenance(void)
 {
     struct dj_mariadb* const db       = (struct dj_mariadb*)(void*)&g_marker;
     bool                    ok       = true;
     uint64_t                checksum = 7u;
 
-    d_tests_mariadb_stubs_start("mariadb_maintenance", "mariadb_maintenance");
+    d_tests_mariadb_stubs_start("mariadb_maintenance",
+                                "mariadb_maintenance");
 
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_analyze_table(db, NULL, "t"));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_optimize_table(db, NULL, "t"));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_check_table(db, NULL, "t", &ok));
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(
-        d_mariadb_checksum_table(db, NULL, "t", &checksum));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_analyze_table(db,
+                                                              NULL,
+                                                              "t"));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_optimize_table(db,
+                                                               NULL,
+                                                               "t"));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_check_table(db,
+                                                            NULL,
+                                                            "t",
+                                                            &ok));
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_checksum_table(db,
+                                                               NULL,
+                                                               "t",
+                                                               &checksum));
     D_TESTS_MARIADB_STUBS_CHECK(ok);
     D_TESTS_MARIADB_STUBS_CHECK(checksum == 7u);
 
@@ -810,7 +1055,8 @@ d_tests_mariadb_stubs_kind_fn
 failure as data.
 */
 static
-enum dj_db_vendor_kind d_tests_mariadb_stubs_kind_fn(
+enum dj_db_vendor_kind
+d_tests_mariadb_stubs_kind_fn(
     int32_t     _code,
     const char* _sqlstate,
     void*       _user
@@ -828,7 +1074,9 @@ enum dj_db_vendor_kind d_tests_mariadb_stubs_kind_fn(
                               ? length
                               : (sizeof(g_kind_state) - 1u);
 
-        memcpy(g_kind_state, _sqlstate, kept);
+        memcpy(g_kind_state,
+               _sqlstate,
+               kept);
         g_kind_state[kept] = '\0';
         g_kind_sqlstate = g_kind_state;
     }
@@ -852,87 +1100,111 @@ needs no client.
     called for success; NULL sets the default again
 */
 static
-void d_tests_mariadb_stubs_kinds(void)
+void
+d_tests_mariadb_stubs_kinds(void)
 {
     int marker = 0;
 
-    d_tests_mariadb_stubs_start("mariadb_common", "kinds");
+    d_tests_mariadb_stubs_start("mariadb_common",
+                                "kinds");
 
     // no kind
+    D_TESTS_MARIADB_STUBS_CHECK(d_mariadb_kind(NULL,
+                                               0) == D_DB_VENDOR_KIND_NONE);
     D_TESTS_MARIADB_STUBS_CHECK(
-        d_mariadb_kind(NULL, 0) == D_DB_VENDOR_KIND_NONE);
-    D_TESTS_MARIADB_STUBS_CHECK(
-        d_mariadb_kind(NULL, D_DB_EXISTS) == D_DB_VENDOR_KIND_NONE);
+        d_mariadb_kind(NULL,
+                       D_DB_EXISTS) == D_DB_VENDOR_KIND_NONE);
 
     // the numbers, and one it does not know
     D_TESTS_MARIADB_STUBS_CHECK(
-        d_mariadb_kind(NULL, 2006) == D_DB_VENDOR_KIND_CONNECTION);
+        d_mariadb_kind(NULL,
+                       2006) == D_DB_VENDOR_KIND_CONNECTION);
     D_TESTS_MARIADB_STUBS_CHECK(
-        d_mariadb_kind(NULL, 1040) == D_DB_VENDOR_KIND_CONNECTION);
+        d_mariadb_kind(NULL,
+                       1040) == D_DB_VENDOR_KIND_CONNECTION);
+    D_TESTS_MARIADB_STUBS_CHECK(d_mariadb_kind(NULL,
+                                               1045) == D_DB_VENDOR_KIND_AUTH);
+    D_TESTS_MARIADB_STUBS_CHECK(d_mariadb_kind(NULL,
+                                               1698) == D_DB_VENDOR_KIND_AUTH);
     D_TESTS_MARIADB_STUBS_CHECK(
-        d_mariadb_kind(NULL, 1045) == D_DB_VENDOR_KIND_AUTH);
+        d_mariadb_kind(NULL,
+                       1044) == D_DB_VENDOR_KIND_DENIED);
     D_TESTS_MARIADB_STUBS_CHECK(
-        d_mariadb_kind(NULL, 1698) == D_DB_VENDOR_KIND_AUTH);
+        d_mariadb_kind(NULL,
+                       1142) == D_DB_VENDOR_KIND_DENIED);
     D_TESTS_MARIADB_STUBS_CHECK(
-        d_mariadb_kind(NULL, 1044) == D_DB_VENDOR_KIND_DENIED);
+        d_mariadb_kind(NULL,
+                       1227) == D_DB_VENDOR_KIND_DENIED);
     D_TESTS_MARIADB_STUBS_CHECK(
-        d_mariadb_kind(NULL, 1142) == D_DB_VENDOR_KIND_DENIED);
+        d_mariadb_kind(NULL,
+                       1370) == D_DB_VENDOR_KIND_DENIED);
     D_TESTS_MARIADB_STUBS_CHECK(
-        d_mariadb_kind(NULL, 1227) == D_DB_VENDOR_KIND_DENIED);
+        d_mariadb_kind(NULL,
+                       1062) == D_DB_VENDOR_KIND_CONSTRAINT);
     D_TESTS_MARIADB_STUBS_CHECK(
-        d_mariadb_kind(NULL, 1370) == D_DB_VENDOR_KIND_DENIED);
+        d_mariadb_kind(NULL,
+                       1452) == D_DB_VENDOR_KIND_CONSTRAINT);
     D_TESTS_MARIADB_STUBS_CHECK(
-        d_mariadb_kind(NULL, 1062) == D_DB_VENDOR_KIND_CONSTRAINT);
+        d_mariadb_kind(NULL,
+                       1064) == D_DB_VENDOR_KIND_SYNTAX);
     D_TESTS_MARIADB_STUBS_CHECK(
-        d_mariadb_kind(NULL, 1452) == D_DB_VENDOR_KIND_CONSTRAINT);
+        d_mariadb_kind(NULL,
+                       1146) == D_DB_VENDOR_KIND_NOT_FOUND);
+    D_TESTS_MARIADB_STUBS_CHECK(d_mariadb_kind(NULL,
+                                               1213) == D_DB_VENDOR_KIND_BUSY);
+    D_TESTS_MARIADB_STUBS_CHECK(d_mariadb_kind(NULL,
+                                               1366) == D_DB_VENDOR_KIND_DATA);
     D_TESTS_MARIADB_STUBS_CHECK(
-        d_mariadb_kind(NULL, 1064) == D_DB_VENDOR_KIND_SYNTAX);
+        d_mariadb_kind(NULL,
+                       1235) == D_DB_VENDOR_KIND_UNSUPPORTED);
     D_TESTS_MARIADB_STUBS_CHECK(
-        d_mariadb_kind(NULL, 1146) == D_DB_VENDOR_KIND_NOT_FOUND);
+        d_mariadb_kind(NULL,
+                       2008) == D_DB_VENDOR_KIND_INTERNAL);
     D_TESTS_MARIADB_STUBS_CHECK(
-        d_mariadb_kind(NULL, 1213) == D_DB_VENDOR_KIND_BUSY);
-    D_TESTS_MARIADB_STUBS_CHECK(
-        d_mariadb_kind(NULL, 1366) == D_DB_VENDOR_KIND_DATA);
-    D_TESTS_MARIADB_STUBS_CHECK(
-        d_mariadb_kind(NULL, 1235) == D_DB_VENDOR_KIND_UNSUPPORTED);
-    D_TESTS_MARIADB_STUBS_CHECK(
-        d_mariadb_kind(NULL, 2008) == D_DB_VENDOR_KIND_INTERNAL);
-    D_TESTS_MARIADB_STUBS_CHECK(
-        d_mariadb_kind(NULL, 9999) == D_DB_VENDOR_KIND_INTERNAL);
+        d_mariadb_kind(NULL,
+                       9999) == D_DB_VENDOR_KIND_INTERNAL);
 
     // another number's SQLSTATE, but for the catch-all
-    D_TESTS_MARIADB_STUBS_CHECK(
-        d_mariadb_kind_default(9999, "23000", NULL) ==
-        D_DB_VENDOR_KIND_CONSTRAINT);
-    D_TESTS_MARIADB_STUBS_CHECK(
-        d_mariadb_kind_default(9999, "42S22", NULL) ==
-        D_DB_VENDOR_KIND_NOT_FOUND);
-    D_TESTS_MARIADB_STUBS_CHECK(
-        d_mariadb_kind_default(9999, "HY000", NULL) ==
-        D_DB_VENDOR_KIND_INTERNAL);
+    D_TESTS_MARIADB_STUBS_CHECK(d_mariadb_kind_default(9999,
+                                                       "23000",
+                                                       NULL) ==
+                                D_DB_VENDOR_KIND_CONSTRAINT);
+    D_TESTS_MARIADB_STUBS_CHECK(d_mariadb_kind_default(9999,
+                                                       "42S22",
+                                                       NULL) ==
+                                D_DB_VENDOR_KIND_NOT_FOUND);
+    D_TESTS_MARIADB_STUBS_CHECK(d_mariadb_kind_default(9999,
+                                                       "HY000",
+                                                       NULL) ==
+                                D_DB_VENDOR_KIND_INTERNAL);
     // a number it knows over its SQLSTATE: 1095 says HY000, 1211 42000
-    D_TESTS_MARIADB_STUBS_CHECK(
-        d_mariadb_kind_default(1095, "HY000", NULL) ==
-        D_DB_VENDOR_KIND_DENIED);
-    D_TESTS_MARIADB_STUBS_CHECK(
-        d_mariadb_kind_default(1211, "42000", NULL) ==
-        D_DB_VENDOR_KIND_DENIED);
+    D_TESTS_MARIADB_STUBS_CHECK(d_mariadb_kind_default(1095,
+                                                       "HY000",
+                                                       NULL) ==
+                                D_DB_VENDOR_KIND_DENIED);
+    D_TESTS_MARIADB_STUBS_CHECK(d_mariadb_kind_default(1211,
+                                                       "42000",
+                                                       NULL) ==
+                                D_DB_VENDOR_KIND_DENIED);
 
     // a program's function, and the default again
     g_kind_calls = 0;
-    d_mariadb_kind_set(d_tests_mariadb_stubs_kind_fn, &marker);
-    D_TESTS_MARIADB_STUBS_CHECK(
-        d_mariadb_kind(NULL, 1062) == D_DB_VENDOR_KIND_DATA);
+    d_mariadb_kind_set(d_tests_mariadb_stubs_kind_fn,
+                       &marker);
+    D_TESTS_MARIADB_STUBS_CHECK(d_mariadb_kind(NULL,
+                                               1062) == D_DB_VENDOR_KIND_DATA);
     D_TESTS_MARIADB_STUBS_CHECK( (g_kind_calls == 1)        &&
                                  (g_kind_code == 1062)      &&
                                  (g_kind_sqlstate == NULL)  &&
                                  (g_kind_user == &marker) );
-    D_TESTS_MARIADB_STUBS_CHECK(
-        d_mariadb_kind(NULL, 0) == D_DB_VENDOR_KIND_NONE);
+    D_TESTS_MARIADB_STUBS_CHECK(d_mariadb_kind(NULL,
+                                               0) == D_DB_VENDOR_KIND_NONE);
     D_TESTS_MARIADB_STUBS_CHECK(g_kind_calls == 1);
-    d_mariadb_kind_set(NULL, NULL);
+    d_mariadb_kind_set(NULL,
+                       NULL);
     D_TESTS_MARIADB_STUBS_CHECK(
-        d_mariadb_kind(NULL, 1062) == D_DB_VENDOR_KIND_CONSTRAINT);
+        d_mariadb_kind(NULL,
+                       1062) == D_DB_VENDOR_KIND_CONSTRAINT);
 
     return;
 }
@@ -942,14 +1214,16 @@ d_tests_mariadb_stubs
   The suite's section: every test of the layer built without a client, in
 the order of the headers.
 */
-void d_tests_mariadb_stubs(
+void
+d_tests_mariadb_stubs(
     struct dj_test_suite* _suite
 )
 {
     g_suite = _suite;
     g_block = NULL;
 
-    (void)d_test_suite_module(_suite, "mariadb_stubs");
+    (void)d_test_suite_module(_suite,
+                              "mariadb_stubs");
     (void)d_test_suite_describe(_suite,
                                 "modules/db/c/mariadb built without a client");
 

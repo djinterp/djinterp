@@ -19,7 +19,7 @@
 * path:      /src/djinterp/modules/db/c/neo4j/neo4j_pack.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./neo4j_internal.h"  // corresponding header
 // std
@@ -1319,7 +1319,10 @@ d_internal_read_list(
         return D_NEO4J_LAYER_NO_MEMORY;
     }
 
-    for (size_t i = 0u; (i < count) && (result == 0); ++i)
+    for (size_t i = 0u;
+         ( (i < count) &&
+           (result == 0) );
+         ++i)
     {
         result = d_neo4j_internal_read_value(_reader,
                                              _depth + 1u,
@@ -1378,7 +1381,10 @@ d_internal_read_map(
         return D_NEO4J_LAYER_NO_MEMORY;
     }
 
-    for (size_t i = 0u; (i < count) && (result == 0); ++i)
+    for (size_t i = 0u;
+         ( (i < count) &&
+           (result == 0) );
+         ++i)
     {
         const unsigned char* const marker = d_internal_read_bytes(_reader,
                                                                   1u);
@@ -1926,9 +1932,9 @@ d_internal_make_relationship(
 
     struct dj_neo4j_relationship* const made =
         (struct dj_neo4j_relationship*)d_neo4j_internal_arena_take(
-            _arena,
-            1u,
-            sizeof(*made));
+                                           _arena,
+                                           1u,
+                                           sizeof(*made));
 
     if (!made)
     {
@@ -2084,17 +2090,26 @@ d_internal_make_path(
                    (_fields[0].size != 0u)         &&
                    ((_fields[2].size % 2u) == 0u) );
 
-    for (size_t i = 0u; (right) && (i < _fields[0].size); ++i)
+    for (size_t i = 0u;
+         ( (right) &&
+           (i < _fields[0].size) );
+         ++i)
     {
         right = (_fields[0].as.items[i].type == D_NEO4J_TYPE_NODE);
     }
 
-    for (size_t i = 0u; (right) && (i < _fields[1].size); ++i)
+    for (size_t i = 0u;
+         ( (right) &&
+           (i < _fields[1].size) );
+         ++i)
     {
         right = (_fields[1].as.items[i].type == D_NEO4J_TYPE_RELATIONSHIP);
     }
 
-    for (size_t i = 0u; (right) && (i < _fields[2].size); ++i)
+    for (size_t i = 0u;
+         ( (right) &&
+           (i < _fields[2].size) );
+         ++i)
     {
         right = (_fields[2].as.items[i].type == D_NEO4J_TYPE_INTEGER);
     }
@@ -2111,14 +2126,14 @@ d_internal_make_path(
                                                            sizeof(*path));
     const struct dj_neo4j_node** const nodes =
         (const struct dj_neo4j_node**)d_neo4j_internal_arena_take(
-            _arena,
-            length + 1u,
-            sizeof(*nodes));
+                                          _arena,
+                                          length + 1u,
+                                          sizeof(*nodes));
     const struct dj_neo4j_relationship** const links =
         (const struct dj_neo4j_relationship**)d_neo4j_internal_arena_take(
-            _arena,
-            length,
-            sizeof(*links));
+                                                  _arena,
+                                                  length,
+                                                  sizeof(*links));
 
     if ( (!path)   ||
          (!nodes)  ||
@@ -2265,9 +2280,9 @@ d_internal_make_unsupported(
                                                                     "message");
     struct dj_neo4j_unsupported* const made =
         (struct dj_neo4j_unsupported*)d_neo4j_internal_arena_take(
-            _arena,
-            1u,
-            sizeof(*made));
+                                          _arena,
+                                          1u,
+                                          sizeof(*made));
 
     if (!made)
     {
@@ -2550,7 +2565,10 @@ d_internal_read_structure_value(
     _reader->cuts = false;
 
     // its fields
-    for (unsigned i = 0u; (i < count) && (result == 0); ++i)
+    for (unsigned i = 0u;
+         ( (i < count) &&
+           (result == 0) );
+         ++i)
     {
         result = d_neo4j_internal_read_value(_reader,
                                              _depth + 1u,

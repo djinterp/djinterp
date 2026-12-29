@@ -17,7 +17,7 @@
 * path:      /src/djinterp/modules/db/c/neo4j/neo4j_transaction.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/db/c/neo4j/neo4j_transaction.h"  // corresponding header
 // std
@@ -483,12 +483,14 @@ d_neo4j_transact(
                                            &final);
 
     for (int64_t pause = PAUSE_MS;
-         (!final) && (d_neo4j_result_is_transient(result)); pause *= 2)
+         ( (!final) &&
+           (d_neo4j_result_is_transient(result)) );
+         pause *= 2)
     {
         const bool another = d_internal_wants_another(_db,
                                                       result);
 
-        if ( (((d_monotonic_time_ms() - start) + pause) > allowed)  ||
+        if ( (((d_monotonic_time_ms() - start) + pause) > allowed) ||
              ( (another) &&
                (_db->given) ) )
         {

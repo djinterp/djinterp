@@ -77,7 +77,7 @@
 * path:      /inc/djinterp/modules/db/cpp/database.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -576,7 +576,7 @@ NS_INTERNAL
     template<typename Type>
     using begin_transaction_level_hook_t =
         decltype(std::declval<Type&>().begin_transaction_impl(
-            std::declval<DIsolationLevel>()));
+                     std::declval<DIsolationLevel>()));
 
     template<typename Type>
     using get_isolation_level_hook_t =
@@ -585,27 +585,27 @@ NS_INTERNAL
     template<typename Type>
     using set_isolation_level_hook_t =
         decltype(std::declval<Type&>().set_isolation_level_impl(
-            std::declval<DIsolationLevel>()));
+                     std::declval<DIsolationLevel>()));
 
     template<typename Type>
     using create_savepoint_hook_t =
         decltype(std::declval<Type&>().create_savepoint_impl(
-            std::declval<const std::string&>()));
+                     std::declval<const std::string&>()));
 
     template<typename Type>
     using release_savepoint_hook_t =
         decltype(std::declval<Type&>().release_savepoint_impl(
-            std::declval<const std::string&>()));
+                     std::declval<const std::string&>()));
 
     template<typename Type>
     using rollback_to_savepoint_hook_t =
         decltype(std::declval<Type&>().rollback_to_savepoint_impl(
-            std::declval<const std::string&>()));
+                     std::declval<const std::string&>()));
 
     template<typename Type>
     using set_auto_commit_hook_t =
         decltype(std::declval<Type&>().set_auto_commit_impl(
-            std::declval<bool>()));
+                     std::declval<bool>()));
 
     template<typename Type>
     using get_auto_commit_hook_t =
@@ -623,7 +623,7 @@ NS_INTERNAL
     // 2026.10.28)
     template<typename Type>
     using prepare_hook_t = decltype(std::declval<Type&>().prepare_impl(
-                               std::declval<const std::string&>()));
+                                        std::declval<const std::string&>()));
 
     template<typename Type>
     using begin_transaction_hook_t =
@@ -658,22 +658,22 @@ NS_INTERNAL
     // DConnectionPool then checks with the configuration's validation_query
     template<typename Type>
     using pool_execute_t = decltype(std::declval<Type&>().execute(
-                               std::declval<const std::string&>()));
+                                        std::declval<const std::string&>()));
 
     // result_absolute_t, ... - the members a result set or a statement
     // offers beyond what every one has, as the call
     template<typename Type>
     using result_absolute_t = decltype(std::declval<Type&>().absolute(
-                                  std::declval<re_std::int64_t>()));
+                                           std::declval<re_std::int64_t>()));
 
     template<typename Type>
     using statement_bind_value_t = decltype(std::declval<Type&>().bind_value(
-                                       std::declval<std::size_t>(),
-                                       std::declval<const DValue&>()));
+                                                std::declval<std::size_t>(),
+                                                std::declval<const DValue&>()));
 
     template<typename Type>
     using statement_named_t = decltype(std::declval<Type&>().bind_null(
-                                  std::declval<const std::string&>()));
+                                           std::declval<const std::string&>()));
 
     // result_absolute_base_t, ... - the same calls made through the
     // interface's own gated member template, its gate given rather than
@@ -683,20 +683,20 @@ NS_INTERNAL
     using result_absolute_base_t =
         decltype(std::declval<Type&>()
                      .template absolute<DInterfaceProbe, Type, void>(
-                         std::declval<re_std::int64_t>()));
+                                   std::declval<re_std::int64_t>()));
 
     template<typename Type>
     using statement_bind_value_base_t =
         decltype(std::declval<Type&>()
                      .template bind_value<DInterfaceProbe, Type, void>(
-                         std::declval<std::size_t>(),
-                         std::declval<const DValue&>()));
+                                   std::declval<std::size_t>(),
+                                   std::declval<const DValue&>()));
 
     template<typename Type>
     using statement_named_base_t =
         decltype(std::declval<Type&>()
                      .template bind_null<DInterfaceProbe, Type, void>(
-                         std::declval<const std::string&>()));
+                                   std::declval<const std::string&>()));
 
     // has_own
     //   trait: whether Type's own member answers Call, Base telling first
@@ -760,7 +760,7 @@ NS_INTERNAL
     using result_set_absolute_probe_t =
         decltype(std::declval<Type&>()
                      .template absolute<DInterfaceProbe, Type, void>(
-                         std::declval<re_std::int64_t>()));
+                                   std::declval<re_std::int64_t>()));
 
     template<typename Type>
     using result_set_column_count_probe_t =
@@ -852,8 +852,8 @@ NS_INTERNAL
     template<typename Type>
     using statement_bind_bool_probe_t =
         decltype(std::declval<Type&>().template bind_bool<DInterfaceProbe>(
-            std::declval<std::size_t>(),
-            std::declval<bool>()));
+                                                    std::declval<std::size_t>(),
+                                                    std::declval<bool>()));
 
     template<typename Type>
     using statement_bind_int_probe_t =
@@ -870,8 +870,8 @@ NS_INTERNAL
     template<typename Type>
     using statement_bind_double_probe_t =
         decltype(std::declval<Type&>().template bind_double<DInterfaceProbe>(
-            std::declval<std::size_t>(),
-            std::declval<double>()));
+                                                    std::declval<std::size_t>(),
+                                                    std::declval<double>()));
 
     template<typename Type>
     using statement_bind_string_probe_t =
@@ -889,8 +889,8 @@ NS_INTERNAL
     using statement_bind_value_probe_t =
         decltype(std::declval<Type&>()
                      .template bind_value<DInterfaceProbe, Type, void>(
-                         std::declval<std::size_t>(),
-                         std::declval<const DValue&>()));
+                                   std::declval<std::size_t>(),
+                                   std::declval<const DValue&>()));
 
     template<typename Type>
     using statement_execute_query_probe_t =
@@ -996,13 +996,13 @@ NS_INTERNAL
                      .template set_isolation_level<DInterfaceProbe,
                                                    Type,
                                                    void>(
-                         std::declval<DIsolationLevel>()));
+                                   std::declval<DIsolationLevel>()));
 
     template<typename Type>
     using connection_create_savepoint_probe_t =
         decltype(std::declval<Type&>()
                      .template create_savepoint<DInterfaceProbe, Type, void>(
-                         std::declval<const std::string&>()));
+                                   std::declval<const std::string&>()));
 
     template<typename Type>
     using connection_rollback_to_savepoint_probe_t =
@@ -1010,7 +1010,7 @@ NS_INTERNAL
                      .template rollback_to_savepoint<DInterfaceProbe,
                                                      Type,
                                                      void>(
-                         std::declval<const std::string&>()));
+                                   std::declval<const std::string&>()));
 
     template<typename Type>
     using connection_release_savepoint_probe_t =
@@ -1018,7 +1018,7 @@ NS_INTERNAL
                      .template release_savepoint<DInterfaceProbe,
                                                  Type,
                                                  void>(
-                         std::declval<const std::string&>()));
+                                   std::declval<const std::string&>()));
 
     template<typename Type>
     using connection_get_database_type_probe_t =
@@ -1053,7 +1053,7 @@ NS_INTERNAL
     using connection_set_auto_commit_probe_t =
         decltype(std::declval<Type&>()
                      .template set_auto_commit<DInterfaceProbe, Type, void>(
-                         std::declval<bool>()));
+                                   std::declval<bool>()));
 
     template<typename Type>
     using connection_get_auto_commit_probe_t =
@@ -1086,53 +1086,45 @@ class DResultSet
 public:
     // navigation - move the cursor, answering whether it is on a row
     template<typename Probe = internal::DInterfaceProbe>
-    bool
-    next()
+    bool next()
     {
-        static_assert(
-            !is_detected<internal::result_set_next_probe_t,
-                         Derived>::value,
-            "DResultSet<Derived>::next forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::result_set_next_probe_t,
+                                   Derived>::value,
+                      "DResultSet<Derived>::next forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().next();
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    bool
-    previous()
+    bool previous()
     {
-        static_assert(
-            !is_detected<internal::result_set_previous_probe_t,
-                         Derived>::value,
-            "DResultSet<Derived>::previous forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::result_set_previous_probe_t,
+                                   Derived>::value,
+                      "DResultSet<Derived>::previous forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().previous();
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    bool
-    first()
+    bool first()
     {
-        static_assert(
-            !is_detected<internal::result_set_first_probe_t,
-                         Derived>::value,
-            "DResultSet<Derived>::first forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::result_set_first_probe_t,
+                                   Derived>::value,
+                      "DResultSet<Derived>::first forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().first();
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    bool
-    last()
+    bool last()
     {
-        static_assert(
-            !is_detected<internal::result_set_last_probe_t,
-                         Derived>::value,
-            "DResultSet<Derived>::last forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::result_set_last_probe_t,
+                                   Derived>::value,
+                      "DResultSet<Derived>::last forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().last();
     }
@@ -1140,383 +1132,331 @@ public:
     template<typename Probe = internal::DInterfaceProbe,
              typename Type  = Derived,
              typename       = internal::result_absolute_gate_t<Type>>
-    bool
-    absolute(
+    bool absolute(
         re_std::int64_t _row
     )
     {
-        static_assert(
-            !is_detected<internal::result_set_absolute_probe_t,
-                         Derived>::value,
-            "DResultSet<Derived>::absolute forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::result_set_absolute_probe_t,
+                                   Derived>::value,
+                      "DResultSet<Derived>::absolute forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().absolute(_row);
     }
 
     // metadata - the columns, and where the cursor is
     template<typename Probe = internal::DInterfaceProbe>
-    std::size_t
-    column_count() const
+    std::size_t column_count() const
     {
-        static_assert(
-            !is_detected<internal::result_set_column_count_probe_t,
-                         Derived>::value,
-            "DResultSet<Derived>::column_count forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::result_set_column_count_probe_t,
+                                   Derived>::value,
+                      "DResultSet<Derived>::column_count forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().column_count();
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    std::string
-    column_name(
+    std::string column_name(
         std::size_t _index
     ) const
     {
-        static_assert(
-            !is_detected<internal::result_set_column_name_probe_t,
-                         Derived>::value,
-            "DResultSet<Derived>::column_name forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::result_set_column_name_probe_t,
+                                   Derived>::value,
+                      "DResultSet<Derived>::column_name forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().column_name(_index);
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    DFieldType
-    column_type(
+    DFieldType column_type(
         std::size_t _index
     ) const
     {
-        static_assert(
-            !is_detected<internal::result_set_column_type_probe_t,
-                         Derived>::value,
-            "DResultSet<Derived>::column_type forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::result_set_column_type_probe_t,
+                                   Derived>::value,
+                      "DResultSet<Derived>::column_type forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().column_type(_index);
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    D_NODISCARD DResult<std::size_t>
-    column_index(
+    D_NODISCARD DResult<std::size_t> column_index(
         const std::string& _name
     ) const
     {
-        static_assert(
-            !is_detected<internal::result_set_column_index_probe_t,
-                         Derived>::value,
-            "DResultSet<Derived>::column_index forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::result_set_column_index_probe_t,
+                                   Derived>::value,
+                      "DResultSet<Derived>::column_index forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().column_index(_name);
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    re_std::int64_t
-    row_count() const
+    re_std::int64_t row_count() const
     {
-        static_assert(
-            !is_detected<internal::result_set_row_count_probe_t,
-                         Derived>::value,
-            "DResultSet<Derived>::row_count forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::result_set_row_count_probe_t,
+                                   Derived>::value,
+                      "DResultSet<Derived>::row_count forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().row_count();
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    re_std::int64_t
-    current_row() const
+    re_std::int64_t current_row() const
     {
-        static_assert(
-            !is_detected<internal::result_set_current_row_probe_t,
-                         Derived>::value,
-            "DResultSet<Derived>::current_row forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::result_set_current_row_probe_t,
+                                   Derived>::value,
+                      "DResultSet<Derived>::current_row forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().current_row();
     }
 
     // values by column index - the current row's
     template<typename Probe = internal::DInterfaceProbe>
-    DValue
-    get_value(
+    DValue get_value(
         std::size_t _index
     ) const
     {
-        static_assert(
-            !is_detected<internal::result_set_get_value_probe_t,
-                         Derived>::value,
-            "DResultSet<Derived>::get_value forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::result_set_get_value_probe_t,
+                                   Derived>::value,
+                      "DResultSet<Derived>::get_value forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().get_value(_index);
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    bool
-    is_null(
+    bool is_null(
         std::size_t _index
     ) const
     {
-        static_assert(
-            !is_detected<internal::result_set_is_null_probe_t,
-                         Derived>::value,
-            "DResultSet<Derived>::is_null forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::result_set_is_null_probe_t,
+                                   Derived>::value,
+                      "DResultSet<Derived>::is_null forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().is_null(_index);
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    D_NODISCARD DResult<std::optional<bool>>
-    get_bool(
+    D_NODISCARD DResult<std::optional<bool>> get_bool(
         std::size_t _index
     ) const
     {
-        static_assert(
-            !is_detected<internal::result_set_get_bool_probe_t,
-                         Derived>::value,
-            "DResultSet<Derived>::get_bool forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::result_set_get_bool_probe_t,
+                                   Derived>::value,
+                      "DResultSet<Derived>::get_bool forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().get_bool(_index);
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    D_NODISCARD DResult<std::optional<re_std::int32_t>>
-    get_int(
+    D_NODISCARD DResult<std::optional<re_std::int32_t>> get_int(
         std::size_t _index
     ) const
     {
-        static_assert(
-            !is_detected<internal::result_set_get_int_probe_t,
-                         Derived>::value,
-            "DResultSet<Derived>::get_int forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::result_set_get_int_probe_t,
+                                   Derived>::value,
+                      "DResultSet<Derived>::get_int forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().get_int(_index);
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    D_NODISCARD DResult<std::optional<re_std::int64_t>>
-    get_long(
+    D_NODISCARD DResult<std::optional<re_std::int64_t>> get_long(
         std::size_t _index
     ) const
     {
-        static_assert(
-            !is_detected<internal::result_set_get_long_probe_t,
-                         Derived>::value,
-            "DResultSet<Derived>::get_long forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::result_set_get_long_probe_t,
+                                   Derived>::value,
+                      "DResultSet<Derived>::get_long forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().get_long(_index);
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    D_NODISCARD DResult<std::optional<double>>
-    get_double(
+    D_NODISCARD DResult<std::optional<double>> get_double(
         std::size_t _index
     ) const
     {
-        static_assert(
-            !is_detected<internal::result_set_get_double_probe_t,
-                         Derived>::value,
-            "DResultSet<Derived>::get_double forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::result_set_get_double_probe_t,
+                                   Derived>::value,
+                      "DResultSet<Derived>::get_double forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().get_double(_index);
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    D_NODISCARD DResult<std::optional<std::string>>
-    get_string(
+    D_NODISCARD DResult<std::optional<std::string>> get_string(
         std::size_t _index
     ) const
     {
-        static_assert(
-            !is_detected<internal::result_set_get_string_probe_t,
-                         Derived>::value,
-            "DResultSet<Derived>::get_string forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::result_set_get_string_probe_t,
+                                   Derived>::value,
+                      "DResultSet<Derived>::get_string forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().get_string(_index);
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    D_NODISCARD DResult<std::optional<std::vector<re_std::uint8_t>>>
-    get_binary(
+    D_NODISCARD DResult<std::optional<std::vector<re_std::uint8_t>>> get_binary(
         std::size_t _index
     ) const
     {
-        static_assert(
-            !is_detected<internal::result_set_get_binary_probe_t,
-                         Derived>::value,
-            "DResultSet<Derived>::get_binary forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::result_set_get_binary_probe_t,
+                                   Derived>::value,
+                      "DResultSet<Derived>::get_binary forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().get_binary(_index);
     }
 
     // values by column name - the current row's
     template<typename Probe = internal::DInterfaceProbe>
-    DValue
-    get_value(
+    DValue get_value(
         const std::string& _name
     ) const
     {
-        static_assert(
-            !is_detected<internal::result_set_get_value_probe_t,
-                         Derived>::value,
-            "DResultSet<Derived>::get_value forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::result_set_get_value_probe_t,
+                                   Derived>::value,
+                      "DResultSet<Derived>::get_value forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().get_value(_name);
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    bool
-    is_null(
+    bool is_null(
         const std::string& _name
     ) const
     {
-        static_assert(
-            !is_detected<internal::result_set_is_null_probe_t,
-                         Derived>::value,
-            "DResultSet<Derived>::is_null forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::result_set_is_null_probe_t,
+                                   Derived>::value,
+                      "DResultSet<Derived>::is_null forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().is_null(_name);
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    D_NODISCARD DResult<std::optional<bool>>
-    get_bool(
+    D_NODISCARD DResult<std::optional<bool>> get_bool(
         const std::string& _name
     ) const
     {
-        static_assert(
-            !is_detected<internal::result_set_get_bool_probe_t,
-                         Derived>::value,
-            "DResultSet<Derived>::get_bool forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::result_set_get_bool_probe_t,
+                                   Derived>::value,
+                      "DResultSet<Derived>::get_bool forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().get_bool(_name);
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    D_NODISCARD DResult<std::optional<re_std::int32_t>>
-    get_int(
+    D_NODISCARD DResult<std::optional<re_std::int32_t>> get_int(
         const std::string& _name
     ) const
     {
-        static_assert(
-            !is_detected<internal::result_set_get_int_probe_t,
-                         Derived>::value,
-            "DResultSet<Derived>::get_int forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::result_set_get_int_probe_t,
+                                   Derived>::value,
+                      "DResultSet<Derived>::get_int forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().get_int(_name);
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    D_NODISCARD DResult<std::optional<re_std::int64_t>>
-    get_long(
+    D_NODISCARD DResult<std::optional<re_std::int64_t>> get_long(
         const std::string& _name
     ) const
     {
-        static_assert(
-            !is_detected<internal::result_set_get_long_probe_t,
-                         Derived>::value,
-            "DResultSet<Derived>::get_long forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::result_set_get_long_probe_t,
+                                   Derived>::value,
+                      "DResultSet<Derived>::get_long forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().get_long(_name);
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    D_NODISCARD DResult<std::optional<double>>
-    get_double(
+    D_NODISCARD DResult<std::optional<double>> get_double(
         const std::string& _name
     ) const
     {
-        static_assert(
-            !is_detected<internal::result_set_get_double_probe_t,
-                         Derived>::value,
-            "DResultSet<Derived>::get_double forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::result_set_get_double_probe_t,
+                                   Derived>::value,
+                      "DResultSet<Derived>::get_double forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().get_double(_name);
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    D_NODISCARD DResult<std::optional<std::string>>
-    get_string(
+    D_NODISCARD DResult<std::optional<std::string>> get_string(
         const std::string& _name
     ) const
     {
-        static_assert(
-            !is_detected<internal::result_set_get_string_probe_t,
-                         Derived>::value,
-            "DResultSet<Derived>::get_string forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::result_set_get_string_probe_t,
+                                   Derived>::value,
+                      "DResultSet<Derived>::get_string forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().get_string(_name);
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    D_NODISCARD DResult<std::optional<std::vector<re_std::uint8_t>>>
-    get_binary(
+    D_NODISCARD DResult<std::optional<std::vector<re_std::uint8_t>>> get_binary(
         const std::string& _name
     ) const
     {
-        static_assert(
-            !is_detected<internal::result_set_get_binary_probe_t,
-                         Derived>::value,
-            "DResultSet<Derived>::get_binary forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::result_set_get_binary_probe_t,
+                                   Derived>::value,
+                      "DResultSet<Derived>::get_binary forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().get_binary(_name);
     }
 
     // rows - the current one by name, the rest, and releasing them all
     template<typename Probe = internal::DInterfaceProbe>
-    DRow
-    get_current_row() const
+    DRow get_current_row() const
     {
-        static_assert(
-            !is_detected<internal::result_set_get_current_row_probe_t,
-                         Derived>::value,
-            "DResultSet<Derived>::get_current_row forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::result_set_get_current_row_probe_t,
+                                   Derived>::value,
+                      "DResultSet<Derived>::get_current_row forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().get_current_row();
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    D_NODISCARD DResult<DResultRows>
-    get_all_rows()
+    D_NODISCARD DResult<DResultRows> get_all_rows()
     {
-        static_assert(
-            !is_detected<internal::result_set_get_all_rows_probe_t,
-                         Derived>::value,
-            "DResultSet<Derived>::get_all_rows forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::result_set_get_all_rows_probe_t,
+                                   Derived>::value,
+                      "DResultSet<Derived>::get_all_rows forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().get_all_rows();
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    void
-    close()
+    void close()
     {
-        static_assert(
-            !is_detected<internal::result_set_close_probe_t,
-                         Derived>::value,
-            "DResultSet<Derived>::close forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::result_set_close_probe_t,
+                                   Derived>::value,
+                      "DResultSet<Derived>::close forwards to "
+                      "Derived, which declares no member of the name");
 
         impl().close();
 
@@ -1530,17 +1470,19 @@ protected:
     DResultSet() = default;
 
     DResultSet(
-        const DResultSet&
+        const DResultSet& _other
     ) = delete;
+
     DResultSet& operator=(
-        const DResultSet&
+        const DResultSet& _other
     ) = delete;
 
     DResultSet(
-        DResultSet&&
+        DResultSet&& _other
     ) noexcept = default;
+
     DResultSet& operator=(
-        DResultSet&&
+        DResultSet&& _other
     ) noexcept = default;
 
 private:
@@ -1569,148 +1511,137 @@ class DStatement
 public:
     // binding by index - the parameter, from 1, and its value
     template<typename Probe = internal::DInterfaceProbe>
-    D_NODISCARD DResult<void>
-    bind_null(
+    D_NODISCARD DResult<void> bind_null(
         std::size_t _index
     )
     {
-        static_assert(
-            !is_detected<internal::statement_bind_null_probe_t,
-                         Derived>::value,
-            "statement<Derived>::bind_null forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::statement_bind_null_probe_t,
+                                   Derived>::value,
+                      "statement<Derived>::bind_null forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().bind_null(_index);
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    D_NODISCARD DResult<void>
-    bind_bool(
+    D_NODISCARD DResult<void> bind_bool(
         std::size_t _index,
         bool        _value
     )
     {
-        static_assert(
-            !is_detected<internal::statement_bind_bool_probe_t,
-                         Derived>::value,
-            "statement<Derived>::bind_bool forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::statement_bind_bool_probe_t,
+                                   Derived>::value,
+                      "statement<Derived>::bind_bool forwards to "
+                      "Derived, which declares no member of the name");
 
-        return impl().bind_bool(_index, _value);
+        return impl().bind_bool(_index,
+                                _value);
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    D_NODISCARD DResult<void>
-    bind_int(
+    D_NODISCARD DResult<void> bind_int(
         std::size_t     _index,
         re_std::int32_t _value
     )
     {
-        static_assert(
-            !is_detected<internal::statement_bind_int_probe_t,
-                         Derived>::value,
-            "statement<Derived>::bind_int forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::statement_bind_int_probe_t,
+                                   Derived>::value,
+                      "statement<Derived>::bind_int forwards to "
+                      "Derived, which declares no member of the name");
 
-        return impl().bind_int(_index, _value);
+        return impl().bind_int(_index,
+                               _value);
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    D_NODISCARD DResult<void>
-    bind_long(
+    D_NODISCARD DResult<void> bind_long(
         std::size_t     _index,
         re_std::int64_t _value
     )
     {
-        static_assert(
-            !is_detected<internal::statement_bind_long_probe_t,
-                         Derived>::value,
-            "statement<Derived>::bind_long forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::statement_bind_long_probe_t,
+                                   Derived>::value,
+                      "statement<Derived>::bind_long forwards to "
+                      "Derived, which declares no member of the name");
 
-        return impl().bind_long(_index, _value);
+        return impl().bind_long(_index,
+                                _value);
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    D_NODISCARD DResult<void>
-    bind_double(
+    D_NODISCARD DResult<void> bind_double(
         std::size_t _index,
         double      _value
     )
     {
-        static_assert(
-            !is_detected<internal::statement_bind_double_probe_t,
-                         Derived>::value,
-            "statement<Derived>::bind_double forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::statement_bind_double_probe_t,
+                                   Derived>::value,
+                      "statement<Derived>::bind_double forwards to "
+                      "Derived, which declares no member of the name");
 
-        return impl().bind_double(_index, _value);
+        return impl().bind_double(_index,
+                                  _value);
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    D_NODISCARD DResult<void>
-    bind_string(
+    D_NODISCARD DResult<void> bind_string(
         std::size_t        _index,
         const std::string& _value
     )
     {
-        static_assert(
-            !is_detected<internal::statement_bind_string_probe_t,
-                         Derived>::value,
-            "statement<Derived>::bind_string forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::statement_bind_string_probe_t,
+                                   Derived>::value,
+                      "statement<Derived>::bind_string forwards to "
+                      "Derived, which declares no member of the name");
 
-        return impl().bind_string(_index, _value);
+        return impl().bind_string(_index,
+                                  _value);
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    D_NODISCARD DResult<void>
-    bind_binary(
+    D_NODISCARD DResult<void> bind_binary(
         std::size_t                         _index,
         const std::vector<re_std::uint8_t>& _value
     )
     {
-        static_assert(
-            !is_detected<internal::statement_bind_binary_probe_t,
-                         Derived>::value,
-            "statement<Derived>::bind_binary forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::statement_bind_binary_probe_t,
+                                   Derived>::value,
+                      "statement<Derived>::bind_binary forwards to "
+                      "Derived, which declares no member of the name");
 
-        return impl().bind_binary(_index, _value);
+        return impl().bind_binary(_index,
+                                  _value);
     }
 
     template<typename Probe = internal::DInterfaceProbe,
              typename Type  = Derived,
              typename       = internal::statement_bind_value_gate_t<Type>>
-    D_NODISCARD DResult<void>
-    bind_value(
+    D_NODISCARD DResult<void> bind_value(
         std::size_t   _index,
         const DValue& _value
     )
     {
-        static_assert(
-            !is_detected<internal::statement_bind_value_probe_t,
-                         Derived>::value,
-            "statement<Derived>::bind_value forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::statement_bind_value_probe_t,
+                                   Derived>::value,
+                      "statement<Derived>::bind_value forwards to "
+                      "Derived, which declares no member of the name");
 
-        return impl().bind_value(_index, _value);
+        return impl().bind_value(_index,
+                                 _value);
     }
 
     // binding by name - where the database names parameters
     template<typename Probe = internal::DInterfaceProbe,
              typename Type  = Derived,
              typename       = internal::statement_named_gate_t<Type>>
-    D_NODISCARD DResult<void>
-    bind_null(
+    D_NODISCARD DResult<void> bind_null(
         const std::string& _name
     )
     {
-        static_assert(
-            !is_detected<internal::statement_bind_null_probe_t,
-                         Derived>::value,
-            "statement<Derived>::bind_null forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::statement_bind_null_probe_t,
+                                   Derived>::value,
+                      "statement<Derived>::bind_null forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().bind_null(_name);
     }
@@ -1718,187 +1649,169 @@ public:
     template<typename Probe = internal::DInterfaceProbe,
              typename Type  = Derived,
              typename       = internal::statement_named_gate_t<Type>>
-    D_NODISCARD DResult<void>
-    bind_bool(
+    D_NODISCARD DResult<void> bind_bool(
         const std::string& _name,
         bool               _value
     )
     {
-        static_assert(
-            !is_detected<internal::statement_bind_bool_probe_t,
-                         Derived>::value,
-            "statement<Derived>::bind_bool forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::statement_bind_bool_probe_t,
+                                   Derived>::value,
+                      "statement<Derived>::bind_bool forwards to "
+                      "Derived, which declares no member of the name");
 
-        return impl().bind_bool(_name, _value);
+        return impl().bind_bool(_name,
+                                _value);
     }
 
     template<typename Probe = internal::DInterfaceProbe,
              typename Type  = Derived,
              typename       = internal::statement_named_gate_t<Type>>
-    D_NODISCARD DResult<void>
-    bind_int(
+    D_NODISCARD DResult<void> bind_int(
         const std::string& _name,
         re_std::int32_t    _value
     )
     {
-        static_assert(
-            !is_detected<internal::statement_bind_int_probe_t,
-                         Derived>::value,
-            "statement<Derived>::bind_int forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::statement_bind_int_probe_t,
+                                   Derived>::value,
+                      "statement<Derived>::bind_int forwards to "
+                      "Derived, which declares no member of the name");
 
-        return impl().bind_int(_name, _value);
+        return impl().bind_int(_name,
+                               _value);
     }
 
     template<typename Probe = internal::DInterfaceProbe,
              typename Type  = Derived,
              typename       = internal::statement_named_gate_t<Type>>
-    D_NODISCARD DResult<void>
-    bind_long(
+    D_NODISCARD DResult<void> bind_long(
         const std::string& _name,
         re_std::int64_t    _value
     )
     {
-        static_assert(
-            !is_detected<internal::statement_bind_long_probe_t,
-                         Derived>::value,
-            "statement<Derived>::bind_long forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::statement_bind_long_probe_t,
+                                   Derived>::value,
+                      "statement<Derived>::bind_long forwards to "
+                      "Derived, which declares no member of the name");
 
-        return impl().bind_long(_name, _value);
+        return impl().bind_long(_name,
+                                _value);
     }
 
     template<typename Probe = internal::DInterfaceProbe,
              typename Type  = Derived,
              typename       = internal::statement_named_gate_t<Type>>
-    D_NODISCARD DResult<void>
-    bind_double(
+    D_NODISCARD DResult<void> bind_double(
         const std::string& _name,
         double             _value
     )
     {
-        static_assert(
-            !is_detected<internal::statement_bind_double_probe_t,
-                         Derived>::value,
-            "statement<Derived>::bind_double forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::statement_bind_double_probe_t,
+                                   Derived>::value,
+                      "statement<Derived>::bind_double forwards to "
+                      "Derived, which declares no member of the name");
 
-        return impl().bind_double(_name, _value);
+        return impl().bind_double(_name,
+                                  _value);
     }
 
     template<typename Probe = internal::DInterfaceProbe,
              typename Type  = Derived,
              typename       = internal::statement_named_gate_t<Type>>
-    D_NODISCARD DResult<void>
-    bind_string(
+    D_NODISCARD DResult<void> bind_string(
         const std::string& _name,
         const std::string& _value
     )
     {
-        static_assert(
-            !is_detected<internal::statement_bind_string_probe_t,
-                         Derived>::value,
-            "statement<Derived>::bind_string forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::statement_bind_string_probe_t,
+                                   Derived>::value,
+                      "statement<Derived>::bind_string forwards to "
+                      "Derived, which declares no member of the name");
 
-        return impl().bind_string(_name, _value);
+        return impl().bind_string(_name,
+                                  _value);
     }
 
     template<typename Probe = internal::DInterfaceProbe,
              typename Type  = Derived,
              typename       = internal::statement_named_gate_t<Type>>
-    D_NODISCARD DResult<void>
-    bind_binary(
+    D_NODISCARD DResult<void> bind_binary(
         const std::string&                  _name,
         const std::vector<re_std::uint8_t>& _value
     )
     {
-        static_assert(
-            !is_detected<internal::statement_bind_binary_probe_t,
-                         Derived>::value,
-            "statement<Derived>::bind_binary forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::statement_bind_binary_probe_t,
+                                   Derived>::value,
+                      "statement<Derived>::bind_binary forwards to "
+                      "Derived, which declares no member of the name");
 
-        return impl().bind_binary(_name, _value);
+        return impl().bind_binary(_name,
+                                  _value);
     }
 
     // execution - run the statement with the values bound
     template<typename Probe = internal::DInterfaceProbe>
-    D_NODISCARD auto
-    execute_query()
+    D_NODISCARD auto execute_query()
     {
-        static_assert(
-            !is_detected<internal::statement_execute_query_probe_t,
-                         Derived>::value,
-            "statement<Derived>::execute_query forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::statement_execute_query_probe_t,
+                                   Derived>::value,
+                      "statement<Derived>::execute_query forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().execute_query();
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    D_NODISCARD DResult<re_std::int64_t>
-    execute_update()
+    D_NODISCARD DResult<re_std::int64_t> execute_update()
     {
-        static_assert(
-            !is_detected<internal::statement_execute_update_probe_t,
-                         Derived>::value,
-            "statement<Derived>::execute_update forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::statement_execute_update_probe_t,
+                                   Derived>::value,
+                      "statement<Derived>::execute_update forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().execute_update();
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    D_NODISCARD DResult<void>
-    execute()
+    D_NODISCARD DResult<void> execute()
     {
-        static_assert(
-            !is_detected<internal::statement_execute_probe_t,
-                         Derived>::value,
-            "statement<Derived>::execute forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::statement_execute_probe_t,
+                                   Derived>::value,
+                      "statement<Derived>::execute forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().execute();
     }
 
     // metadata and lifetime - the parameters, and releasing the statement
     template<typename Probe = internal::DInterfaceProbe>
-    D_NODISCARD DResult<std::size_t>
-    parameter_count() const
+    D_NODISCARD DResult<std::size_t> parameter_count() const
     {
-        static_assert(
-            !is_detected<internal::statement_parameter_count_probe_t,
-                         Derived>::value,
-            "statement<Derived>::parameter_count forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::statement_parameter_count_probe_t,
+                                   Derived>::value,
+                      "statement<Derived>::parameter_count forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().parameter_count();
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    D_NODISCARD DResult<void>
-    clear_parameters()
+    D_NODISCARD DResult<void> clear_parameters()
     {
-        static_assert(
-            !is_detected<internal::statement_clear_parameters_probe_t,
-                         Derived>::value,
-            "statement<Derived>::clear_parameters forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::statement_clear_parameters_probe_t,
+                                   Derived>::value,
+                      "statement<Derived>::clear_parameters forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().clear_parameters();
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    void
-    reset()
+    void reset()
     {
-        static_assert(
-            !is_detected<internal::statement_reset_probe_t,
-                         Derived>::value,
-            "statement<Derived>::reset forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::statement_reset_probe_t,
+                                   Derived>::value,
+                      "statement<Derived>::reset forwards to "
+                      "Derived, which declares no member of the name");
 
         impl().reset();
 
@@ -1906,14 +1819,12 @@ public:
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    void
-    close()
+    void close()
     {
-        static_assert(
-            !is_detected<internal::statement_close_probe_t,
-                         Derived>::value,
-            "statement<Derived>::close forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::statement_close_probe_t,
+                                   Derived>::value,
+                      "statement<Derived>::close forwards to "
+                      "Derived, which declares no member of the name");
 
         impl().close();
 
@@ -1922,20 +1833,23 @@ public:
 
 protected:
     DStatement() = default;
+
     ~DStatement() = default;
 
     DStatement(
-        const DStatement&
+        const DStatement& _other
     ) = delete;
+
     DStatement& operator=(
-        const DStatement&
+        const DStatement& _other
     ) = delete;
 
     DStatement(
-        DStatement&&
+        DStatement&& _other
     ) noexcept = default;
+
     DStatement& operator=(
-        DStatement&&
+        DStatement&& _other
     ) noexcept = default;
 
 private:
@@ -1974,7 +1888,8 @@ public:
      * @post result() is what beginning returned; the guard is active when it
      *       holds no failure.
      */
-    explicit DTransaction(
+    explicit
+    DTransaction(
         Connection& _conn
     )
         : m_connection(&_conn),
@@ -2007,10 +1922,11 @@ public:
     }
 
     DTransaction(
-        const DTransaction&
+        const DTransaction& _other
     ) = delete;
+
     DTransaction& operator=(
-        const DTransaction&
+        const DTransaction& _other
     ) = delete;
 
     DTransaction(
@@ -2025,8 +1941,7 @@ public:
         _other.m_active     = false;
     }
 
-    DTransaction&
-    operator=(
+    DTransaction& operator=(
         DTransaction&& _other
     ) noexcept
     {
@@ -2078,9 +1993,8 @@ public:
     // and otherwise as the connection's own call
     template<typename Type = Connection,
              typename      = decltype(std::declval<Type&>().create_savepoint(
-                                 std::declval<const std::string&>()))>
-    D_NODISCARD DResult<void>
-    create_savepoint(
+                                          std::declval<const std::string&>()))>
+    D_NODISCARD DResult<void> create_savepoint(
         const std::string& _name
     )
     {
@@ -2097,8 +2011,7 @@ public:
              typename      =
                  decltype(std::declval<Type&>().rollback_to_savepoint(
                               std::declval<const std::string&>()))>
-    D_NODISCARD DResult<void>
-    rollback_to_savepoint(
+    D_NODISCARD DResult<void> rollback_to_savepoint(
         const std::string& _name
     )
     {
@@ -2113,9 +2026,8 @@ public:
 
     template<typename Type = Connection,
              typename      = decltype(std::declval<Type&>().release_savepoint(
-                                 std::declval<const std::string&>()))>
-    D_NODISCARD DResult<void>
-    release_savepoint(
+                                          std::declval<const std::string&>()))>
+    D_NODISCARD DResult<void> release_savepoint(
         const std::string& _name
     )
     {
@@ -2148,8 +2060,7 @@ public:
 private:
     // m_inactive - the failure of a call on a guard with no transaction
     static
-    re_std::unexpected<DFailure>
-    m_inactive(
+    re_std::unexpected<DFailure> m_inactive(
         const char* _operation
     )
     {
@@ -2215,27 +2126,23 @@ class DConnection
 public:
     // management - open, close and test the connection
     template<typename Probe = internal::DInterfaceProbe>
-    D_NODISCARD DResult<void>
-    connect()
+    D_NODISCARD DResult<void> connect()
     {
-        static_assert(
-            !is_detected<internal::connection_connect_probe_t,
-                         Derived>::value,
-            "connection<Derived>::connect forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::connection_connect_probe_t,
+                                   Derived>::value,
+                      "connection<Derived>::connect forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().connect();
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    void
-    disconnect()
+    void disconnect()
     {
-        static_assert(
-            !is_detected<internal::connection_disconnect_probe_t,
-                         Derived>::value,
-            "connection<Derived>::disconnect forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::connection_disconnect_probe_t,
+                                   Derived>::value,
+                      "connection<Derived>::disconnect forwards to "
+                      "Derived, which declares no member of the name");
 
         impl().disconnect();
 
@@ -2243,40 +2150,34 @@ public:
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    D_NODISCARD DResult<void>
-    reconnect()
+    D_NODISCARD DResult<void> reconnect()
     {
-        static_assert(
-            !is_detected<internal::connection_reconnect_probe_t,
-                         Derived>::value,
-            "connection<Derived>::reconnect forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::connection_reconnect_probe_t,
+                                   Derived>::value,
+                      "connection<Derived>::reconnect forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().reconnect();
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    bool
-    is_connected() const noexcept
+    bool is_connected() const noexcept
     {
-        static_assert(
-            !is_detected<internal::connection_is_connected_probe_t,
-                         Derived>::value,
-            "connection<Derived>::is_connected forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::connection_is_connected_probe_t,
+                                   Derived>::value,
+                      "connection<Derived>::is_connected forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().is_connected();
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    bool
-    ping() const
+    bool ping() const
     {
-        static_assert(
-            !is_detected<internal::connection_ping_probe_t,
-                         Derived>::value,
-            "connection<Derived>::ping forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::connection_ping_probe_t,
+                                   Derived>::value,
+                      "connection<Derived>::ping forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().ping();
     }
@@ -2284,61 +2185,53 @@ public:
     // execution - run SQL, or the vendor's own language, or prepare it;
     // prepare forwards to Derived's, which DDatabaseConnection gates
     template<typename Probe = internal::DInterfaceProbe>
-    auto
-    execute_query(
+    auto execute_query(
         const std::string& _query
     )
     {
-        static_assert(
-            !is_detected<internal::connection_execute_query_probe_t,
-                         Derived>::value,
-            "connection<Derived>::execute_query forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::connection_execute_query_probe_t,
+                                   Derived>::value,
+                      "connection<Derived>::execute_query forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().execute_query(_query);
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    D_NODISCARD DResult<re_std::int64_t>
-    execute_update(
+    D_NODISCARD DResult<re_std::int64_t> execute_update(
         const std::string& _query
     )
     {
-        static_assert(
-            !is_detected<internal::connection_execute_update_probe_t,
-                         Derived>::value,
-            "connection<Derived>::execute_update forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::connection_execute_update_probe_t,
+                                   Derived>::value,
+                      "connection<Derived>::execute_update forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().execute_update(_query);
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    D_NODISCARD DResult<void>
-    execute(
+    D_NODISCARD DResult<void> execute(
         const std::string& _query
     )
     {
-        static_assert(
-            !is_detected<internal::connection_execute_probe_t,
-                         Derived>::value,
-            "connection<Derived>::execute forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::connection_execute_probe_t,
+                                   Derived>::value,
+                      "connection<Derived>::execute forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().execute(_query);
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    auto
-    prepare(
+    auto prepare(
         const std::string& _query
     )
     {
-        static_assert(
-            !is_detected<internal::connection_prepare_probe_t,
-                         Derived>::value,
-            "connection<Derived>::prepare forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::connection_prepare_probe_t,
+                                   Derived>::value,
+                      "connection<Derived>::prepare forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().prepare(_query);
     }
@@ -2347,8 +2240,7 @@ public:
     // the savepoints are gated; the others forward to Derived's, which
     // DDatabaseConnection gates by their hooks (B6)
     template<typename Probe = internal::DInterfaceProbe>
-    D_NODISCARD DResult<void>
-    begin_transaction()
+    D_NODISCARD DResult<void> begin_transaction()
     {
         static_assert(
             !is_detected<internal::connection_begin_transaction_probe_t,
@@ -2362,8 +2254,7 @@ public:
     template<typename Probe = internal::DInterfaceProbe,
              typename Type  = Derived,
              typename       = internal::begin_transaction_level_hook_t<Type>>
-    D_NODISCARD DResult<void>
-    begin_transaction(
+    D_NODISCARD DResult<void> begin_transaction(
         DIsolationLevel _isolation
     )
     {
@@ -2377,40 +2268,34 @@ public:
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    D_NODISCARD DResult<void>
-    commit()
+    D_NODISCARD DResult<void> commit()
     {
-        static_assert(
-            !is_detected<internal::connection_commit_probe_t,
-                         Derived>::value,
-            "connection<Derived>::commit forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::connection_commit_probe_t,
+                                   Derived>::value,
+                      "connection<Derived>::commit forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().commit();
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    D_NODISCARD DResult<void>
-    rollback()
+    D_NODISCARD DResult<void> rollback()
     {
-        static_assert(
-            !is_detected<internal::connection_rollback_probe_t,
-                         Derived>::value,
-            "connection<Derived>::rollback forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::connection_rollback_probe_t,
+                                   Derived>::value,
+                      "connection<Derived>::rollback forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().rollback();
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    bool
-    in_transaction() const noexcept
+    bool in_transaction() const noexcept
     {
-        static_assert(
-            !is_detected<internal::connection_in_transaction_probe_t,
-                         Derived>::value,
-            "connection<Derived>::in_transaction forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::connection_in_transaction_probe_t,
+                                   Derived>::value,
+                      "connection<Derived>::in_transaction forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().in_transaction();
     }
@@ -2418,8 +2303,7 @@ public:
     template<typename Probe = internal::DInterfaceProbe,
              typename Type  = Derived,
              typename       = internal::get_isolation_level_hook_t<Type>>
-    D_NODISCARD DResult<DIsolationLevel>
-    get_isolation_level() const
+    D_NODISCARD DResult<DIsolationLevel> get_isolation_level() const
     {
         static_assert(
             !is_detected<internal::connection_get_isolation_level_probe_t,
@@ -2433,8 +2317,7 @@ public:
     template<typename Probe = internal::DInterfaceProbe,
              typename Type  = Derived,
              typename       = internal::set_isolation_level_hook_t<Type>>
-    D_NODISCARD DResult<void>
-    set_isolation_level(
+    D_NODISCARD DResult<void> set_isolation_level(
         DIsolationLevel _level
     )
     {
@@ -2450,8 +2333,7 @@ public:
     template<typename Probe = internal::DInterfaceProbe,
              typename Type  = Derived,
              typename       = internal::create_savepoint_hook_t<Type>>
-    D_NODISCARD DResult<void>
-    create_savepoint(
+    D_NODISCARD DResult<void> create_savepoint(
         const std::string& _name
     )
     {
@@ -2467,8 +2349,7 @@ public:
     template<typename Probe = internal::DInterfaceProbe,
              typename Type  = Derived,
              typename       = internal::rollback_to_savepoint_hook_t<Type>>
-    D_NODISCARD DResult<void>
-    rollback_to_savepoint(
+    D_NODISCARD DResult<void> rollback_to_savepoint(
         const std::string& _name
     )
     {
@@ -2484,8 +2365,7 @@ public:
     template<typename Probe = internal::DInterfaceProbe,
              typename Type  = Derived,
              typename       = internal::release_savepoint_hook_t<Type>>
-    D_NODISCARD DResult<void>
-    release_savepoint(
+    D_NODISCARD DResult<void> release_savepoint(
         const std::string& _name
     )
     {
@@ -2501,8 +2381,7 @@ public:
     // metadata - the vendor, the database, the server, and what the latest
     // statements did
     template<typename Probe = internal::DInterfaceProbe>
-    DDatabaseType
-    get_database_type() const noexcept
+    DDatabaseType get_database_type() const noexcept
     {
         static_assert(
             !is_detected<internal::connection_get_database_type_probe_t,
@@ -2514,8 +2393,7 @@ public:
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    std::string
-    get_database_name() const
+    std::string get_database_name() const
     {
         static_assert(
             !is_detected<internal::connection_get_database_name_probe_t,
@@ -2527,8 +2405,7 @@ public:
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    std::string
-    get_server_version() const
+    std::string get_server_version() const
     {
         static_assert(
             !is_detected<internal::connection_get_server_version_probe_t,
@@ -2540,21 +2417,18 @@ public:
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    DConnectionState
-    get_state() const noexcept
+    DConnectionState get_state() const noexcept
     {
-        static_assert(
-            !is_detected<internal::connection_get_state_probe_t,
-                         Derived>::value,
-            "connection<Derived>::get_state forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::connection_get_state_probe_t,
+                                   Derived>::value,
+                      "connection<Derived>::get_state forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().get_state();
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    D_NODISCARD DResult<re_std::int64_t>
-    get_last_insert_id() const
+    D_NODISCARD DResult<re_std::int64_t> get_last_insert_id() const
     {
         static_assert(
             !is_detected<internal::connection_get_last_insert_id_probe_t,
@@ -2566,8 +2440,7 @@ public:
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    re_std::int64_t
-    get_affected_rows() const
+    re_std::int64_t get_affected_rows() const
     {
         static_assert(
             !is_detected<internal::connection_get_affected_rows_probe_t,
@@ -2587,50 +2460,43 @@ public:
     template<typename Probe = internal::DInterfaceProbe,
              typename Type  = Derived,
              typename       = internal::set_auto_commit_hook_t<Type>>
-    D_NODISCARD DResult<void>
-    set_auto_commit(
+    D_NODISCARD DResult<void> set_auto_commit(
         bool _enabled
     )
     {
-        static_assert(
-            !is_detected<internal::connection_set_auto_commit_probe_t,
-                         Derived>::value,
-            "connection<Derived>::set_auto_commit forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::connection_set_auto_commit_probe_t,
+                                   Derived>::value,
+                      "connection<Derived>::set_auto_commit forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().set_auto_commit(_enabled);
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    D_NODISCARD DResult<bool>
-    get_auto_commit() const
+    D_NODISCARD DResult<bool> get_auto_commit() const
     {
-        static_assert(
-            !is_detected<internal::connection_get_auto_commit_probe_t,
-                         Derived>::value,
-            "connection<Derived>::get_auto_commit forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::connection_get_auto_commit_probe_t,
+                                   Derived>::value,
+                      "connection<Derived>::get_auto_commit forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().get_auto_commit();
     }
 
     // errors - the latest failure an operation returned
     template<typename Probe = internal::DInterfaceProbe>
-    std::string
-    get_last_error() const
+    std::string get_last_error() const
     {
-        static_assert(
-            !is_detected<internal::connection_get_last_error_probe_t,
-                         Derived>::value,
-            "connection<Derived>::get_last_error forwards to "
-            "Derived, which declares no member of the name");
+        static_assert(!is_detected<internal::connection_get_last_error_probe_t,
+                                   Derived>::value,
+                      "connection<Derived>::get_last_error forwards to "
+                      "Derived, which declares no member of the name");
 
         return impl().get_last_error();
     }
 
     template<typename Probe = internal::DInterfaceProbe>
-    int
-    get_last_error_code() const noexcept
+    int get_last_error_code() const noexcept
     {
         static_assert(
             !is_detected<internal::connection_get_last_error_code_probe_t,
@@ -2651,17 +2517,19 @@ protected:
     ~DConnection() = default;
 
     DConnection(
-        const DConnection&
+        const DConnection& _other
     ) = delete;
+
     DConnection& operator=(
-        const DConnection&
+        const DConnection& _other
     ) = delete;
 
     DConnection(
-        DConnection&&
+        DConnection&& _other
     ) noexcept = default;
+
     DConnection& operator=(
-        DConnection&&
+        DConnection&& _other
     ) noexcept = default;
 
     // m_config, ... - the configuration and the state DDatabaseConnection
@@ -2715,10 +2583,11 @@ public:
     }
 
     DPooledConnection(
-        const DPooledConnection&
+        const DPooledConnection& _other
     ) = delete;
+
     DPooledConnection& operator=(
-        const DPooledConnection&
+        const DPooledConnection& _other
     ) = delete;
 
     DPooledConnection(
@@ -2730,8 +2599,7 @@ public:
         _other.m_pool = nullptr;
     }
 
-    DPooledConnection&
-    operator=(
+    DPooledConnection& operator=(
         DPooledConnection&& _other
     ) noexcept
     {
@@ -2875,10 +2743,11 @@ public:
     }
 
     DConnectionPool(
-        const DConnectionPool&
+        const DConnectionPool& _other
     ) = delete;
+
     DConnectionPool& operator=(
-        const DConnectionPool&
+        const DConnectionPool& _other
     ) = delete;
 
     /**
@@ -2936,13 +2805,13 @@ public:
         }
         else
         {
-            return internal::fail(DFailureKind::connection,
-                                  0,
-                                  "DConnectionPool acquire: every one of "
-                                  "the pool's " +
-                                      std::to_string(
-                                          m_config.m_max_connections) +
-                                      " connections is lent out");
+            return internal::fail(
+                       DFailureKind::connection,
+                       0,
+                       "DConnectionPool acquire: every one of "
+                       "the pool's " +
+                           std::to_string(m_config.m_max_connections) +
+                           " connections is lent out");
         }
 
         m_active_connections.push_back(
@@ -2988,7 +2857,8 @@ public:
         }
 
         // one that lived too long, or fails its check, is dropped
-        if ( (m_lived_too_long(created, now)) ||
+        if ( (m_lived_too_long(created,
+                               now)) ||
              ( (m_config.m_validate_on_return) &&
                (!validate_connection(_conn.get())) ) )
         {
@@ -3126,7 +2996,7 @@ protected:
             if (!m_config.m_validation_query.empty())
             {
                 return static_cast<bool>(
-                    _conn->execute(m_config.m_validation_query));
+                           _conn->execute(m_config.m_validation_query));
             }
         }
 
@@ -3146,7 +3016,8 @@ protected:
         // the slots kept close up, in order, over the slots retired
         for (std::size_t i = 0; i < m_idle_connections.size(); ++i)
         {
-            if ( (m_lived_too_long(m_idle_connections[i].m_created, now)) ||
+            if ( (m_lived_too_long(m_idle_connections[i].m_created,
+                                   now)) ||
                  ( (total > m_config.m_min_connections) &&
                    (m_waited_too_long(m_idle_connections[i].m_idle_since,
                                       now)) ) )
@@ -3391,7 +3262,8 @@ inline constexpr bool can_execute_query = has_execute_query<Type>::value;
  *         unterminated quote, a pair without `=`, a port that is no number
  *         from 1 to 65535, a malformed percent escape.
  */
-D_NODISCARD DResult<DConnectionConfig> parse_connection_string(
+D_NODISCARD DResult<DConnectionConfig>
+parse_connection_string(
     const std::string& _connection_string
 );
 
@@ -3415,7 +3287,8 @@ D_NODISCARD DResult<DConnectionConfig> parse_connection_string(
  * @param[in] _config  the configuration.
  * @return the string.
  */
-std::string build_connection_string(
+std::string
+build_connection_string(
     const DConnectionConfig& _config
 );
 
@@ -3435,7 +3308,8 @@ std::string build_connection_string(
  * @return the escaped text; a query failure, D_DB_INVALID_ARGUMENT, for text
  *         that holds a NUL, which no SQL string literal can.
  */
-D_NODISCARD DResult<std::string> escape_string(
+D_NODISCARD DResult<std::string>
+escape_string(
     const std::string& _input
 );
 
@@ -3454,7 +3328,8 @@ D_NODISCARD DResult<std::string> escape_string(
  * @return the quoted name; a query failure, D_DB_INVALID_ARGUMENT, for a
  *         name that holds a NUL.
  */
-D_NODISCARD DResult<std::string> quote_identifier(
+D_NODISCARD DResult<std::string>
+quote_identifier(
     const std::string& _identifier,
     DDatabaseType      _database_type
 );
@@ -3475,7 +3350,8 @@ D_NODISCARD DResult<std::string> quote_identifier(
  * @return the text, which string_to_value reads back as the same value given
  *         the matching DFieldType.
  */
-std::string value_to_string(
+std::string
+value_to_string(
     const DValue& _value
 );
 
@@ -3499,7 +3375,8 @@ std::string value_to_string(
  * @return the value; a conversion failure, D_DB_MISMATCH, for text that is
  *         not a value of the type, or an integer out of the type's range.
  */
-D_NODISCARD DResult<DValue> string_to_value(
+D_NODISCARD DResult<DValue>
+string_to_value(
     const std::string& _str,
     DFieldType         _type
 );
@@ -3509,10 +3386,13 @@ D_NODISCARD DResult<DValue> string_to_value(
 // names - a vendor's display name ("PostgreSQL", "Microsoft SQL Server",
 // "unknown" for unknown), and a field type's enumerator name ("big_integer"),
 // the C layers' d_db_type_name for the types the two share
-std::string get_type_name(
+std::string
+get_type_name(
     DDatabaseType _type
 );
-std::string get_field_type_name(
+
+std::string
+get_field_type_name(
     DFieldType _type
 );
 
@@ -3558,7 +3438,8 @@ enum class DStoreDirection
 // what the commit returned.
 template<typename Connection,
          typename RenderableTable>
-D_NODISCARD DResult<void> store_table(
+D_NODISCARD DResult<void>
+store_table(
     Connection&       _connection,
     RenderableTable&& _table
 );
@@ -3571,7 +3452,8 @@ D_NODISCARD DResult<void> store_table(
 // Nothing, or what the refresh returned.
 template<typename Connection,
          typename RenderableTable>
-D_NODISCARD DResult<void> load_table(
+D_NODISCARD DResult<void>
+load_table(
     Connection&      _connection,
     RenderableTable& _table
 );

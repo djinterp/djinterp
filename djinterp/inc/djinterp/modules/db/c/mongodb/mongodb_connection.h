@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/modules/db/c/mongodb/mongodb_connection.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -114,7 +114,8 @@ D_EXTERN_C_BEGIN
  *         beside a `uri`.
  * @post On success the caller closes `*_db` with d_mongodb_close.
  */
-int d_mongodb_connect(
+int
+d_mongodb_connect(
     const struct dj_mongodb_options* _options,
     struct dj_mongodb**              _db
 ) D_NOTHROW;
@@ -129,7 +130,8 @@ int d_mongodb_connect(
  *         argument.
  * @post On success the caller closes `*_db` with d_mongodb_close.
  */
-int d_mongodb_connect_uri(
+int
+d_mongodb_connect_uri(
     const char*         _uri,
     struct dj_mongodb** _db
 ) D_NOTHROW;
@@ -164,7 +166,8 @@ int d_mongodb_connect_uri(
  *         together, loadBalanced with a replica set's name among them.
  * @post On success the caller closes `*_db` with d_mongodb_close.
  */
-int d_mongodb_connect_with(
+int
+d_mongodb_connect_with(
     const struct dj_mongodb_options* _options,
     const struct dj_mongodb_setting* _settings,
     size_t                           _count,
@@ -192,7 +195,8 @@ int d_mongodb_connect_with(
  * @post On success the caller closes `*_db` with d_mongodb_close; on failure
  *       `_native` is the caller's, whatever `_owned` said.
  */
-int d_mongodb_adopt(
+int
+d_mongodb_adopt(
     void*               _native,
     bool                _owned,
     struct dj_mongodb** _db
@@ -201,7 +205,8 @@ int d_mongodb_adopt(
 // closes a handle - ending its session, a transaction in it aborted - and
 // the driver's client with it when the layer owns that; NULL is accepted.
 // Returns 0.
-int d_mongodb_close(
+int
+d_mongodb_close(
     struct dj_mongodb* _db
 ) D_NOTHROW;
 
@@ -209,7 +214,8 @@ int d_mongodb_close(
 //------------------------------------------------------------------------------
 // liveness - 0 when the server answers a ping; else the failure, the
 // server's or the driver's; D_DB_INVALID_ARGUMENT for a NULL handle
-int d_mongodb_ping(
+int
+d_mongodb_ping(
     struct dj_mongodb* _db
 ) D_NOTHROW;
 
@@ -220,7 +226,8 @@ int d_mongodb_ping(
 // (an update's documents modified, not those matched; a find-and-modify's
 // document, which its reply does not say was changed); 0 before any, and for
 // a NULL handle
-int64_t d_mongodb_changes(
+int64_t
+d_mongodb_changes(
     const struct dj_mongodb* _db
 ) D_NOTHROW;
 
@@ -240,7 +247,8 @@ int64_t d_mongodb_changes(
  *         D_DB_INVALID_ARGUMENT for a `NULL` argument.
  * @post On success the caller releases `*_id` with d_db_free.
  */
-int d_mongodb_last_insert_id(
+int
+d_mongodb_last_insert_id(
     const struct dj_mongodb* _db,
     char**                   _id
 ) D_NOTHROW;

@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/db/c/sqlite/sqlite_settings.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // D_INTERNAL_SQLITE_SOURCE
 //   macro: this file is one of the SQLite layer's own sources, for which
@@ -47,7 +47,8 @@
  *         result code of the failure.
  */
 static
-int d_internal_sqlite_pragma_int64(
+int
+d_internal_sqlite_pragma_int64(
     sqlite3*    _db,
     int64_t*    _value,
     const char* _format,
@@ -57,7 +58,8 @@ int d_internal_sqlite_pragma_int64(
     sqlite3_stmt* statement = NULL;
     va_list       args;
 
-    va_start(args, _format);
+    va_start(args,
+             _format);
 
     const int result = d_internal_sqlite_vprepare(_db,
                                                   &statement,
@@ -72,7 +74,8 @@ int d_internal_sqlite_pragma_int64(
         return result;
     }
 
-    return d_internal_sqlite_step_int64(statement, _value);
+    return d_internal_sqlite_step_int64(statement,
+                                        _value);
 }
 
 /**
@@ -112,7 +115,8 @@ d_internal_sqlite_journal_keyword(
  * answers follow the C locale.
  */
 static
-bool d_internal_sqlite_pragma_name_ok(
+bool
+d_internal_sqlite_pragma_name_ok(
     const char* _name
 )
 {
@@ -129,9 +133,12 @@ bool d_internal_sqlite_pragma_name_ok(
     {
         const char c = _name[i];
 
-        if ( (!( (c >= 'a') && (c <= 'z') ))  &&
-             (!( (c >= 'A') && (c <= 'Z') ))  &&
-             (!( (c >= '0') && (c <= '9') ))  &&
+        if ( (!( (c >= 'a') &&
+                 (c <= 'z') ))  &&
+             (!( (c >= 'A') &&
+                 (c <= 'Z') ))  &&
+             (!( (c >= '0') &&
+                 (c <= '9') ))  &&
              (c != '_') )
         {
             return false;
@@ -153,7 +160,8 @@ d_sqlite_set_foreign_keys
   SQLite ignores the PRAGMA inside a transaction, silently; the read-back is
 how that is noticed.
 */
-int d_sqlite_set_foreign_keys(
+int
+d_sqlite_set_foreign_keys(
     sqlite3* _db,
     bool     _enabled
 )
@@ -200,7 +208,8 @@ int d_sqlite_set_foreign_keys(
 d_sqlite_get_foreign_keys
   0 or 1, or nothing in a library built without foreign keys.
 */
-int d_sqlite_get_foreign_keys(
+int
+d_sqlite_get_foreign_keys(
     sqlite3* _db,
     bool*    _enabled
 )
@@ -238,7 +247,8 @@ int d_sqlite_get_foreign_keys(
 d_sqlite_set_busy_timeout
   sqlite3_busy_timeout itself; a timeout of 0 removes the handler.
 */
-int d_sqlite_set_busy_timeout(
+int
+d_sqlite_set_busy_timeout(
     sqlite3* _db,
     int      _milliseconds
 )
@@ -250,14 +260,16 @@ int d_sqlite_set_busy_timeout(
         return SQLITE_MISUSE;
     }
 
-    return sqlite3_busy_timeout(_db, _milliseconds);
+    return sqlite3_busy_timeout(_db,
+                                _milliseconds);
 }
 
 /*
 d_sqlite_get_busy_timeout
   PRAGMA busy_timeout reads it back (3.7.15).
 */
-int d_sqlite_get_busy_timeout(
+int
+d_sqlite_get_busy_timeout(
     sqlite3* _db,
     int*     _milliseconds
 )
@@ -297,8 +309,8 @@ refusal shows: the answer is the old mode, not an error.
 */
 int
 d_sqlite_set_journal_mode(
-    sqlite3*                   _db,
-    const char*                _schema,
+    sqlite3*                    _db,
+    const char*                 _schema,
     enum dj_sqlite_journal_mode _mode
 )
 {
@@ -323,13 +335,15 @@ d_sqlite_set_journal_mode(
     // the answer is the mode in force afterwards
     if (result == SQLITE_OK)
     {
-        result = d_internal_sqlite_step_text(statement, &now);
+        result = d_internal_sqlite_step_text(statement,
+                                             &now);
     }
 
     // the mode that took, against the one asked for
     if ( (result == SQLITE_OK) &&
          ( (!now) ||
-           (sqlite3_stricmp(now, keyword) != 0) ) )
+           (sqlite3_stricmp(now,
+                            keyword) != 0) ) )
     {
         result = D_DB_UNSUPPORTED;
     }
@@ -345,8 +359,8 @@ d_sqlite_get_journal_mode
 */
 int
 d_sqlite_get_journal_mode(
-    sqlite3*                    _db,
-    const char*                 _schema,
+    sqlite3*                     _db,
+    const char*                  _schema,
     enum dj_sqlite_journal_mode* _mode
 )
 {
@@ -369,7 +383,8 @@ d_sqlite_get_journal_mode(
     // the answer is the mode in force
     if (result == SQLITE_OK)
     {
-        result = d_internal_sqlite_step_text(statement, &now);
+        result = d_internal_sqlite_step_text(statement,
+                                             &now);
     }
 
     // find the mode among the six this enumeration names
@@ -410,8 +425,8 @@ so the read-back alone would report a success that is not one.
 */
 int
 d_sqlite_set_synchronous(
-    sqlite3*                  _db,
-    const char*               _schema,
+    sqlite3*                   _db,
+    const char*                _schema,
     enum dj_sqlite_synchronous _value
 )
 {
@@ -426,8 +441,9 @@ d_sqlite_set_synchronous(
 
     // EXTRA arrived in 3.11.0; an older library only pretends to take it
     if ( (_value == D_SQLITE_SYNCHRONOUS_EXTRA) &&
-         (!d_internal_sqlite_runtime_at_least(
-             D_ENV_SQLITE_ENCODE_VERSION(3, 11, 0))) )
+         (!d_internal_sqlite_runtime_at_least(D_ENV_SQLITE_ENCODE_VERSION(3,
+                                                                          11,
+                                                                          0))) )
     {
         return D_DB_UNSUPPORTED;
     }
@@ -466,8 +482,8 @@ d_sqlite_get_synchronous
 */
 int
 d_sqlite_get_synchronous(
-    sqlite3*                   _db,
-    const char*                _schema,
+    sqlite3*                    _db,
+    const char*                 _schema,
     enum dj_sqlite_synchronous* _value
 )
 {
@@ -510,7 +526,8 @@ d_sqlite_get_synchronous(
 d_sqlite_set_user_version
   A signed 32-bit integer in the header, written with %d.
 */
-int d_sqlite_set_user_version(
+int
+d_sqlite_set_user_version(
     sqlite3*    _db,
     const char* _schema,
     int32_t     _version
@@ -534,7 +551,8 @@ d_sqlite_get_user_version
   Read as 64 bits, as every PRAGMA value is, and narrowed: it was written as
 32.
 */
-int d_sqlite_get_user_version(
+int
+d_sqlite_get_user_version(
     sqlite3*    _db,
     const char* _schema,
     int32_t*    _version
@@ -568,7 +586,8 @@ int d_sqlite_get_user_version(
 d_sqlite_set_application_id
   As d_sqlite_set_user_version, at its own offset in the header.
 */
-int d_sqlite_set_application_id(
+int
+d_sqlite_set_application_id(
     sqlite3*    _db,
     const char* _schema,
     int32_t     _id
@@ -591,7 +610,8 @@ int d_sqlite_set_application_id(
 d_sqlite_get_application_id
   As d_sqlite_get_user_version.
 */
-int d_sqlite_get_application_id(
+int
+d_sqlite_get_application_id(
     sqlite3*    _db,
     const char* _schema,
     int32_t*    _id
@@ -633,7 +653,8 @@ d_sqlite_set_pragma
   The name is checked to be one and written as is; the value goes in as a
 string literal, which SQLite converts for every PRAGMA taking a value.
 */
-int d_sqlite_set_pragma(
+int
+d_sqlite_set_pragma(
     sqlite3*    _db,
     const char* _schema,
     const char* _pragma,
@@ -670,7 +691,8 @@ d_sqlite_get_pragma
   The first column of the first row, as text; an unknown PRAGMA produces no
 row at all, which reads as D_DB_NOT_FOUND.
 */
-int d_sqlite_get_pragma(
+int
+d_sqlite_get_pragma(
     sqlite3*    _db,
     const char* _schema,
     const char* _pragma,
@@ -704,7 +726,8 @@ int d_sqlite_get_pragma(
         return result;
     }
 
-    return d_internal_sqlite_step_text(statement, _value);
+    return d_internal_sqlite_step_text(statement,
+                                       _value);
 }
 
 #else
@@ -721,7 +744,8 @@ int d_sqlite_get_pragma(
 d_sqlite_set_foreign_keys
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_set_foreign_keys(
+int
+d_sqlite_set_foreign_keys(
     struct sqlite3* _db,
     bool            _enabled
 )
@@ -736,7 +760,8 @@ int d_sqlite_set_foreign_keys(
 d_sqlite_get_foreign_keys
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_get_foreign_keys(
+int
+d_sqlite_get_foreign_keys(
     struct sqlite3* _db,
     bool*           _enabled
 )
@@ -751,7 +776,8 @@ int d_sqlite_get_foreign_keys(
 d_sqlite_set_busy_timeout
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_set_busy_timeout(
+int
+d_sqlite_set_busy_timeout(
     struct sqlite3* _db,
     int             _milliseconds
 )
@@ -766,7 +792,8 @@ int d_sqlite_set_busy_timeout(
 d_sqlite_get_busy_timeout
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_get_busy_timeout(
+int
+d_sqlite_get_busy_timeout(
     struct sqlite3* _db,
     int*            _milliseconds
 )
@@ -783,8 +810,8 @@ d_sqlite_set_journal_mode
 */
 int
 d_sqlite_set_journal_mode(
-    struct sqlite3*            _db,
-    const char*                _schema,
+    struct sqlite3*             _db,
+    const char*                 _schema,
     enum dj_sqlite_journal_mode _mode
 )
 {
@@ -801,8 +828,8 @@ d_sqlite_get_journal_mode
 */
 int
 d_sqlite_get_journal_mode(
-    struct sqlite3*             _db,
-    const char*                 _schema,
+    struct sqlite3*              _db,
+    const char*                  _schema,
     enum dj_sqlite_journal_mode* _mode
 )
 {
@@ -819,8 +846,8 @@ d_sqlite_set_synchronous
 */
 int
 d_sqlite_set_synchronous(
-    struct sqlite3*           _db,
-    const char*               _schema,
+    struct sqlite3*            _db,
+    const char*                _schema,
     enum dj_sqlite_synchronous _value
 )
 {
@@ -837,8 +864,8 @@ d_sqlite_get_synchronous
 */
 int
 d_sqlite_get_synchronous(
-    struct sqlite3*            _db,
-    const char*                _schema,
+    struct sqlite3*             _db,
+    const char*                 _schema,
     enum dj_sqlite_synchronous* _value
 )
 {
@@ -853,7 +880,8 @@ d_sqlite_get_synchronous(
 d_sqlite_set_user_version
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_set_user_version(
+int
+d_sqlite_set_user_version(
     struct sqlite3* _db,
     const char*     _schema,
     int32_t         _version
@@ -870,7 +898,8 @@ int d_sqlite_set_user_version(
 d_sqlite_get_user_version
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_get_user_version(
+int
+d_sqlite_get_user_version(
     struct sqlite3* _db,
     const char*     _schema,
     int32_t*        _version
@@ -887,7 +916,8 @@ int d_sqlite_get_user_version(
 d_sqlite_set_application_id
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_set_application_id(
+int
+d_sqlite_set_application_id(
     struct sqlite3* _db,
     const char*     _schema,
     int32_t         _id
@@ -904,7 +934,8 @@ int d_sqlite_set_application_id(
 d_sqlite_get_application_id
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_get_application_id(
+int
+d_sqlite_get_application_id(
     struct sqlite3* _db,
     const char*     _schema,
     int32_t*        _id
@@ -921,7 +952,8 @@ int d_sqlite_get_application_id(
 d_sqlite_set_pragma
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_set_pragma(
+int
+d_sqlite_set_pragma(
     struct sqlite3* _db,
     const char*     _schema,
     const char*     _pragma,
@@ -940,7 +972,8 @@ int d_sqlite_set_pragma(
 d_sqlite_get_pragma
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_get_pragma(
+int
+d_sqlite_get_pragma(
     struct sqlite3* _db,
     const char*     _schema,
     const char*     _pragma,

@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/db/cpp/neo4j/neo4j_core_live_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./neo4j_core_live_tests.hpp"  // corresponding header
 // std
@@ -85,8 +85,9 @@ NS_INTERNAL
         const bool        found = ( (::d_getenv_dup(_name,
                                                     &value) == 0) &&
                                     (value) );
-        const std::string kept(( (found) && (value[0] != '\0') ) ? value
-                                                                 : _default);
+        const std::string kept(( (found) &&
+                                 (value[0] != '\0') ) ? value
+                                                      : _default);
 
         std::free(value);
 
@@ -143,7 +144,7 @@ NS_INTERNAL
         }
 
         return rows->get_long(static_cast<std::size_t>(0)) .value_or(
-            std::nullopt) .value_or(-1);
+                   std::nullopt) .value_or(-1);
     }
 
 NS_END  // internal
@@ -160,12 +161,12 @@ tests_neo4j_core_live_open()
     neo4j::DNeo4jConnection db;
 
     run.m_config = neo4j::DNeo4jConnectConfig::with_user(
-        internal::live_variable("DJINTERP_TEST_NEO4J_URI",
-                                "bolt://127.0.0.1:7687"),
-        internal::live_variable("DJINTERP_TEST_NEO4J_USER",
-                                "neo4j"),
-        internal::live_variable("DJINTERP_TEST_NEO4J_PASSWORD",
-                                ""));
+                       internal::live_variable("DJINTERP_TEST_NEO4J_URI",
+                                               "bolt://127.0.0.1:7687"),
+                       internal::live_variable("DJINTERP_TEST_NEO4J_USER",
+                                               "neo4j"),
+                       internal::live_variable("DJINTERP_TEST_NEO4J_PASSWORD",
+                                               ""));
     run.m_config.m_base.m_connect_timeout = std::chrono::milliseconds(5000);
     run.m_config.m_user_agent             = "djinterp-core-tests/1";
     db.set_neo4j_config(run.m_config);
@@ -182,7 +183,8 @@ tests_neo4j_core_live_open()
     DResult<db::DBufferedResultSet> rows = db.execute_query("RETURN "
                                                             "randomUUID()");
 
-    if ( (rows.has_value()) && (rows->next()) )
+    if ( (rows.has_value()) &&
+         (rows->next()) )
     {
         run.m_label = "Dtest-" +
                       rows->get_string(static_cast<std::size_t>(0)).value_or(
@@ -201,7 +203,8 @@ tests_neo4j_core_live_close()
 {
     neo4j::DNeo4jConnection db(internal::live_run().m_config);
 
-    if ( (!internal::live_run().m_label.empty()) && (db.connect().has_value()) )
+    if ( (!internal::live_run().m_label.empty()) &&
+         (db.connect().has_value()) )
     {
         for (const char* const rest : { "", " new" })
         {
@@ -325,7 +328,8 @@ tests_neo4j_core_live_values()
         "'', $at = datetime('1969-12-31T23:59:58.5Z')",
         given);
 
-    D_TEST_REQUIRE( (types.has_value()) && (types->next()) );
+    D_TEST_REQUIRE( (types.has_value()) &&
+                    (types->next()) );
 
     for (std::size_t i = 0u; i < types->column_count(); ++i)
     {
@@ -424,12 +428,14 @@ tests_neo4j_core_live_statements()
         ++next;
     }
 
-    D_TEST_EXPECT( (next == 2501) && (!(*stream)->last_failure().has_value()) );
+    D_TEST_EXPECT( (next == 2501) &&
+                   (!(*stream)->last_failure().has_value()) );
 
     auto left = db.stream_query("UNWIND range(1, 100000) AS i RETURN i",
                                 10u);
 
-    D_TEST_REQUIRE( (left.has_value()) && ((*left)->next()) );
+    D_TEST_REQUIRE( (left.has_value()) &&
+                    ((*left)->next()) );
     (*left)->close();
     D_TEST_EXPECT(internal::live_number(db,
                                         "RETURN 7") == 7);
@@ -479,7 +485,8 @@ tests_neo4j_core_live_transactions()
     // reading alone
     D_TEST_EXPECT(db.begin_transaction(neo4j::DNeo4jAccess::read,
                                        std::chrono::seconds(30)).has_value());
-    D_TEST_EXPECT( (!db.execute(make)) && (db.in_failed_transaction()) );
+    D_TEST_EXPECT( (!db.execute(make)) &&
+                   (db.in_failed_transaction()) );
     (void)db.rollback();
     D_TEST_EXPECT( (!db.in_transaction()) &&
                    (db.delete_nodes(internal::live_name()).value_or(-1) == 1) );
@@ -516,10 +523,10 @@ tests_neo4j_core_live_catalog()
                                           label,
                                           "n.id IS UNIQUE",
                                           false)) );
-    D_TEST_EXPECT( (db.has_constraint(constraint).value_or(false)) &&
-                   (db.list_constraints(label).value_or(
-                        std::vector<std::string>()) ==
-                    std::vector<std::string>{ constraint }) );
+    D_TEST_EXPECT(
+        (db.has_constraint(constraint).value_or(false)) &&
+        (db.list_constraints(label).value_or(std::vector<std::string>()) ==
+         std::vector<std::string>{ constraint }) );
     D_TEST_EXPECT(db.create_index(index,
                                   label,
                                   "n.name").has_value());
@@ -527,14 +534,15 @@ tests_neo4j_core_live_catalog()
                                      std::chrono::seconds(60)).has_value()) &&
                    (db.has_index(index).value_or(false)) );
 
-    const DResult<db::DBufferedResultSet> described = db.describe_indexes(
-        label);
+    const DResult<db::DBufferedResultSet> described =
+        db.describe_indexes(label);
 
     // the constraint's own index, and this one
-    D_TEST_EXPECT( (described.has_value()) && (described->row_count() == 2) );
-    D_TEST_EXPECT(db.execute_update("CREATE " + internal::live_pattern() +
-                                    " SET n.id = 1, n.name = 'x'").value_or(
-                      -1) == 1);
+    D_TEST_EXPECT( (described.has_value()) &&
+                   (described->row_count() == 2) );
+    D_TEST_EXPECT(
+        db.execute_update("CREATE " + internal::live_pattern() +
+                          " SET n.id = 1, n.name = 'x'").value_or(-1) == 1);
 
     const DResult<re_std::int64_t> twice = db.execute_update(
         "CREATE " + internal::live_pattern() + " SET n.id = 1");
@@ -547,10 +555,10 @@ tests_neo4j_core_live_catalog()
                                     "name").value_or(false))  &&
                    (!db.has_property(label,
                                      "no").value_or(true)) );
-    D_TEST_EXPECT( (db.list_properties(label).value_or(
-                        std::vector<std::string>()) ==
-                    std::vector<std::string>{ "id", "name" }) &&
-                   (db.count_nodes(label).value_or(-1) == 1) );
+    D_TEST_EXPECT(
+        (db.list_properties(label).value_or(std::vector<std::string>()) ==
+         std::vector<std::string>{ "id", "name" }) &&
+        (db.count_nodes(label).value_or(-1) == 1) );
     D_TEST_EXPECT( (db.drop_constraint(constraint,
                                        false).has_value()) &&
                    (db.drop_index(index,
@@ -603,7 +611,8 @@ tests_neo4j_core_live_pool()
         auto first  = pool.acquire();
         auto second = pool.acquire();
 
-        D_TEST_REQUIRE( (first.has_value()) && (second.has_value()) );
+        D_TEST_REQUIRE( (first.has_value()) &&
+                        (second.has_value()) );
         D_TEST_EXPECT(internal::live_number(**first,
                                             "RETURN 1") == 1);
         D_TEST_EXPECT(internal::live_number(**second,
@@ -663,8 +672,8 @@ tests_neo4j_core_live_table()
     D_TEST_EXPECT( (!table.id(0u).empty())         &&
                    (table.id(0u) != table.id(1u))  &&
                    (table.row_count_remote().value_or(-1) == 3) );
-    D_TEST_EXPECT(other.execute(
-                      "MATCH " + internal::live_pattern() +
+    D_TEST_EXPECT(
+        other.execute("MATCH " + internal::live_pattern() +
                       " WHERE n.name = 'Ada' SET n.day = date('1815-12-10'), "
                       "n.place = point({x: 1, y: 2}), n.list = [1.5, 2.5], "
                       "n.life = duration('P36Y'), n.zoned = "
@@ -721,7 +730,8 @@ tests_neo4j_core_live_table()
     // removed
     table.set_where("");
     table.set_order("n.name");
-    D_TEST_EXPECT( (table.refresh().has_value()) && (table.rows() == 3u) );
+    D_TEST_EXPECT( (table.refresh().has_value()) &&
+                   (table.rows() == 3u) );
     table.remove_row(0u);
     table.update_cell(0u,
                       "born",
@@ -786,7 +796,8 @@ tests_neo4j_core_live_table_types()
                                                 " SET n.k = 1, n.x = " + value);
 
         // a server older than the type
-        if ( (!made) && (newer) )
+        if ( (!made) &&
+             (newer) )
         {
             continue;
         }
@@ -919,7 +930,8 @@ tests_neo4j_core_live_table_relationships()
     neo4j::DNeo4jTable<> table(db,
                                internal::live_name());
 
-    D_TEST_REQUIRE( (table.refresh().has_value()) && (table.rows() == 2u) );
+    D_TEST_REQUIRE( (table.refresh().has_value()) &&
+                    (table.rows() == 2u) );
     table.remove_row(1u);
 
     const DResult<void> refused = table.commit();
@@ -984,7 +996,8 @@ tests_neo4j_core_live_table_unit()
     D_TEST_EXPECT( (db.begin_transaction().has_value()) &&
                    (db.execute("CREATE " + internal::live_pattern() +
                                " SET n.id = 100").has_value()) );
-    D_TEST_EXPECT( (!table.commit()) && (db.in_failed_transaction()) );
+    D_TEST_EXPECT( (!table.commit()) &&
+                   (db.in_failed_transaction()) );
     (void)db.rollback();
     D_TEST_EXPECT(internal::live_number(db,
                                         sum) == 3);
@@ -994,9 +1007,9 @@ tests_neo4j_core_live_table_unit()
     D_TEST_EXPECT( (table.commit().has_value()) &&
                    (internal::live_number(db,
                                           sum) == 7) );
-    D_TEST_EXPECT( (table.drop_table().has_value()) &&
-                   (!db.has_constraint(internal::live_name(" u")).value_or(
-                        true)) );
+    D_TEST_EXPECT(
+        (table.drop_table().has_value()) &&
+        (!db.has_constraint(internal::live_name(" u")).value_or(true)) );
 
     return true;
 }
