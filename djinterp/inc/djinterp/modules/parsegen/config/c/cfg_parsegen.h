@@ -18,6 +18,7 @@
 *           parsegen/c/glr_options.h -> D_INTERNAL_PARSEGEN_GLR_WARN /
 *                                  D_INTERNAL_PARSEGEN_GLR_BINARIZED /
 *                                  D_INTERNAL_PARSEGEN_GLR_BINARIZE_FROM
+*           parsegen/c/settings.h -> D_INTERNAL_PARSEGEN_SETTINGS
 * requires: cfg_common.h; parse/cfg_parse.h (the pool and heap gates these
 *           derive from)
 *
@@ -43,6 +44,9 @@
 * the shortest production a parse binarizes, from D_PARSEGEN_BINARIZE_ALL (3)
 * to D_PARSEGEN_BINARIZE_NEVER, the default, with D_PARSEGEN_BINARIZE_AUTO
 * between. A parse's options set it for one parse (glr_options.h).
+*   D_CFG_PARSEGEN_SETTINGS compiles parsegen's settings group, the djin
+* `parsegen` (settings.h), whose rows an option of 0 reads once
+* d_parsegen_register has run.
 *
 *
 * requires:  C99   <--> C23, or
@@ -72,6 +76,7 @@ TABLE OF CONTENTS
               3.  D_PARSEGEN_BINARIZE_NEVER
          2.  D_CFG_PARSEGEN_GLR_BINARIZED
          3.  D_CFG_PARSEGEN_GLR_BINARIZE_FROM
+         4.  D_CFG_PARSEGEN_SETTINGS
     5.  Validation
 2.  SIZING CONSTANTS
     ----------------
@@ -85,6 +90,7 @@ TABLE OF CONTENTS
          2.  D_INTERNAL_PARSEGEN_REGISTRY_HEAP
          3.  D_INTERNAL_PARSEGEN_GLR_WARN
          4.  D_INTERNAL_PARSEGEN_GLR_BINARIZED
+         5.  D_INTERNAL_PARSEGEN_SETTINGS
     2.  Effective values
          1.  D_INTERNAL_PARSEGEN_GLR_BINARIZE_FROM
 */
@@ -208,6 +214,21 @@ TABLE OF CONTENTS
 #   define D_CFG_PARSEGEN_GLR_BINARIZE_FROM     D_PARSEGEN_BINARIZE_NEVER
 #endif  // D_CFG_PARSEGEN_GLR_BINARIZE_FROM
 
+// 1.4.4
+// D_CFG_PARSEGEN_SETTINGS
+//   brief: 1 compiles parsegen's settings group, the djin `parsegen`
+// (settings.h): the rows `glr_binarize_from`, the four caps and
+// `glr_warnings`, which a parse's option of 0 then reads once
+// d_parsegen_register has run; 0 leaves an option of 0 meaning its knob.
+// Default 1.
+#ifndef D_CFG_PARSEGEN_SETTINGS
+#   if defined(D_CFG_PARSEGEN_ALL)
+#       define D_CFG_PARSEGEN_SETTINGS          D_CFG_PARSEGEN_ALL
+#   else
+#       define D_CFG_PARSEGEN_SETTINGS          1
+#   endif
+#endif  // D_CFG_PARSEGEN_SETTINGS
+
 // 1.5    Validation
 //------------------------------------------------------------------------------
 #if !D_CFG_IS_BOOL(D_CFG_PARSEGEN_GRAMMAR_HEAP)
@@ -221,6 +242,9 @@ TABLE OF CONTENTS
 #endif
 #if !D_CFG_IS_BOOL(D_CFG_PARSEGEN_GLR_BINARIZED)
 #   error "D_CFG_PARSEGEN_GLR_BINARIZED must be 0 or 1"
+#endif
+#if !D_CFG_IS_BOOL(D_CFG_PARSEGEN_SETTINGS)
+#   error "D_CFG_PARSEGEN_SETTINGS must be 0 or 1"
 #endif
 #if ( (D_CFG_PARSEGEN_GLR_BINARIZE_FROM < 1u)           ||                     \
       (D_CFG_PARSEGEN_GLR_BINARIZE_FROM > 4294967295u) )
@@ -300,6 +324,16 @@ TABLE OF CONTENTS
 #   define D_INTERNAL_PARSEGEN_GLR_BINARIZED    1
 #else
 #   define D_INTERNAL_PARSEGEN_GLR_BINARIZED    0
+#endif
+
+// 3.1.5
+// D_INTERNAL_PARSEGEN_SETTINGS
+//   brief: 1 when parsegen's settings group is compiled; read by settings.h
+// and settings.c.
+#if D_CFG_IS_ON(D_CFG_PARSEGEN_SETTINGS)
+#   define D_INTERNAL_PARSEGEN_SETTINGS         1
+#else
+#   define D_INTERNAL_PARSEGEN_SETTINGS         0
 #endif
 
 // 3.2    Effective values

@@ -257,7 +257,8 @@ The first window after v0.9.0 built the walk and the forest, the slider in
 the build and in a parse's options, the cap on partial reductions, and
 <code>d_parsegen_forest_runs</code> ("What landed", below); the second, a
 hooked parse's walk; the third, the ABNF reader's reading of a binarized
-forest. <code>PATHS</code> and the run layer come in later windows.</p>
+forest; the fourth, a cyclic reading's least derivation; the fifth, the
+djin. <code>PATHS</code> comes in a later window.</p>
 
 <h2>What the parse costs now</h2>
 
@@ -593,8 +594,8 @@ hook's keying; then the djin and the warning for the new cap. The warnings
 for the caps there are now landed on 12-31. The first window brought
 evaluation, <code>d_parsegen_forest_runs</code> and the new cap's warning
 forward with the table; the second window brought the hook's keying; the
-third, the ABNF reader's reading of a binarized forest. The djin comes
-next; <code>PATHS</code> follows desc's reader reading one too.</li>
+third, the ABNF reader's reading of a binarized forest; the fifth, the
+djin. <code>PATHS</code> follows desc's reader reading one too.</li>
 <li>Measured on desc's grammars and the corpus, a later default, if the
 owner wants one other than the one ruled.</li>
 </ol>
@@ -730,6 +731,35 @@ forest's reading takes 11 to 16 percent longer on the corpus's most cyclic
 grammars, the search being one more pass over the forest, as k-best's is
 over an acyclic one; while the tree is read it draws about the forest's
 own size again from the reading's arena.</p>
+
+<p>The fifth window, the djin:</p>
+
+<ul>
+<li><code>settings.h</code> and <code>settings.c</code>: the djin
+<code>parsegen</code>, made from the table
+<code>D_PARSEGEN_SETTINGS</code> (option_env.h's
+<code>D_OPTION_ENV_DJIN_DECLARE</code>), static and ready before the
+program runs: <code>glr_binarize_from</code> with the names
+<code>all</code>, <code>auto</code> and <code>never</code>, the four caps,
+each 1 to 4,294,967,295, and <code>glr_warnings</code>, each defaulting to
+its knob. <code>d_parsegen_register</code> adds it to a registry and
+installs its reader; <code>d_parsegen_unregister</code> takes both away.
+<code>D_CFG_PARSEGEN_SETTINGS</code>, default 1, compiles it.</li>
+<li><code>glr.c</code>: an option of 0 reads the settings in force as the
+parse starts (<code>d_parsegen_parse_settings</code>): the reader's rows,
+through their caches, or the knobs. A row moved from its knob and far from
+its stock value is warned of as an option is, unless
+<code>glr_warnings</code> is off or the parse is quiet; a row asking a
+build without the walk to binarize is served whole, with the warning an
+option gets.</li>
+<li>A suite of its own, <code>parsegen_settings</code>, in a test leaf of
+its own: the rows verify and read their knobs; a file, the environment and
+the command line bind them, by standing; the slider's names and the ranges'
+ends; a parse reading the rows, and an option holding over them; the
+warnings; and the knobs back once the djin is taken off. Under
+<code>D_CFG_PARSEGEN_SETTINGS</code> 0 each test is skipped, and says
+why.</li>
+</ul>
 
 <h2>As ruled</h2>
 

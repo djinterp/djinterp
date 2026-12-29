@@ -512,9 +512,11 @@ production's children, so on a grammar with many conflicts the work grows
 as a power of the input set by the longest rule, as the owner ruled on
 12-22. A binarized forest (BRNGLR), cubic on any grammar, is chosen at build
 time or for one parse (<code>BINARIZED.html</code>); its first window has
-landed, its second, a hooked parse's walk, and its third, the ABNF reader's
-reading of a binarized forest. Still to come: the run layer, and
-<code>PATHS</code> once desc's reader reads one too.</li>
+landed, its second, a hooked parse's walk, its third, the ABNF reader's
+reading of a binarized forest, and its fifth, the djin
+<code>parsegen</code>, whose rows a parse's options of 0 read
+(<code>settings.h</code>). Still to come: <code>PATHS</code>, once desc's
+reader reads a binarized forest too.</li>
 <li><strong>C++98.</strong> Every parsegen header compiles at C++98 and
 C++03. The suites do not run there: the runner's C++ floor is C++11, and
 <code>arena.h</code>, which the tests include, does not compile below

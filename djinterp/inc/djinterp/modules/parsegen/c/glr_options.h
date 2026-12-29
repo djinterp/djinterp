@@ -24,7 +24,11 @@
 *   dj_parsegen_parse_options: value_size (0 with no hook, at least 8 with
 * one), max_stack_nodes, max_forest_nodes, max_empty_values (0 for the
 * default), the reduce hook and its context, flags, binarize_from (0 for the
-* build's default) and max_partials (0 for the default).
+* build's default) and max_partials (0 for the default). The value an option
+* of 0 stands for is the settings in force as the parse starts
+* (dj_parsegen_parse_settings): the row of the djin parsegen, where
+* d_parsegen_register has installed its reader (settings.h), and the knob
+* otherwise.
 *   binarize_from is the shortest production the parse walks an edge at a
 * time, keeping its families in twos through intermediate nodes
 * (D_PARSEGEN_FOREST_INTERMEDIATE, glr.h): D_PARSEGEN_BINARIZE_ALL (3) makes
@@ -39,9 +43,10 @@
 *   Each cap takes 1 to 4,294,967,295. One set below a
 * D_PARSEGEN_PARSE_EXTREME_FACTOR-th of its stock value may stop ordinary
 * inputs, and one set above that many times it may exhaust memory before it
-* stops anything; the parse runs as asked and warns of each such cap in its
-* sink, as it does of a value size above D_PARSEGEN_PARSE_VALUE_SIZE_EXTREME,
-* unless the flags hold D_PARSEGEN_PARSE_QUIET.
+* stops anything; the parse runs as asked and warns of each such cap, set by
+* an option or a row, in its sink, as it does of a value size above
+* D_PARSEGEN_PARSE_VALUE_SIZE_EXTREME, unless the flags hold
+* D_PARSEGEN_PARSE_QUIET or the row glr_warnings is off.
 *
 * CONFIGURATION
 * -------------
@@ -83,6 +88,9 @@ TABLE OF CONTENTS
               4.  D_PARSEGEN_PARSE_DEFAULT_PARTIALS
          3.  Flags
               1.  D_PARSEGEN_PARSE_QUIET
+    3.  The settings an option of 0 stands for
+         1.  dj_parsegen_parse_settings
+         2.  dj_parsegen_parse_settings_fn
 2.  EXTREME VALUES
     --------------
     1.  Stock values
@@ -203,6 +211,32 @@ struct dj_parsegen_parse_options
 //   constant: the parse warns of no cap, and no value size, far from its stock
 // value; it runs as asked either way.
 #define D_PARSEGEN_PARSE_QUIET                  0x00000001u
+
+// 1.3    The settings an option of 0 stands for
+//------------------------------------------------------------------------------
+// 1.3.1
+// dj_parsegen_parse_settings
+//   struct: what an option of 0 stands for when a parse starts: the binarize
+// slider, the four caps, each valid as an option's, and whether the parse
+// warns of an extreme cap (1) or not (0). The knobs give them, unless a
+// reader is installed (glr.h, d_parsegen_parse_settings_from).
+struct dj_parsegen_parse_settings
+{
+    uint32_t binarize_from;
+    uint32_t max_stack_nodes;
+    uint32_t max_forest_nodes;
+    uint32_t max_empty_values;
+    uint32_t max_partials;
+    uint32_t warnings;
+};
+
+// 1.3.2
+// dj_parsegen_parse_settings_fn
+//   type: a reader of the settings in force, which d_parsegen_register
+// installs (settings.h); it is given the knobs' values and changes those its
+// rows hold.
+typedef void (*dj_parsegen_parse_settings_fn)(
+    struct dj_parsegen_parse_settings* _settings);
 
 
 //==============================================================================

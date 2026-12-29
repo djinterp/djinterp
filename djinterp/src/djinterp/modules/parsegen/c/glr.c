@@ -43,10 +43,15 @@
 *     node, the walk below it for one production and dot is done once a
 *     position, so the parse is cubic. An empty tail, the symbols a
 *     right-nulled reduction leaves out, is a shared intermediate node too.
-*   - AN EXTREME CAP IS WARNED OF, AND HONOURED. A cap the caller set far
-*     from its stock value, or a hooked parse's value size above its
+*   - AN EXTREME CAP IS WARNED OF, AND HONOURED. A cap the caller or a row
+*     set far from its stock value, or a hooked parse's value size above its
 *     threshold, is a warning in the sink as the parse starts
-*     (glr_options.h 2); D_PARSEGEN_PARSE_QUIET silences it.
+*     (glr_options.h 2); D_PARSEGEN_PARSE_QUIET, or the row glr_warnings
+*     off, silences it.
+*   - AN OPTION OF 0 READS ITS ROW. The slider and the caps a parse leaves 0
+*     are the settings in force as it starts (d_parsegen_parse_settings):
+*     the djin parsegen's rows where d_parsegen_register has installed its
+*     reader (settings.h), and the knobs otherwise.
 *
 *
 * requires:  C99 <--> C23
@@ -4913,22 +4918,76 @@ d_internal_strides(
 }
 
 /**
- * @brief Warns of each cap the caller set far from its stock value, and of a
- *        hooked parse's value size above D_PARSEGEN_PARSE_VALUE_SIZE_EXTREME.
+ * @brief The caps a parse is to measure against their bands: each the
+ *        caller's, or else its row's where the row is not at the build's
+ *        default, or else 0, as the default is said at build time.
+ *
+ * @param[in]  _options   the options; may be NULL.
+ * @param[in]  _settings  the settings an option of 0 stands for.
+ * @param[out] _caps      receives the stack nodes', the forest's, the empty
+ *                        values' and the partial reductions' caps.
+ */
+static void
+d_internal_extreme_caps(
+    const struct dj_parsegen_parse_options*  _options,
+    const struct dj_parsegen_parse_settings* _settings,
+    uint32_t                                 _caps[4]
+)
+{
+    static const uint32_t knob[4] =
+    {
+        D_PARSEGEN_PARSE_DEFAULT_NODES,
+        D_PARSEGEN_PARSE_DEFAULT_FOREST,
+        D_PARSEGEN_PARSE_DEFAULT_EMPTY_VALUES,
+        D_PARSEGEN_PARSE_DEFAULT_PARTIALS
+    };
+    const uint32_t        rows[4] =
+    {
+        _settings->max_stack_nodes,
+        _settings->max_forest_nodes,
+        _settings->max_empty_values,
+        _settings->max_partials
+    };
+    const uint32_t        asked[4] =
+    {
+        (_options != NULL) ? _options->max_stack_nodes : 0u,
+        (_options != NULL) ? _options->max_forest_nodes : 0u,
+        (_options != NULL) ? _options->max_empty_values : 0u,
+        (_options != NULL) ? _options->max_partials : 0u
+    };
+
+    // each cap the caller set, or a row moved from the build's default
+    for (uint32_t i = 0u; i < 4u; i++)
+    {
+        _caps[i] = (asked[i] != 0u)
+                   ? asked[i]
+                   : ((rows[i] != knob[i]) ? rows[i] : 0u);
+    }
+
+    return;
+}
+
+/**
+ * @brief Warns of each cap the caller or a row set far from its stock value,
+ *        and of a hooked parse's value size above
+ *        D_PARSEGEN_PARSE_VALUE_SIZE_EXTREME.
  *
  * @note The parse runs as asked: a cap under its stock value divided by
  *       D_PARSEGEN_PARSE_EXTREME_FACTOR may stop ordinary inputs, and one over
  *       that many times it may exhaust memory before it stops anything. A cap
- *       left 0 reads the build's default, said at build time instead
- *       (glr_options.h 2), and D_PARSEGEN_PARSE_QUIET silences all of these.
+ *       left at the build's default is said at build time instead
+ *       (glr_options.h 2); D_PARSEGEN_PARSE_QUIET, or the row glr_warnings
+ *       off, silences all of these.
  *
- * @param[in,out] _glr      the parse, its sink set.
- * @param[in]     _options  the options; may be NULL.
+ * @param[in,out] _glr       the parse, its sink set.
+ * @param[in]     _options   the options; may be NULL.
+ * @param[in]     _settings  the settings an option of 0 stands for.
  */
 static void
 d_internal_extremes(
-    struct dj_parsegen_internal_glr*        _glr,
-    const struct dj_parsegen_parse_options* _options
+    struct dj_parsegen_internal_glr*         _glr,
+    const struct dj_parsegen_parse_options*  _options,
+    const struct dj_parsegen_parse_settings* _settings
 )
 {
     static const char* const below[4] =
@@ -4961,23 +5020,22 @@ d_internal_extremes(
         D_PARSEGEN_PARSE_STOCK_PARTIALS
     };
 
-    // no options set nothing, and a quiet parse hears nothing
-    if ( (!_options)                                            ||
-         ((_options->flags & D_PARSEGEN_PARSE_QUIET) != 0u) )
+    // a quiet parse hears nothing, nor one whose row says not to warn
+    if ( ( (_options != NULL)                                       &&
+           ((_options->flags & D_PARSEGEN_PARSE_QUIET) != 0u) )     ||
+         (_settings->warnings == 0u)                                )
     {
         return;
     }
 
-    const uint32_t caps[4] =
-    {
-        _options->max_stack_nodes,
-        _options->max_forest_nodes,
-        _options->max_empty_values,
-        _options->max_partials
-    };
-    const uint16_t code = (uint16_t)D_PARSEGEN_DIAG_FAMILY_EXTREME_OPTION;
+    uint32_t       caps[4] = {0u, 0u, 0u, 0u};
+    const uint16_t code    = (uint16_t)D_PARSEGEN_DIAG_FAMILY_EXTREME_OPTION;
 
-    // each cap the caller set, against its band
+    d_internal_extreme_caps(_options,
+                            _settings,
+                            caps);
+
+    // each cap the caller or a row set, against its band
     for (uint32_t i = 0u; i < 4u; i++)
     {
         const uint64_t    cap     = caps[i];
@@ -4988,7 +5046,7 @@ d_internal_extremes(
         const char* const message = (cap < low) ? below[i]
                                     : ((cap > high) ? above[i] : NULL);
 
-        // a cap left 0 reads the default; one inside its band is ordinary
+        // a cap at the build's default, or inside its band, is ordinary
         if ( (cap != 0u)         &&
              (message != NULL) )
         {
@@ -5002,7 +5060,8 @@ d_internal_extremes(
     }
 
     // a hooked parse's value size, which every node takes
-    if ( (_options->reduce != NULL)                                       &&
+    if ( (_options != NULL)          &&
+         (_options->reduce != NULL)  &&
          (_options->value_size > D_PARSEGEN_PARSE_VALUE_SIZE_EXTREME) )
     {
         (void)d_parse_diag_emit(_glr->diag,
@@ -5018,30 +5077,36 @@ d_internal_extremes(
 }
 
 /**
- * @brief The binarize slider a parse runs with: its options', or the build's
- *        default; 1 and 2 read as all, and auto resolved by the tables.
+ * @brief The binarize slider a parse runs with: its options', or the setting
+ *        an option of 0 stands for; 1 and 2 read as all, and auto resolved by
+ *        the tables.
  *
- * @param[in,out] _glr      the parse, its tables, hook and sink set.
- * @param[in]     _options  the options; may be NULL.
- * @param[in]     _longest  the tables' longest right side.
+ * @param[in,out] _glr       the parse, its tables, hook and sink set.
+ * @param[in]     _options   the options; may be NULL.
+ * @param[in]     _settings  the settings an option of 0 stands for.
+ * @param[in]     _longest   the tables' longest right side.
  * @return The slider: D_PARSEGEN_BINARIZE_NEVER, or the shortest production
  *         binarized.
  *
  * A build without the binarized walk keeps every production whole, and says
- * so in the sink where the options asked for more than auto; the derivations
- * are the same.
+ * so in the sink where the options or a row asked for more than auto; the
+ * derivations are the same.
  */
 static uint32_t
 d_internal_slider(
-    struct dj_parsegen_internal_glr*        _glr,
-    const struct dj_parsegen_parse_options* _options,
-    uint32_t                                _longest
+    struct dj_parsegen_internal_glr*         _glr,
+    const struct dj_parsegen_parse_options*  _options,
+    const struct dj_parsegen_parse_settings* _settings,
+    uint32_t                                 _longest
 )
 {
-    const uint32_t asked = (_options != NULL) ? _options->binarize_from : 0u;
-    uint32_t       from  = (asked != 0u)
-                           ? asked
-                           : (uint32_t)D_INTERNAL_PARSEGEN_GLR_BINARIZE_FROM;
+    const uint32_t knob  = (uint32_t)D_INTERNAL_PARSEGEN_GLR_BINARIZE_FROM;
+    const uint32_t asked = ( (_options != NULL)               &&
+                             (_options->binarize_from != 0u) )
+                           ? _options->binarize_from
+                           : ((_settings->binarize_from != knob)
+                              ? _settings->binarize_from : 0u);
+    uint32_t       from  = (asked != 0u) ? asked : knob;
 
     // 1 and 2 read as all: a production that short has nothing to binarize
     if (from < D_PARSEGEN_BINARIZE_ALL)
@@ -5060,7 +5125,7 @@ d_internal_slider(
 
 #if (D_INTERNAL_PARSEGEN_GLR_BINARIZED == 0)
     // a build without the binarized walk keeps every production whole, and
-    // says so where the options asked for more than auto
+    // says so where the options or a row asked for more than auto
     if ( (from != D_PARSEGEN_BINARIZE_NEVER)  &&
          (asked != 0u)                        &&
          (asked != D_PARSEGEN_BINARIZE_AUTO) )
@@ -5134,27 +5199,60 @@ d_internal_init_binarized(
 }
 
 /**
- * @brief Gives each cap the caller left 0 its default.
+ * @brief Gives each cap the caller left 0 the value it stands for: its row's,
+ *        or the build's default.
  *
- * @param[in,out] _glr  the parse, the caller's caps set.
+ * @param[in,out] _glr       the parse, the caller's caps set.
+ * @param[in]     _settings  the settings an option of 0 stands for.
  */
 static void
 d_internal_caps(
-    struct dj_parsegen_internal_glr* _glr
+    struct dj_parsegen_internal_glr*         _glr,
+    const struct dj_parsegen_parse_settings* _settings
 )
 {
     _glr->max_nodes    = (_glr->max_nodes)
                          ? _glr->max_nodes
-                         : D_PARSEGEN_PARSE_DEFAULT_NODES;
+                         : _settings->max_stack_nodes;
     _glr->max_forest   = (_glr->max_forest)
                          ? _glr->max_forest
-                         : D_PARSEGEN_PARSE_DEFAULT_FOREST;
+                         : _settings->max_forest_nodes;
     _glr->max_empty    = (_glr->max_empty)
                          ? _glr->max_empty
-                         : D_PARSEGEN_PARSE_DEFAULT_EMPTY_VALUES;
+                         : _settings->max_empty_values;
     _glr->max_partials = (_glr->max_partials)
                          ? _glr->max_partials
-                         : D_PARSEGEN_PARSE_DEFAULT_PARTIALS;
+                         : _settings->max_partials;
+
+    return;
+}
+
+/**
+ * @brief Takes a parse's hook, value size and caps from its options, where
+ *        it has some.
+ *
+ * @param[in,out] _glr      the parse.
+ * @param[in]     _options  the options; may be NULL.
+ */
+static void
+d_internal_take_options(
+    struct dj_parsegen_internal_glr*        _glr,
+    const struct dj_parsegen_parse_options* _options
+)
+{
+    // no options: no hook, and every cap left 0
+    if (_options == NULL)
+    {
+        return;
+    }
+
+    _glr->reduce       = _options->reduce;
+    _glr->reduce_ctx   = _options->reduce_ctx;
+    _glr->value_size   = (_options->reduce) ? _options->value_size : 0u;
+    _glr->max_nodes    = _options->max_stack_nodes;
+    _glr->max_forest   = _options->max_forest_nodes;
+    _glr->max_empty    = _options->max_empty_values;
+    _glr->max_partials = _options->max_partials;
 
     return;
 }
@@ -5180,17 +5278,12 @@ d_internal_init(
         t->symbol_count - t->terminal_count;
     uint32_t                               longest = 1u;
 
-    // the caller's options, where there are some
-    if (_options != NULL)
-    {
-        _glr->reduce       = _options->reduce;
-        _glr->reduce_ctx   = _options->reduce_ctx;
-        _glr->value_size   = (_options->reduce) ? _options->value_size : 0u;
-        _glr->max_nodes    = _options->max_stack_nodes;
-        _glr->max_forest   = _options->max_forest_nodes;
-        _glr->max_empty    = _options->max_empty_values;
-        _glr->max_partials = _options->max_partials;
-    }
+    // what an option of 0 stands for, read once as the parse starts
+    struct dj_parsegen_parse_settings settings;  // filled before it is read
+    d_parsegen_parse_settings(&settings);
+
+    d_internal_take_options(_glr,
+                            _options);
 
     // a hook needs a value of at least 8 bytes
     if ( (_glr->reduce) &&
@@ -5203,8 +5296,10 @@ d_internal_init(
     }
 
     d_internal_extremes(_glr,
-                        _options);
-    d_internal_caps(_glr);
+                        _options,
+                        &settings);
+    d_internal_caps(_glr,
+                    &settings);
 
     _glr->top       = D_INTERNAL_GLR_NONE;
     _glr->recording = D_INTERNAL_GLR_NONE;
@@ -5222,6 +5317,7 @@ d_internal_init(
 
     _glr->from              = d_internal_slider(_glr,
                                                 _options,
+                                                &settings,
                                                 longest);
     _glr->scratch.reserved  = longest;
     _glr->scratch.data      = d_internal_alloc(_glr,
@@ -5641,6 +5737,78 @@ d_parsegen_parse_bytes(
                             _arena,
                             _forest,
                             _diag);
+}
+
+// dj_internal_glr_settings_reader
+//   variable: the reader an option of 0 consults, installed by
+// d_parsegen_parse_settings_from; NULL for the knobs.
+static dj_parsegen_parse_settings_fn dj_internal_glr_settings_reader = NULL;
+
+/*
+d_parsegen_parse_settings
+  The knobs' values, then the reader's, where one is installed; a value the
+reader leaves 0 keeps the knob's, as an option of 0 would.
+*/
+void
+d_parsegen_parse_settings(
+    struct dj_parsegen_parse_settings* _settings
+)
+{
+    // nowhere to put them
+    if (!_settings)
+    {
+        return;
+    }
+
+    _settings->binarize_from    =
+        (uint32_t)D_INTERNAL_PARSEGEN_GLR_BINARIZE_FROM;
+    _settings->max_stack_nodes  = D_PARSEGEN_PARSE_DEFAULT_NODES;
+    _settings->max_forest_nodes = D_PARSEGEN_PARSE_DEFAULT_FOREST;
+    _settings->max_empty_values = D_PARSEGEN_PARSE_DEFAULT_EMPTY_VALUES;
+    _settings->max_partials     = D_PARSEGEN_PARSE_DEFAULT_PARTIALS;
+    _settings->warnings         = 1u;
+
+    // no reader: the knobs stand
+    if (dj_internal_glr_settings_reader == NULL)
+    {
+        return;
+    }
+
+    struct dj_parsegen_parse_settings read = *_settings;
+    dj_internal_glr_settings_reader(&read);
+
+    _settings->binarize_from    = (read.binarize_from != 0u)
+                                  ? read.binarize_from
+                                  : _settings->binarize_from;
+    _settings->max_stack_nodes  = (read.max_stack_nodes != 0u)
+                                  ? read.max_stack_nodes
+                                  : _settings->max_stack_nodes;
+    _settings->max_forest_nodes = (read.max_forest_nodes != 0u)
+                                  ? read.max_forest_nodes
+                                  : _settings->max_forest_nodes;
+    _settings->max_empty_values = (read.max_empty_values != 0u)
+                                  ? read.max_empty_values
+                                  : _settings->max_empty_values;
+    _settings->max_partials     = (read.max_partials != 0u)
+                                  ? read.max_partials
+                                  : _settings->max_partials;
+    _settings->warnings         = (read.warnings != 0u) ? 1u : 0u;
+
+    return;
+}
+
+/*
+d_parsegen_parse_settings_from
+  Installs the reader, or NULL to go back to the knobs.
+*/
+void
+d_parsegen_parse_settings_from(
+    dj_parsegen_parse_settings_fn _reader
+)
+{
+    dj_internal_glr_settings_reader = _reader;
+
+    return;
 }
 
 /*

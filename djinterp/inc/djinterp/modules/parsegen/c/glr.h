@@ -90,7 +90,11 @@
 * the reduce hook and its context, the size of a value, caps on stack
 * nodes, forest nodes, empty values and partial reductions, 0 for the
 * default, and the binarize slider, 0 for the build's. A NULL options parses
-* with no hook, the default caps and the build's slider.
+* with no hook, the default caps and the build's slider. The default an
+* option of 0 stands for is the djin parsegen's row, once d_parsegen_register
+* has run (settings.h), and its knob otherwise: d_parsegen_parse_settings
+* gives them as they stand, and d_parsegen_parse_settings_from installs the
+* reader.
 *
 * CONFIGURATION
 * -------------
@@ -508,6 +512,33 @@ d_parsegen_parse_bytes(
     struct dj_arena*                        _arena,
     struct dj_parsegen_forest*              _forest,
     struct dj_parse_diag_sink*              _diag
+);
+
+/**
+ * @brief The settings an option of 0 stands for, now: the knobs', as the
+ *        installed reader changes them, if one is.
+ *
+ * @param[out] _settings  the settings; may not be NULL.
+ */
+void
+d_parsegen_parse_settings(
+    struct dj_parsegen_parse_settings* _settings
+);
+
+/**
+ * @brief Installs the reader an option of 0 consults; NULL goes back to the
+ *        knobs.
+ *
+ * @note d_parsegen_register installs parsegen's group's (settings.h).
+ * @note Shared by every parse in the program, so it is installed before the
+ *       program starts its threads, as a djin is registered; a parse never
+ *       writes it.
+ *
+ * @param[in] _reader  the reader, or NULL.
+ */
+void
+d_parsegen_parse_settings_from(
+    dj_parsegen_parse_settings_fn _reader
 );
 
 // 4.2    Walking
