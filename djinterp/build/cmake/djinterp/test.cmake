@@ -23,6 +23,9 @@
 # starts a thread links no thread library through DTest.
 #   dtest_discover_tests (dtest_discover.cmake): a DTest program's tests,
 # each a CTest test of its own, for a CMakeLists that asks for them.
+#   dtest_fakes (dtest_fakes.cmake): fakes of a header's functions for a test
+# program, written as it builds by scripts/dtest/dtest_fakes.py, in place of
+# the real unit or, by the link's --wrap, in front of it.
 #   djinterp_c_test_output: test.output's C face, the report model, the
 # runner's builder and the documents it writes: the content, the page design,
 # the PDF, the layout tree, the packaging and the layout's own test module,
@@ -33,6 +36,7 @@
 include("${CMAKE_CURRENT_LIST_DIR}/test_sources.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/dtest_discover.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/dtest_wrap.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/dtest_fakes.cmake")
 
 djinterp_add_library(djinterp_c_test
     SOURCES

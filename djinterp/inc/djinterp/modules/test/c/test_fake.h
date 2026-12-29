@@ -9,7 +9,13 @@
 * scope, in the one source that links in place of the real function; a
 * header that several sources share declares it with the _DECLARE forms and
 * one source defines it with the _DEFINE forms. Each defines the function
-* and a record of it, name_fake:
+* and a record of it, name_fake. D_TEST_FAKE_VOID_WRAP and _VALUE_WRAP, with
+* their _WRAP_DEFINE forms, define the fake as the link's wrapper of the real
+* function instead, __wrap_name, for a program whose link wraps the name
+* (GNU ld's and lld's --wrap, as CMake's dtest_fakes does): the real
+* function stays linked, the calls other units make reach the fake, and
+* D_TEST_FAKE_REAL(name) is the real one, for the fake to call through. The
+* record:
 *   call_count, the calls since its reset; arg0_val to arg9_val, the last
 * call's arguments; arg0_history to arg9_history, the first
 * D_TEST_FAKE_HISTORY calls' arguments, arg_history_len of them kept and
@@ -18,6 +24,8 @@
 * result, else the next of return_val_seq (return_val_seq_len of them, the
 * last again once they run out; D_TEST_FAKE_RETURN_SEQ sets them), else
 * return_val; return_val_history keeps what it returned.
+*   scripts/dtest/dtest_fakes.py writes the fakes of a header's functions,
+* each form above, as CMake's dtest_fakes runs it.
 *   A fake is a mock's too (test_mock.h): each call is told to the mock that
 * holds the fake, by where each argument is and its size, before the fake
 * answers as above; an expectation the call meets may answer in its place,
@@ -421,6 +429,22 @@ D_EXTERN_C_END
     };                                                                         \
     D_INTERNAL_TEST_FAKE_ENTER(_name)
 
+// D_INTERNAL_TEST_FAKE_PLAIN
+//   macro: a fake's head, as the _DEFINE forms make it: the function itself,
+// of the name the code calls.
+#define D_INTERNAL_TEST_FAKE_PLAIN(_ret, _name, _params)                       \
+    _ret _name _params
+
+// D_INTERNAL_TEST_FAKE_WRAP
+//   macro: a fake's head, as the _WRAP_DEFINE forms make it: the link's
+// wrapper of the function, __wrap_name, which a link that wraps the name
+// (GNU ld's and lld's --wrap) puts in front of it, declared with the real
+// function behind it, __real_name.
+#define D_INTERNAL_TEST_FAKE_WRAP(_ret, _name, _params)                        \
+    _ret __wrap_##_name _params;                                               \
+    _ret __real_##_name _params;                                               \
+    _ret __wrap_##_name _params
+
 // D_INTERNAL_TEST_FAKE_VOID_TYPE
 //   macro: a void fake's record type, its record's and entry's
 // declarations, and its function's.
@@ -438,14 +462,14 @@ D_EXTERN_C_END
     void _name _params;
 
 // D_INTERNAL_TEST_FAKE_VOID_BODY
-//   macro: a void fake's record and entry, and its function: the call
-// noted, its arguments kept, counted, told to its mock, whose action runs
-// where it has one, and custom_fake called when set.
-#define D_INTERNAL_TEST_FAKE_VOID_BODY(_name, _params, _types, _names, _keep,  \
-                                       _args, _count)                          \
+//   macro: a void fake's record and entry, and its function, its head by
+// `_head`: the call noted, its arguments kept, counted, told to its mock,
+// whose action runs where it has one, and custom_fake called when set.
+#define D_INTERNAL_TEST_FAKE_VOID_BODY(_head, _name, _params, _types, _names,  \
+                                       _keep, _args, _count)                   \
     struct dj_test_fake_of_##_name _name##_fake;                               \
     D_INTERNAL_TEST_FAKE_ENTRY(_name)                                          \
-    void _name _params                                                         \
+    _head(void, _name, _params)                                                \
     {                                                                          \
         d_test_fake_called(&_name##_fake_entry);                               \
         _keep                                                                  \
@@ -492,15 +516,15 @@ D_EXTERN_C_END
     _ret _name _params;
 
 // D_INTERNAL_TEST_FAKE_VALUE_BODY
-//   macro: a value fake's record and entry, and its function: the call
-// noted, its arguments kept, counted, told to its mock, and its result the
-// mock's action's or value where it answers, else custom_fake's, its
-// sequence's next, or return_val.
-#define D_INTERNAL_TEST_FAKE_VALUE_BODY(_ret, _name, _params, _types, _names,  \
-                                        _keep, _args, _count)                  \
+//   macro: a value fake's record and entry, and its function, its head by
+// `_head`: the call noted, its arguments kept, counted, told to its mock,
+// and its result the mock's action's or value where it answers, else
+// custom_fake's, its sequence's next, or return_val.
+#define D_INTERNAL_TEST_FAKE_VALUE_BODY(_head, _ret, _name, _params, _types,   \
+                                        _names, _keep, _args, _count)          \
     struct dj_test_fake_of_##_name _name##_fake;                               \
     D_INTERNAL_TEST_FAKE_ENTRY(_name)                                          \
-    _ret _name _params                                                         \
+    _head(_ret, _name, _params)                                                \
     {                                                                          \
         d_test_fake_called(&_name##_fake_entry);                               \
         _keep                                                                  \
@@ -580,7 +604,8 @@ D_EXTERN_C_END
 // 4.2    A fake of each arity
 //------------------------------------------------------------------------------
 // generated by gen_fake.py: a form's macro is named for its arguments, the
-// name and a value fake's type with its parameters' types
+// name and a value fake's type with its parameters' types; a _DEFINE
+// macro takes the head first, D_INTERNAL_TEST_FAKE_PLAIN or _WRAP
 
 // D_INTERNAL_TEST_FAKE_VOID_DECLARE_1
 //   macro: a void fake of 0 parameters, declared.
@@ -592,9 +617,10 @@ D_EXTERN_C_END
         D_INTERNAL_TEST_FAKE_NONE)
 
 // D_INTERNAL_TEST_FAKE_VOID_DEFINE_1
-//   macro: a void fake of 0 parameters, defined.
-#define D_INTERNAL_TEST_FAKE_VOID_DEFINE_1(_name)                              \
+//   macro: a void fake of 0 parameters, defined, its head by `_head`.
+#define D_INTERNAL_TEST_FAKE_VOID_DEFINE_1(_head, _name)                       \
     D_INTERNAL_TEST_FAKE_VOID_BODY(                                            \
+        _head,                                                                 \
         _name,                                                                 \
         (void),                                                                \
         (void),                                                                \
@@ -613,9 +639,10 @@ D_EXTERN_C_END
         D_INTERNAL_TEST_FAKE_FIELD(_t0, 0))
 
 // D_INTERNAL_TEST_FAKE_VOID_DEFINE_2
-//   macro: a void fake of 1 parameter, defined.
-#define D_INTERNAL_TEST_FAKE_VOID_DEFINE_2(_name, _t0)                         \
+//   macro: a void fake of 1 parameter, defined, its head by `_head`.
+#define D_INTERNAL_TEST_FAKE_VOID_DEFINE_2(_head, _name, _t0)                  \
     D_INTERNAL_TEST_FAKE_VOID_BODY(                                            \
+        _head,                                                                 \
         _name,                                                                 \
         (_t0 arg0),                                                            \
         (_t0),                                                                 \
@@ -635,9 +662,10 @@ D_EXTERN_C_END
         D_INTERNAL_TEST_FAKE_FIELD(_t1, 1))
 
 // D_INTERNAL_TEST_FAKE_VOID_DEFINE_3
-//   macro: a void fake of 2 parameters, defined.
-#define D_INTERNAL_TEST_FAKE_VOID_DEFINE_3(_name, _t0, _t1)                    \
+//   macro: a void fake of 2 parameters, defined, its head by `_head`.
+#define D_INTERNAL_TEST_FAKE_VOID_DEFINE_3(_head, _name, _t0, _t1)             \
     D_INTERNAL_TEST_FAKE_VOID_BODY(                                            \
+        _head,                                                                 \
         _name,                                                                 \
         (_t0 arg0, _t1 arg1),                                                  \
         (_t0, _t1),                                                            \
@@ -660,9 +688,10 @@ D_EXTERN_C_END
         D_INTERNAL_TEST_FAKE_FIELD(_t2, 2))
 
 // D_INTERNAL_TEST_FAKE_VOID_DEFINE_4
-//   macro: a void fake of 3 parameters, defined.
-#define D_INTERNAL_TEST_FAKE_VOID_DEFINE_4(_name, _t0, _t1, _t2)               \
+//   macro: a void fake of 3 parameters, defined, its head by `_head`.
+#define D_INTERNAL_TEST_FAKE_VOID_DEFINE_4(_head, _name, _t0, _t1, _t2)        \
     D_INTERNAL_TEST_FAKE_VOID_BODY(                                            \
+        _head,                                                                 \
         _name,                                                                 \
         (_t0 arg0, _t1 arg1, _t2 arg2),                                        \
         (_t0, _t1, _t2),                                                       \
@@ -688,9 +717,10 @@ D_EXTERN_C_END
         D_INTERNAL_TEST_FAKE_FIELD(_t3, 3))
 
 // D_INTERNAL_TEST_FAKE_VOID_DEFINE_5
-//   macro: a void fake of 4 parameters, defined.
-#define D_INTERNAL_TEST_FAKE_VOID_DEFINE_5(_name, _t0, _t1, _t2, _t3)          \
+//   macro: a void fake of 4 parameters, defined, its head by `_head`.
+#define D_INTERNAL_TEST_FAKE_VOID_DEFINE_5(_head, _name, _t0, _t1, _t2, _t3)   \
     D_INTERNAL_TEST_FAKE_VOID_BODY(                                            \
+        _head,                                                                 \
         _name,                                                                 \
         (_t0 arg0, _t1 arg1, _t2 arg2, _t3 arg3),                              \
         (_t0, _t1, _t2, _t3),                                                  \
@@ -719,9 +749,11 @@ D_EXTERN_C_END
         D_INTERNAL_TEST_FAKE_FIELD(_t4, 4))
 
 // D_INTERNAL_TEST_FAKE_VOID_DEFINE_6
-//   macro: a void fake of 5 parameters, defined.
-#define D_INTERNAL_TEST_FAKE_VOID_DEFINE_6(_name, _t0, _t1, _t2, _t3, _t4)     \
+//   macro: a void fake of 5 parameters, defined, its head by `_head`.
+#define D_INTERNAL_TEST_FAKE_VOID_DEFINE_6(_head, _name, _t0, _t1, _t2, _t3,   \
+                                           _t4)                                \
     D_INTERNAL_TEST_FAKE_VOID_BODY(                                            \
+        _head,                                                                 \
         _name,                                                                 \
         (_t0 arg0, _t1 arg1, _t2 arg2, _t3 arg3, _t4 arg4),                    \
         (_t0, _t1, _t2, _t3, _t4),                                             \
@@ -754,10 +786,11 @@ D_EXTERN_C_END
         D_INTERNAL_TEST_FAKE_FIELD(_t5, 5))
 
 // D_INTERNAL_TEST_FAKE_VOID_DEFINE_7
-//   macro: a void fake of 6 parameters, defined.
-#define D_INTERNAL_TEST_FAKE_VOID_DEFINE_7(_name, _t0, _t1, _t2, _t3, _t4,     \
-                                           _t5)                                \
+//   macro: a void fake of 6 parameters, defined, its head by `_head`.
+#define D_INTERNAL_TEST_FAKE_VOID_DEFINE_7(_head, _name, _t0, _t1, _t2, _t3,   \
+                                           _t4, _t5)                           \
     D_INTERNAL_TEST_FAKE_VOID_BODY(                                            \
+        _head,                                                                 \
         _name,                                                                 \
         (_t0 arg0, _t1 arg1, _t2 arg2, _t3 arg3, _t4 arg4, _t5 arg5),          \
         (_t0, _t1, _t2, _t3, _t4, _t5),                                        \
@@ -794,10 +827,11 @@ D_EXTERN_C_END
         D_INTERNAL_TEST_FAKE_FIELD(_t6, 6))
 
 // D_INTERNAL_TEST_FAKE_VOID_DEFINE_8
-//   macro: a void fake of 7 parameters, defined.
-#define D_INTERNAL_TEST_FAKE_VOID_DEFINE_8(_name, _t0, _t1, _t2, _t3, _t4,     \
-                                           _t5, _t6)                           \
+//   macro: a void fake of 7 parameters, defined, its head by `_head`.
+#define D_INTERNAL_TEST_FAKE_VOID_DEFINE_8(_head, _name, _t0, _t1, _t2, _t3,   \
+                                           _t4, _t5, _t6)                      \
     D_INTERNAL_TEST_FAKE_VOID_BODY(                                            \
+        _head,                                                                 \
         _name,                                                                 \
         (_t0 arg0, _t1 arg1, _t2 arg2, _t3 arg3, _t4 arg4, _t5 arg5,           \
          _t6 arg6),                                                            \
@@ -838,10 +872,11 @@ D_EXTERN_C_END
         D_INTERNAL_TEST_FAKE_FIELD(_t7, 7))
 
 // D_INTERNAL_TEST_FAKE_VOID_DEFINE_9
-//   macro: a void fake of 8 parameters, defined.
-#define D_INTERNAL_TEST_FAKE_VOID_DEFINE_9(_name, _t0, _t1, _t2, _t3, _t4,     \
-                                           _t5, _t6, _t7)                      \
+//   macro: a void fake of 8 parameters, defined, its head by `_head`.
+#define D_INTERNAL_TEST_FAKE_VOID_DEFINE_9(_head, _name, _t0, _t1, _t2, _t3,   \
+                                           _t4, _t5, _t6, _t7)                 \
     D_INTERNAL_TEST_FAKE_VOID_BODY(                                            \
+        _head,                                                                 \
         _name,                                                                 \
         (_t0 arg0, _t1 arg1, _t2 arg2, _t3 arg3, _t4 arg4, _t5 arg5,           \
          _t6 arg6, _t7 arg7),                                                  \
@@ -885,10 +920,11 @@ D_EXTERN_C_END
         D_INTERNAL_TEST_FAKE_FIELD(_t8, 8))
 
 // D_INTERNAL_TEST_FAKE_VOID_DEFINE_10
-//   macro: a void fake of 9 parameters, defined.
-#define D_INTERNAL_TEST_FAKE_VOID_DEFINE_10(_name, _t0, _t1, _t2, _t3, _t4,    \
-                                            _t5, _t6, _t7, _t8)                \
+//   macro: a void fake of 9 parameters, defined, its head by `_head`.
+#define D_INTERNAL_TEST_FAKE_VOID_DEFINE_10(_head, _name, _t0, _t1, _t2, _t3,  \
+                                            _t4, _t5, _t6, _t7, _t8)           \
     D_INTERNAL_TEST_FAKE_VOID_BODY(                                            \
+        _head,                                                                 \
         _name,                                                                 \
         (_t0 arg0, _t1 arg1, _t2 arg2, _t3 arg3, _t4 arg4, _t5 arg5,           \
          _t6 arg6, _t7 arg7, _t8 arg8),                                        \
@@ -935,10 +971,11 @@ D_EXTERN_C_END
         D_INTERNAL_TEST_FAKE_FIELD(_t9, 9))
 
 // D_INTERNAL_TEST_FAKE_VOID_DEFINE_11
-//   macro: a void fake of 10 parameters, defined.
-#define D_INTERNAL_TEST_FAKE_VOID_DEFINE_11(_name, _t0, _t1, _t2, _t3, _t4,    \
-                                            _t5, _t6, _t7, _t8, _t9)           \
+//   macro: a void fake of 10 parameters, defined, its head by `_head`.
+#define D_INTERNAL_TEST_FAKE_VOID_DEFINE_11(_head, _name, _t0, _t1, _t2, _t3,  \
+                                            _t4, _t5, _t6, _t7, _t8, _t9)      \
     D_INTERNAL_TEST_FAKE_VOID_BODY(                                            \
+        _head,                                                                 \
         _name,                                                                 \
         (_t0 arg0, _t1 arg1, _t2 arg2, _t3 arg3, _t4 arg4, _t5 arg5,           \
          _t6 arg6, _t7 arg7, _t8 arg8, _t9 arg9),                              \
@@ -977,9 +1014,10 @@ D_EXTERN_C_END
         D_INTERNAL_TEST_FAKE_NONE)
 
 // D_INTERNAL_TEST_FAKE_VALUE_DEFINE_2
-//   macro: a value fake of 0 parameters, defined.
-#define D_INTERNAL_TEST_FAKE_VALUE_DEFINE_2(_ret, _name)                       \
+//   macro: a value fake of 0 parameters, defined, its head by `_head`.
+#define D_INTERNAL_TEST_FAKE_VALUE_DEFINE_2(_head, _ret, _name)                \
     D_INTERNAL_TEST_FAKE_VALUE_BODY(                                           \
+        _head,                                                                 \
         _ret,                                                                  \
         _name,                                                                 \
         (void),                                                                \
@@ -1000,9 +1038,10 @@ D_EXTERN_C_END
         D_INTERNAL_TEST_FAKE_FIELD(_t0, 0))
 
 // D_INTERNAL_TEST_FAKE_VALUE_DEFINE_3
-//   macro: a value fake of 1 parameter, defined.
-#define D_INTERNAL_TEST_FAKE_VALUE_DEFINE_3(_ret, _name, _t0)                  \
+//   macro: a value fake of 1 parameter, defined, its head by `_head`.
+#define D_INTERNAL_TEST_FAKE_VALUE_DEFINE_3(_head, _ret, _name, _t0)           \
     D_INTERNAL_TEST_FAKE_VALUE_BODY(                                           \
+        _head,                                                                 \
         _ret,                                                                  \
         _name,                                                                 \
         (_t0 arg0),                                                            \
@@ -1024,9 +1063,10 @@ D_EXTERN_C_END
         D_INTERNAL_TEST_FAKE_FIELD(_t1, 1))
 
 // D_INTERNAL_TEST_FAKE_VALUE_DEFINE_4
-//   macro: a value fake of 2 parameters, defined.
-#define D_INTERNAL_TEST_FAKE_VALUE_DEFINE_4(_ret, _name, _t0, _t1)             \
+//   macro: a value fake of 2 parameters, defined, its head by `_head`.
+#define D_INTERNAL_TEST_FAKE_VALUE_DEFINE_4(_head, _ret, _name, _t0, _t1)      \
     D_INTERNAL_TEST_FAKE_VALUE_BODY(                                           \
+        _head,                                                                 \
         _ret,                                                                  \
         _name,                                                                 \
         (_t0 arg0, _t1 arg1),                                                  \
@@ -1051,9 +1091,10 @@ D_EXTERN_C_END
         D_INTERNAL_TEST_FAKE_FIELD(_t2, 2))
 
 // D_INTERNAL_TEST_FAKE_VALUE_DEFINE_5
-//   macro: a value fake of 3 parameters, defined.
-#define D_INTERNAL_TEST_FAKE_VALUE_DEFINE_5(_ret, _name, _t0, _t1, _t2)        \
+//   macro: a value fake of 3 parameters, defined, its head by `_head`.
+#define D_INTERNAL_TEST_FAKE_VALUE_DEFINE_5(_head, _ret, _name, _t0, _t1, _t2) \
     D_INTERNAL_TEST_FAKE_VALUE_BODY(                                           \
+        _head,                                                                 \
         _ret,                                                                  \
         _name,                                                                 \
         (_t0 arg0, _t1 arg1, _t2 arg2),                                        \
@@ -1081,9 +1122,11 @@ D_EXTERN_C_END
         D_INTERNAL_TEST_FAKE_FIELD(_t3, 3))
 
 // D_INTERNAL_TEST_FAKE_VALUE_DEFINE_6
-//   macro: a value fake of 4 parameters, defined.
-#define D_INTERNAL_TEST_FAKE_VALUE_DEFINE_6(_ret, _name, _t0, _t1, _t2, _t3)   \
+//   macro: a value fake of 4 parameters, defined, its head by `_head`.
+#define D_INTERNAL_TEST_FAKE_VALUE_DEFINE_6(_head, _ret, _name, _t0, _t1,      \
+                                            _t2, _t3)                          \
     D_INTERNAL_TEST_FAKE_VALUE_BODY(                                           \
+        _head,                                                                 \
         _ret,                                                                  \
         _name,                                                                 \
         (_t0 arg0, _t1 arg1, _t2 arg2, _t3 arg3),                              \
@@ -1115,10 +1158,11 @@ D_EXTERN_C_END
         D_INTERNAL_TEST_FAKE_FIELD(_t4, 4))
 
 // D_INTERNAL_TEST_FAKE_VALUE_DEFINE_7
-//   macro: a value fake of 5 parameters, defined.
-#define D_INTERNAL_TEST_FAKE_VALUE_DEFINE_7(_ret, _name, _t0, _t1, _t2, _t3,   \
-                                            _t4)                               \
+//   macro: a value fake of 5 parameters, defined, its head by `_head`.
+#define D_INTERNAL_TEST_FAKE_VALUE_DEFINE_7(_head, _ret, _name, _t0, _t1,      \
+                                            _t2, _t3, _t4)                     \
     D_INTERNAL_TEST_FAKE_VALUE_BODY(                                           \
+        _head,                                                                 \
         _ret,                                                                  \
         _name,                                                                 \
         (_t0 arg0, _t1 arg1, _t2 arg2, _t3 arg3, _t4 arg4),                    \
@@ -1153,10 +1197,11 @@ D_EXTERN_C_END
         D_INTERNAL_TEST_FAKE_FIELD(_t5, 5))
 
 // D_INTERNAL_TEST_FAKE_VALUE_DEFINE_8
-//   macro: a value fake of 6 parameters, defined.
-#define D_INTERNAL_TEST_FAKE_VALUE_DEFINE_8(_ret, _name, _t0, _t1, _t2, _t3,   \
-                                            _t4, _t5)                          \
+//   macro: a value fake of 6 parameters, defined, its head by `_head`.
+#define D_INTERNAL_TEST_FAKE_VALUE_DEFINE_8(_head, _ret, _name, _t0, _t1,      \
+                                            _t2, _t3, _t4, _t5)                \
     D_INTERNAL_TEST_FAKE_VALUE_BODY(                                           \
+        _head,                                                                 \
         _ret,                                                                  \
         _name,                                                                 \
         (_t0 arg0, _t1 arg1, _t2 arg2, _t3 arg3, _t4 arg4, _t5 arg5),          \
@@ -1195,10 +1240,11 @@ D_EXTERN_C_END
         D_INTERNAL_TEST_FAKE_FIELD(_t6, 6))
 
 // D_INTERNAL_TEST_FAKE_VALUE_DEFINE_9
-//   macro: a value fake of 7 parameters, defined.
-#define D_INTERNAL_TEST_FAKE_VALUE_DEFINE_9(_ret, _name, _t0, _t1, _t2, _t3,   \
-                                            _t4, _t5, _t6)                     \
+//   macro: a value fake of 7 parameters, defined, its head by `_head`.
+#define D_INTERNAL_TEST_FAKE_VALUE_DEFINE_9(_head, _ret, _name, _t0, _t1,      \
+                                            _t2, _t3, _t4, _t5, _t6)           \
     D_INTERNAL_TEST_FAKE_VALUE_BODY(                                           \
+        _head,                                                                 \
         _ret,                                                                  \
         _name,                                                                 \
         (_t0 arg0, _t1 arg1, _t2 arg2, _t3 arg3, _t4 arg4, _t5 arg5,           \
@@ -1241,10 +1287,11 @@ D_EXTERN_C_END
         D_INTERNAL_TEST_FAKE_FIELD(_t7, 7))
 
 // D_INTERNAL_TEST_FAKE_VALUE_DEFINE_10
-//   macro: a value fake of 8 parameters, defined.
-#define D_INTERNAL_TEST_FAKE_VALUE_DEFINE_10(_ret, _name, _t0, _t1, _t2, _t3,  \
-                                             _t4, _t5, _t6, _t7)               \
+//   macro: a value fake of 8 parameters, defined, its head by `_head`.
+#define D_INTERNAL_TEST_FAKE_VALUE_DEFINE_10(_head, _ret, _name, _t0, _t1,     \
+                                             _t2, _t3, _t4, _t5, _t6, _t7)     \
     D_INTERNAL_TEST_FAKE_VALUE_BODY(                                           \
+        _head,                                                                 \
         _ret,                                                                  \
         _name,                                                                 \
         (_t0 arg0, _t1 arg1, _t2 arg2, _t3 arg3, _t4 arg4, _t5 arg5,           \
@@ -1290,10 +1337,12 @@ D_EXTERN_C_END
         D_INTERNAL_TEST_FAKE_FIELD(_t8, 8))
 
 // D_INTERNAL_TEST_FAKE_VALUE_DEFINE_11
-//   macro: a value fake of 9 parameters, defined.
-#define D_INTERNAL_TEST_FAKE_VALUE_DEFINE_11(_ret, _name, _t0, _t1, _t2, _t3,  \
-                                             _t4, _t5, _t6, _t7, _t8)          \
+//   macro: a value fake of 9 parameters, defined, its head by `_head`.
+#define D_INTERNAL_TEST_FAKE_VALUE_DEFINE_11(_head, _ret, _name, _t0, _t1,     \
+                                             _t2, _t3, _t4, _t5, _t6, _t7,     \
+                                             _t8)                              \
     D_INTERNAL_TEST_FAKE_VALUE_BODY(                                           \
+        _head,                                                                 \
         _ret,                                                                  \
         _name,                                                                 \
         (_t0 arg0, _t1 arg1, _t2 arg2, _t3 arg3, _t4 arg4, _t5 arg5,           \
@@ -1343,10 +1392,12 @@ D_EXTERN_C_END
         D_INTERNAL_TEST_FAKE_FIELD(_t9, 9))
 
 // D_INTERNAL_TEST_FAKE_VALUE_DEFINE_12
-//   macro: a value fake of 10 parameters, defined.
-#define D_INTERNAL_TEST_FAKE_VALUE_DEFINE_12(_ret, _name, _t0, _t1, _t2, _t3,  \
-                                             _t4, _t5, _t6, _t7, _t8, _t9)     \
+//   macro: a value fake of 10 parameters, defined, its head by `_head`.
+#define D_INTERNAL_TEST_FAKE_VALUE_DEFINE_12(_head, _ret, _name, _t0, _t1,     \
+                                             _t2, _t3, _t4, _t5, _t6, _t7,     \
+                                             _t8, _t9)                         \
     D_INTERNAL_TEST_FAKE_VALUE_BODY(                                           \
+        _head,                                                                 \
         _ret,                                                                  \
         _name,                                                                 \
         (_t0 arg0, _t1 arg1, _t2 arg2, _t3 arg3, _t4 arg4, _t5 arg5,           \
@@ -1394,7 +1445,18 @@ D_EXTERN_C_END
 #define D_TEST_FAKE_VOID_DEFINE(...)                                           \
     D_INTERNAL_TEST_FAKE_EXPAND(                                               \
         D_INTERNAL_TEST_FAKE_PICK(D_INTERNAL_TEST_FAKE_VOID_DEFINE_,           \
-                                  __VA_ARGS__)(__VA_ARGS__))
+                                  __VA_ARGS__)(D_INTERNAL_TEST_FAKE_PLAIN,     \
+                                               __VA_ARGS__))
+
+// D_TEST_FAKE_VOID_WRAP_DEFINE
+//   macro: defines a fake that D_TEST_FAKE_VOID_DECLARE declared as the
+// link's wrapper of the real function, __wrap_name, in one source; its
+// record is name_fake still.
+#define D_TEST_FAKE_VOID_WRAP_DEFINE(...)                                      \
+    D_INTERNAL_TEST_FAKE_EXPAND(                                               \
+        D_INTERNAL_TEST_FAKE_PICK(D_INTERNAL_TEST_FAKE_VOID_DEFINE_,           \
+                                  __VA_ARGS__)(D_INTERNAL_TEST_FAKE_WRAP,      \
+                                               __VA_ARGS__))
 
 // D_TEST_FAKE_VOID
 //   macro: declares and defines a fake of a void function,
@@ -1402,6 +1464,13 @@ D_EXTERN_C_END
 #define D_TEST_FAKE_VOID(...)                                                  \
     D_TEST_FAKE_VOID_DECLARE(__VA_ARGS__)                                      \
     D_TEST_FAKE_VOID_DEFINE(__VA_ARGS__)
+
+// D_TEST_FAKE_VOID_WRAP
+//   macro: declares and defines a fake of a void function as the link's
+// wrapper of the real one, D_TEST_FAKE_VOID_WRAP(name, types...).
+#define D_TEST_FAKE_VOID_WRAP(...)                                             \
+    D_TEST_FAKE_VOID_DECLARE(__VA_ARGS__)                                      \
+    D_TEST_FAKE_VOID_WRAP_DEFINE(__VA_ARGS__)
 
 // D_TEST_FAKE_VALUE_DECLARE
 //   macro: declares a fake of a function that returns a value,
@@ -1417,7 +1486,18 @@ D_EXTERN_C_END
 #define D_TEST_FAKE_VALUE_DEFINE(...)                                          \
     D_INTERNAL_TEST_FAKE_EXPAND(                                               \
         D_INTERNAL_TEST_FAKE_PICK(D_INTERNAL_TEST_FAKE_VALUE_DEFINE_,          \
-                                  __VA_ARGS__)(__VA_ARGS__))
+                                  __VA_ARGS__)(D_INTERNAL_TEST_FAKE_PLAIN,     \
+                                               __VA_ARGS__))
+
+// D_TEST_FAKE_VALUE_WRAP_DEFINE
+//   macro: defines a fake that D_TEST_FAKE_VALUE_DECLARE declared as the
+// link's wrapper of the real function, __wrap_name, in one source; its
+// record is name_fake still.
+#define D_TEST_FAKE_VALUE_WRAP_DEFINE(...)                                     \
+    D_INTERNAL_TEST_FAKE_EXPAND(                                               \
+        D_INTERNAL_TEST_FAKE_PICK(D_INTERNAL_TEST_FAKE_VALUE_DEFINE_,          \
+                                  __VA_ARGS__)(D_INTERNAL_TEST_FAKE_WRAP,      \
+                                               __VA_ARGS__))
 
 // D_TEST_FAKE_VALUE
 //   macro: declares and defines a fake of a function that returns a value,
@@ -1425,6 +1505,14 @@ D_EXTERN_C_END
 #define D_TEST_FAKE_VALUE(...)                                                 \
     D_TEST_FAKE_VALUE_DECLARE(__VA_ARGS__)                                     \
     D_TEST_FAKE_VALUE_DEFINE(__VA_ARGS__)
+
+// D_TEST_FAKE_VALUE_WRAP
+//   macro: declares and defines a fake of a function that returns a value as
+// the link's wrapper of the real one, D_TEST_FAKE_VALUE_WRAP(type, name,
+// types...).
+#define D_TEST_FAKE_VALUE_WRAP(...)                                            \
+    D_TEST_FAKE_VALUE_DECLARE(__VA_ARGS__)                                     \
+    D_TEST_FAKE_VALUE_WRAP_DEFINE(__VA_ARGS__)
     D_ENV_PP_VARIADIC_QUIET_END
 #endif  // D_ENV_PP_HAS_VARIADIC_MACROS
 
@@ -1443,6 +1531,13 @@ D_EXTERN_C_END
     ( (void)(_name##_fake.return_val_seq     = (_values)),                     \
       (void)(_name##_fake.return_val_seq_len = (size_t)(_count)),              \
       (void)(_name##_fake.return_val_seq_idx = 0u) )
+
+// D_TEST_FAKE_REAL
+//   macro: the real function behind a wrapper fake (the _WRAP forms),
+// __real_name, which the link that wraps the name resolves; to call it, or
+// to set as the fake's custom_fake, so the fake records each call and the
+// real function answers it.
+#define D_TEST_FAKE_REAL(_name)  __real_##_name
 
 // D_TEST_FAKE_CALLED_AT
 //   macro: whether the call at `_index`, from 0, in the order of calls across

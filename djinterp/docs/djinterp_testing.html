@@ -4380,6 +4380,66 @@ many failed; a spec test may call it too, to check before it goes on.
 Mocks are the program's, as fakes are: a test that makes one beside
 other tests in worker threads fails (12.26), and the code under test's
 own threads meet them as the test does.</p>
+<h3 id="1234-fakes-of-a-header">12.34 Fakes of a header</h3>
+<p><code>scripts/dtest/dtest_fakes.py</code> writes the fakes (12.23) of
+the functions a C header declares, and CMake's
+<code>dtest_fakes</code> (<code>dtest_fakes.cmake</code>) runs it as a
+test program builds: <code>NAME_fakes.h</code>, which the program's
+sources include, declares each fake and its record,
+<code>name_fake</code>, and <code>NAME_fakes.c</code>, compiled into the
+program, defines them. A test sets their results, reads their records
+and makes mocks of them (12.33), as of fakes written by hand.</p>
+<pre><code>djinterp_add_test_executable(report_tests
+    SOURCES report_tests.c report.c uart.c
+    LIBRARIES djinterp_c_test_main)
+dtest_fakes(report_tests HEADER uart.h REPLACES uart.c)</code></pre>
+<p><strong>What is faked.</strong> The header is read through the C
+compiler's preprocessor, with the program's include directories and
+definitions, and only its own declarations are taken: a function's
+result's type and each parameter's, its name dropped and the
+qualifiers at its top too. A parameter of a function pointer's type is
+given a typedef first, <code>name_fake_argN_t</code>, as the fakes'
+macros take a type whole; an array parameter is its pointer. Left out,
+and said so in the written header and as it builds: a variadic
+function, one of more than ten parameters, one that does not return,
+one the header defines (static or inline), one of a calling convention
+not the default, one that returns a function pointer, and one whose
+declaration it reads no type of. <code>FUNCTIONS</code> names the ones
+to fake, any of these failing the build, and <code>EXCEPT</code> leaves
+some out; <code>NAME</code> is the files' stem, the header's by
+default, and <code>INCLUDE</code> how they include the header, by its
+path by default.</p>
+<p><strong>In place of the unit.</strong> By default the fakes are the
+functions themselves, for a program that leaves out the unit defining
+them: <code>REPLACES</code> takes its sources out of the target. This
+works on every system.</p>
+<p><strong>In front of it.</strong> With <code>WRAP</code> the fakes are
+the link's wrappers, for a program that needs the unit's other
+functions: the unit stays linked, the link wraps each faked name (GNU
+ld's and lld's <code>--wrap</code>, from <code>NAME_fakes.wrap</code>),
+the calls the program's other units make reach the fakes, and
+<code>D_TEST_FAKE_REAL(name)</code> is the real function, to call or to
+set as a fake's <code>custom_fake</code>, so the fake records each call
+and the real function answers it. Only on an ELF system:
+elsewhere the helper says so, compiles the fakes in and wraps nothing,
+and <code>D_TEST_WRAPPED_FAKES</code> (<code>test_wrap.h</code>), 1 where
+the link wraps them, is 0, for the tests that need the wrap to skip. A
+wrap reaches calls between units: the unit's calls among its own
+functions stay its own. <code>test_fake.h</code>'s
+<code>D_TEST_FAKE_VOID_WRAP</code> and <code>_VALUE_WRAP</code>, with
+their <code>_WRAP_DEFINE</code> forms, are the same wrappers by
+hand.</p>
+<p><strong>By hand.</strong> <code>python3 scripts/dtest/dtest_fakes.py
+[options] HEADER</code> writes the files where <code>--out-dir</code>
+says: <code>--function</code>, <code>--except</code>,
+<code>--wrap</code>, <code>--name</code> and <code>--include</code> as
+above; <code>--cc</code> and <code>--cc-style=gnu|msvc</code> for the
+preprocessor, with <code>-I</code>, <code>-D</code>, <code>-U</code> and
+<code>--cflag</code>; <code>--also=HEADER</code> takes another header's
+declarations too; <code>--no-preprocess</code> reads the header as it is
+written, <code>--ignore=WORD</code> dropping a macro that would have
+expanded to nothing; and <code>--list</code> names the functions it
+would fake and writes nothing.</p>
 <hr />
 <h2 id="13-dtests-frozen-api-2026-11-06">13. DTest's frozen API
 (2026-11-06)</h2>
@@ -4858,7 +4918,16 @@ and <code>fn_test_mock_arg</code>; <code>d_test_mock_new</code>,
 <code>dj_test_mock_answer</code> and <code>d_test_mock_answer</code>,
 which a fake asks before it answers; and the options'
 <code>mock_calls</code>, the djin's row of the same name,
-<code>--mock-calls</code>, and <code>D_CFG_TEST_MOCK_CALLS</code>.</p>
+<code>--mock-calls</code>, and <code>D_CFG_TEST_MOCK_CALLS</code>.
+Added 2027-01-01 (12.34), by the same ruling: <code>test_fake.h</code>'s
+<code>D_TEST_FAKE_VOID_WRAP</code>, <code>_VALUE_WRAP</code>,
+<code>_VOID_WRAP_DEFINE</code>, <code>_VALUE_WRAP_DEFINE</code> and
+<code>D_TEST_FAKE_REAL</code>; <code>test_wrap.h</code>'s
+<code>D_TEST_WRAPPED_FAKES</code>; <code>scripts/dtest/dtest_fakes.py</code>
+with its options and the files it writes, <code>NAME_fakes.h</code>,
+<code>NAME_fakes.c</code> and <code>NAME_fakes.wrap</code>, and the
+typedefs <code>name_fake_argN_t</code>; and CMake's
+<code>dtest_fakes</code>.</p>
 <p><strong>C++ face</strong>
 (<code>modules/test/cpp/test_defaults.hpp</code>, C++17 and up): the
 suite layout of Sections 2 to 7 and its <code>DTEST_SPEC_MODE</code>

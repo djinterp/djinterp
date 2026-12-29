@@ -16,6 +16,9 @@
 * as dtime's own functions do; a file wrapper asks the thread's fault hook,
 * as filesys's operations do, unless one of those is under way on the thread.
 * Either hands the call to the C library where nothing is set.
+*   The same link wraps the fakes a program's CMake writes of a header's
+* functions as their wrappers (dtest_fakes' WRAP, test_fake.h's _WRAP
+* forms), standing in front of the real functions, which stay linked.
 *   A wrap reaches the calls the program's own objects and static libraries
 * make; the C library's calls inside itself, and a shared library's, stay the
 * platform's, as do C++'s std::chrono clocks. Off ELF nothing is wrapped, and
@@ -43,8 +46,9 @@
 * -------------
 *   D_TEST_WRAPPED_TIME is 1 in a program whose link wraps the time calls,
 * and D_TEST_WRAPPED_FILES in one whose link wraps the file calls, as
-* dtest_wrap_libc defines them for the program's sources; each is 0
-* otherwise.
+* dtest_wrap_libc defines them for the program's sources; D_TEST_WRAPPED_FAKES
+* in one whose link wraps its written fakes' calls, as dtest_fakes does; each
+* is 0 otherwise.
 *
 *
 * requires:  C99   <--> C23, or
@@ -52,7 +56,7 @@
 * path:      /inc/djinterp/modules/test/c/test_wrap.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.26
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -62,6 +66,7 @@ TABLE OF CONTENTS
     ---------------
     1.  D_TEST_WRAPPED_TIME
     2.  D_TEST_WRAPPED_FILES
+    3.  D_TEST_WRAPPED_FAKES
 */
 
 #ifndef DJINTERP_C_TEST_WRAP_H
@@ -87,6 +92,15 @@ TABLE OF CONTENTS
 #ifndef D_TEST_WRAPPED_FILES
     #define D_TEST_WRAPPED_FILES 0
 #endif  // D_TEST_WRAPPED_FILES
+
+// 1.3
+// D_TEST_WRAPPED_FAKES
+//   constant: 1 in a program whose link wraps the calls its written fakes
+// stand in front of (dtest_fakes' WRAP defines it so for the program's
+// sources, test_fake.h's _WRAP forms), else 0.
+#ifndef D_TEST_WRAPPED_FAKES
+    #define D_TEST_WRAPPED_FAKES 0
+#endif  // D_TEST_WRAPPED_FAKES
 
 
 #endif  // DJINTERP_C_TEST_WRAP_H
