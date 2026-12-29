@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/render/c/scene2d_cells.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/render/c/scene2d_cells.h"  // its header
 // std
@@ -1118,11 +1118,12 @@ d_internal_cells_place(
         (high < 2.0) ? 1.0 : (high < 4.0) ? 3.0 : floor(high + 0.5);
     struct dj_internal_cells_panel panel;  // filled before it is read
 
-    panel.x0 = (long)floor(box.x0 + 0.5);
-    panel.x1 = panel.x0 + (long)fmax(1.0,
-                                     wide) - 1;
-    panel.y0 = (long)floor((((box.y0 + box.y1) / 2.0) - (lines / 2.0)) + 0.5);
-    panel.y1 = (panel.y0 + (long)lines) - 1;
+    panel.x0 = d_cells2d_internal_cell(box.x0 + 0.5);
+    panel.x1 = panel.x0 + d_cells2d_internal_cell(fmax(1.0,
+                                                       wide)) - 1;
+    panel.y0 = d_cells2d_internal_cell(
+                   (((box.y0 + box.y1) / 2.0) - (lines / 2.0)) + 0.5);
+    panel.y1 = (panel.y0 + d_cells2d_internal_cell(lines)) - 1;
 
     if (lines < 4.0)
     {
@@ -1276,8 +1277,10 @@ d_internal_cells_dot(
     }
 
     struct dj_cells2d_cell* cell = d_internal_cells_at(_t,
-                                                       (long)floor(at.x),
-                                                       (long)floor(at.y));
+                                                       d_cells2d_internal_cell(
+                                                           at.x),
+                                                       d_cells2d_internal_cell(
+                                                           at.y));
 
     if ( (cell) &&
          ( (filled) ||
@@ -1360,22 +1363,21 @@ d_internal_cells_box(
         near + ((wide >= 0.75)
                 ? (floor(wide + 0.5) * (double)D_CELLS2D_INTERNAL_PART)
                 : across);
-    const long                    rows    = (long)fmin(
-        (double)_t->cells->rows,
-        ceil(low / (double)D_CELLS2D_INTERNAL_PART));
-    const long                    columns = (long)fmin(
-        (double)_t->cells->columns,
-        ceil(far / (double)D_CELLS2D_INTERNAL_PART));
+    const long                    rows    = d_cells2d_internal_cell(
+        fmin((double)_t->cells->rows,
+             ceil(low / (double)D_CELLS2D_INTERNAL_PART)));
+    const long                    columns = d_cells2d_internal_cell(
+        fmin((double)_t->cells->columns,
+             ceil(far / (double)D_CELLS2D_INTERNAL_PART)));
+    const long                    first   = d_cells2d_internal_cell(
+        fmax(0.0,
+             near / (double)D_CELLS2D_INTERNAL_PART));
 
-    for (long row = (long)fmax(0.0,
-                               floor(top /
-                                     (double)D_CELLS2D_INTERNAL_PART)); row <
-         rows; ++row)
+    for (long row = d_cells2d_internal_cell(
+             fmax(0.0,
+                  top / (double)D_CELLS2D_INTERNAL_PART)); row < rows; ++row)
     {
-        for (long column = (long)fmax(
-            0.0,
-            floor(near / (double)D_CELLS2D_INTERNAL_PART)); column <
-             columns; ++column)
+        for (long column = first; column < columns; ++column)
         {
             struct dj_cells2d_cell* cell  = d_internal_cells_at(_t,
                                                                 column,
@@ -1467,8 +1469,10 @@ d_internal_cells_small(
 
     struct dj_cells2d_cell* cell = d_internal_cells_at(
                                        _t,
-                                       (long)floor((box.x0 + box.x1) / 2.0),
-                                       (long)floor((box.y0 + box.y1) / 2.0));
+                                       d_cells2d_internal_cell(
+                                           (box.x0 + box.x1) / 2.0),
+                                       d_cells2d_internal_cell(
+                                           (box.y0 + box.y1) / 2.0));
 
     if (cell)
     {

@@ -8,10 +8,12 @@
 * path:      /src/djinterp/modules/render/c/cells2d_glyphs.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./cells2d_glyphs.h"  // corresponding header
 
+// std
+#include <math.h>  // floor, fmax, fmin
 // djinterp
 #include "../../../../../inc/djinterp/c/text/unicode/utf.h"  // d_utf8_decode_ex
 
@@ -352,4 +354,18 @@ d_cells2d_internal_text_cells(
     }
 
     return cells;
+}
+
+/*
+d_cells2d_internal_cell
+  Held before it is a long.
+*/
+long
+d_cells2d_internal_cell(
+    double _place
+)
+{
+    return (long)floor(fmax(-D_CELLS2D_INTERNAL_FARTHEST,
+                            fmin(D_CELLS2D_INTERNAL_FARTHEST,
+                                 _place)));
 }

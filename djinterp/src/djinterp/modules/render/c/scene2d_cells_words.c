@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/render/c/scene2d_cells_words.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./scene2d_cells_words.h"  // corresponding header
 // std
@@ -157,9 +157,7 @@ d_scene2d_cells_internal_keep(
     words->span    = (upright) ? (wide * fabs(_by->b)) : (wide * fmax(
         across,
         fabs(_by->b)));
-    words->row     = (long)floor(fmax(-1e6,
-                                      fmin(1e6,
-                                           words->y)));
+    words->row     = d_cells2d_internal_cell(words->y);
     words->upright = upright;
     words->held    =
         (_t->held_count > 0u) ? _t->held[_t->held_count - 1u] : d_rect2d_make(
@@ -175,9 +173,10 @@ d_scene2d_cells_internal_keep(
         ? (at.x - (words->span / 2.0))
         : (at.x - words->span);
 
-    words->first    = (long)floor(from + 0.5);
-    words->last     = (long)fmax((double)words->first,
-                                 floor(from + words->span + 0.5) - 1.0);
+    const long after = d_cells2d_internal_cell(from + words->span + 0.5);
+
+    words->first    = d_cells2d_internal_cell(from + 0.5);
+    words->last     = (after > words->first) ? (after - 1) : words->first;
     _t->word_count += 1u;
 
     return;
@@ -365,7 +364,8 @@ d_internal_cells_words_cells(
         ? words->first
         : (anchor == D_SCENE2D_ANCHOR_END)
         ? ((words->last - words->needed) + 1)
-        : (long)floor((words->x - ((double)words->needed / 2.0)) + 0.5);
+        : d_cells2d_internal_cell(
+              (words->x - ((double)words->needed / 2.0)) + 0.5);
     *_to   = (*_from + words->needed) - 1;
 
     return;
@@ -747,8 +747,9 @@ d_internal_cells_words_upright(
     const char*                   text   = d_scene2d_text_of(_t->scene,
                                                              item);
     const long                    needed = _words->needed;
-    const long                    room   = (long)fmax(1.0,
-                                                      ceil(_words->span));
+    const long                    room   =
+        d_cells2d_internal_cell(fmax(1.0,
+                                     ceil(_words->span)));
     const long                    shown  =
         (needed < (room + 1)) ? needed : (room + 1);
     long                          row    = (_words->row - shown) + 1;
@@ -762,7 +763,7 @@ d_internal_cells_words_upright(
                                            &code);
         d_internal_cells_word_put(_t,
                                   _words,
-                                  (long)floor(_words->x),
+                                  d_cells2d_internal_cell(_words->x),
                                   row,
                                   code);
     }
@@ -873,9 +874,9 @@ d_internal_cells_words_write(
 
         room += both * 2;
         first =
-            (long)floor(words->x - ((double)((needed < room)
-                                             ? needed
-                                             : room) / 2.0) + 0.5);
+            d_cells2d_internal_cell(words->x - ((double)((needed < room)
+                                                         ? needed
+                                                         : room) / 2.0) + 0.5);
     }
 
     const bool cut    = (needed > room);

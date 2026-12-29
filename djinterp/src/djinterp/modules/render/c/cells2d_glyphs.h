@@ -24,7 +24,7 @@
 * path:      /src/djinterp/modules/render/c/cells2d_glyphs.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -46,6 +46,9 @@ TABLE OF CONTENTS
          1.  d_cells2d_internal_code_width
          2.  d_cells2d_internal_text_next
          3.  d_cells2d_internal_text_cells
+    2.  Where it is
+         1.  D_CELLS2D_INTERNAL_FARTHEST
+         2.  d_cells2d_internal_cell
 */
 
 #ifndef DJINTERP_C_RENDER_CELLS2D_GLYPHS_H
@@ -190,6 +193,27 @@ long
 d_cells2d_internal_text_cells(
     const char* _text,
     size_t      _size
+);
+
+// 2.2    Where it is
+//------------------------------------------------------------------------------
+// 2.2.1
+// D_CELLS2D_INTERNAL_FARTHEST
+//   constant: how many cells off a thing may be before it is taken to be that
+// far: no paper is as wide, and a sum of a few of these is still a long.
+#define D_CELLS2D_INTERNAL_FARTHEST 1e6
+
+// 2.2.2
+/**
+ * @brief Which column or row a place is in.
+ *
+ * @param[in] _place  the place, in cells.
+ * @return it, held to D_CELLS2D_INTERNAL_FARTHEST either way; the last for a
+ *         NaN.
+ */
+long
+d_cells2d_internal_cell(
+    double _place
 );
 
 D_EXTERN_C_END
