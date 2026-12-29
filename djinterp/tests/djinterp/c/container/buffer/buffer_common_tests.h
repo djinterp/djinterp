@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/c/container/buffer/buffer_common_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.08
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_BUFFER_COMMON_
@@ -69,6 +69,11 @@ d_tests_buffer_common_init_all(
 
 bool
 d_tests_buffer_common_alloc(
+    struct dj_test_suite* _suite
+);
+
+bool
+d_tests_buffer_common_out_of_memory(
     struct dj_test_suite* _suite
 );
 

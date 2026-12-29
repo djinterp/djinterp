@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/container/buffer/buffer_common_tests_init.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp
 #include "./buffer_common_tests.h"  // d_tests_buffer_common_init_sized
@@ -166,6 +166,7 @@ d_tests_buffer_common_init_from_data
   - NULL source with zero count succeeds
   - successful copy of source data
   - extra capacity is honoured
+  - extra capacity that wraps the sum is refused, and nothing is copied
   - count and capacity set correctly
 */
 bool
@@ -173,7 +174,8 @@ d_tests_buffer_common_init_from_data(
     struct dj_test_suite* _suite
 )
 {
-    int source[5] = {10, 20, 30, 40, 50};
+    int  source[5] = {10, 20, 30, 40, 50};
+    char many[D_BUFFER_DEFAULT_CAPACITY * 2] = {0};  // more than the least
 
     d_test_suite_test(_suite,
                       "buffer_common_init_from_data");
@@ -308,6 +310,27 @@ d_tests_buffer_common_init_from_data(
 
         d_buffer_common_free_data(elements);
     }
+
+    // test 6: an extra capacity that wraps the sum, as a negative one does
+    // once it is a size_t, asked for less memory than the copy then wrote
+    elements = NULL;
+    count    = 0;
+    capacity = 0;
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "init_from_data_extra_cap_wraps",
+                  ( (d_container_code(d_buffer_common_init_from_data(
+                                          &elements,
+                                          &count,
+                                          &capacity,
+                                          sizeof(char),
+                                          many,
+                                          sizeof(many),
+                                          (size_t)-1)) ==
+                     D_CONTAINER_STATUS_OVERFLOW)  &&
+                    (elements == NULL)             &&
+                    (count == 0) ),
+                  "An extra capacity that wraps should be refused");
 
     return result;
 }
