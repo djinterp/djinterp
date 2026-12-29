@@ -23,7 +23,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_parse.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // corresponding header
 // std
@@ -248,6 +248,9 @@ d_arg_internal_parse_begin
 so values added before the first parse stay, as CLI11 keeps them - then
 the last parse's storage and program name, the values borrowing from the
 storage being gone first; then the start every call that parses makes.
+  A configuration text that failed counts no parse, so the items it had
+captured before it failed stay among the unused arguments, as CLI11 keeps
+them, and the storage with them.
 */
 int
 d_arg_internal_parse_begin(
@@ -260,7 +263,13 @@ d_arg_internal_parse_begin(
         d_arg_command_clear(&_parser->command);
     }
 
-    d_arg_string_list_release(&_parser->pool);
+    // the storage, once no unused argument borrows from it
+    if (d_arg_command_remaining_size(&_parser->command,
+                                     true) == 0u)
+    {
+        d_arg_string_list_release(&_parser->pool);
+    }
+
     free(_parser->program);
     _parser->program = NULL;
 
