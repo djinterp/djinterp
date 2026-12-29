@@ -510,8 +510,10 @@ and a half times as long.</p>
 every path of its length, and a family holds all of a production's
 children, so on a grammar with many conflicts the work grows as a power of
 the input set by the longest rule. A binarized forest (BRNGLR), cubic on
-any grammar, is to be designed after 0.9.0, as an option beside the forest
-here (the owner's choice of 12-22).</li>
+any grammar, is designed in <code>BINARIZED.html</code> as an option beside
+the forest here (the owner's choice of 12-22), chosen at build time, at
+run time or for one parse; by default it is the forest here, as the owner
+ruled on 12-22.</li>
 <li><strong>C++98.</strong> Every parsegen header compiles at C++98 and
 C++03. The suites do not run there: the runner's C++ floor is C++11, and
 <code>arena.h</code>, which the tests include, does not compile below
