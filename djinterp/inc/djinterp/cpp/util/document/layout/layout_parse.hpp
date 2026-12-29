@@ -153,11 +153,11 @@ struct DLayoutGrammar
         const std::string& _keyword
     ) const
     {
-        for (std::size_t _i = 0; _i < block_ops.size(); ++_i)
+        for (std::size_t i = 0; i < block_ops.size(); ++i)
         {
-            if (block_ops[_i].first == _keyword)
+            if (block_ops[i].first == _keyword)
             {
-                return &block_ops[_i].second;
+                return &block_ops[i].second;
             }
         }
 
@@ -177,11 +177,11 @@ struct DLayoutGrammar
         DLayoutAtom::kind_t& _out
     ) const
     {
-        for (std::size_t _i = 0; _i < leaf_words.size(); ++_i)
+        for (std::size_t i = 0; i < leaf_words.size(); ++i)
         {
-            if (leaf_words[_i].first == _keyword)
+            if (leaf_words[i].first == _keyword)
             {
-                _out = leaf_words[_i].second;
+                _out = leaf_words[i].second;
 
                 return true;
             }
@@ -326,91 +326,91 @@ NS_INTERNAL
             _state.advance(1);
         }
 
-        DLayoutToken _token = { layout_token_end, _state.m_offset, 0, false };
+        DLayoutToken token = { layout_token_end, _state.m_offset, 0, false };
 
         // nothing left
         if (_state.at_end())
         {
-            return _token;
+            return token;
         }
 
-        const unsigned char _c   = byte_at(_state,
-                                           _state.m_offset);
-        std::size_t         _end = _state.m_offset + 1;
+        const unsigned char c   = byte_at(_state,
+                                          _state.m_offset);
+        std::size_t         end = _state.m_offset + 1;
 
         // a name, to its last name byte
-        if (is_name_start(_c))
+        if (is_name_start(c))
         {
-            _token.kind = layout_token_name;
+            token.kind = layout_token_name;
 
-            while ( (_end < _state.m_length) &&
+            while ( (end < _state.m_length) &&
                     (is_name_byte(byte_at(_state,
-                                          _end))) )
+                                          end))) )
             {
-                ++_end;
+                ++end;
             }
         }
         // a string, to its closing quote
-        else if ( (_c == '"') ||
-                  (_c == '\'') )
+        else if ( (c == '"') ||
+                  (c == '\'') )
         {
-            _token.kind       = layout_token_stray;
-            _token.unfinished = true;
+            token.kind       = layout_token_stray;
+            token.unfinished = true;
 
-            for (std::size_t _i = _state.m_offset + 1;
-                 _i < _state.m_length;
-                 ++_i)
+            for (std::size_t i = _state.m_offset + 1;
+                 i < _state.m_length;
+                 ++i)
             {
                 // a backslash keeps the byte after it
                 if (byte_at(_state,
-                            _i) == '\\')
+                            i) == '\\')
                 {
-                    ++_i;
+                    ++i;
 
                     continue;
                 }
 
                 // the closing quote
                 if (byte_at(_state,
-                            _i) == _c)
+                            i) == c)
                 {
-                    _token.kind       = layout_token_string;
-                    _token.unfinished = false;
-                    _end              = _i + 1;
+                    token.kind       = layout_token_string;
+                    token.unfinished = false;
+                    end              = i + 1;
 
                     break;
                 }
             }
 
             // never closed: a stray to the end of the text
-            if (_token.unfinished)
+            if (token.unfinished)
             {
-                _end = _state.m_length;
+                end = _state.m_length;
             }
         }
         // the marks
-        else if (_c == '{')
+        else if (c == '{')
         {
-            _token.kind = layout_token_open;
+            token.kind = layout_token_open;
         }
-        else if (_c == '}')
+        else if (c == '}')
         {
-            _token.kind = layout_token_close;
+            token.kind = layout_token_close;
         }
-        else if (_c == '=')
+        else if (c == '=')
         {
-            _token.kind = layout_token_equals;
+            token.kind = layout_token_equals;
         }
         // a byte that begins nothing
         else
         {
-            _token.kind = layout_token_stray;
+            token.kind = layout_token_stray;
         }
 
-        _token.length = _end - _state.m_offset;
-        _state.advance(_token.length);
+        token.length = end - _state.m_offset;
+        _state.advance(token.length);
 
-        return _token;
+        return token;
     }
 
     /**
@@ -427,16 +427,16 @@ NS_INTERNAL
         std::size_t                     _k
     )
     {
-        parse::DParseState<char> _ahead = _state;
-        DLayoutToken             _token = next_token(_ahead);
+        parse::DParseState<char> ahead = _state;
+        DLayoutToken             token = next_token(ahead);
 
         // the ones before it
-        for (std::size_t _i = 0; _i < _k; ++_i)
+        for (std::size_t i = 0; i < _k; ++i)
         {
-            _token = next_token(_ahead);
+            token = next_token(ahead);
         }
 
-        return _token;
+        return token;
     }
 
     /**
@@ -472,23 +472,23 @@ NS_INTERNAL
         const DLayoutToken&             _token
     )
     {
-        std::string _out;
+        std::string out;
 
         // between the quotes
-        for (std::size_t _i = _token.offset + 1;
-             _i + 1 < _token.offset + _token.length;
-             ++_i)
+        for (std::size_t i = _token.offset + 1;
+             i + 1 < _token.offset + _token.length;
+             ++i)
         {
             // a backslash keeps the byte after it
-            if (_state.m_data[_i] == '\\')
+            if (_state.m_data[i] == '\\')
             {
-                ++_i;
+                ++i;
             }
 
-            _out.push_back(_state.m_data[_i]);
+            out.push_back(_state.m_data[i]);
         }
 
-        return _out;
+        return out;
     }
 
     /**
@@ -592,11 +592,11 @@ NS_INTERNAL
     {
         for (;;)
         {
-            const DLayoutToken _key = peek_token(_state,
-                                                 0);
+            const DLayoutToken key = peek_token(_state,
+                                                0);
 
             // not a name and '=': not an attribute
-            if ( (_key.kind != layout_token_name) ||
+            if ( (key.kind != layout_token_name) ||
                  (peek_token(_state,
                              1).kind != layout_token_equals) )
             {
@@ -606,24 +606,24 @@ NS_INTERNAL
             (void)next_token(_state);    // the name
             (void)next_token(_state);    // '='
 
-            const DLayoutToken _value = peek_token(_state,
-                                                   0);
+            const DLayoutToken value = peek_token(_state,
+                                                  0);
 
             // a string the text ends before closing
-            if (_value.unfinished)
+            if (value.unfinished)
             {
                 _error    = "unterminated string";
-                _error_at = _value.offset;
+                _error_at = value.offset;
                 _status   = parse::DParseStatusEndOfInput;
 
                 return false;
             }
 
             // anything else but a closed string
-            if (_value.kind != layout_token_string)
+            if (value.kind != layout_token_string)
             {
                 _error    = "expected a quoted attribute value";
-                _error_at = _value.offset;
+                _error_at = value.offset;
                 _status   = parse::DParseStatusFailure;
 
                 return false;
@@ -631,9 +631,9 @@ NS_INTERNAL
 
             (void)next_token(_state);
             _bag.set(token_text(_state,
-                                _key),
+                                key),
                      string_text(_state,
-                                 _value));
+                                 value));
         }
     }
 
@@ -659,19 +659,19 @@ NS_INTERNAL
         using vec_type = std::vector<DLayoutDoc<OpId> >;
         using out_type = parse::DParseResult<vec_type>;
 
-        vec_type _out;
+        vec_type out;
 
         // the opening brace
         if (_braced)
         {
-            const DLayoutToken _open = peek_token(_state,
-                                                  0);
+            const DLayoutToken open = peek_token(_state,
+                                                 0);
 
             // anything but '{'
-            if (_open.kind != layout_token_open)
+            if (open.kind != layout_token_open)
             {
                 return out_type::make_error(parse::DParseStatusFailure,
-                                            _open.offset,
+                                            open.offset,
                                             "expected '{'");
             }
 
@@ -680,12 +680,12 @@ NS_INTERNAL
 
         for (;;)
         {
-            const DLayoutToken _next = peek_token(_state,
-                                                  0);
+            const DLayoutToken next = peek_token(_state,
+                                                 0);
 
             // the matching brace ends a braced run
             if ( (_braced) &&
-                 (_next.kind == layout_token_close) )
+                 (next.kind == layout_token_close) )
             {
                 (void)next_token(_state);
 
@@ -693,7 +693,7 @@ NS_INTERNAL
             }
 
             // the end of input ends the top level, and fails a braced run
-            if (_next.kind == layout_token_end)
+            if (next.kind == layout_token_end)
             {
                 if (!_braced)
                 {
@@ -701,24 +701,24 @@ NS_INTERNAL
                 }
 
                 return out_type::make_error(parse::DParseStatusEndOfInput,
-                                            _next.offset,
+                                            next.offset,
                                             "unterminated '{' block");
             }
 
-            parse::DParseResult<DLayoutDoc<OpId> > _block =
+            parse::DParseResult<DLayoutDoc<OpId> > block =
                 parse_block<OpId>(_state,
                                   _grammar);
 
             // a block that failed fails the run
-            if (!_block.ok())
+            if (!block.ok())
             {
-                return out_type(_block.error());
+                return out_type(block.error());
             }
 
-            _out.push_back(_block.value());
+            out.push_back(block.value());
         }
 
-        return out_type(_out);
+        return out_type(out);
     }
 
     // DLayoutHead
@@ -949,31 +949,31 @@ parse_document(
                                     "text too long");
     }
 
-    parse::DParseResult<std::vector<DLayoutDoc<OpId> > > _seq =
+    parse::DParseResult<std::vector<DLayoutDoc<OpId> > > seq =
         internal::parse_block_sequence<OpId>(_state,
                                              _grammar,
                                              false);
 
-    if (!_seq.ok())
+    if (!seq.ok())
     {
-        return out_type(_seq.error());
+        return out_type(seq.error());
     }
 
-    const internal::DLayoutToken _rest = internal::peek_token(_state,
-                                                              0);
+    const internal::DLayoutToken rest = internal::peek_token(_state,
+                                                             0);
 
     // input the grammar did not consume
-    if (_rest.kind != internal::layout_token_end)
+    if (rest.kind != internal::layout_token_end)
     {
         return out_type::make_error(parse::DParseStatusFailure,
-                                    _rest.offset,
+                                    rest.offset,
                                     "trailing input after document");
     }
 
     return out_type(
                apply_node<OpId, DLayoutAtom>(DDocAttributes(),
                                              _grammar.root_op,
-                                             _seq.value()));
+                                             seq.value()));
 }
 
 /**
@@ -993,10 +993,10 @@ parse_document(
     const DLayoutGrammar<OpId>& _grammar
 )
 {
-    parse::DParseState<char> _state(_src.data(),
-                                    _src.size());
+    parse::DParseState<char> state(_src.data(),
+                                   _src.size());
 
-    return parse_document<OpId>(_state,
+    return parse_document<OpId>(state,
                                 _grammar);
 }
 

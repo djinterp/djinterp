@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/cpp/util/document/document_format_policy.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.05
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -157,16 +157,16 @@ make_boxed_document(
     DDocumentFormat _format
 )
 {
-    std::optional<DBoxedPrintPolicy> _policy = make_print_policy(_format);
+    std::optional<DBoxedPrintPolicy> policy = make_print_policy(_format);
 
     // nothing to build a markup façade from (pdf, or an unwired dialect)
-    if (!_policy)
+    if (!policy)
     {
         return std::nullopt;
     }
 
     return DDocument<DBoxedPrintPolicy>(
-        static_cast<DBoxedPrintPolicy&&>(*_policy));
+        static_cast<DBoxedPrintPolicy&&>(*policy));
 }
 
 NS_END  // djinterp

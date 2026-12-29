@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/cpp/util/document/layout/layout_interpret.hpp
 * link(s):   ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -291,19 +291,19 @@ NS_INTERNAL
         const std::string& _s
     )
     {
-        std::size_t _v = 0;
-        std::size_t _i = 0;
+        std::size_t v = 0;
+        std::size_t i = 0;
 
-        while ( (_i < _s.size())  &&
-                (_s[_i] >= '0')   &&
-                (_s[_i] <= '9') )
+        while ( (i < _s.size())  &&
+                (_s[i] >= '0')   &&
+                (_s[i] <= '9') )
         {
-            _v = (_v * std::size_t(10)) +
-                 static_cast<std::size_t>(_s[_i] - '0');
-            ++_i;
+            v = (v * std::size_t(10)) +
+                static_cast<std::size_t>(_s[i] - '0');
+            ++i;
         }
 
-        return (_v == 0) ? std::size_t(1) : _v;
+        return (v == 0) ? std::size_t(1) : v;
     }
 
     /**
@@ -330,14 +330,14 @@ NS_INTERNAL
         // body content named by the leaf, resolved late
         if (_atom.kind == DLayoutAtom::kind_body_ref)
         {
-            DMaybe<DRenderAction> _act =
+            DMaybe<DRenderAction> act =
                 _ctx.body
                     ? _ctx.body(_atom)
                     : nothing<DRenderAction>();
 
-            if (_act.has_value())
+            if (act.has_value())
             {
-                _act.value()(_renderer);
+                act.value()(_renderer);
             }
             else
             {
@@ -408,13 +408,13 @@ emit(
             // a content leaf: resolve and emit at run time
             if (_layer.is_leaf())
             {
-                const Atom           _atom = _layer.atom();
-                const DDocAttributes _b    = _bag;
+                const Atom           atom = _layer.atom();
+                const DDocAttributes b    = _bag;
 
-                return [_atom, _b, &_ctx](DDocumentRenderer& _renderer)
+                return [atom, b, &_ctx](DDocumentRenderer& _renderer)
                 {
-                    internal::emit_leaf(_atom,
-                                        _b,
+                    internal::emit_leaf(atom,
+                                        b,
                                         _ctx,
                                         _renderer);
                 };
@@ -422,13 +422,13 @@ emit(
 
             // an application: its construct's lowering over the lowered
             // children
-            const DLayoutDescriptor*   _descriptor =
+            const DLayoutDescriptor*   descriptor =
                 _signature.describe(_layer.op());
-            std::vector<DRenderAction> _children = _layer.children();
-            const DDocAttributes       _b        = _bag;
+            std::vector<DRenderAction> children   = _layer.children();
+            const DDocAttributes       b          = _bag;
 
             return
-                [_descriptor, _children, _b, &_ctx](
+                [descriptor, children, b, &_ctx](
                     DDocumentRenderer& _renderer)
                 {
                     // (extension point: if
@@ -438,19 +438,19 @@ emit(
 
                     // a described construct lowers itself; otherwise emit the
                     // children in order (the default container behaviour)
-                    if ( (_descriptor       != D_NULLPTR) &&
-                         (_descriptor->lower != D_NULLPTR) )
+                    if ( (descriptor       != D_NULLPTR) &&
+                         (descriptor->lower != D_NULLPTR) )
                     {
-                        _descriptor->lower(_b,
-                                           _children,
-                                           _renderer,
-                                           _ctx);
+                        descriptor->lower(b,
+                                          children,
+                                          _renderer,
+                                          _ctx);
                     }
                     else
                     {
-                        for (std::size_t _i = 0; _i < _children.size(); ++_i)
+                        for (std::size_t i = 0; i < children.size(); ++i)
                         {
-                            _children[_i](_renderer);
+                            children[i](_renderer);
                         }
                     }
                 };
@@ -499,31 +499,31 @@ outline(
                 return std::vector<DOutlineEntry>();
             }
 
-            std::vector<DOutlineEntry> _head;
+            std::vector<DOutlineEntry> head;
 
-            const DLayoutDescriptor* _descriptor =
+            const DLayoutDescriptor* descriptor =
                 _signature.describe(_layer.op());
 
             // an in-outline node contributes its own row from its bag
-            if ( (_descriptor != D_NULLPTR) &&
-                 (_descriptor->in_outline) )
+            if ( (descriptor != D_NULLPTR) &&
+                 (descriptor->in_outline) )
             {
-                DOutlineEntry _entry;
-                _entry.number = attr_or(_bag,
-                                        std::string("number"));
-                _entry.title  = attr_or(_bag,
-                                        std::string("title"));
-                _entry.anchor = attr_or(_bag,
-                                        std::string("anchor"));
-                _entry.level  = internal::parse_level(
+                DOutlineEntry entry;
+                entry.number = attr_or(_bag,
+                                       std::string("number"));
+                entry.title  = attr_or(_bag,
+                                       std::string("title"));
+                entry.anchor = attr_or(_bag,
+                                       std::string("anchor"));
+                entry.level  = internal::parse_level(
                     attr_or(_bag,
                             std::string("level")));
 
-                _head.push_back(_entry);
+                head.push_back(entry);
             }
 
             // this node's row, then its children's rows (pre-order)
-            return mappend(_head,
+            return mappend(head,
                            mconcat(_layer.children()));
         },
         _doc);
@@ -553,16 +553,16 @@ NS_INTERNAL
             return std::string("0");
         }
 
-        std::string _s;
+        std::string s;
 
         while (_n > 0)
         {
-            _s.insert(_s.begin(),
-                      static_cast<char>('0' + static_cast<int>(_n % 10)));
+            s.insert(s.begin(),
+                     static_cast<char>('0' + static_cast<int>(_n % 10)));
             _n /= 10;
         }
 
-        return _s;
+        return s;
     }
 
     /**
@@ -598,78 +598,78 @@ NS_INTERNAL
         using node_type  = DLayoutDoc<OpId, Atom>;
         using layer_type = typename node_type::layer_type;
 
-        std::vector<std::shared_ptr<node_type> > _out;
-        _out.reserve(_kids.size());
+        std::vector<std::shared_ptr<node_type> > out;
+        out.reserve(_kids.size());
 
-        std::size_t _counter = 0;
+        std::size_t counter = 0;
 
-        for (std::size_t _i = 0; _i < _kids.size(); ++_i)
+        for (std::size_t i = 0; i < _kids.size(); ++i)
         {
-            const std::shared_ptr<node_type>& _child  = _kids[_i];
-            const DDocAttributes&             _cbag   = _child->head();
-            const layer_type&                 _clayer = _child->unwrap();
+            const std::shared_ptr<node_type>& child  = _kids[i];
+            const DDocAttributes&             cbag   = child->head();
+            const layer_type&                 clayer = child->unwrap();
 
             // leaves carry no structure to number
-            if (_clayer.is_leaf())
+            if (clayer.is_leaf())
             {
-                _out.push_back(_child);
+                out.push_back(child);
                 continue;
             }
 
-            const DLayoutDescriptor* _descriptor =
-                _signature.describe(_clayer.op());
+            const DLayoutDescriptor* descriptor =
+                _signature.describe(clayer.op());
 
-            const bool _is_numbered = ( (_descriptor != D_NULLPTR) &&
-                                        (_descriptor->numbered) );
+            const bool is_numbered = ( (descriptor != D_NULLPTR) &&
+                                       (descriptor->numbered) );
 
             // a numbered section: assign its ordinal, decorate, recurse deeper
-            if (_is_numbered)
+            if (is_numbered)
             {
-                ++_counter;
+                ++counter;
 
-                const std::string _number =
+                const std::string number =
                     _prefix.empty()
-                        ? to_dec(_counter)
-                        : (_prefix + "." + to_dec(_counter));
+                        ? to_dec(counter)
+                        : (_prefix + "." + to_dec(counter));
 
-                DDocAttributes _nbag = _cbag;
-                _nbag.set(std::string("number"),
-                          _number);
-                _nbag.set(std::string("level"),
-                          to_dec(_depth));
-                _nbag.set(std::string("anchor"),
-                          std::string("sec-") + _number);
+                DDocAttributes nbag = cbag;
+                nbag.set(std::string("number"),
+                         number);
+                nbag.set(std::string("level"),
+                         to_dec(_depth));
+                nbag.set(std::string("anchor"),
+                         std::string("sec-") + number);
 
-                std::vector<std::shared_ptr<node_type> > _grand =
-                    renumber_children<OpId, Atom>(_clayer.children(),
-                                                  _number,
+                std::vector<std::shared_ptr<node_type> > grand =
+                    renumber_children<OpId, Atom>(clayer.children(),
+                                                  number,
                                                   _depth + 1,
                                                   _signature);
 
-                _out.push_back(
+                out.push_back(
                     std::make_shared<node_type>(
-                        node_type::make(_nbag,
-                                        layer_type::apply(_clayer.op(),
-                                                          _grand))));
+                        node_type::make(nbag,
+                                        layer_type::apply(clayer.op(),
+                                                          grand))));
 
                 continue;
             }
 
             // a non-numbered container: keep the prefix, do not increment
-            std::vector<std::shared_ptr<node_type> > _grand =
-                renumber_children<OpId, Atom>(_clayer.children(),
+            std::vector<std::shared_ptr<node_type> > grand =
+                renumber_children<OpId, Atom>(clayer.children(),
                                               _prefix,
                                               _depth,
                                               _signature);
 
-            _out.push_back(
+            out.push_back(
                 std::make_shared<node_type>(
-                    node_type::make(_cbag,
-                                    layer_type::apply(_clayer.op(),
-                                                      _grand))));
+                    node_type::make(cbag,
+                                    layer_type::apply(clayer.op(),
+                                                      grand))));
         }
 
-        return _out;
+        return out;
     }
 
 NS_END  // internal
@@ -699,16 +699,16 @@ renumber(
 {
     using node_type = DLayoutDoc<OpId, Atom>;
 
-    std::vector<std::shared_ptr<node_type> > _single;
-    _single.push_back(std::make_shared<node_type>(_doc));
+    std::vector<std::shared_ptr<node_type> > single;
+    single.push_back(std::make_shared<node_type>(_doc));
 
-    std::vector<std::shared_ptr<node_type> > _out =
-        internal::renumber_children<OpId, Atom>(_single,
+    std::vector<std::shared_ptr<node_type> > out =
+        internal::renumber_children<OpId, Atom>(single,
                                                 std::string(),
                                                 std::size_t(1),
                                                 _signature);
 
-    return (*_out[0]);
+    return (*out[0]);
 }
 
 
@@ -745,23 +745,23 @@ render_document(
 )
 {
     // 1. number the sections (re-annotate)
-    DLayoutDoc<OpId, Atom> _numbered = renumber(_doc,
-                                                _signature);
+    DLayoutDoc<OpId, Atom> numbered = renumber(_doc,
+                                               _signature);
 
     // 2. assemble the context, with the outline computed from the numbered tree
-    DRenderCtx _ctx;
-    _ctx.body         = static_cast<DContentResolver&&>(_body);
-    _ctx.metadata     = static_cast<DDocAttributes&&>(_metadata);
-    _ctx.outline_rows = outline(_numbered,
-                                _signature);
+    DRenderCtx ctx;
+    ctx.body         = static_cast<DContentResolver&&>(_body);
+    ctx.metadata     = static_cast<DDocAttributes&&>(_metadata);
+    ctx.outline_rows = outline(numbered,
+                               _signature);
 
     // 3. emit to a deferred action and 4. run it
-    DRenderAction _action = emit(_numbered,
-                                 _signature,
-                                 _ctx);
+    DRenderAction action = emit(numbered,
+                                _signature,
+                                ctx);
 
     _renderer.begin_document(DDocAttributes());
-    _action(_renderer);
+    action(_renderer);
     _renderer.end_document();
 
     return;

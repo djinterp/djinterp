@@ -276,33 +276,33 @@ D_NODISCARD inline
 DMarkupProfile
 html_markup_profile()
 {
-    DMarkupProfile _p;
+    DMarkupProfile p;
 
-    _p.emit_xml_declaration   = false;
-    _p.emit_html_shell        = true;
-    _p.root_element           = std::string();
-    _p.heading_element        = std::string();   // h1..h6 by level
-    _p.paragraph_element      = "p";
-    _p.kv_element             = "p";
-    _p.kv_key_element         = "strong";
-    _p.kv_value_element       = "span";
-    _p.rule_element           = "hr";
-    _p.space_element          = "div";
-    _p.page_break_element     = "div";
-    _p.list_ordered_element   = "ol";
-    _p.list_unordered_element = "ul";
-    _p.list_item_element      = "li";
-    _p.table_element          = "table";
-    _p.table_head_element     = "thead";
-    _p.table_body_element     = "tbody";
-    _p.row_element            = "tr";
-    _p.header_cell_element    = "th";
-    _p.cell_element           = "td";
-    _p.use_css_style          = true;
-    _p.self_close_void        = false;
-    _p.pretty                 = true;
+    p.emit_xml_declaration   = false;
+    p.emit_html_shell        = true;
+    p.root_element           = std::string();
+    p.heading_element        = std::string();   // h1..h6 by level
+    p.paragraph_element      = "p";
+    p.kv_element             = "p";
+    p.kv_key_element         = "strong";
+    p.kv_value_element       = "span";
+    p.rule_element           = "hr";
+    p.space_element          = "div";
+    p.page_break_element     = "div";
+    p.list_ordered_element   = "ol";
+    p.list_unordered_element = "ul";
+    p.list_item_element      = "li";
+    p.table_element          = "table";
+    p.table_head_element     = "thead";
+    p.table_body_element     = "tbody";
+    p.row_element            = "tr";
+    p.header_cell_element    = "th";
+    p.cell_element           = "td";
+    p.use_css_style          = true;
+    p.self_close_void        = false;
+    p.pretty                 = true;
 
-    return _p;
+    return p;
 }
 
 
@@ -361,9 +361,9 @@ struct DMarkupProfileFor<DHtmlEscapePolicy>
 // verbatim.  Structure nests as the calls nest; nothing is buffered.
 //
 // Usage:
-//   DHtmlDocumentRenderer _r;
-//   _table.render(_r);
-//   const std::string& _bytes = _r.str();
+//   DHtmlDocumentRenderer r;
+//   table.render(r);
+//   const std::string& bytes = r.str();
 template<typename Policy>
 class DMarkupDocumentRenderer : public DDocumentRenderer
 {
@@ -501,14 +501,14 @@ public:
         // present, supplies the <title> element
         if (m_profile.emit_html_shell)
         {
-            const std::string _title = attr_or(_attrs,
-                                               "title",
-                                               std::string());
+            const std::string title = attr_or(_attrs,
+                                              "title",
+                                              std::string());
 
             m_out += "<!DOCTYPE html>\n<html>\n<head>\n";
             m_out += "<meta charset=\"utf-8\">\n";
             m_out += "<title>";
-            m_out += m_escaped(_title);
+            m_out += m_escaped(title);
             m_out += "</title>\n</head>\n<body>\n";
 
             m_open_shell = true;
@@ -570,16 +570,16 @@ public:
         // an empty heading_element selects the h1..h6 family, clamped
         if (m_profile.heading_element.empty())
         {
-            size_type _l = (_level < size_type(1)) ? size_type(1) : _level;
+            size_type l = (_level < size_type(1)) ? size_type(1) : _level;
 
-            if (_l > size_type(6))
+            if (l > size_type(6))
             {
-                _l = size_type(6);
+                l = size_type(6);
             }
 
-            const std::string _tag = "h" + std::to_string(_l);
+            const std::string tag = "h" + std::to_string(l);
 
-            m_block_element(_tag,
+            m_block_element(tag,
                             _text,
                             _attrs);
 
@@ -587,14 +587,14 @@ public:
         }
 
         // a named heading element carries the level as an attribute instead
-        DDocAttributes _with_level = _attrs;
+        DDocAttributes with_level = _attrs;
 
-        _with_level.set("level",
-                        std::to_string(_level));
+        with_level.set("level",
+                       std::to_string(_level));
 
         m_block_element(m_profile.heading_element,
                         _text,
-                        _with_level);
+                        with_level);
 
         return;
     }
@@ -696,24 +696,24 @@ public:
             return;
         }
 
-        DDocAttributes _with_amount = _attrs;
+        DDocAttributes with_amount = _attrs;
 
         // HTML spends the amount as a CSS height; XML keeps it as data
         if (m_profile.use_css_style)
         {
-            _with_amount.set(doc_attr_style,
-                             "vspace");
-            _with_amount.set(markup_attr_height,
-                             m_trimmed_number(_amount) + "pt");
+            with_amount.set(doc_attr_style,
+                            "vspace");
+            with_amount.set(markup_attr_height,
+                            m_trimmed_number(_amount) + "pt");
         }
         else
         {
-            _with_amount.set("amount",
-                             m_trimmed_number(_amount));
+            with_amount.set("amount",
+                            m_trimmed_number(_amount));
         }
 
         m_void_element(m_profile.space_element,
-                       _with_amount,
+                       with_amount,
                        false);
 
         return;
@@ -726,7 +726,7 @@ public:
      */
     void page_break() D_OVERRIDE
     {
-        DDocAttributes _attrs;
+        DDocAttributes attrs;
 
         // nothing to spell: a continuous dialect drops the break
         if (m_profile.page_break_element.empty())
@@ -737,12 +737,12 @@ public:
         // HTML has no page break element; the CSS property is the convention
         if (m_profile.use_css_style)
         {
-            _attrs.set(doc_attr_style,
-                       "page-break");
+            attrs.set(doc_attr_style,
+                      "page-break");
         }
 
         m_void_element(m_profile.page_break_element,
-                       _attrs,
+                       attrs,
                        false);
 
         return;
@@ -763,27 +763,27 @@ public:
         const DDocAttributes& _attrs
     ) D_OVERRIDE
     {
-        const std::string& _tag = _ordered ? m_profile.list_ordered_element
-                                           : m_profile.list_unordered_element;
+        const std::string& tag = _ordered ? m_profile.list_ordered_element
+                                          : m_profile.list_unordered_element;
 
-        DDocAttributes _with_order = _attrs;
+        DDocAttributes with_order = _attrs;
 
         // one shared element for both kinds needs the distinction as data
         if (m_profile.list_ordered_element ==
             m_profile.list_unordered_element)
         {
-            _with_order.set("ordered",
-                            _ordered ? "true" : "false");
+            with_order.set("ordered",
+                           _ordered ? "true" : "false");
         }
 
         // a nested list belongs INSIDE its parent's item, not beside it - so
         // the enclosing item is deliberately left open here (m_open_element's
         // m_break_item_line moves it off its opening line first)
-        m_lists.push_back(_tag);
+        m_lists.push_back(tag);
         m_item_open.push_back(false);
 
-        m_open_element(_tag,
-                       _with_order);
+        m_open_element(tag,
+                       with_order);
 
         return;
     }
@@ -844,12 +844,12 @@ public:
 
         m_close_open_item();
 
-        const std::string _tag = m_lists.back();
+        const std::string tag = m_lists.back();
 
         m_lists.pop_back();
         m_item_open.pop_back();
 
-        m_close_element(_tag);
+        m_close_element(tag);
 
         return;
     }
@@ -959,7 +959,7 @@ public:
         const DDocAttributes& _attrs
     ) D_OVERRIDE
     {
-        DDocAttributes _merged = _attrs;
+        DDocAttributes merged = _attrs;
 
         // a cell with no alignment of its own inherits its column's
         if ( (!attr_has(_attrs,
@@ -967,15 +967,15 @@ public:
              (m_cell_index < m_col_aligns.size())  &&
              (!m_col_aligns[m_cell_index].empty()) )
         {
-            _merged.set(doc_attr_align,
-                        m_col_aligns[m_cell_index]);
+            merged.set(doc_attr_align,
+                       m_col_aligns[m_cell_index]);
         }
 
         ++m_cell_index;
 
         m_block_element(m_profile.cell_element,
                         _text,
-                        _merged);
+                        merged);
 
         return;
     }
@@ -1053,12 +1053,12 @@ private:
         const std::string& _text
     ) const
     {
-        std::ostringstream _oss;
+        std::ostringstream oss;
 
-        Policy::escape(_oss,
+        Policy::escape(oss,
                        _text);
 
-        return _oss.str();
+        return oss.str();
     }
 
     /**
@@ -1414,42 +1414,42 @@ private:
         const DDocAttributes& _attrs
     ) const
     {
-        std::string _out;
-        size_type   _i = size_type(0);
+        std::string out;
+        size_type   i = size_type(0);
 
         // the standard hint keys, in a stable order
-        for (_i = size_type(0); _i < m_vocabulary_size(); ++_i)
+        for (i = size_type(0); i < m_vocabulary_size(); ++i)
         {
-            m_append_attribute(_out,
+            m_append_attribute(out,
                                _attrs,
-                               m_vocabulary_key(_i));
+                               m_vocabulary_key(i));
         }
 
         // the frame keys this renderer sets on its own elements
-        m_append_attribute(_out,
+        m_append_attribute(out,
                            _attrs,
                            "level");
-        m_append_attribute(_out,
+        m_append_attribute(out,
                            _attrs,
                            "ordered");
-        m_append_attribute(_out,
+        m_append_attribute(out,
                            _attrs,
                            "amount");
-        m_append_attribute(_out,
+        m_append_attribute(out,
                            _attrs,
                            "title");
 
         // whatever else the dialect declared
-        for (_i = size_type(0);
-             _i < m_profile.extra_attribute_keys.size();
-             ++_i)
+        for (i = size_type(0);
+             i < m_profile.extra_attribute_keys.size();
+             ++i)
         {
-            m_append_attribute(_out,
+            m_append_attribute(out,
                                _attrs,
-                               m_profile.extra_attribute_keys[_i]);
+                               m_profile.extra_attribute_keys[i]);
         }
 
-        return _out;
+        return out;
     }
 
     /**
@@ -1779,11 +1779,11 @@ private:
         double _value
     )
     {
-        std::ostringstream _oss;
+        std::ostringstream oss;
 
-        _oss << _value;
+        oss << _value;
 
-        return _oss.str();
+        return oss.str();
     }
 
     // state

@@ -650,9 +650,9 @@ public:
         const In& _value
     )
     {
-        const auto& _fragment = m_printer(_value);
-        m_sink(_fragment.data(),
-               _fragment.size());
+        const auto& fragment = m_printer(_value);
+        m_sink(fragment.data(),
+               fragment.size());
 
         return *this;
     }
@@ -805,9 +805,9 @@ public:
         const In& _value
     )
     {
-        const auto& _fragment = m_printer(_value);
-        m_buffer.append(_fragment.data(),
-                        _fragment.size());
+        const auto& fragment = m_printer(_value);
+        m_buffer.append(fragment.data(),
+                        fragment.size());
 
         return *this;
     }

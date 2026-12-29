@@ -79,7 +79,7 @@
 * path:      /inc/djinterp/cpp/util/document/document_bundle.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.27
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -333,11 +333,11 @@ dispatch_archive(
     byte_blob&             _out
 )
 {
-    const DArchiveEntry* _first =
+    const DArchiveEntry* first =
         _entries.empty() ? static_cast<const DArchiveEntry*>(0) : &_entries[0];
 
     return internal::archive_create(_format,
-                                    _first,
+                                    first,
                                     _entries.size(),
                                     _opt,
                                     _out);
@@ -408,12 +408,12 @@ write(
     DOutputSink&           _sink
 )
 {
-    const DDocumentBundle::item_list& _items = _bundle.items();
-    const std::size_t                 _total = _items.size();
-    std::size_t                       _i     = 0;
+    const DDocumentBundle::item_list& items = _bundle.items();
+    const std::size_t                 total = items.size();
+    std::size_t                       i     = 0;
 
     // an empty bundle writes nothing and succeeds
-    if (_total == std::size_t(0))
+    if (total == std::size_t(0))
     {
         return true;
     }
@@ -421,32 +421,32 @@ write(
     // archive: every document is an entry of one container
     if (_cfg.pack == pack_mode::archive)
     {
-        entry_list  _entries;
-        byte_blob   _blob;
-        DPackStatus _s = status_ok;
+        entry_list  entries;
+        byte_blob   blob;
+        DPackStatus s = status_ok;
 
-        _entries.reserve(_total);
+        entries.reserve(total);
 
-        for (_i = 0; _i < _total; ++_i)
+        for (i = 0; i < total; ++i)
         {
-            DArchiveEntry _e;
-            _e.name = internal::resolve_name(_cfg,
-                                             _items[_i].name,
-                                             _items[_i].ext,
-                                             _i,
-                                             _total);
-            _e.data = _items[_i].produce();   // deferred render (once)
+            DArchiveEntry e;
+            e.name = internal::resolve_name(_cfg,
+                                            items[i].name,
+                                            items[i].ext,
+                                            i,
+                                            total);
+            e.data = items[i].produce();   // deferred render (once)
 
-            _entries.push_back(static_cast<DArchiveEntry&&>(_e));
+            entries.push_back(static_cast<DArchiveEntry&&>(e));
         }
 
-        _s = internal::dispatch_archive(_cfg.format,
-                                        _entries,
-                                        _cfg.archive_opts,
-                                        _blob);
+        s = internal::dispatch_archive(_cfg.format,
+                                       entries,
+                                       _cfg.archive_opts,
+                                       blob);
 
         // a backend / availability failure aborts the run's write
-        if (_s != status_ok)
+        if (s != status_ok)
         {
             return false;
         }
@@ -454,40 +454,40 @@ write(
         // the lone container is named from cfg, extension by its format
         return _sink.write_item(_cfg.archive_name
                                     + format_extension(_cfg.format),
-                                _blob);
+                                blob);
     }
 
     // none / compress: each document is an independent write
-    for (_i = 0; _i < _total; ++_i)
+    for (i = 0; i < total; ++i)
     {
-        std::string _name = internal::resolve_name(_cfg,
-                                                   _items[_i].name,
-                                                   _items[_i].ext,
-                                                   _i,
-                                                   _total);
-        byte_blob _bytes = _items[_i].produce();   // deferred render (once)
+        std::string name  = internal::resolve_name(_cfg,
+                                                   items[i].name,
+                                                   items[i].ext,
+                                                   i,
+                                                   total);
+        byte_blob   bytes = items[i].produce();   // deferred render (once)
 
         if (_cfg.pack == pack_mode::compress)
         {
-            byte_blob _packed;
-            DPackStatus _s = internal::dispatch_compress(_cfg.codec,
-                                                         _bytes,
-                                                         _cfg.compress_opts,
-                                                         _packed);
+            byte_blob   packed;
+            DPackStatus s = internal::dispatch_compress(_cfg.codec,
+                                                        bytes,
+                                                        _cfg.compress_opts,
+                                                        packed);
 
             // a backend / availability failure aborts the run's write
-            if (_s != status_ok)
+            if (s != status_ok)
             {
                 return false;
             }
 
-            _name += codec_suffix(_cfg.codec);
-            _bytes = static_cast<byte_blob&&>(_packed);
+            name += codec_suffix(_cfg.codec);
+            bytes = static_cast<byte_blob&&>(packed);
         }
 
         // a sink rejection aborts the run's write
-        if (!_sink.write_item(_name,
-                              _bytes))
+        if (!_sink.write_item(name,
+                              bytes))
         {
             return false;
         }
@@ -518,11 +518,11 @@ write_to_disk(
     DDiskOutputSink::path_fn _path
 )
 {
-    DDiskOutputSink _sink(static_cast<DDiskOutputSink::path_fn&&>(_path));
+    DDiskOutputSink sink(static_cast<DDiskOutputSink::path_fn&&>(_path));
 
     return write(_bundle,
                  _cfg,
-                 _sink);
+                 sink);
 }
 
 /**
@@ -545,12 +545,12 @@ write_to_buffer(
     const std::string&     _separator = std::string()
 )
 {
-    DBufferOutputSink _sink(_out,
-                            _separator);
+    DBufferOutputSink sink(_out,
+                           _separator);
 
     return write(_bundle,
                  _cfg,
-                 _sink);
+                 sink);
 }
 
 /**

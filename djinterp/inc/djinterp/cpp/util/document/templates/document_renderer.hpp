@@ -479,10 +479,10 @@ public:
         // levels 1 and 2 gain a full-width underline ('=' then '-')
         if (_level <= size_type(2))
         {
-            const char _u = (_level <= size_type(1)) ? '=' : '-';
+            const char u = (_level <= size_type(1)) ? '=' : '-';
 
             m_out += std::string(m_display_width(_text),
-                                 _u);
+                                 u);
             m_out += '\n';
         }
 
@@ -498,17 +498,17 @@ public:
         const DDocAttributes& _attrs
     ) D_OVERRIDE
     {
-        size_type _w = m_parse_size(attr_or(_attrs,
-                                            doc_attr_width,
-                                            std::string()));
+        size_type w = m_parse_size(attr_or(_attrs,
+                                           doc_attr_width,
+                                           std::string()));
 
         // no width hint: a sensible default page-width rule
-        if (_w == size_type(0))
+        if (w == size_type(0))
         {
-            _w = m_default_rule_cells;
+            w = m_default_rule_cells;
         }
 
-        m_out += std::string(_w,
+        m_out += std::string(w,
                              '-');
         m_out += '\n';
 
@@ -569,18 +569,18 @@ public:
         const DDocAttributes& /*_attrs*/
     ) D_OVERRIDE
     {
-        const size_type _depth = m_ordered.size();
+        const size_type depth = m_ordered.size();
 
         // an item outside any list still renders, at depth 0
-        const size_type _indent =
-            (_depth > size_type(0)) ? ((_depth - size_type(1)) * m_list_indent)
-                                    : size_type(0);
+        const size_type indent =
+            (depth > size_type(0)) ? ((depth - size_type(1)) * m_list_indent)
+                                   : size_type(0);
 
-        m_out += std::string(_indent,
+        m_out += std::string(indent,
                              ' ');
 
         // ordered lists number their items; unordered use a bullet
-        if ( (_depth > size_type(0)) &&
+        if ( (depth > size_type(0)) &&
              (m_ordered.back()) )
         {
             ++m_counter.back();
@@ -693,49 +693,49 @@ public:
      */
     void end_table() D_OVERRIDE
     {
-        const size_type _cols = m_column_count();
+        const size_type cols = m_column_count();
 
         // an empty table emits nothing
-        if (_cols == size_type(0))
+        if (cols == size_type(0))
         {
             m_clear_table();
 
             return;
         }
 
-        std::vector<size_type> _widths = m_computed_widths(_cols);
+        std::vector<size_type> widths = m_computed_widths(cols);
 
         // header row
         m_emit_row(m_headers,
-                   _widths,
-                   _cols);
+                   widths,
+                   cols);
 
         // header underline: dashes per column, joined at the separators
-        std::string _rule;
-        size_type   _c = 0;
+        std::string rule;
+        size_type   c = 0;
 
-        for (_c = 0; _c < _cols; ++_c)
+        for (c = 0; c < cols; ++c)
         {
-            if (_c > size_type(0))
+            if (c > size_type(0))
             {
-                _rule += m_rule_join;
+                rule += m_rule_join;
             }
 
-            _rule += std::string(_widths[_c],
-                                 '-');
+            rule += std::string(widths[c],
+                                '-');
         }
 
-        m_out += _rule;
+        m_out += rule;
         m_out += '\n';
 
         // data rows
-        size_type _r = 0;
+        size_type r = 0;
 
-        for (_r = 0; _r < m_rows.size(); ++_r)
+        for (r = 0; r < m_rows.size(); ++r)
         {
-            m_emit_row(m_rows[_r],
-                       _widths,
-                       _cols);
+            m_emit_row(m_rows[r],
+                       widths,
+                       cols);
         }
 
         m_clear_table();
@@ -772,18 +772,18 @@ private:
     D_NODISCARD
     size_type m_column_count() const
     {
-        size_type _cols = m_headers.size();
-        size_type _r    = 0;
+        size_type cols = m_headers.size();
+        size_type r    = 0;
 
-        for (_r = 0; _r < m_rows.size(); ++_r)
+        for (r = 0; r < m_rows.size(); ++r)
         {
-            if (m_rows[_r].size() > _cols)
+            if (m_rows[r].size() > cols)
             {
-                _cols = m_rows[_r].size();
+                cols = m_rows[r].size();
             }
         }
 
-        return _cols;
+        return cols;
     }
 
     /**
@@ -798,42 +798,42 @@ private:
         size_type _cols
     ) const
     {
-        std::vector<size_type> _w(_cols,
-                                  size_type(0));
-        size_type              _c = 0;
+        std::vector<size_type> w(_cols,
+                                 size_type(0));
+        size_type              c = 0;
 
         // seed from headers and per-column hints
-        for (_c = 0; _c < _cols; ++_c)
+        for (c = 0; c < _cols; ++c)
         {
-            if (_c < m_headers.size())
+            if (c < m_headers.size())
             {
-                _w[_c] = m_display_width(m_headers[_c]);
+                w[c] = m_display_width(m_headers[c]);
             }
 
-            if ( (_c < m_hints.size()) &&
-                 (m_hints[_c] > _w[_c]) )
+            if ( (c < m_hints.size()) &&
+                 (m_hints[c] > w[c]) )
             {
-                _w[_c] = m_hints[_c];
+                w[c] = m_hints[c];
             }
         }
 
         // widen to the data
-        size_type _r = 0;
+        size_type r = 0;
 
-        for (_r = 0; _r < m_rows.size(); ++_r)
+        for (r = 0; r < m_rows.size(); ++r)
         {
-            for (_c = 0; _c < m_rows[_r].size(); ++_c)
+            for (c = 0; c < m_rows[r].size(); ++c)
             {
-                const size_type _cw = m_display_width(m_rows[_r][_c]);
+                const size_type cw = m_display_width(m_rows[r][c]);
 
-                if (_cw > _w[_c])
+                if (cw > w[c])
                 {
-                    _w[_c] = _cw;
+                    w[c] = cw;
                 }
             }
         }
 
-        return _w;
+        return w;
     }
 
     /**
@@ -853,27 +853,27 @@ private:
         size_type                       _cols
     )
     {
-        std::string _line;
-        size_type   _c = 0;
+        std::string line;
+        size_type   c = 0;
 
-        for (_c = 0; _c < _cols; ++_c)
+        for (c = 0; c < _cols; ++c)
         {
-            if (_c > size_type(0))
+            if (c > size_type(0))
             {
-                _line += m_col_sep;
+                line += m_col_sep;
             }
 
-            const std::string    _text  =
-                (_c < _cells.size()) ? _cells[_c] : std::string();
-            const DTextAlignment _align =
-                (_c < m_aligns.size()) ? m_aligns[_c] : DTextAlignment::left;
+            const std::string    text  =
+                (c < _cells.size()) ? _cells[c] : std::string();
+            const DTextAlignment align =
+                (c < m_aligns.size()) ? m_aligns[c] : DTextAlignment::left;
 
-            _line += m_pad_cell(_text,
-                                _widths[_c],
-                                _align);
+            line += m_pad_cell(text,
+                               _widths[c],
+                               align);
         }
 
-        m_out += _line;
+        m_out += line;
         m_out += '\n';
 
         return;
@@ -927,34 +927,34 @@ private:
         DTextAlignment     _align
     )
     {
-        const size_type _len = m_display_width(_text);
+        const size_type len = m_display_width(_text);
 
         // nothing to pad when the cell already fills (or overflows) the column
-        if (_len >= _width)
+        if (len >= _width)
         {
             return _text;
         }
 
-        const size_type _pad = _width - _len;
+        const size_type pad = _width - len;
 
         if (_align == DTextAlignment::right)
         {
-            return std::string(_pad,
+            return std::string(pad,
                                ' ') + _text;
         }
 
         if (_align == DTextAlignment::center)
         {
-            const size_type _left = _pad / size_type(2);
+            const size_type left = pad / size_type(2);
 
-            return std::string(_left,
+            return std::string(left,
                                ' ') + _text +
-                   std::string(_pad - _left,
+                   std::string(pad - left,
                                ' ');
         }
 
         // left / justify
-        return _text + std::string(_pad,
+        return _text + std::string(pad,
                                    ' ');
     }
 
@@ -971,27 +971,27 @@ private:
         const std::string& _s
     )
     {
-        size_type _v = 0;
-        size_type _i = 0;
+        size_type v = 0;
+        size_type i = 0;
 
-        while ( (_i < _s.size())  &&
-                (_s[_i] >= '0')   &&
-                (_s[_i] <= '9') )
+        while ( (i < _s.size())  &&
+                (_s[i] >= '0')   &&
+                (_s[i] <= '9') )
         {
-            const size_type _d = static_cast<size_type>(_s[_i] - '0');
+            const size_type d = static_cast<size_type>(_s[i] - '0');
 
             // saturate rather than wrap
-            if (_v > (((std::numeric_limits<size_type>::max)() - _d) /
-                      size_type(10)))
+            if (v > (((std::numeric_limits<size_type>::max)() - d) /
+                     size_type(10)))
             {
                 return (std::numeric_limits<size_type>::max)();
             }
 
-            _v = (_v * size_type(10)) + _d;
-            ++_i;
+            v = (v * size_type(10)) + d;
+            ++i;
         }
 
-        return _v;
+        return v;
     }
 
     // layout constants

@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/cpp/util/output/output_packaging.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.27
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -257,11 +257,11 @@ default_base_name(
     }
 
     {
-        std::ostringstream _oss;
+        std::ostringstream oss;
 
-        _oss << _name << "_" << _index << _ext;
+        oss << _name << "_" << _index << _ext;
 
-        return _oss.str();
+        return oss.str();
     }
 }
 
@@ -396,23 +396,23 @@ public:
         const byte_blob&   _bytes
     ) D_OVERRIDE
     {
-        const std::string _dest = m_path ? m_path(_name) : _name;
+        const std::string dest = m_path ? m_path(_name) : _name;
 
-        std::ofstream _os(_dest.c_str(),
-                          std::ios::out | std::ios::binary | std::ios::trunc);
+        std::ofstream os(dest.c_str(),
+                         std::ios::out | std::ios::binary | std::ios::trunc);
 
-        if (!_os.is_open())
+        if (!os.is_open())
         {
             return false;
         }
 
         if (!_bytes.empty())
         {
-            _os.write(_bytes.data(),
-                      static_cast<std::streamsize>(_bytes.size()));
+            os.write(_bytes.data(),
+                     static_cast<std::streamsize>(_bytes.size()));
         }
 
-        return static_cast<bool>(_os);
+        return static_cast<bool>(os);
     }
 
 private:

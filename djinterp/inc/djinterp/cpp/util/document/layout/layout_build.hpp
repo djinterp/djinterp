@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/cpp/util/document/layout/layout_build.hpp
 * link(s):   ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_UTIL_DOCUMENT_LAYOUT_BUILD_HPP
@@ -80,11 +80,11 @@ NS_DJINTERP
 // parent's children.
 //
 // Usage (generic; a dialect adds named wrappers over open/leaf/close):
-//   DLayoutCursor<DReportOp> _doc(DReportOp::body);
-//   _doc.open(DReportOp::section, section_bag("Intro"))
-//         .leaf(DLayoutAtom::body_ref("intro.body"))
-//       .close();
-//   DLayoutDoc<DReportOp> _term = _doc.build();
+//   DLayoutCursor<DReportOp> doc(DReportOp::body);
+//   doc.open(DReportOp::section, section_bag("Intro"))
+//        .leaf(DLayoutAtom::body_ref("intro.body"))
+//      .close();
+//   DLayoutDoc<DReportOp> term = doc.build();
 template<typename OpId,
          typename Atom = DLayoutAtom>
 class DLayoutCursor
@@ -141,14 +141,14 @@ public:
             return (*this);
         }
 
-        frame _finished = static_cast<frame&&>(m_stack.back());
+        frame finished = static_cast<frame&&>(m_stack.back());
         m_stack.pop_back();
 
         m_stack.back().children.push_back(
             apply_node<OpId, Atom>(
-                _finished.bag,
-                _finished.op,
-                static_cast<std::vector<node_type>&&>(_finished.children)));
+                finished.bag,
+                finished.op,
+                static_cast<std::vector<node_type>&&>(finished.children)));
 
         return (*this);
     }
@@ -202,12 +202,12 @@ public:
             close();
         }
 
-        frame _root = static_cast<frame&&>(m_stack.back());
+        frame root = static_cast<frame&&>(m_stack.back());
 
         return apply_node<OpId, Atom>(
-                   _root.bag,
-                   _root.op,
-                   static_cast<std::vector<node_type>&&>(_root.children));
+                   root.bag,
+                   root.op,
+                   static_cast<std::vector<node_type>&&>(root.children));
     }
 
     /**

@@ -558,10 +558,10 @@ public:
         DXmlString _name
     )
     {
-        const dj_index _child = m_add(static_cast<DXmlString&&>(_name),
-                                      m_node);
+        const dj_index child = m_add(static_cast<DXmlString&&>(_name),
+                                     m_node);
         m_link_child(m_node,
-                     _child);
+                     child);
 
         return *this;
     }
@@ -578,13 +578,13 @@ public:
         DXmlString _name
     )
     {
-        const dj_index _child = m_add(static_cast<DXmlString&&>(_name),
-                                      m_node);
+        const dj_index child = m_add(static_cast<DXmlString&&>(_name),
+                                     m_node);
         m_link_child(m_node,
-                     _child);
+                     child);
 
         return DCursor(m_arena,
-                       _child);
+                       child);
     }
 
     /**
@@ -598,26 +598,26 @@ public:
         DXmlString _name
     )
     {
-        const dj_index _parent = m_at(m_node).parent;
-        const dj_index _sibling = m_add(static_cast<DXmlString&&>(_name),
-                                        _parent);
+        const dj_index parent  = m_at(m_node).parent;
+        const dj_index sibling = m_add(static_cast<DXmlString&&>(_name),
+                                       parent);
 
-        // splice _sibling in after m_node (references taken AFTER m_add, which
+        // splice sibling in after m_node (references taken AFTER m_add, which
         // may have reallocated the arena).
-        DDocNode& _focus = m_at(m_node);
-        m_at(_sibling).next_sibling = _focus.next_sibling;
-        _focus.next_sibling         = _sibling;
-        if (_parent != k_none)
+        DDocNode& focus = m_at(m_node);
+        m_at(sibling).next_sibling = focus.next_sibling;
+        focus.next_sibling         = sibling;
+        if (parent != k_none)
         {
-            DDocNode& _p = m_at(_parent);
-            if (_p.last_child == m_node)
+            DDocNode& p = m_at(parent);
+            if (p.last_child == m_node)
             {
-                _p.last_child = _sibling;
+                p.last_child = sibling;
             }
         }
 
         return DCursor(m_arena,
-                       _sibling);
+                       sibling);
     }
 
     /**
@@ -720,13 +720,13 @@ private:
         dj_index   _parent
     )
     {
-        const dj_index _index = static_cast<dj_index>(m_arena->size());
+        const dj_index index = static_cast<dj_index>(m_arena->size());
         m_arena->emplace_back();
-        DDocNode& _node = m_at(_index);
-        _node.name   = static_cast<DXmlString&&>(_name);
-        _node.parent = _parent;
+        DDocNode& node = m_at(index);
+        node.name   = static_cast<DXmlString&&>(_name);
+        node.parent = _parent;
 
-        return _index;
+        return index;
     }
 
     /**
@@ -740,16 +740,16 @@ private:
         dj_index _child
     )
     {
-        DDocNode& _p = m_at(_parent);
-        if (_p.first_child == k_none)
+        DDocNode& p = m_at(_parent);
+        if (p.first_child == k_none)
         {
-            _p.first_child = _child;
-            _p.last_child  = _child;
+            p.first_child = _child;
+            p.last_child  = _child;
         }
         else
         {
-            m_at(_p.last_child).next_sibling = _child;
-            _p.last_child                    = _child;
+            m_at(p.last_child).next_sibling = _child;
+            p.last_child                    = _child;
         }
 
         return;
@@ -791,14 +791,14 @@ public:
         DXmlString _name
     )
     {
-        const dj_index _index = static_cast<dj_index>(m_arena->size());
+        const dj_index index = static_cast<dj_index>(m_arena->size());
         m_arena->emplace_back();
-        DDocNode& _node = (*m_arena)[static_cast<std::size_t>(_index)];
-        _node.name   = static_cast<DXmlString&&>(_name);
-        _node.parent = k_none;
+        DDocNode& node = (*m_arena)[static_cast<std::size_t>(index)];
+        node.name   = static_cast<DXmlString&&>(_name);
+        node.parent = k_none;
 
         return DCursor(m_arena.get(),
-                       _index);
+                       index);
     }
 
     /**

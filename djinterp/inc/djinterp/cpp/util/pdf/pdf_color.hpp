@@ -137,11 +137,11 @@ struct DPdfColor
           y(_c.y),
           k(_c.k)
     {
-        const DRgb _fallback = color_cast<DRgb>(_c);
+        const DRgb fallback = color_cast<DRgb>(_c);
 
-        r = _fallback.r;
-        g = _fallback.g;
-        b = _fallback.b;
+        r = fallback.r;
+        g = fallback.g;
+        b = fallback.b;
     }
 
     /**
@@ -160,12 +160,12 @@ struct DPdfColor
         const Model& _c
     )
     {
-        const DRgb _converted = color_cast<DRgb>(_c);
+        const DRgb converted = color_cast<DRgb>(_c);
 
         space = DPdfColorSpace::rgb;
-        r     = _converted.r;
-        g     = _converted.g;
-        b     = _converted.b;
+        r     = converted.r;
+        g     = converted.g;
+        b     = converted.b;
 
         return;
     }

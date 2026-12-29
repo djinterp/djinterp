@@ -383,21 +383,21 @@ struct DXmlPrintPolicy
         const DXmlString& _in
     )
     {
-        DXmlString _out;
-        _out.reserve(_in.size());
+        DXmlString out;
+        out.reserve(_in.size());
 
-        for (char _c : _in)
+        for (char c : _in)
         {
-            switch (_c)
+            switch (c)
             {
-                case '&':  _out += "&amp;"; break;
-                case '<':  _out += "&lt;";  break;
-                case '>':  _out += "&gt;";  break;
-                default:   _out += _c;      break;
+                case '&':  out += "&amp;"; break;
+                case '<':  out += "&lt;";  break;
+                case '>':  out += "&gt;";  break;
+                default:   out += c;       break;
             }
         }
 
-        return _out;
+        return out;
     }
 
     /**
@@ -412,22 +412,22 @@ struct DXmlPrintPolicy
         const DXmlString& _in
     )
     {
-        DXmlString _out;
-        _out.reserve(_in.size());
+        DXmlString out;
+        out.reserve(_in.size());
 
-        for (char _c : _in)
+        for (char c : _in)
         {
-            switch (_c)
+            switch (c)
             {
-                case '&':  _out += "&amp;";  break;
-                case '<':  _out += "&lt;";   break;
-                case '>':  _out += "&gt;";   break;
-                case '"':  _out += "&quot;"; break;
-                default:   _out += _c;       break;
+                case '&':  out += "&amp;";  break;
+                case '<':  out += "&lt;";   break;
+                case '>':  out += "&gt;";   break;
+                case '"':  out += "&quot;"; break;
+                default:   out += c;        break;
             }
         }
 
-        return _out;
+        return out;
     }
 
     /**
@@ -840,7 +840,7 @@ private:
             return;
         }
 
-        for (DXmlSize _i = 0; _i < _depth; ++_i)
+        for (DXmlSize i = 0; i < _depth; ++i)
         {
             m_put(m_options.indent);
         }
@@ -875,9 +875,9 @@ private:
         DXmlSize    _depth
     )
     {
-        const DXmlNodeKind _kind = m_kind_of(_node);
+        const DXmlNodeKind kind = m_kind_of(_node);
 
-        switch (_kind)
+        switch (kind)
         {
             case DXmlNodeKind::text:
             {
@@ -953,38 +953,38 @@ private:
         DXmlSize    _depth
     )
     {
-        const DXmlString _name = internal::read_name(_node);
+        const DXmlString name = internal::read_name(_node);
 
         m_indent(_depth);
         m_put("<");
-        m_put(_name);
+        m_put(name);
         m_print_attributes(_node);
 
         // resolve content: element children take precedence over a text
         // accessor (the mixed-content case emits children and drops a
         // node-level text member, which is the documented v1 limitation).
-        auto&&     _children = internal::read_children(_node);
-        const bool _has_children =
-            ( m_begin(_children) != m_end(_children) );
+        auto&&     children     = internal::read_children(_node);
+        const bool has_children =
+            ( m_begin(children) != m_end(children) );
 
-        DXmlString   _text;
-        bool         _has_text = false;
+        DXmlString text;
+        bool       has_text = false;
         if constexpr ( (xml::has_text_method<Node>::value) ||
                        (xml::has_get_text_method<Node>::value) )
         {
-            if (!_has_children)
+            if (!has_children)
             {
-                _text     = internal::read_text(_node);
-                _has_text = !_text.empty();
+                text     = internal::read_text(_node);
+                has_text = !text.empty();
             }
         }
 
-        const bool         _empty = ( (!_has_children) &&
-                                      (!_has_text) );
-        const DElementForm _form  = m_policy.form_of(_name,
-                                                     _empty);
+        const bool         empty = ( (!has_children) &&
+                                     (!has_text) );
+        const DElementForm form  = m_policy.form_of(name,
+                                                    empty);
 
-        if (_form == DElementForm::voidlike)
+        if (form == DElementForm::voidlike)
         {
             // void element (HTML <br>, <img>, ...): open tag only - no
             // content and no closing tag. Any stray children/text are dropped.
@@ -994,16 +994,16 @@ private:
             return;
         }
 
-        if (_empty)
+        if (empty)
         {
-            if (_form == DElementForm::self_closing)
+            if (form == DElementForm::self_closing)
             {
                 m_put("/>");
             }
             else
             {
                 m_put("></");
-                m_put(_name);
+                m_put(name);
                 m_put(">");
             }
 
@@ -1014,27 +1014,27 @@ private:
 
         m_put(">");
 
-        if (_has_children)
+        if (has_children)
         {
             m_newline();
-            for (auto _it = m_begin(_children);
-                 _it != m_end(_children);
-                 ++_it)
+            for (auto it = m_begin(children);
+                 it != m_end(children);
+                 ++it)
             {
-                m_print(*_it,
+                m_print(*it,
                         _depth + 1);
             }
 
             m_indent(_depth);
             m_put("</");
-            m_put(_name);
+            m_put(name);
             m_put(">");
         }
         else
         {
-            m_put(m_policy.escape_text(_text));
+            m_put(m_policy.escape_text(text));
             m_put("</");
-            m_put(_name);
+            m_put(name);
             m_put(">");
         }
 
@@ -1058,20 +1058,20 @@ private:
         if constexpr ( (xml::has_attributes_method<Node>::value) ||
                        (xml::has_get_attributes_method<Node>::value) )
         {
-            auto&& _attributes = internal::read_attributes(_node);
-            for (const auto& _attribute : _attributes)
+            auto&& attributes = internal::read_attributes(_node);
+            for (const auto& attribute : attributes)
             {
-                using attribute_type = clean_t<decltype(_attribute)>;
+                using attribute_type = clean_t<decltype(attribute)>;
                 D_STATIC_ASSERT(
                     xml::is_xml_attribute<attribute_type>::value,
                     "DDocumentPrinter: the attribute type yielded by the node "
                     "must expose a name and a value accessor.");
 
                 m_put(" ");
-                m_put(internal::read_attribute_name(_attribute));
+                m_put(internal::read_attribute_name(attribute));
                 m_put("=\"");
                 m_put(m_policy.escape_attribute(
-                    internal::read_attribute_value(_attribute)));
+                    internal::read_attribute_value(attribute)));
                 m_put("\"");
             }
         }
@@ -1173,9 +1173,9 @@ print_node(
     DPrintOptions _options = DPrintOptions()
 )
 {
-    DDocumentPrinter<Sink> _printer(static_cast<Sink&&>(_sink),
-                                    static_cast<DPrintOptions&&>(_options));
-    _printer.print(_node);
+    DDocumentPrinter<Sink> printer(static_cast<Sink&&>(_sink),
+                                   static_cast<DPrintOptions&&>(_options));
+    printer.print(_node);
 
     return;
 }
@@ -1196,13 +1196,13 @@ node_to_string(
     DPrintOptions _options = DPrintOptions()
 )
 {
-    DXmlString _out;
-    DDocumentPrinter<DStringSink> _printer(
-                                      DStringSink(_out),
+    DXmlString                    out;
+    DDocumentPrinter<DStringSink> printer(
+                                      DStringSink(out),
                                       static_cast<DPrintOptions&&>(_options));
-    _printer.print(_node);
+    printer.print(_node);
 
-    return _out;
+    return out;
 }
 
 /**
@@ -1229,14 +1229,14 @@ render(
     DPrintOptions _options = DPrintOptions()
 )
 {
-    DXmlString _out;
-    DDocumentPrinter<DStringSink, Policy> _printer(
-        DStringSink(_out),
+    DXmlString                            out;
+    DDocumentPrinter<DStringSink, Policy> printer(
+        DStringSink(out),
         static_cast<DPrintOptions&&>(_options),
         static_cast<Policy&&>(_policy));
-    _printer.print(_node);
+    printer.print(_node);
 
-    return _out;
+    return out;
 }
 
 
@@ -1302,10 +1302,10 @@ public:
         DPrintOptions _options = DPrintOptions()
     )
     {
-        DDocumentPrinter<DOutputStreamSink> _printer(
+        DDocumentPrinter<DOutputStreamSink> printer(
             DOutputStreamSink(m_stream),
             static_cast<DPrintOptions&&>(_options));
-        _printer.print(_node);
+        printer.print(_node);
 
         return m_stream.is_valid();
     }
@@ -1366,12 +1366,12 @@ print_document_to_file(
     DPrintOptions      _options = DPrintOptions()
 )
 {
-    DFilePrinter _printer(_path);
+    DFilePrinter printer(_path);
 
-    const bool printed = _printer.print(_node,
-                                        static_cast<DPrintOptions&&>(_options));
+    const bool printed = printer.print(_node,
+                                       static_cast<DPrintOptions&&>(_options));
 
-    return ( (_printer.close()) &&
+    return ( (printer.close()) &&
              (printed) );
 }
 

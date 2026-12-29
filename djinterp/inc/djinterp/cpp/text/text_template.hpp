@@ -263,18 +263,18 @@ public:
     D_NODISCARD
     std::vector<view_type> keys() const
     {
-        std::vector<view_type> _out;
-        _out.reserve(key_count());
+        std::vector<view_type> out;
+        out.reserve(key_count());
 
-        for (const segment& _seg : m_segments)
+        for (const segment& seg : m_segments)
         {
-            if (_seg.m_is_key)
+            if (seg.m_is_key)
             {
-                _out.push_back(text(_seg));
+                out.push_back(text(seg));
             }
         }
 
-        return _out;
+        return out;
     }
 
     /**
@@ -286,17 +286,17 @@ public:
     D_NODISCARD
     size_type literal_size() const
     {
-        size_type _total = 0;
+        size_type total = 0;
 
-        for (const segment& _seg : m_segments)
+        for (const segment& seg : m_segments)
         {
-            if (!_seg.m_is_key)
+            if (!seg.m_is_key)
             {
-                _total += _seg.m_length;
+                total += seg.m_length;
             }
         }
 
-        return _total;
+        return total;
     }
 
     /**
@@ -307,17 +307,17 @@ public:
     D_NODISCARD
     size_type key_count() const
     {
-        size_type _count = 0;
+        size_type count = 0;
 
-        for (const segment& _seg : m_segments)
+        for (const segment& seg : m_segments)
         {
-            if (_seg.m_is_key)
+            if (seg.m_is_key)
             {
-                ++_count;
+                ++count;
             }
         }
 
-        return _count;
+        return count;
     }
 
     /**
@@ -565,24 +565,24 @@ public:
         Lookup&&     _lookup
     ) const
     {
-        for (const auto& _seg : m_parser.segments())
+        for (const auto& seg : m_parser.segments())
         {
-            const view_type _piece = m_parser.text(_seg);
+            const view_type piece = m_parser.text(seg);
 
             // literal: append the source span verbatim
-            if (!_seg.m_is_key)
+            if (!seg.m_is_key)
             {
-                _out.append(_piece.data(),
-                            _piece.size());
+                _out.append(piece.data(),
+                            piece.size());
                 continue;
             }
 
             // key: append the looked-up value (temporaries stay alive for the
             // append via the forwarding reference)
-            auto&&          _value = _lookup(_piece);
-            const view_type _view(_value);
-            _out.append(_view.data(),
-                        _view.size());
+            auto&&          value = _lookup(piece);
+            const view_type view(value);
+            _out.append(view.data(),
+                        view.size());
         }
 
         return;
@@ -620,13 +620,13 @@ public:
         Lookup&& _lookup
     ) const
     {
-        string_type _out;
-        _out.reserve(m_parser.literal_size()
-                     + (m_parser.key_count() * m_value_reserve));
-        render_to(_out,
+        string_type out;
+        out.reserve(m_parser.literal_size()
+                    + (m_parser.key_count() * m_value_reserve));
+        render_to(out,
                   static_cast<Lookup&&>(_lookup));
 
-        return _out;
+        return out;
     }
 
     /**
@@ -765,11 +765,11 @@ private:
     {
         return [&_bindings](view_type _key) -> view_type
         {
-            for (const std::pair<view_type, view_type>& _entry : _bindings)
+            for (const std::pair<view_type, view_type>& entry : _bindings)
             {
-                if (_entry.first == _key)
+                if (entry.first == _key)
                 {
-                    return _entry.second;
+                    return entry.second;
                 }
             }
 

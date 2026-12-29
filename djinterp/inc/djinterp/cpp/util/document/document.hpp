@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/cpp/util/document/document.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -228,12 +228,12 @@ public:
         std::ostream& _stream
     ) const
     {
-        DDocumentPrinter<DStreamSink, Policy> _printer(DStreamSink(_stream),
-                                                       m_options,
-                                                       m_policy);
-        _printer.print(m_writer.document());
+        DDocumentPrinter<DStreamSink, Policy> printer(DStreamSink(_stream),
+                                                      m_options,
+                                                      m_policy);
+        printer.print(m_writer.document());
 
-        return _printer.sink().ok();
+        return printer.sink().ok();
     }
 
     /**
@@ -247,11 +247,11 @@ public:
         DOutputStream& _stream
     ) const
     {
-        DDocumentPrinter<DOutputStreamSink, Policy> _printer(
+        DDocumentPrinter<DOutputStreamSink, Policy> printer(
             DOutputStreamSink(_stream),
             m_options,
             m_policy);
-        _printer.print(m_writer.document());
+        printer.print(m_writer.document());
 
         return _stream.is_valid();
     }
@@ -267,13 +267,13 @@ public:
         const std::string& _path
     ) const
     {
-        DOutputStream _file;
+        DOutputStream file;
 
-        (void)_file.open_file(_path.c_str());
+        (void)file.open_file(_path.c_str());
 
-        const bool written = to_stream(_file);
+        const bool written = to_stream(file);
 
-        return ( (_file.close()) &&
+        return ( (file.close()) &&
                  (written) );
     }
 

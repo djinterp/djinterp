@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/cpp/text/html/html_printer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -99,21 +99,21 @@ struct DHtmlPrintPolicy
         const DXmlString& _in
     )
     {
-        DXmlString _out;
-        _out.reserve(_in.size());
+        DXmlString out;
+        out.reserve(_in.size());
 
-        for (char _c : _in)
+        for (char c : _in)
         {
-            switch (_c)
+            switch (c)
             {
-                case '&':  _out += "&amp;"; break;
-                case '<':  _out += "&lt;";  break;
-                case '>':  _out += "&gt;";  break;
-                default:   _out += _c;      break;
+                case '&':  out += "&amp;"; break;
+                case '<':  out += "&lt;";  break;
+                case '>':  out += "&gt;";  break;
+                default:   out += c;       break;
             }
         }
 
-        return _out;
+        return out;
     }
 
     /**
@@ -128,22 +128,22 @@ struct DHtmlPrintPolicy
         const DXmlString& _in
     )
     {
-        DXmlString _out;
-        _out.reserve(_in.size());
+        DXmlString out;
+        out.reserve(_in.size());
 
-        for (char _c : _in)
+        for (char c : _in)
         {
-            switch (_c)
+            switch (c)
             {
-                case '&':  _out += "&amp;";  break;
-                case '<':  _out += "&lt;";   break;
-                case '>':  _out += "&gt;";   break;
-                case '"':  _out += "&quot;"; break;
-                default:   _out += _c;       break;
+                case '&':  out += "&amp;";  break;
+                case '<':  out += "&lt;";   break;
+                case '>':  out += "&gt;";   break;
+                case '"':  out += "&quot;"; break;
+                default:   out += c;        break;
             }
         }
 
-        return _out;
+        return out;
     }
 
     /**

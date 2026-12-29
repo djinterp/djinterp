@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/cpp/util/pdf/pdf_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -392,13 +392,13 @@ struct DPdfOptions
     D_NODISCARD
     DCanvasStyle to_canvas_style() const
     {
-        DCanvasStyle _style(font());
+        DCanvasStyle style(font());
 
-        _style.color   = text_color;
-        _style.align   = align;
-        _style.leading = leading;
+        style.color   = text_color;
+        style.align   = align;
+        style.leading = leading;
 
-        return _style;
+        return style;
     }
 
     /**
@@ -413,13 +413,13 @@ struct DPdfOptions
     D_NODISCARD
     DPdfTextOptions to_text_options() const
     {
-        DPdfTextOptions _opts(font());
+        DPdfTextOptions opts(font());
 
-        _opts.color   = text_color;
-        _opts.align   = align;
-        _opts.leading = leading;
+        opts.color   = text_color;
+        opts.align   = align;
+        opts.leading = leading;
 
-        return _opts;
+        return opts;
     }
 
     // application
@@ -544,11 +544,11 @@ make_template(
     const DPdfOptions& _opts
 )
 {
-    DPdfTemplate _tpl;
+    DPdfTemplate tpl;
 
-    _opts.apply_to(_tpl);
+    _opts.apply_to(tpl);
 
-    return _tpl;
+    return tpl;
 }
 
 NS_END  // djinterp

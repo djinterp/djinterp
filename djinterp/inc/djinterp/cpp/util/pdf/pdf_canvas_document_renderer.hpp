@@ -122,10 +122,10 @@ NS_DJINTERP
 // for the serialized bytes.
 //
 // Usage:
-//   DPdfCanvasDocumentRenderer _r;
-//   _r.register_style("verdict.pass", green_style());
-//   _table.render(_r);
-//   const std::string _bytes = _r.to_bytes();
+//   DPdfCanvasDocumentRenderer r;
+//   r.register_style("verdict.pass", green_style());
+//   table.render(r);
+//   const std::string bytes = r.to_bytes();
 class DPdfCanvasDocumentRenderer : public DDocumentRenderer
 {
 public:
@@ -339,10 +339,10 @@ public:
         const DDocAttributes& _attrs
     ) D_OVERRIDE
     {
-        const DCanvasStyle _style = m_resolve(_attrs);
+        const DCanvasStyle style = m_resolve(_attrs);
 
         m_canvas->rule(1.0,
-                       _style.color);
+                       style.color);
 
         return;
     }
@@ -408,11 +408,11 @@ public:
         const DDocAttributes& _attrs
     ) D_OVERRIDE
     {
-        DCanvasStyle _style = m_resolve(_attrs);
-        std::string  _line;
+        DCanvasStyle style = m_resolve(_attrs);
+        std::string  line;
 
         // nesting indents; the canvas takes indent in points
-        _style.indent += static_cast<DPdfUnit>(
+        style.indent += static_cast<DPdfUnit>(
             (m_list_depth > size_type(0))
                 ? ((m_list_depth - size_type(1)) * size_type(18))
                 : size_type(0));
@@ -422,15 +422,15 @@ public:
              (m_ordered.back()) )
         {
             ++m_counter.back();
-            _line = std::to_string(m_counter.back()) + ". " + _text;
+            line = std::to_string(m_counter.back()) + ". " + _text;
         }
         else
         {
-            _line = "- " + _text;
+            line = "- " + _text;
         }
 
-        m_canvas->paragraph(_line,
-                            _style);
+        m_canvas->paragraph(line,
+                            style);
 
         return;
     }
@@ -556,16 +556,16 @@ public:
             return;
         }
 
-        DTableOptions _opts;
+        DTableOptions opts;
 
-        _opts.has_header  = m_have_header;
-        _opts.fill_header = m_have_header;
+        opts.has_header  = m_have_header;
+        opts.fill_header = m_have_header;
 
         // the per-cell overrides: the canvas asks (row, col) as it paints, and
         // this answers from the hint bags buffered alongside the text.  The
         // call happens inside table() below, so capturing `this` is safe -
         // m_clear_table only runs after it returns.
-        _opts.cells =
+        opts.cells =
             [this](std::size_t _r, std::size_t _c) -> DCellFormat
             {
                 return m_cell_format_for(_r,
@@ -573,7 +573,7 @@ public:
             };
 
         m_canvas->table(m_grid,
-                        _opts);
+                        opts);
 
         m_clear_table();
 
@@ -682,28 +682,28 @@ private:
         const DDocAttributes& _attrs
     )
     {
-        const DCanvasStyle _style = m_resolve(_attrs);
-        const std::string  _bg    = attr_or(_attrs,
-                                            doc_attr_background,
-                                            std::string());
+        const DCanvasStyle style = m_resolve(_attrs);
+        const std::string  bg    = attr_or(_attrs,
+                                           doc_attr_background,
+                                           std::string());
 
         // no ground: the ordinary flow path
-        if (_bg.empty())
+        if (bg.empty())
         {
             m_canvas->paragraph(_text,
-                                _style);
+                                style);
 
             return;
         }
 
-        DPdfColor _fill = DPdfColor::white();
+        DPdfColor fill = DPdfColor::white();
 
-        m_parse_hex_color(_bg,
-                          _fill);
+        m_parse_hex_color(bg,
+                          fill);
 
         m_canvas->band(_text,
-                       _fill,
-                       _style);
+                       fill,
+                       style);
 
         return;
     }
@@ -723,55 +723,55 @@ private:
         const DDocAttributes& _attrs
     ) const
     {
-        DCanvasStyle _style = m_body;
+        DCanvasStyle style = m_body;
 
         // a registered style name replaces the base wholesale
-        const std::string _name = attr_or(_attrs,
-                                          doc_attr_style,
-                                          std::string());
+        const std::string name = attr_or(_attrs,
+                                         doc_attr_style,
+                                         std::string());
 
-        if (!_name.empty())
+        if (!name.empty())
         {
-            style_map::const_iterator _it = m_styles.find(_name);
+            style_map::const_iterator it = m_styles.find(name);
 
             // an unregistered name falls back to the body style, by design
-            if (_it != m_styles.end())
+            if (it != m_styles.end())
             {
-                _style = _it->second;
+                style = it->second;
             }
         }
 
-        _style.align = attr_align(_attrs,
-                                  _style.align);
+        style.align = attr_align(_attrs,
+                                 style.align);
 
-        const std::string _size = attr_or(_attrs,
-                                          doc_attr_size,
+        const std::string size = attr_or(_attrs,
+                                         doc_attr_size,
+                                         std::string());
+
+        if (!size.empty())
+        {
+            const double points = std::atof(size.c_str());
+
+            if (points > 0.0)
+            {
+                style.font.size = static_cast<DPdfUnit>(points);
+            }
+        }
+
+        const std::string color = attr_or(_attrs,
+                                          doc_attr_color,
                                           std::string());
 
-        if (!_size.empty())
+        if (!color.empty())
         {
-            const double _points = std::atof(_size.c_str());
-
-            if (_points > 0.0)
-            {
-                _style.font.size = static_cast<DPdfUnit>(_points);
-            }
+            m_parse_hex_color(color,
+                              style.color);
         }
 
-        const std::string _color = attr_or(_attrs,
-                                           doc_attr_color,
-                                           std::string());
+        style.font.family = m_resolve_family(_attrs,
+                                             style.font.family);
 
-        if (!_color.empty())
-        {
-            m_parse_hex_color(_color,
-                              _style.color);
-        }
-
-        _style.font.family = m_resolve_family(_attrs,
-                                              _style.font.family);
-
-        return _style;
+        return style;
     }
 
     /**
@@ -791,45 +791,45 @@ private:
         DPdfBaseFont          _base
     )
     {
-        const std::string _font = attr_or(_attrs,
-                                          doc_attr_font,
-                                          std::string());
-        const bool        _bold = attr_flag(_attrs,
-                                            doc_attr_bold,
-                                            false);
-        const bool        _ital = attr_flag(_attrs,
-                                            doc_attr_italic,
-                                            false);
+        const std::string font = attr_or(_attrs,
+                                         doc_attr_font,
+                                         std::string());
+        const bool        bold = attr_flag(_attrs,
+                                           doc_attr_bold,
+                                           false);
+        const bool        ital = attr_flag(_attrs,
+                                           doc_attr_italic,
+                                           false);
 
-        bool _mono  = m_is_courier(_base);
-        bool _serif = m_is_times(_base);
+        bool mono  = m_is_courier(_base);
+        bool serif = m_is_times(_base);
 
         // a font hint names a FAMILY; the exact face comes from the flags
-        if (!_font.empty())
+        if (!font.empty())
         {
-            _mono  = ( (_font == "mono")       ||
-                       (_font == "monospace")  ||
-                       (_font == "Courier")    ||
-                       (_font == "courier") );
-            _serif = ( (_font == "serif")  ||
-                       (_font == "Times")  ||
-                       (_font == "times") );
+            mono  = ( (font == "mono")       ||
+                      (font == "monospace")  ||
+                      (font == "Courier")    ||
+                      (font == "courier") );
+            serif = ( (font == "serif")  ||
+                      (font == "Times")  ||
+                      (font == "times") );
         }
 
-        if (_mono)
+        if (mono)
         {
-            if ( (_bold) &&
-                 (_ital) )
+            if ( (bold) &&
+                 (ital) )
             {
                 return DPdfBaseFont::courier_bold_oblique;
             }
 
-            if (_bold)
+            if (bold)
             {
                 return DPdfBaseFont::courier_bold;
             }
 
-            if (_ital)
+            if (ital)
             {
                 return DPdfBaseFont::courier_oblique;
             }
@@ -837,20 +837,20 @@ private:
             return DPdfBaseFont::courier;
         }
 
-        if (_serif)
+        if (serif)
         {
-            if ( (_bold) &&
-                 (_ital) )
+            if ( (bold) &&
+                 (ital) )
             {
                 return DPdfBaseFont::times_bold_italic;
             }
 
-            if (_bold)
+            if (bold)
             {
                 return DPdfBaseFont::times_bold;
             }
 
-            if (_ital)
+            if (ital)
             {
                 return DPdfBaseFont::times_italic;
             }
@@ -858,26 +858,26 @@ private:
             return DPdfBaseFont::times_roman;
         }
 
-        if ( (_bold) &&
-             (_ital) )
+        if ( (bold) &&
+             (ital) )
         {
             return DPdfBaseFont::helvetica_bold_oblique;
         }
 
-        if (_bold)
+        if (bold)
         {
             return DPdfBaseFont::helvetica_bold;
         }
 
-        if (_ital)
+        if (ital)
         {
             return DPdfBaseFont::helvetica_oblique;
         }
 
         // no hint at all keeps whatever the base style carried
-        if ( (_font.empty())  &&
-             (!_bold)         &&
-             (!_ital) )
+        if ( (font.empty())  &&
+             (!bold)         &&
+             (!ital) )
         {
             return _base;
         }
@@ -939,24 +939,24 @@ private:
             return;
         }
 
-        const int _r = m_hex_byte(_text[1],
-                                  _text[2]);
-        const int _g = m_hex_byte(_text[3],
-                                  _text[4]);
-        const int _b = m_hex_byte(_text[5],
-                                  _text[6]);
+        const int r = m_hex_byte(_text[1],
+                                 _text[2]);
+        const int g = m_hex_byte(_text[3],
+                                 _text[4]);
+        const int b = m_hex_byte(_text[5],
+                                 _text[6]);
 
         // a malformed digit pair leaves the base colour alone
-        if ( (_r < 0)  ||
-             (_g < 0)  ||
-             (_b < 0) )
+        if ( (r < 0)  ||
+             (g < 0)  ||
+             (b < 0) )
         {
             return;
         }
 
-        _out = DPdfColor(static_cast<double>(_r) / 255.0,
-                         static_cast<double>(_g) / 255.0,
-                         static_cast<double>(_b) / 255.0);
+        _out = DPdfColor(static_cast<double>(r) / 255.0,
+                         static_cast<double>(g) / 255.0,
+                         static_cast<double>(b) / 255.0);
 
         return;
     }
@@ -974,16 +974,16 @@ private:
         char _lo
     ) D_NOEXCEPT
     {
-        const int _h = m_hex_digit(_hi);
-        const int _l = m_hex_digit(_lo);
+        const int h = m_hex_digit(_hi);
+        const int l = m_hex_digit(_lo);
 
-        if ( (_h < 0) ||
-             (_l < 0) )
+        if ( (h < 0) ||
+             (l < 0) )
         {
             return -1;
         }
 
-        return ((_h * 16) + _l);
+        return ((h * 16) + l);
     }
 
     /**
@@ -1036,91 +1036,91 @@ private:
         std::size_t _c
     ) const
     {
-        DCellFormat _fmt;
+        DCellFormat fmt;
 
-        const bool _is_header = ( (m_have_header) &&
-                                  (_r == std::size_t(0)) );
+        const bool is_header = ( (m_have_header) &&
+                                 (_r == std::size_t(0)) );
 
         // the stripe is the weakest layer: data rows only, alternating
-        if ( (m_zebra)      &&
-             (!_is_header)  &&
+        if ( (m_zebra)     &&
+             (!is_header)  &&
              ((_r % std::size_t(2)) == std::size_t(0)) )
         {
-            _fmt.has_fill = true;
-            _fmt.fill     = m_zebra_fill;
+            fmt.has_fill = true;
+            fmt.fill     = m_zebra_fill;
         }
 
         // a row or column the bags do not reach keeps just the stripe
         if ( (_r >= m_attrs.size()) ||
              (_c >= m_attrs[_r].size()) )
         {
-            return _fmt;
+            return fmt;
         }
 
-        const DDocAttributes& _bag = m_attrs[_r][_c];
+        const DDocAttributes& bag = m_attrs[_r][_c];
 
         // a registered style name seeds colour / font / alignment
-        const std::string _name = attr_or(_bag,
-                                          doc_attr_style,
-                                          std::string());
+        const std::string name = attr_or(bag,
+                                         doc_attr_style,
+                                         std::string());
 
-        if (!_name.empty())
+        if (!name.empty())
         {
-            style_map::const_iterator _it = m_styles.find(_name);
+            style_map::const_iterator it = m_styles.find(name);
 
-            if (_it != m_styles.end())
+            if (it != m_styles.end())
             {
-                _fmt.has_text_color = true;
-                _fmt.text_color     = _it->second.color;
-                _fmt.has_font       = true;
-                _fmt.font           = _it->second.font;
-                _fmt.has_align      = true;
-                _fmt.align          = _it->second.align;
+                fmt.has_text_color = true;
+                fmt.text_color     = it->second.color;
+                fmt.has_font       = true;
+                fmt.font           = it->second.font;
+                fmt.has_align      = true;
+                fmt.align          = it->second.align;
             }
         }
 
         // an explicit background beats the stripe
-        const std::string _bg = attr_or(_bag,
-                                        doc_attr_background,
-                                        std::string());
+        const std::string bg = attr_or(bag,
+                                       doc_attr_background,
+                                       std::string());
 
-        if (!_bg.empty())
+        if (!bg.empty())
         {
-            DPdfColor _fill = _fmt.has_fill ? _fmt.fill : DPdfColor::white();
+            DPdfColor fill = fmt.has_fill ? fmt.fill : DPdfColor::white();
 
-            m_parse_hex_color(_bg,
-                              _fill);
+            m_parse_hex_color(bg,
+                              fill);
 
-            _fmt.has_fill = true;
-            _fmt.fill     = _fill;
+            fmt.has_fill = true;
+            fmt.fill     = fill;
         }
 
-        const std::string _fg = attr_or(_bag,
-                                        doc_attr_color,
-                                        std::string());
+        const std::string fg = attr_or(bag,
+                                       doc_attr_color,
+                                       std::string());
 
-        if (!_fg.empty())
+        if (!fg.empty())
         {
-            DPdfColor _text =
-                _fmt.has_text_color ? _fmt.text_color : DPdfColor::black();
+            DPdfColor text =
+                fmt.has_text_color ? fmt.text_color : DPdfColor::black();
 
-            m_parse_hex_color(_fg,
-                              _text);
+            m_parse_hex_color(fg,
+                              text);
 
-            _fmt.has_text_color = true;
-            _fmt.text_color     = _text;
+            fmt.has_text_color = true;
+            fmt.text_color     = text;
         }
 
         // an alignment hint always wins over a style's default
-        if (attr_has(_bag,
+        if (attr_has(bag,
                      doc_attr_align))
         {
-            _fmt.has_align = true;
-            _fmt.align     = attr_align(_bag,
-                                        _fmt.align);
+            fmt.has_align = true;
+            fmt.align     = attr_align(bag,
+                                       fmt.align);
         }
 
-        return _fmt;
+        return fmt;
     }
 
     /**

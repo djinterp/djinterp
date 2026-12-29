@@ -373,14 +373,14 @@ public:
         const DTemplateContext& _context
     ) const
     {
-        DPdfCanvasDocumentRenderer _renderer(m_page);
-        m_configure(_renderer,
+        DPdfCanvasDocumentRenderer renderer(m_page);
+        m_configure(renderer,
                     /*owned_canvas=*/true);
         render_template(*this,
                         _context,
-                        _renderer);
+                        renderer);
 
-        return _renderer.to_bytes();
+        return renderer.to_bytes();
     }
 
     /**
@@ -396,14 +396,14 @@ public:
         const DTemplateContext& _context
     ) const
     {
-        DPdfCanvasDocumentRenderer _renderer(m_page);
-        m_configure(_renderer,
+        DPdfCanvasDocumentRenderer renderer(m_page);
+        m_configure(renderer,
                     /*owned_canvas=*/true);
         render_template(*this,
                         _context,
-                        _renderer);
+                        renderer);
 
-        return _renderer.save(_path.c_str());
+        return renderer.save(_path.c_str());
     }
 
     /**
@@ -422,12 +422,12 @@ public:
         const DTemplateContext& _context
     ) const
     {
-        DPdfCanvasDocumentRenderer _renderer(_canvas);
-        m_configure(_renderer,
+        DPdfCanvasDocumentRenderer renderer(_canvas);
+        m_configure(renderer,
                     /*owned_canvas=*/false);
         render_template(*this,
                         _context,
-                        _renderer);
+                        renderer);
 
         return;
     }
@@ -459,12 +459,12 @@ private:
                                            m_margin_bottom);
         }
 
-        for (meta_map::const_iterator _it = m_meta.begin();
-             _it != m_meta.end();
-             ++_it)
+        for (meta_map::const_iterator it = m_meta.begin();
+             it != m_meta.end();
+             ++it)
         {
-            _renderer.canvas().metadata(_it->first,
-                                        _it->second);
+            _renderer.canvas().metadata(it->first,
+                                        it->second);
         }
 
         if (m_compression != DPdfCompression::by_default)
@@ -483,12 +483,12 @@ private:
             _renderer.set_body_style(m_body);
         }
 
-        for (style_map::const_iterator _it = m_styles.begin();
-             _it != m_styles.end();
-             ++_it)
+        for (style_map::const_iterator it = m_styles.begin();
+             it != m_styles.end();
+             ++it)
         {
-            _renderer.register_style(_it->first,
-                                     _it->second);
+            _renderer.register_style(it->first,
+                                     it->second);
         }
 
         return;

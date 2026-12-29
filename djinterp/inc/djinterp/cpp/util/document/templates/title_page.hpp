@@ -117,15 +117,15 @@ D_CONSTEXPR_INLINE_VAR const char* title_page_style_field =
 // renderer for text / debugging.
 //
 // Usage:
-//   DTitlePage _p;
-//   _p.set_title("djinterp Test Suite")
-//     .set_subtitle("nightly build")
-//     .set_author("teer")
-//     .set_date("2026-07-11")
-//     .set_banner("PASSED", "verdict.pass")
-//     .add_field("Assertions", "412/412")
-//     .add_field("Pass rate",  "100.00%");
-//   _p.render(_renderer);
+//   DTitlePage p;
+//   p.set_title("djinterp Test Suite")
+//    .set_subtitle("nightly build")
+//    .set_author("teer")
+//    .set_date("2026-07-11")
+//    .set_banner("PASSED", "verdict.pass")
+//    .add_field("Assertions", "412/412")
+//    .add_field("Pass rate",  "100.00%");
+//   p.render(renderer);
 class DTitlePage
 {
 public:
@@ -348,12 +348,12 @@ public:
                                 m_centred(title_page_style_field));
         }
 
-        size_type _i = 0;
+        size_type i = 0;
 
-        for (_i = 0; _i < m_fields.size(); ++_i)
+        for (i = 0; i < m_fields.size(); ++i)
         {
-            _renderer.key_value(m_fields[_i].first,
-                                m_fields[_i].second,
+            _renderer.key_value(m_fields[i].first,
+                                m_fields[i].second,
                                 m_centred(title_page_style_field));
         }
 
@@ -373,11 +373,11 @@ public:
     D_NODISCARD
     std::string to_string() const
     {
-        DPlainDocumentRenderer _r;
+        DPlainDocumentRenderer r;
 
-        render(_r);
+        render(r);
 
-        return _r.str();
+        return r.str();
     }
 
 private:
@@ -393,19 +393,19 @@ private:
         const std::string& _style
     )
     {
-        DDocAttributes _a;
+        DDocAttributes a;
 
-        _a.set(doc_attr_align,
-               std::string("center"));
+        a.set(doc_attr_align,
+              std::string("center"));
 
         // an empty style name is left unset, so the renderer picks its own
         if (!_style.empty())
         {
-            _a.set(doc_attr_style,
-                   _style);
+            a.set(doc_attr_style,
+                  _style);
         }
 
-        return _a;
+        return a;
     }
 
     // m_default_top_gap

@@ -104,10 +104,10 @@ NS_DJINTERP
 // surfaces do.
 //
 // Usage:
-//   DReportDocument _doc;
-//   _doc.cover({ {"author", "teer"} }).clearpage().toc();
-//   _doc.open_section("Intro").content("intro.body").close_section();
-//   DLayoutDoc<DReportOp> _term = _doc.build();
+//   DReportDocument doc;
+//   doc.cover({ {"author", "teer"} }).clearpage().toc();
+//   doc.open_section("Intro").content("intro.body").close_section();
+//   DLayoutDoc<DReportOp> term = doc.build();
 class DReportDocument : public DLayoutCursor<DReportOp>
 {
 public:
@@ -128,16 +128,16 @@ public:
         std::initializer_list<std::pair<std::string, std::string> > _fields
     )
     {
-        DDocAttributes _bag;
+        DDocAttributes bag;
 
-        for (const std::pair<std::string, std::string>& _field : _fields)
+        for (const std::pair<std::string, std::string>& field : _fields)
         {
-            _bag.set(_field.first,
-                     _field.second);
+            bag.set(field.first,
+                    field.second);
         }
 
         open(DReportOp::cover,
-             _bag);
+             bag);
         close();
 
         return (*this);
@@ -180,12 +180,12 @@ public:
         std::string _title
     )
     {
-        DDocAttributes _bag;
-        _bag.set(std::string("title"),
-                 static_cast<std::string&&>(_title));
+        DDocAttributes bag;
+        bag.set(std::string("title"),
+                static_cast<std::string&&>(_title));
 
         open(DReportOp::section,
-             _bag);
+             bag);
 
         return (*this);
     }
@@ -325,16 +325,16 @@ struct DCoverSpec
      */
     operator DSpecNode<DReportOp>() const
     {
-        DDocAttributes _bag;
+        DDocAttributes bag;
 
-        for (std::size_t _i = 0; _i < fields.size(); ++_i)
+        for (std::size_t i = 0; i < fields.size(); ++i)
         {
-            _bag.set(fields[_i].first,
-                     fields[_i].second);
+            bag.set(fields[i].first,
+                    fields[i].second);
         }
 
         return DSpecNode<DReportOp>::branch(DReportOp::cover,
-                                            _bag,
+                                            bag,
                                             {});
     }
 };
@@ -354,12 +354,12 @@ struct DSectionSpec
      */
     operator DSpecNode<DReportOp>() const
     {
-        DDocAttributes _bag;
-        _bag.set(std::string("title"),
-                 title);
+        DDocAttributes bag;
+        bag.set(std::string("title"),
+                title);
 
         return DSpecNode<DReportOp>::branch(DReportOp::section,
-                                            _bag,
+                                            bag,
                                             children);
     }
 };
@@ -415,12 +415,12 @@ D_NODISCARD inline
 DLayoutGrammar<DReportOp>
 report_grammar()
 {
-    DLayoutGrammar<DReportOp> _grammar;
+    DLayoutGrammar<DReportOp> grammar;
 
-    _grammar.root_op = DReportOp::body;
-    _grammar.arg_key = "title";
+    grammar.root_op = DReportOp::body;
+    grammar.arg_key = "title";
 
-    _grammar.block_ops = {
+    grammar.block_ops = {
         std::pair<std::string, DReportOp>("cover",
                                           DReportOp::cover),
         std::pair<std::string, DReportOp>("clearpage",
@@ -431,14 +431,14 @@ report_grammar()
                                           DReportOp::section)
     };
 
-    _grammar.leaf_words = {
+    grammar.leaf_words = {
         std::pair<std::string, DLayoutAtom::kind_t>("content",
                                                     DLayoutAtom::kind_body_ref),
         std::pair<std::string, DLayoutAtom::kind_t>("table",
                                                     DLayoutAtom::kind_body_ref)
     };
 
-    return _grammar;
+    return grammar;
 }
 
 

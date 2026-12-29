@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/cpp/util/document/layout/layout_spec.hpp
 * link(s):   ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_UTIL_DOCUMENT_LAYOUT_SPEC_HPP
@@ -108,13 +108,13 @@ struct DSpecNode
         std::vector<DSpecNode> _children
     )
     {
-        DSpecNode _n;
-        _n.is_leaf  = false;
-        _n.op       = _op;
-        _n.bag      = _bag;
-        _n.children = static_cast<std::vector<DSpecNode>&&>(_children);
+        DSpecNode n;
+        n.is_leaf  = false;
+        n.op       = _op;
+        n.bag      = _bag;
+        n.children = static_cast<std::vector<DSpecNode>&&>(_children);
 
-        return _n;
+        return n;
     }
 
     /**
@@ -130,12 +130,12 @@ struct DSpecNode
         DDocAttributes _bag = DDocAttributes()
     )
     {
-        DSpecNode _n;
-        _n.is_leaf = true;
-        _n.atom    = _atom;
-        _n.bag     = _bag;
+        DSpecNode n;
+        n.is_leaf = true;
+        n.atom    = _atom;
+        n.bag     = _bag;
 
-        return _n;
+        return n;
     }
 };
 
@@ -165,18 +165,18 @@ to_layout(
     }
 
     // a branch: lower each child, then apply
-    std::vector<DLayoutDoc<OpId, Atom> > _children;
-    _children.reserve(_spec.children.size());
+    std::vector<DLayoutDoc<OpId, Atom> > children;
+    children.reserve(_spec.children.size());
 
-    for (std::size_t _i = 0; _i < _spec.children.size(); ++_i)
+    for (std::size_t i = 0; i < _spec.children.size(); ++i)
     {
-        _children.push_back(to_layout(_spec.children[_i]));
+        children.push_back(to_layout(_spec.children[i]));
     }
 
     return apply_node<OpId, Atom>(_spec.bag,
                                   _spec.op,
                                   static_cast<std::vector<DLayoutDoc<OpId,
-                                  Atom> >&&>(_children));
+                                  Atom> >&&>(children));
 }
 
 NS_END  // djinterp
