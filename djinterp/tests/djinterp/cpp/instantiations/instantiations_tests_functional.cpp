@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/instantiations/instantiations_tests_functional.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "./instantiations_tests.hpp"
 // djinterp
@@ -78,7 +78,7 @@ template class djinterp::DInterpStringSink<>;
 template class djinterp::DInterpolation<>;
 template class djinterp::DMapResolver<>;
 template struct djinterp::DPiece<>;
-template class djinterp::DReplayScanner<int>;
+template class djinterp::DReplayScanner<char>;
 template struct djinterp::DResolution<int>;
 template class djinterp::DSigilScanner<>;
 template class djinterp::DWhenResolver<std::function<int(int)>, int>;
