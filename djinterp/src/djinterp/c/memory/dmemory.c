@@ -143,7 +143,8 @@ d_memcpy_s(
 /*
 d_memdup
   malloc, then d_memcpy; a refused copy frees the allocation again, so a
-failure leaks nothing.
+failure leaks nothing. A copy of no bytes asks for one: malloc may give NULL
+for a size of 0, which would read as a failure.
 */
 void*
 d_memdup(
@@ -159,7 +160,7 @@ d_memdup(
         return NULL;
     }
 
-    void* result = malloc(_size);
+    void* result = malloc((_size > 0) ? _size : 1);
 
     // reject allocation failure
     if (result == NULL)
