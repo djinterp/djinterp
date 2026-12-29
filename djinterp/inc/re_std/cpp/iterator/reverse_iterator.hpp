@@ -60,7 +60,7 @@
 * path:      /inc/re_std/cpp/iterator/reverse_iterator.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_REVERSE_ITERATOR_HPP
@@ -83,6 +83,45 @@
 
 namespace re_std
 {
+namespace internal
+{
+
+    // category_given
+    //   trait: the category Iter gives, where std's iterator_traits has none
+    // for it: libc++'s, below C++20, has none for an iterator whose tag isn't
+    // one of std's, as those of re_std's views aren't.
+    template<typename Iter,
+             typename = void>
+    struct category_given
+    {
+        // type
+        //   type: Iter::iterator_category.
+        typedef typename Iter::iterator_category type;
+    };
+
+    // category_given<Iter, iter_traits_sink<...>>
+    //   trait: the category std's iterator_traits has for Iter, a pointer
+    // among them.
+    template<typename Iter>
+    struct category_given
+    <
+        Iter,
+        typename iter_traits_sink
+        <
+            typename std::iterator_traits<Iter>::value_type,
+            typename std::iterator_traits<Iter>::difference_type,
+            typename std::iterator_traits<Iter>::pointer,
+            typename std::iterator_traits<Iter>::reference,
+            typename std::iterator_traits<Iter>::iterator_category
+        >::type
+    >
+    {
+        // type
+        //   type: std's.
+        typedef typename std::iterator_traits<Iter>::iterator_category type;
+    };
+
+}  // internal
 
 // reverse_iterator
 //   class: iterator adaptor that walks its iterator's range backwards.
@@ -98,8 +137,7 @@ public:
     //   type: Iter's iterator category as Iter gives it, and std's own tag for
     // a pointer, so that std's algorithms and containers take the adaptor;
     // re_std's iterator_traits reads std's tags as its own.
-    typedef typename std::iterator_traits<Iter>::iterator_category
-        iterator_category;
+    typedef typename internal::category_given<Iter>::type iterator_category;
 
     // value_type
     //   type: Iter's value type.
