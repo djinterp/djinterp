@@ -1229,7 +1229,7 @@ make_xhtml_document(
 }
 
 /**
- * @brief Makes a free <div>.
+ * @brief Makes a free div element.
  *
  * @note Like every factory below, it gives the element in a handle,
  *       DHtmlDetached, which frees it unless an element adopts it through
@@ -1269,7 +1269,7 @@ make_div(
 }
 
 /**
- * @brief Makes a free <span>.
+ * @brief Makes a free span element.
  *
  * @tparam    Backend  the document's backend.
  * @param[in] _text    its text.
@@ -1301,7 +1301,7 @@ make_span(
 }
 
 /**
- * @brief Makes a free <a>.
+ * @brief Makes a free anchor, an a element.
  *
  * @tparam    Backend  the document's backend.
  * @param[in] _href    its href.
@@ -1389,10 +1389,10 @@ make_paragraph(
 }
 
 /**
- * @brief Makes a free heading, <h1> to <h6>.
+ * @brief Makes a free heading, an h1 to h6 element.
  *
  * @tparam    Backend  the document's backend.
- * @param[in] _level   the level, 1 to 6; any other gives <h1>.
+ * @param[in] _level   the level, 1 to 6; any other gives h1.
  * @param[in] _text    its text.
  * @return the handle.
  */

@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/cpp/text/printer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -536,33 +536,37 @@ private:
         /**
          * @brief Escapes character data; each model forwards to its policy.
          *
+         * @param[in] _in  the text.
          * @return the escaped text.
          */
         virtual
         DXmlString escape_text(
-            const DXmlString&
+            const DXmlString& _in
         ) const = 0;
 
         /**
          * @brief Escapes an attribute's value; each model forwards to its
          *        policy.
          *
+         * @param[in] _in  the text.
          * @return the escaped text.
          */
         virtual
         DXmlString escape_attribute(
-            const DXmlString&
+            const DXmlString& _in
         ) const = 0;
 
         /**
          * @brief Says how an element closes; each model forwards to its policy.
          *
+         * @param[in] _name      the element's name.
+         * @param[in] _is_empty  true if the element has no content.
          * @return the form.
          */
         virtual
         DElementForm form_of(
-            const DXmlString&,
-            bool
+            const DXmlString& _name,
+            bool              _is_empty
         ) const = 0;
     };
 

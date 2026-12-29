@@ -267,8 +267,8 @@ xml_markup_profile()
 
 /**
  * @brief Makes the HTML profile: a full document shell, the h1 to h6 headings,
- *        real <table>, <thead>, <tr> and <td>, and hints spelled as a class and
- *        inline CSS.
+ *        real table, thead, tr and td elements, and hints spelled as a class
+ *        and inline CSS.
  *
  * @return the profile.
  */
@@ -1303,7 +1303,7 @@ private:
      * @note An XML dialect self-closes everything (`<rule/>`); HTML self-closes
      *       nothing but has a fixed set of void elements that take no closing
      *       tag (`<hr>`); and every other HTML element is closed even when
-     *       empty (`<div></div>`), as an unclosed <div> swallows the rest of
+     *       empty (`<div></div>`), as an unclosed div swallows the rest of
      *       the document.
      *
      * @param[in] _name         the element's name.

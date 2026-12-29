@@ -62,7 +62,7 @@
 * path:      /inc/djinterp/cpp/util/document/templates/document_renderer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -147,7 +147,7 @@ public:
 
     /**
      * @brief Writes a section title; a dialect decorates it, with an underline,
-     *        an <h1> or a \section. The default writes the text as one line.
+     *        an h1 or a \section. The default writes the text as one line.
      *
      * @param[in] _text   the title.
      * @param[in] _attrs  the block's hints.

@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/c/util/sort/bubble_sort_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -159,7 +159,7 @@ d_bubble_pass(
  * Inline because it is the innermost operation of every driver; the exchange it
  * delegates to is not, since that is a loop of its own.
  */
-D_STATIC_INLINE
+D_INLINE
 bool
 d_bubble_compare_exchange(
     void*                            _earlier,

@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/c/text/numeric/number_text.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -113,7 +113,7 @@ struct dj_number_text
  *
  * @return how it is shown, for its fields to be set.
  */
-D_STATIC_INLINE
+D_INLINE
 struct dj_number_text
 d_number_text_plain(void)
 {
@@ -187,7 +187,7 @@ struct dj_number_large
  *
  * @return the words.
  */
-D_STATIC_INLINE
+D_INLINE
 struct dj_number_large
 d_number_large_plain(void)
 {

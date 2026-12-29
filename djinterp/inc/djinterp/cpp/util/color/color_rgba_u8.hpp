@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/cpp/util/color/color_rgba_u8.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -352,8 +352,8 @@ struct DRgbaU8 : dj_color_rgba_u8
     }
 };
 
-static_assert(sizeof(DRgbaU8) == sizeof(dj_color_rgba_u8),
-              "a DRgbaU8 is the C struct and adds nothing to it");
+D_STATIC_ASSERT((sizeof(DRgbaU8) == sizeof(dj_color_rgba_u8)),
+                "a DRgbaU8 is the C struct and adds nothing to it");
 
 NS_END  // djinterp
 

@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/c/util/sort/sort_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.07
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -232,7 +232,7 @@ d_sort_is_sorted(
  * @param[in]     _elem_size  element width in bytes.
  * @return the address of the element.
  */
-D_STATIC_INLINE
+D_INLINE
 void*
 d_sort_at(
     void*  _base,
@@ -251,7 +251,7 @@ d_sort_at(
  * @param[in] _elem_size  element width in bytes.
  * @return the address of the element.
  */
-D_STATIC_INLINE
+D_INLINE
 const void*
 d_sort_at_const(
     const void* _base,
@@ -281,7 +281,7 @@ d_sort_at_const(
  * STRICT is the operative word. Returning false for equivalent elements is what
  * makes a stable algorithm stable, so no caller should relax it.
  */
-D_STATIC_INLINE
+D_INLINE
 bool
 d_sort_precedes(
     const struct dj_sort_comparator* _comparator,

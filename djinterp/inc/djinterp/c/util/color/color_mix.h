@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/c/util/color/color_mix.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -95,7 +95,7 @@ D_EXTERN_C_BEGIN
  * @param[in] _rgb  it: 0x00RRGGBB.
  * @return the color, opaque.
  */
-D_STATIC_INLINE
+D_INLINE
 struct dj_color_rgba_u8
 d_color_rgba_u8_from_rgb_hex(
     dj_color_rgb_hex _rgb
@@ -173,7 +173,7 @@ d_color_rgba_u8_lighten(
  * @param[in] _alpha  the alpha, 0 to 1.
  * @return it.
  */
-D_STATIC_INLINE
+D_INLINE
 struct dj_color_rgba_u8
 d_color_rgba_u8_with_alpha(
     struct dj_color_rgba_u8 _color,
@@ -238,7 +238,7 @@ d_color_rgba_u8_mix(
  * @param[in] _b  the other.
  * @return true if so.
  */
-D_STATIC_INLINE
+D_INLINE
 bool
 d_color_rgba_u8_equal(
     struct dj_color_rgba_u8 _a,

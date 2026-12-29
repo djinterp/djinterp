@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/cpp/text/numeric/number_text.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -164,8 +164,8 @@ struct DNumberText : public ::dj_number_text
     }
 };
 
-static_assert(sizeof(DNumberText) == sizeof( ::dj_number_text),
-              "a DNumberText is the C struct and adds nothing to it");
+D_STATIC_ASSERT((sizeof(DNumberText) == sizeof( ::dj_number_text)),
+                "a DNumberText is the C struct and adds nothing to it");
 
 NS_END  // djinterp
 

@@ -75,7 +75,7 @@
 * path:      /inc/djinterp/cpp/text/writer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.18
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -174,11 +174,11 @@ public:
     }
 
     DStringSink(
-        DStringSink&&
+        DStringSink&& _other
     ) = default;
 
     DStringSink& operator=(
-        DStringSink&&
+        DStringSink&& _other
     ) = default;
 
     /**
@@ -250,11 +250,11 @@ public:
     }
 
     DStreamSink(
-        DStreamSink&&
+        DStreamSink&& _other
     ) = default;
 
     DStreamSink& operator=(
-        DStreamSink&&
+        DStreamSink&& _other
     ) = default;
 
     /**

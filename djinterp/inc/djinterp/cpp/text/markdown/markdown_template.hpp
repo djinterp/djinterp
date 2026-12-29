@@ -1638,7 +1638,8 @@ NS_INTERNAL
      *
      * @note In a tight list a paragraph is written as its inlines alone, as
      *       CommonMark has it, <li>text</li>, and any other block starts a new
-     *       line, as cmark's does: <li>\n<pre>, and a block after inlines.
+     *       line, as cmark's does: a pre straight after the li, and a block
+     *       after inlines.
      *
      * @param[in,out] _out    the stream.
      * @param[in]     _item   the item.
