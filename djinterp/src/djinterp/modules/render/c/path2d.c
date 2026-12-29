@@ -10,11 +10,11 @@
 * path:      /src/djinterp/modules/render/c/path2d.c
 * link(s):   https://www.w3.org/TR/SVG2/implnote.html#ArcImplementationNotes
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/render/c/path2d.h"  // corresponding header
 // std
-#include <math.h>     // atan2, ceil, cos, fabs, fmax, fmin, sin, sqrt, tan
+#include <math.h>     // asin, atan2, ceil, cos, fabs, hypot, isfinite, sin
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t, NULL
 #include <stdlib.h>   // realloc, free
@@ -733,12 +733,35 @@ d_internal_path2d_arc(
     return;
 }
 
+/**
+ * @brief Whether numbers hold an ellipse's place, and its arcs' handles, which
+ *        lie less than four times as far out.
+ *
+ * @param[in] _by  puts a circle of radius 1 about (0, 0) where the ellipse is.
+ * @return true if so; false with an infinity or a NaN in it.
+ */
+static
+bool
+d_internal_path2d_is_placed(
+    const struct dj_affine2d* _by
+)
+{
+    return ( (isfinite(4.0 * _by->a))  &&
+             (isfinite(4.0 * _by->b))  &&
+             (isfinite(4.0 * _by->c))  &&
+             (isfinite(4.0 * _by->d))  &&
+             (isfinite(4.0 * _by->e))  &&
+             (isfinite(4.0 * _by->f)) );
+}
+
 /*
 d_path2d_arc_to
   SVG's way from an arc's ends to its middle (its appendix on arcs): the ends
 are seen in the ellipse's own frame, where it is a circle of radius 1, and of
-the two circles through both, the one is taken that the two choices name. The
-last curve is made to end at the point asked for, to the bit.
+the two circles through both, the one is taken that the two choices name. How
+far round it goes is told by how far apart the ends are there; the difference of
+their two angles is lost where they are close. The last curve is made to end at
+the point asked for, to the bit.
 */
 void
 d_path2d_arc_to(
@@ -782,50 +805,51 @@ d_path2d_arc_to(
         return;
     }
 
-    // half the way between the ends, in the ellipse's frame
-    const double dx     = (from.x - _x) / 2.0;
-    const double dy     = (from.y - _y) / 2.0;
-    double       px     = ((c * dx) + (s * dy)) / rx;
-    double       py     = ((c * dy) - (s * dx)) / ry;
-    double       square = (px * px) + (py * py);
+    // half the way between the ends, in the ellipse's frame, and how far it is;
+    // each is halved first, since the two may be too far apart for a number
+    const double dx   = (from.x / 2.0) - (_x / 2.0);
+    const double dy   = (from.y / 2.0) - (_y / 2.0);
+    double       px   = ((c * dx) + (s * dy)) / rx;
+    double       py   = ((c * dy) - (s * dx)) / ry;
+    double       away = hypot(px,
+                              py);
 
     // too small to reach: as large as just does
-    if (square > 1.0)
+    if (away > 1.0)
     {
-        const double grow = sqrt(square);
-
-        rx    *= grow;
-        ry    *= grow;
-        px    /= grow;
-        py    /= grow;
-        square = 1.0;
+        rx  *= away;
+        ry  *= away;
+        px  /= away;
+        py  /= away;
+        away = 1.0;
     }
 
-    const double off   =
-        sqrt(fmax(0.0,
-                  (1.0 - square) / square)) * ((_large == _sweep) ? -1.0 : 1.0);
-    const double mx    = off * py;
-    const double my    = -off * px;
-    const double first = atan2(py - my,
-                               px - mx);
-    const double last  = atan2(-py - my,
-                               -px - mx);
-    double       turn  = last - first;
-
-    turn += ( (_sweep) &&
-              (turn < 0.0) ) ? FULL_TURN : 0.0;
-    turn -= ( (!_sweep) &&
-              (turn > 0.0) ) ? FULL_TURN : 0.0;
-
-    const struct dj_affine2d by =
+    const double             off    =
+        sqrt((1.0 - away) * (1.0 + away)) * ((_large == _sweep) ? -1.0 : 1.0);
+    const double             mx     = off * (py / away);
+    const double             my     = -off * (px / away);
+    const double             narrow = 2.0 * asin(away);
+    const double             turn   = (_large) ? (FULL_TURN - narrow) : narrow;
+    const struct dj_affine2d by     =
         { c * rx, s * rx, -s * ry, c * ry,
-          ((from.x + _x) / 2.0) + (c * mx * rx) - (s * my * ry),
-          ((from.y + _y) / 2.0) + (s * mx * rx) + (c * my * ry) };
+          (from.x / 2.0) + (_x / 2.0) + (c * mx * rx) - (s * my * ry),
+          (from.y / 2.0) + (_y / 2.0) + (s * mx * rx) + (c * my * ry) };
+
+    // no number holds where it lies
+    if (!d_internal_path2d_is_placed(&by))
+    {
+        d_path2d_line_to(_path,
+                         _x,
+                         _y);
+
+        return;
+    }
 
     d_internal_path2d_arc(_path,
                           &by,
-                          first,
-                          turn);
+                          atan2(py - my,
+                                px - mx),
+                          (_sweep) ? turn : -turn);
 
     if (!_path->lost)
     {

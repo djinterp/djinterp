@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/render/c/render2d_tests_path.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./render2d_tests.h"  // corresponding header
 
@@ -272,6 +272,9 @@ d_tests_render2d_path_shapes
   - half a circle, joined and closed, has half the area; more than a turn is a
     turn; the other way round, the area is below 0
   - an arc to a point is the one of four that was asked for, by its area
+  - so it is where its ends are the last bit apart: a whole circle or nothing
+  - one between ends that are very far apart is all numbers, and ends where it
+    was to
 */
 bool
 d_tests_render2d_path_shapes(void)
@@ -280,6 +283,7 @@ d_tests_render2d_path_shapes(void)
     const double     even[4]  = { 3.0, 3.0, 3.0, 3.0 };
     const double     large[4] = { 30.0, 30.0, 30.0, 30.0 };
     const double     odd[4]   = { 4.0, 0.0, -1.0, 2.0 };
+    const double     FAR[3]   = { 1e160, 1e300, 1.7e308 };
     struct dj_path2d path;  // filled before it is read
 
     d_path2d_init(&path);
@@ -410,6 +414,61 @@ d_tests_render2d_path_shapes(void)
         D_TEST_EXPECT(d_tests_render2d_near(d_internal_render2d_area(&path),
                                             (clockwise) ? area : -area,
                                             0.05));
+    }
+
+    // the nearest number each way: three across, three down
+    for (unsigned way = 0u; way < 36u; ++way)
+    {
+        const bool   long_way  = ((way & 1u) != 0u);
+        const bool   clockwise = ((way & 2u) != 0u);
+        const double across    = 6.0 + (double)((way / 4u) % 3u);
+        const double down      = (double)(way / 12u);
+        const double area      = ( (long_way) &&
+                                   ( (across != 7.0) ||
+                                     (down != 1.0) ) ) ? (25.0 * PI) : 0.0;
+
+        d_path2d_clear(&path);
+        d_path2d_move_to(&path,
+                         7.0,
+                         1.0);
+        d_path2d_arc_to(&path,
+                        5.0,
+                        5.0,
+                        0.0,
+                        long_way,
+                        clockwise,
+                        nextafter(7.0,
+                                  across),
+                        nextafter(1.0,
+                                  down));
+        D_TEST_EXPECT(d_tests_render2d_near(d_internal_render2d_area(&path),
+                                            (clockwise) ? area : -area,
+                                            0.05));
+    }
+
+    for (size_t each = 0u; each < D_ARRAY_COUNT(FAR); ++each)
+    {
+        d_path2d_clear(&path);
+        d_path2d_move_to(&path,
+                         1.0,
+                         FAR[each]);
+        d_path2d_arc_to(&path,
+                        3.0,
+                        4.0,
+                        0.2,
+                        true,
+                        true,
+                        2.0,
+                        -FAR[each]);
+
+        for (size_t at = 0u; at < path.point_count; ++at)
+        {
+            D_TEST_EXPECT( (isfinite(path.points[at].x)) &&
+                           (isfinite(path.points[at].y)) );
+        }
+
+        D_TEST_EXPECT( (path.points[path.point_count - 1u].x == 2.0) &&
+                       (path.points[path.point_count - 1u].y == -FAR[each]) );
     }
 
     // too small to reach, it is the half circle that does
