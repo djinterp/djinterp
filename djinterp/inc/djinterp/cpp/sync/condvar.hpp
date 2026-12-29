@@ -10,7 +10,8 @@
 *   d_thread_yield        a portable thread yield hint
 *
 *   The header is empty below C++11. From C++20 DPortableCondvar also waits
-* on a std::stop_token, for std::jthread.
+* on a std::stop_token, for std::jthread, where the C++ library has one:
+* LLVM's has had it, unasked, since its 20.
 *
 * HOW TO USE
 * ----------
@@ -31,7 +32,7 @@
 * path:      /inc/djinterp/cpp/sync/condvar.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -74,7 +75,7 @@ TABLE OF CONTENTS
     #include <utility>             // std::forward
 #endif
 
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_ENV_CPP_FEATURE_STL_JTHREAD
     // std
     #include <stop_token>  // std::stop_token
 #endif
@@ -541,7 +542,7 @@ public:
 
 // 4.4    Stopping
 //------------------------------------------------------------------------------
-#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+#if D_ENV_CPP_FEATURE_STL_JTHREAD
 
     /**
      * @brief Waits until a predicate holds or a stop is requested.
@@ -568,7 +569,7 @@ public:
         return _predicate();
     }
 
-#endif  // C++20
+#endif  // D_ENV_CPP_FEATURE_STL_JTHREAD
 
     // 4.5    Direct access
     //--------------------------------------------------------------------------
