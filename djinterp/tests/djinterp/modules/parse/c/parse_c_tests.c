@@ -5,8 +5,8 @@
 * registry, the instruction stream, the source and its reader, and character
 * sets, each through the C API alone.
 *   Every section runs on storage it declares, so each holds in every
-* configuration, including one with no allocator at all. The one section whose
-* subject a knob removes - the transport format - is defined and listed under
+* configuration, including one with no allocator at all. The sections whose
+* subject a knob removes - the transport format - are defined and listed under
 * that knob, and no section carries a conditional inside its body.
 *
 *
@@ -758,6 +758,156 @@ d_internal_c_program_measure(void)
 }
 #endif  // D_INTERNAL_PARSE_PROGRAM_TRANSPORT
 
+#if ( (D_INTERNAL_PARSE_PROGRAM_TRANSPORT == 1)  &&                            \
+      (D_INTERNAL_PARSE_PROGRAM_HEAP == 1) )
+/**
+ * @brief Writes a 32-bit value into a written program, little-endian.
+ *
+ * @param[in,out] _at     where it goes.
+ * @param[in]     _value  the value.
+ */
+static void
+d_internal_c_put32(
+    unsigned char* _at,
+    uint32_t       _value
+)
+{
+    _at[0] = (unsigned char)(_value & 0xFFu);
+    _at[1] = (unsigned char)((_value >> 8) & 0xFFu);
+    _at[2] = (unsigned char)((_value >> 16) & 0xFFu);
+    _at[3] = (unsigned char)((_value >> 24) & 0xFFu);
+
+    return;
+}
+
+/*
+d_internal_c_program_untrusted
+  The transport format, read from bytes that lie.
+  Tests the following:
+  - a written program reads back with the same digest and its name
+  - a count of pool entries whose bytes wrap a 32-bit size is refused, and
+    so is a count of instructions whose bytes do
+  - an entry whose offset and length wrap a 32-bit sum is refused
+  - a name whose terminator is gone reads as "", and does not verify
+*/
+static bool
+d_internal_c_program_untrusted(void)
+{
+    static const struct dj_parse_op_shape named[1] =
+        { { D_PARSE_OPERAND_NAME, D_PARSE_OPERAND_NONE } };
+
+    struct dj_tests_parse_c_toy toy         = { 0 };
+    struct dj_parse_program     back        = { 0 };
+    unsigned char               buffer[128] = { 0 };
+
+    // a program of one instruction, which names a string, by hand: the toy's
+    // storage, and none of its instructions
+    d_parse_program_init(&toy.program,
+                         TOY_FAMILY,
+                         toy.code,
+                         8u);
+    d_parse_pool_init(&toy.program.pool,
+                      toy.bytes,
+                      (uint32_t)sizeof(toy.bytes),
+                      toy.entries,
+                      8u);
+    d_parse_program_init(&back,
+                         TOY_FAMILY,
+                         NULL,
+                         0u);
+
+    const uint32_t name = d_parse_program_intern_name(&toy.program,
+                                                      "name");
+
+    (void)d_parse_program_emit(&toy.program,
+                               0,
+                               (int32_t)name,
+                               D_PARSE_NO_OPERAND);
+
+    // the header's 32 bytes, an instruction's 12, an entry's 8, the name's 5
+    const size_t size  = d_parse_program_write(&toy.program,
+                                               buffer,
+                                               sizeof(buffer));
+    const bool   whole =
+        ( (size == 57u)                         &&
+          (d_parse_program_read(&back,
+                                buffer,
+                                size,
+                                NULL) == 0)     &&
+          (d_parse_program_hash(&back) ==
+           d_parse_program_hash(&toy.program))  &&
+          (strcmp(d_parse_program_name(&back,
+                                       name),
+                  "name") == 0)                 &&
+          (d_parse_program_verify(&back,
+                                  NULL,
+                                  named,
+                                  1u,
+                                  NULL) == 0) );
+
+    // 0x20000001 entries of 8 bytes are 8 where a size has 32 bits, and
+    // 0x15555557 instructions of 12 are 20
+    d_internal_c_put32(buffer + 20,
+                       0x20000001u);
+
+    const bool entries = (d_parse_program_read(&back,
+                                               buffer,
+                                               size,
+                                               NULL) != 0);
+
+    d_internal_c_put32(buffer + 20,
+                       1u);
+    d_internal_c_put32(buffer + 16,
+                       0x15555557u);
+
+    const bool code = (d_parse_program_read(&back,
+                                            buffer,
+                                            size,
+                                            NULL) != 0);
+
+    // an entry that starts 16 bytes before the pool, and ends in it
+    d_internal_c_put32(buffer + 16,
+                       1u);
+    d_internal_c_put32(buffer + 44,
+                       0xFFFFFFF0u);
+    d_internal_c_put32(buffer + 48,
+                       0x11u);
+
+    const bool span = (d_parse_program_read(&back,
+                                            buffer,
+                                            size,
+                                            NULL) != 0);
+
+    // the name's terminator, a letter
+    d_internal_c_put32(buffer + 44,
+                       0u);
+    d_internal_c_put32(buffer + 48,
+                       5u);
+    buffer[56] = (unsigned char)'s';
+
+    const bool open = ( (d_parse_program_read(&back,
+                                              buffer,
+                                              size,
+                                              NULL) == 0)  &&
+                        (strcmp(d_parse_program_name(&back,
+                                                     name),
+                                "") == 0)                  &&
+                        (d_parse_program_verify(&back,
+                                                NULL,
+                                                named,
+                                                1u,
+                                                NULL) != 0) );
+
+    d_parse_program_release(&back);
+
+    return ( (whole)    &&
+             (entries)  &&
+             (code)     &&
+             (span)     &&
+             (open) );
+}
+#endif  // D_INTERNAL_PARSE_PROGRAM_TRANSPORT && D_INTERNAL_PARSE_PROGRAM_HEAP
+
 /*
 d_internal_c_source_lines
   The line index, which a verifier reads without lexing.
@@ -1051,6 +1201,10 @@ const struct dj_tests_section d_tests_parse_c[] =
 #if (D_INTERNAL_PARSE_PROGRAM_TRANSPORT == 1)
     { "parse_c_program_measure",      d_internal_c_program_measure      },
 #endif  // D_INTERNAL_PARSE_PROGRAM_TRANSPORT
+#if ( (D_INTERNAL_PARSE_PROGRAM_TRANSPORT == 1)  &&                            \
+      (D_INTERNAL_PARSE_PROGRAM_HEAP == 1) )
+    { "parse_c_program_untrusted",    d_internal_c_program_untrusted    },
+#endif  // D_INTERNAL_PARSE_PROGRAM_TRANSPORT && D_INTERNAL_PARSE_PROGRAM_HEAP
     { "parse_c_program_identity",     d_internal_c_program_identity     },
     { "parse_c_program_reset",        d_internal_c_program_reset        },
     { "parse_c_source_lines",         d_internal_c_source_lines         },

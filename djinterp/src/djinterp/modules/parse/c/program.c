@@ -8,7 +8,7 @@
 * path:      /src/djinterp/modules/parse/c/program.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parse/c/program.h"  // corresponding header
 // std
@@ -454,8 +454,11 @@ d_internal_check_operand(
 
         case D_PARSE_OPERAND_NAME:
         case D_PARSE_OPERAND_BLOB:
-            if (d_parse_pool_length(&_program->pool,
-                                    (uint32_t)_value) == 0u)
+        {
+            const uint32_t length = d_parse_pool_length(&_program->pool,
+                                                        (uint32_t)_value);
+
+            if (length == 0u)
             {
                 (void)d_parse_diag_emit(_diag,
                                         (int)D_PARSE_SEVERITY_ERROR,
@@ -468,7 +471,25 @@ d_internal_check_operand(
                 return 0;
             }
 
+            // a name is read as a string, so its entry must end as one
+            if ( (_kind == D_PARSE_OPERAND_NAME) &&
+                 (d_parse_pool_string(&_program->pool,
+                                      (uint32_t)_value)[length - 1u] !=
+                  '\0') )
+            {
+                (void)d_parse_diag_emit(_diag,
+                                        (int)D_PARSE_SEVERITY_ERROR,
+                                        (uint16_t)D_PARSE_DIAG_DOMAIN_PROGRAM,
+                                        (uint16_t)D_PARSE_DIAG_BAD_OPERAND,
+                                        where,
+                                        "operand names an entry that is "
+                                        "not a string");
+
+                return 0;
+            }
+
             break;
+        }
 
         default:
             // NONE and IMM carry nothing this level can check
@@ -932,13 +953,14 @@ d_internal_read_header(
         _header->pool_count = d_load_le32(_in + 20u);
         _header->pool_used  = d_load_le32(_in + 24u);
 
-        const size_t needed = (size_t)D_INTERNAL_PROGRAM_HEADER +
-                              ((size_t)_header->count * 12u) +
-                              ((size_t)_header->pool_count * 8u) +
-                              (size_t)_header->pool_used;
+        // in 64 bits, where no counts a header can hold wrap the sum
+        const uint64_t needed = (uint64_t)D_INTERNAL_PROGRAM_HEADER +
+                                ((uint64_t)_header->count * 12u) +
+                                ((uint64_t)_header->pool_count * 8u) +
+                                (uint64_t)_header->pool_used;
 
         // the counts must describe the bytes actually present, or they lie
-        if (_size < needed)
+        if ((uint64_t)_size < needed)
         {
             problem = "program claims more content than the buffer holds";
         }
@@ -1012,8 +1034,10 @@ d_internal_read_body(
         const uint32_t offset   = d_load_le32(_in + entry_at);
         const uint32_t length   = d_load_le32(_in + entry_at + 4u);
 
-        // an entry must lie inside the blob it claims to index
-        if ( ((size_t)offset + (size_t)length) > (size_t)_header->pool_used )
+        // an entry must lie inside the blob it claims to index, its end
+        // reckoned in 64 bits, where it cannot wrap
+        if ( ((uint64_t)offset + (uint64_t)length) >
+             (uint64_t)_header->pool_used )
         {
             (void)d_parse_diag_emit(_diag,
                                     (int)D_PARSE_SEVERITY_ERROR,
