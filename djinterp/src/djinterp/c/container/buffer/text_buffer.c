@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/container/buffer/text_buffer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.11.13
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/buffer/text_buffer.h"  // corresponding header
 // djinterp
@@ -676,6 +676,12 @@ d_text_buffer_ensure_capacity(
     if (!new_data)
     {
         return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
+    }
+
+    // storage where there was none holds the empty text
+    if (!_buffer->data)
+    {
+        new_data[0] = '\0';
     }
 
     _buffer->data     = new_data;
@@ -2511,14 +2517,18 @@ d_text_buffer_find_string(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    if (!_buffer->data)
-    {
-        return d_container_status_of(D_CONTAINER_STATUS_NO);
-    }
-
     if (!_string)
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // an empty text may have no storage; the empty string is in it all the
+    // same, and nothing else
+    if (!_buffer->data)
+    {
+        return d_container_status_of((*_string == '\0')
+                                         ? D_CONTAINER_STATUS_OK
+                                         : D_CONTAINER_STATUS_NO);
     }
 
     const char* fp = d_internal_text_buffer_find(_buffer->data,
@@ -2662,14 +2672,18 @@ d_text_buffer_find_last_string(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    if (!_buffer->data)
-    {
-        return d_container_status_of(D_CONTAINER_STATUS_NO);
-    }
-
     if (!_string)
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
+    }
+
+    // an empty text may have no storage; the empty string is in it all the
+    // same, and nothing else
+    if (!_buffer->data)
+    {
+        return d_container_status_of((*_string == '\0')
+                                         ? D_CONTAINER_STATUS_OK
+                                         : D_CONTAINER_STATUS_NO);
     }
 
     size_t slen = strlen(_string);
@@ -3898,11 +3912,18 @@ d_text_buffer_copy_to_buffer_n(
 )
 {
 
-    if ( (!_source)        ||
-         (!_source->data)  ||
-         (!_destination)   ||
+    if ( (!_destination) ||
          (_destination_size == 0) )
     {
+        return 0;
+    }
+
+    // nothing to copy is a text all the same, which ends at once
+    if ( (!_source) ||
+         (!_source->data) )
+    {
+        _destination[0] = '\0';
+
         return 0;
     }
 
