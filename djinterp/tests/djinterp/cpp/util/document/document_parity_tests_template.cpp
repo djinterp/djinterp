@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/cpp/util/document/document_parity_tests_template.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #include "document_parity_tests.hpp"  // the suite's entry points, DTest's face
@@ -275,7 +275,7 @@ public:
     void vertical_space(double _amount,
                         const djinterp::DDocAttributes& _a) override
     {
-        char number[32];
+        char number[32];  // filled before it is read
 
         (void)std::snprintf(number, sizeof(number), "%g", _amount);
         log += "S" + std::string(number) + hints(_a) + "\n";
@@ -391,7 +391,7 @@ static int32_t d_tests_doc_x_c_rule(void* x,
 static int32_t d_tests_doc_x_c_space(void* x, double amount,
                                      const struct dj_doc_attributes* a)
 {
-    char number[32];
+    char number[32];  // filled before it is read
 
     (void)std::snprintf(number, sizeof(number), "%g", amount);
     D_TESTS_DOC_X_LOG(x) += "S" + std::string(number) +

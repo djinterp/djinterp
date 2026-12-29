@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/cpp/util/document/document_parity_tests_templates.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #include "document_parity_tests.hpp"  // the suite's entry points, DTest's face
@@ -472,10 +472,23 @@ d_tests_doc_t_formats(
         const std::string cpp = djinterp::render_to_string(
             static_cast<djinterp::DDocumentFormat>(f), _cpp, cpp_frame);
 
-        same = same &&
-               (d_doc_render_to_string(f, _render, _c, &c_frame, &text) != 0) &&
-               (std::string((text.text != NULL) ? text.text : "",
-                            text.size) == cpp);
+        // the C rendering is made and compared only while every format so
+        // far has matched
+        if (same)
+        {
+            same = (d_doc_render_to_string(f,
+                                           _render,
+                                           _c,
+                                           &c_frame,
+                                           &text) != 0);
+        }
+
+        if (same)
+        {
+            same = (std::string((text.text != NULL) ? text.text : "",
+                                text.size) == cpp);
+        }
+
         d_string_free_contents(&text);
     }
 

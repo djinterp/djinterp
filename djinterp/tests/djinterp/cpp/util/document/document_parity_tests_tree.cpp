@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/cpp/util/document/document_parity_tests_tree.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #include "document_parity_tests.hpp"  // the suite's entry points, DTest's face
@@ -310,7 +310,7 @@ d_tests_doc_w_read(
 {
     std::FILE*  file = d_file_open_stream(_path.c_str(), "rb");
     std::string bytes;
-    char        buffer[512];
+    char        buffer[512];  // filled before it is read
     std::size_t got = 0;
 
     if (file == NULL)
