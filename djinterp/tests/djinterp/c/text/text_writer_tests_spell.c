@@ -113,6 +113,9 @@ d_tests_text_writer_xml
   - the four characters that mean something there are named, wherever they are
   - what is not one of them is as it was, in UTF-8 as well
   - a text ends at its length, and not at its first zero byte
+  - what XML cannot hold is U+FFFD: a control character but for a tab and the
+    ends of a line, a byte that is no letter, the start of one cut off, and the
+    two last numbers of the first plane
 */
 bool
 d_tests_text_writer_xml(void)
@@ -138,6 +141,20 @@ d_tests_text_writer_xml(void)
                                                 "",
                                                 0u,
                                                 ""));
+    D_TEST_EXPECT(d_internal_text_writer_spells(&d_text_writer_put_xml,
+                                                "a\x01\tb\r\n\x1F",
+                                                7u,
+                                                "a\xEF\xBF\xBD\tb\r\n"
+                                                "\xEF\xBF\xBD"));
+    D_TEST_EXPECT(d_internal_text_writer_spells(&d_text_writer_put_xml,
+                                                "Caf\xE9 & \xE2\x82",
+                                                9u,
+                                                "Caf\xEF\xBF\xBD &amp; "
+                                                "\xEF\xBF\xBD"));
+    D_TEST_EXPECT(d_internal_text_writer_spells(&d_text_writer_put_xml,
+                                                "\xEF\xBF\xBE\xEF\xBF\xBF",
+                                                6u,
+                                                "\xEF\xBF\xBD\xEF\xBF\xBD"));
 
     return true;
 }

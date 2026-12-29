@@ -15,7 +15,8 @@
 // std
 #include <string.h>  // memcmp, memcpy, strlen
 // djinterp
-#include "../../../../inc/djinterp/c/text/float_text.h"  // its writers
+#include "../../../../inc/djinterp/c/text/float_text.h"   // its writers
+#include "../../../../inc/djinterp/c/text/unicode/utf.h"  // d_utf8_decode_ex
 
 
 //==============================================================================
@@ -250,12 +251,17 @@ d_text_writer_put_spelled(
 }
 
 /**
- * @brief How a byte is spelled in XML.
+ * @brief How a letter is spelled in XML.
  *
- * @param[in]  _at     the byte.
+ * @param[in]  _at     its first byte.
  * @param[in]  _left   how many there are.
- * @param[out] _taken  untouched: it is always one.
+ * @param[out] _taken  receives how many of them it is.
  * @return its spelling, or NULL where it is its own.
+ *
+ * XML has no letter for the control characters but a tab and the two that end a
+ * line, nor for U+FFFE and U+FFFF, and no way to write them by a number. One of
+ * them ends the reading of the whole document, as a byte that is not UTF-8
+ * does, so that U+FFFD stands for each.
  */
 static
 const char*
@@ -265,8 +271,23 @@ d_internal_text_writer_xml(
     size_t*     _taken
 )
 {
-    (void)_left;
-    (void)_taken;
+    uint32_t letter = 0u;
+
+    *_taken = d_utf8_decode_ex(_at,
+                               _left,
+                               D_UTF_REPLACE,
+                               &letter);
+
+    if ( ( (letter < 0x20u)   &&
+           (letter != 0x09u)  &&
+           (letter != 0x0Au)  &&
+           (letter != 0x0Du) )                    ||
+         (letter == D_UTF_REPLACEMENT_CHARACTER)  ||
+         (letter == 0xFFFEu)                      ||
+         (letter == 0xFFFFu) )
+    {
+        return "\xEF\xBF\xBD";
+    }
 
     switch (*_at)
     {
@@ -289,7 +310,7 @@ d_internal_text_writer_xml(
 
 /*
 d_text_writer_put_xml
-  Four characters by their names.
+  Four characters by their names, and U+FFFD for what XML cannot hold.
 */
 void
 d_text_writer_put_xml(
