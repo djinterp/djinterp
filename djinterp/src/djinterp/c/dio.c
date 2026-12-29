@@ -20,7 +20,7 @@
 * path:      /src/djinterp/c/dio.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.19
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../inc/djinterp/c/dio.h"  // corresponding header
 // std
@@ -973,6 +973,111 @@ d_dio_scan_too_small(
 }
 
 /**
+ * @brief Says whether the library counts a %lc's width in characters.
+ *
+ * @param[in] _field  a field that converts, in a string, with a character of
+ *                    more than one byte in it.
+ * @param[in] _bytes  the bytes it has.
+ * @return 1 where the width counts characters, as glibc's does; 0 where it
+ *         counts bytes, as musl's does.
+ *
+ * The library is asked with that very character: a %1lc takes the whole of it
+ * where the width counts characters, and cannot where it counts bytes.
+ */
+static
+int
+d_internal_dio_scan_width_is_chars(
+    const char* _field,
+    size_t      _bytes
+)
+{
+    struct dj_dio_scan_source source = { _field, 0, NULL, 0 };
+    mbstate_t                 state  = {0};
+    size_t                    step   = 1;
+
+    // on to the first character of more than one byte
+    while (source.pos < _bytes)
+    {
+        step = mbrtowc(NULL,
+                       _field + source.pos,
+                       _bytes - source.pos,
+                       &state);
+
+        // this is the one, or the field does not convert after all
+        if (step > 1)
+        {
+            break;
+        }
+
+        source.pos++;
+    }
+
+    int count = -1;
+
+    (void)d_dio_scan_call(&source,
+                          "%*1lc%n",
+                          &count);
+
+    return ( (count > 0) &&
+             ((size_t)count == step) );
+}
+
+/**
+ * @brief Says whether a %c or %lc that the library took met the end of input
+ *        before its width.
+ *
+ * @param[in] _src    the source; a stream has been read past the field.
+ * @param[in] _spec   the specification.
+ * @param[in] _field  the field's first byte in a string, or NULL for a stream.
+ * @param[in] _bytes  the bytes the field had.
+ * @return 1 when the field is short of its width, 0 when it has all of it.
+ *
+ * %c takes exactly its width (C11 7.21.6.2p12), but glibc's stops short at the
+ * end of input and reports success. A character has a byte at least, so fewer
+ * bytes than the width are too few whatever the width counts, and a narrow
+ * one's are its characters. A wide one with more can still be short of
+ * characters. On a stream the end-of-file indicator tells: only a field that
+ * lacks some reads on to the end. In a string the field has to end where the
+ * text does, and its characters are counted, unless the library counts the
+ * width in bytes, when the field has all of it.
+ */
+static
+int
+d_internal_dio_scan_is_short(
+    const struct dj_dio_scan_source* _src,
+    const struct dj_dio_scan_spec*   _spec,
+    const char*                      _field,
+    size_t                           _bytes
+)
+{
+    const size_t width = (_spec->width) ? _spec->width : 1;
+
+    // fewer bytes than characters asked for
+    if (_bytes < width)
+    {
+        return 1;
+    }
+
+    // a narrow field is all there
+    if (_spec->length != D_DIO_SCAN_LEN_L)
+    {
+        return 0;
+    }
+
+    // a wide one on a stream
+    if (!_field)
+    {
+        return (feof(_src->stream) != 0);
+    }
+
+    return ( (_field[_bytes] == '\0')                 &&
+             (d_dio_scan_wide_count(_field,
+                                    _bytes) < width)  &&
+             (d_internal_dio_scan_width_is_chars(_field,
+                                                 _bytes)) );
+}
+
+/**
  * @brief Runs a wide %lc, %ls or %l[ on a string, measuring the field before it
  *        is converted.
  *
@@ -1039,6 +1144,16 @@ d_dio_scan_text_measured(
                                     _size);
     }
 
+    // %lc that the text ended before its width: an input failure, as %c's is
+    if ( (_spec->conv == 'c') &&
+         (d_internal_dio_scan_is_short(_src,
+                                       _spec,
+                                       _src->text + _src->pos,
+                                       (size_t)count)) )
+    {
+        return D_DIO_SCAN_INPUT;
+    }
+
     return d_dio_scan_target_text(_src,
                                   _spec,
                                   _target,
@@ -1092,12 +1207,13 @@ d_dio_scan_char_bounded(
         return D_DIO_SCAN_INPUT;
     }
 
-    // %c takes exactly its width (p12), but glibc's stops short at the
-    // end of input and reports success; a narrow field's count is its
-    // length, so the short one is the input failure it is
-    return ( (step == D_DIO_SCAN_OK)              &&
-             (_spec->length != D_DIO_SCAN_LEN_L)  &&
-             (_src->consumed - before < width) )
+    // the library took fewer than the width and said nothing: the input
+    // failure it is. No wide one comes here from a string
+    return ( (step == D_DIO_SCAN_OK) &&
+             (d_internal_dio_scan_is_short(_src,
+                                           _spec,
+                                           NULL,
+                                           _src->consumed - before)) )
          ? D_DIO_SCAN_INPUT
          : step;
 }
@@ -1230,10 +1346,26 @@ d_dio_scan_text(
             return D_DIO_SCAN_VIOLATION;
         }
 
+        const char*  field  = (_src->stream) ? NULL
+                                             : _src->text + _src->pos;
+        const size_t before = _src->consumed;
         const enum dj_dio_scan_step step = d_dio_scan_run(_src,
                                                          format);
 
         d_dio_scan_fmt_free(&fmt);
+
+        // %c takes its whole width whether or not it is kept, and matches any
+        // character: refused or short, it met the end of input
+        if ( (_spec->conv == 'c') &&
+             ( (step == D_DIO_SCAN_MATCH)  ||
+               ( (step == D_DIO_SCAN_OK) &&
+                 (d_internal_dio_scan_is_short(_src,
+                                               _spec,
+                                               field,
+                                               _src->consumed - before)) ) ) )
+        {
+            return D_DIO_SCAN_INPUT;
+        }
 
         return step;
     }

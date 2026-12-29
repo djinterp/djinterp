@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/c/dio.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.19
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -138,12 +138,12 @@ d_sscanf(
  *       there; a call written for it passes a size_t here instead.
  * @note A field its buffer cannot hold, terminator included, is a matching
  *       failure, never a truncation, and a %s or %[ buffer of nonzero size is
- *       left holding the empty string. A %c that meets the end of input before
- *       its width is an input failure. A suppressed conversion counts as a
- *       conversion before an input failure, as the standard has it: "5"
- *       against "%*d%d" returns 0, where glibc's sscanf returns EOF. A wide
- *       conversion's width counts what the library counts: characters on
- *       glibc, bytes on musl.
+ *       left holding the empty string. A %c or %lc that meets the end of
+ *       input before its width is an input failure, suppressed or not. A
+ *       suppressed conversion counts as a conversion before an input failure,
+ *       as the standard has it: "5" against "%*d%d" returns 0, where glibc's
+ *       sscanf returns EOF. A wide conversion's width counts what the library
+ *       counts: characters on glibc, bytes on musl.
  * @warning A null _buffer, _format or target, and a conversion specification
  *          the standard leaves undefined, are runtime-constraint violations:
  *          the call returns EOF and reads no further. No constraint handler
