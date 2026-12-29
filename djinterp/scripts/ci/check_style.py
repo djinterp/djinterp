@@ -82,6 +82,18 @@
 #     L  a banner whose OPTIONS or CONFIGURATION names more than five knobs
 #        or options: past five, it names the family and where it lives under
 #        config/ (ruled 2026.12.20)
+#     I  an include's summary out of its group's one column, or, where that
+#        column would push it past 80, not two spaces after its own path;
+#        include_summaries.py --fix mends them. E's folders only
+#     D  an include's summary that goes on inside an item, not between two:
+#        include_summaries.py lists them, for a hand. E's folders only
+#     J  a condition that does not start in the column of its boolean
+#        group's first; bool_operators.py --conditions --fix mends them.
+#        E's folders only
+#     Z  the operator of a boolean group of one, not one space after its
+#        member (ruled 2026.12.15); mended with J. E's folders only
+#     I, D, J and Z are warnings until the tree holds none of them, and
+#     errors after: a letter then moves from WARNINGS to ERRORS
 #   Generated files (a banner or first lines that say so, Bison's "made by
 # GNU Bison" among them) are left out, as the guides exempt them.
 #   Most files met the rules when the guides were written, and some do not
@@ -135,13 +147,14 @@ import unicodedata
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import blank_lines
 import bool_operators
+import include_summaries
 import toc_symbols
 import tree_rules
 
 TREE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(
     __file__))))
 ERRORS = 'TSUXBGRVENOQY'
-WARNINGS = 'WCFMHKPL'
+WARNINGS = 'WCFMHKPLIDJZ'
 # warnings the punch list tracks: one above its line is shown, not failed
 TRACKED = 'H'
 SECTIONS = ('HOW TO USE', 'OPTIONS', 'CONFIGURATION')
@@ -733,6 +746,34 @@ def check_operators(path, lines, report):
            'allow' % changed)
 
 
+def check_conditions(path, lines, report):
+    """J: each condition that does not start in its group's column; Z: each
+    lone operator that does not follow its member after one space."""
+    if bool_operators.is_data(path) or not in_code(path):
+        return
+    text = '\n'.join(lines)
+    for number, column, want in bool_operators.starts(text):
+        report('J', number, 'a condition starts on character %d, its '
+               'group\'s first on %d' % (column, want))
+    for number in bool_operators.lone(text):
+        report('Z', number, 'a lone operator is not one space after its '
+               'member')
+
+
+def check_summaries(path, lines, report):
+    """I: each include's summary out of its group's column; D: each that
+    goes on inside an item."""
+    if blank_lines.is_data(path) or not in_code(path):
+        return
+    text = '\n'.join(lines)
+    for number in include_summaries.align(text)[1]:
+        report('I', number, 'an include\'s summary is out of its group\'s '
+               'column')
+    for number, summary in include_summaries.divided(text):
+        report('D', number, 'an include\'s summary is divided after "%s"' %
+               summary[-40:])
+
+
 def check_file(path):
     """Every check over one file: {code: [(line, message), ...]}."""
     found = collections.defaultdict(list)
@@ -778,6 +819,8 @@ def check_file(path):
     check_xmacros(lines, report)
     check_empty_lines(path, lines, report)
     check_operators(path, lines, report)
+    check_conditions(path, lines, report)
+    check_summaries(path, lines, report)
     if tree_rules.is_header(path):
         check_options_type(path, lines, report)
         check_guard(path, lines, report)

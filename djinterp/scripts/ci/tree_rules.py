@@ -7,13 +7,13 @@
 # gives its banner's tag and its include guard; for the ladder, its units and
 # their groups, the folders a compile looks in, and the knobs of its strict
 # rung; and what one program cannot hold beside the rest.
-#   check_style.py, blank_lines.py, bool_operators.py, toc_symbols.py,
-# ladder.py, check_one_program.py, check_hyphens.py, check_lane_names.py,
-# check_version.py and check_file_kinds.py load it from their own folder, and
-# know nothing of the tree themselves. re_std's repository, which was a part of
-# this one, holds the same files byte for byte, and a tree_rules.py of its own:
-# a rule of the guides is changed in one of the two and copied, and both stay
-# under one style.
+#   check_style.py, blank_lines.py, bool_operators.py, include_summaries.py,
+# toc_symbols.py, ladder.py, check_one_program.py, check_hyphens.py,
+# check_lane_names.py, check_version.py and check_file_kinds.py load it from
+# their own folder, and know nothing of the tree themselves. re_std's
+# repository, which was a part of this one, holds the same files byte for byte,
+# and a tree_rules.py of its own: a rule of the guides is changed in one of the
+# two and copied, and both stay under one style.
 #
 #
 # path:      /scripts/ci/tree_rules.py
