@@ -13,7 +13,7 @@
 * path:      /src/ui/vparse/view.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../inc/ui/vparse/view.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -759,7 +759,7 @@ void update(
     {
         std::size_t saved = 0;
 
-        for (const run_record& run : wb.runs)
+        for (const DRunRecord& run : wb.runs)
         {
             saved += save_one(wb, run) ? 1 : 0;
         }
@@ -807,7 +807,7 @@ const DRunRecord* find_run(
     int          _id
 )
 {
-    for (const run_record& run : _model.runs)
+    for (const DRunRecord& run : _model.runs)
     {
         if (run.m_id == _id)
         {

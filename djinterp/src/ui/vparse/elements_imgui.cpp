@@ -19,7 +19,7 @@
 * path:      /src/ui/vparse/elements_imgui.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.08
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../inc/ui/vparse/elements.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -427,7 +427,7 @@ imgui_blueprint keyed(
         [_attrs, _draw](imgui_frame& _frame)
         {
             const std::size_t               before = _frame.events.size();
-            const ::djinterp::option_value* target = _attrs.find("target");
+            const ::djinterp::DOptionValue* target = _attrs.find("target");
 
             _draw(_frame);
 
@@ -1177,7 +1177,7 @@ imgui_blueprint render_heat(
         {
             ImGui::PushStyleColor(ImGuiCol_Text, vec(PENCIL));
             ImGui::TextWrapped("%s",
-                               part_listing(*run, "heat").note.c_str());
+                               part_listing(*run, "heat").m_note.c_str());
             ImGui::PopStyleColor();
 
             return;
@@ -1191,8 +1191,8 @@ imgui_blueprint render_heat(
         const auto high = [arrivals](const DRunRecord& _r)
         {
             return !_r.m_heat ? 1.0
-                 : static_cast<double>(arrivals ? _r.m_heat->max_entries
-                                                : _r.m_heat->max_steps);
+                 : static_cast<double>(arrivals ? _r.m_heat->m_max_entries
+                                                : _r.m_heat->m_max_steps);
         };
 
         // a click on a cell that something reached moves the step there
