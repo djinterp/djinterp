@@ -117,6 +117,11 @@ d_tests_buffer_common_alloc(
 );
 
 bool
+d_tests_buffer_common_out_of_memory(
+    struct dj_test_suite* _suite
+);
+
+bool
 d_tests_buffer_common_calc_growth(
     struct dj_test_suite* _suite
 );
