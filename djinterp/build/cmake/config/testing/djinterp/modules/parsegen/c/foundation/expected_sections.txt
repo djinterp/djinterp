@@ -22,17 +22,17 @@
 #                                                            revised: 2026.12.28
 
 # the C++ suites: substrate, program, registry, grammar, analysis, and the
-# general products' 35, compiled as C++
-c++11 91
-c++14 91
-c++17 92
-c++20 93
-c++23 93
-c++26 93
+# general products' 36, compiled as C++
+c++11 92
+c++14 92
+c++17 93
+c++20 94
+c++23 94
+c++26 94
 
 # the C suites: the substrate and parsegen, called from C, and the general
 # products' 35
-c99 58
-c11 58
-c17 58
-c23 58
+c99 59
+c11 59
+c17 59
+c23 59

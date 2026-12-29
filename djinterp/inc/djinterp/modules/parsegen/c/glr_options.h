@@ -32,8 +32,10 @@
 * production whole, and any number between binarizes the productions that
 * long or longer. D_PARSEGEN_BINARIZE_AUTO is all where the tables have a
 * conflict and never where they have none. The setting changes the forest's
-* form and the parse's cost, never which derivations it holds. A hooked parse
-* keeps every production whole for now, and says so when its options asked.
+* form and the parse's cost, never the derivations under its top. A hooked
+* parse is binarized too: its intermediate nodes are keyed by the values of
+* the symbols they stand for, and its hook is offered each production's whole
+* run of values once at a position.
 *   Each cap takes 1 to 4,294,967,295. One set below a
 * D_PARSEGEN_PARSE_EXTREME_FACTOR-th of its stock value may stop ordinary
 * inputs, and one set above that many times it may exhaust memory before it

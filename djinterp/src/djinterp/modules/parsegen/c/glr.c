@@ -208,8 +208,11 @@ struct dj_parsegen_internal_glr_partial
 
 // dj_parsegen_internal_glr
 //   struct: one parse's working state. `from` is the binarize slider in force,
-// auto resolved; `tails` keeps each binarized production's empty tails, by
-// dot, once the empty derivations are `settled`.
+// auto resolved; `tails` keeps each binarized production's list of empty
+// tails, by dot, once the empty derivations are `settled`; `run` holds the
+// values an intermediate node is keyed by; `inters` counts the intermediate
+// nodes and their families made; `completed`, a hooked parse's completions at
+// the position, refused or not.
 struct dj_parsegen_internal_glr
 {
     const struct dj_parsegen_tables*      t;
@@ -261,9 +264,13 @@ struct dj_parsegen_internal_glr
     uint32_t                              max_partials;
     uint32_t*                             tails;
     int                                   settled;
+    unsigned char*                        run;
+    uint32_t                              inters;
     struct dj_parsegen_internal_glr_map   inter_map;
     struct dj_parsegen_internal_glr_table partial_map;
+    struct dj_parsegen_internal_glr_table completed;
     struct dj_parsegen_internal_glr_vec   partials;
+    struct dj_parsegen_internal_glr_vec   tail_items;
 };
 
 /**
@@ -2258,8 +2265,130 @@ d_internal_binarized(
 }
 
 /**
+ * @brief An entry of the parse's list of empty tails.
+ *
+ * @param[in] _glr    the parse.
+ * @param[in] _entry  the entry.
+ * @return The entry: its node, and the next entry of its list.
+ */
+static struct dj_parsegen_internal_glr_empty
+d_internal_tail_entry(
+    const struct dj_parsegen_internal_glr* _glr,
+    uint32_t                               _entry
+)
+{
+    return ((const struct dj_parsegen_internal_glr_empty*)
+            _glr->tail_items.data)[_entry];
+}
+
+/**
+ * @brief How many values a node carries: an intermediate node, one for each
+ *        symbol after its dot; any other node, its own.
+ *
+ * @param[in] _glr   the parse.
+ * @param[in] _node  the node.
+ * @return The count.
+ */
+static uint32_t
+d_internal_values_of(
+    const struct dj_parsegen_internal_glr* _glr,
+    uint32_t                               _node
+)
+{
+    const struct dj_parsegen_forest_node* const node =
+        &D_INTERNAL_GLR_FNODE(_glr, _node);
+
+    return ((node->flags & D_PARSEGEN_FOREST_INTERMEDIATE) != 0u)
+           ? d_parsegen_tables_rhs_length(_glr->t,
+                                          node->symbol) - node->edge
+           : 1u;
+}
+
+/**
+ * @brief Stores a run of values in the parse's values, one after another,
+ *        returning the first's offset; with no values, nothing is stored.
+ *
+ * @param[in,out] _glr    the parse.
+ * @param[in]     _run    the values' bytes; may be NULL with no values.
+ * @param[in]     _count  how many values.
+ * @return The offset, or D_INTERNAL_GLR_NONE when the arena refused.
+ */
+static uint32_t
+d_internal_store_run(
+    struct dj_parsegen_internal_glr* _glr,
+    const unsigned char*             _run,
+    uint32_t                         _count
+)
+{
+    uint32_t first = 0u;
+
+    // a parse without values stores none
+    if (_glr->value_size == 0u)
+    {
+        return 0u;
+    }
+
+    // each value at the next offset, the first's kept
+    for (uint32_t at = 0u; at < _count; at++)
+    {
+        const uint32_t offset = d_internal_store(_glr,
+                                                 _run +
+                                                 ((size_t)at *
+                                                  _glr->value_size));
+
+        // a value the arena refused limits the parse
+        if (offset == D_INTERNAL_GLR_NONE)
+        {
+            return D_INTERNAL_GLR_NONE;
+        }
+
+        first = (at == 0u) ? offset : first;
+    }
+
+    return first;
+}
+
+/**
+ * @brief The values of a node, then of the node after it, side by side in
+ *        the parse's run buffer: the values an intermediate node for the two
+ *        is keyed by.
+ *
+ * @param[in,out] _glr    the parse.
+ * @param[in]     _left   the first node.
+ * @param[in]     _right  the node after it, intermediate or not.
+ * @return The buffer, or NULL with no values.
+ */
+static const unsigned char*
+d_internal_join(
+    struct dj_parsegen_internal_glr* _glr,
+    uint32_t                         _left,
+    uint32_t                         _right
+)
+{
+    const size_t size = _glr->value_size;
+
+    // a parse without values keys by none
+    if (size == 0u)
+    {
+        return NULL;
+    }
+
+    memcpy(_glr->run,
+           d_internal_value(_glr,
+                            D_INTERNAL_GLR_FNODE(_glr, _left).value),
+           size);
+    memcpy(_glr->run + size,
+           d_internal_value(_glr,
+                            D_INTERNAL_GLR_FNODE(_glr, _right).value),
+           (size_t)d_internal_values_of(_glr,
+                                        _right) * size);
+
+    return _glr->run;
+}
+
+/**
  * @brief The intermediate node for a production's symbols after a dot, over a
- *        span, made if there is none.
+ *        span, with their values, made if there is none.
  *
  * @param[in,out] _glr         the parse.
  * @param[in]     _production  the production.
@@ -2267,6 +2396,8 @@ d_internal_binarized(
  * @param[in]     _start       the span's start, or D_PARSEGEN_NO_POSITION
  *                             for an empty tail.
  * @param[in]     _end         its end, or D_PARSEGEN_NO_POSITION.
+ * @param[in]     _run         the values of the symbols after the dot, in
+ *                             order; NULL with no values.
  * @return The node, or D_INTERNAL_GLR_NONE when the parse is limited.
  */
 static uint32_t
@@ -2275,22 +2406,31 @@ d_internal_inter(
     uint32_t                         _production,
     uint32_t                         _dot,
     uint32_t                         _start,
-    uint32_t                         _end
+    uint32_t                         _end,
+    const unsigned char*             _run
 )
 {
-    const uint64_t key    = d_hash_combine64(
-                                d_hash_combine64(
-                                    d_hash_combine64(
-                                        d_hash_combine64(19u,
-                                                         _production),
-                                        _dot),
-                                    _start),
-                                _end);
+    const uint32_t count  = d_parsegen_tables_rhs_length(_glr->t,
+                                                         _production) - _dot;
+    const size_t   bytes  = (_run != NULL)
+                            ? (size_t)count * _glr->value_size : 0u;
+    const uint64_t key    =
+        d_hash_combine64(
+            d_hash_combine64(
+                d_hash_combine64(
+                    d_hash_combine64(
+                        d_hash_fnv1a64_bytes(D_HASH_FNV1A64_BASIS,
+                                             _run,
+                                             bytes),
+                        _production),
+                    _dot),
+                _start),
+            _end);
     uint32_t       cursor = 0u;
     uint32_t       found  = 0u;
 
-    // the intermediate node for the production and dot over the span, if
-    // there is one
+    // the intermediate node for the production and dot over the span with the
+    // values, if there is one
     while ((found = d_internal_map_next(&_glr->inter_map,
                                         key,
                                         &cursor)) !=
@@ -2299,11 +2439,16 @@ d_internal_inter(
         const struct dj_parsegen_forest_node* const node =
             &D_INTERNAL_GLR_FNODE(_glr, found);
 
-        // the same production, dot and span is the same node
+        // the same production, dot, span and values is the same node
         if ( (node->symbol == _production)  &&
              (node->edge == _dot)           &&
              (node->start == _start)        &&
-             (node->end == _end)            )
+             (node->end == _end)            &&
+             ( (bytes == 0u) ||
+               (memcmp(d_internal_value(_glr,
+                                        node->value),
+                       _run,
+                       bytes) == 0) )       )
         {
             return found;
         }
@@ -2315,8 +2460,9 @@ d_internal_inter(
         return D_INTERNAL_GLR_NONE;
     }
 
-    const uint32_t value = d_internal_store(_glr,
-                                            NULL);
+    const uint32_t value = d_internal_store_run(_glr,
+                                                _run,
+                                                count);
     const uint32_t made  = (value != D_INTERNAL_GLR_NONE)
                            ? d_internal_push(_glr,
                                              &_glr->fnodes)
@@ -2345,19 +2491,22 @@ d_internal_inter(
     node->value        = value;
     node->edge         = _dot;
     node->first_family = D_INTERNAL_GLR_NONE;
+    _glr->inters++;
 
     return made;
 }
 
 /**
- * @brief Gives a node a family of two children, unless it has it; it costs
- *        nothing, as a parse that binarizes has no hook.
+ * @brief Gives a node a family of two children, unless it has it; an
+ *        intermediate node's families cost nothing, and are counted with
+ *        the intermediate nodes.
  *
  * @param[in,out] _glr         the parse.
  * @param[in]     _owner       the node.
  * @param[in]     _production  the production.
  * @param[in]     _left        the first child.
  * @param[in]     _right       the second.
+ * @param[in]     _cost        what the family costs.
  * @return 0 on success; -1 when the parse is limited.
  */
 static int
@@ -2366,194 +2515,523 @@ d_internal_pair(
     uint32_t                         _owner,
     uint32_t                         _production,
     uint32_t                         _left,
-    uint32_t                         _right
+    uint32_t                         _right,
+    uint64_t                         _cost
 )
 {
-    uint32_t children[2];
+    const uint32_t before = _glr->families.count;
+    uint32_t       children[2];
 
     children[0] = _left;
     children[1] = _right;
 
-    return d_internal_family(_glr,
-                             _owner,
-                             _production,
-                             children,
-                             2u,
-                             0u);
-}
-
-/**
- * @brief Gives an empty tail its families: each of its first symbol's empty
- *        values, before each of the last symbol's where two symbols are left,
- *        or before the tail after it.
- *
- * @param[in,out] _glr         the parse.
- * @param[in]     _production  the production.
- * @param[in]     _tail        the tail's node.
- * @param[in]     _first       the first symbol's first empty value.
- * @param[in]     _last        the last symbol's first empty value, where two
- *                             symbols are left; D_INTERNAL_GLR_NONE otherwise.
- * @param[in]     _next        the tail after it, where more are left.
- * @return 0 on success; -1 when the parse is limited.
- */
-static int
-d_internal_tail_families(
-    struct dj_parsegen_internal_glr* _glr,
-    uint32_t                         _production,
-    uint32_t                         _tail,
-    uint32_t                         _first,
-    uint32_t                         _last,
-    uint32_t                         _next
-)
-{
-    // each empty value of the first symbol
-    for (uint32_t e = _first;
-         e != D_INTERNAL_GLR_NONE;
-         e = d_internal_empty_entry(_glr,
-                                    e).next)
+    // the family, unless the node has it
+    if (d_internal_family(_glr,
+                          _owner,
+                          _production,
+                          children,
+                          2u,
+                          _cost) != 0)
     {
-        const uint32_t left = d_internal_empty_entry(_glr,
-                                                     e).node;
+        return -1;
+    }
 
-        // more than two symbols left: the tail after this one
-        if (_last == D_INTERNAL_GLR_NONE)
-        {
-            if (d_internal_pair(_glr,
-                                _tail,
-                                _production,
-                                left,
-                                _next) != 0)
-            {
-                return -1;
-            }
-
-            continue;
-        }
-
-        // two left: each empty value of the last
-        for (uint32_t f = _last;
-             f != D_INTERNAL_GLR_NONE;
-             f = d_internal_empty_entry(_glr,
-                                        f).next)
-        {
-            if (d_internal_pair(_glr,
-                                _tail,
-                                _production,
-                                left,
-                                d_internal_empty_entry(_glr,
-                                                       f).node) != 0)
-            {
-                return -1;
-            }
-        }
+    // one new on an intermediate node is counted with them
+    if ( (_glr->families.count != before)                        &&
+         ((D_INTERNAL_GLR_FNODE(_glr, _owner).flags &
+           D_PARSEGEN_FOREST_INTERMEDIATE) != 0u)                )
+    {
+        _glr->inters++;
     }
 
     return 0;
 }
 
 /**
- * @brief The empty tail of a binarized production after a dot: the shared
- *        intermediate node for its symbols after it, every one empty, with
- *        every combination of their empty values.
+ * @brief The intermediate node for a node and the node after it, keyed by
+ *        their values, with the family of the two.
+ *
+ * @param[in,out] _glr         the parse.
+ * @param[in]     _production  the production.
+ * @param[in]     _dot         the dot before `_left`'s symbol.
+ * @param[in]     _start       the span's start, or D_PARSEGEN_NO_POSITION.
+ * @param[in]     _end         its end, or D_PARSEGEN_NO_POSITION.
+ * @param[in]     _left        the node of the symbol after the dot.
+ * @param[in]     _right       the node for the symbols after that one.
+ * @return The node, or D_INTERNAL_GLR_NONE when the parse is limited.
+ */
+static uint32_t
+d_internal_suffix(
+    struct dj_parsegen_internal_glr* _glr,
+    uint32_t                         _production,
+    uint32_t                         _dot,
+    uint32_t                         _start,
+    uint32_t                         _end,
+    uint32_t                         _left,
+    uint32_t                         _right
+)
+{
+    const uint32_t inter = d_internal_inter(_glr,
+                                            _production,
+                                            _dot,
+                                            _start,
+                                            _end,
+                                            d_internal_join(_glr,
+                                                            _left,
+                                                            _right));
+
+    // the node, and its family of the two
+    if ( (inter == D_INTERNAL_GLR_NONE)                       ||
+         (d_internal_pair(_glr,
+                          inter,
+                          _production,
+                          _left,
+                          _right,
+                          0u) != 0)                           )
+    {
+        return D_INTERNAL_GLR_NONE;
+    }
+
+    return inter;
+}
+
+/**
+ * @brief Notes a node in a list of tails, unless it is there.
+ *
+ * @param[in,out] _glr   the parse.
+ * @param[in,out] _head  the list's first entry.
+ * @param[in]     _node  the node.
+ * @return 0 on success; -1 when the arena refused.
+ */
+static int
+d_internal_tail_note(
+    struct dj_parsegen_internal_glr* _glr,
+    uint32_t*                        _head,
+    uint32_t                         _node
+)
+{
+    // the list, for the node
+    for (uint32_t at = *_head;
+         at != D_INTERNAL_GLR_NONE;
+         at = d_internal_tail_entry(_glr,
+                                    at).next)
+    {
+        // a tail noted once is noted once
+        if (d_internal_tail_entry(_glr,
+                                  at).node == _node)
+        {
+            return 0;
+        }
+    }
+
+    const uint32_t made = d_internal_push(_glr,
+                                          &_glr->tail_items);
+
+    // a push the arena refused limits the parse
+    if (made == D_INTERNAL_GLR_NONE)
+    {
+        return -1;
+    }
+
+    struct dj_parsegen_internal_glr_empty* const entry =
+        (struct dj_parsegen_internal_glr_empty*)_glr->tail_items.data + made;
+
+    entry->node = _node;
+    entry->next = *_head;
+    *_head      = made;
+
+    return 0;
+}
+
+/**
+ * @brief One combination's empty tail: from the last two symbols back to the
+ *        dot, each intermediate node its first symbol's empty value before
+ *        the tail after it.
+ *
+ * @param[in,out] _glr         the parse.
+ * @param[in]     _production  the production.
+ * @param[in]     _dot         the dot.
+ * @param[in]     _cursors     each symbol's empty value in the combination, by
+ *                             its place in the production.
+ * @return The tail's node, or D_INTERNAL_GLR_NONE when the parse is limited.
+ */
+static uint32_t
+d_internal_tail_chain(
+    struct dj_parsegen_internal_glr* _glr,
+    uint32_t                         _production,
+    uint32_t                         _dot,
+    const uint32_t*                  _cursors
+)
+{
+    const uint32_t count = d_parsegen_tables_rhs_length(_glr->t,
+                                                        _production);
+    uint32_t       right = d_internal_empty_entry(_glr,
+                                                  _cursors[count - 1u]).node;
+
+    // from the symbol before the last back to the dot
+    for (uint32_t at = count - 1u; at > _dot; at--)
+    {
+        right = d_internal_suffix(
+                    _glr,
+                    _production,
+                    at - 1u,
+                    D_PARSEGEN_NO_POSITION,
+                    D_PARSEGEN_NO_POSITION,
+                    d_internal_empty_entry(_glr,
+                                           _cursors[at - 1u]).node,
+                    right);
+
+        // a node the parse could not take ends the chain
+        if (right == D_INTERNAL_GLR_NONE)
+        {
+            return D_INTERNAL_GLR_NONE;
+        }
+    }
+
+    return right;
+}
+
+/**
+ * @brief The empty tails of a binarized production after a dot: the shared
+ *        intermediate nodes for its symbols after it, every one empty, one
+ *        for each combination of their empty values that differs in value.
  *
  * @param[in,out] _glr         the parse.
  * @param[in]     _production  the production.
  * @param[in]     _dot         the dot; at most its length less two.
- * @param[out]    _tail        receives the node, or D_INTERNAL_GLR_NONE where a
- *                             symbol after the dot has no empty value.
+ * @param[out]    _head        receives the first of the tails' list, or
+ *                             D_INTERNAL_GLR_NONE where a symbol after the dot
+ *                             has no empty value.
  * @return 0 on success; -1 when the parse is limited.
  *
- * Tails are made from the last two symbols back to the dot, each the one
- * before it with its first symbol's values, so no walk recurses. While the
- * empty derivations are being found, each call gives the tails the values
- * found so far; once they are settled, each tail is kept.
+ * Without values every combination is the one node. While the empty
+ * derivations are being found, each call makes the tails of the values
+ * found so far; once they are settled, each list is kept.
  */
 static int
 d_internal_tail(
     struct dj_parsegen_internal_glr* _glr,
     uint32_t                         _production,
     uint32_t                         _dot,
-    uint32_t*                        _tail
+    uint32_t*                        _head
 )
 {
-    const struct dj_parsegen_tables* const t     = _glr->t;
-    const uint32_t                         base  =
+    const struct dj_parsegen_tables* const t       = _glr->t;
+    const uint32_t                         base    =
         t->production_rhs[_production];
-    const uint32_t                         count =
+    const uint32_t                         count   =
         d_parsegen_tables_rhs_length(t,
                                      _production);
-    uint32_t                               next  = D_INTERNAL_GLR_NONE;
+    uint32_t* const                        cursors =
+        (uint32_t*)_glr->scratch.data + _glr->scratch.reserved;
 
-    *_tail = D_INTERNAL_GLR_NONE;
+    *_head = D_INTERNAL_GLR_NONE;
 
-    // a tail made since the empty derivations settled is kept
+    // a list made since the empty derivations settled is kept
     if ( (_glr->settled)                                     &&
          (_glr->tails[base + _dot] != D_INTERNAL_GLR_NONE) )
     {
-        *_tail = _glr->tails[base + _dot];
+        *_head = _glr->tails[base + _dot];
 
         return 0;
     }
 
-    // from the last two symbols back to the dot
-    for (uint32_t dot = count - 2u; dot + 1u > _dot; dot--)
+    // each symbol from the dot on starts at its first empty value
+    for (uint32_t at = _dot; at < count; at++)
     {
-        const uint32_t first =
-            d_internal_empty_head(_glr,
-                                  t->rhs[base + dot]);
-        const uint32_t last  = (dot + 2u == count)
-                               ? d_internal_empty_head(
-                                     _glr,
-                                     t->rhs[base + count - 1u])
-                               : D_INTERNAL_GLR_NONE;
+        cursors[at] = d_internal_empty_head(_glr,
+                                            t->rhs[base + at]);
 
-        // a symbol with no empty value: no tail from here back
-        if ( (first == D_INTERNAL_GLR_NONE)     ||
-             ( (dot + 2u == count) &&
-               (last == D_INTERNAL_GLR_NONE) )  ||
-             ( (dot + 2u < count) &&
-               (next == D_INTERNAL_GLR_NONE) )  )
+        // a symbol with no empty value: no tail
+        if (cursors[at] == D_INTERNAL_GLR_NONE)
         {
             return 0;
         }
+    }
 
-        const uint32_t made = d_internal_inter(_glr,
-                                               _production,
-                                               dot,
-                                               D_PARSEGEN_NO_POSITION,
-                                               D_PARSEGEN_NO_POSITION);
+    // every combination, the last symbol turning fastest
+    for (uint32_t at = count; at > _dot; )
+    {
+        const uint32_t tail = d_internal_tail_chain(_glr,
+                                                    _production,
+                                                    _dot,
+                                                    cursors);
 
-        // the tail and its families
-        if ( (made == D_INTERNAL_GLR_NONE)                       ||
-             (d_internal_tail_families(_glr,
-                                       _production,
-                                       made,
-                                       first,
-                                       last,
-                                       next) != 0)               )
+        // the combination's tail, noted once
+        if ( (tail == D_INTERNAL_GLR_NONE)                  ||
+             (d_internal_tail_note(_glr,
+                                   _head,
+                                   tail) != 0)              )
         {
             return -1;
         }
 
-        // settled, it is kept
-        if (_glr->settled)
+        // the next combination: a cursor that wraps turns the one before it
+        for (at = count; at > _dot; at--)
         {
-            _glr->tails[base + dot] = made;
-        }
+            cursors[at - 1u] = d_internal_empty_entry(_glr,
+                                                      cursors[at - 1u]).next;
 
-        next = made;
+            // the cursor turned has another value
+            if (cursors[at - 1u] != D_INTERNAL_GLR_NONE)
+            {
+                break;
+            }
+
+            cursors[at - 1u] = d_internal_empty_head(_glr,
+                                                     t->rhs[base + at - 1u]);
+        }
     }
 
-    *_tail = next;
+    // settled, the list is kept
+    if (_glr->settled)
+    {
+        _glr->tails[base + _dot] = *_head;
+    }
 
     return 0;
 }
 
 /**
- * @brief Completes a binarized production: the node a reduction makes, with a
- *        family of its first symbol's node and the intermediate node for the
- *        rest, linked to the stack node it reduces to - or, for an empty
- *        derivation, noted for its symbol.
+ * @brief Offers the hook a binarized production's whole run: the first
+ *        symbol's value, then the values of the intermediate node for the
+ *        rest.
+ *
+ * @param[in,out] _glr         the parse, with a hook.
+ * @param[in]     _production  the production.
+ * @param[in]     _left        the first symbol's node.
+ * @param[in]     _right       the intermediate node for the rest.
+ * @param[in]     _start       the span's start.
+ * @param[in]     _end         its end.
+ * @param[out]    _cost        receives the reduction's cost.
+ * @return 1 if the reduction stands, its value in the parse's value buffer; 0
+ *         if the hook rejected it.
+ */
+static int
+d_internal_offer(
+    struct dj_parsegen_internal_glr* _glr,
+    uint32_t                         _production,
+    uint32_t                         _left,
+    uint32_t                         _right,
+    uint32_t                         _start,
+    uint32_t                         _end,
+    uint64_t*                        _cost
+)
+{
+    const void** const   pointers = (const void**)_glr->pointers.data;
+    const uint32_t       count    = d_internal_values_of(_glr,
+                                                         _right);
+    const unsigned char* run      =
+        d_internal_value(_glr,
+                         D_INTERNAL_GLR_FNODE(_glr, _right).value);
+
+    *_cost      = 0u;
+    pointers[0] = d_internal_value(_glr,
+                                   D_INTERNAL_GLR_FNODE(_glr, _left).value);
+
+    // the rest's values, one after another from the intermediate node's
+    for (uint32_t at = 0u; at < count; at++)
+    {
+        pointers[at + 1u] = run + ((size_t)at * _glr->value_size);
+    }
+
+    memset(_glr->value,
+           0,
+           _glr->value_size);
+    _glr->steps++;
+
+    return (_glr->reduce(_glr->reduce_ctx,
+                         _production,
+                         _glr->t->production_handle[_production],
+                         pointers,
+                         count + 1u,
+                         _start,
+                         _end,
+                         _glr->value,
+                         _cost) != 0) ? 1 : 0;
+}
+
+/**
+ * @brief The slot of a stamped table for a pair, the table grown first: 1 if
+ *        the pair is there, 0 if the slot is free for it.
+ *
+ * @param[in,out] _glr     the parse.
+ * @param[in,out] _map     the table.
+ * @param[in]     _parent  the pair's first.
+ * @param[in]     _label   its second.
+ * @param[out]    _slot    receives the slot.
+ * @return 1 found; 0 not; -1 when the arena refused.
+ */
+static int
+d_internal_table_find(
+    struct dj_parsegen_internal_glr*       _glr,
+    struct dj_parsegen_internal_glr_table* _map,
+    uint32_t                               _parent,
+    uint32_t                               _label,
+    uint32_t*                              _slot
+)
+{
+    // the table is kept at most half full
+    if ( ((_map->count + 1u) * 2u > _map->capacity)  &&
+         (d_internal_table_grow(_glr,
+                                _map) != 0) )
+    {
+        return -1;
+    }
+
+    uint32_t slot = (uint32_t)(d_hash_combine64(_parent,
+                                                _label) >> 32) &
+                    (_map->capacity - 1u);
+
+    // linear probing through the slots this stamp filled
+    while (_map->slots[slot].stamp == _map->stamp)
+    {
+        // the same pair
+        if ( (_map->slots[slot].parent == _parent)  &&
+             (_map->slots[slot].label == _label)    )
+        {
+            *_slot = slot;
+
+            return 1;
+        }
+
+        slot = (slot + 1u) & (_map->capacity - 1u);
+    }
+
+    *_slot = slot;
+
+    return 0;
+}
+
+/**
+ * @brief Fills a stamped table's free slot with a pair and an id.
+ *
+ * @param[in,out] _map     the table.
+ * @param[in]     _slot    the slot, as d_internal_table_find gave it.
+ * @param[in]     _parent  the pair's first.
+ * @param[in]     _label   its second.
+ * @param[in]     _id      the id.
+ */
+static void
+d_internal_table_fill(
+    struct dj_parsegen_internal_glr_table* _map,
+    uint32_t                               _slot,
+    uint32_t                               _parent,
+    uint32_t                               _label,
+    uint32_t                               _id
+)
+{
+    _map->slots[_slot].parent = _parent;
+    _map->slots[_slot].label  = _label;
+    _map->slots[_slot].id     = _id;
+    _map->slots[_slot].stamp  = _map->stamp;
+    _map->count++;
+
+    return;
+}
+
+/**
+ * @brief The node a binarized production's completion makes: its first
+ *        symbol's node and the intermediate node for the rest, offered to the
+ *        hook where there is one; a hooked completion met already at the
+ *        position, or among the empty derivations, gives the node it made, or
+ *        its refusal, unasked.
+ *
+ * @param[in,out] _glr         the parse.
+ * @param[in]     _production  the production.
+ * @param[in]     _start       the span's start, or D_PARSEGEN_NO_POSITION.
+ * @param[in]     _end         its end, or D_PARSEGEN_NO_POSITION.
+ * @param[in]     _left        the first symbol's node.
+ * @param[in]     _right       the intermediate node for the rest.
+ * @param[out]    _node        receives the node, or D_INTERNAL_GLR_NONE where
+ *                             the hook refused.
+ * @return 0 on success; -1 when the parse is limited.
+ */
+static int
+d_internal_completed(
+    struct dj_parsegen_internal_glr* _glr,
+    uint32_t                         _production,
+    uint32_t                         _start,
+    uint32_t                         _end,
+    uint32_t                         _left,
+    uint32_t                         _right,
+    uint32_t*                        _node
+)
+{
+    const int cached = (_glr->reduce != NULL);
+    uint32_t  slot   = 0u;
+    uint64_t  cost   = 0u;
+
+    *_node = D_INTERNAL_GLR_NONE;
+
+    // a hooked completion met already at this position is not offered again
+    if (cached)
+    {
+        const int found = d_internal_table_find(_glr,
+                                                &_glr->completed,
+                                                _left,
+                                                _right,
+                                                &slot);
+
+        // met already: its node, or its refusal; or the arena refused
+        if (found != 0)
+        {
+            *_node = (found > 0) ? _glr->completed.slots[slot].id
+                                 : D_INTERNAL_GLR_NONE;
+
+            return (found > 0) ? 0 : -1;
+        }
+    }
+
+    // the hook, where there is one, may refuse the reduction
+    if ( (!_glr->reduce)                         ||
+         (d_internal_offer(_glr,
+                           _production,
+                           _left,
+                           _right,
+                           _start,
+                           _end,
+                           &cost))               )
+    {
+        *_node = d_internal_fnode(_glr,
+                                  _glr->t->production_lhs[_production],
+                                  _start,
+                                  _end,
+                                  _glr->value,
+                                  (_start == D_PARSEGEN_NO_POSITION)
+                                  ? D_PARSEGEN_FOREST_EMPTY
+                                  : 0u);
+
+        // the node and its family, which carries the reduction's cost
+        if ( (*_node == D_INTERNAL_GLR_NONE)                ||
+             (d_internal_pair(_glr,
+                              *_node,
+                              _production,
+                              _left,
+                              _right,
+                              cost) != 0)                   )
+        {
+            return -1;
+        }
+    }
+
+    // a hooked completion is kept for the position, refused or not
+    if (cached)
+    {
+        d_internal_table_fill(&_glr->completed,
+                              slot,
+                              _left,
+                              _right,
+                              *_node);
+    }
+
+    return 0;
+}
+
+/**
+ * @brief Completes a binarized production, linking the node it makes to the
+ *        stack node it reduces to - or, for an empty derivation, noting it for
+ *        its symbol.
  *
  * @param[in,out] _glr         the parse.
  * @param[in]     _production  the production.
@@ -2574,31 +3052,28 @@ d_internal_complete(
     uint32_t                         _right
 )
 {
-    const uint32_t lhs   = _glr->t->production_lhs[_production];
-    const uint32_t start = (_to != D_INTERNAL_GLR_NONE)
-                           ? D_INTERNAL_GLR_GNODE(_glr, _to).position
-                           : D_PARSEGEN_NO_POSITION;
-    const uint32_t end   = (_to != D_INTERNAL_GLR_NONE)
-                           ? _position : D_PARSEGEN_NO_POSITION;
-    const uint32_t node  =
-        d_internal_fnode(_glr,
-                         lhs,
-                         start,
-                         end,
-                         _glr->value,
-                         (_to == D_INTERNAL_GLR_NONE)
-                         ? D_PARSEGEN_FOREST_EMPTY
-                         : 0u);
+    const uint32_t lhs  = _glr->t->production_lhs[_production];
+    uint32_t       node = D_INTERNAL_GLR_NONE;
 
-    // the node and its family, made
-    if ( (node == D_INTERNAL_GLR_NONE)                     ||
-         (d_internal_pair(_glr,
-                          node,
-                          _production,
-                          _left,
-                          _right) != 0)                    )
+    // the node, unless the hook refused it
+    if (d_internal_completed(_glr,
+                             _production,
+                             (_to != D_INTERNAL_GLR_NONE)
+                             ? D_INTERNAL_GLR_GNODE(_glr, _to).position
+                             : D_PARSEGEN_NO_POSITION,
+                             (_to != D_INTERNAL_GLR_NONE)
+                             ? _position : D_PARSEGEN_NO_POSITION,
+                             _left,
+                             _right,
+                             &node) != 0)
     {
         return -1;
+    }
+
+    // a refused reduction leaves nothing to link
+    if (node == D_INTERNAL_GLR_NONE)
+    {
+        return 0;
     }
 
     // an empty derivation is noted for its symbol, not linked
@@ -2634,35 +3109,21 @@ d_internal_partial(
     uint32_t                         _inter
 )
 {
-    struct dj_parsegen_internal_glr_table* const map = &_glr->partial_map;
+    uint32_t  slot  = 0u;
+    const int found = d_internal_table_find(_glr,
+                                            &_glr->partial_map,
+                                            _node,
+                                            _inter,
+                                            &slot);
 
-    // the table is kept at most half full
-    if ( ((map->count + 1u) * 2u > map->capacity)  &&
-         (d_internal_table_grow(_glr,
-                                map) != 0) )
+    // reached already: walked on, or to be
+    if (found != 0)
     {
-        return -1;
-    }
-
-    uint32_t slot = (uint32_t)(d_hash_combine64(_node,
-                                                _inter) >> 32) &
-                    (map->capacity - 1u);
-
-    // linear probing through the slots this position filled
-    while (map->slots[slot].stamp == map->stamp)
-    {
-        // reached already: walked on, or to be
-        if ( (map->slots[slot].parent == _node)  &&
-             (map->slots[slot].label == _inter)  )
-        {
-            return 0;
-        }
-
-        slot = (slot + 1u) & (map->capacity - 1u);
+        return (found > 0) ? 0 : -1;
     }
 
     // a position past its cap of partial reductions limits the parse
-    if (map->count >= _glr->max_partials)
+    if (_glr->partial_map.count >= _glr->max_partials)
     {
         _glr->limited = 1;
 
@@ -2680,11 +3141,11 @@ d_internal_partial(
 
     D_INTERNAL_GLR_PARTIAL(_glr, made).node  = _node;
     D_INTERNAL_GLR_PARTIAL(_glr, made).inter = _inter;
-    map->slots[slot].parent                  = _node;
-    map->slots[slot].label                   = _inter;
-    map->slots[slot].id                      = made;
-    map->slots[slot].stamp                   = map->stamp;
-    map->count++;
+    d_internal_table_fill(&_glr->partial_map,
+                          slot,
+                          _node,
+                          _inter,
+                          made);
     _glr->steps++;
 
     return 0;
@@ -2739,23 +3200,19 @@ d_internal_cross(
         }
 
         const uint32_t inter =
-            d_internal_inter(_glr,
-                             _production,
-                             _left - 1u,
-                             D_INTERNAL_GLR_GNODE(_glr, target).position,
-                             _position);
-
-        // the symbols crossed, a family of their node, and the walk on from
-        // the node below
-        if ( (inter == D_INTERNAL_GLR_NONE)    ||
-             (d_internal_pair(_glr,
-                              inter,
+            d_internal_suffix(_glr,
                               _production,
+                              _left - 1u,
+                              D_INTERNAL_GLR_GNODE(_glr, target).position,
+                              _position,
                               label,
-                              _suffix) != 0)   ||
+                              _suffix);
+
+        // the symbols crossed, and the walk on from the node below
+        if ( (inter == D_INTERNAL_GLR_NONE)                  ||
              (d_internal_partial(_glr,
                                  target,
-                                 inter) != 0)  )
+                                 inter) != 0)                )
         {
             return -1;
         }
@@ -2808,37 +3265,32 @@ d_internal_walk_on(
 }
 
 /**
- * @brief Gives a right-nulled reduction's first symbols the empty tail it
- *        leaves out: the node for the symbols from the stack's last on, or the
- *        completed production where the stack gave one symbol.
+ * @brief Gives a right-nulled reduction's last symbol from the stack each
+ *        empty tail it leaves out: the node for the symbols from it on, and
+ *        a partial reduction there, or the completed production where the
+ *        stack gave one symbol.
  *
  * @param[in,out] _glr       the parse.
  * @param[in]     _position  the position.
  * @param[in]     _r         the reduction; shorter than its production.
- * @param[out]    _inter     receives the intermediate node for the symbols from
- *                           the stack's last on, or D_INTERNAL_GLR_NONE where
- *                           the reduction is complete or nothing derives.
  * @return 0 on success; -1 when the parse is limited.
  */
 static int
 d_internal_nulled(
     struct dj_parsegen_internal_glr*                 _glr,
     uint32_t                                         _position,
-    const struct dj_parsegen_internal_glr_reduction* _r,
-    uint32_t*                                        _inter
+    const struct dj_parsegen_internal_glr_reduction* _r
 )
 {
-    const struct dj_parsegen_tables* const t     = _glr->t;
-    const uint32_t                         count =
+    const struct dj_parsegen_tables* const t      = _glr->t;
+    const uint32_t                         count  =
         d_parsegen_tables_rhs_length(t,
                                      _r->production);
-    uint32_t                               tail  = D_INTERNAL_GLR_NONE;
-    uint32_t                               e     = D_INTERNAL_GLR_NONE;
+    const int                              single = (count - _r->length == 1u);
+    uint32_t                               e      = D_INTERNAL_GLR_NONE;
 
-    *_inter = D_INTERNAL_GLR_NONE;
-
-    // one symbol left out: its empty values; more: their shared tail
-    if (count - _r->length == 1u)
+    // one symbol left out: its empty values; more: their shared tails
+    if (single)
     {
         e = d_internal_empty_head(
                 _glr,
@@ -2847,19 +3299,23 @@ d_internal_nulled(
     else if (d_internal_tail(_glr,
                              _r->production,
                              _r->length,
-                             &tail) != 0)
+                             &e) != 0)
     {
         return -1;
     }
 
-    // each node of the tail, after the stack's last symbol
-    while ( (tail != D_INTERNAL_GLR_NONE) ||
-            (e != D_INTERNAL_GLR_NONE) )
+    // each of them, after the stack's last symbol
+    for (; e != D_INTERNAL_GLR_NONE;
+         e = (single) ? d_internal_empty_entry(_glr,
+                                               e).next
+                      : d_internal_tail_entry(_glr,
+                                              e).next)
     {
-        const uint32_t right = (tail != D_INTERNAL_GLR_NONE)
-                               ? tail
-                               : d_internal_empty_entry(_glr,
-                                                        e).node;
+        const uint32_t right = (single)
+                               ? d_internal_empty_entry(_glr,
+                                                        e).node
+                               : d_internal_tail_entry(_glr,
+                                                       e).node;
 
         // the stack gave one symbol: the production is complete
         if (_r->length == 1u)
@@ -2873,41 +3329,27 @@ d_internal_nulled(
             {
                 return -1;
             }
+
+            continue;
         }
-        else
-        {
-            // the node for the symbols from the stack's last on, made once
-            if (*_inter == D_INTERNAL_GLR_NONE)
-            {
-                *_inter = d_internal_inter(
-                              _glr,
+
+        const uint32_t inter =
+            d_internal_suffix(_glr,
                               _r->production,
                               _r->length - 1u,
                               D_INTERNAL_GLR_GNODE(_glr, _r->node).position,
-                              _position);
-            }
+                              _position,
+                              _r->label,
+                              right);
 
-            // its family: the stack's last symbol, then the tail
-            if ( (*_inter == D_INTERNAL_GLR_NONE)              ||
-                 (d_internal_pair(_glr,
-                                  *_inter,
-                                  _r->production,
-                                  _r->label,
-                                  right) != 0)                 )
-            {
-                return -1;
-            }
-        }
-
-        // a shared tail is one node; one symbol's empty values may be several
-        if (tail != D_INTERNAL_GLR_NONE)
+        // the node for the symbols from the stack's last on, and the walk on
+        // from its node
+        if ( (inter == D_INTERNAL_GLR_NONE)                  ||
+             (d_internal_partial(_glr,
+                                 _r->node,
+                                 inter) != 0)                )
         {
-            tail = D_INTERNAL_GLR_NONE;
-        }
-        else
-        {
-            e = d_internal_empty_entry(_glr,
-                                       e).next;
+            return -1;
         }
     }
 
@@ -2927,8 +3369,8 @@ d_internal_nulled(
  *
  * A reduction of the whole production crosses on from its node, the first
  * edge's label the last symbol's node; a right-nulled one gives the stack's
- * last symbol the empty tail first, and then the partial reduction at its
- * node is walked on from, unless it was reached already at this position.
+ * last symbol each empty tail first, and then the partial reductions at its
+ * node are walked on from, unless they were reached already at this position.
  */
 static int
 d_internal_reduce_binarized(
@@ -2939,36 +3381,20 @@ d_internal_reduce_binarized(
 {
     const uint32_t count = d_parsegen_tables_rhs_length(_glr->t,
                                                         _r->production);
-    uint32_t       inter = D_INTERNAL_GLR_NONE;
 
-    // the whole production on the stack: the last symbol's node is the suffix
-    if (_r->length == count)
-    {
-        if (d_internal_cross(_glr,
+    // the whole production on the stack: the last symbol's node is the
+    // suffix; a right-nulled one: its empty tails first
+    if ( ( (_r->length == count) &&
+           (d_internal_cross(_glr,
                              _r->production,
                              count - 1u,
                              _r->label,
                              _r->node,
-                             _position) != 0)
-        {
-            _glr->partials.count = 0u;
-
-            return -1;
-        }
-
-        return d_internal_walk_on(_glr,
-                                  _position);
-    }
-
-    // a right-nulled one: its empty tail, then the partial reduction
-    if ( (d_internal_nulled(_glr,
-                            _position,
-                            _r,
-                            &inter) != 0)                    ||
-         ( (inter != D_INTERNAL_GLR_NONE) &&
-           (d_internal_partial(_glr,
-                               _r->node,
-                               inter) != 0) )                )
+                             _position) != 0) )                 ||
+         ( (_r->length < count) &&
+           (d_internal_nulled(_glr,
+                              _position,
+                              _r) != 0) )                       )
     {
         _glr->partials.count = 0u;
 
@@ -2981,7 +3407,9 @@ d_internal_reduce_binarized(
 
 /**
  * @brief An empty derivation of a binarized production: each empty value of
- *        its first symbol, with the empty tail of the rest.
+ *        its first symbol, with each empty tail of the rest; again while it
+ *        finds empty values, so a value it gives one of its own symbols is
+ *        used in the same round, as the whole walk's cursors use one.
  *
  * @param[in,out] _glr         the parse.
  * @param[in]     _production  the production; every symbol a nullable
@@ -2994,38 +3422,55 @@ d_internal_empty_binarized(
     uint32_t                         _production
 )
 {
-    const struct dj_parsegen_tables* const t    = _glr->t;
-    uint32_t                               tail = D_INTERNAL_GLR_NONE;
+    const struct dj_parsegen_tables* const t      = _glr->t;
+    uint32_t                               head   = D_INTERNAL_GLR_NONE;
+    uint32_t                               before = 0u;
 
-    // the rest's empty tail; none where a symbol has no empty value yet
-    if (d_internal_tail(_glr,
-                        _production,
-                        1u,
-                        &tail) != 0)
+    // until a pass finds no empty value
+    do
     {
-        return -1;
-    }
+        before = _glr->empty.count;
 
-    // each empty value of the first symbol, before the tail
-    for (uint32_t e = d_internal_empty_head(
-                          _glr,
-                          t->rhs[t->production_rhs[_production]]);
-         ( (tail != D_INTERNAL_GLR_NONE) &&
-           (e != D_INTERNAL_GLR_NONE) );
-         e = d_internal_empty_entry(_glr,
-                                    e).next)
-    {
-        if (d_internal_complete(_glr,
-                                _production,
-                                D_INTERNAL_GLR_NONE,
-                                D_PARSEGEN_NO_POSITION,
-                                d_internal_empty_entry(_glr,
-                                                       e).node,
-                                tail) != 0)
+        // the rest's empty tails; none where a symbol has no empty value yet
+        if (d_internal_tail(_glr,
+                            _production,
+                            1u,
+                            &head) != 0)
         {
             return -1;
         }
+
+        // each empty value of the first symbol
+        for (uint32_t e = d_internal_empty_head(
+                              _glr,
+                              t->rhs[t->production_rhs[_production]]);
+             ( (head != D_INTERNAL_GLR_NONE) &&
+               (e != D_INTERNAL_GLR_NONE) );
+             e = d_internal_empty_entry(_glr,
+                                        e).next)
+        {
+            // before each tail
+            for (uint32_t tail = head;
+                 tail != D_INTERNAL_GLR_NONE;
+                 tail = d_internal_tail_entry(_glr,
+                                              tail).next)
+            {
+                if (d_internal_complete(
+                        _glr,
+                        _production,
+                        D_INTERNAL_GLR_NONE,
+                        D_PARSEGEN_NO_POSITION,
+                        d_internal_empty_entry(_glr,
+                                               e).node,
+                        d_internal_tail_entry(_glr,
+                                              tail).node) != 0)
+                {
+                    return -1;
+                }
+            }
+        }
     }
+    while (_glr->empty.count != before);
 
     return 0;
 }
@@ -3128,6 +3573,7 @@ d_internal_reduce_all(
     if (_glr->from != D_PARSEGEN_BINARIZE_NEVER)
     {
         d_internal_table_clear(&_glr->partial_map);
+        d_internal_table_clear(&_glr->completed);
     }
 
     // the position's pending reductions, until none is left
@@ -3605,8 +4051,9 @@ d_internal_lookahead(
  *
  * A cycle of empty derivations becomes a cycle in the forest. A production the
  * slider binarizes is delivered with its first symbol's empty values and the
- * empty tail of the rest. Once a round adds nothing, the empty derivations are
- * settled, and the tails are kept.
+ * empty tails of the rest; a round that adds only intermediate nodes, or their
+ * families, adds no derivation, so it ends the rounds as one that adds nothing.
+ * Once they end, the empty derivations are settled, and the tails are kept.
  */
 static int
 d_internal_empties(
@@ -3623,7 +4070,7 @@ d_internal_empties(
     // until a round makes no node and no family
     do
     {
-        before = _glr->fnodes.count + _glr->families.count;
+        before = _glr->fnodes.count + _glr->families.count - _glr->inters;
 
         // every production but the starts'
         for (uint32_t p = t->start_count; p < t->production_count; p++)
@@ -3686,7 +4133,7 @@ d_internal_empties(
             }
         }
     }
-    while (_glr->fnodes.count + _glr->families.count != before);
+    while (_glr->fnodes.count + _glr->families.count - _glr->inters != before);
 
     _glr->settled = 1;
 
@@ -4459,6 +4906,8 @@ d_internal_strides(
     _glr->memo_items.stride = 4u;
     _glr->partials.stride   =
         (uint32_t)sizeof(struct dj_parsegen_internal_glr_partial);
+    _glr->tail_items.stride =
+        (uint32_t)sizeof(struct dj_parsegen_internal_glr_empty);
 
     return;
 }
@@ -4578,9 +5027,9 @@ d_internal_extremes(
  * @return The slider: D_PARSEGEN_BINARIZE_NEVER, or the shortest production
  *         binarized.
  *
- * A build without the binarized walk, or a parse with a reduce hook, keeps
- * every production whole; either says so in the sink where the options asked
- * for more than auto, and the derivations are the same.
+ * A build without the binarized walk keeps every production whole, and says
+ * so in the sink where the options asked for more than auto; the derivations
+ * are the same.
  */
 static uint32_t
 d_internal_slider(
@@ -4605,49 +5054,37 @@ d_internal_slider(
     if (from == D_PARSEGEN_BINARIZE_AUTO)
     {
         from = ( (_glr->t->conflict_count > 0u)         &&
-                 (_longest >= D_PARSEGEN_BINARIZE_ALL)  &&
-                 (!_glr->reduce) )
+                 (_longest >= D_PARSEGEN_BINARIZE_ALL)  )
                ? D_PARSEGEN_BINARIZE_ALL : D_PARSEGEN_BINARIZE_NEVER;
     }
 
-#if (D_INTERNAL_PARSEGEN_GLR_BINARIZED == 1)
-    // a hooked parse keeps every production whole: its hook is offered
-    // whole runs
+#if (D_INTERNAL_PARSEGEN_GLR_BINARIZED == 0)
+    // a build without the binarized walk keeps every production whole, and
+    // says so where the options asked for more than auto
     if ( (from != D_PARSEGEN_BINARIZE_NEVER)  &&
-         (_glr->reduce)                       )
-#else
-    // a build without the binarized walk keeps every production whole
-    if (from != D_PARSEGEN_BINARIZE_NEVER)
-#endif  // D_INTERNAL_PARSEGEN_GLR_BINARIZED
+         (asked != 0u)                        &&
+         (asked != D_PARSEGEN_BINARIZE_AUTO) )
     {
-        // the options asked, so the parse says what it did instead
-        if ( (asked != 0u)                        &&
-             (asked != D_PARSEGEN_BINARIZE_AUTO)  &&
-             (asked != D_PARSEGEN_BINARIZE_NEVER) )
-        {
-            (void)d_parse_diag_emit(
-                _glr->diag,
-                (int)D_PARSE_SEVERITY_WARNING,
-                (uint16_t)D_PARSEGEN_DIAG_DOMAIN_FAMILY,
-                (uint16_t)D_PARSEGEN_DIAG_FAMILY_BAD_OPTION,
-                d_parse_span_unknown(),
-                (D_INTERNAL_PARSEGEN_GLR_BINARIZED == 1)
-                ? "binarize_from is set aside in a parse with a reduce "
-                  "hook: every production is kept whole"
-                : "binarize_from is set aside in a build without the "
-                  "binarized walk (D_CFG_PARSEGEN_GLR_BINARIZED): every "
-                  "production is kept whole");
-        }
-
-        from = D_PARSEGEN_BINARIZE_NEVER;
+        (void)d_parse_diag_emit(_glr->diag,
+                                (int)D_PARSE_SEVERITY_WARNING,
+                                (uint16_t)D_PARSEGEN_DIAG_DOMAIN_FAMILY,
+                                (uint16_t)D_PARSEGEN_DIAG_FAMILY_BAD_OPTION,
+                                d_parse_span_unknown(),
+                                "binarize_from is set aside in a build "
+                                "without the binarized walk "
+                                "(D_CFG_PARSEGEN_GLR_BINARIZED): every "
+                                "production is kept whole");
     }
+
+    from = D_PARSEGEN_BINARIZE_NEVER;
+#endif  // D_INTERNAL_PARSEGEN_GLR_BINARIZED
 
     return from;
 }
 
 /**
  * @brief Sets up a binarized parse's own storage: each production's empty
- *        tails, by dot, none made yet.
+ *        tails, by dot, none made yet, and with values, the run buffer.
  *
  * @param[in,out] _glr  the parse, its slider set.
  * @return 0 on success; -1 when the arena refused.
@@ -4670,12 +5107,24 @@ d_internal_init_binarized(
     _glr->tails = (uint32_t*)d_internal_alloc(_glr,
                                               (slots > 0u) ? slots : 1u,
                                               4u);
+    _glr->run   = (_glr->value_size > 0u)
+                  ? (unsigned char*)d_internal_alloc(
+                        _glr,
+                        _glr->scratch.reserved,
+                        _glr->value_size)
+                  : NULL;
 
-    // the tails, none made
-    if (!_glr->tails)
+    // the tails, none made, and the run an intermediate node is keyed by
+    if ( (!_glr->tails)                                  ||
+         ( (_glr->value_size > 0u) && (!_glr->run) )     )
     {
         return -1;
     }
+
+    // the stamped tables start at 1, as a slot never filled is stamped 0; the
+    // empty derivations' completions are kept under the first
+    _glr->partial_map.stamp = 1u;
+    _glr->completed.stamp   = 1u;
 
     memset(_glr->tails,
            0xFF,

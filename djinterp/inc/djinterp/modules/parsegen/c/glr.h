@@ -262,7 +262,9 @@ enum dj_parsegen_parse_status
 // symbol after the dot, and the intermediate node for the symbols after that
 // one, or the last symbol's node where two are left. With
 // D_PARSEGEN_FOREST_EMPTY too, every symbol it stands for is empty, and it is
-// shared by every position.
+// shared by every position. In a parse with values its value is the values of
+// the symbols it stands for, one after another in the forest's values from its
+// own offset: d_parsegen_forest_value gives the first.
 #define D_PARSEGEN_FOREST_INTERMEDIATE  0x08u
 
 // 2.1.3

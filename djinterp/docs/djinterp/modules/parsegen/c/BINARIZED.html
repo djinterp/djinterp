@@ -254,8 +254,9 @@ speed pull apart, accuracy comes first: every setting here changes the
 forest's form and the parse's cost, never which derivations it holds.
 The first window after v0.9.0 built the walk and the forest, the slider in
 the build and in a parse's options, the cap on partial reductions, and
-<code>d_parsegen_forest_runs</code> ("What landed", below). A hooked parse's
-keying, <code>PATHS</code> and the run layer come in later windows.</p>
+<code>d_parsegen_forest_runs</code> ("What landed", below); the second, a
+hooked parse's walk. <code>PATHS</code> and the run layer come in later
+windows.</p>
 
 <h2>What the parse costs now</h2>
 
@@ -343,9 +344,10 @@ from two stacks whose states the present walk kept apart. Keyed by stack
 node instead, intermediate nodes could not be shared, and one run could
 then be counted twice; the cubic bound and exact counts both need the
 sharing. A failed parse's status, furthest position, expected set and
-stacks are the same at every setting. Whether a caller may ask for a
-failure's forest exactly as the whole walk leaves it, by parsing a failed
-input again whole, is put to the owner (decision 64).</p>
+stacks are the same at every setting. Asked whether a caller should be able
+to have a failure's forest exactly as the whole walk leaves it, by parsing a
+failed input again whole, the owner ruled on 12-26 to keep the forest as it
+is (decision 64, A).</p>
 
 <h2>Configuration</h2>
 
@@ -381,9 +383,10 @@ the caps, below.</p>
   the binarized walk and forest. At 0 the parser is the one there is now,
   smaller, and a request to binarize is served by whole productions with a
   warning, since the derivations are the same.</li>
-  <li><code>D_CFG_PARSEGEN_GLR_PATHS</code>, 0 or 1, default 1, with the
-  hook's keying, since at 0 a hooked parse is binarized too: compiles the
-  whole-path walk and its memo. At 0 every production of three or more
+  <li><code>D_CFG_PARSEGEN_GLR_PATHS</code>, 0 or 1, default 1, once
+  parsegen's own readers read whole runs, since without the whole walk they
+  would be handed binarized forests: compiles the whole-path walk and its
+  memo. At 0 every production of three or more
   symbols is binarized, whatever is asked, with a warning when a row or an
   option asks for <code>never</code> or a number; the smallest parser for a
   program that wants only the cubic one. The two cannot both be 0, and a
@@ -509,10 +512,16 @@ but intermediate nodes are keyed by value as nodes are, and the cost is the
 present one at worst: the option never changes what a hooked parse means. A
 two-place hook, one call to extend a prefix's value by a child and one to
 finish a production, would let a hooked parse stay cubic; it is a question
-for after this lands. Until the keying lands, a hooked parse keeps every
-production whole, and says so in its sink, as a warning under
-<code>BAD_OPTION</code>, where its options asked for <code>all</code> or a
-number; <code>auto</code> is <code>never</code> there.</li>
+for after this lands. As built in the second window: an intermediate node's
+value is the values of the symbols it stands for, one after another from
+its own offset in the forest's values, and it is keyed by them; a
+completion offers the hook the production's whole run, the first symbol's
+value before the intermediate node's, once for each run of values at a
+position, refused or not; and the empty derivations' completions are kept
+the same way while they are found. The whole walk offers a run again where
+its walks repeat, so a binarized parse is usually offered fewer; at a
+number, where some productions are kept whole, the order the reductions run
+in can move the whole walks' repeats either way.</li>
 <li><strong>A failed parse's stacks.</strong> The table's pending
 reductions are not stack nodes, so the stacks a failed parse reports are
 the same at every setting.</li>
@@ -545,7 +554,10 @@ slowest grammar is timed against the present 3 to 4 seconds. The suite's
 times per doubling at <code>all</code>, and over 12 and 20 times whole.</li>
 <li><strong>The hook.</strong> With a value hook, the forests, unpacked,
 are the present ones at every setting, values included, and the hook is
-offered each run once.</li>
+offered each run once at a position. The suite's
+<code>parsegen_general_binarized_hook</code> holds three grammars to it at
+<code>all</code> and <code>auto</code>, with the hook offered no more often
+than whole, and every intermediate node's values to its children's.</li>
 <li><strong>The layers.</strong> For each setting, the option over the row
 over the knob, and an unset option reading the row once the djin is
 registered and the knob once it is not; the names <code>all</code>,
@@ -579,8 +591,9 @@ harness; then evaluation and <code>d_parsegen_forest_runs</code>; then the
 hook's keying; then the djin and the warning for the new cap. The warnings
 for the caps there are now landed on 12-31. The first window brought
 evaluation, <code>d_parsegen_forest_runs</code> and the new cap's warning
-forward with the table; the hook's keying, with <code>PATHS</code>, is
-next, then the djin.</li>
+forward with the table; the second window brought the hook's keying.
+<code>PATHS</code> follows parsegen's readers reading whole runs; then the
+djin.</li>
 <li>Measured on desc's grammars and the corpus, a later default, if the
 owner wants one other than the one ruled.</li>
 </ol>
@@ -638,6 +651,31 @@ that builds tables, of 126,558 conflicts, parses its forty inputs in 0.37
 seconds at <code>all</code>, from 2.6 whole, and its forests hold 351,456
 families, from 3,143,979.</p>
 
+<p>The second window (revised 2026.12.31):</p>
+
+<ul>
+<li><code>glr.c</code>: a hooked parse binarized. An intermediate node is
+keyed by the values of the symbols it stands for, which it carries; a
+completion offers the hook the production's whole run once for each run of
+values at a position, refused or not, kept in a second stamped table; an
+empty tail is one node for each combination of values; a binarized
+production's empty derivation repeats while it finds values, and the empty
+derivations' rounds end on their own nodes and families, not intermediate
+ones.</li>
+<li>A sixth section, <code>parsegen_general_binarized_hook</code>, and the
+options section's hooked parse binarized.</li>
+</ul>
+
+<p>On the corpus with a value hook that splits nodes, costs and refuses
+reductions, 364 grammars, forty inputs each, at 3, 4, 5 and
+<code>auto</code>: nothing is missing anywhere and nothing the top reaches
+differs, values and costs included, except where the whole parse stops at
+the forest's cap and the binarized one does not, on two grammars. The hook
+is offered no run more often at <code>all</code>; at 4, on one input, a
+whole production's walks repeated more. The corpus's slowest grammar parses
+its forty inputs hooked in 4.3 seconds at <code>all</code>, from 29.9
+whole.</p>
+
 <h2>As ruled</h2>
 
 <ol>
@@ -653,6 +691,8 @@ to be put to the owner again, with measurements.</li>
 flagged.</li>
 <li><strong>60, a reduce hook</strong> (12-22, 13:25, A): served, at the
 present cost at worst.</li>
+<li><strong>64, a binarized forest's dead nodes</strong> (12-26, 09:25, A):
+kept as they are; no flag parses a failed input again whole.</li>
 </ol>
 
 <h2>Sources</h2>

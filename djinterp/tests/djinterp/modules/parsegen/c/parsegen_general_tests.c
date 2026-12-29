@@ -4501,7 +4501,7 @@ uint64_t d_internal_mix(
 /*
 d_internal_node_key
   A forest node's key, the same in any forest of the same input: its symbol,
-span and kind, and a leaf's lattice edge.
+span and kind, a leaf's lattice edge, and its value where the parse has values.
 */
 static
 uint64_t d_internal_node_key(
@@ -4515,7 +4515,16 @@ uint64_t d_internal_node_key(
                                                  node->start),
                                   node->end);
 
+    uint32_t at  = 0u;
+
     key = d_internal_mix(key, node->flags);
+
+    // a valued parse's node is its value too
+    for (at = 0u; ( (_forest->values != NULL) && (at < _forest->value_size) );
+         at++)
+    {
+        key = d_internal_mix(key, _forest->values[node->value + at]);
+    }
 
     return ((node->flags & D_PARSEGEN_FOREST_LEAF) != 0u)
            ? d_internal_mix(key, node->edge) : key;
@@ -5367,6 +5376,223 @@ bool d_internal_binarized_evaluate(void)
     return ok;
 }
 
+// dj_tests_general_valued
+//   struct: a value hook's state: how many runs it was offered.
+struct dj_tests_general_valued
+{
+    uint32_t offered;
+    uint32_t reserved;
+};
+
+/*
+d_internal_valued
+  A reduce hook that gives a node its production, span and children's values
+summed, modulo 3, costs that sum modulo 5, and refuses a sum of 4 modulo 7;
+it counts the runs it is offered.
+*/
+static
+int d_internal_valued(
+    void*              _ctx,
+    uint32_t           _production,
+    uint32_t           _handle,
+    const void* const* _children,
+    uint32_t           _count,
+    uint32_t           _start,
+    uint32_t           _end,
+    void*              _value,
+    uint64_t*          _cost
+)
+{
+    struct dj_tests_general_valued* const valued =
+        (struct dj_tests_general_valued*)_ctx;
+    uint64_t sum = (uint64_t)_production + ((uint64_t)_start * 3u) + _end;
+    uint64_t one = 0u;
+    uint32_t at  = 0u;
+
+    (void)_handle;
+    valued->offered++;
+
+    for (at = 0u; at < _count; at++)
+    {
+        memcpy(&one, _children[at], 8u);
+        sum += one;
+    }
+
+    if ((sum % 7u) == 4u)
+    {
+        return 0;
+    }
+
+    one    = sum % 3u;
+    *_cost = sum % 5u;
+    memcpy(_value, &one, 8u);
+
+    return 1;
+}
+
+/*
+d_internal_valued_parse
+  Parses bytes with the valued hook at a binarize setting, counting the runs
+it is offered.
+*/
+static
+bool d_internal_valued_parse(
+    struct dj_tests_general_kit*        _kit,
+    const struct dj_tests_general_spec* _spec,
+    const char*                         _text,
+    uint32_t                            _from,
+    struct dj_tests_general_valued*     _valued,
+    struct dj_parsegen_forest*          _forest
+)
+{
+    struct dj_parsegen_parse_options options;
+
+    memset(&options, 0, sizeof(options));
+    options.binarize_from = _from;
+    options.value_size    = 8u;
+    options.reduce        = d_internal_valued;
+    options.reduce_ctx    = _valued;
+    _valued->offered      = 0u;
+
+    return (d_parsegen_parse_bytes(_spec->reader.tables, _text,
+                                   strlen(_text), &options, &_kit->arena,
+                                   _forest, &_kit->sink) == 0);
+}
+
+/*
+d_internal_runs_valued
+  Whether every intermediate node of a forest carries the values of the
+symbols it stands for: each family's first child's value, then the values of
+its second, intermediate or not.
+*/
+static
+bool d_internal_runs_valued(
+    const struct dj_parsegen_forest* _forest
+)
+{
+    uint32_t node = 0u;
+    uint32_t f    = 0u;
+
+    for (node = 0u; node < _forest->node_count; node++)
+    {
+        const struct dj_parsegen_forest_node* const n = &_forest->nodes[node];
+        const unsigned char* const run =
+            (const unsigned char*)d_parsegen_forest_value(_forest, node);
+        const uint32_t count =
+            ((n->flags & D_PARSEGEN_FOREST_INTERMEDIATE) != 0u)
+            ? d_parsegen_tables_rhs_length(_forest->tables, n->symbol) -
+              n->edge
+            : 0u;
+
+        for (f = 0u; ( (count > 0u) && (f < n->family_count) ); f++)
+        {
+            const struct dj_parsegen_forest_family* const fam =
+                &_forest->families[n->first_family + f];
+            const uint32_t left  = _forest->children[fam->first_child];
+            const uint32_t right = _forest->children[fam->first_child + 1u];
+
+            if ( (run == NULL)                     ||
+                 (memcmp(run, d_parsegen_forest_value(_forest, left),
+                         8u) != 0)                 ||
+                 (memcmp(run + 8u, d_parsegen_forest_value(_forest, right),
+                         8u * (count - 1u)) != 0)  )
+            {
+                return false;
+            }
+        }
+    }
+
+    return true;
+}
+
+/*
+d_internal_binarized_hook
+  A hooked parse binarized holds the derivations, and values, of one kept
+whole, and offers its hook no more runs.
+  Tests the following:
+  - with a hook that splits nodes by value, costs and refuses, each input of
+    three grammars, rules of two to four symbols and empty ones among them,
+    parses at all and at auto as with every production whole: the same
+    status, count, stacks and, intermediate nodes unpacked, the same runs of
+    children, values included, under every node the top reaches
+  - the hook is offered no more runs binarized than whole
+  - every intermediate node carries the values of the symbols it stands
+    for, in order, from its own value on
+*/
+static
+bool d_internal_binarized_hook(void)
+{
+    static const struct dj_tests_general_binarized_case cases[3] =
+    {
+        { "s = s s s / \"x\"\n",
+          { "xxxxxxx", "xxxx", "", NULL } },
+        { "s = s s s s / s s / \"x\"\n",
+          { "xxxxxx", "xxx", NULL, NULL } },
+        { "s = a a a \"x\" / s s s\na = \"a\" / \"\"\n",
+          { "xxx", "axaaxx", "aaa", NULL } }
+    };
+    struct dj_tests_general_kit    kit;
+    struct dj_tests_general_spec   spec;
+    struct dj_tests_general_valued whole;
+    struct dj_tests_general_valued binarized;
+    struct dj_parsegen_forest      first;
+    struct dj_parsegen_forest      second;
+    struct dj_tests_general_runs*  runs_a = NULL;
+    struct dj_tests_general_runs*  runs_b = NULL;
+    bool                           ok     = false;
+    uint32_t                       at     = 0u;
+    uint32_t                       i      = 0u;
+    uint32_t                       j      = 0u;
+
+    if (!d_internal_kit_open(&kit))
+    {
+        return false;
+    }
+
+    runs_a = (struct dj_tests_general_runs*)
+             d_arena_allocate_zeroed_array(&kit.arena, 1u,
+                                           sizeof(*runs_a), 8u);
+    runs_b = (struct dj_tests_general_runs*)
+             d_arena_allocate_zeroed_array(&kit.arena, 1u,
+                                           sizeof(*runs_b), 8u);
+    ok     = ( (runs_a != NULL) && (runs_b != NULL) );
+
+    for (at = 0u; ( (ok) && (at < 3u) ); at++)
+    {
+        ok = d_internal_spec_open(&kit, &spec, cases[at].grammar, NULL, 0u,
+                                  NULL, 0u);
+
+        for (i = 0u;
+             ( (ok) && (i < 4u) && (cases[at].inputs[i] != NULL) );
+             i++)
+        {
+            ok = d_internal_valued_parse(&kit, &spec, cases[at].inputs[i],
+                                         D_PARSEGEN_BINARIZE_NEVER, &whole,
+                                         &first);
+
+            for (j = 0u; ( (ok) && (j < 2u) ); j++)
+            {
+                ok = ( (d_internal_valued_parse(
+                            &kit, &spec, cases[at].inputs[i],
+                            (j == 0u) ? D_PARSEGEN_BINARIZE_ALL
+                                      : D_PARSEGEN_BINARIZE_AUTO,
+                            &binarized, &second))                         &&
+                       (second.binarize_from == D_PARSEGEN_BINARIZE_ALL)  &&
+                       (binarized.offered <= whole.offered)               &&
+                       (d_internal_runs_valued(&second))                  &&
+                       (d_internal_same_parse(&kit, &first, &second,
+                                              runs_a, runs_b))            );
+            }
+        }
+
+        d_internal_spec_close(&spec);
+    }
+
+    d_internal_kit_close(&kit);
+
+    return ok;
+}
+
 #endif  // D_INTERNAL_PARSEGEN_GLR_BINARIZED
 
 /*
@@ -5402,16 +5628,20 @@ d_internal_binarized_options
     input at the cap, and a parse kept whole never reaches it
   - max_partials below its band, or above it, is one warning each, and none
     under D_PARSEGEN_PARSE_QUIET; the parse runs as asked
-  - a parse with a reduce hook keeps every production whole: asked for all,
-    it says so once, as a warning, and asked for auto it says nothing; a
-    build without the binarized walk does the same for any parse
+  - a parse with a reduce hook is binarized as any parse is: asked for all,
+    or for auto on tables with a conflict, it runs at all and says nothing
+  - a build without the binarized walk keeps every production whole: asked
+    for all, it says so once, as a warning
 */
 static
 bool d_internal_binarized_options(void)
 {
-    static const char* const input = "xxxxxxx";
-    const uint16_t           bad   =
+    static const char* const input  = "xxxxxxx";
+    const uint16_t           bad    =
         (uint16_t)D_PARSEGEN_DIAG_FAMILY_BAD_OPTION;
+    const uint32_t           hooked =
+        (D_INTERNAL_PARSEGEN_GLR_BINARIZED == 1) ? D_PARSEGEN_BINARIZE_ALL
+                                                 : D_PARSEGEN_BINARIZE_NEVER;
     struct dj_tests_general_kit        kit;
     struct dj_tests_general_spec       spec;
     struct dj_tests_general_arithmetic arithmetic;
@@ -5493,19 +5723,20 @@ bool d_internal_binarized_options(void)
         options.reduce        = d_internal_subtract;
         options.reduce_ctx    = &arithmetic;
         options.binarize_from = D_PARSEGEN_BINARIZE_ALL;
-        ok = ( ok                                                   &&
+        ok = ( ok                                                 &&
                (d_parsegen_parse_bytes(t, input, 7u, &options, &kit.arena,
-                                       &forest, &kit.sink) == 0)    &&
-               (forest.binarize_from == D_PARSEGEN_BINARIZE_NEVER)  &&
-               (d_internal_options_find(&kit.sink, bad) == 1u)      &&
-               (!d_parse_diag_failed(&kit.sink))                    );
+                                       &forest, &kit.sink) == 0)  &&
+               (forest.binarize_from == hooked)                   &&
+               (d_internal_options_find(&kit.sink, bad) ==
+                ((hooked == D_PARSEGEN_BINARIZE_ALL) ? 0u : 1u))  &&
+               (!d_parse_diag_failed(&kit.sink))                  );
         d_parse_diag_sink_reset(&kit.sink);
         options.binarize_from = D_PARSEGEN_BINARIZE_AUTO;
-        ok = ( ok                                                   &&
+        ok = ( ok                                                 &&
                (d_parsegen_parse_bytes(t, input, 7u, &options, &kit.arena,
-                                       &forest, &kit.sink) == 0)    &&
-               (forest.binarize_from == D_PARSEGEN_BINARIZE_NEVER)  &&
-               (d_internal_options_find(&kit.sink, bad) == 0u)      );
+                                       &forest, &kit.sink) == 0)  &&
+               (forest.binarize_from == hooked)                   &&
+               (d_internal_options_find(&kit.sink, bad) == 0u)    );
 
 #if (D_INTERNAL_PARSEGEN_GLR_BINARIZED == 0)
         // a build without the binarized walk
@@ -5578,6 +5809,7 @@ const struct dj_tests_section d_tests_parsegen_general[] =
     { "parsegen_general_binarized_form",     d_internal_binarized_form     },
     { "parsegen_general_binarized_cubic",    d_internal_binarized_cubic    },
     { "parsegen_general_binarized_evaluate", d_internal_binarized_evaluate },
+    { "parsegen_general_binarized_hook",     d_internal_binarized_hook     },
 #endif  // D_INTERNAL_PARSEGEN_GLR_BINARIZED
     { "parsegen_general_binarized_options",  d_internal_binarized_options  },
     { "parsegen_general_abnf_read",          d_internal_abnf_read          },
