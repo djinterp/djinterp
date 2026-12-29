@@ -44,7 +44,7 @@
 * path:      /inc/ui/vparse/elements.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -74,7 +74,7 @@ TABLE OF CONTENTS
 #include <functional>  // std::function
 #include <string>      // std::string
 // uxoxo
-#include "uxoxo/element.hpp"  // element_template, element_type
+#include "uxoxo/cpp/templates/element.hpp"  // element_template, element_type
 // vparse
 #include "../../djinterp/tools/vparse/run.hpp"  // DRunRecord
 

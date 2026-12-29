@@ -2,13 +2,16 @@
 # vparse [ui]                                                        Uxoxo.cmake
 #
 # uxoxo, and the Dear ImGui it carries, for the window.
-#   uxoxo builds itself: its build/cmake/CMakeLists.txt defines uxoxo::uxoxo,
-# uxoxo::imgui and the backends it can build here, and takes djinterp from
-# the djinterp::headers target djinterp's vparse build defines, which this
-# build adds first. A uxoxo without that file predates the update the window
-# needs, and is refused by name; so is one that lacks a header the window
-# includes, or the Dear ImGui under inc/imgui.
-#   uxoxo's library is given the reading djinterp's headers need
+#   uxoxo builds itself: its build/cmake/config/CMakeLists.txt defines
+# uxoxo::uxoxo, uxoxo::imgui, uxoxo::imgui_platform and the backends it can
+# build here, and takes djinterp from the djinterp::headers target djinterp's
+# vparse build defines, which this build adds first. Only its ImGui module is
+# asked for, with neither its programs nor, unless
+# VPARSE_UI_BUILD_UXOXO_TESTS, its tests. A uxoxo without that file predates
+# its layout of 2026.12.06, which the window includes it by, and is refused
+# by name; so is one that lacks a header the window includes, or the Dear
+# ImGui under third-party/imgui (or UXOXO_IMGUI_ROOT).
+#   uxoxo's compiled libraries are given the reading djinterp's headers need
 # (vparse_apply_reading, from djinterp's vparse build). UiRoots.cmake has
 # found and checked UXOXO_ROOT; this file is included after djinterp's
 # vparse build.
@@ -16,7 +19,7 @@
 # path:      /build/cmake/config/ui/vparse/cmake/Uxoxo.cmake
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-#                                                            revised: 2026.10.26
+#                                                            revised: 2026.12.28
 #*******************************************************************************
 include_guard(GLOBAL)
 
@@ -27,34 +30,35 @@ if(NOT TARGET djinterp::headers)
 endif()
 
 vparse_require_root(UXOXO_ROOT "${UXOXO_ROOT}"
-                    "inc/uxoxo/element.hpp" "uxoxo's project root")
+                    "inc/uxoxo/cpp/templates/element.hpp"
+                    "uxoxo's project root")
 
-if(NOT EXISTS "${UXOXO_ROOT}/build/cmake/CMakeLists.txt")
+if(NOT EXISTS "${UXOXO_ROOT}/build/cmake/config/CMakeLists.txt")
     message(FATAL_ERROR
-        "uxoxo at ${UXOXO_ROOT} has no build/cmake/CMakeLists.txt.\n"
-        "The workbench needs uxoxo of 2026.10.04 or later, which builds "
-        "itself. Extract a current uxoxo over UXOXO_ROOT; vparse's command "
-        "line and its suites build without it, from "
+        "uxoxo at ${UXOXO_ROOT} has no build/cmake/config/CMakeLists.txt.\n"
+        "The workbench needs uxoxo of 2026.12.06 or later, laid out as it "
+        "has been since. Extract a current uxoxo over UXOXO_ROOT; vparse's "
+        "command line and its suites build without it, from "
         "build/cmake/djinterp/tools/vparse.")
 endif()
 
 # what the workbench includes of uxoxo
+set(_vparse_uxoxo_templates "inc/uxoxo/cpp/templates")
 set(_vparse_uxoxo_needs
-    "inc/uxoxo/closing.hpp"
-    "inc/uxoxo/element.hpp"
-    "inc/uxoxo/element_button.hpp"
-    "inc/uxoxo/element_column.hpp"
-    "inc/uxoxo/element_label.hpp"
-    "inc/uxoxo/element_panel.hpp"
-    "inc/uxoxo/element_row.hpp"
-    "inc/uxoxo/element_selectable.hpp"
-    "inc/uxoxo/element_separator.hpp"
-    "inc/uxoxo/element_tabs.hpp"
-    "inc/uxoxo/element_text_field.hpp"
-    "inc/uxoxo/element_toggle.hpp"
-    "inc/uxoxo/live.hpp"
-    "inc/uxoxo/platform/imgui_platform.hpp"
-    "inc/uxoxo/realize.hpp")
+    "${_vparse_uxoxo_templates}/closing.hpp"
+    "${_vparse_uxoxo_templates}/element.hpp"
+    "${_vparse_uxoxo_templates}/elements/button.hpp"
+    "${_vparse_uxoxo_templates}/elements/column.hpp"
+    "${_vparse_uxoxo_templates}/elements/label.hpp"
+    "${_vparse_uxoxo_templates}/elements/panel.hpp"
+    "${_vparse_uxoxo_templates}/elements/row.hpp"
+    "${_vparse_uxoxo_templates}/elements/selectable.hpp"
+    "${_vparse_uxoxo_templates}/elements/separator.hpp"
+    "${_vparse_uxoxo_templates}/elements/tabs.hpp"
+    "${_vparse_uxoxo_templates}/elements/text_field.hpp"
+    "${_vparse_uxoxo_templates}/elements/toggle.hpp"
+    "${_vparse_uxoxo_templates}/realize.hpp"
+    "inc/uxoxo/modules/imgui/cpp/imgui_platform.hpp")
 set(_vparse_uxoxo_missing "")
 
 foreach(_file IN LISTS _vparse_uxoxo_needs)
@@ -73,30 +77,51 @@ if(_vparse_uxoxo_missing)
         "Extract a current uxoxo over UXOXO_ROOT.")
 endif()
 
-# uxoxo carries its Dear ImGui, and its build expects it there
-if(NOT EXISTS "${UXOXO_ROOT}/inc/imgui/imgui.cpp")
-    message(FATAL_ERROR
-        "uxoxo at ${UXOXO_ROOT} has no Dear ImGui under inc/imgui, where "
-        "uxoxo carries it and its build looks for it. Put Dear ImGui 1.92 or "
-        "later there, laid out as its repository is (imgui.cpp, backends/, "
-        "misc/cpp/).")
+# uxoxo carries its Dear ImGui under third-party/imgui, where its build looks
+# for it unless UXOXO_IMGUI_ROOT says otherwise
+if(NOT UXOXO_IMGUI_ROOT)
+    set(UXOXO_IMGUI_ROOT "${UXOXO_ROOT}/third-party/imgui")
 endif()
 
+if(NOT EXISTS "${UXOXO_IMGUI_ROOT}/imgui.cpp")
+    message(FATAL_ERROR
+        "No Dear ImGui at ${UXOXO_IMGUI_ROOT}, where uxoxo carries it and its "
+        "build looks for it. Put Dear ImGui 1.92 or later there, laid out as "
+        "its repository is (imgui.cpp, backends/, misc/cpp/), or set "
+        "UXOXO_IMGUI_ROOT to one.")
+endif()
+
+set(UXOXO_IMGUI_ROOT "${UXOXO_IMGUI_ROOT}" CACHE PATH
+    "Dear ImGui's repository: imgui.cpp, backends/, misc/cpp/" FORCE)
+set(UXOXO_MODULES "imgui" CACHE STRING
+    "uxoxo's modules the window builds: its ImGui module alone" FORCE)
+set(UXOXO_BUILD_TOOLS OFF CACHE BOOL "Build uxoxo's programs" FORCE)
 set(UXOXO_BUILD_TESTS ${VPARSE_UI_BUILD_UXOXO_TESTS} CACHE BOOL
     "Build uxoxo's own tests" FORCE)
 
-add_subdirectory("${UXOXO_ROOT}/build/cmake"
+add_subdirectory("${UXOXO_ROOT}/build/cmake/config"
                  "${CMAKE_BINARY_DIR}/_deps/uxoxo")
 
-if(NOT TARGET uxoxo::uxoxo)
-    message(FATAL_ERROR "uxoxo's build did not define uxoxo::uxoxo")
-endif()
+# the targets the window links
+foreach(_target uxoxo::uxoxo uxoxo::imgui uxoxo::imgui_platform)
+    if(NOT TARGET ${_target})
+        message(FATAL_ERROR "uxoxo's build did not define ${_target}")
+    endif()
+endforeach()
 
-# one way of reading djinterp: uxoxo's units include its headers too
-get_target_property(_vparse_uxoxo_library uxoxo::uxoxo ALIASED_TARGET)
-vparse_apply_reading(${_vparse_uxoxo_library} PRIVATE)
+# one way of reading djinterp: uxoxo's units that include its headers too
+foreach(_target uxoxo_imgui_platform uxoxo_settings uxoxo_data_sqlite)
+    # an interface library compiles nothing of its own
+    if(TARGET ${_target})
+        get_target_property(_vparse_uxoxo_type ${_target} TYPE)
+
+        if(NOT _vparse_uxoxo_type STREQUAL "INTERFACE_LIBRARY")
+            vparse_apply_reading(${_target} PRIVATE)
+        endif()
+    endif()
+endforeach()
 
 # where Dear ImGui is, for the suite that needs its null backend
-set(VPARSE_IMGUI_ROOT "${UXOXO_ROOT}/inc/imgui")
+set(VPARSE_IMGUI_ROOT "${UXOXO_IMGUI_ROOT}")
 
 message(STATUS "uxoxo: from ${UXOXO_ROOT}, through its own build")

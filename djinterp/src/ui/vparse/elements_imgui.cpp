@@ -38,8 +38,9 @@
 // re_std
 #include "re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t
 // uxoxo
-#include "uxoxo/platform/imgui_platform.hpp"  // imgui_platform, imgui_frame
-#include "uxoxo/realize.hpp"                  // set_renderer
+#include "uxoxo/modules/imgui/cpp/imgui_platform.hpp"  // imgui_platform,
+                                                       // imgui_frame
+#include "uxoxo/cpp/templates/realize.hpp"             // set_renderer
 // vparse
 #include "../../../inc/djinterp/tools/vparse/heat.hpp"  // DHeatSpace,
                                                               // heat_scene,

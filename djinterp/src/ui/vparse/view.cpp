@@ -23,17 +23,18 @@
 #include <filesystem>  // std::filesystem::path
 #include <utility>     // std::forward, std::move
 // uxoxo
-#include "uxoxo/closing.hpp"             // closing_env, close, hole_at
-#include "uxoxo/element_button.hpp"      // button
-#include "uxoxo/element_column.hpp"      // column
-#include "uxoxo/element_label.hpp"       // label
-#include "uxoxo/element_panel.hpp"       // panel
-#include "uxoxo/element_row.hpp"         // row
-#include "uxoxo/element_selectable.hpp"  // selectable
-#include "uxoxo/element_separator.hpp"   // separator
-#include "uxoxo/element_tabs.hpp"        // tabs, tab
-#include "uxoxo/element_text_field.hpp"  // text_field
-#include "uxoxo/element_toggle.hpp"      // toggle
+#include "uxoxo/cpp/templates/closing.hpp"              // closing_env, close,
+                                                        // hole_at
+#include "uxoxo/cpp/templates/elements/button.hpp"      // button
+#include "uxoxo/cpp/templates/elements/column.hpp"      // column
+#include "uxoxo/cpp/templates/elements/label.hpp"       // label
+#include "uxoxo/cpp/templates/elements/panel.hpp"       // panel
+#include "uxoxo/cpp/templates/elements/row.hpp"         // row
+#include "uxoxo/cpp/templates/elements/selectable.hpp"  // selectable
+#include "uxoxo/cpp/templates/elements/separator.hpp"   // separator
+#include "uxoxo/cpp/templates/elements/tabs.hpp"        // tabs, tab
+#include "uxoxo/cpp/templates/elements/text_field.hpp"  // text_field
+#include "uxoxo/cpp/templates/elements/toggle.hpp"      // toggle
 // vparse
 #include "../../../inc/ui/vparse/elements.hpp"  // listing_view, tape_view
 #include "../../../inc/djinterp/tools/vparse/store.hpp"  // save_run,

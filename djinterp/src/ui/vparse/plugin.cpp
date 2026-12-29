@@ -50,9 +50,10 @@
 // imgui
 #include <imgui.h>  // the IO, fonts, style, the workbench's window
 // uxoxo
-#include <uxoxo/element.hpp>                  // event, option_set
-#include <uxoxo/platform/imgui_platform.hpp>  // imgui_platform, imgui_frame
-#include <uxoxo/realize.hpp>                  // realize
+#include <uxoxo/cpp/templates/element.hpp>             // event, option_set
+#include <uxoxo/modules/imgui/cpp/imgui_platform.hpp>  // imgui_platform,
+                                                       // imgui_frame
+#include <uxoxo/cpp/templates/realize.hpp>             // realize
 // vparse
 #include "../../../inc/ui/vparse/elements.hpp"  // install_renderers,
                                                 // apply_theme

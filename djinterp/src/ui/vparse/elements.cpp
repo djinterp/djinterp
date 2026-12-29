@@ -14,7 +14,7 @@
 * path:      /src/ui/vparse/elements.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../inc/ui/vparse/elements.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -22,7 +22,8 @@
 // std
 #include <string>  // std::string
 // uxoxo
-#include "uxoxo/element.hpp"  // element_type, make_element, option_set
+#include "uxoxo/cpp/templates/element.hpp"  // element_type, make_element,
+                                            // option_set
 
 
 namespace vparse

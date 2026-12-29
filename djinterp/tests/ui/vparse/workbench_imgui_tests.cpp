@@ -23,7 +23,7 @@
 * path:      /tests/ui/vparse/workbench_imgui_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../inc/ui/vparse/view.hpp"  // the unit under test
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor its header has
@@ -38,9 +38,10 @@
 #include "imgui.h"                     // frames, windows, the input queue
 #include "imgui_internal.h"            // GImGui: the error and conflict counts
 // uxoxo
-#include "uxoxo/element.hpp"                  // event, make_element
-#include "uxoxo/platform/imgui_platform.hpp"  // imgui_platform, imgui_frame
-#include "uxoxo/realize.hpp"                  // realize
+#include "uxoxo/cpp/templates/element.hpp"             // event, make_element
+#include "uxoxo/modules/imgui/cpp/imgui_platform.hpp"  // imgui_platform,
+                                                       // imgui_frame
+#include "uxoxo/cpp/templates/realize.hpp"             // realize
 // vparse
 #include "../../../inc/ui/vparse/elements.hpp"  // install_renderers, heat_type
 #include "../../../inc/djinterp/tools/vparse/heat.hpp"  // DHeatSpace
