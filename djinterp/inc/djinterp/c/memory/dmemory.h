@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/c/memory/dmemory.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.03
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -74,11 +74,12 @@ TABLE OF CONTENTS
 #define DJINTERP_C_MEMORY_DMEMORY_H 1
 
 // std
-#include <errno.h>        // ERANGE, and EINVAL and EOVERFLOW if defined
+#include <errno.h>        // ERANGE
 #include <stddef.h>       // size_t
 // djinterp
 #include "../djinterp.h"                 // framework root
 #include "../../env/c/env_attributes.h"  // D_NODISCARD
+#include "../../env/c/env_errno.h"       // EINVAL, EOVERFLOW
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // SIZE_MAX, uintptr_t
 
@@ -86,26 +87,14 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  ERROR CODES AND LIMITS
 //==============================================================================
-// the bounded functions report failure through <errno.h>'s codes. This header
+// the bounded functions report failure through errno's codes, EINVAL and
+// EOVERFLOW from env_errno.h where the C library lacks them. This header
 // declares none of Annex K's names (errno_t, rsize_t, RSIZE_MAX): a typedef is
 // invisible to the preprocessor, so no header can tell whether the C library
 // already declared one, and declaring it twice is an error before C11 (macOS,
 // MinGW-w64 and MSVC all declare both). The bounded functions take size_t and
 // return int, the types those names stand for everywhere, and
 // D_MEMORY_RSIZE_MAX stands in for RSIZE_MAX.
-
-// EINVAL
-//   constant: fallback for the error code of an invalid argument, for a C
-// library whose <errno.h> lacks it (ISO C guarantees only ERANGE of the three).
-#ifndef EINVAL
-    #define EINVAL 22
-#endif  // EINVAL
-
-// EOVERFLOW
-//   constant: fallback for the error code of a value too large for its type.
-#ifndef EOVERFLOW
-    #define EOVERFLOW 75
-#endif  // EOVERFLOW
 
 // D_MEMORY_RSIZE_MAX
 //   constant: the largest size the bounded functions accept: RSIZE_MAX where

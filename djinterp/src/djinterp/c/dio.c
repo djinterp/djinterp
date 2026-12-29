@@ -25,7 +25,7 @@
 #include "../../../inc/djinterp/c/dio.h"  // corresponding header
 // std
 #include <ctype.h>   // isdigit, isspace
-#include <errno.h>   // errno, ENOSPC: a fault point's failure
+#include <errno.h>   // errno
 #include <limits.h>  // INT_MAX
 #include <stdarg.h>  // va_list, va_start, va_copy
 #include <stddef.h>  // ptrdiff_t, size_t, wchar_t
@@ -34,6 +34,7 @@
 #include <string.h>  // memcpy, memset, strchr
 #include <wchar.h>   // mbrtowc, mbstate_t
 // djinterp
+#include "../../../inc/djinterp/env/c/env_errno.h"  // ENOSPC
 #include "../../../inc/djinterp/env/c/env_vendor_attributes.h"  // D_THREAD_LOCAL
 // re_std
 #include "../../../inc/re_std/c/cstdint/dstdint.h"  // intmax_t, uintmax_t

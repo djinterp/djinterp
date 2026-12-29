@@ -67,7 +67,7 @@
 * path:      /inc/djinterp/c/filesys/file_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -158,12 +158,13 @@ TABLE OF CONTENTS
 #define DJINTERP_C_FILESYS_FILE_COMMON_H 1
 
 // std
-#include <errno.h>   // errno, EINTR: the failure and EINTR macros of 6.2, 6.3
+#include <errno.h>   // errno: the failure and EINTR macros of 6.2, 6.3
 #include <stddef.h>  // size_t, wchar_t
 // djinterp
 #include "../djinterp.h"                             // framework root
 #include "../../config/cfg_common.h"                 // D_CFG_IS_*
 #include "../../config/c/filesys/cfg_file_common.h"  // knobs, D_INTERNAL_FILE_*
+#include "../../env/c/env_errno.h"  // EINTR, and every filesys source's own
 #include "../../env/env.h"  // D_ENV_LANG_IS_C99_OR_HIGHER
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // int32_t, int64_t, uint8_t,

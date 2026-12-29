@@ -14,7 +14,7 @@
 * path:      /src/djinterp/c/filesys/file_sync.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_sync.h"  // corresponding header
 // std
@@ -60,15 +60,6 @@
     #define D_INTERNAL_SYNC_F_FULLFSYNC 51
 #endif  // F_FULLFSYNC
 
-// D_INTERNAL_SYNC_EDQUOT
-//   constant: the errno for an exhausted quota, where the platform names one,
-// or -1, which no errno is, where it does not.
-#ifdef EDQUOT
-    #define D_INTERNAL_SYNC_EDQUOT EDQUOT
-#else
-    #define D_INTERNAL_SYNC_EDQUOT (-1)
-#endif  // EDQUOT
-
 /**
  * @brief Says whether a failed F_FULLFSYNC spoke about the data rather than
  *        about the command.
@@ -91,7 +82,7 @@ d_internal_sync_lost(
 {
     return ( (_code == EIO)     ||
              (_code == ENOSPC)  ||
-             (_code == D_INTERNAL_SYNC_EDQUOT) );
+             (_code == EDQUOT) );
 }
 
 #endif  // !D_FILE_BACKEND_IS_STDC && !_HAS_WIN32 && _SYNC_FULL

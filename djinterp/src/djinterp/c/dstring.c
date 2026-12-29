@@ -10,11 +10,11 @@
 * path:      /src/djinterp/c/dstring.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.30
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../inc/djinterp/c/dstring.h"  // corresponding header
 // std
-#include <errno.h>    // EINVAL, ERANGE
+#include <errno.h>    // ERANGE
 #include <stdarg.h>   // va_list, va_start, va_copy
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t, NULL
@@ -22,6 +22,7 @@
 #include <stdlib.h>   // malloc, realloc, free
 #include <string.h>   // strlen, strstr, memmove, ...
 // djinterp
+#include "../../../inc/djinterp/env/c/env_errno.h"  // EINVAL
 #include "../../../inc/djinterp/c/djinterp.h"        // framework root
 #include "../../../inc/djinterp/c/dckdint.h"         // d_ckd_mul: growth
 #include "../../../inc/djinterp/c/memory/dmemory.h"  // d_memcpy, d_memset

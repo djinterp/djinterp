@@ -12,13 +12,15 @@
 * path:      /src/djinterp/c/memory/dmemory.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.03
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/memory/dmemory.h"  // corresponding header
 // std
-#include <errno.h>   // EINVAL, ERANGE
+#include <errno.h>   // ERANGE
 #include <stdlib.h>  // malloc, free
 #include <string.h>  // memcpy, memset
+// djinterp
+#include "../../../../inc/djinterp/env/c/env_errno.h"  // EINVAL
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uintptr_t
 

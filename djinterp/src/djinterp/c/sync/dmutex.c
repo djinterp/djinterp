@@ -13,14 +13,15 @@
 * path:      /src/djinterp/c/sync/dmutex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.06
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/sync/dmutex.h"  // corresponding header
 
 // std
-#include <errno.h>   // EBUSY, ETIMEDOUT
 #include <stdlib.h>  // free, malloc
 #include <time.h>    // struct timespec, and POSIX's clock_gettime, nanosleep
+// djinterp
+#include "../../../../inc/djinterp/env/c/env_errno.h"  // EBUSY, ETIMEDOUT
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uintptr_t
 #if D_MUTEX_HAS_C11_THREADS

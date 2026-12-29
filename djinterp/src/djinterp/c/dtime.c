@@ -17,16 +17,17 @@
 * path:      /src/djinterp/c/dtime.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.21
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../inc/djinterp/c/dtime.h"  // corresponding header
 // std
 #include <assert.h>  // assert
-#include <errno.h>   // errno, EINVAL
+#include <errno.h>   // errno
 #include <stddef.h>  // size_t, NULL
 #include <string.h>  // strlen
 #include <time.h>    // localtime_r, strftime, ...
 // djinterp
+#include "../../../inc/djinterp/env/c/env_errno.h"  // EINVAL, ENOSYS
 #include "../../../inc/djinterp/c/memory/dmemory.h"        // d_memcpy, d_memset
 #include "../../../inc/djinterp/c/string_fn.h"             // d_strncasecmp
 #include "../../../inc/djinterp/env/c/env_vendor_attributes.h"  // D_THREAD_LOCAL
@@ -65,15 +66,6 @@
     #include <threads.h>  // thrd_sleep
 #elif (D_INTERNAL_TIME_SLEEP_FALLBACK == 2)
     #include <unistd.h>   // sleep
-#endif
-
-// D_INTERNAL_TIME_ENOSYS
-//   constant: ENOSYS, POSIX's "not supported", where <errno.h> has it, and
-// EINVAL elsewhere; C itself names neither.
-#if defined(ENOSYS)
-    #define D_INTERNAL_TIME_ENOSYS ENOSYS
-#else
-    #define D_INTERNAL_TIME_ENOSYS EINVAL
 #endif
 
 // thread-safe time conversion
@@ -1128,7 +1120,7 @@ d_nanosleep_platform(
 /*
 d_nanosleep_platform
   Fallback with no way to sleep: the arguments are checked as everywhere,
-then it fails with ENOSYS (EINVAL where <errno.h> has no ENOSYS).
+then it fails with ENOSYS.
 */
 int
 d_nanosleep_platform(
@@ -1154,7 +1146,7 @@ d_nanosleep_platform(
     }
 
     (void)_rem;
-    errno = D_INTERNAL_TIME_ENOSYS;
+    errno = ENOSYS;
 
     return -1;
 }
