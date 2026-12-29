@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_shape.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <tuple>        // std::tuple
@@ -63,7 +63,8 @@ tests_table_shape
   Tests the following:
   - each assertion of the original block, as one check, in its order
 */
-bool tests_table_shape()
+bool
+tests_table_shape()
 {
     D_TBL_CHECK(grid::rank == 2);  // rank
     D_TBL_CHECK(grid::width == 3);  // width

@@ -11,7 +11,7 @@
 * path:      /build/cmake/config/testing/djinterp/cpp/container/traits/container_memory_strategy/container_memory_strategy_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #define DTEST_SPEC_MODE  // the suite header shows its spec provider
 
@@ -36,9 +36,8 @@ main()
     opts.set<dt::DTestOption::output_file>(
         std::string("container_memory_strategy_tests.pdf"));
 
-    return dt::run_module(
-        tt::container_memory_strategy_spec(),
-        "container_memory_strategy.hpp unit tests",
-        "the container-shape to memory-strategy binding",
-        opts);
+    return dt::run_module(tt::container_memory_strategy_spec(),
+                          "container_memory_strategy.hpp unit tests",
+                          "the container-shape to memory-strategy binding",
+                          opts);
 }

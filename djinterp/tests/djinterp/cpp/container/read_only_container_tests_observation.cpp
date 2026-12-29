@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/read_only_container_tests_observation.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <cstddef>  // std::size_t
@@ -24,7 +24,8 @@ NS_TESTING
 // ro_sample
 //   function: a small, known vector the observation tests share.
 static
-std::vector<int> ro_sample()
+std::vector<int>
+ro_sample()
 {
     std::vector<int> v;
 
@@ -44,7 +45,8 @@ tests_read_only_size_and_empty
   - empty agrees with size being zero
   - both follow the container the handle was built from, not a default
 */
-bool tests_read_only_size_and_empty()
+bool
+tests_read_only_size_and_empty()
 {
     const dj::DReadOnlyContainer<std::vector<int> > h(ro_sample());
 
@@ -60,13 +62,15 @@ bool tests_read_only_size_and_empty()
     D_RO_CHECK(e.empty() == (e.size() == 0u));
 
     // a single element
-    const dj::DReadOnlyContainer<std::vector<int> > one(std::size_t(1), 5);
+    const dj::DReadOnlyContainer<std::vector<int> > one(std::size_t(1),
+                                                        5);
 
     D_RO_CHECK(one.size() == 1u);
     D_RO_CHECK(!one.empty());
 
     // and a node container, where size is not a pointer subtraction
-    const dj::DReadOnlyContainer<std::list<int> > l(std::size_t(3), 9);
+    const dj::DReadOnlyContainer<std::list<int> > l(std::size_t(3),
+                                                    9);
 
     D_RO_CHECK(l.size() == 3u);
     D_RO_CHECK(!l.empty());
@@ -82,7 +86,8 @@ tests_read_only_subscript_reads_elements
   - the values match what the container was built with
   - repeated reads are stable
 */
-bool tests_read_only_subscript_reads_elements()
+bool
+tests_read_only_subscript_reads_elements()
 {
     const std::vector<int>                           src = ro_sample();
     const dj::DReadOnlyContainer<std::vector<int> > h(src);
@@ -100,7 +105,9 @@ bool tests_read_only_subscript_reads_elements()
         if (h[i] != src[i])
         {
             std::printf("    [FAIL] index %u: got %d, expected %d\n",
-                        static_cast<unsigned int>(i), h[i], src[i]);
+                        static_cast<unsigned int>(i),
+                        h[i],
+                        src[i]);
 
             return false;
         }
@@ -127,7 +134,8 @@ tests_read_only_front_and_back
   - each agrees with the corresponding subscript
   - on a single-element container the two name the same element
 */
-bool tests_read_only_front_and_back()
+bool
+tests_read_only_front_and_back()
 {
     const dj::DReadOnlyContainer<std::vector<int> > h(ro_sample());
 
@@ -141,14 +149,16 @@ bool tests_read_only_front_and_back()
     D_RO_CHECK(&h.back() == &h[3]);
 
     // one element: front and back coincide
-    const dj::DReadOnlyContainer<std::vector<int> > one(std::size_t(1), 7);
+    const dj::DReadOnlyContainer<std::vector<int> > one(std::size_t(1),
+                                                        7);
 
     D_RO_CHECK(one.front() == 7);
     D_RO_CHECK(one.back() == 7);
     D_RO_CHECK(&one.front() == &one.back());
 
     // a node container has front and back but no subscript
-    const dj::DReadOnlyContainer<std::list<int> > l(std::size_t(2), 3);
+    const dj::DReadOnlyContainer<std::list<int> > l(std::size_t(2),
+                                                    3);
 
     D_RO_CHECK(l.front() == 3);
     D_RO_CHECK(l.back() == 3);
@@ -165,7 +175,8 @@ tests_read_only_data_addresses_storage
   - the pointer is stable across calls on the same handle
   - it is not the address of the container the handle was built from
 */
-bool tests_read_only_data_addresses_storage()
+bool
+tests_read_only_data_addresses_storage()
 {
     std::vector<int> src = ro_sample();
 
@@ -203,7 +214,8 @@ tests_read_only_iteration_visits_elements
   - the elements are visited in order
   - the distance between the two matches size
 */
-bool tests_read_only_iteration_visits_elements()
+bool
+tests_read_only_iteration_visits_elements()
 {
     const std::vector<int>                           src = ro_sample();
     const dj::DReadOnlyContainer<std::vector<int> > h(src);
@@ -216,7 +228,9 @@ bool tests_read_only_iteration_visits_elements()
         if (*it != src[n])
         {
             std::printf("    [FAIL] position %u: got %d, expected %d\n",
-                        static_cast<unsigned int>(n), *it, src[n]);
+                        static_cast<unsigned int>(n),
+                        *it,
+                        src[n]);
 
             return false;
         }
@@ -231,7 +245,8 @@ bool tests_read_only_iteration_visits_elements()
     D_RO_CHECK(*h.begin() == h.front());
 
     // a node container iterates too
-    const dj::DReadOnlyContainer<std::list<int> > l(std::size_t(3), 8);
+    const dj::DReadOnlyContainer<std::list<int> > l(std::size_t(3),
+                                                    8);
     std::size_t                                    ln = 0;
     std::list<int>::const_iterator                 lit;
 
@@ -254,7 +269,8 @@ tests_read_only_cbegin_cend_match_begin_end
   - the two pairs compare equal, since begin already yields a const iterator
   - the range is empty exactly when the container is
 */
-bool tests_read_only_cbegin_cend_match_begin_end()
+bool
+tests_read_only_cbegin_cend_match_begin_end()
 {
     const dj::DReadOnlyContainer<std::vector<int> > h(ro_sample());
 
@@ -291,10 +307,11 @@ tests_read_only_observers_work_on_const_handle
     const handle
   - the answers are the same as on a non-const handle
 */
-bool tests_read_only_observers_work_on_const_handle()
+bool
+tests_read_only_observers_work_on_const_handle()
 {
     dj::DReadOnlyContainer<std::vector<int> >        mutable_handle(
-        ro_sample());
+                                                         ro_sample());
     const dj::DReadOnlyContainer<std::vector<int> >& h = mutable_handle;
 
     // all ten observers, on a const handle
@@ -326,7 +343,8 @@ tests_read_only_observes_an_empty_container
   - its iteration range is empty rather than malformed
   - the observers that are safe on an empty container do not misbehave
 */
-bool tests_read_only_observes_an_empty_container()
+bool
+tests_read_only_observes_an_empty_container()
 {
     const dj::DReadOnlyContainer<std::vector<int> > e;
 
@@ -347,8 +365,8 @@ bool tests_read_only_observes_an_empty_container()
     D_RO_CHECK(n == 0u);
 
     // explicitly emptied sources behave the same way
-    const dj::DReadOnlyContainer<std::vector<int> > z(
-        std::size_t(0), 0);
+    const dj::DReadOnlyContainer<std::vector<int> > z(std::size_t(0),
+                                                      0);
 
     D_RO_CHECK(z.empty());
     D_RO_CHECK(z.begin() == z.end());
@@ -372,7 +390,8 @@ tests_read_only_forwards_element_values_faithfully
     the extremes of the element type
   - a user-defined element type survives with all its members intact
 */
-bool tests_read_only_forwards_element_values_faithfully()
+bool
+tests_read_only_forwards_element_values_faithfully()
 {
     std::vector<int> src;
 
@@ -391,8 +410,10 @@ bool tests_read_only_forwards_element_values_faithfully()
     // a user-defined element type
     std::vector<ro_probe_type> objs;
 
-    objs.push_back(ro_probe_type(7, 'q'));
-    objs.push_back(ro_probe_type(-3, 'z'));
+    objs.push_back(ro_probe_type(7,
+                                 'q'));
+    objs.push_back(ro_probe_type(-3,
+                                 'z'));
 
     const dj::DReadOnlyContainer<std::vector<ro_probe_type> > oh(objs);
 

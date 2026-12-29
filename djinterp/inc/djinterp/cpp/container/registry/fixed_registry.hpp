@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/container/registry/fixed_registry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -256,7 +256,9 @@ public:
         ValueProj  _vproj,
         KeyCompare _cmp = KeyCompare()
     )
-        : base(_kproj, _vproj, _cmp)
+        : base(_kproj,
+               _vproj,
+               _cmp)
     {}
 
     // record list: the frozen contents. Each record is placed at its sorted
@@ -264,27 +266,30 @@ public:
     // varsigma / mu once; thereafter the shape cannot change.
     DFixedRegistry(
         std::initializer_list<Record> _records,
-        KeyProj                        _kproj = KeyProj(),
-        ValueProj                      _vproj = ValueProj(),
-        KeyCompare                     _cmp   = KeyCompare()
+        KeyProj                       _kproj = KeyProj(),
+        ValueProj                     _vproj = ValueProj(),
+        KeyCompare                    _cmp   = KeyCompare()
     )
-        : base(_records, _kproj, _vproj, _cmp)
+        : base(_records,
+               _kproj,
+               _vproj,
+               _cmp)
     {}
 
     DFixedRegistry(
-        const DFixedRegistry&
+        const DFixedRegistry& _other
     ) = default;
 
     DFixedRegistry(
-        DFixedRegistry&&
+        DFixedRegistry&& _other
     ) = default;
 
     DFixedRegistry& operator=(
-        const DFixedRegistry&
+        const DFixedRegistry& _other
     ) = default;
 
     DFixedRegistry& operator=(
-        DFixedRegistry&&
+        DFixedRegistry&& _other
     ) = default;
 
     ~DFixedRegistry() = default;
@@ -305,7 +310,8 @@ public:
     )
     {
         return base::template update<DRejectRekey>(
-            _k, static_cast<Mutate&&>(_mutate));
+                                  _k,
+                                  static_cast<Mutate&&>(_mutate));
     }
 };
 

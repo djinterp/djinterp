@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/container/array/circular_array_tests_access.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./circular_array_tests.h"  // d_tests_circular_array_get
@@ -115,11 +115,11 @@ d_tests_circular_array_get(
         (void)d_circular_array_get(arr,
                                    -10,
                                    (void**)&elem);
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "get_negative_out_of_bounds",
-                      elem == NULL,
-                      "Get negative out of bounds should return NULL");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "get_negative_out_of_bounds",
+                             elem == NULL,
+                             "Get negative out of bounds should return NULL");
 
         d_circular_array_free(arr);
     }
@@ -218,14 +218,14 @@ d_tests_circular_array_set(
     if (arr)
     {
         // test 1: set on empty array
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "set_empty",
-                                   d_container_code(d_circular_array_set(
-                                                        arr,
-                                                        0,
-                                                        &new_value)) ==
-                                   D_CONTAINER_STATUS_INDEX_RANGE,
-                                   "Set on empty array should fail");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "set_empty",
+                      d_container_code(d_circular_array_set(arr,
+                                                            0,
+                                                            &new_value)) ==
+                      D_CONTAINER_STATUS_INDEX_RANGE,
+                      "Set on empty array should fail");
 
         // add elements
         for (int i = 0; i < 3; i++)
@@ -235,13 +235,13 @@ d_tests_circular_array_set(
         }
 
         // test 2: set with valid index
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "set_valid_index",
-                                   d_container_ok(d_circular_array_set(
-                                                      arr,
-                                                      1,
-                                                      &new_value)),
-                                   "Set with valid index should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "set_valid_index",
+                             d_container_ok(d_circular_array_set(arr,
+                                                                 1,
+                                                                 &new_value)),
+                             "Set with valid index should succeed");
 
         (void)d_circular_array_get(arr,
                                    1,
@@ -254,13 +254,13 @@ d_tests_circular_array_set(
 
         // test 3: set with negative index
         new_value = 77;
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "set_negative_index",
-                                   d_container_ok(d_circular_array_set(
-                                                      arr,
-                                                      -1,
-                                                      &new_value)),
-                                   "Set with negative index should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "set_negative_index",
+                             d_container_ok(d_circular_array_set(arr,
+                                                                 -1,
+                                                                 &new_value)),
+                             "Set with negative index should succeed");
 
         (void)d_circular_array_get(arr,
                                    -1,
@@ -272,27 +272,27 @@ d_tests_circular_array_set(
                                    "Set with negative index should work");
 
         // test 4: set out of bounds
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "set_out_of_bounds",
-                                   d_container_code(d_circular_array_set(
-                                                        arr,
-                                                        10,
-                                                        &new_value)) ==
-                                   D_CONTAINER_STATUS_INDEX_RANGE,
-                                   "Set out of bounds should fail");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "set_out_of_bounds",
+                      d_container_code(d_circular_array_set(arr,
+                                                            10,
+                                                            &new_value)) ==
+                      D_CONTAINER_STATUS_INDEX_RANGE,
+                      "Set out of bounds should fail");
 
         d_circular_array_free(arr);
     }
 
     // test 5: NULL array
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "set_null_array",
-                               d_container_code(d_circular_array_set(
-                                                    NULL,
-                                                    0,
-                                                    &new_value)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "Set on NULL array should fail");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "set_null_array",
+                         d_container_code(d_circular_array_set(NULL,
+                                                               0,
+                                                               &new_value)) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "Set on NULL array should fail");
 
     return result;
 }
@@ -588,11 +588,11 @@ d_tests_circular_array_peek_back(
         // test 1: peek_back on empty array
         (void)d_circular_array_peek_back(arr,
                                          (void**)&elem);
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "peek_back_empty",
-                      elem == NULL,
-                      "Peek back on empty array should return NULL");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "peek_back_empty",
+                             elem == NULL,
+                             "Peek back on empty array should return NULL");
 
         // add elements
         for (int i = 0; i < 3; i++)

@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/constexpr_container_traits_tests_hazards.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <array>        // std::array
@@ -98,7 +98,8 @@ tests_hazard_destructor
     even consistent across element types
   - the destructive cases are behind D_CCT_HAZARD_TESTS
 */
-bool tests_hazard_destructor()
+bool
+tests_hazard_destructor()
 {
     bool ok = true;
 
@@ -162,8 +163,7 @@ bool tests_hazard_destructor()
     {
         std::array<std::string, 3> payload;
 
-        constexpr std::size_t
-        size() const
+        constexpr std::size_t size() const
         {
             return 3;
         }
@@ -234,7 +234,8 @@ tests_hazard_tag_base
   - the trait really does inherit, which is both the feature and the hazard
   - the malformed opt-ins are behind D_CCT_HAZARD_TESTS
 */
-bool tests_hazard_tag_base()
+bool
+tests_hazard_tag_base()
 {
     bool ok = true;
 

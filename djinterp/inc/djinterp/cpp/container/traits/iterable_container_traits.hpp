@@ -70,7 +70,7 @@
 * path:      /inc/djinterp/cpp/container/traits/iterable_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -117,25 +117,28 @@ NS_DJINTERP
 // has_begin_method
 //   trait: detects a begin() member (const- or non-const-qualified).
 D_TYPE_TRAIT_TRUE(has_begin_method,
-    decltype(std::declval<clean_t<Type>&>().begin()))
+                  decltype(std::declval<clean_t<Type>&>().begin()))
 
 // has_end_method
 //   trait: detects an end() member.
 D_TYPE_TRAIT_TRUE(has_end_method,
-    decltype(std::declval<clean_t<Type>&>().end()))
+                  decltype(std::declval<clean_t<Type>&>().end()))
 
 // has_iterator_alias
 //   trait: detects a nested `iterator` type alias.
-D_TYPE_TRAIT_HAS_TYPE(has_iterator_alias, iterator)
+D_TYPE_TRAIT_HAS_TYPE(has_iterator_alias,
+                      iterator)
 
 // has_const_iterator_alias
 //   trait: detects a nested `const_iterator` type alias.
-D_TYPE_TRAIT_HAS_TYPE(has_const_iterator_alias, const_iterator)
+D_TYPE_TRAIT_HAS_TYPE(has_const_iterator_alias,
+                      const_iterator)
 
 // has_value_type_alias
 //   trait: detects a nested `value_type` type alias (the container-hood
 // marker).
-D_TYPE_TRAIT_HAS_TYPE(has_value_type_alias, value_type)
+D_TYPE_TRAIT_HAS_TYPE(has_value_type_alias,
+                      value_type)
 
 
 //==============================================================================
@@ -147,8 +150,8 @@ D_TYPE_TRAIT_HAS_TYPE(has_value_type_alias, value_type)
 template<typename Type>
 struct is_iterable_container
     : std::integral_constant<bool,
-          (    has_begin_method<clean_t<Type>>::value
-            && has_end_method<clean_t<Type>>::value )>
+          ( has_begin_method<clean_t<Type>>::value &&
+            has_end_method<clean_t<Type>>::value )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(is_iterable_container)
@@ -160,8 +163,8 @@ D_TYPE_TRAIT_VALUE_BOOL(is_iterable_container)
 template<typename Type>
 struct is_non_iterable_container
     : std::integral_constant<bool,
-          (    has_value_type_alias<clean_t<Type>>::value
-            && !is_iterable_container<clean_t<Type>>::value )>
+          ( has_value_type_alias<clean_t<Type>>::value &&
+            !is_iterable_container<clean_t<Type>>::value )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(is_non_iterable_container)
@@ -175,16 +178,16 @@ D_TYPE_TRAIT_VALUE_BOOL(is_non_iterable_container)
 //   trait: true iff a const traversal is available - begin() and end() are
 // both callable on a const lvalue (a read-only visit).
 D_TYPE_TRAIT_TRUE(provides_const_iteration,
-    decltype(std::declval<const clean_t<Type>&>().begin()),
-    decltype(std::declval<const clean_t<Type>&>().end()))
+                  decltype(std::declval<const clean_t<Type>&>().begin()),
+                  decltype(std::declval<const clean_t<Type>&>().end()))
 
 // provides_mutable_iteration
 //   trait: true iff a non-const traversal is available - begin() yields an
 // iterator whose dereference is a settable lvalue (a value_type may be written
 // through *begin()). Whole-element-shaped, as noted in the file header.
 D_TYPE_TRAIT_TRUE(provides_mutable_iteration,
-    decltype(*std::declval<clean_t<Type>&>().begin() =
-             std::declval<typename clean_t<Type>::value_type>()))
+                  decltype(*std::declval<clean_t<Type>&>().begin() =
+                           std::declval<typename clean_t<Type>::value_type>()))
 
 // DIterationMode
 //   enum: the access mode a container's traversal grants. A capability order:

@@ -69,7 +69,7 @@
 * path:      /inc/djinterp/cpp/container/registry/option_registry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -214,8 +214,9 @@ apply_option(
 )
 {
     static_assert(is_registry_v<Reg>,
-        "apply: first argument must be a registry.");
-    static_assert(Reg::value_disjoint,
+                  "apply: first argument must be a registry.");
+    static_assert(
+        Reg::value_disjoint,
         "apply_option(key, value): the registry must have a distinct value "
         "column (a kv or projected-key registry).  For a whole-record "
         "registry, direct a column with place_at<J> or drive update() "
@@ -230,7 +231,8 @@ apply_option(
     // present -> write the value column in place (key-const)
     if (_reg.contains(k))
     {
-        _reg.set(k, static_cast<typename Reg::mapped_type>(_value));
+        _reg.set(k,
+                 static_cast<typename Reg::mapped_type>(_value));
 
         return DOptionApplyResult<size_type>{
             DOptionApplyStatus::updated, _reg.index_of(k) };
@@ -243,7 +245,8 @@ apply_option(
                                             key_type,
                                             Value>::value)
         {
-            const size_type pos = _reg.insert(k, _value);
+            const size_type pos = _reg.insert(k,
+                                              _value);
 
             return DOptionApplyResult<size_type>{
                 DOptionApplyStatus::inserted, pos };
@@ -268,7 +271,7 @@ apply_key(
 )
 {
     static_assert(is_registry_v<Reg>,
-        "apply_key: first argument must be a registry.");
+                  "apply_key: first argument must be a registry.");
 
     using key_type    = typename Reg::key_type;
     using record_type = typename Reg::record_type;
@@ -289,7 +292,8 @@ apply_key(
                                             key_type, mapped_type>::value &&
                       std::is_default_constructible<mapped_type>::value)
         {
-            const size_type pos = _reg.insert(k, mapped_type{});
+            const size_type pos = _reg.insert(k,
+                                              mapped_type{});
 
             return DOptionApplyResult<size_type>{
                 DOptionApplyStatus::inserted, pos };
@@ -312,7 +316,10 @@ apply_option(
     bool                       _insert_if_absent = true
 )
 {
-    return apply_option(_reg, _pair.key, _pair.value, _insert_if_absent);
+    return apply_option(_reg,
+                        _pair.key,
+                        _pair.value,
+                        _insert_if_absent);
 }
 
 // apply_option (option)
@@ -325,20 +332,24 @@ DOptionApplyResult<typename Reg::size_type>
 apply_option(
     Reg&                  _reg,
     DOption<Key, Args...> /*_option*/,
-    bool                   _insert_if_absent = true
+    bool                  _insert_if_absent = true
 )
 {
     using opt_type = DOption<Key, Args...>;
 
     if constexpr (option_ct_value<opt_type>::has)
     {
-        return apply_option(_reg, Key, option_ct_value<opt_type>::value,
-                     _insert_if_absent);
+        return apply_option(_reg,
+                            Key,
+                            option_ct_value<opt_type>::value,
+                            _insert_if_absent);
     }
     else
     {
         // no compile-time value: a presence / runtime-field option -> key-only
-        return apply_key(_reg, Key, _insert_if_absent);
+        return apply_key(_reg,
+                         Key,
+                         _insert_if_absent);
     }
 }
 
@@ -368,26 +379,35 @@ NS_INTERNAL
         if constexpr (option_ct_value<Opt>::has)
         {
             (void)_set;
-            djinterp::apply_option(_reg, key, option_ct_value<Opt>::value,
-                            _insert_if_absent);
+            djinterp::apply_option(_reg,
+                                   key,
+                                   option_ct_value<Opt>::value,
+                                   _insert_if_absent);
         }
         else if constexpr (!std::is_same<option_field_t<Opt>, DUnit>::value)
         {
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
             // value-carrying instance: read the runtime slot addressed by key
-            djinterp::apply_option(_reg, key, _set.template get<key>(),
-                            _insert_if_absent);
+            djinterp::apply_option(_reg,
+                                   key,
+                                   _set.template get<key>(),
+                                   _insert_if_absent);
 #else
             // pre-C++20: no runtime value surface -> ensure presence only
             (void)_set;
-            djinterp::apply_key(_reg, key, _insert_if_absent);
+            djinterp::apply_key(_reg,
+                                key,
+                                _insert_if_absent);
 #endif
         }
         else
         {
             (void)_set;
-            djinterp::apply_key(_reg, key, _insert_if_absent);
+            djinterp::apply_key(_reg,
+                                key,
+                                _insert_if_absent);
         }
+
         return;
     }
 
@@ -398,17 +418,20 @@ NS_INTERNAL
              std::size_t... I>
     void
     apply_set_impl(
-        Reg&       _reg,
-        const Set& _set,
-        bool        _insert_if_absent,
+        Reg&                      _reg,
+        const Set&                _set,
+        bool                      _insert_if_absent,
         std::index_sequence<I...> /*seq*/
     )
     {
         ( apply_one_from_set<
               Reg,
               typename Set::template option_at<I>,
-              Set>(_reg, _set, _insert_if_absent),
+              Set>(_reg,
+                   _set,
+                   _insert_if_absent),
           ... );
+
         return;
     }
 
@@ -427,10 +450,12 @@ apply_all(
 )
 {
     static_assert(is_registry_v<Reg>,
-        "apply_all: first argument must be a registry.");
+                  "apply_all: first argument must be a registry.");
 
     internal::apply_set_impl(
-        _reg, _set, _insert_if_absent,
+        _reg,
+        _set,
+        _insert_if_absent,
         std::make_index_sequence<DOptionSet<Options...>::size>{});
 
     return _reg;
@@ -449,9 +474,10 @@ apply_all(
 )
 {
     static_assert(is_registry_v<Reg>,
-        "apply_all: first argument must be a registry.");
+                  "apply_all: first argument must be a registry.");
 
-    ( (void)apply_option(_reg, _items), ... );
+    ( (void)apply_option(_reg,
+                         _items), ... );
 
     return _reg;
 }
@@ -481,8 +507,9 @@ place_at(
 )
 {
     static_assert(is_registry_v<Reg>,
-        "place_at: first argument must be a registry.");
-    static_assert(!Reg::value_disjoint,
+                  "place_at: first argument must be a registry.");
+    static_assert(
+        !Reg::value_disjoint,
         "place_at<J>: intended for a whole-record registry (value projection = "
         "whole_record), where a value shares the record's tuple with the key.  "
         "For a distinct value column, use apply_option().");
@@ -495,12 +522,11 @@ place_at(
                                       typename Reg::rekey_policy,
                                       Policy>;
 
-    return _reg.template update<policy>(
-        static_cast<key_type>(_key),
-        [&_value](record_type& _rec)
-        {
-            std::get<J>(_rec) = _value;
-        });
+    return _reg.template update<policy>(static_cast<key_type>(_key),
+                                        [&_value](record_type& _rec)
+                                        {
+                                            std::get<J>(_rec) = _value;
+                                        });
 }
 
 
@@ -513,8 +539,8 @@ place_at(
 // intrude on unrelated types.
 
 // reg << option
-template<typename Reg,
-         auto     Key,
+template<typename    Reg,
+         auto        Key,
          typename... Args,
          typename std::enable_if<is_registry_v<Reg>, int>::type = 0>
 Reg&
@@ -523,7 +549,8 @@ operator<<(
     DOption<Key, Args...> _option
 )
 {
-    apply_option(_reg, _option);
+    apply_option(_reg,
+                 _option);
 
     return _reg;
 }
@@ -539,29 +566,31 @@ operator<<(
     const DKvPair<Key, Value>& _pair
 )
 {
-    apply_option(_reg, _pair);
+    apply_option(_reg,
+                 _pair);
 
     return _reg;
 }
 
 // reg << DOptionSet
-template<typename Reg,
+template<typename    Reg,
          typename... Options,
          typename std::enable_if<is_registry_v<Reg>, int>::type = 0>
 Reg&
 operator<<(
-    Reg&                         _reg,
+    Reg&                          _reg,
     const DOptionSet<Options...>& _set
 )
 {
-    apply_all(_reg, _set);
+    apply_all(_reg,
+              _set);
 
     return _reg;
 }
 
 // reg <<= option
-template<typename Reg,
-         auto     Key,
+template<typename    Reg,
+         auto        Key,
          typename... Args,
          typename std::enable_if<is_registry_v<Reg>, int>::type = 0>
 Reg&
@@ -570,7 +599,8 @@ operator<<=(
     DOption<Key, Args...> _option
 )
 {
-    apply_option(_reg, _option);
+    apply_option(_reg,
+                 _option);
 
     return _reg;
 }
@@ -586,22 +616,24 @@ operator<<=(
     const DKvPair<Key, Value>& _pair
 )
 {
-    apply_option(_reg, _pair);
+    apply_option(_reg,
+                 _pair);
 
     return _reg;
 }
 
 // reg <<= DOptionSet
-template<typename Reg,
+template<typename    Reg,
          typename... Options,
          typename std::enable_if<is_registry_v<Reg>, int>::type = 0>
 Reg&
 operator<<=(
-    Reg&                         _reg,
+    Reg&                          _reg,
     const DOptionSet<Options...>& _set
 )
 {
-    apply_all(_reg, _set);
+    apply_all(_reg,
+              _set);
 
     return _reg;
 }

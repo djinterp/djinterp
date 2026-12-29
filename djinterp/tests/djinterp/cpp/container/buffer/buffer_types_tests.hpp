@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/container/buffer/buffer_types_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_BUFFER_TYPES_TESTS_
@@ -31,21 +31,40 @@ NS_DJINTERP
 NS_TESTING
 
 // - section: text (buffer_types_tests_text.cpp)
-bool tests_text_buffer_model();
-bool tests_text_buffer_terminator();
-bool tests_text_buffer_own_text();
-bool tests_text_buffer_fixed();
-bool tests_text_buffer_format();
+bool
+tests_text_buffer_model();
+
+bool
+tests_text_buffer_terminator();
+
+bool
+tests_text_buffer_own_text();
+
+bool
+tests_text_buffer_fixed();
+
+bool
+tests_text_buffer_format();
 
 // - section: bytes (buffer_types_tests_bytes.cpp)
-bool tests_byte_buffer_model();
-bool tests_byte_buffer_own_bytes();
-bool tests_byte_buffer_values();
+bool
+tests_byte_buffer_model();
+
+bool
+tests_byte_buffer_own_bytes();
+
+bool
+tests_byte_buffer_values();
 
 // - section: limits (buffer_types_tests_limits.cpp)
-bool tests_buffer_growth_saturates();
-bool tests_buffer_reserve_too_much();
-bool tests_buffer_no_memory();
+bool
+tests_buffer_growth_saturates();
+
+bool
+tests_buffer_reserve_too_much();
+
+bool
+tests_buffer_no_memory();
 
 #ifdef DTEST_SPEC_MODE
 

@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/cpp/container/registry/bounded_registry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -266,18 +266,22 @@ public:
         ValueProj  _vproj,
         KeyCompare _cmp = KeyCompare()
     )
-        : base(_kproj, _vproj, _cmp)
+        : base(_kproj,
+               _vproj,
+               _cmp)
     {}
 
     // record list: inserted one by one through the capacity-guarded insert, so
     // a list longer than kappa throws rather than silently overflowing.
     DBoundedRegistry(
         std::initializer_list<Record> _records,
-        KeyProj                        _kproj = KeyProj(),
-        ValueProj                      _vproj = ValueProj(),
-        KeyCompare                     _cmp   = KeyCompare()
+        KeyProj                       _kproj = KeyProj(),
+        ValueProj                     _vproj = ValueProj(),
+        KeyCompare                    _cmp   = KeyCompare()
     )
-        : base(_kproj, _vproj, _cmp)
+        : base(_kproj,
+               _vproj,
+               _cmp)
     {
         for (const Record& rec : _records)
         {
@@ -286,19 +290,19 @@ public:
     }
 
     DBoundedRegistry(
-        const DBoundedRegistry&
+        const DBoundedRegistry& _other
     ) = default;
 
     DBoundedRegistry(
-        DBoundedRegistry&&
+        DBoundedRegistry&& _other
     ) = default;
 
     DBoundedRegistry& operator=(
-        const DBoundedRegistry&
+        const DBoundedRegistry& _other
     ) = default;
 
     DBoundedRegistry& operator=(
-        DBoundedRegistry&&
+        DBoundedRegistry&& _other
     ) = default;
 
     ~DBoundedRegistry() = default;
@@ -335,7 +339,8 @@ public:
         const key_type& _k
     ) const
     {
-        return (!UniqueKeys) || (!this->contains(_k));
+        return ( (!UniqueKeys) ||
+                 (!this->contains(_k)) );
     }
 
     // insert_result
@@ -351,11 +356,11 @@ public:
         Record _rec
     )
     {
-        if (would_grow(this->key_of(_rec)) &&
-            this->size() >= static_cast<size_type>(Capacity))
+        if ( (would_grow(this->key_of(_rec))) &&
+             (this->size() >= static_cast<size_type>(Capacity)) )
         {
             return re_std::unexpected<dj_container_status>(
-                D_CONTAINER_STATUS_FULL);
+                       D_CONTAINER_STATUS_FULL);
         }
 
         return base::insert(static_cast<Record&&>(_rec));
@@ -373,14 +378,15 @@ public:
         V _v
     )
     {
-        if (would_grow(_k) &&
-            this->size() >= static_cast<size_type>(Capacity))
+        if ( (would_grow(_k)) &&
+             (this->size() >= static_cast<size_type>(Capacity)) )
         {
             return re_std::unexpected<dj_container_status>(
-                D_CONTAINER_STATUS_FULL);
+                       D_CONTAINER_STATUS_FULL);
         }
 
-        return base::insert(static_cast<K&&>(_k), static_cast<V&&>(_v));
+        return base::insert(static_cast<K&&>(_k),
+                            static_cast<V&&>(_v));
     }
 
     // try_insert - non-throwing insert: returns npos (adding nothing) when a
@@ -389,8 +395,8 @@ public:
         Record _rec
     )
     {
-        if (would_grow(this->key_of(_rec)) &&
-            this->size() >= static_cast<size_type>(Capacity))
+        if ( (would_grow(this->key_of(_rec))) &&
+             (this->size() >= static_cast<size_type>(Capacity)) )
         {
             return npos;
         }

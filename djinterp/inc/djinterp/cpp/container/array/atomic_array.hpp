@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/cpp/container/array/atomic_array.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.26
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -105,12 +105,11 @@ private:
         options_type,
         0>;
 
-    static_assert(
-        !std::is_same<typename axes_resolver::element_type,
-                      void>::value,
-        "djinterp::atomic_array: an `array_type_key` option (or "
-        "`array_opt_type<T>`) must be present in the options pack "
-        "to identify the element type.");
+    static_assert(!std::is_same<typename axes_resolver::element_type,
+                                void>::value,
+                  "djinterp::atomic_array: an `array_type_key` option (or "
+                  "`array_opt_type<T>`) must be present in the options pack "
+                  "to identify the element type.");
 
 public:
 
@@ -127,10 +126,9 @@ public:
     using iterator          = atomic_value_type*;
     using const_iterator    = const atomic_value_type*;
 
-    static_assert(
-        std::is_trivially_copyable<value_type>::value,
-        "atomic_array element type must be trivially copyable "
-        "(std::atomic<T> requirement)");
+    static_assert(std::is_trivially_copyable<value_type>::value,
+                  "atomic_array element type must be trivially copyable "
+                  "(std::atomic<T> requirement)");
 
     // 1.2    Strategy tag and trait constants
     //--------------------------------------------------------------------------
@@ -151,7 +149,7 @@ public:
         for (size_type i = 0; i < extent; ++i)
         {
             m_data[i].store(value_type{},
-                std::memory_order_relaxed);
+                            std::memory_order_relaxed);
         }
     }
 
@@ -163,25 +161,25 @@ public:
         for (size_type i = 0; i < extent; ++i)
         {
             m_data[i].store(_fill,
-                std::memory_order_relaxed);
+                            std::memory_order_relaxed);
         }
     }
 
     // non-copyable: std::atomic is non-copyable.
     DAtomicArray(
-        const DAtomicArray&
+        const DAtomicArray& _other
     ) = delete;
 
     DAtomicArray& operator=(
-        const DAtomicArray&
+        const DAtomicArray& _other
     ) = delete;
 
     DAtomicArray(
-        DAtomicArray&&
+        DAtomicArray&& _other
     ) = delete;
 
     DAtomicArray& operator=(
-        DAtomicArray&&
+        DAtomicArray&& _other
     ) = delete;
 
     ~DAtomicArray() = default;
@@ -202,7 +200,9 @@ public:
         std::memory_order _order = std::memory_order_seq_cst
     ) noexcept
     {
-        m_data[_i].store(_v, _order);
+        m_data[_i].store(_v,
+                         _order);
+
         return;
     }
 
@@ -212,7 +212,8 @@ public:
         std::memory_order _order = std::memory_order_seq_cst
     ) noexcept
     {
-        return m_data[_i].exchange(_v, _order);
+        return m_data[_i].exchange(_v,
+                                   _order);
     }
 
     // 1.5    Element Atomic Updates
@@ -223,7 +224,8 @@ public:
         std::memory_order _order = std::memory_order_seq_cst
     ) noexcept
     {
-        return m_data[_i].fetch_add(_n, _order);
+        return m_data[_i].fetch_add(_n,
+                                    _order);
     }
 
     value_type fetch_sub(
@@ -232,7 +234,8 @@ public:
         std::memory_order _order = std::memory_order_seq_cst
     ) noexcept
     {
-        return m_data[_i].fetch_sub(_n, _order);
+        return m_data[_i].fetch_sub(_n,
+                                    _order);
     }
 
     value_type fetch_and(
@@ -241,7 +244,8 @@ public:
         std::memory_order _order = std::memory_order_seq_cst
     ) noexcept
     {
-        return m_data[_i].fetch_and(_n, _order);
+        return m_data[_i].fetch_and(_n,
+                                    _order);
     }
 
     value_type fetch_or(
@@ -250,7 +254,8 @@ public:
         std::memory_order _order = std::memory_order_seq_cst
     ) noexcept
     {
-        return m_data[_i].fetch_or(_n, _order);
+        return m_data[_i].fetch_or(_n,
+                                   _order);
     }
 
     value_type fetch_xor(
@@ -259,7 +264,8 @@ public:
         std::memory_order _order = std::memory_order_seq_cst
     ) noexcept
     {
-        return m_data[_i].fetch_xor(_n, _order);
+        return m_data[_i].fetch_xor(_n,
+                                    _order);
     }
 
     // 1.6    Element CAS
@@ -272,8 +278,10 @@ public:
         std::memory_order _failure = std::memory_order_seq_cst
     ) noexcept
     {
-        return m_data[_i].compare_exchange_weak(
-            _expected, _desired, _success, _failure);
+        return m_data[_i].compare_exchange_weak(_expected,
+                                                _desired,
+                                                _success,
+                                                _failure);
     }
 
     bool compare_exchange_strong(
@@ -284,8 +292,10 @@ public:
         std::memory_order _failure = std::memory_order_seq_cst
     ) noexcept
     {
-        return m_data[_i].compare_exchange_strong(
-            _expected, _desired, _success, _failure);
+        return m_data[_i].compare_exchange_strong(_expected,
+                                                  _desired,
+                                                  _success,
+                                                  _failure);
     }
 
     // 1.7    Bulk Operations
@@ -310,8 +320,10 @@ public:
     {
         for (size_type i = 0; i < extent; ++i)
         {
-            m_data[i].store(_v, _order);
+            m_data[i].store(_v,
+                            _order);
         }
+
         return;
     }
 
@@ -425,37 +437,39 @@ NS_END  // djinterp
 
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
-NS_DJINTERP namespace internal { namespace atomic_array_verify {
+NS_DJINTERP
+NS_INTERNAL
+
+namespace atomic_array_verify
+{
 
     using aa = DAtomicArray<DArrayOptType<int>, DArrayOptExtent<16>>;
 
     // structural axes - must hold
-    static_assert(
-        is_contiguous_array_v<aa>,
-        "atomic_array must be contiguous");
+    static_assert(is_contiguous_array_v<aa>,
+                  "atomic_array must be contiguous");
 
-    static_assert(
-        is_iterable_array_v<aa>,
-        "atomic_array<...,iterable> must be iterable");
+    static_assert(is_iterable_array_v<aa>,
+                  "atomic_array<...,iterable> must be iterable");
 
-    static_assert(
-        has_static_extent_v<aa>,
-        "atomic_array always has static extent");
+    static_assert(has_static_extent_v<aa>,
+                  "atomic_array always has static extent");
 
     // strategy
-    static_assert(
-        is_atomic_container_v<aa>,
-        "atomic_array failed to register as atomic");
+    static_assert(is_atomic_container_v<aa>,
+                  "atomic_array failed to register as atomic");
 
-    static_assert(
-        !is_locked_container_v<aa>,
-        "atomic_array misclassified as locked");
+    static_assert(!is_locked_container_v<aa>,
+                  "atomic_array misclassified as locked");
 
-    static_assert(
-        !is_cow_container_v<aa>,
-        "atomic_array misclassified as cow");
+    static_assert(!is_cow_container_v<aa>,
+                  "atomic_array misclassified as cow");
 
-}}}  // namespace djinterp::internal::atomic_array_verify
+}  // atomic_array_verify
+
+NS_END  // internal
+
+NS_END  // djinterp
 
 #endif  // C++14
 

@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_copy_merge_traits_tests_discipline.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <cstring>      // std::strcmp
@@ -46,15 +46,15 @@ tests_discipline_signal_probes
     probe, not a semantic one
   - each probe is false where its mark is absent
 */
-bool tests_discipline_signal_probes()
+bool
+tests_discipline_signal_probes()
 {
     bool ok = true;
 
     // the equivalence mark
     D_CM_CHECK(internal::merge_equivalence_helper<DCmSetLike>::value  == true);
     D_CM_CHECK(internal::merge_equivalence_helper<DCmMapLike>::value  == true);
-    D_CM_CHECK(
-        internal::merge_equivalence_helper<DCmSeq>::value == false);
+    D_CM_CHECK(internal::merge_equivalence_helper<DCmSeq>::value == false);
     D_CM_CHECK(internal::merge_equivalence_helper<DCmPrivateKey>::value
                    == false);
 
@@ -62,10 +62,10 @@ bool tests_discipline_signal_probes()
     D_CM_CHECK(internal::merge_keyed_value_helper<DCmMapLike>::value  == true);
     D_CM_CHECK(internal::merge_keyed_value_helper<DCmPairSequence>::value
                    == true);
-    D_CM_CHECK(   ( internal::merge_keyed_value_helper<
-                        DCmPairSequence>::value == true )
-               && ( internal::merge_equivalence_helper<
-                        DCmPairSequence>::value == false ));
+    D_CM_CHECK( ( internal::merge_keyed_value_helper<
+                        DCmPairSequence>::value == true ) &&
+                ( internal::merge_equivalence_helper<
+                        DCmPairSequence>::value == false ) );
     D_CM_CHECK(internal::merge_keyed_value_helper<DCmSeq>::value      == false);
     D_CM_CHECK(internal::merge_keyed_value_helper<DCmSetLike>::value == false);
 
@@ -116,57 +116,58 @@ tests_discipline_boundedness_probes
     exists to separate
   - all five are false on an unbounded carrier
 */
-bool tests_discipline_boundedness_probes()
+bool
+tests_discipline_boundedness_probes()
 {
     bool ok = true;
 
     // each signal alone
-    D_CM_CHECK(   ( internal::has_extent_helper<DCmExtent>::value == true )
-               && ( internal::has_tuple_size_helper<DCmExtent>::value
-                        == false )
-               && ( internal::has_static_bounds_helper<DCmExtent>::value
-                        == false )
-               && ( internal::has_capacity_helper<DCmExtent>::value
-                        == false ));
+    D_CM_CHECK( ( internal::has_extent_helper<DCmExtent>::value == true )  &&
+                ( internal::has_tuple_size_helper<DCmExtent>::value
+                      == false )                                           &&
+                ( internal::has_static_bounds_helper<DCmExtent>::value
+                      == false )                                           &&
+                ( internal::has_capacity_helper<DCmExtent>::value
+                      == false ) );
 
-    D_CM_CHECK(   ( internal::has_static_bounds_helper<
-                        DCmStaticBounds>::value == true )
-               && ( internal::has_extent_helper<DCmStaticBounds>::value
-                        == false ));
+    D_CM_CHECK( ( internal::has_static_bounds_helper<
+                        DCmStaticBounds>::value == true ) &&
+                ( internal::has_extent_helper<DCmStaticBounds>::value
+                      == false ) );
 
     // both interval constants are named, so a half-open domain is not bounded
     D_CM_CHECK(internal::has_static_bounds_helper<
                    DCmLowerBoundOnly>::value == false);
 
-    D_CM_CHECK(   ( internal::has_capacity_helper<DCmCapacityOnly>::value
-                        == true )
-               && ( internal::has_reserve_helper<DCmCapacityOnly>::value
-                        == false ));
+    D_CM_CHECK( ( internal::has_capacity_helper<DCmCapacityOnly>::value
+                      == true ) &&
+                ( internal::has_reserve_helper<DCmCapacityOnly>::value
+                      == false ) );
 
     // the tuple_size route, on the standard carrier
-    D_CM_CHECK(   ( internal::has_tuple_size_helper<DCmArray>::value == true )
-               && ( internal::has_extent_helper<DCmArray>::value == false ));
+    D_CM_CHECK( ( internal::has_tuple_size_helper<DCmArray>::value == true ) &&
+                ( internal::has_extent_helper<DCmArray>::value == false ) );
     D_CM_CHECK(internal::has_tuple_size_helper<DCmVector>::value == false);
 
     // the anti-signal, and the pair it must be separated from
-    D_CM_CHECK(   ( internal::has_capacity_helper<DCmCapacityReserve>::value
-                        == true )
-               && ( internal::has_reserve_helper<DCmCapacityReserve>::value
-                        == true ));
-    D_CM_CHECK(   ( internal::has_capacity_helper<DCmVector>::value == true )
-               && ( internal::has_reserve_helper<DCmVector>::value == true ));
+    D_CM_CHECK( ( internal::has_capacity_helper<DCmCapacityReserve>::value
+                      == true ) &&
+                ( internal::has_reserve_helper<DCmCapacityReserve>::value
+                      == true ) );
+    D_CM_CHECK( ( internal::has_capacity_helper<DCmVector>::value == true ) &&
+                ( internal::has_reserve_helper<DCmVector>::value == true ) );
 
     // all false on an unbounded carrier
-    D_CM_CHECK(   ( internal::has_extent_helper<DCmUnbounded>::value
-                        == false )
-               && ( internal::has_tuple_size_helper<DCmUnbounded>::value
-                        == false )
-               && ( internal::has_static_bounds_helper<DCmUnbounded>::value
-                        == false )
-               && ( internal::has_capacity_helper<DCmUnbounded>::value
-                        == false )
-               && ( internal::has_reserve_helper<DCmUnbounded>::value
-                        == false ));
+    D_CM_CHECK( ( internal::has_extent_helper<DCmUnbounded>::value
+                      == false )  &&
+                ( internal::has_tuple_size_helper<DCmUnbounded>::value
+                      == false )  &&
+                ( internal::has_static_bounds_helper<DCmUnbounded>::value
+                      == false )  &&
+                ( internal::has_capacity_helper<DCmUnbounded>::value
+                      == false )  &&
+                ( internal::has_reserve_helper<DCmUnbounded>::value
+                      == false ) );
 
     return ok;
 }
@@ -181,7 +182,8 @@ tests_merge_discipline_enum
   - unknown is the first enumerator, so it is the value a default-initialised
     DMergeDiscipline takes - the safe default for a classification
 */
-bool tests_merge_discipline_enum()
+bool
+tests_merge_discipline_enum()
 {
     bool ok = true;
 
@@ -218,25 +220,32 @@ tests_merge_discipline_name
     confusable in a diagnostic
   - the function is usable in a constant expression
 */
-bool tests_merge_discipline_name()
+bool
+tests_merge_discipline_name()
 {
     bool ok = true;
 
-    D_CM_CHECK(cm_disc_is(DMergeDiscipline::unknown,  "unknown"));
-    D_CM_CHECK(cm_disc_is(DMergeDiscipline::sequence, "sequence"));
-    D_CM_CHECK(cm_disc_is(DMergeDiscipline::set,      "set"));
-    D_CM_CHECK(cm_disc_is(DMergeDiscipline::multiset, "multiset"));
-    D_CM_CHECK(cm_disc_is(DMergeDiscipline::map,      "map"));
-    D_CM_CHECK(cm_disc_is(DMergeDiscipline::multimap, "multimap"));
+    D_CM_CHECK(cm_disc_is(DMergeDiscipline::unknown,
+                          "unknown"));
+    D_CM_CHECK(cm_disc_is(DMergeDiscipline::sequence,
+                          "sequence"));
+    D_CM_CHECK(cm_disc_is(DMergeDiscipline::set,
+                          "set"));
+    D_CM_CHECK(cm_disc_is(DMergeDiscipline::multiset,
+                          "multiset"));
+    D_CM_CHECK(cm_disc_is(DMergeDiscipline::map,
+                          "map"));
+    D_CM_CHECK(cm_disc_is(DMergeDiscipline::multimap,
+                          "multimap"));
 
     // pairwise distinct spellings
     for (int i = 0; i < cm_discipline_count; ++i)
     {
         for (int j = i + 1; j < cm_discipline_count; ++j)
         {
-            D_CM_CHECK(std::strcmp(
-                           merge_discipline_name(cm_discipline_at(i)),
-                           merge_discipline_name(cm_discipline_at(j))) != 0);
+            D_CM_CHECK(
+                std::strcmp(merge_discipline_name(cm_discipline_at(i)),
+                            merge_discipline_name(cm_discipline_at(j))) != 0);
         }
     }
 
@@ -256,7 +265,8 @@ tests_discipline_family_predicates
     non-container fall through to incompatible rather than joining a family
   - every discipline is in at most one family, walked over the whole enum
 */
-bool tests_discipline_family_predicates()
+bool
+tests_discipline_family_predicates()
 {
     bool ok = true;
 
@@ -274,11 +284,11 @@ bool tests_discipline_family_predicates()
     D_CM_CHECK(discipline_is_keyed(DMergeDiscipline::multiset)    == false);
 
     // unknown belongs to no family
-    D_CM_CHECK(   ( discipline_is_sequence(DMergeDiscipline::unknown)
-                        == false )
-               && ( discipline_is_bag(DMergeDiscipline::unknown) == false )
-               && ( discipline_is_keyed(DMergeDiscipline::unknown)
-                        == false ));
+    D_CM_CHECK( ( discipline_is_sequence(DMergeDiscipline::unknown)
+                      == false )                                           &&
+                ( discipline_is_bag(DMergeDiscipline::unknown) == false )  &&
+                ( discipline_is_keyed(DMergeDiscipline::unknown)
+                      == false ) );
 
     // at most one family each, over the whole enum
     for (int i = 0; i < cm_discipline_count; ++i)
@@ -319,7 +329,8 @@ tests_merge_discipline_of
   - a probe defeated by access control changes the verdict, so the reading is
     exactly as far-reaching as the probes are
 */
-bool tests_merge_discipline_of()
+bool
+tests_merge_discipline_of()
 {
     bool ok = true;
 
@@ -338,29 +349,29 @@ bool tests_merge_discipline_of()
                    == DMergeDiscipline::unknown);
 
     // the container guard runs first
-    D_CM_CHECK(   ( internal::merge_keyed_value_helper<
-                        DCmKeyNoIter>::value == true )
-               && ( internal::merge_equivalence_helper<
-                        DCmKeyNoIter>::value == true )
-               && ( internal::has_unique_insert_helper<
-                        DCmKeyNoIter>::value == true )
-               && ( merge_discipline_of<DCmKeyNoIter>::value
-                        == DMergeDiscipline::unknown ));
+    D_CM_CHECK( ( internal::merge_keyed_value_helper<
+                        DCmKeyNoIter>::value == true )  &&
+                ( internal::merge_equivalence_helper<
+                        DCmKeyNoIter>::value == true )  &&
+                ( internal::has_unique_insert_helper<
+                        DCmKeyNoIter>::value == true )  &&
+                ( merge_discipline_of<DCmKeyNoIter>::value
+                      == DMergeDiscipline::unknown ) );
 
     // the uniqueness split, on the bag branch
-    D_CM_CHECK(   ( merge_discipline_of<DCmSetLike>::value
-                        == DMergeDiscipline::set )
-               && ( merge_discipline_of<DCmMultisetLike>::value
-                        == DMergeDiscipline::multiset )
-               && ( internal::has_unique_insert_helper<DCmSetLike>::value
-                        != internal::has_unique_insert_helper<
-                               DCmMultisetLike>::value ));
+    D_CM_CHECK( ( merge_discipline_of<DCmSetLike>::value
+                      == DMergeDiscipline::set )       &&
+                ( merge_discipline_of<DCmMultisetLike>::value
+                      == DMergeDiscipline::multiset )  &&
+                ( internal::has_unique_insert_helper<DCmSetLike>::value
+                      != internal::has_unique_insert_helper<
+                               DCmMultisetLike>::value ) );
 
     // ... and on the keyed branch
-    D_CM_CHECK(   ( merge_discipline_of<DCmMapLike>::value
-                        == DMergeDiscipline::map )
-               && ( merge_discipline_of<DCmMultimapLike>::value
-                        == DMergeDiscipline::multimap ));
+    D_CM_CHECK( ( merge_discipline_of<DCmMapLike>::value
+                      == DMergeDiscipline::map ) &&
+                ( merge_discipline_of<DCmMultimapLike>::value
+                      == DMergeDiscipline::multimap ) );
 
     // a probe defeated by access control changes the verdict
     D_CM_CHECK(merge_discipline_of<DCmPrivateKey>::value
@@ -387,7 +398,8 @@ tests_merge_discipline_of_std_types
   - the unordered containers agree with their ordered counterparts, so the
     reading does not depend on the ordering the axis is named for
 */
-bool tests_merge_discipline_of_std_types()
+bool
+tests_merge_discipline_of_std_types()
 {
     bool ok = true;
 
@@ -462,7 +474,8 @@ tests_discipline_pair_sequence_misread
     conjunction would leave them alone
   - the three downstream consequences, stated directly
 */
-bool tests_discipline_pair_sequence_misread()
+bool
+tests_discipline_pair_sequence_misread()
 {
     bool ok = true;
 
@@ -475,26 +488,26 @@ bool tests_discipline_pair_sequence_misread()
                    == DMergeDiscipline::multimap);
 
     // ... on carriers with the keyed mark and NO equivalence mark
-    D_CM_CHECK(   ( internal::merge_keyed_value_helper<
-                        DCmPairSequence>::value == true )
-               && ( internal::merge_equivalence_helper<
-                        DCmPairSequence>::value == false ));
-    D_CM_CHECK(   ( internal::merge_keyed_value_helper<
-                        DCmPairVector>::value == true )
-               && ( internal::merge_equivalence_helper<
-                        DCmPairVector>::value == false ));
+    D_CM_CHECK( ( internal::merge_keyed_value_helper<
+                        DCmPairSequence>::value == true ) &&
+                ( internal::merge_equivalence_helper<
+                        DCmPairSequence>::value == false ) );
+    D_CM_CHECK( ( internal::merge_keyed_value_helper<
+                        DCmPairVector>::value == true ) &&
+                ( internal::merge_equivalence_helper<
+                        DCmPairVector>::value == false ) );
 
     // every genuine associative container carries BOTH marks
-    D_CM_CHECK(   ( internal::merge_keyed_value_helper<DCmMap>::value == true )
-               && ( internal::merge_equivalence_helper<DCmMap>::value
-                        == true ));
-    D_CM_CHECK(   ( internal::merge_keyed_value_helper<DCmMultimap>::value
-                        == true )
-               && ( internal::merge_equivalence_helper<DCmMultimap>::value
-                        == true ));
-    D_CM_CHECK(   ( internal::merge_keyed_value_helper<DCmUmap>::value == true )
-               && ( internal::merge_equivalence_helper<DCmUmap>::value
-                        == true ));
+    D_CM_CHECK( ( internal::merge_keyed_value_helper<DCmMap>::value == true ) &&
+                ( internal::merge_equivalence_helper<DCmMap>::value
+                      == true ) );
+    D_CM_CHECK( ( internal::merge_keyed_value_helper<DCmMultimap>::value
+                      == true ) &&
+                ( internal::merge_equivalence_helper<DCmMultimap>::value
+                      == true ) );
+    D_CM_CHECK(( internal::merge_keyed_value_helper<DCmUmap>::value == true ) &&
+               ( internal::merge_equivalence_helper<DCmUmap>::value
+                     == true ) );
 
     // consequence 1: a keyed merge is claimed against a real map
     D_CM_CHECK(merge_kind_of<DCmPairVector, DCmMap>::value
@@ -531,7 +544,8 @@ tests_discipline_signal_order
   - the fallback is reached only when all three earlier tests fail
   - each of the four branches is exercised by some carrier, so none is dead
 */
-bool tests_discipline_signal_order()
+bool
+tests_discipline_signal_order()
 {
     bool ok = true;
 
@@ -540,35 +554,35 @@ bool tests_discipline_signal_order()
                    == DMergeDiscipline::unknown);
 
     // branch 2: keyed, and it masks the equivalence branch
-    D_CM_CHECK(   ( internal::merge_keyed_value_helper<DCmMapLike>::value
-                        == true )
-               && ( internal::merge_equivalence_helper<DCmMapLike>::value
-                        == true )
-               && ( merge_discipline_of<DCmMapLike>::value
-                        == DMergeDiscipline::map ));
+    D_CM_CHECK( ( internal::merge_keyed_value_helper<DCmMapLike>::value
+                      == true )  &&
+                ( internal::merge_equivalence_helper<DCmMapLike>::value
+                      == true )  &&
+                ( merge_discipline_of<DCmMapLike>::value
+                      == DMergeDiscipline::map ) );
 
     // ... and is taken with the equivalence mark ABSENT
-    D_CM_CHECK(   ( internal::merge_equivalence_helper<
-                        DCmPairSequence>::value == false )
-               && ( merge_discipline_of<DCmPairSequence>::value
-                        == DMergeDiscipline::multimap ));
+    D_CM_CHECK( ( internal::merge_equivalence_helper<
+                        DCmPairSequence>::value == false ) &&
+                ( merge_discipline_of<DCmPairSequence>::value
+                      == DMergeDiscipline::multimap ) );
 
     // branch 3: equivalence, masking the fallback
-    D_CM_CHECK(   ( internal::merge_keyed_value_helper<DCmSetLike>::value
-                        == false )
-               && ( internal::merge_equivalence_helper<DCmSetLike>::value
-                        == true )
-               && ( merge_discipline_of<DCmSetLike>::value
-                        == DMergeDiscipline::set ));
+    D_CM_CHECK( ( internal::merge_keyed_value_helper<DCmSetLike>::value
+                      == false )  &&
+                ( internal::merge_equivalence_helper<DCmSetLike>::value
+                      == true )   &&
+                ( merge_discipline_of<DCmSetLike>::value
+                      == DMergeDiscipline::set ) );
 
     // branch 4: the fallback, all earlier tests failing
-    D_CM_CHECK(   ( is_iterable_container<DCmSeq>::value == true )
-               && ( internal::merge_keyed_value_helper<DCmSeq>::value
-                        == false )
-               && ( internal::merge_equivalence_helper<DCmSeq>::value
-                        == false )
-               && ( merge_discipline_of<DCmSeq>::value
-                        == DMergeDiscipline::sequence ));
+    D_CM_CHECK( ( is_iterable_container<DCmSeq>::value == true )  &&
+                ( internal::merge_keyed_value_helper<DCmSeq>::value
+                      == false )                                  &&
+                ( internal::merge_equivalence_helper<DCmSeq>::value
+                      == false )                                  &&
+                ( merge_discipline_of<DCmSeq>::value
+                      == DMergeDiscipline::sequence ) );
 
     // every branch reached
     D_CM_CHECK(merge_discipline_of<DCmNotContainer>::value
@@ -592,7 +606,8 @@ tests_merge_discipline_cv_ref
   - the three signal probes likewise
   - the volatile spellings in particular
 */
-bool tests_merge_discipline_cv_ref()
+bool
+tests_merge_discipline_cv_ref()
 {
     bool ok = true;
 
@@ -620,13 +635,24 @@ bool tests_merge_discipline_cv_ref()
                    == merge_discipline_of<DCmPairSequence>::value);
 
     // the probes
-    D_CM_CV_REF_AGREE(internal::merge_equivalence_helper, DCmSetLike,  true);
-    D_CM_CV_REF_AGREE(internal::merge_equivalence_helper, DCmSeq,       false);
-    D_CM_CV_REF_AGREE(internal::merge_keyed_value_helper, DCmMapLike,  true);
-    D_CM_CV_REF_AGREE(internal::merge_keyed_value_helper, DCmSeq,       false);
-    D_CM_CV_REF_AGREE(internal::has_unique_insert_helper, DCmSetLike, true);
+    D_CM_CV_REF_AGREE(internal::merge_equivalence_helper,
+                      DCmSetLike,
+                      true);
+    D_CM_CV_REF_AGREE(internal::merge_equivalence_helper,
+                      DCmSeq,
+                      false);
+    D_CM_CV_REF_AGREE(internal::merge_keyed_value_helper,
+                      DCmMapLike,
+                      true);
+    D_CM_CV_REF_AGREE(internal::merge_keyed_value_helper,
+                      DCmSeq,
+                      false);
     D_CM_CV_REF_AGREE(internal::has_unique_insert_helper,
-                      DCmMultisetLike, false);
+                      DCmSetLike,
+                      true);
+    D_CM_CV_REF_AGREE(internal::has_unique_insert_helper,
+                      DCmMultisetLike,
+                      false);
 
     return ok;
 }
@@ -645,7 +671,8 @@ tests_merge_discipline_companions
   - the block is gated on variable-template support, as the header's own
     definition is
 */
-bool tests_merge_discipline_companions()
+bool
+tests_merge_discipline_companions()
 {
     bool ok = true;
 
@@ -655,11 +682,10 @@ bool tests_merge_discipline_companions()
                      std::integral_constant<DMergeDiscipline,
                                             DMergeDiscipline::sequence>
                     >::value);
-    D_CM_STATIC_CHECK(
-        std::is_same<merge_discipline_of_t<DCmMap>,
-                     std::integral_constant<DMergeDiscipline,
-                                            DMergeDiscipline::map>
-                    >::value);
+    D_CM_STATIC_CHECK(std::is_same<merge_discipline_of_t<DCmMap>,
+                                   std::integral_constant<DMergeDiscipline,
+                                                          DMergeDiscipline::map>
+                                  >::value);
     D_CM_CHECK(merge_discipline_of_t<DCmSet>::value
                    == merge_discipline_of<DCmSet>::value);
 

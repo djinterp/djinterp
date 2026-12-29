@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/container/buffer/buffer_tests_cursor_policies.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -28,6 +28,7 @@
 
 NS_DJINTERP
 NS_TESTING
+
 /*
 tests_write_only_cursor_policy
   Covers the DWriteOnlyCursorPolicy struct.
@@ -43,7 +44,8 @@ tests_write_only_cursor_policy
   - sequential write/advance/reset transitions preserve the
     expected invariants
 */
-bool tests_write_only_cursor_policy()
+bool
+tests_write_only_cursor_policy()
 {
     bool ok = true;
 
@@ -52,91 +54,98 @@ bool tests_write_only_cursor_policy()
 
     // --- constants ---
 
-    static_assert(
-        policy::model == DBufferCursorModel::write_only,
-        "write_only::model must be ::write_only.");
-    static_assert(
-        policy::has_read_cursor == false,
-        "write_only::has_read_cursor must be false.");
+    static_assert(policy::model == DBufferCursorModel::write_only,
+                  "write_only::model must be ::write_only.");
+    static_assert(policy::has_read_cursor == false,
+                  "write_only::has_read_cursor must be false.");
 
     record_assertion(ok,
-        policy::model == DBufferCursorModel::write_only,
-        "write_only: model == ::write_only");
+                     policy::model == DBufferCursorModel::write_only,
+                     "write_only: model == ::write_only");
 
     record_assertion(ok,
-        policy::has_read_cursor == false,
-        "write_only: has_read_cursor == false");
+                     policy::has_read_cursor == false,
+                     "write_only: has_read_cursor == false");
 
     // --- init() ---
 
     state s = policy::init();
 
     record_assertion(ok,
-        s.m_write_pos == 0,
-        "write_only: init() produces write_pos == 0");
+                     s.m_write_pos == 0,
+                     "write_only: init() produces write_pos == 0");
 
     record_assertion(ok,
-        policy::written(s) == 0,
-        "write_only: written(init()) == 0");
+                     policy::written(s) == 0,
+                     "write_only: written(init()) == 0");
 
     // --- writable() ---
 
     record_assertion(ok,
-        policy::writable(s, 100) == 100,
-        "write_only: writable({0}, 100) == 100");
+                     policy::writable(s,
+                                      100) == 100,
+                     "write_only: writable({0}, 100) == 100");
 
     record_assertion(ok,
-        policy::writable(s, 0) == 0,
-        "write_only: writable({0}, 0) == 0");
+                     policy::writable(s,
+                                      0) == 0,
+                     "write_only: writable({0}, 0) == 0");
 
     // --- advance_write() ---
 
-    policy::advance_write(s, 10);
+    policy::advance_write(s,
+                          10);
 
     record_assertion(ok,
-        s.m_write_pos == 10,
-        "write_only: advance_write(10) sets write_pos to 10");
+                     s.m_write_pos == 10,
+                     "write_only: advance_write(10) sets write_pos to 10");
 
     record_assertion(ok,
-        policy::written(s) == 10,
-        "write_only: written(s) == 10 after advance");
+                     policy::written(s) == 10,
+                     "write_only: written(s) == 10 after advance");
 
     record_assertion(ok,
-        policy::writable(s, 100) == 90,
-        "write_only: writable({10}, 100) == 90");
+                     policy::writable(s,
+                                      100) == 90,
+                     "write_only: writable({10}, 100) == 90");
 
     // advance by zero is a no-op
-    policy::advance_write(s, 0);
+    policy::advance_write(s,
+                          0);
 
     record_assertion(ok,
-        s.m_write_pos == 10,
-        "write_only: advance_write(0) leaves write_pos unchanged");
+                     s.m_write_pos == 10,
+                     "write_only: advance_write(0) leaves write_pos unchanged");
 
     // advance again to confirm accumulation
-    policy::advance_write(s, 5);
+    policy::advance_write(s,
+                          5);
 
     record_assertion(ok,
-        policy::written(s) == 15,
-        "write_only: advance_write(5) accumulates to 15");
+                     policy::written(s) == 15,
+                     "write_only: advance_write(5) accumulates to 15");
 
     record_assertion(ok,
-        policy::writable(s, 100) == 85,
-        "write_only: writable after second advance == 85");
+                     policy::writable(s,
+                                      100) == 85,
+                     "write_only: writable after second advance == 85");
 
     // --- reset() ---
 
     policy::reset(s);
 
     record_assertion(ok,
-        s.m_write_pos == 0,
-        "write_only: reset() zeros write_pos");
+                     s.m_write_pos == 0,
+                     "write_only: reset() zeros write_pos");
 
     record_assertion(ok,
-        policy::written(s) == 0,
-        "write_only: written(s) == 0 after reset");
+                     policy::written(s) == 0,
+                     "write_only: written(s) == 0 after reset");
 
-    record_assertion(ok,
-        policy::writable(s, 100) == 100,
+    record_assertion(
+        ok,
+        policy::writable(s,
+                         100) == 100,
         "write_only: writable() restored to full capacity after reset");
 
     return ok;
@@ -162,7 +171,8 @@ tests_dual_cursor_policy
       - partially consumed (memmove path)
       - no consumption (read_pos == 0, early-exit path)
 */
-bool tests_dual_cursor_policy()
+bool
+tests_dual_cursor_policy()
 {
     bool ok = true;
 
@@ -171,113 +181,120 @@ bool tests_dual_cursor_policy()
 
     // --- constants ---
 
-    static_assert(
-        policy::model == DBufferCursorModel::dual,
-        "dual::model must be ::dual.");
-    static_assert(
-        policy::has_read_cursor == true,
-        "dual::has_read_cursor must be true.");
+    static_assert(policy::model == DBufferCursorModel::dual,
+                  "dual::model must be ::dual.");
+    static_assert(policy::has_read_cursor == true,
+                  "dual::has_read_cursor must be true.");
 
     record_assertion(ok,
-        policy::model == DBufferCursorModel::dual,
-        "dual: model == ::dual");
+                     policy::model == DBufferCursorModel::dual,
+                     "dual: model == ::dual");
 
     record_assertion(ok,
-        policy::has_read_cursor == true,
-        "dual: has_read_cursor == true");
+                     policy::has_read_cursor == true,
+                     "dual: has_read_cursor == true");
 
     // --- init() ---
 
     state s = policy::init();
 
     record_assertion(ok,
-        s.m_write_pos == 0,
-        "dual: init() produces write_pos == 0");
+                     s.m_write_pos == 0,
+                     "dual: init() produces write_pos == 0");
 
     record_assertion(ok,
-        s.m_read_pos == 0,
-        "dual: init() produces read_pos == 0");
+                     s.m_read_pos == 0,
+                     "dual: init() produces read_pos == 0");
 
     record_assertion(ok,
-        policy::written(s) == 0,
-        "dual: written(init()) == 0");
+                     policy::written(s) == 0,
+                     "dual: written(init()) == 0");
 
     record_assertion(ok,
-        policy::consumed(s) == 0,
-        "dual: consumed(init()) == 0");
+                     policy::consumed(s) == 0,
+                     "dual: consumed(init()) == 0");
 
     record_assertion(ok,
-        policy::readable(s) == 0,
-        "dual: readable(init()) == 0");
+                     policy::readable(s) == 0,
+                     "dual: readable(init()) == 0");
 
     // --- writable() / readable() with initial state ---
 
     record_assertion(ok,
-        policy::writable(s, 100) == 100,
-        "dual: writable({0,0}, 100) == 100");
+                     policy::writable(s,
+                                      100) == 100,
+                     "dual: writable({0,0}, 100) == 100");
 
     record_assertion(ok,
-        policy::writable(s, 0) == 0,
-        "dual: writable({0,0}, 0) == 0");
+                     policy::writable(s,
+                                      0) == 0,
+                     "dual: writable({0,0}, 0) == 0");
 
     // --- advance_write() ---
 
-    policy::advance_write(s, 20);
+    policy::advance_write(s,
+                          20);
 
     record_assertion(ok,
-        s.m_write_pos == 20,
-        "dual: advance_write(20) sets write_pos to 20");
+                     s.m_write_pos == 20,
+                     "dual: advance_write(20) sets write_pos to 20");
 
     record_assertion(ok,
-        policy::written(s) == 20,
-        "dual: written(s) == 20");
+                     policy::written(s) == 20,
+                     "dual: written(s) == 20");
 
     record_assertion(ok,
-        policy::readable(s) == 20,
-        "dual: readable(s) == 20  (write_pos - read_pos)");
+                     policy::readable(s) == 20,
+                     "dual: readable(s) == 20  (write_pos - read_pos)");
 
     record_assertion(ok,
-        policy::writable(s, 100) == 80,
-        "dual: writable(s, 100) == 80");
+                     policy::writable(s,
+                                      100) == 80,
+                     "dual: writable(s, 100) == 80");
 
     // --- advance_read() ---
 
-    policy::advance_read(s, 5);
+    policy::advance_read(s,
+                         5);
 
     record_assertion(ok,
-        s.m_read_pos == 5,
-        "dual: advance_read(5) sets read_pos to 5");
+                     s.m_read_pos == 5,
+                     "dual: advance_read(5) sets read_pos to 5");
 
     record_assertion(ok,
-        policy::consumed(s) == 5,
-        "dual: consumed(s) == 5");
+                     policy::consumed(s) == 5,
+                     "dual: consumed(s) == 5");
 
     record_assertion(ok,
-        policy::readable(s) == 15,
-        "dual: readable(s) == 15  (20 - 5)");
+                     policy::readable(s) == 15,
+                     "dual: readable(s) == 15  (20 - 5)");
 
     record_assertion(ok,
-        policy::writable(s, 100) == 80,
-        "dual: writable unchanged by advance_read");
+                     policy::writable(s,
+                                      100) == 80,
+                     "dual: writable unchanged by advance_read");
 
     // advance_read by zero is a no-op
-    policy::advance_read(s, 0);
+    policy::advance_read(s,
+                         0);
 
     record_assertion(ok,
-        (s.m_read_pos == 5) && (s.m_write_pos == 20),
-        "dual: advance_read(0) is a no-op");
+                     ( (s.m_read_pos == 5) &&
+                       (s.m_write_pos == 20) ),
+                     "dual: advance_read(0) is a no-op");
 
     // --- reset() ---
 
     policy::reset(s);
 
     record_assertion(ok,
-        (s.m_write_pos == 0) && (s.m_read_pos == 0),
-        "dual: reset() zeros both cursors");
+                     ( (s.m_write_pos == 0) &&
+                       (s.m_read_pos == 0) ),
+                     "dual: reset() zeros both cursors");
 
     record_assertion(ok,
-        policy::readable(s) == 0,
-        "dual: readable(s) == 0 after reset");
+                     policy::readable(s) == 0,
+                     "dual: readable(s) == 0 after reset");
 
     // -----------------------------------------------------------
     //  compact() coverage
@@ -288,17 +305,21 @@ bool tests_dual_cursor_policy()
         char  data[16];
         state e = policy::init();
 
-        std::memset(data, 0xAB, sizeof(data));
+        std::memset(data,
+                    0xAB,
+                    sizeof(data));
 
-        std::size_t pending = policy::compact(e, data);
+        std::size_t pending = policy::compact(e,
+                                              data);
 
         record_assertion(ok,
-            pending == 0,
-            "dual: compact(empty) returns 0");
+                         pending == 0,
+                         "dual: compact(empty) returns 0");
 
         record_assertion(ok,
-            (e.m_read_pos == 0) && (e.m_write_pos == 0),
-            "dual: compact(empty) leaves cursors zeroed");
+                         ( (e.m_read_pos == 0) &&
+                           (e.m_write_pos == 0) ),
+                         "dual: compact(empty) leaves cursors zeroed");
 
         record_assertion(ok,
             // payload must be untouched: no memmove triggered
@@ -311,23 +332,29 @@ bool tests_dual_cursor_policy()
         char  data[16];
         state f = { 8, 8 };
 
-        std::memcpy(data, "ABCDEFGH12345678", 16);
+        std::memcpy(data,
+                    "ABCDEFGH12345678",
+                    16);
 
-        std::size_t pending = policy::compact(f, data);
+        std::size_t pending = policy::compact(f,
+                                              data);
 
         record_assertion(ok,
-            pending == 0,
-            "dual: compact(all-consumed) returns 0");
+                         pending == 0,
+                         "dual: compact(all-consumed) returns 0");
 
         record_assertion(ok,
-            (f.m_read_pos == 0) && (f.m_write_pos == 0),
-            "dual: compact(all-consumed) zeros both cursors");
+                         ( (f.m_read_pos == 0) &&
+                           (f.m_write_pos == 0) ),
+                         "dual: compact(all-consumed) zeros both cursors");
 
         // no memmove because pending == 0; payload unchanged
         record_assertion(ok,
-            std::memcmp(data, "ABCDEFGH12345678", 16) == 0,
-            "dual: compact(all-consumed) does not touch payload "
-            "(memmove skipped)");
+                         std::memcmp(data,
+                                     "ABCDEFGH12345678",
+                                     16) == 0,
+                         "dual: compact(all-consumed) does not touch payload "
+                         "(memmove skipped)");
     }
 
     // --- compact() shape 3: partial consumption (memmove path) ---
@@ -335,26 +362,32 @@ bool tests_dual_cursor_policy()
         char  data[16];
         state p = { 8, 3 };  // wrote 8 bytes; consumed first 3
 
-        std::memcpy(data, "ABCDEFGH12345678", 16);
+        std::memcpy(data,
+                    "ABCDEFGH12345678",
+                    16);
 
-        std::size_t pending = policy::compact(p, data);
+        std::size_t pending = policy::compact(p,
+                                              data);
 
         record_assertion(ok,
-            pending == 5,
-            "dual: compact(partial) returns 5 pending bytes");
+                         pending == 5,
+                         "dual: compact(partial) returns 5 pending bytes");
 
         record_assertion(ok,
-            (p.m_read_pos == 0) && (p.m_write_pos == 5),
-            "dual: compact(partial) resets read_pos, sets "
-            "write_pos to pending");
+                         ( (p.m_read_pos == 0) &&
+                           (p.m_write_pos == 5) ),
+                         "dual: compact(partial) resets read_pos, sets "
+                         "write_pos to pending");
 
         // Bytes 3..7 ("DEFGH") should have been shifted to the
         // front; the tail content at positions 5..15 is permitted
         // by spec to be anything, so we only check the head.
         record_assertion(ok,
-            std::memcmp(data, "DEFGH", 5) == 0,
-            "dual: compact(partial) shifts unconsumed bytes to "
-            "the front (memmove)");
+                         std::memcmp(data,
+                                     "DEFGH",
+                                     5) == 0,
+                         "dual: compact(partial) shifts unconsumed bytes to "
+                         "the front (memmove)");
     }
 
     // --- compact() shape 4: no consumption (read_pos == 0, but data present)
@@ -363,25 +396,32 @@ bool tests_dual_cursor_policy()
         char  data[16];
         state u = { 6, 0 };  // wrote 6 bytes; nothing consumed
 
-        std::memcpy(data, "QWERTY1234567890", 16);
+        std::memcpy(data,
+                    "QWERTY1234567890",
+                    16);
 
-        std::size_t pending = policy::compact(u, data);
+        std::size_t pending = policy::compact(u,
+                                              data);
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             pending == 6,
             "dual: compact(no-consumption) returns 6 pending bytes");
 
         record_assertion(ok,
-            (u.m_read_pos == 0) && (u.m_write_pos == 6),
-            "dual: compact(no-consumption) preserves cursor "
-            "positions (early-exit path)");
+                         ( (u.m_read_pos == 0) &&
+                           (u.m_write_pos == 6) ),
+                         "dual: compact(no-consumption) preserves cursor "
+                         "positions (early-exit path)");
 
         // memmove is skipped because read_pos is already zero;
         // payload must be byte-for-byte unchanged.
         record_assertion(ok,
-            std::memcmp(data, "QWERTY1234567890", 16) == 0,
-            "dual: compact(no-consumption) does not touch payload "
-            "(memmove skipped)");
+                         std::memcmp(data,
+                                     "QWERTY1234567890",
+                                     16) == 0,
+                         "dual: compact(no-consumption) does not touch payload "
+                         "(memmove skipped)");
     }
 
     return ok;

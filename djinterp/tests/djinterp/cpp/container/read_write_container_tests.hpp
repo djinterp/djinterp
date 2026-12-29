@@ -52,7 +52,7 @@
 *                read_write_container_tests.hpp
 * link(s):   TBA
 * author(s): DTest contributors                              created: 2026.07.23
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -116,7 +116,8 @@ namespace dt = ::djinterp::test;
 // Return:
 //   _cond, unchanged.
 inline
-bool read_write_check(
+bool
+read_write_check(
     bool        _cond,
     const char* _expr,
     const char* _file,
@@ -125,7 +126,10 @@ bool read_write_check(
 {
     if (!_cond)
     {
-        std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expr);
+        std::printf("    [FAIL] %s:%d: %s\n",
+                    _file,
+                    _line,
+                    _expr);
     }
 
     return _cond;
@@ -181,34 +185,53 @@ struct rw_void_help
     struct _name<_T, D_RW_VOID(decltype(_expr))> : std::true_type {}
 
 // - the observation surface -----------------------------------------------
-D_RW_DETECT(rw_has_size,   std::declval<const _T&>().size());
-D_RW_DETECT(rw_has_empty,  std::declval<const _T&>().empty());
-D_RW_DETECT(rw_has_sub,    std::declval<_T&>()[0]);
-D_RW_DETECT(rw_has_front,  std::declval<_T&>().front());
-D_RW_DETECT(rw_has_back,   std::declval<_T&>().back());
-D_RW_DETECT(rw_has_data,   std::declval<_T&>().data());
-D_RW_DETECT(rw_has_begin,  std::declval<_T&>().begin());
-D_RW_DETECT(rw_has_end,    std::declval<_T&>().end());
-D_RW_DETECT(rw_has_cbegin, std::declval<const _T&>().cbegin());
-D_RW_DETECT(rw_has_cend,   std::declval<const _T&>().cend());
+D_RW_DETECT(rw_has_size,
+            std::declval<const _T&>().size());
+D_RW_DETECT(rw_has_empty,
+            std::declval<const _T&>().empty());
+D_RW_DETECT(rw_has_sub,
+            std::declval<_T&>()[0]);
+D_RW_DETECT(rw_has_front,
+            std::declval<_T&>().front());
+D_RW_DETECT(rw_has_back,
+            std::declval<_T&>().back());
+D_RW_DETECT(rw_has_data,
+            std::declval<_T&>().data());
+D_RW_DETECT(rw_has_begin,
+            std::declval<_T&>().begin());
+D_RW_DETECT(rw_has_end,
+            std::declval<_T&>().end());
+D_RW_DETECT(rw_has_cbegin,
+            std::declval<const _T&>().cbegin());
+D_RW_DETECT(rw_has_cend,
+            std::declval<const _T&>().cend());
 
 // - the mutating surface --------------------------------------------------
-D_RW_DETECT(rw_has_push_back,
+D_RW_DETECT(
+    rw_has_push_back,
     std::declval<_T&>().push_back(std::declval<typename _T::value_type>()));
-D_RW_DETECT(rw_has_push_front,
+D_RW_DETECT(
+    rw_has_push_front,
     std::declval<_T&>().push_front(std::declval<typename _T::value_type>()));
-D_RW_DETECT(rw_has_emplace_back,
+D_RW_DETECT(
+    rw_has_emplace_back,
     std::declval<_T&>().emplace_back(std::declval<typename _T::value_type>()));
-D_RW_DETECT(rw_has_pop_back,  std::declval<_T&>().pop_back());
-D_RW_DETECT(rw_has_pop_front, std::declval<_T&>().pop_front());
-D_RW_DETECT(rw_has_clear,     std::declval<_T&>().clear());
-D_RW_DETECT(rw_has_resize,    std::declval<_T&>().resize(std::size_t(1)));
-D_RW_DETECT(rw_has_reserve,   std::declval<_T&>().reserve(std::size_t(1)));
-D_RW_DETECT(rw_has_insert,
+D_RW_DETECT(rw_has_pop_back,
+            std::declval<_T&>().pop_back());
+D_RW_DETECT(rw_has_pop_front,
+            std::declval<_T&>().pop_front());
+D_RW_DETECT(rw_has_clear,
+            std::declval<_T&>().clear());
+D_RW_DETECT(rw_has_resize,
+            std::declval<_T&>().resize(std::size_t(1)));
+D_RW_DETECT(rw_has_reserve,
+            std::declval<_T&>().reserve(std::size_t(1)));
+D_RW_DETECT(
+    rw_has_insert,
     std::declval<_T&>().insert(std::declval<_T&>().cbegin(),
                                std::declval<typename _T::value_type>()));
 D_RW_DETECT(rw_has_erase,
-    std::declval<_T&>().erase(std::declval<_T&>().cbegin()));
+            std::declval<_T&>().erase(std::declval<_T&>().cbegin()));
 
 // rw_caps
 //   struct: one row of the detection matrix - every member the suite probes,
@@ -243,7 +266,8 @@ struct rw_caps
 //   function: the detection row for _T.
 template<typename _T>
 inline
-rw_caps rw_probe()
+rw_caps
+rw_probe()
 {
     rw_caps c;
 
@@ -276,7 +300,8 @@ rw_caps rw_probe()
 //   function: whether two detection rows agree on every probed member - the
 // wrapper's entire contract, in one predicate.
 inline
-bool rw_rows_match(
+bool
+rw_rows_match(
     const rw_caps& _a,
     const rw_caps& _b
 )
@@ -308,7 +333,8 @@ bool rw_rows_match(
 // failing mirror assertion names the offending forwarder rather than merely
 // reporting a false.
 inline
-void rw_report_mismatch(
+void
+rw_report_mismatch(
     const char*    _what,
     const rw_caps& _wrapped,
     const rw_caps& _raw
@@ -352,7 +378,8 @@ void rw_report_mismatch(
         if (cells[i].m_wrapped != cells[i].m_raw)
         {
             std::printf("    [FAIL] %s: %s wrapped=%d raw=%d\n",
-                        _what, cells[i].name,
+                        _what,
+                        cells[i].name,
                         static_cast<int>(cells[i].m_wrapped),
                         static_cast<int>(cells[i].m_raw));
         }
@@ -402,59 +429,139 @@ struct rw_probe_type
 // - (part 2) declarations - visible in BOTH modes -------------------------
 
 // 1.  CONSTRUCTION   (read_write_container_tests_construction.cpp)
-bool tests_read_write_default_construction();
-bool tests_read_write_wraps_a_container_value();
-bool tests_read_write_emplaces_from_arguments();
-bool tests_read_write_copy_and_move_construction();
-bool tests_read_write_variadic_ctor_excludes_self();
-bool tests_read_write_factory_deduces_container();
-bool tests_read_write_holds_an_independent_copy();
+bool
+tests_read_write_default_construction();
+
+bool
+tests_read_write_wraps_a_container_value();
+
+bool
+tests_read_write_emplaces_from_arguments();
+
+bool
+tests_read_write_copy_and_move_construction();
+
+bool
+tests_read_write_variadic_ctor_excludes_self();
+
+bool
+tests_read_write_factory_deduces_container();
+
+bool
+tests_read_write_holds_an_independent_copy();
 
 // 2.  TRAITS   (read_write_container_tests_traits.cpp)
-bool tests_read_write_exposes_container_type();
-bool tests_read_write_exposes_value_type();
-bool tests_read_write_capability_is_read_write();
-bool tests_read_write_capability_tag_semantics();
-bool tests_read_write_typedefs_track_container();
+bool
+tests_read_write_exposes_container_type();
+
+bool
+tests_read_write_exposes_value_type();
+
+bool
+tests_read_write_capability_is_read_write();
+
+bool
+tests_read_write_capability_tag_semantics();
+
+bool
+tests_read_write_typedefs_track_container();
 
 // 3.  OBSERVATION   (read_write_container_tests_observation.cpp)
-bool tests_read_write_size_and_empty();
-bool tests_read_write_const_subscript_reads();
-bool tests_read_write_const_front_and_back();
-bool tests_read_write_const_data_and_iteration();
-bool tests_read_write_cbegin_cend_are_const();
-bool tests_read_write_const_handle_keeps_observers();
-bool tests_read_write_observers_track_mutations();
+bool
+tests_read_write_size_and_empty();
+
+bool
+tests_read_write_const_subscript_reads();
+
+bool
+tests_read_write_const_front_and_back();
+
+bool
+tests_read_write_const_data_and_iteration();
+
+bool
+tests_read_write_cbegin_cend_are_const();
+
+bool
+tests_read_write_const_handle_keeps_observers();
+
+bool
+tests_read_write_observers_track_mutations();
 
 // 4.  ELEMENT_ACCESS   (read_write_container_tests_element_access.cpp)
-bool tests_read_write_subscript_returns_mutable_ref();
-bool tests_read_write_front_and_back_are_mutable();
-bool tests_read_write_data_returns_mutable_pointer();
-bool tests_read_write_iterators_are_mutable();
-bool tests_read_write_writes_reach_the_container();
-bool tests_read_write_const_handle_narrows_to_const();
-bool tests_read_write_both_overload_sets_coexist();
+bool
+tests_read_write_subscript_returns_mutable_ref();
+
+bool
+tests_read_write_front_and_back_are_mutable();
+
+bool
+tests_read_write_data_returns_mutable_pointer();
+
+bool
+tests_read_write_iterators_are_mutable();
+
+bool
+tests_read_write_writes_reach_the_container();
+
+bool
+tests_read_write_const_handle_narrows_to_const();
+
+bool
+tests_read_write_both_overload_sets_coexist();
 
 // 5.  MUTATION   (read_write_container_tests_mutation.cpp)
-bool tests_read_write_push_back_appends();
-bool tests_read_write_push_front_prepends();
-bool tests_read_write_emplace_back_forwards_args();
-bool tests_read_write_pop_back_removes_last();
-bool tests_read_write_pop_front_removes_first();
-bool tests_read_write_insert_places_at_position();
-bool tests_read_write_erase_removes_at_position();
-bool tests_read_write_clear_empties_the_container();
-bool tests_read_write_resize_changes_the_count();
-bool tests_read_write_reserve_affects_capacity_only();
+bool
+tests_read_write_push_back_appends();
+
+bool
+tests_read_write_push_front_prepends();
+
+bool
+tests_read_write_emplace_back_forwards_args();
+
+bool
+tests_read_write_pop_back_removes_last();
+
+bool
+tests_read_write_pop_front_removes_first();
+
+bool
+tests_read_write_insert_places_at_position();
+
+bool
+tests_read_write_erase_removes_at_position();
+
+bool
+tests_read_write_clear_empties_the_container();
+
+bool
+tests_read_write_resize_changes_the_count();
+
+bool
+tests_read_write_reserve_affects_capacity_only();
 
 // 6.  ADAPTIVITY   (read_write_container_tests_adaptivity.cpp)
-bool tests_read_write_mirrors_the_container_exactly();
-bool tests_read_write_array_gains_no_mutator();
-bool tests_read_write_list_keeps_both_ends();
-bool tests_read_write_deque_and_string_surfaces();
-bool tests_read_write_is_the_unrestricted_sibling();
-bool tests_read_write_const_surface_is_constexpr();
-bool tests_read_write_detection_battery_is_sound();
+bool
+tests_read_write_mirrors_the_container_exactly();
+
+bool
+tests_read_write_array_gains_no_mutator();
+
+bool
+tests_read_write_list_keeps_both_ends();
+
+bool
+tests_read_write_deque_and_string_surfaces();
+
+bool
+tests_read_write_is_the_unrestricted_sibling();
+
+bool
+tests_read_write_const_surface_is_constexpr();
+
+bool
+tests_read_write_detection_battery_is_sound();
 
 // - (part 3) the spec provider - spec mode only ---------------------------
 #ifdef DTEST_SPEC_MODE
@@ -463,7 +570,8 @@ bool tests_read_write_detection_battery_is_sound();
 //   function: the suite's authoritative description - one block per section
 // TU, one row per test body, each carrying the descriptor the report renders.
 inline
-dt::DModuleSpec read_write_container_spec()
+dt::DModuleSpec
+read_write_container_spec()
 {
     return dt::DModuleSpec{
         "read_write_container",

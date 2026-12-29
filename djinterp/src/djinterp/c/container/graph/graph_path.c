@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/container/graph/graph_path.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/graph/graph_path.h"  // corresponding header
 // std
@@ -663,7 +663,8 @@ d_graph_paths_bfs(
         head += 1u;
 
         // each edge to a vertex not yet reached is that vertex's path
-        for (; cursor.edge != D_INTERNAL_GRAPH_NIL;
+        for (;
+             cursor.edge != D_INTERNAL_GRAPH_NIL;
              d_graph_internal_cursor_next(_graph,
                                           vertex,
                                           walk,
@@ -771,9 +772,9 @@ d_graph_internal_dijkstra_run(
     struct dj_graph_paths* _paths
 )
 {
-    unsigned char*        settled = (unsigned char*)calloc(
-                                            _paths->bound,
-                                            sizeof(unsigned char));
+    unsigned char*        settled =
+        (unsigned char*)calloc(_paths->bound,
+                               sizeof(unsigned char));
     struct dj_graph_heap  heap    = { NULL, 0u, 0u, 0u };
     dj_container_status_t status  =
         d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
@@ -807,8 +808,9 @@ d_graph_internal_dijkstra_run(
                                           _walk);
 
         // each edge from it, weighed, may shorten its other end's path
-        for (; ( (cursor.edge != D_INTERNAL_GRAPH_NIL) &&
-                 (d_container_ok(status)) );
+        for (;
+             ( (cursor.edge != D_INTERNAL_GRAPH_NIL) &&
+               (d_container_ok(status)) );
              d_graph_internal_cursor_next(_graph,
                                           entry.vertex,
                                           _walk,
@@ -1162,8 +1164,9 @@ d_graph_internal_dag_run(
                                                                       _walk);
 
         // each edge from it, weighed, may shorten its other end's path
-        for (; ( (cursor.edge != D_INTERNAL_GRAPH_NIL) &&
-                 (d_container_ok(status)) );
+        for (;
+             ( (cursor.edge != D_INTERNAL_GRAPH_NIL) &&
+               (d_container_ok(status)) );
              d_graph_internal_cursor_next(_graph,
                                           vertex,
                                           _walk,
@@ -1179,15 +1182,14 @@ d_graph_internal_dag_run(
 
             if (d_container_ok(status))
             {
-                (void)d_graph_internal_relax(
-                          _graph,
-                          _paths,
-                          cursor.edge,
-                          vertex,
-                          d_graph_internal_other(_graph,
-                                                 cursor.edge,
-                                                 vertex),
-                          weight);
+                (void)d_graph_internal_relax(_graph,
+                                             _paths,
+                                             cursor.edge,
+                                             vertex,
+                                             d_graph_internal_other(_graph,
+                                                                    cursor.edge,
+                                                                    vertex),
+                                             weight);
             }
         }
     }

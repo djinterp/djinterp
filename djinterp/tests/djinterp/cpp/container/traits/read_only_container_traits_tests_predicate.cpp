@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/read_only_container_traits_tests_predicate.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_base_of, std::true_type, std::false_type
@@ -39,7 +39,8 @@ tests_is_read_only_container
   - false for a type exposing only value-free metadata, which is `none` and not
     read_only - a predicate keyed on "has no mutator" would get this wrong
 */
-bool tests_is_read_only_container()
+bool
+tests_is_read_only_container()
 {
     bool ok = true;
 
@@ -54,13 +55,13 @@ bool tests_is_read_only_container()
     D_RO_CHECK(is_read_only_container<DRoInert>::value == false);
 
     // `none` is not a weaker read_only
-    D_RO_CHECK(   ( access_capability_of<DRoInert>::value
-                        == DAccessCapability::none )
-               && ( is_read_only_container<DRoInert>::value == false ));
-    D_RO_CHECK(   ( access_capability_of<DRoMetadataOnly>::value
-                        == DAccessCapability::none )
-               && ( is_read_only_container<DRoMetadataOnly>::value
-                        == false ));
+    D_RO_CHECK( ( access_capability_of<DRoInert>::value
+                      == DAccessCapability::none ) &&
+                ( is_read_only_container<DRoInert>::value == false ) );
+    D_RO_CHECK( ( access_capability_of<DRoMetadataOnly>::value
+                      == DAccessCapability::none ) &&
+                ( is_read_only_container<DRoMetadataOnly>::value
+                      == false ) );
 
     // metadata is not observation
     D_RO_CHECK(is_read_only_container<DRoMetadataOnly>::value == false);
@@ -86,7 +87,8 @@ tests_is_read_only_structural
   - adding any mutator moves the carrier off read_only, so the absence of the
     write surface is doing real work
 */
-bool tests_is_read_only_structural()
+bool
+tests_is_read_only_structural()
 {
     bool ok = true;
 
@@ -100,17 +102,17 @@ bool tests_is_read_only_structural()
     D_RO_CHECK(access_capability_of<DRoConstIndex>::can_write == false);
 
     // adding a mutator moves it off read_only
-    D_RO_CHECK(   ( is_read_only_container<DRoBeginOnly>::value == true )
-               && ( is_read_only_container<DRoBoth>::value       == false ));
+    D_RO_CHECK( ( is_read_only_container<DRoBeginOnly>::value == true ) &&
+                ( is_read_only_container<DRoBoth>::value       == false ) );
     D_RO_CHECK(access_capability_of<DRoBoth>::can_read
                    == access_capability_of<DRoBeginOnly>::can_read);
     D_RO_CHECK(access_capability_of<DRoBoth>::can_write
                    != access_capability_of<DRoBeginOnly>::can_write);
 
     // removing the observer moves it off too, in the other direction
-    D_RO_CHECK(   ( access_capability_of<DRoSink>::can_read  == false )
-               && ( access_capability_of<DRoSink>::can_write == true )
-               && ( is_read_only_container<DRoSink>::value   == false ));
+    D_RO_CHECK( ( access_capability_of<DRoSink>::can_read  == false )  &&
+                ( access_capability_of<DRoSink>::can_write == true )   &&
+                ( is_read_only_container<DRoSink>::value   == false ) );
 
     return ok;
 }
@@ -129,7 +131,8 @@ tests_is_read_only_tagged
   - the two routes are indistinguishable in the verdict, has_capability_tag
     being the only thing that separates them
 */
-bool tests_is_read_only_tagged()
+bool
+tests_is_read_only_tagged()
 {
     bool ok = true;
 
@@ -157,11 +160,11 @@ bool tests_is_read_only_tagged()
                    == DAccessCapability::read_only);
 
     // the routes agree in the verdict and differ only in the flag
-    D_RO_CHECK(   ( is_read_only_container<DRoTagged>::value
-                        == is_read_only_container<DRoObserver>::value )
-               && ( access_capability_of<DRoTagged>::has_capability_tag
-                        != access_capability_of<
-                               DRoObserver>::has_capability_tag ));
+    D_RO_CHECK( ( is_read_only_container<DRoTagged>::value
+                      == is_read_only_container<DRoObserver>::value ) &&
+                ( access_capability_of<DRoTagged>::has_capability_tag
+                      != access_capability_of<
+                               DRoObserver>::has_capability_tag ) );
 
     return ok;
 }
@@ -185,7 +188,8 @@ tests_is_read_only_std_types
     corner is reachable and the negative results above are about the standard
     types and not about the predicate
 */
-bool tests_is_read_only_std_types()
+bool
+tests_is_read_only_std_types()
 {
     bool ok = true;
 
@@ -203,14 +207,14 @@ bool tests_is_read_only_std_types()
                    == DAccessCapability::read_write);
 
     // a pair is `none`, not read_only
-    D_RO_CHECK(   ( access_capability_of<DRoPair>::value
-                        == DAccessCapability::none )
-               && ( is_read_only_container<DRoPair>::value == false ));
+    D_RO_CHECK( ( access_capability_of<DRoPair>::value
+                      == DAccessCapability::none ) &&
+                ( is_read_only_container<DRoPair>::value == false ) );
 
     // but a restricting handle over one of them is read_only
     D_RO_CHECK(is_read_only_container<DRoView>::value == true);
-    D_RO_CHECK(   ( is_read_only_container<DRoVector>::value == false )
-               && ( is_read_only_container<DRoView>::value   == true ));
+    D_RO_CHECK( ( is_read_only_container<DRoVector>::value == false ) &&
+                ( is_read_only_container<DRoView>::value   == true ) );
 
     return ok;
 }
@@ -229,21 +233,42 @@ tests_is_read_only_cv_ref
   - the volatile spellings in particular, which a decay-based cleaner would
     handle but a remove_cvref-free one might not
 */
-bool tests_is_read_only_cv_ref()
+bool
+tests_is_read_only_cv_ref()
 {
     bool ok = true;
 
-    D_RO_CV_REF_AGREE(is_read_only_container, DRoObserver,        true);
-    D_RO_CV_REF_AGREE(is_read_only_container, DRoBeginOnly,      true);
-    D_RO_CV_REF_AGREE(is_read_only_container, DRoTagged,          true);
-    D_RO_CV_REF_AGREE(is_read_only_container, DRoTaggedOverride, true);
-    D_RO_CV_REF_AGREE(is_read_only_container, DRoView,            true);
+    D_RO_CV_REF_AGREE(is_read_only_container,
+                      DRoObserver,
+                      true);
+    D_RO_CV_REF_AGREE(is_read_only_container,
+                      DRoBeginOnly,
+                      true);
+    D_RO_CV_REF_AGREE(is_read_only_container,
+                      DRoTagged,
+                      true);
+    D_RO_CV_REF_AGREE(is_read_only_container,
+                      DRoTaggedOverride,
+                      true);
+    D_RO_CV_REF_AGREE(is_read_only_container,
+                      DRoView,
+                      true);
 
-    D_RO_CV_REF_AGREE(is_read_only_container, DRoSink,         false);
-    D_RO_CV_REF_AGREE(is_read_only_container, DRoBoth,         false);
-    D_RO_CV_REF_AGREE(is_read_only_container, DRoInert,        false);
-    D_RO_CV_REF_AGREE(is_read_only_container, DRoVector,       false);
-    D_RO_CV_REF_AGREE(is_read_only_container, DRoMutableView, false);
+    D_RO_CV_REF_AGREE(is_read_only_container,
+                      DRoSink,
+                      false);
+    D_RO_CV_REF_AGREE(is_read_only_container,
+                      DRoBoth,
+                      false);
+    D_RO_CV_REF_AGREE(is_read_only_container,
+                      DRoInert,
+                      false);
+    D_RO_CV_REF_AGREE(is_read_only_container,
+                      DRoVector,
+                      false);
+    D_RO_CV_REF_AGREE(is_read_only_container,
+                      DRoMutableView,
+                      false);
 
     // a const-qualified read_write container does not become read_only:
     // const-ness of the SPELLING is not a capability restriction
@@ -264,7 +289,8 @@ tests_is_read_only_companions
   - the block is gated on variable-template support, since below C++14 the
     engine emits nothing and ::value remains the portable spelling
 */
-bool tests_is_read_only_companions()
+bool
+tests_is_read_only_companions()
 {
     bool ok = true;
 
@@ -278,9 +304,8 @@ bool tests_is_read_only_companions()
     D_RO_STATIC_CHECK(
         std::is_same<is_read_only_container<DRoObserver>::value_type,
                      bool>::value);
-    D_RO_STATIC_CHECK(
-        std::is_same<is_read_only_container<DRoObserver>::type,
-                     std::true_type>::value);
+    D_RO_STATIC_CHECK(std::is_same<is_read_only_container<DRoObserver>::type,
+                                   std::true_type>::value);
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 

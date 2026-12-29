@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/container/tree/tree_floor_tests_avl.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "tree_floor_tests.hpp"  // D_TF_CHECK, the declarations
@@ -27,7 +27,8 @@ tests_tree_floor_avl_alone
   - this unit compiles with the header as its only tree include
   - its include guard is defined: the header was read, not skipped
 */
-bool tests_tree_floor_avl_alone()
+bool
+tests_tree_floor_avl_alone()
 {
 #if defined(DJINTERP_CONTAINER_TREE_AVL_AVLTREE_HPP)
     D_TF_CHECK(true);

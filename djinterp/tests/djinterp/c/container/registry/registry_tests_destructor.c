@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/container/registry/registry_tests_destructor.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./registry_tests.h"  // d_tests_registry_free, dj_test_row
@@ -99,11 +99,11 @@ d_tests_registry_free(
                        &row);
 
         d_registry_free(reg);
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "free_populated",
-                      true,
-                      "Freeing populated registry should not crash");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "free_populated",
+                             true,
+                             "Freeing populated registry should not crash");
     }
 
     // test 4: registry with aliases
@@ -124,11 +124,11 @@ d_tests_registry_free(
                              "al");
 
         d_registry_free(reg);
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "free_with_aliases",
-                      true,
-                      "Freeing registry with aliases should not crash");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "free_with_aliases",
+                             true,
+                             "Freeing registry with aliases should not crash");
     }
 
     // test 5: OWNS_ROWS flag triggers row_free

@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/write_only_container_tests_construction.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <array>        // std::array
@@ -35,7 +35,8 @@ tests_write_only_default_construction
   - a fixed-size container default-constructs to its own size
   - the sink is immediately usable for appending
 */
-bool tests_write_only_default_construction()
+bool
+tests_write_only_default_construction()
 {
     const dj::DWriteOnlyContainer<std::vector<int> > v;
 
@@ -77,7 +78,8 @@ tests_write_only_wraps_a_container_value
   - an lvalue container is copied rather than consumed
   - an rvalue container may be moved from
 */
-bool tests_write_only_wraps_a_container_value()
+bool
+tests_write_only_wraps_a_container_value()
 {
     std::vector<int> src;
 
@@ -105,11 +107,12 @@ bool tests_write_only_wraps_a_container_value()
     D_WO_CHECK(from_const.size() == 3u);
 
     // a node container and a character container
-    std::list<int> nodes(std::size_t(2), 5);
+    std::list<int> nodes(std::size_t(2),
+                         5);
 
     D_WO_CHECK(dj::DWriteOnlyContainer<std::list<int> >(nodes).size() == 2u);
-    D_WO_CHECK(dj::DWriteOnlyContainer<std::string>(
-                   std::string("abcd")).size() == 4u);
+    D_WO_CHECK(
+        dj::DWriteOnlyContainer<std::string>(std::string("abcd")).size() == 4u);
 
     return true;
 }
@@ -122,20 +125,21 @@ tests_write_only_emplaces_from_arguments
   - each argument reaches the container's own constructor unchanged
   - an iterator pair is forwarded as readily as a count and a value
 */
-bool tests_write_only_emplaces_from_arguments()
+bool
+tests_write_only_emplaces_from_arguments()
 {
-    const dj::DWriteOnlyContainer<std::vector<int> > filled(
-        std::size_t(4), 7);
+    const dj::DWriteOnlyContainer<std::vector<int> > filled(std::size_t(4),
+                                                            7);
 
     D_WO_CHECK(filled.size() == 4u);
     D_WO_CHECK(!filled.empty());
 
     // a different count gives a different size, so the first argument is
     // the one being used
-    D_WO_CHECK(dj::DWriteOnlyContainer<std::vector<int> >(
-                   std::size_t(2), 9).size() == 2u);
-    D_WO_CHECK(dj::DWriteOnlyContainer<std::vector<int> >(
-                   std::size_t(0), 9).size() == 0u);
+    D_WO_CHECK(dj::DWriteOnlyContainer<std::vector<int> >(std::size_t(2),
+                                                          9).size() == 2u);
+    D_WO_CHECK(dj::DWriteOnlyContainer<std::vector<int> >(std::size_t(0),
+                                                          9).size() == 0u);
 
     // an iterator pair
     std::vector<int> src;
@@ -144,18 +148,20 @@ bool tests_write_only_emplaces_from_arguments()
     src.push_back(2);
     src.push_back(3);
 
-    const dj::DWriteOnlyContainer<std::vector<int> > ranged(
-        src.begin(), src.end());
+    const dj::DWriteOnlyContainer<std::vector<int> > ranged(src.begin(),
+                                                            src.end());
 
     D_WO_CHECK(ranged.size() == 3u);
 
     // a character container
-    const dj::DWriteOnlyContainer<std::string> text(std::size_t(3), 'x');
+    const dj::DWriteOnlyContainer<std::string> text(std::size_t(3),
+                                                    'x');
 
     D_WO_CHECK(text.size() == 3u);
 
     // and the emplaced sink still accepts appends
-    dj::DWriteOnlyContainer<std::vector<int> > w(std::size_t(2), 5);
+    dj::DWriteOnlyContainer<std::vector<int> > w(std::size_t(2),
+                                                 5);
 
     w.push_back(6);
     D_WO_CHECK(w.size() == 3u);
@@ -172,7 +178,8 @@ tests_write_only_copy_and_move_construction
     the other
   - copy assignment is likewise available
 */
-bool tests_write_only_copy_and_move_construction()
+bool
+tests_write_only_copy_and_move_construction()
 {
     std::vector<int> src;
 
@@ -222,7 +229,8 @@ tests_write_only_variadic_ctor_excludes_self
   - the guard strips reference and cv qualification, so it fires for a
     non-const lvalue, a const lvalue and an rvalue alike
 */
-bool tests_write_only_variadic_ctor_excludes_self()
+bool
+tests_write_only_variadic_ctor_excludes_self()
 {
     typedef dj::DWriteOnlyContainer<std::vector<int> > handle;
 
@@ -262,7 +270,8 @@ tests_write_only_factory_deduces_container
   - deduction works from an lvalue, a const lvalue and an rvalue
   - the resulting sink accepts appends
 */
-bool tests_write_only_factory_deduces_container()
+bool
+tests_write_only_factory_deduces_container()
 {
     std::vector<int> src;
 
@@ -313,7 +322,8 @@ tests_write_only_holds_an_independent_copy
   - appends through the sink do NOT reach the source container
   - later changes to the source are not observed through the sink
 */
-bool tests_write_only_holds_an_independent_copy()
+bool
+tests_write_only_holds_an_independent_copy()
 {
     std::vector<int> src;
 

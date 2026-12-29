@@ -73,7 +73,7 @@
 * path:      /inc/djinterp/cpp/container/traits/container_transform_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.02
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -140,13 +140,16 @@ NS_INTERNAL
     // representative).
     template<typename Container,
              typename = void>
-    struct native_transform_helper : std::false_type {};
+    struct native_transform_helper : std::false_type
+    {};
+
     template<typename Container>
     struct native_transform_helper<Container,
         D_VOID_T<decltype(std::declval<const Container&>().transform(
-            std::declval<typename Container::value_type(*)(
+                              std::declval<typename Container::value_type(*)(
                 const typename Container::value_type&)>()))>>
-        : std::true_type {};
+        : std::true_type
+    {};
 
 NS_END  // internal
 
@@ -156,8 +159,8 @@ NS_END  // internal
 template<typename Type>
 struct is_transform_source
     : std::integral_constant<bool,
-            is_iterable_container<clean_t<Type>>::value
-         && internal::has_element_type_helper<clean_t<Type>>::value>
+            ( is_iterable_container<clean_t<Type>>::value &&
+              internal::has_element_type_helper<clean_t<Type>>::value )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(is_transform_source)
@@ -169,8 +172,8 @@ D_TYPE_TRAIT_VALUE_BOOL(is_transform_source)
 template<typename Type>
 struct is_container_transformable
     : std::integral_constant<bool,
-            is_transform_source<clean_t<Type>>::value
-         && internal::build_capable_helper<clean_t<Type>>::value>
+            ( is_transform_source<clean_t<Type>>::value &&
+              internal::build_capable_helper<clean_t<Type>>::value )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(is_container_transformable)
@@ -182,8 +185,8 @@ D_TYPE_TRAIT_VALUE_BOOL(is_container_transformable)
 template<typename Type>
 struct is_transform_input_only
     : std::integral_constant<bool,
-            is_transform_source<clean_t<Type>>::value
-         && !internal::build_capable_helper<clean_t<Type>>::value>
+            ( is_transform_source<clean_t<Type>>::value &&
+              !internal::build_capable_helper<clean_t<Type>>::value )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(is_transform_input_only)
@@ -249,8 +252,8 @@ public:
               ? DTransformStrategy::native
       : ( !is_container_transformable<clean_type>::value )
               ? DTransformStrategy::external
-      : ( has_data_accessor<clean_type>::value
-       && is_random_access_iterable<clean_type>::value )
+      : ( has_data_accessor<clean_type>::value &&
+          is_random_access_iterable<clean_type>::value )
               ? DTransformStrategy::indexed
       : ( is_bidirectional_iterable<clean_type>::value )
               ? DTransformStrategy::bidirectional
@@ -357,7 +360,8 @@ struct transform_preserves_size : std::true_type {};
 //   trait: the size is unchanged, so a capacity ceiling always survives
 // mapping - unconditionally true.
 template<typename Type>
-struct transform_preserves_capacity_ceiling : std::true_type {};
+struct transform_preserves_capacity_ceiling : std::true_type
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES
     template<typename Type>
@@ -372,7 +376,8 @@ struct transform_preserves_capacity_ceiling : std::true_type {};
 // keeps every position, and so cannot empty a container the way selection can.
 // Unconditionally true; the exact complement of selection's single asymmetry.
 template<typename Type>
-struct transform_preserves_capacity_floor : std::true_type {};
+struct transform_preserves_capacity_floor : std::true_type
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES
     template<typename Type>
@@ -387,7 +392,8 @@ struct transform_preserves_capacity_floor : std::true_type {};
 // of a sorted container need not be sorted. Unconditionally false; the type
 // cannot constrain an arbitrary map to monotone.
 template<typename Type>
-struct transform_preserves_sortedness : std::false_type {};
+struct transform_preserves_sortedness : std::false_type
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES
     template<typename Type>
@@ -402,7 +408,8 @@ struct transform_preserves_sortedness : std::false_type {};
 // image of a unique container need not be unique. Unconditionally false; the
 // type cannot constrain an arbitrary map to injective.
 template<typename Type>
-struct transform_preserves_uniqueness : std::false_type {};
+struct transform_preserves_uniqueness : std::false_type
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES
     template<typename Type>
@@ -423,10 +430,13 @@ NS_INTERNAL
     //   helper: whether Container is a specialization of a template all of
     // whose parameters are types - the shape rebind_element can act on.
     template<typename Container>
-    struct is_type_pack_template_helper : std::false_type {};
+    struct is_type_pack_template_helper : std::false_type
+    {};
+
     template<template<typename...> class Tmpl,
              typename...                 Args>
-    struct is_type_pack_template_helper<Tmpl<Args...>> : std::true_type {};
+    struct is_type_pack_template_helper<Tmpl<Args...>> : std::true_type
+    {};
 
     // has_allocator_helper
     //   helper: whether the container couples an allocator to its element type
@@ -434,14 +444,17 @@ NS_INTERNAL
     // would leave the allocator mistyped.
     template<typename Container,
              typename = void>
-    struct has_allocator_helper : std::false_type {};
+    struct has_allocator_helper : std::false_type
+    {};
+
     // has_allocator_helper specialization
     //   helper: the detected case - selected when the type declares the
     // nested type `allocator_type`.
     template<typename Container>
     struct has_allocator_helper<Container,
         D_VOID_T<typename Container::allocator_type>>
-        : std::true_type {};
+        : std::true_type
+    {};
 
     // rebind_element_impl
     //   helper: the container's constructor with its FIRST type argument
@@ -453,9 +466,9 @@ NS_INTERNAL
         using type = void;
     };
     template<template<typename...> class Tmpl,
-             typename    First,
-             typename... Rest,
-             typename    Sigma>
+             typename                    First,
+             typename...                 Rest,
+             typename                    Sigma>
     struct rebind_element_impl<Tmpl<First, Rest...>, Sigma>
     {
         using type = Tmpl<Sigma, Rest...>;
@@ -467,8 +480,8 @@ NS_INTERNAL
     template<typename Container>
     struct cleanly_rebindable_helper
         : std::integral_constant<bool,
-                is_type_pack_template_helper<Container>::value
-             && !has_allocator_helper<Container>::value>
+                ( is_type_pack_template_helper<Container>::value &&
+                  !has_allocator_helper<Container>::value )>
     {};
 
 NS_END  // internal

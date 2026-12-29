@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/container/array/array_tests_integration.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // djinterp
@@ -48,37 +48,37 @@ d_tests_array_null_parameter_safety(
                                     "d_array_new_copy accepted NULL source");
 
     // test d_array_append_element with NULL array
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "d_array_append_element rejects NULL array",
-                       d_container_code(d_array_append_element(NULL,
-                                                               sizeof(int),
-                                                               &value)) ==
-                       D_CONTAINER_STATUS_NULL_ARGUMENT,
-                       "d_array_append_element accepted NULL array");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "d_array_append_element rejects NULL array",
+                         d_container_code(d_array_append_element(NULL,
+                                                                 sizeof(int),
+                                                                 &value)) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "d_array_append_element accepted NULL array");
 
     // test d_array_contains with NULL array
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "d_array_contains rejects NULL array",
-                                    d_container_code(d_array_contains(
-                                                         NULL,
-                                                         sizeof(int),
-                                                         &value)) ==
-                                    D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                    "d_array_contains accepted NULL array");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "d_array_contains rejects NULL array",
+                         d_container_code(d_array_contains(NULL,
+                                                           sizeof(int),
+                                                           &value)) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "d_array_contains accepted NULL array");
 
     size_t at = 0;
 
     // test d_array_find with NULL array
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "d_array_find returns -1 for NULL array",
-                       d_container_code(d_array_find(NULL,
-                                                     sizeof(int),
-                                                     &value,
-                                                     &at)) ==
-                       D_CONTAINER_STATUS_NULL_ARGUMENT,
-                       "d_array_find did not return -1 for NULL array");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "d_array_find returns -1 for NULL array",
+                         d_container_code(d_array_find(NULL,
+                                                       sizeof(int),
+                                                       &value,
+                                                       &at)) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "d_array_find did not return -1 for NULL array");
 
     return test_result;
 }
@@ -132,31 +132,31 @@ d_tests_array_zero_element_size_safety(
                                5,
                                &arr);
 
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "d_array_new_from_arr rejects zero element size",
-                       arr == NULL,
-                       "d_array_new_from_arr accepted zero element size");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "d_array_new_from_arr rejects zero element size",
+                         arr == NULL,
+                         "d_array_new_from_arr accepted zero element size");
 
     // test d_array_append_element with zero element size
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "d_array_append_element rejects zero element size",
-                       d_container_code(d_array_append_element(test_arr,
-                                                               0,
-                                                               &value)) ==
-                       D_CONTAINER_STATUS_INVALID_ARGUMENT,
-                       "d_array_append_element accepted zero element size");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "d_array_append_element rejects zero element size",
+                         d_container_code(d_array_append_element(test_arr,
+                                                                 0,
+                                                                 &value)) ==
+                         D_CONTAINER_STATUS_INVALID_ARGUMENT,
+                         "d_array_append_element accepted zero element size");
 
     // test d_array_contains with zero element size
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "d_array_contains rejects zero element size",
-                       d_container_code(d_array_contains(test_arr,
-                                                         0,
-                                                         &value)) ==
-                       D_CONTAINER_STATUS_INVALID_ARGUMENT,
-                       "d_array_contains accepted zero element size");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "d_array_contains rejects zero element size",
+                         d_container_code(d_array_contains(test_arr,
+                                                           0,
+                                                           &value)) ==
+                         D_CONTAINER_STATUS_INVALID_ARGUMENT,
+                         "d_array_contains accepted zero element size");
 
     d_array_free(test_arr);
 
@@ -204,15 +204,14 @@ d_tests_array_negative_indexing(
                                    &arr);
     int* int_elements = arr ? (int*)arr->elements : NULL;
 
-    test_result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "d_array_new_copy_through handles negative indices correctly",
-            ( (arr != NULL)           &&
-              (arr->count == 3)       &&
-              (int_elements[0] == 3)  &&
-              (int_elements[2] == 5) ),
-            "d_array_new_copy_through failed with negative indices");
+    test_result &= D_TEST_CHECK_MSG(
+        _suite,
+        "d_array_new_copy_through handles negative indices correctly",
+        ( (arr != NULL)           &&
+          (arr->count == 3)       &&
+          (int_elements[0] == 3)  &&
+          (int_elements[2] == 5) ),
+        "d_array_new_copy_through failed with negative indices");
 
     if (arr)
     {
@@ -227,15 +226,14 @@ d_tests_array_negative_indexing(
                                            &arr);
     int_elements = arr ? (int*)arr->elements : NULL;
 
-    test_result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "d_array_new_copy_through_reverse handles negative indices correctly",
-            ( (arr != NULL)           &&
-              (arr->count == 3)       &&
-              (int_elements[0] == 5)  &&
-              (int_elements[2] == 3) ),
-            "d_array_new_copy_through_reverse failed with negative indices");
+    test_result &= D_TEST_CHECK_MSG(
+        _suite,
+        "d_array_new_copy_through_reverse handles negative indices correctly",
+        ( (arr != NULL)           &&
+          (arr->count == 3)       &&
+          (int_elements[0] == 5)  &&
+          (int_elements[2] == 3) ),
+        "d_array_new_copy_through_reverse failed with negative indices");
 
     if (arr)
     {
@@ -286,14 +284,13 @@ d_tests_array_large_data_sets(
         // verify the fill worked correctly by checking first and last elements
         int* int_elements = (int*)arr->elements;
 
-        test_result &=
-            D_TEST_CHECK_MSG(
-                _suite,
-                "d_array_new_fill fills large array correctly",
-                ( (arr->count == large_size)  &&
-                  (int_elements[0] == 42)     &&
-                  (int_elements[large_size - 1] == 42) ),
-                "d_array_new_fill did not fill large array correctly");
+        test_result &= D_TEST_CHECK_MSG(
+            _suite,
+            "d_array_new_fill fills large array correctly",
+            ( (arr->count == large_size)  &&
+              (int_elements[0] == 42)     &&
+              (int_elements[large_size - 1] == 42) ),
+            "d_array_new_fill did not fill large array correctly");
 
         d_array_free(arr);
     }

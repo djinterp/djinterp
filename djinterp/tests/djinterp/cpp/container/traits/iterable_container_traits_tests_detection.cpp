@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/cpp/container/traits/iterable_container_traits_tests_detection.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -40,7 +40,8 @@ NS_TESTING
 
 // tests_has_begin_end_methods
 //   the begin()/end() member probes, taken on a non-const lvalue.
-bool tests_has_begin_end_methods()
+bool
+tests_has_begin_end_methods()
 {
     bool _ic_ok = true;
 
@@ -88,7 +89,8 @@ bool tests_has_begin_end_methods()
 
 // tests_alias_detection
 //   the nested iterator / const_iterator / value_type alias probes.
-bool tests_alias_detection()
+bool
+tests_alias_detection()
 {
     bool _ic_ok = true;
 

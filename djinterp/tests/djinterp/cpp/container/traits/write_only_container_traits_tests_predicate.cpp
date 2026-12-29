@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/write_only_container_traits_tests_predicate.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_base_of, std::true_type, std::false_type
@@ -38,7 +38,8 @@ tests_is_write_only_container
   - false for a type exposing only value-free metadata, which is `none` - the
     metadata is neither an observer nor a mutator, so it moves nothing
 */
-bool tests_is_write_only_container()
+bool
+tests_is_write_only_container()
 {
     bool ok = true;
 
@@ -52,13 +53,13 @@ bool tests_is_write_only_container()
     D_WO_CHECK(is_write_only_container<DWoInert>::value    == false);
 
     // `none` is not a weaker write_only
-    D_WO_CHECK(   ( access_capability_of<DWoInert>::value
-                        == DAccessCapability::none )
-               && ( is_write_only_container<DWoInert>::value == false ));
-    D_WO_CHECK(   ( access_capability_of<DWoMetadataOnly>::value
-                        == DAccessCapability::none )
-               && ( is_write_only_container<DWoMetadataOnly>::value
-                        == false ));
+    D_WO_CHECK( ( access_capability_of<DWoInert>::value
+                      == DAccessCapability::none ) &&
+                ( is_write_only_container<DWoInert>::value == false ) );
+    D_WO_CHECK( ( access_capability_of<DWoMetadataOnly>::value
+                      == DAccessCapability::none ) &&
+                ( is_write_only_container<DWoMetadataOnly>::value
+                      == false ) );
 
     // non-containers
     D_WO_CHECK(is_write_only_container<DWoPair>::value == false);
@@ -83,7 +84,8 @@ tests_is_write_only_structural
     of the read surface is doing real work
   - removing the mutator moves it off in the other direction, to `none`
 */
-bool tests_is_write_only_structural()
+bool
+tests_is_write_only_structural()
 {
     bool ok = true;
 
@@ -101,21 +103,21 @@ bool tests_is_write_only_structural()
                    == true);
 
     // adding an observer moves it off write_only
-    D_WO_CHECK(   ( is_write_only_container<DWoSink>::value == true )
-               && ( is_write_only_container<DWoSinkWithObserver>::value
-                        == false ));
+    D_WO_CHECK( ( is_write_only_container<DWoSink>::value == true ) &&
+                ( is_write_only_container<DWoSinkWithObserver>::value
+                      == false ) );
     D_WO_CHECK(access_capability_of<DWoSinkWithObserver>::can_write
                    == access_capability_of<DWoSink>::can_write);
     D_WO_CHECK(access_capability_of<DWoSinkWithObserver>::can_read
                    != access_capability_of<DWoSink>::can_read);
 
     // removing the mutator moves it off in the other direction
-    D_WO_CHECK(   ( access_capability_of<DWoMetadataOnly>::can_write
-                        == false )
-               && ( access_capability_of<DWoMetadataOnly>::can_read
-                        == false )
-               && ( is_write_only_container<DWoMetadataOnly>::value
-                        == false ));
+    D_WO_CHECK( ( access_capability_of<DWoMetadataOnly>::can_write
+                      == false )  &&
+                ( access_capability_of<DWoMetadataOnly>::can_read
+                      == false )  &&
+                ( is_write_only_container<DWoMetadataOnly>::value
+                      == false ) );
 
     return ok;
 }
@@ -134,7 +136,8 @@ tests_is_write_only_tagged
   - the two routes are indistinguishable in the verdict, has_capability_tag
     being the only thing that separates them
 */
-bool tests_is_write_only_tagged()
+bool
+tests_is_write_only_tagged()
 {
     bool ok = true;
 
@@ -162,11 +165,11 @@ bool tests_is_write_only_tagged()
                    == DAccessCapability::write_only);
 
     // the routes agree in the verdict and differ only in the flag
-    D_WO_CHECK(   ( is_write_only_container<DWoTagged>::value
-                        == is_write_only_container<DWoSink>::value )
-               && ( access_capability_of<DWoTagged>::has_capability_tag
-                        != access_capability_of<
-                               DWoSink>::has_capability_tag ));
+    D_WO_CHECK( ( is_write_only_container<DWoTagged>::value
+                      == is_write_only_container<DWoSink>::value ) &&
+                ( access_capability_of<DWoTagged>::has_capability_tag
+                      != access_capability_of<
+                               DWoSink>::has_capability_tag ) );
 
     return ok;
 }
@@ -190,7 +193,8 @@ tests_is_write_only_std_types
     corner is reachable and the negative results above are about the standard
     types and not about the predicate
 */
-bool tests_is_write_only_std_types()
+bool
+tests_is_write_only_std_types()
 {
     bool ok = true;
 
@@ -208,14 +212,14 @@ bool tests_is_write_only_std_types()
                    == DAccessCapability::read_write);
 
     // a pair is `none`, not write_only
-    D_WO_CHECK(   ( access_capability_of<DWoPair>::value
-                        == DAccessCapability::none )
-               && ( is_write_only_container<DWoPair>::value == false ));
+    D_WO_CHECK( ( access_capability_of<DWoPair>::value
+                      == DAccessCapability::none ) &&
+                ( is_write_only_container<DWoPair>::value == false ) );
 
     // but a restricting handle over one of them is write_only
     D_WO_CHECK(is_write_only_container<DWoSinkView>::value == true);
-    D_WO_CHECK(   ( is_write_only_container<DWoVector>::value    == false )
-               && ( is_write_only_container<DWoSinkView>::value == true ));
+    D_WO_CHECK( ( is_write_only_container<DWoVector>::value    == false ) &&
+                ( is_write_only_container<DWoSinkView>::value == true ) );
 
     return ok;
 }
@@ -236,22 +240,45 @@ tests_is_write_only_cv_ref
     SPELLING is not an access restriction, which is what makes the overlay a
     separate idea from qualification
 */
-bool tests_is_write_only_cv_ref()
+bool
+tests_is_write_only_cv_ref()
 {
     bool ok = true;
 
-    D_WO_CV_REF_AGREE(is_write_only_container, DWoSink,             true);
-    D_WO_CV_REF_AGREE(is_write_only_container, DWoSinkBare,        true);
-    D_WO_CV_REF_AGREE(is_write_only_container, DWoClearSink,       true);
-    D_WO_CV_REF_AGREE(is_write_only_container, DWoTagged,           true);
-    D_WO_CV_REF_AGREE(is_write_only_container, DWoTaggedOverride,  true);
-    D_WO_CV_REF_AGREE(is_write_only_container, DWoSinkView,        true);
+    D_WO_CV_REF_AGREE(is_write_only_container,
+                      DWoSink,
+                      true);
+    D_WO_CV_REF_AGREE(is_write_only_container,
+                      DWoSinkBare,
+                      true);
+    D_WO_CV_REF_AGREE(is_write_only_container,
+                      DWoClearSink,
+                      true);
+    D_WO_CV_REF_AGREE(is_write_only_container,
+                      DWoTagged,
+                      true);
+    D_WO_CV_REF_AGREE(is_write_only_container,
+                      DWoTaggedOverride,
+                      true);
+    D_WO_CV_REF_AGREE(is_write_only_container,
+                      DWoSinkView,
+                      true);
 
-    D_WO_CV_REF_AGREE(is_write_only_container, DWoObserver,  false);
-    D_WO_CV_REF_AGREE(is_write_only_container, DWoBoth,      false);
-    D_WO_CV_REF_AGREE(is_write_only_container, DWoInert,     false);
-    D_WO_CV_REF_AGREE(is_write_only_container, DWoVector,    false);
-    D_WO_CV_REF_AGREE(is_write_only_container, DWoFullView, false);
+    D_WO_CV_REF_AGREE(is_write_only_container,
+                      DWoObserver,
+                      false);
+    D_WO_CV_REF_AGREE(is_write_only_container,
+                      DWoBoth,
+                      false);
+    D_WO_CV_REF_AGREE(is_write_only_container,
+                      DWoInert,
+                      false);
+    D_WO_CV_REF_AGREE(is_write_only_container,
+                      DWoVector,
+                      false);
+    D_WO_CV_REF_AGREE(is_write_only_container,
+                      DWoFullView,
+                      false);
 
     // qualification is not restriction, in either direction
     D_WO_CHECK(is_write_only_container<const DWoSink>::value   == true);
@@ -271,7 +298,8 @@ tests_is_write_only_companions
   - the block is gated on variable-template support, since below C++14 the
     engine emits nothing and ::value remains the portable spelling
 */
-bool tests_is_write_only_companions()
+bool
+tests_is_write_only_companions()
 {
     bool ok = true;
 
@@ -282,12 +310,10 @@ bool tests_is_write_only_companions()
     D_WO_STATIC_CHECK(
         std::is_base_of<std::false_type,
                         is_write_only_container<DWoVector> >::value);
-    D_WO_STATIC_CHECK(
-        std::is_same<is_write_only_container<DWoSink>::value_type,
-                     bool>::value);
-    D_WO_STATIC_CHECK(
-        std::is_same<is_write_only_container<DWoSink>::type,
-                     std::true_type>::value);
+    D_WO_STATIC_CHECK(std::is_same<is_write_only_container<DWoSink>::value_type,
+                                   bool>::value);
+    D_WO_STATIC_CHECK(std::is_same<is_write_only_container<DWoSink>::type,
+                                   std::true_type>::value);
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 

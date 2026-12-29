@@ -52,7 +52,7 @@
 * path:      /tests/djinterp/cpp/container/sync/concurrency_strategy_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CONCURRENCY_STRATEGY_TRAITS_TESTS_
@@ -120,19 +120,53 @@ namespace dt = ::djinterp::test;
 #ifndef DTEST_SPEC_MODE  // (part 1 cont.) fixtures - normal mode only
 
 // - tag fixtures : one per strategy tag (drive the tag fast-path) ----------
-struct DTagNone   { using concurrency_strategy_tag = DNoneStrategyTag;   };
-struct DTagLocked { using concurrency_strategy_tag = DLockedStrategyTag; };
-struct DTagCow    { using concurrency_strategy_tag = DCowStrategyTag;    };
-struct DTagRcu    { using concurrency_strategy_tag = DRcuStrategyTag;    };
-struct DTagAtomic { using concurrency_strategy_tag = DAtomicStrategyTag; };
-struct DTagHazard { using concurrency_strategy_tag = DHazardStrategyTag; };
-struct DTagHybrid { using concurrency_strategy_tag = DHybridStrategyTag; };
+struct DTagNone
+{
+    using concurrency_strategy_tag = DNoneStrategyTag;
+};
+
+struct DTagLocked
+{
+    using concurrency_strategy_tag = DLockedStrategyTag;
+};
+
+struct DTagCow
+{
+    using concurrency_strategy_tag = DCowStrategyTag;
+};
+
+struct DTagRcu
+{
+    using concurrency_strategy_tag = DRcuStrategyTag;
+};
+
+struct DTagAtomic
+{
+    using concurrency_strategy_tag = DAtomicStrategyTag;
+};
+
+struct DTagHazard
+{
+    using concurrency_strategy_tag = DHazardStrategyTag;
+};
+
+struct DTagHybrid
+{
+    using concurrency_strategy_tag = DHybridStrategyTag;
+};
 
 // - stand-in nested types the structural detectors look for ----------------
-struct DFixtureLockPolicy {};
-struct DFixtureCowBody    {};
-struct DFixtureRcuBody    {};
-struct DFixtureHazardBody {};
+struct DFixtureLockPolicy
+{};
+
+struct DFixtureCowBody
+{};
+
+struct DFixtureRcuBody
+{};
+
+struct DFixtureHazardBody
+{};
 
 // - structural LOCKED fixtures --------------------------------------------
 // locked-by-structure = has_lock_policy_type && (read_lock() || write_lock()).
@@ -140,19 +174,23 @@ struct DFixtureHazardBody {};
 struct DStLockedRw
 {
     using lock_policy_type = DFixtureLockPolicy;
+
     void read_lock() const;
+
     void write_lock();
 };
 
 struct DStLockedReadOnly          // policy + read_lock() only (OR, left arm)
 {
     using lock_policy_type = DFixtureLockPolicy;
+
     void read_lock() const;
 };
 
 struct DStLockedWriteOnly         // policy + write_lock() only (right arm)
 {
     using lock_policy_type = DFixtureLockPolicy;
+
     void write_lock();
 };
 
@@ -167,23 +205,54 @@ struct DStMethodNoPolicy          // read_lock() but NO policy -> NOT locked
 };
 
 // - structural COW fixtures : DCowState alias OR snapshot() ----------------
-struct DStCowState    { using cow_state_type = DFixtureCowBody; };
-struct DStCowSnapshot { void snapshot() const;                   };
+struct DStCowState
+{
+    using cow_state_type = DFixtureCowBody;
+};
+
+struct DStCowSnapshot
+{
+    void snapshot() const;
+};
 
 // - structural RCU fixtures : DRcuProtected alias OR epoch counter ---------
-struct DStRcuProtected { using rcu_protected_type = DFixtureRcuBody; };
-struct DStRcuEpoch     { using epoch_counter_type = int;             };
+struct DStRcuProtected
+{
+    using rcu_protected_type = DFixtureRcuBody;
+};
+
+struct DStRcuEpoch
+{
+    using epoch_counter_type = int;
+};
 
 // - structural ATOMIC fixtures : value_type is atomic, OR load(index) ------
-struct st_atomic_value  { using value_type = std::atomic<int>; };
-struct DStAtomicLoadat { int load(std::size_t) const;         };
-struct st_value_plain   { using value_type = int; };  // value_type, NOT atomic
+struct st_atomic_value
+{
+    using value_type = std::atomic<int>;
+};
+
+struct DStAtomicLoadat
+{
+    int load(
+        std::size_t
+    ) const;
+};
+
+struct st_value_plain
+{
+    using value_type = int;
+};  // value_type, NOT atomic
 
 // - structural HAZARD fixture : DHazardDomain alias ------------------------
-struct DStHazard { using hazard_domain_type = DFixtureHazardBody; };
+struct DStHazard
+{
+    using hazard_domain_type = DFixtureHazardBody;
+};
 
 // - the empty container : no tag, no structure -> strategy none ------------
-struct DStPlain {};
+struct DStPlain
+{};
 
 // - immutability probe : opts in through the marker the reference
 //    container_traits recognises (drives is_vacuously_concurrent's true arm).
@@ -191,7 +260,10 @@ struct DImmutableProbe
 {
     // immutable by structure, as mutable_container_traits.hpp has it: a
     // size, and no member that changes anything
-    std::size_t size() const { return 0; }
+    std::size_t size() const
+    {
+        return 0;
+    }
 };
 
 // - tag-over-structure precedence fixtures ---------------------------------
@@ -201,7 +273,9 @@ struct DPrCowtagLockstruct
 {
     using concurrency_strategy_tag = DCowStrategyTag;
     using lock_policy_type         = DFixtureLockPolicy;
+
     void read_lock() const;
+
     void write_lock();
 };
 
@@ -224,7 +298,9 @@ struct DPrNonetagCowstruct
 struct DHyLockedCow                // locked + cow -> hybrid
 {
     using lock_policy_type = DFixtureLockPolicy;
+
     void read_lock() const;
+
     using cow_state_type   = DFixtureCowBody;
 };
 
@@ -237,7 +313,9 @@ struct DHyAtomicHazard             // atomic + hazard -> hybrid
 struct DHyTriple                    // locked + cow + rcu -> hybrid
 {
     using lock_policy_type = DFixtureLockPolicy;
+
     void write_lock();
+
     using cow_state_type      = DFixtureCowBody;
     using rcu_protected_type  = DFixtureRcuBody;
 };
@@ -257,62 +335,129 @@ using real_mhaz_t   = DMultiHazardDomain<2>;    // DHazardStrategyTag
 // the group.
 
 // I/2.  tags            (concurrency_strategy_traits_tests_tags.cpp)
-bool tests_tags_enum_values();
-bool tests_tags_has_strategy_tag();
+bool
+tests_tags_enum_values();
+
+bool
+tests_tags_has_strategy_tag();
 
 // 3.  structural      (concurrency_strategy_traits_tests_structural.cpp)
-bool tests_structural_locked_members();
-bool tests_structural_cow_members();
-bool tests_structural_rcu_members();
-bool tests_structural_atomic_members();
-bool tests_structural_hazard_member();
+bool
+tests_structural_locked_members();
+
+bool
+tests_structural_cow_members();
+
+bool
+tests_structural_rcu_members();
+
+bool
+tests_structural_atomic_members();
+
+bool
+tests_structural_hazard_member();
 
 // 4.  predicates      (concurrency_strategy_traits_tests_predicates.cpp)
-bool tests_predicates_locked();
-bool tests_predicates_cow();
-bool tests_predicates_rcu();
-bool tests_predicates_atomic();
-bool tests_predicates_hazard();
-bool tests_predicates_tag_precedence();
+bool
+tests_predicates_locked();
+
+bool
+tests_predicates_cow();
+
+bool
+tests_predicates_rcu();
+
+bool
+tests_predicates_atomic();
+
+bool
+tests_predicates_hazard();
+
+bool
+tests_predicates_tag_precedence();
 
 // 4.2    aggregate       (concurrency_strategy_traits_tests_aggregate.cpp)
-bool tests_aggregate_synchronized();
-bool tests_aggregate_vacuous();
-bool tests_aggregate_concurrent();
-bool tests_aggregate_sequential();
+bool
+tests_aggregate_synchronized();
+
+bool
+tests_aggregate_vacuous();
+
+bool
+tests_aggregate_concurrent();
+
+bool
+tests_aggregate_sequential();
 
 // 5.  deduction       (concurrency_strategy_traits_tests_deduction.cpp)
-bool tests_deduction_tagged();
-bool tests_deduction_structural();
-bool tests_deduction_hybrid();
-bool tests_deduction_tag_over_structure();
-bool tests_deduction_cvref();
+bool
+tests_deduction_tagged();
+
+bool
+tests_deduction_structural();
+
+bool
+tests_deduction_hybrid();
+
+bool
+tests_deduction_tag_over_structure();
+
+bool
+tests_deduction_cvref();
 
 // 6.  signature       (concurrency_strategy_traits_tests_signature.cpp)
-bool tests_signature_none_locked();
-bool tests_signature_cow_rcu();
-bool tests_signature_atomic_hazard();
-bool tests_signature_hybrid();
-bool tests_signature_projections();
-bool tests_signature_shorthands();
+bool
+tests_signature_none_locked();
+
+bool
+tests_signature_cow_rcu();
+
+bool
+tests_signature_atomic_hazard();
+
+bool
+tests_signature_hybrid();
+
+bool
+tests_signature_projections();
+
+bool
+tests_signature_shorthands();
 
 // 7.  classification (concurrency_strategy_traits_tests_classification.cpp)
-bool tests_classification_strategy_fields();
-bool tests_classification_aggregate_fields();
-bool tests_classification_signature_fields();
-bool tests_classification_level_forwarding();
+bool
+tests_classification_strategy_fields();
+
+bool
+tests_classification_aggregate_fields();
+
+bool
+tests_classification_signature_fields();
+
+bool
+tests_classification_level_forwarding();
 
 // integration  (concurrency_strategy_traits_tests_real_primitives.cpp)
-bool tests_real_cow_state();
-bool tests_real_rcu_protected();
-bool tests_real_atomic_types();
-bool tests_real_hazard_domains();
-bool tests_real_tag_over_structure();
+bool
+tests_real_cow_state();
+
+bool
+tests_real_rcu_protected();
+
+bool
+tests_real_atomic_types();
+
+bool
+tests_real_hazard_domains();
+
+bool
+tests_real_tag_over_structure();
 
 // - (part 3) the spec provider - spec mode only ---------------------------
 #ifdef DTEST_SPEC_MODE
 inline
-dt::DModuleSpec concurrency_strategy_traits_spec()
+dt::DModuleSpec
+concurrency_strategy_traits_spec()
 {
     return dt::DModuleSpec{
         "concurrency_strategy_traits",

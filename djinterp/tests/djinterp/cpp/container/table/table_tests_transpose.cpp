@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_transpose.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
@@ -35,9 +35,14 @@ namespace
 // std
 // djinterp
 
-struct a1{}; struct b1{}; struct c1{};
-struct a2{}; struct b2{}; struct c2{};
-struct T1{}; struct T2{}; struct T3{};
+struct a1
+{}; struct b1{}; struct c1{};
+
+struct a2
+{}; struct b2{}; struct c2{};
+
+struct T1
+{}; struct T2{}; struct T3{};
 
 // a spanning cell's box turns with the table
 // a bare cell is orientation-free
@@ -83,7 +88,8 @@ tests_table_transpose_decl
   Tests the following:
   - each assertion of the original block, as one check, in its order
 */
-bool tests_table_transpose_decl()
+bool
+tests_table_transpose_decl()
 {
     // cols->rows
     D_TBL_CHECK(std::is_same<transpose_decl_t<DColumns<T1,T2>>,
@@ -118,7 +124,8 @@ tests_table_transpose_leading_axis
   Tests the following:
   - each assertion of the original block, as one check, in its order
 */
-bool tests_table_transpose_leading_axis()
+bool
+tests_table_transpose_leading_axis()
 {
     // columns lead
     D_TBL_CHECK(colmajor::independent_axis == DTableAxis::column_major);
@@ -148,7 +155,8 @@ tests_table_transpose_normalized
   Tests the following:
   - each assertion of the original block, as one check, in its order
 */
-bool tests_table_transpose_normalized()
+bool
+tests_table_transpose_normalized()
 {
     // row-major normalizes to the column-wise declaration
     D_TBL_CHECK(std::is_same<rowmajor::normalized_decls_type,
@@ -170,7 +178,8 @@ tests_table_transpose_merge
   Tests the following:
   - each assertion of the original block, as one check, in its order
 */
-bool tests_table_transpose_merge()
+bool
+tests_table_transpose_merge()
 {
     D_TBL_CHECK(merged_col::has_merges);  // has merge
     D_TBL_CHECK(merged_col::owner_of<0,1>::extent == 2);  // spans 2
@@ -192,15 +201,17 @@ tests_table_transpose_flat_data
   Tests the following:
   - each assertion of the original block, as one check, in its order
 */
-bool tests_table_transpose_flat_data()
+bool
+tests_table_transpose_flat_data()
 {
-    D_TBL_CHECK(flat_col::width == 2 && flat_col::height == 3);  // 3 rows of 2
+    D_TBL_CHECK( (flat_col::width == 2) &&
+                 (flat_col::height == 3) );  // 3 rows of 2
     // inverse flat declaration -> same canonical shape
     D_TBL_CHECK(std::is_same<flat_col::shape_type,
                 flat_row::shape_type>::value);
     // declared as 2 rows x 3 cols
-    D_TBL_CHECK(flat_row::declared_height == 2 && flat_row::declared_width
-                == 3);
+    D_TBL_CHECK( (flat_row::declared_height == 2) &&
+                 (flat_row::declared_width == 3) );
 
     return true;
 }
@@ -211,9 +222,11 @@ tests_table_transpose_regression
   Tests the following:
   - each assertion of the original block, as one check, in its order
 */
-bool tests_table_transpose_regression()
+bool
+tests_table_transpose_regression()
 {
-    D_TBL_CHECK(merged7::width == 7 && merged7::height == 2);  // 7 wide, 2 tall
+    D_TBL_CHECK( (merged7::width == 7) &&
+                 (merged7::height == 2) );  // 7 wide, 2 tall
     D_TBL_CHECK(merged7::rank == 3);  // two groups -> rank 3
     // (1,2) defers to (1,1)
     D_TBL_CHECK(merged7::owner_of<1,2>::anchor_col == 1);

@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/cpp/container/list/linked/linked_list_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -233,9 +233,9 @@ struct has_prev_link
 template<typename Type>
 struct has_xor_link
     : djinterp::bool_constant<
-          ( internal::has_xor_link_helper<Type>::value   &&
-           !internal::has_next_link_helper<Type>::value  &&
-           !internal::has_prev_link_helper<Type>::value )>
+          ( internal::has_xor_link_helper<Type>::value    &&
+            !internal::has_next_link_helper<Type>::value  &&
+            !internal::has_prev_link_helper<Type>::value )>
 {};
 
 // has_skip_levels
@@ -252,7 +252,7 @@ struct has_skip_levels
 template<typename Type>
 struct has_node_payload
     : djinterp::bool_constant<
-          ( internal::has_node_value_helper<Type>::value  ||
+          ( internal::has_node_value_helper<Type>::value ||
             internal::has_node_data_method_helper<Type>::value )>
 {};
 
@@ -284,10 +284,10 @@ struct has_node_payload
 template<typename Type>
 struct is_singly_linked_node
     : djinterp::bool_constant<
-          ( has_next_link<Type>::value  &&
-           !has_prev_link<Type>::value  &&
-           !has_xor_link<Type>::value   &&
-           !has_skip_levels<Type>::value )>
+          ( has_next_link<Type>::value   &&
+            !has_prev_link<Type>::value  &&
+            !has_xor_link<Type>::value   &&
+            !has_skip_levels<Type>::value )>
 {};
 
 // is_doubly_linked_node
@@ -297,7 +297,7 @@ struct is_doubly_linked_node
     : djinterp::bool_constant<
           ( has_next_link<Type>::value  &&
             has_prev_link<Type>::value  &&
-           !has_skip_levels<Type>::value )>
+            !has_skip_levels<Type>::value )>
 {};
 
 // is_xor_linked_node
@@ -326,7 +326,7 @@ struct is_linked_list_node
           ( ( is_singly_linked_node<Type>::value  ||
               is_doubly_linked_node<Type>::value  ||
               is_xor_linked_node<Type>::value     ||
-              is_skip_list_node<Type>::value )    &&
+              is_skip_list_node<Type>::value ) &&
             has_node_payload<Type>::value )>
 {};
 
@@ -370,11 +370,13 @@ NS_INTERNAL
     // nothing. (Read by decltype and a cast to bool until 2026.11.11, the
     // function read as true and the data member was a hard error; the same
     // holds for the three readings below.)
-    D_TYPE_TRAIT_OPT_IN(has_head_sentinel_helper, has_head_sentinel)
+    D_TYPE_TRAIT_OPT_IN(has_head_sentinel_helper,
+                        has_head_sentinel)
 
     // has_tail_sentinel_helper
     //   trait: the same reading of `has_tail_sentinel`, for the tail.
-    D_TYPE_TRAIT_OPT_IN(has_tail_sentinel_helper, has_tail_sentinel)
+    D_TYPE_TRAIT_OPT_IN(has_tail_sentinel_helper,
+                        has_tail_sentinel)
 
 NS_END  // internal
 
@@ -423,6 +425,7 @@ struct has_any_sentinel
 //==============================================================================
 
 NS_INTERNAL
+
     // has_head_pointer_helper
     //   trait: detects `head()` accessor on a const lvalue.
     template<typename Type,
@@ -483,7 +486,7 @@ template<typename Type>
 struct is_head_only_list
     : djinterp::bool_constant<
           ( has_head_pointer<Type>::value &&
-           !has_tail_pointer<Type>::value )>
+            !has_tail_pointer<Type>::value )>
 {};
 
 // is_head_tail_list
@@ -519,12 +522,14 @@ struct is_head_tail_list
 //==============================================================================
 
 NS_INTERNAL
+
     // is_circular_list_helper
     //   trait: the value of a static `is_circular` constant - a bool, or a
     // constexpr object such as a std::true_type - or false. (A member alias
     // `using is_circular = std::true_type;` is a type, not a constant, and
     // never read as one.)
-    D_TYPE_TRAIT_OPT_IN(is_circular_list_helper, is_circular)
+    D_TYPE_TRAIT_OPT_IN(is_circular_list_helper,
+                        is_circular)
 
 NS_END  // internal
 
@@ -553,7 +558,8 @@ NS_INTERNAL
     //   trait: the value of a static `is_intrusive` constant, or false.
     // Intrusive lists do not own their nodes; the user embeds the link
     // members in their own type.
-    D_TYPE_TRAIT_OPT_IN(is_intrusive_list_helper, is_intrusive)
+    D_TYPE_TRAIT_OPT_IN(is_intrusive_list_helper,
+                        is_intrusive)
 
 NS_END  // internal
 
@@ -782,8 +788,7 @@ operator|(
 ) noexcept
 {
     return static_cast<DLinkedListOption>(
-        static_cast<unsigned>(_lhs) | static_cast<unsigned>(_rhs)
-    );
+               static_cast<unsigned>(_lhs) | static_cast<unsigned>(_rhs));
 }
 
 // operator&
@@ -796,7 +801,7 @@ operator&(
 ) noexcept
 {
     return static_cast<DLinkedListOption>(
-        static_cast<unsigned>(_lhs) & static_cast<unsigned>(_rhs));
+               static_cast<unsigned>(_lhs) & static_cast<unsigned>(_rhs));
 }
 
 // operator~

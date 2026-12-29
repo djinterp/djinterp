@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_filter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -191,7 +191,8 @@ by_name(
     const std::string& _name
 )
 {
-    return by_name(_tree, _name.c_str());
+    return by_name(_tree,
+                   _name.c_str());
 }
 
 // by_name_contains
@@ -230,7 +231,9 @@ by_name_prefix(
             return false;
         }
 
-        return (n.compare(0, _prefix.size(), _prefix) == 0);
+        return (n.compare(0,
+                          _prefix.size(),
+                          _prefix) == 0);
     };
 }
 
@@ -253,10 +256,9 @@ by_name_suffix(
             return false;
         }
 
-        return (n.compare(
-            n.size() - _suffix.size(),
-            _suffix.size(),
-            _suffix) == 0);
+        return (n.compare(n.size() - _suffix.size(),
+                          _suffix.size(),
+                          _suffix) == 0);
     };
 }
 
@@ -276,7 +278,8 @@ by_ext(
     const std::string& _ext
 )
 {
-    return by_name_suffix(_tree, _ext);
+    return by_name_suffix(_tree,
+                          _ext);
 }
 
 // by_any_ext
@@ -295,11 +298,10 @@ by_any_ext(
 
         for (const auto& ext : _exts)
         {
-            if (n.size() >= ext.size() &&
-                n.compare(
-                    n.size() - ext.size(),
-                    ext.size(),
-                    ext) == 0)
+            if ( (n.size() >= ext.size()) &&
+                 (n.compare(n.size() - ext.size(),
+                            ext.size(),
+                            ext) == 0) )
             {
                 return true;
             }
@@ -339,7 +341,8 @@ by_directory(
     const Tree& _tree
 )
 {
-    return by_type(_tree, file_type_directory);
+    return by_type(_tree,
+                   file_type_directory);
 }
 
 // by_regular
@@ -351,7 +354,8 @@ by_regular(
     const Tree& _tree
 )
 {
-    return by_type(_tree, file_type_regular);
+    return by_type(_tree,
+                   file_type_regular);
 }
 
 // by_symlink
@@ -363,7 +367,8 @@ by_symlink(
     const Tree& _tree
 )
 {
-    return by_type(_tree, file_type_symlink);
+    return by_type(_tree,
+                   file_type_symlink);
 }
 
 
@@ -418,7 +423,8 @@ by_size_between(
     {
         re_std::uint64_t sz = _tree[_id].data.size;
 
-        return (sz >= _min && sz <= _max);
+        return ( (sz >= _min) &&
+                 (sz <= _max) );
     };
 }
 
@@ -508,7 +514,8 @@ by_max_depth(
     std::size_t _max_depth
 )
 {
-    return by_depth_le(_tree, _max_depth);
+    return by_depth_le(_tree,
+                       _max_depth);
 }
 
 
@@ -566,7 +573,9 @@ by_path_prefix(
             return false;
         }
 
-        return (p.compare(0, _prefix.size(), _prefix) == 0);
+        return (p.compare(0,
+                          _prefix.size(),
+                          _prefix) == 0);
     };
 }
 
@@ -632,9 +641,11 @@ by_hidden(
     return [&_tree](DFileNodeId _id) -> bool
     {
         std::size_t len = 0;
-        const char* n   = _tree.name(_id, &len);
+        const char* n   = _tree.name(_id,
+                                     &len);
 
-        return (len > 0 && n[0] == '.');
+        return ( (len > 0) &&
+                 (n[0] == '.') );
     };
 }
 
@@ -721,7 +732,8 @@ NS_INTERNAL
         const char* _str
     )
     {
-        while (*_pattern != '\0' && *_str != '\0')
+        while ( (*_pattern != '\0') &&
+                (*_str != '\0') )
         {
             if (*_pattern == '*')
             {
@@ -736,7 +748,8 @@ NS_INTERNAL
                 // try matching the rest at every position.
                 while (*_str != '\0')
                 {
-                    if (glob_match(_pattern, _str))
+                    if (glob_match(_pattern,
+                                   _str))
                     {
                         return true;
                     }
@@ -744,7 +757,8 @@ NS_INTERNAL
                     ++_str;
                 }
 
-                return glob_match(_pattern, _str);
+                return glob_match(_pattern,
+                                  _str);
             }
 
             if (*_pattern == '?')
@@ -769,7 +783,8 @@ NS_INTERNAL
             ++_pattern;
         }
 
-        return (*_pattern == '\0' && *_str == '\0');
+        return ( (*_pattern == '\0') &&
+                 (*_str == '\0') );
     }
 
     // glob_path_match
@@ -783,7 +798,8 @@ NS_INTERNAL
     )
     {
         // handle ** prefix: match any number of directories.
-        if (_pattern[0] == '*' && _pattern[1] == '*')
+        if ( (_pattern[0] == '*') &&
+             (_pattern[1] == '*') )
         {
             const char* rest = _pattern + 2;
 
@@ -798,13 +814,15 @@ NS_INTERNAL
 
             while (*p != '\0')
             {
-                if (glob_path_match(rest, p))
+                if (glob_path_match(rest,
+                                    p))
                 {
                     return true;
                 }
 
                 // advance to next path component.
-                while (*p != '\0' && *p != '/')
+                while ( (*p != '\0') &&
+                        (*p != '/') )
                 {
                     ++p;
                 }
@@ -816,13 +834,15 @@ NS_INTERNAL
             }
 
             // also try matching rest against empty (** matches nothing).
-            return glob_path_match(rest, p);
+            return glob_path_match(rest,
+                                   p);
         }
 
         // extract current pattern component.
         const char* pat_end = _pattern;
 
-        while (*pat_end != '\0' && *pat_end != '/')
+        while ( (*pat_end != '\0') &&
+                (*pat_end != '/') )
         {
             ++pat_end;
         }
@@ -830,36 +850,41 @@ NS_INTERNAL
         // extract current path component.
         const char* path_end = _path;
 
-        while (*path_end != '\0' && *path_end != '/')
+        while ( (*path_end != '\0') &&
+                (*path_end != '/') )
         {
             ++path_end;
         }
 
         // create null-terminated copies for the component match.
         std::string pat_comp(_pattern,
-            static_cast<std::size_t>(pat_end - _pattern));
+                             static_cast<std::size_t>(pat_end - _pattern));
         std::string path_comp(_path,
-            static_cast<std::size_t>(path_end - _path));
+                              static_cast<std::size_t>(path_end - _path));
 
-        if (!glob_match(pat_comp.c_str(), path_comp.c_str()))
+        if (!glob_match(pat_comp.c_str(),
+                        path_comp.c_str()))
         {
             return false;
         }
 
         // both exhausted — match.
-        if (*pat_end == '\0' && *path_end == '\0')
+        if ( (*pat_end == '\0') &&
+             (*path_end == '\0') )
         {
             return true;
         }
 
         // one exhausted, the other not — no match.
-        if (*pat_end == '\0' || *path_end == '\0')
+        if ( (*pat_end == '\0') ||
+             (*path_end == '\0') )
         {
             return false;
         }
 
         // both have more components — recurse.
-        return glob_path_match(pat_end + 1, path_end + 1);
+        return glob_path_match(pat_end + 1,
+                               path_end + 1);
     }
 
 NS_END  // internal
@@ -877,9 +902,8 @@ by_glob(
 {
     return [&_tree, _pattern](DFileNodeId _id) -> bool
     {
-        return internal::glob_match(
-            _pattern.c_str(),
-            _tree.name_str(_id).c_str());
+        return internal::glob_match(_pattern.c_str(),
+                                    _tree.name_str(_id).c_str());
     };
 }
 
@@ -896,9 +920,8 @@ by_path_glob(
 {
     return [&_tree, _pattern](DFileNodeId _id) -> bool
     {
-        return internal::glob_path_match(
-            _pattern.c_str(),
-            _tree.address(_id).c_str());
+        return internal::glob_path_match(_pattern.c_str(),
+                                         _tree.address(_id).c_str());
     };
 }
 
@@ -920,7 +943,8 @@ by_custom(
 {
     return [&_tree, _fn](DFileNodeId _id) -> bool
     {
-        return _fn(_tree, _id);
+        return _fn(_tree,
+                   _id);
     };
 }
 
@@ -943,13 +967,13 @@ collect_matching(
     std::vector<DFileNodeId> result;
 
     _tree.visit_breadth_first(_root,
-        [&](DFileNodeId _id, std::size_t)
-        {
-            if (_predicate(_id))
-            {
-                result.push_back(_id);
-            }
-        });
+                              [&](DFileNodeId _id, std::size_t)
+                              {
+                                  if (_predicate(_id))
+                                  {
+                                      result.push_back(_id);
+                                  }
+                              });
 
     return result;
 }
@@ -969,7 +993,9 @@ collect_matching(
         return std::vector<DFileNodeId>();
     }
 
-    return collect_matching(_tree, _tree.root(), _predicate);
+    return collect_matching(_tree,
+                            _tree.root(),
+                            _predicate);
 }
 
 // count_matching
@@ -986,13 +1012,13 @@ count_matching(
     std::size_t count = 0;
 
     _tree.visit_breadth_first(_root,
-        [&](DFileNodeId _id, std::size_t)
-        {
-            if (_predicate(_id))
-            {
-                ++count;
-            }
-        });
+                              [&](DFileNodeId _id, std::size_t)
+                              {
+                                  if (_predicate(_id))
+                                  {
+                                      ++count;
+                                  }
+                              });
 
     return count;
 }
@@ -1069,10 +1095,9 @@ public:
     //   constructs a query over the entire tree, or over the subtree at _root
     // when one is given.
     explicit
-    DFileTreeQuery
-    (
+    DFileTreeQuery(
         const tree_type& _tree,
-        DFileNodeId          _root = null_file_node
+        DFileNodeId      _root = null_file_node
     )
         : m_tree(_tree),
           m_root((_root == null_file_node) ? _tree.root() : _root),
@@ -1082,18 +1107,17 @@ public:
         {
             // seed with all node_ids via BFS.
             _tree.visit_breadth_first(m_root,
-                [this](DFileNodeId _id, std::size_t)
-                {
-                    m_ids.push_back(_id);
-                });
+                                      [this](DFileNodeId _id, std::size_t)
+                                      {
+                                          m_ids.push_back(_id);
+                                      });
         }
     }
 
     // DFileTreeQuery (from existing id set)
     //   constructs a query from a pre-collected set of ids.
-    DFileTreeQuery
-    (
-        const tree_type&       _tree,
+    DFileTreeQuery(
+        const tree_type&           _tree,
         std::vector<DFileNodeId>&& _ids
     )
         : m_tree(_tree),
@@ -1121,7 +1145,8 @@ public:
             }
         }
 
-        return DFileTreeQuery(m_tree, std::move(result));
+        return DFileTreeQuery(m_tree,
+                              std::move(result));
     }
 
     // where_not
@@ -1141,7 +1166,8 @@ public:
             }
         }
 
-        return DFileTreeQuery(m_tree, std::move(result));
+        return DFileTreeQuery(m_tree,
+                              std::move(result));
     }
 
     // directories
@@ -1176,9 +1202,12 @@ public:
     {
         std::vector<DFileNodeId> result(m_ids);
 
-        std::sort(result.begin(), result.end(), _cmp);
+        std::sort(result.begin(),
+                  result.end(),
+                  _cmp);
 
-        return DFileTreeQuery(m_tree, std::move(result));
+        return DFileTreeQuery(m_tree,
+                              std::move(result));
     }
 
     // sorted_by_name
@@ -1186,9 +1215,9 @@ public:
     DFileTreeQuery sorted_by_name() const
     {
         return sorted([this](DFileNodeId a, DFileNodeId b) -> bool
-        {
-            return (m_tree.name_str(a) < m_tree.name_str(b));
-        });
+                      {
+                          return (m_tree.name_str(a) < m_tree.name_str(b));
+                      });
     }
 
     // sorted_by_size
@@ -1196,9 +1225,9 @@ public:
     DFileTreeQuery sorted_by_size() const
     {
         return sorted([this](DFileNodeId a, DFileNodeId b) -> bool
-        {
-            return (m_tree[a].data.size > m_tree[b].data.size);
-        });
+                      {
+                          return (m_tree[a].data.size > m_tree[b].data.size);
+                      });
     }
 
     // 13.4   Limiting
@@ -1212,12 +1241,12 @@ public:
         std::size_t count = (_n < m_ids.size())
                           ? _n : m_ids.size();
 
-        std::vector<DFileNodeId> result(
-            m_ids.begin(),
-            m_ids.begin() + static_cast<
+        std::vector<DFileNodeId> result(m_ids.begin(),
+                                        m_ids.begin() + static_cast<
                 std::vector<DFileNodeId>::difference_type>(count));
 
-        return DFileTreeQuery(m_tree, std::move(result));
+        return DFileTreeQuery(m_tree,
+                              std::move(result));
     }
 
     // skip
@@ -1228,16 +1257,16 @@ public:
     {
         if (_n >= m_ids.size())
         {
-            return DFileTreeQuery(
-                m_tree, std::vector<DFileNodeId>());
+            return DFileTreeQuery(m_tree,
+                                  std::vector<DFileNodeId>());
         }
 
-        std::vector<DFileNodeId> result(
-            m_ids.begin() + static_cast<
+        std::vector<DFileNodeId> result(m_ids.begin() + static_cast<
                 std::vector<DFileNodeId>::difference_type>(_n),
-            m_ids.end());
+                                        m_ids.end());
 
-        return DFileTreeQuery(m_tree, std::move(result));
+        return DFileTreeQuery(m_tree,
+                              std::move(result));
     }
 
     // 13.5   Terminal operations
@@ -1313,7 +1342,8 @@ public:
     {
         for (DFileNodeId id : m_ids)
         {
-            _init = _fn(static_cast<const Acc&>(_init), id);
+            _init = _fn(static_cast<const Acc&>(_init),
+                        id);
         }
 
         return _init;
@@ -1467,9 +1497,10 @@ public:
             }
         }
 
-        return std::make_pair(
-            DFileTreeQuery(m_tree, std::move(pass)),
-            DFileTreeQuery(m_tree, std::move(fail)));
+        return std::make_pair(DFileTreeQuery(m_tree,
+                                             std::move(pass)),
+                              DFileTreeQuery(m_tree,
+                                             std::move(fail)));
     }
 
 private:

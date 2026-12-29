@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/constexpr_container_traits_tests_classification.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <array>   // std::array
@@ -35,7 +35,8 @@ tests_is_constexpr_positive
   - a tagged type - including one whose contents are not literal at all (the
     tag is an unchecked assertion; see tests_container_lifetime_tag_bypass)
 */
-bool tests_is_constexpr_positive()
+bool
+tests_is_constexpr_positive()
 {
     bool ok = true;
 
@@ -74,7 +75,8 @@ tests_is_constexpr_negative
   - a type whose declared lifetime is `none`, and one whose compile-time-only
     contents sit in a runtime-sized container (the two routes to the bottom)
 */
-bool tests_is_constexpr_negative()
+bool
+tests_is_constexpr_negative()
 {
     bool ok = true;
 
@@ -118,7 +120,8 @@ tests_is_constexpr_is_the_compile_time_bit
     that only uses ordinary literal types and would silently exclude every
     compile-time-only container
 */
-bool tests_is_constexpr_is_the_compile_time_bit()
+bool
+tests_is_constexpr_is_the_compile_time_bit()
 {
     bool ok = true;
 
@@ -164,7 +167,8 @@ tests_is_not_constexpr
   - it is a real trait, not a synonym: it derives from std::integral_constant
     and so can be used where a bool trait is required
 */
-bool tests_is_not_constexpr()
+bool
+tests_is_not_constexpr()
 {
     bool ok = true;
 
@@ -198,7 +202,8 @@ tests_classification_exhaustive
   the two stop being complements for cv-ref-qualified arguments and nothing else
   would say so.
 */
-bool tests_classification_exhaustive()
+bool
+tests_classification_exhaustive()
 {
     bool ok = true;
 
@@ -241,7 +246,8 @@ tests_classification_value_companions
   Tests the following:
   - is_constexpr_container_v and is_not_constexpr_container_v track their traits
 */
-bool tests_classification_value_companions()
+bool
+tests_classification_value_companions()
 {
     bool ok = true;
 
@@ -249,7 +255,8 @@ bool tests_classification_value_companions()
                                       std::array<int, 3>));
     D_CCT_CHECK(D_TEST_TRAIT_V_AGREES(is_constexpr_container,
                                       std::vector<int>));
-    D_CCT_CHECK(D_TEST_TRAIT_V_AGREES(is_constexpr_container, no_signal));
+    D_CCT_CHECK(D_TEST_TRAIT_V_AGREES(is_constexpr_container,
+                                      no_signal));
 
     D_CCT_CHECK(D_TEST_TRAIT_V_AGREES(is_not_constexpr_container,
                                       std::vector<int>));

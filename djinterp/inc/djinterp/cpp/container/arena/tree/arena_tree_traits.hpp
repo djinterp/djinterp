@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/cpp/container/arena/tree/arena_tree_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -143,7 +143,7 @@ template<typename Type>
 struct has_create_root_method<
     Type,
     void_t<decltype(std::declval<Type&>().create_root(
-        std::declval<typename clean_t<Type>::payload_type>()))>
+                        std::declval<typename clean_t<Type>::payload_type>()))>
 > : std::true_type
 {};
 

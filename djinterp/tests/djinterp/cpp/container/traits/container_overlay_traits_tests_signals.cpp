@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_overlay_traits_tests_signals.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -35,7 +35,8 @@ NS_TESTING
 
 // tests_is_keyed_container
 //   a pair-shaped value_type (first_type AND second_type).
-bool tests_is_keyed_container()
+bool
+tests_is_keyed_container()
 {
     bool _ovl_ok = true;
 

@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/container/registry/registry.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.16
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/registry/registry.h"  // corresponding header
 // djinterp
@@ -86,8 +86,8 @@ d_registry_keycmp_nocase(
         return 1;
     }
 
-    while (*(_a) &&
-           *(_b) )
+    while ( (*(_a)) &&
+            (*(_b)) )
     {
         unsigned char ca = (unsigned char)*_a++;
         unsigned char cb = (unsigned char)*_b++;
@@ -179,11 +179,11 @@ d_registry_find_lookup_entry(
                                    : d_registry_lookup_compare_nocase;
 
     return (struct dj_registry_lookup_entry*)bsearch(
-               &probe,
-               _registry->lookup,
-               _registry->lookup_count,
-               sizeof(struct dj_registry_lookup_entry),
-               comparator);
+        &probe,
+        _registry->lookup,
+        _registry->lookup_count,
+        sizeof(struct dj_registry_lookup_entry),
+        comparator);
 }
 
 /**
@@ -857,9 +857,8 @@ d_internal_registry_place_row(
 
     // add canonical lookup entry
     _registry->lookup[_registry->lookup_count].key =
-        D_REGISTRY_ROW_KEY(d_registry_row_ptr(
-                               _registry,
-                               insert_at));
+        D_REGISTRY_ROW_KEY(d_registry_row_ptr(_registry,
+                                              insert_at));
     _registry->lookup[_registry->lookup_count].row_index = insert_at;
     _registry->lookup_count += 1;
 
@@ -884,8 +883,8 @@ d_registry_add(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    if (d_registry_is_frozen(_registry) ||
-        d_registry_is_static(_registry))
+    if ( (d_registry_is_frozen(_registry)) ||
+         (d_registry_is_static(_registry)) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_FROZEN);
     }
@@ -1326,8 +1325,8 @@ d_registry_set(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    if (d_registry_is_frozen(_registry) ||
-        d_registry_is_static(_registry))
+    if ( (d_registry_is_frozen(_registry)) ||
+         (d_registry_is_static(_registry)) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_FROZEN);
     }
@@ -1372,8 +1371,8 @@ d_registry_remove_at(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    if (d_registry_is_frozen(_registry) ||
-        d_registry_is_static(_registry))
+    if ( (d_registry_is_frozen(_registry)) ||
+         (d_registry_is_static(_registry)) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_FROZEN);
     }
@@ -2322,8 +2321,8 @@ d_registry_reserve(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    if (d_registry_is_frozen(_registry) ||
-        d_registry_is_static(_registry))
+    if ( (d_registry_is_frozen(_registry)) ||
+         (d_registry_is_static(_registry)) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_FROZEN);
     }
@@ -2354,8 +2353,8 @@ d_registry_reserve_lookup(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    if (d_registry_is_frozen(_registry) ||
-        d_registry_is_static(_registry))
+    if ( (d_registry_is_frozen(_registry)) ||
+         (d_registry_is_static(_registry)) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_FROZEN);
     }
@@ -2386,8 +2385,8 @@ d_registry_shrink_to_fit(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    if (d_registry_is_frozen(_registry) ||
-        d_registry_is_static(_registry))
+    if ( (d_registry_is_frozen(_registry)) ||
+         (d_registry_is_static(_registry)) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_FROZEN);
     }

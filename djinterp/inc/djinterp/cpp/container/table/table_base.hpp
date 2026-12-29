@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/cpp/container/table/table_base.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.04
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -488,7 +488,8 @@ NS_INTERNAL
         D_NODISCARD D_CONSTEXPR
         iterator begin() const D_NOEXCEPT
         {
-            return iterator(m_data, m_stride);
+            return iterator(m_data,
+                            m_stride);
         }
 
         D_NODISCARD D_CONSTEXPR
@@ -556,8 +557,8 @@ NS_INTERNAL
         reference operator*() const D_NOEXCEPT
         {
             return reference(
-                m_base + (m_row * static_cast<difference_type>(m_cols)),
-                m_cols);
+                       m_base + (m_row * static_cast<difference_type>(m_cols)),
+                       m_cols);
         }
 
         D_NODISCARD D_CONSTEXPR
@@ -898,7 +899,8 @@ public:
     ) const
     {
         // reject an index outside the rectangular domain I_T
-        if (!contains(_r, _c))
+        if (!contains(_r,
+                      _c))
         {
             internal::container_fail<std::out_of_range>("table_base::at");
         }
@@ -949,10 +951,9 @@ public:
         size_type _c
     ) const
     {
-        return const_column_type(
-            m_self().data() + _c,
-            m_self().rows(),
-            static_cast<difference_type>(m_self().cols()));
+        return const_column_type(m_self().data() + _c,
+                                 m_self().rows(),
+                                 static_cast<difference_type>(m_self().cols()));
     }
 
     D_NODISCARD D_CONSTEXPR_CPP14
@@ -1025,16 +1026,17 @@ public:
     D_NODISCARD D_CONSTEXPR
     const_row_iterator row_begin() const D_NOEXCEPT
     {
-        return const_row_iterator(m_self().data(), 0, m_self().cols());
+        return const_row_iterator(m_self().data(),
+                                  0,
+                                  m_self().cols());
     }
 
     D_NODISCARD D_CONSTEXPR
     const_row_iterator row_end() const D_NOEXCEPT
     {
-        return const_row_iterator(
-            m_self().data(),
-            static_cast<difference_type>(m_self().rows()),
-            m_self().cols());
+        return const_row_iterator(m_self().data(),
+                                  static_cast<difference_type>(m_self().rows()),
+                                  m_self().cols());
     }
 
     // --- multiplicity: per-class occurrence count (identity equivalence) ---
@@ -1083,7 +1085,8 @@ public:
         // every adjacent pair must be in order (cmp(next, cur) == false)
         for (size_type i = 1; i < n; ++i)
         {
-            if (_cmp(m_self().data()[i], m_self().data()[i - 1]))
+            if (_cmp(m_self().data()[i],
+                     m_self().data()[i - 1]))
             {
                 return false;
             }
@@ -1115,7 +1118,8 @@ public:
         // every adjacent row pair must be in order
         for (size_type i = 1; i < r; ++i)
         {
-            if (_cmp(row(i), row(i - 1)))
+            if (_cmp(row(i),
+                     row(i - 1)))
             {
                 return false;
             }

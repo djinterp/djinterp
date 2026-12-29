@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/container/sorted_container_tests_range.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -31,7 +31,8 @@ NS_TESTING
 // tests_sorted_default_basic
 //   the default-comparator overload: non-descending is sorted, an out-of-order
 // sequence is not, and the empty/single degenerate cases are sorted.
-bool tests_sorted_default_basic()
+bool
+tests_sorted_default_basic()
 {
     D_SR_CHECK(is_sorted_range(std::vector<int>{1, 2, 3, 4, 5}));
     D_SR_CHECK(!is_sorted_range(std::vector<int>{1, 3, 2}));
@@ -45,7 +46,8 @@ bool tests_sorted_default_basic()
 //   equal adjacent elements are non-descending (so sorted); an inversion at
 //   the
 // very start or the very end is caught.
-bool tests_sorted_default_duplicates_and_boundary()
+bool
+tests_sorted_default_duplicates_and_boundary()
 {
     D_SR_CHECK(is_sorted_range(std::vector<int>{1, 1, 2, 2, 3}));
     D_SR_CHECK(!is_sorted_range(std::vector<int>{2, 2, 1}));
@@ -59,7 +61,8 @@ bool tests_sorted_default_duplicates_and_boundary()
 
 // tests_sorted_custom_comparator
 //   the comparator overload reads sortedness against a supplied relation.
-bool tests_sorted_custom_comparator()
+bool
+tests_sorted_custom_comparator()
 {
     D_SR_CHECK(is_sorted_range(std::vector<int>{5, 4, 3, 2, 1},
                                std::greater<int>()));
@@ -67,8 +70,10 @@ bool tests_sorted_custom_comparator()
                                 std::greater<int>()));
 
     // degenerate inputs are sorted under any comparator.
-    D_SR_CHECK(is_sorted_range(std::vector<int>{}, std::greater<int>()));
-    D_SR_CHECK(is_sorted_range(std::vector<int>{7}, std::greater<int>()));
+    D_SR_CHECK(is_sorted_range(std::vector<int>{},
+                               std::greater<int>()));
+    D_SR_CHECK(is_sorted_range(std::vector<int>{7},
+                               std::greater<int>()));
 
     return true;
 }
@@ -76,7 +81,8 @@ bool tests_sorted_custom_comparator()
 // tests_sorted_across_containers
 //   the check reads only through begin()/end(), so it applies to any ordered
 // container: a list, a deque, a fixed array, and a string.
-bool tests_sorted_across_containers()
+bool
+tests_sorted_across_containers()
 {
     D_SR_CHECK(is_sorted_range(std::list<int>{1, 2, 3}));
     D_SR_CHECK(!is_sorted_range(std::list<int>{3, 2, 1}));

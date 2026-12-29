@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_overlay_traits_tests_algebra.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // djinterp
@@ -70,7 +70,8 @@ namespace
 
 // tests_overlay_top
 //   the empty overlay: a vacuous (sequence) multiplicity and no flags.
-bool tests_overlay_top()
+bool
+tests_overlay_top()
 {
     bool _ovl_ok = true;
 
@@ -86,7 +87,8 @@ bool tests_overlay_top()
 
 // tests_is_order_blind
 //   true iff the overlay bears no sigma (is not sorted).
-bool tests_is_order_blind()
+bool
+tests_is_order_blind()
 {
     bool _ovl_ok = true;
 
@@ -102,87 +104,113 @@ bool tests_is_order_blind()
 
 // tests_overlay_subsumes
 //   the strength order _a <= _b (_a is the more restrictive).
-bool tests_overlay_subsumes()
+bool
+tests_overlay_subsumes()
 {
     bool _ovl_ok = true;
 
     // reflexive
-    D_OVL_CHECK( (overlay_subsumes(ovl_set, ovl_set)) );
-    D_OVL_CHECK( (overlay_subsumes(ovl_top, ovl_top)) );
+    D_OVL_CHECK((overlay_subsumes(ovl_set,
+                                  ovl_set)));
+    D_OVL_CHECK((overlay_subsumes(ovl_top,
+                                  ovl_top)));
 
     // top is the weakest: everything subsumes it
-    D_OVL_CHECK( (overlay_subsumes(ovl_set,  ovl_top)) );
-    D_OVL_CHECK( (overlay_subsumes(ovl_mset, ovl_top)) );
-    D_OVL_CHECK( (overlay_subsumes(ovl_map,  ovl_top)) );
-    D_OVL_CHECK( (overlay_subsumes(ovl_srt,  ovl_top)) );
+    D_OVL_CHECK((overlay_subsumes(ovl_set,
+                                  ovl_top)));
+    D_OVL_CHECK((overlay_subsumes(ovl_mset,
+                                  ovl_top)));
+    D_OVL_CHECK((overlay_subsumes(ovl_map,
+                                  ovl_top)));
+    D_OVL_CHECK((overlay_subsumes(ovl_srt,
+                                  ovl_top)));
     // ... and top subsumes nothing stronger
-    D_OVL_CHECK( (!overlay_subsumes(ovl_top, ovl_set)) );
-    D_OVL_CHECK( (!overlay_subsumes(ovl_top, ovl_srt)) );
+    D_OVL_CHECK((!overlay_subsumes(ovl_top,
+                                   ovl_set)));
+    D_OVL_CHECK((!overlay_subsumes(ovl_top,
+                                   ovl_srt)));
 
     // multiplicity tightness: unique subsumes multiset, not the reverse
-    D_OVL_CHECK( (overlay_subsumes(ovl_set,  ovl_mset)) );
-    D_OVL_CHECK( (!overlay_subsumes(ovl_mset, ovl_set)) );
+    D_OVL_CHECK((overlay_subsumes(ovl_set,
+                                  ovl_mset)));
+    D_OVL_CHECK((!overlay_subsumes(ovl_mset,
+                                   ovl_set)));
 
     // the capacity flag: a bounded set subsumes a set, not the reverse
-    D_OVL_CHECK( (overlay_subsumes(ovl_bset, ovl_set)) );
-    D_OVL_CHECK( (!overlay_subsumes(ovl_set, ovl_bset)) );
+    D_OVL_CHECK((overlay_subsumes(ovl_bset,
+                                  ovl_set)));
+    D_OVL_CHECK((!overlay_subsumes(ovl_set,
+                                   ovl_bset)));
 
     // the keyed flag: a map subsumes a set, not the reverse
-    D_OVL_CHECK( (overlay_subsumes(ovl_map, ovl_set)) );
-    D_OVL_CHECK( (!overlay_subsumes(ovl_set, ovl_map)) );
+    D_OVL_CHECK((overlay_subsumes(ovl_map,
+                                  ovl_set)));
+    D_OVL_CHECK((!overlay_subsumes(ovl_set,
+                                   ovl_map)));
 
     // the sorted flag: a sorted overlay subsumes top, top does not subsume it
-    D_OVL_CHECK( (overlay_subsumes(ovl_srt, ovl_top)) );
-    D_OVL_CHECK( (!overlay_subsumes(ovl_top, ovl_srt)) );
+    D_OVL_CHECK((overlay_subsumes(ovl_srt,
+                                  ovl_top)));
+    D_OVL_CHECK((!overlay_subsumes(ovl_top,
+                                   ovl_srt)));
 
     // the domain flag: bounded+domain subsumes bounded, not the reverse
-    D_OVL_CHECK( (overlay_subsumes(ovl_dom, ovl_bset)) );
-    D_OVL_CHECK( (!overlay_subsumes(ovl_bset, ovl_dom)) );
+    D_OVL_CHECK((overlay_subsumes(ovl_dom,
+                                  ovl_bset)));
+    D_OVL_CHECK((!overlay_subsumes(ovl_bset,
+                                   ovl_dom)));
 
     return _ovl_ok;
 }
 
 // tests_overlay_meet
 //   the composition: tighter multiplicity, disjunction of flags.
-bool tests_overlay_meet()
+bool
+tests_overlay_meet()
 {
     bool _ovl_ok = true;
 
     // meet(set, multiset): tighter multiplicity wins -> unique, no flags
     {
-        constexpr DOverlay m = overlay_meet(ovl_set, ovl_mset);
+        constexpr DOverlay m = overlay_meet(ovl_set,
+                                            ovl_mset);
         D_OVL_CHECK( (m.m_mult == DMultiplicityKind::unique) );
-        D_OVL_CHECK( (!m.m_keyed             &&
-                      !m.m_sorted            &&
-                      !m.m_capacity_bounded  &&
-                      !m.m_domain_bounded) );
+        D_OVL_CHECK(( (!m.m_keyed)             &&
+                      (!m.m_sorted)            &&
+                      (!m.m_capacity_bounded)  &&
+                      (!m.m_domain_bounded) ));
     }
 
     // meet(set, map): equal multiplicity, keyed flag unions in
     {
-        constexpr DOverlay m = overlay_meet(ovl_set, ovl_map);
+        constexpr DOverlay m = overlay_meet(ovl_set,
+                                            ovl_map);
         D_OVL_CHECK( (m.m_mult == DMultiplicityKind::unique) );
         D_OVL_CHECK( (m.m_keyed) );
-        D_OVL_CHECK( (!m.m_sorted && !m.m_capacity_bounded &&
-                      !m.m_domain_bounded) );
+        D_OVL_CHECK(( (!m.m_sorted)            &&
+                      (!m.m_capacity_bounded)  &&
+                      (!m.m_domain_bounded) ));
     }
 
     // meet(bounded set, sorted sequence): tighter mult (unique) + union of
     // flags
     {
-        constexpr DOverlay m = overlay_meet(ovl_bset, ovl_srt);
+        constexpr DOverlay m = overlay_meet(ovl_bset,
+                                            ovl_srt);
         // unique (rank 0) < sequence (rank 2)
         D_OVL_CHECK( (m.m_mult == DMultiplicityKind::unique) );
         // from the sorted operand
         D_OVL_CHECK( (m.m_sorted) );
         // from the bounded operand
         D_OVL_CHECK( (m.m_capacity_bounded) );
-        D_OVL_CHECK( (!m.m_keyed && !m.m_domain_bounded) );
+        D_OVL_CHECK(( (!m.m_keyed) &&
+                      (!m.m_domain_bounded) ));
     }
 
     // top is the identity: meet(x, top) == x
     {
-        constexpr DOverlay m = overlay_meet(ovl_set, ovl_top);
+        constexpr DOverlay m = overlay_meet(ovl_set,
+                                            ovl_top);
         D_OVL_CHECK( (m.m_mult == ovl_set.m_mult) );
         D_OVL_CHECK( (m.m_keyed == ovl_set.m_keyed) );
         D_OVL_CHECK( (m.m_capacity_bounded == ovl_set.m_capacity_bounded) );
@@ -190,8 +218,10 @@ bool tests_overlay_meet()
 
     // commutative in value (multiplicity picks the tighter regardless of order)
     {
-        constexpr DOverlay ab = overlay_meet(ovl_set, ovl_mset);
-        constexpr DOverlay ba = overlay_meet(ovl_mset, ovl_set);
+        constexpr DOverlay ab = overlay_meet(ovl_set,
+                                             ovl_mset);
+        constexpr DOverlay ba = overlay_meet(ovl_mset,
+                                             ovl_set);
         D_OVL_CHECK( (ab.m_mult == ba.m_mult) );
         D_OVL_CHECK( (ab.m_keyed == ba.m_keyed) );
     }

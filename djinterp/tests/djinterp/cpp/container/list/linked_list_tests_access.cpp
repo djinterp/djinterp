@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/container/list/linked_list_tests_access.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
@@ -49,7 +49,8 @@ tests_linked_list_capacity
   - a dynamic list's max_size is large, its capacity its size
   - a fixed list's max_size and capacity are its pool's
 */
-bool tests_linked_list_capacity()
+bool
+tests_linked_list_capacity()
 {
     DDoublyLinkedList<int> list;
 
@@ -86,7 +87,8 @@ tests_linked_list_ends
   - a head-only list offers head and no tail; a head-and-tail one both
   - a sentinel list's head and tail are its elements, not its sentinels
 */
-bool tests_linked_list_ends()
+bool
+tests_linked_list_ends()
 {
     DDoublyLinkedList<int> list;
 
@@ -124,7 +126,8 @@ tests_linked_list_front_and_back
   - a write through either reaches the element
   - with one element, front and back are the same
 */
-bool tests_linked_list_front_and_back()
+bool
+tests_linked_list_front_and_back()
 {
     DXorLinkedList<int>        list = { 1, 2, 3 };
     const DXorLinkedList<int>& view = list;
@@ -137,7 +140,8 @@ bool tests_linked_list_front_and_back()
     list.front() = 10;
     list.back()  = 30;
 
-    D_LL_CHECK(ll_is(list, { 10, 2, 30 }));
+    D_LL_CHECK(ll_is(list,
+                     { 10, 2, 30 }));
 
     DSinglyLinkedList<int> one = { 4 };
 
@@ -160,7 +164,8 @@ tests_linked_list_iterators
   - --end() reaches the last element, and walks back to the first
   - an iterator writes the element it stands at
 */
-bool tests_linked_list_iterators()
+bool
+tests_linked_list_iterators()
 {
     using list_type = DDoublyLinkedList<int>;
 
@@ -221,7 +226,8 @@ bool tests_linked_list_iterators()
 //   function: what a view gives, or its first ten elements where it doesn't
 // end.
 template<typename View>
-std::vector<int> ll_view_items(
+std::vector<int>
+ll_view_items(
     View _view
 )
 {
@@ -251,7 +257,8 @@ tests_linked_list_reverse_iterators
   - a const list walks back to front, by rbegin and crbegin
   - reversed() ends at the first element, in a ring and past a sentinel too
 */
-bool tests_linked_list_reverse_iterators()
+bool
+tests_linked_list_reverse_iterators()
 {
     DDoublyLinkedList<int> doubly   = { 1, 2, 3 };
     DXorLinkedList<int>    xor_list = { 1, 2, 3 };

@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/container/buffer/buffer_types_tests_text.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -45,15 +45,18 @@ namespace
 
         out << _buffer;
 
-        return ( (_buffer.size() == _text.size())                        &&
-                 (_buffer.empty() == _text.empty())                      &&
-                 (_buffer.to_text() == _text)                            &&
-                 (_buffer.view() == _text)                               &&
-                 (std::strlen(_buffer.c_str()) == _text.size())          &&
-                 (std::string(_buffer.begin(), _buffer.end()) == _text)  &&
-                 (std::string(_buffer.rbegin(), _buffer.rend()) ==
-                  std::string(_text.rbegin(), _text.rend()))             &&
-                 (out.str() == _text)                                    &&
+        return ( (_buffer.size() == _text.size())                &&
+                 (_buffer.empty() == _text.empty())              &&
+                 (_buffer.to_text() == _text)                    &&
+                 (_buffer.view() == _text)                       &&
+                 (std::strlen(_buffer.c_str()) == _text.size())  &&
+                 (std::string(_buffer.begin(),
+                              _buffer.end()) == _text)           &&
+                 (std::string(_buffer.rbegin(),
+                              _buffer.rend()) ==
+                  std::string(_text.rbegin(),
+                              _text.rend()))                     &&
+                 (out.str() == _text)                            &&
                  (_buffer.capacity() >= _buffer.size()) );
     }
 
@@ -94,9 +97,11 @@ namespace
             }
             case 3:
             {
-                _text.append(length, '-');
+                _text.append(length,
+                             '-');
 
-                return (_buffer.append('-', length) == length);
+                return (_buffer.append('-',
+                                       length) == length);
             }
             case 4:
             {
@@ -164,7 +169,8 @@ namespace
                 // the base's own write
                 _text += more;
 
-                return (_buffer.write(more.data(), more.size()) == length);
+                return (_buffer.write(more.data(),
+                                      more.size()) == length);
             }
             case 11:
             {
@@ -180,14 +186,18 @@ namespace
             {
                 if constexpr (Buffer::has_read_cursor)
                 {
-                    std::string      read(length + 1u, '\0');
-                    const std::size_t got = _buffer.read(&read[0], length);
+                    std::string      read(length + 1u,
+                                          '\0');
+                    const std::size_t got = _buffer.read(&read[0],
+                                                         length);
 
                     read.resize(got);
 
-                    const bool same = (read == _text.substr(0u, got));
+                    const bool same = (read == _text.substr(0u,
+                                                            got));
 
-                    _text.erase(0u, got);
+                    _text.erase(0u,
+                                got);
 
                     if ((_random() % 2u) == 0u)
                     {
@@ -218,8 +228,11 @@ namespace
 
         for (int i = 0; i < 1000; ++i)
         {
-            if ( (!step(random, buffer, text)) ||
-                 (!matches(buffer, text)) )
+            if ( (!step(random,
+                        buffer,
+                        text)) ||
+                 (!matches(buffer,
+                           text)) )
             {
                 return false;
             }
@@ -274,16 +287,20 @@ tests_text_buffer_terminator()
 {
     dc::DTextBuffer<DDefaultGrowthPolicy, DDualCursorPolicy> buffer;
 
-    buffer.write("abcdef", 6u);
+    buffer.write("abcdef",
+                 6u);
     buffer.write_byte('g');
-    buffer.write_fill('h', 3u);
+    buffer.write_fill('h',
+                      3u);
 
     if (std::string(buffer.c_str()) != "abcdefghhh")
     {
         return false;
     }
 
-    std::memcpy(buffer.write_head(), "ij!", 3u);
+    std::memcpy(buffer.write_head(),
+                "ij!",
+                3u);
     buffer.commit(2u);
 
     if (std::string(buffer.c_str()) != "abcdefghhhij")
@@ -313,7 +330,8 @@ tests_text_buffer_own_text
 bool
 tests_text_buffer_own_text()
 {
-    dc::DTextBuffer<> buffer(std::string(60u, 'a') + "bcd");
+    dc::DTextBuffer<> buffer(std::string(60u,
+                                         'a') + "bcd");
     std::string       text = buffer.to_text();
 
     for (int i = 0; i < 8; ++i)
@@ -326,7 +344,8 @@ tests_text_buffer_own_text()
             return false;
         }
 
-        buffer.append(buffer.c_str() + 60, 3u);
+        buffer.append(buffer.c_str() + 60,
+                      3u);
         text += "bcd";
 
         if (buffer.to_text() != text)
@@ -352,12 +371,13 @@ tests_text_buffer_fixed()
 
     fixed_type buffer(5u);
 
-    if ( (buffer.append("abc") != 3u)     ||
-         (buffer.append("defg") != 2u)    ||
-         (buffer.append("h") != 0u)       ||
-         (buffer.appendf("%d", 1) != 0u)  ||
-         (buffer.reserve(6u))             ||
-         (!buffer.full())                 ||
+    if ( (buffer.append("abc") != 3u)   ||
+         (buffer.append("defg") != 2u)  ||
+         (buffer.append("h") != 0u)     ||
+         (buffer.appendf("%d",
+                         1) != 0u)      ||
+         (buffer.reserve(6u))           ||
+         (!buffer.full())               ||
          (std::string(buffer.c_str()) != "abcde") )
     {
         return false;
@@ -397,10 +417,13 @@ tests_text_buffer_format()
     for (std::size_t length = 0u; length < 200u; ++length)
     {
         dc::DTextBuffer<> buffer;
-        const std::string text(length, 'z');
+        const std::string text(length,
+                               'z');
 
-        if ( (buffer.appendf("%s", text.c_str()) != length) ||
-             (!matches(buffer, text)) )
+        if ( (buffer.appendf("%s",
+                             text.c_str()) != length) ||
+             (!matches(buffer,
+                       text)) )
         {
             return false;
         }

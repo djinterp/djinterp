@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/cpp/container/traits/container_multiplicity_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -99,8 +99,8 @@ NS_DJINTERP
 //   trait: the container guard for this axis - a value_type (the class type)
 // AND a const-callable size().
 D_TYPE_TRAIT_TRUE(is_countable_container,
-    typename clean_t<Type>::value_type,
-    decltype(std::declval<const clean_t<Type>&>().size()))
+                  typename clean_t<Type>::value_type,
+                  decltype(std::declval<const clean_t<Type>&>().size()))
 
 // has_key_type
 //   Owned by meta/member_types.hpp (included above) and re-exported through
@@ -110,8 +110,8 @@ D_TYPE_TRAIT_TRUE(is_countable_container,
 //   trait: detects static `lower_bound` AND `upper_bound` - a closed-interval
 // carrier (distinct values -> unique multiplicity).
 D_TYPE_TRAIT_TRUE(has_interval_bounds_signal,
-    decltype(clean_t<Type>::lower_bound),
-    decltype(clean_t<Type>::upper_bound))
+                  decltype(clean_t<Type>::lower_bound),
+                  decltype(clean_t<Type>::upper_bound))
 
 // has_unique_insert
 //   trait: detects that the single-element insert returns a type with a
@@ -200,7 +200,7 @@ public:
       : (  internal::DMultiplicityMemberHelper<clean_type>::present )
               ? make_multiplicity_kind(
                     true,
-                    internal::DMultiplicityMemberHelper<clean_type>::value )
+                    internal::DMultiplicityMemberHelper<clean_type>::value)
       : (  has_interval_bounds_signal<clean_type>::value )
               ? DMultiplicityKind::unique
       : ( !has_key_type<clean_type>::value )
@@ -243,7 +243,7 @@ public:
         ( internal::DMultiplicityMemberHelper<clean_type>::present )
               ? internal::DMultiplicityMemberHelper<clean_type>::value
               : multiplicity_bound_of_kind(
-                    multiplicity_kind_of<clean_type>::value );
+                    multiplicity_kind_of<clean_type>::value);
 };
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES

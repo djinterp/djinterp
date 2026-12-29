@@ -32,7 +32,7 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -105,25 +105,25 @@ concept resolvable_file_tree =
 // tree - a node_type alias plus the scan and resolve surface.
 template<typename Type>
 concept file_tree_type =
-    node_typed_file_tree<Type> &&
-    scannable_file_tree<Type>  &&
-    resolvable_file_tree<Type>;
+    ( node_typed_file_tree<Type>  &&
+      scannable_file_tree<Type>   &&
+      resolvable_file_tree<Type> );
 
 // named_file_tree
 //   concept: the file tree exposes name access (raw pointer or std::string
 // form).
 template<typename Type>
 concept named_file_tree =
-    file_tree_type<Type> &&
-    ( has_name_method_v<const Type, DFileNodeId> ||
-      has_name_str_method_v<Type> );
+    ( file_tree_type<Type> &&
+      ( has_name_method_v<const Type, DFileNodeId> ||
+        has_name_str_method_v<Type> ) );
 
 // path_addressable_file_tree
 //   concept: the file tree can reconstruct a full path from a node.
 template<typename Type>
 concept path_addressable_file_tree =
-    file_tree_type<Type> &&
-    has_full_path_method_v<Type>;
+    ( file_tree_type<Type> &&
+      has_full_path_method_v<Type> );
 
 
 //==============================================================================
@@ -134,23 +134,23 @@ concept path_addressable_file_tree =
 //   concept: the file tree supports visit_depth_first(root, fn).
 template<typename Type>
 concept dfs_traversable_file_tree =
-    file_tree_type<Type> &&
-    has_depth_first_method_v<Type>;
+    ( file_tree_type<Type> &&
+      has_depth_first_method_v<Type> );
 
 // bfs_traversable_file_tree
 //   concept: the file tree supports visit_breadth_first(root, fn).
 template<typename Type>
 concept bfs_traversable_file_tree =
-    file_tree_type<Type> &&
-    has_breadth_first_method_v<Type>;
+    ( file_tree_type<Type> &&
+      has_breadth_first_method_v<Type> );
 
 // traversable_file_tree
 //   concept: the file tree supports at least one traversal order.
 template<typename Type>
 concept traversable_file_tree =
-    file_tree_type<Type> &&
-    ( has_depth_first_method_v<Type> ||
-      has_breadth_first_method_v<Type> );
+    ( file_tree_type<Type> &&
+      ( has_depth_first_method_v<Type> ||
+        has_breadth_first_method_v<Type> ) );
 
 
 //==============================================================================
@@ -161,11 +161,11 @@ concept traversable_file_tree =
 //   concept: the file tree supports add_child(parent, name, type).
 template<typename Type>
 concept child_insertable_file_tree =
-    file_tree_type<Type> &&
-    has_add_child_method_v<Type,
-                           DFileNodeId,
-                           const char*,
-                           DFileType>;
+    ( file_tree_type<Type> &&
+      has_add_child_method_v<Type,
+                             DFileNodeId,
+                             const char*,
+                             DFileType> );
 
 // clearable_file_tree
 //   concept: the file tree supports clear().
@@ -177,12 +177,12 @@ concept clearable_file_tree =
 //   concept: the file tree supports both child insertion and clearing.
 template<typename Type>
 concept mutable_file_tree =
-    file_tree_type<Type> &&
-    has_add_child_method_v<Type,
-                           DFileNodeId,
-                           const char*,
-                           DFileType> &&
-    has_clear_method_v<Type>;
+    ( file_tree_type<Type>               &&
+      has_add_child_method_v<Type,
+                             DFileNodeId,
+                             const char*,
+                             DFileType>  &&
+      has_clear_method_v<Type> );
 
 
 //==============================================================================
@@ -200,8 +200,8 @@ concept file_entry_payload =
 //   concept: the file tree's node_type carries a file_entry-shaped payload.
 template<typename Type>
 concept file_entry_carrying_tree =
-    file_tree_type<Type> &&
-    is_file_entry_payload_v<file_payload_type_of_t<Type>>;
+    ( file_tree_type<Type> &&
+      is_file_entry_payload_v<file_payload_type_of_t<Type>> );
 
 
 //==============================================================================

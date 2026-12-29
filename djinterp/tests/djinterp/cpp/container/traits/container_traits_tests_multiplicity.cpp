@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_traits_tests_multiplicity.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -35,7 +35,8 @@ NS_TESTING
 
 // tests_enforces_uniqueness
 //   key_type present, mapped_type absent.
-bool tests_enforces_uniqueness()
+bool
+tests_enforces_uniqueness()
 {
     bool _ct_ok = true;
 
@@ -58,7 +59,8 @@ bool tests_enforces_uniqueness()
 
 // tests_allows_duplicates
 //   the exact negation of enforces_uniqueness.
-bool tests_allows_duplicates()
+bool
+tests_allows_duplicates()
 {
     bool _ct_ok = true;
 
@@ -84,7 +86,8 @@ bool tests_allows_duplicates()
 
 // tests_has_bounded_multiplicity
 //   a valid multiplicity_interval OR a multiplicity_min/max accessor pair.
-bool tests_has_bounded_multiplicity()
+bool
+tests_has_bounded_multiplicity()
 {
     bool _ct_ok = true;
 

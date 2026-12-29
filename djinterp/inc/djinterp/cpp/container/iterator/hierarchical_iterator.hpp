@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/container/iterator/hierarchical_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -186,9 +186,9 @@ public:
         const DHierarchicalIterator& _o
     ) const
     {
-        return (    m_outer == _o.m_outer
-                 && (    m_outer == m_outer_end
-                      || m_inner == _o.m_inner ) );
+        return ( (m_outer == _o.m_outer) &&
+                 ( (m_outer == m_outer_end) ||
+                   (m_inner == _o.m_inner) ) );
     }
 
     // operator!=
@@ -207,8 +207,8 @@ private:
     D_CONSTEXPR_CPP14
     void m_settle()
     {
-        while (    m_outer != m_outer_end
-                && m_inner == std::end(*m_outer) )
+        while ( (m_outer != m_outer_end) &&
+                (m_inner == std::end(*m_outer)) )
         {
             ++m_outer;
 
@@ -259,7 +259,8 @@ public:
     D_CONSTEXPR_CPP14
     iterator begin() const
     {
-        return iterator(m_begin, m_end);
+        return iterator(m_begin,
+                        m_end);
     }
 
     // end
@@ -267,7 +268,8 @@ public:
     D_CONSTEXPR_CPP14
     iterator end() const
     {
-        return iterator(m_end, m_end);
+        return iterator(m_end,
+                        m_end);
     }
 
 private:
@@ -286,7 +288,8 @@ make_hierarchical_iterator(
     OuterIter _outer_end
 )
 {
-    return DHierarchicalIterator<OuterIter, false>(_outer, _outer_end);
+    return DHierarchicalIterator<OuterIter, false>(_outer,
+                                                   _outer_end);
 }
 
 // make_hierarchical_view

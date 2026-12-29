@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/observational_comparison_traits_tests_level_of.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same, std::integral_constant
@@ -41,7 +41,8 @@ tests_observational_level_of_cascade
   - none is what a type with no inspection surface resolves, and is also what a
     type whose whole surface is non-const resolves
 */
-bool tests_observational_level_of_cascade()
+bool
+tests_observational_level_of_cascade()
 {
     bool ok = true;
 
@@ -80,12 +81,12 @@ bool tests_observational_level_of_cascade()
                    == DObservationalLevel::none);
 
     // str needs neither iteration nor size
-    D_OC_CHECK(   ( is_iterable_container<DOctHierarchicalIndexed>::value
-                        == false )
-               && ( has_size_member<DOctHierarchicalIndexed>::value
-                        == false )
-               && ( observational_level_of<DOctHierarchicalIndexed>::value
-                        == DObservationalLevel::str ));
+    D_OC_CHECK( ( is_iterable_container<DOctHierarchicalIndexed>::value
+                      == false )  &&
+                ( has_size_member<DOctHierarchicalIndexed>::value
+                      == false )  &&
+                ( observational_level_of<DOctHierarchicalIndexed>::value
+                      == DObservationalLevel::str ) );
 
     // a wholly non-const surface observes nothing
     D_OC_CHECK(observational_level_of<DOctNonconstSubscript>::value
@@ -114,66 +115,67 @@ tests_observational_level_of_precedence
   - the level equals the cascade re-derived term by term, on a carrier that
     lights every probe
 */
-bool tests_observational_level_of_precedence()
+bool
+tests_observational_level_of_precedence()
 {
     bool ok = true;
 
     // str beats seq
-    D_OC_CHECK(   ( has_indexed_access<DOctNested>::value        == true )
-               && ( is_iterable_container<DOctNested>::value     == true )
-               && ( is_hierarchical_container<DOctNested>::value == true )
-               && ( observational_level_of<DOctNested>::value
-                        == DObservationalLevel::str ));
+    D_OC_CHECK( ( has_indexed_access<DOctNested>::value        == true )  &&
+                ( is_iterable_container<DOctNested>::value     == true )  &&
+                ( is_hierarchical_container<DOctNested>::value == true )  &&
+                ( observational_level_of<DOctNested>::value
+                      == DObservationalLevel::str ) );
 
     // seq beats bag
-    D_OC_CHECK(   ( is_iterable_container<DOctIterableAndCount>::value
-                        == true )
-               && ( has_count_member<DOctIterableAndCount>::value == true )
-               && ( observational_level_of<DOctIterableAndCount>::value
-                        == DObservationalLevel::seq ));
+    D_OC_CHECK( ( is_iterable_container<DOctIterableAndCount>::value
+                      == true )                                            &&
+                ( has_count_member<DOctIterableAndCount>::value == true )  &&
+                ( observational_level_of<DOctIterableAndCount>::value
+                      == DObservationalLevel::seq ) );
 
     // bag beats set
-    D_OC_CHECK(   ( has_count_member<DOctCountAndContains>::value == true )
-               && ( has_contains_member<DOctCountAndContains>::value
-                        == true )
-               && ( observational_level_of<DOctCountAndContains>::value
-                        == DObservationalLevel::bag ));
+    D_OC_CHECK( ( has_count_member<DOctCountAndContains>::value == true )  &&
+                ( has_contains_member<DOctCountAndContains>::value
+                      == true )                                            &&
+                ( observational_level_of<DOctCountAndContains>::value
+                      == DObservationalLevel::bag ) );
 
     // set beats size
-    D_OC_CHECK(   ( has_contains_member<DOctContainsAndSize>::value == true )
-               && ( has_size_member<DOctContainsAndSize>::value     == true )
-               && ( observational_level_of<DOctContainsAndSize>::value
-                        == DObservationalLevel::set ));
+    D_OC_CHECK( ( has_contains_member<DOctContainsAndSize>::value == true )  &&
+                ( has_size_member<DOctContainsAndSize>::value     == true )  &&
+                ( observational_level_of<DOctContainsAndSize>::value
+                      == DObservationalLevel::set ) );
 
     // str needs BOTH conjuncts - shape without positional access
-    D_OC_CHECK(   ( is_hierarchical_container<DOctHierarchicalIterable>::value
-                        == true )
-               && ( has_indexed_access<DOctHierarchicalIterable>::value
-                        == false )
-               && ( observational_level_of<DOctHierarchicalIterable>::value
-                        == DObservationalLevel::seq ));
+    D_OC_CHECK( ( is_hierarchical_container<DOctHierarchicalIterable>::value
+                      == true )   &&
+                ( has_indexed_access<DOctHierarchicalIterable>::value
+                      == false )  &&
+                ( observational_level_of<DOctHierarchicalIterable>::value
+                      == DObservationalLevel::seq ) );
 
     // ... and positional access without shape
-    D_OC_CHECK(   ( has_indexed_access<DOctIndexedFlat>::value == true )
-               && ( is_hierarchical_container<DOctIndexedFlat>::value
-                        == false )
-               && ( observational_level_of<DOctIndexedFlat>::value
-                        == DObservationalLevel::seq ));
+    D_OC_CHECK( ( has_indexed_access<DOctIndexedFlat>::value == true )  &&
+                ( is_hierarchical_container<DOctIndexedFlat>::value
+                      == false )                                        &&
+                ( observational_level_of<DOctIndexedFlat>::value
+                      == DObservationalLevel::seq ) );
 
     // the shape signal alone contributes nothing
-    D_OC_CHECK(   ( is_hierarchical_container<DOctHierarchicalCount>::value
-                        == true )
-               && ( observational_level_of<DOctHierarchicalCount>::value
-                        == DObservationalLevel::bag ));
+    D_OC_CHECK( ( is_hierarchical_container<DOctHierarchicalCount>::value
+                      == true ) &&
+                ( observational_level_of<DOctHierarchicalCount>::value
+                      == DObservationalLevel::bag ) );
 
     // the cascade, re-derived term by term on a carrier lighting every probe
     D_OC_CHECK(observational_level_of<DOctFullInterface>::value
-                   == (    (    has_indexed_access<DOctFullInterface>::value
-                             && is_hierarchical_container<
+                   == (    ( has_indexed_access<DOctFullInterface>::value &&
+                             is_hierarchical_container<
                                     DOctFullInterface>::value )
                              ? DObservationalLevel::str
-                       : (    is_iterable_container<DOctFullInterface>::value
-                           || has_indexed_access<DOctFullInterface>::value )
+                       : ( is_iterable_container<DOctFullInterface>::value ||
+                           has_indexed_access<DOctFullInterface>::value )
                              ? DObservationalLevel::seq
                        : ( has_count_member<DOctFullInterface>::value )
                              ? DObservationalLevel::bag
@@ -185,12 +187,12 @@ bool tests_observational_level_of_precedence()
 
     // ... and on a carrier lighting only the coarsest
     D_OC_CHECK(observational_level_of<DOctSizeOnly>::value
-                   == (    (    has_indexed_access<DOctSizeOnly>::value
-                             && is_hierarchical_container<
+                   == (    ( has_indexed_access<DOctSizeOnly>::value &&
+                             is_hierarchical_container<
                                     DOctSizeOnly>::value )
                              ? DObservationalLevel::str
-                       : (    is_iterable_container<DOctSizeOnly>::value
-                           || has_indexed_access<DOctSizeOnly>::value )
+                       : ( is_iterable_container<DOctSizeOnly>::value ||
+                           has_indexed_access<DOctSizeOnly>::value )
                              ? DObservationalLevel::seq
                        : ( has_count_member<DOctSizeOnly>::value )
                              ? DObservationalLevel::bag
@@ -221,7 +223,8 @@ tests_observational_level_of_std_types
   - std::pair resolves none: it is a product, not a container, and exposes no
     inspection surface the header recognises
 */
-bool tests_observational_level_of_std_types()
+bool
+tests_observational_level_of_std_types()
 {
     bool ok = true;
 
@@ -250,16 +253,16 @@ bool tests_observational_level_of_std_types()
                    == DObservationalLevel::seq);
 
     // seq without size()
-    D_OC_CHECK(   ( has_size_member<DOctFlist>::value == false )
-               && ( observational_level_of<DOctFlist>::value
-                        == DObservationalLevel::seq ));
+    D_OC_CHECK( ( has_size_member<DOctFlist>::value == false ) &&
+                ( observational_level_of<DOctFlist>::value
+                      == DObservationalLevel::seq ) );
 
     // seq with no members at all
-    D_OC_CHECK(   ( has_size_member<DOctRawArray>::value == false )
-               && ( is_iterable_container<DOctRawArray>::value == false )
-               && ( has_subscript_index<DOctRawArray>::value == true )
-               && ( observational_level_of<DOctRawArray>::value
-                        == DObservationalLevel::seq ));
+    D_OC_CHECK( ( has_size_member<DOctRawArray>::value == false )        &&
+                ( is_iterable_container<DOctRawArray>::value == false )  &&
+                ( has_subscript_index<DOctRawArray>::value == true )     &&
+                ( observational_level_of<DOctRawArray>::value
+                      == DObservationalLevel::seq ) );
 
     // a product type observes nothing
     D_OC_CHECK(observational_level_of<DOctPair>::value
@@ -291,7 +294,8 @@ tests_observational_level_of_set_gap
     with the same membership operations but NO iteration resolves set, which is
     the answer a set would give if its order were not readable
 */
-bool tests_observational_level_of_set_gap()
+bool
+tests_observational_level_of_set_gap()
 {
     bool ok = true;
 
@@ -302,13 +306,12 @@ bool tests_observational_level_of_set_gap()
     D_OC_CHECK(has_indexed_access<DOctSet>::value    == false);
 
     // strictly finer than the rung its membership operations would give
-    D_OC_CHECK(observational_level_subsumes(
-                   observational_level_of<DOctSet>::value,
-                   DObservationalLevel::set) == true);
+    D_OC_CHECK(
+        observational_level_subsumes(observational_level_of<DOctSet>::value,
+                                     DObservationalLevel::set) == true);
     D_OC_CHECK(observational_level_of<DOctSet>::value
                    != DObservationalLevel::set);
-    D_OC_CHECK(observational_level_rank(
-                   observational_level_of<DOctSet>::value)
+    D_OC_CHECK(observational_level_rank(observational_level_of<DOctSet>::value)
                    > observational_level_rank(DObservationalLevel::set));
 
     // ... and those operations really are present, so the finer answer is a
@@ -318,22 +321,22 @@ bool tests_observational_level_of_set_gap()
     // a multiset, whose native level is bag, likewise resolves seq
     D_OC_CHECK(observational_level_of<DOctMultiset>::value
                    == DObservationalLevel::seq);
-    D_OC_CHECK(observational_level_rank(
-                   observational_level_of<DOctMultiset>::value)
-                   > observational_level_rank(DObservationalLevel::bag));
+    D_OC_CHECK(
+        observational_level_rank(observational_level_of<DOctMultiset>::value)
+            > observational_level_rank(DObservationalLevel::bag));
 
     // the gap belongs to the INTERFACE: remove the iteration and the same
     // membership operations resolve set
-    D_OC_CHECK(   ( has_contains_member<DOctContainsOnly>::value == true )
-               && ( is_iterable_container<DOctContainsOnly>::value == false )
-               && ( observational_level_of<DOctContainsOnly>::value
-                        == DObservationalLevel::set ));
+    D_OC_CHECK( ( has_contains_member<DOctContainsOnly>::value == true )     &&
+                ( is_iterable_container<DOctContainsOnly>::value == false )  &&
+                ( observational_level_of<DOctContainsOnly>::value
+                      == DObservationalLevel::set ) );
 
     // and with counts but no iteration, bag
-    D_OC_CHECK(   ( has_count_member<DOctCountOnly>::value == true )
-               && ( is_iterable_container<DOctCountOnly>::value == false )
-               && ( observational_level_of<DOctCountOnly>::value
-                        == DObservationalLevel::bag ));
+    D_OC_CHECK( ( has_count_member<DOctCountOnly>::value == true )        &&
+                ( is_iterable_container<DOctCountOnly>::value == false )  &&
+                ( observational_level_of<DOctCountOnly>::value
+                      == DObservationalLevel::bag ) );
 
     return ok;
 }
@@ -358,25 +361,34 @@ tests_observational_level_of_cv_ref
     unstripped type would lose - here the qualifier is removed before the const
     lvalue is formed, so a volatile container is as observable as a plain one
 */
-bool tests_observational_level_of_cv_ref()
+bool
+tests_observational_level_of_cv_ref()
 {
     bool ok = true;
 
-    D_OC_CV_REF_AGREE(observational_level_of, DOctHierarchicalIndexed,
+    D_OC_CV_REF_AGREE(observational_level_of,
+                      DOctHierarchicalIndexed,
                       DObservationalLevel::str);
-    D_OC_CV_REF_AGREE(observational_level_of, DOctNested,
+    D_OC_CV_REF_AGREE(observational_level_of,
+                      DOctNested,
                       DObservationalLevel::str);
-    D_OC_CV_REF_AGREE(observational_level_of, DOctVector,
+    D_OC_CV_REF_AGREE(observational_level_of,
+                      DOctVector,
                       DObservationalLevel::seq);
-    D_OC_CV_REF_AGREE(observational_level_of, DOctSet,
+    D_OC_CV_REF_AGREE(observational_level_of,
+                      DOctSet,
                       DObservationalLevel::seq);
-    D_OC_CV_REF_AGREE(observational_level_of, DOctCountOnly,
+    D_OC_CV_REF_AGREE(observational_level_of,
+                      DOctCountOnly,
                       DObservationalLevel::bag);
-    D_OC_CV_REF_AGREE(observational_level_of, DOctContainsOnly,
+    D_OC_CV_REF_AGREE(observational_level_of,
+                      DOctContainsOnly,
                       DObservationalLevel::set);
-    D_OC_CV_REF_AGREE(observational_level_of, DOctSizeOnly,
+    D_OC_CV_REF_AGREE(observational_level_of,
+                      DOctSizeOnly,
                       DObservationalLevel::size);
-    D_OC_CV_REF_AGREE(observational_level_of, DOctBare,
+    D_OC_CV_REF_AGREE(observational_level_of,
+                      DOctBare,
                       DObservationalLevel::none);
 
     // spelled out on one carrier, since surviving the volatile spelling is the
@@ -399,7 +411,8 @@ tests_observational_level_of_companions
   - both are usable in a constant expression
   - the `_v` half is gated on variable-template support
 */
-bool tests_observational_level_of_companions()
+bool
+tests_observational_level_of_companions()
 {
     bool ok = true;
 
@@ -408,9 +421,8 @@ bool tests_observational_level_of_companions()
         std::is_same<observational_level_of_t<DOctVector>,
                      std::integral_constant<DObservationalLevel,
                                             DObservationalLevel::seq> >::value);
-    D_OC_STATIC_CHECK(
-        std::is_same<observational_level_of_t<DOctBare>,
-                     std::integral_constant<
+    D_OC_STATIC_CHECK(std::is_same<observational_level_of_t<DOctBare>,
+                                   std::integral_constant<
                          DObservationalLevel,
                          DObservationalLevel::none> >::value);
     D_OC_STATIC_CHECK(

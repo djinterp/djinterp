@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/mutable_container_traits_tests_access.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <cstring>      // std::strcmp
@@ -48,7 +48,8 @@ tests_access_internal_marks
     and a pair has no value_type of its own
   - both marks respect the clean_t contract
 */
-bool tests_access_internal_marks()
+bool
+tests_access_internal_marks()
 {
     bool ok = true;
 
@@ -74,14 +75,11 @@ bool tests_access_internal_marks()
     D_MC_CHECK(internal::access_equivalence_helper<DMcBare>::value == false);
 
     // --- the keyed mark: value_type::first_type AND ::second_type ---
-    D_MC_CHECK(
-        internal::access_keyed_value_helper<DMcMapIi>::value == true);
+    D_MC_CHECK(internal::access_keyed_value_helper<DMcMapIi>::value == true);
     D_MC_CHECK(
         internal::access_keyed_value_helper<DMcMultimapIi>::value == true);
-    D_MC_CHECK(
-        internal::access_keyed_value_helper<DMcUmapIi>::value == true);
-    D_MC_CHECK(
-        internal::access_keyed_value_helper<DMcMapSi>::value == true);
+    D_MC_CHECK(internal::access_keyed_value_helper<DMcUmapIi>::value == true);
+    D_MC_CHECK(internal::access_keyed_value_helper<DMcMapSi>::value == true);
 
     // any pair-valued type presents it, map or not
     D_MC_CHECK(
@@ -106,30 +104,38 @@ bool tests_access_internal_marks()
                    == false);
 
     // --- the two marks are independent ---
-    D_MC_CHECK(   ( internal::access_equivalence_helper<DMcSetInt>::value
-                        == true )
-               && ( internal::access_keyed_value_helper<DMcSetInt>::value
-                        == false ));
-    D_MC_CHECK(   ( internal::access_equivalence_helper<
+    D_MC_CHECK( ( internal::access_equivalence_helper<DMcSetInt>::value
+                      == true ) &&
+                ( internal::access_keyed_value_helper<DMcSetInt>::value
+                      == false ) );
+    D_MC_CHECK( ( internal::access_equivalence_helper<
                         mc_pair_value_only>::value
-                        == false )
-               && ( internal::access_keyed_value_helper<
+                      == false ) &&
+                ( internal::access_keyed_value_helper<
                         mc_pair_value_only>::value
-                        == true ));
-    D_MC_CHECK(   ( internal::access_equivalence_helper<DMcKeyAndPair>::value
-                        == true )
-               && ( internal::access_keyed_value_helper<DMcKeyAndPair>::value
-                        == true ));
-    D_MC_CHECK(   ( internal::access_equivalence_helper<DMcVectorInt>::value
-                        == false )
-               && ( internal::access_keyed_value_helper<DMcVectorInt>::value
-                        == false ));
+                      == true ) );
+    D_MC_CHECK( ( internal::access_equivalence_helper<DMcKeyAndPair>::value
+                      == true ) &&
+                ( internal::access_keyed_value_helper<DMcKeyAndPair>::value
+                      == true ) );
+    D_MC_CHECK( ( internal::access_equivalence_helper<DMcVectorInt>::value
+                      == false ) &&
+                ( internal::access_keyed_value_helper<DMcVectorInt>::value
+                      == false ) );
 
     // --- the clean_t contract ---
-    D_MC_CV_REF_AGREE(internal::access_equivalence_helper, DMcSetInt,    true);
-    D_MC_CV_REF_AGREE(internal::access_equivalence_helper, DMcVectorInt, false);
-    D_MC_CV_REF_AGREE(internal::access_keyed_value_helper, DMcMapIi,     true);
-    D_MC_CV_REF_AGREE(internal::access_keyed_value_helper, DMcSetInt,    false);
+    D_MC_CV_REF_AGREE(internal::access_equivalence_helper,
+                      DMcSetInt,
+                      true);
+    D_MC_CV_REF_AGREE(internal::access_equivalence_helper,
+                      DMcVectorInt,
+                      false);
+    D_MC_CV_REF_AGREE(internal::access_keyed_value_helper,
+                      DMcMapIi,
+                      true);
+    D_MC_CV_REF_AGREE(internal::access_keyed_value_helper,
+                      DMcSetInt,
+                      false);
 
     return ok;
 }
@@ -143,7 +149,8 @@ tests_access_restriction_enum
   - a restriction is usable as a non-type template argument, which is what lets
     access_restriction_of publish an integral_constant ::type
 */
-bool tests_access_restriction_enum()
+bool
+tests_access_restriction_enum()
 {
     bool ok = true;
 
@@ -177,7 +184,8 @@ tests_access_restriction_name
     legal as the initialiser of DMutableContainerClass::access_name
   - the trailing conditional is the catch-all, reached here by key_const
 */
-bool tests_access_restriction_name()
+bool
+tests_access_restriction_name()
 {
     bool ok = true;
 
@@ -192,22 +200,22 @@ bool tests_access_restriction_name()
     // exact spellings
     D_MC_CHECK(std::strcmp(access_restriction_name(DAccessRestriction::none),
                            "none") == 0);
-    D_MC_CHECK(std::strcmp(
-                   access_restriction_name(DAccessRestriction::element_const),
-                   "element_const") == 0);
-    D_MC_CHECK(std::strcmp(
-                   access_restriction_name(DAccessRestriction::key_const),
-                   "key_const") == 0);
+    D_MC_CHECK(
+        std::strcmp(access_restriction_name(DAccessRestriction::element_const),
+                    "element_const") == 0);
+    D_MC_CHECK(
+        std::strcmp(access_restriction_name(DAccessRestriction::key_const),
+                    "key_const") == 0);
 
     // pairwise distinct spellings
-    D_MC_CHECK(std::strcmp(
-                   access_restriction_name(DAccessRestriction::none),
-                   access_restriction_name(DAccessRestriction::element_const))
-                   != 0);
-    D_MC_CHECK(std::strcmp(
-                   access_restriction_name(DAccessRestriction::element_const),
-                   access_restriction_name(DAccessRestriction::key_const))
-                   != 0);
+    D_MC_CHECK(
+        std::strcmp(access_restriction_name(DAccessRestriction::none),
+                    access_restriction_name(DAccessRestriction::element_const))
+            != 0);
+    D_MC_CHECK(
+        std::strcmp(access_restriction_name(DAccessRestriction::element_const),
+                    access_restriction_name(DAccessRestriction::key_const))
+            != 0);
 
     return ok;
 }
@@ -228,7 +236,8 @@ tests_access_restriction_of
   - the marks are read structurally, not by intent: a vector of pairs answers
     key_const, since the detector sees the same evidence a map presents
 */
-bool tests_access_restriction_of()
+bool
+tests_access_restriction_of()
 {
     bool ok = true;
 
@@ -336,24 +345,22 @@ tests_access_restriction_of_companions
   - the `_v` companions of constrains_element and constrains_key agree with
     their traits likewise
 */
-bool tests_access_restriction_of_companions()
+bool
+tests_access_restriction_of_companions()
 {
     bool ok = true;
 
     // ::type is the integral_constant carrying the restriction
-    D_MC_STATIC_CHECK(
-        std::is_same<access_restriction_of<DMcMapIi>::type,
-                     std::integral_constant<
+    D_MC_STATIC_CHECK(std::is_same<access_restriction_of<DMcMapIi>::type,
+                                   std::integral_constant<
                          DAccessRestriction,
                          DAccessRestriction::key_const>>::value);
-    D_MC_STATIC_CHECK(
-        std::is_same<access_restriction_of<DMcSetInt>::type,
-                     std::integral_constant<
+    D_MC_STATIC_CHECK(std::is_same<access_restriction_of<DMcSetInt>::type,
+                                   std::integral_constant<
                          DAccessRestriction,
                          DAccessRestriction::element_const>>::value);
-    D_MC_STATIC_CHECK(
-        std::is_same<access_restriction_of<DMcVectorInt>::type,
-                     std::integral_constant<
+    D_MC_STATIC_CHECK(std::is_same<access_restriction_of<DMcVectorInt>::type,
+                                   std::integral_constant<
                          DAccessRestriction,
                          DAccessRestriction::none>>::value);
 
@@ -416,7 +423,8 @@ tests_constrains_element
   - it holds for a type carrying the equivalence mark alone, regardless of
     grade, which is what makes the dimension independent
 */
-bool tests_constrains_element()
+bool
+tests_constrains_element()
 {
     bool ok = true;
 
@@ -469,7 +477,8 @@ tests_constrains_key
   - the two predicates are MUTUALLY EXCLUSIVE, and both false exactly when the
     restriction is none - so together they partition the dimension
 */
-bool tests_constrains_key()
+bool
+tests_constrains_key()
 {
     bool ok = true;
 
@@ -506,20 +515,20 @@ bool tests_constrains_key()
                             == DAccessRestriction::key_const ));
 
     // mutually exclusive, and jointly exhaustive of the non-none case
-    D_MC_CHECK(!(   constrains_element<DMcMapIi>::value
-                 && constrains_key<DMcMapIi>::value ));
-    D_MC_CHECK(!(   constrains_element<DMcSetInt>::value
-                 && constrains_key<DMcSetInt>::value ));
-    D_MC_CHECK(!(   constrains_element<DMcKeyAndPair>::value
-                 && constrains_key<DMcKeyAndPair>::value ));
-    D_MC_CHECK(   (    !constrains_element<DMcVectorInt>::value
-                    && !constrains_key<DMcVectorInt>::value )
-               == ( access_restriction_of<DMcVectorInt>::value
-                        == DAccessRestriction::none ));
-    D_MC_CHECK(   (    !constrains_element<DMcMapIi>::value
-                    && !constrains_key<DMcMapIi>::value )
-               == ( access_restriction_of<DMcMapIi>::value
-                        == DAccessRestriction::none ));
+    D_MC_CHECK(!( constrains_element<DMcMapIi>::value &&
+                  constrains_key<DMcMapIi>::value ));
+    D_MC_CHECK(!( constrains_element<DMcSetInt>::value &&
+                  constrains_key<DMcSetInt>::value ));
+    D_MC_CHECK(!( constrains_element<DMcKeyAndPair>::value &&
+                  constrains_key<DMcKeyAndPair>::value ));
+    D_MC_CHECK(( (!constrains_element<DMcVectorInt>::value) &&
+                 (!constrains_key<DMcVectorInt>::value) )
+            == ( access_restriction_of<DMcVectorInt>::value
+                     == DAccessRestriction::none ));
+    D_MC_CHECK(( (!constrains_element<DMcMapIi>::value) &&
+                 (!constrains_key<DMcMapIi>::value) )
+            == ( access_restriction_of<DMcMapIi>::value
+                     == DAccessRestriction::none ));
 
     return ok;
 }
@@ -532,26 +541,43 @@ tests_access_restriction_cv_ref_invariance
     spelling of their carrier
   - the two predicates are stable likewise
 */
-bool tests_access_restriction_cv_ref_invariance()
+bool
+tests_access_restriction_cv_ref_invariance()
 {
     bool ok = true;
 
-    D_MC_CV_REF_VALUE(access_restriction_of, DMcMapIi,
+    D_MC_CV_REF_VALUE(access_restriction_of,
+                      DMcMapIi,
                       DAccessRestriction::key_const);
-    D_MC_CV_REF_VALUE(access_restriction_of, DMcSetInt,
+    D_MC_CV_REF_VALUE(access_restriction_of,
+                      DMcSetInt,
                       DAccessRestriction::element_const);
-    D_MC_CV_REF_VALUE(access_restriction_of, DMcVectorInt,
+    D_MC_CV_REF_VALUE(access_restriction_of,
+                      DMcVectorInt,
                       DAccessRestriction::none);
-    D_MC_CV_REF_VALUE(access_restriction_of, DMcBare,
+    D_MC_CV_REF_VALUE(access_restriction_of,
+                      DMcBare,
                       DAccessRestriction::none);
 
-    D_MC_CV_REF_AGREE(constrains_element, DMcSetInt,    true);
-    D_MC_CV_REF_AGREE(constrains_element, DMcMapIi,     false);
-    D_MC_CV_REF_AGREE(constrains_element, DMcVectorInt, false);
+    D_MC_CV_REF_AGREE(constrains_element,
+                      DMcSetInt,
+                      true);
+    D_MC_CV_REF_AGREE(constrains_element,
+                      DMcMapIi,
+                      false);
+    D_MC_CV_REF_AGREE(constrains_element,
+                      DMcVectorInt,
+                      false);
 
-    D_MC_CV_REF_AGREE(constrains_key, DMcMapIi,     true);
-    D_MC_CV_REF_AGREE(constrains_key, DMcSetInt,    false);
-    D_MC_CV_REF_AGREE(constrains_key, DMcVectorInt, false);
+    D_MC_CV_REF_AGREE(constrains_key,
+                      DMcMapIi,
+                      true);
+    D_MC_CV_REF_AGREE(constrains_key,
+                      DMcSetInt,
+                      false);
+    D_MC_CV_REF_AGREE(constrains_key,
+                      DMcVectorInt,
+                      false);
 
     return ok;
 }
@@ -572,65 +598,66 @@ tests_access_grade_orthogonality
     says they do: set is (structural, element_const), map is (structural,
     key_const)
 */
-bool tests_access_grade_orthogonality()
+bool
+tests_access_grade_orthogonality()
 {
     bool ok = true;
 
     // --- immutable grade, all three restrictions ---
-    D_MC_CHECK(   ( mutability_of<DMcSizedOnly>::value
-                        == DMutability::immutable )
-               && ( access_restriction_of<DMcSizedOnly>::value
-                        == DAccessRestriction::none ));
-    D_MC_CHECK(   ( mutability_of<DMcKeyTypeOnly>::value
-                        == DMutability::immutable )
-               && ( access_restriction_of<DMcKeyTypeOnly>::value
-                        == DAccessRestriction::element_const ));
-    D_MC_CHECK(   ( mutability_of<mc_pair_value_only>::value
-                        == DMutability::immutable )
-               && ( access_restriction_of<mc_pair_value_only>::value
-                        == DAccessRestriction::key_const ));
+    D_MC_CHECK( ( mutability_of<DMcSizedOnly>::value
+                      == DMutability::immutable ) &&
+                ( access_restriction_of<DMcSizedOnly>::value
+                      == DAccessRestriction::none ) );
+    D_MC_CHECK( ( mutability_of<DMcKeyTypeOnly>::value
+                      == DMutability::immutable ) &&
+                ( access_restriction_of<DMcKeyTypeOnly>::value
+                      == DAccessRestriction::element_const ) );
+    D_MC_CHECK( ( mutability_of<mc_pair_value_only>::value
+                      == DMutability::immutable ) &&
+                ( access_restriction_of<mc_pair_value_only>::value
+                      == DAccessRestriction::key_const ) );
 
     // --- element_mutable grade, all three restrictions ---
-    D_MC_CHECK(   ( mutability_of<DMcArray4>::value
-                        == DMutability::element_mutable )
-               && ( access_restriction_of<DMcArray4>::value
-                        == DAccessRestriction::none ));
-    D_MC_CHECK(   ( mutability_of<DMcElementAndElementConst>::value
-                        == DMutability::element_mutable )
-               && ( access_restriction_of<DMcElementAndElementConst>::value
-                        == DAccessRestriction::element_const ));
-    D_MC_CHECK(   ( mutability_of<DMcElementAndKeyConst>::value
-                        == DMutability::element_mutable )
-               && ( access_restriction_of<DMcElementAndKeyConst>::value
-                        == DAccessRestriction::key_const ));
+    D_MC_CHECK( ( mutability_of<DMcArray4>::value
+                      == DMutability::element_mutable ) &&
+                ( access_restriction_of<DMcArray4>::value
+                      == DAccessRestriction::none ) );
+    D_MC_CHECK( ( mutability_of<DMcElementAndElementConst>::value
+                      == DMutability::element_mutable ) &&
+                ( access_restriction_of<DMcElementAndElementConst>::value
+                      == DAccessRestriction::element_const ) );
+    D_MC_CHECK( ( mutability_of<DMcElementAndKeyConst>::value
+                      == DMutability::element_mutable ) &&
+                ( access_restriction_of<DMcElementAndKeyConst>::value
+                      == DAccessRestriction::key_const ) );
 
     // --- structural_mutable grade, all three restrictions ---
-    D_MC_CHECK(   ( mutability_of<DMcListInt>::value
-                        == DMutability::structural_mutable )
-               && ( access_restriction_of<DMcListInt>::value
-                        == DAccessRestriction::none ));
-    D_MC_CHECK(   ( mutability_of<DMcSetInt>::value
-                        == DMutability::structural_mutable )
-               && ( access_restriction_of<DMcSetInt>::value
-                        == DAccessRestriction::element_const ));
-    D_MC_CHECK(   ( mutability_of<DMcMapIi>::value
-                        == DMutability::structural_mutable )
-               && ( access_restriction_of<DMcMapIi>::value
-                        == DAccessRestriction::key_const ));
+    D_MC_CHECK( ( mutability_of<DMcListInt>::value
+                      == DMutability::structural_mutable ) &&
+                ( access_restriction_of<DMcListInt>::value
+                      == DAccessRestriction::none ) );
+    D_MC_CHECK( ( mutability_of<DMcSetInt>::value
+                      == DMutability::structural_mutable ) &&
+                ( access_restriction_of<DMcSetInt>::value
+                      == DAccessRestriction::element_const ) );
+    D_MC_CHECK( ( mutability_of<DMcMapIi>::value
+                      == DMutability::structural_mutable ) &&
+                ( access_restriction_of<DMcMapIi>::value
+                      == DAccessRestriction::key_const ) );
 
     // --- fully_mutable grade, all three restrictions ---
-    D_MC_CHECK(   ( mutability_of<DMcVectorInt>::value
-                        == DMutability::fully_mutable )
-               && ( access_restriction_of<DMcVectorInt>::value
-                        == DAccessRestriction::none ));
-    D_MC_CHECK(   ( mutability_of<DMcFullAndElementConst>::value
-                        == DMutability::fully_mutable )
-               && ( access_restriction_of<DMcFullAndElementConst>::value
-                        == DAccessRestriction::element_const ));
-    D_MC_CHECK(   ( mutability_of<DMcVectorPair>::value
-                        == DMutability::fully_mutable )
-               && ( access_restriction_of<DMcVectorPair>::value
-                        == DAccessRestriction::key_const ));
+    D_MC_CHECK( ( mutability_of<DMcVectorInt>::value
+                      == DMutability::fully_mutable ) &&
+                ( access_restriction_of<DMcVectorInt>::value
+                      == DAccessRestriction::none ) );
+    D_MC_CHECK( ( mutability_of<DMcFullAndElementConst>::value
+                      == DMutability::fully_mutable ) &&
+                ( access_restriction_of<DMcFullAndElementConst>::value
+                      == DAccessRestriction::element_const ) );
+    D_MC_CHECK( ( mutability_of<DMcVectorPair>::value
+                      == DMutability::fully_mutable ) &&
+                ( access_restriction_of<DMcVectorPair>::value
+                      == DAccessRestriction::key_const ) );
 
     // the access dimension is not a function of the grade: one grade spans
     // three restrictions, and one restriction spans four grades
@@ -638,11 +665,11 @@ bool tests_access_grade_orthogonality()
                    != access_restriction_of<DMcSizedOnly>::value);
     D_MC_CHECK(mutability_of<DMcKeyTypeOnly>::value
                    != mutability_of<DMcSetInt>::value);
-    D_MC_CHECK(   ( constrains_element<DMcKeyTypeOnly>::value == true )
-               && ( constrains_element<DMcFullAndElementConst>::value
-                        == true )
-               && ( mutability_of<DMcKeyTypeOnly>::value
-                        != mutability_of<DMcFullAndElementConst>::value ));
+    D_MC_CHECK( ( constrains_element<DMcKeyTypeOnly>::value == true )  &&
+                ( constrains_element<DMcFullAndElementConst>::value
+                      == true )                                        &&
+                ( mutability_of<DMcKeyTypeOnly>::value
+                      != mutability_of<DMcFullAndElementConst>::value ) );
 
     return ok;
 }

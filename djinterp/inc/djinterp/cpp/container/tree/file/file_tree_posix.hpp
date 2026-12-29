@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_posix.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -91,9 +91,20 @@ struct DPosixScanner
         mode_t _mode
     )
     {
-        if (S_ISLNK(_mode))  { return file_type_symlink;   }
-        if (S_ISDIR(_mode))  { return file_type_directory; }
-        if (S_ISREG(_mode))  { return file_type_regular;   }
+        if (S_ISLNK(_mode))
+        {
+            return file_type_symlink;
+        }
+
+        if (S_ISDIR(_mode))
+        {
+            return file_type_directory;
+        }
+
+        if (S_ISREG(_mode))
+        {
+            return file_type_regular;
+        }
 
         return file_type_other;
     }
@@ -115,7 +126,8 @@ struct DPosixScanner
             return true;
         }
 
-        return (_name[1] == '.' && _name[2] == '\0');
+        return ( (_name[1] == '.') &&
+                 (_name[2] == '\0') );
     }
 
     // scan
@@ -126,7 +138,7 @@ struct DPosixScanner
     void scan(
         Ctx&               _ctx,
         const std::string& _dir_path,
-        DFileNodeId       _parent
+        DFileNodeId        _parent
     )
     {
         DIR* dir = ::opendir(_dir_path.c_str());
@@ -155,7 +167,9 @@ struct DPosixScanner
 
             // fstatat relative to the open directory fd; no full path build,
             // no root-relative re-walk.
-            if (::fstatat(dfd, child_name, &st,
+            if (::fstatat(dfd,
+                          child_name,
+                          &st,
                           AT_SYMLINK_NOFOLLOW) != 0)
             {
                 continue;
@@ -168,12 +182,16 @@ struct DPosixScanner
                 ? static_cast<re_std::uint64_t>(st.st_size)
                 : 0;
 
-            DFileNodeId id =
-                _ctx.intern_child(_parent, child_name, child_len, type, sz);
+            DFileNodeId id = _ctx.intern_child(_parent,
+                                               child_name,
+                                               child_len,
+                                               type,
+                                               sz);
 
             if (type == file_type_directory)
             {
-                _ctx.recurse(_dir_path + "/" + child_name, id);
+                _ctx.recurse(_dir_path + "/" + child_name,
+                             id);
             }
         }
 

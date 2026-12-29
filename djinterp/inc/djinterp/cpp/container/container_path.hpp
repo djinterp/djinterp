@@ -99,7 +99,7 @@
 * path:      /inc/djinterp/cpp/container/container_path.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.02
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -217,7 +217,9 @@ struct DComponentView
             return true;
         }
 
-        return (std::memcmp(m_data, _other.m_data, m_length) == 0);
+        return (std::memcmp(m_data,
+                            _other.m_data,
+                            m_length) == 0);
     }
 
     // operator!=
@@ -312,7 +314,10 @@ container_path_resolve(
             return _policy.null_index();
         }
 
-        current = tree_find_child(_policy, _container, current, *it);
+        current = tree_find_child(_policy,
+                                  _container,
+                                  current,
+                                  *it);
     }
 
     return current;
@@ -333,12 +338,11 @@ container_path_resolve(
     std::size_t      _count
 )
 {
-    return container_path_resolve(
-        _policy,
-        _container,
-        _root,
-        _components,
-        _components + _count);
+    return container_path_resolve(_policy,
+                                  _container,
+                                  _root,
+                                  _components,
+                                  _components + _count);
 }
 
 // container_path_resolve (vector overload)
@@ -355,12 +359,11 @@ container_path_resolve(
     const std::vector<Component>& _components
 )
 {
-    return container_path_resolve(
-        _policy,
-        _container,
-        _root,
-        _components.data(),
-        _components.size());
+    return container_path_resolve(_policy,
+                                  _container,
+                                  _root,
+                                  _components.data(),
+                                  _components.size());
 }
 
 
@@ -387,7 +390,8 @@ container_path_root(
     // climb until a node with no parent is found
     while (!_policy.is_null(current))
     {
-        Index parent = _policy.parent(_container, current);
+        Index parent = _policy.parent(_container,
+                                      current);
 
         if (_policy.is_null(parent))
         {
@@ -417,14 +421,16 @@ container_path_level(
 )
 {
     std::size_t level   = 0;
-    Index       current = _policy.parent(_container, _id);
+    Index       current = _policy.parent(_container,
+                                         _id);
 
     // count parent links to the root
     while (!_policy.is_null(current))
     {
         ++level;
 
-        current = _policy.parent(_container, current);
+        current = _policy.parent(_container,
+                                 current);
     }
 
     return level;
@@ -446,7 +452,10 @@ container_path_level(
     Index            _anchor
 )
 {
-    return path_level(_policy, _container, _id, _anchor);
+    return path_level(_policy,
+                      _container,
+                      _id,
+                      _anchor);
 }
 
 // container_path_depth
@@ -463,7 +472,9 @@ container_path_depth(
     Index            _id
 )
 {
-    return container_path_level(_policy, _container, _id);
+    return container_path_level(_policy,
+                                _container,
+                                _id);
 }
 
 
@@ -503,9 +514,11 @@ container_path_address(
     while ( (!_policy.is_null(current)) &&
             (!(current == _anchor)) )
     {
-        word.push_back(_policy.component(_container, current));
+        word.push_back(_policy.component(_container,
+                                         current));
 
-        current = _policy.parent(_container, current);
+        current = _policy.parent(_container,
+                                 current);
     }
 
     // the anchor was never met: _id is not in its subtree, so it has no address
@@ -554,11 +567,12 @@ container_path_collect(
     Index            _id
 )
 {
-    return container_path_address(
-        _policy,
-        _container,
-        container_path_root(_policy, _container, _id),
-        _id);
+    return container_path_address(_policy,
+                                  _container,
+                                  container_path_root(_policy,
+                                                      _container,
+                                                      _id),
+                                  _id);
 }
 
 // container_path_collect (anchored overload)
@@ -575,7 +589,10 @@ container_path_collect(
     Index            _id
 )
 {
-    return container_path_address(_policy, _container, _anchor, _id);
+    return container_path_address(_policy,
+                                  _container,
+                                  _anchor,
+                                  _id);
 }
 
 
@@ -603,14 +620,16 @@ container_path_ancestors(
 )
 {
     std::vector<Index> result;
-    Index               current = _policy.parent(_container, _id);
+    Index               current = _policy.parent(_container,
+                                                 _id);
 
     // walk from the parent to the root
     while (!_policy.is_null(current))
     {
         result.push_back(current);
 
-        current = _policy.parent(_container, current);
+        current = _policy.parent(_container,
+                                 current);
     }
 
     return result;
@@ -638,7 +657,8 @@ container_path_ancestor_chain(
     {
         chain.push_back(current);
 
-        current = _policy.parent(_container, current);
+        current = _policy.parent(_container,
+                                 current);
     }
 
     // reverse to root-first order
@@ -684,8 +704,12 @@ container_path_lca(
     Index            _b
 )
 {
-    std::size_t la = container_path_level(_policy, _container, _a);
-    std::size_t lb = container_path_level(_policy, _container, _b);
+    std::size_t la = container_path_level(_policy,
+                                          _container,
+                                          _a);
+    std::size_t lb = container_path_level(_policy,
+                                          _container,
+                                          _b);
 
     Index ca = _a;
     Index cb = _b;
@@ -693,14 +717,16 @@ container_path_lca(
     // equalise levels: a common prefix cannot be longer than the shorter word
     while (la > lb)
     {
-        ca = _policy.parent(_container, ca);
+        ca = _policy.parent(_container,
+                            ca);
 
         --la;
     }
 
     while (lb > la)
     {
-        cb = _policy.parent(_container, cb);
+        cb = _policy.parent(_container,
+                            cb);
 
         --lb;
     }
@@ -714,8 +740,10 @@ container_path_lca(
             return _policy.null_index();
         }
 
-        ca = _policy.parent(_container, ca);
-        cb = _policy.parent(_container, cb);
+        ca = _policy.parent(_container,
+                            ca);
+        cb = _policy.parent(_container,
+                            cb);
     }
 
     return ca;
@@ -750,7 +778,10 @@ container_path_relative(
 
     DPathAddress<component_type> result;
 
-    Index meet = container_path_lca(_policy, _container, _from, _to);
+    Index meet = container_path_lca(_policy,
+                                    _container,
+                                    _from,
+                                    _to);
 
     // no meet: the two nodes are not addressable from one another
     if (_policy.is_null(meet))
@@ -767,13 +798,16 @@ container_path_relative(
     {
         ++result.m_up_count;
 
-        current = _policy.parent(_container, current);
+        current = _policy.parent(_container,
+                                 current);
     }
 
     // v: the labels descending from the meet to _to. The MEET contributes no
     // label, exactly as a root does not - it is where this address starts.
-    result.m_components =
-        container_path_address(_policy, _container, meet, _to);
+    result.m_components = container_path_address(_policy,
+                                                 _container,
+                                                 meet,
+                                                 _to);
 
     return result;
 }
@@ -798,7 +832,10 @@ container_path_is_ancestor_or_self(
     Index            _descendant
 )
 {
-    return path_reaches(_policy, _container, _descendant, _ancestor);
+    return path_reaches(_policy,
+                        _container,
+                        _descendant,
+                        _ancestor);
 }
 
 // container_path_is_ancestor
@@ -820,11 +857,10 @@ container_path_is_ancestor(
         return false;
     }
 
-    return container_path_is_ancestor_or_self(
-        _policy,
-        _container,
-        _ancestor,
-        _descendant);
+    return container_path_is_ancestor_or_self(_policy,
+                                              _container,
+                                              _ancestor,
+                                              _descendant);
 }
 
 
@@ -849,7 +885,9 @@ container_path_is_separating(
     Index            _node
 )
 {
-    return tree_children_separating(_policy, _container, _node);
+    return tree_children_separating(_policy,
+                                    _container,
+                                    _node);
 }
 
 // container_path_is_separating_subtree
@@ -866,15 +904,18 @@ container_path_is_separating_subtree(
     Index            _root
 )
 {
-    DTreeView<Policy, Container, DTreeOrder::pre> nodes(
-        _policy, _container, _root);
+    DTreeView<Policy, Container, DTreeOrder::pre> nodes(_policy,
+                                                        _container,
+                                                        _root);
 
     // every node of the subtree must separate its own children
     for (DTreeIterator<Policy, Container, DTreeOrder::pre> it = nodes.begin();
          it != nodes.end();
          ++it)
     {
-        if (!tree_children_separating(_policy, _container, *it))
+        if (!tree_children_separating(_policy,
+                                      _container,
+                                      *it))
         {
             return false;
         }
@@ -901,15 +942,19 @@ container_path_round_trips(
     Index            _root
 )
 {
-    DTreeView<Policy, Container, DTreeOrder::pre> nodes(
-        _policy, _container, _root);
+    DTreeView<Policy, Container, DTreeOrder::pre> nodes(_policy,
+                                                        _container,
+                                                        _root);
 
     for (DTreeIterator<Policy, Container, DTreeOrder::pre> it = nodes.begin();
          it != nodes.end();
          ++it)
     {
         std::vector<typename Policy::component_type> word =
-            container_path_address(_policy, _container, _root, *it);
+            container_path_address(_policy,
+                                   _container,
+                                   _root,
+                                   *it);
 
         // the address of a node has exactly as many labels as its level
         if (word.size() != it.level())
@@ -918,7 +963,10 @@ container_path_round_trips(
         }
 
         // and resolving it must land back on the node it names
-        if (!(container_path_resolve(_policy, _container, _root, word) == *it))
+        if (!(container_path_resolve(_policy,
+                                     _container,
+                                     _root,
+                                     word) == *it))
         {
             return false;
         }
@@ -962,8 +1010,8 @@ container_path_resolve(
 {
     Index current = _root;
 
-    std::vector<DPathComponent> splits =
-        djinterp::path_split(_path, _path_len);
+    std::vector<DPathComponent> splits = djinterp::path_split(_path,
+                                                              _path_len);
 
     // fold the descent step along the parsed labels
     for (std::size_t i = 0; i < splits.size(); ++i)
@@ -977,7 +1025,10 @@ container_path_resolve(
         label.m_data   = _path + splits[i].m_offset;
         label.m_length = splits[i].m_length;
 
-        current = tree_find_child(_policy, _container, current, label);
+        current = tree_find_child(_policy,
+                                  _container,
+                                  current,
+                                  label);
     }
 
     return current;
@@ -996,12 +1047,11 @@ container_path_resolve(
     const std::string& _path
 )
 {
-    return container_path_resolve(
-        _policy,
-        _container,
-        _root,
-        _path.c_str(),
-        _path.size());
+    return container_path_resolve(_policy,
+                                  _container,
+                                  _root,
+                                  _path.c_str(),
+                                  _path.size());
 }
 
 // container_path_build_from
@@ -1021,8 +1071,10 @@ container_path_build_from(
     char             _sep = djinterp::path_separator
 )
 {
-    std::vector<DComponentView> word =
-        container_path_address(_policy, _container, _anchor, _id);
+    std::vector<DComponentView> word = container_path_address(_policy,
+                                                              _container,
+                                                              _anchor,
+                                                              _id);
 
     std::string result;
 
@@ -1034,7 +1086,8 @@ container_path_build_from(
             result += _sep;
         }
 
-        result.append(word[i].m_data, word[i].m_length);
+        result.append(word[i].m_data,
+                      word[i].m_length);
     }
 
     return result;
@@ -1059,12 +1112,13 @@ container_path_build(
     char             _sep = djinterp::path_separator
 )
 {
-    return container_path_build_from(
-        _policy,
-        _container,
-        container_path_root(_policy, _container, _id),
-        _id,
-        _sep);
+    return container_path_build_from(_policy,
+                                     _container,
+                                     container_path_root(_policy,
+                                                         _container,
+                                                         _id),
+                                     _id,
+                                     _sep);
 }
 
 // container_path_build_is_faithful

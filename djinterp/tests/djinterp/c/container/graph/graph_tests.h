@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/c/container/graph/graph_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -229,65 +229,140 @@ d_tests_graph_log_visitor(
 
 // 2.1    Handles and lifetime (graph_tests_handle.c)
 //------------------------------------------------------------------------------
-bool d_tests_graph_handle_none(void);
-bool d_tests_graph_handle_options(void);
-bool d_tests_graph_handle_properties(void);
-bool d_tests_graph_handle_hooks(void);
-bool d_tests_graph_handle_copy(void);
-bool d_tests_graph_handle_reserve(void);
+bool
+d_tests_graph_handle_none(void);
+
+bool
+d_tests_graph_handle_options(void);
+
+bool
+d_tests_graph_handle_properties(void);
+
+bool
+d_tests_graph_handle_hooks(void);
+
+bool
+d_tests_graph_handle_copy(void);
+
+bool
+d_tests_graph_handle_reserve(void);
 
 // 2.2    Vertices (graph_tests_vertex.c)
 //------------------------------------------------------------------------------
-bool d_tests_graph_vertex_add(void);
-bool d_tests_graph_vertex_remove(void);
-bool d_tests_graph_vertex_data(void);
-bool d_tests_graph_vertex_index(void);
-bool d_tests_graph_vertex_degree(void);
-bool d_tests_graph_vertex_find(void);
+bool
+d_tests_graph_vertex_add(void);
+
+bool
+d_tests_graph_vertex_remove(void);
+
+bool
+d_tests_graph_vertex_data(void);
+
+bool
+d_tests_graph_vertex_index(void);
+
+bool
+d_tests_graph_vertex_degree(void);
+
+bool
+d_tests_graph_vertex_find(void);
 
 // 2.3    Edges (graph_tests_edge.c)
 //------------------------------------------------------------------------------
-bool d_tests_graph_edge_add(void);
-bool d_tests_graph_edge_kinds(void);
-bool d_tests_graph_edge_acyclic(void);
-bool d_tests_graph_edge_lookup(void);
-bool d_tests_graph_edge_data(void);
-bool d_tests_graph_edge_labels(void);
-bool d_tests_graph_edge_reconnect(void);
-bool d_tests_graph_edge_reverse(void);
+bool
+d_tests_graph_edge_add(void);
+
+bool
+d_tests_graph_edge_kinds(void);
+
+bool
+d_tests_graph_edge_acyclic(void);
+
+bool
+d_tests_graph_edge_lookup(void);
+
+bool
+d_tests_graph_edge_data(void);
+
+bool
+d_tests_graph_edge_labels(void);
+
+bool
+d_tests_graph_edge_reconnect(void);
+
+bool
+d_tests_graph_edge_reverse(void);
 
 // 2.4    Walks (graph_tests_walk.c)
 //------------------------------------------------------------------------------
-bool d_tests_graph_walk_vertices(void);
-bool d_tests_graph_walk_edges(void);
-bool d_tests_graph_walk_directed(void);
-bool d_tests_graph_walk_undirected(void);
+bool
+d_tests_graph_walk_vertices(void);
+
+bool
+d_tests_graph_walk_edges(void);
+
+bool
+d_tests_graph_walk_directed(void);
+
+bool
+d_tests_graph_walk_undirected(void);
 
 // 2.5    Searches (graph_tests_traverse.c)
 //------------------------------------------------------------------------------
-bool d_tests_graph_traverse_bfs(void);
-bool d_tests_graph_traverse_dfs(void);
-bool d_tests_graph_traverse_both(void);
-bool d_tests_graph_traverse_all(void);
-bool d_tests_graph_traverse_errors(void);
-bool d_tests_graph_traverse_reach(void);
+bool
+d_tests_graph_traverse_bfs(void);
+
+bool
+d_tests_graph_traverse_dfs(void);
+
+bool
+d_tests_graph_traverse_both(void);
+
+bool
+d_tests_graph_traverse_all(void);
+
+bool
+d_tests_graph_traverse_errors(void);
+
+bool
+d_tests_graph_traverse_reach(void);
 
 // 2.6    Orders, cycles and components (graph_tests_algo.c)
 //------------------------------------------------------------------------------
-bool d_tests_graph_algo_order(void);
-bool d_tests_graph_algo_acyclic(void);
-bool d_tests_graph_algo_cycle(void);
-bool d_tests_graph_algo_components(void);
-bool d_tests_graph_algo_strong(void);
+bool
+d_tests_graph_algo_order(void);
+
+bool
+d_tests_graph_algo_acyclic(void);
+
+bool
+d_tests_graph_algo_cycle(void);
+
+bool
+d_tests_graph_algo_components(void);
+
+bool
+d_tests_graph_algo_strong(void);
 
 // 2.7    Shortest paths (graph_tests_path.c)
 //------------------------------------------------------------------------------
-bool d_tests_graph_path_weights(void);
-bool d_tests_graph_path_bfs(void);
-bool d_tests_graph_path_dijkstra(void);
-bool d_tests_graph_path_bellman_ford(void);
-bool d_tests_graph_path_dag(void);
-bool d_tests_graph_path_readers(void);
+bool
+d_tests_graph_path_weights(void);
+
+bool
+d_tests_graph_path_bfs(void);
+
+bool
+d_tests_graph_path_dijkstra(void);
+
+bool
+d_tests_graph_path_bellman_ford(void);
+
+bool
+d_tests_graph_path_dag(void);
+
+bool
+d_tests_graph_path_readers(void);
 
 
 //==============================================================================

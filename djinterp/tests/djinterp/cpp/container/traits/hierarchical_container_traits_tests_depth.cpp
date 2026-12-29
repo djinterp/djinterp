@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/cpp/container/traits/hierarchical_container_traits_tests_depth.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -35,7 +35,8 @@ NS_TESTING
 
 // tests_container_depth
 //   the uniform value_type-chain depth.
-bool tests_container_depth()
+bool
+tests_container_depth()
 {
     bool _hc_ok = true;
 
@@ -68,7 +69,8 @@ bool tests_container_depth()
 
 // tests_container_depth_maxdepth_cap
 //   the _MaxDepth argument truncates the recursion.
-bool tests_container_depth_maxdepth_cap()
+bool
+tests_container_depth_maxdepth_cap()
 {
     bool _hc_ok = true;
 
@@ -88,7 +90,8 @@ bool tests_container_depth_maxdepth_cap()
 
 // tests_max_depth_of
 //   an alias of container_depth (same values, including the cap).
-bool tests_max_depth_of()
+bool
+tests_max_depth_of()
 {
     bool _hc_ok = true;
 

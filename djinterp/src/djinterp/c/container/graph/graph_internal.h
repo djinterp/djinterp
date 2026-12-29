@@ -33,7 +33,7 @@
 * path:      /src/djinterp/c/container/graph/graph_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -302,8 +302,8 @@ d_graph_internal_vertex(
 )
 {
     return (struct dj_graph_vertex_slot*)(void*)d_graph_internal_slot(
-               &_graph->vertices,
-               _index);
+                                                    &_graph->vertices,
+                                                    _index);
 }
 
 // 3.1.3
@@ -322,8 +322,8 @@ d_graph_internal_edge(
 )
 {
     return (struct dj_graph_edge_slot*)(void*)d_graph_internal_slot(
-               &_graph->edges,
-               _index);
+                                                  &_graph->edges,
+                                                  _index);
 }
 
 // 3.1.4

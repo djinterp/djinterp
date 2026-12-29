@@ -70,7 +70,7 @@
 * path:      /inc/djinterp/cpp/container/map/enum_map_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -147,9 +147,9 @@ struct is_scoped_enum : std::false_type
 template<typename E>
 struct is_scoped_enum<E,
     std::enable_if_t<
-        std::is_enum_v<E> &&
-        !std::is_convertible_v<
-            E, std::underlying_type_t<E>>
+        ( std::is_enum_v<E> &&
+          !std::is_convertible_v<
+            E, std::underlying_type_t<E>> )
     >> : std::true_type
 {};
 
@@ -536,8 +536,7 @@ NS_INTERNAL
     struct enum_count_resolver<
         E, false, false, true, B4, B5>
     {
-        static constexpr std::size_t value =
-            static_cast<std::size_t>(E::count);
+        static constexpr std::size_t value = static_cast<std::size_t>(E::count);
     };
 
     // priority 4: sentinel range _first.._last
@@ -557,10 +556,8 @@ NS_INTERNAL
         E, false, false, false, false, true>
     {
         static constexpr std::size_t value =
-            static_cast<std::size_t>(
-                enum_info<E>::last) -
-            static_cast<std::size_t>(
-                enum_info<E>::first) + 1;
+            static_cast<std::size_t>(enum_info<E>::last) -
+            static_cast<std::size_t>(enum_info<E>::first) + 1;
     };
 
 NS_END  // internal
@@ -639,8 +636,7 @@ NS_INTERNAL
     struct enum_first_resolver<E, true, B2>
     {
         static constexpr std::size_t value =
-            static_cast<std::size_t>(
-                enum_info<E>::first);
+            static_cast<std::size_t>(enum_info<E>::first);
     };
 
     template<typename E>
@@ -683,7 +679,7 @@ struct is_dense_enum
     static constexpr bool value =
         ( std::is_enum_v<E>          &&
           has_known_enum_count_v<E>  &&
-          enum_count_of_v<E> > 0     &&
+          (enum_count_of_v<E> > 0)   &&
           ( has_known_enum_first_v<E>     ||
             has_enum_sentinel_count_v<E>  ||
             has_enum_sentinel_count_alt_v<E> ) );
@@ -700,8 +696,8 @@ template<typename E>
 struct is_zero_based_dense_enum
 {
     static constexpr bool value =
-        ( is_dense_enum_v<E>     &&
-          enum_first_of_v<E> == 0 );
+        ( is_dense_enum_v<E> &&
+          (enum_first_of_v<E> == 0) );
 };
 
 template<typename E>
@@ -804,9 +800,9 @@ struct has_known_key_cardinality : std::false_type
 template<typename Map>
 struct has_known_key_cardinality<Map,
     std::enable_if_t<
-        is_enum_keyed_map_v<clean_t<Map>> &&
-        has_known_enum_count_v<
-            typename clean_t<Map>::key_type>
+        ( is_enum_keyed_map_v<clean_t<Map>> &&
+          has_known_enum_count_v<
+            typename clean_t<Map>::key_type> )
     >> : std::true_type
 {};
 
@@ -827,9 +823,9 @@ struct is_dense_enum_map : std::false_type
 template<typename Map>
 struct is_dense_enum_map<Map,
     std::enable_if_t<
-        is_enum_keyed_map_v<clean_t<Map>> &&
-        is_dense_enum_v<
-            typename clean_t<Map>::key_type>
+        ( is_enum_keyed_map_v<clean_t<Map>> &&
+          is_dense_enum_v<
+            typename clean_t<Map>::key_type> )
     >> : std::true_type
 {};
 

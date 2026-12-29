@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/container/table/constrained_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.05
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -223,19 +223,19 @@ public:
     {}
 
     DConstrainedTable(
-        const DConstrainedTable&
+        const DConstrainedTable& _other
     ) = default;
 
     DConstrainedTable(
-        DConstrainedTable&&
+        DConstrainedTable&& _other
     ) = default;
 
     DConstrainedTable& operator=(
-        const DConstrainedTable&
+        const DConstrainedTable& _other
     ) = default;
 
     DConstrainedTable& operator=(
-        DConstrainedTable&&
+        DConstrainedTable&& _other
     ) = default;
 
     ~DConstrainedTable() = default;
@@ -283,7 +283,8 @@ public:
         size_type _c
     ) const
     {
-        return m_base(_r, _c);
+        return m_base(_r,
+                      _c);
     }
 
     D_NODISCARD
@@ -292,7 +293,8 @@ public:
         size_type _c
     ) const
     {
-        return m_base.at(_r, _c);
+        return m_base.at(_r,
+                         _c);
     }
 
     D_NODISCARD
@@ -409,8 +411,8 @@ public:
         }
 
         // closed interval membership: lo <= value <= hi
-        return ( !(_value < m_lo) &&
-                 !(m_hi < _value) );
+        return ( (!(_value < m_lo)) &&
+                 (!(m_hi < _value)) );
     }
 
     // --- 5. structural mutation (restriction-preserving) ---
@@ -457,8 +459,7 @@ public:
         // gamma_kappa
         if (full())
         {
-            return re_std::unexpected<dj_table_status>(
-                D_TABLE_STATUS_CAPACITY);
+            return re_std::unexpected<dj_table_status>(D_TABLE_STATUS_CAPACITY);
         }
 
         // delta_I
@@ -469,7 +470,7 @@ public:
                 if (!in_domain(cell))
                 {
                     return re_std::unexpected<dj_table_status>(
-                        D_TABLE_STATUS_DOMAIN);
+                               D_TABLE_STATUS_DOMAIN);
                 }
             }
         }
@@ -537,7 +538,8 @@ make_domain_table(
     const Type& _hi
 )
 {
-    return DConstrainedTable<Type, MaxRows>(_lo, _hi);
+    return DConstrainedTable<Type, MaxRows>(_lo,
+                                            _hi);
 }
 
 

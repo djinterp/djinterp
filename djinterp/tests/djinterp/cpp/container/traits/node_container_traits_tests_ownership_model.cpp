@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/node_container_traits_tests_ownership_model.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_enum, std::is_convertible, std::is_same
@@ -44,7 +44,8 @@ tests_ownership_model_enum
   - a model is usable as a non-type template argument, which is what lets
     ownership_model_of derive from integral_constant
 */
-bool tests_ownership_model_enum()
+bool
+tests_ownership_model_enum()
 {
     bool ok = true;
 
@@ -52,9 +53,8 @@ bool tests_ownership_model_enum()
     D_NC_STATIC_CHECK(std::is_enum<DOwnershipModel>::value == true);
     D_NC_STATIC_CHECK(
         std::is_convertible<DOwnershipModel, int>::value == false);
-    D_NC_STATIC_CHECK(
-        std::is_same<std::underlying_type<DOwnershipModel>::type,
-                     re_std::uint8_t>::value);
+    D_NC_STATIC_CHECK(std::is_same<std::underlying_type<DOwnershipModel>::type,
+                                   re_std::uint8_t>::value);
 
     // the explicitly assigned values
     D_NC_CHECK(static_cast<int>(DOwnershipModel::non_owning) == 0);
@@ -71,10 +71,9 @@ bool tests_ownership_model_enum()
     D_NC_CHECK(DOwnershipModel::shared     != DOwnershipModel::unknown);
 
     // usable as a non-type template argument
-    D_NC_STATIC_CHECK(
-        std::integral_constant<DOwnershipModel,
-                               DOwnershipModel::shared>::value
-            == DOwnershipModel::shared);
+    D_NC_STATIC_CHECK(std::integral_constant<DOwnershipModel,
+                                             DOwnershipModel::shared>::value
+                          == DOwnershipModel::shared);
 
     return ok;
 }
@@ -91,7 +90,8 @@ tests_ownership_model_of
   - the model is a property of the policy alias alone and is independent of a
     container's shape
 */
-bool tests_ownership_model_of()
+bool
+tests_ownership_model_of()
 {
     bool ok = true;
 
@@ -122,12 +122,12 @@ bool tests_ownership_model_of()
     // shape is immaterial: the same policy on a tree and on a graph
     D_NC_CHECK(ownership_model_of<DNctUniqueContainer>::value
                    == ownership_model_of<DNctTree>::value);
-    D_NC_CHECK(   ( is_tree_shaped_container<DNctUniqueContainer>::value
-                        == true )
-               && ( is_graph_shaped_container<DNctSharedContainer>::value
-                        == true )
-               && ( ownership_model_of<DNctUniqueContainer>::value
-                        != ownership_model_of<DNctSharedContainer>::value ));
+    D_NC_CHECK( ( is_tree_shaped_container<DNctUniqueContainer>::value
+                      == true )  &&
+                ( is_graph_shaped_container<DNctSharedContainer>::value
+                      == true )  &&
+                ( ownership_model_of<DNctUniqueContainer>::value
+                      != ownership_model_of<DNctSharedContainer>::value ) );
 
     return ok;
 }
@@ -146,7 +146,8 @@ tests_ownership_model_absent_policy
   - the internal implementation's two forms agree with the published trait, and
     its bool parameter is what selects between them
 */
-bool tests_ownership_model_absent_policy()
+bool
+tests_ownership_model_absent_policy()
 {
     bool ok = true;
 
@@ -172,9 +173,9 @@ bool tests_ownership_model_absent_policy()
     // policy probe distinguishes them
     D_NC_CHECK(ownership_model_of<int>::value
                    == ownership_model_of<DNctNonOwningContainer>::value);
-    D_NC_CHECK(   ( has_ownership_policy<int>::value == false )
-               && ( has_ownership_policy<DNctNonOwningContainer>::value
-                        == true ));
+    D_NC_CHECK( ( has_ownership_policy<int>::value == false ) &&
+                ( has_ownership_policy<DNctNonOwningContainer>::value
+                      == true ) );
 
     // the internal implementation agrees with the published trait
     D_NC_CHECK(internal::ownership_model_impl<DNctList>::value
@@ -205,7 +206,8 @@ tests_is_owning_container
     checked to different standards
   - a type with no policy at all does not qualify
 */
-bool tests_is_owning_container()
+bool
+tests_is_owning_container()
 {
     bool ok = true;
 
@@ -236,10 +238,10 @@ bool tests_is_owning_container()
 
     // the two constants in this header are checked to different standards:
     // owns converts, entry_owns must match exactly
-    D_NC_CHECK(   ( is_owning_container<DNctWithIntOwnsPolicy>::value
-                        == true )
-               && ( has_entry_owns_constant<DNctEntryOwnsInt>::value
-                        == false ));
+    D_NC_CHECK( ( is_owning_container<DNctWithIntOwnsPolicy>::value
+                      == true ) &&
+                ( has_entry_owns_constant<DNctEntryOwnsInt>::value
+                      == false ) );
 
     return ok;
 }
@@ -267,7 +269,8 @@ tests_is_owning_container_completeness
   - ownership_model_of still classifies them, since identity needs no
     definition
 */
-bool tests_is_owning_container_completeness()
+bool
+tests_is_owning_container_completeness()
 {
     bool ok = true;
 
@@ -290,14 +293,14 @@ bool tests_is_owning_container_completeness()
     D_NC_CHECK(is_owning_container<DNctTree>::value             == false);
 
     // ... while identity still classifies them
-    D_NC_CHECK(   ( ownership_model_of<DNctUniqueContainer>::value
-                        == DOwnershipModel::unique )
-               && ( is_owning_container<DNctUniqueContainer>::value
-                        == false ));
-    D_NC_CHECK(   ( ownership_model_of<DNctSharedContainer>::value
-                        == DOwnershipModel::shared )
-               && ( is_owning_container<DNctSharedContainer>::value
-                        == false ));
+    D_NC_CHECK( ( ownership_model_of<DNctUniqueContainer>::value
+                      == DOwnershipModel::unique ) &&
+                ( is_owning_container<DNctUniqueContainer>::value
+                      == false ) );
+    D_NC_CHECK( ( ownership_model_of<DNctSharedContainer>::value
+                      == DOwnershipModel::shared ) &&
+                ( is_owning_container<DNctSharedContainer>::value
+                      == false ) );
 
     // the non-owning policy agrees either way, so it is not a witness
     D_NC_CHECK(is_owning_container<DNctNonOwningContainer>::value == false);
@@ -315,7 +318,8 @@ tests_is_unique_owning_container
   - it does not consult is_owning_container, so it holds even where the policy
     is too incomplete to read
 */
-bool tests_is_unique_owning_container()
+bool
+tests_is_unique_owning_container()
 {
     bool ok = true;
 
@@ -344,8 +348,8 @@ bool tests_is_unique_owning_container()
                             == DOwnershipModel::unique ));
 
     // independent of the completeness the owning read needs
-    D_NC_CHECK(   ( is_unique_owning_container<DNctTree>::value == true )
-               && ( is_owning_container<DNctTree>::value        == false ));
+    D_NC_CHECK( ( is_unique_owning_container<DNctTree>::value == true ) &&
+                ( is_owning_container<DNctTree>::value        == false ) );
 
     return ok;
 }
@@ -362,7 +366,8 @@ tests_is_shared_owning_container
   - shared and unique are mutually exclusive, and both are false for every
     unrecognised or absent policy
 */
-bool tests_is_shared_owning_container()
+bool
+tests_is_shared_owning_container()
 {
     bool ok = true;
 
@@ -388,12 +393,12 @@ bool tests_is_shared_owning_container()
                             == DOwnershipModel::shared ));
 
     // mutually exclusive with unique
-    D_NC_CHECK(!(   is_shared_owning_container<DNctSharedContainer>::value
-                 && is_unique_owning_container<DNctSharedContainer>::value ));
-    D_NC_CHECK(!(   is_shared_owning_container<DNctTree>::value
-                 && is_unique_owning_container<DNctTree>::value ));
-    D_NC_CHECK(   ( is_shared_owning_container<DNctList>::value == false )
-               && ( is_unique_owning_container<DNctList>::value == false ));
+    D_NC_CHECK(!( is_shared_owning_container<DNctSharedContainer>::value &&
+                  is_unique_owning_container<DNctSharedContainer>::value ));
+    D_NC_CHECK(!( is_shared_owning_container<DNctTree>::value &&
+                  is_unique_owning_container<DNctTree>::value ));
+    D_NC_CHECK( ( is_shared_owning_container<DNctList>::value == false ) &&
+                ( is_unique_owning_container<DNctList>::value == false ) );
 
     return ok;
 }
@@ -409,54 +414,55 @@ tests_ownership_model_orthogonality
   - default model, no policy at all       - a container with no ownership story
   - the model never determines the owning answer and vice versa
 */
-bool tests_ownership_model_orthogonality()
+bool
+tests_ownership_model_orthogonality()
 {
     bool ok = true;
 
     // recognised, unreadable
-    D_NC_CHECK(   ( ownership_model_of<DNctUniqueContainer>::value
-                        == DOwnershipModel::unique )
-               && ( is_owning_container<DNctUniqueContainer>::value
-                        == false ));
+    D_NC_CHECK( ( ownership_model_of<DNctUniqueContainer>::value
+                      == DOwnershipModel::unique ) &&
+                ( is_owning_container<DNctUniqueContainer>::value
+                      == false ) );
 
     // unrecognised, owning
-    D_NC_CHECK(   ( ownership_model_of<DNctWithOwningPolicy>::value
-                        == DOwnershipModel::unknown )
-               && ( is_owning_container<DNctWithOwningPolicy>::value
-                        == true ));
+    D_NC_CHECK( ( ownership_model_of<DNctWithOwningPolicy>::value
+                      == DOwnershipModel::unknown ) &&
+                ( is_owning_container<DNctWithOwningPolicy>::value
+                      == true ) );
 
     // unrecognised, not owning
-    D_NC_CHECK(   ( ownership_model_of<DNctWithNonOwningPolicy>::value
-                        == DOwnershipModel::unknown )
-               && ( is_owning_container<DNctWithNonOwningPolicy>::value
-                        == false ));
+    D_NC_CHECK( ( ownership_model_of<DNctWithNonOwningPolicy>::value
+                      == DOwnershipModel::unknown ) &&
+                ( is_owning_container<DNctWithNonOwningPolicy>::value
+                      == false ) );
 
     // recognised as non-owning, and indeed not owning
-    D_NC_CHECK(   ( ownership_model_of<DNctNonOwningContainer>::value
-                        == DOwnershipModel::non_owning )
-               && ( is_owning_container<DNctNonOwningContainer>::value
-                        == false ));
+    D_NC_CHECK( ( ownership_model_of<DNctNonOwningContainer>::value
+                      == DOwnershipModel::non_owning ) &&
+                ( is_owning_container<DNctNonOwningContainer>::value
+                      == false ) );
 
     // no policy at all
-    D_NC_CHECK(   ( ownership_model_of<DNctList>::value
-                        == DOwnershipModel::non_owning )
-               && ( is_owning_container<DNctList>::value == false )
-               && ( has_ownership_policy<DNctList>::value == false ));
+    D_NC_CHECK( ( ownership_model_of<DNctList>::value
+                      == DOwnershipModel::non_owning )             &&
+                ( is_owning_container<DNctList>::value == false )  &&
+                ( has_ownership_policy<DNctList>::value == false ) );
 
     // one model spans both owning answers, and one owning answer spans two
     // models - so neither determines the other
-    D_NC_CHECK(   ( ownership_model_of<DNctWithOwningPolicy>::value
-                        == ownership_model_of<
-                               DNctWithNonOwningPolicy>::value )
-               && ( is_owning_container<DNctWithOwningPolicy>::value
-                        != is_owning_container<
-                               DNctWithNonOwningPolicy>::value ));
-    D_NC_CHECK(   ( is_owning_container<DNctUniqueContainer>::value
-                        == is_owning_container<
-                               DNctNonOwningContainer>::value )
-               && ( ownership_model_of<DNctUniqueContainer>::value
-                        != ownership_model_of<
-                               DNctNonOwningContainer>::value ));
+    D_NC_CHECK( ( ownership_model_of<DNctWithOwningPolicy>::value
+                      == ownership_model_of<
+                               DNctWithNonOwningPolicy>::value ) &&
+                ( is_owning_container<DNctWithOwningPolicy>::value
+                      != is_owning_container<
+                               DNctWithNonOwningPolicy>::value ) );
+    D_NC_CHECK( ( is_owning_container<DNctUniqueContainer>::value
+                      == is_owning_container<
+                               DNctNonOwningContainer>::value ) &&
+                ( ownership_model_of<DNctUniqueContainer>::value
+                      != ownership_model_of<
+                               DNctNonOwningContainer>::value ) );
 
     return ok;
 }
@@ -471,30 +477,52 @@ tests_ownership_model_cv_ref
   - is_owning_container and the two model predicates do likewise
   - the volatile spellings included, which is where section 2 diverges
 */
-bool tests_ownership_model_cv_ref()
+bool
+tests_ownership_model_cv_ref()
 {
     bool ok = true;
 
-    D_NC_CV_REF_AGREE(ownership_model_of, DNctUniqueContainer,
+    D_NC_CV_REF_AGREE(ownership_model_of,
+                      DNctUniqueContainer,
                       DOwnershipModel::unique);
-    D_NC_CV_REF_AGREE(ownership_model_of, DNctSharedContainer,
+    D_NC_CV_REF_AGREE(ownership_model_of,
+                      DNctSharedContainer,
                       DOwnershipModel::shared);
-    D_NC_CV_REF_AGREE(ownership_model_of, DNctNonOwningContainer,
+    D_NC_CV_REF_AGREE(ownership_model_of,
+                      DNctNonOwningContainer,
                       DOwnershipModel::non_owning);
-    D_NC_CV_REF_AGREE(ownership_model_of, DNctWithOwningPolicy,
+    D_NC_CV_REF_AGREE(ownership_model_of,
+                      DNctWithOwningPolicy,
                       DOwnershipModel::unknown);
-    D_NC_CV_REF_AGREE(ownership_model_of, DNctBare,
+    D_NC_CV_REF_AGREE(ownership_model_of,
+                      DNctBare,
                       DOwnershipModel::non_owning);
 
-    D_NC_CV_REF_AGREE(is_owning_container, DNctWithOwningPolicy, true);
-    D_NC_CV_REF_AGREE(is_owning_container, DNctWithIntOwnsPolicy, true);
-    D_NC_CV_REF_AGREE(is_owning_container, DNctWithNonOwningPolicy, false);
-    D_NC_CV_REF_AGREE(is_owning_container, DNctUniqueContainer, false);
+    D_NC_CV_REF_AGREE(is_owning_container,
+                      DNctWithOwningPolicy,
+                      true);
+    D_NC_CV_REF_AGREE(is_owning_container,
+                      DNctWithIntOwnsPolicy,
+                      true);
+    D_NC_CV_REF_AGREE(is_owning_container,
+                      DNctWithNonOwningPolicy,
+                      false);
+    D_NC_CV_REF_AGREE(is_owning_container,
+                      DNctUniqueContainer,
+                      false);
 
-    D_NC_CV_REF_AGREE(is_unique_owning_container, DNctUniqueContainer, true);
-    D_NC_CV_REF_AGREE(is_unique_owning_container, DNctSharedContainer, false);
-    D_NC_CV_REF_AGREE(is_shared_owning_container, DNctSharedContainer, true);
-    D_NC_CV_REF_AGREE(is_shared_owning_container, DNctUniqueContainer, false);
+    D_NC_CV_REF_AGREE(is_unique_owning_container,
+                      DNctUniqueContainer,
+                      true);
+    D_NC_CV_REF_AGREE(is_unique_owning_container,
+                      DNctSharedContainer,
+                      false);
+    D_NC_CV_REF_AGREE(is_shared_owning_container,
+                      DNctSharedContainer,
+                      true);
+    D_NC_CV_REF_AGREE(is_shared_owning_container,
+                      DNctUniqueContainer,
+                      false);
 
     return ok;
 }
@@ -508,7 +536,8 @@ tests_ownership_model_companions
   - the companions are usable in a constant expression
   - gated on variable-template support
 */
-bool tests_ownership_model_companions()
+bool
+tests_ownership_model_companions()
 {
     bool ok = true;
 

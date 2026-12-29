@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/cpp/container/array/threadsafe_array.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.26
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -332,11 +332,11 @@ public:
 
     // move: not synchronizable in a portable way.  Disabled.
     DThreadsafeArray(
-        DThreadsafeArray&&
+        DThreadsafeArray&& _other
     ) = delete;
 
     DThreadsafeArray& operator=(
-        DThreadsafeArray&&
+        DThreadsafeArray&& _other
     ) = delete;
 
     ~DThreadsafeArray() = default;
@@ -606,8 +606,8 @@ public:
     // snapshot
     DSnapshotView<array_type, lock_policy_type> snapshot() const
     {
-        return DSnapshotView<array_type, lock_policy_type>(
-            m_data, base_type::mutex());
+        return DSnapshotView<array_type, lock_policy_type>(m_data,
+                                                           base_type::mutex());
     }
 
 private:
@@ -747,34 +747,28 @@ NS_INTERNAL
                                      DArrayOptExtent<16>>;
 
     // axes 1-7: must match
-    static_assert(
-        is_contiguous_array_v<DTsTest> ==
-        is_contiguous_array_v<DTsBase>,
-        "threadsafe_array drifted on contiguity");
+    static_assert(is_contiguous_array_v<DTsTest> ==
+                  is_contiguous_array_v<DTsBase>,
+                  "threadsafe_array drifted on contiguity");
 
-    static_assert(
-        is_iterable_array_v<DTsTest> ==
-        is_iterable_array_v<DTsBase>,
-        "threadsafe_array drifted on iterability");
+    static_assert(is_iterable_array_v<DTsTest> ==
+                  is_iterable_array_v<DTsBase>,
+                  "threadsafe_array drifted on iterability");
 
-    static_assert(
-        has_static_extent_v<DTsTest> ==
-        has_static_extent_v<DTsBase>,
-        "threadsafe_array drifted on extent class");
+    static_assert(has_static_extent_v<DTsTest> ==
+                  has_static_extent_v<DTsBase>,
+                  "threadsafe_array drifted on extent class");
 
-    static_assert(
-        array_lifetime_of<DTsTest>::value ==
-        array_lifetime_of<DTsBase>::value,
-        "threadsafe_array drifted on lifetime");
+    static_assert(array_lifetime_of<DTsTest>::value ==
+                  array_lifetime_of<DTsBase>::value,
+                  "threadsafe_array drifted on lifetime");
 
     // axis 8: must differ
-    static_assert(
-        is_locked_container_v<DTsTest>,
-        "threadsafe_array failed to register as locked");
+    static_assert(is_locked_container_v<DTsTest>,
+                  "threadsafe_array failed to register as locked");
 
-    static_assert(
-        !is_locked_container_v<DTsBase>,
-        "plain array misclassified as locked");
+    static_assert(!is_locked_container_v<DTsBase>,
+                  "plain array misclassified as locked");
 
 NS_END  // internal
 NS_END  // djinterp

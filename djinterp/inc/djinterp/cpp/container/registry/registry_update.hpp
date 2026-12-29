@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/cpp/container/registry/registry_update.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -202,7 +202,9 @@ NS_INTERNAL
             const std::size_t mid = lo + ((hi - lo) / 2);
 
             // mid's key precedes _k -> the answer is to its right
-            if (_cmp(std::invoke(_proj, _v[mid]), _k))
+            if (_cmp(std::invoke(_proj,
+                                 _v[mid]),
+                     _k))
             {
                 lo = mid + 1;
             }
@@ -238,7 +240,9 @@ NS_INTERNAL
             const std::size_t mid = lo + ((hi - lo) / 2);
 
             // _k precedes mid's key -> the answer is at or to mid's left
-            if (_cmp(_k, std::invoke(_proj, _v[mid])))
+            if (_cmp(_k,
+                     std::invoke(_proj,
+                                 _v[mid])))
             {
                 hi = mid;
             }
@@ -267,12 +271,17 @@ NS_INTERNAL
         const Cmp&     _cmp
     )
     {
-        const std::size_t pos = reg_lower_bound(_v, _k, _proj, _cmp);
+        const std::size_t pos = reg_lower_bound(_v,
+                                                _k,
+                                                _proj,
+                                                _cmp);
         auto              eq  = equal_under(_cmp);
 
         // at lower_bound the key is not < _k; a hit needs it not > _k either
         if ( (pos < _v.size()) &&
-             (eq(std::invoke(_proj, _v[pos]), _k)) )
+             (eq(std::invoke(_proj,
+                             _v[pos]),
+                 _k)) )
         {
             return pos;
         }
@@ -302,15 +311,21 @@ NS_INTERNAL
         using record_type = clean_t<Rec>;
 
         auto       eq = equal_under(_cmp);
-        const auto k  = std::invoke(_proj, _rec);
+        const auto k  = std::invoke(_proj,
+                                    _rec);
 
         // map: an equivalent key already present is overwritten in place
         if (_unique)
         {
-            const std::size_t pos = reg_lower_bound(_v, k, _proj, _cmp);
+            const std::size_t pos = reg_lower_bound(_v,
+                                                    k,
+                                                    _proj,
+                                                    _cmp);
 
             if ( (pos < _v.size()) &&
-                 (eq(std::invoke(_proj, _v[pos]), k)) )
+                 (eq(std::invoke(_proj,
+                                 _v[pos]),
+                     k)) )
             {
                 _v[pos] = static_cast<record_type&&>(_rec);
 
@@ -324,7 +339,10 @@ NS_INTERNAL
         }
 
         // multimap: insert after any equal keys
-        const std::size_t pos = reg_upper_bound(_v, k, _proj, _cmp);
+        const std::size_t pos = reg_upper_bound(_v,
+                                                k,
+                                                _proj,
+                                                _cmp);
 
         _v.insert(_v.begin() + static_cast<std::ptrdiff_t>(pos),
                   static_cast<record_type&&>(_rec));
@@ -402,13 +420,13 @@ NS_INTERNAL
              typename Cmp>
     DUpdateResult
     apply_rekey(
-        DRejectRekey    /*strategy*/,
+        DRejectRekey   /*strategy*/,
         Vec&           /*_v*/,
-        std::size_t     _pos,
+        std::size_t    _pos,
         Rec&&          /*_rec*/,
         const KeyProj& /*_proj*/,
         const Cmp&     /*_cmp*/,
-        bool            /*_unique*/
+        bool           /*_unique*/
     )
     {
         return DUpdateResult{ DUpdateStatus::rejected, _pos };
@@ -423,18 +441,22 @@ NS_INTERNAL
     DUpdateResult
     apply_rekey(
         DRepositionRekey /*strategy*/,
-        Vec&            _v,
+        Vec&             _v,
         std::size_t      _pos,
-        Rec&&           _rec,
-        const KeyProj&  _proj,
-        const Cmp&      _cmp,
+        Rec&&            _rec,
+        const KeyProj&   _proj,
+        const Cmp&       _cmp,
         bool             _unique
     )
     {
-        reg_erase_at(_v, _pos);
+        reg_erase_at(_v,
+                     _pos);
 
-        const std::size_t np =
-            reg_insert(_v, static_cast<Rec&&>(_rec), _proj, _cmp, _unique);
+        const std::size_t np = reg_insert(_v,
+                                          static_cast<Rec&&>(_rec),
+                                          _proj,
+                                          _cmp,
+                                          _unique);
 
         return DUpdateResult{ DUpdateStatus::moved, np };
     }
@@ -484,7 +506,8 @@ update_at(
     if constexpr (KeyDisjoint)
     {
         // value region disjoint from the key: mutate in place, key cannot move
-        _mutate(std::invoke(_vproj, _v[_pos]));
+        _mutate(std::invoke(_vproj,
+                            _v[_pos]));
 
         return DUpdateResult{ DUpdateStatus::committed, _pos };
     }
@@ -494,13 +517,16 @@ update_at(
 
         // edit a copy so a refusal can leave the stored entry untouched
         record_type tmp = _v[_pos];
-        _mutate(std::invoke(_vproj, tmp));
+        _mutate(std::invoke(_vproj,
+                            tmp));
 
         auto eq = equal_under(_cmp);
 
         // key unchanged -> commit in place (varsigma / mu preserved)
-        if ( eq(std::invoke(_kproj, _v[_pos]),
-                std::invoke(_kproj, tmp)) )
+        if ( eq(std::invoke(_kproj,
+                            _v[_pos]),
+                std::invoke(_kproj,
+                            tmp)) )
         {
             _v[_pos] = static_cast<record_type&&>(tmp);
 
@@ -508,9 +534,13 @@ update_at(
         }
 
         // key moved -> the strategy decides (reject / reposition)
-        return internal::apply_rekey(
-            Strategy{}, _v, _pos,
-            static_cast<record_type&&>(tmp), _kproj, _cmp, _unique);
+        return internal::apply_rekey(Strategy{},
+                                     _v,
+                                     _pos,
+                                     static_cast<record_type&&>(tmp),
+                                     _kproj,
+                                     _cmp,
+                                     _unique);
     }
 }
 

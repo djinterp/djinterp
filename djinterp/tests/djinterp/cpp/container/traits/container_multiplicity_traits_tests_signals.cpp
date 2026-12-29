@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_multiplicity_traits_tests_signals.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -39,7 +39,8 @@ NS_TESTING
 
 // tests_is_countable_container
 //   a value_type AND a const-callable size(); both halves required.
-bool tests_is_countable_container()
+bool
+tests_is_countable_container()
 {
     bool _cmp_ok = true;
 
@@ -68,7 +69,8 @@ bool tests_is_countable_container()
 
 // tests_has_interval_bounds_signal
 //   static lower_bound AND upper_bound (a closed-interval carrier).
-bool tests_has_interval_bounds_signal()
+bool
+tests_has_interval_bounds_signal()
 {
     bool _cmp_ok = true;
 
@@ -87,7 +89,8 @@ bool tests_has_interval_bounds_signal()
 
 // tests_has_unique_insert
 //   a single-element insert whose result has a `.second` (unique associative).
-bool tests_has_unique_insert()
+bool
+tests_has_unique_insert()
 {
     bool _cmp_ok = true;
 
@@ -109,7 +112,8 @@ bool tests_has_unique_insert()
 
 // tests_has_multiplicity_bound
 //   presence of the opt-in static `DMultiplicity` constant.
-bool tests_has_multiplicity_bound()
+bool
+tests_has_multiplicity_bound()
 {
     bool _cmp_ok = true;
 

@@ -46,7 +46,7 @@
 * path:      /tests/djinterp/cpp/container/traits/element_relation_traits_tests.hpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.07.17
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_ELEMENT_RELATION_TRAITS_TESTS_
@@ -110,12 +110,15 @@ namespace dt = ::djinterp::test;
 //   helper: constexpr C-string equality, so the degree name spellings can be
 // checked directly (std::strcmp is not constexpr before C++23).
 constexpr
-bool er_cstr_eq(
+bool
+er_cstr_eq(
     const char* _a,
     const char* _b
 ) noexcept
 {
-    return (*_a == *_b) && (*_a == '\0' ? true : er_cstr_eq(_a + 1, _b + 1));
+    return ( (*_a == *_b) &&
+             (*_a == '\0' ? true : er_cstr_eq(_a + 1,
+                                              _b + 1)) );
 }
 
 // ===========================================================================
@@ -130,7 +133,7 @@ struct DElemNone
 struct DElemEq
 {
     bool operator==(
-        const DElemEq&
+        const DElemEq& _other
     ) const;
 };
 
@@ -138,10 +141,11 @@ struct DElemEq
 struct DElemLt
 {
     bool operator==(
-        const DElemLt&
+        const DElemLt& _other
     ) const;
+
     bool operator<(
-        const DElemLt&
+        const DElemLt& _other
     ) const;
 };
 
@@ -149,19 +153,23 @@ struct DElemLt
 struct DElemTotal
 {
     bool operator==(
-        const DElemTotal&
+        const DElemTotal& _other
     ) const;
+
     bool operator<(
-        const DElemTotal&
+        const DElemTotal& _other
     ) const;
+
     bool operator<=(
-        const DElemTotal&
+        const DElemTotal& _other
     ) const;
+
     bool operator>(
-        const DElemTotal&
+        const DElemTotal& _other
     ) const;
+
     bool operator>=(
-        const DElemTotal&
+        const DElemTotal& _other
     ) const;
 };
 
@@ -170,7 +178,7 @@ struct DElemTotal
 struct elem_3way
 {
     auto operator<=>(
-        const elem_3way&
+        const elem_3way& _other
     ) const = default;
 };
 #endif  // D_ENV_CPP_FEATURE_LANG_IMPL_THREE_WAY_COMPARISON
@@ -194,7 +202,7 @@ struct box
 struct DConvertFromInt
 {
     DConvertFromInt(
-        int
+        int _n
     );
 };
 
@@ -204,39 +212,47 @@ struct DConvertFromInt
 struct DCmpEq
 {
     using value_type = int;
+
     bool operator==(
-        const DCmpEq&
+        const DCmpEq& _other
     ) const;
 };
 
 struct DCmpPartial
 {
     using value_type = int;
+
     bool operator==(
-        const DCmpPartial&
+        const DCmpPartial& _other
     ) const;
+
     bool operator<(
-        const DCmpPartial&
+        const DCmpPartial& _other
     ) const;
 };
 
 struct DCmpTotal
 {
     using value_type = int;
+
     bool operator==(
-        const DCmpTotal&
+        const DCmpTotal& _other
     ) const;
+
     bool operator<(
-        const DCmpTotal&
+        const DCmpTotal& _other
     ) const;
+
     bool operator<=(
-        const DCmpTotal&
+        const DCmpTotal& _other
     ) const;
+
     bool operator>(
-        const DCmpTotal&
+        const DCmpTotal& _other
     ) const;
+
     bool operator>=(
-        const DCmpTotal&
+        const DCmpTotal& _other
     ) const;
 };
 
@@ -245,20 +261,25 @@ struct DCmpTotal
 struct DCmpTotalEqelem
 {
     using value_type = DElemEq;
+
     bool operator==(
-        const DCmpTotalEqelem&
+        const DCmpTotalEqelem& _other
     ) const;
+
     bool operator<(
-        const DCmpTotalEqelem&
+        const DCmpTotalEqelem& _other
     ) const;
+
     bool operator<=(
-        const DCmpTotalEqelem&
+        const DCmpTotalEqelem& _other
     ) const;
+
     bool operator>(
-        const DCmpTotalEqelem&
+        const DCmpTotalEqelem& _other
     ) const;
+
     bool operator>=(
-        const DCmpTotalEqelem&
+        const DCmpTotalEqelem& _other
     ) const;
 };
 
@@ -266,8 +287,9 @@ struct DCmpTotalEqelem
 struct cmp_3way
 {
     using value_type = int;
+
     auto operator<=>(
-        const cmp_3way&
+        const cmp_3way& _other
     ) const = default;
 };
 #endif  // D_ENV_CPP_FEATURE_LANG_IMPL_THREE_WAY_COMPARISON
@@ -278,31 +300,65 @@ struct cmp_3way
 // ===========================================================================
 
 // - 2.  Element relation (on the value_type) -
-bool tests_element_type_of();
-bool tests_has_equality_comparable_elements();
-bool tests_has_less_than_comparable_elements();
-bool tests_has_totally_ordered_elements();
-bool tests_has_three_way_comparable_elements();
+bool
+tests_element_type_of();
+
+bool
+tests_has_equality_comparable_elements();
+
+bool
+tests_has_less_than_comparable_elements();
+
+bool
+tests_has_totally_ordered_elements();
+
+bool
+tests_has_three_way_comparable_elements();
 
 // - 3. Comparison degree -
-bool tests_comparison_degree_name();
-bool tests_comparison_degree_rank_and_weaker();
-bool tests_element_comparison_degree_of();
+bool
+tests_comparison_degree_name();
+
+bool
+tests_comparison_degree_rank_and_weaker();
+
+bool
+tests_element_comparison_degree_of();
 
 // - 4.  Container-level comparison -
-bool tests_has_container_equality_and_less();
-bool tests_has_three_way_comparable_container();
-bool tests_container_comparison_degree_of();
-bool tests_is_equality_comparable_container();
-bool tests_is_ordered_comparable_container();
+bool
+tests_has_container_equality_and_less();
+
+bool
+tests_has_three_way_comparable_container();
+
+bool
+tests_container_comparison_degree_of();
+
+bool
+tests_is_equality_comparable_container();
+
+bool
+tests_is_ordered_comparable_container();
 
 // - 5.   Cross-container element compatibility -
-bool tests_elements_same_type();
-bool tests_elements_convertible();
-bool tests_elements_mutually_convertible();
-bool tests_cross_elements_equality_comparable();
-bool tests_cross_elements_ordered();
-bool tests_variable_templates();
+bool
+tests_elements_same_type();
+
+bool
+tests_elements_convertible();
+
+bool
+tests_elements_mutually_convertible();
+
+bool
+tests_cross_elements_equality_comparable();
+
+bool
+tests_cross_elements_ordered();
+
+bool
+tests_variable_templates();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

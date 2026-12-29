@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/container/tree/file/file_tree.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.09.22
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/c/container/tree/file/file_tree.h"  // corresponding header
 // std
@@ -39,9 +39,9 @@ static
 struct dj_file_tree_node*
 d_file_tree_internal_node_alloc(void)
 {
-    struct dj_file_tree_node* node = (struct dj_file_tree_node*)calloc(
-                                         1,
-                                         sizeof(struct dj_file_tree_node));
+    struct dj_file_tree_node* node =
+        (struct dj_file_tree_node*)calloc(1,
+                                          sizeof(struct dj_file_tree_node));
 
     return node;
 }
@@ -72,9 +72,9 @@ d_file_tree_internal_dir_init_children(
         _capacity = D_FILE_TREE_DEFAULT_CHILD_CAPACITY;
     }
 
-    _node->children = (struct dj_file_tree_node**)calloc(
-                          _capacity,
-                          sizeof(struct dj_file_tree_node*));
+    _node->children =
+        (struct dj_file_tree_node**)calloc(_capacity,
+                                           sizeof(struct dj_file_tree_node*));
 
     if (!_node->children)
     {
@@ -985,9 +985,9 @@ d_file_tree_new_with_separator(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    struct dj_file_tree* tree = (struct dj_file_tree*)calloc(
-                                    1,
-                                    sizeof(struct dj_file_tree));
+    struct dj_file_tree* tree =
+        (struct dj_file_tree*)calloc(1,
+                                     sizeof(struct dj_file_tree));
     if (!tree)
     {
         return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
@@ -1295,9 +1295,9 @@ d_file_tree_new_copy(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    struct dj_file_tree* copy = (struct dj_file_tree*)calloc(
-                                    1,
-                                    sizeof(struct dj_file_tree));
+    struct dj_file_tree* copy =
+        (struct dj_file_tree*)calloc(1,
+                                     sizeof(struct dj_file_tree));
     if (!copy)
     {
         return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
@@ -2123,11 +2123,11 @@ d_file_tree_contains(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    return d_container_status_of((d_file_tree_internal_resolve_path(
-                                      _tree,
-                                      _path) != NULL)
-                                     ? D_CONTAINER_STATUS_OK
-                                     : D_CONTAINER_STATUS_NO);
+    return d_container_status_of(
+               (d_file_tree_internal_resolve_path(_tree,
+                                                  _path) != NULL)
+                   ? D_CONTAINER_STATUS_OK
+                   : D_CONTAINER_STATUS_NO);
 }
 
 /*

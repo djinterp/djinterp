@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_comparison_traits_tests_discipline.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "container_comparison_traits_tests.hpp"  // the suite's declarations
@@ -26,7 +26,8 @@ tests_discipline_equivalent
   - equivalence really is MUTUAL subsumption, checked against overlay_subsumes
     directly rather than assumed
 */
-bool tests_discipline_equivalent()
+bool
+tests_discipline_equivalent()
 {
     bool ok = true;
 
@@ -112,7 +113,8 @@ tests_discipline_ordered
     a ternary chain that got the direction wrong would still get every
     INDIVIDUAL verdict "right" in isolation
 */
-bool tests_discipline_ordered()
+bool
+tests_discipline_ordered()
 {
     bool ok = true;
 
@@ -121,15 +123,29 @@ bool tests_discipline_ordered()
         D_CCM_REL(ccm_dual(EXPECTED), (discipline_relation<RIGHT, LEFT>::value))
 
     // a tighter multiplicity: the chain unique < bag < sequence, by rank
-    D_CCM_DISC(DOrderRelation::greater, DUniqueSeq,   DBoundedBag);
-    D_CCM_DISC(DOrderRelation::greater, DBoundedBag,  DRuntimeSeq);
-    D_CCM_DISC(DOrderRelation::greater, DUniqueSeq,   DRuntimeSeq);
-    D_CCM_DISC(DOrderRelation::greater, DUniqueSeq,   DUnboundedBag);
+    D_CCM_DISC(DOrderRelation::greater,
+               DUniqueSeq,
+               DBoundedBag);
+    D_CCM_DISC(DOrderRelation::greater,
+               DBoundedBag,
+               DRuntimeSeq);
+    D_CCM_DISC(DOrderRelation::greater,
+               DUniqueSeq,
+               DRuntimeSeq);
+    D_CCM_DISC(DOrderRelation::greater,
+               DUniqueSeq,
+               DUnboundedBag);
 
     // a superset of flags, at the same multiplicity
-    D_CCM_DISC(DOrderRelation::greater, DSortedSeq,   DRuntimeSeq);
-    D_CCM_DISC(DOrderRelation::greater, DCapacitySeq, DRuntimeSeq);
-    D_CCM_DISC(DOrderRelation::greater, DKeyedSeq,    DRuntimeSeq);
+    D_CCM_DISC(DOrderRelation::greater,
+               DSortedSeq,
+               DRuntimeSeq);
+    D_CCM_DISC(DOrderRelation::greater,
+               DCapacitySeq,
+               DRuntimeSeq);
+    D_CCM_DISC(DOrderRelation::greater,
+               DKeyedSeq,
+               DRuntimeSeq);
 
     #undef D_CCM_DISC
 
@@ -168,7 +184,8 @@ tests_discipline_incomparable
     the other, and this is the case a rank-only comparison would call `greater`
   - three-way: keyed against sorted, keyed against capacity
 */
-bool tests_discipline_incomparable()
+bool
+tests_discipline_incomparable()
 {
     bool ok = true;
 
@@ -179,15 +196,22 @@ bool tests_discipline_incomparable()
                   (discipline_relation<RIGHT, LEFT>::value))
 
     // different flags, same multiplicity
-    D_CCM_DISC_IC(DSortedSeq,   DCapacitySeq);
-    D_CCM_DISC_IC(DSortedSeq,   DKeyedSeq);
-    D_CCM_DISC_IC(DCapacitySeq, DKeyedSeq);
+    D_CCM_DISC_IC(DSortedSeq,
+                  DCapacitySeq);
+    D_CCM_DISC_IC(DSortedSeq,
+                  DKeyedSeq);
+    D_CCM_DISC_IC(DCapacitySeq,
+                  DKeyedSeq);
 
     // a tighter multiplicity against a flag the other lacks
-    D_CCM_DISC_IC(DUniqueSeq, DSortedSeq);
-    D_CCM_DISC_IC(DUniqueSeq, DCapacitySeq);
-    D_CCM_DISC_IC(DUniqueSeq, DKeyedSeq);
-    D_CCM_DISC_IC(DBoundedBag, DSortedSeq);
+    D_CCM_DISC_IC(DUniqueSeq,
+                  DSortedSeq);
+    D_CCM_DISC_IC(DUniqueSeq,
+                  DCapacitySeq);
+    D_CCM_DISC_IC(DUniqueSeq,
+                  DKeyedSeq);
+    D_CCM_DISC_IC(DBoundedBag,
+                  DSortedSeq);
 
     #undef D_CCM_DISC_IC
 
@@ -254,7 +278,8 @@ tests_discipline_non_container
     meet(greater, less) is incomparable.  Usually.  See
     tests_refinement_non_container for the case where it does not
 */
-bool tests_discipline_non_container()
+bool
+tests_discipline_non_container()
 {
     bool ok = true;
 

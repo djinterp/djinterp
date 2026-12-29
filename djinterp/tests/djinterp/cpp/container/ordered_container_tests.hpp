@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/cpp/container/ordered_container_tests.hpp
 * link(s):   TBA
 * author(s): DTest suite                                     created: 2026.07.24
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_ORDERED_CONTAINER_TESTS_
@@ -92,7 +92,9 @@ class DVecSeq
 public:
     DVecSeq() = default;
 
-    DVecSeq(std::initializer_list<_Value> _init)
+    DVecSeq(
+        std::initializer_list<_Value> _init
+    )
         : m_data(_init)
     {
     }
@@ -195,15 +197,16 @@ private:
 // it works for any derived container the base is mixed into.
 template<typename _Fixture,
          typename _Value>
-bool contents_equal(
+bool
+contents_equal(
     const _Fixture&               _fixture,
     std::initializer_list<_Value> _expected
 )
 {
-    return _fixture.size() == _expected.size()
-        && std::equal(std::begin(_fixture),
-                      std::end(_fixture),
-                      _expected.begin());
+    return ( (_fixture.size() == _expected.size()) &&
+             (std::equal(std::begin(_fixture),
+                         std::end(_fixture),
+                         _expected.begin())) );
 }
 
 // can_starts_with / can_ends_with / can_contains_subsequence
@@ -268,35 +271,73 @@ struct can_contains_subsequence<_C, _S,
 // - declarations - visible in BOTH modes ----------------------------------
 
 // 1.  classifiers   (ordered_container_tests_classifiers.cpp)
-bool tests_ordered_sequences_are_ordered();
-bool tests_ordered_associatives_are_unordered();
-bool tests_ordered_non_containers_are_unordered();
-bool tests_ordered_unordered_predicate();
+bool
+tests_ordered_sequences_are_ordered();
+
+bool
+tests_ordered_associatives_are_unordered();
+
+bool
+tests_ordered_non_containers_are_unordered();
+
+bool
+tests_ordered_unordered_predicate();
 
 // 2.  base   (ordered_container_tests_base.cpp)
-bool tests_ordered_front_back();
-bool tests_ordered_nth();
-bool tests_ordered_is_sorted_default();
-bool tests_ordered_is_sorted_custom();
-bool tests_ordered_is_palindrome();
-bool tests_ordered_reverse();
-bool tests_ordered_rotate_left();
-bool tests_ordered_rotate_right();
-bool tests_ordered_shift_left();
-bool tests_ordered_shift_right();
-bool tests_ordered_storage_agnostic();
+bool
+tests_ordered_front_back();
+
+bool
+tests_ordered_nth();
+
+bool
+tests_ordered_is_sorted_default();
+
+bool
+tests_ordered_is_sorted_custom();
+
+bool
+tests_ordered_is_palindrome();
+
+bool
+tests_ordered_reverse();
+
+bool
+tests_ordered_rotate_left();
+
+bool
+tests_ordered_rotate_right();
+
+bool
+tests_ordered_shift_left();
+
+bool
+tests_ordered_shift_right();
+
+bool
+tests_ordered_storage_agnostic();
 
 // 3.  algorithms   (ordered_container_tests_algorithms.cpp)
-bool tests_ordered_starts_with();
-bool tests_ordered_ends_with();
-bool tests_ordered_contains_subsequence();
-bool tests_ordered_algorithms_on_string();
-bool tests_ordered_algorithms_gating();
+bool
+tests_ordered_starts_with();
+
+bool
+tests_ordered_ends_with();
+
+bool
+tests_ordered_contains_subsequence();
+
+bool
+tests_ordered_algorithms_on_string();
+
+bool
+tests_ordered_algorithms_gating();
 
 // - spec provider - spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
 inline
-dt::DModuleSpec ordered_container_spec()
+dt::DModuleSpec
+ordered_container_spec()
 {
     return dt::DModuleSpec{
         "ordered_container",

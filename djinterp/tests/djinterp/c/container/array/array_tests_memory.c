@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/container/array/array_tests_memory.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // djinterp
@@ -45,11 +45,11 @@ d_tests_array_free(
     {
         d_array_free(arr);
 
-        test_result &= D_TEST_CHECK_MSG(
-                           _suite,
-                           "`d_array_free` successfully frees array",
-                           true,
-                           "`d_array_free` failed");
+        test_result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "`d_array_free` successfully frees array",
+                             true,
+                             "`d_array_free` failed");
     }
 
     // test handling NULL safely
@@ -91,11 +91,11 @@ d_tests_array_s_free(
     {
         d_array_s_free(arr);
 
-        test_result &= D_TEST_CHECK_MSG(
-                           _suite,
-                           "`d_array_s_free` successfully frees array",
-                           true,
-                           "`d_array_s_free` failed");
+        test_result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "`d_array_s_free` successfully frees array",
+                             true,
+                             "`d_array_s_free` failed");
     }
 
     // test handling NULL safely

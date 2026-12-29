@@ -54,7 +54,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_memory_traits_tests.hpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.07.16
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTING_CONTAINER_MEMORY_TRAITS_TESTS_
@@ -113,12 +113,15 @@ namespace dt = ::djinterp::test;
 //   helper: constexpr C-string equality, so the *_name spellings can be checked
 // directly (std::strcmp is not constexpr before C++23).
 constexpr
-bool cm_cstr_eq(
+bool
+cm_cstr_eq(
     const char* _a,
     const char* _b
 ) noexcept
 {
-    return (*_a == *_b) && (*_a == '\0' ? true : cm_cstr_eq(_a + 1, _b + 1));
+    return ( (*_a == *_b) &&
+             (*_a == '\0' ? true : cm_cstr_eq(_a + 1,
+                                              _b + 1)) );
 }
 
 // ===========================================================================
@@ -134,14 +137,27 @@ struct pool_strategy
     static constexpr int  strategy_storage_kind        = 0;
     static constexpr bool supports_individual_release  = true;
     static constexpr bool pointer_stable               = true;
-    void* allocate(std::size_t) { return nullptr; }
+
+    void* allocate(
+        std::size_t
+    )
+    {
+        return nullptr;
+    }
 };
 
 // arena_strategy -> arena (allocates, but no individual release)
 struct arena_strategy
 {
     static constexpr int  strategy_storage_kind = 0;
-    void* allocate(std::size_t) { return nullptr; }
+
+    void* allocate(
+        std::size_t
+    )
+    {
+        return nullptr;
+    }
+
     // supports_individual_release absent -> false -> arena
 };
 
@@ -151,7 +167,14 @@ struct heap_strategy
 {
     static constexpr int  strategy_storage_kind       = 0;
     static constexpr bool supports_individual_release = true;
-    void* allocate(std::size_t) { return nullptr; }
+
+    void* allocate(
+        std::size_t
+    )
+    {
+        return nullptr;
+    }
+
     // pointer_stable absent -> false -> individual
 };
 
@@ -212,7 +235,11 @@ struct alias_unknown_container
 struct reserve_only
 {
     using value_type = int;
-    void reserve(std::size_t) {}
+
+    void reserve(
+        std::size_t
+    )
+    {}
 };
 
 // step 3 (inline aggregate via a static extent, no allocator) -> none
@@ -248,26 +275,45 @@ struct inconsistent_individual_static
 // ===========================================================================
 
 // - 1.   Strategy-alias detection -
-bool tests_has_memory_strategy_alias();
+bool
+tests_has_memory_strategy_alias();
 
 // - 2.  Discipline classifier -
-bool tests_container_memory_discipline();
-bool tests_container_memory_discipline_companions();
+bool
+tests_container_memory_discipline();
+
+bool
+tests_container_memory_discipline_companions();
 
 // - 3. Discipline predicates -
-bool tests_container_has_inline_storage();
-bool tests_container_uses_individual_heap();
-bool tests_container_uses_pool();
-bool tests_container_uses_arena();
-bool tests_container_allocates();
-bool tests_container_memory_resolved();
+bool
+tests_container_has_inline_storage();
+
+bool
+tests_container_uses_individual_heap();
+
+bool
+tests_container_uses_pool();
+
+bool
+tests_container_uses_arena();
+
+bool
+tests_container_allocates();
+
+bool
+tests_container_memory_resolved();
 
 // - 4.  Cross-axis consistency -
-bool tests_container_memory_consistent();
+bool
+tests_container_memory_consistent();
 
 // - 5.   Aggregate snapshot + variable-template companions -
-bool tests_container_memory_class();
-bool tests_memory_variable_templates();
+bool
+tests_container_memory_class();
+
+bool
+tests_memory_variable_templates();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

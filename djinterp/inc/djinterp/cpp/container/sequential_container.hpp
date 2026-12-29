@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/cpp/container/sequential_container.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.24
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -113,7 +113,7 @@ struct is_sequential_container
     using clean_type = clean_t<Type>;
 
     static constexpr bool value =
-        ( is_iterable_container_v<clean_type>     &&
+        ( is_iterable_container_v<clean_type> &&
           !internal::has_hasher_check<
                clean_type>::value );
 };
@@ -266,7 +266,8 @@ public:
     {
         auto it = std::begin(m_self());
 
-        std::advance(it, _n);
+        std::advance(it,
+                     _n);
 
         return it;
     }
@@ -276,9 +277,8 @@ public:
     // is_sorted (default ordering)
     bool is_sorted() const
     {
-        return std::is_sorted(
-            std::begin(m_self()),
-            std::end(m_self()));
+        return std::is_sorted(std::begin(m_self()),
+                              std::end(m_self()));
     }
 
     // is_sorted (custom comparator)
@@ -287,10 +287,9 @@ public:
         Compare _cmp
     ) const
     {
-        return std::is_sorted(
-            std::begin(m_self()),
-            std::end(m_self()),
-            _cmp);
+        return std::is_sorted(std::begin(m_self()),
+                              std::end(m_self()),
+                              _cmp);
     }
 
     // is_palindrome
@@ -333,9 +332,9 @@ public:
     // reverse
     void reverse()
     {
-        std::reverse(
-            std::begin(m_self()),
-            std::end(m_self()));
+        std::reverse(std::begin(m_self()),
+                     std::end(m_self()));
+
         return;
     }
 
@@ -356,12 +355,12 @@ public:
         auto bg = std::begin(m_self());
 
         std::advance(bg,
-            _n % sz);
+                     _n % sz);
 
-        std::rotate(
-            std::begin(m_self()),
-            bg,
-            std::end(m_self()));
+        std::rotate(std::begin(m_self()),
+                    bg,
+                    std::end(m_self()));
+
         return;
     }
 
@@ -379,6 +378,7 @@ public:
         }
 
         rotate_left(sz - (_n % sz));
+
         return;
     }
 
@@ -395,10 +395,9 @@ public:
 
         if (_n >= sz)
         {
-            std::fill(
-                std::begin(m_self()),
-                std::end(m_self()),
-                _fill);
+            std::fill(std::begin(m_self()),
+                      std::end(m_self()),
+                      _fill);
 
             return;
         }
@@ -413,7 +412,8 @@ public:
         const auto fill = _fill;
 
         auto src = std::begin(m_self());
-        std::advance(src, _n);
+        std::advance(src,
+                     _n);
 
         // where the elements end now, past the last one moved
         auto tail = std::move(src,
@@ -423,6 +423,7 @@ public:
         std::fill(tail,
                   std::end(m_self()),
                   fill);
+
         return;
     }
 
@@ -439,10 +440,9 @@ public:
 
         if (_n >= sz)
         {
-            std::fill(
-                std::begin(m_self()),
-                std::end(m_self()),
-                _fill);
+            std::fill(std::begin(m_self()),
+                      std::end(m_self()),
+                      _fill);
 
             return;
         }
@@ -459,19 +459,20 @@ public:
         auto dst = std::end(m_self());
         auto src = std::end(m_self());
         std::advance(src,
-            -static_cast<std::ptrdiff_t>(_n));
+                     -static_cast<std::ptrdiff_t>(_n));
 
-        std::move_backward(
-            std::begin(m_self()),
-            src,
-            dst);
+        std::move_backward(std::begin(m_self()),
+                           src,
+                           dst);
 
         auto head = std::begin(m_self());
-        std::advance(head, _n);
+        std::advance(head,
+                     _n);
 
         std::fill(std::begin(m_self()),
                   head,
                   fill);
+
         return;
     }
 };
@@ -489,8 +490,8 @@ template<typename Container,
          typename Prefix>
 inline
 typename std::enable_if<
-    is_sequential_container_v<Container> &&
-    is_sequential_container_v<Prefix>,
+    ( is_sequential_container_v<Container> &&
+      is_sequential_container_v<Prefix> ),
     bool
 >::type
 starts_with(
@@ -505,7 +506,8 @@ starts_with(
 
     for (; p_it != p_end; ++c_it, ++p_it)
     {
-        if (c_it == c_end || !(*c_it == *p_it))
+        if ( (c_it == c_end) ||
+             (!(*c_it == *p_it)) )
         {
             return false;
         }
@@ -521,8 +523,8 @@ template<typename Container,
          typename Suffix>
 inline
 typename std::enable_if<
-    is_sequential_container_v<Container> &&
-    is_sequential_container_v<Suffix>,
+    ( is_sequential_container_v<Container> &&
+      is_sequential_container_v<Suffix> ),
     bool
 >::type
 ends_with(
@@ -539,11 +541,13 @@ ends_with(
     }
 
     auto c_it = std::begin(_container);
-    std::advance(c_it, c_sz - s_sz);
+    std::advance(c_it,
+                 c_sz - s_sz);
 
     auto s_it = std::begin(_suffix);
 
-    for (; s_it != std::end(_suffix);
+    for (;
+         s_it != std::end(_suffix);
          ++c_it, ++s_it)
     {
         if (!(*c_it == *s_it))
@@ -562,8 +566,8 @@ template<typename Container,
          typename Sub>
 inline
 typename std::enable_if<
-    is_sequential_container_v<Container> &&
-    is_sequential_container_v<Sub>,
+    ( is_sequential_container_v<Container> &&
+      is_sequential_container_v<Sub> ),
     bool
 >::type
 contains_subsequence(
@@ -571,11 +575,10 @@ contains_subsequence(
     const Sub&       _sub
 )
 {
-    return (std::search(
-        std::begin(_container),
-        std::end(_container),
-        std::begin(_sub),
-        std::end(_sub)) != std::end(_container));
+    return (std::search(std::begin(_container),
+                        std::end(_container),
+                        std::begin(_sub),
+                        std::end(_sub)) != std::end(_container));
 }
 
 NS_END  // djinterp

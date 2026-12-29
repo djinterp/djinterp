@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/container/graph/graph_tests_options.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #include "./graph_tests.hpp"  // corresponding header
@@ -991,8 +991,10 @@ tests_graph_option_bounds()
     const DGraphVertexId b = *twice.add_vertex(2);
 
     D_TEST_REQUIRE(twice_type::max_parallel_edges() == 2u);
-    D_TEST_REQUIRE( (twice.add_edge(a, b).has_value()) &&
-                    (twice.add_edge(a, b).has_value()) );
+    D_TEST_REQUIRE( (twice.add_edge(a,
+                                    b).has_value()) &&
+                    (twice.add_edge(a,
+                                    b).has_value()) );
     D_TEST_REQUIRE(go_refused(twice.add_edge(a,
                                              b),
                               DGraphError::duplicate));
@@ -1010,8 +1012,10 @@ tests_graph_option_bounds()
     const DGraphVertexId c = *both.add_vertex(1);
     const DGraphVertexId d = *both.add_vertex(2);
 
-    D_TEST_REQUIRE( (both.add_edge(c, d).has_value()) &&
-                    (both.add_edge(d, c).has_value()) );
+    D_TEST_REQUIRE( (both.add_edge(c,
+                                   d).has_value()) &&
+                    (both.add_edge(d,
+                                   c).has_value()) );
     D_TEST_REQUIRE(go_refused(both.add_edge(c,
                                             d),
                               DGraphError::duplicate));
@@ -1025,8 +1029,10 @@ tests_graph_option_bounds()
     }
 
     D_TEST_REQUIRE(deep_type::max_depth() == 2u);
-    D_TEST_REQUIRE( (deep.add_edge(v[0], v[1]).has_value()) &&
-                    (deep.add_edge(v[1], v[2]).has_value()) );
+    D_TEST_REQUIRE( (deep.add_edge(v[0],
+                                   v[1]).has_value()) &&
+                    (deep.add_edge(v[1],
+                                   v[2]).has_value()) );
     D_TEST_REQUIRE(go_refused(deep.add_edge(v[2],
                                             v[3]),
                               DGraphError::too_deep));
@@ -1105,18 +1111,24 @@ tests_graph_option_tree()
     }
 
     // 0 -> 1, 0 -> 2, 1 -> 3, 2 -> 3, 3 -> 4; 5 alone
-    D_TEST_REQUIRE( (dag.add_edge(v[0], v[1]).has_value())  &&
-                    (dag.add_edge(v[0], v[2]).has_value())  &&
-                    (dag.add_edge(v[1], v[3]).has_value())  &&
-                    (dag.add_edge(v[2], v[3]).has_value())  &&
-                    (dag.add_edge(v[3], v[4]).has_value()) );
+    D_TEST_REQUIRE( (dag.add_edge(v[0],
+                                  v[1]).has_value())  &&
+                    (dag.add_edge(v[0],
+                                  v[2]).has_value())  &&
+                    (dag.add_edge(v[1],
+                                  v[3]).has_value())  &&
+                    (dag.add_edge(v[2],
+                                  v[3]).has_value())  &&
+                    (dag.add_edge(v[3],
+                                  v[4]).has_value()) );
     D_TEST_REQUIRE(dag.root() == v[0]);
     D_TEST_REQUIRE( (dag.root(v[4]) == v[0])  &&
                     (dag.root(v[5]) == v[5])  &&
                     (dag.root(DGraphVertexId()).is_none()) );
     D_TEST_REQUIRE( (dag.parent(v[3]) == v[1])    &&
                     (dag.parent(v[0]).is_none())  &&
-                    (dag.parent(DGraphVertexId(77u, 1u)).is_none()) );
+                    (dag.parent(DGraphVertexId(77u,
+                                               1u)).is_none()) );
 
     const std::vector<DGraphVertexId> below = go_children(dag,
                                                           v[0]);
@@ -1124,17 +1136,22 @@ tests_graph_option_tree()
     D_TEST_REQUIRE( (below.size() == 2u)  &&
                     (below[0] == v[1])    &&
                     (below[1] == v[2]) );
-    D_TEST_REQUIRE( (go_children(dag, v[4]).empty()) &&
-                    (go_children(dag, DGraphVertexId()).empty()) );
+    D_TEST_REQUIRE( (go_children(dag,
+                                 v[4]).empty()) &&
+                    (go_children(dag,
+                                 DGraphVertexId()).empty()) );
     D_TEST_REQUIRE( (*dag.depth(v[0]) == 0u)  &&
                     (*dag.depth(v[3]) == 2u)  &&
                     (*dag.depth(v[4]) == 3u)  &&
                     (*dag.depth(v[5]) == 0u) );
     D_TEST_REQUIRE(go_refused(dag.depth(DGraphVertexId()),
                               DGraphError::invalid_handle));
-    D_TEST_REQUIRE( (*dag.depth_from(v[4], v[0]) == 3u)  &&
-                    (*dag.depth_from(v[3], v[3]) == 0u)  &&
-                    (*dag.depth_from(v[4], v[2]) == 2u) );
+    D_TEST_REQUIRE( (*dag.depth_from(v[4],
+                                     v[0]) == 3u)  &&
+                    (*dag.depth_from(v[3],
+                                     v[3]) == 0u)  &&
+                    (*dag.depth_from(v[4],
+                                     v[2]) == 2u) );
     D_TEST_REQUIRE(go_refused(dag.depth_from(v[0],
                                              v[4]),
                               DGraphError::unreached));
@@ -1157,8 +1174,10 @@ tests_graph_option_tree()
     const DGraphVertexId x = *forest.add_vertex(2);
     const DGraphVertexId y = *forest.add_vertex(3);
 
-    D_TEST_REQUIRE( (forest.add_edge(r, x).has_value()) &&
-                    (forest.add_edge(x, y).has_value()) );
+    D_TEST_REQUIRE( (forest.add_edge(r,
+                                     x).has_value()) &&
+                    (forest.add_edge(x,
+                                     y).has_value()) );
     D_TEST_REQUIRE( (forest.parent(y) == x)  &&
                     (forest.root(y) == r)    &&
                     (forest.root() == r)     &&
@@ -1172,9 +1191,12 @@ tests_graph_option_tree()
     const DGraphVertexId b = *loop.add_vertex(2);
     const DGraphVertexId c = *loop.add_vertex(3);
 
-    D_TEST_REQUIRE( (loop.add_edge(a, a).has_value())  &&
-                    (loop.add_edge(a, b).has_value())  &&
-                    (loop.add_edge(b, a).has_value()) );
+    D_TEST_REQUIRE( (loop.add_edge(a,
+                                   a).has_value())  &&
+                    (loop.add_edge(a,
+                                   b).has_value())  &&
+                    (loop.add_edge(b,
+                                   a).has_value()) );
 
     const std::vector<DGraphVertexId> from_a = go_children(loop,
                                                            a);
@@ -1221,12 +1243,12 @@ tests_graph_option_index()
                                                            23UL)));
     D_TEST_REQUIRE((go_index_run<plain_type, indexed_type>(undirected,
                                                            37UL)));
-    D_TEST_REQUIRE((go_index_run<plain_type, indexed_type>(
-                        undirected | parallel | loops,
-                        41UL)));
-    D_TEST_REQUIRE((go_index_run<tiny_type, both_type>(
-                        undirected | parallel | loops,
-                        53UL)));
+    D_TEST_REQUIRE(
+        (go_index_run<plain_type, indexed_type>(undirected | parallel | loops,
+                                                41UL)));
+    D_TEST_REQUIRE(
+        (go_index_run<tiny_type, both_type>(undirected | parallel | loops,
+                                            53UL)));
     D_TEST_REQUIRE((go_index_run<tiny_type, both_type>(parallel | loops,
                                                        67UL)));
 
@@ -1238,11 +1260,13 @@ tests_graph_option_index()
                                              b);
     indexed_type         taken(std::move(graph));
 
-    D_TEST_REQUIRE( (taken.find_edge(a, b) == e)          &&
+    D_TEST_REQUIRE( (taken.find_edge(a,
+                                     b) == e)             &&
                     (go_refused(taken.add_edge(a,
                                                b),
                                 DGraphError::duplicate))  &&
-                    (!graph.has_edge(a, b)) );
+                    (!graph.has_edge(a,
+                                     b)) );
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
     return true;
@@ -1278,12 +1302,21 @@ tests_graph_option_lock()
                                            v[1],
                                            5);
 
-    (void)graph.add_edge(v[1], v[2], 6);
-    (void)graph.add_edge(v[0], v[2], 7);
-    (void)graph.find_edge(v[0], v[1]);
-    (void)graph.has_edge(v[0], v[1]);
-    (void)graph.count_edges(v[0], v[1]);
-    (void)graph.reconnect_edge(e, v[0], v[3]);
+    (void)graph.add_edge(v[1],
+                         v[2],
+                         6);
+    (void)graph.add_edge(v[0],
+                         v[2],
+                         7);
+    (void)graph.find_edge(v[0],
+                          v[1]);
+    (void)graph.has_edge(v[0],
+                         v[1]);
+    (void)graph.count_edges(v[0],
+                            v[1]);
+    (void)graph.reconnect_edge(e,
+                               v[0],
+                               v[3]);
     (void)graph.reverse_edge(e);
     (void)graph.flags();
     (void)graph.is_directed();
@@ -1296,7 +1329,8 @@ tests_graph_option_lock()
     (void)graph.degree(v[0]);
     (void)graph.source(e);
     (void)graph.target(e);
-    (void)graph.opposite(e, v[0]);
+    (void)graph.opposite(e,
+                         v[0]);
     (void)graph.vertex_of_index(0u);
     (void)graph.edge_of_index(0u);
     (void)graph.get_allocator();
@@ -1304,8 +1338,10 @@ tests_graph_option_lock()
     (void)graph.root(v[2]);
     (void)graph.parent(v[2]);
     (void)graph.depth(v[2]);
-    (void)graph.depth_from(v[2], v[0]);
-    (void)go_children(graph, v[0]);
+    (void)graph.depth_from(v[2],
+                           v[0]);
+    (void)go_children(graph,
+                      v[0]);
     (void)go_vertices(graph);
     (void)go_edges(graph);
     (void)graph.vertices().empty();
@@ -1330,7 +1366,8 @@ tests_graph_option_lock()
     other = copy;
     other.swap(graph);
     graph.swap(graph);
-    (void)graph.reserve(10u, 10u);
+    (void)graph.reserve(10u,
+                        10u);
     (void)graph.remove_edge(e);
     (void)graph.remove_vertex(v[3]);
     graph.clear();

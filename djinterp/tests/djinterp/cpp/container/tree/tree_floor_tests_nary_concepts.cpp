@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/container/tree/tree_floor_tests_nary_concepts.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "tree_floor_tests.hpp"  // D_TF_CHECK, the fixtures, the declarations
@@ -28,7 +28,8 @@ tests_tree_floor_nary_concepts
   - a hybrid satisfies both models and neither classified concept
   - nary_tree_node_like and nary_tree_container_type
 */
-bool tests_tree_floor_nary_concepts()
+bool
+tests_tree_floor_nary_concepts()
 {
 #if defined(__cpp_concepts)
     D_TF_CHECK(lcrs_child_access_type<DTfLcrsFields>);

@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/bounded_container_traits_tests_signals.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <array>    // std::array
@@ -32,7 +32,8 @@ tests_signal_fixed_extent
   - declines on a type with no `extent` at all
   - declines on the standard growable containers
 */
-bool tests_signal_fixed_extent()
+bool
+tests_signal_fixed_extent()
 {
     bool ok = true;
 
@@ -69,7 +70,8 @@ tests_signal_fixed_extent_shapes
   and Clang accepted).  As a template argument, every compiler takes the
   constants and declines the rest.
 */
-bool tests_signal_fixed_extent_shapes()
+bool
+tests_signal_fixed_extent_shapes()
 {
     bool ok = true;
 
@@ -102,7 +104,8 @@ tests_signal_tuple_size
   - declines on non-class types, including a raw array (which has an extent,
     but not a std::tuple_size specialization - see tests_hostile_types_rejected)
 */
-bool tests_signal_tuple_size()
+bool
+tests_signal_tuple_size()
 {
     bool ok = true;
 
@@ -131,7 +134,8 @@ tests_signal_static_bounds
   - fires when both are present
   - declines when both are present but private
 */
-bool tests_signal_static_bounds()
+bool
+tests_signal_static_bounds()
 {
     bool ok = true;
 
@@ -158,7 +162,8 @@ tests_signal_capacity
   - fires on std::vector (which has one) and declines on std::list (which does
     not) - capacity() is not a universal container member
 */
-bool tests_signal_capacity()
+bool
+tests_signal_capacity()
 {
     bool ok = true;
 
@@ -189,7 +194,8 @@ tests_signal_reserve
     (see tests_bounded_capacity_disjunct)
   - fires on std::vector, declines on std::list
 */
-bool tests_signal_reserve()
+bool
+tests_signal_reserve()
 {
     bool ok = true;
 
@@ -218,7 +224,8 @@ tests_signal_max_size
   - a type carrying max_size() and nothing else is not thereby a container (see
     tests_capacity_bound_of: DMaxSizeOnly classifies as `unknown`)
 */
-bool tests_signal_max_size()
+bool
+tests_signal_max_size()
 {
     bool ok = true;
 
@@ -248,7 +255,8 @@ tests_signal_size
     but no size() - the guard is what separates "bounded container" from
     "bounded thing"
 */
-bool tests_signal_size()
+bool
+tests_signal_size()
 {
     bool ok = true;
 
@@ -278,32 +286,45 @@ tests_signal_value_companions
   answer at every call site that prefers the shorthand, and nothing else in the
   build says so.  D_TEST_TRAIT_V_AGREES is the check that does.
 */
-bool tests_signal_value_companions()
+bool
+tests_signal_value_companions()
 {
     bool ok = true;
 
     D_BCT_CHECK(D_TEST_TRAIT_V_AGREES(has_fixed_extent_signal,
                                       extent_static_member));
-    D_BCT_CHECK(D_TEST_TRAIT_V_AGREES(has_fixed_extent_signal, no_signal));
+    D_BCT_CHECK(D_TEST_TRAIT_V_AGREES(has_fixed_extent_signal,
+                                      no_signal));
 
     D_BCT_CHECK(D_TEST_TRAIT_V_AGREES(has_tuple_size_signal,
                                       std::array<int, 3>));
-    D_BCT_CHECK(D_TEST_TRAIT_V_AGREES(has_tuple_size_signal, no_signal));
+    D_BCT_CHECK(D_TEST_TRAIT_V_AGREES(has_tuple_size_signal,
+                                      no_signal));
 
-    D_BCT_CHECK(D_TEST_TRAIT_V_AGREES(has_static_bounds_signal, DBoundsBoth));
-    D_BCT_CHECK(D_TEST_TRAIT_V_AGREES(has_static_bounds_signal, no_signal));
+    D_BCT_CHECK(D_TEST_TRAIT_V_AGREES(has_static_bounds_signal,
+                                      DBoundsBoth));
+    D_BCT_CHECK(D_TEST_TRAIT_V_AGREES(has_static_bounds_signal,
+                                      no_signal));
 
-    D_BCT_CHECK(D_TEST_TRAIT_V_AGREES(has_capacity_signal, DCapacityConst));
-    D_BCT_CHECK(D_TEST_TRAIT_V_AGREES(has_capacity_signal, no_signal));
+    D_BCT_CHECK(D_TEST_TRAIT_V_AGREES(has_capacity_signal,
+                                      DCapacityConst));
+    D_BCT_CHECK(D_TEST_TRAIT_V_AGREES(has_capacity_signal,
+                                      no_signal));
 
-    D_BCT_CHECK(D_TEST_TRAIT_V_AGREES(has_reserve_signal, DReserveSized));
-    D_BCT_CHECK(D_TEST_TRAIT_V_AGREES(has_reserve_signal, no_signal));
+    D_BCT_CHECK(D_TEST_TRAIT_V_AGREES(has_reserve_signal,
+                                      DReserveSized));
+    D_BCT_CHECK(D_TEST_TRAIT_V_AGREES(has_reserve_signal,
+                                      no_signal));
 
-    D_BCT_CHECK(D_TEST_TRAIT_V_AGREES(has_max_size_signal, DMaxSizeOnly));
-    D_BCT_CHECK(D_TEST_TRAIT_V_AGREES(has_max_size_signal, no_signal));
+    D_BCT_CHECK(D_TEST_TRAIT_V_AGREES(has_max_size_signal,
+                                      DMaxSizeOnly));
+    D_BCT_CHECK(D_TEST_TRAIT_V_AGREES(has_max_size_signal,
+                                      no_signal));
 
-    D_BCT_CHECK(D_TEST_TRAIT_V_AGREES(has_size_signal, DSizeConst));
-    D_BCT_CHECK(D_TEST_TRAIT_V_AGREES(has_size_signal, no_signal));
+    D_BCT_CHECK(D_TEST_TRAIT_V_AGREES(has_size_signal,
+                                      DSizeConst));
+    D_BCT_CHECK(D_TEST_TRAIT_V_AGREES(has_size_signal,
+                                      no_signal));
 
     // and the shorthands really are the values, not merely equal booleans
     D_BCT_CHECK(has_fixed_extent_signal_v<extent_static_member>);

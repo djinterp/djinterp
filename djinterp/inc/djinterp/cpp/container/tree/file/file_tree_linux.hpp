@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_linux.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -100,9 +100,11 @@ struct DLinuxScanner
 
         unsigned int mask = STATX_TYPE | STATX_SIZE;
 
-        if (::statx(_dfd, _name,
+        if (::statx(_dfd,
+                    _name,
                     AT_SYMLINK_NOFOLLOW | AT_STATX_DONT_SYNC,
-                    mask, &stx) != 0)
+                    mask,
+                    &stx) != 0)
         {
             return false;
         }
@@ -111,10 +113,22 @@ struct DLinuxScanner
         {
             mode_t m = stx.stx_mode;
 
-            if (S_ISLNK(m))      { _io_type = file_type_symlink;   }
-            else if (S_ISDIR(m)) { _io_type = file_type_directory; }
-            else if (S_ISREG(m)) { _io_type = file_type_regular;   }
-            else                 { _io_type = file_type_other;     }
+            if (S_ISLNK(m))
+            {
+                _io_type = file_type_symlink;
+            }
+            else if (S_ISDIR(m))
+            {
+                _io_type = file_type_directory;
+            }
+            else if (S_ISREG(m))
+            {
+                _io_type = file_type_regular;
+            }
+            else
+            {
+                _io_type = file_type_other;
+            }
         }
 
         _out_size = static_cast<re_std::uint64_t>(stx.stx_size);
@@ -136,11 +150,17 @@ struct DLinuxScanner
     )
     {
 #if D_FS_HAVE_STATX
-        return statx_size_type(_dfd, _name, _io_type, _out_size);
+        return statx_size_type(_dfd,
+                               _name,
+                               _io_type,
+                               _out_size);
 #else
         struct stat st;
 
-        if (::fstatat(_dfd, _name, &st, AT_SYMLINK_NOFOLLOW) != 0)
+        if (::fstatat(_dfd,
+                      _name,
+                      &st,
+                      AT_SYMLINK_NOFOLLOW) != 0)
         {
             return false;
         }
@@ -162,7 +182,7 @@ struct DLinuxScanner
     void scan(
         Ctx&               _ctx,
         const std::string& _dir_path,
-        DFileNodeId       _parent
+        DFileNodeId        _parent
     )
     {
         DIR* dir = ::opendir(_dir_path.c_str());
@@ -194,10 +214,13 @@ struct DLinuxScanner
 #endif  // DT_DIR
             re_std::uint64_t sz = 0;
 
-            if (type == file_type_unknown ||
-                type == file_type_regular)
+            if ( (type == file_type_unknown) ||
+                 (type == file_type_regular) )
             {
-                if (!resolve_size_type(dfd, child_name, type, sz))
+                if (!resolve_size_type(dfd,
+                                       child_name,
+                                       type,
+                                       sz))
                 {
                     if (type == file_type_unknown)
                     {
@@ -206,12 +229,16 @@ struct DLinuxScanner
                 }
             }
 
-            DFileNodeId id =
-                _ctx.intern_child(_parent, child_name, child_len, type, sz);
+            DFileNodeId id = _ctx.intern_child(_parent,
+                                               child_name,
+                                               child_len,
+                                               type,
+                                               sz);
 
             if (type == file_type_directory)
             {
-                _ctx.recurse(_dir_path + "/" + child_name, id);
+                _ctx.recurse(_dir_path + "/" + child_name,
+                             id);
             }
         }
 

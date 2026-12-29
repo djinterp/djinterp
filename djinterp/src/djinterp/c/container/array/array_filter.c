@@ -13,7 +13,7 @@
 * path:      /src/djinterp/c/container/array/array_filter.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.19
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/array/array_filter.h"  // corresponding header
 
@@ -1180,7 +1180,7 @@ d_contiguous_filter_in_place_distinct(
     fn_comparator_context _comparator
 )
 {
-    if ( (!_elements)  ||
+    if ( (!_elements) ||
          (!_comparator) )
     {
         return 0;

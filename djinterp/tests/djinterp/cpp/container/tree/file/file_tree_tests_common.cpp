@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/container/tree/file/file_tree_tests_common.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "file_tree_tests.hpp"  // D_FT_CHECK, the declarations
@@ -44,11 +44,21 @@ namespace
         DFtBuilt()
             : m_tree(),
               m_root(m_tree.scan("proj")),
-              m_src(m_tree.add_child(m_root, "src", file_type_directory)),
-              m_main(
-                  m_tree.add_child(m_src, "main.cpp", file_type_regular, 10)),
-              m_util(m_tree.add_child(m_src, "util.hpp", file_type_regular, 4)),
-              m_readme(m_tree.add_child(m_root, "README", file_type_regular, 4))
+              m_src(m_tree.add_child(m_root,
+                                     "src",
+                                     file_type_directory)),
+              m_main(m_tree.add_child(m_src,
+                                      "main.cpp",
+                                      file_type_regular,
+                                      10)),
+              m_util(m_tree.add_child(m_src,
+                                      "util.hpp",
+                                      file_type_regular,
+                                      4)),
+              m_readme(m_tree.add_child(m_root,
+                                        "README",
+                                        file_type_regular,
+                                        4))
         {}
     };
 }
@@ -62,7 +72,8 @@ tests_file_tree_common_values
   - null_file_node is the null pointer
   - DOperatingSystem: automatic 0, windows11 8, none 255
 */
-bool tests_file_tree_common_values()
+bool
+tests_file_tree_common_values()
 {
     const DFileEntry entry;
 
@@ -95,7 +106,8 @@ tests_file_tree_common_build_and_address
   - the root contributes no label; full_path keeps the scanned path
   - level, height, parent, is_ancestor, lca, name_str and the payload
 */
-bool tests_file_tree_common_build_and_address()
+bool
+tests_file_tree_common_build_and_address()
 {
     DFtBuilt b;
     bool     all_round = true;
@@ -113,12 +125,12 @@ bool tests_file_tree_common_build_and_address()
     D_FT_CHECK(b.m_tree.address(b.m_root).empty());
     D_FT_CHECK(b.m_tree.full_path(b.m_main) == "proj/src/main.cpp");
 
-    b.m_tree.visit_depth_first(
-        b.m_root,
-        [&](DFileNodeId _id, std::size_t)
-        {
-            all_round = all_round && b.m_tree.round_trips(_id);
-        });
+    b.m_tree.visit_depth_first(b.m_root,
+                               [&](DFileNodeId _id, std::size_t)
+                               {
+                                   all_round = ( (all_round) &&
+                                                 (b.m_tree.round_trips(_id)) );
+                               });
     D_FT_CHECK(all_round);
     D_FT_CHECK(b.m_tree.is_addressable());
 
@@ -127,10 +139,14 @@ bool tests_file_tree_common_build_and_address()
     D_FT_CHECK(b.m_tree.height(b.m_src) == 1);
     D_FT_CHECK(b.m_tree.parent(b.m_main) == b.m_src);
     D_FT_CHECK(b.m_tree.parent(b.m_root) == null_file_node);
-    D_FT_CHECK(b.m_tree.is_ancestor(b.m_root, b.m_util));
-    D_FT_CHECK(!b.m_tree.is_ancestor(b.m_readme, b.m_util));
-    D_FT_CHECK(b.m_tree.lca(b.m_main, b.m_readme) == b.m_root);
-    D_FT_CHECK(b.m_tree.lca(b.m_main, b.m_util) == b.m_src);
+    D_FT_CHECK(b.m_tree.is_ancestor(b.m_root,
+                                    b.m_util));
+    D_FT_CHECK(!b.m_tree.is_ancestor(b.m_readme,
+                                     b.m_util));
+    D_FT_CHECK(b.m_tree.lca(b.m_main,
+                            b.m_readme) == b.m_root);
+    D_FT_CHECK(b.m_tree.lca(b.m_main,
+                            b.m_util) == b.m_src);
     D_FT_CHECK(b.m_tree.name_str(b.m_util) == "util.hpp");
     D_FT_CHECK(b.m_tree[b.m_main].data.size == 10);
     D_FT_CHECK(b.m_tree[b.m_src].data.type == file_type_directory);
@@ -150,21 +166,29 @@ tests_file_tree_common_separation
   - the same name under another parent is a different node
   - add_child under the null node adds nothing
 */
-bool tests_file_tree_common_separation()
+bool
+tests_file_tree_common_separation()
 {
     DFtBuilt          b;
     const std::size_t before = b.m_tree.size();
 
-    D_FT_CHECK(b.m_tree.add_child(b.m_src, "main.cpp", file_type_regular, 99) ==
+    D_FT_CHECK(b.m_tree.add_child(b.m_src,
+                                  "main.cpp",
+                                  file_type_regular,
+                                  99) ==
                b.m_main);
     D_FT_CHECK(b.m_tree.size() == before);
     D_FT_CHECK(b.m_tree[b.m_main].data.size == 10);
 
-    D_FT_CHECK(b.m_tree.add_child(b.m_root, "main.cpp", file_type_regular) !=
+    D_FT_CHECK(b.m_tree.add_child(b.m_root,
+                                  "main.cpp",
+                                  file_type_regular) !=
                b.m_main);
     D_FT_CHECK(b.m_tree.size() == (before + 1));
 
-    D_FT_CHECK(b.m_tree.add_child(null_file_node, "x", file_type_regular) ==
+    D_FT_CHECK(b.m_tree.add_child(null_file_node,
+                                  "x",
+                                  file_type_regular) ==
                null_file_node);
     D_FT_CHECK(b.m_tree.size() == (before + 1));
 
@@ -182,14 +206,18 @@ tests_file_tree_common_filter_and_rename
   - rename_preserves_separation is true for upper-casing, false for a
     constant name; rename keeps every path, renamed
 */
-bool tests_file_tree_common_filter_and_rename()
+bool
+tests_file_tree_common_filter_and_rename()
 {
     DFtBuilt b;
     auto     is_cpp = [&](DFileNodeId _id)
     {
         const std::string n = b.m_tree.name_str(_id);
 
-        return ( (n.size() > 4) && (n.compare(n.size() - 4, 4, ".cpp") == 0) );
+        return ( (n.size() > 4) &&
+                 (n.compare(n.size() - 4,
+                            4,
+                            ".cpp") == 0) );
     };
     auto upper = [](const std::string& _name)
     {
@@ -213,7 +241,10 @@ bool tests_file_tree_common_filter_and_rename()
     D_FT_CHECK(kept.resolve("src/main.cpp") != null_file_node);
     D_FT_CHECK(kept.resolve("README") == null_file_node);
 
-    DFtCore none = b.m_tree.filter([](DFileNodeId) { return false; });
+    DFtCore none = b.m_tree.filter([](DFileNodeId)
+                                   {
+                                       return false;
+                                   });
 
     D_FT_CHECK(none.empty());
 
@@ -240,7 +271,8 @@ tests_file_tree_common_transform
     filter of nodes does
   - each of them of an empty tree is an empty tree
 */
-bool tests_file_tree_common_transform()
+bool
+tests_file_tree_common_transform()
 {
     DFtBuilt   b;
     const auto larger = [](const DFileEntry& _entry)
@@ -261,7 +293,10 @@ bool tests_file_tree_common_transform()
     D_FT_CHECK(larger_tree.size() == b.m_tree.size());
 
     const std::vector<DFileNodeId> all =
-        b.m_tree.select([](DFileNodeId) { return true; });
+        b.m_tree.select([](DFileNodeId)
+                        {
+                            return true;
+                        });
 
     D_FT_CHECK(all.size() == b.m_tree.size());
 
@@ -297,7 +332,8 @@ tests_file_tree_common_axes
   - ordered, unbounded, unique, dynamic storage and iterable by default
   - no thread safety
 */
-bool tests_file_tree_common_axes()
+bool
+tests_file_tree_common_axes()
 {
     D_FT_CHECK(DFtCore::axis_structure == DContainerStructure::hierarchical);
     D_FT_CHECK(DFtCore::axis_ordering == DContainerOrdering::ordered);

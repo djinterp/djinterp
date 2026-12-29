@@ -17,7 +17,7 @@
 * path:      /src/djinterp/c/container/stack/min_stack_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/stack/min_stack_desc.h"  // corresponding header
 // std
@@ -388,8 +388,8 @@ d_internal_min_stack_tongue(
 
     // the tag's primary language, before any -
     for (primary = 0;
-         (_tag[primary] != '\0') &&
-         (_tag[primary] != '-');
+         ( (_tag[primary] != '\0') &&
+           (_tag[primary] != '-') );
          ++primary)
     {
     }
@@ -501,16 +501,16 @@ d_internal_min_stack_load(
     // each of the pack's messages the stack says, in each address: its
     // line for the address, else its plain line (DS140 B)
     for (size_t i = 0;
-         (status == D_DESC_OK) &&
-         (i < D_DESC_ADDRESSES * D_INTERNAL_MIN_STACK_SAYS);
+         ( (status == D_DESC_OK) &&
+           (i < D_DESC_ADDRESSES * D_INTERNAL_MIN_STACK_SAYS) );
          ++i)
     {
         struct dj_desc_style style;
 
         d_desc_style_init(&style);
         style.address = (uint8_t)(i / D_INTERNAL_MIN_STACK_SAYS);
-        const char* said = d_desc_pack_say_as(
-                               _s->pack,
+        const char* said =
+            d_desc_pack_say_as(_s->pack,
                                dj_internal_min_stack_keys
                                    [i % D_INTERNAL_MIN_STACK_SAYS],
                                &style);
@@ -845,18 +845,18 @@ d_internal_min_stack_np(
     const char*                _or
 )
 {
-    return ( d_desc_term_is(_session,
-                            _term,
-                            "np") &&
-             ( d_internal_min_stack_symbol(_session,
-                                           d_desc_term_item(_term,
-                                                            1),
-                                           _noun) ||
+    return ( (d_desc_term_is(_session,
+                             _term,
+                             "np")) &&
+             ( (d_internal_min_stack_symbol(_session,
+                                            d_desc_term_item(_term,
+                                                             1),
+                                            _noun)) ||
                ( (_or != NULL) &&
-                 d_internal_min_stack_symbol(_session,
-                                             d_desc_term_item(_term,
-                                                              1),
-                                             _or) ) ) ) ? 1 : 0;
+                 (d_internal_min_stack_symbol(_session,
+                                              d_desc_term_item(_term,
+                                                               1),
+                                              _or)) ) ) ) ? 1 : 0;
 }
 
 /**
@@ -961,9 +961,9 @@ d_internal_min_stack_other(
 {
     // each part after _from, for one not among the names
     for (size_t i = _from;
-         (_term != NULL)                    &&
-         (_term->kind == D_DESC_TERM_LIST)  &&
-         (i < _term->count);
+         ( (_term != NULL)                    &&
+           (_term->kind == D_DESC_TERM_LIST)  &&
+           (i < _term->count) );
          ++i)
     {
         const struct dj_desc_term* part = _term->items[i];
@@ -985,11 +985,11 @@ d_internal_min_stack_other(
                (strcmp(name,
                        "freq") == 0) ) &&
              ( (_words == NULL) ||
-               !d_internal_min_stack_one_of(
-                   d_internal_min_stack_part_name(_session,
-                                                  d_desc_term_item(part,
-                                                                   1)),
-                   _words) ) )
+               (!d_internal_min_stack_one_of(
+                     d_internal_min_stack_part_name(_session,
+                                                    d_desc_term_item(part,
+                                                                     1)),
+                     _words)) ) )
         {
             return part;
         }
@@ -1021,9 +1021,9 @@ d_internal_min_stack_new_word(
 
     // or one inside it, the first found
     for (size_t i = 0;
-         (_term != NULL)                    &&
-         (_term->kind == D_DESC_TERM_LIST)  &&
-         (i < _term->count);
+         ( (_term != NULL)                    &&
+           (_term->kind == D_DESC_TERM_LIST)  &&
+           (i < _term->count) );
          ++i)
     {
         found = d_internal_min_stack_new_word(_term->items[i]);
@@ -1175,22 +1175,20 @@ d_internal_min_stack_top(
                                          "the))) (comp (adj empty)))");
     }
 
-    return d_internal_min_stack_list(_s->session,
-                                     d_desc_term_symbol(_s->session,
-                                                        "clause"),
-                                     d_desc_term_symbol(_s->session,
-                                                        "be"),
-                                     d_internal_min_stack_make(
-                                         _s->session,
-                                         "subj",
-                                         d_internal_min_stack_value(
-                                             _s,
-                                             _s->stack->top),
-                                         NULL,
-                                         NULL),
-                                     d_internal_min_stack_read(
-                                         _s->session,
-                                         "(on (np top))"));
+    return d_internal_min_stack_list(
+        _s->session,
+        d_desc_term_symbol(_s->session,
+                           "clause"),
+        d_desc_term_symbol(_s->session,
+                           "be"),
+        d_internal_min_stack_make(_s->session,
+                                  "subj",
+                                  d_internal_min_stack_value(_s,
+                                                             _s->stack->top),
+                                  NULL,
+                                  NULL),
+        d_internal_min_stack_read(_s->session,
+                                  "(on (np top))"));
 }
 
 /**
@@ -1254,8 +1252,8 @@ d_min_stack_desc_describe(
 
     // the values from the top, as many as a description says
     for (const struct dj_linked_node* node = _stack->stack->top;
-         (node != NULL) &&
-         (n < 65u);
+         ( (node != NULL) &&
+           (n < 65u) );
          node = node->next)
     {
         values[n++] = d_internal_min_stack_value(_stack,
@@ -1307,16 +1305,16 @@ d_min_stack_desc_describe(
                                          NULL);
     }
 
-    return d_internal_min_stack_make(session,
-                                     "statement",
-                                     d_internal_min_stack_make(
-                                         session,
+    return d_internal_min_stack_make(
+               session,
+               "statement",
+               d_internal_min_stack_make(session,
                                          "and",
                                          holds,
                                          d_internal_min_stack_top(_stack),
                                          NULL),
-                                     NULL,
-                                     NULL);
+               NULL,
+               NULL);
 }
 
 
@@ -1355,7 +1353,7 @@ d_internal_min_stack_own_name(
     }
 
     // a word of its own lexicon: its name
-    return ( (size < sizeof(said))                         &&
+    return ( (size < sizeof(said)) &&
              (d_desc_lexicon_analyse(_s->words,
                                      said,
                                      size,
@@ -1391,33 +1389,32 @@ d_internal_min_stack_is_it(
     const struct dj_desc_term*   named   = d_desc_term_item(_term,
                                                             1);
 
-    return ( ( d_internal_min_stack_np(session,
-                                       _term,
-                                       "stack",
-                                       NULL)                   &&
+    return ( ( (d_internal_min_stack_np(session,
+                                        _term,
+                                        "stack",
+                                        NULL)) &&
                (d_internal_min_stack_other(session,
                                            _term,
                                            2,
                                            parts,
                                            dets) == NULL) )  ||
-             ( d_desc_term_is(session,
-                              _term,
-                              "pronoun")            &&
+             ( (d_desc_term_is(session,
+                               _term,
+                               "pronoun"))          &&
                (named != NULL)                      &&
                (named->kind == D_DESC_TERM_SYMBOL)  &&
-               d_internal_min_stack_one_of(
-                   d_desc_symbol_text(session,
-                                      named->symbol),
-                   pronouns) )                               ||
-             ( d_desc_term_is(session,
-                              _term,
-                              "name")                  &&
-               d_internal_min_stack_symbol(session,
-                                           named,
-                                           "stack")    &&
-               !(named->flags & D_DESC_TERM_FLAG_NEW)  &&
-               d_internal_min_stack_own_name(_s,
-                                             named) ) ) ? 1 : 0;
+               (d_internal_min_stack_one_of(d_desc_symbol_text(session,
+                                                               named->symbol),
+                                            pronouns)) )     ||
+             ( (d_desc_term_is(session,
+                               _term,
+                               "name"))                  &&
+               (d_internal_min_stack_symbol(session,
+                                            named,
+                                            "stack"))    &&
+               (!(named->flags & D_DESC_TERM_FLAG_NEW))  &&
+               (d_internal_min_stack_own_name(_s,
+                                              named)) ) ) ? 1 : 0;
 }
 
 /**
@@ -1431,26 +1428,25 @@ d_internal_min_stack_is_it(
 static int
 d_internal_min_stack_owned(
     const struct dj_min_stack_desc* _s,
-    const struct dj_desc_term* _term
+    const struct dj_desc_term*      _term
 )
 {
     const struct dj_desc* session = _s->session;
-    const struct dj_desc_term* det = d_desc_term_item(
-        d_desc_term_part(session,
-                         _term,
-                         "det"),
-        1);
+    const struct dj_desc_term* det = d_desc_term_item(d_desc_term_part(session,
+                                                                       _term,
+                                                                       "det"),
+                                                      1);
     const struct dj_desc_term* owner = d_desc_term_item(det,
                                                         1);
 
-    return ( d_desc_term_is(session,
-                            det,
-                            "poss")                      &&
-             ( d_internal_min_stack_symbol(session,
-                                           owner,
-                                           "it")  ||
-               d_internal_min_stack_is_it(_s,
-                                          owner) ) ) ? 1 : 0;
+    return ( (d_desc_term_is(session,
+                             det,
+                             "poss")) &&
+             ( (d_internal_min_stack_symbol(session,
+                                            owner,
+                                            "it")) ||
+               (d_internal_min_stack_is_it(_s,
+                                           owner)) ) ) ? 1 : 0;
 }
 
 /**
@@ -1463,7 +1459,7 @@ d_internal_min_stack_owned(
 static int
 d_internal_min_stack_is_top(
     const struct dj_min_stack_desc* _s,
-    const struct dj_desc_term* _term
+    const struct dj_desc_term*      _term
 )
 {
     const struct dj_desc* session = _s->session;
@@ -1479,28 +1475,27 @@ d_internal_min_stack_is_top(
 
     // the top, the top of the stack, or the stack's top, its top (DS91 A);
     // another's top is not the stack's
-    return ( d_internal_min_stack_np(session,
-                                     _term,
-                                     "top",
-                                     NULL)               &&
+    return ( (d_internal_min_stack_np(session,
+                                      _term,
+                                      "top",
+                                      NULL))             &&
              (d_internal_min_stack_other(session,
                                          _term,
                                          2,
                                          parts,
                                          dets) == NULL)  &&
-             ( owned ||
-               !d_desc_term_is(session,
-                               d_desc_term_item(
-                                   d_desc_term_part(session,
-                                                    _term,
-                                                    "det"),
-                                   1),
-                               "poss") )                 &&
+             ( (owned) ||
+               (!d_desc_term_is(session,
+                                d_desc_term_item(d_desc_term_part(session,
+                                                                  _term,
+                                                                  "det"),
+                                                 1),
+                                "poss")) )               &&
              ( (of == NULL) ||
-               ( !owned &&
-                 d_internal_min_stack_is_it(_s,
-                                            d_desc_term_item(of,
-                                                             1)) ) ) )
+               ( (!owned) &&
+                 (d_internal_min_stack_is_it(_s,
+                                             d_desc_term_item(of,
+                                                              1))) ) ) )
                ? 1 : 0;
 }
 
@@ -1590,24 +1585,24 @@ d_internal_min_stack_as_said_with(
 
     // the part's word, or its name where its word is no adverb's
     if ( (word[0] == '\0') ||
-         !d_internal_min_stack_one_of(
-             d_internal_min_stack_part_name(_s->session,
-                                            other),
-             words) )
+         (!d_internal_min_stack_one_of(
+               d_internal_min_stack_part_name(_s->session,
+                                              other),
+               words)) )
     {
         word     = d_internal_min_stack_part_name(_s->session,
                                                   other);
         category = D_DESC_CATEGORY_PREP;
     }
 
-    d_internal_min_stack_fill(d_internal_min_stack_says(
-                                  _s,
+    d_internal_min_stack_fill(
+        d_internal_min_stack_says(_s,
                                   D_INTERNAL_MIN_STACK_SAY_ONCE_NOW),
-                              d_desc_word_of(_s->session,
-                                             word,
-                                             category),
-                              why,
-                              sizeof(why));
+        d_desc_word_of(_s->session,
+                       word,
+                       category),
+        why,
+        sizeof(why));
 
     return d_internal_min_stack_refuse(_s->session,
                                        _reply,
@@ -1657,8 +1652,8 @@ d_internal_min_stack_as_said(
 static int
 d_internal_min_stack_onto_it(
     const struct dj_min_stack_desc* _s,
-    const struct dj_desc_term* _clause,
-    size_t                     _from
+    const struct dj_desc_term*      _clause,
+    size_t                          _from
 )
 {
     const struct dj_desc* session = _s->session;
@@ -1668,12 +1663,12 @@ d_internal_min_stack_onto_it(
         const struct dj_desc_term* role = _clause->items[i];
 
         // an adverb, and how many times (DS118 A), are passed over
-        if ( d_desc_term_is(session,
-                            role,
-                            "adv")    ||
-             d_desc_term_is(session,
-                            role,
-                            "times") )
+        if ( (d_desc_term_is(session,
+                             role,
+                             "adv")) ||
+             (d_desc_term_is(session,
+                             role,
+                             "times")) )
         {
             continue;
         }
@@ -1683,22 +1678,22 @@ d_internal_min_stack_onto_it(
 
         // a part that is not onto, on, to or into the stack or its top: not
         // onto it
-        if ( !( d_desc_term_is(session,
-                               role,
-                               "onto")  ||
-                d_desc_term_is(session,
-                               role,
-                               "on")    ||
-                d_desc_term_is(session,
-                               role,
-                               "to")    ||
-                d_desc_term_is(session,
-                               role,
-                               "into") )                  ||
-             !( d_internal_min_stack_is_it(_s,
-                                           place)  ||
-                d_internal_min_stack_is_top(_s,
-                                            place) ) )
+        if ( (!( (d_desc_term_is(session,
+                                 role,
+                                 "onto"))  ||
+                 (d_desc_term_is(session,
+                                 role,
+                                 "on"))    ||
+                 (d_desc_term_is(session,
+                                 role,
+                                 "to"))    ||
+                 (d_desc_term_is(session,
+                                 role,
+                                 "into")) )) ||
+             (!( (d_internal_min_stack_is_it(_s,
+                                             place)) ||
+                 (d_internal_min_stack_is_top(_s,
+                                              place)) )) )
         {
             return 0;
         }
@@ -1788,13 +1783,13 @@ d_internal_min_stack_many(
 {
     struct dj_desc_number value = { 0 };
 
-    return (d_desc_calc_value(_session,
-                              _term,
-                              &value) == D_DESC_CALC_EXACT)  &&
-           (d_desc_term_integer_of(d_desc_term_number(_session,
-                                                      &value),
-                                   _out) == 0)               &&
-           (*_out >= 1);
+    return ( (d_desc_calc_value(_session,
+                                _term,
+                                &value) == D_DESC_CALC_EXACT)  &&
+             (d_desc_term_integer_of(d_desc_term_number(_session,
+                                                        &value),
+                                     _out) == 0)               &&
+             (*_out >= 1) );
 }
 
 /**
@@ -1861,11 +1856,11 @@ d_internal_min_stack_exact(
         if (status != D_DESC_CALC_EXACT)
         {
             return d_internal_min_stack_no(
-                _s,
-                _reply,
-                number,
-                (status == D_DESC_CALC_NOT_A_SUM) ? NULL : number,
-                d_internal_min_stack_no_value(status));
+                       _s,
+                       _reply,
+                       number,
+                       (status == D_DESC_CALC_NOT_A_SUM) ? NULL : number,
+                       d_internal_min_stack_no_value(status));
         }
     }
 
@@ -1987,20 +1982,20 @@ d_internal_min_stack_times(
          ++i)
     {
         const struct dj_desc_term* part = _clause->items[i];
-        const int                  once = d_internal_min_stack_symbol(
-                                              _session,
-                                              d_desc_term_item(part,
-                                                               1),
-                                              "once");
+        const int                  once =
+            d_internal_min_stack_symbol(_session,
+                                        d_desc_term_item(part,
+                                                         1),
+                                        "once");
 
-        if ( d_desc_term_is(_session,
-                            part,
-                            "adv")               &&
-             ( once                      ||
-               d_internal_min_stack_symbol(_session,
-                                           d_desc_term_item(part,
-                                                            1),
-                                           "twice") ) )
+        if ( (d_desc_term_is(_session,
+                             part,
+                             "adv")) &&
+             ( (once) ||
+               (d_internal_min_stack_symbol(_session,
+                                            d_desc_term_item(part,
+                                                             1),
+                                            "twice")) ) )
         {
             *_times = once ? 1u : 2u;
             *_part  = part;
@@ -2102,11 +2097,10 @@ d_internal_min_stack_push_told(
     static const char* const     passed[] = { "now", "also", "too", "once",
                                               "twice", NULL };
     struct dj_desc*              session = _s->session;
-    const int                    told = d_internal_min_stack_times(
-                                            session,
-                                            _clause,
-                                            &_p->times,
-                                            &_p->again);
+    const int                    told = d_internal_min_stack_times(session,
+                                                                   _clause,
+                                                                   &_p->times,
+                                                                   &_p->again);
 
     // a push that says more than it does is refused; times that are not a
     // whole number among them
@@ -2130,20 +2124,20 @@ d_internal_min_stack_push_told(
 
     // nothing to push, one of two (DS114 A), or a range of numbers not
     // whole: refused, saying why
-    if ( (_p->what == NULL)    ||
-         d_desc_term_is(session,
-                        _p->what,
-                        "or")  ||
+    if ( (_p->what == NULL)      ||
+         (d_desc_term_is(session,
+                         _p->what,
+                         "or"))  ||
          (_p->range < 0) )
     {
         return d_internal_min_stack_no(
-            _s,
-            _reply,
-            _clause,
-            NULL,
-            (_p->what == NULL) ? D_INTERNAL_MIN_STACK_SAY_PUSH_WHAT
-            : (_p->range < 0)  ? D_INTERNAL_MIN_STACK_SAY_RANGE_WHOLE
-                               : D_INTERNAL_MIN_STACK_SAY_OR_WHICH);
+                   _s,
+                   _reply,
+                   _clause,
+                   NULL,
+                   (_p->what == NULL) ? D_INTERNAL_MIN_STACK_SAY_PUSH_WHAT
+                   : (_p->range < 0)  ? D_INTERNAL_MIN_STACK_SAY_RANGE_WHOLE
+                                      : D_INTERNAL_MIN_STACK_SAY_OR_WHICH);
     }
 
     // a number, numbers joined, (and 3 8 13), or a range: how many
@@ -2437,16 +2431,16 @@ d_internal_min_stack_popped_as_said(
         from = d_desc_term_item(_clause->items[i],
                                 1);
 
-        if ( ( d_desc_term_is(_s->session,
-                              _clause->items[i],
-                              "from") ||
-               d_desc_term_is(_s->session,
-                              _clause->items[i],
-                              "off") )          &&
-             !d_internal_min_stack_is_it(_s,
-                                         from)  &&
-             !d_internal_min_stack_is_top(_s,
-                                          from) )
+        if ( ( (d_desc_term_is(_s->session,
+                               _clause->items[i],
+                               "from")) ||
+               (d_desc_term_is(_s->session,
+                               _clause->items[i],
+                               "off")) )          &&
+             (!d_internal_min_stack_is_it(_s,
+                                          from))  &&
+             (!d_internal_min_stack_is_top(_s,
+                                           from)) )
         {
             (void)d_internal_min_stack_no(_s,
                                           _reply,
@@ -2518,18 +2512,18 @@ d_internal_min_stack_all(
     const struct dj_desc_term* _term
 )
 {
-    return ( d_desc_term_is(_session,
-                            _term,
-                            "pronoun")  &&
-             (_term->count == 2u)       &&
-             ( d_internal_min_stack_symbol(_session,
-                                           d_desc_term_item(_term,
-                                                            1),
-                                           "everything")  ||
-               d_internal_min_stack_symbol(_session,
-                                           d_desc_term_item(_term,
-                                                            1),
-                                           "all") ) ) ? 1 : 0;
+    return ( (d_desc_term_is(_session,
+                             _term,
+                             "pronoun"))  &&
+             (_term->count == 2u)         &&
+             ( (d_internal_min_stack_symbol(_session,
+                                            d_desc_term_item(_term,
+                                                             1),
+                                            "everything")) ||
+               (d_internal_min_stack_symbol(_session,
+                                            d_desc_term_item(_term,
+                                                             1),
+                                            "all")) ) ) ? 1 : 0;
 }
 
 /**
@@ -2567,20 +2561,20 @@ d_internal_min_stack_pop_many(
     }
 
     // pop it, pop the top (DS98 A), or pop alone: one value
-    if ( (_what == NULL)                    ||
-         d_internal_min_stack_is_it(_s,
-                                    _what)  ||
-         d_internal_min_stack_is_top(_s,
-                                     _what) )
+    if ( (_what == NULL)                      ||
+         (d_internal_min_stack_is_it(_s,
+                                     _what))  ||
+         (d_internal_min_stack_is_top(_s,
+                                      _what)) )
     {
         return D_DESC_OK;
     }
 
     // only numbers or items are popped, with nothing more
-    if ( !d_internal_min_stack_np(session,
-                                  _what,
-                                  "number",
-                                  "item") ||
+    if ( (!d_internal_min_stack_np(session,
+                                   _what,
+                                   "number",
+                                   "item")) ||
          (d_internal_min_stack_other(session,
                                      _what,
                                      2,
@@ -2601,9 +2595,9 @@ d_internal_min_stack_pop_many(
 
     // more than the stack holds is refused
     if ( (num != NULL) &&
-         !d_internal_min_stack_many(session,
-                                    num,
-                                    _many) )
+         (!d_internal_min_stack_many(session,
+                                     num,
+                                     _many)) )
     {
         return d_internal_min_stack_no(_s,
                                        _reply,
@@ -2734,16 +2728,16 @@ d_internal_min_stack_pop(
     if ( (_dry != 2) &&
          (_s->count == 0u) )
     {
-        return d_internal_min_stack_no(_s,
-                                       _reply,
-                                       _clause,
-                                       d_internal_min_stack_make(
-                                           session,
-                                           "statement",
-                                           d_internal_min_stack_top(_s),
-                                           NULL,
-                                           NULL),
-                                       D_INTERNAL_MIN_STACK_SAY_NOTHING);
+        return d_internal_min_stack_no(
+                   _s,
+                   _reply,
+                   _clause,
+                   d_internal_min_stack_make(session,
+                                             "statement",
+                                             d_internal_min_stack_top(_s),
+                                             NULL,
+                                             NULL),
+                   D_INTERNAL_MIN_STACK_SAY_NOTHING);
     }
 
     if ( (_dry != 2) &&
@@ -2878,12 +2872,12 @@ d_internal_min_stack_new_name(
                      written,
                      n))
     {
-        d_internal_min_stack_fill(d_internal_min_stack_says(
-                                      _s,
+        d_internal_min_stack_fill(
+            d_internal_min_stack_says(_s,
                                       D_INTERNAL_MIN_STACK_SAY_KNOWN_WORD),
-                                  written,
-                                  why,
-                                  sizeof(why));
+            written,
+            why,
+            sizeof(why));
 
         return d_internal_min_stack_refuse(session,
                                            _reply,
@@ -2974,8 +2968,8 @@ d_internal_min_stack_call(
 
     // only the stack is called
     if ( (what == NULL) ||
-         !d_internal_min_stack_is_it(_s,
-                                     what) )
+         (!d_internal_min_stack_is_it(_s,
+                                      what)) )
     {
         return d_internal_min_stack_no(_s,
                                        _reply,
@@ -2988,10 +2982,10 @@ d_internal_min_stack_call(
                                                        1);
 
     // it is called a name, a word
-    if ( !d_desc_term_is(session,
-                         name,
-                         "name")  ||
-         (word == NULL)           ||
+    if ( (!d_desc_term_is(session,
+                          name,
+                          "name"))  ||
+         (word == NULL)             ||
          (word->kind != D_DESC_TERM_SYMBOL) )
     {
         return d_internal_min_stack_no(_s,
@@ -3071,20 +3065,19 @@ d_internal_min_stack_np_of(
     const struct dj_desc_term* head = d_desc_term_item(_term,
                                                        1);
 
-    return d_desc_term_is(_session,
-                          _term,
-                          "np")                &&
-           (head != NULL)                      &&
-           (head->kind == D_DESC_TERM_SYMBOL)  &&
-           d_internal_min_stack_one_of(
-               d_desc_symbol_text(_session,
-                                  head->symbol),
-               _nouns)                         &&
-           (d_internal_min_stack_other(_session,
-                                       _term,
-                                       2,
-                                       _parts,
-                                       _dets) == NULL);
+    return ( (d_desc_term_is(_session,
+                             _term,
+                             "np"))                 &&
+             (head != NULL)                         &&
+             (head->kind == D_DESC_TERM_SYMBOL)     &&
+             (d_internal_min_stack_one_of(d_desc_symbol_text(_session,
+                                                             head->symbol),
+                                          _nouns))  &&
+             (d_internal_min_stack_other(_session,
+                                         _term,
+                                         2,
+                                         _parts,
+                                         _dets) == NULL) );
 }
 
 // forward declarations
@@ -3143,18 +3136,18 @@ d_internal_min_stack_count(
                                                      "of");
 
     // the stack, or its numbers, or nothing named; else not the stack's
-    if ( (what != NULL)                     &&
-         !d_internal_min_stack_is_it(_s,
-                                     what)  &&
-         !( d_internal_min_stack_np_of(session,
-                                       what,
-                                       nouns,
-                                       counts,
-                                       dets)          &&
-            ( (of == NULL) ||
-              d_internal_min_stack_is_it(_s,
-                                         d_desc_term_item(of,
-                                                          1)) ) ) )
+    if ( (what != NULL)                       &&
+         (!d_internal_min_stack_is_it(_s,
+                                      what))  &&
+         (!( (d_internal_min_stack_np_of(session,
+                                         what,
+                                         nouns,
+                                         counts,
+                                         dets)) &&
+             ( (of == NULL) ||
+               (d_internal_min_stack_is_it(_s,
+                                           d_desc_term_item(of,
+                                                            1))) ) )) )
     {
         return d_internal_min_stack_no(_s,
                                        _reply,
@@ -3202,18 +3195,17 @@ d_internal_min_stack_peek(
         return D_DESC_REFUSED;
     }
 
-    const struct dj_desc_term* at = d_desc_term_item(
-        d_desc_term_part(session,
-                         _clause,
-                         "to"),
-        1);
+    const struct dj_desc_term* at = d_desc_term_item(d_desc_term_part(session,
+                                                                      _clause,
+                                                                      "to"),
+                                                     1);
 
     // at the top or the stack, or at nothing named; else not the stack's
-    if ( (at != NULL)                      &&
-         !d_internal_min_stack_is_top(_s,
-                                      at)  &&
-         !d_internal_min_stack_is_it(_s,
-                                     at) )
+    if ( (at != NULL)                        &&
+         (!d_internal_min_stack_is_top(_s,
+                                       at))  &&
+         (!d_internal_min_stack_is_it(_s,
+                                      at)) )
     {
         return d_internal_min_stack_no(_s,
                                        _reply,
@@ -3224,13 +3216,13 @@ d_internal_min_stack_peek(
 
     if (!_dry)
     {
-        d_internal_min_stack_say(_reply,
-                                 d_internal_min_stack_make(
-                                     session,
-                                     "statement",
-                                     d_internal_min_stack_top(_s),
-                                     NULL,
-                                     NULL));
+        d_internal_min_stack_say(
+            _reply,
+            d_internal_min_stack_make(session,
+                                      "statement",
+                                      d_internal_min_stack_top(_s),
+                                      NULL,
+                                      NULL));
     }
 
     return D_DESC_OK;
@@ -3261,15 +3253,15 @@ d_internal_min_stack_shown(
                                                             1);
     const struct dj_desc_term*   what    = NULL;
 
-    if ( !d_internal_min_stack_symbol(session,
-                                      verb,
-                                      "clear")     &&
-         !d_internal_min_stack_symbol(session,
-                                      verb,
-                                      "describe")  &&
-         !d_internal_min_stack_symbol(session,
-                                      verb,
-                                      "show") )
+    if ( (!d_internal_min_stack_symbol(session,
+                                       verb,
+                                       "clear"))     &&
+         (!d_internal_min_stack_symbol(session,
+                                       verb,
+                                       "describe"))  &&
+         (!d_internal_min_stack_symbol(session,
+                                       verb,
+                                       "show")) )
     {
         return D_DESC_NOT_MINE;
     }
@@ -3287,8 +3279,8 @@ d_internal_min_stack_shown(
                                      "obj");
 
     if ( (what != NULL) &&
-         !d_internal_min_stack_is_it(_s,
-                                     what) )
+         (!d_internal_min_stack_is_it(_s,
+                                      what)) )
     {
         return d_internal_min_stack_no(_s,
                                        _reply,
@@ -3341,27 +3333,27 @@ d_internal_min_stack_undone(
                        _what,
                        "pronoun"))
     {
-        return (word != NULL)                      &&
-               (word->kind == D_DESC_TERM_SYMBOL)  &&
-               d_internal_min_stack_one_of(d_desc_symbol_text(_session,
-                                                              word->symbol),
-                                           pronouns);
+        return ( (word != NULL)                      &&
+                 (word->kind == D_DESC_TERM_SYMBOL)  &&
+                 (d_internal_min_stack_one_of(d_desc_symbol_text(_session,
+                                                                 word->symbol),
+                                              pronouns)) );
     }
 
     // the last command, change, thing or one
-    return d_desc_term_is(_session,
-                          _what,
-                          "np")                &&
-           (word != NULL)                      &&
-           (word->kind == D_DESC_TERM_SYMBOL)  &&
-           d_internal_min_stack_one_of(d_desc_symbol_text(_session,
-                                                          word->symbol),
-                                       nouns)  &&
-           d_desc_term_equal(d_desc_term_part(_session,
-                                              _what,
-                                              "adj"),
-                             d_internal_min_stack_read(_session,
-                                                       "(adj last)"));
+    return ( (d_desc_term_is(_session,
+                             _what,
+                             "np"))                &&
+             (word != NULL)                        &&
+             (word->kind == D_DESC_TERM_SYMBOL)    &&
+             (d_internal_min_stack_one_of(d_desc_symbol_text(_session,
+                                                             word->symbol),
+                                          nouns))  &&
+             (d_desc_term_equal(d_desc_term_part(_session,
+                                                 _what,
+                                                 "adj"),
+                                d_internal_min_stack_read(_session,
+                                                          "(adj last)"))) );
 }
 
 /**
@@ -3408,12 +3400,12 @@ d_internal_min_stack_undo(
          (!_s->undoable) )
     {
         return d_internal_min_stack_no(
-            _s,
-            _reply,
-            _clause,
-            NULL,
-            _s->undoable ? D_INTERNAL_MIN_STACK_SAY_TELL_ME
-                         : D_INTERNAL_MIN_STACK_SAY_NOTHING_UNDO);
+                   _s,
+                   _reply,
+                   _clause,
+                   NULL,
+                   _s->undoable ? D_INTERNAL_MIN_STACK_SAY_TELL_ME
+                                : D_INTERNAL_MIN_STACK_SAY_NOTHING_UNDO);
     }
 
     // asked only: the count it would come to
@@ -3601,43 +3593,42 @@ d_internal_min_stack_order(
                0,
                sizeof(trial));
 
-        const int named = d_internal_min_stack_symbol(
-                              session,
-                              d_desc_term_item(part,
-                                               1),
-                              "call");
+        const int named = d_internal_min_stack_symbol(session,
+                                                      d_desc_term_item(part,
+                                                                       1),
+                                                      "call");
 
         // naming the stack makes a word, which the rest can't be read with;
         // undo undoes a whole sentence, so it is said alone (DS118 A)
-        if ( d_desc_term_is(session,
-                            part,
-                            "clause")                                    &&
-             ( named ||
-               d_internal_min_stack_symbol(session,
-                                           d_desc_term_item(part,
-                                                            1),
-                                           "undo") ) )
+        if ( (d_desc_term_is(session,
+                             part,
+                             "clause")) &&
+             ( (named) ||
+               (d_internal_min_stack_symbol(session,
+                                            d_desc_term_item(part,
+                                                             1),
+                                            "undo")) ) )
         {
             return d_internal_min_stack_no(
-                _s,
-                _reply,
-                part,
-                d_internal_min_stack_make(session,
-                                          "command",
-                                          part,
-                                          NULL,
-                                          NULL),
-                named ? D_INTERNAL_MIN_STACK_SAY_NAME_ALONE
-                      : D_INTERNAL_MIN_STACK_SAY_UNDO_ALONE);
+                       _s,
+                       _reply,
+                       part,
+                       d_internal_min_stack_make(session,
+                                                 "command",
+                                                 part,
+                                                 NULL,
+                                                 NULL),
+                       named ? D_INTERNAL_MIN_STACK_SAY_NAME_ALONE
+                             : D_INTERNAL_MIN_STACK_SAY_UNDO_ALONE);
         }
 
         // a word no lexicon had: say which, so a near one can be suggested
         if (d_internal_min_stack_new_word(part) != NULL)
         {
             return d_internal_min_stack_unknown(
-                session,
-                _reply,
-                d_internal_min_stack_new_word(part));
+                       session,
+                       _reply,
+                       d_internal_min_stack_new_word(part));
         }
 
         const int r = d_desc_term_is(session,
@@ -3720,12 +3711,12 @@ d_internal_min_stack_sequence(
                  sizeof(most),
                  "%u",
                  (unsigned)D_DESC_REPLY_TERMS);
-        d_internal_min_stack_fill(d_internal_min_stack_says(
-                                      _s,
+        d_internal_min_stack_fill(
+            d_internal_min_stack_says(_s,
                                       D_INTERNAL_MIN_STACK_SAY_AT_MOST_DO),
-                                  most,
-                                  why,
-                                  sizeof(why));
+            most,
+            why,
+            sizeof(why));
 
         return d_internal_min_stack_refuse(_s->session,
                                            _reply,
@@ -3774,21 +3765,21 @@ d_internal_min_stack_sequence(
                                                _reply,
                                                &trial)
                    : d_internal_min_stack_no(
-                       _s,
-                       _reply,
-                       _and->items[i],
-                       d_internal_min_stack_make(_s->session,
-                                                 "command",
-                                                 _and->items[i],
-                                                 NULL,
-                                                 NULL),
-                       D_INTERNAL_MIN_STACK_SAY_TOO_FEW_THEN);
+                         _s,
+                         _reply,
+                         _and->items[i],
+                         d_internal_min_stack_make(_s->session,
+                                                   "command",
+                                                   _and->items[i],
+                                                   NULL,
+                                                   NULL),
+                         D_INTERNAL_MIN_STACK_SAY_TOO_FEW_THEN);
     }
 
     // told to: each command done
     for (i = 1;
-         (i < _and->count) &&
-         !_dry;
+         ( (i < _and->count) &&
+           (!_dry) );
          ++i)
     {
         r = d_internal_min_stack_command(_s,
@@ -3825,37 +3816,36 @@ d_internal_min_stack_how_many(
     struct dj_desc* session = _s->session;
 
     return d_internal_min_stack_make(
-        session,
-        "statement",
-        d_internal_min_stack_list(session,
-                                  d_desc_term_symbol(session,
-                                                     "clause"),
-                                  d_desc_term_symbol(session,
-                                                     "exist"),
-                                  d_internal_min_stack_make(
-                                      session,
-                                      "subj",
-                                      (_s->count == 0u)
-                                          ? d_internal_min_stack_read(
-                                              session,
-                                              "(np number (det no) (plural))")
-                                          : d_internal_min_stack_list(
-                                              session,
-                                              d_desc_term_symbol(session,
-                                                                 "np"),
-                                              d_desc_term_symbol(session,
-                                                                 "number"),
-                                              d_internal_min_stack_counted(
-                                                  _s,
-                                                  _s->count),
-                                              NULL),
-                                      NULL,
-                                      NULL),
-                                  d_internal_min_stack_read(
-                                      session,
-                                      "(on (np stack (det the)))")),
-        NULL,
-        NULL);
+               session,
+               "statement",
+               d_internal_min_stack_list(
+                   session,
+                   d_desc_term_symbol(session,
+                                      "clause"),
+                   d_desc_term_symbol(session,
+                                      "exist"),
+                   d_internal_min_stack_make(
+                       session,
+                       "subj",
+                       (_s->count == 0u)
+                           ? d_internal_min_stack_read(
+                                 session,
+                                 "(np number (det no) (plural))")
+                           : d_internal_min_stack_list(
+                                 session,
+                                 d_desc_term_symbol(session,
+                                                    "np"),
+                                 d_desc_term_symbol(session,
+                                                    "number"),
+                                 d_internal_min_stack_counted(_s,
+                                                              _s->count),
+                                 NULL),
+                       NULL,
+                       NULL),
+                   d_internal_min_stack_read(session,
+                                             "(on (np stack (det the)))")),
+               NULL,
+               NULL);
 }
 
 /**
@@ -3890,9 +3880,9 @@ d_internal_min_stack_found(
     // the values from the top, for the one asked about: the top's alone,
     // when the top is asked about
     for (const struct dj_linked_node* node = _s->stack->top;
-         (asked != NULL)  &&
-         (node != NULL)   &&
-         !found;
+         ( (asked != NULL)  &&
+           (node != NULL)   &&
+           (!found) );
          node = _top ? NULL : node->next)
     {
         found = d_desc_term_equal(d_internal_min_stack_value(_s,
@@ -3973,15 +3963,15 @@ d_internal_min_stack_is_on(
     said[4] = d_internal_min_stack_read(session,
                                         "(not)");
 
-    return d_internal_min_stack_make(session,
-                                     "statement",
-                                     d_desc_term_list(session,
-                                                      said,
-                                                      found ? 4u : 5u),
-                                     d_internal_min_stack_read(
-                                         session,
+    return d_internal_min_stack_make(
+               session,
+               "statement",
+               d_desc_term_list(session,
+                                said,
+                                found ? 4u : 5u),
+               d_internal_min_stack_read(session,
                                          found ? "(yes)" : "(no)"),
-                                     NULL);
+               NULL);
 }
 
 /**
@@ -4022,15 +4012,15 @@ d_internal_min_stack_holds_it(
     said[4] = d_internal_min_stack_read(session,
                                         "(not)");
 
-    return d_internal_min_stack_make(session,
-                                     "statement",
-                                     d_desc_term_list(session,
-                                                      said,
-                                                      found ? 4u : 5u),
-                                     d_internal_min_stack_read(
-                                         session,
+    return d_internal_min_stack_make(
+               session,
+               "statement",
+               d_desc_term_list(session,
+                                said,
+                                found ? 4u : 5u),
+               d_internal_min_stack_read(session,
                                          found ? "(yes)" : "(no)"),
-                                     NULL);
+               NULL);
 }
 
 /**
@@ -4050,15 +4040,15 @@ d_internal_min_stack_holding(
     const struct dj_desc_term* verb = d_desc_term_item(_clause,
                                                        1);
 
-    return ( d_internal_min_stack_symbol(_session,
-                                         verb,
-                                         "hold")  ||
-             d_internal_min_stack_symbol(_session,
-                                         verb,
-                                         "have")  ||
-             d_internal_min_stack_symbol(_session,
-                                         verb,
-                                         "contain") ) ? 1 : 0;
+    return ( (d_internal_min_stack_symbol(_session,
+                                          verb,
+                                          "hold"))  ||
+             (d_internal_min_stack_symbol(_session,
+                                          verb,
+                                          "have"))  ||
+             (d_internal_min_stack_symbol(_session,
+                                          verb,
+                                          "contain")) ) ? 1 : 0;
 }
 
 /**
@@ -4096,14 +4086,14 @@ d_internal_min_stack_asked(
 
     // only "be" and "exist", and hold, have and contain (DS90 A), ask about
     // the stack
-    if ( !d_internal_min_stack_symbol(_s->session,
-                                      verb,
-                                      "be")     &&
-         !d_internal_min_stack_symbol(_s->session,
-                                      verb,
-                                      "exist")  &&
-         !d_internal_min_stack_holding(_s->session,
-                                       _clause) )
+    if ( (!d_internal_min_stack_symbol(_s->session,
+                                       verb,
+                                       "be"))     &&
+         (!d_internal_min_stack_symbol(_s->session,
+                                       verb,
+                                       "exist"))  &&
+         (!d_internal_min_stack_holding(_s->session,
+                                        _clause)) )
     {
         (void)d_internal_min_stack_no(_s,
                                       _reply,
@@ -4126,17 +4116,16 @@ d_internal_min_stack_asked(
         return 0;
     }
 
-    (void)d_internal_min_stack_no(_s,
-                                  _reply,
-                                  other,
-                                  NULL,
-                                  d_internal_min_stack_one_of(
-                                      d_internal_min_stack_part_name(
-                                          _s->session,
-                                          other),
-                                      times)
-                                      ? D_INTERNAL_MIN_STACK_SAY_NOW_ONLY
-                                      : D_INTERNAL_MIN_STACK_SAY_CAN_SAY);
+    (void)d_internal_min_stack_no(
+        _s,
+        _reply,
+        other,
+        NULL,
+        d_internal_min_stack_one_of(d_internal_min_stack_part_name(_s->session,
+                                                                   other),
+                                    times)
+            ? D_INTERNAL_MIN_STACK_SAY_NOW_ONLY
+            : D_INTERNAL_MIN_STACK_SAY_CAN_SAY);
 
     return 1;
 }
@@ -4154,26 +4143,27 @@ d_internal_min_stack_asked(
 static int
 d_internal_min_stack_asks_empty(
     const struct dj_min_stack_desc* _s,
-    const struct dj_desc_term* _subj,
-    const struct dj_desc_term* _comp
+    const struct dj_desc_term*      _subj,
+    const struct dj_desc_term*      _comp
 )
 {
     struct dj_desc* session = _s->session;
-    return d_internal_min_stack_is_it(_s,
-                                      _subj)           &&
-           d_desc_term_is(session,
-                          _comp,
-                          "adj")                       &&
-           ( (_comp->count == 2u) ||
-             ( (_comp->count == 3u) &&
-               d_internal_min_stack_symbol(session,
-                                           d_desc_term_item(_comp,
-                                                            2),
-                                           "non") ) )  &&
-           d_internal_min_stack_symbol(session,
-                                       d_desc_term_item(_comp,
-                                                        1),
-                                       "empty");
+
+    return ( (d_internal_min_stack_is_it(_s,
+                                         _subj))           &&
+             (d_desc_term_is(session,
+                             _comp,
+                             "adj"))                       &&
+             ( (_comp->count == 2u) ||
+               ( (_comp->count == 3u) &&
+                 (d_internal_min_stack_symbol(session,
+                                              d_desc_term_item(_comp,
+                                                               2),
+                                              "non")) ) )  &&
+             (d_internal_min_stack_symbol(session,
+                                          d_desc_term_item(_comp,
+                                                           1),
+                                          "empty")) );
 }
 
 /**
@@ -4201,30 +4191,30 @@ d_internal_min_stack_asks_count(
     const size_t from = ( (head != NULL) &&
                           (head->kind == D_DESC_TERM_SYMBOL) ) ? 2u : 1u;
 
-    return d_desc_term_is(_session,
-                          _term,
-                          "np")               &&
-           ( (from == 1u)                     ||
-             d_internal_min_stack_np(_session,
-                                     _term,
-                                     "number",
-                                     "item")  ||
-             d_internal_min_stack_np(_session,
-                                     _term,
-                                     "thing",
-                                     NULL) )  &&
-           d_internal_min_stack_symbol(
-               _session,
-               d_desc_term_item(d_desc_term_part(_session,
-                                                 _term,
-                                                 "det"),
-                                1),
-               "how-many")                    &&
-           (d_internal_min_stack_other(_session,
-                                       _term,
-                                       from,
-                                       counted,
-                                       how) == NULL);
+    return ( (d_desc_term_is(_session,
+                             _term,
+                             "np"))               &&
+             ( (from == 1u)                       ||
+               (d_internal_min_stack_np(_session,
+                                        _term,
+                                        "number",
+                                        "item"))  ||
+               (d_internal_min_stack_np(_session,
+                                        _term,
+                                        "thing",
+                                        NULL)) )  &&
+             (d_internal_min_stack_symbol(
+                  _session,
+                  d_desc_term_item(d_desc_term_part(_session,
+                                                    _term,
+                                                    "det"),
+                                   1),
+                  "how-many"))                    &&
+             (d_internal_min_stack_other(_session,
+                                         _term,
+                                         from,
+                                         counted,
+                                         how) == NULL) );
 }
 
 /**
@@ -4247,20 +4237,19 @@ d_internal_min_stack_how_big(
     const struct dj_desc_term* word = d_desc_term_item(_comp,
                                                        1);
 
-    return d_desc_term_is(_session,
-                          _comp,
-                          "adj")               &&
-           (_comp->count == 3u)                &&
-           (word != NULL)                      &&
-           (word->kind == D_DESC_TERM_SYMBOL)  &&
-           d_internal_min_stack_one_of(
-               d_desc_symbol_text(_session,
-                                  word->symbol),
-               hows)                           &&
-           d_internal_min_stack_symbol(_session,
-                                       d_desc_term_item(_comp,
-                                                        2),
-                                       "how");
+    return ( (d_desc_term_is(_session,
+                             _comp,
+                             "adj"))              &&
+             (_comp->count == 3u)                 &&
+             (word != NULL)                       &&
+             (word->kind == D_DESC_TERM_SYMBOL)   &&
+             (d_internal_min_stack_one_of(d_desc_symbol_text(_session,
+                                                             word->symbol),
+                                          hows))  &&
+             (d_internal_min_stack_symbol(_session,
+                                          d_desc_term_item(_comp,
+                                                           2),
+                                          "how")) );
 }
 
 /**
@@ -4286,27 +4275,26 @@ d_internal_min_stack_size_of_it(
     const struct dj_desc_term* of = d_desc_term_part(session,
                                                      _subj,
                                                      "of");
-    const struct dj_desc_term* det = d_desc_term_item(
-        d_desc_term_part(session,
-                         _subj,
-                         "det"),
-        1);
+    const struct dj_desc_term* det = d_desc_term_item(d_desc_term_part(session,
+                                                                       _subj,
+                                                                       "det"),
+                                                      1);
 
-    return d_internal_min_stack_np_of(session,
-                                      _subj,
-                                      sizes,
-                                      ofs,
-                                      thes)  &&
-           ( ( d_internal_min_stack_symbol(session,
-                                           det,
-                                           "the")  &&
-               (of != NULL)                        &&
-               d_internal_min_stack_is_it(_s,
-                                          d_desc_term_item(of,
-                                                           1)) )  ||
-             ( d_internal_min_stack_owned(_s,
-                                          _subj)  &&
-               (of == NULL) ) );
+    return ( (d_internal_min_stack_np_of(session,
+                                         _subj,
+                                         sizes,
+                                         ofs,
+                                         thes)) &&
+             ( ( (d_internal_min_stack_symbol(session,
+                                              det,
+                                              "the"))  &&
+                 (of != NULL)                          &&
+                 (d_internal_min_stack_is_it(_s,
+                                             d_desc_term_item(of,
+                                                              1))) ) ||
+               ( (d_internal_min_stack_owned(_s,
+                                             _subj)) &&
+                 (of == NULL) ) ) );
 }
 
 /**
@@ -4322,8 +4310,8 @@ d_internal_min_stack_size_of_it(
 static int
 d_internal_min_stack_asks_size(
     const struct dj_min_stack_desc* _s,
-    const struct dj_desc_term* _subj,
-    const struct dj_desc_term* _comp
+    const struct dj_desc_term*      _subj,
+    const struct dj_desc_term*      _comp
 )
 {
     const struct dj_desc* session = _s->session;
@@ -4335,16 +4323,16 @@ d_internal_min_stack_asks_size(
                                                        1);
 
     // what size is the stack? (subj (np size (det what))) (comp THE-STACK)
-    if ( d_internal_min_stack_np_of(session,
-                                    _subj,
-                                    sizes,
-                                    dets,
-                                    whats)  &&
+    if ( (d_internal_min_stack_np_of(session,
+                                     _subj,
+                                     sizes,
+                                     dets,
+                                     whats))  &&
          (d_desc_term_part(session,
                            _subj,
-                           "det") != NULL)  &&
-         d_internal_min_stack_is_it(_s,
-                                    _comp) )
+                           "det") != NULL)    &&
+         (d_internal_min_stack_is_it(_s,
+                                     _comp)) )
     {
         return 1;
     }
@@ -4352,26 +4340,26 @@ d_internal_min_stack_asks_size(
     // what is the size of the stack? what is its size, the stack's size?
     // (comp (wh what)); and how big is its size, the stack's size is how
     // big? (comp (adj big how)) (DS97 A)
-    if ( d_internal_min_stack_size_of_it(_s,
-                                         _subj)  &&
-         ( ( d_desc_term_is(session,
-                            _comp,
-                            "wh")  &&
-             (_comp->count == 2u)  &&
-             d_internal_min_stack_symbol(session,
-                                         word,
-                                         "what") )        ||
-           d_internal_min_stack_how_big(session,
-                                        _comp) ) )
+    if ( (d_internal_min_stack_size_of_it(_s,
+                                          _subj)) &&
+         ( ( (d_desc_term_is(session,
+                             _comp,
+                             "wh"))  &&
+             (_comp->count == 2u)    &&
+             (d_internal_min_stack_symbol(session,
+                                          word,
+                                          "what")) ) ||
+           (d_internal_min_stack_how_big(session,
+                                         _comp)) ) )
     {
         return 1;
     }
 
     // how big is the stack? (subj THE-STACK) (comp (adj big how))
-    return d_internal_min_stack_is_it(_s,
-                                      _subj)  &&
-           d_internal_min_stack_how_big(session,
-                                        _comp);
+    return ( (d_internal_min_stack_is_it(_s,
+                                         _subj)) &&
+             (d_internal_min_stack_how_big(session,
+                                           _comp)) );
 }
 
 /**
@@ -4393,22 +4381,22 @@ d_internal_min_stack_asks_what(
     static const char* const which[]   = { "det", "plural", NULL };
     static const char* const whats[]   = { "what", "which", NULL };
 
-    return ( d_desc_term_is(_session,
-                            _subj,
-                            "wh")  &&
-             (_subj->count == 2u)  &&
-             d_internal_min_stack_symbol(_session,
-                                         d_desc_term_item(_subj,
-                                                          1),
-                                         "what") )  ||
-           ( d_internal_min_stack_np_of(_session,
-                                        _subj,
-                                        numbers,
-                                        which,
-                                        whats)    &&
-             (d_desc_term_part(_session,
+    return ( ( (d_desc_term_is(_session,
                                _subj,
-                               "det") != NULL) );
+                               "wh"))  &&
+               (_subj->count == 2u)    &&
+               (d_internal_min_stack_symbol(_session,
+                                            d_desc_term_item(_subj,
+                                                             1),
+                                            "what")) ) ||
+             ( (d_internal_min_stack_np_of(_session,
+                                           _subj,
+                                           numbers,
+                                           which,
+                                           whats)) &&
+               (d_desc_term_part(_session,
+                                 _subj,
+                                 "det") != NULL) ) );
 }
 
 /**
@@ -4434,25 +4422,25 @@ d_internal_min_stack_asks_any(
                                                           1);
 
     // anything, something
-    if ( d_desc_term_is(_session,
-                        _term,
-                        "pronoun")  &&
+    if ( (d_desc_term_is(_session,
+                         _term,
+                         "pronoun")) &&
          (_term->count == 2u) )
     {
-        return ( d_internal_min_stack_symbol(_session,
-                                             word,
-                                             "anything")  ||
-                 d_internal_min_stack_symbol(_session,
-                                             word,
-                                             "something") ) ? 1 : 0;
+        return ( (d_internal_min_stack_symbol(_session,
+                                              word,
+                                              "anything")) ||
+                 (d_internal_min_stack_symbol(_session,
+                                              word,
+                                              "something")) ) ? 1 : 0;
     }
 
     // any numbers, some items, things
-    return ( d_internal_min_stack_np_of(_session,
-                                        _term,
-                                        nouns,
-                                        parts,
-                                        dets)    &&
+    return ( (d_internal_min_stack_np_of(_session,
+                                         _term,
+                                         nouns,
+                                         parts,
+                                         dets)) &&
              (d_desc_term_part(_session,
                                _term,
                                "plural") != NULL) ) ? 1 : 0;
@@ -4479,25 +4467,25 @@ d_internal_min_stack_asks_one_of(
     static const char* const   parts[] = { "det", "plural", "of", NULL };
     static const char* const   dets[]  = { "the", "poss", NULL };
     const struct dj_desc*      session = _s->session;
-    const struct dj_desc_term* them    = d_desc_term_item(
-        d_desc_term_part(session,
-                         _comp,
-                         "of"),
-        1);
+    const struct dj_desc_term* them    =
+        d_desc_term_item(d_desc_term_part(session,
+                                          _comp,
+                                          "of"),
+                         1);
     const struct dj_desc_term* of      = d_desc_term_part(session,
                                                           them,
                                                           "of");
 
-    return ( d_internal_min_stack_np_of(session,
-                                        _comp,
-                                        ones,
-                                        ofs,
-                                        dets)      &&
-             d_internal_min_stack_np_of(session,
-                                        them,
-                                        nouns,
-                                        parts,
-                                        dets)      &&
+    return ( (d_internal_min_stack_np_of(session,
+                                         _comp,
+                                         ones,
+                                         ofs,
+                                         dets))    &&
+             (d_internal_min_stack_np_of(session,
+                                         them,
+                                         nouns,
+                                         parts,
+                                         dets))    &&
              (d_desc_term_part(session,
                                them,
                                "plural") != NULL)  &&
@@ -4505,9 +4493,9 @@ d_internal_min_stack_asks_one_of(
                                them,
                                "det") != NULL)     &&
              ( (of == NULL) ||
-               d_internal_min_stack_is_it(_s,
-                                          d_desc_term_item(of,
-                                                           1)) ) ) ? 1 : 0;
+               (d_internal_min_stack_is_it(_s,
+                                           d_desc_term_item(of,
+                                                            1))) ) ) ? 1 : 0;
 }
 
 /**
@@ -4545,15 +4533,15 @@ d_internal_min_stack_one_of_them(
     said[4] = d_internal_min_stack_read(session,
                                         "(not)");
 
-    return d_internal_min_stack_make(session,
-                                     "statement",
-                                     d_desc_term_list(session,
-                                                      said,
-                                                      found ? 4u : 5u),
-                                     d_internal_min_stack_read(
-                                         session,
+    return d_internal_min_stack_make(
+               session,
+               "statement",
+               d_desc_term_list(session,
+                                said,
+                                found ? 4u : 5u),
+               d_internal_min_stack_read(session,
                                          found ? "(yes)" : "(no)"),
-                                     NULL);
+               NULL);
 }
 
 /**
@@ -4584,38 +4572,38 @@ d_internal_min_stack_answer_held(
 
     // the stack holds, and is held nowhere but in itself ("does the stack
     // have 5 in it?": DS98 A) and is nothing
-    if ( !d_internal_min_stack_is_it(_s,
-                                     _subj)    ||
+    if ( (!d_internal_min_stack_is_it(_s,
+                                      _subj))    ||
          ( (_on != NULL) &&
-           !d_internal_min_stack_is_it(_s,
-                                       _on) )  ||
+           (!d_internal_min_stack_is_it(_s,
+                                        _on)) )  ||
          (_comp != NULL) )
     {
         return NULL;
     }
 
     // what does the stack hold? (DS98 A)
-    if ( d_desc_term_is(session,
-                        obj,
-                        "wh")  &&
-         (obj->count == 2u)    &&
-         d_internal_min_stack_symbol(session,
-                                     d_desc_term_item(obj,
-                                                      1),
-                                     "what") )
+    if ( (d_desc_term_is(session,
+                         obj,
+                         "wh"))  &&
+         (obj->count == 2u)      &&
+         (d_internal_min_stack_symbol(session,
+                                      d_desc_term_item(obj,
+                                                       1),
+                                      "what")) )
     {
         return d_min_stack_desc_describe(_s);
     }
 
-    return ( d_internal_min_stack_asks_count(session,
-                                             obj)  ||
-             d_internal_min_stack_asks_any(session,
-                                           obj) )
+    return ( (d_internal_min_stack_asks_count(session,
+                                              obj)) ||
+             (d_internal_min_stack_asks_any(session,
+                                            obj)) )
                ? d_internal_min_stack_how_many(_s)
            : ( (obj != NULL) &&
                ( (obj->kind == D_DESC_TERM_NUMBER) ||
-                 d_desc_calc_is(session,
-                                obj) ) )
+                 (d_desc_calc_is(session,
+                                 obj)) ) )
                ? d_internal_min_stack_holds_it(_s,
                                                _clause,
                                                obj)
@@ -4643,13 +4631,13 @@ d_internal_min_stack_answer_more(
     struct dj_desc* session = _s->session;
 
     // is 5 one of the numbers? (DS98 A)
-    if ( (_subj != NULL)            &&
+    if ( (_subj != NULL)              &&
          ( (_subj->kind == D_DESC_TERM_NUMBER) ||
-           d_desc_calc_is(session,
-                          _subj) )  &&
-         (_on == NULL)              &&
-         d_internal_min_stack_asks_one_of(_s,
-                                          _comp) )
+           (d_desc_calc_is(session,
+                           _subj)) )  &&
+         (_on == NULL)                &&
+         (d_internal_min_stack_asks_one_of(_s,
+                                           _comp)) )
     {
         return d_internal_min_stack_one_of_them(_s,
                                                 _subj);
@@ -4657,13 +4645,13 @@ d_internal_min_stack_answer_more(
 
     // is anything on the stack, or on top? are there numbers on it? is
     // there anything in it? (DS98 A)
-    if ( d_internal_min_stack_asks_any(session,
-                                       _subj)  &&
+    if ( (d_internal_min_stack_asks_any(session,
+                                        _subj)) &&
          (_comp == NULL) )
     {
         return ( (_on == NULL) ||
-                 d_internal_min_stack_is_it(_s,
-                                            _on) )
+                 (d_internal_min_stack_is_it(_s,
+                                             _on)) )
                    ? d_internal_min_stack_how_many(_s)
                : d_internal_min_stack_is_top(_s,
                                              _on)
@@ -4716,38 +4704,38 @@ d_internal_min_stack_answer(
 
     // how many numbers are on the stack? how many are there? how many
     // numbers? how many? (DS89 A)
-    if ( d_internal_min_stack_asks_count(session,
-                                         _subj)  &&
-         (_comp == NULL)                         &&
+    if ( (d_internal_min_stack_asks_count(session,
+                                          _subj))  &&
+         (_comp == NULL)                           &&
          ( (_on == NULL) ||
-           d_internal_min_stack_is_it(_s,
-                                      _on) ) )
+           (d_internal_min_stack_is_it(_s,
+                                       _on)) ) )
     {
         return d_internal_min_stack_how_many(_s);
     }
 
     // how big is the stack? what size is the stack? what is its length?
     // (DS90 A)
-    if ( (_on == NULL)  &&
-         d_internal_min_stack_asks_size(_s,
-                                        _subj,
-                                        _comp) )
+    if ( (_on == NULL) &&
+         (d_internal_min_stack_asks_size(_s,
+                                         _subj,
+                                         _comp)) )
     {
         return d_internal_min_stack_how_many(_s);
     }
 
     // what is the top? what is the top of the stack? (DS90 A)
-    if ( (_on == NULL)                       &&
-         d_internal_min_stack_is_top(_s,
-                                     _subj)  &&
-         d_desc_term_is(session,
-                        _comp,
-                        "wh")                &&
-         (_comp->count == 2u)                &&
-         d_internal_min_stack_symbol(session,
-                                     d_desc_term_item(_comp,
-                                                      1),
-                                     "what") )
+    if ( (_on == NULL)                         &&
+         (d_internal_min_stack_is_top(_s,
+                                      _subj))  &&
+         (d_desc_term_is(session,
+                         _comp,
+                         "wh"))                &&
+         (_comp->count == 2u)                  &&
+         (d_internal_min_stack_symbol(session,
+                                      d_desc_term_item(_comp,
+                                                       1),
+                                      "what")) )
     {
         return d_internal_min_stack_make(session,
                                          "statement",
@@ -4758,9 +4746,9 @@ d_internal_min_stack_answer(
 
     // what is on top? what is on the stack? what number is on top? which
     // numbers are on the stack?
-    if ( d_internal_min_stack_asks_what(session,
-                                        _subj)  &&
-         (_comp == NULL)                        &&
+    if ( (d_internal_min_stack_asks_what(session,
+                                         _subj))  &&
+         (_comp == NULL)                          &&
          (_on != NULL) )
     {
         return d_internal_min_stack_is_top(_s,
@@ -4777,10 +4765,10 @@ d_internal_min_stack_answer(
     }
 
     // is 4 on the stack? is 4 in it? is 4 on top? is 2 plus 2 on top?
-    if ( (_subj != NULL)            &&
+    if ( (_subj != NULL)              &&
          ( (_subj->kind == D_DESC_TERM_NUMBER) ||
-           d_desc_calc_is(session,
-                          _subj) )  &&
+           (d_desc_calc_is(session,
+                           _subj)) )  &&
          (_on != NULL) )
     {
         return d_internal_min_stack_is_on(_s,
@@ -4891,25 +4879,25 @@ d_internal_min_stack_compare(
 static int
 d_internal_min_stack_asks_relation(
     const struct dj_min_stack_desc* _s,
-    const struct dj_desc_term* _subj,
-    const struct dj_desc_term* _comp
+    const struct dj_desc_term*      _subj,
+    const struct dj_desc_term*      _comp
 )
 {
     struct dj_desc* session = _s->session;
     const struct dj_desc_term* op = d_desc_term_item(_comp,
                                                      1);
 
-    return d_internal_min_stack_is_top(_s,
-                                       _subj)  &&
-           d_desc_term_is(session,
-                          _comp,
-                          "rel")               &&
-           (op != NULL)                        &&
-           (op->kind == D_DESC_TERM_SYMBOL)    &&
-           ( _comp->count ==
-             ( d_internal_min_stack_symbol(session,
-                                           op,
-                                           "between") ? 4u : 3u ) );
+    return ( (d_internal_min_stack_is_top(_s,
+                                          _subj))  &&
+             (d_desc_term_is(session,
+                             _comp,
+                             "rel"))               &&
+             (op != NULL)                          &&
+             (op->kind == D_DESC_TERM_SYMBOL)      &&
+             ( _comp->count ==
+               ( d_internal_min_stack_symbol(session,
+                                             op,
+                                             "between") ? 4u : 3u ) ) );
 }
 
 /**
@@ -4948,10 +4936,10 @@ d_internal_min_stack_stands(
             return _first > 0;
 
         default:
-            return ( (_first >= 0) &&
-                     (_second <= 0) ) ||
-                   ( (_first <= 0) &&
-                     (_second >= 0) );
+            return ( ( (_first >= 0) &&
+                       (_second <= 0) ) ||
+                     ( (_first <= 0) &&
+                       (_second >= 0) ) );
     }
 }
 
@@ -5004,15 +4992,15 @@ d_internal_min_stack_compared(
     said[4] = d_internal_min_stack_read(session,
                                         "(not)");
 
-    return d_internal_min_stack_make(session,
-                                     "statement",
-                                     d_desc_term_list(session,
-                                                      said,
-                                                      _holds ? 4u : 5u),
-                                     d_internal_min_stack_read(
-                                         session,
+    return d_internal_min_stack_make(
+               session,
+               "statement",
+               d_desc_term_list(session,
+                                said,
+                                _holds ? 4u : 5u),
+               d_internal_min_stack_read(session,
                                          _holds ? "(yes)" : "(no)"),
-                                     NULL);
+               NULL);
 }
 
 /**
@@ -5050,10 +5038,10 @@ d_internal_min_stack_relation(
 
     // the relation, by its index; one the stack does not know is refused
     while ( (ops[k] != NULL) &&
-            !d_internal_min_stack_symbol(session,
-                                         d_desc_term_item(_comp,
-                                                          1),
-                                         ops[k]) )
+            (!d_internal_min_stack_symbol(session,
+                                          d_desc_term_item(_comp,
+                                                           1),
+                                          ops[k])) )
     {
         ++k;
     }
@@ -5080,35 +5068,35 @@ d_internal_min_stack_relation(
         if (status != D_DESC_CALC_EXACT)
         {
             return d_internal_min_stack_no(
-                _s,
-                _reply,
-                x,
-                (status == D_DESC_CALC_NOT_A_SUM) ? NULL : x,
-                (status == D_DESC_CALC_NOT_A_SUM)
-                    ? D_INTERNAL_MIN_STACK_SAY_CAN_SAY
-                    : d_internal_min_stack_no_value(status));
+                       _s,
+                       _reply,
+                       x,
+                       (status == D_DESC_CALC_NOT_A_SUM) ? NULL : x,
+                       (status == D_DESC_CALC_NOT_A_SUM)
+                           ? D_INTERNAL_MIN_STACK_SAY_CAN_SAY
+                           : d_internal_min_stack_no_value(status));
         }
 
         // the top, compared with it
         if (_s->count != 0u)
         {
             cmp[i] = d_internal_min_stack_compare(
-                (const struct dj_desc_number*)_s->stack->top->value,
-                &value[i]);
+                         (const struct dj_desc_number*)_s->stack->top->value,
+                         &value[i]);
         }
     }
 
     // answered, unless only checked
     if (!_dry)
     {
-        d_internal_min_stack_say(_reply,
-                                 d_internal_min_stack_compared(
-                                     _s,
-                                     _subj,
-                                     _comp,
-                                     d_internal_min_stack_stands(k,
-                                                                 cmp[0],
-                                                                 cmp[1])));
+        d_internal_min_stack_say(
+            _reply,
+            d_internal_min_stack_compared(_s,
+                                          _subj,
+                                          _comp,
+                                          d_internal_min_stack_stands(k,
+                                                                      cmp[0],
+                                                                      cmp[1])));
     }
 
     return D_DESC_OK;
@@ -5136,16 +5124,16 @@ d_internal_min_stack_count_asked(
                                                       "num");
 
     // numbers, items or things, counted, and said with nothing more
-    if ( (num == NULL)                       ||
-         (num->count != 2u)                  ||
-         !( d_internal_min_stack_np(_session,
-                                    _np,
-                                    "number",
-                                    "item")  ||
-            d_internal_min_stack_np(_session,
-                                    _np,
-                                    "thing",
-                                    NULL) )  ||
+    if ( (num == NULL)                           ||
+         (num->count != 2u)                      ||
+         (!( (d_internal_min_stack_np(_session,
+                                      _np,
+                                      "number",
+                                      "item")) ||
+             (d_internal_min_stack_np(_session,
+                                      _np,
+                                      "thing",
+                                      NULL)) ))  ||
          (d_internal_min_stack_other(_session,
                                      _np,
                                      2u,
@@ -5189,19 +5177,19 @@ d_internal_min_stack_count_holds(
     const size_t               last     = bound ? _count->count : 1u;
 
     // a bound's relation, by its index; a count alone is equal to
-    while ( bound             &&
+    while ( (bound)           &&
             (ops[k] != NULL)  &&
-            !d_internal_min_stack_symbol(session,
-                                         d_desc_term_item(_count,
-                                                          1),
-                                         ops[k]) )
+            (!d_internal_min_stack_symbol(session,
+                                          d_desc_term_item(_count,
+                                                           1),
+                                          ops[k])) )
     {
         ++k;
     }
 
     // none known, or a bound with too few or too many values
-    if ( (ops[k] == NULL)                                    ||
-         ( bound &&
+    if ( (ops[k] == NULL) ||
+         ( (bound) &&
            (_count->count != ( (k == 5u) ? 4u : 3u )) ) )
     {
         return -1;
@@ -5261,10 +5249,10 @@ d_internal_min_stack_counts(
     int                        holds = 0;
 
     // nothing but on or in the stack, and nothing that it is
-    if ( (_comp != NULL)  ||
+    if ( (_comp != NULL) ||
          ( (_on != NULL) &&
-           !d_internal_min_stack_is_it(_s,
-                                       _on) ) )
+           (!d_internal_min_stack_is_it(_s,
+                                        _on)) ) )
     {
         return NULL;
     }
@@ -5283,14 +5271,14 @@ d_internal_min_stack_counts(
                     : NULL;
     }
     // what is there, or is on it: are there 3 numbers on the stack?
-    else if ( d_internal_min_stack_symbol(session,
-                                          d_desc_term_item(_clause,
-                                                           1),
-                                          "exist")  ||
-              ( d_internal_min_stack_symbol(session,
-                                            d_desc_term_item(_clause,
-                                                             1),
-                                            "be")  &&
+    else if ( (d_internal_min_stack_symbol(session,
+                                           d_desc_term_item(_clause,
+                                                            1),
+                                           "exist")) ||
+              ( (d_internal_min_stack_symbol(session,
+                                             d_desc_term_item(_clause,
+                                                              1),
+                                             "be")) &&
                 (_on != NULL) ) )
     {
         count = d_internal_min_stack_count_asked(session,
@@ -5298,7 +5286,7 @@ d_internal_min_stack_counts(
     }
 
     // no count, or one with no exact value
-    if ( (count == NULL)  ||
+    if ( (count == NULL) ||
          (d_internal_min_stack_count_holds(_s,
                                            count,
                                            &holds) != 0) )
@@ -5309,14 +5297,14 @@ d_internal_min_stack_counts(
     // how many there are, with yes or no before it
     said = d_internal_min_stack_how_many(_s);
 
-    return d_internal_min_stack_make(session,
-                                     "statement",
-                                     d_desc_term_item(said,
-                                                      1),
-                                     d_internal_min_stack_read(
-                                         session,
+    return d_internal_min_stack_make(
+               session,
+               "statement",
+               d_desc_term_item(said,
+                                1),
+               d_internal_min_stack_read(session,
                                          holds ? "(yes)" : "(no)"),
-                                     NULL);
+               NULL);
 }
 
 /**
@@ -5415,19 +5403,17 @@ d_internal_min_stack_named_value(
                                                        1);
     const int                  named = ( (head != NULL) &&
                                          (head->kind == D_DESC_TERM_SYMBOL) );
-    const int                  plural = ( named &&
-                                          d_desc_term_is(
-                                              _session,
-                                              d_desc_term_item(_np,
-                                                               3),
-                                              "plural") );
+    const int                  plural = ( (named) &&
+                                          (d_desc_term_is(_session,
+                                                          d_desc_term_item(_np,
+                                                                           3),
+                                                          "plural")) );
     const size_t               at = named ? (plural ? 4u : 3u) : 2u;
     const struct dj_desc_term* det = d_desc_term_item(_np,
                                                       named ? 2u : 1u);
-    const struct dj_desc_term* value = d_desc_term_item(
-        d_desc_term_item(_np,
-                         at),
-        1);
+    const struct dj_desc_term* value = d_desc_term_item(d_desc_term_item(_np,
+                                                                         at),
+                                                        1);
     const struct dj_desc_term* word = d_desc_term_item(det,
                                                        1);
 
@@ -5439,9 +5425,8 @@ d_internal_min_stack_named_value(
                           "np"))                    ||
          (_np->count != at + 1u)                    ||
          ( (named) &&
-           (!d_internal_min_stack_one_of(d_desc_symbol_text(
-                                             _session,
-                                             head->symbol),
+           (!d_internal_min_stack_one_of(d_desc_symbol_text(_session,
+                                                            head->symbol),
                                          nouns)) )  ||
          (!d_desc_term_is(_session,
                           det,
@@ -5523,29 +5508,29 @@ d_internal_min_stack_named_top(
     }
 
     // the stack top: the top of the stack
-    if ( d_internal_min_stack_symbol(session,
-                                     head,
-                                     "top")    &&
-         d_internal_min_stack_symbol(session,
-                                     word,
-                                     "stack")  &&
+    if ( (d_internal_min_stack_symbol(session,
+                                      head,
+                                      "top"))    &&
+         (d_internal_min_stack_symbol(session,
+                                      word,
+                                      "stack"))  &&
          (_np->count == 4u) )
     {
         return d_internal_min_stack_list(
-            session,
-            d_desc_term_item(_np,
-                             0),
-            head,
-            d_desc_term_item(_np,
-                             2),
-            d_internal_min_stack_read(session,
-                                      "(of (np stack (det the)))"));
+                   session,
+                   d_desc_term_item(_np,
+                                    0),
+                   head,
+                   d_desc_term_item(_np,
+                                    2),
+                   d_internal_min_stack_read(session,
+                                             "(of (np stack (det the)))"));
     }
 
     // the top number, item or thing: the top
     if ( (!d_internal_min_stack_one_of(d_desc_symbol_text(session,
                                                           head->symbol),
-                                       nouns))  ||
+                                       nouns)) ||
          (!d_internal_min_stack_symbol(session,
                                        word,
                                        "top")) )
@@ -5589,28 +5574,28 @@ d_internal_min_stack_the_numbers(
                                                                         2),
                                                        1);
 
-    return ( d_desc_term_is(_session,
-                            _np,
-                            "np")                &&
-             (_np->count == 4u)                  &&
-             (head != NULL)                      &&
-             (head->kind == D_DESC_TERM_SYMBOL)  &&
-             d_internal_min_stack_one_of(d_desc_symbol_text(_session,
-                                                            head->symbol),
-                                         nouns)  &&
-             d_desc_term_is(_session,
-                            d_desc_term_item(_np,
-                                             2),
-                            "det")               &&
-             (word != NULL)                      &&
-             (word->kind == D_DESC_TERM_SYMBOL)  &&
-             d_internal_min_stack_one_of(d_desc_symbol_text(_session,
-                                                            word->symbol),
-                                         dets)   &&
-             d_desc_term_is(_session,
-                            d_desc_term_item(_np,
-                                             3),
-                            "plural") ) ? 1 : 0;
+    return ( (d_desc_term_is(_session,
+                             _np,
+                             "np"))                &&
+             (_np->count == 4u)                    &&
+             (head != NULL)                        &&
+             (head->kind == D_DESC_TERM_SYMBOL)    &&
+             (d_internal_min_stack_one_of(d_desc_symbol_text(_session,
+                                                             head->symbol),
+                                          nouns))  &&
+             (d_desc_term_is(_session,
+                             d_desc_term_item(_np,
+                                              2),
+                             "det"))               &&
+             (word != NULL)                        &&
+             (word->kind == D_DESC_TERM_SYMBOL)    &&
+             (d_internal_min_stack_one_of(d_desc_symbol_text(_session,
+                                                             word->symbol),
+                                          dets))   &&
+             (d_desc_term_is(_session,
+                             d_desc_term_item(_np,
+                                              3),
+                             "plural")) ) ? 1 : 0;
 }
 
 /**
@@ -5636,10 +5621,10 @@ d_internal_min_stack_plain_left(
     const int                  left = d_internal_min_stack_symbol(session,
                                                                   verb,
                                                                   "leave");
-    const struct dj_desc_term* what = d_internal_min_stack_role(
-        session,
-        _clause,
-        left ? "obj" : "subj");
+    const struct dj_desc_term* what =
+        d_internal_min_stack_role(session,
+                                  _clause,
+                                  left ? "obj" : "subj");
     const struct dj_desc_term* on = d_desc_term_part(session,
                                                      _clause,
                                                      "on");
@@ -5652,7 +5637,7 @@ d_internal_min_stack_plain_left(
                           "clause"))              ||
          (what == NULL)                           ||
          (_clause->count != parts)                ||
-         ( left &&
+         ( (left) &&
            (d_desc_term_part(session,
                              _clause,
                              "voice") == NULL) )  ||
@@ -5665,18 +5650,18 @@ d_internal_min_stack_plain_left(
     }
 
     return d_internal_min_stack_make(
-        session,
-        "clause",
-        d_desc_term_symbol(session,
-                           "be"),
-        d_internal_min_stack_make(session,
-                                  "subj",
-                                  what,
-                                  NULL,
-                                  NULL),
-        (on != NULL) ? on
-            : d_internal_min_stack_read(session,
-                                        "(on (np stack (det the)))"));
+               session,
+               "clause",
+               d_desc_term_symbol(session,
+                                  "be"),
+               d_internal_min_stack_make(session,
+                                         "subj",
+                                         what,
+                                         NULL,
+                                         NULL),
+               (on != NULL) ? on
+                   : d_internal_min_stack_read(session,
+                                               "(on (np stack (det the)))"));
 }
 
 /**
@@ -5725,8 +5710,8 @@ d_internal_min_stack_plain_asked(
                                          subj))
     {
         return d_internal_min_stack_read(
-            session,
-            "(clause be (subj (wh what)) (on (np stack (det the))))");
+                   session,
+                   "(clause be (subj (wh what)) (on (np stack (det the))))");
     }
 
     // what is the size: the stack's size
@@ -5776,9 +5761,9 @@ d_internal_min_stack_plain_told(
                                                               "to");
     const struct dj_desc_term* me = d_internal_min_stack_read(session,
                                                               "(pronoun I)");
-    const struct dj_desc_term* stack = d_internal_min_stack_read(
-        session,
-        "(np stack (det the))");
+    const struct dj_desc_term* stack =
+        d_internal_min_stack_read(session,
+                                  "(np stack (det the))");
 
     // a clause with a verb and its object
     if ( (!d_desc_term_is(session,
@@ -5792,25 +5777,24 @@ d_internal_min_stack_plain_told(
     }
 
     // tell me about the stack: describe it
-    if ( d_internal_min_stack_symbol(session,
-                                     verb,
-                                     "tell")  &&
-         (_clause->count == 4u)               &&
-         d_desc_term_equal(obj,
-                           me)                &&
-         d_internal_min_stack_is_it(_s,
-                                    about) )
+    if ( (d_internal_min_stack_symbol(session,
+                                      verb,
+                                      "tell"))  &&
+         (_clause->count == 4u)                 &&
+         (d_desc_term_equal(obj,
+                            me))                &&
+         (d_internal_min_stack_is_it(_s,
+                                     about)) )
     {
         return d_internal_min_stack_make(session,
                                          "clause",
                                          d_desc_term_symbol(session,
                                                             "describe"),
-                                         d_internal_min_stack_make(
-                                             session,
-                                             "obj",
-                                             about,
-                                             NULL,
-                                             NULL),
+                                         d_internal_min_stack_make(session,
+                                                                   "obj",
+                                                                   about,
+                                                                   NULL,
+                                                                   NULL),
                                          NULL);
     }
 
@@ -5821,7 +5805,7 @@ d_internal_min_stack_plain_told(
          (_clause->count != ((to != NULL) ? 4u : 3u))        ||
          ( (to != NULL) &&
            ( (!d_desc_term_equal(to,
-                                 me))  ||
+                                 me)) ||
              (!d_internal_min_stack_symbol(session,
                                            verb,
                                            "describe")) ) )  ||
@@ -5862,9 +5846,8 @@ d_internal_min_stack_plain_said(
     const struct dj_desc_term* _clause
 )
 {
-    const struct dj_desc_term* said = d_internal_min_stack_plain_left(
-        _s,
-        _clause);
+    const struct dj_desc_term* said = d_internal_min_stack_plain_left(_s,
+                                                                      _clause);
 
     // the first that takes it
     if (said == NULL)
@@ -5904,11 +5887,10 @@ d_internal_min_stack_plain_times(
     const struct dj_desc_term* what = d_internal_min_stack_role(session,
                                                                 clause,
                                                                 "obj");
-    const struct dj_desc_term* num = d_desc_term_item(
-        d_desc_term_part(session,
-                         what,
-                         "num"),
-        1);
+    const struct dj_desc_term* num = d_desc_term_item(d_desc_term_part(session,
+                                                                       what,
+                                                                       "num"),
+                                                      1);
     size_t                     times = 1u;
     size_t                     at = 0u;
     char                       text[64] = { 0 };
@@ -5918,19 +5900,18 @@ d_internal_min_stack_plain_times(
     if ( (d_internal_min_stack_times(session,
                                      clause,
                                      &times,
-                                     &again) != 1)                    ||
-         ( (what != NULL)                                        &&
+                                     &again) != 1) ||
+         ( (what != NULL) &&
            ( (num != NULL) ? ( (num->kind != D_DESC_TERM_NUMBER)  ||
                                (num->number.exponent != 0)        ||
                                (num->number.digits < 1)           ||
                                (num->number.digits > 64) )
                            : ( (!d_internal_min_stack_is_top(_s,
                                                              what)) &&
-                               (!d_desc_term_equal(
-                                    what,
-                                    d_internal_min_stack_read(
-                                        session,
-                                        "(pronoun it)"))) ) ) ) )
+                               (!d_desc_term_equal(what,
+                                                   d_internal_min_stack_read(
+                                                       session,
+                                                       "(pronoun it)"))) ) ) ) )
     {
         return 0;
     }
@@ -5946,9 +5927,9 @@ d_internal_min_stack_plain_times(
     for (size_t i = 2u; i < *_count; ++i)
     {
         if ( (_items[i] == again) ||
-             d_desc_term_is(session,
-                            _items[i],
-                            "obj") )
+             (d_desc_term_is(session,
+                             _items[i],
+                             "obj")) )
         {
             continue;
         }
@@ -5992,27 +5973,27 @@ d_internal_min_stack_plain_clause(
     // only a clause
     if ( (!d_desc_term_is(session,
                           _clause,
-                          "clause"))  ||
+                          "clause")) ||
          (*_count < 3u) )
     {
         return 0;
     }
 
     // "there is" a number: where it is
-    if ( d_internal_min_stack_symbol(session,
-                                     verb,
-                                     "exist")  &&
-         d_desc_term_is(session,
-                        _items[2],
-                        "subj")                &&
+    if ( (d_internal_min_stack_symbol(session,
+                                      verb,
+                                      "exist"))  &&
+         (d_desc_term_is(session,
+                         _items[2],
+                         "subj"))                &&
          (d_desc_term_item(_items[2],
-                           1) != NULL)         &&
+                           1) != NULL)           &&
          ( (d_desc_term_item(_items[2],
                              1)->kind == D_DESC_TERM_NUMBER) ||
-           d_desc_term_is(session,
-                          d_desc_term_item(_items[2],
-                                           1),
-                          "calc") ) )
+           (d_desc_term_is(session,
+                           d_desc_term_item(_items[2],
+                                            1),
+                           "calc")) ) )
     {
         _items[1] = d_desc_term_symbol(session,
                                        "be");
@@ -6027,12 +6008,12 @@ d_internal_min_stack_plain_clause(
            (i < *_count) );
          ++i)
     {
-        if ( ( d_desc_term_is(session,
-                              _items[i],
-                              "off") ||
-               d_desc_term_is(session,
-                              _items[i],
-                              "out") )  &&
+        if ( ( (d_desc_term_is(session,
+                               _items[i],
+                               "off")) ||
+               (d_desc_term_is(session,
+                               _items[i],
+                               "out")) ) &&
              (_items[i]->count == 1u) )
         {
             changed = 1;
@@ -6051,12 +6032,12 @@ d_internal_min_stack_plain_clause(
     }
 
     // a pop told how many times: how many it pops (DS118 A)
-    if ( d_internal_min_stack_symbol(session,
-                                     verb,
-                                     "pop")  &&
-         d_internal_min_stack_plain_times(_s,
-                                          _items,
-                                          _count) )
+    if ( (d_internal_min_stack_symbol(session,
+                                      verb,
+                                      "pop")) &&
+         (d_internal_min_stack_plain_times(_s,
+                                           _items,
+                                           _count)) )
     {
         changed = 1;
     }
@@ -6178,10 +6159,10 @@ d_internal_min_stack_asked_me(
     // A): what X is; the stack shown, shown
     if ( ( (!d_desc_term_is(session,
                             _last,
-                            "to"))   &&
+                            "to")) &&
            (!d_desc_term_is(session,
                             _last,
-                            "for")) )                   ||
+                            "for")) ) ||
          (!d_desc_term_equal(d_desc_term_item(_last,
                                               1),
                              me)) )
@@ -6189,23 +6170,22 @@ d_internal_min_stack_asked_me(
         return _plain;
     }
 
-    if ( d_internal_min_stack_symbol(session,
-                                     _verb,
-                                     "show")  &&
-         d_internal_min_stack_is_it(_s,
-                                    d_desc_term_item(_obj,
-                                                     1)) )
-    {
-        return d_internal_min_stack_make(
-            session,
-            "command",
-            d_internal_min_stack_make(session,
-                                      "clause",
+    if ( (d_internal_min_stack_symbol(session,
                                       _verb,
-                                      _obj,
-                                      NULL),
-            NULL,
-            NULL);
+                                      "show")) &&
+         (d_internal_min_stack_is_it(_s,
+                                     d_desc_term_item(_obj,
+                                                      1))) )
+    {
+        return d_internal_min_stack_make(session,
+                                         "command",
+                                         d_internal_min_stack_make(session,
+                                                                   "clause",
+                                                                   _verb,
+                                                                   _obj,
+                                                                   NULL),
+                                         NULL,
+                                         NULL);
     }
 
     const struct dj_desc_term* what = d_internal_min_stack_make(
@@ -6391,12 +6371,12 @@ d_internal_min_stack_question(
     const struct dj_desc_term* at = d_internal_min_stack_role(session,
                                                               _clause,
                                                               "at");
-    const struct dj_desc_term* comp = d_internal_min_stack_equal(
-        _s,
-        subj,
-        d_internal_min_stack_role(session,
-                                  _clause,
-                                  "comp"));
+    const struct dj_desc_term* comp =
+        d_internal_min_stack_equal(_s,
+                                   subj,
+                                   d_internal_min_stack_role(session,
+                                                             _clause,
+                                                             "comp"));
     const int negated = (d_desc_term_part(session,
                                           _clause,
                                           "not") != NULL);
@@ -6409,13 +6389,13 @@ d_internal_min_stack_question(
                                                     : at;
     const int placed = !( ( (in != NULL) &&
                             ( (on != NULL) ||
-                              !d_internal_min_stack_is_it(_s,
-                                                          in) ) )  ||
+                              (!d_internal_min_stack_is_it(_s,
+                                                           in)) ) ) ||
                           ( (at != NULL) &&
                             ( (on != NULL)  ||
                               (in != NULL)  ||
-                              !d_internal_min_stack_is_top(_s,
-                                                           at) ) ) );
+                              (!d_internal_min_stack_is_top(_s,
+                                                            at)) ) ) );
 
     // is the stack empty? is it not empty? is it non-empty?
     if (d_internal_min_stack_asks_empty(_s,
@@ -6427,11 +6407,11 @@ d_internal_min_stack_question(
                                                 negated);
     }
     // is the top greater than 5? between 1 and 9? (DS64 A)
-    else if ( !negated         &&
+    else if ( (!negated)       &&
               (where == NULL)  &&
-              d_internal_min_stack_asks_relation(_s,
-                                                 subj,
-                                                 comp) )
+              (d_internal_min_stack_asks_relation(_s,
+                                                  subj,
+                                                  comp)) )
     {
         return d_internal_min_stack_relation(_s,
                                              subj,
@@ -6441,8 +6421,8 @@ d_internal_min_stack_question(
     }
     // the rest asks nothing with "not": refused below, as can-say. A count
     // first: does it hold more than 3 numbers? (DS114 A)
-    else if ( !negated  &&
-              placed )
+    else if ( (!negated) &&
+              (placed) )
     {
         answer = d_internal_min_stack_answer_counted(_s,
                                                      _clause,
@@ -6541,16 +6521,16 @@ d_internal_min_stack_question_or(
            (i < _clause->count) );
          ++i)
     {
-        at = ( ( d_desc_term_is(session,
-                                _clause->items[i],
-                                "subj")   ||
-                 d_desc_term_is(session,
-                                _clause->items[i],
-                                "comp") )                   &&
-               d_desc_term_is(session,
-                              d_desc_term_item(_clause->items[i],
-                                               1),
-                              "or") ) ? i : 0u;
+        at = ( ( (d_desc_term_is(session,
+                                 _clause->items[i],
+                                 "subj")) ||
+                 (d_desc_term_is(session,
+                                 _clause->items[i],
+                                 "comp")) ) &&
+               (d_desc_term_is(session,
+                               d_desc_term_item(_clause->items[i],
+                                                1),
+                               "or")) ) ? i : 0u;
     }
 
     // none, or one too long to ask of each: as any question is answered
@@ -6582,13 +6562,13 @@ d_internal_min_stack_question_or(
         memset(&each,
                0,
                sizeof(each));
-        items[at] = d_internal_min_stack_make(session,
-                                              d_desc_symbol_text(
-                                                  session,
-                                                  part->items[0]->symbol),
-                                              ones->items[k],
-                                              NULL,
-                                              NULL);
+        items[at] = d_internal_min_stack_make(
+                        session,
+                        d_desc_symbol_text(session,
+                                           part->items[0]->symbol),
+                        ones->items[k],
+                        NULL,
+                        NULL);
 
         const int r = (items[at] == NULL) ? D_DESC_NO_MEMORY
             : d_internal_min_stack_question(_s,
@@ -6673,7 +6653,7 @@ d_internal_min_stack_condition(
                           "clause"))  ||
          ( (!d_desc_term_is(session,
                             then,
-                            "clause"))  &&
+                            "clause")) &&
            (!d_desc_term_is(session,
                             then,
                             "and")) ) )
@@ -6746,11 +6726,11 @@ d_internal_min_stack_condition(
 
     // its answer, and "I did nothing."
     *_reply = asked;
-    d_internal_min_stack_say(_reply,
-                             d_internal_min_stack_read(
-                                 session,
-                                 "(statement (clause do (subj (pronoun I)) "
-                                 "(obj (pronoun nothing)) (tense past)))"));
+    d_internal_min_stack_say(
+        _reply,
+        d_internal_min_stack_read(session,
+                                  "(statement (clause do (subj (pronoun I)) "
+                                  "(obj (pronoun nothing)) (tense past)))"));
 
     return D_DESC_OK;
 }
@@ -6783,7 +6763,7 @@ d_internal_min_stack_not_told(
     // another's command, or none: not the stack's
     if ( (!d_desc_term_is(_s->session,
                           what,
-                          "clause"))                            ||
+                          "clause")) ||
          (d_internal_min_stack_command(_s,
                                        what,
                                        2,
@@ -6858,13 +6838,13 @@ d_internal_min_stack_whole(
     const struct dj_desc_term* head = d_desc_term_item(_what,
                                                        0);
 
-    return (_what != NULL)                     &&
-           (_what->kind == D_DESC_TERM_LIST)   &&
-           (head != NULL)                      &&
-           (head->kind == D_DESC_TERM_SYMBOL)  &&
-           d_internal_min_stack_one_of(d_desc_symbol_text(_s->session,
-                                                          head->symbol),
-                                       heads);
+    return ( (_what != NULL)                     &&
+             (_what->kind == D_DESC_TERM_LIST)   &&
+             (head != NULL)                      &&
+             (head->kind == D_DESC_TERM_SYMBOL)  &&
+             (d_internal_min_stack_one_of(d_desc_symbol_text(_s->session,
+                                                             head->symbol),
+                                          heads)) );
 }
 
 /**
@@ -6956,11 +6936,11 @@ d_internal_min_stack_heard(
 
     // commands one after the other, a command with a condition, or one
     // not to do a thing (DS114 A)
-    if ( d_desc_term_is(_session,
-                        _meaning,
-                        "command") &&
-         d_internal_min_stack_whole(s,
-                                    clause) )
+    if ( (d_desc_term_is(_session,
+                         _meaning,
+                         "command")) &&
+         (d_internal_min_stack_whole(s,
+                                     clause)) )
     {
         return d_internal_min_stack_told(s,
                                          clause,
@@ -6976,13 +6956,13 @@ d_internal_min_stack_heard(
     }
 
     // naming the stack, whose name is a word no lexicon has yet
-    if ( d_desc_term_is(_session,
-                        _meaning,
-                        "command") &&
-         d_internal_min_stack_symbol(_session,
-                                     d_desc_term_item(clause,
-                                                      1),
-                                     "call") )
+    if ( (d_desc_term_is(_session,
+                         _meaning,
+                         "command")) &&
+         (d_internal_min_stack_symbol(_session,
+                                      d_desc_term_item(clause,
+                                                       1),
+                                      "call")) )
     {
         return d_internal_min_stack_call(s,
                                          clause,

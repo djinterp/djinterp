@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/cpp/container/stack/min_stack_desc.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -76,7 +76,8 @@ class DMinStackDesc : public DObject
      *
      * @return the DMeta.
      */
-    D_DESC_OBJECT(DMinStackDesc, DObject)
+    D_DESC_OBJECT(DMinStackDesc,
+                  DObject)
 
 public:
     /**
@@ -85,7 +86,8 @@ public:
      *
      * @param[in,out] _session  the session it speaks in.
      */
-    explicit DMinStackDesc(
+    explicit
+    DMinStackDesc(
         DSessionView& _session
     ) D_NOEXCEPT
         : DObject(),
@@ -123,8 +125,7 @@ public:
      * @param[in,out] _other  the stack to take.
      * @return *this.
      */
-    DMinStackDesc&
-    operator=(
+    DMinStackDesc& operator=(
         DMinStackDesc&& _other
     ) D_NOEXCEPT
     {
@@ -168,16 +169,14 @@ public:
      * @return the stack's receiver; one that accepts nothing when the stack is
      *         not open.
      */
-    const ::dj_desc_receiver&
-    receiver() const D_NOEXCEPT
+    const ::dj_desc_receiver& receiver() const D_NOEXCEPT
     {
         static const ::dj_desc_receiver NONE =
             D_DESC_RECEIVER_INIT("stack",
                                  D_NULLPTR,
                                  D_NULLPTR,
                                  "container.stack");
-        const ::dj_desc_receiver* got =
-            ::d_min_stack_desc_receiver(m_stack);
+        const ::dj_desc_receiver* got = ::d_min_stack_desc_receiver(m_stack);
 
         return (got != D_NULLPTR) ? *got : NONE;
     }
@@ -187,8 +186,7 @@ public:
      *
      * @return the count; 0 when it is not open.
      */
-    std::size_t
-    count() const D_NOEXCEPT
+    std::size_t count() const D_NOEXCEPT
     {
         return ::d_min_stack_desc_count(m_stack);
     }
@@ -198,8 +196,7 @@ public:
      *
      * @return the name; "" while it has none.
      */
-    std::string
-    name() const
+    std::string name() const
     {
         return std::string(::d_min_stack_desc_name(m_stack));
     }
@@ -210,8 +207,7 @@ public:
      * @return "DMinStackDesc todo"; "DMinStackDesc (unnamed)" while it has no
      *         name.
      */
-    std::string
-    summary() const D_OVERRIDE
+    std::string summary() const D_OVERRIDE
     {
         return std::string(class_name()) + " " +
                ( name().empty() ? std::string("(unnamed)") : name() );
@@ -223,8 +219,7 @@ public:
      * @return the term, which lasts until the session's next reading; not valid
      *         when the stack is not open or the session's scratch is spent.
      */
-    DTerm
-    describe() D_NOEXCEPT
+    DTerm describe() D_NOEXCEPT
     {
         return DTerm(m_session,
                      ::d_min_stack_desc_describe(m_stack));
@@ -235,8 +230,7 @@ public:
      *
      * @return the stack; NULL when it is not open.
      */
-    ::dj_min_stack*
-    stack() D_NOEXCEPT
+    ::dj_min_stack* stack() D_NOEXCEPT
     {
         return ::d_min_stack_desc_stack(m_stack);
     }

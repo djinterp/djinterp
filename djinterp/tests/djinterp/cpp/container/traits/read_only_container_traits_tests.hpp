@@ -39,7 +39,7 @@
 *                                        read_only_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -99,13 +99,17 @@ namespace dt = ::djinterp::test;
 //   function: reports one failed assertion and yields false, so a check reads
 // as `ok = ro_check_failed(...)` on the failing path only.
 inline
-bool ro_check_failed(
+bool
+ro_check_failed(
     const char* _expr,
     const char* _file,
     int         _line
 )
 {
-    std::printf("      ! %s:%d\n        %s\n", _file, _line, _expr);
+    std::printf("      ! %s:%d\n        %s\n",
+                _file,
+                _line,
+                _expr);
 
     return false;
 }
@@ -164,7 +168,9 @@ struct DRoObserver
     const int& operator[](
         std::size_t _i
     ) const;
+
     const int* begin() const;
+
     std::size_t size() const;
 };
 
@@ -189,6 +195,7 @@ struct DRoConstIndex
     const int& operator[](
         std::size_t _i
     );
+
     const int& operator[](
         std::size_t _i
     ) const;
@@ -216,12 +223,15 @@ struct DRoTaggedOverride
     const int& operator[](
         std::size_t _i
     ) const;
+
     int& operator[](
         std::size_t _i
     );
+
     void push_back(
         int _value
     );
+
     void clear();
 };
 
@@ -247,7 +257,9 @@ struct DRoSink
     void push_back(
         int _value
     );
+
     std::size_t size() const;
+
     bool empty() const;
 };
 
@@ -258,6 +270,7 @@ struct DRoBoth
     using value_type = int;
 
     const int* begin() const;
+
     void push_back(
         int _value
     );
@@ -279,6 +292,7 @@ struct DRoMetadataOnly
     using value_type = int;
 
     std::size_t size() const;
+
     bool empty() const;
 };
 
@@ -300,7 +314,9 @@ struct DRoView
     const int& operator[](
         std::size_t _i
     ) const;
+
     const int* begin() const;
+
     std::size_t size() const;
 
 private:
@@ -318,13 +334,17 @@ struct DRoMutableView
     const int& operator[](
         std::size_t _i
     ) const;
+
     int& operator[](
         std::size_t _i
     );
+
     const int* begin() const;
+
     void push_back(
         int _value
     );
+
     std::size_t size() const;
 
 private:
@@ -343,7 +363,9 @@ struct DRoViewOfImmutable
     const int& operator[](
         std::size_t _i
     ) const;
+
     const int* begin() const;
+
     std::size_t size() const;
 
 private:
@@ -371,20 +393,40 @@ using DRoPair   = std::pair<int, int>;
 // ===========================================================================
 
 // 1. The predicate                (..._tests_predicate.cpp)
-bool tests_is_read_only_container();
-bool tests_is_read_only_structural();
-bool tests_is_read_only_tagged();
-bool tests_is_read_only_std_types();
-bool tests_is_read_only_cv_ref();
-bool tests_is_read_only_companions();
+bool
+tests_is_read_only_container();
+
+bool
+tests_is_read_only_structural();
+
+bool
+tests_is_read_only_tagged();
+
+bool
+tests_is_read_only_std_types();
+
+bool
+tests_is_read_only_cv_ref();
+
+bool
+tests_is_read_only_companions();
 
 // 2. Delegation, lattice and orthogonality
 //                                 (..._tests_lattice.cpp)
-bool tests_read_only_delegates();
-bool tests_read_only_lattice_exclusivity();
-bool tests_read_only_is_not_complement();
-bool tests_read_only_orthogonal_to_mutability();
-bool tests_read_only_tag_agreement();
+bool
+tests_read_only_delegates();
+
+bool
+tests_read_only_lattice_exclusivity();
+
+bool
+tests_read_only_is_not_complement();
+
+bool
+tests_read_only_orthogonal_to_mutability();
+
+bool
+tests_read_only_tag_agreement();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

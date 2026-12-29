@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/cpp/container/traits/hierarchical_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -103,8 +103,8 @@ NS_DJINTERP
 // "is this a container at all" primitive (consumed by
 // flat_container_traits.hpp).
 D_TYPE_TRAIT_TRUE(is_container_shape,
-    typename clean_t<Type>::value_type,
-    decltype(std::declval<const clean_t<Type>&>().size()))
+                  typename clean_t<Type>::value_type,
+                  decltype(std::declval<const clean_t<Type>&>().size()))
 
 // has_node_summand
 //   trait: detects the F[T] node summand - a nested `node_type` alias that is
@@ -134,7 +134,8 @@ D_TYPE_TRAIT_VALUE_BOOL(has_node_summand)
 //   trait: detects an opt-in `structure_category` alias (a flat / hierarchical
 // tag). Exposed for thoroughness; the verdict reads the tag's `nests` bit
 // below.
-D_TYPE_TRAIT_HAS_TYPE(has_structure_category, structure_category)
+D_TYPE_TRAIT_HAS_TYPE(has_structure_category,
+                      structure_category)
 
 
 //==============================================================================
@@ -146,7 +147,7 @@ NS_INTERNAL
     // container_depth_helper
     //   helper: counts nested-container value_types, bounded by Remaining - 0
     // at a non-container leaf, 1 + recurse(value_type) at a container node.
-    template<typename Type,
+    template<typename    Type,
              std::size_t Remaining,
              typename = void>
     struct container_depth_helper
@@ -160,8 +161,8 @@ NS_INTERNAL
              std::size_t Remaining>
     struct container_depth_helper<Type, Remaining,
         typename std::enable_if<
-                (Remaining > 0)
-             && is_container_shape<Type>::value
+                ( (Remaining > 0) &&
+                  is_container_shape<Type>::value )
         >::type>
         : std::integral_constant<std::size_t,
               1 + container_depth_helper<
@@ -187,7 +188,7 @@ struct container_depth
 {};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    template<typename Type,
+    template<typename    Type,
              std::size_t MaxDepth = 32>
     constexpr std::size_t container_depth_v =
         container_depth<Type, MaxDepth>::value;
@@ -202,7 +203,7 @@ struct max_depth_of
 {};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    template<typename Type,
+    template<typename    Type,
              std::size_t MaxDepth = 32>
     constexpr std::size_t max_depth_of_v =
         max_depth_of<Type, MaxDepth>::value;
@@ -286,12 +287,12 @@ D_TYPE_TRAIT_VALUE_BOOL(is_hierarchical_container)
 // is_depth_bounded_container
 //   trait: true iff the container is hierarchical AND its value_type-chain
 // depth is <= N - for constraining functions to a recursion budget.
-template<typename Type,
+template<typename    Type,
          std::size_t N>
 struct is_depth_bounded_container
     : std::integral_constant<bool,
-            is_hierarchical_container<Type>::value
-         && (container_depth<Type>::value <= N)>
+            ( is_hierarchical_container<Type>::value &&
+              (container_depth<Type>::value <= N) )>
 {};
 
 

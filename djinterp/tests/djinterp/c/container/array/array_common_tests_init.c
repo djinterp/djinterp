@@ -29,7 +29,7 @@
 * path:      /tests/djinterp/c/container/array/array_common_tests_init.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.10.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // djinterp
@@ -80,14 +80,13 @@ d_internal_tests_array_common_init_sized_part1(
                                                            sizeof(int),
                                                            0));
 
-    test_result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "zero size initialization returns NULL elements and count = 0",
-            ( (result == true)    &&
-              (elements == NULL)  &&
-              (count == 0) ),
-            "failed to handle zero size correctly");
+    test_result &= D_TEST_CHECK_MSG(
+        _suite,
+        "zero size initialization returns NULL elements and count = 0",
+        ( (result == true)    &&
+          (elements == NULL)  &&
+          (count == 0) ),
+        "failed to handle zero size correctly");
 
     //=========================================================================
     // test 2: Initialize with valid size using integers
@@ -103,14 +102,13 @@ d_internal_tests_array_common_init_sized_part1(
                                                       sizeof(int),
                                                       10));
 
-    test_result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "valid size allocates memory with count initialized to 0",
-            ( (result == true)    &&
-              (elements != NULL)  &&
-              (count == 0) ),
-            "failed to allocate memory for valid size");
+    test_result &= D_TEST_CHECK_MSG(
+        _suite,
+        "valid size allocates memory with count initialized to 0",
+        ( (result == true)    &&
+          (elements != NULL)  &&
+          (count == 0) ),
+        "failed to allocate memory for valid size");
 
     // cleanup
     if (elements)
@@ -182,11 +180,11 @@ d_internal_tests_array_common_init_sized_part2(
 
     void* elements = NULL;
 
-    bool result = d_container_ok(d_array_common_init_sized(
-                                     &elements,
-                                     &count,
-                                     sizeof(char),
-                                     D_TEST_AC_LARGE_ALLOCATION));
+    bool result =
+        d_container_ok(d_array_common_init_sized(&elements,
+                                                 &count,
+                                                 sizeof(char),
+                                                 D_TEST_AC_LARGE_ALLOCATION));
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "large allocations are handled correctly",
@@ -309,16 +307,16 @@ d_tests_array_common_init_from_array(
 
     int* int_elements = (int*)elements;
 
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "copies from source array correctly with proper count",
-                       ( (result == true)        &&
-                         (elements != NULL)      &&
-                         (count == 5)            &&
-                         (int_elements[0] == 1)  &&
-                         (int_elements[2] == 3)  &&
-                         (int_elements[4] == 5) ),
-                       "failed to copy from source array");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "copies from source array correctly with proper count",
+                         ( (result == true)        &&
+                           (elements != NULL)      &&
+                           (count == 5)            &&
+                           (int_elements[0] == 1)  &&
+                           (int_elements[2] == 3)  &&
+                           (int_elements[4] == 5) ),
+                         "failed to copy from source array");
 
     // cleanup
     if (elements)
@@ -340,13 +338,13 @@ d_tests_array_common_init_from_array(
                                                            source,
                                                            0));
 
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "zero count returns NULL elements correctly",
-                       ( (result == true)    &&
-                         (elements == NULL)  &&
-                         (count == 0) ),
-                       "failed with zero count");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "zero count returns NULL elements correctly",
+                         ( (result == true)    &&
+                           (elements == NULL)  &&
+                           (count == 0) ),
+                         "failed with zero count");
 
     //=========================================================================
     // test 3: Initialize with NULL source
@@ -361,13 +359,13 @@ d_tests_array_common_init_from_array(
                                                            NULL,
                                                            5));
 
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "NULL source returns NULL elements correctly",
-                       ( (result == true)    &&
-                         (elements == NULL)  &&
-                         (count == 0) ),
-                       "failed with NULL source");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "NULL source returns NULL elements correctly",
+                         ( (result == true)    &&
+                           (elements == NULL)  &&
+                           (count == 0) ),
+                         "failed with NULL source");
 
     //=========================================================================
     // test 4: Verify full data integrity (all elements)
@@ -384,15 +382,15 @@ d_tests_array_common_init_from_array(
 
     int_elements = (int*)elements;
 
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "all elements copied with correct values and order",
-                       ( (result == true)    &&
-                         (elements != NULL)  &&
-                         (d_test_verify_array_contents(int_elements,
-                                                       5,
-                                                       source)) ),
-                       "data integrity check failed");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "all elements copied with correct values and order",
+                         ( (result == true)    &&
+                           (elements != NULL)  &&
+                           (d_test_verify_array_contents(int_elements,
+                                                         5,
+                                                         source)) ),
+                         "data integrity check failed");
 
     // cleanup
     if (elements)
@@ -448,16 +446,16 @@ d_internal_tests_array_common_init_from_args_part1(
 
     int* int_elements = (int*)elements;
 
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "initializes from variadic arguments correctly",
-                       ( (result == true)         &&
-                         (elements != NULL)       &&
-                         (count == 3)             &&
-                         (int_elements[0] == 10)  &&
-                         (int_elements[1] == 20)  &&
-                         (int_elements[2] == 30) ),
-                       "failed to initialize from variadic arguments");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "initializes from variadic arguments correctly",
+                         ( (result == true)         &&
+                           (elements != NULL)       &&
+                           (count == 3)             &&
+                           (int_elements[0] == 10)  &&
+                           (int_elements[1] == 20)  &&
+                           (int_elements[2] == 30) ),
+                         "failed to initialize from variadic arguments");
 
     // cleanup
     if (elements)
@@ -478,13 +476,13 @@ d_internal_tests_array_common_init_from_args_part1(
                                            sizeof(int),
                                            0);
 
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "zero arguments returns NULL elements correctly",
-                       ( (result == true)    &&
-                         (elements == NULL)  &&
-                         (count == 0) ),
-                       "failed with zero arguments");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "zero arguments returns NULL elements correctly",
+                         ( (result == true)    &&
+                           (elements == NULL)  &&
+                           (count == 0) ),
+                         "failed with zero arguments");
 
     //=========================================================================
     // test 3: Initialize with single argument
@@ -501,14 +499,14 @@ d_internal_tests_array_common_init_from_args_part1(
 
     int_elements = (int*)elements;
 
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "single argument creates single-element array",
-                       ( (result == true)    &&
-                         (elements != NULL)  &&
-                         (count == 1)        &&
-                         (int_elements[0] == 42) ),
-                       "failed with single argument");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "single argument creates single-element array",
+                         ( (result == true)    &&
+                           (elements != NULL)  &&
+                           (count == 1)        &&
+                           (int_elements[0] == 42) ),
+                         "failed with single argument");
 
     // cleanup
     if (elements)
@@ -688,14 +686,14 @@ d_tests_array_common_init_copy(
 
     int_elements = (int*)elements;
 
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "data integrity matches init_from_array behavior",
-                       ( (result == true) &&
-                         (d_test_verify_array_contents(int_elements,
-                                                       3,
-                                                       source)) ),
-                       "data integrity verification failed");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "data integrity matches init_from_array behavior",
+                         ( (result == true) &&
+                           (d_test_verify_array_contents(int_elements,
+                                                         3,
+                                                         source)) ),
+                         "data integrity verification failed");
 
     // cleanup
     if (elements)
@@ -744,27 +742,27 @@ d_tests_array_common_init_copy_through_reverse_full(
 
     void* elements = NULL;
 
-    bool result = d_container_ok(d_array_common_init_copy_through_reverse(
-                                     &elements,
-                                     &count,
-                                     sizeof(int),
-                                     source,
-                                     5,
-                                     1,
-                                     3));
+    bool result =
+        d_container_ok(d_array_common_init_copy_through_reverse(&elements,
+                                                                &count,
+                                                                sizeof(int),
+                                                                source,
+                                                                5,
+                                                                1,
+                                                                3));
 
     int* int_elements = (int*)elements;
 
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "copies range in reverse with positive indices",
-                       ( (result == true)        &&
-                         (elements != NULL)      &&
-                         (count == 3)            &&
-                         (int_elements[0] == 4)  &&
-                         (int_elements[1] == 3)  &&
-                         (int_elements[2] == 2) ),
-                       "failed with positive indices");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "copies range in reverse with positive indices",
+                         ( (result == true)        &&
+                           (elements != NULL)      &&
+                           (count == 3)            &&
+                           (int_elements[0] == 4)  &&
+                           (int_elements[1] == 3)  &&
+                           (int_elements[2] == 2) ),
+                         "failed with positive indices");
 
     // cleanup
     if (elements)
@@ -780,14 +778,14 @@ d_tests_array_common_init_copy_through_reverse_full(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_container_ok(d_array_common_init_copy_through_reverse(
-                                &elements,
-                                &count,
-                                sizeof(int),
-                                source,
-                                5,
-                                -3,
-                                -1));
+    result =
+        d_container_ok(d_array_common_init_copy_through_reverse(&elements,
+                                                                &count,
+                                                                sizeof(int),
+                                                                source,
+                                                                5,
+                                                                -3,
+                                                                -1));
 
     int_elements = (int*)elements;
 
@@ -815,14 +813,14 @@ d_tests_array_common_init_copy_through_reverse_full(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_container_ok(d_array_common_init_copy_through_reverse(
-                                &elements,
-                                &count,
-                                sizeof(int),
-                                source,
-                                5,
-                                3,
-                                1));
+    result =
+        d_container_ok(d_array_common_init_copy_through_reverse(&elements,
+                                                                &count,
+                                                                sizeof(int),
+                                                                source,
+                                                                5,
+                                                                3,
+                                                                1));
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "rejects invalid range (start > end)",
@@ -838,14 +836,14 @@ d_tests_array_common_init_copy_through_reverse_full(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_container_ok(d_array_common_init_copy_through_reverse(
-                                &elements,
-                                &count,
-                                sizeof(int),
-                                source,
-                                5,
-                                0,
-                                10));
+    result =
+        d_container_ok(d_array_common_init_copy_through_reverse(&elements,
+                                                                &count,
+                                                                sizeof(int),
+                                                                source,
+                                                                5,
+                                                                0,
+                                                                10));
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "rejects out-of-bounds indices",
@@ -861,14 +859,14 @@ d_tests_array_common_init_copy_through_reverse_full(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_container_ok(d_array_common_init_copy_through_reverse(
-                                &elements,
-                                &count,
-                                sizeof(int),
-                                NULL,
-                                5,
-                                0,
-                                2));
+    result =
+        d_container_ok(d_array_common_init_copy_through_reverse(&elements,
+                                                                &count,
+                                                                sizeof(int),
+                                                                NULL,
+                                                                5,
+                                                                0,
+                                                                2));
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles NULL source correctly",
@@ -884,14 +882,14 @@ d_tests_array_common_init_copy_through_reverse_full(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_container_ok(d_array_common_init_copy_through_reverse(
-                                &elements,
-                                &count,
-                                sizeof(int),
-                                source,
-                                5,
-                                0,
-                                4));
+    result =
+        d_container_ok(d_array_common_init_copy_through_reverse(&elements,
+                                                                &count,
+                                                                sizeof(int),
+                                                                source,
+                                                                5,
+                                                                0,
+                                                                4));
 
     int_elements = (int*)elements;
 
@@ -1133,27 +1131,27 @@ d_tests_array_common_init_copy_through_reverse(
 
     void* elements = NULL;
 
-    bool result = d_container_ok(d_array_common_init_copy_through_reverse(
-                                     &elements,
-                                     &count,
-                                     sizeof(int),
-                                     source,
-                                     5,
-                                     1,
-                                     3));
+    bool result =
+        d_container_ok(d_array_common_init_copy_through_reverse(&elements,
+                                                                &count,
+                                                                sizeof(int),
+                                                                source,
+                                                                5,
+                                                                1,
+                                                                3));
 
     int* int_elements = (int*)elements;
 
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "copies range in reverse with positive indices",
-                       ( (result == true)         &&
-                         (elements != NULL)       &&
-                         (count == 3)             &&
-                         (int_elements[0] == 40)  &&
-                         (int_elements[1] == 30)  &&
-                         (int_elements[2] == 20) ),
-                       "failed with positive indices");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "copies range in reverse with positive indices",
+                         ( (result == true)         &&
+                           (elements != NULL)       &&
+                           (count == 3)             &&
+                           (int_elements[0] == 40)  &&
+                           (int_elements[1] == 30)  &&
+                           (int_elements[2] == 20) ),
+                         "failed with positive indices");
 
     // cleanup
     if (elements)
@@ -1169,14 +1167,14 @@ d_tests_array_common_init_copy_through_reverse(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_container_ok(d_array_common_init_copy_through_reverse(
-                                &elements,
-                                &count,
-                                sizeof(int),
-                                source,
-                                5,
-                                -3,
-                                -1));
+    result =
+        d_container_ok(d_array_common_init_copy_through_reverse(&elements,
+                                                                &count,
+                                                                sizeof(int),
+                                                                source,
+                                                                5,
+                                                                -3,
+                                                                -1));
 
     int_elements = (int*)elements;
 
@@ -1647,12 +1645,12 @@ d_tests_array_common_init_slice_reverse(
 
     void* elements = NULL;
 
-    bool result = d_container_ok(d_array_common_init_slice_reverse(
-                                     &elements,
-                                     &count,
-                                     sizeof(void*),
-                                     &source,
-                                     3));
+    bool result =
+        d_container_ok(d_array_common_init_slice_reverse(&elements,
+                                                         &count,
+                                                         sizeof(void*),
+                                                         &source,
+                                                         3));
 
     void** result_ptrs = (void**)elements;
 
@@ -1728,14 +1726,14 @@ d_tests_array_common_init_slice_through(
 
     void* elements = NULL;
 
-    bool result = d_container_ok(d_array_common_init_slice_through(
-                                     &elements,
-                                     &count,
-                                     sizeof(void*),
-                                     &source,
-                                     5,
-                                     1,
-                                     3));
+    bool result =
+        d_container_ok(d_array_common_init_slice_through(&elements,
+                                                         &count,
+                                                         sizeof(void*),
+                                                         &source,
+                                                         5,
+                                                         1,
+                                                         3));
 
     void** result_ptrs = (void**)elements;
 
@@ -1844,27 +1842,27 @@ d_tests_array_common_init_slice_through_reverse(
 
     void* elements = NULL;
 
-    bool result = d_container_ok(d_array_common_init_slice_through_reverse(
-                                     &elements,
-                                     &count,
-                                     sizeof(void*),
-                                     &source,
-                                     5,
-                                     0,
-                                     2));
+    bool result =
+        d_container_ok(d_array_common_init_slice_through_reverse(&elements,
+                                                                 &count,
+                                                                 sizeof(void*),
+                                                                 &source,
+                                                                 5,
+                                                                 0,
+                                                                 2));
 
     void** result_ptrs = (void**)elements;
 
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "slices range in reverse with positive indices",
-                       ( (result == true)           &&
-                         (elements != NULL)         &&
-                         (count == 3)               &&
-                         (result_ptrs[0] == &val3)  &&
-                         (result_ptrs[1] == &val2)  &&
-                         (result_ptrs[2] == &val1) ),
-                       "failed with positive indices");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "slices range in reverse with positive indices",
+                         ( (result == true)           &&
+                           (elements != NULL)         &&
+                           (count == 3)               &&
+                           (result_ptrs[0] == &val3)  &&
+                           (result_ptrs[1] == &val2)  &&
+                           (result_ptrs[2] == &val1) ),
+                         "failed with positive indices");
 
     // cleanup
     if (elements)
@@ -1880,14 +1878,14 @@ d_tests_array_common_init_slice_through_reverse(
     elements = NULL;
     count    = SIZE_MAX;
 
-    result = d_container_ok(d_array_common_init_slice_through_reverse(
-                                &elements,
-                                &count,
-                                sizeof(void*),
-                                &source,
-                                5,
-                                -3,
-                                -2));
+    result =
+        d_container_ok(d_array_common_init_slice_through_reverse(&elements,
+                                                                 &count,
+                                                                 sizeof(void*),
+                                                                 &source,
+                                                                 5,
+                                                                 -3,
+                                                                 -2));
 
     result_ptrs = (void**)elements;
 
@@ -1951,8 +1949,8 @@ d_tests_array_common_run_init_tests(
     overall_result &= d_tests_array_common_init_from_array(_suite);
     overall_result &= d_tests_array_common_init_from_args(_suite);
     overall_result &= d_tests_array_common_init_copy(_suite);
-    overall_result &= d_tests_array_common_init_copy_through_reverse_full(
-                          _suite);
+    overall_result &=
+        d_tests_array_common_init_copy_through_reverse_full(_suite);
     overall_result &= d_tests_array_common_init_copy_through(_suite);
     overall_result &= d_tests_array_common_init_copy_through_reverse(_suite);
     overall_result &= d_tests_array_common_init_fill(_suite);

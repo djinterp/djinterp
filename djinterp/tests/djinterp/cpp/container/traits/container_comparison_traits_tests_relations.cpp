@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_comparison_traits_tests_relations.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <cstring>      // std::strcmp
@@ -31,7 +31,8 @@ tests_order_relation_enum
     zero also matters - it is the unit of the meet, and a fold that started from
     a zero-initialized accumulator would depend on it
 */
-bool tests_order_relation_enum()
+bool
+tests_order_relation_enum()
 {
     bool ok = true;
 
@@ -68,7 +69,8 @@ tests_order_relation_name
   Contrast content_level_name, whose fall-through is the FINEST rung; see
   tests_content_level_name.
 */
-bool tests_order_relation_name()
+bool
+tests_order_relation_name()
 {
     bool ok = true;
 
@@ -90,7 +92,8 @@ bool tests_order_relation_name()
     D_CONSTEXPR const char* greater_name =
         order_relation_name(DOrderRelation::greater);
 
-    D_CCM_CHECK(std::strcmp(greater_name, "greater") == 0);
+    D_CCM_CHECK(std::strcmp(greater_name,
+                            "greater") == 0);
 
     // noexcept
     D_CCM_CHECK(noexcept(order_relation_name(DOrderRelation::less)));
@@ -129,7 +132,8 @@ tests_order_relation_meet_table
     refines the other, and a meet that took the max, or the first
     non-equivalent, or the more common, would be wrong here and only here
 */
-bool tests_order_relation_meet_table()
+bool
+tests_order_relation_meet_table()
 {
     bool ok = true;
 
@@ -139,35 +143,71 @@ bool tests_order_relation_meet_table()
     D_CONSTEXPR DOrderRelation ic = DOrderRelation::incomparable;
 
     // row: equivalent (the unit)
-    D_CCM_REL(eq, order_relation_meet(eq, eq));
-    D_CCM_REL(ls, order_relation_meet(eq, ls));
-    D_CCM_REL(gt, order_relation_meet(eq, gt));
-    D_CCM_REL(ic, order_relation_meet(eq, ic));
+    D_CCM_REL(eq,
+              order_relation_meet(eq,
+                                  eq));
+    D_CCM_REL(ls,
+              order_relation_meet(eq,
+                                  ls));
+    D_CCM_REL(gt,
+              order_relation_meet(eq,
+                                  gt));
+    D_CCM_REL(ic,
+              order_relation_meet(eq,
+                                  ic));
 
     // row: less
-    D_CCM_REL(ls, order_relation_meet(ls, eq));
-    D_CCM_REL(ls, order_relation_meet(ls, ls));
-    D_CCM_REL(ic, order_relation_meet(ls, gt));     // *** opposing directions
-    D_CCM_REL(ic, order_relation_meet(ls, ic));
+    D_CCM_REL(ls,
+              order_relation_meet(ls,
+                                  eq));
+    D_CCM_REL(ls,
+              order_relation_meet(ls,
+                                  ls));
+    D_CCM_REL(ic,
+              order_relation_meet(ls,
+                                  gt));  // *** opposing directions
+    D_CCM_REL(ic,
+              order_relation_meet(ls,
+                                  ic));
 
     // row: greater
-    D_CCM_REL(gt, order_relation_meet(gt, eq));
-    D_CCM_REL(ic, order_relation_meet(gt, ls));     // *** opposing directions
-    D_CCM_REL(gt, order_relation_meet(gt, gt));
-    D_CCM_REL(ic, order_relation_meet(gt, ic));
+    D_CCM_REL(gt,
+              order_relation_meet(gt,
+                                  eq));
+    D_CCM_REL(ic,
+              order_relation_meet(gt,
+                                  ls));  // *** opposing directions
+    D_CCM_REL(gt,
+              order_relation_meet(gt,
+                                  gt));
+    D_CCM_REL(ic,
+              order_relation_meet(gt,
+                                  ic));
 
     // row: incomparable (absorbing)
-    D_CCM_REL(ic, order_relation_meet(ic, eq));
-    D_CCM_REL(ic, order_relation_meet(ic, ls));
-    D_CCM_REL(ic, order_relation_meet(ic, gt));
-    D_CCM_REL(ic, order_relation_meet(ic, ic));
+    D_CCM_REL(ic,
+              order_relation_meet(ic,
+                                  eq));
+    D_CCM_REL(ic,
+              order_relation_meet(ic,
+                                  ls));
+    D_CCM_REL(ic,
+              order_relation_meet(ic,
+                                  gt));
+    D_CCM_REL(ic,
+              order_relation_meet(ic,
+                                  ic));
 
     // it is constexpr and noexcept
     D_CONSTEXPR DOrderRelation folded =
-        order_relation_meet(order_relation_meet(gt, eq), gt);
+        order_relation_meet(order_relation_meet(gt,
+                                                eq),
+                            gt);
 
-    D_CCM_REL(gt, folded);
-    D_CCM_CHECK(noexcept(order_relation_meet(eq, eq)));
+    D_CCM_REL(gt,
+              folded);
+    D_CCM_CHECK(noexcept(order_relation_meet(eq,
+                                             eq)));
 
     return ok;
 }
@@ -196,7 +236,8 @@ tests_order_relation_meet_laws
   which is exactly what a product-order fold requires and exactly what nobody
   checks.
 */
-bool tests_order_relation_meet_laws()
+bool
+tests_order_relation_meet_laws()
 {
     bool ok = true;
 
@@ -210,16 +251,21 @@ bool tests_order_relation_meet_laws()
         const DOrderRelation a = all[i];
 
         // idempotent
-        D_CCM_CHECK(order_relation_meet(a, a) == a);
+        D_CCM_CHECK(order_relation_meet(a,
+                                        a) == a);
 
         // identity
-        D_CCM_CHECK(order_relation_meet(DOrderRelation::equivalent, a) == a);
-        D_CCM_CHECK(order_relation_meet(a, DOrderRelation::equivalent) == a);
+        D_CCM_CHECK(order_relation_meet(DOrderRelation::equivalent,
+                                        a) == a);
+        D_CCM_CHECK(order_relation_meet(a,
+                                        DOrderRelation::equivalent) == a);
 
         // absorbing
-        D_CCM_CHECK(order_relation_meet(DOrderRelation::incomparable, a) ==
+        D_CCM_CHECK(order_relation_meet(DOrderRelation::incomparable,
+                                        a) ==
                     DOrderRelation::incomparable);
-        D_CCM_CHECK(order_relation_meet(a, DOrderRelation::incomparable) ==
+        D_CCM_CHECK(order_relation_meet(a,
+                                        DOrderRelation::incomparable) ==
                     DOrderRelation::incomparable);
 
         for (int j = 0; j < 4; ++j)
@@ -227,16 +273,22 @@ bool tests_order_relation_meet_laws()
             const DOrderRelation b = all[j];
 
             // commutative
-            D_CCM_CHECK(order_relation_meet(a, b) ==
-                        order_relation_meet(b, a));
+            D_CCM_CHECK(order_relation_meet(a,
+                                            b) ==
+                        order_relation_meet(b,
+                                            a));
 
             for (int k = 0; k < 4; ++k)
             {
                 const DOrderRelation c = all[k];
 
                 // associative - all 64 triples
-                D_CCM_CHECK(order_relation_meet(order_relation_meet(a, b), c) ==
-                            order_relation_meet(a, order_relation_meet(b, c)));
+                D_CCM_CHECK(order_relation_meet(order_relation_meet(a,
+                                                                    b),
+                                                c) ==
+                            order_relation_meet(a,
+                                                order_relation_meet(b,
+                                                                    c)));
             }
         }
     }
@@ -244,23 +296,20 @@ bool tests_order_relation_meet_laws()
     // ...so the fold order in DComparisonProfile::refinement is immaterial,
     // which is worth stating outright, because the header fixes one and a
     // reader has no way to know it did not have to
-    D_CONSTEXPR DOrderRelation as_written =
-        order_relation_meet(
-            order_relation_meet(
-                order_relation_meet(DOrderRelation::greater,
-                                    DOrderRelation::equivalent),
-                DOrderRelation::greater),
-            DOrderRelation::equivalent);
+    D_CONSTEXPR DOrderRelation as_written = order_relation_meet(
+        order_relation_meet(order_relation_meet(DOrderRelation::greater,
+                                                DOrderRelation::equivalent),
+                            DOrderRelation::greater),
+        DOrderRelation::equivalent);
 
-    D_CONSTEXPR DOrderRelation reordered =
-        order_relation_meet(
-            DOrderRelation::equivalent,
-            order_relation_meet(
-                DOrderRelation::greater,
-                order_relation_meet(DOrderRelation::equivalent,
-                                    DOrderRelation::greater)));
+    D_CONSTEXPR DOrderRelation reordered = order_relation_meet(
+        DOrderRelation::equivalent,
+        order_relation_meet(DOrderRelation::greater,
+                            order_relation_meet(DOrderRelation::equivalent,
+                                                DOrderRelation::greater)));
 
-    D_CCM_REL(DOrderRelation::greater, as_written);
+    D_CCM_REL(DOrderRelation::greater,
+              as_written);
     D_CCM_CHECK(as_written == reordered);
 
     return ok;

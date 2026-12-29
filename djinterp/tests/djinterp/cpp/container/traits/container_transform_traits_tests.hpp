@@ -35,7 +35,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_transform_traits_tests.hpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.07.17
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_TRANSFORM_TRAITS_TESTS_
@@ -99,7 +99,8 @@ namespace dt = ::djinterp::test;
 // bidirectional one. The strategy a std::unordered_set earns follows its
 // iterator, so the checks expect it from the library in use.
 D_CONSTEXPR
-bool unordered_set_is_bidirectional()
+bool
+unordered_set_is_bidirectional()
 {
     return std::is_base_of<
         std::bidirectional_iterator_tag,
@@ -117,12 +118,15 @@ bool unordered_set_is_bidirectional()
 //   helper: constexpr C-string equality, so the strategy/stage name spellings
 // can be checked directly (std::strcmp is not constexpr before C++23).
 constexpr
-bool tx_cstr_eq(
+bool
+tx_cstr_eq(
     const char* _a,
     const char* _b
 ) noexcept
 {
-    return (*_a == *_b) && (*_a == '\0' ? true : tx_cstr_eq(_a + 1, _b + 1));
+    return ( (*_a == *_b) &&
+             (*_a == '\0' ? true : tx_cstr_eq(_a + 1,
+                                              _b + 1)) );
 }
 
 // ===========================================================================
@@ -134,11 +138,15 @@ bool tx_cstr_eq(
 struct DNativeBox
 {
     using value_type = int;
+
     int* begin();
+
     int* end();
+
     void push_back(
-        int
+        int _n
     );
+
     DNativeBox transform(
         int (*)(const int&)
     ) const;
@@ -149,7 +157,9 @@ struct DNativeBox
 struct DReadOnlySeq
 {
     using value_type = int;
+
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -159,8 +169,11 @@ template<typename _Elem>
 struct Box
 {
     using value_type = _Elem;
+
     _Elem* begin();
+
     _Elem* end();
+
     void push_back(
         _Elem
     );
@@ -168,7 +181,8 @@ struct Box
 
 // DPairBox<A,B>: a two-type-parameter template (not a container), used to check
 // that rebind_element replaces only the FIRST argument and preserves the rest
-template<typename _First, typename _Second>
+template<typename _First,
+         typename _Second>
 struct DPairBox
 {};
 #endif  // !DTEST_SPEC_MODE  (fixtures)
@@ -178,31 +192,55 @@ struct DPairBox
 // ===========================================================================
 
 // - 1.   Capability detection -
-bool tests_is_transform_source();
-bool tests_is_container_transformable();
-bool tests_is_transform_input_only();
-bool tests_has_native_transform();
+bool
+tests_is_transform_source();
+
+bool
+tests_is_container_transformable();
+
+bool
+tests_is_transform_input_only();
+
+bool
+tests_has_native_transform();
 
 // - 2.  Strategy -
-bool tests_transform_strategy_name();
-bool tests_container_transform_strategy();
+bool
+tests_transform_strategy_name();
+
+bool
+tests_container_transform_strategy();
 
 // - 3. Stage -
-bool tests_transform_stage_name();
-bool tests_transform_stage_of();
+bool
+tests_transform_stage_name();
+
+bool
+tests_transform_stage_of();
 
 // - 4.  Preservation -
-bool tests_transform_preserves_order();
-bool tests_transform_preserves_size_and_capacity();
-bool tests_transform_preserves_sortedness_and_uniqueness();
+bool
+tests_transform_preserves_order();
+
+bool
+tests_transform_preserves_size_and_capacity();
+
+bool
+tests_transform_preserves_sortedness_and_uniqueness();
 
 // - 5.   Result type and element rebind -
-bool tests_rebind_element();
-bool tests_transform_result_type();
+bool
+tests_rebind_element();
+
+bool
+tests_transform_result_type();
 
 // - 6.  Combined classification + variable-template companions -
-bool tests_container_transform_class();
-bool tests_transform_variable_templates();
+bool
+tests_container_transform_class();
+
+bool
+tests_transform_variable_templates();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

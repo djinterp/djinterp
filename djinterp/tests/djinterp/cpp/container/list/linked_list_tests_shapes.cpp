@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/container/list/linked_list_tests_shapes.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <type_traits>  // std::false_type
@@ -80,20 +80,24 @@ struct ll_has_sort<List,
 //   function: one run of the members every iterable, writable shape has,
 // read back through the iterators after each step.
 template<typename List>
-bool ll_scenario()
+bool
+ll_scenario()
 {
     List list;
 
     list.push_front(2);
     list.push_front(1);
 
-    D_LL_CHECK(ll_is(list, { 1, 2 }));
+    D_LL_CHECK(ll_is(list,
+                     { 1, 2 }));
 
-    auto at = list.insert(list.cbegin(), 0);
+    auto at = list.insert(list.cbegin(),
+                          0);
 
     D_LL_CHECK(*at == 0);
 
-    list.insert(list.cend(), 4);
+    list.insert(list.cend(),
+                4);
 
     auto third = list.cbegin();
 
@@ -101,9 +105,11 @@ bool ll_scenario()
     ++third;
     ++third;
 
-    list.insert(third, 3);
+    list.insert(third,
+                3);
 
-    D_LL_CHECK(ll_is(list, { 0, 1, 2, 3, 4 }));
+    D_LL_CHECK(ll_is(list,
+                     { 0, 1, 2, 3, 4 }));
 
     auto second = list.cbegin();
 
@@ -113,22 +119,29 @@ bool ll_scenario()
 
     list.pop_front();
 
-    D_LL_CHECK(ll_is(list, { 2, 3, 4 }));
+    D_LL_CHECK(ll_is(list,
+                     { 2, 3, 4 }));
 
     List copy(list);
     List moved(std::move(copy));
 
-    D_LL_CHECK(ll_is(moved, { 2, 3, 4 }));
+    D_LL_CHECK(ll_is(moved,
+                     { 2, 3, 4 }));
     D_LL_CHECK(copy.empty());
 
     List other = { 8, 9 };
 
-    moved.splice(moved.cbegin(), other);
-    moved.splice(moved.cend(), moved, moved.cbegin());
+    moved.splice(moved.cbegin(),
+                 other);
+    moved.splice(moved.cend(),
+                 moved,
+                 moved.cbegin());
 
-    D_LL_CHECK(ll_is(moved, { 9, 2, 3, 4, 8 }));
+    D_LL_CHECK(ll_is(moved,
+                     { 9, 2, 3, 4, 8 }));
 
-    moved.erase(moved.cbegin(), moved.cend());
+    moved.erase(moved.cbegin(),
+                moved.cend());
 
     D_LL_CHECK(moved.empty());
 
@@ -145,7 +158,8 @@ tests_linked_list_shapes_linear
   - doubly- and XOR-linked
   - the fixed singly- and doubly-linked lists
 */
-bool tests_linked_list_shapes_linear()
+bool
+tests_linked_list_shapes_linear()
 {
     D_LL_CHECK(ll_scenario<DSinglyLinkedList<int>>());
     D_LL_CHECK(ll_scenario<DSinglyLinkedListWithTail<int>>());
@@ -165,7 +179,8 @@ tests_linked_list_shapes_circular
   - the last node links on to the first
   - the iterators end on coming back to the first node
 */
-bool tests_linked_list_shapes_circular()
+bool
+tests_linked_list_shapes_circular()
 {
     using xor_ring = DLinkedList<int,
                                  ( DLinkedListOption::xor_linked     |
@@ -180,12 +195,14 @@ bool tests_linked_list_shapes_circular()
 
     D_LL_CHECK(ring.tail()->next == ring.head());
     D_LL_CHECK(ring.head()->prev == ring.tail());
-    D_LL_CHECK(ll_is(ring, { 1, 2, 3 }));
+    D_LL_CHECK(ll_is(ring,
+                     { 1, 2, 3 }));
 
     ring.push_front(0);
     ring.push_back(4);
 
-    D_LL_CHECK(ll_is(ring, { 0, 1, 2, 3, 4 }));
+    D_LL_CHECK(ll_is(ring,
+                     { 0, 1, 2, 3, 4 }));
     D_LL_CHECK(ll_reversed(ring) == std::vector<int>({ 4, 3, 2, 1, 0 }));
 
     DCircularSinglyLinkedList<int> singly_ring = { 1, 2 };
@@ -204,7 +221,8 @@ tests_linked_list_shapes_sentinel
   - a doubly-linked list's end stands at its tail sentinel, which links
     back to the last element
 */
-bool tests_linked_list_shapes_sentinel()
+bool
+tests_linked_list_shapes_sentinel()
 {
     using xor_sentinel = DLinkedList<int,
                                      ( DLinkedListOption::xor_linked     |
@@ -235,7 +253,8 @@ tests_linked_list_shapes_restricted
   - an immutable list has no push_back and no sort, and is built and read
   - a singly-linked list has no rbegin; a doubly-linked one has
 */
-bool tests_linked_list_shapes_restricted()
+bool
+tests_linked_list_shapes_restricted()
 {
     using hidden_type = DNonIterableDoublyLinkedList<int>;
     using frozen_type = DImmutableDoublyLinkedList<int>;
@@ -266,7 +285,8 @@ bool tests_linked_list_shapes_restricted()
 
     frozen_type frozen = { 1, 2, 3 };
 
-    D_LL_CHECK(ll_is(frozen, { 1, 2, 3 }));
+    D_LL_CHECK(ll_is(frozen,
+                     { 1, 2, 3 }));
     D_LL_CHECK(frozen.back() == 3);
 
     return true;

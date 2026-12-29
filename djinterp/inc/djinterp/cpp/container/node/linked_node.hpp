@@ -70,7 +70,7 @@
 * path:      /inc/djinterp/cpp/container/node/linked_node.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.22
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -165,7 +165,7 @@ public:
           m_edges{}
     {}
 
-    D_CONSTEXPR explicit
+    explicit D_CONSTEXPR
     DLinkedNode(
         const value_type& _value
     )
@@ -173,7 +173,7 @@ public:
           m_edges{}
     {}
 
-    D_CONSTEXPR explicit
+    explicit D_CONSTEXPR
     DLinkedNode(
         value_type&& _value
     )

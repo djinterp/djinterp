@@ -65,7 +65,7 @@
 *                                      constexpr_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.13
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -161,7 +161,8 @@ using ::djinterp::test::trait_is_well_formed;
 // line, so a red line in the report identifies the assertion rather than only
 // the function that contained it.
 D_INLINE
-void cct_report_failure(
+void
+cct_report_failure(
     const char* _file,
     int         _line,
     const char* _expression
@@ -828,61 +829,140 @@ NS_TESTING
 ///////////////////////////////////////////////////////////////////////////////
 
 // 1.  compile-time-expressible-size signals
-bool tests_tag_basic();
-bool tests_tag_access();
-bool tests_extent_basic();
-bool tests_extent_shapes();
-bool tests_size_expression_basic();
-bool tests_size_expression_constness();
-bool tests_size_expression_return_value();
-bool tests_size_expression_constructibility();
-bool tests_size_expression_destructor();
-bool tests_tuple_size();
-bool tests_constexpr_iteration();
-bool tests_signal_value_companions();
+bool
+tests_tag_basic();
+
+bool
+tests_tag_access();
+
+bool
+tests_extent_basic();
+
+bool
+tests_extent_shapes();
+
+bool
+tests_size_expression_basic();
+
+bool
+tests_size_expression_constness();
+
+bool
+tests_size_expression_return_value();
+
+bool
+tests_size_expression_constructibility();
+
+bool
+tests_size_expression_destructor();
+
+bool
+tests_tuple_size();
+
+bool
+tests_constexpr_iteration();
+
+bool
+tests_signal_value_companions();
 
 // 2.  lifetime of a container
-bool tests_size_lifetime_disjuncts();
-bool tests_size_lifetime_negative();
-bool tests_size_lifetime_is_binary();
-bool tests_size_lifetime_opt_out_ignored();
-bool tests_container_lifetime_meet();
-bool tests_container_lifetime_lattice();
-bool tests_container_lifetime_tag_bypass();
-bool tests_container_lifetime_type();
-bool tests_container_lifetime_value_companion();
+bool
+tests_size_lifetime_disjuncts();
+
+bool
+tests_size_lifetime_negative();
+
+bool
+tests_size_lifetime_is_binary();
+
+bool
+tests_size_lifetime_opt_out_ignored();
+
+bool
+tests_container_lifetime_meet();
+
+bool
+tests_container_lifetime_lattice();
+
+bool
+tests_container_lifetime_tag_bypass();
+
+bool
+tests_container_lifetime_type();
+
+bool
+tests_container_lifetime_value_companion();
 
 // 3.  classification umbrella
-bool tests_is_constexpr_positive();
-bool tests_is_constexpr_negative();
-bool tests_is_constexpr_is_the_compile_time_bit();
-bool tests_is_not_constexpr();
-bool tests_classification_exhaustive();
-bool tests_classification_value_companions();
+bool
+tests_is_constexpr_positive();
+
+bool
+tests_is_constexpr_negative();
+
+bool
+tests_is_constexpr_is_the_compile_time_bit();
+
+bool
+tests_is_not_constexpr();
+
+bool
+tests_classification_exhaustive();
+
+bool
+tests_classification_value_companions();
 
 // 4.  aggregate snapshot
-bool tests_class_members();
-bool tests_class_agrees_with_traits();
-bool tests_class_tuple_size_gap();
-bool tests_class_is_constexpr_and_empty();
+bool
+tests_class_members();
+
+bool
+tests_class_agrees_with_traits();
+
+bool
+tests_class_tuple_size_gap();
+
+bool
+tests_class_is_constexpr_and_empty();
 
 // 5.  robustness  (cross-cutting)
-bool tests_cvref_signals();
-bool tests_cvref_verdicts();
-bool tests_hostile_types_rejected();
-bool tests_hostile_types_survived();
-bool tests_incomplete_type();
-bool tests_trait_shape();
+bool
+tests_cvref_signals();
+
+bool
+tests_cvref_verdicts();
+
+bool
+tests_hostile_types_rejected();
+
+bool
+tests_hostile_types_survived();
+
+bool
+tests_incomplete_type();
+
+bool
+tests_trait_shape();
 
 // 6.  standard library
-bool tests_stdlib_array();
-bool tests_stdlib_vector_string();
-bool tests_stdlib_node_containers();
-bool tests_stdlib_tuple_pair();
+bool
+tests_stdlib_array();
+
+bool
+tests_stdlib_vector_string();
+
+bool
+tests_stdlib_node_containers();
+
+bool
+tests_stdlib_tuple_pair();
 
 // 7.  hazards  (the hard-error boundary)
-bool tests_hazard_destructor();
-bool tests_hazard_tag_base();
+bool
+tests_hazard_destructor();
+
+bool
+tests_hazard_tag_base();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/container/traits/hierarchical_container_traits_tests_kind.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -33,7 +33,8 @@ NS_TESTING
 
 // tests_structure_kind_name
 //   the stable spellings.
-bool tests_structure_kind_name()
+bool
+tests_structure_kind_name()
 {
     bool _hc_ok = true;
 
@@ -52,7 +53,8 @@ bool tests_structure_kind_name()
 
 // tests_structure_kind_of
 //   the classification, plus the ::type carrier and _v companion.
-bool tests_structure_kind_of()
+bool
+tests_structure_kind_of()
 {
     bool _hc_ok = true;
 

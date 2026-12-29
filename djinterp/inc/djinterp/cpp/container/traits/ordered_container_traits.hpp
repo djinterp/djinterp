@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/cpp/container/traits/ordered_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.01
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -102,8 +102,8 @@ NS_END  // internal
 template<typename Type>
 struct is_ordered_container
     : std::integral_constant<bool,
-            is_iterable_container<clean_t<Type>>::value
-         && !internal::has_key_type_helper<clean_t<Type>>::value>
+            ( is_iterable_container<clean_t<Type>>::value &&
+              !internal::has_key_type_helper<clean_t<Type>>::value )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(is_ordered_container)
@@ -114,8 +114,8 @@ D_TYPE_TRAIT_VALUE_BOOL(is_ordered_container)
 template<typename Type>
 struct is_unordered_container
     : std::integral_constant<bool,
-            is_iterable_container<clean_t<Type>>::value
-         && internal::has_key_type_helper<clean_t<Type>>::value>
+            ( is_iterable_container<clean_t<Type>>::value &&
+              internal::has_key_type_helper<clean_t<Type>>::value )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(is_unordered_container)

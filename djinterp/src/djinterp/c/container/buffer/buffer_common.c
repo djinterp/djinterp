@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/container/buffer/buffer_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.29
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/buffer/buffer_common.h"  // corresponding header
 // djinterp
@@ -2150,12 +2150,12 @@ d_buffer_common_filter(
 
     for (i = 0; i < _count; ++i)
     {
-        if (d_filter_chain_matches_element(_chain,
-                                           d_internal_buffer_common_element_at(
-                                               _elements,
-                                               i,
-                                               _element_size),
-                                           _element_size))
+        if (d_filter_chain_matches_element(
+                _chain,
+                d_internal_buffer_common_element_at(_elements,
+                                                    i,
+                                                    _element_size),
+                _element_size))
         {
             ++matches;
         }
@@ -2335,12 +2335,12 @@ d_buffer_common_filter_indices(
 
     for (i = 0; i < _count; ++i)
     {
-        if (d_filter_chain_matches_element(_chain,
-                                           d_internal_buffer_common_element_at(
-                                               _elements,
-                                               i,
-                                               _element_size),
-                                           _element_size))
+        if (d_filter_chain_matches_element(
+                _chain,
+                d_internal_buffer_common_element_at(_elements,
+                                                    i,
+                                                    _element_size),
+                _element_size))
         {
             ++matches;
         }
@@ -2377,12 +2377,12 @@ d_buffer_common_filter_indices(
 
     for (i = 0; i < _count; ++i)
     {
-        if (d_filter_chain_matches_element(_chain,
-                                           d_internal_buffer_common_element_at(
-                                               _elements,
-                                               i,
-                                               _element_size),
-                                           _element_size))
+        if (d_filter_chain_matches_element(
+                _chain,
+                d_internal_buffer_common_element_at(_elements,
+                                                    i,
+                                                    _element_size),
+                _element_size))
         {
             indices[w++] = (dj_index)i;
         }
@@ -2419,12 +2419,12 @@ d_buffer_common_count_matching(
 
     for (size_t i = 0; i < _count; ++i)
     {
-        if (d_filter_chain_matches_element(_chain,
-                                           d_internal_buffer_common_element_at(
-                                               _elements,
-                                               i,
-                                               _element_size),
-                                           _element_size))
+        if (d_filter_chain_matches_element(
+                _chain,
+                d_internal_buffer_common_element_at(_elements,
+                                                    i,
+                                                    _element_size),
+                _element_size))
         {
             ++matches;
         }

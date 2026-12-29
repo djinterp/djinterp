@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/container/list/linked_list_tests_model.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <algorithm>   // std::rotate
@@ -59,7 +59,8 @@ namespace
         static inline int copies   = -1;  // copies left before one throws
 
         DElement()
-            : DElement(0, 0)
+            : DElement(0,
+                       0)
         {}
 
         DElement(
@@ -168,7 +169,8 @@ namespace
     public:
         using model_type = std::list<DElement>;
 
-        static constexpr bool k_back = ( List::is_doubly || List::is_xor );
+        static constexpr bool k_back = ( List::is_doubly ||
+                                         List::is_xor );
         static constexpr bool k_tail = has_tail_pointer<List>::value;
 
         // m_run - the edits from one seed; true when the two never differed.
@@ -186,20 +188,33 @@ namespace
                 m_random.seed(_seed);
                 m_failed.clear();
 
-                for (int step = 0; (step < _steps) && m_failed.empty(); ++step)
+                for (int step = 0;
+                     ( (step < _steps) &&
+                       (m_failed.empty()) );
+                     ++step)
                 {
                     const int edit = m_below(k_edits);
 
-                    m_edit(edit, lists[0], lists[1], models[0], models[1]);
-                    m_compare(lists[0], models[0]);
-                    m_compare(lists[1], models[1]);
+                    m_edit(edit,
+                           lists[0],
+                           lists[1],
+                           models[0],
+                           models[1]);
+                    m_compare(lists[0],
+                              models[0]);
+                    m_compare(lists[1],
+                              models[1]);
 
                     if (m_below(4) == 0)
                     {
-                        std::swap(lists[0], lists[1]);
-                        std::swap(models[0], models[1]);
-                        m_compare(lists[0], models[0]);
-                        m_compare(lists[1], models[1]);
+                        std::swap(lists[0],
+                                  lists[1]);
+                        std::swap(models[0],
+                                  models[1]);
+                        m_compare(lists[0],
+                                  models[0]);
+                        m_compare(lists[1],
+                                  models[1]);
                     }
 
                     if (!m_failed.empty())
@@ -211,7 +226,7 @@ namespace
                 }
             }
 
-            if ( m_failed.empty() &&
+            if ( (m_failed.empty()) &&
                  (DElement::alive != alive) )
             {
                 m_failed = "elements left alive, seed " + std::to_string(_seed);
@@ -229,13 +244,13 @@ namespace
             int _limit
         )
         {
-            return static_cast<int>(
-                m_random() % static_cast<unsigned>(_limit));
+            return static_cast<int>(m_random() % static_cast<unsigned>(_limit));
         }
 
         DElement m_make()
         {
-            return DElement(m_below(9), ++m_tag);
+            return DElement(m_below(9),
+                            ++m_tag);
         }
 
         void m_expect(
@@ -243,10 +258,12 @@ namespace
             const char* _what
         )
         {
-            if ( (!_held) && m_failed.empty() )
+            if ( (!_held) &&
+                 (m_failed.empty()) )
             {
                 m_failed = _what;
             }
+
             return;
         }
 
@@ -269,10 +286,12 @@ namespace
             Model _model
         )
         {
-            if (m_has_room(_list, 1u))
+            if (m_has_room(_list,
+                           1u))
             {
                 _edit();
                 _model();
+
                 return;
             }
 
@@ -287,7 +306,9 @@ namespace
                 refused = true;
             }
 
-            m_expect(refused, "a full list took an element");
+            m_expect(refused,
+                     "a full list took an element");
+
             return;
         }
 
@@ -302,8 +323,10 @@ namespace
         {
             const int   size = static_cast<int>(_ma.size());
             const int   at   = m_below(size + 1);
-            auto        pos  = std::next(_a.begin(), at);
-            auto        mpos = std::next(_ma.begin(), at);
+            auto        pos  = std::next(_a.begin(),
+                                         at);
+            auto        mpos = std::next(_ma.begin(),
+                                         at);
 
             switch (_edit)
             {
@@ -313,8 +336,14 @@ namespace
                     const DElement value = m_make();
 
                     m_grow(_a,
-                           [&]() { _a.push_front(value); },
-                           [&]() { _ma.push_front(value); });
+                           [&]()
+                           {
+                               _a.push_front(value);
+                           },
+                           [&]()
+                           {
+                               _ma.push_front(value);
+                           });
                     break;
                 }
                 case 2:
@@ -323,8 +352,14 @@ namespace
                     DElement twin  = value;
 
                     m_grow(_a,
-                           [&]() { _a.push_front(std::move(value)); },
-                           [&]() { _ma.push_front(std::move(twin)); });
+                           [&]()
+                           {
+                               _a.push_front(std::move(value));
+                           },
+                           [&]()
+                           {
+                               _ma.push_front(std::move(twin));
+                           });
                     break;
                 }
                 case 3:
@@ -337,11 +372,18 @@ namespace
                         DElement twin  = value;
 
                         m_grow(_a,
-                               [&]() { (_edit == 3)
-                                           ? _a.push_back(value)
-                                           : _a.push_back(std::move(value)); },
-                               [&]() { _ma.push_back(std::move(twin)); });
+                               [&]()
+                               {
+                                   (_edit == 3)
+                                       ? _a.push_back(value)
+                                       : _a.push_back(std::move(value));
+                               },
+                               [&]()
+                               {
+                                   _ma.push_back(std::move(twin));
+                               });
                     }
+
                     break;
                 }
                 case 6:
@@ -351,6 +393,7 @@ namespace
                         _a.pop_front();
                         _ma.pop_front();
                     }
+
                     break;
                 }
                 case 7:
@@ -363,6 +406,7 @@ namespace
                             _ma.pop_back();
                         }
                     }
+
                     break;
                 }
                 case 8:
@@ -376,12 +420,20 @@ namespace
                            [&]()
                            {
                                auto made = (_edit == 8)
-                                   ? _a.insert(pos, value)
-                                   : _a.insert(pos, std::move(value));
+                                   ? _a.insert(pos,
+                                               value)
+                                   : _a.insert(pos,
+                                               std::move(value));
 
-                               m_walk_from(_a, made, at);
+                               m_walk_from(_a,
+                                           made,
+                                           at);
                            },
-                           [&]() { _ma.insert(mpos, std::move(twin)); });
+                           [&]()
+                           {
+                               _ma.insert(mpos,
+                                          std::move(twin));
+                           });
                     break;
                 }
                 case 11:
@@ -390,9 +442,18 @@ namespace
                     if (size > 0)
                     {
                         m_grow(_a,
-                               [&]() { _a.insert(pos, _a.front()); },
-                               [&]() { _ma.insert(mpos, _ma.front()); });
+                               [&]()
+                               {
+                                   _a.insert(pos,
+                                             _a.front());
+                               },
+                               [&]()
+                               {
+                                   _ma.insert(mpos,
+                                              _ma.front());
+                               });
                     }
+
                     break;
                 }
                 case 12:
@@ -403,38 +464,60 @@ namespace
                         auto next = _a.erase(pos);
 
                         _ma.erase(mpos);
-                        m_walk_from(_a, next, at);
+                        m_walk_from(_a,
+                                    next,
+                                    at);
                     }
+
                     break;
                 }
                 case 14:
                 {
                     const int count = m_below(size - at + 1);
-                    auto      next  = _a.erase(pos, std::next(pos, count));
+                    auto      next  = _a.erase(pos,
+                                               std::next(pos,
+                                                         count));
 
-                    _ma.erase(mpos, std::next(mpos, count));
-                    m_walk_from(_a, next, at);
+                    _ma.erase(mpos,
+                              std::next(mpos,
+                                        count));
+                    m_walk_from(_a,
+                                next,
+                                at);
                     break;
                 }
                 case 15:
                 {
-                    if (m_has_room(_a, _b.size()))
+                    if (m_has_room(_a,
+                                   _b.size()))
                     {
-                        _a.splice(pos, _b);
-                        _ma.splice(mpos, _mb);
+                        _a.splice(pos,
+                                  _b);
+                        _ma.splice(mpos,
+                                   _mb);
                     }
+
                     break;
                 }
                 case 16:
                 case 17:
                 {
-                    if ( (!_mb.empty()) && m_has_room(_a, 1u) )
+                    if ( (!_mb.empty()) &&
+                         (m_has_room(_a,
+                                     1u)) )
                     {
                         const int from = m_below(static_cast<int>(_mb.size()));
 
-                        _a.splice(pos, _b, std::next(_b.begin(), from));
-                        _ma.splice(mpos, _mb, std::next(_mb.begin(), from));
+                        _a.splice(pos,
+                                  _b,
+                                  std::next(_b.begin(),
+                                            from));
+                        _ma.splice(mpos,
+                                   _mb,
+                                   std::next(_mb.begin(),
+                                             from));
                     }
+
                     break;
                 }
                 case 18:
@@ -444,9 +527,16 @@ namespace
                     {
                         const int from = m_below(size);
 
-                        _a.splice(pos, _a, std::next(_a.begin(), from));
-                        _ma.splice(mpos, _ma, std::next(_ma.begin(), from));
+                        _a.splice(pos,
+                                  _a,
+                                  std::next(_a.begin(),
+                                            from));
+                        _ma.splice(mpos,
+                                   _ma,
+                                   std::next(_ma.begin(),
+                                             from));
                     }
+
                     break;
                 }
                 case 20:
@@ -468,6 +558,7 @@ namespace
                         _a.reverse();
                         _ma.reverse();
                     }
+
                     break;
                 }
                 case 23:
@@ -486,6 +577,7 @@ namespace
                         _a.remove(_a.front());
                         _ma.remove(value);
                     }
+
                     break;
                 }
                 case 25:
@@ -502,22 +594,29 @@ namespace
                 }
                 case 26:
                 {
-                    m_replace(_a, _b, _ma, _mb);
+                    m_replace(_a,
+                              _b,
+                              _ma,
+                              _mb);
                     break;
                 }
                 case 27:
                 {
-                    m_throw_in_sort(_a, _ma);
+                    m_throw_in_sort(_a,
+                                    _ma);
                     break;
                 }
                 case 28:
                 {
-                    m_throw_in_copy(_a, _b, _ma);
+                    m_throw_in_copy(_a,
+                                    _b,
+                                    _ma);
                     break;
                 }
                 case 29:
                 {
-                    if (m_has_room(_a, _b.size()))
+                    if (m_has_room(_a,
+                                   _b.size()))
                     {
                         _a.sort();
                         _ma.sort();
@@ -526,6 +625,7 @@ namespace
                         _a.merge(_b);
                         _ma.merge(_mb);
                     }
+
                     break;
                 }
                 case 30:
@@ -535,15 +635,19 @@ namespace
                     {
                         _a.splice(_a.begin(),
                                   _a,
-                                  std::next(_a.begin(), size - 1));
-                        _ma.splice(_ma.begin(), _ma, std::prev(_ma.end()));
+                                  std::next(_a.begin(),
+                                            size - 1));
+                        _ma.splice(_ma.begin(),
+                                   _ma,
+                                   std::prev(_ma.end()));
                     }
+
                     break;
                 }
                 case 31:
                 {
-                    const std::size_t turn = static_cast<std::size_t>(
-                        m_below(12));
+                    const std::size_t turn =
+                        static_cast<std::size_t>(m_below(12));
                     const bool        left = (m_below(2) == 0);
 
                     left ? _a.rotate_left(turn) : _a.rotate_right(turn);
@@ -557,14 +661,17 @@ namespace
                                               left ? by : ((size - by) % size)),
                                     _ma.end());
                     }
+
                     break;
                 }
                 default:
                 {
-                    m_shift(_a, _ma);
+                    m_shift(_a,
+                            _ma);
                     break;
                 }
             }
+
             return;
         }
 
@@ -595,7 +702,8 @@ namespace
                 {
                     List copied(_b);
 
-                    m_compare(copied, _mb);
+                    m_compare(copied,
+                              _mb);
                     _a  = std::move(copied);
                     _ma = _mb;
                     break;
@@ -604,9 +712,12 @@ namespace
                 {
                     List taken(std::move(_a));
 
-                    m_expect(_a.empty(), "a list moved from is not empty");
-                    m_compare(taken, _ma);
-                    _a.splice(_a.begin(), taken);
+                    m_expect(_a.empty(),
+                             "a list moved from is not empty");
+                    m_compare(taken,
+                              _ma);
+                    _a.splice(_a.begin(),
+                              taken);
                     break;
                 }
                 case 4:
@@ -620,9 +731,11 @@ namespace
                 }
                 case 5:
                 {
-                    List made(_mb.begin(), _mb.end());
+                    List made(_mb.begin(),
+                              _mb.end());
 
-                    m_compare(made, _mb);
+                    m_compare(made,
+                              _mb);
                     break;
                 }
                 default:
@@ -630,16 +743,19 @@ namespace
                     List& self = _a;
 
                     _a = self;
-                    m_compare(_a, _ma);
+                    m_compare(_a,
+                              _ma);
 
                     if (m_below(3) == 0)
                     {
                         _a.clear();
                         _ma.clear();
                     }
+
                     break;
                 }
             }
+
             return;
         }
 
@@ -659,17 +775,22 @@ namespace
             const int  count = m_below(size + 2);
             const int  own   = m_below(size);
             const int  gone  = (count < size) ? count : size;
-            const bool right = ( (k_back) && (m_below(2) == 0) );
+            const bool right = ( (k_back) &&
+                                 (m_below(2) == 0) );
 
-            const DElement fill = *std::next(_ma.begin(), own);
+            const DElement fill = *std::next(_ma.begin(),
+                                             own);
 
             if constexpr (k_back)
             {
                 if (right)
                 {
                     _a.shift_right(static_cast<std::size_t>(count),
-                                   *std::next(_a.begin(), own));
-                    _ma.erase(std::prev(_ma.end(), gone), _ma.end());
+                                   *std::next(_a.begin(),
+                                              own));
+                    _ma.erase(std::prev(_ma.end(),
+                                        gone),
+                              _ma.end());
                     _ma.insert(_ma.begin(),
                                static_cast<std::size_t>(gone),
                                fill);
@@ -679,10 +800,16 @@ namespace
             if (!right)
             {
                 _a.shift_left(static_cast<std::size_t>(count),
-                              *std::next(_a.begin(), own));
-                _ma.erase(_ma.begin(), std::next(_ma.begin(), gone));
-                _ma.insert(_ma.end(), static_cast<std::size_t>(gone), fill);
+                              *std::next(_a.begin(),
+                                         own));
+                _ma.erase(_ma.begin(),
+                          std::next(_ma.begin(),
+                                    gone));
+                _ma.insert(_ma.end(),
+                           static_cast<std::size_t>(gone),
+                           fill);
             }
+
             return;
         }
 
@@ -698,27 +825,28 @@ namespace
             try
             {
                 _a.sort([&left](const DElement& _x, const DElement& _y)
-                {
-                    if (left-- == 0)
-                    {
-                        throw DThrown();
-                    }
+                        {
+                            if (left-- == 0)
+                            {
+                                throw DThrown();
+                            }
 
-                    return (_x < _y);
-                });
+                            return (_x < _y);
+                        });
             }
             catch (const DThrown&)
             {}
 
             // in an order that does not depend on what became of the first
             _a.sort([](const DElement& _x, const DElement& _y)
-            {
-                return (_x.tag < _y.tag);
-            });
+                    {
+                        return (_x.tag < _y.tag);
+                    });
             _ma.sort([](const DElement& _x, const DElement& _y)
-            {
-                return (_x.tag < _y.tag);
-            });
+                     {
+                         return (_x.tag < _y.tag);
+                     });
+
             return;
         }
 
@@ -737,7 +865,8 @@ namespace
 
             try
             {
-                if (m_has_room(_a, 1u))
+                if (m_has_room(_a,
+                               1u))
                 {
                     _a.push_front(value);
                 }
@@ -751,7 +880,8 @@ namespace
                 threw = true;
             }
 
-            m_expect(threw, "a copy that threw was not reported");
+            m_expect(threw,
+                     "a copy that threw was not reported");
             DElement::copies = _b.empty()
                 ? -1
                 : m_below(static_cast<int>(_b.size()));
@@ -760,13 +890,16 @@ namespace
             {
                 List copied(_b);
 
-                m_expect(_b.empty(), "a copy that threw was not reported");
+                m_expect(_b.empty(),
+                         "a copy that threw was not reported");
             }
             catch (const DThrown&)
             {}
 
             DElement::copies = -1;
-            m_compare(_a, _ma);
+            m_compare(_a,
+                      _ma);
+
             return;
         }
 
@@ -787,11 +920,13 @@ namespace
                 ++walked;
             }
 
-            m_expect(walked == _from, "an edit returned the wrong place");
+            m_expect(walked == _from,
+                     "an edit returned the wrong place");
 
             for (; _from != _list.end(); ++_from, ++walked, ++steps)
             {
-                m_expect(walked == _from, "a returned iterator strayed");
+                m_expect(walked == _from,
+                         "a returned iterator strayed");
             }
 
             m_expect(static_cast<std::size_t>(steps) == _list.size(),
@@ -807,6 +942,7 @@ namespace
                 m_expect(_from == _list.begin(),
                          "a returned iterator did not come back");
             }
+
             return;
         }
 
@@ -817,8 +953,10 @@ namespace
             const model_type& _model
         )
         {
-            m_expect(_list.size() == _model.size(), "sizes differ");
-            m_expect(_list.empty() == _model.empty(), "empty() is wrong");
+            m_expect(_list.size() == _model.size(),
+                     "sizes differ");
+            m_expect(_list.empty() == _model.empty(),
+                     "empty() is wrong");
 
             auto        it    = _list.begin();
             auto        ahead = _list.end();
@@ -828,17 +966,22 @@ namespace
             {
                 if (it == ahead)
                 {
-                    m_expect(false, "the list ends early");
+                    m_expect(false,
+                             "the list ends early");
+
                     return;
                 }
 
-                m_expect(it->same(expected), "elements differ");
+                m_expect(it->same(expected),
+                         "elements differ");
                 ++it;
                 ++count;
             }
 
-            m_expect(it == ahead, "the list ends late");
-            m_expect(count == _model.size(), "the walk is short");
+            m_expect(it == ahead,
+                     "the list ends late");
+            m_expect(count == _model.size(),
+                     "the walk is short");
 
             if constexpr (k_back)
             {
@@ -850,7 +993,9 @@ namespace
                 {
                     if (back == _list.rend())
                     {
-                        m_expect(false, "the list ends early, backward");
+                        m_expect(false,
+                                 "the list ends early, backward");
+
                         return;
                     }
 
@@ -861,15 +1006,18 @@ namespace
                              "elements differ, by --");
                 }
 
-                m_expect(back == _list.rend(), "the list ends late, backward");
-                m_expect(ahead == _list.begin(), "-- does not reach begin()");
+                m_expect(back == _list.rend(),
+                         "the list ends late, backward");
+                m_expect(ahead == _list.begin(),
+                         "-- does not reach begin()");
 
                 for (std::size_t left = count; left > 0u; --left)
                 {
                     --back;
                 }
 
-                m_expect(back == _list.rbegin(), "-- does not reach rbegin()");
+                m_expect(back == _list.rbegin(),
+                         "-- does not reach rbegin()");
             }
 
             if (!_model.empty())
@@ -885,6 +1033,7 @@ namespace
 
                 m_links(_list);
             }
+
             return;
         }
 
@@ -903,28 +1052,27 @@ namespace
                     last = it.node();
                 }
 
-                m_expect(
-                    List::is_circular
-                        ? (last->next == first)
-                    : List::has_tail_sentinel
-                        ? ( (last->next != nullptr) &&
-                            last->next->m_is_sentinel )
-                        : (last->next == nullptr),
-                    "the last node is linked wrong");
+                m_expect(List::is_circular
+                             ? (last->next == first)
+                         : List::has_tail_sentinel
+                             ? ( (last->next != nullptr) &&
+                                 (last->next->m_is_sentinel) )
+                             : (last->next == nullptr),
+                         "the last node is linked wrong");
 
                 if constexpr (List::is_doubly)
                 {
-                    m_expect(
-                        List::is_circular
-                            ? (first->prev == last)
-                        : List::has_head_sentinel
-                            ? ( (first->prev != nullptr)    &&
-                                first->prev->m_is_sentinel  &&
-                                (first->prev->next == first) )
-                            : (first->prev == nullptr),
-                        "the first node is linked wrong");
+                    m_expect(List::is_circular
+                                 ? (first->prev == last)
+                             : List::has_head_sentinel
+                                 ? ( (first->prev != nullptr)      &&
+                                     (first->prev->m_is_sentinel)  &&
+                                     (first->prev->next == first) )
+                                 : (first->prev == nullptr),
+                             "the first node is linked wrong");
                 }
             }
+
             return;
         }
 
@@ -968,7 +1116,8 @@ namespace
 
         for (unsigned seed = 0u; seed < 12u; ++seed)
         {
-            if (!run.m_run(seed, 300))
+            if (!run.m_run(seed,
+                           300))
             {
                 std::printf("    shape %u: %s\n",
                             Shape,
@@ -987,16 +1136,16 @@ namespace
     bool
     run_direction()
     {
-        return ( run_shape<Direction, 0u>()   &&
-                 run_shape<Direction, 1u>()   &&
-                 run_shape<Direction, 2u>()   &&
-                 run_shape<Direction, 4u>()   &&
-                 run_shape<Direction, 6u>()   &&
-                 run_shape<Direction, 8u>()   &&
-                 run_shape<Direction, 9u>()   &&
-                 run_shape<Direction, 10u>()  &&
-                 run_shape<Direction, 12u>()  &&
-                 run_shape<Direction, 14u>() );
+        return ( (run_shape<Direction, 0u>())   &&
+                 (run_shape<Direction, 1u>())   &&
+                 (run_shape<Direction, 2u>())   &&
+                 (run_shape<Direction, 4u>())   &&
+                 (run_shape<Direction, 6u>())   &&
+                 (run_shape<Direction, 8u>())   &&
+                 (run_shape<Direction, 9u>())   &&
+                 (run_shape<Direction, 10u>())  &&
+                 (run_shape<Direction, 12u>())  &&
+                 (run_shape<Direction, 14u>()) );
     }
 
 }  // namespace
@@ -1010,7 +1159,8 @@ tests_linked_list_model_singly
   - a copy that throws changes nothing, and a constructor leaves nothing
   - a fixed list refuses the element past its capacity
 */
-bool tests_linked_list_model_singly()
+bool
+tests_linked_list_model_singly()
 {
     D_LL_CHECK(run_direction<DLinkedListOption::singly>());
 
@@ -1023,7 +1173,8 @@ tests_linked_list_model_doubly
   Tests the following:
   - as the singly-linked lists', and walked backward
 */
-bool tests_linked_list_model_doubly()
+bool
+tests_linked_list_model_doubly()
 {
     D_LL_CHECK(run_direction<DLinkedListOption::doubly>());
 
@@ -1036,7 +1187,8 @@ tests_linked_list_model_xor
   Tests the following:
   - as the doubly-linked lists'
 */
-bool tests_linked_list_model_xor()
+bool
+tests_linked_list_model_xor()
 {
     D_LL_CHECK(run_direction<DLinkedListOption::xor_linked>());
 

@@ -40,7 +40,7 @@
 *                                          mutable_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -123,13 +123,17 @@ namespace dt = ::djinterp::test;
 //   function: reports one failed assertion and yields false, so a check reads
 // as `ok = mc_check_failed(...)` on the failing path only.
 inline
-bool mc_check_failed(
+bool
+mc_check_failed(
     const char* _expr,
     const char* _file,
     int         _line
 )
 {
-    std::printf("      ! %s:%d\n        %s\n", _file, _line, _expr);
+    std::printf("      ! %s:%d\n        %s\n",
+                _file,
+                _line,
+                _expr);
 
     return false;
 }
@@ -139,7 +143,8 @@ bool mc_check_failed(
 // four partition the grade space, so the answer must be exactly one for every
 // grade - a property no single predicate can witness on its own.
 inline
-int mc_grade_predicate_count(
+int
+mc_grade_predicate_count(
     DMutability _grade
 )
 {
@@ -249,25 +254,33 @@ struct DMcAllSignals
     using value_type = int;
 
     int* begin();
+
     void push_back(
         int _value
     );
+
     void push_front(
         int _value
     );
+
     void insert(
         int _value
     );
+
     void erase(
         int* _pos
     );
+
     void clear();
+
     void resize(
         std::size_t _count
     );
+
     int& operator[](
         std::size_t _index
     );
+
     int* data();
 };
 
@@ -278,25 +291,33 @@ struct DMcAllSignals
 struct mc_no_value_type
 {
     int* begin();
+
     void push_back(
         int _value
     );
+
     void push_front(
         int _value
     );
+
     void insert(
         int _value
     );
+
     void erase(
         int* _pos
     );
+
     void clear();
+
     void resize(
         std::size_t _count
     );
+
     int& operator[](
         std::size_t _index
     );
+
     int* data();
 };
 
@@ -343,6 +364,7 @@ struct DMcEraseOnly
     using value_type = int;
 
     int* begin();
+
     void erase(
         int* _pos
     );
@@ -409,6 +431,7 @@ struct DMcInsertTwoArg
     using value_type = int;
 
     int* begin();
+
     void insert(
         int* _pos,
         int  _value
@@ -487,6 +510,7 @@ struct DMcImmutableSized
     using value_type = int;
 
     std::size_t size() const;
+
     const int& operator[](
         std::size_t _index
     ) const;
@@ -503,9 +527,11 @@ struct DMcFixedBuffer
     using value_type = int;
 
     std::size_t size() const;
+
     void push_back(
         int _value
     );
+
     int& operator[](
         std::size_t _index
     );
@@ -519,6 +545,7 @@ struct DMcElementOnlyFixed
     using value_type = int;
 
     std::size_t size() const;
+
     int& operator[](
         std::size_t _index
     );
@@ -533,9 +560,11 @@ struct DMcSetShaped
     using value_type = int;
 
     std::size_t size() const;
+
     void insert(
         int _value
     );
+
     void clear();
 };
 
@@ -548,9 +577,11 @@ struct DMcMapShaped
     using value_type = std::pair<const int, int>;
 
     std::size_t size() const;
+
     void insert(
         std::pair<const int, int> _entry
     );
+
     void clear();
 };
 
@@ -627,9 +658,11 @@ struct DMcFullAndElementConst
     using value_type = int;
 
     std::size_t size() const;
+
     void push_back(
         int _value
     );
+
     int& operator[](
         std::size_t _index
     );
@@ -668,61 +701,142 @@ struct DMcElementAndElementConst
 
 // 4.1    SFINAE mutator detection            (..._tests_signals.cpp)
 //------------------------------------------------------------------------------
-bool tests_has_push_back_signal();
-bool tests_has_push_front_signal();
-bool tests_has_insert_signal();
-bool tests_has_erase_signal();
-bool tests_has_clear_signal();
-bool tests_has_resize_signal();
-bool tests_has_mutable_subscript_signal();
-bool tests_has_mutable_data_signal();
-bool tests_signal_value_type_dependency();
-bool tests_signal_cv_ref_invariance();
-bool tests_signal_value_companions();
+bool
+tests_has_push_back_signal();
+
+bool
+tests_has_push_front_signal();
+
+bool
+tests_has_insert_signal();
+
+bool
+tests_has_erase_signal();
+
+bool
+tests_has_clear_signal();
+
+bool
+tests_has_resize_signal();
+
+bool
+tests_has_mutable_subscript_signal();
+
+bool
+tests_has_mutable_data_signal();
+
+bool
+tests_signal_value_type_dependency();
+
+bool
+tests_signal_cv_ref_invariance();
+
+bool
+tests_signal_value_companions();
 
 // 4.2    Capability umbrellas                (..._tests_umbrellas.cpp)
 //------------------------------------------------------------------------------
-bool tests_is_element_mutable_container();
-bool tests_is_structurally_mutable_container();
-bool tests_is_mutable_container();
-bool tests_is_immutable_container();
-bool tests_umbrella_signal_composition();
-bool tests_umbrella_cv_ref_invariance();
-bool tests_umbrella_value_companions();
+bool
+tests_is_element_mutable_container();
+
+bool
+tests_is_structurally_mutable_container();
+
+bool
+tests_is_mutable_container();
+
+bool
+tests_is_immutable_container();
+
+bool
+tests_umbrella_signal_composition();
+
+bool
+tests_umbrella_cv_ref_invariance();
+
+bool
+tests_umbrella_value_companions();
 
 // 4.3    The mutability grade                (..._tests_grade.cpp)
 //------------------------------------------------------------------------------
-bool tests_mutability_enum();
-bool tests_mutability_name();
-bool tests_mutability_grade_predicates();
-bool tests_mutability_grade_admits();
-bool tests_mutability_of();
-bool tests_mutability_of_companions();
-bool tests_mutability_grade_aliases();
-bool tests_mutability_of_umbrella_agreement();
-bool tests_mutability_of_cv_ref_invariance();
+bool
+tests_mutability_enum();
+
+bool
+tests_mutability_name();
+
+bool
+tests_mutability_grade_predicates();
+
+bool
+tests_mutability_grade_admits();
+
+bool
+tests_mutability_of();
+
+bool
+tests_mutability_of_companions();
+
+bool
+tests_mutability_grade_aliases();
+
+bool
+tests_mutability_of_umbrella_agreement();
+
+bool
+tests_mutability_of_cv_ref_invariance();
 
 // 4.4    The access dimension                (..._tests_access.cpp)
 //------------------------------------------------------------------------------
-bool tests_access_internal_marks();
-bool tests_access_restriction_enum();
-bool tests_access_restriction_name();
-bool tests_access_restriction_of();
-bool tests_access_restriction_of_companions();
-bool tests_constrains_element();
-bool tests_constrains_key();
-bool tests_access_restriction_cv_ref_invariance();
-bool tests_access_grade_orthogonality();
+bool
+tests_access_internal_marks();
+
+bool
+tests_access_restriction_enum();
+
+bool
+tests_access_restriction_name();
+
+bool
+tests_access_restriction_of();
+
+bool
+tests_access_restriction_of_companions();
+
+bool
+tests_constrains_element();
+
+bool
+tests_constrains_key();
+
+bool
+tests_access_restriction_cv_ref_invariance();
+
+bool
+tests_access_grade_orthogonality();
 
 // 4.5    Aggregate snapshot                  (..._tests_aggregate.cpp)
 //------------------------------------------------------------------------------
-bool tests_mutable_container_class_signals();
-bool tests_mutable_container_class_capabilities();
-bool tests_mutable_container_class_grade();
-bool tests_mutable_container_class_access();
-bool tests_mutable_container_class_agreement();
-bool tests_mutable_container_class_cv_ref_invariance();
-bool tests_mutable_container_class_edge_types();
+bool
+tests_mutable_container_class_signals();
+
+bool
+tests_mutable_container_class_capabilities();
+
+bool
+tests_mutable_container_class_grade();
+
+bool
+tests_mutable_container_class_access();
+
+bool
+tests_mutable_container_class_agreement();
+
+bool
+tests_mutable_container_class_cv_ref_invariance();
+
+bool
+tests_mutable_container_class_edge_types();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

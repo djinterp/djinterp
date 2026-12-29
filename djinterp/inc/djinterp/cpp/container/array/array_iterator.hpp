@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/cpp/container/array/array_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -171,9 +171,9 @@ public:
     D_CONSTEXPR
     DCircularIterator(
         const Type* _base,
-        std::size_t  _capacity,
-        std::size_t  _head,
-        std::size_t  _index
+        std::size_t _capacity,
+        std::size_t _head,
+        std::size_t _index
     ) D_NOEXCEPT
         : m_base(_base),
           m_capacity(_capacity),
@@ -273,11 +273,10 @@ public:
         difference_type   _n
     ) D_NOEXCEPT
     {
-        return DCircularIterator(
-            _it.m_base,
-            _it.m_capacity,
-            _it.m_head,
-            _it.m_index + static_cast<std::size_t>(_n));
+        return DCircularIterator(_it.m_base,
+                                 _it.m_capacity,
+                                 _it.m_head,
+                                 _it.m_index + static_cast<std::size_t>(_n));
     }
 
     friend D_CONSTEXPR
@@ -286,11 +285,10 @@ public:
         DCircularIterator _it
     ) D_NOEXCEPT
     {
-        return DCircularIterator(
-            _it.m_base,
-            _it.m_capacity,
-            _it.m_head,
-            _it.m_index + static_cast<std::size_t>(_n));
+        return DCircularIterator(_it.m_base,
+                                 _it.m_capacity,
+                                 _it.m_head,
+                                 _it.m_index + static_cast<std::size_t>(_n));
     }
 
     friend D_CONSTEXPR
@@ -299,11 +297,10 @@ public:
         difference_type   _n
     ) D_NOEXCEPT
     {
-        return DCircularIterator(
-            _it.m_base,
-            _it.m_capacity,
-            _it.m_head,
-            _it.m_index - static_cast<std::size_t>(_n));
+        return DCircularIterator(_it.m_base,
+                                 _it.m_capacity,
+                                 _it.m_head,
+                                 _it.m_index - static_cast<std::size_t>(_n));
     }
 
     friend D_CONSTEXPR
@@ -637,9 +634,9 @@ make_circular_iterator(
 ) D_NOEXCEPT
 {
     return DCircularIterator<Type>(_base,
-                                    _capacity,
-                                    _head,
-                                    _index);
+                                   _capacity,
+                                   _head,
+                                   _index);
 }
 
 // make_chunk_iterator
@@ -654,8 +651,8 @@ make_chunk_iterator(
 ) D_NOEXCEPT
 {
     return DChunkIterator<Iterator>(_begin,
-                                     _end,
-                                     _chunk_size);
+                                    _end,
+                                    _chunk_size);
 }
 
 // make_chunk_end
@@ -669,8 +666,8 @@ make_chunk_end(
 ) D_NOEXCEPT
 {
     return DChunkIterator<Iterator>(_end,
-                                     _end,
-                                     _chunk_size);
+                                    _end,
+                                    _chunk_size);
 }
 
 // make_window_iterator
@@ -708,15 +705,14 @@ make_window_end(
     std::size_t _window_size
 ) D_NOEXCEPT
 {
-    const std::size_t dist =
-        static_cast<std::size_t>(_end - _begin);
+    const std::size_t dist = static_cast<std::size_t>(_end - _begin);
 
     // not enough data for any full window - return _end
     if (dist < _window_size)
     {
         return DWindowIterator<Iterator>(_end,
-                                          _end,
-                                          _window_size);
+                                         _end,
+                                         _window_size);
     }
 
     Iterator last_start = _begin +
@@ -725,8 +721,8 @@ make_window_end(
             dist - _window_size + 1);
 
     return DWindowIterator<Iterator>(last_start,
-                                      _end,
-                                      _window_size);
+                                     _end,
+                                     _window_size);
 }
 
 NS_END  // djinterp

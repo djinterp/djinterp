@@ -35,7 +35,7 @@
 *                                        bounded_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -109,7 +109,8 @@ using ::djinterp::test::trait_is_well_formed;
 // the reader re-derive which of its twenty assertions broke; this makes the
 // report say so.
 D_INLINE
-void bct_report_failure(
+void
+bct_report_failure(
     const char* _file,
     int         _line,
     const char* _expression
@@ -342,6 +343,7 @@ struct DReserveConst
 struct DFixedCapacity
 {
     std::size_t capacity() const;
+
     std::size_t size() const;
 };
 
@@ -351,6 +353,7 @@ struct DFixedCapacity
 struct DGrowable
 {
     std::size_t capacity() const;
+
     std::size_t size() const;
 
     void reserve(
@@ -365,6 +368,7 @@ struct DGrowable
 struct DGrowableNullaryReserve
 {
     std::size_t capacity() const;
+
     std::size_t size() const;
 
     void reserve();
@@ -416,6 +420,7 @@ struct DMaxSizeOnly
 struct DSizedAndMaxed
 {
     std::size_t size() const;
+
     std::size_t max_size() const;
 };
 
@@ -442,6 +447,7 @@ struct extent_and_growable
     static constexpr std::size_t extent = 4;
 
     std::size_t capacity() const;
+
     std::size_t size() const;
 
     void reserve(
@@ -458,6 +464,7 @@ struct DBoundsAndGrowable
     static constexpr int upper_bound = 9;
 
     std::size_t capacity() const;
+
     std::size_t size() const;
 
     void reserve(
@@ -476,7 +483,9 @@ struct DEverySignal
     static constexpr int         upper_bound = 9;
 
     std::size_t capacity() const;
+
     std::size_t max_size() const;
+
     std::size_t size() const;
 
     void reserve(
@@ -532,65 +541,152 @@ NS_TESTING
 ///////////////////////////////////////////////////////////////////////////////
 
 // 1.  structural signals
-bool tests_signal_fixed_extent();
-bool tests_signal_fixed_extent_shapes();
-bool tests_signal_tuple_size();
-bool tests_signal_static_bounds();
-bool tests_signal_capacity();
-bool tests_signal_reserve();
-bool tests_signal_max_size();
-bool tests_signal_size();
-bool tests_signal_value_companions();
+bool
+tests_signal_fixed_extent();
+
+bool
+tests_signal_fixed_extent_shapes();
+
+bool
+tests_signal_tuple_size();
+
+bool
+tests_signal_static_bounds();
+
+bool
+tests_signal_capacity();
+
+bool
+tests_signal_reserve();
+
+bool
+tests_signal_max_size();
+
+bool
+tests_signal_size();
+
+bool
+tests_signal_value_companions();
 
 // 2.  capacity classification
-bool tests_bounded_extent_disjunct();
-bool tests_bounded_tuple_size_disjunct();
-bool tests_bounded_static_bounds_disjunct();
-bool tests_bounded_capacity_disjunct();
-bool tests_bounded_negative();
-bool tests_bounded_ignores_size();
-bool tests_bounded_first_signal_wins();
-bool tests_unbounded_truth_table();
-bool tests_bounded_unbounded_exclusive();
-bool tests_capacity_value_companions();
+bool
+tests_bounded_extent_disjunct();
+
+bool
+tests_bounded_tuple_size_disjunct();
+
+bool
+tests_bounded_static_bounds_disjunct();
+
+bool
+tests_bounded_capacity_disjunct();
+
+bool
+tests_bounded_negative();
+
+bool
+tests_bounded_ignores_size();
+
+bool
+tests_bounded_first_signal_wins();
+
+bool
+tests_unbounded_truth_table();
+
+bool
+tests_bounded_unbounded_exclusive();
+
+bool
+tests_capacity_value_companions();
 
 // 3.  domain classification
-bool tests_domain_bounded();
-bool tests_domain_implies_bounded();
-bool tests_domain_orthogonal();
-bool tests_domain_value_companion();
+bool
+tests_domain_bounded();
+
+bool
+tests_domain_implies_bounded();
+
+bool
+tests_domain_orthogonal();
+
+bool
+tests_domain_value_companion();
 
 // 4.  capacity-bound summary
-bool tests_capacity_bound_enumerators();
-bool tests_capacity_bound_name();
-bool tests_capacity_bound_name_out_of_range();
-bool tests_capacity_bound_of();
-bool tests_capacity_bound_of_type();
-bool tests_capacity_bound_of_agrees();
-bool tests_capacity_bound_of_value_companion();
+bool
+tests_capacity_bound_enumerators();
+
+bool
+tests_capacity_bound_name();
+
+bool
+tests_capacity_bound_name_out_of_range();
+
+bool
+tests_capacity_bound_of();
+
+bool
+tests_capacity_bound_of_type();
+
+bool
+tests_capacity_bound_of_agrees();
+
+bool
+tests_capacity_bound_of_value_companion();
 
 // 5.  aggregate snapshot
-bool tests_class_signals();
-bool tests_class_verdicts();
-bool tests_class_summary();
-bool tests_class_agrees_with_traits();
-bool tests_class_is_constexpr();
+bool
+tests_class_signals();
+
+bool
+tests_class_verdicts();
+
+bool
+tests_class_summary();
+
+bool
+tests_class_agrees_with_traits();
+
+bool
+tests_class_is_constexpr();
 
 // 6.  robustness  (cross-cutting)
-bool tests_cvref_signals();
-bool tests_cvref_verdicts();
-bool tests_hostile_types_rejected();
-bool tests_hostile_types_survived();
-bool tests_incomplete_type();
-bool tests_trait_shape();
+bool
+tests_cvref_signals();
+
+bool
+tests_cvref_verdicts();
+
+bool
+tests_hostile_types_rejected();
+
+bool
+tests_hostile_types_survived();
+
+bool
+tests_incomplete_type();
+
+bool
+tests_trait_shape();
 
 // 7.  standard library
-bool tests_stdlib_array();
-bool tests_stdlib_vector();
-bool tests_stdlib_node_containers();
-bool tests_stdlib_string();
-bool tests_stdlib_tuple_pair();
-bool tests_stdlib_associative();
+bool
+tests_stdlib_array();
+
+bool
+tests_stdlib_vector();
+
+bool
+tests_stdlib_node_containers();
+
+bool
+tests_stdlib_string();
+
+bool
+tests_stdlib_tuple_pair();
+
+bool
+tests_stdlib_associative();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

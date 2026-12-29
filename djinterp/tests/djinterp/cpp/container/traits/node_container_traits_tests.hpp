@@ -27,7 +27,7 @@
 *                                              node_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -85,13 +85,17 @@ namespace dt = ::djinterp::test;
 //   function: reports one failed assertion and yields false, so a check reads
 // as `ok = nc_check_failed(...)` on the failing path only.
 inline
-bool nc_check_failed(
+bool
+nc_check_failed(
     const char* _expr,
     const char* _file,
     int         _line
 )
 {
-    std::printf("      ! %s:%d\n        %s\n", _file, _line, _expr);
+    std::printf("      ! %s:%d\n        %s\n",
+                _file,
+                _line,
+                _expr);
 
     return false;
 }
@@ -188,7 +192,8 @@ bool nc_check_failed(
 // which count each fixture is expected to produce.
 template<typename _Type>
 inline
-int nc_shape_predicate_count()
+int
+nc_shape_predicate_count()
 {
     return ( ( is_tree_shaped_container<_Type>::value    ? 1 : 0 )
            + ( is_list_shaped_container<_Type>::value    ? 1 : 0 )
@@ -224,9 +229,13 @@ struct DNctTree
     static constexpr bool entry_owns = true;
 
     const DNctNode* root() const;
+
     bool has_root() const;
+
     const DNctNode* entry_point() const;
+
     bool has_entry() const;
+
     DNctNode* release_entry();
 };
 
@@ -237,7 +246,9 @@ struct DNctList
     using node_type = DNctNode;
 
     const DNctNode* head() const;
+
     const DNctNode* tail() const;
+
     const DNctNode* entry_point() const;
 };
 
@@ -257,6 +268,7 @@ struct DNctGraph
     using node_type = DNctNode;
 
     const DNctNode* entries() const;
+
     std::size_t entry_count() const;
 };
 
@@ -268,7 +280,9 @@ struct DNctGeneric
     using node_type = DNctNode;
 
     const DNctNode* entry_point() const;
+
     bool has_entry() const;
+
     DNctNode* release_entry();
 };
 
@@ -342,6 +356,7 @@ struct DNctRootedTailNoHead
     using node_type = DNctNode;
 
     const DNctNode* root() const;
+
     const DNctNode* tail() const;
 };
 
@@ -522,6 +537,7 @@ struct DNctOverloadedRoot
     using node_type = DNctNode;
 
     const DNctNode* root() const;
+
     DNctNode* root();
 };
 
@@ -556,6 +572,7 @@ struct DNctConstRelease
     using node_type = DNctNode;
 
     const DNctNode* entry_point() const;
+
     DNctNode* release_entry() const;
 };
 
@@ -763,6 +780,7 @@ struct DNctTreeAndList
     using node_type = DNctNode;
 
     const DNctNode* root() const;
+
     const DNctNode* head() const;
 };
 
@@ -773,6 +791,7 @@ struct DNctListAndGraph
     using node_type = DNctNode;
 
     const DNctNode* head() const;
+
     const DNctNode* entries() const;
 };
 
@@ -783,6 +802,7 @@ struct DNctTreeAndGraph
     using node_type = DNctNode;
 
     const DNctNode* root() const;
+
     const DNctNode* entries() const;
 };
 
@@ -794,9 +814,13 @@ struct DNctAllShapes
     using node_type = DNctNode;
 
     const DNctNode* root() const;
+
     const DNctNode* head() const;
+
     const DNctNode* tail() const;
+
     const DNctNode* entries() const;
+
     const DNctNode* entry_point() const;
 };
 #endif  // !DTEST_SPEC_MODE  (fixtures)
@@ -806,67 +830,163 @@ struct DNctAllShapes
 // ===========================================================================
 
 // 1.  Ownership policy detection     (..._tests_ownership_detect.cpp)
-bool tests_has_ownership_policy();
-bool tests_has_entry_storage_type();
-bool tests_has_entry_owns_constant();
-bool tests_ownership_detect_cv_ref();
-bool tests_ownership_detect_companions();
+bool
+tests_has_ownership_policy();
+
+bool
+tests_has_entry_storage_type();
+
+bool
+tests_has_entry_owns_constant();
+
+bool
+tests_ownership_detect_cv_ref();
+
+bool
+tests_ownership_detect_companions();
 
 // 2.  Entry point detection          (..._tests_entry_point.cpp)
-bool tests_has_entry_point_method();
-bool tests_has_root_method();
-bool tests_has_has_root_method();
-bool tests_has_head_method();
-bool tests_has_tail_method();
-bool tests_has_entries_method();
-bool tests_has_entry_count_method();
-bool tests_has_has_entry_method();
-bool tests_has_release_entry_method();
-bool tests_entry_point_method_shapes();
-bool tests_has_any_entry_point();
-bool tests_entry_point_probe_qualification();
-bool tests_entry_point_companions();
+bool
+tests_has_entry_point_method();
+
+bool
+tests_has_root_method();
+
+bool
+tests_has_has_root_method();
+
+bool
+tests_has_head_method();
+
+bool
+tests_has_tail_method();
+
+bool
+tests_has_entries_method();
+
+bool
+tests_has_entry_count_method();
+
+bool
+tests_has_has_entry_method();
+
+bool
+tests_has_release_entry_method();
+
+bool
+tests_entry_point_method_shapes();
+
+bool
+tests_has_any_entry_point();
+
+bool
+tests_entry_point_probe_qualification();
+
+bool
+tests_entry_point_companions();
 
 // 3.  Node type extraction           (..._tests_node_type.cpp)
-bool tests_has_node_type();
-bool tests_node_type_of_t();
-bool tests_node_type_of_t_fallback();
-bool tests_node_type_cv_ref();
+bool
+tests_has_node_type();
+
+bool
+tests_node_type_of_t();
+
+bool
+tests_node_type_of_t_fallback();
+
+bool
+tests_node_type_cv_ref();
 
 // 4.  Ownership model classification (..._tests_ownership_model.cpp)
-bool tests_ownership_model_enum();
-bool tests_ownership_model_of();
-bool tests_ownership_model_absent_policy();
-bool tests_is_owning_container();
-bool tests_is_owning_container_completeness();
-bool tests_is_unique_owning_container();
-bool tests_is_shared_owning_container();
-bool tests_ownership_model_orthogonality();
-bool tests_ownership_model_cv_ref();
-bool tests_ownership_model_companions();
+bool
+tests_ownership_model_enum();
+
+bool
+tests_ownership_model_of();
+
+bool
+tests_ownership_model_absent_policy();
+
+bool
+tests_is_owning_container();
+
+bool
+tests_is_owning_container_completeness();
+
+bool
+tests_is_unique_owning_container();
+
+bool
+tests_is_shared_owning_container();
+
+bool
+tests_ownership_model_orthogonality();
+
+bool
+tests_ownership_model_cv_ref();
+
+bool
+tests_ownership_model_companions();
 
 // 5.  Node container identity        (..._tests_identity.cpp)
-bool tests_is_node_container();
-bool tests_is_tree_shaped_container();
-bool tests_is_list_shaped_container();
-bool tests_is_doubly_linked_container();
-bool tests_is_graph_shaped_container();
-bool tests_identity_composition_shape();
-bool tests_identity_overlap();
-bool tests_node_container_cv_ref_divergence();
-bool tests_identity_companions();
+bool
+tests_is_node_container();
+
+bool
+tests_is_tree_shaped_container();
+
+bool
+tests_is_list_shaped_container();
+
+bool
+tests_is_doubly_linked_container();
+
+bool
+tests_is_graph_shaped_container();
+
+bool
+tests_identity_composition_shape();
+
+bool
+tests_identity_overlap();
+
+bool
+tests_node_container_cv_ref_divergence();
+
+bool
+tests_identity_companions();
 
 // 6.  Combined classification        (..._tests_classification.cpp)
-bool tests_node_container_shape_enum();
-bool tests_node_container_shape_of();
-bool tests_node_container_shape_precedence();
-bool tests_node_container_shape_companions();
-bool tests_node_container_class_identity();
-bool tests_node_container_class_ownership();
-bool tests_node_container_class_entry();
-bool tests_node_container_class_node();
-bool tests_node_container_class_agreement();
-bool tests_node_container_class_edge_types();
+bool
+tests_node_container_shape_enum();
+
+bool
+tests_node_container_shape_of();
+
+bool
+tests_node_container_shape_precedence();
+
+bool
+tests_node_container_shape_companions();
+
+bool
+tests_node_container_class_identity();
+
+bool
+tests_node_container_class_ownership();
+
+bool
+tests_node_container_class_entry();
+
+bool
+tests_node_container_class_node();
+
+bool
+tests_node_container_class_agreement();
+
+bool
+tests_node_container_class_edge_types();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

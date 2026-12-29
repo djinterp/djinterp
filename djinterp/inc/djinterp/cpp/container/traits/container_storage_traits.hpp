@@ -84,7 +84,7 @@
 * path:      /inc/djinterp/cpp/container/traits/container_storage_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -188,7 +188,7 @@ public:
               ? storage_of<clean_type>::value
               : make_storage_duration(
                     has_static_storage_signal<clean_type>::value,
-                    has_dynamic_storage_signal<clean_type>::value ) );
+                    has_dynamic_storage_signal<clean_type>::value) );
 
     using type = DStorageDurationConstant<value>;
 };
@@ -293,9 +293,8 @@ D_TYPE_TRAIT_VALUE_BOOL(has_dynamic_storage_component_container)
 template<typename Type>
 struct static_storage_implies_constexpr_size
     : std::integral_constant<bool,
-          storage_lifetime_consistent(
-              storage_duration_of<clean_t<Type>>::value,
-              DSizeLifetime<clean_t<Type>>::value )>
+          storage_lifetime_consistent(storage_duration_of<clean_t<Type>>::value,
+                                      DSizeLifetime<clean_t<Type>>::value )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(static_storage_implies_constexpr_size)

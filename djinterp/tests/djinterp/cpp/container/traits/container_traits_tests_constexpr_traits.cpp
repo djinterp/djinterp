@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_traits_tests_constexpr_traits.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -37,7 +37,8 @@ NS_TESTING
 
 // tests_constexpr_size_traits
 //   has_constexpr_size / has_constexpr_max_size / has_constexpr_min_size.
-bool tests_constexpr_size_traits()
+bool
+tests_constexpr_size_traits()
 {
     bool _ct_ok = true;
 
@@ -76,7 +77,8 @@ bool tests_constexpr_size_traits()
 
 // tests_size_shape_traits
 //   has_fixed_size / has_bounded_capacity / has_bounded_minimum.
-bool tests_size_shape_traits()
+bool
+tests_size_shape_traits()
 {
     bool _ct_ok = true;
 
@@ -113,7 +115,8 @@ bool tests_size_shape_traits()
 //   has_valid_size / depth / multiplicity_interval - a declared alias that is
 //   NOT a math interval is rejected (int is no interval), and absent aliases
 //   are false.  (The positive branch needs math/interval, unavailable here.)
-bool tests_interval_validity()
+bool
+tests_interval_validity()
 {
     bool _ct_ok = true;
 

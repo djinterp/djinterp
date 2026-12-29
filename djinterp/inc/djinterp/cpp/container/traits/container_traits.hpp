@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/container/traits/container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.03.09
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -136,21 +136,21 @@ NS_DJINTERP
 // has_data_method
 //   trait: detects a const member `data()`.
 D_TYPE_TRAIT_TRUE(has_data_method,
-    decltype(std::declval<const Type&>().data()))
+                  decltype(std::declval<const Type&>().data()))
 
 // has_size_accessor
 //   trait: detects a const member `size()`.
 D_TYPE_TRAIT_TRUE(has_size_accessor,
-    decltype(std::declval<const Type&>().size()))
+                  decltype(std::declval<const Type&>().size()))
 
 D_TYPE_TRAIT_TRUE(has_max_size_accessor,
-    decltype(std::declval<const Type&>().max_size()))
+                  decltype(std::declval<const Type&>().max_size()))
 
 D_TYPE_TRAIT_TRUE(has_min_size_accessor,
-    decltype(std::declval<const Type&>().min_size()))
+                  decltype(std::declval<const Type&>().min_size()))
 
 D_TYPE_TRAIT_TRUE(has_capacity_accessor,
-    decltype(std::declval<const Type&>().capacity()))
+                  decltype(std::declval<const Type&>().capacity()))
 
 // --- type members ---
 //   has_allocator_type, has_mapped_type (and has_value_type below, plus
@@ -159,30 +159,31 @@ D_TYPE_TRAIT_TRUE(has_capacity_accessor,
 // one-definition-rule conflict with that canonical detection header.
 
 D_TYPE_TRAIT_TRUE(has_key_compare,
-    typename Type::key_compare)
+                  typename Type::key_compare)
 
 D_TYPE_TRAIT_TRUE(has_value_compare_type,
-    typename Type::value_compare)
+                  typename Type::value_compare)
 
 D_TYPE_TRAIT_TRUE(has_hasher_type,
-    typename Type::hasher)
+                  typename Type::hasher)
 
 // --- interval protocol detection ---
 D_TYPE_TRAIT_TRUE(has_size_interval_type,
-    typename Type::size_interval)
+                  typename Type::size_interval)
 
 D_TYPE_TRAIT_TRUE(has_depth_interval_type,
-    typename Type::depth_interval)
+                  typename Type::depth_interval)
 
 D_TYPE_TRAIT_TRUE(has_multiplicity_interval_type,
-    typename Type::multiplicity_interval)
+                  typename Type::multiplicity_interval)
 
 // --- underlying container detection ---
 // has_underlying_container_type
 //   trait: detects an `underlying_container_type` member alias - the mark of a
 // container defined in terms of another (a container adaptor, or a backed
 // container that delegates its storage rather than owning it).
-D_TYPE_TRAIT_HAS_TYPE(has_underlying_container_type, underlying_container_type)
+D_TYPE_TRAIT_HAS_TYPE(has_underlying_container_type,
+                      underlying_container_type)
 
 // is_underlying_container
 //   trait: true iff the container is underlying-based - it exposes an
@@ -203,19 +204,19 @@ D_TYPE_TRAIT_VALUE_BOOL(is_underlying_container)
 // through the include chain above.
 
 D_TYPE_TRAIT_TRUE(has_depth_type,
-    typename Type::depth_type)
+                  typename Type::depth_type)
 
 D_TYPE_TRAIT_TRUE(has_children_accessor,
-    decltype(std::declval<const Type&>().children()))
+                  decltype(std::declval<const Type&>().children()))
 
 D_TYPE_TRAIT_TRUE(has_max_depth_accessor,
-    decltype(std::declval<const Type&>().max_depth()))
+                  decltype(std::declval<const Type&>().max_depth()))
 
 D_TYPE_TRAIT_TRUE(has_min_depth_accessor,
-    decltype(std::declval<const Type&>().min_depth()))
+                  decltype(std::declval<const Type&>().min_depth()))
 
 D_TYPE_TRAIT_TRUE(has_depth_accessor,
-    decltype(std::declval<const Type&>().depth()))
+                  decltype(std::declval<const Type&>().depth()))
 
 // has_version_method
 //   in node_probes.hpp, from C++11, below both of its readers:
@@ -225,66 +226,66 @@ D_TYPE_TRAIT_TRUE(has_depth_accessor,
 // --- multiplicity detection ---
 
 D_TYPE_TRAIT_TRUE(has_multiplicity_min_accessor,
-    decltype(
+                  decltype(
         std::declval<const Type&>().multiplicity_min()))
 
 D_TYPE_TRAIT_TRUE(has_multiplicity_max_accessor,
-    decltype(
+                  decltype(
         std::declval<const Type&>().multiplicity_max()))
 
 // --- mutability detection ---
 
 D_TYPE_TRAIT_TRUE(has_push_back,
-    decltype(std::declval<Type&>().push_back(
-        std::declval<typename Type::value_type>())))
+                  decltype(std::declval<Type&>().push_back(
+                               std::declval<typename Type::value_type>())))
 
 D_TYPE_TRAIT_TRUE(has_insert,
-    decltype(std::declval<Type&>().insert(
-        std::declval<typename Type::const_iterator>(),
-        std::declval<typename Type::value_type>())))
+                  decltype(std::declval<Type&>().insert(
+                               std::declval<typename Type::const_iterator>(),
+                               std::declval<typename Type::value_type>())))
 
 D_TYPE_TRAIT_TRUE(has_erase,
-    decltype(std::declval<Type&>().erase(
-        std::declval<typename Type::const_iterator>())))
+                  decltype(std::declval<Type&>().erase(
+                               std::declval<typename Type::const_iterator>())))
 
 D_TYPE_TRAIT_TRUE(has_clear,
-    decltype(std::declval<Type&>().clear()))
+                  decltype(std::declval<Type&>().clear()))
 
 // --- iteration detection ---
 
 D_TYPE_TRAIT_TRUE(has_begin_accessor,
-    decltype(std::declval<Type&>().begin()))
+                  decltype(std::declval<Type&>().begin()))
 
 D_TYPE_TRAIT_TRUE(has_end_accessor,
-    decltype(std::declval<Type&>().end()))
+                  decltype(std::declval<Type&>().end()))
 
 D_TYPE_TRAIT_TRUE(has_cbegin_accessor,
-    decltype(std::declval<const Type&>().cbegin()))
+                  decltype(std::declval<const Type&>().cbegin()))
 
 D_TYPE_TRAIT_TRUE(has_cend_accessor,
-    decltype(std::declval<const Type&>().cend()))
+                  decltype(std::declval<const Type&>().cend()))
 
 // --- reverse iteration detection ---
 
 D_TYPE_TRAIT_TRUE(has_rbegin_accessor,
-    decltype(std::declval<Type&>().rbegin()))
+                  decltype(std::declval<Type&>().rbegin()))
 
 D_TYPE_TRAIT_TRUE(has_rend_accessor,
-    decltype(std::declval<Type&>().rend()))
+                  decltype(std::declval<Type&>().rend()))
 
 // --- uniqueness detection ---
 
 D_TYPE_TRAIT_TRUE(has_unique_accessor,
-    decltype(std::declval<Type&>().unique()))
+                  decltype(std::declval<Type&>().unique()))
 
 // --- sorted invariant detection ---
 
 D_TYPE_TRAIT_TRUE(has_value_comp_method,
-    decltype(
+                  decltype(
         std::declval<const Type&>().value_comp()))
 
 D_TYPE_TRAIT_TRUE(has_key_comp_method,
-    decltype(
+                  decltype(
         std::declval<const Type&>().key_comp()))
 
 // --- value_type detection ---
@@ -305,8 +306,8 @@ NS_INTERNAL
 
     template<typename Type>
     struct has_constexpr_size_helper<Type, std::enable_if_t<
-        std::is_default_constructible_v<Type> &&
-        has_size_accessor_v<Type>>>
+        ( std::is_default_constructible_v<Type> &&
+          has_size_accessor_v<Type> )>>
     {
     private:
         template<typename U>
@@ -340,8 +341,8 @@ NS_INTERNAL
 
     template<typename Type>
     struct has_constexpr_max_size_helper<Type, std::enable_if_t<
-        std::is_default_constructible_v<Type> &&
-        has_max_size_accessor_v<Type>>>
+        ( std::is_default_constructible_v<Type> &&
+          has_max_size_accessor_v<Type> )>>
     {
     private:
         template<typename U>
@@ -409,8 +410,8 @@ NS_INTERNAL
 
     // fixed size: size() == max_size() always
     template<typename Type,
-             bool = has_constexpr_size_helper<Type>::value &&
-                    has_constexpr_max_size_helper<Type>::value>
+             bool = ( has_constexpr_size_helper<Type>::value &&
+                      has_constexpr_max_size_helper<Type>::value )>
     struct has_fixed_size_helper : std::false_type
     {};
 
@@ -456,9 +457,9 @@ NS_INTERNAL
     template<typename Type>
     struct has_valid_size_interval<Type,
         std::enable_if_t<
-            has_size_interval_type_v<Type> &&
-            is_interval_protocol<
-                typename Type::size_interval>::value>>
+            ( has_size_interval_type_v<Type> &&
+              is_interval_protocol<
+                typename Type::size_interval>::value )>>
         : std::true_type
     {};
 
@@ -470,9 +471,9 @@ NS_INTERNAL
     template<typename Type>
     struct has_valid_depth_interval<Type,
         std::enable_if_t<
-            has_depth_interval_type_v<Type> &&
-            is_interval_protocol<
-                typename Type::depth_interval>::value>>
+            ( has_depth_interval_type_v<Type> &&
+              is_interval_protocol<
+                typename Type::depth_interval>::value )>>
         : std::true_type
     {};
 
@@ -984,6 +985,7 @@ inline constexpr bool is_fundamental_container_v =
 //   type trait: extracts the underlying container type if present, otherwise
 // yields void.
 NS_INTERNAL
+
     template<typename Type,
              typename = void>
     struct underlying_container_type_of_helper

@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_traits_tests_underlying.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -32,7 +32,8 @@ NS_TESTING
 
 // tests_is_underlying_container
 //   an underlying_container_type alias marks a delegating container.
-bool tests_is_underlying_container()
+bool
+tests_is_underlying_container()
 {
     bool _ct_ok = true;
 
@@ -48,7 +49,8 @@ bool tests_is_underlying_container()
 
 // tests_is_fundamental_container
 //   provides own storage: an array, or anything without an underlying type.
-bool tests_is_fundamental_container()
+bool
+tests_is_fundamental_container()
 {
     bool _ct_ok = true;
 
@@ -72,7 +74,8 @@ bool tests_is_fundamental_container()
 
 // tests_underlying_container_type_of
 //   yields the underlying_container_type, or void when absent.
-bool tests_underlying_container_type_of()
+bool
+tests_underlying_container_type_of()
 {
     bool _ct_ok = true;
 
@@ -95,7 +98,8 @@ bool tests_underlying_container_type_of()
 //   size / depth / multiplicity_interval_of - void unless a VALID interval
 // alias is present.  A bogus (non-interval) alias extracts to void, as do
 // absent ones.
-bool tests_interval_extraction()
+bool
+tests_interval_extraction()
 {
     bool _ct_ok = true;
 

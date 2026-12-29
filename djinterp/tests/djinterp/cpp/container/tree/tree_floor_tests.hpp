@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/cpp/container/tree/tree_floor_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_TREE_FLOOR_TESTS_
@@ -53,7 +53,8 @@ namespace dt = ::djinterp::test;
 //   function: routes one D_TF_CHECK evaluation: prints the failing
 // expression and its place, and hands the condition back.
 inline
-bool tree_floor_check(
+bool
+tree_floor_check(
     bool        _condition,
     const char* _expression,
     const char* _file,
@@ -62,7 +63,10 @@ bool tree_floor_check(
 {
     if (!_condition)
     {
-        std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expression);
+        std::printf("    [FAIL] %s:%d: %s\n",
+                    _file,
+                    _line,
+                    _expression);
     }
 
     return _condition;
@@ -99,25 +103,50 @@ struct DTfLcrsFields
 //   fixture: the same links as const methods.
 struct DTfLcrsMethods
 {
-    DTfLcrsMethods* first_child() const { return nullptr; }
-    DTfLcrsMethods* next_sibling() const { return nullptr; }
-    DTfLcrsMethods* prev_sibling() const { return nullptr; }
-    DTfLcrsMethods* last_child() const { return nullptr; }
+    DTfLcrsMethods* first_child() const
+    {
+        return nullptr;
+    }
+
+    DTfLcrsMethods* next_sibling() const
+    {
+        return nullptr;
+    }
+
+    DTfLcrsMethods* prev_sibling() const
+    {
+        return nullptr;
+    }
+
+    DTfLcrsMethods* last_child() const
+    {
+        return nullptr;
+    }
 };
 
 // DTfContainerNode
 //   fixture: children() returns an iterable container.
 struct DTfContainerNode
 {
-    std::vector<DTfContainerNode*> children() const { return {}; }
+    std::vector<DTfContainerNode*> children() const
+    {
+        return {};
+    }
 };
 
 // DTfEdgeNode
 //   fixture: edges() returns an array; edge_count() counts it.
 struct DTfEdgeNode
 {
-    std::array<DTfEdgeNode*, 4> edges() const { return {}; }
-    std::size_t                 edge_count() const { return 0; }
+    std::array<DTfEdgeNode*, 4> edges() const
+    {
+        return {};
+    }
+
+    std::size_t edge_count() const
+    {
+        return 0;
+    }
 };
 
 // DTfHybridNode
@@ -127,7 +156,10 @@ struct DTfHybridNode
     DTfHybridNode* first_child;
     DTfHybridNode* next_sibling;
 
-    std::vector<DTfHybridNode*> children() const { return {}; }
+    std::vector<DTfHybridNode*> children() const
+    {
+        return {};
+    }
 };
 
 // DTfPlain
@@ -141,30 +173,48 @@ struct DTfPlain
 //   fixture: a tree, root() and children(); DTfRootlessTree lacks root().
 struct DTfRootedTree
 {
-    DTfContainerNode*              root() const { return nullptr; }
-    std::vector<DTfContainerNode*> children() const { return {}; }
+    DTfContainerNode* root() const
+    {
+        return nullptr;
+    }
+
+    std::vector<DTfContainerNode*> children() const
+    {
+        return {};
+    }
 };
 
 struct DTfRootlessTree
 {
-    std::vector<DTfContainerNode*> children() const { return {}; }
+    std::vector<DTfContainerNode*> children() const
+    {
+        return {};
+    }
 };
 
 #endif  // !DTEST_SPEC_MODE
 
 // 1.  tree_path.hpp   (tree_floor_tests_path.cpp)
-bool tests_tree_floor_path_resolve_and_build();
-bool tests_tree_floor_path_relations();
+bool
+tests_tree_floor_path_resolve_and_build();
+
+bool
+tests_tree_floor_path_relations();
 
 // 2.  avl/AVLtree.hpp   (tree_floor_tests_avl.cpp)
-bool tests_tree_floor_avl_alone();
+bool
+tests_tree_floor_avl_alone();
 
 // 3.  nary/nary_tree_traits.hpp   (tree_floor_tests_nary_traits.cpp)
-bool tests_tree_floor_nary_traits_access();
-bool tests_tree_floor_nary_traits_classification();
+bool
+tests_tree_floor_nary_traits_access();
+
+bool
+tests_tree_floor_nary_traits_classification();
 
 // 4.  nary/nary_tree_concepts.hpp   (tree_floor_tests_nary_concepts.cpp)
-bool tests_tree_floor_nary_concepts();
+bool
+tests_tree_floor_nary_concepts();
 
 #ifdef DTEST_SPEC_MODE
 
@@ -172,7 +222,8 @@ bool tests_tree_floor_nary_concepts();
 //   function: the suite's description: one block per section, one row per
 // tests_* body.
 inline
-dt::DModuleSpec tree_floor_spec()
+dt::DModuleSpec
+tree_floor_spec()
 {
     return dt::DModuleSpec{
         "tree_floor",

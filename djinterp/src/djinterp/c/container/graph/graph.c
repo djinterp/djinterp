@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/container/graph/graph.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/graph/graph.h"  // corresponding header
 // std
@@ -910,7 +910,8 @@ d_graph_internal_reaches(
                                                                       walk);
 
         // each edge it has, but the one left out
-        for (; cursor.edge != D_INTERNAL_GRAPH_NIL;
+        for (;
+             cursor.edge != D_INTERNAL_GRAPH_NIL;
              d_graph_internal_cursor_next(_graph,
                                           vertex,
                                           walk,
@@ -1011,7 +1012,8 @@ d_graph_internal_between(
                                                                   walk);
 
     // each edge of the list walked that leads to the vertex sought
-    for (; cursor.edge != D_INTERNAL_GRAPH_NIL;
+    for (;
+         cursor.edge != D_INTERNAL_GRAPH_NIL;
          d_graph_internal_cursor_next(_graph,
                                       walked,
                                       walk,
@@ -2907,7 +2909,8 @@ d_graph_find_out_edge(
                                                                   walk);
 
     // each edge leaving it, until the test accepts one
-    for (; cursor.edge != D_INTERNAL_GRAPH_NIL;
+    for (;
+         cursor.edge != D_INTERNAL_GRAPH_NIL;
          d_graph_internal_cursor_next(_graph,
                                       _from.index,
                                       walk,
@@ -3384,9 +3387,9 @@ one.
 */
 dj_container_status_t
 d_graph_out_first(
-    const struct dj_graph*     _graph,
-    struct dj_graph_vertex_id  _vertex,
-    struct dj_graph_edge_id*   _out
+    const struct dj_graph*    _graph,
+    struct dj_graph_vertex_id _vertex,
+    struct dj_graph_edge_id*  _out
 )
 {
     return d_graph_internal_walk_first(_graph,
@@ -3422,9 +3425,9 @@ one.
 */
 dj_container_status_t
 d_graph_in_first(
-    const struct dj_graph*     _graph,
-    struct dj_graph_vertex_id  _vertex,
-    struct dj_graph_edge_id*   _out
+    const struct dj_graph*    _graph,
+    struct dj_graph_vertex_id _vertex,
+    struct dj_graph_edge_id*  _out
 )
 {
     return d_graph_internal_walk_first(_graph,

@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/cpp/container/traits/flat_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -89,8 +89,8 @@ NS_DJINTERP
 template<typename Type>
 struct is_flat_container
     : std::integral_constant<bool,
-            is_container_shape<clean_t<Type>>::value
-         && !is_hierarchical_container<clean_t<Type>>::value>
+            ( is_container_shape<clean_t<Type>>::value &&
+              !is_hierarchical_container<clean_t<Type>>::value )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(is_flat_container)
@@ -104,8 +104,8 @@ D_TYPE_TRAIT_VALUE_BOOL(is_flat_container)
 template<typename Type>
 struct is_strictly_flat_container
     : std::integral_constant<bool,
-            is_flat_container<clean_t<Type>>::value
-         && (container_depth<clean_t<Type>>::value == 1)>
+            ( is_flat_container<clean_t<Type>>::value &&
+              (container_depth<clean_t<Type>>::value == 1) )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(is_strictly_flat_container)

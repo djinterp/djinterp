@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/container/tree/nary/nary_tree_tests_model.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -64,7 +64,8 @@ namespace
 
         for (const plain_ptr& child : _node.children)
         {
-            pre_order(*child, _out);
+            pre_order(*child,
+                      _out);
         }
 
         return;
@@ -78,7 +79,8 @@ namespace
     {
         for (const plain_ptr& child : _node.children)
         {
-            post_order(*child, _out);
+            post_order(*child,
+                       _out);
         }
 
         _out.push_back(_node.value);
@@ -99,7 +101,8 @@ namespace
 
         for (const plain_ptr& child : _node.children)
         {
-            leaf_order(*child, _out);
+            leaf_order(*child,
+                       _out);
         }
 
         return;
@@ -111,7 +114,8 @@ namespace
         words_type&   _out
     )
     {
-        std::vector<const DPlain*> row(1u, &_root);
+        std::vector<const DPlain*> row(1u,
+                                       &_root);
 
         while (!row.empty())
         {
@@ -195,24 +199,31 @@ namespace
                      (_tree.values().empty()) );
         }
 
-        pre_order(*_plain, pre);
-        post_order(*_plain, post);
-        leaf_order(*_plain, leaf);
-        level_order(*_plain, level);
+        pre_order(*_plain,
+                  pre);
+        post_order(*_plain,
+                   post);
+        leaf_order(*_plain,
+                   leaf);
+        level_order(*_plain,
+                    level);
 
-        words_type back(_tree.rbegin(), _tree.rend());
+        words_type back(_tree.rbegin(),
+                        _tree.rend());
 
-        std::reverse(back.begin(), back.end());
+        std::reverse(back.begin(),
+                     back.end());
 
-        return ( (_tree.size() == pre.size())                     &&
-                 (linked(_tree.root()))                           &&
-                 (_tree.height() == height_of(*_plain))           &&
-                 (_tree.values() == pre)                          &&
-                 (words_type(_tree.begin(), _tree.end()) == pre)  &&
-                 (back == pre)                                    &&
-                 (_tree.leaves() == leaf)                         &&
+        return ( (_tree.size() == pre.size())                 &&
+                 (linked(_tree.root()))                       &&
+                 (_tree.height() == height_of(*_plain))       &&
+                 (_tree.values() == pre)                      &&
+                 (words_type(_tree.begin(),
+                             _tree.end()) == pre)             &&
+                 (back == pre)                                &&
+                 (_tree.leaves() == leaf)                     &&
                  (words_type(_tree.postorder_begin(),
-                             _tree.postorder_end()) == post)      &&
+                             _tree.postorder_end()) == post)  &&
                  (words_type(_tree.level_begin(),
                              _tree.level_end()) == level) );
     }
@@ -242,7 +253,11 @@ namespace
 
         for (std::size_t i = 0u; i < _plain->children.size(); ++i)
         {
-            gather(child, _plain->children[i].get(), _plain, i, _out);
+            gather(child,
+                   _plain->children[i].get(),
+                   _plain,
+                   i,
+                   _out);
             child = child->next_sibling();
         }
 
@@ -262,7 +277,8 @@ namespace
 
         for (plain_ptr& child : _node.children)
         {
-            if (keep_closure(*child, _predicate))
+            if (keep_closure(*child,
+                             _predicate))
             {
                 kept.push_back(std::move(child));
             }
@@ -289,7 +305,8 @@ namespace
         {
             if (!_predicate(child->value))
             {
-                drop_matches(*child, _predicate);
+                drop_matches(*child,
+                             _predicate);
                 kept.push_back(std::move(child));
             }
         }
@@ -352,7 +369,11 @@ namespace
 
         std::vector<DSpot> spots;
 
-        gather(_tree.root(), _plain.get(), nullptr, 0u, spots);
+        gather(_tree.root(),
+               _plain.get(),
+               nullptr,
+               0u,
+               spots);
 
         const DSpot       spot  = spots[_random() % spots.size()];
         const unsigned    digit = _random() % 7u;
@@ -367,7 +388,8 @@ namespace
             case 1:
             case 2:
             {
-                _tree.append_child(spot.node, value);
+                _tree.append_child(spot.node,
+                                   value);
                 spot.plain->children.push_back(plain_ptr(new DPlain(value)));
 
                 return true;
@@ -375,7 +397,8 @@ namespace
             case 3:
             case 4:
             {
-                _tree.prepend_child(spot.node, value);
+                _tree.prepend_child(spot.node,
+                                    value);
                 spot.plain->children.insert(spot.plain->children.begin(),
                                             plain_ptr(new DPlain(value)));
 
@@ -391,8 +414,10 @@ namespace
 
                 const bool after = ((_random() % 2u) == 0u);
 
-                after ? _tree.insert_after(spot.node, value)
-                      : _tree.insert_before(spot.node, value);
+                after ? _tree.insert_after(spot.node,
+                                           value)
+                      : _tree.insert_before(spot.node,
+                                            value);
                 spot.parent->children.insert(
                     spot.parent->children.begin() +
                     static_cast<std::ptrdiff_t>(spot.at + (after ? 1u : 0u)),
@@ -426,18 +451,19 @@ namespace
                      n != nullptr;
                      n = n->parent())
                 {
-                    legal = legal && (n != spot.node);
+                    legal = ( (legal) &&
+                              (n != spot.node) );
                 }
 
-                if (_tree.move_subtree(spot.node, onto.node) != legal)
+                if (_tree.move_subtree(spot.node,
+                                       onto.node) != legal)
                 {
                     return false;
                 }
 
                 if (legal)
                 {
-                    plain_ptr moved =
-                        std::move(spot.parent->children[spot.at]);
+                    plain_ptr moved = std::move(spot.parent->children[spot.at]);
 
                     spot.parent->children.erase(
                         spot.parent->children.begin() +
@@ -451,10 +477,12 @@ namespace
             {
                 // the same closure by filter, which leaves the tree alone
                 plain_ptr       kept = copy_of(*_plain);
-                const bool      any  = keep_closure(*kept, match);
+                const bool      any  = keep_closure(*kept,
+                                                    match);
                 const tree_type out  = _tree.filter(match);
 
-                return matches(out, any ? kept.get() : nullptr);
+                return matches(out,
+                               any ? kept.get() : nullptr);
             }
             case 10:
             {
@@ -466,7 +494,8 @@ namespace
                 const std::size_t before = _tree.size();
                 const std::size_t gone   = _tree.prune(match);
 
-                if (!keep_closure(*_plain, match))
+                if (!keep_closure(*_plain,
+                                  match))
                 {
                     _plain.reset();
                 }
@@ -484,7 +513,8 @@ namespace
                 }
                 else
                 {
-                    drop_matches(*_plain, match);
+                    drop_matches(*_plain,
+                                 match);
                 }
 
                 return (gone == (before - _tree.size()));
@@ -505,8 +535,9 @@ namespace
                     count += match(each.plain->value) ? 1u : 0u;
                 }
 
-                return ( (matches(_tree.transform(more), other.get()))  &&
-                         (_tree.count_if(match) == count)               &&
+                return ( (matches(_tree.transform(more),
+                                  other.get()))            &&
+                         (_tree.count_if(match) == count)  &&
                          (_tree.select(match).size() == count) );
             }
             default:
@@ -547,8 +578,12 @@ tests_nary_tree_model()
 
         for (int i = 0; i < 1000; ++i)
         {
-            if ( (!step(random, tree, plain, number)) ||
-                 (!matches(tree, plain.get())) )
+            if ( (!step(random,
+                        tree,
+                        plain,
+                        number)) ||
+                 (!matches(tree,
+                           plain.get())) )
             {
                 return false;
             }
@@ -580,7 +615,8 @@ tests_nary_tree_empty()
     tree.clear();
     tree.remove_subtree(nullptr);
 
-    return ( (matches(tree, nullptr))           &&
+    return ( (matches(tree,
+                      nullptr))                 &&
              (!tree.has_root())                 &&
              (tree.height() == 0u)              &&
              (tree.begin() == tree.end())       &&
@@ -593,7 +629,8 @@ tests_nary_tree_empty()
              (tree.nodes().empty())             &&
              (tree.leaves().empty())            &&
              (tree.is_addressable())            &&
-             (tree.resolve(words_type(1u, "a")) == nullptr) );
+             (tree.resolve(words_type(1u,
+                                      "a")) == nullptr) );
 }
 
 NS_END  // testing

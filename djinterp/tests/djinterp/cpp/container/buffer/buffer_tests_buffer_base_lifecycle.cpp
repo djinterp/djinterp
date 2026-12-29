@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/cpp/container/buffer/buffer_tests_buffer_base_lifecycle.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -29,6 +29,7 @@
 
 NS_DJINTERP
 NS_TESTING
+
 /*
 tests_buffer_base_reset
   Covers reset() across both cursor policies.
@@ -43,7 +44,8 @@ tests_buffer_base_reset
   - reset() does not invoke the growth policy (grow_call_count is
     unchanged)
 */
-bool tests_buffer_base_reset()
+bool
+tests_buffer_base_reset()
 {
     bool ok = true;
 
@@ -54,10 +56,12 @@ bool tests_buffer_base_reset()
         mock_buffer<DExponentialGrowthPolicy,
                     DWriteOnlyCursorPolicy> b(64);
 
-        b.write(src, 16);
+        b.write(src,
+                16);
 
         // sanity precondition
-        record_assertion(ok,
+        record_assertion(
+            ok,
             b.write_position() == 16,
             "reset(): write_only precondition - write_position == 16");
 
@@ -66,22 +70,26 @@ bool tests_buffer_base_reset()
         b.reset();
 
         record_assertion(ok,
-            b.write_position() == 0,
-            "reset(): write_only zeros write_position");
+                         b.write_position() == 0,
+                         "reset(): write_only zeros write_position");
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             b.empty(),
             "reset(): write_only buffer reports empty after reset");
 
         // storage bytes survive - reset is cursor-only
-        record_assertion(ok,
-            std::memcmp(b.storage(), src, 16) == 0,
+        record_assertion(
+            ok,
+            std::memcmp(b.storage(),
+                        src,
+                        16) == 0,
             "reset(): write_only retains underlying storage bytes");
 
         // no growth invoked
         record_assertion(ok,
-            b.grow_call_count() == grows_before,
-            "reset(): write_only does not invoke grow()");
+                         b.grow_call_count() == grows_before,
+                         "reset(): write_only does not invoke grow()");
     }
 
     // --- dual: reset zeros both cursors, retains storage ---
@@ -89,47 +97,50 @@ bool tests_buffer_base_reset()
         mock_buffer<DExponentialGrowthPolicy,
                     DDualCursorPolicy> b(64);
 
-        b.write(src, 16);
+        b.write(src,
+                16);
         b.advance(8);  // consume half
 
         // sanity preconditions
         record_assertion(ok,
-            b.write_position() == 16,
-            "reset(): dual precondition - write_position == 16");
+                         b.write_position() == 16,
+                         "reset(): dual precondition - write_position == 16");
 
         record_assertion(ok,
-            b.read_position() == 8,
-            "reset(): dual precondition - read_position == 8");
+                         b.read_position() == 8,
+                         "reset(): dual precondition - read_position == 8");
 
         std::size_t grows_before = b.grow_call_count();
 
         b.reset();
 
         record_assertion(ok,
-            b.write_position() == 0,
-            "reset(): dual zeros write_position");
+                         b.write_position() == 0,
+                         "reset(): dual zeros write_position");
 
         record_assertion(ok,
-            b.read_position() == 0,
-            "reset(): dual zeros read_position");
+                         b.read_position() == 0,
+                         "reset(): dual zeros read_position");
 
         record_assertion(ok,
-            b.readable() == 0,
-            "reset(): dual reports zero readable bytes");
+                         b.readable() == 0,
+                         "reset(): dual reports zero readable bytes");
 
         record_assertion(ok,
-            b.empty(),
-            "reset(): dual buffer reports empty after reset");
+                         b.empty(),
+                         "reset(): dual buffer reports empty after reset");
 
         // storage bytes survive
         record_assertion(ok,
-            std::memcmp(b.storage(), src, 16) == 0,
-            "reset(): dual retains underlying storage bytes");
+                         std::memcmp(b.storage(),
+                                     src,
+                                     16) == 0,
+                         "reset(): dual retains underlying storage bytes");
 
         // no growth invoked
         record_assertion(ok,
-            b.grow_call_count() == grows_before,
-            "reset(): dual does not invoke grow()");
+                         b.grow_call_count() == grows_before,
+                         "reset(): dual does not invoke grow()");
     }
 
     // --- idle reset: no-op on a fresh buffer ---
@@ -140,16 +151,16 @@ bool tests_buffer_base_reset()
         b.reset();
 
         record_assertion(ok,
-            b.write_position() == 0,
-            "reset(): idle buffer keeps write_position at 0");
+                         b.write_position() == 0,
+                         "reset(): idle buffer keeps write_position at 0");
 
         record_assertion(ok,
-            b.read_position() == 0,
-            "reset(): idle buffer keeps read_position at 0");
+                         b.read_position() == 0,
+                         "reset(): idle buffer keeps read_position at 0");
 
         record_assertion(ok,
-            b.capacity() == 32,
-            "reset(): idle buffer preserves capacity");
+                         b.capacity() == 32,
+                         "reset(): idle buffer preserves capacity");
     }
 
     // --- idempotence: reset() twice ---
@@ -157,16 +168,19 @@ bool tests_buffer_base_reset()
         mock_buffer<DExponentialGrowthPolicy,
                     DDualCursorPolicy> b(64);
 
-        b.write(src, 16);
+        b.write(src,
+                16);
         b.advance(4);
         b.reset();
         b.reset();
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             b.write_position() == 0,
             "reset(): idempotent - write_position == 0 after two calls");
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             b.read_position() == 0,
             "reset(): idempotent - read_position == 0 after two calls");
     }
@@ -190,7 +204,8 @@ tests_buffer_base_clear
   - clear() does not invoke grow() and does not change capacity
   - clear() is idempotent
 */
-bool tests_buffer_base_clear()
+bool
+tests_buffer_base_clear()
 {
     bool ok = true;
 
@@ -201,7 +216,8 @@ bool tests_buffer_base_clear()
         mock_buffer<DExponentialGrowthPolicy,
                     DWriteOnlyCursorPolicy> b(64);
 
-        b.write(src, 16);
+        b.write(src,
+                16);
 
         std::size_t grows_before = b.grow_call_count();
         std::size_t cap_before   = b.capacity();
@@ -209,10 +225,11 @@ bool tests_buffer_base_clear()
         b.clear();
 
         record_assertion(ok,
-            b.write_position() == 0,
-            "clear(): write_only zeros write_position");
+                         b.write_position() == 0,
+                         "clear(): write_only zeros write_position");
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             b.empty(),
             "clear(): write_only buffer reports empty after clear");
 
@@ -231,16 +248,16 @@ bool tests_buffer_base_clear()
         }
 
         record_assertion(ok,
-            all_zero,
-            "clear(): write_only zeros every byte of storage");
+                         all_zero,
+                         "clear(): write_only zeros every byte of storage");
 
         record_assertion(ok,
-            b.capacity() == cap_before,
-            "clear(): write_only preserves capacity");
+                         b.capacity() == cap_before,
+                         "clear(): write_only preserves capacity");
 
         record_assertion(ok,
-            b.grow_call_count() == grows_before,
-            "clear(): write_only does not invoke grow()");
+                         b.grow_call_count() == grows_before,
+                         "clear(): write_only does not invoke grow()");
     }
 
     // --- dual: clear zeros both cursors AND storage ---
@@ -248,7 +265,8 @@ bool tests_buffer_base_clear()
         mock_buffer<DExponentialGrowthPolicy,
                     DDualCursorPolicy> b(64);
 
-        b.write(src, 16);
+        b.write(src,
+                16);
         b.advance(8);
 
         std::size_t grows_before = b.grow_call_count();
@@ -256,16 +274,16 @@ bool tests_buffer_base_clear()
         b.clear();
 
         record_assertion(ok,
-            b.write_position() == 0,
-            "clear(): dual zeros write_position");
+                         b.write_position() == 0,
+                         "clear(): dual zeros write_position");
 
         record_assertion(ok,
-            b.read_position() == 0,
-            "clear(): dual zeros read_position");
+                         b.read_position() == 0,
+                         "clear(): dual zeros read_position");
 
         record_assertion(ok,
-            b.readable() == 0,
-            "clear(): dual reports zero readable bytes");
+                         b.readable() == 0,
+                         "clear(): dual reports zero readable bytes");
 
         // every byte of storage is zero
         bool        all_zero = true;
@@ -282,12 +300,12 @@ bool tests_buffer_base_clear()
         }
 
         record_assertion(ok,
-            all_zero,
-            "clear(): dual zeros every byte of storage");
+                         all_zero,
+                         "clear(): dual zeros every byte of storage");
 
         record_assertion(ok,
-            b.grow_call_count() == grows_before,
-            "clear(): dual does not invoke grow()");
+                         b.grow_call_count() == grows_before,
+                         "clear(): dual does not invoke grow()");
     }
 
     // --- zero-capacity: clear() must be safe (no memset on null) ---
@@ -296,10 +314,11 @@ bool tests_buffer_base_clear()
                     DDualCursorPolicy> b;  // no allocation
 
         record_assertion(ok,
-            b.capacity() == 0,
-            "clear(): zero-capacity precondition - capacity == 0");
+                         b.capacity() == 0,
+                         "clear(): zero-capacity precondition - capacity == 0");
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             b.storage() == nullptr,
             "clear(): zero-capacity precondition - storage == nullptr");
 
@@ -307,16 +326,16 @@ bool tests_buffer_base_clear()
         b.clear();
 
         record_assertion(ok,
-            b.write_position() == 0,
-            "clear(): zero-capacity leaves write_position at 0");
+                         b.write_position() == 0,
+                         "clear(): zero-capacity leaves write_position at 0");
 
         record_assertion(ok,
-            b.read_position() == 0,
-            "clear(): zero-capacity leaves read_position at 0");
+                         b.read_position() == 0,
+                         "clear(): zero-capacity leaves read_position at 0");
 
         record_assertion(ok,
-            b.capacity() == 0,
-            "clear(): zero-capacity preserves zero capacity");
+                         b.capacity() == 0,
+                         "clear(): zero-capacity preserves zero capacity");
     }
 
     // --- idempotence: clear() twice ---
@@ -324,15 +343,18 @@ bool tests_buffer_base_clear()
         mock_buffer<DExponentialGrowthPolicy,
                     DDualCursorPolicy> b(32);
 
-        b.write(src, 16);
+        b.write(src,
+                16);
         b.clear();
         b.clear();
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             b.write_position() == 0,
             "clear(): idempotent - write_position == 0 after two calls");
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             b.storage()[0] == 0,
             "clear(): idempotent - first storage byte remains zero");
     }
@@ -358,7 +380,8 @@ tests_buffer_base_reserve
     fires (grow() returns false)
   - reserve() does not alter cursor state
 */
-bool tests_buffer_base_reserve()
+bool
+tests_buffer_base_reserve()
 {
     bool ok = true;
 
@@ -372,16 +395,17 @@ bool tests_buffer_base_reserve()
         bool ok = b.reserve(64);
 
         record_assertion(ok,
-            ok,
-            "reserve(): already-sufficient returns true");
+                         ok,
+                         "reserve(): already-sufficient returns true");
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             b.grow_call_count() == grows_before,
             "reserve(): already-sufficient does not invoke grow()");
 
         record_assertion(ok,
-            b.capacity() == 128,
-            "reserve(): already-sufficient preserves capacity");
+                         b.capacity() == 128,
+                         "reserve(): already-sufficient preserves capacity");
     }
 
     // --- exact-match: requesting current capacity also short-circuits ---
@@ -394,12 +418,12 @@ bool tests_buffer_base_reserve()
         bool ok = b.reserve(128);
 
         record_assertion(ok,
-            ok,
-            "reserve(): exact-match returns true");
+                         ok,
+                         "reserve(): exact-match returns true");
 
         record_assertion(ok,
-            b.grow_call_count() == grows_before,
-            "reserve(): exact-match does not invoke grow()");
+                         b.grow_call_count() == grows_before,
+                         "reserve(): exact-match does not invoke grow()");
     }
 
     // --- reserve(0) on an empty buffer is trivially sufficient ---
@@ -412,12 +436,12 @@ bool tests_buffer_base_reserve()
         bool ok = b.reserve(0);
 
         record_assertion(ok,
-            ok,
-            "reserve(0): empty buffer returns true");
+                         ok,
+                         "reserve(0): empty buffer returns true");
 
         record_assertion(ok,
-            b.grow_call_count() == grows_before,
-            "reserve(0): empty buffer does not invoke grow()");
+                         b.grow_call_count() == grows_before,
+                         "reserve(0): empty buffer does not invoke grow()");
     }
 
     // --- growable + needs growth: dispatches to grow(), succeeds ---
@@ -430,19 +454,21 @@ bool tests_buffer_base_reserve()
         bool ok = b.reserve(200);
 
         record_assertion(ok,
-            ok,
-            "reserve(): growable + needs growth returns true");
+                         ok,
+                         "reserve(): growable + needs growth returns true");
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             b.grow_call_count() == (grows_before + 1),
             "reserve(): growable + needs growth invokes grow() once");
 
         record_assertion(ok,
-            b.capacity() >= 200,
-            "reserve(): post-grow capacity satisfies the request");
+                         b.capacity() >= 200,
+                         "reserve(): post-grow capacity satisfies the request");
 
         // exponential policy doubles from 64 -> 128 -> 256
-        record_assertion(ok,
+        record_assertion(
+            ok,
             b.capacity() == 256,
             "reserve(): exponential policy yields 256 for request of 200");
     }
@@ -453,26 +479,30 @@ bool tests_buffer_base_reserve()
         mock_buffer<DExponentialGrowthPolicy,
                     DDualCursorPolicy> b(64);
 
-        b.write(src, 8);
+        b.write(src,
+                8);
         b.advance(3);
 
         bool ok = b.reserve(512);
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             ok,
             "reserve(): growable preserves payload - grow succeeded");
 
         record_assertion(ok,
-            b.write_position() == 8,
-            "reserve(): growable preserves write_position");
+                         b.write_position() == 8,
+                         "reserve(): growable preserves write_position");
 
         record_assertion(ok,
-            b.read_position() == 3,
-            "reserve(): growable preserves read_position");
+                         b.read_position() == 3,
+                         "reserve(): growable preserves read_position");
 
         record_assertion(ok,
-            std::memcmp(b.storage(), src, 8) == 0,
-            "reserve(): growable preserves payload bytes");
+                         std::memcmp(b.storage(),
+                                     src,
+                                     8) == 0,
+                         "reserve(): growable preserves payload bytes");
     }
 
     // --- fixed + insufficient: returns false, grow() NOT called ---
@@ -485,16 +515,17 @@ bool tests_buffer_base_reserve()
         bool ok = b.reserve(200);
 
         record_assertion(ok,
-            !ok,
-            "reserve(): fixed + insufficient returns false");
+                         !ok,
+                         "reserve(): fixed + insufficient returns false");
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             b.grow_call_count() == grows_before,
             "reserve(): fixed + insufficient does not invoke grow()");
 
         record_assertion(ok,
-            b.capacity() == 64,
-            "reserve(): fixed + insufficient preserves capacity");
+                         b.capacity() == 64,
+                         "reserve(): fixed + insufficient preserves capacity");
     }
 
     // --- fixed + already-sufficient: returns true ---
@@ -505,8 +536,8 @@ bool tests_buffer_base_reserve()
         bool ok = b.reserve(64);
 
         record_assertion(ok,
-            ok,
-            "reserve(): fixed + already-sufficient returns true");
+                         ok,
+                         "reserve(): fixed + already-sufficient returns true");
     }
 
     // --- growable + grow failure: returns false ---
@@ -521,16 +552,16 @@ bool tests_buffer_base_reserve()
         bool ok = b.reserve(200);
 
         record_assertion(ok,
-            !ok,
-            "reserve(): grow-failure injection returns false");
+                         !ok,
+                         "reserve(): grow-failure injection returns false");
 
         record_assertion(ok,
-            b.grow_call_count() == (grows_before + 1),
-            "reserve(): grow-failure still invokes grow() once");
+                         b.grow_call_count() == (grows_before + 1),
+                         "reserve(): grow-failure still invokes grow() once");
 
         record_assertion(ok,
-            b.capacity() == 64,
-            "reserve(): grow-failure preserves capacity");
+                         b.capacity() == 64,
+                         "reserve(): grow-failure preserves capacity");
     }
 
     return ok;
@@ -550,7 +581,8 @@ tests_buffer_base_move_construction
   - moved-from buffer has zeroed cursors
   - moved-from buffer has zero capacity (mock_buffer transfers ownership)
 */
-bool tests_buffer_base_move_construction()
+bool
+tests_buffer_base_move_construction()
 {
     bool ok = true;
 
@@ -561,15 +593,18 @@ bool tests_buffer_base_move_construction()
         mock_buffer<DExponentialGrowthPolicy,
                     DDualCursorPolicy> a(64);
 
-        a.write(src, 16);
+        a.write(src,
+                16);
         a.advance(5);
 
         // sanity preconditions on source
-        record_assertion(ok,
+        record_assertion(
+            ok,
             a.write_position() == 16,
             "move-ctor: dual source precondition - write_position == 16");
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             a.read_position() == 5,
             "move-ctor: dual source precondition - read_position == 5");
 
@@ -579,50 +614,57 @@ bool tests_buffer_base_move_construction()
                                     DDualCursorPolicy>&&>(a));
 
         // destination inherits cursor state
-        record_assertion(ok,
+        record_assertion(
+            ok,
             b.write_position() == 16,
             "move-ctor: dual destination has write_position == 16");
 
         record_assertion(ok,
-            b.read_position() == 5,
-            "move-ctor: dual destination has read_position == 5");
+                         b.read_position() == 5,
+                         "move-ctor: dual destination has read_position == 5");
 
         record_assertion(ok,
-            b.readable() == 11,
-            "move-ctor: dual destination has readable == 11");
+                         b.readable() == 11,
+                         "move-ctor: dual destination has readable == 11");
 
         record_assertion(ok,
-            b.capacity() == 64,
-            "move-ctor: dual destination has capacity == 64");
+                         b.capacity() == 64,
+                         "move-ctor: dual destination has capacity == 64");
 
         // payload survives - read back the unconsumed tail
         char        out[16];
-        std::size_t n = b.read(out, 16);
+        std::size_t n = b.read(out,
+                               16);
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             n == 11,
             "move-ctor: dual destination read returns 11 unconsumed bytes");
 
-        record_assertion(ok,
-            std::memcmp(out, src + 5, 11) == 0,
+        record_assertion(
+            ok,
+            std::memcmp(out,
+                        src + 5,
+                        11) == 0,
             "move-ctor: dual destination payload matches source tail");
 
         // source is left in a resourceless state
-        record_assertion(ok,
+        record_assertion(
+            ok,
             a.write_position() == 0,
             "move-ctor: dual source has write_position reset to 0");
 
         record_assertion(ok,
-            a.read_position() == 0,
-            "move-ctor: dual source has read_position reset to 0");
+                         a.read_position() == 0,
+                         "move-ctor: dual source has read_position reset to 0");
 
         record_assertion(ok,
-            a.capacity() == 0,
-            "move-ctor: dual source has capacity reset to 0");
+                         a.capacity() == 0,
+                         "move-ctor: dual source has capacity reset to 0");
 
         record_assertion(ok,
-            a.storage() == nullptr,
-            "move-ctor: dual source has storage reset to nullptr");
+                         a.storage() == nullptr,
+                         "move-ctor: dual source has storage reset to nullptr");
     }
 
     // --- write_only cursor: single-cursor transfer ---
@@ -630,32 +672,39 @@ bool tests_buffer_base_move_construction()
         mock_buffer<DExponentialGrowthPolicy,
                     DWriteOnlyCursorPolicy> a(32);
 
-        a.write(src, 12);
+        a.write(src,
+                12);
 
         mock_buffer<DExponentialGrowthPolicy,
                     DWriteOnlyCursorPolicy> b(static_cast<
                         mock_buffer<DExponentialGrowthPolicy,
                                     DWriteOnlyCursorPolicy>&&>(a));
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             b.write_position() == 12,
             "move-ctor: write_only destination has write_position == 12");
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             b.capacity() == 32,
             "move-ctor: write_only destination has capacity == 32");
 
-        record_assertion(ok,
-            std::memcmp(b.storage(), src, 12) == 0,
+        record_assertion(
+            ok,
+            std::memcmp(b.storage(),
+                        src,
+                        12) == 0,
             "move-ctor: write_only destination payload matches source");
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             a.write_position() == 0,
             "move-ctor: write_only source has write_position reset");
 
         record_assertion(ok,
-            a.capacity() == 0,
-            "move-ctor: write_only source has capacity reset");
+                         a.capacity() == 0,
+                         "move-ctor: write_only source has capacity reset");
     }
 
     // --- moving an idle buffer: both ends end up empty ---
@@ -668,21 +717,23 @@ bool tests_buffer_base_move_construction()
                         mock_buffer<DExponentialGrowthPolicy,
                                     DDualCursorPolicy>&&>(a));
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             b.write_position() == 0,
             "move-ctor: idle source - destination write_position == 0");
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             b.read_position() == 0,
             "move-ctor: idle source - destination read_position == 0");
 
         record_assertion(ok,
-            b.capacity() == 0,
-            "move-ctor: idle source - destination capacity == 0");
+                         b.capacity() == 0,
+                         "move-ctor: idle source - destination capacity == 0");
 
         record_assertion(ok,
-            a.write_position() == 0,
-            "move-ctor: idle source - source write_position == 0");
+                         a.write_position() == 0,
+                         "move-ctor: idle source - source write_position == 0");
     }
 
     return ok;
@@ -703,7 +754,8 @@ tests_buffer_base_move_assignment
   - self-move assignment is a no-op: state is preserved
   - reading from the destination yields the original payload
 */
-bool tests_buffer_base_move_assignment()
+bool
+tests_buffer_base_move_assignment()
 {
     bool ok = true;
 
@@ -714,7 +766,8 @@ bool tests_buffer_base_move_assignment()
         mock_buffer<DExponentialGrowthPolicy,
                     DDualCursorPolicy> a(64);
 
-        a.write(src, 16);
+        a.write(src,
+                16);
         a.advance(4);
 
         mock_buffer<DExponentialGrowthPolicy,
@@ -722,9 +775,11 @@ bool tests_buffer_base_move_assignment()
 
         // write into b so its cursors are nonzero before assignment
         char filler[8] = {'X','X','X','X','X','X','X','X'};
-        b.write(filler, 8);
+        b.write(filler,
+                8);
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             b.write_position() == 8,
             "move-assign: destination precondition - write_position == 8");
 
@@ -733,50 +788,56 @@ bool tests_buffer_base_move_assignment()
                             DDualCursorPolicy>&&>(a);
 
         // destination now mirrors source's prior state
-        record_assertion(ok,
+        record_assertion(
+            ok,
             b.write_position() == 16,
             "move-assign: destination receives write_position == 16");
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             b.read_position() == 4,
             "move-assign: destination receives read_position == 4");
 
         record_assertion(ok,
-            b.readable() == 12,
-            "move-assign: destination receives readable == 12");
+                         b.readable() == 12,
+                         "move-assign: destination receives readable == 12");
 
         record_assertion(ok,
-            b.capacity() == 64,
-            "move-assign: destination receives capacity == 64");
+                         b.capacity() == 64,
+                         "move-assign: destination receives capacity == 64");
 
         // payload survives
         char        out[16];
-        std::size_t n = b.read(out, 16);
+        std::size_t n = b.read(out,
+                               16);
 
         record_assertion(ok,
-            n == 12,
-            "move-assign: destination yields 12 unconsumed bytes");
+                         n == 12,
+                         "move-assign: destination yields 12 unconsumed bytes");
 
-        record_assertion(ok,
-            std::memcmp(out, src + 4, 12) == 0,
+        record_assertion(
+            ok,
+            std::memcmp(out,
+                        src + 4,
+                        12) == 0,
             "move-assign: destination payload matches source tail");
 
         // source is resourceless
         record_assertion(ok,
-            a.write_position() == 0,
-            "move-assign: source write_position reset to 0");
+                         a.write_position() == 0,
+                         "move-assign: source write_position reset to 0");
 
         record_assertion(ok,
-            a.read_position() == 0,
-            "move-assign: source read_position reset to 0");
+                         a.read_position() == 0,
+                         "move-assign: source read_position reset to 0");
 
         record_assertion(ok,
-            a.capacity() == 0,
-            "move-assign: source capacity reset to 0");
+                         a.capacity() == 0,
+                         "move-assign: source capacity reset to 0");
 
         record_assertion(ok,
-            a.storage() == nullptr,
-            "move-assign: source storage reset to nullptr");
+                         a.storage() == nullptr,
+                         "move-assign: source storage reset to nullptr");
     }
 
     // --- self-move-assignment guard: no-op, state preserved ---
@@ -784,7 +845,8 @@ bool tests_buffer_base_move_assignment()
         mock_buffer<DExponentialGrowthPolicy,
                     DDualCursorPolicy> b(64);
 
-        b.write(src, 16);
+        b.write(src,
+                16);
         b.advance(3);
 
         // capture pointer identity for the post-condition
@@ -801,24 +863,27 @@ bool tests_buffer_base_move_assignment()
                             DDualCursorPolicy>&&>(alias);
 
         record_assertion(ok,
-            b.write_position() == 16,
-            "move-assign: self-move preserves write_position");
+                         b.write_position() == 16,
+                         "move-assign: self-move preserves write_position");
 
         record_assertion(ok,
-            b.read_position() == 3,
-            "move-assign: self-move preserves read_position");
+                         b.read_position() == 3,
+                         "move-assign: self-move preserves read_position");
 
         record_assertion(ok,
-            b.capacity() == 64,
-            "move-assign: self-move preserves capacity");
+                         b.capacity() == 64,
+                         "move-assign: self-move preserves capacity");
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             b.storage() == storage_before,
             "move-assign: self-move preserves storage pointer identity");
 
         record_assertion(ok,
-            std::memcmp(b.storage(), src, 16) == 0,
-            "move-assign: self-move preserves payload bytes");
+                         std::memcmp(b.storage(),
+                                     src,
+                                     16) == 0,
+                         "move-assign: self-move preserves payload bytes");
     }
 
     // --- write_only flavor: single-cursor transfer ---
@@ -826,7 +891,8 @@ bool tests_buffer_base_move_assignment()
         mock_buffer<DExponentialGrowthPolicy,
                     DWriteOnlyCursorPolicy> a(32);
 
-        a.write(src, 10);
+        a.write(src,
+                10);
 
         mock_buffer<DExponentialGrowthPolicy,
                     DWriteOnlyCursorPolicy> b;  // empty
@@ -835,25 +901,30 @@ bool tests_buffer_base_move_assignment()
                 mock_buffer<DExponentialGrowthPolicy,
                             DWriteOnlyCursorPolicy>&&>(a);
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             b.write_position() == 10,
             "move-assign: write_only destination has write_position == 10");
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             b.capacity() == 32,
             "move-assign: write_only destination has capacity == 32");
 
-        record_assertion(ok,
-            std::memcmp(b.storage(), src, 10) == 0,
+        record_assertion(
+            ok,
+            std::memcmp(b.storage(),
+                        src,
+                        10) == 0,
             "move-assign: write_only destination payload matches source");
 
         record_assertion(ok,
-            a.write_position() == 0,
-            "move-assign: write_only source write_position reset");
+                         a.write_position() == 0,
+                         "move-assign: write_only source write_position reset");
 
         record_assertion(ok,
-            a.capacity() == 0,
-            "move-assign: write_only source capacity reset");
+                         a.capacity() == 0,
+                         "move-assign: write_only source capacity reset");
     }
 
     return ok;

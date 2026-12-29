@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/container/buffer/text_buffer_tests_memory.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./text_buffer_tests.h"  // d_tests_text_buffer_free
@@ -83,11 +83,11 @@ d_tests_text_buffer_free(
                                             0);
         d_text_buffer_free(buffer);
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "free_chunked",
-                      true,
-                      "Freeing buffer with chunks should not crash");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "free_chunked",
+                             true,
+                             "Freeing buffer with chunks should not crash");
     }
 
     // test 5: free buffer after multiple operations

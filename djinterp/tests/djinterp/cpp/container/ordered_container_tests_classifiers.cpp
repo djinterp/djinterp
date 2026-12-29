@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/container/ordered_container_tests_classifiers.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -34,7 +34,8 @@ NS_TESTING
 
 // tests_ordered_sequences_are_ordered
 //   every positional sequence carries an order.
-bool tests_ordered_sequences_are_ordered()
+bool
+tests_ordered_sequences_are_ordered()
 {
     D_OR_CHECK(is_ordered_container<std::vector<int>>::value);
     D_OR_CHECK(is_ordered_container<std::deque<int>>::value);
@@ -54,7 +55,8 @@ bool tests_ordered_sequences_are_ordered()
 //   the headline: no associative has positional identity - not the ordered
 // ones, and not the hash-ordered ones.  (The former sequential verdict caught
 // only the hash-ordered set; this one excludes every associative.)
-bool tests_ordered_associatives_are_unordered()
+bool
+tests_ordered_associatives_are_unordered()
 {
     // ordered (comparator-keyed) associatives: unordered on the ORDER axis.
     D_OR_CHECK(!is_ordered_container<std::set<int>>::value);
@@ -74,7 +76,8 @@ bool tests_ordered_associatives_are_unordered()
 
 // tests_ordered_non_containers_are_unordered
 //   a scalar or a pointer is not an iterable container, so it is not ordered.
-bool tests_ordered_non_containers_are_unordered()
+bool
+tests_ordered_non_containers_are_unordered()
 {
     D_OR_CHECK(!is_ordered_container<int>::value);
     D_OR_CHECK(!is_ordered_container<double>::value);
@@ -86,7 +89,8 @@ bool tests_ordered_non_containers_are_unordered()
 // tests_ordered_unordered_predicate
 //   is_unordered_container is the complementary reading over containers: true
 // for the keyed families, false for the positional sequences.
-bool tests_ordered_unordered_predicate()
+bool
+tests_ordered_unordered_predicate()
 {
     D_OR_CHECK(is_unordered_container<std::set<int>>::value);
     D_OR_CHECK((is_unordered_container<std::map<int, int>>::value));

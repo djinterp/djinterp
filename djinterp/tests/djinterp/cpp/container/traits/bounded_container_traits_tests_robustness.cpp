@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/bounded_container_traits_tests_robustness.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <array>        // std::array
@@ -32,11 +32,13 @@ NS_TESTING
 
 // p_trait_value_type
 //   probe: does the instantiated trait carry `value_type`?
-D_TEST_TYPE_PROBE(p_trait_value_type, typename Type::value_type)
+D_TEST_TYPE_PROBE(p_trait_value_type,
+                  typename Type::value_type)
 
 // p_trait_type
 //   probe: does it carry `type`?
-D_TEST_TYPE_PROBE(p_trait_type, typename Type::type)
+D_TEST_TYPE_PROBE(p_trait_type,
+                  typename Type::type)
 
 // p_trait_to_bool
 //   probe: is it convertible to bool - i.e. does `if (is_foo<T>{})` compile?
@@ -45,7 +47,8 @@ D_TEST_EXPR_PROBE(p_trait_to_bool,
 
 // p_trait_call
 //   probe: is it callable - i.e. does `is_foo<T>{}()` compile?
-D_TEST_EXPR_PROBE(p_trait_call, std::declval<const Type&>()())
+D_TEST_EXPR_PROBE(p_trait_call,
+                  std::declval<const Type&>()())
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                BUILD-TIME PINS                                           ///
@@ -80,7 +83,8 @@ tests_cvref_signals
   per probe, seven probes, and a single omission is invisible to every test that
   only ever passes a bare type.  This is that test.
 */
-bool tests_cvref_signals()
+bool
+tests_cvref_signals()
 {
     bool ok = true;
 
@@ -102,22 +106,36 @@ bool tests_cvref_signals()
         } while (false)
 
     // positive subjects: all eight cells must be TRUE
-    D_BCT_CVREF(has_fixed_extent_signal,  extent_static_member);
-    D_BCT_CVREF(has_tuple_size_signal,    std::array<int, 3>);
-    D_BCT_CVREF(has_static_bounds_signal, DBoundsBoth);
-    D_BCT_CVREF(has_capacity_signal,      DCapacityConst);
-    D_BCT_CVREF(has_reserve_signal,       DReserveSized);
-    D_BCT_CVREF(has_max_size_signal,      DMaxSizeOnly);
-    D_BCT_CVREF(has_size_signal,          DSizeConst);
+    D_BCT_CVREF(has_fixed_extent_signal,
+                extent_static_member);
+    D_BCT_CVREF(has_tuple_size_signal,
+                std::array<int, 3>);
+    D_BCT_CVREF(has_static_bounds_signal,
+                DBoundsBoth);
+    D_BCT_CVREF(has_capacity_signal,
+                DCapacityConst);
+    D_BCT_CVREF(has_reserve_signal,
+                DReserveSized);
+    D_BCT_CVREF(has_max_size_signal,
+                DMaxSizeOnly);
+    D_BCT_CVREF(has_size_signal,
+                DSizeConst);
 
     // negative subjects: all eight cells must be FALSE
-    D_BCT_CVREF(has_fixed_extent_signal,  no_signal);
-    D_BCT_CVREF(has_tuple_size_signal,    std::vector<int>);
-    D_BCT_CVREF(has_static_bounds_signal, no_signal);
-    D_BCT_CVREF(has_capacity_signal,      no_signal);
-    D_BCT_CVREF(has_reserve_signal,       no_signal);
-    D_BCT_CVREF(has_max_size_signal,      no_signal);
-    D_BCT_CVREF(has_size_signal,          no_signal);
+    D_BCT_CVREF(has_fixed_extent_signal,
+                no_signal);
+    D_BCT_CVREF(has_tuple_size_signal,
+                std::vector<int>);
+    D_BCT_CVREF(has_static_bounds_signal,
+                no_signal);
+    D_BCT_CVREF(has_capacity_signal,
+                no_signal);
+    D_BCT_CVREF(has_reserve_signal,
+                no_signal);
+    D_BCT_CVREF(has_max_size_signal,
+                no_signal);
+    D_BCT_CVREF(has_size_signal,
+                no_signal);
 
     #undef D_BCT_CVREF
 
@@ -140,7 +158,8 @@ tests_cvref_verdicts
     through trait_across_cvref and is checked cell by cell
   - DBoundedContainerClass does the same
 */
-bool tests_cvref_verdicts()
+bool
+tests_cvref_verdicts()
 {
     bool ok = true;
 
@@ -178,9 +197,12 @@ bool tests_cvref_verdicts()
         D_BCT_CHECK(DBoundedContainerClass<const __VA_ARGS__&>::capacity ==         \
                     EXPECTED)
 
-    D_BCT_CB_CVREF(DCapacityBound::bounded,   std::array<int, 3>);
-    D_BCT_CB_CVREF(DCapacityBound::unbounded, std::vector<int>);
-    D_BCT_CB_CVREF(DCapacityBound::unknown,   no_signal);
+    D_BCT_CB_CVREF(DCapacityBound::bounded,
+                   std::array<int, 3>);
+    D_BCT_CB_CVREF(DCapacityBound::unbounded,
+                   std::vector<int>);
+    D_BCT_CB_CVREF(DCapacityBound::unknown,
+                   no_signal);
 
     #undef D_BCT_CB_CVREF
 
@@ -205,7 +227,8 @@ tests_hostile_types_rejected
   `unknown`.  Whether that is a gap or a deliberate scoping to class types, it
   is pinned here.
 */
-bool tests_hostile_types_rejected()
+bool
+tests_hostile_types_rejected()
 {
     bool ok = true;
 
@@ -254,7 +277,8 @@ tests_hostile_types_survived
   makes that reliable - it does not short-circuit, so a trait that explodes on
   the twentieth of twenty-six types is still reached.
 */
-bool tests_hostile_types_survived()
+bool
+tests_hostile_types_survived()
 {
     bool ok = true;
 
@@ -306,7 +330,8 @@ tests_incomplete_type
   inheriting from it) would compile against every other fixture in this suite
   and fail only here.
 */
-bool tests_incomplete_type()
+bool
+tests_incomplete_type()
 {
     bool ok = true;
 
@@ -375,7 +400,8 @@ tests_trait_shape
   checks below pin the CURRENT shape, so that fix flips the four negative
   assertions and the suite tells you it worked.
 */
-bool tests_trait_shape()
+bool
+tests_trait_shape()
 {
     bool ok = true;
 

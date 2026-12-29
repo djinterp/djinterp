@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/cpp/container/tree/tree_container.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.11
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -146,10 +146,9 @@ public:
     //   takes exclusive ownership of a root node.
     //   Only available with DUniqueOwningPolicy.
     template<typename Dummy = OwnershipPolicy,
-                std::enable_if_t<
-                    std::is_same<Dummy,
-                                DUniqueOwningPolicy>::value,
-                    int> = 0>
+             std::enable_if_t<
+                 std::is_same<Dummy, DUniqueOwningPolicy>::value,
+                 int> = 0>
     void adopt_root(
         std::unique_ptr<node_type> _node
     )
@@ -163,10 +162,9 @@ public:
     //   shares ownership of a root node.
     //   Only available with DSharedOwningPolicy.
     template<typename Dummy = OwnershipPolicy,
-                std::enable_if_t<
-                    std::is_same<Dummy,
-                                DSharedOwningPolicy>::value,
-                    int> = 0>
+             std::enable_if_t<
+                 std::is_same<Dummy, DSharedOwningPolicy>::value,
+                 int> = 0>
     void share_root(
         std::shared_ptr<node_type> _node
     )

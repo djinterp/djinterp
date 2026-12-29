@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/read_write_container_tests_traits.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <array>        // std::array
@@ -35,7 +35,8 @@ tests_read_write_exposes_container_type
   - it is not a reference or a pointer to it
   - it tracks whatever container the handle was parameterised on
 */
-bool tests_read_write_exposes_container_type()
+bool
+tests_read_write_exposes_container_type()
 {
     typedef dj::DReadWriteContainer<std::vector<int> > vec_handle;
 
@@ -71,7 +72,8 @@ tests_read_write_exposes_value_type
   - it follows the element type across several containers
   - it is the plain element type, not a reference to it
 */
-bool tests_read_write_exposes_value_type()
+bool
+tests_read_write_exposes_value_type()
 {
     typedef dj::DReadWriteContainer<std::vector<int> > vec_handle;
 
@@ -107,7 +109,8 @@ tests_read_write_capability_is_read_write
   - it is not either sibling tag, so a dispatcher can tell the three apart
   - the typedef is the same whatever container is wrapped
 */
-bool tests_read_write_capability_is_read_write()
+bool
+tests_read_write_capability_is_read_write()
 {
     typedef dj::DReadWriteContainer<std::vector<int> > handle;
 
@@ -146,22 +149,28 @@ tests_read_write_capability_tag_semantics
   - it is the only one of the three that permits both
   - its answers are compile-time constants, usable in a static assertion
 */
-bool tests_read_write_capability_tag_semantics()
+bool
+tests_read_write_capability_tag_semantics()
 {
     typedef dj::DReadWriteContainer<std::vector<int> >::capability cap;
 
     D_RW_CHECK(cap::can_read);
     D_RW_CHECK(cap::can_write);
 
-    static_assert(cap::can_read,  "read_write must be readable");
-    static_assert(cap::can_write, "read_write must be writable");
+    static_assert(cap::can_read,
+                  "read_write must be readable");
+    static_assert(cap::can_write,
+                  "read_write must be writable");
 
     D_RW_CHECK(std::string(cap::name()) == "read_write");
 
     // it is the only tag of the three permitting both
-    D_RW_CHECK(cap::can_read && cap::can_write);
-    D_RW_CHECK(!(dj::DReadOnly::can_read && dj::DReadOnly::can_write));
-    D_RW_CHECK(!(dj::DWriteOnly::can_read && dj::DWriteOnly::can_write));
+    D_RW_CHECK( cap::can_read &&
+                cap::can_write );
+    D_RW_CHECK(!( dj::DReadOnly::can_read &&
+                  dj::DReadOnly::can_write ));
+    D_RW_CHECK(!( dj::DWriteOnly::can_read &&
+                  dj::DWriteOnly::can_write ));
 
     // and the three names are distinct
     D_RW_CHECK(std::string(dj::DReadOnly::name()) != std::string(cap::name()));
@@ -179,7 +188,8 @@ tests_read_write_typedefs_track_container
   - the capability stays fixed while the other two vary
   - the relationship holds across sequence, node and fixed-size containers
 */
-bool tests_read_write_typedefs_track_container()
+bool
+tests_read_write_typedefs_track_container()
 {
     typedef dj::DReadWriteContainer<std::vector<int> >      h_vec;
     typedef dj::DReadWriteContainer<std::list<char> >       h_list;

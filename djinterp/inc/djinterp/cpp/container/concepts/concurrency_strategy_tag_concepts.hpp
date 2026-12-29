@@ -32,7 +32,7 @@
 * path:      /inc/djinterp/cpp/container/concepts/concurrency_strategy_tag_concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -67,7 +67,8 @@ NS_DJINTERP
 // synchronization strategy, and the trait system reads it directly instead of
 // probing structurally. This is the fast path; a type that does not tag is
 // classified by what it exposes.
-D_CONCEPT_HAS_TYPE(StrategyTagged, concurrency_strategy_tag)
+D_CONCEPT_HAS_TYPE(StrategyTagged,
+                   concurrency_strategy_tag)
 
 
 //==============================================================================
@@ -78,19 +79,22 @@ D_CONCEPT_HAS_TYPE(StrategyTagged, concurrency_strategy_tag)
 //   concept: exposes a cow_state_type - copy-on-write: readers hold an
 // immutable snapshot, writers copy. The reclamation obligation is the
 // snapshot's own lifetime.
-D_CONCEPT_HAS_TYPE(COWProtected, cow_state_type)
+D_CONCEPT_HAS_TYPE(COWProtected,
+                   cow_state_type)
 
 // RCUProtected
 //   concept: exposes an rcu_protected_type - read-copy-update: readers never
 // block, and a freed cell waits for a grace period, because under concurrency
 // 'unlinked' does not imply 'unreachable by every agent'.
-D_CONCEPT_HAS_TYPE(RCUProtected, rcu_protected_type)
+D_CONCEPT_HAS_TYPE(RCUProtected,
+                   rcu_protected_type)
 
 // HazardProtected
 //   concept: exposes a hazard_domain_type - hazard pointers: a reader
 // publishes what it holds so that cell is not reclaimed under it. A different
 // answer to the same reclamation question RCU answers with epochs.
-D_CONCEPT_HAS_TYPE(HazardProtected, hazard_domain_type)
+D_CONCEPT_HAS_TYPE(HazardProtected,
+                   hazard_domain_type)
 
 NS_END  // djinterp
 

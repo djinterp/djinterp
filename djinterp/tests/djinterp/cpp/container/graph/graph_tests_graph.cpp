@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/container/graph/graph_tests_graph.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #include "./graph_tests.hpp"  // corresponding header
@@ -499,9 +499,12 @@ bool
 tests_graph_handles()
 {
     const DGraphVertexId none;
-    const DGraphVertexId a(3u, 1u);
-    const DGraphVertexId b(3u, 2u);
-    const DGraphVertexId c(4u, 1u);
+    const DGraphVertexId a(3u,
+                           1u);
+    const DGraphVertexId b(3u,
+                           2u);
+    const DGraphVertexId c(4u,
+                           1u);
 
     D_TEST_REQUIRE(none.is_none());
     D_TEST_REQUIRE( (none.index() == 0u) &&
@@ -530,8 +533,10 @@ tests_graph_hash
 bool
 tests_graph_hash()
 {
-    const DGraphVertexId               a(3u, 1u);
-    const DGraphVertexId               b(3u, 2u);
+    const DGraphVertexId               a(3u,
+                                         1u);
+    const DGraphVertexId               b(3u,
+                                         2u);
     std::unordered_set<DGraphVertexId> seen;
 
     D_TEST_REQUIRE(std::hash<DGraphVertexId>()(a) ==
@@ -541,7 +546,8 @@ tests_graph_hash()
     seen.insert(a);
     D_TEST_REQUIRE( (seen.size() == 2u)    &&
                     (seen.count(a) == 1u)  &&
-                    (seen.count(DGraphVertexId(4u, 1u)) == 0u) );
+                    (seen.count(DGraphVertexId(4u,
+                                               1u)) == 0u) );
 
     return true;
 }
@@ -640,9 +646,12 @@ tests_graph_vertices()
     D_TEST_REQUIRE(graph.find_vertex(gt_is_eight) == b);
     D_TEST_REQUIRE(graph.vertex_of_index(b.index()) == b);
 
-    (void)graph.add_edge(a, b);
-    (void)graph.add_edge(b, a);
-    (void)graph.add_edge(a, a);
+    (void)graph.add_edge(a,
+                         b);
+    (void)graph.add_edge(b,
+                         a);
+    (void)graph.add_edge(a,
+                         a);
     D_TEST_REQUIRE( (graph.out_degree(a) == 2u)  &&
                     (graph.in_degree(a) == 2u)   &&
                     (graph.degree(a) == 4u) );
@@ -683,29 +692,44 @@ tests_graph_edges()
     const DGraphVertexId b = *graph.add_vertex(1);
     const DGraphVertexId c = *graph.add_vertex(2);
 
-    DGtGraph::edge_result e = graph.add_edge(a, b, 'a');
+    DGtGraph::edge_result e = graph.add_edge(a,
+                                             b,
+                                             'a');
 
     D_TEST_REQUIRE(e.has_value());
     D_TEST_REQUIRE( (graph.source(*e) == a)  &&
                     (graph.target(*e) == b)  &&
                     (graph.edge(*e) == 'a') );
-    D_TEST_REQUIRE( (graph.opposite(*e, b) == a) &&
-                    (graph.opposite(*e, c).is_none()) );
-    D_TEST_REQUIRE(gt_refused(graph.add_edge(a, a),
+    D_TEST_REQUIRE( (graph.opposite(*e,
+                                    b) == a) &&
+                    (graph.opposite(*e,
+                                    c).is_none()) );
+    D_TEST_REQUIRE(gt_refused(graph.add_edge(a,
+                                             a),
                               DGraphError::self_loop));
-    D_TEST_REQUIRE(gt_refused(graph.add_edge(a, b),
+    D_TEST_REQUIRE(gt_refused(graph.add_edge(a,
+                                             b),
                               DGraphError::duplicate));
-    D_TEST_REQUIRE(graph.add_edge(b, a).has_value());
-    D_TEST_REQUIRE(graph.add_edge(a, c, 'b').has_value());
-    D_TEST_REQUIRE( (graph.find_edge(a, b) == *e)  &&
-                    (graph.has_edge(b, a))         &&
-                    (!graph.has_edge(c, a))        &&
-                    (graph.count_edges(a, b) == 1u) );
-    D_TEST_REQUIRE(graph.target(graph.find_out_edge(a, gt_is_b)) == c);
+    D_TEST_REQUIRE(graph.add_edge(b,
+                                  a).has_value());
+    D_TEST_REQUIRE(graph.add_edge(a,
+                                  c,
+                                  'b').has_value());
+    D_TEST_REQUIRE( (graph.find_edge(a,
+                                     b) == *e)  &&
+                    (graph.has_edge(b,
+                                    a))         &&
+                    (!graph.has_edge(c,
+                                     a))        &&
+                    (graph.count_edges(a,
+                                       b) == 1u) );
+    D_TEST_REQUIRE(graph.target(graph.find_out_edge(a,
+                                                    gt_is_b)) == c);
 
     // a removed endpoint is no endpoint
     D_TEST_REQUIRE(graph.remove_vertex(c));
-    D_TEST_REQUIRE(gt_refused(graph.add_edge(a, c),
+    D_TEST_REQUIRE(gt_refused(graph.add_edge(a,
+                                             c),
                               DGraphError::invalid_handle));
     D_TEST_REQUIRE(graph.remove_edge(*e));
     D_TEST_REQUIRE( (!graph.remove_edge(*e))            &&
@@ -718,27 +742,34 @@ tests_graph_edges()
     const DGraphVertexId y = *dag.add_vertex(1);
     const DGraphVertexId z = *dag.add_vertex(2);
 
-    D_TEST_REQUIRE(dag.add_edge(x, y).has_value());
-    D_TEST_REQUIRE(dag.add_edge(y, z).has_value());
-    D_TEST_REQUIRE(gt_refused(dag.add_edge(z, x),
+    D_TEST_REQUIRE(dag.add_edge(x,
+                                y).has_value());
+    D_TEST_REQUIRE(dag.add_edge(y,
+                                z).has_value());
+    D_TEST_REQUIRE(gt_refused(dag.add_edge(z,
+                                           x),
                               DGraphError::cycle));
-    D_TEST_REQUIRE(gt_refused(dag.add_edge(z, z),
+    D_TEST_REQUIRE(gt_refused(dag.add_edge(z,
+                                           z),
                               DGraphError::cycle));
     D_TEST_REQUIRE(dag.edge_count() == 2u);
 
-    DGtGraph             forest(static_cast<unsigned int>(
-                                    DGraphFlag::undirected) |
-                                static_cast<unsigned int>(
-                                    DGraphFlag::acyclic));
+    DGtGraph             forest(
+                             static_cast<unsigned int>(DGraphFlag::undirected) |
+                             static_cast<unsigned int>(DGraphFlag::acyclic));
     const DGraphVertexId p = *forest.add_vertex(0);
     const DGraphVertexId q = *forest.add_vertex(1);
     const DGraphVertexId r = *forest.add_vertex(2);
 
-    D_TEST_REQUIRE(forest.add_edge(p, q).has_value());
-    D_TEST_REQUIRE(forest.add_edge(r, q).has_value());
-    D_TEST_REQUIRE(gt_refused(forest.add_edge(q, p),
+    D_TEST_REQUIRE(forest.add_edge(p,
+                                   q).has_value());
+    D_TEST_REQUIRE(forest.add_edge(r,
+                                   q).has_value());
+    D_TEST_REQUIRE(gt_refused(forest.add_edge(q,
+                                              p),
                               DGraphError::duplicate));
-    D_TEST_REQUIRE(gt_refused(forest.add_edge(p, r),
+    D_TEST_REQUIRE(gt_refused(forest.add_edge(p,
+                                              r),
                               DGraphError::cycle));
 
     return true;
@@ -761,45 +792,65 @@ tests_graph_reconnect()
     const DGraphVertexId a  = *graph.add_vertex(0);
     const DGraphVertexId b  = *graph.add_vertex(1);
     const DGraphVertexId c  = *graph.add_vertex(2);
-    const DGraphEdgeId   ab = *graph.add_edge(a, b, 7);
-    const DGraphEdgeId   bc = *graph.add_edge(b, c, 8);
+    const DGraphEdgeId   ab = *graph.add_edge(a,
+                                              b,
+                                              7);
+    const DGraphEdgeId   bc = *graph.add_edge(b,
+                                              c,
+                                              8);
 
-    D_TEST_REQUIRE(graph.reconnect_edge(ab, a, c).has_value());
+    D_TEST_REQUIRE(graph.reconnect_edge(ab,
+                                        a,
+                                        c).has_value());
     D_TEST_REQUIRE( (graph.source(ab) == a)  &&
                     (graph.target(ab) == c)  &&
                     (graph.edge(ab) == 7)    &&
                     (graph.in_degree(b) == 0u) );
-    D_TEST_REQUIRE(graph.reconnect_edge(ab, a, c).has_value());
-    D_TEST_REQUIRE(gt_refused(graph.reconnect_edge(ab, b, b),
+    D_TEST_REQUIRE(graph.reconnect_edge(ab,
+                                        a,
+                                        c).has_value());
+    D_TEST_REQUIRE(gt_refused(graph.reconnect_edge(ab,
+                                                   b,
+                                                   b),
                               DGraphError::cycle));
-    D_TEST_REQUIRE(gt_refused(graph.reconnect_edge(ab, b, c),
+    D_TEST_REQUIRE(gt_refused(graph.reconnect_edge(ab,
+                                                   b,
+                                                   c),
                               DGraphError::duplicate));
-    D_TEST_REQUIRE(gt_refused(graph.reconnect_edge(ab, c, b),
+    D_TEST_REQUIRE(gt_refused(graph.reconnect_edge(ab,
+                                                   c,
+                                                   b),
                               DGraphError::cycle));
     D_TEST_REQUIRE( (graph.source(ab) == a) &&
                     (graph.target(ab) == c) );
 
     // with a>b back, a reaches c two ways, and c>a would close a cycle
-    D_TEST_REQUIRE(graph.add_edge(a, b).has_value());
+    D_TEST_REQUIRE(graph.add_edge(a,
+                                  b).has_value());
     D_TEST_REQUIRE(gt_refused(graph.reverse_edge(ab),
                               DGraphError::cycle));
     D_TEST_REQUIRE(graph.reverse_edge(bc).has_value());
     D_TEST_REQUIRE(graph.source(bc) == c);
     D_TEST_REQUIRE(graph.remove_vertex(b));
-    D_TEST_REQUIRE(gt_refused(graph.reconnect_edge(bc, a, c),
+    D_TEST_REQUIRE(gt_refused(graph.reconnect_edge(bc,
+                                                   a,
+                                                   c),
                               DGraphError::invalid_handle));
     D_TEST_REQUIRE(gt_refused(graph.reverse_edge(bc),
                               DGraphError::invalid_handle));
 
-    DGtGraph             plain(static_cast<unsigned int>(
-                                   DGraphFlag::undirected));
+    DGtGraph             plain(
+                             static_cast<unsigned int>(DGraphFlag::undirected));
     const DGraphVertexId p  = *plain.add_vertex(0);
     const DGraphVertexId q  = *plain.add_vertex(1);
-    const DGraphEdgeId   pq = *plain.add_edge(p, q);
+    const DGraphEdgeId   pq = *plain.add_edge(p,
+                                              q);
 
     D_TEST_REQUIRE(gt_refused(plain.reverse_edge(pq),
                               DGraphError::not_directed));
-    D_TEST_REQUIRE(plain.reconnect_edge(pq, q, p).has_value());
+    D_TEST_REQUIRE(plain.reconnect_edge(pq,
+                                        q,
+                                        p).has_value());
     D_TEST_REQUIRE(plain.source(pq) == q);
 
     return true;
@@ -821,9 +872,12 @@ tests_graph_walks()
     const DGraphVertexId a = *graph.add_vertex(0);
     const DGraphVertexId b = *graph.add_vertex(1);
     const DGraphVertexId c = *graph.add_vertex(2);
-    const DGraphEdgeId   e = *graph.add_edge(a, b);
-    const DGraphEdgeId   f = *graph.add_edge(c, a);
-    const DGraphEdgeId   g = *graph.add_edge(a, c);
+    const DGraphEdgeId   e = *graph.add_edge(a,
+                                             b);
+    const DGraphEdgeId   f = *graph.add_edge(c,
+                                             a);
+    const DGraphEdgeId   g = *graph.add_edge(a,
+                                             c);
     std::vector<int>     order;
 
     // the vertices, past a removal
@@ -859,17 +913,18 @@ tests_graph_walks()
     D_TEST_REQUIRE( (*both == f) &&
                     (++both == graph.incident_edges(a).end()) );
 
-    DGtGraph                  ring(static_cast<unsigned int>(
-                                       DGraphFlag::undirected) |
-                                   static_cast<unsigned int>(
-                                       DGraphFlag::parallel) |
-                                   static_cast<unsigned int>(
-                                       DGraphFlag::loops));
+    DGtGraph                  ring(
+        static_cast<unsigned int>(DGraphFlag::undirected) |
+        static_cast<unsigned int>(DGraphFlag::parallel) |
+        static_cast<unsigned int>(DGraphFlag::loops));
     const DGraphVertexId      p  = *ring.add_vertex(0);
     const DGraphVertexId      q  = *ring.add_vertex(1);
-    const DGraphEdgeId        qp = *ring.add_edge(q, p);
-    const DGraphEdgeId        pp = *ring.add_edge(p, p);
-    const DGraphEdgeId        pq = *ring.add_edge(p, q);
+    const DGraphEdgeId        qp = *ring.add_edge(q,
+                                                  p);
+    const DGraphEdgeId        pp = *ring.add_edge(p,
+                                                  p);
+    const DGraphEdgeId        pq = *ring.add_edge(p,
+                                                  q);
     std::vector<DGraphEdgeId> seen;
 
     // every edge at p, once each, whichever walk
@@ -886,7 +941,8 @@ tests_graph_walks()
                     (seen[2] == qp) );
     D_TEST_REQUIRE( (ring.out_degree(p) == 4u) &&
                     (ring.degree(p) == 4u) );
-    D_TEST_REQUIRE(ring.next_out_edge(q, pp).is_none());
+    D_TEST_REQUIRE(ring.next_out_edge(q,
+                                      pp).is_none());
 
     // the walk a range-for makes: begin() to end(), each edge once
     const DGtGraph::edge_range edges = ring.edges();
@@ -918,14 +974,23 @@ tests_graph_lifetime()
     DGtTally tally = { 0, 0, 0 };
 
     {
-        DGtCountedGraph      graph(static_cast<unsigned int>(
-                                       DGraphFlag::parallel));
-        const DGraphVertexId a = *graph.add_vertex(DGtCounted(&tally, 1));
-        const DGraphVertexId b = *graph.add_vertex(DGtCounted(&tally, 2));
-        const DGraphVertexId c = *graph.add_vertex(DGtCounted(&tally, 3));
-        const DGraphEdgeId   e = *graph.add_edge(a, b, DGtCounted(&tally, 4));
+        DGtCountedGraph      graph(
+            static_cast<unsigned int>(DGraphFlag::parallel));
+        const DGraphVertexId a = *graph.add_vertex(DGtCounted(&tally,
+                                                              1));
+        const DGraphVertexId b = *graph.add_vertex(DGtCounted(&tally,
+                                                              2));
+        const DGraphVertexId c = *graph.add_vertex(DGtCounted(&tally,
+                                                              3));
+        const DGraphEdgeId   e = *graph.add_edge(a,
+                                                 b,
+                                                 DGtCounted(&tally,
+                                                            4));
 
-        (void)graph.add_edge(b, c, DGtCounted(&tally, 5));
+        (void)graph.add_edge(b,
+                             c,
+                             DGtCounted(&tally,
+                                        5));
         D_TEST_REQUIRE(tally.m_live == 5);
         D_TEST_REQUIRE(graph.remove_vertex(c));
         D_TEST_REQUIRE(tally.m_live == 3);
@@ -942,10 +1007,11 @@ tests_graph_lifetime()
         D_TEST_REQUIRE( (graph.contains(a)) &&
                         (graph.edge_count() == 1u) );
 
-        DGtCountedGraph other(static_cast<unsigned int>(
-                                  DGraphFlag::undirected));
+        DGtCountedGraph other(
+                            static_cast<unsigned int>(DGraphFlag::undirected));
 
-        (void)other.add_vertex(DGtCounted(&tally, 9));
+        (void)other.add_vertex(DGtCounted(&tally,
+                                          9));
         other = graph;
         D_TEST_REQUIRE( (other.is_directed())         &&
                         (other.vertex_count() == 2u)  &&
@@ -986,11 +1052,16 @@ tests_graph_moves()
     DGtArena second = { 0, 0 };
 
     {
-        DGtCountedGraph      graph(static_cast<unsigned int>(
-                                       DGraphFlag::parallel));
-        const DGraphVertexId a = *graph.add_vertex(DGtCounted(&tally, 1));
-        const DGraphVertexId b = *graph.add_vertex(DGtCounted(&tally, 2));
-        const DGraphEdgeId   e = *graph.add_edge(a, b, DGtCounted(&tally, 3));
+        DGtCountedGraph      graph(
+            static_cast<unsigned int>(DGraphFlag::parallel));
+        const DGraphVertexId a = *graph.add_vertex(DGtCounted(&tally,
+                                                              1));
+        const DGraphVertexId b = *graph.add_vertex(DGtCounted(&tally,
+                                                              2));
+        const DGraphEdgeId   e = *graph.add_edge(a,
+                                                 b,
+                                                 DGtCounted(&tally,
+                                                            3));
         DGtCountedGraph      moved(std::move(graph));
 
         D_TEST_REQUIRE( (moved.contains(e))             &&
@@ -1001,10 +1072,11 @@ tests_graph_moves()
                         (graph.allows_parallel_edges()) );
         D_TEST_REQUIRE(tally.m_live == 3);
 
-        DGtCountedGraph target(static_cast<unsigned int>(
-                                   DGraphFlag::undirected));
+        DGtCountedGraph target(
+                            static_cast<unsigned int>(DGraphFlag::undirected));
 
-        (void)target.add_vertex(DGtCounted(&tally, 9));
+        (void)target.add_vertex(DGtCounted(&tally,
+                                           9));
         target = std::move(moved);
         D_TEST_REQUIRE( (target.contains(e))             &&
                         (target.is_directed())           &&
@@ -1018,9 +1090,14 @@ tests_graph_moves()
     {
         DGtArenaGraph        graph(0u,
                                    DGtAllocator<char>(&first));
-        const DGraphVertexId a = *graph.add_vertex(DGtCounted(&tally, 1));
-        const DGraphVertexId b = *graph.add_vertex(DGtCounted(&tally, 2));
-        const DGraphEdgeId   e = *graph.add_edge(a, b, DGtCounted(&tally, 3));
+        const DGraphVertexId a = *graph.add_vertex(DGtCounted(&tally,
+                                                              1));
+        const DGraphVertexId b = *graph.add_vertex(DGtCounted(&tally,
+                                                              2));
+        const DGraphEdgeId   e = *graph.add_edge(a,
+                                                 b,
+                                                 DGtCounted(&tally,
+                                                            3));
         DGtArenaGraph        target(0u,
                                     DGtAllocator<char>(&second));
 
@@ -1067,8 +1144,10 @@ tests_graph_safety()
 
     {
         DGtCountedGraph      graph;
-        const DGraphVertexId a = *graph.add_vertex(DGtCounted(&tally, 1));
-        const DGraphVertexId b = *graph.add_vertex(DGtCounted(&tally, 2));
+        const DGraphVertexId a = *graph.add_vertex(DGtCounted(&tally,
+                                                              1));
+        const DGraphVertexId b = *graph.add_vertex(DGtCounted(&tally,
+                                                              2));
         bool                 threw = false;
 
         tally.m_copies   = 0;
@@ -1076,7 +1155,8 @@ tests_graph_safety()
 
         try
         {
-            (void)graph.add_vertex(DGtCounted(&tally, 3));
+            (void)graph.add_vertex(DGtCounted(&tally,
+                                              3));
         }
         catch (int)
         {
@@ -1093,7 +1173,10 @@ tests_graph_safety()
 
         try
         {
-            (void)graph.add_edge(a, b, DGtCounted(&tally, 4));
+            (void)graph.add_edge(a,
+                                 b,
+                                 DGtCounted(&tally,
+                                            4));
         }
         catch (int)
         {
@@ -1105,7 +1188,8 @@ tests_graph_safety()
                         (graph.edge_bound() == 0u)  &&
                         (graph.out_degree(a) == 0u) );
 
-        (void)graph.add_vertex(DGtCounted(&tally, 5));
+        (void)graph.add_vertex(DGtCounted(&tally,
+                                          5));
         threw            = false;
         tally.m_copies   = 0;
         tally.m_throw_at = 2;
@@ -1124,7 +1208,8 @@ tests_graph_safety()
 
         DGtCountedGraph target;
 
-        (void)target.add_vertex(DGtCounted(&tally, 6));
+        (void)target.add_vertex(DGtCounted(&tally,
+                                           6));
         threw          = false;
         tally.m_copies = 0;
 
@@ -1177,9 +1262,14 @@ tests_graph_allocator()
     {
         DGtArenaGraph        graph(0u,
                                    DGtAllocator<char>(&first));
-        const DGraphVertexId a = *graph.add_vertex(DGtCounted(&tally, 1));
-        const DGraphVertexId b = *graph.add_vertex(DGtCounted(&tally, 2));
-        const DGraphEdgeId   e = *graph.add_edge(a, b, DGtCounted(&tally, 3));
+        const DGraphVertexId a = *graph.add_vertex(DGtCounted(&tally,
+                                                              1));
+        const DGraphVertexId b = *graph.add_vertex(DGtCounted(&tally,
+                                                              2));
+        const DGraphEdgeId   e = *graph.add_edge(a,
+                                                 b,
+                                                 DGtCounted(&tally,
+                                                            3));
 
         D_TEST_REQUIRE( (first.m_given > 0) &&
                         (first.m_live > 0) );
@@ -1215,11 +1305,14 @@ tests_graph_bare()
     DGraph<>             bare;
     const DGraphVertexId x = *bare.add_vertex();
     const DGraphVertexId y = *bare.add_vertex();
-    const DGraphEdgeId   e = *bare.add_edge(x, y);
+    const DGraphEdgeId   e = *bare.add_edge(x,
+                                            y);
     const DGraph<>       copy(bare);
 
-    D_TEST_REQUIRE( (bare.has_edge(x, y))        &&
-                    (!bare.has_edge(y, x))       &&
+    D_TEST_REQUIRE( (bare.has_edge(x,
+                                   y))           &&
+                    (!bare.has_edge(y,
+                                    x))          &&
                     (bare.vertex_count() == 2u)  &&
                     (bare.edge_count() == 1u) );
     D_TEST_REQUIRE( (copy.contains(x))  &&
@@ -1247,10 +1340,14 @@ bool
 tests_graph_emplace()
 {
     DGraph<std::string, std::string> words;
-    const DGraphVertexId             a = *words.emplace_vertex(3u, 'z');
+    const DGraphVertexId             a = *words.emplace_vertex(3u,
+                                                               'z');
     std::string                      name("moved");
     const DGraphVertexId             b = *words.add_vertex(std::move(name));
-    const DGraphEdgeId               e = *words.emplace_edge(a, b, 2u, 'q');
+    const DGraphEdgeId               e = *words.emplace_edge(a,
+                                                             b,
+                                                             2u,
+                                                             'q');
 
     D_TEST_REQUIRE( (words.vertex(a) == "zzz")    &&
                     (words.vertex(b) == "moved")  &&

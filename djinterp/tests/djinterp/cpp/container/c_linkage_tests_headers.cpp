@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/container/c_linkage_tests_headers.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <cstddef>  // std::size_t
@@ -76,7 +76,8 @@ tests_c_linkage_container_headers
   - the table holds one function of each of the fifteen headers
   - each address is that of its C definition, so none is null
 */
-bool tests_c_linkage_container_headers()
+bool
+tests_c_linkage_container_headers()
 {
     const std::size_t count = sizeof(ck_table) / sizeof(ck_table[0]);
 

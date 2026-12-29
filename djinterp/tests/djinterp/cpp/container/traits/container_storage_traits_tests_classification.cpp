@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_storage_traits_tests_classification.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -33,7 +33,8 @@ NS_TESTING
 // tests_container_storage_class
 //   the assembled snapshot, one representative per siting (and per
 // dissociation).
-bool tests_container_storage_class()
+bool
+tests_container_storage_class()
 {
     bool _stg_ok = true;
 
@@ -43,12 +44,14 @@ bool tests_container_storage_class()
         D_STG_CHECK( (!C::has_static_signal) );
         D_STG_CHECK( (C::has_dynamic_signal) );
         D_STG_CHECK( (C::duration == DStorageDuration::dynamic_storage) );
-        D_STG_CHECK( (stg_cstr_eq(C::duration_name, "dynamic_storage")) );
-        D_STG_CHECK( (!C::is_static  &&
-                      C::is_dynamic  &&
-                      !C::is_hybrid  &&
-                      !C::is_unknown) );
-        D_STG_CHECK( (!C::has_static_component && C::has_dynamic_component) );
+        D_STG_CHECK((stg_cstr_eq(C::duration_name,
+                                 "dynamic_storage")));
+        D_STG_CHECK(( (!C::is_static)  &&
+                      (C::is_dynamic)  &&
+                      (!C::is_hybrid)  &&
+                      (!C::is_unknown) ));
+        D_STG_CHECK(( (!C::has_static_component) &&
+                      (C::has_dynamic_component) ));
         D_STG_CHECK( (C::size_lifetime_consistent) );
     }
 
@@ -58,40 +61,48 @@ bool tests_container_storage_class()
         D_STG_CHECK( (C::has_static_signal) );
         D_STG_CHECK( (!C::has_dynamic_signal) );
         D_STG_CHECK( (C::duration == DStorageDuration::static_storage) );
-        D_STG_CHECK( (stg_cstr_eq(C::duration_name, "static_storage")) );
-        D_STG_CHECK( (C::is_static    &&
-                      !C::is_dynamic  &&
-                      !C::is_hybrid   &&
-                      !C::is_unknown) );
-        D_STG_CHECK( (C::has_static_component && !C::has_dynamic_component) );
+        D_STG_CHECK((stg_cstr_eq(C::duration_name,
+                                 "static_storage")));
+        D_STG_CHECK(( (C::is_static)    &&
+                      (!C::is_dynamic)  &&
+                      (!C::is_hybrid)   &&
+                      (!C::is_unknown) ));
+        D_STG_CHECK(( (C::has_static_component) &&
+                      (!C::has_dynamic_component) ));
         D_STG_CHECK( (C::size_lifetime_consistent) );
     }
 
     // - DHybridShape: hybrid (both signals, both components) -
     {
         using C = DContainerStorageClass<DHybridShape>;
-        D_STG_CHECK( (C::has_static_signal && C::has_dynamic_signal) );
+        D_STG_CHECK(( C::has_static_signal &&
+                      C::has_dynamic_signal ));
         D_STG_CHECK( (C::duration == DStorageDuration::hybrid_storage) );
-        D_STG_CHECK( (stg_cstr_eq(C::duration_name, "hybrid_storage")) );
-        D_STG_CHECK( (!C::is_static   &&
-                      !C::is_dynamic  &&
-                      C::is_hybrid    &&
-                      !C::is_unknown) );
-        D_STG_CHECK( (C::has_static_component && C::has_dynamic_component) );
+        D_STG_CHECK((stg_cstr_eq(C::duration_name,
+                                 "hybrid_storage")));
+        D_STG_CHECK(( (!C::is_static)   &&
+                      (!C::is_dynamic)  &&
+                      (C::is_hybrid)    &&
+                      (!C::is_unknown) ));
+        D_STG_CHECK(( C::has_static_component &&
+                      C::has_dynamic_component ));
         D_STG_CHECK( (C::size_lifetime_consistent) );
     }
 
     // - int: unknown (neither signal, neither component) -
     {
         using C = DContainerStorageClass<int>;
-        D_STG_CHECK( (!C::has_static_signal && !C::has_dynamic_signal) );
+        D_STG_CHECK(( (!C::has_static_signal) &&
+                      (!C::has_dynamic_signal) ));
         D_STG_CHECK( (C::duration == DStorageDuration::unknown) );
-        D_STG_CHECK( (stg_cstr_eq(C::duration_name, "unknown")) );
-        D_STG_CHECK( (!C::is_static   &&
-                      !C::is_dynamic  &&
-                      !C::is_hybrid   &&
-                      C::is_unknown) );
-        D_STG_CHECK( (!C::has_static_component && !C::has_dynamic_component) );
+        D_STG_CHECK((stg_cstr_eq(C::duration_name,
+                                 "unknown")));
+        D_STG_CHECK(( (!C::is_static)   &&
+                      (!C::is_dynamic)  &&
+                      (!C::is_hybrid)   &&
+                      (C::is_unknown) ));
+        D_STG_CHECK(( (!C::has_static_component) &&
+                      (!C::has_dynamic_component) ));
         D_STG_CHECK( (C::size_lifetime_consistent) );
     }
 
@@ -127,7 +138,8 @@ bool tests_container_storage_class()
 // tests_storage_variable_templates
 //   the `_v` companions agree with their `::value` forms.  Gated on variable-
 //   template support exactly as the header emits them.
-bool tests_storage_variable_templates()
+bool
+tests_storage_variable_templates()
 {
     bool _stg_ok = true;
 
@@ -159,8 +171,7 @@ bool tests_storage_variable_templates()
         (static_storage_implies_constexpr_size_v<std::array<int, 4>> ==
          static_storage_implies_constexpr_size<std::array<int, 4>>::value));
     D_STG_CHECK( (static_storage_implies_constexpr_size_v<std::vector<int>>) );
-    D_STG_CHECK(
-        (!static_storage_implies_constexpr_size_v<DOptinStaticNoSize>));
+    D_STG_CHECK((!static_storage_implies_constexpr_size_v<DOptinStaticNoSize>));
 
     // section-2 enum companion
     D_STG_CHECK( (storage_duration_of_v<DHybridShape> ==

@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/container/tree/file/file_tree_windows_probe.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include <djinterp/cpp/container/tree/file/file_tree.hpp>        // the scanners
@@ -23,7 +23,8 @@
     #error "file_tree_windows_probe.cpp is compiled for Windows only"
 #endif
 
-int main()
+int
+main()
 {
     djinterp::DFileTree<djinterp::DOperatingSystem::windows>   plain;
     djinterp::DFileTree<djinterp::DOperatingSystem::windows10> large;
@@ -34,6 +35,7 @@ int main()
     large.scan("C:\\");
     native.scan("C:\\");
 
-    return ( djinterp::DFileAttributesDefault::populate("C:\\", meta) &&
+    return ( (djinterp::DFileAttributesDefault::populate("C:\\",
+                                                         meta)) &&
              (plain.size() <= large.size()) ) ? 0 : 1;
 }

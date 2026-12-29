@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_filter_traits_tests_preservation.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -44,7 +44,8 @@ NS_TESTING
 // tests_filter_preserves_order
 //   tracks is_ordered_container: positional sequences preserve order; keyed /
 //   associative containers do not.
-bool tests_filter_preserves_order()
+bool
+tests_filter_preserves_order()
 {
     bool _cf_ok = true;
 
@@ -75,7 +76,8 @@ bool tests_filter_preserves_order()
 // tests_filter_preserves_sortedness
 //   tracks is_sorted_container: only a guaranteed-comparator-order type; a
 //   std::set is `monotone`, not `sorted`.
-bool tests_filter_preserves_sortedness()
+bool
+tests_filter_preserves_sortedness()
 {
     bool _cf_ok = true;
 
@@ -90,8 +92,7 @@ bool tests_filter_preserves_sortedness()
     D_CF_CHECK( (!filter_preserves_sortedness<std::set<int>>::value) );
     D_CF_CHECK( (!filter_preserves_sortedness<std::multiset<int>>::value) );
     D_CF_CHECK( (!filter_preserves_sortedness<std::map<int, int>>::value) );
-    D_CF_CHECK(
-        (!filter_preserves_sortedness<std::unordered_set<int>>::value));
+    D_CF_CHECK((!filter_preserves_sortedness<std::unordered_set<int>>::value));
 
     return _cf_ok;
 }
@@ -99,7 +100,8 @@ bool tests_filter_preserves_sortedness()
 // tests_filter_preserves_uniqueness
 //   tracks is_unique_container: multiplicity can only fall, so uniqueness is
 // kept.
-bool tests_filter_preserves_uniqueness()
+bool
+tests_filter_preserves_uniqueness()
 {
     bool _cf_ok = true;
 
@@ -123,7 +125,8 @@ bool tests_filter_preserves_uniqueness()
 // tests_filter_preserves_capacity_bounds
 //   the ceiling always survives; the floor never does - both unconditional, so
 //   they read the same for filterable, input-only, and non-source types alike.
-bool tests_filter_preserves_capacity_bounds()
+bool
+tests_filter_preserves_capacity_bounds()
 {
     bool _cf_ok = true;
 

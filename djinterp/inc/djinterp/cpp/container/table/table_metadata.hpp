@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/cpp/container/table/table_metadata.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -151,7 +151,8 @@ make_header_level(
 
     for (const Label& _l : _labels)
     {
-        _level.push_back(DHeaderCell<Label>(_l, 1));
+        _level.push_back(DHeaderCell<Label>(_l,
+                                            1));
     }
 
     return _level;
@@ -352,8 +353,9 @@ public:
         std::size_t _column_count
     ) const
     {
-        return m_conforms_dimension<ColumnHeaders>(
-            m_column_headers, m_has_column_headers, _column_count);
+        return m_conforms_dimension<ColumnHeaders>(m_column_headers,
+                                                   m_has_column_headers,
+                                                   _column_count);
     }
 
     // conforms_rows
@@ -363,8 +365,9 @@ public:
         std::size_t _row_count
     ) const
     {
-        return m_conforms_dimension<RowHeaders>(
-            m_row_headers, m_has_row_headers, _row_count);
+        return m_conforms_dimension<RowHeaders>(m_row_headers,
+                                                m_has_row_headers,
+                                                _row_count);
     }
 
     // conforms_to
@@ -377,10 +380,10 @@ public:
         const Table& _table
     ) const
     {
-        return ( conforms_columns(
-                     static_cast<std::size_t>(_table.column_count())) &&
-                 conforms_rows(
-                     static_cast<std::size_t>(_table.row_count())) );
+        return ( (conforms_columns(
+                      static_cast<std::size_t>(_table.column_count()))) &&
+                 (conforms_rows(
+                      static_cast<std::size_t>(_table.row_count()))) );
     }
 
 private:
@@ -400,8 +403,9 @@ private:
             return true;
         }
 
-        return m_conforms_extent(
-            _headers, _dimension, internal::has_header_extent<Headers>{});
+        return m_conforms_extent(_headers,
+                                 _dimension,
+                                 internal::has_header_extent<Headers>{});
     }
 
     // conforms_extent (checkable) - the spanned extent must equal the

@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/container/array/array_tests_rcu.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -41,16 +41,25 @@ tests_rcu_construction
   - extent, lifetime, iterability and iterable follow the array
   - snapshot_type is DImmutableSnapshot<array>; no copy or move
 */
-bool tests_rcu_construction()
+bool
+tests_rcu_construction()
 {
     rcu4 d;
-    D_AY_CHECK(d.at(0) == 0 && d.at(3) == 0);
+    D_AY_CHECK( (d.at(0) == 0) &&
+                (d.at(3) == 0) );
 
-    const rcu4_array init(1, 2, 3, 4);
+    const rcu4_array init(1,
+                          2,
+                          3,
+                          4);
     rcu4             c(init);
-    D_AY_CHECK(c.at(0) == 1 && c.at(3) == 4);
+    D_AY_CHECK( (c.at(0) == 1) &&
+                (c.at(3) == 4) );
 
-    rcu4 m(rcu4_array(5, 6, 7, 8));
+    rcu4 m(rcu4_array(5,
+                      6,
+                      7,
+                      8));
     D_AY_CHECK(m.at(2) == 7);
 
     D_AY_CHECK(rcu4::extent == 4);
@@ -74,9 +83,13 @@ tests_rcu_read_access
   - read(fn) may return void
   - at(), size() and empty()
 */
-bool tests_rcu_read_access()
+bool
+tests_rcu_read_access()
 {
-    rcu4 r(rcu4_array(1, 2, 3, 4));
+    rcu4 r(rcu4_array(1,
+                      2,
+                      3,
+                      4));
 
     const int sum = r.read([](const rcu4_array& _a)
                            {
@@ -85,11 +98,15 @@ bool tests_rcu_read_access()
     D_AY_CHECK(sum == 5);
 
     int seen = 0;
-    r.read([&seen](const rcu4_array& _a) { seen = _a[1]; });
+    r.read([&seen](const rcu4_array& _a)
+           {
+               seen = _a[1];
+           });
     D_AY_CHECK(seen == 2);
 
     D_AY_CHECK(r.at(2) == 3);
-    D_AY_CHECK(r.size() == 4 && !r.empty());
+    D_AY_CHECK( (r.size() == 4) &&
+                (!r.empty()) );
 
     return true;
 }
@@ -102,19 +119,34 @@ tests_rcu_update_and_replace
     over
   - replace(const&) and replace(&&) publish a whole new array
 */
-bool tests_rcu_update_and_replace()
+bool
+tests_rcu_update_and_replace()
 {
-    rcu4 r(rcu4_array(1, 2, 3, 4));
+    rcu4 r(rcu4_array(1,
+                      2,
+                      3,
+                      4));
 
-    r.update([](rcu4_array& _a) { _a[1] = 20; });
+    r.update([](rcu4_array& _a)
+             {
+                 _a[1] = 20;
+             });
     D_AY_CHECK(r.at(1) == 20);
-    D_AY_CHECK(r.at(0) == 1 && r.at(3) == 4);
+    D_AY_CHECK( (r.at(0) == 1) &&
+                (r.at(3) == 4) );
 
-    const rcu4_array next(5, 6, 7, 8);
+    const rcu4_array next(5,
+                          6,
+                          7,
+                          8);
     r.replace(next);
-    D_AY_CHECK(r.at(0) == 5 && r.at(3) == 8);
+    D_AY_CHECK( (r.at(0) == 5) &&
+                (r.at(3) == 8) );
 
-    r.replace(rcu4_array(9, 9, 9, 9));
+    r.replace(rcu4_array(9,
+                         9,
+                         9,
+                         9));
     D_AY_CHECK(r.at(2) == 9);
 
     return true;
@@ -128,19 +160,32 @@ tests_rcu_snapshot
   - after update and replace it still does, and the array has moved on
   - it holds its own block (use_count() 1) and converts to true
 */
-bool tests_rcu_snapshot()
+bool
+tests_rcu_snapshot()
 {
-    rcu4 r(rcu4_array(1, 2, 3, 4));
+    rcu4 r(rcu4_array(1,
+                      2,
+                      3,
+                      4));
 
     auto s = r.snapshot();
-    D_AY_CHECK((*s)[0] == 1 && s->at(3) == 4);
+    D_AY_CHECK( ((*s)[0] == 1) &&
+                (s->at(3) == 4) );
 
-    r.update([](rcu4_array& _a) { _a[0] = 10; });
-    r.replace(rcu4_array(7, 7, 7, 7));
+    r.update([](rcu4_array& _a)
+             {
+                 _a[0] = 10;
+             });
+    r.replace(rcu4_array(7,
+                         7,
+                         7,
+                         7));
 
-    D_AY_CHECK(s.get()[0] == 1 && (*s)[3] == 4);
+    D_AY_CHECK( (s.get()[0] == 1) &&
+                ((*s)[3] == 4) );
     D_AY_CHECK(r.at(0) == 7);
-    D_AY_CHECK(s.use_count() == 1 && static_cast<bool>(s));
+    D_AY_CHECK( (s.use_count() == 1) &&
+                (static_cast<bool>(s)) );
 
     return true;
 }
@@ -155,7 +200,8 @@ tests_rcu_reader_never_sees_a_torn_array
     elements, and the values never go backwards
   - the last value read after the writer stops is 3000
 */
-bool tests_rcu_reader_never_sees_a_torn_array()
+bool
+tests_rcu_reader_never_sees_a_torn_array()
 {
     const int rounds = 3000;
 
@@ -164,34 +210,40 @@ bool tests_rcu_reader_never_sees_a_torn_array()
     bool              whole = true;
     bool              order = true;
 
-    std::thread reader(
-        [&r, &done, &whole, &order]()
-        {
-            int last = 0;
+    std::thread reader([&r, &done, &whole, &order]()
+                       {
+                           int last = 0;
 
-            while (!done.load())
-            {
-                r.read(
-                    [&](const rcu4_array& _a)
-                    {
-                        whole = whole && ( _a[0] == _a[1]  &&
-                                           _a[1] == _a[2]  &&
-                                           _a[2] == _a[3] );
-                        order = order && ( _a[0] >= last );
-                        last  = _a[0];
-                    });
-            }
-        });
+                           while (!done.load())
+                           {
+                               r.read([&](const rcu4_array& _a)
+                                      {
+                                          whole = ( (whole) &&
+                                                    ( (_a[0] == _a[1])  &&
+                                                      (_a[1] == _a[2])  &&
+                                                      (_a[2] == _a[3]) ) );
+                                          order = ( (order) &&
+                                                    ( _a[0] >= last ) );
+                                          last  = _a[0];
+                                      });
+                           }
+                       });
 
     for (int k = 1; k <= rounds; ++k)
     {
         if (k % 2 == 0)
         {
-            r.replace(rcu4_array(k, k, k, k));
+            r.replace(rcu4_array(k,
+                                 k,
+                                 k,
+                                 k));
         }
         else
         {
-            r.update([k](rcu4_array& _a) { _a.fill(k); });
+            r.update([k](rcu4_array& _a)
+                     {
+                         _a.fill(k);
+                     });
         }
     }
 
@@ -200,7 +252,8 @@ bool tests_rcu_reader_never_sees_a_torn_array()
 
     D_AY_CHECK(whole);
     D_AY_CHECK(order);
-    D_AY_CHECK(r.at(0) == rounds && r.at(3) == rounds);
+    D_AY_CHECK( (r.at(0) == rounds) &&
+                (r.at(3) == rounds) );
 
     return true;
 }

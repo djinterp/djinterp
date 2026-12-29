@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/container/buffer/buffer_types_tests_limits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -63,16 +63,25 @@ tests_buffer_growth_saturates
 bool
 tests_buffer_growth_saturates()
 {
-    return ( (DExponentialGrowthPolicy::compute(0u, k_most) == k_most)  &&
-             (DExponentialGrowthPolicy::compute(64u, k_most - 1u) ==
-              (k_most - 1u))                                            &&
-             (DLinearGrowthPolicy<10u>::compute(3u, k_most) == k_most)  &&
-             (DPageGrowthPolicy<4096u>::compute(0u, k_most) == k_most)  &&
-             (DExponentialGrowthPolicy::compute(64u, 65u) == 128u)      &&
-             (DLinearGrowthPolicy<10u>::compute(3u, 24u) == 33u)        &&
-             (DLinearGrowthPolicy<10u>::compute(3u, 23u) == 23u)        &&
-             (DLinearGrowthPolicy<10u>::compute(30u, 5u) == 30u)        &&
-             (DPageGrowthPolicy<4096u>::compute(0u, 4097u) == 8192u) );
+    return ( (DExponentialGrowthPolicy::compute(0u,
+                                                k_most) == k_most)  &&
+             (DExponentialGrowthPolicy::compute(64u,
+                                                k_most - 1u) ==
+              (k_most - 1u))                                        &&
+             (DLinearGrowthPolicy<10u>::compute(3u,
+                                                k_most) == k_most)  &&
+             (DPageGrowthPolicy<4096u>::compute(0u,
+                                                k_most) == k_most)  &&
+             (DExponentialGrowthPolicy::compute(64u,
+                                                65u) == 128u)       &&
+             (DLinearGrowthPolicy<10u>::compute(3u,
+                                                24u) == 33u)        &&
+             (DLinearGrowthPolicy<10u>::compute(3u,
+                                                23u) == 23u)        &&
+             (DLinearGrowthPolicy<10u>::compute(30u,
+                                                5u) == 30u)         &&
+             (DPageGrowthPolicy<4096u>::compute(0u,
+                                                4097u) == 8192u) );
 }
 
 /*
@@ -88,7 +97,8 @@ tests_buffer_reserve_too_much()
     dc::DTextBuffer<> text("kept");
     DByteBuffer<>     bytes(4u);
 
-    bytes.append_fill(static_cast<DByte>(1), 4u);
+    bytes.append_fill(static_cast<DByte>(1),
+                      4u);
 
     if ( (text.reserve(k_most))        ||
          (text.reserve(k_most / 2u))   ||
@@ -100,7 +110,8 @@ tests_buffer_reserve_too_much()
     }
 
     // 4 + (2^64 - 2) wraps to 2
-    return ( (bytes.append_fill(static_cast<DByte>(1), k_most - 1u) == 0u) &&
+    return ( (bytes.append_fill(static_cast<DByte>(1),
+                                k_most - 1u) == 0u) &&
              (bytes.size() == 4u) );
 }
 

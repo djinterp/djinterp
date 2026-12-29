@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/node_container_traits_tests_entry_point.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "node_container_traits_tests.hpp"  // the suite's declarations
@@ -37,7 +37,8 @@ tests_has_entry_point_method
   - the probe stands alone: a type with entry_point() and nothing else is
     detected even though it is not a node container
 */
-bool tests_has_entry_point_method()
+bool
+tests_has_entry_point_method()
 {
     bool ok = true;
 
@@ -79,7 +80,8 @@ tests_has_root_method
   - has_root() does NOT stand in for root(): the interrogative is a different
     member, and a type carrying only has_root() reads dark
 */
-bool tests_has_root_method()
+bool
+tests_has_root_method()
 {
     bool ok = true;
 
@@ -118,7 +120,8 @@ tests_has_has_root_method
   - the probe does not feed the entry disjunction: a type carrying has_root()
     alone exposes no entry reference
 */
-bool tests_has_has_root_method()
+bool
+tests_has_has_root_method()
 {
     bool ok = true;
 
@@ -135,11 +138,11 @@ bool tests_has_has_root_method()
     D_NC_CHECK(has_has_root_method<int>::value                  == false);
 
     // independent of root(), in both directions
-    D_NC_CHECK(   ( has_has_root_method<nct_has_root_no_root>::value
-                        == true )
-               && ( has_root_method<nct_has_root_no_root>::value == false ));
-    D_NC_CHECK(   ( has_has_root_method<DNctRootOnly>::value == false )
-               && ( has_root_method<DNctRootOnly>::value        == true ));
+    D_NC_CHECK( ( has_has_root_method<nct_has_root_no_root>::value
+                      == true ) &&
+                ( has_root_method<nct_has_root_no_root>::value == false ) );
+    D_NC_CHECK( ( has_has_root_method<DNctRootOnly>::value == false ) &&
+                ( has_root_method<DNctRootOnly>::value        == true ) );
 
     // and it is not an entry reference
     D_NC_CHECK(has_any_entry_point<nct_has_root_no_root>::value == false);
@@ -157,7 +160,8 @@ tests_has_head_method
   - head() in isolation is detected, without node_type
   - tail() does NOT stand in for head()
 */
-bool tests_has_head_method()
+bool
+tests_has_head_method()
 {
     bool ok = true;
 
@@ -195,7 +199,8 @@ tests_has_tail_method
     a back reference is not a root, so a type carrying tail() alone exposes no
     entry point and is not a node container
 */
-bool tests_has_tail_method()
+bool
+tests_has_tail_method()
 {
     bool ok = true;
 
@@ -213,9 +218,9 @@ bool tests_has_tail_method()
     D_NC_CHECK(has_tail_method<int>::value                 == false);
 
     // a back reference is not a root
-    D_NC_CHECK(   ( has_tail_method<DNctTailNoHead>::value      == true )
-               && ( has_any_entry_point<DNctTailNoHead>::value  == false )
-               && ( is_node_container<DNctTailNoHead>::value    == false ));
+    D_NC_CHECK( ( has_tail_method<DNctTailNoHead>::value      == true )   &&
+                ( has_any_entry_point<DNctTailNoHead>::value  == false )  &&
+                ( is_node_container<DNctTailNoHead>::value    == false ) );
 
     return ok;
 }
@@ -230,7 +235,8 @@ tests_has_entries_method
   - entries() in isolation is detected, without node_type
   - entry_count() does NOT stand in for entries()
 */
-bool tests_has_entries_method()
+bool
+tests_has_entries_method()
 {
     bool ok = true;
 
@@ -269,7 +275,8 @@ tests_has_entry_count_method
   - the count does NOT feed the entry disjunction - knowing how many roots
     there are is not the same as holding one
 */
-bool tests_has_entry_count_method()
+bool
+tests_has_entry_count_method()
 {
     bool ok = true;
 
@@ -287,14 +294,14 @@ bool tests_has_entry_count_method()
     D_NC_CHECK(has_entry_count_method<int>::value               == false);
 
     // independent of entries(), in both directions
-    D_NC_CHECK(   ( has_entry_count_method<DNctSharedContainer>::value
-                        == false )
-               && ( has_entries_method<DNctSharedContainer>::value
-                        == true ));
-    D_NC_CHECK(   ( has_entry_count_method<DNctEntryCountNoEntries>::value
-                        == true )
-               && ( has_entries_method<DNctEntryCountNoEntries>::value
-                        == false ));
+    D_NC_CHECK( ( has_entry_count_method<DNctSharedContainer>::value
+                      == false ) &&
+                ( has_entries_method<DNctSharedContainer>::value
+                      == true ) );
+    D_NC_CHECK( ( has_entry_count_method<DNctEntryCountNoEntries>::value
+                      == true ) &&
+                ( has_entries_method<DNctEntryCountNoEntries>::value
+                      == false ) );
 
     // the count is not a root
     D_NC_CHECK(has_any_entry_point<DNctEntryCountNoEntries>::value
@@ -312,7 +319,8 @@ tests_has_has_entry_method
   - entry_point() does not imply has_entry(), nor the reverse
   - the interrogative does not feed the entry disjunction
 */
-bool tests_has_has_entry_method()
+bool
+tests_has_has_entry_method()
 {
     bool ok = true;
 
@@ -330,12 +338,12 @@ bool tests_has_has_entry_method()
     D_NC_CHECK(has_has_entry_method<int>::value            == false);
 
     // independent of entry_point(), in both directions
-    D_NC_CHECK(   ( has_has_entry_method<DNctList>::value        == false )
-               && ( has_entry_point_method<DNctList>::value      == true ));
-    D_NC_CHECK(   ( has_has_entry_method<
-                        nct_has_entry_no_entry_point>::value     == true )
-               && ( has_entry_point_method<
-                        nct_has_entry_no_entry_point>::value     == false ));
+    D_NC_CHECK( ( has_has_entry_method<DNctList>::value        == false ) &&
+                ( has_entry_point_method<DNctList>::value      == true ) );
+    D_NC_CHECK( ( has_has_entry_method<
+                        nct_has_entry_no_entry_point>::value     == true ) &&
+                ( has_entry_point_method<
+                        nct_has_entry_no_entry_point>::value     == false ) );
 
     // the interrogative is not a root
     D_NC_CHECK(has_any_entry_point<nct_has_entry_no_entry_point>::value
@@ -356,7 +364,8 @@ tests_has_release_entry_method
   - it is independent of the ownership traits: a fixture may release without
     naming a policy at all
 */
-bool tests_has_release_entry_method()
+bool
+tests_has_release_entry_method()
 {
     bool ok = true;
 
@@ -375,14 +384,14 @@ bool tests_has_release_entry_method()
     D_NC_CHECK(has_release_entry_method<void>::value           == false);
 
     // releasing is not a root
-    D_NC_CHECK(   ( has_release_entry_method<DNctReleaseNoEntry>::value
-                        == true )
-               && ( has_any_entry_point<DNctReleaseNoEntry>::value
-                        == false ));
+    D_NC_CHECK( ( has_release_entry_method<DNctReleaseNoEntry>::value
+                      == true ) &&
+                ( has_any_entry_point<DNctReleaseNoEntry>::value
+                      == false ) );
 
     // independent of the ownership traits
-    D_NC_CHECK(   ( has_release_entry_method<DNctGeneric>::value == true )
-               && ( has_ownership_policy<DNctGeneric>::value     == false ));
+    D_NC_CHECK( ( has_release_entry_method<DNctGeneric>::value == true ) &&
+                ( has_ownership_policy<DNctGeneric>::value     == false ) );
 
     return ok;
 }
@@ -409,7 +418,8 @@ tests_entry_point_method_shapes
   - the admitted shapes propagate: each promotes its fixture all the way to
     tree-shaped
 */
-bool tests_entry_point_method_shapes()
+bool
+tests_entry_point_method_shapes()
 {
     bool ok = true;
 
@@ -429,12 +439,12 @@ bool tests_entry_point_method_shapes()
     D_NC_CHECK(has_root_method<DNctNonconstRoot>::value    == false);
 
     // the distinction between the two data members is callability alone
-    D_NC_CHECK(   ( has_root_method<DNctFnptrRoot>::value       == true )
-               && ( has_root_method<DNctDataMemberRoot>::value == false ));
+    D_NC_CHECK( ( has_root_method<DNctFnptrRoot>::value       == true ) &&
+                ( has_root_method<DNctDataMemberRoot>::value == false ) );
 
     // the distinction between the two parameter lists is the nullary call
-    D_NC_CHECK(   ( has_root_method<DNctDefaultArgRoot>::value == true )
-               && ( has_root_method<DNctArgRoot>::value         == false ));
+    D_NC_CHECK( ( has_root_method<DNctDefaultArgRoot>::value == true ) &&
+                ( has_root_method<DNctArgRoot>::value         == false ) );
 
     // and every admitted shape carries through to the classification
     D_NC_CHECK(is_tree_shaped_container<DNctVoidRoot>::value        == true);
@@ -466,7 +476,8 @@ tests_has_any_entry_point
   - it does not require node_type, so it can hold for a type that is not a
     node container
 */
-bool tests_has_any_entry_point()
+bool
+tests_has_any_entry_point()
 {
     bool ok = true;
 
@@ -502,24 +513,24 @@ bool tests_has_any_entry_point()
 
     // term-by-term agreement with the definition
     D_NC_CHECK(has_any_entry_point<DNctTree>::value
-                   == (    has_entry_point_method<DNctTree>::value
-                        || has_root_method<DNctTree>::value
-                        || has_head_method<DNctTree>::value
-                        || has_entries_method<DNctTree>::value ));
+                   == ( has_entry_point_method<DNctTree>::value  ||
+                        has_root_method<DNctTree>::value         ||
+                        has_head_method<DNctTree>::value         ||
+                        has_entries_method<DNctTree>::value ));
     D_NC_CHECK(has_any_entry_point<DNctGraph>::value
-                   == (    has_entry_point_method<DNctGraph>::value
-                        || has_root_method<DNctGraph>::value
-                        || has_head_method<DNctGraph>::value
-                        || has_entries_method<DNctGraph>::value ));
+                   == ( has_entry_point_method<DNctGraph>::value  ||
+                        has_root_method<DNctGraph>::value         ||
+                        has_head_method<DNctGraph>::value         ||
+                        has_entries_method<DNctGraph>::value ));
     D_NC_CHECK(has_any_entry_point<DNctTailNoHead>::value
-                   == (    has_entry_point_method<DNctTailNoHead>::value
-                        || has_root_method<DNctTailNoHead>::value
-                        || has_head_method<DNctTailNoHead>::value
-                        || has_entries_method<DNctTailNoHead>::value ));
+                   == ( has_entry_point_method<DNctTailNoHead>::value  ||
+                        has_root_method<DNctTailNoHead>::value         ||
+                        has_head_method<DNctTailNoHead>::value         ||
+                        has_entries_method<DNctTailNoHead>::value ));
 
     // a root without a node_type is still a root
-    D_NC_CHECK(   ( has_any_entry_point<DNctRootOnly>::value == true )
-               && ( has_node_type<DNctRootOnly>::value       == false ));
+    D_NC_CHECK( ( has_any_entry_point<DNctRootOnly>::value == true ) &&
+                ( has_node_type<DNctRootOnly>::value       == false ) );
 
     return ok;
 }
@@ -540,37 +551,72 @@ tests_entry_point_probe_qualification
     non-constness
   - the disjunction inherits whichever pattern its contributors have
 */
-bool tests_entry_point_probe_qualification()
+bool
+tests_entry_point_probe_qualification()
 {
     bool ok = true;
 
     // the observers: const-probed
-    D_NC_CONST_PROBE_AGREE(has_entry_point_method, DNctGeneric, true);
-    D_NC_CONST_PROBE_AGREE(has_root_method,        DNctTree,    true);
-    D_NC_CONST_PROBE_AGREE(has_has_root_method, DNctTree,    true);
-    D_NC_CONST_PROBE_AGREE(has_head_method,        DNctList,    true);
-    D_NC_CONST_PROBE_AGREE(has_tail_method,        DNctList,    true);
-    D_NC_CONST_PROBE_AGREE(has_entries_method,     DNctGraph,   true);
-    D_NC_CONST_PROBE_AGREE(has_entry_count_method, DNctGraph,   true);
-    D_NC_CONST_PROBE_AGREE(has_has_entry_method,   DNctGeneric, true);
+    D_NC_CONST_PROBE_AGREE(has_entry_point_method,
+                           DNctGeneric,
+                           true);
+    D_NC_CONST_PROBE_AGREE(has_root_method,
+                           DNctTree,
+                           true);
+    D_NC_CONST_PROBE_AGREE(has_has_root_method,
+                           DNctTree,
+                           true);
+    D_NC_CONST_PROBE_AGREE(has_head_method,
+                           DNctList,
+                           true);
+    D_NC_CONST_PROBE_AGREE(has_tail_method,
+                           DNctList,
+                           true);
+    D_NC_CONST_PROBE_AGREE(has_entries_method,
+                           DNctGraph,
+                           true);
+    D_NC_CONST_PROBE_AGREE(has_entry_count_method,
+                           DNctGraph,
+                           true);
+    D_NC_CONST_PROBE_AGREE(has_has_entry_method,
+                           DNctGeneric,
+                           true);
 
     // negative carriers answer false in every spelling
-    D_NC_CONST_PROBE_AGREE(has_root_method,    DNctList, false);
-    D_NC_CONST_PROBE_AGREE(has_entries_method, DNctList, false);
+    D_NC_CONST_PROBE_AGREE(has_root_method,
+                           DNctList,
+                           false);
+    D_NC_CONST_PROBE_AGREE(has_entries_method,
+                           DNctList,
+                           false);
 
     // release_entry: mutable-probed, and the member is non-const
-    D_NC_MUTABLE_PROBE_AGREE(has_release_entry_method, DNctTree,    true);
-    D_NC_MUTABLE_PROBE_AGREE(has_release_entry_method, DNctGeneric, true);
-    D_NC_MUTABLE_PROBE_AGREE(has_release_entry_method, DNctList,    false);
+    D_NC_MUTABLE_PROBE_AGREE(has_release_entry_method,
+                             DNctTree,
+                             true);
+    D_NC_MUTABLE_PROBE_AGREE(has_release_entry_method,
+                             DNctGeneric,
+                             true);
+    D_NC_MUTABLE_PROBE_AGREE(has_release_entry_method,
+                             DNctList,
+                             false);
 
     // a const-qualified release_entry is callable on a const object too, so it
     // follows the observer pattern despite the mutable phrasing
-    D_NC_CONST_PROBE_AGREE(has_release_entry_method, DNctConstRelease, true);
+    D_NC_CONST_PROBE_AGREE(has_release_entry_method,
+                           DNctConstRelease,
+                           true);
 
     // the disjunction inherits the observer pattern
-    D_NC_CONST_PROBE_AGREE(has_any_entry_point, DNctTree,  true);
-    D_NC_CONST_PROBE_AGREE(has_any_entry_point, DNctGraph, true);
-    D_NC_CONST_PROBE_AGREE(has_any_entry_point, DNctBare,  false);
+    D_NC_CONST_PROBE_AGREE(has_any_entry_point,
+                           DNctTree,
+                           true);
+    D_NC_CONST_PROBE_AGREE(has_any_entry_point,
+                           DNctGraph,
+                           true);
+    D_NC_CONST_PROBE_AGREE(has_any_entry_point,
+                           DNctBare,
+                           false);
 
     return ok;
 }
@@ -584,7 +630,8 @@ tests_entry_point_companions
   - the companions are usable in a constant expression
   - gated on variable-template support, as in section 1
 */
-bool tests_entry_point_companions()
+bool
+tests_entry_point_companions()
 {
     bool ok = true;
 

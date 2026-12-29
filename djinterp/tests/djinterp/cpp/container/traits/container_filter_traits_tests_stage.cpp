@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_filter_traits_tests_stage.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -41,7 +41,8 @@ NS_TESTING
 
 // tests_filter_stage_name
 //   the stable spellings.
-bool tests_filter_stage_name()
+bool
+tests_filter_stage_name()
 {
     bool _cf_ok = true;
 
@@ -60,7 +61,8 @@ bool tests_filter_stage_name()
 
 // tests_filter_stage_of
 //   the stage verdict across all three states.
-bool tests_filter_stage_of()
+bool
+tests_filter_stage_of()
 {
     bool _cf_ok = true;
 

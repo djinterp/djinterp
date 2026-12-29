@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/cpp/container/concepts/container_comparison_concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -67,13 +67,15 @@ NS_DJINTERP
 // realization_comparable_with
 //   concept: the two containers sit on axes that CAN be compared at all - the
 // precondition for every other concept here.
-template<typename From, typename To>
+template<typename From,
+         typename To>
 concept realization_comparable_with =
     realization_comparable<clean_t<From>, clean_t<To>>::value;
 
 // realization_equal_to
 //   concept: they occupy the SAME point on every axis.
-template<typename From, typename To>
+template<typename From,
+         typename To>
 concept realization_equal_to =
     realization_equal<clean_t<From>, clean_t<To>>::value;
 
@@ -81,7 +83,8 @@ concept realization_equal_to =
 //   concept: From is a REFINEMENT of To: at least as restrictive on every
 // axis. The order is what makes 'more specific' a checkable claim rather than
 // a matter of taste.
-template<typename From, typename To>
+template<typename From,
+         typename To>
 concept refines_container =
     refinement_of<clean_t<From>, clean_t<To>>::value;
 

@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/cpp/container/traits/iterable_container_traits_tests_aggregate.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -35,47 +35,60 @@ NS_TESTING
 
 // tests_iterable_container_class
 //   the assembled snapshot, one representative per shape.
-bool tests_iterable_container_class()
+bool
+tests_iterable_container_class()
 {
     bool _ic_ok = true;
 
     // - std::vector<int>: fully iterable, settable -
     {
         using C = DIterableContainerClass<std::vector<int>>;
-        D_IC_CHECK( (C::has_begin && C::has_end) );
-        D_IC_CHECK( (C::has_iter_alias && C::has_const_iter_alias) );
-        D_IC_CHECK( (C::is_iterable && !C::is_non_iterable) );
-        D_IC_CHECK( (C::provides_const && C::provides_mutable) );
+        D_IC_CHECK(( C::has_begin &&
+                     C::has_end ));
+        D_IC_CHECK(( C::has_iter_alias &&
+                     C::has_const_iter_alias ));
+        D_IC_CHECK(( (C::is_iterable) &&
+                     (!C::is_non_iterable) ));
+        D_IC_CHECK(( C::provides_const &&
+                     C::provides_mutable ));
         D_IC_CHECK( (C::mode == DIterationMode::non_const) );
-        D_IC_CHECK( (ic_cstr_eq(C::mode_name, "non_const")) );
+        D_IC_CHECK((ic_cstr_eq(C::mode_name,
+                               "non_const")));
     }
 
     // - std::set<int>: iterable, const element -> const_only -
     {
         using C = DIterableContainerClass<std::set<int>>;
-        D_IC_CHECK( (C::has_begin && C::has_end) );
-        D_IC_CHECK( (C::is_iterable && !C::is_non_iterable) );
-        D_IC_CHECK( (C::provides_const && !C::provides_mutable) );
+        D_IC_CHECK(( C::has_begin &&
+                     C::has_end ));
+        D_IC_CHECK(( (C::is_iterable) &&
+                     (!C::is_non_iterable) ));
+        D_IC_CHECK(( (C::provides_const) &&
+                     (!C::provides_mutable) ));
         D_IC_CHECK( (C::mode == DIterationMode::const_only) );
-        D_IC_CHECK( (ic_cstr_eq(C::mode_name, "const_only")) );
+        D_IC_CHECK((ic_cstr_eq(C::mode_name,
+                               "const_only")));
     }
 
     // - std::map<int,int>: const KEY (not a const element) -> also const_only -
     {
         using C = DIterableContainerClass<std::map<int, int>>;
-        D_IC_CHECK( (C::is_iterable     &&
-                     C::provides_const  &&
-                     !C::provides_mutable) );
+        D_IC_CHECK(( (C::is_iterable)     &&
+                     (C::provides_const)  &&
+                     (!C::provides_mutable) ));
         D_IC_CHECK( (C::mode == DIterationMode::const_only) );
     }
 
     // - DMutableOnlyIter: settable, but nothing callable on a const lvalue -
     {
         using C = DIterableContainerClass<DMutableOnlyIter>;
-        D_IC_CHECK( (C::has_begin && C::has_end) );
+        D_IC_CHECK(( C::has_begin &&
+                     C::has_end ));
         // traversal without aliases
-        D_IC_CHECK( (!C::has_iter_alias && !C::has_const_iter_alias) );
-        D_IC_CHECK( (C::is_iterable && !C::is_non_iterable) );
+        D_IC_CHECK(( (!C::has_iter_alias) &&
+                     (!C::has_const_iter_alias) ));
+        D_IC_CHECK(( (C::is_iterable) &&
+                     (!C::is_non_iterable) ));
         D_IC_CHECK( (!C::provides_const) );   // no const overload ...
         D_IC_CHECK( (C::provides_mutable) );  // ... yet settable
         D_IC_CHECK( (C::mode == DIterationMode::non_const) );
@@ -84,8 +97,11 @@ bool tests_iterable_container_class()
     // - DConstOnlyIter: a const-only traversal -
     {
         using C = DIterableContainerClass<DConstOnlyIter>;
-        D_IC_CHECK( (C::has_begin && C::has_end && C::is_iterable) );
-        D_IC_CHECK( (C::provides_const && !C::provides_mutable) );
+        D_IC_CHECK(( C::has_begin  &&
+                     C::has_end    &&
+                     C::is_iterable ));
+        D_IC_CHECK(( (C::provides_const) &&
+                     (!C::provides_mutable) ));
         D_IC_CHECK( (C::mode == DIterationMode::const_only) );
     }
 
@@ -103,17 +119,22 @@ bool tests_iterable_container_class()
     // - positional_only: the canonical NON-iterable container -
     {
         using C = DIterableContainerClass<positional_only>;
-        D_IC_CHECK( (!C::has_begin && !C::has_end) );
-        D_IC_CHECK( (!C::is_iterable && C::is_non_iterable) );
-        D_IC_CHECK( (!C::provides_const && !C::provides_mutable) );
+        D_IC_CHECK(( (!C::has_begin) &&
+                     (!C::has_end) ));
+        D_IC_CHECK(( (!C::is_iterable) &&
+                     (C::is_non_iterable) ));
+        D_IC_CHECK(( (!C::provides_const) &&
+                     (!C::provides_mutable) ));
         D_IC_CHECK( (C::mode == DIterationMode::none) );
-        D_IC_CHECK( (ic_cstr_eq(C::mode_name, "none")) );
+        D_IC_CHECK((ic_cstr_eq(C::mode_name,
+                               "none")));
     }
 
     // - DBeginOnly: every layer disagreeing at once -
     {
         using C = DIterableContainerClass<DBeginOnly>;
-        D_IC_CHECK( (C::has_begin && !C::has_end) );     // half a traversal ...
+        D_IC_CHECK(( (C::has_begin) &&
+                     (!C::has_end) ));  // half a traversal ...
         // ... so not iterable ...
         D_IC_CHECK( (!C::is_iterable) );
         // ... and it has a value_type
@@ -127,27 +148,36 @@ bool tests_iterable_container_class()
     // - DAliasOnly: aliases with no traversal and no value_type -
     {
         using C = DIterableContainerClass<DAliasOnly>;
-        D_IC_CHECK( (C::has_iter_alias && C::has_const_iter_alias) );
-        D_IC_CHECK( (!C::has_begin && !C::has_end) );
-        D_IC_CHECK( (!C::is_iterable && !C::is_non_iterable) );
+        D_IC_CHECK(( C::has_iter_alias &&
+                     C::has_const_iter_alias ));
+        D_IC_CHECK(( (!C::has_begin) &&
+                     (!C::has_end) ));
+        D_IC_CHECK(( (!C::is_iterable) &&
+                     (!C::is_non_iterable) ));
         D_IC_CHECK( (C::mode == DIterationMode::none) );
     }
 
     // - int: nothing at all -
     {
         using C = DIterableContainerClass<int>;
-        D_IC_CHECK( (!C::has_begin && !C::has_end) );
-        D_IC_CHECK( (!C::has_iter_alias && !C::has_const_iter_alias) );
-        D_IC_CHECK( (!C::is_iterable && !C::is_non_iterable) );
-        D_IC_CHECK( (!C::provides_const && !C::provides_mutable) );
+        D_IC_CHECK(( (!C::has_begin) &&
+                     (!C::has_end) ));
+        D_IC_CHECK(( (!C::has_iter_alias) &&
+                     (!C::has_const_iter_alias) ));
+        D_IC_CHECK(( (!C::is_iterable) &&
+                     (!C::is_non_iterable) ));
+        D_IC_CHECK(( (!C::provides_const) &&
+                     (!C::provides_mutable) ));
         D_IC_CHECK( (C::mode == DIterationMode::none) );
-        D_IC_CHECK( (ic_cstr_eq(C::mode_name, "none")) );
+        D_IC_CHECK((ic_cstr_eq(C::mode_name,
+                               "none")));
     }
 
     // - const std::vector<int>&: cv-ref stripped, so it matches the bare type -
     {
         using C = DIterableContainerClass<const std::vector<int>&>;
-        D_IC_CHECK( (C::is_iterable && C::provides_mutable) );
+        D_IC_CHECK(( C::is_iterable &&
+                     C::provides_mutable ));
         D_IC_CHECK( (C::mode == DIterationMode::non_const) );
     }
 
@@ -158,7 +188,8 @@ bool tests_iterable_container_class()
 //   the `_v` companions agree with their `::value` forms.  Gated exactly as the
 //   D_TYPE_TRAIT_VALUE_BOOL engine emits them (inline variables OR variable
 //   templates).
-bool tests_variable_templates()
+bool
+tests_variable_templates()
 {
     bool _ic_ok = true;
 

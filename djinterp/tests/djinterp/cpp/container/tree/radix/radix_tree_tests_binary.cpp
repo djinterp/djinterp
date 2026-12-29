@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/container/tree/radix/radix_tree_tests_binary.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "radix_tree_tests.hpp"  // D_RX_CHECK, the declarations
@@ -46,7 +46,8 @@ tests_radix_tree_binary_insert_find_erase
   - a second insert of a key adds no entry; try_insert leaves the value
   - erase removes exactly its key; a missing key erases nothing
 */
-bool tests_radix_tree_binary_insert_find_erase()
+bool
+tests_radix_tree_binary_insert_find_erase()
 {
     DRxTree     tree;
     std::size_t i;
@@ -56,7 +57,8 @@ bool tests_radix_tree_binary_insert_find_erase()
 
     for (i = 0; i < key_count; ++i)
     {
-        D_RX_CHECK(tree.insert(keys[i], static_cast<int>(i)));
+        D_RX_CHECK(tree.insert(keys[i],
+                               static_cast<int>(i)));
     }
 
     D_RX_CHECK(tree.size() == key_count);
@@ -69,9 +71,11 @@ bool tests_radix_tree_binary_insert_find_erase()
     }
 
     D_RX_CHECK(!tree.contains(0x00000002u));
-    D_RX_CHECK(!tree.try_insert(keys[3], 99));
+    D_RX_CHECK(!tree.try_insert(keys[3],
+                                99));
     D_RX_CHECK(*tree.find(keys[3]) == 3);
-    tree.insert(keys[3], 33);
+    tree.insert(keys[3],
+                33);
     D_RX_CHECK(tree.size() == key_count);
 
     D_RX_CHECK(tree.erase(keys[5]));
@@ -97,14 +101,16 @@ tests_radix_tree_binary_structure
     back the node a dropped leaf leaves with one child
   - a copy holds the same keys
 */
-bool tests_radix_tree_binary_structure()
+bool
+tests_radix_tree_binary_structure()
 {
     DRxTree     tree;
     std::size_t i;
 
     for (i = 0; i < key_count; ++i)
     {
-        tree.insert(keys[i], static_cast<int>(i));
+        tree.insert(keys[i],
+                    static_cast<int>(i));
     }
 
     D_RX_CHECK(tree.is_compressed());
@@ -143,7 +149,8 @@ tests_radix_tree_binary_fixed
     of the slab lost)
   - so the last key that fit can be erased and inserted again
 */
-bool tests_radix_tree_binary_fixed()
+bool
+tests_radix_tree_binary_fixed()
 {
     DFixedBinaryRadixTree<re_std::uint32_t, int, 8> tree;
     std::size_t                                    inserted = 0;
@@ -151,11 +158,13 @@ bool tests_radix_tree_binary_fixed()
 
     D_RX_CHECK(tree.capacity() == 8);
 
-    while ( (inserted < key_count) && !threw )
+    while ( (inserted < key_count) &&
+            (!threw) )
     {
         try
         {
-            tree.insert(keys[inserted], static_cast<int>(inserted));
+            tree.insert(keys[inserted],
+                        static_cast<int>(inserted));
             ++inserted;
         }
         catch (const std::bad_alloc&)
@@ -177,7 +186,8 @@ bool tests_radix_tree_binary_fixed()
     }
 
     D_RX_CHECK(tree.erase(keys[inserted - 1]));
-    D_RX_CHECK(tree.insert(keys[inserted - 1], 0));
+    D_RX_CHECK(tree.insert(keys[inserted - 1],
+                           0));
     D_RX_CHECK(tree.size() == inserted);
 
     return true;
@@ -193,7 +203,8 @@ tests_radix_tree_binary_iterate
   - so do those left after half are erased
   - it++ gives the place it was at
 */
-bool tests_radix_tree_binary_iterate()
+bool
+tests_radix_tree_binary_iterate()
 {
     DRxTree                          tree;
     std::map<DRxTree::key_type, int> model;
@@ -205,7 +216,8 @@ bool tests_radix_tree_binary_iterate()
     {
         random = (random * 1664525u) + 1013904223u;
 
-        tree.insert(random, i);
+        tree.insert(random,
+                    i);
         model[random] = i;
     }
 

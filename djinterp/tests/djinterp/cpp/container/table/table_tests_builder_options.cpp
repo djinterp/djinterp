@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_builder_options.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
@@ -30,7 +30,8 @@ namespace
 {
 
 // djinterp
-struct A{}; struct B{}; struct C{}; struct D{};
+struct A
+{}; struct B{}; struct C{}; struct D{};
 
 // options declared INLINE among the declarators
 using t = DTableBuilder< DColumns<int,int,int>,
@@ -69,9 +70,11 @@ tests_table_builder_options
   Tests the following:
   - each assertion of the original block, as one check, in its order
 */
-bool tests_table_builder_options()
+bool
+tests_table_builder_options()
 {
-    D_TBL_CHECK(t::width == 3 && t::height == 1);  // fold ignores the options
+    D_TBL_CHECK( (t::width == 3) &&
+                 (t::height == 1) );  // fold ignores the options
     D_TBL_CHECK(t::shape_strictness == DShapePolicy::jagged);  // policy read
     // default grade
     D_TBL_CHECK(t::cell_count_strictness == DTableStrictness::exact);
@@ -88,7 +91,8 @@ bool tests_table_builder_options()
     D_TBL_CHECK(exactly::widths_conform);  // exact match conforms
     D_TBL_CHECK(merged_fit::widths_conform);  // 1 + 2 = 3 fits exactly
     // 4/2 = 2 rows
-    D_TBL_CHECK(flat_ok::widths_conform && flat_ok::height == 2);
+    D_TBL_CHECK( (flat_ok::widths_conform) &&
+                 (flat_ok::height == 2) );
     // lenient admits a partial last row
     D_TBL_CHECK(flat_partial::widths_conform);
 

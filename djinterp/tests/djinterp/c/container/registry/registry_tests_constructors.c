@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/container/registry/registry_tests_constructors.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./registry_tests.h"  // d_tests_registry_new, dj_test_row
@@ -143,11 +143,11 @@ d_tests_registry_new_with_capacity(
 
     if (reg)
     {
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "new_cap_zero_count",
-                      d_registry_count(reg) == 0,
-                      "Zero-capacity registry should have zero count");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "new_cap_zero_count",
+                             d_registry_count(reg) == 0,
+                             "Zero-capacity registry should have zero count");
 
         d_registry_free(reg);
     }
@@ -207,13 +207,13 @@ d_tests_registry_new_copy(
     struct dj_registry* got_registry = NULL;
 
     // test 1: NULL source
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "copy_null",
-                               d_container_code(d_registry_new_copy(
-                                                    NULL,
-                                                    &got_registry)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL source should return NULL");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "copy_null",
+                         d_container_code(d_registry_new_copy(NULL,
+                                                              &got_registry)) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "NULL source should return NULL");
 
     struct dj_registry* src = NULL;
 
@@ -265,12 +265,12 @@ d_tests_registry_new_copy(
             (void)d_registry_get(cpy,
                                  "beta",
                                  (void**)&found);
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "copy_data_beta",
-                          ( (found != NULL) &&
-                            (found->value == 20) ),
-                          "Copy should contain 'beta' with value 20");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "copy_data_beta",
+                                 ( (found != NULL) &&
+                                   (found->value == 20) ),
+                                 "Copy should contain 'beta' with value 20");
 
             // test 5: copy is independent
             row.key   = "delta";
@@ -278,12 +278,12 @@ d_tests_registry_new_copy(
             d_registry_add(cpy,
                            &row);
 
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "copy_independent",
-                          ( (d_registry_count(cpy) == 4) &&
-                            (d_registry_count(src) == 3) ),
-                          "Adding to copy should not affect source");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "copy_independent",
+                                 ( (d_registry_count(cpy) == 4) &&
+                                   (d_registry_count(src) == 3) ),
+                                 "Adding to copy should not affect source");
 
             // test 6: STATIC_ROWS flag cleared
             result &= D_TEST_CHECK_MSG(_suite,
@@ -339,29 +339,28 @@ d_tests_registry_new_from_array(
     struct dj_registry* got_registry = NULL;
 
     // test 1: NULL rows
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "from_arr_null_rows",
-                               d_container_code(d_registry_new_from_array(
-                                                    NULL,
-                                                    sizeof(struct dj_test_row),
-                                                    3,
-                                                    &got_registry)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL rows should return NULL");
+    result &= D_TEST_CHECK_MSG(
+        _suite,
+        "from_arr_null_rows",
+        d_container_code(d_registry_new_from_array(NULL,
+                                                   sizeof(struct dj_test_row),
+                                                   3,
+                                                   &got_registry)) ==
+        D_CONTAINER_STATUS_NULL_ARGUMENT,
+        "NULL rows should return NULL");
 
     // NULL rows with a count of 0 is an empty registry
     got_registry = NULL;
     result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "from_arr_null_zero",
-                  ( (d_container_yes(d_registry_new_from_array(
-                                         NULL,
-                                         sizeof(struct dj_test_row),
-                                         0,
-                                         &got_registry)))  &&
-                    (got_registry != NULL)                 &&
-                    (d_registry_count(got_registry) == 0) ),
-                  "NULL rows with a count of 0 should give an empty registry");
+        _suite,
+        "from_arr_null_zero",
+        ( (d_container_yes(d_registry_new_from_array(NULL,
+                                                     sizeof(struct dj_test_row),
+                                                     0,
+                                                     &got_registry)))  &&
+          (got_registry != NULL)                                       &&
+          (d_registry_count(got_registry) == 0) ),
+        "NULL rows with a count of 0 should give an empty registry");
 
     if (got_registry)
     {
@@ -370,15 +369,15 @@ d_tests_registry_new_from_array(
     }
 
     // test 2: zero row_size
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "from_arr_zero_rowsize",
-                               d_container_code(d_registry_new_from_array(
-                                                    rows,
-                                                    0,
-                                                    3,
-                                                    &got_registry)) ==
-                               D_CONTAINER_STATUS_INVALID_ARGUMENT,
-                               "Zero row_size should return NULL");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "from_arr_zero_rowsize",
+                  d_container_code(d_registry_new_from_array(rows,
+                                                             0,
+                                                             3,
+                                                             &got_registry)) ==
+                  D_CONTAINER_STATUS_INVALID_ARGUMENT,
+                  "Zero row_size should return NULL");
 
     struct dj_registry* reg = NULL;
 

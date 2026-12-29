@@ -27,7 +27,7 @@
 *                              container_memory_strategy_tests_container.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -56,7 +56,8 @@ tests_container_shape_detection
     reserve + allocator, array has tuple_size, tuple has tuple_size but no
     value_type
 */
-bool tests_container_shape_detection()
+bool
+tests_container_shape_detection()
 {
 
     // --- extent ---
@@ -116,7 +117,8 @@ tests_container_strategy_resolution
   - real containers resolve as expected: vector -> allocator strategy, array ->
     static_extent<int, 0>, tuple -> static_extent<unsigned char, 0>
 */
-bool tests_container_strategy_resolution()
+bool
+tests_container_strategy_resolution()
 {
 
     // --- alias path ---
@@ -171,7 +173,8 @@ tests_container_strategy_precedence
   - pointer_stable on the binding reflects the RESOLVED strategy: true for the
     alias-to-a-stable-strategy case, false for the allocator case
 */
-bool tests_container_strategy_precedence()
+bool
+tests_container_strategy_precedence()
 {
 
     // --- step 1 beats step 2: alias wins over allocator_type ---
@@ -232,7 +235,8 @@ tests_container_kind_inference
   - is_static / is_fixed / is_dynamic on the binding track its kind and stay
     mutually exclusive
 */
-bool tests_container_kind_inference()
+bool
+tests_container_kind_inference()
 {
 
     // --- shape inference maps directly ---
@@ -300,7 +304,8 @@ tests_container_strategy_concepts
     track the inferred discipline: array is static, vector is dynamic
   - the concepts agree with the underlying trait values
 */
-bool tests_container_strategy_concepts()
+bool
+tests_container_strategy_concepts()
 {
 
     // --- uses_*_storage_v agree with the binding ---

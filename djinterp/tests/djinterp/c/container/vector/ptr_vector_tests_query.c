@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/container/vector/ptr_vector_tests_query.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // djinterp
@@ -68,9 +68,8 @@ d_tests_ptr_vector_is_empty(
     {
         result &= D_TEST_CHECK_MSG(_suite,
                                    "is_empty_nonempty",
-                                   d_container_code(
-                                       d_ptr_vector_is_empty(
-                                           vec)) == D_CONTAINER_STATUS_NO,
+                                   d_container_code(d_ptr_vector_is_empty(
+                                       vec)) == D_CONTAINER_STATUS_NO,
                                    "Non-empty vector should not be empty");
 
         d_ptr_vector_free(vec);
@@ -129,9 +128,8 @@ d_tests_ptr_vector_is_full(
     {
         result &= D_TEST_CHECK_MSG(_suite,
                                    "is_full_empty",
-                                   d_container_code(
-                                       d_ptr_vector_is_full(
-                                           vec)) == D_CONTAINER_STATUS_NO,
+                                   d_container_code(d_ptr_vector_is_full(
+                                       vec)) == D_CONTAINER_STATUS_NO,
                                    "Empty vector should not be full");
 
         d_ptr_vector_free(vec);
@@ -267,11 +265,11 @@ d_tests_ptr_vector_capacity_query(
     {
         d_ptr_vector_reserve(vec,
                              100);
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "capacity_after_reserve",
-                      d_ptr_vector_capacity(vec) >= 100,
-                      "Capacity should be at least reserved amount");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "capacity_after_reserve",
+                             d_ptr_vector_capacity(vec) >= 100,
+                             "Capacity should be at least reserved amount");
 
         d_ptr_vector_free(vec);
     }

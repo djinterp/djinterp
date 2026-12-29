@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/container/array/ptr_array_tests_element.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./ptr_array_tests.h"  // d_tests_ptr_array_append_element
@@ -98,13 +98,13 @@ d_tests_ptr_array_append_element(
     values[3] = 400;
 
     // test 1: NULL array returns failure
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "append_element_null",
-                               d_container_code(d_ptr_array_append_element(
-                                                    NULL,
-                                                    &values[0])) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL array should return failure");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "append_element_null",
+                  d_container_code(d_ptr_array_append_element(NULL,
+                                                              &values[0])) ==
+                  D_CONTAINER_STATUS_NULL_ARGUMENT,
+                  "NULL array should return failure");
 
     struct dj_ptr_array* arr = NULL;
 
@@ -114,12 +114,12 @@ d_tests_ptr_array_append_element(
 
     if (arr)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "append_element_empty",
-                                   d_container_ok(d_ptr_array_append_element(
-                                                      arr,
-                                                      &values[0])),
-                                   "Append to empty array should succeed");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "append_element_empty",
+                      d_container_ok(d_ptr_array_append_element(arr,
+                                                                &values[0])),
+                      "Append to empty array should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "append_element_empty_verify",
@@ -128,12 +128,12 @@ d_tests_ptr_array_append_element(
                                    "Array should have 1 element");
 
         // test 3: appending to non-empty array
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "append_element_nonempty",
-                                   d_container_ok(d_ptr_array_append_element(
-                                                      arr,
-                                                      &values[1])),
-                                   "Append to non-empty array should succeed");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "append_element_nonempty",
+                      d_container_ok(d_ptr_array_append_element(arr,
+                                                                &values[1])),
+                      "Append to non-empty array should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "append_element_nonempty_verify",
@@ -197,11 +197,10 @@ d_tests_ptr_array_append_elements(
     // test 1: NULL array returns failure
     result &= D_TEST_CHECK_MSG(_suite,
                                "append_elements_null_arr",
-                               d_container_code(
-                                   d_ptr_array_append_elements(
-                                       NULL,
-                                       source,
-                                       3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_ptr_array_append_elements(
+                                   NULL,
+                                   source,
+                                   3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL array should return failure");
 
     struct dj_ptr_array* arr = NULL;
@@ -228,26 +227,26 @@ d_tests_ptr_array_append_elements(
                                    &values[1]);
 
         // test 3: valid append of multiple elements
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "append_elements_valid",
-                                   d_container_ok(d_ptr_array_append_elements(
-                                                      arr,
-                                                      source,
-                                                      3)),
-                                   "Valid append should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "append_elements_valid",
+                             d_container_ok(d_ptr_array_append_elements(arr,
+                                                                        source,
+                                                                        3)),
+                             "Valid append should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "append_elements_count",
                                    arr->count == 5,
                                    "Array should have 5 elements");
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "append_elements_order",
-                      ( (arr->elements[2] == &values[2])  &&
-                        (arr->elements[3] == &values[3])  &&
-                        (arr->elements[4] == &values[4]) ),
-                      "Appended elements should be in correct order");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "append_elements_order",
+                             ( (arr->elements[2] == &values[2])  &&
+                               (arr->elements[3] == &values[3])  &&
+                               (arr->elements[4] == &values[4]) ),
+                             "Appended elements should be in correct order");
 
         d_ptr_array_free(arr);
     }
@@ -260,13 +259,13 @@ d_tests_ptr_array_append_elements(
 
     if (arr)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "append_elements_zero",
-                                   d_container_ok(d_ptr_array_append_elements(
-                                                      arr,
-                                                      source,
-                                                      0)),
-                                   "Append with count 0 should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "append_elements_zero",
+                             d_container_ok(d_ptr_array_append_elements(arr,
+                                                                        source,
+                                                                        0)),
+                             "Append with count 0 should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "append_elements_zero_unchanged",
@@ -317,13 +316,13 @@ d_tests_ptr_array_append_array(
 
     if (src)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "append_array_null_dest",
-                                   d_container_code(d_ptr_array_append_array(
-                                                        NULL,
-                                                        src)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL destination should return failure");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "append_array_null_dest",
+                             d_container_code(d_ptr_array_append_array(NULL,
+                                                                       src)) ==
+                             D_CONTAINER_STATUS_NULL_ARGUMENT,
+                             "NULL destination should return failure");
 
         d_ptr_array_free(src);
     }
@@ -336,13 +335,13 @@ d_tests_ptr_array_append_array(
 
     if (dest)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "append_array_null_src",
-                                   d_container_code(d_ptr_array_append_array(
-                                                        dest,
-                                                        NULL)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL source should return failure");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "append_array_null_src",
+                             d_container_code(d_ptr_array_append_array(dest,
+                                                                       NULL)) ==
+                             D_CONTAINER_STATUS_NULL_ARGUMENT,
+                             "NULL source should return failure");
 
         d_ptr_array_free(dest);
     }
@@ -361,12 +360,12 @@ d_tests_ptr_array_append_array(
     if ( (dest) &&
          (src) )
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "append_array_valid",
-                                   d_container_ok(d_ptr_array_append_array(
-                                                      dest,
-                                                      src)),
-                                   "Valid array append should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "append_array_valid",
+                             d_container_ok(d_ptr_array_append_array(dest,
+                                                                     src)),
+                             "Valid array append should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "append_array_count",
@@ -407,12 +406,12 @@ d_tests_ptr_array_append_array(
     if ( (dest) &&
          (empty) )
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "append_array_empty",
-                                   d_container_ok(d_ptr_array_append_array(
-                                                      dest,
-                                                      empty)),
-                                   "Appending empty array should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "append_array_empty",
+                             d_container_ok(d_ptr_array_append_array(dest,
+                                                                     empty)),
+                             "Appending empty array should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "append_array_empty_unchanged",
@@ -461,13 +460,13 @@ d_tests_ptr_array_contains(
     int not_in_array = 999;
 
     // test 1: NULL array returns false
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "contains_null",
-                               d_container_code(d_ptr_array_contains(
-                                                    NULL,
-                                                    &values[0])) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL array should return false");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "contains_null",
+                         d_container_code(d_ptr_array_contains(NULL,
+                                                               &values[0])) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "NULL array should return false");
 
     struct dj_ptr_array* arr = NULL;
 
@@ -477,13 +476,13 @@ d_tests_ptr_array_contains(
 
     if (arr)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "contains_empty",
-                                   d_container_code(d_ptr_array_contains(
-                                                        arr,
-                                                        &values[0])) ==
-                                   D_CONTAINER_STATUS_NO,
-                                   "Empty array should return false");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "contains_empty",
+                      d_container_code(d_ptr_array_contains(arr,
+                                                            &values[0])) ==
+                      D_CONTAINER_STATUS_NO,
+                      "Empty array should return false");
 
         d_ptr_array_free(arr);
     }
@@ -498,21 +497,21 @@ d_tests_ptr_array_contains(
     if (arr)
     {
         // test 3: value found (by pointer identity)
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "contains_found",
-                                   d_container_yes(d_ptr_array_contains(
-                                                       arr,
-                                                       &values[1])),
-                                   "Existing pointer should be found");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "contains_found",
+                             d_container_yes(d_ptr_array_contains(arr,
+                                                                  &values[1])),
+                             "Existing pointer should be found");
 
         // test 4: value not found
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "contains_not_found",
-                                   d_container_code(d_ptr_array_contains(
-                                                        arr,
-                                                        &not_in_array)) ==
-                                   D_CONTAINER_STATUS_NO,
-                                   "Non-existent pointer should not be found");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "contains_not_found",
+                      d_container_code(d_ptr_array_contains(arr,
+                                                            &not_in_array)) ==
+                      D_CONTAINER_STATUS_NO,
+                      "Non-existent pointer should not be found");
 
         d_ptr_array_free(arr);
     }
@@ -547,13 +546,13 @@ d_tests_ptr_array_fill(
     values[2] = 3;
 
     // test 1: NULL array returns failure
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "fill_null",
-                               d_container_code(d_ptr_array_fill(
-                                                    NULL,
-                                                    &fill_value)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL array should return failure");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "fill_null",
+                         d_container_code(d_ptr_array_fill(NULL,
+                                                           &fill_value)) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "NULL array should return failure");
 
     struct dj_ptr_array* arr = NULL;
 
@@ -563,12 +562,12 @@ d_tests_ptr_array_fill(
 
     if (arr)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "fill_empty",
-                                   d_container_ok(d_ptr_array_fill(
-                                                      arr,
-                                                      &fill_value)),
-                                   "Fill empty array should succeed (no-op)");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "fill_empty",
+                             d_container_ok(d_ptr_array_fill(arr,
+                                                             &fill_value)),
+                             "Fill empty array should succeed (no-op)");
 
         d_ptr_array_free(arr);
     }
@@ -582,12 +581,12 @@ d_tests_ptr_array_fill(
 
     if (arr)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "fill_valid",
-                                   d_container_ok(d_ptr_array_fill(
-                                                      arr,
-                                                      &fill_value)),
-                                   "Fill array should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "fill_valid",
+                             d_container_ok(d_ptr_array_fill(arr,
+                                                             &fill_value)),
+                             "Fill array should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "fill_verify",
@@ -739,11 +738,10 @@ d_tests_ptr_array_insert_element(
     // test 1: NULL array returns failure
     result &= D_TEST_CHECK_MSG(_suite,
                                "insert_element_null",
-                               d_container_code(
-                                   d_ptr_array_insert_element(
-                                       NULL,
-                                       &values[0],
-                                       0)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_ptr_array_insert_element(
+                                   NULL,
+                                   &values[0],
+                                   0)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL array should return failure");
 
     struct dj_ptr_array* arr = NULL;
@@ -758,13 +756,13 @@ d_tests_ptr_array_insert_element(
     if (arr)
     {
         // test 2: insert at beginning (index 0)
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "insert_element_beginning",
-                                   d_container_ok(d_ptr_array_insert_element(
-                                                      arr,
-                                                      &values[3],
-                                                      0)),
-                                   "Insert at beginning should succeed");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "insert_element_beginning",
+                      d_container_ok(d_ptr_array_insert_element(arr,
+                                                                &values[3],
+                                                                0)),
+                      "Insert at beginning should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "insert_element_beginning_verify",
@@ -784,13 +782,13 @@ d_tests_ptr_array_insert_element(
 
     if (arr)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "insert_element_middle",
-                                   d_container_ok(d_ptr_array_insert_element(
-                                                      arr,
-                                                      &values[4],
-                                                      1)),
-                                   "Insert in middle should succeed");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "insert_element_middle",
+                      d_container_ok(d_ptr_array_insert_element(arr,
+                                                                &values[4],
+                                                                1)),
+                      "Insert in middle should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "insert_element_middle_verify",
@@ -813,13 +811,13 @@ d_tests_ptr_array_insert_element(
 
     if (arr)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "insert_element_negative",
-                                   d_container_ok(d_ptr_array_insert_element(
-                                                      arr,
-                                                      &values[4],
-                                                      -1)),
-                                   "Insert with negative index should succeed");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "insert_element_negative",
+                      d_container_ok(d_ptr_array_insert_element(arr,
+                                                                &values[4],
+                                                                -1)),
+                      "Insert with negative index should succeed");
 
         // -1 on array of size 3 means index 2, so insert at position 2
         result &= D_TEST_CHECK_MSG(_suite,
@@ -869,12 +867,11 @@ d_tests_ptr_array_insert_elements(
     // test 1: NULL array returns failure
     result &= D_TEST_CHECK_MSG(_suite,
                                "insert_elements_null_arr",
-                               d_container_code(
-                                   d_ptr_array_insert_elements(
-                                       NULL,
-                                       to_insert,
-                                       2,
-                                       0)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_ptr_array_insert_elements(
+                                   NULL,
+                                   to_insert,
+                                   2,
+                                   0)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL array should return failure");
 
     struct dj_ptr_array* arr = NULL;
@@ -908,14 +905,14 @@ d_tests_ptr_array_insert_elements(
 
     if (arr)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "insert_elements_valid",
-                                   d_container_ok(d_ptr_array_insert_elements(
-                                                      arr,
-                                                      to_insert,
-                                                      2,
-                                                      1)),
-                                   "Valid insert should succeed");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "insert_elements_valid",
+                      d_container_ok(d_ptr_array_insert_elements(arr,
+                                                                 to_insert,
+                                                                 2,
+                                                                 1)),
+                      "Valid insert should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "insert_elements_count",
@@ -943,14 +940,14 @@ d_tests_ptr_array_insert_elements(
 
     if (arr)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "insert_elements_zero",
-                                   d_container_ok(d_ptr_array_insert_elements(
-                                                      arr,
-                                                      to_insert,
-                                                      0,
-                                                      1)),
-                                   "Insert with count 0 should succeed");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "insert_elements_zero",
+                      d_container_ok(d_ptr_array_insert_elements(arr,
+                                                                 to_insert,
+                                                                 0,
+                                                                 1)),
+                      "Insert with count 0 should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "insert_elements_zero_unchanged",
@@ -1000,14 +997,14 @@ d_tests_ptr_array_insert_array(
 
     if (src)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "insert_array_null_dest",
-                                   d_container_code(d_ptr_array_insert_array(
-                                                        NULL,
-                                                        src,
-                                                        0)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL destination should return failure");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "insert_array_null_dest",
+                             d_container_code(d_ptr_array_insert_array(NULL,
+                                                                       src,
+                                                                       0)) ==
+                             D_CONTAINER_STATUS_NULL_ARGUMENT,
+                             "NULL destination should return failure");
 
         d_ptr_array_free(src);
     }
@@ -1020,14 +1017,14 @@ d_tests_ptr_array_insert_array(
 
     if (dest)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "insert_array_null_src",
-                                   d_container_code(d_ptr_array_insert_array(
-                                                        dest,
-                                                        NULL,
-                                                        0)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL source should return failure");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "insert_array_null_src",
+                             d_container_code(d_ptr_array_insert_array(dest,
+                                                                       NULL,
+                                                                       0)) ==
+                             D_CONTAINER_STATUS_NULL_ARGUMENT,
+                             "NULL source should return failure");
 
         d_ptr_array_free(dest);
     }
@@ -1132,9 +1129,8 @@ d_tests_ptr_array_is_empty(
     {
         result &= D_TEST_CHECK_MSG(_suite,
                                    "is_empty_nonempty",
-                                   d_container_code(
-                                       d_ptr_array_is_empty(
-                                           arr)) == D_CONTAINER_STATUS_NO,
+                                   d_container_code(d_ptr_array_is_empty(
+                                       arr)) == D_CONTAINER_STATUS_NO,
                                    "Non-empty array should return false");
 
         d_ptr_array_free(arr);
@@ -1169,13 +1165,13 @@ d_tests_ptr_array_prepend_element(
     values[2] = 30;
 
     // test 1: NULL array returns failure
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "prepend_element_null",
-                               d_container_code(d_ptr_array_prepend_element(
-                                                    NULL,
-                                                    &values[0])) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL array should return failure");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "prepend_element_null",
+                  d_container_code(d_ptr_array_prepend_element(NULL,
+                                                               &values[0])) ==
+                  D_CONTAINER_STATUS_NULL_ARGUMENT,
+                  "NULL array should return failure");
 
     struct dj_ptr_array* arr = NULL;
 
@@ -1185,12 +1181,12 @@ d_tests_ptr_array_prepend_element(
 
     if (arr)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "prepend_element_empty",
-                                   d_container_ok(d_ptr_array_prepend_element(
-                                                      arr,
-                                                      &values[0])),
-                                   "Prepend to empty array should succeed");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "prepend_element_empty",
+                      d_container_ok(d_ptr_array_prepend_element(arr,
+                                                                 &values[0])),
+                      "Prepend to empty array should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "prepend_element_empty_verify",
@@ -1209,12 +1205,12 @@ d_tests_ptr_array_prepend_element(
 
     if (arr)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "prepend_element_nonempty",
-                                   d_container_ok(d_ptr_array_prepend_element(
-                                                      arr,
-                                                      &values[0])),
-                                   "Prepend to non-empty array should succeed");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "prepend_element_nonempty",
+                      d_container_ok(d_ptr_array_prepend_element(arr,
+                                                                 &values[0])),
+                      "Prepend to non-empty array should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "prepend_element_order",
@@ -1262,11 +1258,10 @@ d_tests_ptr_array_prepend_elements(
     // test 1: NULL array returns failure
     result &= D_TEST_CHECK_MSG(_suite,
                                "prepend_elements_null",
-                               d_container_code(
-                                   d_ptr_array_prepend_elements(
-                                       NULL,
-                                       to_prepend,
-                                       2)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_ptr_array_prepend_elements(
+                                   NULL,
+                                   to_prepend,
+                                   2)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL array should return failure");
 
     struct dj_ptr_array* arr = NULL;
@@ -1280,13 +1275,13 @@ d_tests_ptr_array_prepend_elements(
 
     if (arr)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "prepend_elements_valid",
-                                   d_container_ok(d_ptr_array_prepend_elements(
-                                                      arr,
-                                                      to_prepend,
-                                                      2)),
-                                   "Valid prepend should succeed");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "prepend_elements_valid",
+                      d_container_ok(d_ptr_array_prepend_elements(arr,
+                                                                  to_prepend,
+                                                                  2)),
+                      "Valid prepend should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "prepend_elements_count",
@@ -1345,13 +1340,13 @@ d_tests_ptr_array_prepend_array(
 
     if (src)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "prepend_array_null_dest",
-                                   d_container_code(d_ptr_array_prepend_array(
-                                                        NULL,
-                                                        src)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL destination should return failure");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "prepend_array_null_dest",
+                             d_container_code(d_ptr_array_prepend_array(NULL,
+                                                                        src)) ==
+                             D_CONTAINER_STATUS_NULL_ARGUMENT,
+                             "NULL destination should return failure");
 
         d_ptr_array_free(src);
     }
@@ -1364,13 +1359,13 @@ d_tests_ptr_array_prepend_array(
 
     if (dest)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "prepend_array_null_src",
-                                   d_container_code(d_ptr_array_prepend_array(
-                                                        dest,
-                                                        NULL)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL source should return failure");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "prepend_array_null_src",
+                      d_container_code(d_ptr_array_prepend_array(dest,
+                                                                 NULL)) ==
+                      D_CONTAINER_STATUS_NULL_ARGUMENT,
+                      "NULL source should return failure");
 
         d_ptr_array_free(dest);
     }
@@ -1389,12 +1384,12 @@ d_tests_ptr_array_prepend_array(
     if ( (dest) &&
          (src) )
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "prepend_array_valid",
-                                   d_container_ok(d_ptr_array_prepend_array(
-                                                      dest,
-                                                      src)),
-                                   "Valid array prepend should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "prepend_array_valid",
+                             d_container_ok(d_ptr_array_prepend_array(dest,
+                                                                      src)),
+                             "Valid array prepend should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "prepend_array_count",
@@ -1623,12 +1618,12 @@ d_tests_ptr_array_resize_amount(
 
     if (arr)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "resize_amount_shrink",
-                                   d_container_ok(d_ptr_array_resize_amount(
-                                                      arr,
-                                                      -2)),
-                                   "Resize shrink should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "resize_amount_shrink",
+                             d_container_ok(d_ptr_array_resize_amount(arr,
+                                                                      -2)),
+                             "Resize shrink should succeed");
 
         d_ptr_array_free(arr);
     }
@@ -1689,13 +1684,13 @@ d_tests_ptr_array_resize_factor(
     values[4] = 50;
 
     // test 1: NULL array returns failure
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "resize_factor_null",
-                               d_container_code(d_ptr_array_resize_factor(
-                                                    NULL,
-                                                    2.0)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL array should return failure");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "resize_factor_null",
+                         d_container_code(d_ptr_array_resize_factor(NULL,
+                                                                    2.0)) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "NULL array should return failure");
 
     struct dj_ptr_array* arr = NULL;
 
@@ -1708,12 +1703,12 @@ d_tests_ptr_array_resize_factor(
 
     if (arr)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "resize_factor_grow",
-                                   d_container_ok(d_ptr_array_resize_factor(
-                                                      arr,
-                                                      2.0)),
-                                   "Resize grow by factor should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "resize_factor_grow",
+                             d_container_ok(d_ptr_array_resize_factor(arr,
+                                                                      2.0)),
+                             "Resize grow by factor should succeed");
 
         d_ptr_array_free(arr);
     }
@@ -1728,12 +1723,12 @@ d_tests_ptr_array_resize_factor(
 
     if (arr)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "resize_factor_shrink",
-                                   d_container_ok(d_ptr_array_resize_factor(
-                                                      arr,
-                                                      0.5)),
-                                   "Resize shrink by factor should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "resize_factor_shrink",
+                             d_container_ok(d_ptr_array_resize_factor(arr,
+                                                                      0.5)),
+                             "Resize shrink by factor should succeed");
 
         d_ptr_array_free(arr);
     }
@@ -1748,12 +1743,12 @@ d_tests_ptr_array_resize_factor(
     if (arr)
     {
         size_t old_count = arr->count;
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "resize_factor_one",
-                                   d_container_ok(d_ptr_array_resize_factor(
-                                                      arr,
-                                                      1.0)),
-                                   "Resize by factor 1.0 should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "resize_factor_one",
+                             d_container_ok(d_ptr_array_resize_factor(arr,
+                                                                      1.0)),
+                             "Resize by factor 1.0 should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "resize_factor_one_unchanged",
@@ -1857,15 +1852,15 @@ d_tests_ptr_array_sort(
                          int_ptr_sort_comparator);
 
         // after sorting by pointed-to values: 10, 20, 30, 40, 50
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "sort_unsorted",
-                      ( (*(int*)arr->elements[0] == 10)  &&
-                        (*(int*)arr->elements[1] == 20)  &&
-                        (*(int*)arr->elements[2] == 30)  &&
-                        (*(int*)arr->elements[3] == 40)  &&
-                        (*(int*)arr->elements[4] == 50) ),
-                      "Array should be sorted by pointed-to values");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "sort_unsorted",
+                             ( (*(int*)arr->elements[0] == 10)  &&
+                               (*(int*)arr->elements[1] == 20)  &&
+                               (*(int*)arr->elements[2] == 30)  &&
+                               (*(int*)arr->elements[3] == 40)  &&
+                               (*(int*)arr->elements[4] == 50) ),
+                             "Array should be sorted by pointed-to values");
 
         d_ptr_array_free(arr);
     }

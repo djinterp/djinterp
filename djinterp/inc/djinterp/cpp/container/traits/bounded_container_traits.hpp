@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/container/traits/bounded_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -104,7 +104,7 @@ NS_DJINTERP
 // `extent` is no constant, and every compiler declines it; probed with
 // decltype, compilers differed on both.
 D_TYPE_TRAIT_TRUE(has_fixed_extent_signal,
-    std::integral_constant<std::size_t, clean_t<Type>::extent>)
+                  std::integral_constant<std::size_t, clean_t<Type>::extent>)
 
 // has_tuple_size_signal
 //   trait: detects a std::tuple_size specialization - the canonical mark of a
@@ -114,39 +114,39 @@ D_TYPE_TRAIT_TRUE(has_fixed_extent_signal,
 // probe is SFINAE-clean (false) for vector, list, and friends. A promoting
 // (bounded) signal.
 D_TYPE_TRAIT_TRUE(has_tuple_size_signal,
-    decltype(std::tuple_size<clean_t<Type>>::value))
+                  decltype(std::tuple_size<clean_t<Type>>::value))
 
 // has_static_bounds_signal
 //   trait: detects static `lower_bound` AND `upper_bound` - a closed-interval
 // domain I = [x,y,z]. A finite domain has a finite carrier, so this is both
 // the DOMAIN signal and a promoting CAPACITY (bounded) signal.
 D_TYPE_TRAIT_TRUE(has_static_bounds_signal,
-    decltype(clean_t<Type>::lower_bound),
-    decltype(clean_t<Type>::upper_bound))
+                  decltype(clean_t<Type>::lower_bound),
+                  decltype(clean_t<Type>::upper_bound))
 
 // has_capacity_signal
 //   trait: detects a capacity() accessor on a const lvalue.
 D_TYPE_TRAIT_TRUE(has_capacity_signal,
-    decltype(std::declval<const clean_t<Type>&>().capacity()))
+                  decltype(std::declval<const clean_t<Type>&>().capacity()))
 
 // has_reserve_signal
 //   trait: detects a reserve(size_type) call - the growability ANTI-signal
 // that disqualifies a capacity() accessor from meaning a FIXED capacity.
 D_TYPE_TRAIT_TRUE(has_reserve_signal,
-    decltype(std::declval<clean_t<Type>&>().reserve(
-        std::declval<std::size_t>())))
+                  decltype(std::declval<clean_t<Type>&>().reserve(
+                               std::declval<std::size_t>())))
 
 // has_max_size_signal
 //   trait: detects a max_size() accessor on a const lvalue. Informational only
 // - NOT a promoting signal (see the file header: a growable vector exposes it
 // too).
 D_TYPE_TRAIT_TRUE(has_max_size_signal,
-    decltype(std::declval<const clean_t<Type>&>().max_size()))
+                  decltype(std::declval<const clean_t<Type>&>().max_size()))
 
 // has_size_signal
 //   trait: detects a size() accessor - the "looks like a container" guard.
 D_TYPE_TRAIT_TRUE(has_size_signal,
-    decltype(std::declval<const clean_t<Type>&>().size()))
+                  decltype(std::declval<const clean_t<Type>&>().size()))
 
 
 //==============================================================================
@@ -165,11 +165,11 @@ private:
 
 public:
     static constexpr bool value =
-        (    has_fixed_extent_signal<clean_type>::value
-          || has_tuple_size_signal<clean_type>::value
-          || has_static_bounds_signal<clean_type>::value
-          || (    has_capacity_signal<clean_type>::value
-               && !has_reserve_signal<clean_type>::value ) );
+        ( has_fixed_extent_signal<clean_type>::value   ||
+          has_tuple_size_signal<clean_type>::value     ||
+          has_static_bounds_signal<clean_type>::value  ||
+          ( has_capacity_signal<clean_type>::value &&
+            !has_reserve_signal<clean_type>::value ) );
 };
 
 D_TYPE_TRAIT_VALUE_BOOL(is_bounded_container)
@@ -185,8 +185,8 @@ private:
 
 public:
     static constexpr bool value =
-        (    has_size_signal<clean_type>::value
-          && !is_bounded_container<clean_type>::value );
+        ( has_size_signal<clean_type>::value &&
+          !is_bounded_container<clean_type>::value );
 };
 
 D_TYPE_TRAIT_VALUE_BOOL(is_unbounded_container)

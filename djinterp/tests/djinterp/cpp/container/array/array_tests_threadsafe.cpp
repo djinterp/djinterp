@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/container/array/array_tests_threadsafe.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -186,13 +186,12 @@ tests_threadsafe_bulk_operations()
                  (a.at(3) == 4) ));
     D_AY_CHECK(a.version() == v0 + 1);
 
-    const int r = a.apply(
-        [](ts4_array& _x)
-        {
-            _x[0] = 10;
+    const int r = a.apply([](ts4_array& _x)
+                          {
+                              _x[0] = 10;
 
-            return _x[0] + _x[1];
-        });
+                              return _x[0] + _x[1];
+                          });
     D_AY_CHECK(( (r == 12) &&
                  (a.at(0) == 10) ));
     D_AY_CHECK(a.version() == v0 + 2);
@@ -412,7 +411,10 @@ tests_threadsafe_version_counts_writes()
                        3,
                        4));
     D_AY_CHECK(a.version() == ++v);
-    a.apply([](ts4_array& _x) { _x[1] = 5; });
+    a.apply([](ts4_array& _x)
+            {
+                _x[1] = 5;
+            });
     D_AY_CHECK(a.version() == ++v);
     a = other;
     D_AY_CHECK(a.version() == ++v);
@@ -422,8 +424,14 @@ tests_threadsafe_version_counts_writes()
     D_AY_CHECK(a.version() == ++v);
 
     (void)a.at(0);
-    (void)a.apply_read([](const ts4_array& _x) { return _x[0]; });
-    (void)a.optimistic([](const ts4_array& _x) { return _x[0]; });
+    (void)a.apply_read([](const ts4_array& _x)
+                       {
+                           return _x[0];
+                       });
+    (void)a.optimistic([](const ts4_array& _x)
+                       {
+                           return _x[0];
+                       });
     (void)a.snapshot();
     D_AY_CHECK(a.version() == v);
 
@@ -432,13 +440,12 @@ tests_threadsafe_version_counts_writes()
 
     try
     {
-        a.apply(
-            [](ts4_array& _x)
-            {
-                _x[0] = -1;
+        a.apply([](ts4_array& _x)
+                {
+                    _x[0] = -1;
 
-                throw std::runtime_error("apply");
-            });
+                    throw std::runtime_error("apply");
+                });
     }
     catch (const std::runtime_error&)
     {
@@ -467,13 +474,12 @@ tests_threadsafe_version_counts_writes()
 
     try
     {
-        s.apply(
-            [](ts_str3_array& _x)
-            {
-                _x[0] = "z";
+        s.apply([](ts_str3_array& _x)
+                {
+                    _x[0] = "z";
 
-                throw std::runtime_error("apply");
-            });
+                    throw std::runtime_error("apply");
+                });
     }
     catch (const std::runtime_error&)
     {
@@ -686,14 +692,13 @@ tests_threadsafe_concurrent_apply()
             {
                 for (int r = 0; r < rounds; ++r)
                 {
-                    a.apply(
-                        [](ts4_array& _x)
-                        {
-                            for (std::size_t i = 0; i < 4; ++i)
+                    a.apply([](ts4_array& _x)
                             {
-                                ++_x[i];
-                            }
-                        });
+                                for (std::size_t i = 0; i < 4; ++i)
+                                {
+                                    ++_x[i];
+                                }
+                            });
                 }
             });
     }
@@ -732,45 +737,47 @@ tests_threadsafe_optimistic_is_never_torn()
     ts4               a;
     std::atomic<bool> done(false);
 
-    std::thread writer(
-        [&a, &done]()
-        {
-            for (int k = 1; k <= rounds; ++k)
-            {
-                // the three whole-array writes in turn
-                if ((k % 3) == 0)
-                {
-                    a.apply([k](ts4_array& _x) { _x.fill(k); });
-                }
-                else if ((k % 3) == 1)
-                {
-                    a.assign(ts4_array(k,
-                                       k,
-                                       k,
-                                       k));
-                }
-                else
-                {
-                    auto w = a.write_access();
+    std::thread writer([&a, &done]()
+                       {
+                           for (int k = 1; k <= rounds; ++k)
+                           {
+                               // the three whole-array writes in turn
+                               if ((k % 3) == 0)
+                               {
+                                   a.apply([k](ts4_array& _x)
+                                           {
+                                               _x.fill(k);
+                                           });
+                               }
+                               else if ((k % 3) == 1)
+                               {
+                                   a.assign(ts4_array(k,
+                                                      k,
+                                                      k,
+                                                      k));
+                               }
+                               else
+                               {
+                                   auto w = a.write_access();
 
-                    w->fill(k);
-                }
-            }
+                                   w->fill(k);
+                               }
+                           }
 
-            done.store(true);
-        });
+                           done.store(true);
+                       });
 
     bool whole = true;
 
     while (!done.load())
     {
-        whole = whole && a.optimistic(
-            [](const ts4_array& _x)
-            {
-                return ( (_x[0] == _x[1])  &&
-                         (_x[1] == _x[2])  &&
-                         (_x[2] == _x[3]) );
-            });
+        whole = ( (whole) &&
+                  (a.optimistic([](const ts4_array& _x)
+                                {
+                                    return ( (_x[0] == _x[1])  &&
+                                             (_x[1] == _x[2])  &&
+                                             (_x[2] == _x[3]) );
+                                })) );
     }
 
     writer.join();

@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/container/buffer/buffer_types_tests_bytes.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -38,7 +38,8 @@ namespace
         const Buffer& _buffer
     )
     {
-        return bytes_type(_buffer.begin(), _buffer.end());
+        return bytes_type(_buffer.begin(),
+                          _buffer.end());
     }
 
     // model
@@ -65,14 +66,18 @@ namespace
             {
                 case 0:
                 {
-                    buffer.append(more.data(), more.size());
-                    bytes.insert(bytes.end(), more.begin(), more.end());
+                    buffer.append(more.data(),
+                                  more.size());
+                    bytes.insert(bytes.end(),
+                                 more.begin(),
+                                 more.end());
 
                     break;
                 }
                 case 1:
                 {
-                    buffer.append_fill(static_cast<DByte>(7), more.size());
+                    buffer.append_fill(static_cast<DByte>(7),
+                                       more.size());
                     bytes.insert(bytes.end(),
                                  more.size(),
                                  static_cast<DByte>(7));
@@ -84,7 +89,9 @@ namespace
                     const bytes_type twice(bytes);
 
                     buffer.append(buffer);
-                    bytes.insert(bytes.end(), twice.begin(), twice.end());
+                    bytes.insert(bytes.end(),
+                                 twice.begin(),
+                                 twice.end());
 
                     break;
                 }
@@ -125,8 +132,7 @@ namespace
                 {
                     if constexpr (Cursor::has_read_cursor)
                     {
-                        const std::size_t passed =
-                            buffer.advance(more.size());
+                        const std::size_t passed = buffer.advance(more.size());
 
                         if (passed != (std::min)(more.size(), bytes.size()))
                         {
@@ -197,10 +203,14 @@ tests_byte_buffer_own_bytes()
 
     for (int i = 0; i < 40; ++i)
     {
-        const bytes_type part(bytes.begin() + 3, bytes.begin() + 60);
+        const bytes_type part(bytes.begin() + 3,
+                              bytes.begin() + 60);
 
-        buffer.append(buffer.data() + 3, 57u);
-        bytes.insert(bytes.end(), part.begin(), part.end());
+        buffer.append(buffer.data() + 3,
+                      57u);
+        bytes.insert(bytes.end(),
+                     part.begin(),
+                     part.end());
 
         if (to_vector(buffer) != bytes)
         {

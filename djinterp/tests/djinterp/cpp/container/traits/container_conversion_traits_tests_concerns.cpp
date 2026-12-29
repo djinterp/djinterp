@@ -26,7 +26,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_conversion_traits_tests_concerns.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -48,7 +48,8 @@ NS_TESTING
 // tests_elements_compatible
 //   same value_type OR a convertible one; keyed pair elements are neither of a
 //   plain element.
-bool tests_elements_compatible()
+bool
+tests_elements_compatible()
 {
     bool _ccv_ok = true;
 
@@ -88,7 +89,8 @@ bool tests_elements_compatible()
 // tests_conversion_forgets_content
 //   To native strictly coarser than From native (rank(To) < rank(From)), both
 //   on a real rung (neither `none`).
-bool tests_conversion_forgets_content()
+bool
+tests_conversion_forgets_content()
 {
     bool _ccv_ok = true;
 
@@ -137,7 +139,8 @@ bool tests_conversion_forgets_content()
 
 // tests_conversion_clamps_capacity
 //   unbounded From narrowed to a bounded To (the only container-side clamp).
-bool tests_conversion_clamps_capacity()
+bool
+tests_conversion_clamps_capacity()
 {
     bool _ccv_ok = true;
 
@@ -177,7 +180,8 @@ bool tests_conversion_clamps_capacity()
 // tests_conversion_changes_topology
 //   flat <-> hierarchical crossings (a container-shaped element counts as
 // depth).
-bool tests_conversion_changes_topology()
+bool
+tests_conversion_changes_topology()
 {
     bool _ccv_ok = true;
 

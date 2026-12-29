@@ -35,7 +35,7 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #ifndef DJINTERP_CONTAINER_TABLE_TESTS_
 #define DJINTERP_CONTAINER_TABLE_TESTS_ 1
@@ -62,7 +62,8 @@ namespace dt = ::djinterp::test;
 //   function: routes one D_TBL_CHECK evaluation.  Prints the failing
 // expression and its location and hands the condition back.
 inline
-bool table_check(
+bool
+table_check(
     bool        _condition,
     const char* _expression,
     const char* _file,
@@ -71,7 +72,10 @@ bool table_check(
 {
     if (!_condition)
     {
-        std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expression);
+        std::printf("    [FAIL] %s:%d: %s\n",
+                    _file,
+                    _line,
+                    _expression);
     }
 
     return _condition;
@@ -100,7 +104,10 @@ bool table_check(
 // exception propagates, failing the test loudly).
 template<typename Ex,
          typename Fn>
-bool tbl_throws(Fn _fn)
+bool
+tbl_throws(
+    Fn _fn
+)
 {
     try
     {
@@ -117,7 +124,10 @@ bool tbl_throws(Fn _fn)
 // tbl_ok
 //   function: whether a mutator's result, a re_std::expected, is a success.
 template<typename Result>
-bool tbl_ok(const Result& _result)
+bool
+tbl_ok(
+    const Result& _result
+)
 {
     return static_cast<bool>(_result);
 }
@@ -127,7 +137,8 @@ bool tbl_ok(const Result& _result)
 // and one with _status.
 template<typename Result,
          typename Status>
-bool tbl_fails(
+bool
+tbl_fails(
     const Result& _result,
     Status        _status
 )
@@ -141,7 +152,8 @@ bool tbl_fails(
 // holding _value.
 template<typename Result,
          typename Value>
-bool tbl_took(
+bool
+tbl_took(
     const Result& _result,
     const Value&  _value
 )
@@ -157,110 +169,232 @@ bool tbl_took(
 // ===========================================================================
 
 // base: table_base.hpp
-bool tests_table_base_row_view();
-bool tests_table_base_column_view();
-bool tests_table_base_row_cursor();
-bool tests_table_base_surface();
-bool tests_table_base_count_and_sortedness();
+bool
+tests_table_base_row_view();
+
+bool
+tests_table_base_column_view();
+
+bool
+tests_table_base_row_cursor();
+
+bool
+tests_table_base_surface();
+
+bool
+tests_table_base_count_and_sortedness();
 
 // table: table.hpp
-bool tests_table_construction();
-bool tests_table_axes();
-bool tests_table_access();
-bool tests_table_row_operations();
-bool tests_table_column_operations();
-bool tests_table_resize_and_capacity();
-bool tests_table_algorithms();
-bool tests_table_equality_and_swap();
-bool tests_table_serial();
-bool tests_table_detection();
+bool
+tests_table_construction();
+
+bool
+tests_table_axes();
+
+bool
+tests_table_access();
+
+bool
+tests_table_row_operations();
+
+bool
+tests_table_column_operations();
+
+bool
+tests_table_resize_and_capacity();
+
+bool
+tests_table_algorithms();
+
+bool
+tests_table_equality_and_swap();
+
+bool
+tests_table_serial();
+
+bool
+tests_table_detection();
 
 // fixed: fixed_table.hpp
-bool tests_fixed_table_construction();
-bool tests_fixed_table_extents();
-bool tests_fixed_table_mutation();
-bool tests_fixed_table_algorithms();
-bool tests_fixed_table_serial();
+bool
+tests_fixed_table_construction();
+
+bool
+tests_fixed_table_extents();
+
+bool
+tests_fixed_table_mutation();
+
+bool
+tests_fixed_table_algorithms();
+
+bool
+tests_fixed_table_serial();
 
 // static: static_table.hpp
-bool tests_static_table_construction();
-bool tests_static_table_constexpr();
-bool tests_static_table_serial();
+bool
+tests_static_table_construction();
+
+bool
+tests_static_table_constexpr();
+
+bool
+tests_static_table_serial();
 
 // keyed: keyed_table.hpp
-bool tests_keyed_table_construction();
-bool tests_keyed_table_lookup();
-bool tests_keyed_table_insert_erase();
-bool tests_keyed_table_multi();
-bool tests_keyed_table_projection();
+bool
+tests_keyed_table_construction();
+
+bool
+tests_keyed_table_lookup();
+
+bool
+tests_keyed_table_insert_erase();
+
+bool
+tests_keyed_table_multi();
+
+bool
+tests_keyed_table_projection();
 
 // sorted: sorted_table.hpp
-bool tests_sorted_table_construction();
-bool tests_sorted_table_lookup();
-bool tests_sorted_table_insert();
-bool tests_sorted_table_refusal();
-bool tests_sorted_table_erase();
+bool
+tests_sorted_table_construction();
+
+bool
+tests_sorted_table_lookup();
+
+bool
+tests_sorted_table_insert();
+
+bool
+tests_sorted_table_refusal();
+
+bool
+tests_sorted_table_erase();
 
 // constrained: constrained_table.hpp
-bool tests_constrained_table_capacity();
-bool tests_constrained_table_domain();
-bool tests_constrained_table_reads();
-bool tests_constrained_table_removal();
+bool
+tests_constrained_table_capacity();
+
+bool
+tests_constrained_table_domain();
+
+bool
+tests_constrained_table_reads();
+
+bool
+tests_constrained_table_removal();
 
 // metadata: table_metadata.hpp
-bool tests_table_metadata_headers();
-bool tests_table_metadata_entries();
-bool tests_table_metadata_conformance();
+bool
+tests_table_metadata_headers();
+
+bool
+tests_table_metadata_entries();
+
+bool
+tests_table_metadata_conformance();
 
 // shape: table_shape.hpp
-bool tests_table_shape();
+bool
+tests_table_shape();
 
 // layout: table_layout.hpp
-bool tests_table_layout_region_basics();
-bool tests_table_layout_relations();
-bool tests_table_layout_grouped_header();
-bool tests_table_layout_validity();
-bool tests_table_layout_split();
-bool tests_table_layout_detection();
-bool tests_table_layout_runtime();
+bool
+tests_table_layout_region_basics();
+
+bool
+tests_table_layout_relations();
+
+bool
+tests_table_layout_grouped_header();
+
+bool
+tests_table_layout_validity();
+
+bool
+tests_table_layout_split();
+
+bool
+tests_table_layout_detection();
+
+bool
+tests_table_layout_runtime();
 
 // builder: table_builder.hpp
-bool tests_table_builder_empty_4d();
-bool tests_table_builder_row_inference();
-bool tests_table_builder_mixed_groups();
-bool tests_table_builder_merge_advance();
-bool tests_table_builder_split_span();
-bool tests_table_builder_cell_wrapper();
-bool tests_table_builder_realization();
-bool tests_table_builder_val_t();
-bool tests_table_builder_detection();
+bool
+tests_table_builder_empty_4d();
+
+bool
+tests_table_builder_row_inference();
+
+bool
+tests_table_builder_mixed_groups();
+
+bool
+tests_table_builder_merge_advance();
+
+bool
+tests_table_builder_split_span();
+
+bool
+tests_table_builder_cell_wrapper();
+
+bool
+tests_table_builder_realization();
+
+bool
+tests_table_builder_val_t();
+
+bool
+tests_table_builder_detection();
 
 // transpose: table_builder.hpp
-bool tests_table_transpose_decl();
-bool tests_table_transpose_leading_axis();
-bool tests_table_transpose_normalized();
-bool tests_table_transpose_merge();
-bool tests_table_transpose_flat_data();
-bool tests_table_transpose_regression();
+bool
+tests_table_transpose_decl();
+
+bool
+tests_table_transpose_leading_axis();
+
+bool
+tests_table_transpose_normalized();
+
+bool
+tests_table_transpose_merge();
+
+bool
+tests_table_transpose_flat_data();
+
+bool
+tests_table_transpose_regression();
 
 // builder options: table_builder.hpp
-bool tests_table_builder_options();
+bool
+tests_table_builder_options();
 
 // options: table_options.hpp
-bool tests_table_options();
+bool
+tests_table_options();
 
 // option partition: table_options.hpp
-bool tests_table_option_partition();
+bool
+tests_table_option_partition();
 
 // model: table_model.hpp
-bool tests_table_model_compile_time();
-bool tests_table_model_runtime();
+bool
+tests_table_model_compile_time();
+
+bool
+tests_table_model_runtime();
 
 // parser: table_parser.hpp
-bool tests_table_parser();
+bool
+tests_table_parser();
 
 // template: table_template.hpp
-bool tests_table_template();
+bool
+tests_table_template();
 
 // ===========================================================================
 // The spec  (spec mode only)
@@ -271,7 +405,8 @@ bool tests_table_template();
 //   function: the authoritative description of this suite, one block per
 // section file.
 inline
-dt::DModuleSpec table_spec()
+dt::DModuleSpec
+table_spec()
 {
     return dt::DModuleSpec{
         "table",

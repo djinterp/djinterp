@@ -9,7 +9,7 @@
 * path:      /build/cmake/config/testing/djinterp/cpp/container/linked_list/linked_list_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // suite exposes its spec provider, not fixtures
 #define DTEST_SPEC_MODE
@@ -20,7 +20,8 @@
 #include "linked_list_tests.hpp"  // relative to the tests dir via INCLUDES
 
 
-int main()
+int
+main()
 {
     namespace dt = ::djinterp::test;
     namespace tt = ::djinterp::testing;

@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_storage_traits_tests_entailment.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -39,7 +39,8 @@ NS_TESTING
 // tests_static_storage_implies_constexpr_size
 //   the siting<->size coherence check, true everywhere EXCEPT an opt-in that
 //   declares static storage without a compile-time size.
-bool tests_static_storage_implies_constexpr_size()
+bool
+tests_static_storage_implies_constexpr_size()
 {
     bool _stg_ok = true;
 
@@ -59,8 +60,7 @@ bool tests_static_storage_implies_constexpr_size()
     // dynamic / unknown: vacuously true (no static component to constrain)
     D_STG_CHECK(
         (static_storage_implies_constexpr_size<std::vector<int>>::value));
-    D_STG_CHECK(
-        (static_storage_implies_constexpr_size<std::set<int>>::value));
+    D_STG_CHECK((static_storage_implies_constexpr_size<std::set<int>>::value));
     D_STG_CHECK( (static_storage_implies_constexpr_size<std::string>::value) );
     D_STG_CHECK( (static_storage_implies_constexpr_size<reserve_only>::value) );
     D_STG_CHECK(

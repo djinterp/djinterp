@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_transform_traits_tests_classification.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -38,37 +38,40 @@ NS_TESTING
 
 // tests_container_transform_class
 //   the assembled snapshot, one representative per shape.
-bool tests_container_transform_class()
+bool
+tests_container_transform_class()
 {
     bool _tx_ok = true;
 
     // - std::vector<int>: indexed, runtime, transformable, order preserved -
     {
         using C = DContainerTransformClass<std::vector<int>>;
-        D_TX_CHECK( (C::is_transformable  &&
-                     C::is_source         &&
-                     !C::is_input_only    &&
-                     !C::has_native) );
+        D_TX_CHECK(( (C::is_transformable)  &&
+                     (C::is_source)         &&
+                     (!C::is_input_only)    &&
+                     (!C::has_native) ));
         D_TX_CHECK( (C::strategy == DTransformStrategy::indexed) );
         D_TX_CHECK( (C::stage == DTransformStage::runtime) );
         D_TX_CHECK( (C::preserves_order) );
         D_TX_CHECK( (C::preserves_size              &&
                      C::preserves_capacity_ceiling  &&
                      C::preserves_capacity_floor) );
-        D_TX_CHECK( (!C::preserves_sortedness && !C::preserves_uniqueness) );
+        D_TX_CHECK(( (!C::preserves_sortedness) &&
+                     (!C::preserves_uniqueness) ));
     }
 
     // - std::set<int>: bidirectional, runtime, transformable, NO order -
     {
         using C = DContainerTransformClass<std::set<int>>;
-        D_TX_CHECK( (C::is_transformable  &&
-                     C::is_source         &&
-                     !C::is_input_only) );
+        D_TX_CHECK(( (C::is_transformable)  &&
+                     (C::is_source)         &&
+                     (!C::is_input_only) ));
         D_TX_CHECK( (C::strategy == DTransformStrategy::bidirectional) );
         D_TX_CHECK( (C::stage == DTransformStage::runtime) );
         D_TX_CHECK( (!C::preserves_order) );
         // even a sorted, unique set
-        D_TX_CHECK( (!C::preserves_sortedness && !C::preserves_uniqueness) );
+        D_TX_CHECK(( (!C::preserves_sortedness) &&
+                     (!C::preserves_uniqueness) ));
     }
 
     // - std::unordered_set<int>: forward, transformable -
@@ -84,9 +87,9 @@ bool tests_container_transform_class()
     // - std::array<int,4>: input-only, external, but COMPILE-TIME -
     {
         using C = DContainerTransformClass<std::array<int, 4>>;
-        D_TX_CHECK( (!C::is_transformable  &&
-                     C::is_source          &&
-                     C::is_input_only) );
+        D_TX_CHECK(( (!C::is_transformable)  &&
+                     (C::is_source)          &&
+                     (C::is_input_only) ));
         D_TX_CHECK( (C::strategy == DTransformStrategy::external) );
         D_TX_CHECK( (C::stage == DTransformStage::compile_time) );
         D_TX_CHECK( (C::preserves_order) );
@@ -95,9 +98,9 @@ bool tests_container_transform_class()
     // - std::forward_list<int>: input-only, external, runtime -
     {
         using C = DContainerTransformClass<std::forward_list<int>>;
-        D_TX_CHECK( (!C::is_transformable  &&
-                     C::is_source          &&
-                     C::is_input_only) );
+        D_TX_CHECK(( (!C::is_transformable)  &&
+                     (C::is_source)          &&
+                     (C::is_input_only) ));
         D_TX_CHECK( (C::strategy == DTransformStrategy::external) );
         D_TX_CHECK( (C::stage == DTransformStage::runtime) );
         D_TX_CHECK( (C::preserves_order) );
@@ -106,7 +109,8 @@ bool tests_container_transform_class()
     // - DNativeBox: native, compile-time, transformable -
     {
         using C = DContainerTransformClass<DNativeBox>;
-        D_TX_CHECK( (C::is_transformable && C::has_native) );
+        D_TX_CHECK(( C::is_transformable &&
+                     C::has_native ));
         D_TX_CHECK( (C::strategy == DTransformStrategy::native) );
         D_TX_CHECK( (C::stage == DTransformStage::compile_time) );
         D_TX_CHECK( (C::preserves_order) );
@@ -115,10 +119,10 @@ bool tests_container_transform_class()
     // - int: unsupported / none, yet size + capacity preservation read true -
     {
         using C = DContainerTransformClass<int>;
-        D_TX_CHECK( (!C::is_transformable  &&
-                     !C::is_source         &&
-                     !C::is_input_only     &&
-                     !C::has_native) );
+        D_TX_CHECK(( (!C::is_transformable)  &&
+                     (!C::is_source)         &&
+                     (!C::is_input_only)     &&
+                     (!C::has_native) ));
         D_TX_CHECK( (C::strategy == DTransformStrategy::unsupported) );
         D_TX_CHECK( (C::stage == DTransformStage::none) );
         D_TX_CHECK( (!C::preserves_order) );
@@ -126,7 +130,8 @@ bool tests_container_transform_class()
         D_TX_CHECK( (C::preserves_size              &&
                      C::preserves_capacity_ceiling  &&
                      C::preserves_capacity_floor) );
-        D_TX_CHECK( (!C::preserves_sortedness && !C::preserves_uniqueness) );
+        D_TX_CHECK(( (!C::preserves_sortedness) &&
+                     (!C::preserves_uniqueness) ));
     }
 
     return _tx_ok;
@@ -135,7 +140,8 @@ bool tests_container_transform_class()
 // tests_transform_variable_templates
 //   the `_v` companions agree with their `::value` forms.  Gated on inline-
 //   variable support exactly as the header emits them.
-bool tests_transform_variable_templates()
+bool
+tests_transform_variable_templates()
 {
     bool _tx_ok = true;
 

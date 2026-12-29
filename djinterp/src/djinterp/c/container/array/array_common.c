@@ -13,7 +13,7 @@
 * path:      /src/djinterp/c/container/array/array_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.10.13
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/array/array_common.h"  // corresponding header
 // std
@@ -1488,6 +1488,7 @@ d_array_common_is_valid_resize_factor(
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
+
 /*
 d_array_common_prepend_element
   Prepend a single element to the beginning of the array.
@@ -1668,15 +1669,15 @@ d_array_common_reverse(
     for (size_t i = 0; i < _count / 2; i++)
     {
         // swap elements
-        if ( d_memcpy(temp_buffer,
-                      left_ptr,
-                      _element_size)  &&
-             d_memcpy(left_ptr,
-                      right_ptr,
-                      _element_size)  &&
-             d_memcpy(right_ptr,
-                      temp_buffer,
-                      _element_size) )
+        if ( (d_memcpy(temp_buffer,
+                       left_ptr,
+                       _element_size))  &&
+             (d_memcpy(left_ptr,
+                       right_ptr,
+                       _element_size))  &&
+             (d_memcpy(right_ptr,
+                       temp_buffer,
+                       _element_size)) )
         {
             left_ptr  += _element_size;
             right_ptr -= _element_size;

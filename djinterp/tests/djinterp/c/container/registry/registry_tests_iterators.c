@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/container/registry/registry_tests_iterators.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./registry_tests.h"  // dj_test_row, d_tests_registry_iterator_new
@@ -221,11 +221,11 @@ d_tests_registry_iterator_filtered(
                                          pred_value_positive,
                                          &ctx);
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "iter_filt_reg",
-                      it.registry == reg,
-                      "Filtered iterator should reference the registry");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "iter_filt_reg",
+                             it.registry == reg,
+                             "Filtered iterator should reference the registry");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "iter_filt_current",
@@ -270,12 +270,12 @@ d_tests_registry_iterator_has_next(
     bool result = true;
 
     // test 1: NULL iterator
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "has_next_null",
-                               d_container_code(d_registry_iterator_has_next(
-                                                    NULL)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL iterator should return false");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "has_next_null",
+                         d_container_code(d_registry_iterator_has_next(NULL)) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "NULL iterator should return false");
 
     struct dj_registry_iterator it = {0};
 
@@ -285,12 +285,12 @@ d_tests_registry_iterator_has_next(
     it.filter     = NULL;
     it.filter_ctx = NULL;
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "has_next_null_reg",
-                  d_container_code(d_registry_iterator_has_next(&it)) ==
-                  D_CONTAINER_STATUS_NULL_ARGUMENT,
-                  "Iterator with NULL registry should return false");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "has_next_null_reg",
+                         d_container_code(d_registry_iterator_has_next(&it)) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "Iterator with NULL registry should return false");
 
     struct dj_registry* reg = NULL;
 
@@ -303,12 +303,12 @@ d_tests_registry_iterator_has_next(
     {
         // test 3: empty
         it = d_registry_iterator_new(reg);
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "has_next_empty",
-                      d_container_code(d_registry_iterator_has_next(
-                                           &it)) == D_CONTAINER_STATUS_NO,
-                      "Empty registry iterator should return false");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "has_next_empty",
+                             d_container_code(d_registry_iterator_has_next(
+                                 &it)) == D_CONTAINER_STATUS_NO,
+                             "Empty registry iterator should return false");
 
         // populate
         row.key = "a";  row.value = -1;
@@ -323,11 +323,11 @@ d_tests_registry_iterator_has_next(
 
         // test 4: populated
         it = d_registry_iterator_new(reg);
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "has_next_populated",
-                      d_container_yes(d_registry_iterator_has_next(&it)),
-                      "Populated registry iterator should return true");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "has_next_populated",
+                             d_container_yes(d_registry_iterator_has_next(&it)),
+                             "Populated registry iterator should return true");
 
         // test 5: exhausted
         it.current = 3;
@@ -350,12 +350,12 @@ d_tests_registry_iterator_has_next(
 
         // advance past all rows
         it.current = 3;
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "has_next_filt_exhausted",
-                      d_container_code(d_registry_iterator_has_next(
-                                           &it)) == D_CONTAINER_STATUS_NO,
-                      "Filtered exhausted iterator should return false");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "has_next_filt_exhausted",
+                             d_container_code(d_registry_iterator_has_next(
+                                 &it)) == D_CONTAINER_STATUS_NO,
+                             "Filtered exhausted iterator should return false");
 
         d_registry_free(reg);
     }
@@ -386,13 +386,13 @@ d_tests_registry_iterator_next(
     void* got = NULL;
 
     // test 1: NULL iterator
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "next_null",
-                               d_container_code(d_registry_iterator_next(
-                                                    NULL,
-                                                    &got)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL iterator should return NULL");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "next_null",
+                         d_container_code(d_registry_iterator_next(NULL,
+                                                                   &got)) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "NULL iterator should return NULL");
 
     struct dj_registry* reg = NULL;
 
@@ -439,10 +439,9 @@ d_tests_registry_iterator_next(
         // test 3: exhausted returns NULL
         result &= D_TEST_CHECK_MSG(_suite,
                                    "next_exhausted",
-                                   d_container_code(
-                                       d_registry_iterator_next(
-                                           &it,
-                                           &got)) == D_CONTAINER_STATUS_EMPTY,
+                                   d_container_code(d_registry_iterator_next(
+                                       &it,
+                                       &got)) == D_CONTAINER_STATUS_EMPTY,
                                    "Exhausted iterator should return NULL");
 
         // test 4: filtered iterator skips beta (value < 0)
@@ -641,11 +640,11 @@ d_tests_registry_foreach(
         d_registry_foreach(reg,
                            visitor_stop_at_three,
                            &visit_count);
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "foreach_early_stop",
-                      visit_count == 3,
-                      "Visitor returning false should stop at 3 visits");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "foreach_early_stop",
+                             visit_count == 3,
+                             "Visitor returning false should stop at 3 visits");
 
         d_registry_free(reg);
     }
@@ -726,11 +725,11 @@ d_tests_registry_foreach_if(
                               NULL,
                               visitor_sum_values,
                               &sum);
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "foreach_if_null_pred",
-                      sum == 10,
-                      "NULL predicate should visit all rows (sum=10)");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "foreach_if_null_pred",
+                             sum == 10,
+                             "NULL predicate should visit all rows (sum=10)");
 
         // test 4: with predicate, only even values
         sum = 0;

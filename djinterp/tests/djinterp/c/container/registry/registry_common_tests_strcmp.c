@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/container/registry/registry_common_tests_strcmp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./registry_common_tests.h"  // d_tests_registry_strcmp_equal_strings
@@ -35,21 +35,21 @@ d_tests_registry_strcmp_equal_strings(
     int cmp_result = d_registry_strcmp("hello",
                                        "hello",
                                        true);
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "strcmp_equal_case_sensitive",
-                  cmp_result == 0,
-                  "Equal strings with case-sensitive should return 0");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "strcmp_equal_case_sensitive",
+                         cmp_result == 0,
+                         "Equal strings with case-sensitive should return 0");
 
     // test 2: case-insensitive equal strings
     cmp_result = d_registry_strcmp("hello",
                                    "hello",
                                    false);
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "strcmp_equal_case_insensitive",
-                  cmp_result == 0,
-                  "Equal strings with case-insensitive should return 0");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "strcmp_equal_case_insensitive",
+                         cmp_result == 0,
+                         "Equal strings with case-insensitive should return 0");
 
     return result;
 }
@@ -95,12 +95,11 @@ d_tests_registry_strcmp_less_than(
     cmp_result = d_registry_strcmp("ABC",
                                    "abd",
                                    false);
-    result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "strcmp_less_than_case_insensitive",
-            cmp_result < 0,
-            "\"ABC\" < \"abd\" (case-insensitive) should return negative");
+    result &= D_TEST_CHECK_MSG(
+        _suite,
+        "strcmp_less_than_case_insensitive",
+        cmp_result < 0,
+        "\"ABC\" < \"abd\" (case-insensitive) should return negative");
 
     return result;
 }
@@ -146,12 +145,11 @@ d_tests_registry_strcmp_greater_than(
     cmp_result = d_registry_strcmp("ABD",
                                    "abc",
                                    false);
-    result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "strcmp_greater_than_case_insensitive",
-            cmp_result > 0,
-            "\"ABD\" > \"abc\" (case-insensitive) should return positive");
+    result &= D_TEST_CHECK_MSG(
+        _suite,
+        "strcmp_greater_than_case_insensitive",
+        cmp_result > 0,
+        "\"ABD\" > \"abc\" (case-insensitive) should return positive");
 
     return result;
 }
@@ -187,11 +185,11 @@ d_tests_registry_strcmp_both_null(
     cmp_result = d_registry_strcmp(NULL,
                                    NULL,
                                    false);
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "strcmp_both_null_case_insensitive",
-                  cmp_result == 0,
-                  "Both NULL with case-insensitive should return 0");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "strcmp_both_null_case_insensitive",
+                         cmp_result == 0,
+                         "Both NULL with case-insensitive should return 0");
 
     return result;
 }
@@ -421,23 +419,21 @@ d_tests_registry_strcmp_case_insensitive_diff(
     cmp_result = d_registry_strcmp("APPLE",
                                    "BANANA",
                                    false);
-    result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "strcmp_case_insensitive_APPLE_BANANA",
-            cmp_result < 0,
-            "\"APPLE\" < \"BANANA\" (case-insensitive) should return negative");
+    result &= D_TEST_CHECK_MSG(
+        _suite,
+        "strcmp_case_insensitive_APPLE_BANANA",
+        cmp_result < 0,
+        "\"APPLE\" < \"BANANA\" (case-insensitive) should return negative");
 
     // test 3: "banana" > "APPLE" (case-insensitive)
     cmp_result = d_registry_strcmp("banana",
                                    "APPLE",
                                    false);
-    result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "strcmp_case_insensitive_banana_APPLE",
-            cmp_result > 0,
-            "\"banana\" > \"APPLE\" (case-insensitive) should return positive");
+    result &= D_TEST_CHECK_MSG(
+        _suite,
+        "strcmp_case_insensitive_banana_APPLE",
+        cmp_result > 0,
+        "\"banana\" > \"APPLE\" (case-insensitive) should return positive");
 
     return result;
 }
@@ -473,11 +469,11 @@ d_tests_registry_strcmp_empty_strings(
     cmp_result = d_registry_strcmp("",
                                    "",
                                    false);
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "strcmp_empty_both_case_insensitive",
-                  cmp_result == 0,
-                  "\"\" == \"\" (case-insensitive) should return 0");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "strcmp_empty_both_case_insensitive",
+                         cmp_result == 0,
+                         "\"\" == \"\" (case-insensitive) should return 0");
 
     return result;
 }
@@ -584,12 +580,11 @@ d_tests_registry_strcmp_prefix_strings(
     cmp_result = d_registry_strcmp("TEST",
                                    "testing",
                                    false);
-    result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "strcmp_prefix_case_insensitive",
-            cmp_result < 0,
-            "\"TEST\" < \"testing\" (case-insensitive) should return negative");
+    result &= D_TEST_CHECK_MSG(
+        _suite,
+        "strcmp_prefix_case_insensitive",
+        cmp_result < 0,
+        "\"TEST\" < \"testing\" (case-insensitive) should return negative");
 
     // test 4: exact match with same length
     cmp_result = d_registry_strcmp("TEST",
@@ -656,23 +651,21 @@ d_tests_registry_strcmp_special_chars(
     cmp_result = d_registry_strcmp("a.b",
                                    "a_b",
                                    true);
-    result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "strcmp_special_dot_vs_underscore",
-            cmp_result < 0,
-            "\"a.b\" < \"a_b\" (ASCII: '.' < '_') should return negative");
+    result &= D_TEST_CHECK_MSG(
+        _suite,
+        "strcmp_special_dot_vs_underscore",
+        cmp_result < 0,
+        "\"a.b\" < \"a_b\" (ASCII: '.' < '_') should return negative");
 
     // test 5: special chars with case insensitivity
     cmp_result = d_registry_strcmp("Test_KEY",
                                    "test_key",
                                    false);
-    result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "strcmp_special_underscore_case_insensitive",
-            cmp_result == 0,
-            "\"Test_KEY\" == \"test_key\" (case-insensitive) should return 0");
+    result &= D_TEST_CHECK_MSG(
+        _suite,
+        "strcmp_special_underscore_case_insensitive",
+        cmp_result == 0,
+        "\"Test_KEY\" == \"test_key\" (case-insensitive) should return 0");
 
     return result;
 }
@@ -729,22 +722,21 @@ d_tests_registry_strcmp_numeric_chars(
     cmp_result = d_registry_strcmp("abc123",
                                    "abc124",
                                    true);
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "strcmp_alphanumeric_diff",
-                  cmp_result < 0,
-                  "\"abc123\" < \"abc124\" should return negative");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "strcmp_alphanumeric_diff",
+                         cmp_result < 0,
+                         "\"abc123\" < \"abc124\" should return negative");
 
     // test 5: numeric suffix case insensitive
     cmp_result = d_registry_strcmp("KEY123",
                                    "key123",
                                    false);
-    result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "strcmp_numeric_case_insensitive",
-            cmp_result == 0,
-            "\"KEY123\" == \"key123\" (case-insensitive) should return 0");
+    result &= D_TEST_CHECK_MSG(
+        _suite,
+        "strcmp_numeric_case_insensitive",
+        cmp_result == 0,
+        "\"KEY123\" == \"key123\" (case-insensitive) should return 0");
 
     return result;
 }

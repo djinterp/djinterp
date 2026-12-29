@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/container/map/enum_map_tests_access.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <vector>  // std::vector
@@ -42,7 +42,8 @@ tests_enum_map_construction
   - a copy compares equal to its source
   - make_enum_map builds the same map as the constructor
 */
-bool tests_enum_map_construction()
+bool
+tests_enum_map_construction()
 {
     em_map empty;
 
@@ -60,7 +61,8 @@ bool tests_enum_map_construction()
     std::vector<dm::DEnumEntry<em_colour, int>> entries{
         { em_colour::red,   1 },
         { em_colour::green, 2 } };
-    em_map ranged(entries.begin(), entries.end());
+    em_map ranged(entries.begin(),
+                  entries.end());
 
     D_EM_CHECK(ranged == listed);
 
@@ -68,9 +70,8 @@ bool tests_enum_map_construction()
 
     D_EM_CHECK(copied == listed);
 
-    auto made = dm::make_enum_map<em_colour, int>(
-        { { em_colour::red,   1 },
-          { em_colour::green, 2 } });
+    auto made = dm::make_enum_map<em_colour, int>({ { em_colour::red,   1 },
+                                                    { em_colour::green, 2 } });
 
     D_EM_CHECK(made == listed);
 
@@ -86,27 +87,32 @@ tests_enum_map_insert
   - insert(key, value) of a new key reports an insertion
   - insert(key, value) of a present key reports none and keeps the value
 */
-bool tests_enum_map_insert()
+bool
+tests_enum_map_insert()
 {
     em_map m;
 
-    auto first = m.insert(dm::DEnumEntry<em_colour, int>(em_colour::blue, 3));
+    auto first = m.insert(dm::DEnumEntry<em_colour, int>(em_colour::blue,
+                                                         3));
 
     D_EM_CHECK(first.m_inserted);
     D_EM_CHECK(first.m_iterator->first == em_colour::blue);
     D_EM_CHECK(first.m_iterator->second == 3);
 
-    auto again = m.insert(dm::DEnumEntry<em_colour, int>(em_colour::blue, 7));
+    auto again = m.insert(dm::DEnumEntry<em_colour, int>(em_colour::blue,
+                                                         7));
 
     D_EM_CHECK(!again.m_inserted);
     D_EM_CHECK(m.at(em_colour::blue) == 3);
 
-    auto pair_form = m.insert(em_colour::cyan, 4);
+    auto pair_form = m.insert(em_colour::cyan,
+                              4);
 
     D_EM_CHECK(pair_form.m_inserted);
     D_EM_CHECK(m.at(em_colour::cyan) == 4);
 
-    auto pair_again = m.insert(em_colour::cyan, 8);
+    auto pair_again = m.insert(em_colour::cyan,
+                               8);
 
     D_EM_CHECK(!pair_again.m_inserted);
     D_EM_CHECK(m.at(em_colour::cyan) == 4);
@@ -123,7 +129,8 @@ tests_enum_map_index_operator
   - the returned reference writes the stored value
   - on a present key it returns that key's value and inserts nothing
 */
-bool tests_enum_map_index_operator()
+bool
+tests_enum_map_index_operator()
 {
     em_map m;
 
@@ -147,7 +154,8 @@ tests_enum_map_lookup
   - contains and count agree with find
   - at returns the value, and writes it through the non-const form
 */
-bool tests_enum_map_lookup()
+bool
+tests_enum_map_lookup()
 {
     em_map m{ { em_colour::red,  1 },
               { em_colour::blue, 3 } };

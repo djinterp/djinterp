@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/cpp/container/table/table_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -154,7 +154,9 @@ is_multi_placeholder(
         return false;
     }
 
-    return (_text.compare(_text.size() - _n, _n, _syntax.m_ellipsis) == 0);
+    return (_text.compare(_text.size() - _n,
+                          _n,
+                          _syntax.m_ellipsis) == 0);
 }
 
 // multi_placeholder_key
@@ -166,12 +168,14 @@ multi_placeholder_key(
     const DTemplateSyntax& _syntax = DTemplateSyntax()
 )
 {
-    if (!is_multi_placeholder(_text, _syntax))
+    if (!is_multi_placeholder(_text,
+                              _syntax))
     {
         return _text;
     }
 
-    return _text.substr(0, _text.size() - _syntax.m_ellipsis.size());
+    return _text.substr(0,
+                        _text.size() - _syntax.m_ellipsis.size());
 }
 
 // is_iterated
@@ -203,7 +207,8 @@ iteration_of(
     const DTemplateSyntax& _syntax = DTemplateSyntax()
 )
 {
-    if (!is_iterated(_text, _syntax))
+    if (!is_iterated(_text,
+                     _syntax))
     {
         return _text;
     }
@@ -211,7 +216,8 @@ iteration_of(
     // strip whichever end carries the sigil
     if (_text[_text.size() - 1] == _syntax.m_iteration_sigil)
     {
-        return _text.substr(0, _text.size() - 1);
+        return _text.substr(0,
+                            _text.size() - 1);
     }
 
     return _text.substr(1);
@@ -254,7 +260,8 @@ public:
             }
         }
 
-        m_entries.push_back(entry_type(_key, static_cast<run_type&&>(_run)));
+        m_entries.push_back(entry_type(_key,
+                                       static_cast<run_type&&>(_run)));
 
         return;
     }
@@ -354,11 +361,13 @@ NS_INTERNAL
                 const std::size_t _span =
                     (_stack[_l][_i].m_span > 0) ? _stack[_l][_i].m_span : 1;
 
-                const bool _is_run = is_multi_placeholder(_label, _syntax);
+                const bool _is_run = is_multi_placeholder(_label,
+                                                          _syntax);
 
                 const DMultiBindings::run_type* _run =
                     _is_run
-                        ? _bindings.find(multi_placeholder_key(_label, _syntax))
+                        ? _bindings.find(multi_placeholder_key(_label,
+                                                               _syntax))
                         : nullptr;
 
                 // a miss (or a plain label) is carried across untouched
@@ -369,9 +378,12 @@ NS_INTERNAL
                     continue;
                 }
 
-                if (!run_fits(_fit, _run->size(), _span))
+                if (!run_fits(_fit,
+                              _run->size(),
+                              _span))
                 {
-                    _key_out = multi_placeholder_key(_label, _syntax);
+                    _key_out = multi_placeholder_key(_label,
+                                                     _syntax);
 
                     return false;
                 }
@@ -383,8 +395,8 @@ NS_INTERNAL
                     const std::string _value =
                         (_j < _run->size()) ? (*_run)[_j] : std::string();
 
-                    _level.push_back(
-                        DHeaderCell<std::string>(_value, 1));
+                    _level.push_back(DHeaderCell<std::string>(_value,
+                                                              1));
                 }
             }
 
@@ -435,7 +447,8 @@ NS_INTERNAL
 
         while (_c < _model.cols())
         {
-            const DRegionValue _owner = _model.layout().owner_of(_r, _c);
+            const DRegionValue _owner = _model.layout().owner_of(_r,
+                                                                 _c);
 
             const std::size_t _span = _owner.m_cols;
 
@@ -449,12 +462,14 @@ NS_INTERNAL
             }
 
             const Cell& _text = _model.raw_at(_owner.anchor_row(),
-                                               _owner.anchor_col());
+                                              _owner.anchor_col());
 
-            const bool _is_run = is_multi_placeholder(_text, _syntax);
+            const bool _is_run = is_multi_placeholder(_text,
+                                                      _syntax);
 
             const std::string _key =
-                _is_run ? multi_placeholder_key(_text, _syntax) : std::string();
+                _is_run ? multi_placeholder_key(_text,
+                                                _syntax) : std::string();
 
             const DMultiBindings::run_type* _run =
                 _is_run ? _bindings.find(_key) : nullptr;
@@ -465,11 +480,17 @@ NS_INTERNAL
             {
                 if (_span > 1)
                 {
-                    _out.merge(_r, _c, _owner.m_rows, _span, _text);
+                    _out.merge(_r,
+                               _c,
+                               _owner.m_rows,
+                               _span,
+                               _text);
                 }
                 else
                 {
-                    _out.set(_r, _c, _text);
+                    _out.set(_r,
+                             _c,
+                             _text);
                 }
 
                 _c += _span;
@@ -478,7 +499,9 @@ NS_INTERNAL
             }
 
             // the fit, graded
-            if (!run_fits(_fit, _run->size(), _span))
+            if (!run_fits(_fit,
+                          _run->size(),
+                          _span))
             {
                 _key_out = _key;
 
@@ -492,7 +515,9 @@ NS_INTERNAL
                 const Cell _value =
                     (_i < _run->size()) ? (*_run)[_i] : Cell();
 
-                _out.set(_r, _c + _i, _value);
+                _out.set(_r,
+                         _c + _i,
+                         _value);
             }
 
             _c += _span;
@@ -529,14 +554,15 @@ parse::DParseResult<DTableModelValue<Cell, Metadata>>
 expand_multi_placeholders(
     const DTableModelValue<Cell, Metadata>& _model,
     const DMultiBindings&                   _bindings,
-    DTableStrictness                        _fit = default_placeholder_fit,
+    DTableStrictness                        _fit    = default_placeholder_fit,
     const DTemplateSyntax&                  _syntax = DTemplateSyntax()
 )
 {
     using model_type  = DTableModelValue<Cell, Metadata>;
     using result_type = parse::DParseResult<model_type>;
 
-    model_type _out(_model.rows(), _model.cols());
+    model_type _out(_model.rows(),
+                    _model.cols());
 
     // the metadata rides across, and its HEADERS are expanded too: the sketch's
     // `| headers... |||||` is a header row, so a run must resolve there exactly
@@ -549,18 +575,19 @@ expand_multi_placeholders(
 
         std::string _bad_key;
 
-        const bool _ok = internal::expand_header_stack(
-            _out.metadata().column_headers(),
-            _bindings,
-            _fit,
-            _syntax,
-            _bad_key,
-            is_header_stack<headers_t>{});
+        const bool _ok =
+            internal::expand_header_stack(_out.metadata().column_headers(),
+                                          _bindings,
+                                          _fit,
+                                          _syntax,
+                                          _bad_key,
+                                          is_header_stack<headers_t>{});
 
         if (!_ok)
         {
             return result_type::make_error(
-                parse::DParseStatusMalformed, 0,
+                parse::DParseStatusMalformed,
+                0,
                 "expand_multi_placeholders: the run bound to '" + _bad_key +
                 "' does not fit the header cells it must fill.  Relax this "
                 "with a placeholder_fit policy - truncate (drop a surplus), "
@@ -581,7 +608,8 @@ expand_multi_placeholders(
                                       _bad_key))
         {
             return result_type::make_error(
-                parse::DParseStatusMalformed, 0,
+                parse::DParseStatusMalformed,
+                0,
                 "expand_multi_placeholders: the run bound to '" + _bad_key +
                 "' does not fit the cells it must fill.  Relax this with a "
                 "placeholder_fit policy - truncate (drop a surplus), pad "
@@ -623,7 +651,8 @@ interpolate_cells(
     const Resolver&                         _resolver
 )
 {
-    DTableModelValue<Cell, Metadata> _out(_model.rows(), _model.cols());
+    DTableModelValue<Cell, Metadata> _out(_model.rows(),
+                                          _model.cols());
 
     _out.metadata() = _model.metadata();
 
@@ -634,7 +663,10 @@ interpolate_cells(
     {
         const DRegionValue& _m = _merges[_i];
 
-        _out.layout().add_merge(_m.m_row0, _m.m_col0, _m.m_rows, _m.m_cols);
+        _out.layout().add_merge(_m.m_row0,
+                                _m.m_col0,
+                                _m.m_rows,
+                                _m.m_cols);
     }
 
     // every atomic cell's text through the engine
@@ -642,18 +674,20 @@ interpolate_cells(
     {
         for (std::size_t _c = 0; _c < _model.cols(); ++_c)
         {
-            const Cell& _text = _model.raw_at(_r, _c);
+            const Cell& _text = _model.raw_at(_r,
+                                              _c);
 
             std::string _rendered;
 
             DInterpStringSink<char> _sink(_rendered);
 
-            interpolate_into(
-                _sink,
-                DBraceScanner<char>(std::string_view(_text)),
-                _resolver);
+            interpolate_into(_sink,
+                             DBraceScanner<char>(std::string_view(_text)),
+                             _resolver);
 
-            _out.set(_r, _c, _rendered);
+            _out.set(_r,
+                     _c,
+                     _rendered);
         }
     }
 

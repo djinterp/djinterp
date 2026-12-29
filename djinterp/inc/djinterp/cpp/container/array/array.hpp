@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/cpp/container/array/array.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -305,20 +305,18 @@ NS_INTERNAL
                                        ExtentDefault>>::value;
 
         // lifetime
-        static constexpr DArrayLifetime lifetime =
-            to_array_lifetime(
-                container_axis_value_v<Set,
-                                       DContainerAxis::lifetime,
-                                       DContainerLifetime::mutable_storage>);
+        static constexpr DArrayLifetime lifetime = to_array_lifetime(
+            container_axis_value_v<Set,
+                                   DContainerAxis::lifetime,
+                                   DContainerLifetime::mutable_storage>);
 
         // iterability (enum)
         //   value: read from the universal iterability axis, then translated
         // to the per-array `DArrayIterability` enum. Defaults to iterable.
-        static constexpr DArrayIterability iterability =
-            to_array_iterability(
-                container_axis_value_v<Set,
-                                       DContainerAxis::iterability,
-                                       DContainerIterability::iterable>);
+        static constexpr DArrayIterability iterability = to_array_iterability(
+            container_axis_value_v<Set,
+                                   DContainerAxis::iterability,
+                                   DContainerIterability::iterable>);
 
         // iterable (bool convenience, derived)
         //   value: true iff `iterability == DArrayIterability::iterable`.
@@ -362,11 +360,10 @@ private:
         typename contract_base::options_type,
         0>;
 
-    static_assert(
-        !std::is_same<typename resolver::element_type, void>::value,
-        "djinterp::array: an `array_type_key` option (or "
-        "`array_opt_type<T>`) must be present in the options pack "
-        "to identify the element type.");
+    static_assert(!std::is_same<typename resolver::element_type, void>::value,
+                  "djinterp::array: an `array_type_key` option (or "
+                  "`array_opt_type<T>`) must be present in the options pack "
+                  "to identify the element type.");
 
 public:
     // type aliases (resolved positional axes)
@@ -410,7 +407,7 @@ public:
                    internal::array_args_cast<value_type,
                                              Args...>::value )
              >::type>
-    constexpr explicit(sizeof...(Args) == 1)
+    explicit(sizeof...(Args) == 1) constexpr
     DArray(
         Args&&... _args
     ) D_NOEXCEPT_IF((internal::array_args_nothrow<value_type,
@@ -425,7 +422,7 @@ public:
                    (1 <= extent)                                     &&
                    internal::array_args_cast<value_type, Arg>::value )
              >::type>
-    constexpr explicit
+    explicit constexpr
     DArray(
         Arg&& _arg
     ) D_NOEXCEPT_IF((internal::array_args_nothrow<value_type, Arg>::value))
@@ -452,7 +449,7 @@ public:
     // element access
 
     template<bool Enabled = (lifetime != DArrayLifetime::immutable_lifetime),
-             typename = typename std::enable_if<Enabled>::type>
+             typename     = typename std::enable_if<Enabled>::type>
     D_INTERNAL_ARRAY_CONSTEXPR
     reference operator[](
         size_type _i
@@ -469,9 +466,8 @@ public:
         return m_data[_i];
     }
 
-    template<bool Enabled =
-                 (lifetime != DArrayLifetime::immutable_lifetime),
-             typename = typename std::enable_if<Enabled>::type>
+    template<bool Enabled = (lifetime != DArrayLifetime::immutable_lifetime),
+             typename     = typename std::enable_if<Enabled>::type>
     D_INTERNAL_ARRAY_CONSTEXPR
     reference at(
         size_type _i
@@ -488,9 +484,8 @@ public:
         return m_data[_i];
     }
 
-    template<bool Enabled =
-                 (lifetime != DArrayLifetime::immutable_lifetime),
-             typename = typename std::enable_if<Enabled>::type>
+    template<bool Enabled = (lifetime != DArrayLifetime::immutable_lifetime),
+             typename     = typename std::enable_if<Enabled>::type>
     D_INTERNAL_ARRAY_CONSTEXPR
     reference front() D_NOEXCEPT
     {
@@ -503,9 +498,8 @@ public:
         return m_data[0];
     }
 
-    template<bool Enabled =
-                 (lifetime != DArrayLifetime::immutable_lifetime),
-             typename = typename std::enable_if<Enabled>::type>
+    template<bool Enabled = (lifetime != DArrayLifetime::immutable_lifetime),
+             typename     = typename std::enable_if<Enabled>::type>
     D_INTERNAL_ARRAY_CONSTEXPR
     reference back() D_NOEXCEPT
     {
@@ -518,9 +512,8 @@ public:
         return m_data[extent - 1];
     }
 
-    template<bool Enabled =
-                 (lifetime != DArrayLifetime::immutable_lifetime),
-             typename = typename std::enable_if<Enabled>::type>
+    template<bool Enabled = (lifetime != DArrayLifetime::immutable_lifetime),
+             typename     = typename std::enable_if<Enabled>::type>
     D_INTERNAL_ARRAY_CONSTEXPR
     pointer data() D_NOEXCEPT
     {
@@ -572,7 +565,7 @@ public:
     }
 
     template<bool Enabled = iterable,
-             typename = typename std::enable_if<Enabled>::type>
+             typename     = typename std::enable_if<Enabled>::type>
     constexpr
     const_iterator begin() const D_NOEXCEPT
     {
@@ -580,7 +573,7 @@ public:
     }
 
     template<bool Enabled = iterable,
-             typename = typename std::enable_if<Enabled>::type>
+             typename     = typename std::enable_if<Enabled>::type>
     constexpr
     const_iterator cbegin() const D_NOEXCEPT
     {
@@ -598,7 +591,7 @@ public:
     }
 
     template<bool Enabled = iterable,
-             typename = typename std::enable_if<Enabled>::type>
+             typename     = typename std::enable_if<Enabled>::type>
     constexpr
     const_iterator end() const D_NOEXCEPT
     {
@@ -606,7 +599,7 @@ public:
     }
 
     template<bool Enabled = iterable,
-             typename = typename std::enable_if<Enabled>::type>
+             typename     = typename std::enable_if<Enabled>::type>
     constexpr
     const_iterator cend() const D_NOEXCEPT
     {
@@ -624,7 +617,7 @@ public:
     }
 
     template<bool Enabled = iterable,
-             typename = typename std::enable_if<Enabled>::type>
+             typename     = typename std::enable_if<Enabled>::type>
     constexpr
     const_reverse_iterator rbegin() const D_NOEXCEPT
     {
@@ -642,7 +635,7 @@ public:
     }
 
     template<bool Enabled = iterable,
-             typename = typename std::enable_if<Enabled>::type>
+             typename     = typename std::enable_if<Enabled>::type>
     constexpr
     const_reverse_iterator rend() const D_NOEXCEPT
     {
@@ -651,9 +644,8 @@ public:
 
     // mutation  (SFINAE-disabled when immutable)
 
-    template<bool Enabled =
-                 (lifetime != DArrayLifetime::immutable_lifetime),
-             typename = typename std::enable_if<Enabled>::type>
+    template<bool Enabled = (lifetime != DArrayLifetime::immutable_lifetime),
+             typename     = typename std::enable_if<Enabled>::type>
     D_INTERNAL_ARRAY_CONSTEXPR
     void fill(
         const value_type& _v
@@ -667,15 +659,13 @@ public:
         return;
     }
 
-    template<bool Enabled =
-                 (lifetime != DArrayLifetime::immutable_lifetime),
-             typename = typename std::enable_if<Enabled>::type>
+    template<bool Enabled = (lifetime != DArrayLifetime::immutable_lifetime),
+             typename     = typename std::enable_if<Enabled>::type>
     D_INTERNAL_ARRAY_CONSTEXPR
     void swap(
         DArray& _other
-    ) D_NOEXCEPT_IF(
-            (std::is_nothrow_move_constructible<value_type>::value) &&
-            (std::is_nothrow_move_assignable<value_type>::value))
+    ) D_NOEXCEPT_IF((std::is_nothrow_move_constructible<value_type>::value) &&
+                    (std::is_nothrow_move_assignable<value_type>::value))
     {
         for (size_type i = 0; i < extent; ++i)
         {
@@ -794,8 +784,8 @@ struct is_contiguous_array<DArray<Options...>> : std::true_type
     )
     {
         return DMutableIterableArray<Type, sizeof...(Args) + 1>(
-            _first,
-            std::forward<Args>(_rest)...);
+                   _first,
+                   std::forward<Args>(_rest)...);
     }
 
     /**
@@ -815,8 +805,8 @@ struct is_contiguous_array<DArray<Options...>> : std::true_type
     )
     {
         return DImmutableIterableArray<Type, sizeof...(Args) + 1>(
-            _first,
-            std::forward<Args>(_rest)...);
+                   _first,
+                   std::forward<Args>(_rest)...);
     }
 
 #endif
@@ -844,18 +834,15 @@ array_equal(
     const DArray<OptsB...>& _b
 ) D_NOEXCEPT
 {
-    static_assert(
-        std::is_same<typename DArray<OptsA...>::value_type,
-                     typename DArray<OptsB...>::value_type>::value,
-        "array_equal: element types must match");
-    static_assert(
-        DArray<OptsA...>::extent == DArray<OptsB...>::extent,
-        "array_equal: extents must match");
+    static_assert(std::is_same<typename DArray<OptsA...>::value_type,
+                               typename DArray<OptsB...>::value_type>::value,
+                  "array_equal: element types must match");
+    static_assert(DArray<OptsA...>::extent == DArray<OptsB...>::extent,
+                  "array_equal: extents must match");
 
-    return constexpr_equal(
-        _a.data(),
-        _a.data() + DArray<OptsA...>::extent,
-        _b.data());
+    return constexpr_equal(_a.data(),
+                           _a.data() + DArray<OptsA...>::extent,
+                           _b.data());
 }
 
 /**
@@ -878,13 +865,11 @@ array_copy(
     DArray<OptsDst...>&       _dst
 )
 {
-    static_assert(
-        std::is_same<typename DArray<OptsSrc...>::value_type,
-                     typename DArray<OptsDst...>::value_type>::value,
-        "array_copy: element types must match");
-    static_assert(
-        DArray<OptsSrc...>::extent == DArray<OptsDst...>::extent,
-        "array_copy: extents must match");
+    static_assert(std::is_same<typename DArray<OptsSrc...>::value_type,
+                               typename DArray<OptsDst...>::value_type>::value,
+                  "array_copy: element types must match");
+    static_assert(DArray<OptsSrc...>::extent == DArray<OptsDst...>::extent,
+                  "array_copy: extents must match");
 
     for (std::size_t i = 0; i < DArray<OptsSrc...>::extent; ++i)
     {
@@ -916,13 +901,11 @@ array_swap(
     DArray<OptsB...>& _b
 )
 {
-    static_assert(
-        std::is_same<typename DArray<OptsA...>::value_type,
-                     typename DArray<OptsB...>::value_type>::value,
-        "array_swap: element types must match");
-    static_assert(
-        DArray<OptsA...>::extent == DArray<OptsB...>::extent,
-        "array_swap: extents must match");
+    static_assert(std::is_same<typename DArray<OptsA...>::value_type,
+                               typename DArray<OptsB...>::value_type>::value,
+                  "array_swap: element types must match");
+    static_assert(DArray<OptsA...>::extent == DArray<OptsB...>::extent,
+                  "array_swap: extents must match");
 
     using value_type = typename DArray<OptsA...>::value_type;
 

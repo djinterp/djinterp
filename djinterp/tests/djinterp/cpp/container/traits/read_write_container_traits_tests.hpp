@@ -38,7 +38,7 @@
 *                                       read_write_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -107,13 +107,17 @@ namespace dt = ::djinterp::test;
 //   function: reports one failed assertion and yields false, so a check reads
 // as `ok = rw_check_failed(...)` on the failing path only.
 inline
-bool rw_check_failed(
+bool
+rw_check_failed(
     const char* _expr,
     const char* _file,
     int         _line
 )
 {
-    std::printf("      ! %s:%d\n        %s\n", _file, _line, _expr);
+    std::printf("      ! %s:%d\n        %s\n",
+                _file,
+                _line,
+                _expr);
 
     return false;
 }
@@ -167,7 +171,8 @@ static const int rw_capability_count = 4;
 //   function: the _i-th DAccessCapability, in declaration order.  Out-of-range
 // indices clamp to none so a loop bug cannot read past the enum.
 inline
-DAccessCapability rw_capability_at(
+DAccessCapability
+rw_capability_at(
     int _i
 )
 {
@@ -186,12 +191,14 @@ DAccessCapability rw_capability_at(
 // The header returns a const char*, so pointer identity is not the question -
 // the characters are.
 inline
-bool rw_name_is(
+bool
+rw_name_is(
     DAccessCapability _capability,
     const char*       _expected
 )
 {
-    return ( std::strcmp(access_capability_name(_capability), _expected)
+    return ( std::strcmp(access_capability_name(_capability),
+                         _expected)
                  == 0 );
 }
 
@@ -261,8 +268,11 @@ struct DRwReadNonconstOnly
     int& operator[](
         std::size_t _i
     );
+
     int& front();
+
     int* data();
+
     int* begin();
 };
 
@@ -301,6 +311,7 @@ struct DRwMetadataOnly
     using value_type = int;
 
     std::size_t size() const;
+
     bool empty() const;
 };
 
@@ -364,6 +375,7 @@ struct DRwWriteAssignableIndex
     int& operator[](
         std::size_t _i
     );
+
     const int& operator[](
         std::size_t _i
     ) const;
@@ -380,6 +392,7 @@ struct DRwWriteConstIndex
     const int& operator[](
         std::size_t _i
     );
+
     const int& operator[](
         std::size_t _i
     ) const;
@@ -398,12 +411,14 @@ struct DRwWriteProxyIndex
         proxy& operator=(
             int _value
         );
+
         operator int() const;
     };
 
     proxy operator[](
         std::size_t _i
     );
+
     int operator[](
         std::size_t _i
     ) const;
@@ -437,6 +452,7 @@ struct DRwWriteConstClear
     using value_type = int;
 
     const int* begin() const;
+
     void clear() const;
 };
 
@@ -468,6 +484,7 @@ struct DRwTagReadOnly
     using capability = DReadOnly;
 
     const int* begin() const;
+
     void clear();
 };
 
@@ -477,6 +494,7 @@ struct DRwTagWriteOnly
     using capability = DWriteOnly;
 
     const int* begin() const;
+
     void clear();
 };
 
@@ -486,6 +504,7 @@ struct DRwTagReadWrite
     using capability = DReadWrite;
 
     const int* begin() const;
+
     void clear();
 };
 
@@ -501,12 +520,15 @@ struct DRwTagOverrides
     const int& operator[](
         std::size_t _i
     ) const;
+
     int& operator[](
         std::size_t _i
     );
+
     void push_back(
         int _value
     );
+
     void clear();
 };
 
@@ -527,6 +549,7 @@ struct DRwTagNoneBits
     using capability = denied;
 
     const int* begin() const;
+
     void clear();
 };
 
@@ -541,6 +564,7 @@ struct DRwTagFunctions
     {
         static
         bool can_read();
+
         static
         bool can_write();
     };
@@ -586,6 +610,7 @@ struct DRwTagPartial
     using capability = half;
 
     const int* begin() const;
+
     void clear();
 };
 
@@ -600,6 +625,7 @@ struct DRwTagPartialWrite
     using capability = DOtherHalf;
 
     const int* begin() const;
+
     void clear();
 };
 
@@ -611,6 +637,7 @@ struct DRwTagAliasNoBits
     using capability = int;
 
     const int* begin() const;
+
     void clear();
 };
 
@@ -624,6 +651,7 @@ struct DRwTagDataMember
     static constexpr int capability = 0;
 
     const int* begin() const;
+
     void clear();
 };
 
@@ -634,6 +662,7 @@ struct DRwTagPrivate
     using value_type = int;
 
     const int* begin() const;
+
     void clear();
 
 private:
@@ -657,7 +686,9 @@ struct DRwSink
     void push_back(
         int _value
     );
+
     std::size_t size() const;
+
     bool empty() const;
 };
 
@@ -670,7 +701,9 @@ struct DRwObserver
     const int& operator[](
         std::size_t _i
     ) const;
+
     const int* begin() const;
+
     std::size_t size() const;
 };
 
@@ -681,6 +714,7 @@ struct DRwBoth
     using value_type = int;
 
     const int* begin() const;
+
     void push_back(
         int _value
     );
@@ -720,59 +754,135 @@ using DRwPair        = std::pair<int, int>;
 // ===========================================================================
 
 // I-a. The read surface           (..._tests_read_surface.cpp)
-bool tests_has_const_index_helper();
-bool tests_has_const_front_helper();
-bool tests_has_const_data_helper();
-bool tests_has_const_begin_helper();
-bool tests_has_read_surface();
-bool tests_read_surface_excludes_metadata();
-bool tests_read_surface_std_types();
+bool
+tests_has_const_index_helper();
+
+bool
+tests_has_const_front_helper();
+
+bool
+tests_has_const_data_helper();
+
+bool
+tests_has_const_begin_helper();
+
+bool
+tests_has_read_surface();
+
+bool
+tests_read_surface_excludes_metadata();
+
+bool
+tests_read_surface_std_types();
 
 // I-b. The write surface          (..._tests_write_surface.cpp)
-bool tests_has_push_back_helper();
-bool tests_has_emplace_back_helper();
-bool tests_has_push_front_helper();
-bool tests_has_clear_helper();
-bool tests_has_assignable_index_helper();
-bool tests_has_write_surface();
-bool tests_write_surface_value_type_asymmetry();
-bool tests_write_surface_std_types();
+bool
+tests_has_push_back_helper();
+
+bool
+tests_has_emplace_back_helper();
+
+bool
+tests_has_push_front_helper();
+
+bool
+tests_has_clear_helper();
+
+bool
+tests_has_assignable_index_helper();
+
+bool
+tests_has_write_surface();
+
+bool
+tests_write_surface_value_type_asymmetry();
+
+bool
+tests_write_surface_std_types();
 
 // I-c. The capability tag and bits resolution
 //                                 (..._tests_capability_bits.cpp)
-bool tests_has_capability_bits_helper();
-bool tests_capability_tag_shapes();
-bool tests_access_bits_structural();
-bool tests_access_bits_tagged();
-bool tests_access_bits_precedence();
-bool tests_capability_bits_cv_ref();
+bool
+tests_has_capability_bits_helper();
+
+bool
+tests_capability_tag_shapes();
+
+bool
+tests_access_bits_structural();
+
+bool
+tests_access_bits_tagged();
+
+bool
+tests_access_bits_precedence();
+
+bool
+tests_capability_bits_cv_ref();
 
 // 2.  Capability classification  (..._tests_classification.cpp)
-bool tests_access_capability_enum();
-bool tests_access_capability_name();
-bool tests_access_capability_name_total();
-bool tests_access_capability_from_bits();
-bool tests_access_capability_of();
-bool tests_access_capability_of_members();
-bool tests_access_capability_cv_ref();
-bool tests_access_capability_companions();
+bool
+tests_access_capability_enum();
+
+bool
+tests_access_capability_name();
+
+bool
+tests_access_capability_name_total();
+
+bool
+tests_access_capability_from_bits();
+
+bool
+tests_access_capability_of();
+
+bool
+tests_access_capability_of_members();
+
+bool
+tests_access_capability_cv_ref();
+
+bool
+tests_access_capability_companions();
 
 // 3.  Predicate and tag re-emission
 //                                 (..._tests_predicate_and_tag.cpp)
-bool tests_is_read_write_container();
-bool tests_is_read_write_std_types();
-bool tests_access_tag_of();
-bool tests_access_tag_of_none_is_void();
-bool tests_access_tag_round_trip();
-bool tests_predicate_cv_ref();
-bool tests_predicate_companions();
+bool
+tests_is_read_write_container();
+
+bool
+tests_is_read_write_std_types();
+
+bool
+tests_access_tag_of();
+
+bool
+tests_access_tag_of_none_is_void();
+
+bool
+tests_access_tag_round_trip();
+
+bool
+tests_predicate_cv_ref();
+
+bool
+tests_predicate_companions();
 
 // 4.  Aggregate snapshot         (..._tests_class.cpp)
-bool tests_access_container_class_bits();
-bool tests_access_container_class_kind();
-bool tests_access_container_class_predicates();
-bool tests_access_container_class_agreement();
-bool tests_access_container_class_cv_ref();
+bool
+tests_access_container_class_bits();
+
+bool
+tests_access_container_class_kind();
+
+bool
+tests_access_container_class_predicates();
+
+bool
+tests_access_container_class_agreement();
+
+bool
+tests_access_container_class_cv_ref();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

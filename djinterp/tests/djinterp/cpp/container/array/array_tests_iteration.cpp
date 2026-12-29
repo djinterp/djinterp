@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/container/array/array_tests_iteration.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -32,9 +32,13 @@ tests_iteration_begin_end
   - range-for visits the elements in order
   - a write through an iterator lands in the array
 */
-bool tests_iteration_begin_end()
+bool
+tests_iteration_begin_end()
 {
-    mi4 a(1, 2, 3, 4);
+    mi4 a(1,
+          2,
+          3,
+          4);
 
     D_AY_CHECK(a.end() - a.begin() == 4);
     D_AY_CHECK(a.begin() == a.data());
@@ -67,11 +71,16 @@ tests_iteration_const_and_reverse
   - rbegin..rend visits 4, 3, 2, 1, and writes through rbegin land
   - const rbegin..rend on a const array visits the same
 */
-bool tests_iteration_const_and_reverse()
+bool
+tests_iteration_const_and_reverse()
 {
-    mi4 a(1, 2, 3, 4);
+    mi4 a(1,
+          2,
+          3,
+          4);
 
-    D_AY_CHECK(a.cbegin() == a.begin() && a.cend() == a.end());
+    D_AY_CHECK( (a.cbegin() == a.begin()) &&
+                (a.cend() == a.end()) );
     D_AY_CHECK((std::is_same<decltype(a.cbegin()), const int*>::value));
 
     const mi4& c = a;
@@ -106,25 +115,48 @@ tests_iteration_std_algorithms
   - std::reverse reverses them
   - std::equal compares two arrays
 */
-bool tests_iteration_std_algorithms()
+bool
+tests_iteration_std_algorithms()
 {
-    mi4 a(3, 1, 4, 2);
+    mi4 a(3,
+          1,
+          4,
+          2);
 
-    std::sort(a.begin(), a.end());
-    D_AY_CHECK(a[0] == 1 && a[1] == 2 && a[2] == 3 && a[3] == 4);
+    std::sort(a.begin(),
+              a.end());
+    D_AY_CHECK( (a[0] == 1)  &&
+                (a[1] == 2)  &&
+                (a[2] == 3)  &&
+                (a[3] == 4) );
 
-    D_AY_CHECK(std::accumulate(a.begin(), a.end(), 0) == 10);
-    D_AY_CHECK(std::find(a.begin(), a.end(), 3) - a.begin() == 2);
-    D_AY_CHECK(std::find(a.begin(), a.end(), 9) == a.end());
+    D_AY_CHECK(std::accumulate(a.begin(),
+                               a.end(),
+                               0) == 10);
+    D_AY_CHECK(std::find(a.begin(),
+                         a.end(),
+                         3) - a.begin() == 2);
+    D_AY_CHECK(std::find(a.begin(),
+                         a.end(),
+                         9) == a.end());
 
-    std::reverse(a.begin(), a.end());
-    D_AY_CHECK(a[0] == 4 && a[3] == 1);
+    std::reverse(a.begin(),
+                 a.end());
+    D_AY_CHECK( (a[0] == 4) &&
+                (a[3] == 1) );
 
-    mi4 b(4, 3, 2, 1);
-    D_AY_CHECK(std::equal(a.begin(), a.end(), b.begin()));
+    mi4 b(4,
+          3,
+          2,
+          1);
+    D_AY_CHECK(std::equal(a.begin(),
+                          a.end(),
+                          b.begin()));
 
     b[0] = 0;
-    D_AY_CHECK(!std::equal(a.begin(), a.end(), b.begin()));
+    D_AY_CHECK(!std::equal(a.begin(),
+                           a.end(),
+                           b.begin()));
 
     return true;
 }
@@ -138,7 +170,8 @@ tests_iteration_is_gated
   - an immutable iterable cell's begin(), on a non-const object, is the
     const iterator, and its rbegin() the const reverse iterator
 */
-bool tests_iteration_is_gated()
+bool
+tests_iteration_is_gated()
 {
     D_AY_CHECK(!(is_detected<ay_begin_t, mni4>::value));
     D_AY_CHECK(!(is_detected<ay_begin_t, ini4>::value));
@@ -154,7 +187,10 @@ bool tests_iteration_is_gated()
     D_AY_CHECK((std::is_same<ay_rbegin_t<ii4>,
                              ii4::const_reverse_iterator>::value));
 
-    ii4 i(1, 2, 3, 4);
+    ii4 i(1,
+          2,
+          3,
+          4);
     int sum = 0;
 
     for (int v : i)
@@ -174,7 +210,8 @@ tests_iteration_empty_array
   - begin() == end() and rbegin() == rend()
   - range-for runs no iteration
 */
-bool tests_iteration_empty_array()
+bool
+tests_iteration_empty_array()
 {
     mi0 z;
 

@@ -74,7 +74,7 @@
 * path:      /inc/djinterp/c/container/graph/graph.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -1408,9 +1408,9 @@ d_graph_edge_prev(
  */
 dj_container_status_t
 d_graph_out_first(
-    const struct dj_graph*     _graph,
-    struct dj_graph_vertex_id  _vertex,
-    struct dj_graph_edge_id*   _out
+    const struct dj_graph*    _graph,
+    struct dj_graph_vertex_id _vertex,
+    struct dj_graph_edge_id*  _out
 );
 
 // 7.3.2
@@ -1454,9 +1454,9 @@ d_graph_out_next(
  */
 dj_container_status_t
 d_graph_in_first(
-    const struct dj_graph*     _graph,
-    struct dj_graph_vertex_id  _vertex,
-    struct dj_graph_edge_id*   _out
+    const struct dj_graph*    _graph,
+    struct dj_graph_vertex_id _vertex,
+    struct dj_graph_edge_id*  _out
 );
 
 // 7.3.4

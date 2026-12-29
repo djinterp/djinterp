@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_overlay_traits_tests_canonical.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -37,7 +37,8 @@ NS_TESTING
 
 // tests_canonical_overlay_name
 //   the stable spellings of DCanonicalOverlay.
-bool tests_canonical_overlay_name()
+bool
+tests_canonical_overlay_name()
 {
     bool _ovl_ok = true;
 
@@ -45,14 +46,14 @@ bool tests_canonical_overlay_name()
                               "none")) );
     D_OVL_CHECK( (ovl_cstr_eq(canonical_overlay_name(DCanonicalOverlay::set),
                               "set")) );
-    D_OVL_CHECK( (ovl_cstr_eq(
-                      canonical_overlay_name(DCanonicalOverlay::multiset),
-                      "multiset")) );
+    D_OVL_CHECK(
+        (ovl_cstr_eq(canonical_overlay_name(DCanonicalOverlay::multiset),
+                     "multiset")));
     D_OVL_CHECK( (ovl_cstr_eq(canonical_overlay_name(DCanonicalOverlay::map),
                               "map")) );
-    D_OVL_CHECK( (ovl_cstr_eq(
-                      canonical_overlay_name(DCanonicalOverlay::multimap),
-                      "multimap")) );
+    D_OVL_CHECK(
+        (ovl_cstr_eq(canonical_overlay_name(DCanonicalOverlay::multimap),
+                     "multimap")));
 
     D_OVL_CHECK( (!ovl_cstr_eq(canonical_overlay_name(DCanonicalOverlay::set),
                                "multiset")) );
@@ -62,7 +63,8 @@ bool tests_canonical_overlay_name()
 
 // tests_classify_canonical
 //   the (multiplicity, keyed) -> named overlay mapping, every branch.
-bool tests_classify_canonical()
+bool
+tests_classify_canonical()
 {
     bool _ovl_ok = true;
 
@@ -100,7 +102,8 @@ bool tests_classify_canonical()
 // tests_canonical_overlay_of
 //   the named overlay a type wears, across every kind, plus the _t / _v
 // companions.
-bool tests_canonical_overlay_of()
+bool
+tests_canonical_overlay_of()
 {
     bool _ovl_ok = true;
 

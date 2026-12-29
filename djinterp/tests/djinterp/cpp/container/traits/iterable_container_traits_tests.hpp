@@ -56,7 +56,7 @@
 * path:      /tests/djinterp/cpp/container/traits/iterable_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.07.18
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_ITERABLE_CONTAINER_TRAITS_TESTS_
@@ -121,12 +121,15 @@ namespace dt = ::djinterp::test;
 //   helper: constexpr C-string equality, so the mode name spellings can be
 // checked directly (std::strcmp is not constexpr before C++23).
 constexpr
-bool ic_cstr_eq(
+bool
+ic_cstr_eq(
     const char* _a,
     const char* _b
 ) noexcept
 {
-    return (*_a == *_b) && (*_a == '\0' ? true : ic_cstr_eq(_a + 1, _b + 1));
+    return ( (*_a == *_b) &&
+             (*_a == '\0' ? true : ic_cstr_eq(_a + 1,
+                                              _b + 1)) );
 }
 
 // ===========================================================================
@@ -141,7 +144,9 @@ bool ic_cstr_eq(
 struct DConstOnlyIter
 {
     using value_type = int;
+
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -152,7 +157,9 @@ struct DConstOnlyIter
 struct DMutableOnlyIter
 {
     using value_type = int;
+
     int* begin();
+
     int* end();
 };
 
@@ -162,6 +169,7 @@ struct DMutableOnlyIter
 struct DNoValueTypeIter
 {
     int* begin();
+
     int* end();
 };
 
@@ -170,8 +178,11 @@ struct DNoValueTypeIter
 struct positional_only
 {
     using value_type = int;
+
     const int* data() const;
+
     std::size_t size() const;
+
     int& operator[](
         std::size_t
     );
@@ -183,6 +194,7 @@ struct positional_only
 struct DBeginOnly
 {
     using value_type = int;
+
     int* begin();
 };
 
@@ -190,6 +202,7 @@ struct DBeginOnly
 struct DEndOnly
 {
     using value_type = int;
+
     int* end();
 };
 
@@ -208,29 +221,54 @@ struct DAliasOnly
 // ===========================================================================
 
 // - 1.   SFINAE method / alias detection -
-bool tests_has_begin_end_methods();
-bool tests_alias_detection();
+bool
+tests_has_begin_end_methods();
+
+bool
+tests_alias_detection();
 
 // - 2.  Base classification -
-bool tests_is_iterable_container();
-bool tests_is_non_iterable_container();
+bool
+tests_is_iterable_container();
+
+bool
+tests_is_non_iterable_container();
 
 // - 3. Mode sub-axis, value-level algebra -
-bool tests_iteration_mode_name();
-bool tests_mode_value_predicates();
-bool tests_mode_grants();
-bool tests_iteration_mode_rank();
-bool tests_iteration_mode_subsumes();
+bool
+tests_iteration_mode_name();
+
+bool
+tests_mode_value_predicates();
+
+bool
+tests_mode_grants();
+
+bool
+tests_iteration_mode_rank();
+
+bool
+tests_iteration_mode_subsumes();
 
 // - 3. Mode sub-axis, type-level traits -
-bool tests_provides_const_iteration();
-bool tests_provides_mutable_iteration();
-bool tests_iteration_mode_of();
-bool tests_derived_mode_predicates();
+bool
+tests_provides_const_iteration();
+
+bool
+tests_provides_mutable_iteration();
+
+bool
+tests_iteration_mode_of();
+
+bool
+tests_derived_mode_predicates();
 
 // - 5.   Aggregate snapshot + variable-template companions -
-bool tests_iterable_container_class();
-bool tests_variable_templates();
+bool
+tests_iterable_container_class();
+
+bool
+tests_variable_templates();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

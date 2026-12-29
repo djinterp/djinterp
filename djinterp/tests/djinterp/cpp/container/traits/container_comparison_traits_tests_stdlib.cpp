@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_comparison_traits_tests_stdlib.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "container_comparison_traits_tests.hpp"  // the suite's declarations
@@ -27,7 +27,8 @@ tests_stdlib_content_rungs
   - a vector of vectors compares at `str` - the nesting is structural
   - a non-container has no rung
 */
-bool tests_stdlib_content_rungs()
+bool
+tests_stdlib_content_rungs()
 {
     bool ok = true;
 
@@ -69,7 +70,8 @@ bool tests_stdlib_content_rungs()
                 native_content_level_of<std_map>::value);
 
     // and nothing at all
-    D_CCM_LEVEL(DContentLevel::none, native_content_level_of<int>::value);
+    D_CCM_LEVEL(DContentLevel::none,
+                native_content_level_of<int>::value);
 
     return ok;
 }
@@ -90,15 +92,24 @@ tests_stdlib_sequences
     is `greater`
   - the direction, both ways
 */
-bool tests_stdlib_sequences()
+bool
+tests_stdlib_sequences()
 {
     bool ok = true;
 
     // vector, list and deque are indistinguishable to this module
-    D_CCM_DUAL(DOrderRelation::equivalent, std_vector, std_list);
-    D_CCM_DUAL(DOrderRelation::equivalent, std_list, std_deque);
-    D_CCM_DUAL(DOrderRelation::equivalent, std_vector, std_deque);
-    D_CCM_DUAL(DOrderRelation::equivalent, std_vector, std_str);
+    D_CCM_DUAL(DOrderRelation::equivalent,
+               std_vector,
+               std_list);
+    D_CCM_DUAL(DOrderRelation::equivalent,
+               std_list,
+               std_deque);
+    D_CCM_DUAL(DOrderRelation::equivalent,
+               std_vector,
+               std_deque);
+    D_CCM_DUAL(DOrderRelation::equivalent,
+               std_vector,
+               std_str);
 
     D_CCM_CHECK((realization_equal<std_vector, std_list>::value));
     D_CCM_CHECK((realization_equal<std_vector, std_deque>::value));
@@ -116,8 +127,12 @@ bool tests_stdlib_sequences()
     D_CCM_REL(DOrderRelation::equivalent,
               (storage_relation<std_array, std_vector>::value));
 
-    D_CCM_DUAL(DOrderRelation::greater, std_array, std_vector);
-    D_CCM_DUAL(DOrderRelation::greater, std_array, std_list);
+    D_CCM_DUAL(DOrderRelation::greater,
+               std_array,
+               std_vector);
+    D_CCM_DUAL(DOrderRelation::greater,
+               std_array,
+               std_list);
 
     D_CCM_CHECK((realization_comparable<std_array,
                                         std_vector>::value));
@@ -135,7 +150,8 @@ bool tests_stdlib_sequences()
     // two arrays of different extent are realization-EQUAL: the extent's VALUE
     // is not on any axis, only its existence
     D_CCM_DUAL(DOrderRelation::equivalent,
-               std_array, std_array_64);
+               std_array,
+               std_array_64);
 
     return ok;
 }
@@ -156,7 +172,8 @@ tests_stdlib_associative
   - std::set and std::unordered_set are realization-EQUAL - the module reads
     neither the ordering nor the hashing, and says so
 */
-bool tests_stdlib_associative()
+bool
+tests_stdlib_associative()
 {
     bool ok = true;
 
@@ -171,7 +188,8 @@ bool tests_stdlib_associative()
               (storage_relation<std_set, std_vector>::value));
 
     D_CCM_DUAL(DOrderRelation::incomparable,
-               std_set, std_vector);
+               std_set,
+               std_vector);
     D_CCM_CHECK((!realization_comparable<std_set,
                                          std_vector>::value));
 
@@ -199,22 +217,27 @@ bool tests_stdlib_associative()
               (discipline_relation<std_multiset, std_vector>::value));
     D_CCM_REL(DOrderRelation::less,
               (DIterabilityRelation<std_multiset, std_vector>::value));
-    D_CCM_DUAL(DOrderRelation::less, std_multiset, std_vector);
+    D_CCM_DUAL(DOrderRelation::less,
+               std_multiset,
+               std_vector);
 
     // std::map refines std::set: same multiplicity, plus the keyed flag
     D_CCM_CHECK(overlay_of<std_map>::mult ==
                 overlay_of<std_set>::mult);
-    D_CCM_CHECK(overlay_of<std_map>::keyed &&
-                !overlay_of<std_set>::keyed);
+    D_CCM_CHECK( (overlay_of<std_map>::keyed) &&
+                 (!overlay_of<std_set>::keyed) );
     D_CCM_REL(DOrderRelation::greater,
               (discipline_relation<std_map,
                                    std_set>::value));
-    D_CCM_DUAL(DOrderRelation::greater, std_map, std_set);
+    D_CCM_DUAL(DOrderRelation::greater,
+               std_map,
+               std_set);
 
     // set and unordered_set are realization-EQUAL: the module reads neither the
     // ordering nor the hashing
     D_CCM_DUAL(DOrderRelation::equivalent,
-               std_set, DStdUnordSet);
+               std_set,
+               DStdUnordSet);
     D_CCM_CHECK((realization_equal<std_set,
                                    DStdUnordSet>::value));
 
@@ -238,7 +261,8 @@ tests_stdlib_refinement
   - a non-container is incomparable with all of them - which is the rescue that
     tests_refinement_non_container shows does NOT always hold
 */
-bool tests_stdlib_refinement()
+bool
+tests_stdlib_refinement()
 {
     bool ok = true;
 
@@ -258,28 +282,43 @@ bool tests_stdlib_refinement()
     #undef D_CCM_STD_REFLEXIVE
 
     // std::array is the only one that refines anything
-    D_CCM_DUAL(DOrderRelation::greater, std_array, std_vector);
-    D_CCM_DUAL(DOrderRelation::greater, std_array, std_str);
+    D_CCM_DUAL(DOrderRelation::greater,
+               std_array,
+               std_vector);
+    D_CCM_DUAL(DOrderRelation::greater,
+               std_array,
+               std_str);
 
     // the associatives are incomparable with the sequences
     D_CCM_DUAL(DOrderRelation::incomparable,
-               std_set, std_vector);
+               std_set,
+               std_vector);
     D_CCM_DUAL(DOrderRelation::incomparable,
-               std_map, std_list);
-    D_CCM_DUAL(DOrderRelation::less, std_multiset, std_deque);
+               std_map,
+               std_list);
+    D_CCM_DUAL(DOrderRelation::less,
+               std_multiset,
+               std_deque);
 
     // ...and with std::array, which is more static AND less mutable-capable
     // than they are on one axis and more disciplined on another.  Three-way
     // mismatch
     D_CCM_DUAL(DOrderRelation::incomparable,
-               std_set, std_array);
+               std_set,
+               std_array);
 
     // a non-container is incomparable with every real one.  The iterability
     // axis is what saves it - see tests_refinement_non_container for the case
     // it does not save
-    D_CCM_DUAL(DOrderRelation::incomparable, int, std_vector);
-    D_CCM_DUAL(DOrderRelation::incomparable, void, std_set);
-    D_CCM_DUAL(DOrderRelation::incomparable, int, std_array);
+    D_CCM_DUAL(DOrderRelation::incomparable,
+               int,
+               std_vector);
+    D_CCM_DUAL(DOrderRelation::incomparable,
+               void,
+               std_set);
+    D_CCM_DUAL(DOrderRelation::incomparable,
+               int,
+               std_array);
 
     // ...and the DISCIPLINE axis alone still says the non-container is stronger
     // - but ONLY against a container that wears no flag-restriction.

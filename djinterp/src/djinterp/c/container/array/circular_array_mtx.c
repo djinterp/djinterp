@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/container/array/circular_array_mtx.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.08
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/array/circular_array_mtx.h"  // corresponding header
 // djinterp
@@ -554,7 +554,7 @@ d_circular_array_mtx_front(
     void*                         _out_value
 )
 {
-    if ( (!_mtx)        ||
+    if ( (!_mtx) ||
          (!_out_value) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
@@ -593,7 +593,7 @@ d_circular_array_mtx_back(
     void*                         _out_value
 )
 {
-    if ( (!_mtx)        ||
+    if ( (!_mtx) ||
          (!_out_value) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);

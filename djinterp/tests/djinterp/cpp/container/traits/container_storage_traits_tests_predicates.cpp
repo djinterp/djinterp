@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_storage_traits_tests_predicates.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -32,7 +32,8 @@ NS_TESTING
 
 // tests_is_static_storage_container
 //   true iff the siting is static exclusively.
-bool tests_is_static_storage_container()
+bool
+tests_is_static_storage_container()
 {
     bool _stg_ok = true;
 
@@ -54,7 +55,8 @@ bool tests_is_static_storage_container()
 
 // tests_is_dynamic_storage_container
 //   true iff the siting is dynamic exclusively.
-bool tests_is_dynamic_storage_container()
+bool
+tests_is_dynamic_storage_container()
 {
     bool _stg_ok = true;
 
@@ -75,7 +77,8 @@ bool tests_is_dynamic_storage_container()
 
 // tests_is_hybrid_storage_container
 //   true iff the siting spans both (small-storage / SBO).
-bool tests_is_hybrid_storage_container()
+bool
+tests_is_hybrid_storage_container()
 {
     bool _stg_ok = true;
 
@@ -96,7 +99,8 @@ bool tests_is_hybrid_storage_container()
 
 // tests_has_static_storage_component_container
 //   true iff the siting includes a static part (static OR hybrid).
-bool tests_has_static_storage_component_container()
+bool
+tests_has_static_storage_component_container()
 {
     bool _stg_ok = true;
 
@@ -104,11 +108,9 @@ bool tests_has_static_storage_component_container()
     D_STG_CHECK(
         (has_static_storage_component_container<std::array<int, 4>>::value));
     // hybrid
-    D_STG_CHECK(
-        (has_static_storage_component_container<DHybridShape>::value));
+    D_STG_CHECK((has_static_storage_component_container<DHybridShape>::value));
     // hybrid
-    D_STG_CHECK(
-        (has_static_storage_component_container<DOptinHybrid>::value));
+    D_STG_CHECK((has_static_storage_component_container<DOptinHybrid>::value));
     // static
     D_STG_CHECK(
         (has_static_storage_component_container<DOptinStaticNoSize>::value));
@@ -124,7 +126,8 @@ bool tests_has_static_storage_component_container()
 
 // tests_has_dynamic_storage_component_container
 //   true iff the siting includes a dynamic part (dynamic OR hybrid).
-bool tests_has_dynamic_storage_component_container()
+bool
+tests_has_dynamic_storage_component_container()
 {
     bool _stg_ok = true;
 
@@ -132,14 +135,11 @@ bool tests_has_dynamic_storage_component_container()
     D_STG_CHECK(
         (has_dynamic_storage_component_container<std::vector<int>>::value));
     // dynamic
-    D_STG_CHECK(
-        (has_dynamic_storage_component_container<reserve_only>::value));
+    D_STG_CHECK((has_dynamic_storage_component_container<reserve_only>::value));
     // hybrid
-    D_STG_CHECK(
-        (has_dynamic_storage_component_container<DHybridShape>::value));
+    D_STG_CHECK((has_dynamic_storage_component_container<DHybridShape>::value));
     // hybrid
-    D_STG_CHECK(
-        (has_dynamic_storage_component_container<DOptinHybrid>::value));
+    D_STG_CHECK((has_dynamic_storage_component_container<DOptinHybrid>::value));
 
     // static
     D_STG_CHECK(

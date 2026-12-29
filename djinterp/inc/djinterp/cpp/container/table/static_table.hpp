@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/container/table/static_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.04
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -273,20 +273,20 @@ public:
 
     constexpr
     DStaticTable(
-        const DStaticTable&
+        const DStaticTable& _other
     ) = default;
 
     constexpr
     DStaticTable(
-        DStaticTable&&
+        DStaticTable&& _other
     ) = default;
 
     DStaticTable& operator=(
-        const DStaticTable&
+        const DStaticTable& _other
     ) = default;
 
     DStaticTable& operator=(
-        DStaticTable&&
+        DStaticTable&& _other
     ) = default;
 
     ~DStaticTable() = default;
@@ -370,8 +370,7 @@ public:
     DStaticTable<
         clean_t<decltype(std::declval<Fn&>()(std::declval<const Type&>()))>,
         Rows,
-        Cols>
-    map(
+        Cols> map(
         Fn _fn
     ) const
     {
@@ -416,7 +415,8 @@ public:
         // cells, row-major, each a leaf in the chosen byte order
         for (const_pointer p = data(); p != (data() + this->size()); ++p)
         {
-            encode_leaf_into<E>(_sink, *p);
+            encode_leaf_into<E>(_sink,
+                                *p);
         }
 
         return;
@@ -436,11 +436,14 @@ public:
         re_std::uint64_t _r = 0;
         re_std::uint64_t _c = 0;
 
-        if (!internal::get_length<L, E>(_reader, _r))
+        if (!internal::get_length<L, E>(_reader,
+                                        _r))
         {
             return decode_failure<DStaticTable>();
         }
-        if (!internal::get_length<L, E>(_reader, _c))
+
+        if (!internal::get_length<L, E>(_reader,
+                                        _c))
         {
             return decode_failure<DStaticTable>();
         }
@@ -457,7 +460,10 @@ public:
         for (std::size_t i = 0; i < (Rows * Cols); ++i)
         {
             DDecodeResult<Type> _cell = decode_leaf<E, Type>(_reader);
-            if (!_cell.m_ok) { return decode_failure<DStaticTable>(); }
+            if (!_cell.m_ok)
+            {
+                return decode_failure<DStaticTable>();
+            }
 
             _cells[i] = static_cast<Type&&>(_cell.m_value);
         }
@@ -577,8 +583,8 @@ make_static_table(
                   "Rows * Cols.");
 
     return DStaticTable<clean_t<First>, Rows, Cols>(
-        static_cast<First&&>(_first),
-        static_cast<Rest&&>(_rest)...);
+               static_cast<First&&>(_first),
+               static_cast<Rest&&>(_rest)...);
 }
 
 // operator== / operator!=

@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/cpp/container/buffer/buffer_tests_buffer_base_state.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -32,6 +32,7 @@
 
 NS_DJINTERP
 NS_TESTING
+
 /*
 tests_buffer_base_aliases
   Verifies DBufferBase's public type aliases.
@@ -45,7 +46,8 @@ tests_buffer_base_aliases
       exponential + write_only
       exponential + dual
 */
-bool tests_buffer_base_aliases()
+bool
+tests_buffer_base_aliases()
 {
     bool ok = true;
 
@@ -54,26 +56,23 @@ bool tests_buffer_base_aliases()
         using buf = mock_buffer<DFixedGrowthPolicy,
                                 DWriteOnlyCursorPolicy>;
 
-        static_assert(
-            std::is_same<typename buf::growth_policy,
-                         DFixedGrowthPolicy>::value,
-            "growth_policy alias mismatch (fixed + write_only).");
-        static_assert(
-            std::is_same<typename buf::cursor_policy,
-                         DWriteOnlyCursorPolicy>::value,
-            "cursor_policy alias mismatch (fixed + write_only).");
-        static_assert(
-            std::is_same<
+        static_assert(std::is_same<typename buf::growth_policy,
+                                   DFixedGrowthPolicy>::value,
+                      "growth_policy alias mismatch (fixed + write_only).");
+        static_assert(std::is_same<typename buf::cursor_policy,
+                                   DWriteOnlyCursorPolicy>::value,
+                      "cursor_policy alias mismatch (fixed + write_only).");
+        static_assert(std::is_same<
                 typename buf::cursor_state,
                 DWriteOnlyCursorPolicy::cursor_state>::value,
-            "cursor_state alias mismatch (fixed + write_only).");
+                      "cursor_state alias mismatch (fixed + write_only).");
 
         record_assertion(ok,
-            ( std::is_same<typename buf::growth_policy,
-                           DFixedGrowthPolicy>::value &&
-              std::is_same<typename buf::cursor_policy,
-                           DWriteOnlyCursorPolicy>::value ),
-            "aliases: fixed + write_only");
+                         ( std::is_same<typename buf::growth_policy,
+                                        DFixedGrowthPolicy>::value &&
+                           std::is_same<typename buf::cursor_policy,
+                                        DWriteOnlyCursorPolicy>::value ),
+                         "aliases: fixed + write_only");
     }
 
     // --- fixed + dual ---
@@ -81,25 +80,22 @@ bool tests_buffer_base_aliases()
         using buf = mock_buffer<DFixedGrowthPolicy,
                                 DDualCursorPolicy>;
 
-        static_assert(
-            std::is_same<typename buf::growth_policy,
-                         DFixedGrowthPolicy>::value,
-            "growth_policy alias mismatch (fixed + dual).");
-        static_assert(
-            std::is_same<typename buf::cursor_policy,
-                         DDualCursorPolicy>::value,
-            "cursor_policy alias mismatch (fixed + dual).");
-        static_assert(
-            std::is_same<typename buf::cursor_state,
-                         DDualCursorPolicy::cursor_state>::value,
-            "cursor_state alias mismatch (fixed + dual).");
+        static_assert(std::is_same<typename buf::growth_policy,
+                                   DFixedGrowthPolicy>::value,
+                      "growth_policy alias mismatch (fixed + dual).");
+        static_assert(std::is_same<typename buf::cursor_policy,
+                                   DDualCursorPolicy>::value,
+                      "cursor_policy alias mismatch (fixed + dual).");
+        static_assert(std::is_same<typename buf::cursor_state,
+                                   DDualCursorPolicy::cursor_state>::value,
+                      "cursor_state alias mismatch (fixed + dual).");
 
         record_assertion(ok,
-            ( std::is_same<typename buf::growth_policy,
-                           DFixedGrowthPolicy>::value &&
-              std::is_same<typename buf::cursor_policy,
-                           DDualCursorPolicy>::value ),
-            "aliases: fixed + dual");
+                         ( std::is_same<typename buf::growth_policy,
+                                        DFixedGrowthPolicy>::value &&
+                           std::is_same<typename buf::cursor_policy,
+                                        DDualCursorPolicy>::value ),
+                         "aliases: fixed + dual");
     }
 
     // --- exponential + write_only ---
@@ -107,19 +103,17 @@ bool tests_buffer_base_aliases()
         using buf = mock_buffer<DExponentialGrowthPolicy,
                                 DWriteOnlyCursorPolicy>;
 
-        static_assert(
-            std::is_same<typename buf::growth_policy,
-                         DExponentialGrowthPolicy>::value,
-            "growth_policy alias mismatch (exp + write_only).");
-        static_assert(
-            std::is_same<typename buf::cursor_policy,
-                         DWriteOnlyCursorPolicy>::value,
-            "cursor_policy alias mismatch (exp + write_only).");
+        static_assert(std::is_same<typename buf::growth_policy,
+                                   DExponentialGrowthPolicy>::value,
+                      "growth_policy alias mismatch (exp + write_only).");
+        static_assert(std::is_same<typename buf::cursor_policy,
+                                   DWriteOnlyCursorPolicy>::value,
+                      "cursor_policy alias mismatch (exp + write_only).");
 
         record_assertion(ok,
-            std::is_same<typename buf::growth_policy,
-                         DExponentialGrowthPolicy>::value,
-            "aliases: exponential growth policy");
+                         std::is_same<typename buf::growth_policy,
+                                      DExponentialGrowthPolicy>::value,
+                         "aliases: exponential growth policy");
     }
 
     // --- exponential + dual ---
@@ -127,19 +121,17 @@ bool tests_buffer_base_aliases()
         using buf = mock_buffer<DExponentialGrowthPolicy,
                                 DDualCursorPolicy>;
 
-        static_assert(
-            std::is_same<typename buf::cursor_policy,
-                         DDualCursorPolicy>::value,
-            "cursor_policy alias mismatch (exp + dual).");
-        static_assert(
-            std::is_same<typename buf::cursor_state,
-                         DDualCursorPolicy::cursor_state>::value,
-            "cursor_state alias mismatch (exp + dual).");
+        static_assert(std::is_same<typename buf::cursor_policy,
+                                   DDualCursorPolicy>::value,
+                      "cursor_policy alias mismatch (exp + dual).");
+        static_assert(std::is_same<typename buf::cursor_state,
+                                   DDualCursorPolicy::cursor_state>::value,
+                      "cursor_state alias mismatch (exp + dual).");
 
         record_assertion(ok,
-            std::is_same<typename buf::cursor_policy,
-                         DDualCursorPolicy>::value,
-            "aliases: dual cursor policy");
+                         std::is_same<typename buf::cursor_policy,
+                                      DDualCursorPolicy>::value,
+                         "aliases: dual cursor policy");
     }
 
     // --- linear and page policies wire through unchanged ---
@@ -149,24 +141,22 @@ bool tests_buffer_base_aliases()
         using buf_p = mock_buffer<DPageGrowthPolicy<>,
                                   DWriteOnlyCursorPolicy>;
 
-        static_assert(
-            std::is_same<typename buf_l::growth_policy,
-                         DLinearGrowthPolicy<>>::value,
-            "growth_policy alias mismatch (linear).");
-        static_assert(
-            std::is_same<typename buf_p::growth_policy,
-                         DPageGrowthPolicy<>>::value,
-            "growth_policy alias mismatch (page).");
+        static_assert(std::is_same<typename buf_l::growth_policy,
+                                   DLinearGrowthPolicy<>>::value,
+                      "growth_policy alias mismatch (linear).");
+        static_assert(std::is_same<typename buf_p::growth_policy,
+                                   DPageGrowthPolicy<>>::value,
+                      "growth_policy alias mismatch (page).");
 
         record_assertion(ok,
-            std::is_same<typename buf_l::growth_policy,
-                         DLinearGrowthPolicy<>>::value,
-            "aliases: linear growth policy");
+                         std::is_same<typename buf_l::growth_policy,
+                                      DLinearGrowthPolicy<>>::value,
+                         "aliases: linear growth policy");
 
         record_assertion(ok,
-            std::is_same<typename buf_p::growth_policy,
-                         DPageGrowthPolicy<>>::value,
-            "aliases: page growth policy");
+                         std::is_same<typename buf_p::growth_policy,
+                                      DPageGrowthPolicy<>>::value,
+                         "aliases: page growth policy");
     }
 
     return ok;
@@ -185,7 +175,8 @@ tests_buffer_base_constants
   - both can_grow values (true / false) and both has_read_cursor
     values (true / false) are observed
 */
-bool tests_buffer_base_constants()
+bool
+tests_buffer_base_constants()
 {
     bool ok = true;
 
@@ -194,34 +185,30 @@ bool tests_buffer_base_constants()
         using buf = mock_buffer<DFixedGrowthPolicy,
                                 DWriteOnlyCursorPolicy>;
 
-        static_assert(
-            buf::growth_strategy == DBufferGrowthStrategy::none,
-            "fixed: growth_strategy must be ::none.");
-        static_assert(
-            buf::cursor_model == DBufferCursorModel::write_only,
-            "write_only: cursor_model must be ::write_only.");
-        static_assert(
-            buf::can_grow == false,
-            "fixed: can_grow must be false.");
-        static_assert(
-            buf::has_read_cursor == false,
-            "write_only: has_read_cursor must be false.");
+        static_assert(buf::growth_strategy == DBufferGrowthStrategy::none,
+                      "fixed: growth_strategy must be ::none.");
+        static_assert(buf::cursor_model == DBufferCursorModel::write_only,
+                      "write_only: cursor_model must be ::write_only.");
+        static_assert(buf::can_grow == false,
+                      "fixed: can_grow must be false.");
+        static_assert(buf::has_read_cursor == false,
+                      "write_only: has_read_cursor must be false.");
 
         record_assertion(ok,
-            buf::growth_strategy == DBufferGrowthStrategy::none,
-            "constants: fixed::growth_strategy == none");
+                         buf::growth_strategy == DBufferGrowthStrategy::none,
+                         "constants: fixed::growth_strategy == none");
 
         record_assertion(ok,
-            buf::cursor_model == DBufferCursorModel::write_only,
-            "constants: write_only::cursor_model == write_only");
+                         buf::cursor_model == DBufferCursorModel::write_only,
+                         "constants: write_only::cursor_model == write_only");
 
         record_assertion(ok,
-            buf::can_grow == false,
-            "constants: fixed::can_grow == false");
+                         buf::can_grow == false,
+                         "constants: fixed::can_grow == false");
 
         record_assertion(ok,
-            buf::has_read_cursor == false,
-            "constants: write_only::has_read_cursor == false");
+                         buf::has_read_cursor == false,
+                         "constants: write_only::has_read_cursor == false");
     }
 
     // --- exponential + dual: can_grow = true, has_read_cursor = true ---
@@ -232,31 +219,29 @@ bool tests_buffer_base_constants()
         static_assert(
             buf::growth_strategy == DBufferGrowthStrategy::exponential,
             "exponential: growth_strategy must be ::exponential.");
-        static_assert(
-            buf::cursor_model == DBufferCursorModel::dual,
-            "dual: cursor_model must be ::dual.");
-        static_assert(
-            buf::can_grow == true,
-            "exponential: can_grow must be true.");
-        static_assert(
-            buf::has_read_cursor == true,
-            "dual: has_read_cursor must be true.");
+        static_assert(buf::cursor_model == DBufferCursorModel::dual,
+                      "dual: cursor_model must be ::dual.");
+        static_assert(buf::can_grow == true,
+                      "exponential: can_grow must be true.");
+        static_assert(buf::has_read_cursor == true,
+                      "dual: has_read_cursor must be true.");
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             buf::growth_strategy == DBufferGrowthStrategy::exponential,
             "constants: exp::growth_strategy == exponential");
 
         record_assertion(ok,
-            buf::cursor_model == DBufferCursorModel::dual,
-            "constants: dual::cursor_model == dual");
+                         buf::cursor_model == DBufferCursorModel::dual,
+                         "constants: dual::cursor_model == dual");
 
         record_assertion(ok,
-            buf::can_grow == true,
-            "constants: exp::can_grow == true");
+                         buf::can_grow == true,
+                         "constants: exp::can_grow == true");
 
         record_assertion(ok,
-            buf::has_read_cursor == true,
-            "constants: dual::has_read_cursor == true");
+                         buf::has_read_cursor == true,
+                         "constants: dual::has_read_cursor == true");
     }
 
     // --- linear and page growth strategies surface correctly ---
@@ -266,11 +251,13 @@ bool tests_buffer_base_constants()
         using buf_p = mock_buffer<DPageGrowthPolicy<>,
                                   DDualCursorPolicy>;
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             buf_l::growth_strategy == DBufferGrowthStrategy::linear,
             "constants: linear::growth_strategy == linear");
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             buf_p::growth_strategy == DBufferGrowthStrategy::page_aligned,
             "constants: page::growth_strategy == page_aligned");
     }
@@ -292,7 +279,8 @@ tests_buffer_base_empty
     been logically taken by the caller (no read cursor exists, so
     written count is the predicate)
 */
-bool tests_buffer_base_empty()
+bool
+tests_buffer_base_empty()
 {
     bool ok = true;
 
@@ -304,14 +292,15 @@ bool tests_buffer_base_empty()
                     DWriteOnlyCursorPolicy> b(64);
 
         record_assertion(ok,
-            b.empty(),
-            "empty(): write_only newly-constructed is empty");
+                         b.empty(),
+                         "empty(): write_only newly-constructed is empty");
 
-        b.write(src, 5);
+        b.write(src,
+                5);
 
         record_assertion(ok,
-            !b.empty(),
-            "empty(): write_only is not empty after write");
+                         !b.empty(),
+                         "empty(): write_only is not empty after write");
 
         // write_only has no read cursor, so the only way back to
         // empty is reset/clear (tested in lifecycle).
@@ -323,19 +312,21 @@ bool tests_buffer_base_empty()
                     DDualCursorPolicy> b(64);
 
         record_assertion(ok,
-            b.empty(),
-            "empty(): dual newly-constructed is empty");
+                         b.empty(),
+                         "empty(): dual newly-constructed is empty");
 
-        b.write(src, 5);
+        b.write(src,
+                5);
 
         record_assertion(ok,
-            !b.empty(),
-            "empty(): dual is not empty after write");
+                         !b.empty(),
+                         "empty(): dual is not empty after write");
 
         // partial consumption keeps it non-empty
         b.advance(2);
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             !b.empty(),
             "empty(): dual is not empty after partial consumption");
 
@@ -343,9 +334,9 @@ bool tests_buffer_base_empty()
         b.advance(3);
 
         record_assertion(ok,
-            b.empty(),
-            "empty(): dual is empty after full consumption "
-            "(readable() == 0)");
+                         b.empty(),
+                         "empty(): dual is empty after full consumption "
+                         "(readable() == 0)");
     }
 
     return ok;
@@ -363,7 +354,8 @@ tests_buffer_base_full
   - full() is true on a fixed buffer once write_pos reaches capacity
   - the predicate is independent of read cursor state
 */
-bool tests_buffer_base_full()
+bool
+tests_buffer_base_full()
 {
     bool ok = true;
 
@@ -373,20 +365,21 @@ bool tests_buffer_base_full()
                     DWriteOnlyCursorPolicy> b(8);
 
         record_assertion(ok,
-            !b.full(),
-            "full(): growable empty buffer is not full");
+                         !b.full(),
+                         "full(): growable empty buffer is not full");
 
         // fill it to capacity; still not "full" because can_grow
-        b.write_fill('x', 8);
+        b.write_fill('x',
+                     8);
 
         record_assertion(ok,
-            b.writable() == 0,
-            "full(): writable == 0 after filling growable buffer");
+                         b.writable() == 0,
+                         "full(): writable == 0 after filling growable buffer");
 
         record_assertion(ok,
-            !b.full(),
-            "full(): growable buffer with writable==0 is still "
-            "NOT full (can_grow short-circuit)");
+                         !b.full(),
+                         "full(): growable buffer with writable==0 is still "
+                         "NOT full (can_grow short-circuit)");
     }
 
     // --- fixed buffer becomes full when writable == 0 ---
@@ -395,34 +388,36 @@ bool tests_buffer_base_full()
                     DWriteOnlyCursorPolicy> b(8);
 
         record_assertion(ok,
-            !b.full(),
-            "full(): fixed empty buffer is not full");
+                         !b.full(),
+                         "full(): fixed empty buffer is not full");
 
         // partial fill keeps it not full
-        std::size_t n1 = b.write_fill('x', 4);
+        std::size_t n1 = b.write_fill('x',
+                                      4);
 
         record_assertion(ok,
-            n1 == 4,
-            "full(): partial fill writes 4 bytes");
+                         n1 == 4,
+                         "full(): partial fill writes 4 bytes");
 
         record_assertion(ok,
-            !b.full(),
-            "full(): fixed buffer with writable > 0 is not full");
+                         !b.full(),
+                         "full(): fixed buffer with writable > 0 is not full");
 
         // fill to capacity
-        std::size_t n2 = b.write_fill('y', 4);
+        std::size_t n2 = b.write_fill('y',
+                                      4);
 
         record_assertion(ok,
-            n2 == 4,
-            "full(): second fill writes remaining 4 bytes");
+                         n2 == 4,
+                         "full(): second fill writes remaining 4 bytes");
 
         record_assertion(ok,
-            b.writable() == 0,
-            "full(): writable == 0 after fixed buffer is filled");
+                         b.writable() == 0,
+                         "full(): writable == 0 after fixed buffer is filled");
 
         record_assertion(ok,
-            b.full(),
-            "full(): fixed buffer with writable==0 is full");
+                         b.full(),
+                         "full(): fixed buffer with writable==0 is full");
     }
 
     // --- fixed dual buffer: read cursor doesn't affect full() ---
@@ -430,9 +425,11 @@ bool tests_buffer_base_full()
         mock_buffer<DFixedGrowthPolicy,
                     DDualCursorPolicy> b(8);
 
-        b.write_fill('z', 8);
+        b.write_fill('z',
+                     8);
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             b.full(),
             "full(): fixed dual buffer is full when write_pos==cap");
 
@@ -441,9 +438,9 @@ bool tests_buffer_base_full()
         b.advance(4);
 
         record_assertion(ok,
-            b.full(),
-            "full(): fixed dual buffer remains full even after "
-            "partial consumption (full() is write-cursor based)");
+                         b.full(),
+                         "full(): fixed dual buffer remains full even after "
+                         "partial consumption (full() is write-cursor based)");
     }
 
     return ok;
@@ -460,7 +457,8 @@ tests_buffer_base_size
   - dual:       size() == unconsumed bytes (write - read)
   - size() is unaffected by capacity changes
 */
-bool tests_buffer_base_size()
+bool
+tests_buffer_base_size()
 {
     bool ok = true;
 
@@ -472,20 +470,22 @@ bool tests_buffer_base_size()
                     DWriteOnlyCursorPolicy> b(64);
 
         record_assertion(ok,
-            b.size() == 0,
-            "size(): write_only fresh buffer has size 0");
+                         b.size() == 0,
+                         "size(): write_only fresh buffer has size 0");
 
-        b.write(src, 6);
-
-        record_assertion(ok,
-            b.size() == 6,
-            "size(): write_only size == 6 after writing 6 bytes");
-
-        b.write(src, 6);
+        b.write(src,
+                6);
 
         record_assertion(ok,
-            b.size() == 12,
-            "size(): write_only size == 12 after writing 6 more");
+                         b.size() == 6,
+                         "size(): write_only size == 6 after writing 6 bytes");
+
+        b.write(src,
+                6);
+
+        record_assertion(ok,
+                         b.size() == 12,
+                         "size(): write_only size == 12 after writing 6 more");
     }
 
     // --- dual: size == readable ---
@@ -494,26 +494,27 @@ bool tests_buffer_base_size()
                     DDualCursorPolicy> b(64);
 
         record_assertion(ok,
-            b.size() == 0,
-            "size(): dual fresh buffer has size 0");
+                         b.size() == 0,
+                         "size(): dual fresh buffer has size 0");
 
-        b.write(src, 6);
+        b.write(src,
+                6);
 
         record_assertion(ok,
-            b.size() == 6,
-            "size(): dual size == 6 after writing 6 bytes");
+                         b.size() == 6,
+                         "size(): dual size == 6 after writing 6 bytes");
 
         b.advance(2);
 
         record_assertion(ok,
-            b.size() == 4,
-            "size(): dual size == 4 after consuming 2 of 6");
+                         b.size() == 4,
+                         "size(): dual size == 4 after consuming 2 of 6");
 
         b.advance(4);
 
         record_assertion(ok,
-            b.size() == 0,
-            "size(): dual size == 0 after consuming all bytes");
+                         b.size() == 0,
+                         "size(): dual size == 0 after consuming all bytes");
     }
 
     return ok;
@@ -532,7 +533,8 @@ tests_buffer_base_writable_and_position
   - both apply equally in write_only and dual modes
   - after a grow, writable() reflects the new capacity
 */
-bool tests_buffer_base_writable_and_position()
+bool
+tests_buffer_base_writable_and_position()
 {
     bool ok = true;
 
@@ -542,28 +544,29 @@ bool tests_buffer_base_writable_and_position()
                     DWriteOnlyCursorPolicy> b(64);
 
         record_assertion(ok,
-            b.writable() == 64,
-            "writable(): fresh buffer writable == capacity (64)");
+                         b.writable() == 64,
+                         "writable(): fresh buffer writable == capacity (64)");
 
         record_assertion(ok,
-            b.write_position() == 0,
-            "write_position(): fresh buffer position == 0");
+                         b.write_position() == 0,
+                         "write_position(): fresh buffer position == 0");
 
-        b.write_fill('x', 10);
-
-        record_assertion(ok,
-            b.writable() == 54,
-            "writable(): == 54 after writing 10 bytes");
+        b.write_fill('x',
+                     10);
 
         record_assertion(ok,
-            b.write_position() == 10,
-            "write_position(): == 10 after writing 10 bytes");
+                         b.writable() == 54,
+                         "writable(): == 54 after writing 10 bytes");
+
+        record_assertion(ok,
+                         b.write_position() == 10,
+                         "write_position(): == 10 after writing 10 bytes");
 
         b.write_byte('y');
 
         record_assertion(ok,
-            b.write_position() == 11,
-            "write_position(): == 11 after write_byte");
+                         b.write_position() == 11,
+                         "write_position(): == 11 after write_byte");
     }
 
     // --- dual: same predicates apply ---
@@ -571,26 +574,27 @@ bool tests_buffer_base_writable_and_position()
         mock_buffer<DExponentialGrowthPolicy,
                     DDualCursorPolicy> b(32);
 
-        b.write_fill('a', 16);
+        b.write_fill('a',
+                     16);
 
         record_assertion(ok,
-            b.writable() == 16,
-            "writable(): dual mode reports capacity - write_pos");
+                         b.writable() == 16,
+                         "writable(): dual mode reports capacity - write_pos");
 
         record_assertion(ok,
-            b.write_position() == 16,
-            "write_position(): dual mode tracks write cursor");
+                         b.write_position() == 16,
+                         "write_position(): dual mode tracks write cursor");
 
         // advancing read does NOT change writable / write_position
         b.advance(8);
 
         record_assertion(ok,
-            b.writable() == 16,
-            "writable(): dual unaffected by advance()");
+                         b.writable() == 16,
+                         "writable(): dual unaffected by advance()");
 
         record_assertion(ok,
-            b.write_position() == 16,
-            "write_position(): dual unaffected by advance()");
+                         b.write_position() == 16,
+                         "write_position(): dual unaffected by advance()");
     }
 
     // --- grow path: writable expands ---
@@ -598,26 +602,27 @@ bool tests_buffer_base_writable_and_position()
         mock_buffer<DExponentialGrowthPolicy,
                     DWriteOnlyCursorPolicy> b(8);
 
-        b.write_fill('q', 8);
+        b.write_fill('q',
+                     8);
 
         record_assertion(ok,
-            b.writable() == 0,
-            "writable(): == 0 at end of initial capacity");
+                         b.writable() == 0,
+                         "writable(): == 0 at end of initial capacity");
 
         // trigger growth via reserve
         bool ok = b.reserve(64);
 
         record_assertion(ok,
-            ok,
-            "writable(): reserve(64) succeeds on growable buffer");
+                         ok,
+                         "writable(): reserve(64) succeeds on growable buffer");
 
         record_assertion(ok,
-            b.writable() >= 56,
-            "writable(): reflects expanded capacity after grow");
+                         b.writable() >= 56,
+                         "writable(): reflects expanded capacity after grow");
 
         record_assertion(ok,
-            b.write_position() == 8,
-            "write_position(): unchanged across grow");
+                         b.write_position() == 8,
+                         "write_position(): unchanged across grow");
     }
 
     return ok;

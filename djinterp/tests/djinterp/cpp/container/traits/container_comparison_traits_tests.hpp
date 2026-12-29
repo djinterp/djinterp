@@ -61,7 +61,7 @@
 *                                   container_comparison_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.13
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -146,7 +146,8 @@ namespace fixtures = ::djinterp::test::fixtures;
 // line, so a red line in the report identifies the assertion rather than only
 // the function that contained it.
 D_INLINE
-void ccm_report_failure(
+void
+ccm_report_failure(
     const char* _file,
     int         _line,
     const char* _expression
@@ -175,7 +176,8 @@ void ccm_report_failure(
 // cell right and still fails it.  D_CCM_DUAL checks both directions at once so
 // it cannot be forgotten.
 D_INLINE D_CONSTEXPR
-DOrderRelation ccm_dual(
+DOrderRelation
+ccm_dual(
     DOrderRelation _relation
 )
 {
@@ -293,9 +295,11 @@ struct DRuntimeSeq
     using const_iterator = const int*;
 
     iterator begin();
+
     iterator end();
 
     const_iterator begin() const;
+
     const_iterator end() const;
 
     std::size_t size() const;
@@ -363,9 +367,11 @@ struct DNestedSeq
     using const_iterator = const DRuntimeSeq*;
 
     iterator begin();
+
     iterator end();
 
     const_iterator begin() const;
+
     const_iterator end() const;
 
     std::size_t size() const;
@@ -383,9 +389,11 @@ struct DHierarchicalUnique
     using const_iterator = const DRuntimeSeq*;
 
     iterator begin();
+
     iterator end();
 
     const_iterator begin() const;
+
     const_iterator end() const;
 
     std::size_t size() const;
@@ -433,9 +441,11 @@ struct DKeyedSeq
     using const_iterator = const value_type*;
 
     iterator begin();
+
     iterator end();
 
     const_iterator begin() const;
+
     const_iterator end() const;
 
     std::size_t size() const;
@@ -489,6 +499,7 @@ struct DConstSeq
     using const_iterator = const int*;
 
     const_iterator begin() const;
+
     const_iterator end() const;
 
     std::size_t size() const;
@@ -574,63 +585,141 @@ using lref_type  = int&;
 ///////////////////////////////////////////////////////////////////////////////
 
 // 1.  comparison relations
-bool tests_order_relation_enum();
-bool tests_order_relation_name();
-bool tests_order_relation_meet_table();
-bool tests_order_relation_meet_laws();
+bool
+tests_order_relation_enum();
+
+bool
+tests_order_relation_name();
+
+bool
+tests_order_relation_meet_table();
+
+bool
+tests_order_relation_meet_laws();
 
 // 2.  content: the native level lambda
-bool tests_content_level_enum();
-bool tests_content_level_name();
-bool tests_content_level_rank();
-bool tests_content_level_coarser();
-bool tests_native_content_level_rungs();
-bool tests_native_content_level_precedence();
-bool tests_native_content_level_value_companion();
+bool
+tests_content_level_enum();
+
+bool
+tests_content_level_name();
+
+bool
+tests_content_level_rank();
+
+bool
+tests_content_level_coarser();
+
+bool
+tests_native_content_level_rungs();
+
+bool
+tests_native_content_level_precedence();
+
+bool
+tests_native_content_level_value_companion();
 
 // 3.  discipline: the overlay strength order
-bool tests_discipline_equivalent();
-bool tests_discipline_ordered();
-bool tests_discipline_incomparable();
-bool tests_discipline_non_container();
+bool
+tests_discipline_equivalent();
+
+bool
+tests_discipline_ordered();
+
+bool
+tests_discipline_incomparable();
+
+bool
+tests_discipline_non_container();
 
 // 4.  realization preorders
-bool tests_lifetime_relation();
-bool tests_lifetime_is_total();
-bool tests_iterability_bottom();
-bool tests_iterability_lattice();
-bool tests_iterability_mixed_kinds();
-bool tests_storage_relation();
-bool tests_storage_inert();
+bool
+tests_lifetime_relation();
+
+bool
+tests_lifetime_is_total();
+
+bool
+tests_iterability_bottom();
+
+bool
+tests_iterability_lattice();
+
+bool
+tests_iterability_mixed_kinds();
+
+bool
+tests_storage_relation();
+
+bool
+tests_storage_inert();
 
 // 5.  the comparison profile
-bool tests_profile_members();
-bool tests_profile_agrees_with_axes();
-bool tests_refinement_composition();
-bool tests_refinement_non_container();
-bool tests_realization_equal();
-bool tests_realization_comparable();
-bool tests_profile_value_companions();
+bool
+tests_profile_members();
+
+bool
+tests_profile_agrees_with_axes();
+
+bool
+tests_refinement_composition();
+
+bool
+tests_refinement_non_container();
+
+bool
+tests_realization_equal();
+
+bool
+tests_realization_comparable();
+
+bool
+tests_profile_value_companions();
 
 // 6.  the order-theoretic laws  (cross-cutting)
-bool tests_law_reflexivity();
-bool tests_law_direction();
-bool tests_law_transitivity();
-bool tests_law_content_excluded();
-bool tests_axis_coupling();
+bool
+tests_law_reflexivity();
+
+bool
+tests_law_direction();
+
+bool
+tests_law_transitivity();
+
+bool
+tests_law_content_excluded();
+
+bool
+tests_axis_coupling();
 
 // 7.  robustness  (cross-cutting)
-bool tests_cvref_axes();
-bool tests_cvref_profile();
-bool tests_hostile_types();
-bool tests_incomplete_type();
-bool tests_trait_shape();
+bool
+tests_cvref_axes();
+
+bool
+tests_cvref_profile();
+
+bool
+tests_hostile_types();
+
+bool
+tests_incomplete_type();
+
+bool
+tests_trait_shape();
 
 // 8.  standard library
-bool tests_stdlib_content_rungs();
-bool tests_stdlib_sequences();
-bool tests_stdlib_associative();
-bool tests_stdlib_refinement();
+bool
+tests_stdlib_content_rungs();
+
+bool
+tests_stdlib_sequences();
+
+bool
+tests_stdlib_associative();
+
+bool
+tests_stdlib_refinement();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

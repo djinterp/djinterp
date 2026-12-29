@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_attributes.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -250,8 +250,8 @@ file_encoding_is_unicode(
     DFileEncoding _enc
 )
 {
-    return (_enc >= file_encoding_utf8 &&
-            _enc <= file_encoding_utf32_be);
+    return ( (_enc >= file_encoding_utf8) &&
+             (_enc <= file_encoding_utf32_be) );
 }
 
 // detect_bom
@@ -267,15 +267,19 @@ detect_bom(
     if (_len >= 4)
     {
         // UTF-32 LE: FF FE 00 00
-        if (_data[0] == 0xFF && _data[1] == 0xFE &&
-            _data[2] == 0x00 && _data[3] == 0x00)
+        if ( (_data[0] == 0xFF)  &&
+             (_data[1] == 0xFE)  &&
+             (_data[2] == 0x00)  &&
+             (_data[3] == 0x00) )
         {
             return file_encoding_utf32_le;
         }
 
         // UTF-32 BE: 00 00 FE FF
-        if (_data[0] == 0x00 && _data[1] == 0x00 &&
-            _data[2] == 0xFE && _data[3] == 0xFF)
+        if ( (_data[0] == 0x00)  &&
+             (_data[1] == 0x00)  &&
+             (_data[2] == 0xFE)  &&
+             (_data[3] == 0xFF) )
         {
             return file_encoding_utf32_be;
         }
@@ -284,8 +288,9 @@ detect_bom(
     if (_len >= 3)
     {
         // UTF-8 BOM: EF BB BF
-        if (_data[0] == 0xEF && _data[1] == 0xBB &&
-            _data[2] == 0xBF)
+        if ( (_data[0] == 0xEF)  &&
+             (_data[1] == 0xBB)  &&
+             (_data[2] == 0xBF) )
         {
             return file_encoding_utf8_bom;
         }
@@ -294,13 +299,15 @@ detect_bom(
     if (_len >= 2)
     {
         // UTF-16 LE: FF FE
-        if (_data[0] == 0xFF && _data[1] == 0xFE)
+        if ( (_data[0] == 0xFF) &&
+             (_data[1] == 0xFE) )
         {
             return file_encoding_utf16_le;
         }
 
         // UTF-16 BE: FE FF
-        if (_data[0] == 0xFE && _data[1] == 0xFF)
+        if ( (_data[0] == 0xFE) &&
+             (_data[1] == 0xFF) )
         {
             return file_encoding_utf16_be;
         }
@@ -677,8 +684,7 @@ file_detail_to_group(
 )
 {
     re_std::uint8_t high = static_cast<re_std::uint8_t>(
-        (static_cast<re_std::uint16_t>(_detail) >> 8) & 0xFF
-    );
+        (static_cast<re_std::uint16_t>(_detail) >> 8) & 0xFF);
 
     if (high <= 0x08)
     {
@@ -728,8 +734,7 @@ struct DFileTimestamps
     re_std::uint64_t m_changed;        // last metadata change (POSIX ctime)
 
     // DFileTimestamps (default)
-    DFileTimestamps
-    ()
+    DFileTimestamps()
         : m_created   (0),
           m_modified  (0),
           m_accessed  (0),
@@ -774,8 +779,7 @@ struct DFileMetadata
     re_std::uint8_t     m_pad[3];
 
     // DFileMetadata (default)
-    DFileMetadata
-    ()
+    DFileMetadata()
         : size          (0),
           m_timestamps    (),
           m_attr_flags    (file_attr_none),
@@ -797,7 +801,8 @@ struct DFileMetadata
         DFileAttrFlag _flag
     ) const
     {
-        return D_FILE_ATTR_HAS(m_attr_flags, _flag);
+        return D_FILE_ATTR_HAS(m_attr_flags,
+                               _flag);
     }
 
     // is_readonly
@@ -880,7 +885,8 @@ public:
     {
         _out = DFileMetadata();
 
-        return Populator::populate_impl(_path, _out);
+        return Populator::populate_impl(_path,
+                                        _out);
     }
 
     // populate (std::string overload)
@@ -890,7 +896,8 @@ public:
         DFileMetadata&     _out
     )
     {
-        return populate(_path.c_str(), _out);
+        return populate(_path.c_str(),
+                        _out);
     }
 
     // 9.2    Encoding detection
@@ -907,7 +914,8 @@ public:
     )
     {
         // try BOM first.
-        DFileEncoding bom = detect_bom(_data, _len);
+        DFileEncoding bom = detect_bom(_data,
+                                       _len);
 
         if (bom != file_encoding_unknown)
         {
@@ -939,10 +947,24 @@ public:
                 // validate UTF-8 sequence.
                 std::size_t seq_len = 0;
 
-                if ((c & 0xE0) == 0xC0)      { seq_len = 2; }
-                else if ((c & 0xF0) == 0xE0)  { seq_len = 3; }
-                else if ((c & 0xF8) == 0xF0)  { seq_len = 4; }
-                else { valid_utf8 = false; ++i; continue; }
+                if ((c & 0xE0) == 0xC0)
+                {
+                    seq_len = 2;
+                }
+                else if ((c & 0xF0) == 0xE0)
+                {
+                    seq_len = 3;
+                }
+                else if ((c & 0xF8) == 0xF0)
+                {
+                    seq_len = 4;
+                }
+                else
+                {
+                    valid_utf8 = false;
+                    ++i;
+                    continue;
+                }
 
                 if (i + seq_len > scan_len)
                 {
@@ -1039,24 +1061,30 @@ struct DWin32AttrPopulator
         const char* _utf8
     )
     {
-        if (_utf8 == nullptr || _utf8[0] == '\0')
+        if ( (_utf8 == nullptr) ||
+             (_utf8[0] == '\0') )
         {
             return std::wstring();
         }
 
         int len = static_cast<int>(std::strlen(_utf8));
 
-        int needed = MultiByteToWideChar(
-            CP_UTF8, 0, _utf8, len, nullptr, 0
-        );
+        int needed = MultiByteToWideChar(CP_UTF8,
+                                         0,
+                                         _utf8,
+                                         len,
+                                         nullptr,
+                                         0);
 
-        std::wstring out(
-            static_cast<std::size_t>(needed), L'\0'
-        );
+        std::wstring out(static_cast<std::size_t>(needed),
+                         L'\0');
 
-        MultiByteToWideChar(
-            CP_UTF8, 0, _utf8, len, &out[0], needed
-        );
+        MultiByteToWideChar(CP_UTF8,
+                            0,
+                            _utf8,
+                            len,
+                            &out[0],
+                            needed);
 
         return out;
     }
@@ -1091,19 +1119,53 @@ struct DWin32AttrPopulator
         // case-insensitive compare for common extensions.
         auto eq3 = [](const char* a, const char* b) -> bool
         {
-            return ((a[0] | 0x20) == b[0]  &&
-                    (a[1] | 0x20) == b[1]  &&
-                    (a[2] | 0x20) == b[2]  &&
-                    a[3] == '\0');
+            return ( ((a[0] | 0x20) == b[0])  &&
+                     ((a[1] | 0x20) == b[1])  &&
+                     ((a[2] | 0x20) == b[2])  &&
+                     (a[3] == '\0') );
         };
 
-        if (eq3(dot, "exe")) return true;
-        if (eq3(dot, "com")) return true;
-        if (eq3(dot, "bat")) return true;
-        if (eq3(dot, "cmd")) return true;
-        if (eq3(dot, "msi")) return true;
-        if (eq3(dot, "scr")) return true;
-        if (eq3(dot, "ps1")) return true;
+        if (eq3(dot,
+                "exe"))
+        {
+            return true;
+        }
+
+        if (eq3(dot,
+                "com"))
+        {
+            return true;
+        }
+
+        if (eq3(dot,
+                "bat"))
+        {
+            return true;
+        }
+
+        if (eq3(dot,
+                "cmd"))
+        {
+            return true;
+        }
+
+        if (eq3(dot,
+                "msi"))
+        {
+            return true;
+        }
+
+        if (eq3(dot,
+                "scr"))
+        {
+            return true;
+        }
+
+        if (eq3(dot,
+                "ps1"))
+        {
+            return true;
+        }
 
         return false;
     }
@@ -1119,10 +1181,9 @@ struct DWin32AttrPopulator
 
         WIN32_FILE_ATTRIBUTE_DATA fad;
 
-        if (!GetFileAttributesExW(
-                wide.c_str(),
-                GetFileExInfoStandard,
-                &fad))
+        if (!GetFileAttributesExW(wide.c_str(),
+                                  GetFileExInfoStandard,
+                                  &fad))
         {
             return false;
         }
@@ -1170,13 +1231,12 @@ struct DWin32AttrPopulator
         {
             BY_HANDLE_FILE_INFORMATION bhfi;
 
-            if (GetFileInformationByHandle(hFile, &bhfi))
+            if (GetFileInformationByHandle(hFile,
+                                           &bhfi))
             {
                 _out.m_inode =
-                    (static_cast<re_std::uint64_t>(
-                        bhfi.nFileIndexHigh) << 32) |
-                    static_cast<re_std::uint64_t>(
-                        bhfi.nFileIndexLow);
+                    (static_cast<re_std::uint64_t>(bhfi.nFileIndexHigh) << 32) |
+                    static_cast<re_std::uint64_t>(bhfi.nFileIndexLow);
 
                 _out.m_link_count = bhfi.nNumberOfLinks;
                 _out.m_device     = bhfi.dwVolumeSerialNumber;
@@ -1231,7 +1291,8 @@ struct DPosixAttrPopulator
     {
         struct stat st;
 
-        if (lstat(_path, &st) != 0)
+        if (lstat(_path,
+                  &st) != 0)
         {
             return false;
         }
@@ -1280,16 +1341,34 @@ struct DPosixAttrPopulator
         // synthesize attribute flags from st_mode.
         re_std::uint32_t flags = file_attr_none;
 
-        if (S_ISDIR(st.st_mode))  { flags |= file_attr_directory;  }
-        if (S_ISLNK(st.st_mode))  { flags |= file_attr_symlink |
-                                              file_attr_reparse_point; }
-        if (S_ISBLK(st.st_mode) ||
-            S_ISCHR(st.st_mode))  { flags |= file_attr_device;     }
+        if (S_ISDIR(st.st_mode))
+        {
+            flags |= file_attr_directory;
+        }
+
+        if (S_ISLNK(st.st_mode))
+        {
+            flags |= file_attr_symlink |
+                     file_attr_reparse_point;
+        }
+
+        if ( (S_ISBLK(st.st_mode)) ||
+             (S_ISCHR(st.st_mode)) )
+        {
+            flags |= file_attr_device;
+        }
+
         #ifdef S_ISFIFO
-        if (S_ISFIFO(st.st_mode)) { flags |= file_attr_pipe;       }
+        if (S_ISFIFO(st.st_mode))
+        {
+            flags |= file_attr_pipe;
+        }
         #endif  // S_ISFIFO
         #ifdef S_ISSOCK
-        if (S_ISSOCK(st.st_mode)) { flags |= file_attr_socket;     }
+        if (S_ISSOCK(st.st_mode))
+        {
+            flags |= file_attr_socket;
+        }
         #endif  // S_ISSOCK
 
         if (!(st.st_mode & S_IWUSR))
@@ -1302,10 +1381,21 @@ struct DPosixAttrPopulator
             flags |= file_attr_executable;
         }
 
-        if (st.st_mode & S_ISUID) { flags |= file_attr_setuid; }
-        if (st.st_mode & S_ISGID) { flags |= file_attr_setgid; }
+        if (st.st_mode & S_ISUID)
+        {
+            flags |= file_attr_setuid;
+        }
+
+        if (st.st_mode & S_ISGID)
+        {
+            flags |= file_attr_setgid;
+        }
+
         #ifdef S_ISVTX
-        if (st.st_mode & S_ISVTX) { flags |= file_attr_sticky; }
+        if (st.st_mode & S_ISVTX)
+        {
+            flags |= file_attr_sticky;
+        }
         #endif  // S_ISVTX
 
         // hidden: POSIX convention — name starts with '.'.
@@ -1325,10 +1415,12 @@ struct DPosixAttrPopulator
                 ++p;
             }
 
-            if (leaf[0] == '.' && leaf[1] != '\0')
+            if ( (leaf[0] == '.') &&
+                 (leaf[1] != '\0') )
             {
                 // skip "." and ".." (already filtered upstream)
-                if (!(leaf[1] == '.' && leaf[2] == '\0'))
+                if (!( (leaf[1] == '.') &&
+                       (leaf[2] == '\0') ))
                 {
                     flags |= file_attr_hidden;
                 }
@@ -1338,7 +1430,9 @@ struct DPosixAttrPopulator
         // extended attributes
         #if defined(__linux__)
         {
-            ssize_t xlen = listxattr(_path, nullptr, 0);
+            ssize_t xlen = listxattr(_path,
+                                     nullptr,
+                                     0);
 
             if (xlen > 0)
             {
@@ -1347,7 +1441,10 @@ struct DPosixAttrPopulator
         }
         #elif defined(__APPLE__)
         {
-            ssize_t xlen = listxattr(_path, nullptr, 0, XATTR_NOFOLLOW);
+            ssize_t xlen = listxattr(_path,
+                                     nullptr,
+                                     0,
+                                     XATTR_NOFOLLOW);
 
             if (xlen > 0)
             {
@@ -1418,8 +1515,11 @@ struct attr_populator
 };
 
 // `none` is always available: an explicit no-op populator.
-template<> struct attr_populator<DOperatingSystem::none>
-{ using type = DNullAttrPopulator; };
+template<>
+struct attr_populator<DOperatingSystem::none>
+{
+    using type = DNullAttrPopulator;
+};
 
 // The Win32 and POSIX populators are real types only on their native host
 // (they wrap host-only APIs). A selector is mapped to its real populator when
@@ -1429,66 +1529,118 @@ template<> struct attr_populator<DOperatingSystem::none>
 // no-op (matching the off-platform stub behavior of the file_tree scanners).
 
 #if D_FILESYS_ENABLE_WINDOWS && defined(_WIN32)
-    template<> struct attr_populator<DOperatingSystem::windows>
-    { using type = DWin32AttrPopulator; };
-    template<> struct attr_populator<DOperatingSystem::windows10>
-    { using type = DWin32AttrPopulator; };
-    template<> struct attr_populator<DOperatingSystem::windows11>
-    { using type = DWin32AttrPopulator; };
+    template<>
+    struct attr_populator<DOperatingSystem::windows>
+    {
+        using type = DWin32AttrPopulator;
+    };
+
+    template<>
+    struct attr_populator<DOperatingSystem::windows10>
+    {
+        using type = DWin32AttrPopulator;
+    };
+
+    template<>
+    struct attr_populator<DOperatingSystem::windows11>
+    {
+        using type = DWin32AttrPopulator;
+    };
 #elif D_FILESYS_ENABLE_WINDOWS
     // enabled (cross-named) but not the native host: no Win32 API here.
-    template<> struct attr_populator<DOperatingSystem::windows>
-    { using type = DNullAttrPopulator; };
-    template<> struct attr_populator<DOperatingSystem::windows10>
-    { using type = DNullAttrPopulator; };
-    template<> struct attr_populator<DOperatingSystem::windows11>
-    { using type = DNullAttrPopulator; };
+    template<>
+    struct attr_populator<DOperatingSystem::windows>
+    {
+        using type = DNullAttrPopulator;
+    };
+
+    template<>
+    struct attr_populator<DOperatingSystem::windows10>
+    {
+        using type = DNullAttrPopulator;
+    };
+
+    template<>
+    struct attr_populator<DOperatingSystem::windows11>
+    {
+        using type = DNullAttrPopulator;
+    };
 #endif
 
 #if !defined(_WIN32)
     #if D_FILESYS_ENABLE_POSIX
-        template<> struct attr_populator<DOperatingSystem::posix>
-        { using type = DPosixAttrPopulator; };
+        template<>
+        struct attr_populator<DOperatingSystem::posix>
+        {
+            using type = DPosixAttrPopulator;
+        };
     #endif
     #if D_FILESYS_ENABLE_BSD
-        template<> struct attr_populator<DOperatingSystem::bsd>
-        { using type = DPosixAttrPopulator; };
+        template<>
+        struct attr_populator<DOperatingSystem::bsd>
+        {
+            using type = DPosixAttrPopulator;
+        };
     #endif
     #if D_FILESYS_ENABLE_LINUX
-        template<> struct attr_populator<DOperatingSystem::linux_generic>
-        { using type = DPosixAttrPopulator; };
+        template<>
+        struct attr_populator<DOperatingSystem::linux_generic>
+        {
+            using type = DPosixAttrPopulator;
+        };
     #endif
     #if D_FILESYS_ENABLE_APPLE
-        template<> struct attr_populator<DOperatingSystem::apple>
-        { using type = DPosixAttrPopulator; };
+        template<>
+        struct attr_populator<DOperatingSystem::apple>
+        {
+            using type = DPosixAttrPopulator;
+        };
     #endif
     #if D_FILESYS_ENABLE_IOS
-        template<> struct attr_populator<DOperatingSystem::ios>
-        { using type = DPosixAttrPopulator; };
+        template<>
+        struct attr_populator<DOperatingSystem::ios>
+        {
+            using type = DPosixAttrPopulator;
+        };
     #endif
 #else
     // On Windows, the posix-family selectors are foreign. If enabled
     // (cross-named) they map to the null populator; if not enabled they fall
     // through to the asserting primary template.
     #if D_FILESYS_ENABLE_POSIX
-        template<> struct attr_populator<DOperatingSystem::posix>
-        { using type = DNullAttrPopulator; };
+        template<>
+        struct attr_populator<DOperatingSystem::posix>
+        {
+            using type = DNullAttrPopulator;
+        };
     #endif
     #if D_FILESYS_ENABLE_BSD
-        template<> struct attr_populator<DOperatingSystem::bsd>
-        { using type = DNullAttrPopulator; };
+        template<>
+        struct attr_populator<DOperatingSystem::bsd>
+        {
+            using type = DNullAttrPopulator;
+        };
     #endif
     #if D_FILESYS_ENABLE_LINUX
-        template<> struct attr_populator<DOperatingSystem::linux_generic>
-        { using type = DNullAttrPopulator; };
+        template<>
+        struct attr_populator<DOperatingSystem::linux_generic>
+        {
+            using type = DNullAttrPopulator;
+        };
     #endif
     #if D_FILESYS_ENABLE_APPLE
-        template<> struct attr_populator<DOperatingSystem::apple>
-        { using type = DNullAttrPopulator; };
+        template<>
+        struct attr_populator<DOperatingSystem::apple>
+        {
+            using type = DNullAttrPopulator;
+        };
     #endif
     #if D_FILESYS_ENABLE_IOS
-        template<> struct attr_populator<DOperatingSystem::ios>
-        { using type = DNullAttrPopulator; };
+        template<>
+        struct attr_populator<DOperatingSystem::ios>
+        {
+            using type = DNullAttrPopulator;
+        };
     #endif
 #endif
 

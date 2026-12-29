@@ -127,7 +127,7 @@
 * path:      /inc/djinterp/cpp/container/tree/nary/nary_tree.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.22
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -235,7 +235,7 @@ NS_INTERNAL
             : m_current(nullptr)
         {}
 
-        D_CONSTEXPR explicit
+        explicit D_CONSTEXPR
         DSiblingIterator(
             NodeType* _start
         ) noexcept
@@ -284,7 +284,7 @@ NS_INTERNAL
             return tmp;
         }
 
-        D_CONSTEXPR friend
+        friend D_CONSTEXPR
         bool operator==(
             const DSiblingIterator& _a,
             const DSiblingIterator& _b
@@ -293,7 +293,7 @@ NS_INTERNAL
             return (_a.m_current == _b.m_current);
         }
 
-        D_CONSTEXPR friend
+        friend D_CONSTEXPR
         bool operator!=(
             const DSiblingIterator& _a,
             const DSiblingIterator& _b
@@ -328,7 +328,7 @@ public:
         : m_first(nullptr)
     {}
 
-    D_CONSTEXPR explicit
+    explicit D_CONSTEXPR
     DSiblingRange(
         NodeType* _first
     ) noexcept
@@ -493,13 +493,12 @@ public:
 
     // a tree cannot be configured flat. The structure axis is the one axis
     // this container does not merely default - it FIXES.
-    static_assert(
-        container_axis_value_v<options_type,
-                               DContainerAxis::structure,
-                               DContainerStructure::hierarchical>
-            == DContainerStructure::hierarchical,
-        "nary_tree is hierarchical by construction: "
-        "container_opt_structure<flat> cannot be honoured.");
+    static_assert(container_axis_value_v<options_type,
+                                         DContainerAxis::structure,
+                                         DContainerStructure::hierarchical>
+                      == DContainerStructure::hierarchical,
+                  "nary_tree is hierarchical by construction: "
+                  "container_opt_structure<flat> cannot be honoured.");
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -590,11 +589,11 @@ public:
     // legitimately want copyable trees should provide a policy-aware clone()
     // rather than reaching for operator=.
     DNaryTree(
-        const DNaryTree&
+        const DNaryTree& _other
     ) = delete;
 
     DNaryTree& operator=(
-        const DNaryTree&
+        const DNaryTree& _other
     ) = delete;
 
     // 2.8    Destructor - sweeps the entire owned graph
@@ -638,7 +637,7 @@ public:
     ) noexcept
     {
         return sibling_range_type(
-            (_node != nullptr) ? _node->first_child() : nullptr);
+                   (_node != nullptr) ? _node->first_child() : nullptr);
     }
 
     D_CONSTEXPR
@@ -647,7 +646,7 @@ public:
     ) const noexcept
     {
         return const_sibling_range_type(
-            (_node != nullptr) ? _node->first_child() : nullptr);
+                   (_node != nullptr) ? _node->first_child() : nullptr);
     }
 
     // children
@@ -661,10 +660,9 @@ public:
     D_CONSTEXPR
     const_sibling_range_type children() const noexcept
     {
-        return const_sibling_range_type(
-            (base::entry_point() != nullptr)
-                ? base::entry_point()->first_child()
-                : nullptr);
+        return const_sibling_range_type((base::entry_point() != nullptr)
+                                            ? base::entry_point()->first_child()
+                                            : nullptr);
     }
 
     // 2.10   Measure: LEVEL is not DEPTH
@@ -690,7 +688,8 @@ public:
         const node_type* _node
     ) const noexcept
     {
-        return nary_level(_node, root());
+        return nary_level(_node,
+                          root());
     }
 
     // height
@@ -788,7 +787,9 @@ public:
         Labeller     _labeller = Labeller()
     ) const
     {
-        return nary_find_child(_node, _label, _labeller);
+        return nary_find_child(_node,
+                               _label,
+                               _labeller);
     }
 
     // resolve
@@ -815,7 +816,9 @@ public:
                 return nullptr;
             }
 
-            current = nary_find_child(current, *it, _labeller);
+            current = nary_find_child(current,
+                                      *it,
+                                      _labeller);
         }
 
         return current;
@@ -830,7 +833,9 @@ public:
         Labeller                  _labeller = Labeller()
     )
     {
-        return resolve(_address.begin(), _address.end(), _labeller);
+        return resolve(_address.begin(),
+                       _address.end(),
+                       _labeller);
     }
 
     // path
@@ -876,7 +881,7 @@ public:
     ) const -> std::vector<
                    typename std::decay<
                        decltype(_labeller(
-                           std::declval<const value_type&>()))>::type>
+                                    std::declval<const value_type&>()))>::type>
     {
         using label_type = typename std::decay<
             decltype(_labeller(std::declval<const value_type&>()))>::type;
@@ -1008,7 +1013,8 @@ public:
         Labeller         _labeller = Labeller()
     ) const
     {
-        return nary_children_separating(_node, _labeller);
+        return nary_children_separating(_node,
+                                        _labeller);
     }
 
     // is_addressable
@@ -1033,11 +1039,13 @@ public:
             return true;
         }
 
-        for (const_iterator it(r), e(r, DNaryIteratorEndTag());
+        for (const_iterator it(r), e(r,
+                                     DNaryIteratorEndTag());
              it != e;
              ++it)
         {
-            if (!nary_children_separating(it.node(), _labeller))
+            if (!nary_children_separating(it.node(),
+                                          _labeller))
             {
                 return false;
             }
@@ -1063,7 +1071,8 @@ public:
     D_CONSTEXPR
     iterator end() noexcept
     {
-        return iterator(base::entry_point(), DNaryIteratorEndTag());
+        return iterator(base::entry_point(),
+                        DNaryIteratorEndTag());
     }
 
     D_CONSTEXPR
@@ -1075,7 +1084,8 @@ public:
     D_CONSTEXPR
     const_iterator end() const noexcept
     {
-        return const_iterator(base::entry_point(), DNaryIteratorEndTag());
+        return const_iterator(base::entry_point(),
+                              DNaryIteratorEndTag());
     }
 
     D_CONSTEXPR
@@ -1160,7 +1170,8 @@ public:
 
     leaf_iterator leaf_end() noexcept
     {
-        return leaf_iterator(base::entry_point(), DNaryIteratorEndTag());
+        return leaf_iterator(base::entry_point(),
+                             DNaryIteratorEndTag());
     }
 
     const_leaf_iterator leaf_begin() const noexcept
@@ -1239,7 +1250,8 @@ public:
                                    DSharedOwningPolicy>::value)
         {
             base::entry_storage_ref().reset(
-                n, DSubtreeDeleter{ base::get_allocator() });
+                n,
+                DSubtreeDeleter{ base::get_allocator() });
         }
         else
         {
@@ -1265,7 +1277,8 @@ public:
         node_type* n;
 
         n = m_make_node(std::forward<Args>(_args)...);
-        m_link_as_last_child(_parent, n);
+        m_link_as_last_child(_parent,
+                             n);
         base::increment_size();
 
         return n;
@@ -1283,7 +1296,8 @@ public:
         node_type* n;
 
         n = m_make_node(std::forward<Args>(_args)...);
-        m_link_as_first_child(_parent, n);
+        m_link_as_first_child(_parent,
+                              n);
         base::increment_size();
 
         return n;
@@ -1303,7 +1317,8 @@ public:
         node_type* n;
 
         n = m_make_node(std::forward<Args>(_args)...);
-        m_link_as_next_sibling(_sibling, n);
+        m_link_as_next_sibling(_sibling,
+                               n);
         base::increment_size();
 
         return n;
@@ -1322,7 +1337,8 @@ public:
         node_type* n;
 
         n = m_make_node(std::forward<Args>(_args)...);
-        m_link_as_prev_sibling(_sibling, n);
+        m_link_as_prev_sibling(_sibling,
+                               n);
         base::increment_size();
 
         return n;
@@ -1377,7 +1393,8 @@ public:
             return;
         }
 
-        m_destroy_subtree(base::get_allocator(), detach(_node));
+        m_destroy_subtree(base::get_allocator(),
+                          detach(_node));
 
         return;
     }
@@ -1393,9 +1410,9 @@ public:
     {
         const node_type* p;
 
-        if ( (_node       == nullptr)     ||
-                (_new_parent == nullptr)  ||
-                (_node       == _new_parent) )
+        if ( (_node       == nullptr)  ||
+             (_new_parent == nullptr)  ||
+             (_node       == _new_parent) )
         {
             return false;
         }
@@ -1420,7 +1437,8 @@ public:
         }
 
         m_unlink_node(_node);
-        m_link_as_last_child(_new_parent, _node);
+        m_link_as_last_child(_new_parent,
+                             _node);
 
         return true;
     }
@@ -1505,7 +1523,9 @@ public:
             return out;
         }
 
-        m_clone_closure(r, out, _pred);
+        m_clone_closure(r,
+                        out,
+                        _pred);
 
         return out;
     }
@@ -1531,7 +1551,8 @@ public:
         }
 
         // the root survives only if something in the tree matched
-        m_prune_below(r, _pred);
+        m_prune_below(r,
+                      _pred);
 
         // nothing beneath the root matched, and nor does it
         if ( (r->first_child() == nullptr) &&
@@ -1579,7 +1600,8 @@ public:
             return before;
         }
 
-        m_erase_below_if(r, _pred);
+        m_erase_below_if(r,
+                         _pred);
 
         return (before - base::size());
     }
@@ -1605,7 +1627,10 @@ public:
             return out;
         }
 
-        for (iterator it(r), e(r, DNaryIteratorEndTag()); it != e; ++it)
+        for (iterator it(r), e(r,
+                               DNaryIteratorEndTag());
+             it != e;
+             ++it)
         {
             if (_pred(static_cast<const value_type&>(*it)))
             {
@@ -1632,7 +1657,8 @@ public:
             return out;
         }
 
-        for (const_iterator it(r), e(r, DNaryIteratorEndTag());
+        for (const_iterator it(r), e(r,
+                                     DNaryIteratorEndTag());
              it != e;
              ++it)
         {
@@ -1663,7 +1689,8 @@ public:
             return 0;
         }
 
-        for (const_iterator it(r), e(r, DNaryIteratorEndTag());
+        for (const_iterator it(r), e(r,
+                                     DNaryIteratorEndTag());
              it != e;
              ++it)
         {
@@ -1712,7 +1739,10 @@ public:
 
         node_type* nr = out.emplace_root(_fn(r->data()));
 
-        m_clone_mapped(r, out, nr, _fn);
+        m_clone_mapped(r,
+                       out,
+                       nr,
+                       _fn);
 
         return out;
     }
@@ -1735,7 +1765,10 @@ public:
             return;
         }
 
-        for (iterator it(r), e(r, DNaryIteratorEndTag()); it != e; ++it)
+        for (iterator it(r), e(r,
+                               DNaryIteratorEndTag());
+             it != e;
+             ++it)
         {
             *it = _fn(static_cast<const value_type&>(*it));
         }
@@ -1767,7 +1800,8 @@ public:
             return true;
         }
 
-        for (const_iterator it(r), e(r, DNaryIteratorEndTag());
+        for (const_iterator it(r), e(r,
+                                     DNaryIteratorEndTag());
              it != e;
              ++it)
         {
@@ -1829,7 +1863,8 @@ public:
 
         out.reserve(base::size());
 
-        for (const_iterator it(r), e(r, DNaryIteratorEndTag());
+        for (const_iterator it(r), e(r,
+                                     DNaryIteratorEndTag());
              it != e;
              ++it)
         {
@@ -1853,7 +1888,8 @@ public:
             return out;
         }
 
-        for (const_leaf_iterator it(r), e(r, DNaryIteratorEndTag());
+        for (const_leaf_iterator it(r), e(r,
+                                          DNaryIteratorEndTag());
              it != e;
              ++it)
         {
@@ -1879,7 +1915,10 @@ public:
 
         out.reserve(base::size());
 
-        for (iterator it(r), e(r, DNaryIteratorEndTag()); it != e; ++it)
+        for (iterator it(r), e(r,
+                               DNaryIteratorEndTag());
+             it != e;
+             ++it)
         {
             out.push_back(it.node());
         }
@@ -1899,7 +1938,8 @@ public:
 
         out.reserve(base::size());
 
-        for (const_iterator it(r), e(r, DNaryIteratorEndTag());
+        for (const_iterator it(r), e(r,
+                                     DNaryIteratorEndTag());
              it != e;
              ++it)
         {
@@ -1919,7 +1959,8 @@ private:
     )
     {
         allocator_type a = base::get_allocator();
-        DHeld          held{ a, alloc_traits::allocate(a, 1), true };
+        DHeld          held{ a, alloc_traits::allocate(a,
+                                                       1), true };
 
         alloc_traits::construct(a,
                                 held.m_node,
@@ -1935,8 +1976,11 @@ private:
         node_type*      _node
     ) noexcept
     {
-        alloc_traits::destroy(_allocator, _node);
-        alloc_traits::deallocate(_allocator, _node, 1);
+        alloc_traits::destroy(_allocator,
+                              _node);
+        alloc_traits::deallocate(_allocator,
+                                 _node,
+                                 1);
 
         return;
     }
@@ -1953,7 +1997,9 @@ private:
         {
             if (m_owned)
             {
-                alloc_traits::deallocate(m_from, m_node, 1);
+                alloc_traits::deallocate(m_from,
+                                         m_node,
+                                         1);
             }
         }
     };
@@ -1968,7 +2014,8 @@ private:
             node_type* _node
         ) const noexcept
         {
-            m_destroy_subtree(m_allocator, _node);
+            m_destroy_subtree(m_allocator,
+                              _node);
 
             return;
         }
@@ -2012,7 +2059,8 @@ private:
                 next->m_first_child_slot() = nullptr;
             }
 
-            m_destroy_node(_allocator, n);
+            m_destroy_node(_allocator,
+                           n);
             n = next;
         }
 
@@ -2030,16 +2078,16 @@ private:
     {
         node_type* r;
 
-        if constexpr (
-            std::is_same<OwnershipPolicy,
-                            DUniqueOwningPolicy>::value)
+        if constexpr (std::is_same<OwnershipPolicy,
+                                      DUniqueOwningPolicy>::value)
         {
             r = base::entry_point();
 
             if (r != nullptr)
             {
                 base::release_entry();
-                m_destroy_subtree(base::get_allocator(), r);
+                m_destroy_subtree(base::get_allocator(),
+                                  r);
             }
 
             base::set_size(0);
@@ -2225,7 +2273,8 @@ private:
 
         for (const node_type* n = _node;
              n != nullptr;
-             n = m_next_below(n, _node))
+             n = m_next_below(n,
+                              _node))
         {
             ++count;
         }
@@ -2263,7 +2312,8 @@ private:
     ) noexcept
     {
         return (_node->first_child() != nullptr) ?
-               _node->first_child() : m_next_past(_node, _top);
+               _node->first_child() : m_next_past(_node,
+                                                  _top);
     }
 
     // 2.24   Private: the prefix-closed selection helpers
@@ -2295,7 +2345,8 @@ private:
             if (from->first_child() != nullptr)
             {
                 from = from->first_child();
-                to   = _out.append_child(to, from->data());
+                to   = _out.append_child(to,
+                                         from->data());
 
                 continue;
             }
@@ -2320,7 +2371,8 @@ private:
                 if (from->next_sibling() != nullptr)
                 {
                     from = from->next_sibling();
-                    to   = _out.append_child(above, from->data());
+                    to   = _out.append_child(above,
+                                             from->data());
 
                     break;
                 }
@@ -2329,6 +2381,8 @@ private:
                 to   = above;
             }
         }
+
+        return;
     }
 
     // clone_mapped
@@ -2351,7 +2405,8 @@ private:
             if (from->first_child() != nullptr)
             {
                 from = from->first_child();
-                to   = _out.append_child(to, _fn(from->data()));
+                to   = _out.append_child(to,
+                                         _fn(from->data()));
 
                 continue;
             }
@@ -2369,8 +2424,11 @@ private:
             }
 
             from = from->next_sibling();
-            to   = _out.append_child(to->parent(), _fn(from->data()));
+            to   = _out.append_child(to->parent(),
+                                     _fn(from->data()));
         }
+
+        return;
     }
 
     // prune_below
@@ -2429,6 +2487,8 @@ private:
                 n = above;
             }
         }
+
+        return;
     }
 
     // erase_below_if
@@ -2442,21 +2502,24 @@ private:
         Pred&      _pred
     )
     {
-        node_type* n = m_next_below(_top, _top);
+        node_type* n = m_next_below(_top,
+                                    _top);
 
         while (n != nullptr)
         {
             if (_pred(static_cast<const value_type&>(n->data())))
             {
                 // read before it is unlinked
-                node_type* const past = m_next_past(n, _top);
+                node_type* const past = m_next_past(n,
+                                                    _top);
 
                 remove_subtree(n);
                 n = past;
             }
             else
             {
-                n = m_next_below(n, _top);
+                n = m_next_below(n,
+                                 _top);
             }
         }
 

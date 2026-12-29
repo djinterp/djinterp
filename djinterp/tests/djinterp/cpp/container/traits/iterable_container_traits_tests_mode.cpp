@@ -26,7 +26,7 @@
 * path:      /tests/djinterp/cpp/container/traits/iterable_container_traits_tests_mode.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -48,7 +48,8 @@ NS_TESTING
 
 // tests_provides_const_iteration
 //   begin() AND end() callable on a const lvalue.
-bool tests_provides_const_iteration()
+bool
+tests_provides_const_iteration()
 {
     bool _ic_ok = true;
 
@@ -80,7 +81,8 @@ bool tests_provides_const_iteration()
 
 // tests_provides_mutable_iteration
 //   a value_type may be written through *begin().
-bool tests_provides_mutable_iteration()
+bool
+tests_provides_mutable_iteration()
 {
     bool _ic_ok = true;
 
@@ -127,7 +129,8 @@ bool tests_provides_mutable_iteration()
 // tests_iteration_mode_of
 //   the resolved mode - none unless iterable, then non_const if settable, else
 //   const_only - plus the ::type carrier.
-bool tests_iteration_mode_of()
+bool
+tests_iteration_mode_of()
 {
     bool _ic_ok = true;
 
@@ -198,7 +201,8 @@ bool tests_iteration_mode_of()
 // tests_derived_mode_predicates
 //   is_const_iterable_container (observation - NOT "const-only") and
 //   is_mutable_iterable_container (mutation).
-bool tests_derived_mode_predicates()
+bool
+tests_derived_mode_predicates()
 {
     bool _ic_ok = true;
 
@@ -235,10 +239,10 @@ bool tests_derived_mode_predicates()
 
     // mutation implies observation over every type tested (the capability
     // order)
-    D_IC_CHECK( (!is_mutable_iterable_container<std::vector<int>>::value
-                 || is_const_iterable_container<std::vector<int>>::value) );
-    D_IC_CHECK( (!is_mutable_iterable_container<int>::value
-                 || is_const_iterable_container<int>::value) );
+    D_IC_CHECK(( (!is_mutable_iterable_container<std::vector<int>>::value) ||
+                 (is_const_iterable_container<std::vector<int>>::value) ));
+    D_IC_CHECK(( (!is_mutable_iterable_container<int>::value) ||
+                 (is_const_iterable_container<int>::value) ));
 
     // is_const_iterable_container agrees with iterability exactly (both are
     // mode != none)

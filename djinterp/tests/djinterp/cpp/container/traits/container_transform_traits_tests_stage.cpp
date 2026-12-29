@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_transform_traits_tests_stage.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -36,7 +36,8 @@ NS_TESTING
 
 // tests_transform_stage_name
 //   the stable spellings.
-bool tests_transform_stage_name()
+bool
+tests_transform_stage_name()
 {
     bool _tx_ok = true;
 
@@ -56,7 +57,8 @@ bool tests_transform_stage_name()
 // tests_transform_stage_of
 //   compile-time for literal sources, runtime for the rest, none for
 // non-sources.
-bool tests_transform_stage_of()
+bool
+tests_transform_stage_of()
 {
     bool _tx_ok = true;
 

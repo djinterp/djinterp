@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/container/buffer/buffer_common_tests_search.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./buffer_common_tests.h"  // d_tests_buffer_common_contains
@@ -66,31 +66,31 @@ d_tests_buffer_common_contains(
 
     // test 1: NULL elements
     int search_val = 10;
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "contains_null_elements",
-                               d_container_code(d_buffer_common_contains(
-                                                    NULL,
-                                                    5,
-                                                    sizeof(int),
-                                                    &search_val,
-                                                    int_comparator)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL elements should return false");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "contains_null_elements",
+                  d_container_code(d_buffer_common_contains(NULL,
+                                                            5,
+                                                            sizeof(int),
+                                                            &search_val,
+                                                            int_comparator)) ==
+                  D_CONTAINER_STATUS_NULL_ARGUMENT,
+                  "NULL elements should return false");
 
     // test 2: NULL comparator
     {
         int source[3] = {1, 2, 3};
 
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "contains_null_comparator",
-                                   d_container_code(d_buffer_common_contains(
-                                                        source,
-                                                        3,
-                                                        sizeof(int),
-                                                        &search_val,
-                                                        NULL)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL comparator should return false");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "contains_null_comparator",
+                      d_container_code(d_buffer_common_contains(source,
+                                                                3,
+                                                                sizeof(int),
+                                                                &search_val,
+                                                                NULL)) ==
+                      D_CONTAINER_STATUS_NULL_ARGUMENT,
+                      "NULL comparator should return false");
     }
 
     void*  elements = NULL;
@@ -117,27 +117,27 @@ d_tests_buffer_common_contains(
     {
         // test 3: value present
         search_val = 30;
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "contains_present",
-                                   d_container_yes(d_buffer_common_contains(
-                                                       elements,
-                                                       count,
-                                                       sizeof(int),
-                                                       &search_val,
-                                                       int_comparator)),
-                                   "Present value should return true");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "contains_present",
+                      d_container_yes(d_buffer_common_contains(elements,
+                                                               count,
+                                                               sizeof(int),
+                                                               &search_val,
+                                                               int_comparator)),
+                      "Present value should return true");
 
         // test 4: value absent
         search_val = 99;
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "contains_absent",
-                                   !d_container_yes(d_buffer_common_contains(
-                                                        elements,
-                                                        count,
-                                                        sizeof(int),
-                                                        &search_val,
-                                                        int_comparator)),
-                                   "Absent value should return false");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "contains_absent",
+            !d_container_yes(d_buffer_common_contains(elements,
+                                                      count,
+                                                      sizeof(int),
+                                                      &search_val,
+                                                      int_comparator)),
+            "Absent value should return false");
 
         d_buffer_common_free_data(elements);
     }
@@ -172,33 +172,33 @@ d_tests_buffer_common_find(
 
     size_t at = 0;
 
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "find_null_elements",
-                               d_container_code(d_buffer_common_find(
-                                                    NULL,
-                                                    5,
-                                                    sizeof(int),
-                                                    &search_val,
-                                                    int_comparator,
-                                                    &at)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL elements should return -1");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "find_null_elements",
+                         d_container_code(d_buffer_common_find(NULL,
+                                                               5,
+                                                               sizeof(int),
+                                                               &search_val,
+                                                               int_comparator,
+                                                               &at)) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "NULL elements should return -1");
 
     // test 2: NULL value
     {
         int buf[3] = {1, 2, 3};
 
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "find_null_value",
-                                   d_container_code(d_buffer_common_find(
-                                                        buf,
-                                                        3,
-                                                        sizeof(int),
-                                                        NULL,
-                                                        int_comparator,
-                                                        &at)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL value should return -1");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "find_null_value",
+                      d_container_code(d_buffer_common_find(buf,
+                                                            3,
+                                                            sizeof(int),
+                                                            NULL,
+                                                            int_comparator,
+                                                            &at)) ==
+                      D_CONTAINER_STATUS_NULL_ARGUMENT,
+                      "NULL value should return -1");
     }
 
     void*  elements = NULL;
@@ -248,11 +248,11 @@ d_tests_buffer_common_find(
                                                      &at))
                     ? (ssize_t)at
                     : -1;
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "find_first_duplicate",
-                      found == 1,
-                      "First occurrence of 20 should be at index 1");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "find_first_duplicate",
+                             found == 1,
+                             "First occurrence of 20 should be at index 1");
 
         // test 5: find absent value
         search_val = 99;
@@ -299,29 +299,28 @@ d_tests_buffer_common_find_last(
 
     size_t at = 0;
 
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "find_last_null_elements",
-                               d_container_code(d_buffer_common_find_last(
-                                                    NULL,
-                                                    5,
-                                                    sizeof(int),
-                                                    &search_val,
-                                                    int_comparator,
-                                                    &at)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL elements should return -1");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "find_last_null_elements",
+                  d_container_code(d_buffer_common_find_last(NULL,
+                                                             5,
+                                                             sizeof(int),
+                                                             &search_val,
+                                                             int_comparator,
+                                                             &at)) ==
+                  D_CONTAINER_STATUS_NULL_ARGUMENT,
+                  "NULL elements should return -1");
 
     // test 2: empty buffer
     result &= D_TEST_CHECK_MSG(_suite,
                                "find_last_empty",
-                               d_container_code(
-                                   d_buffer_common_find_last(
-                                       &search_val,
-                                       0,
-                                       sizeof(int),
-                                       &search_val,
-                                       int_comparator,
-                                       &at)) == D_CONTAINER_STATUS_NO,
+                               d_container_code(d_buffer_common_find_last(
+                                   &search_val,
+                                   0,
+                                   sizeof(int),
+                                   &search_val,
+                                   int_comparator,
+                                   &at)) == D_CONTAINER_STATUS_NO,
                                "Empty buffer should return -1");
 
     void*  elements = NULL;
@@ -348,20 +347,20 @@ d_tests_buffer_common_find_last(
     {
         // test 3: find last occurrence of duplicate
         search_val = 20;
-        ssize_t found = d_container_yes(d_buffer_common_find_last(
-                                            elements,
-                                            count,
-                                            sizeof(int),
-                                            &search_val,
-                                            int_comparator,
-                                            &at))
+        ssize_t found = d_container_yes(
+                            d_buffer_common_find_last(elements,
+                                                      count,
+                                                      sizeof(int),
+                                                      &search_val,
+                                                      int_comparator,
+                                                      &at))
                             ? (ssize_t)at
                             : -1;
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "find_last_duplicate",
-                      found == 5,
-                      "Last occurrence of 20 should be at index 5");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "find_last_duplicate",
+                             found == 5,
+                             "Last occurrence of 20 should be at index 5");
 
         // test 4: find last absent value
         search_val = 99;

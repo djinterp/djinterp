@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_traits_tests_array.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -26,7 +26,8 @@ NS_TESTING
 
 // tests_array_detection
 //   is_c_array and is_std_array, with their mutual near-misses.
-bool tests_array_detection()
+bool
+tests_array_detection()
 {
     bool _ct_ok = true;
 

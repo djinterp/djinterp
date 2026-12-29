@@ -8,7 +8,7 @@
 * path:      /src/djinterp/c/container/array/circular_array.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.08
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/array/circular_array.h"  // corresponding header
 // djinterp
@@ -66,7 +66,7 @@ d_circular_array_new(
     *_out = NULL;
 
     // validate input parameters
-    if ( (_capacity == 0)     ||
+    if ( (_capacity == 0) ||
          (_element_size == 0) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
@@ -1264,8 +1264,8 @@ d_circular_array_push_all_overwrite(
     for (size_t i = 0; i < _count; i++)
     {
         (void)d_circular_array_push_overwrite(
-            _circular_array,
-            src + (i * _circular_array->element_size));
+                  _circular_array,
+                  src + (i * _circular_array->element_size));
     }
 
     return d_container_status_of(dropped
@@ -2082,7 +2082,7 @@ d_circular_array_linearize(
     }
 
     // already linearized
-    if ( (_circular_array->head == 0)         ||
+    if ( (_circular_array->head == 0) ||
          (_circular_array->count == 0) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_OK);

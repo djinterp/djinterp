@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/container/threadsafe_container_tests_locked_ref.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -29,11 +29,13 @@ NS_TESTING
 //   Tests the following:
 //   - operator-> , operator* , and get() all reach the mutable container
 //   - the accumulated writes are observed after the lock is released
-bool tests_locked_ref_write()
+bool
+tests_locked_ref_write()
 {
     DTcVec<DTcExcl> c;
     {
-        DLockedRef<DTcVec<DTcExcl>, DTcExcl> r(c, c.mutex());
+        DLockedRef<DTcVec<DTcExcl>, DTcExcl> r(c,
+                                               c.mutex());
         r->push_(1);
         (*r).push_(2);
         r.get().push_(3);
@@ -43,6 +45,7 @@ bool tests_locked_ref_write()
     D_TC_CHECK(c[0] == 1);
     D_TC_CHECK(c[1] == 2);
     D_TC_CHECK(c[2] == 3);
+
     return true;
 }
 
@@ -52,21 +55,25 @@ bool tests_locked_ref_write()
 //   thread cannot hold both on a non-recursive mutex).
 //   Tests the following:
 //   - operator-> , operator* , and get() all reach the const container
-bool tests_const_locked_ref_read()
+bool
+tests_const_locked_ref_read()
 {
     DTcVec<DTcExcl> c;
     {
-        DLockedRef<DTcVec<DTcExcl>, DTcExcl> w(c, c.mutex());
+        DLockedRef<DTcVec<DTcExcl>, DTcExcl> w(c,
+                                               c.mutex());
         w->push_(7);
         w->push_(8);
     }
 
     {
-        DConstLockedRef<DTcVec<DTcExcl>, DTcExcl> cr(c, c.mutex());
+        DConstLockedRef<DTcVec<DTcExcl>, DTcExcl> cr(c,
+                                                     c.mutex());
         D_TC_CHECK(cr->size() == 2u);
         D_TC_CHECK((*cr)[0] == 7);
         D_TC_CHECK(cr.get()[1] == 8);
     }
+
     return true;
 }
 
@@ -75,7 +82,8 @@ bool tests_const_locked_ref_read()
 //   Tests the following:
 //   - both handles are move-constructible and non-copyable
 //   - a moved-to write handle still mutates the container, then releases
-bool tests_locked_ref_move_noncopy()
+bool
+tests_locked_ref_move_noncopy()
 {
     using w_ref = DLockedRef<DTcVec<DTcExcl>, DTcExcl>;
     using r_ref = DConstLockedRef<DTcVec<DTcExcl>, DTcExcl>;
@@ -87,12 +95,14 @@ bool tests_locked_ref_move_noncopy()
 
     DTcVec<DTcExcl> c;
     {
-        w_ref r1(c, c.mutex());
+        w_ref r1(c,
+                 c.mutex());
         w_ref r2(std::move(r1));        // lock ownership transfers to r2
         r2->push_(5);
     }
     D_TC_CHECK(c.size() == 1u);
     D_TC_CHECK(c[0] == 5);
+
     return true;
 }
 
@@ -102,30 +112,33 @@ bool tests_locked_ref_move_noncopy()
 //   Tests the following:
 //   - locked_apply invokes with a mutable reference and returns the result
 //   - locked_apply_read invokes with a const reference and returns the result
-bool tests_locked_apply()
+bool
+tests_locked_apply()
 {
     DTcVec<DTcExcl> c;
 
     std::size_t n =
-        locked_apply<DTcVec<DTcExcl>, DTcExcl>(
-            c, c.mutex(),
-            [](DTcVec<DTcExcl>& _v)
-            {
-                _v.push_(1);
-                _v.push_(2);
-                return _v.size();
-            });
+        locked_apply<DTcVec<DTcExcl>, DTcExcl>(c,
+                                               c.mutex(),
+                                               [](DTcVec<DTcExcl>& _v)
+                                               {
+                                                   _v.push_(1);
+                                                   _v.push_(2);
+
+                                                   return _v.size();
+                                               });
     D_TC_CHECK(n == 2u);
     D_TC_CHECK(c.size() == 2u);
 
-    std::size_t m =
-        locked_apply_read<DTcVec<DTcExcl>, DTcExcl>(
-            c, c.mutex(),
-            [](const DTcVec<DTcExcl>& _v)
-            {
-                return _v.size();
-            });
+    std::size_t m = locked_apply_read<DTcVec<DTcExcl>, DTcExcl>(
+                        c,
+                        c.mutex(),
+                        [](const DTcVec<DTcExcl>& _v)
+                        {
+                            return _v.size();
+                        });
     D_TC_CHECK(m == 2u);
+
     return true;
 }
 

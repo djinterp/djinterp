@@ -36,7 +36,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_storage_traits_tests.hpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.07.16
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_STORAGE_TRAITS_TESTS_
@@ -104,12 +104,15 @@ namespace dt = ::djinterp::test;
 //   helper: constexpr C-string equality, so the duration_name spellings can be
 // checked directly (std::strcmp is not constexpr before C++23).
 constexpr
-bool stg_cstr_eq(
+bool
+stg_cstr_eq(
     const char* _a,
     const char* _b
 ) noexcept
 {
-    return (*_a == *_b) && (*_a == '\0' ? true : stg_cstr_eq(_a + 1, _b + 1));
+    return ( (*_a == *_b) &&
+             (*_a == '\0' ? true : stg_cstr_eq(_a + 1,
+                                               _b + 1)) );
 }
 
 // ===========================================================================
@@ -126,7 +129,11 @@ struct extent_only
 struct reserve_only
 {
     using value_type = int;
-    void reserve(std::size_t) {}
+
+    void reserve(
+        std::size_t
+    )
+    {}
 };
 
 // DHybridShape -> hybrid, SYNTHESISED from BOTH shape signals (extent +
@@ -134,7 +141,11 @@ struct reserve_only
 struct DHybridShape
 {
     static constexpr std::size_t extent = 4;
-    void reserve(std::size_t) {}
+
+    void reserve(
+        std::size_t
+    )
+    {}
 };
 
 // DOptinDynamicOverride -> dynamic: the opt-in overrides a static shape signal
@@ -174,26 +185,45 @@ struct no_signal
 // ===========================================================================
 
 // - 1.   Storage-shape signals -
-bool tests_has_static_storage_signal();
-bool tests_has_dynamic_storage_signal();
+bool
+tests_has_static_storage_signal();
+
+bool
+tests_has_dynamic_storage_signal();
 
 // - 2.  The container siting classifier -
-bool tests_storage_duration_of();
-bool tests_storage_duration_of_companions();
+bool
+tests_storage_duration_of();
+
+bool
+tests_storage_duration_of_companions();
 
 // - 3. Container siting predicates -
-bool tests_is_static_storage_container();
-bool tests_is_dynamic_storage_container();
-bool tests_is_hybrid_storage_container();
-bool tests_has_static_storage_component_container();
-bool tests_has_dynamic_storage_component_container();
+bool
+tests_is_static_storage_container();
+
+bool
+tests_is_dynamic_storage_container();
+
+bool
+tests_is_hybrid_storage_container();
+
+bool
+tests_has_static_storage_component_container();
+
+bool
+tests_has_dynamic_storage_component_container();
 
 // - 4.  Cross-axis entailment -
-bool tests_static_storage_implies_constexpr_size();
+bool
+tests_static_storage_implies_constexpr_size();
 
 // - 5.   Aggregate snapshot + variable-template companions -
-bool tests_container_storage_class();
-bool tests_storage_variable_templates();
+bool
+tests_container_storage_class();
+
+bool
+tests_storage_variable_templates();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

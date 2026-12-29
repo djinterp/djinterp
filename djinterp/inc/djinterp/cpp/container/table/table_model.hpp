@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/cpp/container/table/table_model.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -132,10 +132,10 @@ template<typename Shape,
 struct DTableModel
 {
     static_assert(is_table_shape<Shape>::value,
-        "table_model: Shape must be a table_shape.");
+                  "table_model: Shape must be a table_shape.");
 
     static_assert(is_layout<Layout>::value,
-        "table_model: Layout must be a layout<> (the cover Gamma).");
+                  "table_model: Layout must be a layout<> (the cover Gamma).");
 
     // --- the three layers ---
 
@@ -188,7 +188,8 @@ struct DTableModel
     static D_CONSTEXPR bool conforms =
         layout_valid<Layout, height, width>::value;
 
-    static_assert(conforms,
+    static_assert(
+        conforms,
         "table_model: the layout is not a valid cover of the shape - a merge "
         "runs past the extents, or two merges overlap.");
 };
@@ -356,7 +357,8 @@ public:
     {
         m_rows = _rows;
         m_cols = _cols;
-        m_cells.assign(_rows * _cols, Cell());
+        m_cells.assign(_rows * _cols,
+                       Cell());
 
         return;
     }
@@ -371,9 +373,11 @@ public:
         size_type _c
     ) const
     {
-        const DRegionValue _owner = m_layout.owner_of(_r, _c);
+        const DRegionValue _owner = m_layout.owner_of(_r,
+                                                      _c);
 
-        return raw_at(_owner.anchor_row(), _owner.anchor_col());
+        return raw_at(_owner.anchor_row(),
+                      _owner.anchor_col());
     }
 
     // raw_at - the atomic store, past the overlay.
@@ -383,7 +387,8 @@ public:
         size_type _c
     ) const
     {
-        return m_cells[m_index_of(_r, _c)];
+        return m_cells[m_index_of(_r,
+                                  _c)];
     }
 
     D_NODISCARD
@@ -392,7 +397,8 @@ public:
         size_type _c
     )
     {
-        return m_cells[m_index_of(_r, _c)];
+        return m_cells[m_index_of(_r,
+                                  _c)];
     }
 
     // set - write the atomic cell at (_r, _c).
@@ -402,7 +408,8 @@ public:
         Cell      _value
     )
     {
-        m_cells[m_index_of(_r, _c)] = static_cast<Cell&&>(_value);
+        m_cells[m_index_of(_r,
+                           _c)] = static_cast<Cell&&>(_value);
 
         return;
     }
@@ -419,8 +426,13 @@ public:
         Cell      _value
     )
     {
-        m_layout.add_merge(_r, _c, _rows, _cols);
-        set(_r, _c, static_cast<Cell&&>(_value));
+        m_layout.add_merge(_r,
+                           _c,
+                           _rows,
+                           _cols);
+        set(_r,
+            _c,
+            static_cast<Cell&&>(_value));
 
         return;
     }
@@ -465,8 +477,9 @@ public:
     D_NODISCARD
     bool conforms() const
     {
-        return ( m_layout.valid(m_rows, m_cols) &&
-                 m_metadata.conforms_to(*this) );
+        return ( (m_layout.valid(m_rows,
+                                 m_cols)) &&
+                 (m_metadata.conforms_to(*this)) );
     }
 
 private:
@@ -633,7 +646,8 @@ NS_INTERNAL
 
                 const std::size_t _len = _stack[_l][_i].m_label.size();
 
-                if ((_span == 1) && (_len > _w[_c]))
+                if ( (_span == 1) &&
+                     (_len > _w[_c]) )
                 {
                     _w[_c] = _len;
                 }
@@ -661,7 +675,9 @@ NS_INTERNAL
                 if (_span > 1)
                 {
                     const std::size_t _need = _stack[_l][_i].m_label.size();
-                    const std::size_t _have = merged_width(_w, _c, _span);
+                    const std::size_t _have = merged_width(_w,
+                                                           _c,
+                                                           _span);
 
                     if (_need > _have)
                     {
@@ -710,14 +726,16 @@ column_widths(
     const std::size_t _rows = _model.rows();
     const std::size_t _cols = _model.cols();
 
-    std::vector<std::size_t> _w(_cols, _opts.m_min_width);
+    std::vector<std::size_t> _w(_cols,
+                                _opts.m_min_width);
 
     // 1. every singleton cell must fit its own column
     for (std::size_t _r = 0; _r < _rows; ++_r)
     {
         for (std::size_t _c = 0; _c < _cols; ++_c)
         {
-            const DRegionValue _owner = _model.layout().owner_of(_r, _c);
+            const DRegionValue _owner = _model.layout().owner_of(_r,
+                                                                 _c);
 
             // a covered position contributes nothing to a single column's width
             if (_owner.is_merge())
@@ -726,7 +744,8 @@ column_widths(
             }
 
             const std::size_t _len =
-                internal::cell_text(_model.raw_at(_r, _c)).size();
+                internal::cell_text(_model.raw_at(_r,
+                                                  _c)).size();
 
             if (_len > _w[_c])
             {
@@ -741,9 +760,9 @@ column_widths(
     {
         using headers_t = typename Metadata::column_headers_type;
 
-        internal::apply_header_widths(
-            _model.metadata().column_headers(), _w,
-            is_header_stack<headers_t>{});
+        internal::apply_header_widths(_model.metadata().column_headers(),
+                                      _w,
+                                      is_header_stack<headers_t>{});
     }
 
     // 3. a merged cell must fit the span it covers; the deficit widens the
@@ -755,10 +774,12 @@ column_widths(
         const DRegionValue& _m = _merges[_i];
 
         const std::size_t _need =
-            internal::cell_text(_model.raw_at(_m.m_row0, _m.m_col0)).size();
+            internal::cell_text(_model.raw_at(_m.m_row0,
+                                              _m.m_col0)).size();
 
-        const std::size_t _have =
-            internal::merged_width(_w, _m.m_col0, _m.m_cols);
+        const std::size_t _have = internal::merged_width(_w,
+                                                         _m.m_col0,
+                                                         _m.m_cols);
 
         if (_need > _have)
         {
@@ -797,10 +818,13 @@ NS_INTERNAL
 
         while (_c < _model.cols())
         {
-            const DRegionValue _owner = _model.layout().owner_of(_r, _c);
+            const DRegionValue _owner = _model.layout().owner_of(_r,
+                                                                 _c);
 
             const std::size_t _span  = _owner.m_cols;
-            const std::size_t _field = internal::merged_width(_w, _c, _span);
+            const std::size_t _field = internal::merged_width(_w,
+                                                              _c,
+                                                              _span);
 
             // the value is written at its anchor row; a covered row renders
             // blank
@@ -808,14 +832,15 @@ NS_INTERNAL
 
             const std::string _text =
                 _at_anchor
-                    ? internal::cell_text(
-                          _model.raw_at(_owner.anchor_row(),
-                                        _owner.anchor_col()))
+                    ? internal::cell_text(_model.raw_at(_owner.anchor_row(),
+                                                        _owner.anchor_col()))
                     : std::string();
 
             _line.push_back(_opts.m_delimiter);
             _line.push_back(_opts.m_pad);
-            _line.append(internal::pad_to(_text, _field, _opts.m_pad));
+            _line.append(internal::pad_to(_text,
+                                          _field,
+                                          _opts.m_pad));
             _line.push_back(_opts.m_pad);
 
             _c += _span;
@@ -851,7 +876,8 @@ NS_INTERNAL
         std::string _line;
 
         _line.push_back(_opts.m_delimiter);
-        _line.append(_inner, _opts.m_separator_fill);
+        _line.append(_inner,
+                     _opts.m_separator_fill);
         _line.push_back(_opts.m_delimiter);
 
         return _line;
@@ -885,7 +911,9 @@ NS_INTERNAL
                 break;
             }
 
-            const std::size_t _field = internal::merged_width(_w, _c, _span);
+            const std::size_t _field = internal::merged_width(_w,
+                                                              _c,
+                                                              _span);
 
             _line.push_back(_opts.m_delimiter);
             _line.push_back(_opts.m_pad);
@@ -919,15 +947,19 @@ NS_INTERNAL
 
         for (std::size_t _l = 0; _l < _stack.size(); ++_l)
         {
-            _out.append(render_header_level(_stack[_l], _w, _opts));
+            _out.append(render_header_level(_stack[_l],
+                                            _w,
+                                            _opts));
             _out.push_back('\n');
         }
 
         // the separator closes the header block and marks the rows above as
         // headers - the signal the text surface reads them back by
-        if (_opts.m_emit_separator && (!_stack.empty()))
+        if ( (_opts.m_emit_separator) &&
+             (!_stack.empty()) )
         {
-            _out.append(render_separator(_w, _opts));
+            _out.append(render_separator(_w,
+                                         _opts));
             _out.push_back('\n');
         }
 
@@ -968,7 +1000,8 @@ render(
     const DRenderOptions&                   _opts = DRenderOptions()
 )
 {
-    const std::vector<std::size_t> _w = column_widths(_model, _opts);
+    const std::vector<std::size_t> _w = column_widths(_model,
+                                                      _opts);
 
     std::string _out;
 
@@ -977,15 +1010,20 @@ render(
     {
         using headers_t = typename Metadata::column_headers_type;
 
-        _out.append(internal::render_header_levels(
-            _model.metadata().column_headers(), _w, _opts,
-            is_header_stack<headers_t>{}));
+        _out.append(
+            internal::render_header_levels(_model.metadata().column_headers(),
+                                           _w,
+                                           _opts,
+                                           is_header_stack<headers_t>{}));
     }
 
     // 2. the body
     for (std::size_t _r = 0; _r < _model.rows(); ++_r)
     {
-        _out.append(internal::render_row(_model, _w, _r, _opts));
+        _out.append(internal::render_row(_model,
+                                         _w,
+                                         _r,
+                                         _opts));
         _out.push_back('\n');
     }
 

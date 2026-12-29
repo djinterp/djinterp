@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_copy_merge_traits_tests_class.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <cstring>      // std::strcmp
@@ -44,7 +44,8 @@ tests_merge_class_disciplines
   - they are cleaned, so a qualified operand reads the same
   - both are usable in a constant expression
 */
-bool tests_merge_class_disciplines()
+bool
+tests_merge_class_disciplines()
 {
     bool ok = true;
 
@@ -57,18 +58,18 @@ bool tests_merge_class_disciplines()
                    == merge_discipline_of<DCmMultimap>::value);
 
     // not crossed - the operands differ, so a swap would show
-    D_CM_CHECK(   ( (DMergeClass<DCmMap, DCmMultimap>::left_discipline)
-                        == DMergeDiscipline::map )
-               && ( (DMergeClass<DCmMap, DCmMultimap>::right_discipline)
-                        == DMergeDiscipline::multimap ));
-    D_CM_CHECK(   ( (DMergeClass<DCmSet, DCmMultiset>::left_discipline)
-                        == DMergeDiscipline::set )
-               && ( (DMergeClass<DCmSet, DCmMultiset>::right_discipline)
-                        == DMergeDiscipline::multiset ));
-    D_CM_CHECK(   ( (DMergeClass<DCmVector, DCmMap>::left_discipline)
-                        == DMergeDiscipline::sequence )
-               && ( (DMergeClass<DCmVector, DCmMap>::right_discipline)
-                        == DMergeDiscipline::map ));
+    D_CM_CHECK( ( (DMergeClass<DCmMap, DCmMultimap>::left_discipline)
+                      == DMergeDiscipline::map ) &&
+                ( (DMergeClass<DCmMap, DCmMultimap>::right_discipline)
+                      == DMergeDiscipline::multimap ) );
+    D_CM_CHECK( ( (DMergeClass<DCmSet, DCmMultiset>::left_discipline)
+                      == DMergeDiscipline::set ) &&
+                ( (DMergeClass<DCmSet, DCmMultiset>::right_discipline)
+                      == DMergeDiscipline::multiset ) );
+    D_CM_CHECK( ( (DMergeClass<DCmVector, DCmMap>::left_discipline)
+                      == DMergeDiscipline::sequence ) &&
+                ( (DMergeClass<DCmVector, DCmMap>::right_discipline)
+                      == DMergeDiscipline::map ) );
 
     // swapping the operands swaps the members
     D_CM_CHECK((DMergeClass<DCmMap, DCmMultimap>::left_discipline)
@@ -105,7 +106,8 @@ tests_merge_class_kind
     function, where the elements permit
   - both are usable in a constant expression
 */
-bool tests_merge_class_kind()
+bool
+tests_merge_class_kind()
 {
     bool ok = true;
 
@@ -133,20 +135,22 @@ bool tests_merge_class_kind()
     // the name tracks the kind rather than being fixed
     D_CM_CHECK(cm_kind_is(DMergeClass<DCmVector, DCmDeque>::kind,
                           "concatenation"));
-    D_CM_CHECK(cm_kind_is(DMergeClass<DCmSet, DCmSet>::kind, "set_union"));
+    D_CM_CHECK(cm_kind_is(DMergeClass<DCmSet, DCmSet>::kind,
+                          "set_union"));
     D_CM_CHECK(cm_kind_is(DMergeClass<DCmSet, DCmMultiset>::kind,
                           "multiset_union"));
-    D_CM_CHECK(cm_kind_is(DMergeClass<DCmMap, DCmMap>::kind, "keyed_merge"));
+    D_CM_CHECK(cm_kind_is(DMergeClass<DCmMap, DCmMap>::kind,
+                          "keyed_merge"));
     D_CM_CHECK(cm_kind_is(DMergeClass<DCmVector, DCmMap>::kind,
                           "incompatible"));
 
     // ... and the member agrees with the free function on the member kind
-    D_CM_CHECK(std::strcmp(DMergeClass<DCmSet, DCmSet>::kind_name,
-                           merge_kind_name(
-                               DMergeClass<DCmSet, DCmSet>::kind)) == 0);
-    D_CM_CHECK(std::strcmp(DMergeClass<DCmMap, DCmMap>::kind_name,
-                           merge_kind_name(
-                               DMergeClass<DCmMap, DCmMap>::kind)) == 0);
+    D_CM_CHECK(
+        std::strcmp(DMergeClass<DCmSet, DCmSet>::kind_name,
+                    merge_kind_name(DMergeClass<DCmSet, DCmSet>::kind)) == 0);
+    D_CM_CHECK(
+        std::strcmp(DMergeClass<DCmMap, DCmMap>::kind_name,
+                    merge_kind_name(DMergeClass<DCmMap, DCmMap>::kind)) == 0);
 
     // the kind follows from the two discipline members
     D_CM_CHECK((DMergeClass<DCmSet, DCmMultiset>::kind)
@@ -176,7 +180,8 @@ tests_merge_class_provisos
     but not sufficient, so a discipline mismatch shows the two differing
   - all four are usable in a constant expression
 */
-bool tests_merge_class_provisos()
+bool
+tests_merge_class_provisos()
 {
     bool ok = true;
 
@@ -192,40 +197,39 @@ bool tests_merge_class_provisos()
                    == (DMergeMayOverflow<DCmArray, DCmArray>::value));
 
     // a pair that merges with no conflict and no overflow
-    D_CM_CHECK(   ( (DMergeClass<DCmVector, DCmVector>::elements_ok)
-                        == true )
-               && ( (DMergeClass<DCmVector, DCmVector>::mergeable) == true )
-               && ( (DMergeClass<DCmVector, DCmVector>::key_conflict)
-                        == false )
-               && ( (DMergeClass<DCmVector, DCmVector>::may_overflow)
-                        == false ));
+    D_CM_CHECK( ( (DMergeClass<DCmVector, DCmVector>::elements_ok)
+                      == true )                                             &&
+                ( (DMergeClass<DCmVector, DCmVector>::mergeable) == true )  &&
+                ( (DMergeClass<DCmVector, DCmVector>::key_conflict)
+                      == false )                                            &&
+                ( (DMergeClass<DCmVector, DCmVector>::may_overflow)
+                      == false ) );
 
     // a pair that conflicts
-    D_CM_CHECK(   ( (DMergeClass<DCmMap, DCmMap>::mergeable) == true )
-               && ( (DMergeClass<DCmMap, DCmMap>::key_conflict) == true )
-               && ( (DMergeClass<DCmMap, DCmMap>::may_overflow) == false ));
+    D_CM_CHECK( ( (DMergeClass<DCmMap, DCmMap>::mergeable) == true )     &&
+                ( (DMergeClass<DCmMap, DCmMap>::key_conflict) == true )  &&
+                ( (DMergeClass<DCmMap, DCmMap>::may_overflow) == false ) );
 
     // a pair that may overflow
-    D_CM_CHECK(   ( (DMergeClass<DCmArray, DCmArray>::mergeable) == true )
-               && ( (DMergeClass<DCmArray, DCmArray>::key_conflict) == false )
-               && ( (DMergeClass<DCmArray, DCmArray>::may_overflow)
-                        == true ));
+    D_CM_CHECK( ( (DMergeClass<DCmArray, DCmArray>::mergeable) == true )      &&
+                ( (DMergeClass<DCmArray, DCmArray>::key_conflict) == false )  &&
+                ( (DMergeClass<DCmArray, DCmArray>::may_overflow)
+                      == true ) );
 
     // elements_ok and mergeable come apart
-    D_CM_CHECK(   ( (DMergeClass<DCmVector, DCmSet>::elements_ok) == true )
-               && ( (DMergeClass<DCmVector, DCmSet>::mergeable) == false ));
+    D_CM_CHECK( ( (DMergeClass<DCmVector, DCmSet>::elements_ok) == true ) &&
+                ( (DMergeClass<DCmVector, DCmSet>::mergeable) == false ) );
 
     // ... and agree where the elements are the cause
-    D_CM_CHECK(   ( (DMergeClass<DCmVector, DCmVecString>::elements_ok)
-                        == false )
-               && ( (DMergeClass<DCmVector, DCmVecString>::mergeable)
-                        == false ));
+    D_CM_CHECK( ( (DMergeClass<DCmVector, DCmVecString>::elements_ok)
+                      == false ) &&
+                ( (DMergeClass<DCmVector, DCmVecString>::mergeable)
+                      == false ) );
 
     // constexpr
     D_CM_STATIC_CHECK(DMergeClass<DCmMap, DCmMap>::key_conflict);
     D_CM_STATIC_CHECK(DMergeClass<DCmArray, DCmArray>::may_overflow);
-    D_CM_STATIC_CHECK(
-        (DMergeClass<DCmVector, DCmSet>::mergeable) == false);
+    D_CM_STATIC_CHECK((DMergeClass<DCmVector, DCmSet>::mergeable) == false);
 
     return ok;
 }
@@ -244,7 +248,8 @@ tests_merge_class_agreement
   - the agreement holds where the merge is refused, when several members are
     false for different reasons
 */
-bool tests_merge_class_agreement()
+bool
+tests_merge_class_agreement()
 {
     bool ok = true;
 
@@ -276,18 +281,18 @@ bool tests_merge_class_agreement()
     D_CM_CHECK((DMergeClass<DCmPairVector, DCmMap>::key_conflict) == true);
 
     // where the merge is refused
-    D_CM_CHECK(   ( (DMergeClass<DCmVector, DCmVecString>::elements_ok)
-                        == (merge_elements_compatible<
-                                DCmVector, DCmVecString>::value) )
-               && ( (DMergeClass<DCmVector, DCmVecString>::mergeable)
-                        == (is_mergeable<DCmVector,
-                                         DCmVecString>::value) )
-               && ( (DMergeClass<DCmVector, DCmVecString>::key_conflict)
-                        == (merge_has_key_conflict<
-                                DCmVector, DCmVecString>::value) )
-               && ( (DMergeClass<DCmVector, DCmVecString>::may_overflow)
-                        == (DMergeMayOverflow<DCmVector,
-                                               DCmVecString>::value) ));
+    D_CM_CHECK( ( (DMergeClass<DCmVector, DCmVecString>::elements_ok)
+                      == (merge_elements_compatible<
+                                DCmVector, DCmVecString>::value) )  &&
+                ( (DMergeClass<DCmVector, DCmVecString>::mergeable)
+                      == (is_mergeable<DCmVector,
+                                       DCmVecString>::value) )      &&
+                ( (DMergeClass<DCmVector, DCmVecString>::key_conflict)
+                      == (merge_has_key_conflict<
+                                DCmVector, DCmVecString>::value) )  &&
+                ( (DMergeClass<DCmVector, DCmVecString>::may_overflow)
+                      == (DMergeMayOverflow<DCmVector,
+                                             DCmVecString>::value) ) );
 
     return ok;
 }
@@ -302,7 +307,8 @@ tests_merge_class_cv_ref
   - the two discipline members in particular, since they are the ones a
     per-operand clean would have to be written twice for
 */
-bool tests_merge_class_cv_ref()
+bool
+tests_merge_class_cv_ref()
 {
     bool ok = true;
 
@@ -358,7 +364,8 @@ tests_traits_metafunction_shape
     usable for tag dispatch even though they are not metafunctions themselves
   - DMergeMayOverflow and DMergeClass supply no nested type at all
 */
-bool tests_traits_metafunction_shape()
+bool
+tests_traits_metafunction_shape()
 {
     bool ok = true;
 
@@ -369,9 +376,8 @@ bool tests_traits_metafunction_shape()
     D_CM_STATIC_CHECK(
         std::is_base_of<std::true_type,
                         is_copyable_container<DCmVector> >::value);
-    D_CM_STATIC_CHECK(
-        std::is_base_of<std::true_type,
-                        copy_preserves_all_axes<int> >::value);
+    D_CM_STATIC_CHECK(std::is_base_of<std::true_type,
+                                      copy_preserves_all_axes<int> >::value);
     D_CM_STATIC_CHECK(
         std::is_base_of<std::true_type,
                         is_mergeable<DCmVector, DCmVector> >::value);
@@ -397,25 +403,20 @@ bool tests_traits_metafunction_shape()
             == false);
 
     // two of them supply a nested type by hand
-    D_CM_STATIC_CHECK(
-        std::is_same<merge_discipline_of<DCmVector>::type,
-                     merge_discipline_of_t<DCmVector> >::value);
-    D_CM_STATIC_CHECK(
-        std::is_same<merge_kind_of<DCmSet, DCmSet>::type,
-                     merge_kind_of_t<DCmSet, DCmSet> >::value);
+    D_CM_STATIC_CHECK(std::is_same<merge_discipline_of<DCmVector>::type,
+                                   merge_discipline_of_t<DCmVector> >::value);
+    D_CM_STATIC_CHECK(std::is_same<merge_kind_of<DCmSet, DCmSet>::type,
+                                   merge_kind_of_t<DCmSet, DCmSet> >::value);
 
     // ... and those nested types ARE integral_constants
-    D_CM_STATIC_CHECK(
-        std::is_same<merge_discipline_of_t<DCmMap>::value_type,
-                     DMergeDiscipline>::value);
-    D_CM_STATIC_CHECK(
-        std::is_same<merge_kind_of_t<DCmSet, DCmSet>::value_type,
-                     DMergeKind>::value);
+    D_CM_STATIC_CHECK(std::is_same<merge_discipline_of_t<DCmMap>::value_type,
+                                   DMergeDiscipline>::value);
+    D_CM_STATIC_CHECK(std::is_same<merge_kind_of_t<DCmSet, DCmSet>::value_type,
+                                   DMergeKind>::value);
 
     // the aggregate is a plain struct of constants
-    D_CM_STATIC_CHECK(
-        std::is_same<decltype(DMergeClass<DCmMap, DCmMap>::kind),
-                     const DMergeKind>::value);
+    D_CM_STATIC_CHECK(std::is_same<decltype(DMergeClass<DCmMap, DCmMap>::kind),
+                                   const DMergeKind>::value);
     D_CM_STATIC_CHECK(
         std::is_same<decltype(DMergeClass<DCmMap, DCmMap>::key_conflict),
                      const bool>::value);

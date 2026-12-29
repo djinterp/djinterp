@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/cpp/container/traits/sorted_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.01
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -125,7 +125,8 @@ NS_INTERNAL
     // was until 2026.11.11, a function asserted sortedness: it decayed to a
     // pointer that is never null; and under GCC's sanitizers that comparison
     // is not a constant expression, so the trait did not compile.)
-    D_TYPE_TRAIT_OPT_IN(sorted_invariant_helper, sorted_invariant)
+    D_TYPE_TRAIT_OPT_IN(sorted_invariant_helper,
+                        sorted_invariant)
 
 NS_END  // internal
 
@@ -180,8 +181,8 @@ public:
                       ? DSortedness::monotone
                       : DSortedness::unordered )
       : ( is_ordered_container<clean_type>::value )
-              ? ( (    internal::has_interval_bounds_helper<clean_type>::value
-                    || internal::sorted_invariant_helper<clean_type>::value )
+              ? ( ( internal::has_interval_bounds_helper<clean_type>::value ||
+                    internal::sorted_invariant_helper<clean_type>::value )
                       ? DSortedness::sorted
                       : DSortedness::order_dependent )
       :         DSortedness::non_container;
@@ -261,8 +262,8 @@ D_TYPE_TRAIT_VALUE_BOOL(is_monotone_container)
 template<typename Type>
 struct admits_sorted_enumeration
     : std::integral_constant<bool,
-            is_sorted_container<clean_t<Type>>::value
-         || is_monotone_container<clean_t<Type>>::value>
+            ( is_sorted_container<clean_t<Type>>::value ||
+              is_monotone_container<clean_t<Type>>::value )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(admits_sorted_enumeration)

@@ -62,7 +62,7 @@
 *                read_only_container_tests.hpp
 * link(s):   TBA
 * author(s): DTest contributors                              created: 2026.07.23
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -125,7 +125,8 @@ namespace dt = ::djinterp::test;
 // Return:
 //   _cond, unchanged.
 inline
-bool read_only_check(
+bool
+read_only_check(
     bool        _cond,
     const char* _expr,
     const char* _file,
@@ -134,7 +135,10 @@ bool read_only_check(
 {
     if (!_cond)
     {
-        std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expr);
+        std::printf("    [FAIL] %s:%d: %s\n",
+                    _file,
+                    _line,
+                    _expr);
     }
 
     return _cond;
@@ -191,34 +195,53 @@ struct ro_void_help
     struct _name<_T, D_RO_VOID(decltype(_expr))> : std::true_type {}
 
 // - the observation surface -----------------------------------------------
-D_RO_DETECT(ro_has_size,   std::declval<const _T&>().size());
-D_RO_DETECT(ro_has_empty,  std::declval<const _T&>().empty());
-D_RO_DETECT(ro_has_sub,    std::declval<_T&>()[0]);
-D_RO_DETECT(ro_has_front,  std::declval<_T&>().front());
-D_RO_DETECT(ro_has_back,   std::declval<_T&>().back());
-D_RO_DETECT(ro_has_data,   std::declval<_T&>().data());
-D_RO_DETECT(ro_has_begin,  std::declval<_T&>().begin());
-D_RO_DETECT(ro_has_end,    std::declval<_T&>().end());
-D_RO_DETECT(ro_has_cbegin, std::declval<const _T&>().cbegin());
-D_RO_DETECT(ro_has_cend,   std::declval<const _T&>().cend());
+D_RO_DETECT(ro_has_size,
+            std::declval<const _T&>().size());
+D_RO_DETECT(ro_has_empty,
+            std::declval<const _T&>().empty());
+D_RO_DETECT(ro_has_sub,
+            std::declval<_T&>()[0]);
+D_RO_DETECT(ro_has_front,
+            std::declval<_T&>().front());
+D_RO_DETECT(ro_has_back,
+            std::declval<_T&>().back());
+D_RO_DETECT(ro_has_data,
+            std::declval<_T&>().data());
+D_RO_DETECT(ro_has_begin,
+            std::declval<_T&>().begin());
+D_RO_DETECT(ro_has_end,
+            std::declval<_T&>().end());
+D_RO_DETECT(ro_has_cbegin,
+            std::declval<const _T&>().cbegin());
+D_RO_DETECT(ro_has_cend,
+            std::declval<const _T&>().cend());
 
 // - the mutating surface, which must be absent ----------------------------
-D_RO_DETECT(ro_has_push_back,
+D_RO_DETECT(
+    ro_has_push_back,
     std::declval<_T&>().push_back(std::declval<typename _T::value_type>()));
-D_RO_DETECT(ro_has_push_front,
+D_RO_DETECT(
+    ro_has_push_front,
     std::declval<_T&>().push_front(std::declval<typename _T::value_type>()));
-D_RO_DETECT(ro_has_emplace_back,
+D_RO_DETECT(
+    ro_has_emplace_back,
     std::declval<_T&>().emplace_back(std::declval<typename _T::value_type>()));
-D_RO_DETECT(ro_has_pop_back,  std::declval<_T&>().pop_back());
-D_RO_DETECT(ro_has_pop_front, std::declval<_T&>().pop_front());
-D_RO_DETECT(ro_has_clear,     std::declval<_T&>().clear());
-D_RO_DETECT(ro_has_resize,    std::declval<_T&>().resize(std::size_t(1)));
-D_RO_DETECT(ro_has_reserve,   std::declval<_T&>().reserve(std::size_t(1)));
-D_RO_DETECT(ro_has_insert,
+D_RO_DETECT(ro_has_pop_back,
+            std::declval<_T&>().pop_back());
+D_RO_DETECT(ro_has_pop_front,
+            std::declval<_T&>().pop_front());
+D_RO_DETECT(ro_has_clear,
+            std::declval<_T&>().clear());
+D_RO_DETECT(ro_has_resize,
+            std::declval<_T&>().resize(std::size_t(1)));
+D_RO_DETECT(ro_has_reserve,
+            std::declval<_T&>().reserve(std::size_t(1)));
+D_RO_DETECT(
+    ro_has_insert,
     std::declval<_T&>().insert(std::declval<_T&>().cbegin(),
                                std::declval<typename _T::value_type>()));
 D_RO_DETECT(ro_has_erase,
-    std::declval<_T&>().erase(std::declval<_T&>().cbegin()));
+            std::declval<_T&>().erase(std::declval<_T&>().cbegin()));
 
 // ro_caps
 //   struct: one row of the detection matrix - every member the suite probes,
@@ -253,7 +276,8 @@ struct ro_caps
 //   function: the detection row for _T.
 template<typename _T>
 inline
-ro_caps ro_probe()
+ro_caps
+ro_probe()
 {
     ro_caps c;
 
@@ -286,14 +310,21 @@ ro_caps ro_probe()
 //   function: whether _c reports ANY mutating member.  The seal's whole claim
 // reduces to this being false.
 inline
-bool ro_any_mutator(
+bool
+ro_any_mutator(
     const ro_caps& _c
 )
 {
-    return ( _c.m_push_back    || _c.m_push_front || _c.m_emplace_back  ||
-             _c.m_pop_back     || _c.m_pop_front  || _c.m_clear         ||
-             _c.m_resize       || _c.m_reserve    || _c.m_insert        ||
-             _c.m_erase );
+    return ( (_c.m_push_back)     ||
+             (_c.m_push_front)    ||
+             (_c.m_emplace_back)  ||
+             (_c.m_pop_back)      ||
+             (_c.m_pop_front)     ||
+             (_c.m_clear)         ||
+             (_c.m_resize)        ||
+             (_c.m_reserve)       ||
+             (_c.m_insert)        ||
+             (_c.m_erase) );
 }
 
 // ro_observers_match
@@ -301,7 +332,8 @@ bool ro_any_mutator(
 // that wrapping neither adds nor removes an observer relative to the held
 // container.
 inline
-bool ro_observers_match(
+bool
+ro_observers_match(
     const ro_caps& _a,
     const ro_caps& _b
 )
@@ -360,50 +392,117 @@ struct ro_probe_type
 // - (part 2) declarations - visible in BOTH modes -------------------------
 
 // 1.  CONSTRUCTION   (read_only_container_tests_construction.cpp)
-bool tests_read_only_default_construction();
-bool tests_read_only_wraps_a_container_value();
-bool tests_read_only_emplaces_from_arguments();
-bool tests_read_only_copy_and_move_construction();
-bool tests_read_only_variadic_ctor_excludes_self();
-bool tests_read_only_factory_deduces_container();
-bool tests_read_only_holds_an_independent_copy();
+bool
+tests_read_only_default_construction();
+
+bool
+tests_read_only_wraps_a_container_value();
+
+bool
+tests_read_only_emplaces_from_arguments();
+
+bool
+tests_read_only_copy_and_move_construction();
+
+bool
+tests_read_only_variadic_ctor_excludes_self();
+
+bool
+tests_read_only_factory_deduces_container();
+
+bool
+tests_read_only_holds_an_independent_copy();
 
 // 2.  TRAITS   (read_only_container_tests_traits.cpp)
-bool tests_read_only_exposes_container_type();
-bool tests_read_only_exposes_value_type();
-bool tests_read_only_capability_is_read_only();
-bool tests_read_only_capability_tag_semantics();
-bool tests_read_only_typedefs_track_container();
+bool
+tests_read_only_exposes_container_type();
+
+bool
+tests_read_only_exposes_value_type();
+
+bool
+tests_read_only_capability_is_read_only();
+
+bool
+tests_read_only_capability_tag_semantics();
+
+bool
+tests_read_only_typedefs_track_container();
 
 // 3.  OBSERVATION   (read_only_container_tests_observation.cpp)
-bool tests_read_only_size_and_empty();
-bool tests_read_only_subscript_reads_elements();
-bool tests_read_only_front_and_back();
-bool tests_read_only_data_addresses_storage();
-bool tests_read_only_iteration_visits_elements();
-bool tests_read_only_cbegin_cend_match_begin_end();
-bool tests_read_only_observers_work_on_const_handle();
-bool tests_read_only_observes_an_empty_container();
-bool tests_read_only_forwards_element_values_faithfully();
+bool
+tests_read_only_size_and_empty();
+
+bool
+tests_read_only_subscript_reads_elements();
+
+bool
+tests_read_only_front_and_back();
+
+bool
+tests_read_only_data_addresses_storage();
+
+bool
+tests_read_only_iteration_visits_elements();
+
+bool
+tests_read_only_cbegin_cend_match_begin_end();
+
+bool
+tests_read_only_observers_work_on_const_handle();
+
+bool
+tests_read_only_observes_an_empty_container();
+
+bool
+tests_read_only_forwards_element_values_faithfully();
 
 // 4.  SEAL   (read_only_container_tests_seal.cpp)
-bool tests_read_only_exposes_no_mutator();
-bool tests_read_only_seal_holds_for_every_container();
-bool tests_read_only_subscript_returns_const_reference();
-bool tests_read_only_front_and_back_return_const();
-bool tests_read_only_data_returns_pointer_to_const();
-bool tests_read_only_iterators_are_const_iterators();
-bool tests_read_only_never_yields_the_container();
-bool tests_read_only_seal_is_independent_of_container();
-bool tests_read_only_value_type_is_not_itself_const();
+bool
+tests_read_only_exposes_no_mutator();
+
+bool
+tests_read_only_seal_holds_for_every_container();
+
+bool
+tests_read_only_subscript_returns_const_reference();
+
+bool
+tests_read_only_front_and_back_return_const();
+
+bool
+tests_read_only_data_returns_pointer_to_const();
+
+bool
+tests_read_only_iterators_are_const_iterators();
+
+bool
+tests_read_only_never_yields_the_container();
+
+bool
+tests_read_only_seal_is_independent_of_container();
+
+bool
+tests_read_only_value_type_is_not_itself_const();
 
 // 5.  ADAPTIVITY   (read_only_container_tests_adaptivity.cpp)
-bool tests_read_only_observers_mirror_the_container();
-bool tests_read_only_omits_subscript_for_list();
-bool tests_read_only_omits_data_for_node_containers();
-bool tests_read_only_supports_array_and_string();
-bool tests_read_only_is_usable_in_constant_expressions();
-bool tests_read_only_detection_battery_is_sound();
+bool
+tests_read_only_observers_mirror_the_container();
+
+bool
+tests_read_only_omits_subscript_for_list();
+
+bool
+tests_read_only_omits_data_for_node_containers();
+
+bool
+tests_read_only_supports_array_and_string();
+
+bool
+tests_read_only_is_usable_in_constant_expressions();
+
+bool
+tests_read_only_detection_battery_is_sound();
 
 // - (part 3) the spec provider - spec mode only ---------------------------
 #ifdef DTEST_SPEC_MODE
@@ -412,7 +511,8 @@ bool tests_read_only_detection_battery_is_sound();
 //   function: the suite's authoritative description - one block per section
 // TU, one row per test body, each carrying the descriptor the report renders.
 inline
-dt::DModuleSpec read_only_container_spec()
+dt::DModuleSpec
+read_only_container_spec()
 {
     return dt::DModuleSpec{
         "read_only_container",

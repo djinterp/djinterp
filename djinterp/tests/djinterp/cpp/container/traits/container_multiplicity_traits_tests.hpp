@@ -38,7 +38,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_multiplicity_traits_tests.hpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.07.16
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_MULTIPLICITY_TRAITS_TESTS_
@@ -106,12 +106,15 @@ namespace dt = ::djinterp::test;
 //   helper: constexpr C-string equality, so the kind_name spellings can be
 // checked directly (std::strcmp is not constexpr before C++23).
 constexpr
-bool cmp_cstr_eq(
+bool
+cmp_cstr_eq(
     const char* _a,
     const char* _b
 ) noexcept
 {
-    return (*_a == *_b) && (*_a == '\0' ? true : cmp_cstr_eq(_a + 1, _b + 1));
+    return ( (*_a == *_b) &&
+             (*_a == '\0' ? true : cmp_cstr_eq(_a + 1,
+                                               _b + 1)) );
 }
 
 // the inf sentinel, spelled locally so the helper types below do not depend on
@@ -129,7 +132,11 @@ struct DIntervalSeq
     using value_type = int;
     static constexpr int lower_bound = 0;
     static constexpr int upper_bound = 9;
-    std::size_t size() const noexcept { return 0; }
+
+    std::size_t size() const noexcept
+    {
+        return 0;
+    }
 };
 
 // DIntervalKeyed -> unique  (interval bounds win over the keyed branches)
@@ -139,7 +146,11 @@ struct DIntervalKeyed
     using key_type   = int;
     static constexpr int lower_bound = 0;
     static constexpr int upper_bound = 9;
-    std::size_t size() const noexcept { return 0; }
+
+    std::size_t size() const noexcept
+    {
+        return 0;
+    }
 };
 
 // DOptinUnique -> unique  (opt-in multiplicity = 1)
@@ -147,7 +158,11 @@ struct DOptinUnique
 {
     using value_type = int;
     static constexpr std::size_t multiplicity = 1;
-    std::size_t size() const noexcept { return 0; }
+
+    std::size_t size() const noexcept
+    {
+        return 0;
+    }
 };
 
 // DOptinBounded -> bounded_multiset  (opt-in multiplicity = 5, the only route)
@@ -155,7 +170,11 @@ struct DOptinBounded
 {
     using value_type = int;
     static constexpr std::size_t multiplicity = 5;
-    std::size_t size() const noexcept { return 0; }
+
+    std::size_t size() const noexcept
+    {
+        return 0;
+    }
 };
 
 // DOptinUnbounded -> unbounded_multiset  (opt-in multiplicity = inf)
@@ -164,7 +183,11 @@ struct DOptinUnbounded
     using value_type = int;
     // = unbounded_multiplicity
     static constexpr std::size_t multiplicity = cmp_inf;
-    std::size_t size() const noexcept { return 0; }
+
+    std::size_t size() const noexcept
+    {
+        return 0;
+    }
 };
 
 // DOptinZero -> unknown, bound 0  (opt-in multiplicity = 0, below the floor)
@@ -172,7 +195,11 @@ struct DOptinZero
 {
     using value_type = int;
     static constexpr std::size_t multiplicity = 0;
-    std::size_t size() const noexcept { return 0; }
+
+    std::size_t size() const noexcept
+    {
+        return 0;
+    }
 };
 
 // DOptinOverInterval -> bounded_multiset  (opt-in wins over interval bounds)
@@ -182,7 +209,11 @@ struct DOptinOverInterval
     static constexpr std::size_t multiplicity = 5;
     static constexpr int lower_bound = 0;
     static constexpr int upper_bound = 9;
-    std::size_t size() const noexcept { return 0; }
+
+    std::size_t size() const noexcept
+    {
+        return 0;
+    }
 };
 
 // DKeyedNoSize -> unknown  (the countability guard precedes the keyed logic)
@@ -199,24 +230,44 @@ struct DKeyedNoSize
 // ===========================================================================
 
 // - 1.   Structural signals -
-bool tests_is_countable_container();
-bool tests_has_interval_bounds_signal();
-bool tests_has_unique_insert();
-bool tests_has_multiplicity_bound();
+bool
+tests_is_countable_container();
+
+bool
+tests_has_interval_bounds_signal();
+
+bool
+tests_has_unique_insert();
+
+bool
+tests_has_multiplicity_bound();
 
 // - 2.  Verdict (kind + numeric bound) -
-bool tests_multiplicity_kind_of();
-bool tests_multiplicity_kind_companions();
-bool tests_multiplicity_bound_of();
+bool
+tests_multiplicity_kind_of();
+
+bool
+tests_multiplicity_kind_companions();
+
+bool
+tests_multiplicity_bound_of();
 
 // - 3. Classification predicates -
-bool tests_is_sequence_container();
-bool tests_is_unique_container();
-bool tests_is_multiset_container();
+bool
+tests_is_sequence_container();
+
+bool
+tests_is_unique_container();
+
+bool
+tests_is_multiset_container();
 
 // - 4.  Aggregate snapshot + variable-template companions -
-bool tests_multiplicity_container_class();
-bool tests_multiplicity_variable_templates();
+bool
+tests_multiplicity_container_class();
+
+bool
+tests_multiplicity_variable_templates();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

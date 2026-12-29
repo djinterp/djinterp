@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/runtime_container_traits_tests_classification.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_trivially_destructible, std::is_base_of
@@ -38,7 +38,8 @@ tests_is_runtime_container
     half can drift
   - types failing on either half, and on both
 */
-bool tests_is_runtime_container()
+bool
+tests_is_runtime_container()
 {
     bool ok = true;
 
@@ -61,23 +62,22 @@ bool tests_is_runtime_container()
     D_RT_CHECK(is_runtime_container<void>::value       == false);
 
     // the conjunction, re-derived
-    D_RT_CHECK(is_runtime_container<rt_vector>::value
-                   == (    has_size_accessor_signal<rt_vector>::value
-                        && is_runtime_only(
-                               container_lifetime_of<rt_vector>::value) ));
-    D_RT_CHECK(is_runtime_container<rt_array>::value
-                   == (    has_size_accessor_signal<rt_array>::value
-                        && is_runtime_only(
-                               container_lifetime_of<rt_array>::value) ));
-    D_RT_CHECK(is_runtime_container<DRtPair>::value
-                   == (    has_size_accessor_signal<DRtPair>::value
-                        && is_runtime_only(
-                               container_lifetime_of<DRtPair>::value) ));
+    D_RT_CHECK(
+        is_runtime_container<rt_vector>::value
+            == ( (has_size_accessor_signal<rt_vector>::value) &&
+                 (is_runtime_only(container_lifetime_of<rt_vector>::value)) ));
+    D_RT_CHECK(
+        is_runtime_container<rt_array>::value
+            == ( (has_size_accessor_signal<rt_array>::value) &&
+                 (is_runtime_only(container_lifetime_of<rt_array>::value)) ));
+    D_RT_CHECK(
+        is_runtime_container<DRtPair>::value
+            == ( (has_size_accessor_signal<DRtPair>::value) &&
+                 (is_runtime_only(container_lifetime_of<DRtPair>::value)) ));
     D_RT_CHECK(is_runtime_container<DRtCategoryNone>::value
-                   == (    has_size_accessor_signal<DRtCategoryNone>::value
-                        && is_runtime_only(
-                               container_lifetime_of<
-                                   DRtCategoryNone>::value) ));
+                   == ( (has_size_accessor_signal<DRtCategoryNone>::value) &&
+                        (is_runtime_only(container_lifetime_of<
+                                   DRtCategoryNone>::value)) ));
 
     return ok;
 }
@@ -100,7 +100,8 @@ tests_is_runtime_container_needs_shape
   - adding a const size() to an otherwise identical carrier flips the verdict,
     so it is the shape and nothing else that is doing the work
 */
-bool tests_is_runtime_container_needs_shape()
+bool
+tests_is_runtime_container_needs_shape()
 {
     bool ok = true;
 
@@ -116,19 +117,19 @@ bool tests_is_runtime_container_needs_shape()
     D_RT_CHECK(is_runtime_container<int>::value        == false);
 
     // an unreachable size() fails the conjunct too
-    D_RT_CHECK(   ( is_runtime_only(
-                        container_lifetime_of<DRtSizeNonconst>::value) == true )
-               && ( is_runtime_container<DRtSizeNonconst>::value == false ));
-    D_RT_CHECK(   ( is_runtime_only(
-                        container_lifetime_of<DRtSizePrivate>::value) == true )
-               && ( is_runtime_container<DRtSizePrivate>::value == false ));
+    D_RT_CHECK( ( is_runtime_only(
+        container_lifetime_of<DRtSizeNonconst>::value) == true ) &&
+                ( is_runtime_container<DRtSizeNonconst>::value == false ) );
+    D_RT_CHECK( ( is_runtime_only(
+                      container_lifetime_of<DRtSizePrivate>::value) == true ) &&
+                ( is_runtime_container<DRtSizePrivate>::value == false ) );
 
     // the shape is what flips it
-    D_RT_CHECK(   ( is_runtime_container<DRtNoSize>::value == false )
-               && ( is_runtime_container<DRtShaped>::value  == true )
-               && ( is_runtime_only(container_lifetime_of<DRtNoSize>::value)
-                        == is_runtime_only(
-                               container_lifetime_of<DRtShaped>::value) ));
+    D_RT_CHECK(
+        ( is_runtime_container<DRtNoSize>::value == false )  &&
+        ( is_runtime_container<DRtShaped>::value  == true )  &&
+        ( is_runtime_only(container_lifetime_of<DRtNoSize>::value)
+              == is_runtime_only(container_lifetime_of<DRtShaped>::value) ) );
 
     return ok;
 }
@@ -146,7 +147,8 @@ tests_is_runtime_container_needs_runtime_only
     worth pinning because the opposite is the natural guess
   - the shape is present on all of these, so it is the lifetime doing the work
 */
-bool tests_is_runtime_container_needs_runtime_only()
+bool
+tests_is_runtime_container_needs_runtime_only()
 {
     bool ok = true;
 
@@ -168,16 +170,16 @@ bool tests_is_runtime_container_needs_runtime_only()
     D_RT_CHECK(is_runtime_container<DRtLiteralPlain>::value == true);
 
     // ... and adding a constexpr size() to it is what changes the verdict
-    D_RT_CHECK(   ( container_lifetime_of<DRtLiteralPlain>::value
-                        != container_lifetime_of<DRtConstexprSize>::value )
-               && ( is_runtime_container<DRtLiteralPlain>::value
-                        != is_runtime_container<DRtConstexprSize>::value ));
+    D_RT_CHECK( ( container_lifetime_of<DRtLiteralPlain>::value
+                      != container_lifetime_of<DRtConstexprSize>::value ) &&
+                ( is_runtime_container<DRtLiteralPlain>::value
+                      != is_runtime_container<DRtConstexprSize>::value ) );
 
     // the lifetime is what flips it
-    D_RT_CHECK(   ( has_size_accessor_signal<rt_array>::value
-                        == has_size_accessor_signal<rt_vector>::value )
-               && ( is_runtime_container<rt_array>::value
-                        != is_runtime_container<rt_vector>::value ));
+    D_RT_CHECK( ( has_size_accessor_signal<rt_array>::value
+                      == has_size_accessor_signal<rt_vector>::value ) &&
+                ( is_runtime_container<rt_array>::value
+                      != is_runtime_container<rt_vector>::value ) );
 
     return ok;
 }
@@ -208,7 +210,8 @@ tests_runtime_only_is_exact_equality
     the one that fails for carrying an extra bit
   - a bit test would disagree, stated directly
 */
-bool tests_runtime_only_is_exact_equality()
+bool
+tests_runtime_only_is_exact_equality()
 {
     bool ok = true;
 
@@ -255,18 +258,18 @@ bool tests_runtime_only_is_exact_equality()
                    == false);
 
     // failing for lack of the bit, versus failing for carrying an extra one
-    D_RT_CHECK(   ( is_runtime(container_lifetime_of<DRtCategoryNone>::value)
-                        == false )
-               && ( is_runtime(container_lifetime_of<DRtConstexprSize>::value)
-                        == true )
-               && ( is_runtime_only(
-                        container_lifetime_of<DRtConstexprSize>::value)
-                        == false ));
+    D_RT_CHECK(( is_runtime(container_lifetime_of<DRtCategoryNone>::value)
+                     == false )  &&
+               ( is_runtime(container_lifetime_of<DRtConstexprSize>::value)
+                     == true )   &&
+               ( is_runtime_only(container_lifetime_of<DRtConstexprSize>::value)
+                     == false ) );
 
     // a bit test would disagree on `both`
-    D_RT_CHECK(   ( is_runtime(DLifetime::both)      == true )
-               && ( is_runtime_only(DLifetime::both) == false ));
-    D_RT_CHECK(rt_life_is(container_lifetime_of<rt_array>::value, "both"));
+    D_RT_CHECK( ( is_runtime(DLifetime::both)      == true ) &&
+                ( is_runtime_only(DLifetime::both) == false ) );
+    D_RT_CHECK(rt_life_is(container_lifetime_of<rt_array>::value,
+                          "both"));
 
     return ok;
 }
@@ -282,7 +285,8 @@ tests_requires_runtime_storage
     exactly one term - std::vector satisfies both, std::deque only the
     allocator, and a synthetic carrier only the reserve
 */
-bool tests_requires_runtime_storage()
+bool
+tests_requires_runtime_storage()
 {
     bool ok = true;
 
@@ -299,25 +303,25 @@ bool tests_requires_runtime_storage()
 
     // the disjunction, term by term
     D_RT_CHECK(requires_runtime_storage<rt_vector>::value
-                   == (    has_allocator_alias<rt_vector>::value
-                        || has_reserve_method_signal<rt_vector>::value ));
+                   == ( has_allocator_alias<rt_vector>::value ||
+                        has_reserve_method_signal<rt_vector>::value ));
     D_RT_CHECK(requires_runtime_storage<rt_deque>::value
-                   == (    has_allocator_alias<rt_deque>::value
-                        || has_reserve_method_signal<rt_deque>::value ));
+                   == ( has_allocator_alias<rt_deque>::value ||
+                        has_reserve_method_signal<rt_deque>::value ));
     D_RT_CHECK(requires_runtime_storage<rt_array>::value
-                   == (    has_allocator_alias<rt_array>::value
-                        || has_reserve_method_signal<rt_array>::value ));
+                   == ( has_allocator_alias<rt_array>::value ||
+                        has_reserve_method_signal<rt_array>::value ));
     D_RT_CHECK(requires_runtime_storage<DRtReserve>::value
-                   == (    has_allocator_alias<DRtReserve>::value
-                        || has_reserve_method_signal<DRtReserve>::value ));
+                   == ( has_allocator_alias<DRtReserve>::value ||
+                        has_reserve_method_signal<DRtReserve>::value ));
 
     // a disjunction, not a conjunction: one term is enough
-    D_RT_CHECK(   ( has_allocator_alias<rt_deque>::value       == true )
-               && ( has_reserve_method_signal<rt_deque>::value == false )
-               && ( requires_runtime_storage<rt_deque>::value  == true ));
-    D_RT_CHECK(   ( has_allocator_alias<DRtReserve>::value       == false )
-               && ( has_reserve_method_signal<DRtReserve>::value == true )
-               && ( requires_runtime_storage<DRtReserve>::value  == true ));
+    D_RT_CHECK( ( has_allocator_alias<rt_deque>::value       == true )   &&
+                ( has_reserve_method_signal<rt_deque>::value == false )  &&
+                ( requires_runtime_storage<rt_deque>::value  == true ) );
+    D_RT_CHECK( ( has_allocator_alias<DRtReserve>::value       == false )  &&
+                ( has_reserve_method_signal<DRtReserve>::value == true )   &&
+                ( requires_runtime_storage<DRtReserve>::value  == true ) );
 
     return ok;
 }
@@ -350,46 +354,47 @@ tests_requires_runtime_storage_is_independent
     refinement of the other
   - the two umbrellas disagreeing on a carrier of each failing quadrant
 */
-bool tests_requires_runtime_storage_is_independent()
+bool
+tests_requires_runtime_storage_is_independent()
 {
     bool ok = true;
 
     // quadrant 1: both
-    D_RT_CHECK(   ( is_runtime_container<rt_vector>::value     == true )
-               && ( requires_runtime_storage<rt_vector>::value == true ));
+    D_RT_CHECK( ( is_runtime_container<rt_vector>::value     == true ) &&
+                ( requires_runtime_storage<rt_vector>::value == true ) );
 
     // quadrant 2: a runtime container with no storage signal
-    D_RT_CHECK(   ( is_runtime_container<DRtShaped>::value     == true )
-               && ( requires_runtime_storage<DRtShaped>::value == false ));
-    D_RT_CHECK(   ( is_runtime_container<DRtLiteralPlain>::value == true )
-               && ( requires_runtime_storage<DRtLiteralPlain>::value
-                        == false ));
+    D_RT_CHECK( ( is_runtime_container<DRtShaped>::value     == true ) &&
+                ( requires_runtime_storage<DRtShaped>::value == false ) );
+    D_RT_CHECK( ( is_runtime_container<DRtLiteralPlain>::value == true ) &&
+                ( requires_runtime_storage<DRtLiteralPlain>::value
+                      == false ) );
 
     // quadrant 3: a storage signal with no container at all
-    D_RT_CHECK(   ( is_runtime_container<DRtAllocatorNoShape>::value
-                        == false )
-               && ( requires_runtime_storage<DRtAllocatorNoShape>::value
-                        == true ));
-    D_RT_CHECK(   ( is_runtime_container<DRtReserveNoShape>::value
-                        == false )
-               && ( requires_runtime_storage<DRtReserveNoShape>::value
-                        == true ));
+    D_RT_CHECK( ( is_runtime_container<DRtAllocatorNoShape>::value
+                      == false ) &&
+                ( requires_runtime_storage<DRtAllocatorNoShape>::value
+                      == true ) );
+    D_RT_CHECK( ( is_runtime_container<DRtReserveNoShape>::value
+                      == false ) &&
+                ( requires_runtime_storage<DRtReserveNoShape>::value
+                      == true ) );
 
     // quadrant 4: neither
-    D_RT_CHECK(   ( is_runtime_container<rt_array>::value     == false )
-               && ( requires_runtime_storage<rt_array>::value == false ));
-    D_RT_CHECK(   ( is_runtime_container<DRtPair>::value     == false )
-               && ( requires_runtime_storage<DRtPair>::value == false ));
+    D_RT_CHECK( ( is_runtime_container<rt_array>::value     == false ) &&
+                ( requires_runtime_storage<rt_array>::value == false ) );
+    D_RT_CHECK( ( is_runtime_container<DRtPair>::value     == false ) &&
+                ( requires_runtime_storage<DRtPair>::value == false ) );
 
     // the implication the naming suggests does not hold
-    D_RT_CHECK(   ( requires_runtime_storage<DRtAllocatorNoShape>::value
-                        == true )
-               && ( is_runtime_container<DRtAllocatorNoShape>::value
-                        == false ));
+    D_RT_CHECK( ( requires_runtime_storage<DRtAllocatorNoShape>::value
+                      == true ) &&
+                ( is_runtime_container<DRtAllocatorNoShape>::value
+                      == false ) );
 
     // nor does its converse
-    D_RT_CHECK(   ( is_runtime_container<DRtShaped>::value     == true )
-               && ( requires_runtime_storage<DRtShaped>::value == false ));
+    D_RT_CHECK( ( is_runtime_container<DRtShaped>::value     == true ) &&
+                ( requires_runtime_storage<DRtShaped>::value == false ) );
 
     // stated as the failing equivalence
     D_RT_CHECK(requires_runtime_storage<DRtAllocatorNoShape>::value
@@ -410,7 +415,8 @@ tests_classification_std_types
   - every allocator-aware standard container requires runtime storage
   - a std::pair is neither, failing on the shape half
 */
-bool tests_classification_std_types()
+bool
+tests_classification_std_types()
 {
     bool ok = true;
 
@@ -423,10 +429,10 @@ bool tests_classification_std_types()
     D_RT_CHECK(is_runtime_container<DRtMap>::value    == true);
 
     // the fixed array is the exception, and fails on the lifetime half
-    D_RT_CHECK(   ( has_size_accessor_signal<rt_array>::value == true )
-               && ( is_runtime_only(container_lifetime_of<rt_array>::value)
-                        == false )
-               && ( is_runtime_container<rt_array>::value == false ));
+    D_RT_CHECK( ( has_size_accessor_signal<rt_array>::value == true )  &&
+                ( is_runtime_only(container_lifetime_of<rt_array>::value)
+                      == false )                                       &&
+                ( is_runtime_container<rt_array>::value == false ) );
 
     // storage
     D_RT_CHECK(requires_runtime_storage<rt_vector>::value == true);
@@ -436,9 +442,9 @@ bool tests_classification_std_types()
     D_RT_CHECK(requires_runtime_storage<rt_array>::value  == false);
 
     // a pair is neither, and fails on the shape half
-    D_RT_CHECK(   ( has_size_accessor_signal<DRtPair>::value == false )
-               && ( is_runtime_container<DRtPair>::value     == false )
-               && ( requires_runtime_storage<DRtPair>::value == false ));
+    D_RT_CHECK( ( has_size_accessor_signal<DRtPair>::value == false )  &&
+                ( is_runtime_container<DRtPair>::value     == false )  &&
+                ( requires_runtime_storage<DRtPair>::value == false ) );
 
     return ok;
 }
@@ -452,22 +458,45 @@ tests_classification_cv_ref
   - the shared DContainerLifetime verdict likewise, since the umbrella reads it
   - the volatile spellings in particular
 */
-bool tests_classification_cv_ref()
+bool
+tests_classification_cv_ref()
 {
     bool ok = true;
 
-    D_RT_CV_REF_AGREE(is_runtime_container, rt_vector, true);
-    D_RT_CV_REF_AGREE(is_runtime_container, DRtShaped, true);
-    D_RT_CV_REF_AGREE(is_runtime_container, DRtMap,    true);
-    D_RT_CV_REF_AGREE(is_runtime_container, rt_array,  false);
-    D_RT_CV_REF_AGREE(is_runtime_container, DRtPair,   false);
-    D_RT_CV_REF_AGREE(is_runtime_container, DRtNoSize, false);
+    D_RT_CV_REF_AGREE(is_runtime_container,
+                      rt_vector,
+                      true);
+    D_RT_CV_REF_AGREE(is_runtime_container,
+                      DRtShaped,
+                      true);
+    D_RT_CV_REF_AGREE(is_runtime_container,
+                      DRtMap,
+                      true);
+    D_RT_CV_REF_AGREE(is_runtime_container,
+                      rt_array,
+                      false);
+    D_RT_CV_REF_AGREE(is_runtime_container,
+                      DRtPair,
+                      false);
+    D_RT_CV_REF_AGREE(is_runtime_container,
+                      DRtNoSize,
+                      false);
 
-    D_RT_CV_REF_AGREE(requires_runtime_storage, rt_vector, true);
-    D_RT_CV_REF_AGREE(requires_runtime_storage, rt_deque,  true);
-    D_RT_CV_REF_AGREE(requires_runtime_storage, DRtAllocatorNoShape, true);
-    D_RT_CV_REF_AGREE(requires_runtime_storage, rt_array,  false);
-    D_RT_CV_REF_AGREE(requires_runtime_storage, DRtShaped, false);
+    D_RT_CV_REF_AGREE(requires_runtime_storage,
+                      rt_vector,
+                      true);
+    D_RT_CV_REF_AGREE(requires_runtime_storage,
+                      rt_deque,
+                      true);
+    D_RT_CV_REF_AGREE(requires_runtime_storage,
+                      DRtAllocatorNoShape,
+                      true);
+    D_RT_CV_REF_AGREE(requires_runtime_storage,
+                      rt_array,
+                      false);
+    D_RT_CV_REF_AGREE(requires_runtime_storage,
+                      DRtShaped,
+                      false);
 
     // the shared verdict the umbrella reads
     D_RT_CHECK(container_lifetime_of<const rt_vector>::value
@@ -514,7 +543,8 @@ tests_classification_companions
     quadrant, and is gated on variable-template support since below C++14 the
     engine emits nothing and ::value remains the portable spelling
 */
-bool tests_classification_companions()
+bool
+tests_classification_companions()
 {
     bool ok = true;
 
@@ -544,20 +574,16 @@ bool tests_classification_companions()
                           is_runtime_container<rt_vector> >::value == false);
     D_RT_STATIC_CHECK(rt_has_nested_type<
                           is_runtime_container<rt_vector> >::value == false);
-    D_RT_STATIC_CHECK(
-        rt_has_value_type<
+    D_RT_STATIC_CHECK(rt_has_value_type<
             requires_runtime_storage<rt_vector> >::value == false);
-    D_RT_STATIC_CHECK(
-        rt_has_nested_type<
+    D_RT_STATIC_CHECK(rt_has_nested_type<
             requires_runtime_storage<rt_vector> >::value == false);
 
     // ... so they do not convert to bool, and cannot be tag-dispatched on
-    D_RT_STATIC_CHECK(
-        std::is_convertible<is_runtime_container<rt_vector>,
-                            bool>::value == false);
-    D_RT_STATIC_CHECK(
-        std::is_convertible<requires_runtime_storage<rt_vector>,
-                            bool>::value == false);
+    D_RT_STATIC_CHECK(std::is_convertible<is_runtime_container<rt_vector>,
+                                          bool>::value == false);
+    D_RT_STATIC_CHECK(std::is_convertible<requires_runtime_storage<rt_vector>,
+                                          bool>::value == false);
 
     // the complementary trait on the same axis has the shape these lack
     D_RT_STATIC_CHECK(

@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/container/graph/graph_traverse.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/graph/graph_traverse.h"  // corresponding header
 // std
@@ -183,9 +183,9 @@ d_graph_internal_search_open(
     {
         _search->order  = (uint32_t*)calloc(bound,
                                             sizeof(uint32_t));
-        _search->frames = (struct dj_graph_frame*)calloc(
-                              bound,
-                              sizeof(struct dj_graph_frame));
+        _search->frames =
+            (struct dj_graph_frame*)calloc(bound,
+                                           sizeof(struct dj_graph_frame));
     }
 
     // every array the kind needs, or none at all
@@ -253,12 +253,12 @@ d_graph_internal_discover(
         return true;
     }
 
-    _search->stopped = !_search->visitor->discover(
-                           _search->graph,
-                           d_graph_internal_vertex_id(_search->graph,
-                                                      _vertex),
-                           (size_t)_depth,
-                           _search->visitor->context);
+    _search->stopped =
+        !_search->visitor->discover(_search->graph,
+                                    d_graph_internal_vertex_id(_search->graph,
+                                                               _vertex),
+                                    (size_t)_depth,
+                                    _search->visitor->context);
 
     return !_search->stopped;
 }
@@ -287,12 +287,12 @@ d_graph_internal_finish(
         return true;
     }
 
-    _search->stopped = !_search->visitor->finish(
-                           _search->graph,
-                           d_graph_internal_vertex_id(_search->graph,
-                                                      _vertex),
-                           (size_t)_depth,
-                           _search->visitor->context);
+    _search->stopped =
+        !_search->visitor->finish(_search->graph,
+                                  d_graph_internal_vertex_id(_search->graph,
+                                                             _vertex),
+                                  (size_t)_depth,
+                                  _search->visitor->context);
 
     return !_search->stopped;
 }
@@ -325,16 +325,16 @@ d_graph_internal_meet(
         return true;
     }
 
-    _search->stopped = !_search->visitor->edge(
-                           _search->graph,
-                           d_graph_internal_edge_id(_search->graph,
-                                                    _edge),
-                           d_graph_internal_vertex_id(_search->graph,
-                                                      _from),
-                           d_graph_internal_vertex_id(_search->graph,
-                                                      _to),
-                           _kind,
-                           _search->visitor->context);
+    _search->stopped =
+        !_search->visitor->edge(_search->graph,
+                                d_graph_internal_edge_id(_search->graph,
+                                                         _edge),
+                                d_graph_internal_vertex_id(_search->graph,
+                                                           _from),
+                                d_graph_internal_vertex_id(_search->graph,
+                                                           _to),
+                                _kind,
+                                _search->visitor->context);
 
     return !_search->stopped;
 }
@@ -385,7 +385,8 @@ d_graph_internal_bfs_from(
         head += 1u;
 
         // each edge it has
-        for (; cursor.edge != D_INTERNAL_GRAPH_NIL;
+        for (;
+             cursor.edge != D_INTERNAL_GRAPH_NIL;
              d_graph_internal_cursor_next(_search->graph,
                                           vertex,
                                           _search->walk,
@@ -652,7 +653,8 @@ d_graph_internal_reach(
         head += 1u;
 
         // each edge it has
-        for (; cursor.edge != D_INTERNAL_GRAPH_NIL;
+        for (;
+             cursor.edge != D_INTERNAL_GRAPH_NIL;
              d_graph_internal_cursor_next(_search->graph,
                                           vertex,
                                           _search->walk,

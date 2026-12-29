@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_path.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -146,8 +146,8 @@ public:
     DFileTreePathPolicy(
         const std::string& _names
     )
-            : m_names(&_names)
-        {}
+        : m_names(&_names)
+    {}
 
     // 1.2    Policy interface
     //--------------------------------------------------------------------------
@@ -256,9 +256,9 @@ public:
     DFileTreePath(
         const tree_type& _tree
     )
-            : m_tree(_tree),
-              m_policy(_tree.name_pool())
-        {}
+        : m_tree(_tree),
+          m_policy(_tree.name_pool())
+    {}
 
     // 2.2    Resolve
     //--------------------------------------------------------------------------
@@ -276,12 +276,11 @@ public:
             return null_file_node;
         }
 
-        return container_path_resolve(
-            m_policy,
-            m_tree,
-            m_start(_root),
-            _path,
-            std::strlen(_path));
+        return container_path_resolve(m_policy,
+                                      m_tree,
+                                      m_start(_root),
+                                      _path,
+                                      std::strlen(_path));
     }
 
     // resolve (std::string overload)
@@ -291,7 +290,8 @@ public:
         DFileNodeId        _root = null_file_node
     ) const
     {
-        return resolve(_path.c_str(), _root);
+        return resolve(_path.c_str(),
+                       _root);
     }
 
     // resolve_many
@@ -308,7 +308,8 @@ public:
         // resolve each path individually.
         for (const auto& p : _paths)
         {
-            result.push_back(resolve(p, _root));
+            result.push_back(resolve(p,
+                                     _root));
         }
 
         return result;
@@ -322,10 +323,9 @@ public:
         DFileNodeId _id
     ) const
     {
-        return container_path_collect(
-            m_policy,
-            m_tree,
-            _id);
+        return container_path_collect(m_policy,
+                                      m_tree,
+                                      _id);
     }
 
     // 2.4    Build
@@ -337,11 +337,10 @@ public:
         char        _sep = '/'
     ) const
     {
-        return container_path_build(
-            m_policy,
-            m_tree,
-            _id,
-            _sep);
+        return container_path_build(m_policy,
+                                    m_tree,
+                                    _id,
+                                    _sep);
     }
 
     // build_normalized
@@ -351,7 +350,8 @@ public:
         char        _sep = '/'
     ) const
     {
-        return path_normalize(build(_id, _sep),
+        return path_normalize(build(_id,
+                                    _sep),
                               _sep);
     }
 
@@ -361,7 +361,8 @@ public:
         DFileNodeId _id
     ) const
     {
-        return build(_id, '/');
+        return build(_id,
+                     '/');
     }
 
     // build_windows
@@ -370,7 +371,8 @@ public:
         DFileNodeId _id
     ) const
     {
-        return build(_id, '\\');
+        return build(_id,
+                     '\\');
     }
 
     // build_platform
@@ -379,7 +381,8 @@ public:
         DFileNodeId _id
     ) const
     {
-        return build(_id, path_separator);
+        return build(_id,
+                     path_separator);
     }
 
     // 2.5    Level
@@ -394,10 +397,9 @@ public:
         DFileNodeId _id
     ) const
     {
-        return container_path_level(
-            m_policy,
-            m_tree,
-            _id);
+        return container_path_level(m_policy,
+                                    m_tree,
+                                    _id);
     }
 
     // depth
@@ -430,10 +432,9 @@ public:
         DFileNodeId _id
     ) const
     {
-        return container_path_ancestors(
-            m_policy,
-            m_tree,
-            _id);
+        return container_path_ancestors(m_policy,
+                                        m_tree,
+                                        _id);
     }
 
     // ancestor_chain
@@ -442,10 +443,9 @@ public:
         DFileNodeId _id
     ) const
     {
-        return container_path_ancestor_chain(
-            m_policy,
-            m_tree,
-            _id);
+        return container_path_ancestor_chain(m_policy,
+                                             m_tree,
+                                             _id);
     }
 
     // 2.7    Lca
@@ -457,11 +457,10 @@ public:
         DFileNodeId _b
     ) const
     {
-        return container_path_lca(
-            m_policy,
-            m_tree,
-            _a,
-            _b);
+        return container_path_lca(m_policy,
+                                  m_tree,
+                                  _a,
+                                  _b);
     }
 
     // 2.8    Relative
@@ -473,11 +472,10 @@ public:
         DFileNodeId _to
     ) const
     {
-        return container_path_relative(
-            m_policy,
-            m_tree,
-            _from,
-            _to);
+        return container_path_relative(m_policy,
+                                       m_tree,
+                                       _from,
+                                       _to);
     }
 
     // relative_string
@@ -488,12 +486,11 @@ public:
         char        _sep = '/'
     ) const
     {
-        return container_path_relative_string(
-            m_policy,
-            m_tree,
-            _from,
-            _to,
-            _sep);
+        return container_path_relative_string(m_policy,
+                                              m_tree,
+                                              _from,
+                                              _to,
+                                              _sep);
     }
 
     // 2.9    is_ancestor
@@ -505,11 +502,10 @@ public:
         DFileNodeId _descendant
     ) const
     {
-        return container_path_is_ancestor(
-            m_policy,
-            m_tree,
-            _ancestor,
-            _descendant);
+        return container_path_is_ancestor(m_policy,
+                                          m_tree,
+                                          _ancestor,
+                                          _descendant);
     }
 
     // is_descendant
@@ -519,7 +515,8 @@ public:
         DFileNodeId _ancestor
     ) const
     {
-        return is_ancestor(_ancestor, _descendant);
+        return is_ancestor(_ancestor,
+                           _descendant);
     }
 
     // 2.10   Path queries
@@ -529,7 +526,7 @@ public:
     // _root, the tree's root when none is given).
     std::vector<std::string> all_paths(
         DFileNodeId _root = null_file_node,
-        char        _sep = '/'
+        char        _sep  = '/'
     ) const
     {
         std::vector<std::string> result;
@@ -540,10 +537,11 @@ public:
         }
 
         m_tree.visit_breadth_first(m_start(_root),
-            [&](DFileNodeId _id, std::size_t)
-            {
-                result.push_back(build(_id, _sep));
-            });
+                                   [&](DFileNodeId _id, std::size_t)
+                                   {
+                                       result.push_back(build(_id,
+                                                              _sep));
+                                   });
 
         return result;
     }
@@ -574,14 +572,16 @@ public:
         char        _sep = '/'
     ) const
     {
-        DFileNodeId ancestor = lca(_a, _b);
+        DFileNodeId ancestor = lca(_a,
+                                   _b);
 
         if (ancestor == null_file_node)
         {
             return std::string();
         }
 
-        return build(ancestor, _sep);
+        return build(ancestor,
+                     _sep);
     }
 
     // nodes_at_depth
@@ -600,13 +600,13 @@ public:
         }
 
         m_tree.visit_breadth_first(m_start(_root),
-            [&](DFileNodeId _id, std::size_t _d)
-            {
-                if (_d == _depth)
-                {
-                    result.push_back(_id);
-                }
-            });
+                                   [&](DFileNodeId _id, std::size_t _d)
+                                   {
+                                       if (_d == _depth)
+                                       {
+                                           result.push_back(_id);
+                                       }
+                                   });
 
         return result;
     }

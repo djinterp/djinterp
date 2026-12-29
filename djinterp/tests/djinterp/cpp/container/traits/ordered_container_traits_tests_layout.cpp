@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/ordered_container_traits_tests_layout.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <cstring>      // std::strcmp
@@ -42,7 +42,8 @@ tests_has_c_str_helper
   - a non-const, a private, and an argument-taking c_str() are all missed, so
     the detection is narrower than "declares a member of that name"
 */
-bool tests_has_c_str_helper()
+bool
+tests_has_c_str_helper()
 {
     bool ok = true;
 
@@ -91,7 +92,8 @@ tests_sequential_layout_enum
   - the underlying type is deliberately not asserted, this enumeration fixing
     none; the consequence pinned instead is the 0..7 value range
 */
-bool tests_sequential_layout_enum()
+bool
+tests_sequential_layout_enum()
 {
     bool ok = true;
 
@@ -139,17 +141,20 @@ tests_sequential_layout_name
   - the spellings are pairwise distinct
   - the function is constexpr
 */
-bool tests_sequential_layout_name()
+bool
+tests_sequential_layout_name()
 {
     bool ok = true;
 
     // each layout's spelling
-    D_OR_CHECK(ord_layout_name_is(DSequentialLayout::none, "none"));
+    D_OR_CHECK(ord_layout_name_is(DSequentialLayout::none,
+                                  "none"));
     D_OR_CHECK(ord_layout_name_is(DSequentialLayout::array_like,
                                   "array_like"));
     D_OR_CHECK(ord_layout_name_is(DSequentialLayout::deque_like,
                                   "deque_like"));
-    D_OR_CHECK(ord_layout_name_is(DSequentialLayout::list_like, "list_like"));
+    D_OR_CHECK(ord_layout_name_is(DSequentialLayout::list_like,
+                                  "list_like"));
     D_OR_CHECK(ord_layout_name_is(DSequentialLayout::forward_list_like,
                                   "forward_list_like"));
     D_OR_CHECK(ord_layout_name_is(DSequentialLayout::string_like,
@@ -195,7 +200,8 @@ tests_sequential_layout_of_std_types
   - a nested sequence container is classified by its OWN storage, not its
     elements'
 */
-bool tests_sequential_layout_of_std_types()
+bool
+tests_sequential_layout_of_std_types()
 {
     bool ok = true;
 
@@ -220,16 +226,16 @@ bool tests_sequential_layout_of_std_types()
                    != sequential_layout_of<DOrdVector>::value);
 
     // ... because contiguity is inferred from data(), on a rule not a quirk
-    D_OR_CHECK(   ( is_random_access_iterable<DOrdBoolVector>::value
-                        == true )
-               && ( is_contiguous_iterable<DOrdBoolVector>::value
-                        == false ));
-    D_OR_CHECK(   ( is_random_access_iterable<DOrdRandomNoData>::value
-                        == true )
-               && ( is_contiguous_iterable<DOrdRandomNoData>::value
-                        == false )
-               && ( sequential_layout_of<DOrdRandomNoData>::value
-                        == DSequentialLayout::deque_like ));
+    D_OR_CHECK( ( is_random_access_iterable<DOrdBoolVector>::value
+                      == true ) &&
+                ( is_contiguous_iterable<DOrdBoolVector>::value
+                      == false ) );
+    D_OR_CHECK( ( is_random_access_iterable<DOrdRandomNoData>::value
+                      == true )   &&
+                ( is_contiguous_iterable<DOrdRandomNoData>::value
+                      == false )  &&
+                ( sequential_layout_of<DOrdRandomNoData>::value
+                      == DSequentialLayout::deque_like ) );
 
     // a nested container is classified by its own storage
     D_OR_CHECK(sequential_layout_of<DOrdNested>::value
@@ -253,50 +259,51 @@ tests_sequential_layout_of_precedence
   - the iterator categories nest, so the ordering is what does the work: every
     contiguous type is also random-access, bidirectional and forward
 */
-bool tests_sequential_layout_of_precedence()
+bool
+tests_sequential_layout_of_precedence()
 {
     bool ok = true;
 
     // c_str() before any category
-    D_OR_CHECK(   ( is_contiguous_iterable<DOrdTextContiguous>::value
-                        == true )
-               && ( sequential_layout_of<DOrdTextContiguous>::value
-                        == DSequentialLayout::string_like ));
-    D_OR_CHECK(   ( is_random_access_iterable<DOrdTextForward>::value
-                        == true )
-               && ( sequential_layout_of<DOrdTextForward>::value
-                        == DSequentialLayout::string_like ));
+    D_OR_CHECK( ( is_contiguous_iterable<DOrdTextContiguous>::value
+                      == true ) &&
+                ( sequential_layout_of<DOrdTextContiguous>::value
+                      == DSequentialLayout::string_like ) );
+    D_OR_CHECK( ( is_random_access_iterable<DOrdTextForward>::value
+                      == true ) &&
+                ( sequential_layout_of<DOrdTextForward>::value
+                      == DSequentialLayout::string_like ) );
 
     // contiguity before bare random access
-    D_OR_CHECK(   ( is_contiguous_iterable<DOrdVector>::value    == true )
-               && ( is_random_access_iterable<DOrdVector>::value == true )
-               && ( sequential_layout_of<DOrdVector>::value
-                        == DSequentialLayout::array_like ));
+    D_OR_CHECK( ( is_contiguous_iterable<DOrdVector>::value    == true )  &&
+                ( is_random_access_iterable<DOrdVector>::value == true )  &&
+                ( sequential_layout_of<DOrdVector>::value
+                      == DSequentialLayout::array_like ) );
 
     // random access before bidirectionality
-    D_OR_CHECK(   ( is_contiguous_iterable<DOrdDeque>::value      == false )
-               && ( is_random_access_iterable<DOrdDeque>::value   == true )
-               && ( is_bidirectional_iterable<DOrdDeque>::value   == true )
-               && ( sequential_layout_of<DOrdDeque>::value
-                        == DSequentialLayout::deque_like ));
+    D_OR_CHECK( ( is_contiguous_iterable<DOrdDeque>::value      == false )  &&
+                ( is_random_access_iterable<DOrdDeque>::value   == true )   &&
+                ( is_bidirectional_iterable<DOrdDeque>::value   == true )   &&
+                ( sequential_layout_of<DOrdDeque>::value
+                      == DSequentialLayout::deque_like ) );
 
     // bidirectionality before forward
-    D_OR_CHECK(   ( is_random_access_iterable<DOrdList>::value  == false )
-               && ( is_bidirectional_iterable<DOrdList>::value  == true )
-               && ( is_forward_iterable<DOrdList>::value        == true )
-               && ( sequential_layout_of<DOrdList>::value
-                        == DSequentialLayout::list_like ));
+    D_OR_CHECK( ( is_random_access_iterable<DOrdList>::value  == false )  &&
+                ( is_bidirectional_iterable<DOrdList>::value  == true )   &&
+                ( is_forward_iterable<DOrdList>::value        == true )   &&
+                ( sequential_layout_of<DOrdList>::value
+                      == DSequentialLayout::list_like ) );
 
     // and forward last
-    D_OR_CHECK(   ( is_bidirectional_iterable<DOrdFlist>::value == false )
-               && ( is_forward_iterable<DOrdFlist>::value       == true )
-               && ( sequential_layout_of<DOrdFlist>::value
-                        == DSequentialLayout::forward_list_like ));
+    D_OR_CHECK( ( is_bidirectional_iterable<DOrdFlist>::value == false )  &&
+                ( is_forward_iterable<DOrdFlist>::value       == true )   &&
+                ( sequential_layout_of<DOrdFlist>::value
+                      == DSequentialLayout::forward_list_like ) );
 
     // the categories nest, which is why the ordering carries the meaning
-    D_OR_CHECK(   ( is_contiguous_iterable<DOrdVector>::value    == true )
-               && ( is_bidirectional_iterable<DOrdVector>::value == true )
-               && ( is_forward_iterable<DOrdVector>::value       == true ));
+    D_OR_CHECK( ( is_contiguous_iterable<DOrdVector>::value    == true )  &&
+                ( is_bidirectional_iterable<DOrdVector>::value == true )  &&
+                ( is_forward_iterable<DOrdVector>::value       == true ) );
 
     return ok;
 }
@@ -313,7 +320,8 @@ tests_sequential_layout_of_gate
     carry c_str(): it is detected by the helper and still yields none
   - the gate is exactly is_ordered_container, re-derived on several carriers
 */
-bool tests_sequential_layout_of_gate()
+bool
+tests_sequential_layout_of_gate()
 {
     bool ok = true;
 
@@ -342,10 +350,10 @@ bool tests_sequential_layout_of_gate()
                    == DSequentialLayout::none);
 
     // the gate precedes the c_str() test
-    D_OR_CHECK(   ( internal::has_c_str_helper<DOrdTextKeyed>::value == true )
-               && ( is_ordered_container<DOrdTextKeyed>::value       == false )
-               && ( sequential_layout_of<DOrdTextKeyed>::value
-                        == DSequentialLayout::none ));
+    D_OR_CHECK(( internal::has_c_str_helper<DOrdTextKeyed>::value == true )   &&
+               ( is_ordered_container<DOrdTextKeyed>::value       == false )  &&
+               ( sequential_layout_of<DOrdTextKeyed>::value
+                     == DSequentialLayout::none ) );
 
     // the gate is exactly is_ordered_container
     D_OR_CHECK(( sequential_layout_of<DOrdVector>::value
@@ -381,7 +389,8 @@ tests_sequential_layout_of_fallthrough
   - the ambiguity is real: this fixture and a plain non-container give the same
     layout but differ on the gate
 */
-bool tests_sequential_layout_of_fallthrough()
+bool
+tests_sequential_layout_of_fallthrough()
 {
     bool ok = true;
 
@@ -430,7 +439,8 @@ tests_sequential_layout_out_of_range
   - the named layouts remain pairwise distinct by name
   - a value-initialised layout is none, so default construction is safe
 */
-bool tests_sequential_layout_out_of_range()
+bool
+tests_sequential_layout_out_of_range()
 {
     bool ok = true;
 
@@ -438,12 +448,14 @@ bool tests_sequential_layout_out_of_range()
     const DSequentialLayout seven = static_cast<DSequentialLayout>(7);
 
     // the fall-through answers the most specific layout
-    D_OR_CHECK(ord_layout_name_is(six,   "string_like"));
-    D_OR_CHECK(ord_layout_name_is(seven, "string_like"));
-    D_OR_CHECK(std::strcmp(
-                   sequential_layout_name(six),
-                   sequential_layout_name(DSequentialLayout::string_like))
-                   == 0);
+    D_OR_CHECK(ord_layout_name_is(six,
+                                  "string_like"));
+    D_OR_CHECK(ord_layout_name_is(seven,
+                                  "string_like"));
+    D_OR_CHECK(
+        std::strcmp(sequential_layout_name(six),
+                    sequential_layout_name(DSequentialLayout::string_like))
+            == 0);
 
     // though the values themselves differ
     D_OR_CHECK(six != DSequentialLayout::string_like);
@@ -466,7 +478,8 @@ bool tests_sequential_layout_out_of_range()
 
     // the default remains none
     D_OR_CHECK(DSequentialLayout{} == DSequentialLayout::none);
-    D_OR_CHECK(ord_layout_name_is(DSequentialLayout{}, "none"));
+    D_OR_CHECK(ord_layout_name_is(DSequentialLayout{},
+                                  "none"));
 
     return ok;
 }
@@ -479,27 +492,39 @@ tests_sequential_layout_cv_ref
     spellings, on a carrier for each shape
   - the volatile spellings in particular
 */
-bool tests_sequential_layout_cv_ref()
+bool
+tests_sequential_layout_cv_ref()
 {
     bool ok = true;
 
-    D_OR_CV_REF_AGREE(sequential_layout_of, DOrdVector,
+    D_OR_CV_REF_AGREE(sequential_layout_of,
+                      DOrdVector,
                       DSequentialLayout::array_like);
-    D_OR_CV_REF_AGREE(sequential_layout_of, DOrdDeque,
+    D_OR_CV_REF_AGREE(sequential_layout_of,
+                      DOrdDeque,
                       DSequentialLayout::deque_like);
-    D_OR_CV_REF_AGREE(sequential_layout_of, DOrdList,
+    D_OR_CV_REF_AGREE(sequential_layout_of,
+                      DOrdList,
                       DSequentialLayout::list_like);
-    D_OR_CV_REF_AGREE(sequential_layout_of, DOrdFlist,
+    D_OR_CV_REF_AGREE(sequential_layout_of,
+                      DOrdFlist,
                       DSequentialLayout::forward_list_like);
-    D_OR_CV_REF_AGREE(sequential_layout_of, DOrdString,
+    D_OR_CV_REF_AGREE(sequential_layout_of,
+                      DOrdString,
                       DSequentialLayout::string_like);
-    D_OR_CV_REF_AGREE(sequential_layout_of, DOrdMap,
+    D_OR_CV_REF_AGREE(sequential_layout_of,
+                      DOrdMap,
                       DSequentialLayout::none);
-    D_OR_CV_REF_AGREE(sequential_layout_of, DOrdBare,
+    D_OR_CV_REF_AGREE(sequential_layout_of,
+                      DOrdBare,
                       DSequentialLayout::none);
 
-    D_OR_CV_REF_AGREE(internal::has_c_str_helper, DOrdString, true);
-    D_OR_CV_REF_AGREE(internal::has_c_str_helper, DOrdVector, false);
+    D_OR_CV_REF_AGREE(internal::has_c_str_helper,
+                      DOrdString,
+                      true);
+    D_OR_CV_REF_AGREE(internal::has_c_str_helper,
+                      DOrdVector,
+                      false);
 
     // spelled out on one carrier
     D_OR_CHECK(sequential_layout_of<volatile DOrdString>::value
@@ -519,24 +544,22 @@ tests_sequential_layout_companions
   - both are usable in a constant expression
   - the `_v` half is gated on variable-template support
 */
-bool tests_sequential_layout_companions()
+bool
+tests_sequential_layout_companions()
 {
     bool ok = true;
 
     // the _t alias is the integral_constant, exactly
-    D_OR_STATIC_CHECK(
-        std::is_same<sequential_layout_of_t<DOrdVector>,
-                     std::integral_constant<
+    D_OR_STATIC_CHECK(std::is_same<sequential_layout_of_t<DOrdVector>,
+                                   std::integral_constant<
                          DSequentialLayout,
                          DSequentialLayout::array_like> >::value);
-    D_OR_STATIC_CHECK(
-        std::is_same<sequential_layout_of_t<DOrdString>,
-                     std::integral_constant<
+    D_OR_STATIC_CHECK(std::is_same<sequential_layout_of_t<DOrdString>,
+                                   std::integral_constant<
                          DSequentialLayout,
                          DSequentialLayout::string_like> >::value);
-    D_OR_STATIC_CHECK(
-        std::is_same<sequential_layout_of_t<DOrdMap>,
-                     std::integral_constant<
+    D_OR_STATIC_CHECK(std::is_same<sequential_layout_of_t<DOrdMap>,
+                                   std::integral_constant<
                          DSequentialLayout,
                          DSequentialLayout::none> >::value);
 

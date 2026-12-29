@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/container/array/array_tests_algorithms.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -28,19 +28,26 @@ NS_TESTING
 // swap then leaves b = 1 2 3 4 and c = 3 3 3 3; so array_equal(a, b) holds
 // and c[0] is 3: the result is 103.
 static constexpr
-int ay_constexpr_algorithms()
+int
+ay_constexpr_algorithms()
 {
     mi4 a;
     a.fill(3);
 
-    mi4 b(1, 2, 3, 4);
+    mi4 b(1,
+          2,
+          3,
+          4);
     a.swap(b);
 
     mi4 c;
-    array_copy(a, c);
-    array_swap(b, c);
+    array_copy(a,
+               c);
+    array_swap(b,
+               c);
 
-    return ( (array_equal(a, b) ? 100 : 0) + c[0] );
+    return ( (array_equal(a,
+                          b) ? 100 : 0) + c[0] );
 }
 
 /*
@@ -51,19 +58,29 @@ tests_algorithms_fill
   - a string array filled with "q" holds "q" everywhere
   - a non-iterable mutable cell fills too
 */
-bool tests_algorithms_fill()
+bool
+tests_algorithms_fill()
 {
-    mi4 a(1, 2, 3, 4);
+    mi4 a(1,
+          2,
+          3,
+          4);
     a.fill(7);
-    D_AY_CHECK(a[0] == 7 && a[1] == 7 && a[2] == 7 && a[3] == 7);
+    D_AY_CHECK( (a[0] == 7)  &&
+                (a[1] == 7)  &&
+                (a[2] == 7)  &&
+                (a[3] == 7) );
 
     ms3 s;
     s.fill("q");
-    D_AY_CHECK(s[0] == "q" && s[1] == "q" && s[2] == "q");
+    D_AY_CHECK( (s[0] == "q")  &&
+                (s[1] == "q")  &&
+                (s[2] == "q") );
 
     mni4 n;
     n.fill(2);
-    D_AY_CHECK(n[0] == 2 && n[3] == 2);
+    D_AY_CHECK( (n[0] == 2) &&
+                (n[3] == 2) );
 
     return true;
 }
@@ -76,23 +93,39 @@ tests_algorithms_member_swap
   - two string arrays exchange theirs
   - swapping twice restores both
 */
-bool tests_algorithms_member_swap()
+bool
+tests_algorithms_member_swap()
 {
-    mi4 a(1, 2, 3, 4);
-    mi4 b(5, 6, 7, 8);
+    mi4 a(1,
+          2,
+          3,
+          4);
+    mi4 b(5,
+          6,
+          7,
+          8);
 
     a.swap(b);
-    D_AY_CHECK(a[0] == 5 && a[3] == 8);
-    D_AY_CHECK(b[0] == 1 && b[3] == 4);
+    D_AY_CHECK( (a[0] == 5) &&
+                (a[3] == 8) );
+    D_AY_CHECK( (b[0] == 1) &&
+                (b[3] == 4) );
 
     a.swap(b);
-    D_AY_CHECK(a[0] == 1 && b[0] == 5);
+    D_AY_CHECK( (a[0] == 1) &&
+                (b[0] == 5) );
 
-    ms3 s("a", "b", "c");
-    ms3 t("x", "y", "z");
+    ms3 s("a",
+          "b",
+          "c");
+    ms3 t("x",
+          "y",
+          "z");
     s.swap(t);
-    D_AY_CHECK(s[0] == "x" && s[2] == "z");
-    D_AY_CHECK(t[0] == "a" && t[2] == "c");
+    D_AY_CHECK( (s[0] == "x") &&
+                (s[2] == "z") );
+    D_AY_CHECK( (t[0] == "a") &&
+                (t[2] == "c") );
 
     return true;
 }
@@ -106,29 +139,53 @@ tests_algorithms_array_equal
   - two extent-0 arrays: true
   - two string arrays
 */
-bool tests_algorithms_array_equal()
+bool
+tests_algorithms_array_equal()
 {
-    mi4 a(1, 2, 3, 4);
-    mi4 b(1, 2, 3, 4);
-    mi4 c(1, 2, 3, 5);
+    mi4 a(1,
+          2,
+          3,
+          4);
+    mi4 b(1,
+          2,
+          3,
+          4);
+    mi4 c(1,
+          2,
+          3,
+          5);
 
-    D_AY_CHECK(array_equal(a, b));
-    D_AY_CHECK(!array_equal(a, c));
+    D_AY_CHECK(array_equal(a,
+                           b));
+    D_AY_CHECK(!array_equal(a,
+                            c));
 
-    ii4 i(1, 2, 3, 4);
-    D_AY_CHECK(array_equal(a, i));
-    D_AY_CHECK(array_equal(i, a));
+    ii4 i(1,
+          2,
+          3,
+          4);
+    D_AY_CHECK(array_equal(a,
+                           i));
+    D_AY_CHECK(array_equal(i,
+                           a));
 
     mi0 z1;
     mi0 z2;
-    D_AY_CHECK(array_equal(z1, z2));
+    D_AY_CHECK(array_equal(z1,
+                           z2));
 
-    ms3 s("a", "b", "c");
-    ms3 t("a", "b", "c");
-    D_AY_CHECK(array_equal(s, t));
+    ms3 s("a",
+          "b",
+          "c");
+    ms3 t("a",
+          "b",
+          "c");
+    D_AY_CHECK(array_equal(s,
+                           t));
 
     t[1] = "B";
-    D_AY_CHECK(!array_equal(s, t));
+    D_AY_CHECK(!array_equal(s,
+                            t));
 
     return true;
 }
@@ -142,23 +199,37 @@ tests_algorithms_array_copy
   - into a constexpr-lifetime cell
   - the source is unchanged
 */
-bool tests_algorithms_array_copy()
+bool
+tests_algorithms_array_copy()
 {
-    mi4 src(1, 2, 3, 4);
+    mi4 src(1,
+            2,
+            3,
+            4);
     mi4 dst;
 
-    array_copy(src, dst);
-    D_AY_CHECK(array_equal(src, dst));
+    array_copy(src,
+               dst);
+    D_AY_CHECK(array_equal(src,
+                           dst));
 
-    const ii4 isrc(9, 8, 7, 6);
-    array_copy(isrc, dst);
-    D_AY_CHECK(dst[0] == 9 && dst[3] == 6);
+    const ii4 isrc(9,
+                   8,
+                   7,
+                   6);
+    array_copy(isrc,
+               dst);
+    D_AY_CHECK( (dst[0] == 9) &&
+                (dst[3] == 6) );
 
     ci4 cdst;
-    array_copy(src, cdst);
-    D_AY_CHECK(cdst[0] == 1 && cdst[3] == 4);
+    array_copy(src,
+               cdst);
+    D_AY_CHECK( (cdst[0] == 1) &&
+                (cdst[3] == 4) );
 
-    D_AY_CHECK(src[0] == 1 && src[3] == 4);
+    D_AY_CHECK( (src[0] == 1) &&
+                (src[3] == 4) );
 
     return true;
 }
@@ -171,22 +242,42 @@ tests_algorithms_array_swap
   - a mutable and a constexpr-lifetime cell
   - two string arrays
 */
-bool tests_algorithms_array_swap()
+bool
+tests_algorithms_array_swap()
 {
-    mi4 a(1, 2, 3, 4);
-    mi4 b(5, 6, 7, 8);
+    mi4 a(1,
+          2,
+          3,
+          4);
+    mi4 b(5,
+          6,
+          7,
+          8);
 
-    array_swap(a, b);
-    D_AY_CHECK(a[0] == 5 && b[0] == 1);
+    array_swap(a,
+               b);
+    D_AY_CHECK( (a[0] == 5) &&
+                (b[0] == 1) );
 
-    ci4 c(0, 0, 0, 9);
-    array_swap(a, c);
-    D_AY_CHECK(a[3] == 9 && c[0] == 5);
+    ci4 c(0,
+          0,
+          0,
+          9);
+    array_swap(a,
+               c);
+    D_AY_CHECK( (a[3] == 9) &&
+                (c[0] == 5) );
 
-    ms3 s("a", "b", "c");
-    ms3 t("x", "y", "z");
-    array_swap(s, t);
-    D_AY_CHECK(s[1] == "y" && t[1] == "b");
+    ms3 s("a",
+          "b",
+          "c");
+    ms3 t("x",
+          "y",
+          "z");
+    array_swap(s,
+               t);
+    D_AY_CHECK( (s[1] == "y") &&
+                (t[1] == "b") );
 
     return true;
 }
@@ -199,7 +290,8 @@ tests_algorithms_mutation_is_gated
   - array_copy into an immutable array isn't callable; from one it is
   - array_swap with an immutable array isn't callable
 */
-bool tests_algorithms_mutation_is_gated()
+bool
+tests_algorithms_mutation_is_gated()
 {
     D_AY_CHECK(!(is_detected<ay_fill_t, ii4>::value));
     D_AY_CHECK(!(is_detected<ay_fill_t, ini4>::value));
@@ -225,7 +317,8 @@ tests_algorithms_constexpr
     time (static_assert), with the result 103
   - the same function gives 103 at run time
 */
-bool tests_algorithms_constexpr()
+bool
+tests_algorithms_constexpr()
 {
     static_assert(ay_constexpr_algorithms() == 103,
                   "the array algorithms are usable in constant expressions");

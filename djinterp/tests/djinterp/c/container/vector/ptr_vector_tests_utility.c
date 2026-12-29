@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/container/vector/ptr_vector_tests_utility.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // djinterp
@@ -40,9 +40,20 @@ int_ptr_comparator(
     const void* ptr_b = *(const void**)_b;
 
     if ( (!ptr_a) &&
-         (!ptr_b) ) return 0;
-    if (!ptr_a) return -1;
-    if (!ptr_b) return 1;
+         (!ptr_b) )
+    {
+        return 0;
+    }
+
+    if (!ptr_a)
+    {
+        return -1;
+    }
+
+    if (!ptr_b)
+    {
+        return 1;
+    }
 
     int val_a = *(const int*)ptr_a;
     int val_b = *(const int*)ptr_b;
@@ -162,16 +173,16 @@ d_tests_ptr_vector_reverse(
                                      &g_util_test_values[4]);
     if (vec)
     {
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "reverse_success",
-                      ( (d_container_ok(d_ptr_vector_reverse(vec)))   &&
-                        (vec->elements[0] == &g_util_test_values[4])  &&
-                        (vec->elements[1] == &g_util_test_values[3])  &&
-                        (vec->elements[2] == &g_util_test_values[2])  &&
-                        (vec->elements[3] == &g_util_test_values[1])  &&
-                        (vec->elements[4] == &g_util_test_values[0]) ),
-                      "Reverse should reverse element order");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "reverse_success",
+                             ( (d_container_ok(d_ptr_vector_reverse(vec)))   &&
+                               (vec->elements[0] == &g_util_test_values[4])  &&
+                               (vec->elements[1] == &g_util_test_values[3])  &&
+                               (vec->elements[2] == &g_util_test_values[2])  &&
+                               (vec->elements[3] == &g_util_test_values[1])  &&
+                               (vec->elements[4] == &g_util_test_values[0]) ),
+                             "Reverse should reverse element order");
 
         d_ptr_vector_free(vec);
     }
@@ -182,12 +193,12 @@ d_tests_ptr_vector_reverse(
                                      &g_util_test_values[0]);
     if (vec)
     {
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "reverse_single",
-                      ( (d_container_ok(d_ptr_vector_reverse(vec))) &&
-                        (vec->elements[0] == &g_util_test_values[0]) ),
-                      "Reverse single element should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "reverse_single",
+                             ( (d_container_ok(d_ptr_vector_reverse(vec))) &&
+                               (vec->elements[0] == &g_util_test_values[0]) ),
+                             "Reverse single element should succeed");
 
         d_ptr_vector_free(vec);
     }
@@ -322,16 +333,16 @@ d_tests_ptr_vector_copy_to(
                                    D_CONTAINER_STATUS_INDEX_RANGE,
                                    "Too small destination should fail");
 
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "copy_to_success",
-                                   ( (d_container_ok(d_ptr_vector_copy_to(
-                                                         vec,
-                                                         dest,
-                                                         10)))            &&
-                                     (dest[0] == &g_util_test_values[0])  &&
-                                     (dest[1] == &g_util_test_values[1])  &&
-                                     (dest[2] == &g_util_test_values[2]) ),
-                                   "Copy to should copy all elements");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "copy_to_success",
+                             ( (d_container_ok(d_ptr_vector_copy_to(vec,
+                                                                    dest,
+                                                                    10)))  &&
+                               (dest[0] == &g_util_test_values[0])         &&
+                               (dest[1] == &g_util_test_values[1])         &&
+                               (dest[2] == &g_util_test_values[2]) ),
+                             "Copy to should copy all elements");
 
         d_ptr_vector_free(vec);
     }

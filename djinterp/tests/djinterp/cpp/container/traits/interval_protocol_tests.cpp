@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/container/traits/interval_protocol_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/cpp/container/traits/interval_protocol.hpp"  // the header under test
 #include "../../../../../inc/djinterp/cpp/container/traits/container_traits.hpp"  // has_valid_size_interval_v
@@ -65,8 +65,10 @@ NS_INTERNAL
 
     struct ip_function_bounds
     {
-        static int        lower_bound();
-        static int        upper_bound();
+        static int lower_bound();
+
+        static int upper_bound();
+
         static const bool is_left_open  = false;
         static const bool is_right_open = false;
     };
@@ -82,28 +84,38 @@ NS_END  // djinterp
         "is_interval_protocol<" #TYPE "> should be " #EXPECTED)
 
 // the shape, with cv and references removed first
-D_INTERNAL_IP_CHECK(djinterp::internal::ip_shape, 1);
-D_INTERNAL_IP_CHECK(const djinterp::internal::ip_shape, 1);
-D_INTERNAL_IP_CHECK(djinterp::internal::ip_shape&, 1);
+D_INTERNAL_IP_CHECK(djinterp::internal::ip_shape,
+                    1);
+D_INTERNAL_IP_CHECK(const djinterp::internal::ip_shape,
+                    1);
+D_INTERNAL_IP_CHECK(djinterp::internal::ip_shape&,
+                    1);
 
 // a static function is a static member, as math's probe takes it
-D_INTERNAL_IP_CHECK(djinterp::internal::ip_function_bounds, 1);
+D_INTERNAL_IP_CHECK(djinterp::internal::ip_function_bounds,
+                    1);
 
 // a member missing, a bound that is not static, a flag that is not bool
-D_INTERNAL_IP_CHECK(djinterp::internal::ip_no_upper, 0);
-D_INTERNAL_IP_CHECK(djinterp::internal::ip_member_bounds, 0);
-D_INTERNAL_IP_CHECK(djinterp::internal::ip_int_flags, 0);
-D_INTERNAL_IP_CHECK(int, 0);
+D_INTERNAL_IP_CHECK(djinterp::internal::ip_no_upper,
+                    0);
+D_INTERNAL_IP_CHECK(djinterp::internal::ip_member_bounds,
+                    0);
+D_INTERNAL_IP_CHECK(djinterp::internal::ip_int_flags,
+                    0);
+D_INTERNAL_IP_CHECK(int,
+                    0);
 
 // DClosedBounds has the shape, and states its range closed on both sides
 typedef djinterp::DClosedBounds<unsigned, 2u, 7u> ip_closed;
 
-D_INTERNAL_IP_CHECK(ip_closed, 1);
+D_INTERNAL_IP_CHECK(ip_closed,
+                    1);
 D_STATIC_ASSERT((ip_closed::lower_bound == 2u),
                 "DClosedBounds: lower_bound is Lower");
 D_STATIC_ASSERT((ip_closed::upper_bound == 7u),
                 "DClosedBounds: upper_bound is Upper");
-D_STATIC_ASSERT((!ip_closed::is_left_open && !ip_closed::is_right_open),
+D_STATIC_ASSERT(( !ip_closed::is_left_open &&
+                  !ip_closed::is_right_open ),
                 "DClosedBounds: closed on both sides");
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
@@ -137,14 +149,12 @@ NS_END  // internal
 NS_END  // djinterp
 
 // container_traits reads the protocol, not math::is_interval
-D_STATIC_ASSERT(
-    (djinterp::has_valid_size_interval_v<
+D_STATIC_ASSERT((djinterp::has_valid_size_interval_v<
         djinterp::internal::ip_bounded_container>),
-    "a DClosedBounds size_interval is a valid size interval");
-D_STATIC_ASSERT(
-    (!djinterp::has_valid_size_interval_v<
+                "a DClosedBounds size_interval is a valid size interval");
+D_STATIC_ASSERT((!djinterp::has_valid_size_interval_v<
         djinterp::internal::ip_misbounded_container>),
-    "an int size_interval is not a valid size interval");
+                "an int size_interval is not a valid size interval");
 
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER

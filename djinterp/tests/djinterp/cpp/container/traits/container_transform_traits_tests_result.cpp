@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_transform_traits_tests_result.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -37,7 +37,8 @@ NS_TESTING
 // tests_rebind_element
 //   first-argument replacement, rest-preserving; void for non type-pack
 // templates.
-bool tests_rebind_element()
+bool
+tests_rebind_element()
 {
     bool _tx_ok = true;
 
@@ -67,7 +68,8 @@ bool tests_rebind_element()
 // tests_transform_result_type
 //   cleanly-rebindable sources rebind; other sources fall back to
 // vector<Sigma>; non-sources yield void.
-bool tests_transform_result_type()
+bool
+tests_transform_result_type()
 {
     bool _tx_ok = true;
 

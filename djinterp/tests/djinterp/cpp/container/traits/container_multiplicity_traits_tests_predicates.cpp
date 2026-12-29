@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_multiplicity_traits_tests_predicates.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -35,7 +35,8 @@ NS_TESTING
 
 // tests_is_sequence_container
 //   true only for the comparator-less (sequence) kind.
-bool tests_is_sequence_container()
+bool
+tests_is_sequence_container()
 {
     bool _cmp_ok = true;
 
@@ -65,7 +66,8 @@ bool tests_is_sequence_container()
 
 // tests_is_unique_container
 //   true only for the set-semantics (unique, m = 1) kind.
-bool tests_is_unique_container()
+bool
+tests_is_unique_container()
 {
     bool _cmp_ok = true;
 
@@ -96,7 +98,8 @@ bool tests_is_unique_container()
 
 // tests_is_multiset_container
 //   true for EITHER multiset kind (bounded or unbounded).
-bool tests_is_multiset_container()
+bool
+tests_is_multiset_container()
 {
     bool _cmp_ok = true;
 

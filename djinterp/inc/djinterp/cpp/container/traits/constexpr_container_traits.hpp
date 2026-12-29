@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/cpp/container/traits/constexpr_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -113,8 +113,8 @@ NS_DJINTERP
 // directly: present-and-true_type yields true, present-and-false_type yields
 // false, absent yields false).
 D_TYPE_TRAIT_TRUE_AS(has_constexpr_container_tag,
-    typename clean_t<Type>::is_constexpr_container,
-    clean_t<Type>::is_constexpr_container)
+                     typename clean_t<Type>::is_constexpr_container,
+                     clean_t<Type>::is_constexpr_container)
 D_TYPE_TRAIT_VALUE_BOOL(has_constexpr_container_tag)
 
 // has_constexpr_extent
@@ -124,7 +124,7 @@ D_TYPE_TRAIT_VALUE_BOOL(has_constexpr_container_tag)
 // std::size_t template argument, so only a constant does - a static constant
 // or an enumerator, not a data member or a function named `extent`.
 D_TYPE_TRAIT_TRUE(has_constexpr_extent,
-    std::integral_constant<std::size_t, clean_t<Type>::extent>)
+                  std::integral_constant<std::size_t, clean_t<Type>::extent>)
 
 NS_INTERNAL
 
@@ -134,8 +134,8 @@ NS_INTERNAL
     template<typename Value>
     constexpr bool
     d_constexpr_size_nonnegative(
-        Value _value
-    ) noexcept
+    Value _value
+) noexcept
     {
         if constexpr (std::is_signed_v<Value>)
         {
@@ -167,7 +167,7 @@ NS_INTERNAL
                  ( std::is_integral_v<Value> &&
                    !std::is_same_v<Value, bool> ),
                  int> = 0,
-             Value    Size = Type{}.size()>
+             Value    Size  = Type{}.size()>
     constexpr bool
     d_constexpr_size_value(
         int
@@ -205,7 +205,8 @@ NS_END  // internal
 // constant expression: of an integral type other than bool, and not negative.
 // Requires Type to be BOTH default-constructible AND a type whose size() is
 // constexpr; reports false otherwise - never errors.
-D_TYPE_TRAIT_TRUE(has_constexpr_size_expression,
+D_TYPE_TRAIT_TRUE(
+    has_constexpr_size_expression,
     std::enable_if_t<internal::DConstexprSizeValue<clean_t<Type>>::value>)
 
 // has_tuple_size
@@ -219,7 +220,7 @@ D_TYPE_TRAIT_TRUE(has_constexpr_size_expression,
 // std::tuple_size primary template is incomplete for non-aggregates, so the
 // probe is SFINAE-clean (false) for vector, list, and friends.
 D_TYPE_TRAIT_TRUE(has_tuple_size,
-    decltype(std::tuple_size<clean_t<Type>>::value))
+                  decltype(std::tuple_size<clean_t<Type>>::value))
 
 
 //==============================================================================
@@ -297,9 +298,8 @@ public:
     static constexpr DLifetime::value value =
         ( has_constexpr_container_tag<clean_type>::value
               ? DLifetime::both
-              : lifetime_meet(
-                    DSizeLifetime<clean_type>::value,
-                    internal::DContentsLifetime<clean_type>::value ) );
+              : lifetime_meet(DSizeLifetime<clean_type>::value,
+                              internal::DContentsLifetime<clean_type>::value) );
 
     using type = DLifetimeConstant<value>;
 };

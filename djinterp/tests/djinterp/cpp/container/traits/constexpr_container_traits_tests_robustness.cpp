@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/constexpr_container_traits_tests_robustness.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <array>        // std::array
@@ -31,19 +31,23 @@ NS_TESTING
 
 // p_value_type
 //   probe: does the instantiated trait carry `value_type`?
-D_TEST_TYPE_PROBE(p_value_type, typename Type::value_type)
+D_TEST_TYPE_PROBE(p_value_type,
+                  typename Type::value_type)
 
 // p_type
 //   probe: does it carry `type`?
-D_TEST_TYPE_PROBE(p_type, typename Type::type)
+D_TEST_TYPE_PROBE(p_type,
+                  typename Type::type)
 
 // DPToBool
 //   probe: is it convertible to bool - does `if (is_foo<T>{})` compile?
-D_TEST_EXPR_PROBE(DPToBool, static_cast<bool>(std::declval<const Type&>()))
+D_TEST_EXPR_PROBE(DPToBool,
+                  static_cast<bool>(std::declval<const Type&>()))
 
 // DPCall
 //   probe: is it callable - does `is_foo<T>{}()` compile?
-D_TEST_EXPR_PROBE(DPCall, std::declval<const Type&>()())
+D_TEST_EXPR_PROBE(DPCall,
+                  std::declval<const Type&>()())
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                BUILD-TIME PINS                                           ///
@@ -61,17 +65,15 @@ D_TEST_EXPR_PROBE(DPCall, std::declval<const Type&>()())
 D_TEST_STATIC(::djinterp::test::holds_for_none<has_constexpr_extent,
                                                D_TEST_HOSTILE_TYPES>::value);
 
-D_TEST_STATIC(
-    ::djinterp::test::holds_for_none<has_constexpr_size_expression,
-                                     D_TEST_HOSTILE_TYPES>::value);
+D_TEST_STATIC(::djinterp::test::holds_for_none<has_constexpr_size_expression,
+                                               D_TEST_HOSTILE_TYPES>::value);
 
 D_TEST_STATIC(
     ::djinterp::test::holds_for_none<is_constexpr_container,
                                      D_TEST_HOSTILE_TYPES_COMPLETE>::value);
 
-D_TEST_STATIC(
-    ::djinterp::test::trait_ignores_cvref<is_constexpr_container,
-                                          std::array<int, 3>>::value);
+D_TEST_STATIC(::djinterp::test::trait_ignores_cvref<is_constexpr_container,
+                                                    std::array<int, 3>>::value);
 
 /*
 tests_cvref_signals
@@ -88,7 +90,8 @@ tests_cvref_signals
   and a single omission is invisible to every test that only ever passes a bare
   type.  This is that test.
 */
-bool tests_cvref_signals()
+bool
+tests_cvref_signals()
 {
     bool ok = true;
 
@@ -110,18 +113,28 @@ bool tests_cvref_signals()
         } while (false)
 
     // positive subjects: all eight cells TRUE
-    D_CCT_CVREF(has_constexpr_container_tag,   DTagTrue);
-    D_CCT_CVREF(has_constexpr_extent,          extent_static);
-    D_CCT_CVREF(has_constexpr_size_expression, size_constexpr);
-    D_CCT_CVREF(has_tuple_size,                std::array<int, 3>);
-    D_CCT_CVREF(has_constexpr_iteration,       iter_pair);
+    D_CCT_CVREF(has_constexpr_container_tag,
+                DTagTrue);
+    D_CCT_CVREF(has_constexpr_extent,
+                extent_static);
+    D_CCT_CVREF(has_constexpr_size_expression,
+                size_constexpr);
+    D_CCT_CVREF(has_tuple_size,
+                std::array<int, 3>);
+    D_CCT_CVREF(has_constexpr_iteration,
+                iter_pair);
 
     // negative subjects: all eight cells FALSE
-    D_CCT_CVREF(has_constexpr_container_tag,   no_signal);
-    D_CCT_CVREF(has_constexpr_extent,          no_signal);
-    D_CCT_CVREF(has_constexpr_size_expression, no_signal);
-    D_CCT_CVREF(has_tuple_size,                std::vector<int>);
-    D_CCT_CVREF(has_constexpr_iteration,       no_signal);
+    D_CCT_CVREF(has_constexpr_container_tag,
+                no_signal);
+    D_CCT_CVREF(has_constexpr_extent,
+                no_signal);
+    D_CCT_CVREF(has_constexpr_size_expression,
+                no_signal);
+    D_CCT_CVREF(has_tuple_size,
+                std::vector<int>);
+    D_CCT_CVREF(has_constexpr_iteration,
+                no_signal);
 
     #undef D_CCT_CVREF
 
@@ -144,7 +157,8 @@ tests_cvref_verdicts
     so they cannot go through trait_across_cvref and are checked cell by cell
   - DConstexprContainerClass does the same
 */
-bool tests_cvref_verdicts()
+bool
+tests_cvref_verdicts()
 {
     bool ok = true;
 
@@ -182,10 +196,14 @@ bool tests_cvref_verdicts()
         D_CCT_CHECK(DConstexprContainerClass<const __VA_ARGS__&>::life ==    \
                     EXPECTED)
 
-    D_CCT_LIFE_CVREF(DLifetime::both,    std::array<int, 3>);
-    D_CCT_LIFE_CVREF(DLifetime::runtime, std::vector<int>);
-    D_CCT_LIFE_CVREF(DLifetime::runtime, no_signal);
-    D_CCT_LIFE_CVREF(DLifetime::none,    life_none_sized);
+    D_CCT_LIFE_CVREF(DLifetime::both,
+                     std::array<int, 3>);
+    D_CCT_LIFE_CVREF(DLifetime::runtime,
+                     std::vector<int>);
+    D_CCT_LIFE_CVREF(DLifetime::runtime,
+                     no_signal);
+    D_CCT_LIFE_CVREF(DLifetime::none,
+                     life_none_sized);
 
     #undef D_CCT_LIFE_CVREF
 
@@ -205,7 +223,8 @@ tests_hostile_types_rejected
     tests_incomplete_type for why)
   - DSizeLifetime is runtime for all of them
 */
-bool tests_hostile_types_rejected()
+bool
+tests_hostile_types_rejected()
 {
     bool ok = true;
 
@@ -232,9 +251,12 @@ bool tests_hostile_types_rejected()
     D_CCT_CHECK(!is_constexpr_container<int&>::value);
     D_CCT_CHECK(!is_constexpr_container<std::nullptr_t>::value);
 
-    D_CCT_LIFE(DLifetime::runtime, DSizeLifetime<void>::value);
-    D_CCT_LIFE(DLifetime::runtime, DSizeLifetime<int(int)>::value);
-    D_CCT_LIFE(DLifetime::runtime, DSizeLifetime<int[3]>::value);
+    D_CCT_LIFE(DLifetime::runtime,
+               DSizeLifetime<void>::value);
+    D_CCT_LIFE(DLifetime::runtime,
+               DSizeLifetime<int(int)>::value);
+    D_CCT_LIFE(DLifetime::runtime,
+               DSizeLifetime<int[3]>::value);
 
     // a raw C array has a compile-time extent, and no `extent` MEMBER and no
     // std::tuple_size specialization - so nothing promotes it.  The archetypal
@@ -258,7 +280,8 @@ tests_hostile_types_survived
   BUILD.  count_holds is what makes it reliable - it does not short-circuit, so
   a trait that explodes on the twentieth of twenty-six types is still reached.
 */
-bool tests_hostile_types_survived()
+bool
+tests_hostile_types_survived()
 {
     bool ok = true;
 
@@ -277,10 +300,14 @@ bool tests_hostile_types_survived()
 
     // the value traits and the snapshot are not bool traits, so they are
     // instantiated by hand on the shapes most likely to break a probe
-    D_CCT_LIFE(DLifetime::runtime, container_lifetime_of<void>::value);
-    D_CCT_LIFE(DLifetime::runtime, container_lifetime_of<int(int)>::value);
-    D_CCT_LIFE(DLifetime::runtime, container_lifetime_of<int[3]>::value);
-    D_CCT_LIFE(DLifetime::runtime, container_lifetime_of<int (*)(int)>::value);
+    D_CCT_LIFE(DLifetime::runtime,
+               container_lifetime_of<void>::value);
+    D_CCT_LIFE(DLifetime::runtime,
+               container_lifetime_of<int(int)>::value);
+    D_CCT_LIFE(DLifetime::runtime,
+               container_lifetime_of<int[3]>::value);
+    D_CCT_LIFE(DLifetime::runtime,
+               container_lifetime_of<int (*)(int)>::value);
     D_CCT_LIFE(DLifetime::runtime,
                container_lifetime_of<std::nullptr_t>::value);
 
@@ -327,7 +354,8 @@ tests_incomplete_type
   gating lifetime_of on std::is_complete-style detection, or by deferring it)
   without touching the signals.
 */
-bool tests_incomplete_type()
+bool
+tests_incomplete_type()
 {
     bool ok = true;
 
@@ -341,12 +369,14 @@ bool tests_incomplete_type()
     D_CCT_CHECK(!has_constexpr_iteration<incomplete>::value);
 
     // and so does DSizeLifetime, which consults only them
-    D_CCT_LIFE(DLifetime::runtime, DSizeLifetime<incomplete>::value);
+    D_CCT_LIFE(DLifetime::runtime,
+               DSizeLifetime<incomplete>::value);
 
     // through the cv-ref forms as well
     D_CCT_CHECK(!has_constexpr_extent<const incomplete&>::value);
     D_CCT_CHECK(!has_tuple_size<incomplete&&>::value);
-    D_CCT_LIFE(DLifetime::runtime, DSizeLifetime<const incomplete&>::value);
+    D_CCT_LIFE(DLifetime::runtime,
+               DSizeLifetime<const incomplete&>::value);
 
     // container_lifetime_of<incomplete>, is_constexpr_container<incomplete>,
     // is_not_constexpr_container<incomplete> and
@@ -389,7 +419,8 @@ tests_trait_shape
     correctly so - but note that DContainerLifetime supplies a `::type` and
     DSizeLifetime does not
 */
-bool tests_trait_shape()
+bool
+tests_trait_shape()
 {
     bool ok = true;
 

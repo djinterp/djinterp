@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/container/buffer/buffer_common_tests_capacity.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <string.h>  // strstr
@@ -62,14 +62,14 @@ d_tests_buffer_common_alloc(
                                "Zero element_size should return NULL");
 
     // test 2: zero capacity should return NULL
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "alloc_zero_capacity",
-                               d_container_code(d_buffer_common_alloc(
-                                                    sizeof(int),
-                                                    0,
-                                                    &got)) ==
-                               D_CONTAINER_STATUS_INVALID_ARGUMENT,
-                               "Zero capacity should return NULL");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "alloc_zero_capacity",
+                         d_container_code(d_buffer_common_alloc(sizeof(int),
+                                                                0,
+                                                                &got)) ==
+                         D_CONTAINER_STATUS_INVALID_ARGUMENT,
+                         "Zero capacity should return NULL");
 
     // test 3: overflow should return NULL
     result &= D_TEST_CHECK_MSG(_suite,
@@ -105,11 +105,11 @@ d_tests_buffer_common_alloc(
             }
         }
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "alloc_zeroed",
-                      all_zero,
-                      "Allocated memory should be zero-initialized");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "alloc_zeroed",
+                             all_zero,
+                             "Allocated memory should be zero-initialized");
 
         d_buffer_common_free_data(mem);
     }
@@ -283,20 +283,20 @@ d_tests_buffer_common_calc_growth(
     // test 3: large required returns at least required
     grown  = d_buffer_common_calc_growth(100,
                                          10000);
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "calc_growth_large_required",
-                  grown >= 10000,
-                  "Should return at least the large required capacity");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "calc_growth_large_required",
+                         grown >= 10000,
+                         "Should return at least the large required capacity");
 
     // test 4: small required returns factor-based growth
     grown  = d_buffer_common_calc_growth(100,
                                          50);
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "calc_growth_small_required",
-                  grown >= 100,
-                  "Factor-based growth should exceed small required");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "calc_growth_small_required",
+                         grown >= 100,
+                         "Factor-based growth should exceed small required");
 
     return result;
 }
@@ -327,38 +327,36 @@ d_tests_buffer_common_ensure_capacity(
     size_t capacity = 10;
     result &= D_TEST_CHECK_MSG(_suite,
                                "ensure_cap_null_elements",
-                               d_container_code(
-                                   d_buffer_common_ensure_capacity(
-                                       NULL,
-                                       &capacity,
-                                       sizeof(int),
-                                       20)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_buffer_common_ensure_capacity(
+                                   NULL,
+                                   &capacity,
+                                   sizeof(int),
+                                   20)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL elements should return false");
 
     // test 2: NULL capacity should fail
     void* elements = NULL;
     result &= D_TEST_CHECK_MSG(_suite,
                                "ensure_cap_null_capacity",
-                               d_container_code(
-                                   d_buffer_common_ensure_capacity(
-                                       &elements,
-                                       NULL,
-                                       sizeof(int),
-                                       20)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_buffer_common_ensure_capacity(
+                                   &elements,
+                                   NULL,
+                                   sizeof(int),
+                                   20)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL capacity should return false");
 
     // test 3: zero element_size should fail
     elements = NULL;
     capacity = 10;
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "ensure_cap_zero_elem_size",
-                               d_container_code(d_buffer_common_ensure_capacity(
-                                                    &elements,
-                                                    &capacity,
-                                                    0,
-                                                    20)) ==
-                               D_CONTAINER_STATUS_INVALID_ARGUMENT,
-                               "Zero element_size should return false");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "ensure_cap_zero_elem_size",
+                  d_container_code(d_buffer_common_ensure_capacity(&elements,
+                                                                   &capacity,
+                                                                   0,
+                                                                   20)) ==
+                  D_CONTAINER_STATUS_INVALID_ARGUMENT,
+                  "Zero element_size should return false");
 
     // test 4: sufficient capacity is a no-op
     (void)d_buffer_common_alloc(sizeof(int),
@@ -369,15 +367,14 @@ d_tests_buffer_common_ensure_capacity(
     {
         capacity = 32;
 
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "ensure_cap_sufficient",
-                                   d_container_ok(
-                                       d_buffer_common_ensure_capacity(
-                                           &elements,
-                                           &capacity,
-                                           sizeof(int),
-                                           16)),
-                                   "Sufficient capacity should succeed");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "ensure_cap_sufficient",
+            d_container_ok(d_buffer_common_ensure_capacity(&elements,
+                                                           &capacity,
+                                                           sizeof(int),
+                                                           16)),
+            "Sufficient capacity should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "ensure_cap_sufficient_unchanged",
@@ -385,15 +382,14 @@ d_tests_buffer_common_ensure_capacity(
                                    "Capacity should remain 32");
 
         // test 5: growth when required exceeds current
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "ensure_cap_grow_success",
-                                   d_container_ok(
-                                       d_buffer_common_ensure_capacity(
-                                           &elements,
-                                           &capacity,
-                                           sizeof(int),
-                                           100)),
-                                   "Growth should succeed");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "ensure_cap_grow_success",
+            d_container_ok(d_buffer_common_ensure_capacity(&elements,
+                                                           &capacity,
+                                                           sizeof(int),
+                                                           100)),
+            "Growth should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "ensure_cap_grow_value",
@@ -431,38 +427,36 @@ d_tests_buffer_common_resize_to_fit(
     size_t capacity = 10;
     result &= D_TEST_CHECK_MSG(_suite,
                                "resize_to_fit_null_elements",
-                               d_container_code(
-                                   d_buffer_common_resize_to_fit(
-                                       NULL,
-                                       &capacity,
-                                       sizeof(int),
-                                       5)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_buffer_common_resize_to_fit(
+                                   NULL,
+                                   &capacity,
+                                   sizeof(int),
+                                   5)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL elements should return false");
 
     // test 2: NULL capacity should fail
     void* elements = NULL;
     result &= D_TEST_CHECK_MSG(_suite,
                                "resize_to_fit_null_capacity",
-                               d_container_code(
-                                   d_buffer_common_resize_to_fit(
-                                       &elements,
-                                       NULL,
-                                       sizeof(int),
-                                       5)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_buffer_common_resize_to_fit(
+                                   &elements,
+                                   NULL,
+                                   sizeof(int),
+                                   5)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL capacity should return false");
 
     // test 3: zero element_size should fail
     elements = NULL;
     capacity = 10;
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "resize_to_fit_zero_elem_size",
-                               d_container_code(d_buffer_common_resize_to_fit(
-                                                    &elements,
-                                                    &capacity,
-                                                    0,
-                                                    5)) ==
-                               D_CONTAINER_STATUS_INVALID_ARGUMENT,
-                               "Zero element_size should return false");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "resize_to_fit_zero_elem_size",
+                  d_container_code(d_buffer_common_resize_to_fit(&elements,
+                                                                 &capacity,
+                                                                 0,
+                                                                 5)) ==
+                  D_CONTAINER_STATUS_INVALID_ARGUMENT,
+                  "Zero element_size should return false");
 
     // test 4: zero count frees allocation
     capacity = 0;
@@ -478,14 +472,14 @@ d_tests_buffer_common_resize_to_fit(
 
     if (elements)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "resize_to_fit_zero_count",
-                                   d_container_ok(d_buffer_common_resize_to_fit(
-                                                      &elements,
-                                                      &capacity,
-                                                      sizeof(int),
-                                                      0)),
-                                   "Zero count should succeed");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "resize_to_fit_zero_count",
+                      d_container_ok(d_buffer_common_resize_to_fit(&elements,
+                                                                   &capacity,
+                                                                   sizeof(int),
+                                                                   0)),
+                      "Zero count should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "resize_to_fit_zero_freed",
@@ -518,14 +512,14 @@ d_tests_buffer_common_resize_to_fit(
                                    capacity > 3,
                                    "Capacity should be > 3 before shrink");
 
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "resize_to_fit_shrink_success",
-                                   d_container_ok(d_buffer_common_resize_to_fit(
-                                                      &elements,
-                                                      &capacity,
-                                                      sizeof(int),
-                                                      3)),
-                                   "Shrink to fit should succeed");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "resize_to_fit_shrink_success",
+                      d_container_ok(d_buffer_common_resize_to_fit(&elements,
+                                                                   &capacity,
+                                                                   sizeof(int),
+                                                                   3)),
+                      "Shrink to fit should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "resize_to_fit_shrink_value",

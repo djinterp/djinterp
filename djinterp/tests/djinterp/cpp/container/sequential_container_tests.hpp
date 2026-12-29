@@ -34,7 +34,7 @@
 * path:      /tests/djinterp/cpp/container/sequential_container_tests.hpp
 * link(s):   TBA
 * author(s): DTest suite                                     created: 2026.07.24
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_SEQUENTIAL_CONTAINER_TESTS_
@@ -99,7 +99,9 @@ class DVecSeq
 public:
     DVecSeq() = default;
 
-    DVecSeq(std::initializer_list<_Value> _init)
+    DVecSeq(
+        std::initializer_list<_Value> _init
+    )
         : m_data(_init)
     {
     }
@@ -196,15 +198,16 @@ private:
 //   element-for-element.
 template<typename _Fixture,
          typename _Value>
-bool contents_equal(
+bool
+contents_equal(
     const _Fixture&               _fixture,
     std::initializer_list<_Value> _expected
 )
 {
-    return _fixture.size() == _expected.size()
-        && std::equal(std::begin(_fixture),
-                      std::end(_fixture),
-                      _expected.begin());
+    return ( (_fixture.size() == _expected.size()) &&
+             (std::equal(std::begin(_fixture),
+                         std::end(_fixture),
+                         _expected.begin())) );
 }
 
 // can_starts_with / can_ends_with / can_contains_subsequence
@@ -266,38 +269,82 @@ struct can_contains_subsequence<_C, _S,
 // - declarations - visible in BOTH modes ----------------------------------
 
 // 1.  traits   (sequential_container_tests_traits.cpp)
-bool tests_sequential_sequences_are_sequential();
-bool tests_sequential_ordered_associatives_pinned();
-bool tests_sequential_hashed_associatives_excluded();
-bool tests_sequential_non_containers_excluded();
-bool tests_sequential_kind_classification();
-bool tests_sequential_kind_deque_pinned();
-bool tests_sequential_kind_v_matches();
+bool
+tests_sequential_sequences_are_sequential();
+
+bool
+tests_sequential_ordered_associatives_pinned();
+
+bool
+tests_sequential_hashed_associatives_excluded();
+
+bool
+tests_sequential_non_containers_excluded();
+
+bool
+tests_sequential_kind_classification();
+
+bool
+tests_sequential_kind_deque_pinned();
+
+bool
+tests_sequential_kind_v_matches();
 
 // 2.  base   (sequential_container_tests_base.cpp)
-bool tests_sequential_front_back();
-bool tests_sequential_nth();
-bool tests_sequential_is_sorted_default();
-bool tests_sequential_is_sorted_custom();
-bool tests_sequential_is_palindrome();
-bool tests_sequential_reverse();
-bool tests_sequential_rotate_left();
-bool tests_sequential_rotate_right();
-bool tests_sequential_shift_left();
-bool tests_sequential_shift_right();
-bool tests_sequential_storage_agnostic();
+bool
+tests_sequential_front_back();
+
+bool
+tests_sequential_nth();
+
+bool
+tests_sequential_is_sorted_default();
+
+bool
+tests_sequential_is_sorted_custom();
+
+bool
+tests_sequential_is_palindrome();
+
+bool
+tests_sequential_reverse();
+
+bool
+tests_sequential_rotate_left();
+
+bool
+tests_sequential_rotate_right();
+
+bool
+tests_sequential_shift_left();
+
+bool
+tests_sequential_shift_right();
+
+bool
+tests_sequential_storage_agnostic();
 
 // 3.  algorithms   (sequential_container_tests_algorithms.cpp)
-bool tests_sequential_starts_with();
-bool tests_sequential_ends_with();
-bool tests_sequential_contains_subsequence();
-bool tests_sequential_algorithms_on_string();
-bool tests_sequential_algorithms_gating();
+bool
+tests_sequential_starts_with();
+
+bool
+tests_sequential_ends_with();
+
+bool
+tests_sequential_contains_subsequence();
+
+bool
+tests_sequential_algorithms_on_string();
+
+bool
+tests_sequential_algorithms_gating();
 
 // - spec provider - spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
 inline
-dt::DModuleSpec sequential_container_spec()
+dt::DModuleSpec
+sequential_container_spec()
 {
     return dt::DModuleSpec{
         "sequential_container",

@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/container/sync/concurrency_strategy_traits_tests_tags.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // FLOOR, FOR NOW: below C++17, concurrency_strategy_traits.hpp's floor,
@@ -29,7 +29,8 @@ NS_TESTING
 //   on the ordering.
 //   Tests the following:
 //   - none / locked / cow / rcu / atomic / hazard / hybrid == 0 .. 6
-bool tests_tags_enum_values()
+bool
+tests_tags_enum_values()
 {
     D_CS_CHECK(static_cast<int>(DConcurrencyStrategy::none)   == 0);
     D_CS_CHECK(static_cast<int>(DConcurrencyStrategy::locked) == 1);
@@ -38,6 +39,7 @@ bool tests_tags_enum_values()
     D_CS_CHECK(static_cast<int>(DConcurrencyStrategy::atomic) == 4);
     D_CS_CHECK(static_cast<int>(DConcurrencyStrategy::hazard) == 5);
     D_CS_CHECK(static_cast<int>(DConcurrencyStrategy::hybrid) == 6);
+
     return true;
 }
 
@@ -47,7 +49,8 @@ bool tests_tags_enum_values()
 //   Tests the following:
 //   - true for every tagged fixture (including the none tag)
 //   - false for tag-less structural fixtures and the empty type
-bool tests_tags_has_strategy_tag()
+bool
+tests_tags_has_strategy_tag()
 {
     D_CS_CHECK(has_concurrency_strategy_tag_v<DTagNone>);
     D_CS_CHECK(has_concurrency_strategy_tag_v<DTagLocked>);
@@ -61,6 +64,7 @@ bool tests_tags_has_strategy_tag()
     D_CS_CHECK(!has_concurrency_strategy_tag_v<DStLockedRw>);
     D_CS_CHECK(!has_concurrency_strategy_tag_v<DStCowState>);
     D_CS_CHECK(!has_concurrency_strategy_tag_v<st_atomic_value>);
+
     return true;
 }
 

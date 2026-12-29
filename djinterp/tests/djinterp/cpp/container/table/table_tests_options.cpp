@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_options.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
@@ -60,7 +60,8 @@ tests_table_options
   Tests the following:
   - each assertion of the original block, as one check, in its order
 */
-bool tests_table_options()
+bool
+tests_table_options()
 {
     D_TBL_CHECK(shape_of<opts> == DShapePolicy::jagged);  // shape jagged
     // cc lenient

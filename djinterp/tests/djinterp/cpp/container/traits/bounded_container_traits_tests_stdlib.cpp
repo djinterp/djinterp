@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/bounded_container_traits_tests_stdlib.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <array>             // std::array
@@ -42,7 +42,8 @@ tests_stdlib_array
   - it exposes max_size(), which is exactly why max_size cannot be a promoting
     signal - std::vector exposes it as well
 */
-bool tests_stdlib_array()
+bool
+tests_stdlib_array()
 {
     bool ok = true;
 
@@ -80,7 +81,8 @@ tests_stdlib_vector
     becomes "bounded", which is the whole reason the anti-signal exists
   - no other signal fires
 */
-bool tests_stdlib_vector()
+bool
+tests_stdlib_vector()
 {
     bool ok = true;
 
@@ -124,7 +126,8 @@ tests_stdlib_node_containers
   Widening the guard - to `size() || begin()/end()`, say, or to an iterable
   probe - would fix it.  Pinned here as it stands.
 */
-bool tests_stdlib_node_containers()
+bool
+tests_stdlib_node_containers()
 {
     bool ok = true;
 
@@ -162,7 +165,8 @@ tests_stdlib_string
     over a fixed extent is arguably bounded, but it advertises nothing that says
     so, and the trait can only read what is advertised
 */
-bool tests_stdlib_string()
+bool
+tests_stdlib_string()
 {
     bool ok = true;
 
@@ -199,7 +203,8 @@ tests_stdlib_tuple_pair
   be.  Either bitset needs the djinterp `extent` convention applied to it, or
   the extent probe needs to reach a constexpr size().  Pinned as it stands.
 */
-bool tests_stdlib_tuple_pair()
+bool
+tests_stdlib_tuple_pair()
 {
     bool ok = true;
 
@@ -247,7 +252,8 @@ tests_stdlib_associative
     than `capacity && !reserve`, every container without a reserve() would have
     been promoted; this is the check that says it was not
 */
-bool tests_stdlib_associative()
+bool
+tests_stdlib_associative()
 {
     bool ok = true;
 

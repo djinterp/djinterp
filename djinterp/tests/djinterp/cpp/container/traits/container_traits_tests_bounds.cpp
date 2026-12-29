@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_traits_tests_bounds.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -34,7 +34,8 @@ NS_TESTING
 
 // tests_is_lower_bounded
 //   a positive min_size() (or a valid size_interval).
-bool tests_is_lower_bounded()
+bool
+tests_is_lower_bounded()
 {
     bool _ct_ok = true;
 
@@ -54,7 +55,8 @@ bool tests_is_lower_bounded()
 
 // tests_is_upper_bounded
 //   an array, a fixed size, or a bounded capacity (or a valid size_interval).
-bool tests_is_upper_bounded()
+bool
+tests_is_upper_bounded()
 {
     bool _ct_ok = true;
 
@@ -79,7 +81,8 @@ bool tests_is_upper_bounded()
 
 // tests_is_unbounded_and_interval_bounded
 //   the two are exact complements over every type.
-bool tests_is_unbounded_and_interval_bounded()
+bool
+tests_is_unbounded_and_interval_bounded()
 {
     bool _ct_ok = true;
 

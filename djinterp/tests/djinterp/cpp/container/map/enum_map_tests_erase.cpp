@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/container/map/enum_map_tests_erase.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same, std::is_copy_assignable
@@ -35,7 +35,8 @@ using em_map = dm::DEnumMap<em_colour, int>;
 
 // em_filled
 //   function: a map of four entries, red 1, green 2, blue 3 and cyan 4.
-em_map em_filled()
+em_map
+em_filled()
 {
     return em_map{ { em_colour::red,   1 },
                    { em_colour::green, 2 },
@@ -54,7 +55,8 @@ tests_enum_map_stored_type
   - the stored type can be copy- and move-assigned, as erase needs
   - value_type stays DEnumEntry, std::pair<const E, V>, for insert
 */
-bool tests_enum_map_stored_type()
+bool
+tests_enum_map_stored_type()
 {
     using stored = dm::DEnumStored<em_colour, int>;
 
@@ -86,7 +88,8 @@ tests_enum_map_erase_by_key
   - erasing an absent key, or the same key twice, returns 0
   - erasing the first and the last keys leaves the middle ones
 */
-bool tests_enum_map_erase_by_key()
+bool
+tests_enum_map_erase_by_key()
 {
     em_map m = em_filled();
 
@@ -117,7 +120,8 @@ tests_enum_map_erase_by_position
   - erasing at begin() removes the first entry
   - erasing every entry from begin() empties the map, ending at end()
 */
-bool tests_enum_map_erase_by_position()
+bool
+tests_enum_map_erase_by_position()
 {
     em_map m = em_filled();
 
@@ -153,7 +157,8 @@ tests_enum_map_erase_then_reuse
   - after clear(), operator[] default-inserts again
   - erasing between inserts keeps each key once
 */
-bool tests_enum_map_erase_then_reuse()
+bool
+tests_enum_map_erase_then_reuse()
 {
     em_map m = em_filled();
 
@@ -167,8 +172,10 @@ bool tests_enum_map_erase_then_reuse()
 
     D_EM_CHECK(m.empty());
 
-    m.insert(em_colour::blue, 30);
-    m.insert(em_colour::red, 10);
+    m.insert(em_colour::blue,
+             30);
+    m.insert(em_colour::red,
+             10);
 
     D_EM_CHECK(m.size() == 2);
     D_EM_CHECK(m.at(em_colour::blue) == 30);

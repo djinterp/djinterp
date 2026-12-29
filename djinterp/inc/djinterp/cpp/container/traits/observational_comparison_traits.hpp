@@ -68,7 +68,7 @@
 * path:      /inc/djinterp/cpp/container/traits/observational_comparison_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.02
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -123,12 +123,13 @@ NS_DJINTERP
 // has_size_member
 //   trait: detects a const-callable size() - the equal-size interface.
 D_TYPE_TRAIT_TRUE(has_size_member,
-    decltype(std::declval<const clean_t<Type>&>().size()))
+                  decltype(std::declval<const clean_t<Type>&>().size()))
 
 // has_subscript_index
 //   trait: detects positional operator[](size_t) on a const lvalue. A map's
 // operator[] is non-const (it inserts) and so is NOT matched here.
-D_TYPE_TRAIT_TRUE(has_subscript_index,
+D_TYPE_TRAIT_TRUE(
+    has_subscript_index,
     decltype(std::declval<const clean_t<Type>&>()[std::declval<std::size_t>()]))
 
 // has_at_index
@@ -138,8 +139,8 @@ D_TYPE_TRAIT_TRUE(has_subscript_index,
 // It is harmless to the level: such a container is invariably also iterable
 // and so resolves seq regardless.
 D_TYPE_TRAIT_TRUE(has_at_index,
-    decltype(std::declval<const clean_t<Type>&>().at(
-        std::declval<std::size_t>())))
+                  decltype(std::declval<const clean_t<Type>&>().at(
+                               std::declval<std::size_t>())))
 
 // has_indexed_access
 //   trait: positional access is available - operator[] OR at with a size_t.
@@ -148,8 +149,8 @@ D_TYPE_TRAIT_TRUE(has_at_index,
 template<typename Type>
 struct has_indexed_access
     : std::integral_constant<bool,
-          (    has_subscript_index<clean_t<Type>>::value
-            || has_at_index<clean_t<Type>>::value )>
+          ( has_subscript_index<clean_t<Type>>::value ||
+            has_at_index<clean_t<Type>>::value )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(has_indexed_access)
@@ -162,16 +163,16 @@ D_TYPE_TRAIT_VALUE_BOOL(has_indexed_access)
 // limitation of a value-shaped probe (maps carry their keyed discipline
 // through the overlay machinery, not here).
 D_TYPE_TRAIT_TRUE(has_count_member,
-    decltype(std::declval<const clean_t<Type>&>().count(
-        std::declval<element_type_of_t<Type>>())))
+                  decltype(std::declval<const clean_t<Type>&>().count(
+                               std::declval<element_type_of_t<Type>>())))
 
 // has_contains_member
 //   trait: detects a const-callable contains(x) taking an element - the
 // membership (set) interface. A C++20 member for the standard containers;
 // generic here, so false pre-C++20 without disturbing any level.
 D_TYPE_TRAIT_TRUE(has_contains_member,
-    decltype(std::declval<const clean_t<Type>&>().contains(
-        std::declval<element_type_of_t<Type>>())))
+                  decltype(std::declval<const clean_t<Type>&>().contains(
+                               std::declval<element_type_of_t<Type>>())))
 
 
 //==============================================================================
@@ -289,11 +290,11 @@ private:
 
 public:
     static constexpr DObservationalLevel value =
-        (    has_indexed_access<clean_type>::value
-          && is_hierarchical_container<clean_type>::value )
+        ( has_indexed_access<clean_type>::value &&
+          is_hierarchical_container<clean_type>::value )
               ? DObservationalLevel::str
-      : (    is_iterable_container<clean_type>::value
-          || has_indexed_access<clean_type>::value )
+      : ( is_iterable_container<clean_type>::value ||
+          has_indexed_access<clean_type>::value )
               ? DObservationalLevel::seq
       : (  has_count_member<clean_type>::value )
               ? DObservationalLevel::bag
@@ -335,10 +336,9 @@ template<typename Left,
          typename Right>
 struct shared_observational_level
 {
-    static constexpr DObservationalLevel value =
-        observational_level_coarser(
-            observational_level_of<clean_t<Left>>::value,
-            observational_level_of<clean_t<Right>>::value );
+    static constexpr DObservationalLevel value = observational_level_coarser(
+        observational_level_of<clean_t<Left>>::value,
+        observational_level_of<clean_t<Right>>::value);
 
     using type = std::integral_constant<DObservationalLevel, value>;
 };
@@ -380,7 +380,7 @@ NS_INTERNAL
     //   helper: detects a std::tuple_size<T>::value - a compile-time size, the
     // proxy for compile-time observability used below.
     D_TYPE_TRAIT_TRUE(has_static_size_helper,
-        decltype(std::tuple_size<clean_t<Type>>::value))
+                      decltype(std::tuple_size<clean_t<Type>>::value))
 
 NS_END  // internal
 
@@ -429,9 +429,8 @@ template<typename Left,
 struct observational_stage_of
 {
     static constexpr DLifetime::value value =
-        lifetime_meet(
-            observed_access_stage_of<clean_t<Left>>::value,
-            observed_access_stage_of<clean_t<Right>>::value );
+        lifetime_meet(observed_access_stage_of<clean_t<Left>>::value,
+                      observed_access_stage_of<clean_t<Right>>::value);
 
     using type = std::integral_constant<DLifetime::value, value>;
 };

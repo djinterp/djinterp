@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/container/registry/registry_tests_aliases.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./registry_tests.h"  // d_tests_registry_add_alias, dj_test_row
@@ -66,53 +66,52 @@ d_tests_registry_add_alias(
                        &row);
 
         // test 2: NULL key
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "alias_null_key",
-                                   d_container_code(d_registry_add_alias(
-                                                        reg,
-                                                        NULL,
-                                                        "a")) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL key should return false");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "alias_null_key",
+                             d_container_code(d_registry_add_alias(reg,
+                                                                   NULL,
+                                                                   "a")) ==
+                             D_CONTAINER_STATUS_NULL_ARGUMENT,
+                             "NULL key should return false");
 
         // test 3: NULL alias
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "alias_null_alias",
-                                   d_container_code(d_registry_add_alias(
-                                                        reg,
-                                                        "alpha",
-                                                        NULL)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL alias should return false");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "alias_null_alias",
+                             d_container_code(d_registry_add_alias(reg,
+                                                                   "alpha",
+                                                                   NULL)) ==
+                             D_CONTAINER_STATUS_NULL_ARGUMENT,
+                             "NULL alias should return false");
 
         // test 4: key not found
         result &= D_TEST_CHECK_MSG(_suite,
                                    "alias_key_not_found",
-                                   d_container_code(
-                                       d_registry_add_alias(
-                                           reg,
-                                           "missing",
-                                           "m")) == D_CONTAINER_STATUS_NO,
+                                   d_container_code(d_registry_add_alias(
+                                       reg,
+                                       "missing",
+                                       "m")) == D_CONTAINER_STATUS_NO,
                                    "Non-existent key should return false");
 
         // test 5: successful add
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "alias_success",
-                      d_container_yes(d_registry_add_alias(reg,
-                                                           "alpha",
-                                                           "a")),
-                      "Adding alias 'a' for 'alpha' should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "alias_success",
+                             d_container_yes(d_registry_add_alias(reg,
+                                                                  "alpha",
+                                                                  "a")),
+                             "Adding alias 'a' for 'alpha' should succeed");
 
         (void)d_registry_get(reg,
                              "a",
                              (void**)&found);
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "alias_lookup",
-                      ( (found != NULL) &&
-                        (found->value == 10) ),
-                      "Alias 'a' should resolve to alpha (value 10)");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "alias_lookup",
+                             ( (found != NULL) &&
+                               (found->value == 10) ),
+                             "Alias 'a' should resolve to alpha (value 10)");
 
         // test 6: alias already in use (as existing key)
         result &= D_TEST_CHECK_MSG(
@@ -135,33 +134,32 @@ d_tests_registry_add_alias(
                       "Alias that matches existing alias should be rejected");
 
         // test 8: multiple aliases for same row
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "alias_multi",
-                      d_container_yes(d_registry_add_alias(reg,
-                                                           "alpha",
-                                                           "A")),
-                      "Second alias 'A' for 'alpha' should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "alias_multi",
+                             d_container_yes(d_registry_add_alias(reg,
+                                                                  "alpha",
+                                                                  "A")),
+                             "Second alias 'A' for 'alpha' should succeed");
 
         (void)d_registry_get(reg,
                              "A",
                              (void**)&found);
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "alias_multi_lookup",
-                      ( (found != NULL) &&
-                        (found->value == 10) ),
-                      "Second alias 'A' should also resolve to alpha");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "alias_multi_lookup",
+                             ( (found != NULL) &&
+                               (found->value == 10) ),
+                             "Second alias 'A' should also resolve to alpha");
 
         // test 9: frozen registry
         d_registry_freeze(reg);
         result &= D_TEST_CHECK_MSG(_suite,
                                    "alias_frozen",
-                                   d_container_code(
-                                       d_registry_add_alias(
-                                           reg,
-                                           "beta",
-                                           "b")) == D_CONTAINER_STATUS_FROZEN,
+                                   d_container_code(d_registry_add_alias(
+                                       reg,
+                                       "beta",
+                                       "b")) == D_CONTAINER_STATUS_FROZEN,
                                    "Frozen registry should reject add_alias");
         d_registry_thaw(reg);
 
@@ -220,71 +218,70 @@ d_tests_registry_add_aliases(
                        &row);
 
         // test 2: NULL key
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "aliases_null_key",
-                                   d_container_code(d_registry_add_aliases(
-                                                        reg,
-                                                        NULL,
-                                                        aliases,
-                                                        1)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL key should return false");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "aliases_null_key",
+                             d_container_code(d_registry_add_aliases(reg,
+                                                                     NULL,
+                                                                     aliases,
+                                                                     1)) ==
+                             D_CONTAINER_STATUS_NULL_ARGUMENT,
+                             "NULL key should return false");
 
         // test 3: NULL aliases array
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "aliases_null_arr",
-                                   d_container_code(d_registry_add_aliases(
-                                                        reg,
-                                                        "alpha",
-                                                        NULL,
-                                                        1)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL aliases array should return false");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "aliases_null_arr",
+                             d_container_code(d_registry_add_aliases(reg,
+                                                                     "alpha",
+                                                                     NULL,
+                                                                     1)) ==
+                             D_CONTAINER_STATUS_NULL_ARGUMENT,
+                             "NULL aliases array should return false");
 
         // a NULL array with a count of 0 is the empty batch; the key is still
         // needed
-        result &=
-            D_TEST_CHECK_MSG(
-                _suite,
-                "aliases_null_arr_zero",
-                d_container_yes(d_registry_add_aliases(reg,
-                                                       "alpha",
-                                                       NULL,
-                                                       0)),
-                "A NULL aliases array with a count of 0 should add nothing");
         result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "aliases_null_key_zero",
-                      d_container_code(d_registry_add_aliases(reg,
-                                                              NULL,
-                                                              NULL,
-                                                              0)) ==
-                      D_CONTAINER_STATUS_NULL_ARGUMENT,
-                      "A NULL key should fail, even with no aliases");
+            _suite,
+            "aliases_null_arr_zero",
+            d_container_yes(d_registry_add_aliases(reg,
+                                                   "alpha",
+                                                   NULL,
+                                                   0)),
+            "A NULL aliases array with a count of 0 should add nothing");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "aliases_null_key_zero",
+                             d_container_code(d_registry_add_aliases(reg,
+                                                                     NULL,
+                                                                     NULL,
+                                                                     0)) ==
+                             D_CONTAINER_STATUS_NULL_ARGUMENT,
+                             "A NULL key should fail, even with no aliases");
 
         // test 4: zero count adds nothing
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "aliases_zero",
-                                   d_container_yes(d_registry_add_aliases(
-                                                       reg,
-                                                       "alpha",
-                                                       aliases,
-                                                       0)),
-                                   "Zero count should succeed, adding nothing");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "aliases_zero",
+                             d_container_yes(d_registry_add_aliases(reg,
+                                                                    "alpha",
+                                                                    aliases,
+                                                                    0)),
+                             "Zero count should succeed, adding nothing");
 
         // test 5: successful batch
         aliases[0] = "a";
         aliases[1] = "al";
         aliases[2] = "alp";
 
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "aliases_batch",
-                                   d_container_yes(d_registry_add_aliases(
-                                                       reg,
-                                                       "alpha",
-                                                       aliases,
-                                                       3)),
-                                   "Batch add of 3 aliases should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "aliases_batch",
+                             d_container_yes(d_registry_add_aliases(reg,
+                                                                    "alpha",
+                                                                    aliases,
+                                                                    3)),
+                             "Batch add of 3 aliases should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "aliases_batch_lookup",
@@ -306,21 +303,19 @@ d_tests_registry_add_aliases(
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "aliases_partial_fail",
-                                   d_container_code(
-                                       d_registry_add_aliases(
-                                           reg,
-                                           "alpha",
-                                           aliases,
-                                           3)) == D_CONTAINER_STATUS_DUPLICATE,
+                                   d_container_code(d_registry_add_aliases(
+                                       reg,
+                                       "alpha",
+                                       aliases,
+                                       3)) == D_CONTAINER_STATUS_DUPLICATE,
                                    "Batch with duplicate should fail");
 
         // all or nothing, the default: "new1" was not added
         result &= D_TEST_CHECK_MSG(_suite,
                                    "aliases_partial_unchanged",
-                                   d_container_code(
-                                       d_registry_contains(
-                                           reg,
-                                           "new1")) == D_CONTAINER_STATUS_NO,
+                                   d_container_code(d_registry_contains(
+                                       reg,
+                                       "new1")) == D_CONTAINER_STATUS_NO,
                                    "A failed batch should add no alias");
 
         d_registry_free(reg);
@@ -381,21 +376,20 @@ d_tests_registry_remove_alias(
                              "al");
 
         // test 2: NULL alias
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "rm_alias_null_alias",
-                                   d_container_code(d_registry_remove_alias(
-                                                        reg,
-                                                        NULL)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL alias should return false");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "rm_alias_null_alias",
+                             d_container_code(d_registry_remove_alias(reg,
+                                                                      NULL)) ==
+                             D_CONTAINER_STATUS_NULL_ARGUMENT,
+                             "NULL alias should return false");
 
         // test 3: alias not found
         result &= D_TEST_CHECK_MSG(_suite,
                                    "rm_alias_not_found",
-                                   d_container_code(
-                                       d_registry_remove_alias(
-                                           reg,
-                                           "missing")) == D_CONTAINER_STATUS_NO,
+                                   d_container_code(d_registry_remove_alias(
+                                       reg,
+                                       "missing")) == D_CONTAINER_STATUS_NO,
                                    "Non-existent alias should return false");
 
         // test 4: removing canonical key should fail
@@ -408,12 +402,12 @@ d_tests_registry_remove_alias(
                       "Removing canonical key via remove_alias should fail");
 
         // test 5: successful removal
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "rm_alias_success",
-                                   d_container_yes(d_registry_remove_alias(
-                                                       reg,
-                                                       "a")),
-                                   "Removing alias 'a' should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "rm_alias_success",
+                             d_container_yes(d_registry_remove_alias(reg,
+                                                                     "a")),
+                             "Removing alias 'a' should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "rm_alias_gone",
@@ -441,13 +435,13 @@ d_tests_registry_remove_alias(
 
         // test 8: frozen
         d_registry_freeze(reg);
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "rm_alias_frozen",
-                      d_container_code(d_registry_remove_alias(
-                                           reg,
-                                           "al")) == D_CONTAINER_STATUS_FROZEN,
-                      "Frozen registry should reject remove_alias");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "rm_alias_frozen",
+                             d_container_code(d_registry_remove_alias(
+                                 reg,
+                                 "al")) == D_CONTAINER_STATUS_FROZEN,
+                             "Frozen registry should reject remove_alias");
         d_registry_thaw(reg);
 
         d_registry_free(reg);

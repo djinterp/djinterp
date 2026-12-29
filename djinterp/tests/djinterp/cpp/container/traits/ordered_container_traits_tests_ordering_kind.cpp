@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/ordered_container_traits_tests_ordering_kind.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <cstring>      // std::strcmp
@@ -43,7 +43,8 @@ tests_ordering_kind_enum
     consequence that IS pinned, in tests_ordering_kind_out_of_range, is that
     the well-defined value range is only 0..3
 */
-bool tests_ordering_kind_enum()
+bool
+tests_ordering_kind_enum()
 {
     bool ok = true;
 
@@ -71,10 +72,9 @@ bool tests_ordering_kind_enum()
     }
 
     // usable as a non-type template argument
-    D_OR_STATIC_CHECK(
-        std::integral_constant<DOrderingKind,
-                               DOrderingKind::ordered>::value
-            == DOrderingKind::ordered);
+    D_OR_STATIC_CHECK(std::integral_constant<DOrderingKind,
+                                             DOrderingKind::ordered>::value
+                          == DOrderingKind::ordered);
 
     return ok;
 }
@@ -88,14 +88,18 @@ tests_ordering_kind_name
     states
   - the function is constexpr and usable in a constant expression
 */
-bool tests_ordering_kind_name()
+bool
+tests_ordering_kind_name()
 {
     bool ok = true;
 
     // each state's spelling
-    D_OR_CHECK(ord_kind_name_is(DOrderingKind::non_container, "non_container"));
-    D_OR_CHECK(ord_kind_name_is(DOrderingKind::unordered,     "unordered"));
-    D_OR_CHECK(ord_kind_name_is(DOrderingKind::ordered,       "ordered"));
+    D_OR_CHECK(ord_kind_name_is(DOrderingKind::non_container,
+                                "non_container"));
+    D_OR_CHECK(ord_kind_name_is(DOrderingKind::unordered,
+                                "unordered"));
+    D_OR_CHECK(ord_kind_name_is(DOrderingKind::ordered,
+                                "ordered"));
 
     // pairwise distinct spellings
     for (int i = 0; i < ord_kind_count; ++i)
@@ -128,7 +132,8 @@ tests_ordering_kind_of
   - the classification is total: every carrier the suite defines lands on
     exactly one of the three states
 */
-bool tests_ordering_kind_of()
+bool
+tests_ordering_kind_of()
 {
     bool ok = true;
 
@@ -166,10 +171,10 @@ bool tests_ordering_kind_of()
                    == DOrderingKind::non_container);
     D_OR_CHECK(ordering_kind_of<void>::value
                    == DOrderingKind::non_container);
-    D_OR_CHECK(   ( internal::has_key_type_helper<
-                        DOrdKeyedNotIterable>::value == true )
-               && ( ordering_kind_of<DOrdKeyedNotIterable>::value
-                        == DOrderingKind::non_container ));
+    D_OR_CHECK( ( internal::has_key_type_helper<
+                        DOrdKeyedNotIterable>::value == true ) &&
+                ( ordering_kind_of<DOrdKeyedNotIterable>::value
+                      == DOrderingKind::non_container ) );
 
     return ok;
 }
@@ -185,7 +190,8 @@ tests_ordering_kind_of_agreement
   - the classification re-derived term by term from its own cascade, on a
     carrier for each branch
 */
-bool tests_ordering_kind_of_agreement()
+bool
+tests_ordering_kind_of_agreement()
 {
     bool ok = true;
 
@@ -213,17 +219,17 @@ bool tests_ordering_kind_of_agreement()
     // non_container <-> neither
     D_OR_CHECK(( ordering_kind_of<DOrdBare>::value
                      == DOrderingKind::non_container )
-                   == !(    is_ordered_container<DOrdBare>::value
-                         || is_unordered_container<DOrdBare>::value ));
+                   == !( is_ordered_container<DOrdBare>::value ||
+                         is_unordered_container<DOrdBare>::value ));
     D_OR_CHECK(( ordering_kind_of<DOrdVector>::value
                      == DOrderingKind::non_container )
-                   == !(    is_ordered_container<DOrdVector>::value
-                         || is_unordered_container<DOrdVector>::value ));
+                   == !( is_ordered_container<DOrdVector>::value ||
+                         is_unordered_container<DOrdVector>::value ));
     D_OR_CHECK(( ordering_kind_of<DOrdKeyedNotIterable>::value
                      == DOrderingKind::non_container )
-                   == !(    is_ordered_container<
-                                DOrdKeyedNotIterable>::value
-                         || is_unordered_container<
+                   == !( is_ordered_container<
+                                DOrdKeyedNotIterable>::value ||
+                         is_unordered_container<
                                 DOrdKeyedNotIterable>::value ));
 
     // the cascade, re-derived term by term
@@ -277,14 +283,16 @@ tests_ordering_kind_out_of_range
   - by contrast a value-initialised kind is non_container, so default
     construction is safe even though the fall-through is not
 */
-bool tests_ordering_kind_out_of_range()
+bool
+tests_ordering_kind_out_of_range()
 {
     bool ok = true;
 
     const DOrderingKind three = static_cast<DOrderingKind>(3);
 
     // the fall-through answers the most-claiming state
-    D_OR_CHECK(ord_kind_name_is(three, "ordered"));
+    D_OR_CHECK(ord_kind_name_is(three,
+                                "ordered"));
     D_OR_CHECK(std::strcmp(ordering_kind_name(three),
                            ordering_kind_name(DOrderingKind::ordered)) == 0);
 
@@ -294,7 +302,8 @@ bool tests_ordering_kind_out_of_range()
 
     // the default remains the state that claims nothing
     D_OR_CHECK(DOrderingKind{} == DOrderingKind::non_container);
-    D_OR_CHECK(ord_kind_name_is(DOrderingKind{}, "non_container"));
+    D_OR_CHECK(ord_kind_name_is(DOrderingKind{},
+                                "non_container"));
 
     // and no NAMED state can be confused with another
     for (int i = 0; i < ord_kind_count; ++i)
@@ -320,17 +329,28 @@ tests_ordering_kind_cv_ref
     qualified spellings, on a carrier for each of the three states
   - the volatile spellings in particular
 */
-bool tests_ordering_kind_cv_ref()
+bool
+tests_ordering_kind_cv_ref()
 {
     bool ok = true;
 
-    D_OR_CV_REF_AGREE(ordering_kind_of, DOrdVector, DOrderingKind::ordered);
-    D_OR_CV_REF_AGREE(ordering_kind_of, DOrdString, DOrderingKind::ordered);
-    D_OR_CV_REF_AGREE(ordering_kind_of, DOrdMap,    DOrderingKind::unordered);
-    D_OR_CV_REF_AGREE(ordering_kind_of, DOrdUset,   DOrderingKind::unordered);
-    D_OR_CV_REF_AGREE(ordering_kind_of, DOrdBare,
+    D_OR_CV_REF_AGREE(ordering_kind_of,
+                      DOrdVector,
+                      DOrderingKind::ordered);
+    D_OR_CV_REF_AGREE(ordering_kind_of,
+                      DOrdString,
+                      DOrderingKind::ordered);
+    D_OR_CV_REF_AGREE(ordering_kind_of,
+                      DOrdMap,
+                      DOrderingKind::unordered);
+    D_OR_CV_REF_AGREE(ordering_kind_of,
+                      DOrdUset,
+                      DOrderingKind::unordered);
+    D_OR_CV_REF_AGREE(ordering_kind_of,
+                      DOrdBare,
                       DOrderingKind::non_container);
-    D_OR_CV_REF_AGREE(ordering_kind_of, DOrdPair,
+    D_OR_CV_REF_AGREE(ordering_kind_of,
+                      DOrdPair,
                       DOrderingKind::non_container);
 
     // spelled out on one carrier
@@ -352,7 +372,8 @@ tests_ordering_kind_companions
   - both are usable in a constant expression
   - the `_v` half is gated on variable-template support
 */
-bool tests_ordering_kind_companions()
+bool
+tests_ordering_kind_companions()
 {
     bool ok = true;
 
@@ -361,14 +382,12 @@ bool tests_ordering_kind_companions()
         std::is_same<ordering_kind_of_t<DOrdVector>,
                      std::integral_constant<DOrderingKind,
                                             DOrderingKind::ordered> >::value);
-    D_OR_STATIC_CHECK(
-        std::is_same<ordering_kind_of_t<DOrdMap>,
-                     std::integral_constant<
+    D_OR_STATIC_CHECK(std::is_same<ordering_kind_of_t<DOrdMap>,
+                                   std::integral_constant<
                          DOrderingKind,
                          DOrderingKind::unordered> >::value);
-    D_OR_STATIC_CHECK(
-        std::is_same<ordering_kind_of_t<DOrdBare>,
-                     std::integral_constant<
+    D_OR_STATIC_CHECK(std::is_same<ordering_kind_of_t<DOrdBare>,
+                                   std::integral_constant<
                          DOrderingKind,
                          DOrderingKind::non_container> >::value);
 

@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/container/sequential_container_tests_traits.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -35,7 +35,8 @@ NS_TESTING
 
 // tests_sequential_sequences_are_sequential
 //   every positional sequence is iterable and has no hasher, so it qualifies.
-bool tests_sequential_sequences_are_sequential()
+bool
+tests_sequential_sequences_are_sequential()
 {
     D_SQ_CHECK(is_sequential_container<std::vector<int>>::value);
     D_SQ_CHECK((is_sequential_container<std::array<int, 4>>::value));
@@ -62,7 +63,8 @@ bool tests_sequential_sequences_are_sequential()
 // header note says associatives are excluded.  ordered_container.hpp is the
 // corrected verdict; this test pins what sequential_container.hpp actually
 // does.
-bool tests_sequential_ordered_associatives_pinned()
+bool
+tests_sequential_ordered_associatives_pinned()
 {
     D_SQ_CHECK(is_sequential_container<std::set<int>>::value);
     D_SQ_CHECK(is_sequential_container<std::multiset<int>>::value);
@@ -75,12 +77,12 @@ bool tests_sequential_ordered_associatives_pinned()
 // tests_sequential_hashed_associatives_excluded
 //   the unordered_ associatives carry a `hasher`, so they are excluded - the
 // one associative family this trait does catch.
-bool tests_sequential_hashed_associatives_excluded()
+bool
+tests_sequential_hashed_associatives_excluded()
 {
     D_SQ_CHECK(!is_sequential_container<std::unordered_set<int>>::value);
     D_SQ_CHECK(!is_sequential_container<std::unordered_multiset<int>>::value);
-    D_SQ_CHECK(
-        (!is_sequential_container<std::unordered_map<int, int>>::value));
+    D_SQ_CHECK((!is_sequential_container<std::unordered_map<int, int>>::value));
     D_SQ_CHECK(
         (!is_sequential_container<std::unordered_multimap<int, int>>::value));
 
@@ -89,7 +91,8 @@ bool tests_sequential_hashed_associatives_excluded()
 
 // tests_sequential_non_containers_excluded
 //   a scalar or a pointer is not an iterable container.
-bool tests_sequential_non_containers_excluded()
+bool
+tests_sequential_non_containers_excluded()
 {
     D_SQ_CHECK(!is_sequential_container<int>::value);
     D_SQ_CHECK(!is_sequential_container<double>::value);
@@ -103,7 +106,8 @@ bool tests_sequential_non_containers_excluded()
 //   string_like
 // (has c_str), array_like (data() + random access), list_like (bidirectional,
 // no data), forward_list_like (forward only), and none for a scalar.
-bool tests_sequential_kind_classification()
+bool
+tests_sequential_kind_classification()
 {
     D_SQ_CHECK(sequential_kind_v<std::string>
                == DSequentialKind::string_like);
@@ -130,7 +134,8 @@ bool tests_sequential_kind_classification()
 // before the deque_like arm is reached.  Under the standard iterator hierarchy
 // the deque_like arm cannot be reached by any conforming container, so this
 // test pins the real classification and names the dead arm.
-bool tests_sequential_kind_deque_pinned()
+bool
+tests_sequential_kind_deque_pinned()
 {
     D_SQ_CHECK(sequential_kind_v<std::deque<int>>
                == DSequentialKind::list_like);
@@ -147,7 +152,8 @@ bool tests_sequential_kind_deque_pinned()
 
 // tests_sequential_kind_v_matches
 //   the sequential_kind_v alias is the value of sequential_kind<>::value.
-bool tests_sequential_kind_v_matches()
+bool
+tests_sequential_kind_v_matches()
 {
     D_SQ_CHECK(sequential_kind_v<std::vector<int>>
                == sequential_kind<std::vector<int>>::value);

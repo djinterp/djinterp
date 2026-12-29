@@ -41,7 +41,7 @@
 *                                       write_only_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.20
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -103,13 +103,17 @@ namespace dt = ::djinterp::test;
 //   function: reports one failed assertion and yields false, so a check reads
 // as `ok = wo_check_failed(...)` on the failing path only.
 inline
-bool wo_check_failed(
+bool
+wo_check_failed(
     const char* _expr,
     const char* _file,
     int         _line
 )
 {
-    std::printf("      ! %s:%d\n        %s\n", _file, _line, _expr);
+    std::printf("      ! %s:%d\n        %s\n",
+                _file,
+                _line,
+                _expr);
 
     return false;
 }
@@ -172,7 +176,9 @@ struct DWoSink
     void push_back(
         int _value
     );
+
     std::size_t size() const;
+
     bool empty() const;
 };
 
@@ -229,6 +235,7 @@ struct DWoNonconstObserver
     int& operator[](
         std::size_t _i
     );
+
     int& front();
 };
 
@@ -256,12 +263,15 @@ struct DWoTaggedOverride
     const int& operator[](
         std::size_t _i
     ) const;
+
     int& operator[](
         std::size_t _i
     );
+
     void push_back(
         int _value
     );
+
     void clear();
 };
 
@@ -288,7 +298,9 @@ struct DWoObserver
     const int& operator[](
         std::size_t _i
     ) const;
+
     const int* begin() const;
+
     std::size_t size() const;
 };
 
@@ -299,6 +311,7 @@ struct DWoBoth
     using value_type = int;
 
     const int* begin() const;
+
     void push_back(
         int _value
     );
@@ -327,6 +340,7 @@ struct DWoMetadataOnly
     using value_type = int;
 
     std::size_t size() const;
+
     bool empty() const;
 };
 
@@ -342,9 +356,13 @@ struct DWoSinkRichMetadata
     void push_back(
         int _value
     );
+
     std::size_t size() const;
+
     std::size_t capacity() const;
+
     std::size_t max_size() const;
+
     bool empty() const;
 };
 
@@ -358,7 +376,9 @@ struct DWoSinkWithObserver
     void push_back(
         int _value
     );
+
     std::size_t size() const;
+
     const int& front() const;
 };
 
@@ -380,7 +400,9 @@ struct DWoSinkView
     void push_back(
         int _value
     );
+
     std::size_t size() const;
+
     bool empty() const;
 
 private:
@@ -398,9 +420,11 @@ struct DWoFullView
     const int& operator[](
         std::size_t _i
     ) const;
+
     void push_back(
         int _value
     );
+
     std::size_t size() const;
 
 private:
@@ -428,21 +452,43 @@ using DWoPair   = std::pair<int, int>;
 // ===========================================================================
 
 // 1. The predicate                (..._tests_predicate.cpp)
-bool tests_is_write_only_container();
-bool tests_is_write_only_structural();
-bool tests_is_write_only_tagged();
-bool tests_is_write_only_std_types();
-bool tests_is_write_only_cv_ref();
-bool tests_is_write_only_companions();
+bool
+tests_is_write_only_container();
+
+bool
+tests_is_write_only_structural();
+
+bool
+tests_is_write_only_tagged();
+
+bool
+tests_is_write_only_std_types();
+
+bool
+tests_is_write_only_cv_ref();
+
+bool
+tests_is_write_only_companions();
 
 // 2. Delegation, metadata, lattice and orthogonality
 //                                 (..._tests_lattice.cpp)
-bool tests_write_only_delegates();
-bool tests_write_only_metadata_exclusion();
-bool tests_write_only_lattice_exclusivity();
-bool tests_write_only_is_not_complement();
-bool tests_write_only_orthogonal_to_mutability();
-bool tests_write_only_tag_agreement();
+bool
+tests_write_only_delegates();
+
+bool
+tests_write_only_metadata_exclusion();
+
+bool
+tests_write_only_lattice_exclusivity();
+
+bool
+tests_write_only_is_not_complement();
+
+bool
+tests_write_only_orthogonal_to_mutability();
+
+bool
+tests_write_only_tag_agreement();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

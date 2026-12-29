@@ -9,7 +9,7 @@
 * link(s):   TBA
 *                djinterp-c-container-ptr-vector-tests-sa/main.c
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./ptr_vector_tests.h"  // d_tests_ptr_vector_foreach
@@ -107,11 +107,11 @@ d_tests_ptr_vector_foreach(
     {
         d_ptr_vector_foreach(vec,
                              NULL);
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "foreach_null_fn",
-                      true,
-                      "Foreach with NULL function should not crash");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "foreach_null_fn",
+                             true,
+                             "Foreach with NULL function should not crash");
 
         d_ptr_vector_free(vec);
     }

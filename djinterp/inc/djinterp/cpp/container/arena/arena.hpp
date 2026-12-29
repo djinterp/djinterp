@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/cpp/container/arena/arena.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -2036,7 +2036,10 @@ public:
             bool found = false;
 
             // the first equal tree of _b not yet taken
-            for (std::size_t at = 0; (!found) && (at < roots_b.size()); ++at)
+            for (std::size_t at = 0;
+                 ( (!found) &&
+                   (at < roots_b.size()) );
+                 ++at)
             {
                 found = ( (!taken[at]) &&
                           (same_tree(_a,
@@ -2878,8 +2881,8 @@ private:
     static
     bool m_follow(
         std::vector<std::pair<DNodeId, DNodeId>>& _work,
-        DNodeId                                    _x,
-        DNodeId                                    _y
+        DNodeId                                   _x,
+        DNodeId                                   _y
     )
     {
         // one absent, the other present

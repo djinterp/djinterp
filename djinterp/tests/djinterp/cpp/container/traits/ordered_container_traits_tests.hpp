@@ -33,7 +33,7 @@
 *                                          ordered_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -100,13 +100,17 @@ namespace dt = ::djinterp::test;
 //   function: reports one failed assertion and yields false, so a check reads
 // as `ok = ord_check_failed(...)` on the failing path only.
 inline
-bool ord_check_failed(
+bool
+ord_check_failed(
     const char* _expr,
     const char* _file,
     int         _line
 )
 {
-    std::printf("      ! %s:%d\n        %s\n", _file, _line, _expr);
+    std::printf("      ! %s:%d\n        %s\n",
+                _file,
+                _line,
+                _expr);
 
     return false;
 }
@@ -162,7 +166,8 @@ static const int ord_layout_count = 6;
 //   function: the _i-th DOrderingKind, in declaration order.  Out-of-range
 // indices clamp to non_container so a loop bug cannot read past the enum.
 inline
-DOrderingKind ord_kind_at(
+DOrderingKind
+ord_kind_at(
     int _i
 )
 {
@@ -178,7 +183,8 @@ DOrderingKind ord_kind_at(
 // ord_layout_at
 //   function: the _i-th DSequentialLayout, in declaration order.
 inline
-DSequentialLayout ord_layout_at(
+DSequentialLayout
+ord_layout_at(
     int _i
 )
 {
@@ -199,21 +205,25 @@ DSequentialLayout ord_layout_at(
 // header returns a const char*, so pointer identity is not the question - the
 // characters are.
 inline
-bool ord_kind_name_is(
+bool
+ord_kind_name_is(
     DOrderingKind _kind,
     const char*   _expected
 )
 {
-    return ( std::strcmp(ordering_kind_name(_kind), _expected) == 0 );
+    return ( std::strcmp(ordering_kind_name(_kind),
+                         _expected) == 0 );
 }
 
 inline
-bool ord_layout_name_is(
+bool
+ord_layout_name_is(
     DSequentialLayout _layout,
     const char*       _expected
 )
 {
-    return ( std::strcmp(sequential_layout_name(_layout), _expected) == 0 );
+    return ( std::strcmp(sequential_layout_name(_layout),
+                         _expected) == 0 );
 }
 
 // ===========================================================================
@@ -244,6 +254,7 @@ struct DOrdSequence
     using value_type = int;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -255,6 +266,7 @@ struct DOrdKeyed
     using key_type   = int;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -267,6 +279,7 @@ struct DOrdKeyedVoid
     using key_type   = void;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -287,6 +300,7 @@ struct DOrdPrivateKey
     using value_type = int;
 
     const int* begin() const;
+
     const int* end() const;
 
 private:
@@ -308,7 +322,9 @@ struct DOrdInputIterator
     using reference         = const int&;
 
     int operator*() const;
+
     DOrdInputIterator& operator++();
+
     bool operator!=(
         const DOrdInputIterator& _other
     ) const;
@@ -323,6 +339,7 @@ struct DOrdInputOnly
     using value_type = int;
 
     DOrdInputIterator begin() const;
+
     DOrdInputIterator end() const;
 };
 
@@ -334,7 +351,9 @@ struct DOrdTextForward
     using value_type = char;
 
     const char* c_str() const;
+
     const char* begin() const;
+
     const char* end() const;
 };
 
@@ -346,8 +365,11 @@ struct DOrdTextContiguous
     using value_type = char;
 
     const char* c_str() const;
+
     const char* data() const;
+
     const char* begin() const;
+
     const char* end() const;
 };
 
@@ -360,7 +382,9 @@ struct DOrdTextKeyed
     using key_type   = int;
 
     const char* c_str() const;
+
     const char* begin() const;
+
     const char* end() const;
 };
 
@@ -373,7 +397,9 @@ struct DOrdTextVoid
     using value_type = char;
 
     void c_str() const;
+
     const char* begin() const;
+
     const char* end() const;
 };
 
@@ -385,8 +411,11 @@ struct DOrdTextNonconst
     using value_type = char;
 
     const char* c_str();
+
     const char* data() const;
+
     const char* begin() const;
+
     const char* end() const;
 };
 
@@ -397,7 +426,9 @@ struct DOrdTextPrivate
     using value_type = char;
 
     const char* data() const;
+
     const char* begin() const;
+
     const char* end() const;
 
 private:
@@ -413,7 +444,9 @@ struct DOrdTextArg
     const char* c_str(
         int _which
     ) const;
+
     const char* begin() const;
+
     const char* end() const;
 };
 
@@ -426,6 +459,7 @@ struct DOrdRandomNoData
     using value_type = int;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -456,34 +490,79 @@ using DOrdPair        = std::pair<int, int>;       // non_container
 // ===========================================================================
 
 // 1.  Order-axis predicates        (..._tests_order_axis.cpp)
-bool tests_has_key_type_helper();
-bool tests_is_ordered_container();
-bool tests_is_unordered_container();
-bool tests_order_axis_exclusivity();
-bool tests_order_axis_keyed_gap();
-bool tests_order_axis_cv_ref();
-bool tests_order_axis_companions();
+bool
+tests_has_key_type_helper();
+
+bool
+tests_is_ordered_container();
+
+bool
+tests_is_unordered_container();
+
+bool
+tests_order_axis_exclusivity();
+
+bool
+tests_order_axis_keyed_gap();
+
+bool
+tests_order_axis_cv_ref();
+
+bool
+tests_order_axis_companions();
 
 // 2.  The ordering kind            (..._tests_ordering_kind.cpp)
-bool tests_ordering_kind_enum();
-bool tests_ordering_kind_name();
-bool tests_ordering_kind_of();
-bool tests_ordering_kind_of_agreement();
-bool tests_ordering_kind_out_of_range();
-bool tests_ordering_kind_cv_ref();
-bool tests_ordering_kind_companions();
+bool
+tests_ordering_kind_enum();
+
+bool
+tests_ordering_kind_name();
+
+bool
+tests_ordering_kind_of();
+
+bool
+tests_ordering_kind_of_agreement();
+
+bool
+tests_ordering_kind_out_of_range();
+
+bool
+tests_ordering_kind_cv_ref();
+
+bool
+tests_ordering_kind_companions();
 
 // 3.  The sequential layout        (..._tests_layout.cpp)
-bool tests_has_c_str_helper();
-bool tests_sequential_layout_enum();
-bool tests_sequential_layout_name();
-bool tests_sequential_layout_of_std_types();
-bool tests_sequential_layout_of_precedence();
-bool tests_sequential_layout_of_gate();
-bool tests_sequential_layout_of_fallthrough();
-bool tests_sequential_layout_out_of_range();
-bool tests_sequential_layout_cv_ref();
-bool tests_sequential_layout_companions();
+bool
+tests_has_c_str_helper();
+
+bool
+tests_sequential_layout_enum();
+
+bool
+tests_sequential_layout_name();
+
+bool
+tests_sequential_layout_of_std_types();
+
+bool
+tests_sequential_layout_of_precedence();
+
+bool
+tests_sequential_layout_of_gate();
+
+bool
+tests_sequential_layout_of_fallthrough();
+
+bool
+tests_sequential_layout_out_of_range();
+
+bool
+tests_sequential_layout_cv_ref();
+
+bool
+tests_sequential_layout_companions();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

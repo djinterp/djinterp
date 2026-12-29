@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/cpp/container/tree/nary/nary_tree_node.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -155,7 +155,11 @@ NS_DJINTERP
         // references without leaking those into the public API. The trailing
         // pack matches DNaryTree's option parameters; without it this names a
         // DIFFERENT template and befriends nothing.
-        template<typename, typename, typename, typename, typename...>
+        template<typename,
+                 typename,
+                 typename,
+                 typename,
+                 typename...>
         friend class DNaryTree;
 
     public:
@@ -179,19 +183,19 @@ NS_DJINTERP
         // owns node lifetime and link integrity, so a silent copy
         // would tear the topology apart
         DNaryTreeNode(
-            const DNaryTreeNode&
+            const DNaryTreeNode& _other
         ) = delete;
 
         DNaryTreeNode(
-            DNaryTreeNode&&
+            DNaryTreeNode&& _other
         ) = delete;
 
         DNaryTreeNode& operator=(
-            const DNaryTreeNode&
+            const DNaryTreeNode& _other
         ) = delete;
 
         DNaryTreeNode& operator=(
-            DNaryTreeNode&&
+            DNaryTreeNode&& _other
         ) = delete;
 
         ~DNaryTreeNode() = default;

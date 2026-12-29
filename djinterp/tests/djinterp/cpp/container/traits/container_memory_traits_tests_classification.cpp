@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_memory_traits_tests_classification.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -30,7 +30,8 @@ NS_TESTING
 
 // tests_container_memory_class
 //   the assembled snapshot, one representative per discipline (and per siting).
-bool tests_container_memory_class()
+bool
+tests_container_memory_class()
 {
     bool _cm_ok = true;
 
@@ -38,7 +39,8 @@ bool tests_container_memory_class()
     {
         using C = DContainerMemoryClass<std::vector<int>>;
         D_CM_CHECK( (C::discipline == DMemoryDiscipline::individual) );
-        D_CM_CHECK( (cm_cstr_eq(C::discipline_name, "individual")) );
+        D_CM_CHECK((cm_cstr_eq(C::discipline_name,
+                               "individual")));
         D_CM_CHECK( (!C::is_none) );
         D_CM_CHECK( (C::is_individual) );
         D_CM_CHECK( (!C::is_pooled) );
@@ -46,7 +48,8 @@ bool tests_container_memory_class()
         D_CM_CHECK( (C::allocates) );
         D_CM_CHECK( (C::resolved) );
         D_CM_CHECK( (C::siting == DStorageDuration::dynamic_storage) );
-        D_CM_CHECK( (cm_cstr_eq(C::siting_name, "dynamic_storage")) );
+        D_CM_CHECK((cm_cstr_eq(C::siting_name,
+                               "dynamic_storage")));
         D_CM_CHECK( (C::siting_consistent) );
     }
 
@@ -54,13 +57,15 @@ bool tests_container_memory_class()
     {
         using C = DContainerMemoryClass<std::array<int, 4>>;
         D_CM_CHECK( (C::discipline == DMemoryDiscipline::none) );
-        D_CM_CHECK( (cm_cstr_eq(C::discipline_name, "none")) );
+        D_CM_CHECK((cm_cstr_eq(C::discipline_name,
+                               "none")));
         D_CM_CHECK( (C::is_none) );
         D_CM_CHECK( (!C::is_individual) );
         D_CM_CHECK( (!C::allocates) );
         D_CM_CHECK( (C::resolved) );
         D_CM_CHECK( (C::siting == DStorageDuration::static_storage) );
-        D_CM_CHECK( (cm_cstr_eq(C::siting_name, "static_storage")) );
+        D_CM_CHECK((cm_cstr_eq(C::siting_name,
+                               "static_storage")));
         D_CM_CHECK( (C::siting_consistent) );
     }
 
@@ -68,13 +73,15 @@ bool tests_container_memory_class()
     {
         using C = DContainerMemoryClass<pooled_via_strategy>;
         D_CM_CHECK( (C::discipline == DMemoryDiscipline::pooled) );
-        D_CM_CHECK( (cm_cstr_eq(C::discipline_name, "pooled")) );
+        D_CM_CHECK((cm_cstr_eq(C::discipline_name,
+                               "pooled")));
         D_CM_CHECK( (C::is_pooled) );
         D_CM_CHECK( (!C::is_individual) );
         D_CM_CHECK( (C::allocates) );
         D_CM_CHECK( (C::resolved) );
         D_CM_CHECK( (C::siting == DStorageDuration::unknown) );
-        D_CM_CHECK( (cm_cstr_eq(C::siting_name, "unknown")) );
+        D_CM_CHECK((cm_cstr_eq(C::siting_name,
+                               "unknown")));
         // holds via the unknown-siting clause
         D_CM_CHECK( (C::siting_consistent) );
     }
@@ -83,7 +90,8 @@ bool tests_container_memory_class()
     {
         using C = DContainerMemoryClass<arena_via_strategy>;
         D_CM_CHECK( (C::discipline == DMemoryDiscipline::arena) );
-        D_CM_CHECK( (cm_cstr_eq(C::discipline_name, "arena")) );
+        D_CM_CHECK((cm_cstr_eq(C::discipline_name,
+                               "arena")));
         D_CM_CHECK( (C::is_arena) );
         D_CM_CHECK( (C::allocates) );
         D_CM_CHECK( (C::resolved) );
@@ -94,7 +102,8 @@ bool tests_container_memory_class()
     {
         using C = DContainerMemoryClass<int>;
         D_CM_CHECK( (C::discipline == DMemoryDiscipline::unknown) );
-        D_CM_CHECK( (cm_cstr_eq(C::discipline_name, "unknown")) );
+        D_CM_CHECK((cm_cstr_eq(C::discipline_name,
+                               "unknown")));
         D_CM_CHECK( (!C::is_none) );
         D_CM_CHECK( (!C::is_individual) );
         D_CM_CHECK( (!C::is_pooled) );
@@ -112,7 +121,8 @@ bool tests_container_memory_class()
         D_CM_CHECK( (C::discipline == DMemoryDiscipline::individual) );
         D_CM_CHECK( (C::is_individual) );
         D_CM_CHECK( (C::siting == DStorageDuration::hybrid_storage) );
-        D_CM_CHECK( (cm_cstr_eq(C::siting_name, "hybrid_storage")) );
+        D_CM_CHECK((cm_cstr_eq(C::siting_name,
+                               "hybrid_storage")));
         // hybrid carries a dynamic component
         D_CM_CHECK( (C::siting_consistent) );
     }
@@ -124,7 +134,8 @@ bool tests_container_memory_class()
         D_CM_CHECK( (C::discipline == DMemoryDiscipline::individual) );
         D_CM_CHECK( (C::is_individual) );
         D_CM_CHECK( (C::siting == DStorageDuration::static_storage) );
-        D_CM_CHECK( (cm_cstr_eq(C::siting_name, "static_storage")) );
+        D_CM_CHECK((cm_cstr_eq(C::siting_name,
+                               "static_storage")));
         // individual discipline over static-only storage
         D_CM_CHECK( (!C::siting_consistent) );
     }
@@ -135,7 +146,8 @@ bool tests_container_memory_class()
 // tests_memory_variable_templates
 //   the `_v` companions agree with their `::value` forms.  Gated on variable-
 //   template support exactly as the header emits them.
-bool tests_memory_variable_templates()
+bool
+tests_memory_variable_templates()
 {
     bool _cm_ok = true;
 

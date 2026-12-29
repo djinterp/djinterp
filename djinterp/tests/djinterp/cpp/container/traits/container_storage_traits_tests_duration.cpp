@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_storage_traits_tests_duration.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -41,7 +41,8 @@ NS_TESTING
 
 // tests_storage_duration_of
 //   the resolved siting across every value and both paths.
-bool tests_storage_duration_of()
+bool
+tests_storage_duration_of()
 {
     bool _stg_ok = true;
 
@@ -102,7 +103,8 @@ bool tests_storage_duration_of()
 
 // tests_storage_duration_of_companions
 //   the ::type carrier and the `_v` value agree with ::value.
-bool tests_storage_duration_of_companions()
+bool
+tests_storage_duration_of_companions()
 {
     bool _stg_ok = true;
 

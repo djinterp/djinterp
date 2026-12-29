@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/container/tree/file/file_tree_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "file_tree_tests.hpp"  // D_FT_CHECK, the declarations
@@ -33,7 +33,12 @@ namespace
     //   fixture: a scan method and nothing else of a file tree.
     struct DFrScanOnly
     {
-        DFileNodeId scan(const char*) { return null_file_node; }
+        DFileNodeId scan(
+            const char*
+        )
+        {
+            return null_file_node;
+        }
     };
 }
 
@@ -46,7 +51,8 @@ tests_file_tree_traits_detection
   - std::vector and int have none of them
   - DFileEntry is a file-entry payload, int is not; the core's payload type
 */
-bool tests_file_tree_traits_detection()
+bool
+tests_file_tree_traits_detection()
 {
     D_FT_CHECK(has_scan_method_v<DFrCore>);
     D_FT_CHECK(has_resolve_method_v<DFrCore>);
@@ -81,7 +87,8 @@ tests_file_tree_traits_concepts
   - a scan-only type is scannable and not a file tree
   - int is none of them
 */
-bool tests_file_tree_traits_concepts()
+bool
+tests_file_tree_traits_concepts()
 {
 #if defined(__cpp_concepts)
     D_FT_CHECK(file_tree_type<DFrCore>);

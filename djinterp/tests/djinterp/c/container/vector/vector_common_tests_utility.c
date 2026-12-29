@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/container/vector/vector_common_tests_utility.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./vector_common_tests.h"  // d_tests_vector_common_swap
@@ -38,13 +38,12 @@ d_tests_vector_common_swap(
     // test 1: NULL elements should fail
     result &= D_TEST_CHECK_MSG(_suite,
                                "swap_null_elements",
-                               d_container_code(
-                                   d_vector_common_swap(
-                                       NULL,
-                                       5,
-                                       sizeof(int),
-                                       0,
-                                       1)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_vector_common_swap(
+                                   NULL,
+                                   5,
+                                   sizeof(int),
+                                   0,
+                                   1)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL elements should return D_FAILURE");
 
     // test 2: zero element_size should fail
@@ -65,13 +64,12 @@ d_tests_vector_common_swap(
     elements = malloc(10 * sizeof(int));
     result &= D_TEST_CHECK_MSG(_suite,
                                "swap_zero_count",
-                               d_container_code(
-                                   d_vector_common_swap(
-                                       elements,
-                                       0,
-                                       sizeof(int),
-                                       0,
-                                       1)) == D_CONTAINER_STATUS_INDEX_RANGE,
+                               d_container_code(d_vector_common_swap(
+                                   elements,
+                                   0,
+                                   sizeof(int),
+                                   0,
+                                   1)) == D_CONTAINER_STATUS_INDEX_RANGE,
                                "Zero count should return D_FAILURE");
 
     free(elements);
@@ -96,25 +94,23 @@ d_tests_vector_common_swap(
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "swap_invalid_index_a",
-                               d_container_code(
-                                   d_vector_common_swap(
-                                       elements,
-                                       count,
-                                       sizeof(int),
-                                       10,
-                                       0)) == D_CONTAINER_STATUS_INDEX_RANGE,
+                               d_container_code(d_vector_common_swap(
+                                   elements,
+                                   count,
+                                   sizeof(int),
+                                   10,
+                                   0)) == D_CONTAINER_STATUS_INDEX_RANGE,
                                "Invalid index_a should return D_FAILURE");
 
     // test 5: invalid index_b should fail
     result &= D_TEST_CHECK_MSG(_suite,
                                "swap_invalid_index_b",
-                               d_container_code(
-                                   d_vector_common_swap(
-                                       elements,
-                                       count,
-                                       sizeof(int),
-                                       0,
-                                       10)) == D_CONTAINER_STATUS_INDEX_RANGE,
+                               d_container_code(d_vector_common_swap(
+                                   elements,
+                                   count,
+                                   sizeof(int),
+                                   0,
+                                   10)) == D_CONTAINER_STATUS_INDEX_RANGE,
                                "Invalid index_b should return D_FAILURE");
 
     // test 6: same index should succeed (no-op)
@@ -168,11 +164,11 @@ d_tests_vector_common_swap(
         bool restored = ( (arr[0] == 10) &&
                           (arr[2] == 30) );
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "swap_negative_result",
-                      restored,
-                      "Elements should be swapped back to original");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "swap_negative_result",
+                             restored,
+                             "Elements should be swapped back to original");
     }
 
     // test 9: swap with struct type
@@ -209,30 +205,29 @@ d_tests_vector_common_swap(
                    "second");
         count = 2;
 
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "swap_struct_success",
-                                   d_container_ok(
-                                       d_vector_common_swap(
-                                           elements,
-                                           count,
-                                           sizeof(struct dj_test_struct),
-                                           0,
-                                           1)),
-                                   "Swap with struct type should succeed");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "swap_struct_success",
+            d_container_ok(d_vector_common_swap(elements,
+                                                count,
+                                                sizeof(struct dj_test_struct),
+                                                0,
+                                                1)),
+            "Swap with struct type should succeed");
 
         {
-            bool correct = (struct_elements[0].a == 200)  &&
-                           (strcmp(struct_elements[0].b,
-                                   "second") == 0)        &&
-                           (struct_elements[1].a == 100)  &&
-                           (strcmp(struct_elements[1].b,
-                                   "first") == 0);
+            bool correct = ( (struct_elements[0].a == 200)  &&
+                             (strcmp(struct_elements[0].b,
+                                     "second") == 0)        &&
+                             (struct_elements[1].a == 100)  &&
+                             (strcmp(struct_elements[1].b,
+                                     "first") == 0) );
 
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "swap_struct_result",
-                          correct,
-                          "Struct elements should be correctly swapped");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "swap_struct_result",
+                                 correct,
+                                 "Struct elements should be correctly swapped");
         }
     }
 
@@ -271,29 +266,28 @@ d_tests_vector_common_copy_to(
     void* elements = malloc(10 * sizeof(int));
     result &= D_TEST_CHECK_MSG(_suite,
                                "copy_to_null_dest",
-                               d_container_code(
-                                   d_vector_common_copy_to(
-                                       elements,
-                                       5,
-                                       sizeof(int),
-                                       NULL,
-                                       10)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_vector_common_copy_to(
+                                   elements,
+                                   5,
+                                   sizeof(int),
+                                   NULL,
+                                   10)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL destination should return D_FAILURE");
 
     free(elements);
 
     // test 2: zero element_size should fail
     elements = malloc(10 * sizeof(int));
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "copy_to_zero_element_size",
-                               d_container_code(d_vector_common_copy_to(
-                                                    elements,
-                                                    5,
-                                                    0,
-                                                    dest,
-                                                    10)) ==
-                               D_CONTAINER_STATUS_INVALID_ARGUMENT,
-                               "Zero element_size should return D_FAILURE");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "copy_to_zero_element_size",
+                         d_container_code(d_vector_common_copy_to(elements,
+                                                                  5,
+                                                                  0,
+                                                                  dest,
+                                                                  10)) ==
+                         D_CONTAINER_STATUS_INVALID_ARGUMENT,
+                         "Zero element_size should return D_FAILURE");
 
     free(elements);
 
@@ -309,15 +303,15 @@ d_tests_vector_common_copy_to(
                   "Zero count should return D_SUCCESS (nothing to copy)");
 
     // test 4: NULL source with non-zero count should succeed (nothing to copy)
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "copy_to_null_source",
-                               d_container_ok(d_vector_common_copy_to(
-                                                  NULL,
-                                                  0,
-                                                  sizeof(int),
-                                                  dest,
-                                                  10)),
-                               "NULL source should return D_SUCCESS");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "copy_to_null_source",
+                         d_container_ok(d_vector_common_copy_to(NULL,
+                                                                0,
+                                                                sizeof(int),
+                                                                dest,
+                                                                10)),
+                         "NULL source should return D_SUCCESS");
 
     // test 5: destination too small should fail
     elements = NULL;
@@ -340,13 +334,12 @@ d_tests_vector_common_copy_to(
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "copy_to_dest_too_small",
-                               d_container_code(
-                                   d_vector_common_copy_to(
-                                       elements,
-                                       count,
-                                       sizeof(int),
-                                       dest,
-                                       5)) == D_CONTAINER_STATUS_INDEX_RANGE,
+                               d_container_code(d_vector_common_copy_to(
+                                   elements,
+                                   count,
+                                   sizeof(int),
+                                   dest,
+                                   5)) == D_CONTAINER_STATUS_INDEX_RANGE,
                                "Destination too small should return D_FAILURE");
 
     // test 6: successful copy
@@ -354,15 +347,15 @@ d_tests_vector_common_copy_to(
            0,
            sizeof(dest));
     count = 5;
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "copy_to_success",
-                               d_container_ok(d_vector_common_copy_to(
-                                                  elements,
-                                                  count,
-                                                  sizeof(int),
-                                                  dest,
-                                                  10)),
-                               "Valid copy should return D_SUCCESS");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "copy_to_success",
+                         d_container_ok(d_vector_common_copy_to(elements,
+                                                                count,
+                                                                sizeof(int),
+                                                                dest,
+                                                                10)),
+                         "Valid copy should return D_SUCCESS");
 
     {
         int* src     = (int*)elements;
@@ -389,15 +382,15 @@ d_tests_vector_common_copy_to(
            0,
            sizeof(dest));
     count = 10;
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "copy_to_exact_capacity",
-                               d_container_ok(d_vector_common_copy_to(
-                                                  elements,
-                                                  count,
-                                                  sizeof(int),
-                                                  dest,
-                                                  10)),
-                               "Copy with exact capacity should succeed");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "copy_to_exact_capacity",
+                         d_container_ok(d_vector_common_copy_to(elements,
+                                                                count,
+                                                                sizeof(int),
+                                                                dest,
+                                                                10)),
+                         "Copy with exact capacity should succeed");
 
     if (elements)
     {

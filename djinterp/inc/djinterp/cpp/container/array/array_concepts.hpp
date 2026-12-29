@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/cpp/container/array/array_concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.01
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -178,7 +178,7 @@ concept contiguous_array =
 //   concept: constrains array-like types without contiguous storage.
 template<typename Type>
 concept non_contiguous_array =
-    ( array_like<Type>                                                    &&
+    ( array_like<Type> &&
       !contiguous_array<Type> );
 
 
@@ -325,7 +325,7 @@ concept shrinkable_array =
 //   concept: constrains arrays exposing growth-factor metadata.
 template<typename Type>
 concept growth_factor_array =
-    ( has_growth_factor_field_v<clean_t<Type>>                    ||
+    ( has_growth_factor_field_v<clean_t<Type>> ||
       has_growth_factor_method_v<clean_t<Type>> );
 
 

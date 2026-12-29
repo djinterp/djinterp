@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_memory_traits_tests_alias_detection.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -28,7 +28,8 @@ NS_TESTING
 
 // tests_has_memory_strategy_alias
 //   presence of the memory_strategy alias, regardless of what it names.
-bool tests_has_memory_strategy_alias()
+bool
+tests_has_memory_strategy_alias()
 {
     bool _cm_ok = true;
 

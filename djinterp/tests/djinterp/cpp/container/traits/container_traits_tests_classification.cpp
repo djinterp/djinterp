@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_traits_tests_classification.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -41,7 +41,8 @@ NS_TESTING
 // tests_container_class
 //   the aggregate, one representative per shape (owned members + a reverse
 // witness).
-bool tests_container_class()
+bool
+tests_container_class()
 {
     bool _ct_ok = true;
 
@@ -49,14 +50,19 @@ bool tests_container_class()
     {
         using C = DContainerClass<std::array<int, 4>>;
         D_CT_CHECK( (!C::is_compile_time) );
-        D_CT_CHECK( (C::is_upper_bounded && !C::is_lower_bounded) );
-        D_CT_CHECK( (!C::is_unbounded && C::is_bounded) );
-        D_CT_CHECK( (C::is_static_storage && !C::is_dynamic_storage) );
-        D_CT_CHECK( (!C::enforces_uniqueness && C::allows_duplicates) );
-        D_CT_CHECK( (C::is_fundamental && !C::is_underlying) );
-        D_CT_CHECK( (!C::has_size_interval          &&
-                     !C::has_multiplicity_interval  &&
-                     !C::has_bounded_multiplicity) );
+        D_CT_CHECK(( (C::is_upper_bounded) &&
+                     (!C::is_lower_bounded) ));
+        D_CT_CHECK(( (!C::is_unbounded) &&
+                     (C::is_bounded) ));
+        D_CT_CHECK(( (C::is_static_storage) &&
+                     (!C::is_dynamic_storage) ));
+        D_CT_CHECK(( (!C::enforces_uniqueness) &&
+                     (C::allows_duplicates) ));
+        D_CT_CHECK(( (C::is_fundamental) &&
+                     (!C::is_underlying) ));
+        D_CT_CHECK(( (!C::has_size_interval)          &&
+                     (!C::has_multiplicity_interval)  &&
+                     (!C::has_bounded_multiplicity) ));
         D_CT_CHECK( (C::has_reverse_iteration) );
     }
 
@@ -64,21 +70,29 @@ bool tests_container_class()
     {
         using C = DContainerClass<std::vector<int>>;
         D_CT_CHECK( (!C::is_compile_time) );
-        D_CT_CHECK( (!C::is_static_storage && C::is_dynamic_storage) );
-        D_CT_CHECK( (C::is_fundamental && !C::is_underlying) );
-        D_CT_CHECK( (!C::enforces_uniqueness && C::allows_duplicates) );
+        D_CT_CHECK(( (!C::is_static_storage) &&
+                     (C::is_dynamic_storage) ));
+        D_CT_CHECK(( (C::is_fundamental) &&
+                     (!C::is_underlying) ));
+        D_CT_CHECK(( (!C::enforces_uniqueness) &&
+                     (C::allows_duplicates) ));
         D_CT_CHECK( (C::has_reverse_iteration) );
         // C++20: constexpr max_size < SIZE_MAX/2
-        D_CT_CHECK( (C::is_upper_bounded && !C::is_unbounded) );
+        D_CT_CHECK(( (C::is_upper_bounded) &&
+                     (!C::is_unbounded) ));
     }
 
     // - std::set<int>: enforces uniqueness, unbounded, dynamic -
     {
         using C = DContainerClass<std::set<int>>;
-        D_CT_CHECK( (C::enforces_uniqueness && !C::allows_duplicates) );
-        D_CT_CHECK( (C::is_unbounded && !C::is_bounded) );
-        D_CT_CHECK( (!C::is_static_storage && C::is_dynamic_storage) );
-        D_CT_CHECK( (C::is_fundamental && !C::is_underlying) );
+        D_CT_CHECK(( (C::enforces_uniqueness) &&
+                     (!C::allows_duplicates) ));
+        D_CT_CHECK(( (C::is_unbounded) &&
+                     (!C::is_bounded) ));
+        D_CT_CHECK(( (!C::is_static_storage) &&
+                     (C::is_dynamic_storage) ));
+        D_CT_CHECK(( (C::is_fundamental) &&
+                     (!C::is_underlying) ));
         D_CT_CHECK( (C::has_reverse_iteration) );
     }
 
@@ -87,17 +101,20 @@ bool tests_container_class()
     {
         using C = DContainerClass<DEmptyCt>;
         D_CT_CHECK( (C::is_compile_time) );
-        D_CT_CHECK( (!C::is_dynamic_storage && !C::is_static_storage) );
+        D_CT_CHECK(( (!C::is_dynamic_storage) &&
+                     (!C::is_static_storage) ));
         D_CT_CHECK( (C::is_unbounded) );
         D_CT_CHECK( (C::is_fundamental) );
-        D_CT_CHECK( (C::allows_duplicates && !C::enforces_uniqueness) );
+        D_CT_CHECK(( (C::allows_duplicates) &&
+                     (!C::enforces_uniqueness) ));
         D_CT_CHECK( (!C::has_reverse_iteration) );
     }
 
     // - adaptor: underlying, NOT fundamental -
     {
         using C = DContainerClass<DAdaptor>;
-        D_CT_CHECK( (C::is_underlying && !C::is_fundamental) );
+        D_CT_CHECK(( (C::is_underlying) &&
+                     (!C::is_fundamental) ));
         // it delegates its storage: no allocator or reserve of its own
         D_CT_CHECK( (!C::is_dynamic_storage) );
         D_CT_CHECK( (C::is_unbounded) );
@@ -107,11 +124,13 @@ bool tests_container_class()
     // - std::forward_list<int>: dynamic (its allocator); no reverse iteration -
     {
         using C = DContainerClass<std::forward_list<int>>;
-        D_CT_CHECK( (!C::is_static_storage && C::is_dynamic_storage) );
+        D_CT_CHECK(( (!C::is_static_storage) &&
+                     (C::is_dynamic_storage) ));
         D_CT_CHECK( (!C::has_reverse_iteration) );
         D_CT_CHECK( (C::is_unbounded) );
         D_CT_CHECK( (C::is_fundamental) );
-        D_CT_CHECK( (C::allows_duplicates && !C::enforces_uniqueness) );
+        D_CT_CHECK(( (C::allows_duplicates) &&
+                     (!C::enforces_uniqueness) ));
     }
 
     return _ct_ok;
@@ -120,7 +139,8 @@ bool tests_container_class()
 // tests_container_variable_templates
 //   the `_v` companions agree with their `::value` forms.  Gated on inline-
 //   variable support exactly as the header emits them.
-bool tests_container_variable_templates()
+bool
+tests_container_variable_templates()
 {
     bool _ct_ok = true;
 

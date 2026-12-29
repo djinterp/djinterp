@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/cpp/container/traits/element_relation_traits_tests_cross.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -37,7 +37,8 @@ NS_TESTING
 
 // tests_elements_same_type
 //   the two containers share a value_type.
-bool tests_elements_same_type()
+bool
+tests_elements_same_type()
 {
     bool _er_ok = true;
 
@@ -56,7 +57,8 @@ bool tests_elements_same_type()
 
 // tests_elements_convertible
 //   the left container's element converts to the right's.
-bool tests_elements_convertible()
+bool
+tests_elements_convertible()
 {
     bool _er_ok = true;
 
@@ -77,7 +79,8 @@ bool tests_elements_convertible()
 
 // tests_elements_mutually_convertible
 //   the element types convert in BOTH directions.
-bool tests_elements_mutually_convertible()
+bool
+tests_elements_mutually_convertible()
 {
     bool _er_ok = true;
 
@@ -100,7 +103,8 @@ bool tests_elements_mutually_convertible()
 
 // tests_cross_elements_equality_comparable
 //   an element of the left can be == compared with an element of the right.
-bool tests_cross_elements_equality_comparable()
+bool
+tests_cross_elements_equality_comparable()
 {
     bool _er_ok = true;
 
@@ -121,7 +125,8 @@ bool tests_cross_elements_equality_comparable()
 
 // tests_cross_elements_ordered
 //   an element of the left can be < compared with an element of the right.
-bool tests_cross_elements_ordered()
+bool
+tests_cross_elements_ordered()
 {
     bool _er_ok = true;
 
@@ -140,7 +145,8 @@ bool tests_cross_elements_ordered()
 // tests_variable_templates
 //   the `_v` companions agree with their `::value` forms.  Gated on inline-
 //   variable support exactly as the header emits them.
-bool tests_variable_templates()
+bool
+tests_variable_templates()
 {
     bool _er_ok = true;
 

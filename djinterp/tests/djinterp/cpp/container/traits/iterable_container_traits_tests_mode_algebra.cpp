@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/cpp/container/traits/iterable_container_traits_tests_mode_algebra.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // djinterp
@@ -33,7 +33,8 @@ NS_TESTING
 
 // tests_iteration_mode_name
 //   the stable spellings.
-bool tests_iteration_mode_name()
+bool
+tests_iteration_mode_name()
 {
     bool _ic_ok = true;
 
@@ -56,7 +57,8 @@ bool tests_iteration_mode_name()
 // tests_mode_value_predicates
 //   is_no_iteration_mode / is_const_only_mode / is_non_const_mode, each against
 //   all three values (exactly one fires per mode).
-bool tests_mode_value_predicates()
+bool
+tests_mode_value_predicates()
 {
     bool _ic_ok = true;
 
@@ -80,7 +82,8 @@ bool tests_mode_value_predicates()
 
 // tests_mode_grants
 //   the two capability questions: observation (any traversal) and mutation.
-bool tests_mode_grants()
+bool
+tests_mode_grants()
 {
     bool _ic_ok = true;
 
@@ -95,17 +98,18 @@ bool tests_mode_grants()
     D_IC_CHECK( (mode_grants_mutation(DIterationMode::non_const)) );
 
     // mutation implies observation, never the converse (the capability order)
-    D_IC_CHECK( (!mode_grants_mutation(DIterationMode::const_only)
-                 || mode_grants_observation(DIterationMode::const_only)) );
-    D_IC_CHECK( (mode_grants_observation(DIterationMode::const_only)
-                 && !mode_grants_mutation(DIterationMode::const_only)) );
+    D_IC_CHECK(( (!mode_grants_mutation(DIterationMode::const_only)) ||
+                 (mode_grants_observation(DIterationMode::const_only)) ));
+    D_IC_CHECK(( (mode_grants_observation(DIterationMode::const_only)) &&
+                 (!mode_grants_mutation(DIterationMode::const_only)) ));
 
     return _ic_ok;
 }
 
 // tests_iteration_mode_rank
 //   the linear strength none=0 < const_only=1 < non_const=2.
-bool tests_iteration_mode_rank()
+bool
+tests_iteration_mode_rank()
 {
     bool _ic_ok = true;
 
@@ -124,7 +128,8 @@ bool tests_iteration_mode_rank()
 
 // tests_iteration_mode_subsumes
 //   the complete 3x3 relation over the rank order.
-bool tests_iteration_mode_subsumes()
+bool
+tests_iteration_mode_subsumes()
 {
     bool _ic_ok = true;
 
@@ -155,16 +160,16 @@ bool tests_iteration_mode_subsumes()
                                           DIterationMode::non_const)) );
 
     // antisymmetry on a strict pair, and transitivity through the middle rung
-    D_IC_CHECK( (iteration_mode_subsumes(DIterationMode::non_const,
-                                         DIterationMode::const_only)
-                 && !iteration_mode_subsumes(DIterationMode::const_only,
-                                             DIterationMode::non_const)) );
-    D_IC_CHECK( (iteration_mode_subsumes(DIterationMode::non_const,
-                                         DIterationMode::const_only)
-                 && iteration_mode_subsumes(DIterationMode::const_only,
-                                            DIterationMode::none)
-                 && iteration_mode_subsumes(DIterationMode::non_const,
-                                            DIterationMode::none)) );
+    D_IC_CHECK(( (iteration_mode_subsumes(DIterationMode::non_const,
+                                          DIterationMode::const_only)) &&
+                 (!iteration_mode_subsumes(DIterationMode::const_only,
+                                           DIterationMode::non_const)) ));
+    D_IC_CHECK(( (iteration_mode_subsumes(DIterationMode::non_const,
+                                          DIterationMode::const_only))  &&
+                 (iteration_mode_subsumes(DIterationMode::const_only,
+                                          DIterationMode::none))        &&
+                 (iteration_mode_subsumes(DIterationMode::non_const,
+                                          DIterationMode::none)) ));
 
     return _ic_ok;
 }

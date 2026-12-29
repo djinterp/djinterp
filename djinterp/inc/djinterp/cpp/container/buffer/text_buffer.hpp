@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/cpp/container/buffer/text_buffer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.29
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -206,7 +206,8 @@ public:
     {
         if (_str)
         {
-            m_start_with(_str, std::strlen(_str));
+            m_start_with(_str,
+                         std::strlen(_str));
         }
     }
 
@@ -223,7 +224,8 @@ public:
     {
         if (_str)
         {
-            m_start_with(_str, _len);
+            m_start_with(_str,
+                         _len);
         }
     }
 
@@ -237,7 +239,8 @@ public:
           m_data(nullptr),
           m_capacity(0)
     {
-        m_start_with(_str.data(), _str.size());
+        m_start_with(_str.data(),
+                     _str.size());
     }
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
@@ -251,7 +254,8 @@ public:
           m_data(nullptr),
           m_capacity(0)
     {
-        m_start_with(_sv.data(), _sv.size());
+        m_start_with(_sv.data(),
+                     _sv.size());
     }
 #endif  // C++17
 
@@ -349,7 +353,8 @@ public:
         size_type   _len
     ) noexcept
     {
-        return this->write(_str, _len);
+        return this->write(_str,
+                           _len);
     }
 
     // append (C string)
@@ -364,7 +369,8 @@ public:
             return 0;
         }
 
-        return append(_str, std::strlen(_str));
+        return append(_str,
+                      std::strlen(_str));
     }
 
     // append (std::string)
@@ -373,7 +379,8 @@ public:
         const std::string& _str
     ) noexcept
     {
-        return append(_str.data(), _str.size());
+        return append(_str.data(),
+                      _str.size());
     }
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
@@ -383,7 +390,8 @@ public:
         std::string_view _sv
     ) noexcept
     {
-        return append(_sv.data(), _sv.size());
+        return append(_sv.data(),
+                      _sv.size());
     }
 #endif  // C++17
 
@@ -393,7 +401,8 @@ public:
         char _ch
     ) noexcept
     {
-        return append(&_ch, 1);
+        return append(&_ch,
+                      1);
     }
 
     // append (repeated character)
@@ -404,7 +413,8 @@ public:
         size_type _count
     ) noexcept
     {
-        return this->write_fill(_ch, _count);
+        return this->write_fill(_ch,
+                                _count);
     }
 
     // append_line (buffer + length)
@@ -414,7 +424,8 @@ public:
         size_type   _len
     ) noexcept
     {
-        size_type written = append(_str, _len);
+        size_type written = append(_str,
+                                   _len);
 
         written += append('\n');
 
@@ -432,7 +443,8 @@ public:
             return append('\n');
         }
 
-        return append_line(_str, std::strlen(_str));
+        return append_line(_str,
+                           std::strlen(_str));
     }
 
     // append_line (std::string)
@@ -441,7 +453,8 @@ public:
         const std::string& _str
     ) noexcept
     {
-        return append_line(_str.data(), _str.size());
+        return append_line(_str.data(),
+                           _str.size());
     }
 
     // append_line (no argument)
@@ -473,9 +486,12 @@ public:
     // required length via vsnprintf with a null buffer, then writes into the
     // buffer after ensuring capacity. So no argument may point into the
     // buffer's own text, as with sprintf.
-    D_ATTRIBUTE_FORMAT_PRINTF(2, 3)
-    size_type
-    appendf(const char* _fmt, ...) noexcept
+    D_ATTRIBUTE_FORMAT_PRINTF(2,
+                              3)
+    size_type appendf(
+        const char* _fmt,
+        ...
+    ) noexcept
     {
         if (!_fmt)
         {
@@ -485,12 +501,16 @@ public:
         va_list args;
         va_list args_copy;
 
-        va_start(args, _fmt);
-        va_copy(args_copy, args);
+        va_start(args,
+                 _fmt);
+        va_copy(args_copy,
+                args);
 
         // measure required length
-        int needed = std::vsnprintf(
-            nullptr, 0, _fmt, args);
+        int needed = std::vsnprintf(nullptr,
+                                    0,
+                                    _fmt,
+                                    args);
 
         va_end(args);
 
@@ -501,8 +521,7 @@ public:
             return 0;
         }
 
-        size_type len =
-            static_cast<size_type>(needed);
+        size_type len = static_cast<size_type>(needed);
 
         // ensure space for content (null byte is already reserved by
         // capacity())
@@ -514,11 +533,10 @@ public:
         }
 
         // write directly into the buffer
-        std::vsnprintf(
-            this->write_head(),
-            len + 1,
-            _fmt,
-            args_copy);
+        std::vsnprintf(this->write_head(),
+                       len + 1,
+                       _fmt,
+                       args_copy);
 
         va_end(args_copy);
 
@@ -544,8 +562,8 @@ public:
             return std::string();
         }
 
-        return std::string(
-            m_content_begin(), this->size());
+        return std::string(m_content_begin(),
+                           this->size());
     }
 
     // stream_to
@@ -557,7 +575,8 @@ public:
         std::size_t _cap
     ) const noexcept
     {
-        if ( (!_buf) || (_cap == 0) )
+        if ( (!_buf) ||
+             (_cap == 0) )
         {
             return 0;
         }
@@ -565,7 +584,9 @@ public:
         std::size_t n =
             (std::min)(this->size(), _cap);
 
-        std::memcpy(_buf, m_content_begin(), n);
+        std::memcpy(_buf,
+                    m_content_begin(),
+                    n);
 
         return n;
     }
@@ -612,8 +633,8 @@ public:
     // is invalidated by any operation that may reallocate the buffer.
     std::string_view view() const noexcept
     {
-        return std::string_view(
-            m_content_begin(), this->size());
+        return std::string_view(m_content_begin(),
+                                this->size());
     }
 #endif  // C++17
 
@@ -660,8 +681,8 @@ public:
             _len = remaining;
         }
 
-        return std::string(
-            m_content_begin() + _pos, _len);
+        return std::string(m_content_begin() + _pos,
+                           _len);
     }
 
     // line_count
@@ -900,11 +921,12 @@ public:
     // Satisfies is_ostream_insertable_v via a friend
     // operator<<.
 
-    template<typename GP, typename CP>
-    friend std::ostream&
-    operator<<(std::ostream&            _os,
-               const DTextBuffer<GP,
-                                 CP>& _buf);
+    template<typename GP,
+             typename CP>
+    friend std::ostream& operator<<(
+        std::ostream&              _os,
+        const DTextBuffer<GP, CP>& _buf
+    );
 
 private:
     // --- CRTP contract (accessed by DBufferBase) ---
@@ -1024,8 +1046,10 @@ private:
         }
 
         m_allocate(GrowthPolicy::can_grow ?
-                   GrowthPolicy::compute(0, _len) : _len);
-        this->write(_str, _len);
+                   GrowthPolicy::compute(0,
+                                         _len) : _len);
+        this->write(_str,
+                    _len);
 
         return;
     }
@@ -1038,7 +1062,8 @@ private:
     {
         m_allocate(GrowthPolicy::can_grow ?
                    _other.size() : _other.capacity());
-        this->write(_other.m_content_begin(), _other.size());
+        this->write(_other.m_content_begin(),
+                    _other.size());
 
         return;
     }
@@ -1091,7 +1116,9 @@ private:
                 copy_len = alloc_size;
             }
 
-            std::memcpy(new_data, m_data, copy_len);
+            std::memcpy(new_data,
+                        m_data,
+                        copy_len);
 
             delete[] m_data;
         }
@@ -1123,8 +1150,10 @@ private:
 
 // --- ostream operator (out-of-class definition) ---
 
-template<typename GP, typename CP>
-std::ostream& operator<<(
+template<typename GP,
+         typename CP>
+std::ostream&
+operator<<(
     std::ostream&              _os,
     const DTextBuffer<GP, CP>& _buf
 )
@@ -1132,8 +1161,7 @@ std::ostream& operator<<(
     if (_buf.size() > 0)
     {
         _os.write(_buf.data(),
-                  static_cast<std::streamsize>(
-                      _buf.size()));
+                  static_cast<std::streamsize>(_buf.size()));
     }
 
     return _os;

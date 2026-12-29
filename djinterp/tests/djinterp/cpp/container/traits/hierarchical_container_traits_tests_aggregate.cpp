@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/cpp/container/traits/hierarchical_container_traits_tests_aggregate.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -33,40 +33,43 @@ NS_TESTING
 
 // tests_hierarchical_container_class
 //   the assembled snapshot, one representative per case.
-bool tests_hierarchical_container_class()
+bool
+tests_hierarchical_container_class()
 {
     bool _hc_ok = true;
 
     // - vector<int>: ordinary flat container -
     {
         using C = DHierarchicalContainerClass<vec1>;
-        D_HC_CHECK( (!C::node_summand       &&
-                     !C::has_structure_tag  &&
-                     C::is_container) );
+        D_HC_CHECK(( (!C::node_summand)       &&
+                     (!C::has_structure_tag)  &&
+                     (C::is_container) ));
         D_HC_CHECK( (C::depth == 1) );
         D_HC_CHECK( (!C::is_hierarchical) );
         D_HC_CHECK( (C::kind == DStructureKind::flat) );
-        D_HC_CHECK( (hc_cstr_eq(C::kind_name, "flat")) );
+        D_HC_CHECK((hc_cstr_eq(C::kind_name,
+                               "flat")));
     }
 
     // - vector<vector<int>>: depth-heuristic hierarchy -
     {
         using C = DHierarchicalContainerClass<vec2>;
-        D_HC_CHECK( (!C::node_summand       &&
-                     !C::has_structure_tag  &&
-                     C::is_container) );
+        D_HC_CHECK(( (!C::node_summand)       &&
+                     (!C::has_structure_tag)  &&
+                     (C::is_container) ));
         D_HC_CHECK( (C::depth == 2) );
         D_HC_CHECK( (C::is_hierarchical) );
         D_HC_CHECK( (C::kind == DStructureKind::hierarchical) );
-        D_HC_CHECK( (hc_cstr_eq(C::kind_name, "hierarchical")) );
+        D_HC_CHECK((hc_cstr_eq(C::kind_name,
+                               "hierarchical")));
     }
 
     // - node_box: node summand -> hierarchical at depth 1 -
     {
         using C = DHierarchicalContainerClass<node_box>;
-        D_HC_CHECK( (C::node_summand        &&
-                     !C::has_structure_tag  &&
-                     C::is_container) );
+        D_HC_CHECK(( (C::node_summand)        &&
+                     (!C::has_structure_tag)  &&
+                     (C::is_container) ));
         D_HC_CHECK( (C::depth == 1) );          // depth 1 ...
         // ... yet hierarchical via the node summand
         D_HC_CHECK( (C::is_hierarchical) );
@@ -76,9 +79,9 @@ bool tests_hierarchical_container_class()
     // - tagged_flat_str: flat tag -> flat despite depth 2 -
     {
         using C = DHierarchicalContainerClass<tagged_flat_str>;
-        D_HC_CHECK( (!C::node_summand      &&
-                     C::has_structure_tag  &&
-                     C::is_container) );
+        D_HC_CHECK(( (!C::node_summand)      &&
+                     (C::has_structure_tag)  &&
+                     (C::is_container) ));
         D_HC_CHECK( (C::depth == 2) );          // depth 2 ...
         // ... yet flat (the tag suppresses the heuristic)
         D_HC_CHECK( (!C::is_hierarchical) );
@@ -88,8 +91,10 @@ bool tests_hierarchical_container_class()
     // - hier_tagged: hierarchical tag at depth 1 -
     {
         using C = DHierarchicalContainerClass<hier_tagged>;
-        D_HC_CHECK( (C::has_structure_tag && !C::node_summand) );
-        D_HC_CHECK( (C::depth == 1 && C::is_hierarchical) );
+        D_HC_CHECK(( (C::has_structure_tag) &&
+                     (!C::node_summand) ));
+        D_HC_CHECK(( (C::depth == 1) &&
+                     (C::is_hierarchical) ));
         D_HC_CHECK( (C::kind == DStructureKind::hierarchical) );
     }
 
@@ -97,7 +102,8 @@ bool tests_hierarchical_container_class()
     {
         using C = DHierarchicalContainerClass<node_handle_box>;
         // node_type present, but not a node summand
-        D_HC_CHECK( (!C::node_summand && C::is_container) );
+        D_HC_CHECK(( (!C::node_summand) &&
+                     (C::is_container) ));
         D_HC_CHECK( (!C::is_hierarchical) );
         D_HC_CHECK( (C::kind == DStructureKind::flat) );
     }
@@ -105,13 +111,14 @@ bool tests_hierarchical_container_class()
     // - int: non-container -
     {
         using C = DHierarchicalContainerClass<int>;
-        D_HC_CHECK( (!C::is_container  &&
-                     !C::node_summand  &&
-                     !C::has_structure_tag) );
+        D_HC_CHECK(( (!C::is_container)  &&
+                     (!C::node_summand)  &&
+                     (!C::has_structure_tag) ));
         D_HC_CHECK( (C::depth == 0) );
         D_HC_CHECK( (!C::is_hierarchical) );
         D_HC_CHECK( (C::kind == DStructureKind::non_container) );
-        D_HC_CHECK( (hc_cstr_eq(C::kind_name, "non_container")) );
+        D_HC_CHECK((hc_cstr_eq(C::kind_name,
+                               "non_container")));
     }
 
     return _hc_ok;
@@ -120,7 +127,8 @@ bool tests_hierarchical_container_class()
 // tests_variable_templates
 //   the `_v` companions agree with their `::value` forms.  Gated on variable-
 //   template support exactly as the header emits them.
-bool tests_variable_templates()
+bool
+tests_variable_templates()
 {
     bool _hc_ok = true;
 

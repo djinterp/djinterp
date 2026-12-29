@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_option_partition.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
@@ -56,7 +56,9 @@ using a_opts = select_axis_options_t< DAllowJagged,
 // the axis half reads through the framework's own reader
 
 // non-option entries (declarators, junk) are dropped by both filters
-struct some_declarator {};
+struct some_declarator
+{};
+
 using t2 = select_table_options_t<some_declarator,
                                   DAllowJagged,
                                   int,
@@ -77,7 +79,8 @@ tests_table_option_partition
   Tests the following:
   - each assertion of the original block, as one check, in its order
 */
-bool tests_table_option_partition()
+bool
+tests_table_option_partition()
 {
     D_TBL_CHECK(is_option_set_v<t_opts>);  // table half is a set
     D_TBL_CHECK(is_option_set_v<a_opts>);  // axis half is a set
@@ -95,11 +98,10 @@ bool tests_table_option_partition()
     D_TBL_CHECK(container_axis_value_v<a_opts, DContainerAxis::ordering,
                 DContainerOrdering::unordered> == DContainerOrdering::sorted);
     // axis default
-    D_TBL_CHECK(
-        container_axis_value_v<a_opts,
-                               DContainerAxis::lifetime,
-                               DContainerLifetime::mutable_storage> ==
-                               DContainerLifetime::mutable_storage);
+    D_TBL_CHECK(container_axis_value_v<a_opts,
+                                       DContainerAxis::lifetime,
+                                       DContainerLifetime::mutable_storage> ==
+                                       DContainerLifetime::mutable_storage);
     D_TBL_CHECK(t2::size == 2);  // declarators dropped from table half
     D_TBL_CHECK(a2::size == 0);  // no axis options -> empty set
     D_TBL_CHECK(shape_of<t2> == DShapePolicy::jagged);  // still reads

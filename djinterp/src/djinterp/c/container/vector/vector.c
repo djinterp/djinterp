@@ -8,7 +8,7 @@
 * path:      /src/djinterp/c/container/vector/vector.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/vector/vector.h"  // corresponding header
 
@@ -1316,7 +1316,7 @@ d_vector_count_value(
     fn_comparator           _comparator
 )
 {
-    if ( (!_vector)     ||
+    if ( (!_vector) ||
          (!_comparator) )
     {
         return 0;
@@ -1401,7 +1401,7 @@ d_vector_sort(
     fn_comparator     _comparator
 )
 {
-    if ( (!_vector)     ||
+    if ( (!_vector) ||
          (!_comparator) )
     {
         return;
@@ -1483,7 +1483,7 @@ d_vector_free_deep(
          (_free_fn) )
     {
         // only valid for pointer-sized elements
-        if ( (_vector->elements)                       &&
+        if ( (_vector->elements) &&
              (_vector->element_size == sizeof(void*)) )
         {
             void** elements = (void**)_vector->elements;

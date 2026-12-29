@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/container/array/circular_array_tests_utility.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./circular_array_tests.h"  // d_tests_circular_array_to_linear_array
@@ -145,10 +145,9 @@ d_tests_circular_array_to_linear_array(
         result &= D_TEST_CHECK_MSG(
                       _suite,
                       "to_linear_empty",
-                      ( (d_container_code(
-                             d_circular_array_to_linear_array(
-                                 arr,
-                                 (void**)&linear)) == D_CONTAINER_STATUS_OK) &&
+                      ( (d_container_code(d_circular_array_to_linear_array(
+                          arr,
+                          (void**)&linear)) == D_CONTAINER_STATUS_OK) &&
                         (linear == NULL) ),
                       "An empty ring's copy should be NULL with OK");
 
@@ -185,13 +184,13 @@ d_tests_circular_array_to_linear_array(
 
         if (linear)
         {
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "to_linear_wraparound_order",
-                          ( (linear[0] == 20)  &&
-                            (linear[1] == 30)  &&
-                            (linear[2] == 40) ),
-                          "Linear array should preserve logical order");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "to_linear_wraparound_order",
+                                 ( (linear[0] == 20)  &&
+                                   (linear[1] == 30)  &&
+                                   (linear[2] == 40) ),
+                                 "Linear array should preserve logical order");
 
             free(linear);
         }
@@ -277,14 +276,14 @@ d_tests_circular_array_copy_to(
                                    "Destination should have correct data");
 
         // test 2: copy to insufficient buffer
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "copy_to_insufficient",
-                                   d_container_code(d_circular_array_copy_to(
-                                                        arr,
-                                                        dest,
-                                                        2)) ==
-                                   D_CONTAINER_STATUS_INDEX_RANGE,
-                                   "Copy to insufficient buffer should fail");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "copy_to_insufficient",
+                             d_container_code(d_circular_array_copy_to(arr,
+                                                                       dest,
+                                                                       2)) ==
+                             D_CONTAINER_STATUS_INDEX_RANGE,
+                             "Copy to insufficient buffer should fail");
 
         d_circular_array_free(arr);
     }
@@ -308,14 +307,14 @@ d_tests_circular_array_copy_to(
         d_circular_array_push(arr,
                               &values[0]);
 
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "copy_to_null_dest",
-                                   d_container_code(d_circular_array_copy_to(
-                                                        arr,
-                                                        NULL,
-                                                        10)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "Copy to NULL destination should fail");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "copy_to_null_dest",
+                             d_container_code(d_circular_array_copy_to(arr,
+                                                                       NULL,
+                                                                       10)) ==
+                             D_CONTAINER_STATUS_NULL_ARGUMENT,
+                             "Copy to NULL destination should fail");
 
         d_circular_array_free(arr);
     }
@@ -495,11 +494,11 @@ d_tests_circular_array_linearize(
                       "Array should have non-zero head before linearize");
 
         // test 1: linearize
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "linearize_success",
-                                   d_container_ok(d_circular_array_linearize(
-                                                      arr)),
-                                   "Linearize should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "linearize_success",
+                             d_container_ok(d_circular_array_linearize(arr)),
+                             "Linearize should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "linearize_head_zero",
@@ -531,11 +530,11 @@ d_tests_circular_array_linearize(
                                   &values[i]);
         }
 
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "linearize_already_linear",
-                                   d_container_ok(d_circular_array_linearize(
-                                                      arr)),
-                                   "Linearize on linear array should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "linearize_already_linear",
+                             d_container_ok(d_circular_array_linearize(arr)),
+                             "Linearize on linear array should succeed");
 
         d_circular_array_free(arr);
     }
@@ -547,22 +546,22 @@ d_tests_circular_array_linearize(
 
     if (arr)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "linearize_empty",
-                                   d_container_ok(d_circular_array_linearize(
-                                                      arr)),
-                                   "Linearize on empty should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "linearize_empty",
+                             d_container_ok(d_circular_array_linearize(arr)),
+                             "Linearize on empty should succeed");
 
         d_circular_array_free(arr);
     }
 
     // test 4: linearize NULL array
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "linearize_null",
-                               d_container_code(d_circular_array_linearize(
-                                                    NULL)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "Linearize on NULL should fail");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "linearize_null",
+                         d_container_code(d_circular_array_linearize(NULL)) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "Linearize on NULL should fail");
 
     return result;
 }
@@ -721,9 +720,20 @@ d_tests_circular_array_free_deep(
     }
     else
     {
-        if (heap_values[0]) free(heap_values[0]);
-        if (heap_values[1]) free(heap_values[1]);
-        if (heap_values[2]) free(heap_values[2]);
+        if (heap_values[0])
+        {
+            free(heap_values[0]);
+        }
+
+        if (heap_values[1])
+        {
+            free(heap_values[1]);
+        }
+
+        if (heap_values[2])
+        {
+            free(heap_values[2]);
+        }
     }
 
     // test 4: free_deep on empty array
@@ -737,11 +747,11 @@ d_tests_circular_array_free_deep(
         d_circular_array_free_deep(arr,
                                    tracking_free);
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "free_deep_empty",
-                      g_deep_free_call_count == 0,
-                      "Free deep on empty should call free 0 times");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "free_deep_empty",
+                             g_deep_free_call_count == 0,
+                             "Free deep on empty should call free 0 times");
     }
 
     return result;

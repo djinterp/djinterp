@@ -39,7 +39,7 @@
 *                                           sorted_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -107,13 +107,17 @@ namespace dt = ::djinterp::test;
 //   function: reports one failed assertion and yields false, so a check reads
 // as `ok = srt_check_failed(...)` on the failing path only.
 inline
-bool srt_check_failed(
+bool
+srt_check_failed(
     const char* _expr,
     const char* _file,
     int         _line
 )
 {
-    std::printf("      ! %s:%d\n        %s\n", _file, _line, _expr);
+    std::printf("      ! %s:%d\n        %s\n",
+                _file,
+                _line,
+                _expr);
 
     return false;
 }
@@ -167,7 +171,8 @@ static const int srt_state_count = 5;
 //   function: the _i-th sortedness state, in declaration order.  Out-of-range
 // indices clamp to non_container so a loop bug cannot read past the enum.
 inline
-DSortedness srt_state_at(
+DSortedness
+srt_state_at(
     int _i
 )
 {
@@ -187,12 +192,14 @@ DSortedness srt_state_at(
 // header returns a const char*, so pointer identity is not the question - the
 // characters are.
 inline
-bool srt_name_is(
-    DSortedness  _state,
+bool
+srt_name_is(
+    DSortedness _state,
     const char* _expected
 )
 {
-    return ( std::strcmp(sortedness_name(_state), _expected) == 0 );
+    return ( std::strcmp(sortedness_name(_state),
+                         _expected) == 0 );
 }
 
 // ===========================================================================
@@ -226,6 +233,7 @@ struct DSrtSequence
     using value_type = int;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -238,6 +246,7 @@ struct DSrtKeyed
     using key_type   = int;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -255,6 +264,7 @@ struct DSrtKeyedCompare
     using key_compare = std::less<int>;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -268,6 +278,7 @@ struct DSrtSequenceCompare
     using key_compare = std::less<int>;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -280,6 +291,7 @@ struct DSrtPrivateCompare
     using key_type   = int;
 
     const int* begin() const;
+
     const int* end() const;
 
 private:
@@ -306,6 +318,7 @@ struct DSrtBounds
     static constexpr int upper_bound = 9;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -319,6 +332,7 @@ struct DSrtBoundsLowerOnly
     static constexpr int lower_bound = 0;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -332,10 +346,12 @@ struct DSrtBoundsFunctions
 
     static
     int lower_bound();
+
     static
     int upper_bound();
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -351,6 +367,7 @@ struct DSrtBoundsNonstatic
     int upper_bound;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -363,9 +380,11 @@ struct DSrtBoundsMemberFunctions
     using value_type = int;
 
     int lower_bound() const;
+
     int upper_bound() const;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -383,6 +402,7 @@ struct DSrtKeyedBounds
     static constexpr int upper_bound = 9;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -404,6 +424,7 @@ struct DSrtInvariantTrue
     static constexpr bool sorted_invariant = true;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -418,6 +439,7 @@ struct DSrtInvariantFalse
     static constexpr bool sorted_invariant = false;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -431,6 +453,7 @@ struct DSrtInvariantIntOne
     static constexpr int sorted_invariant = 1;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -443,6 +466,7 @@ struct DSrtInvariantIntZero
     static constexpr int sorted_invariant = 0;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -459,6 +483,7 @@ struct DSrtInvariantFunction
     bool sorted_invariant();
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -473,6 +498,7 @@ struct DSrtInvariantNonStatic
     bool m_sorted_invariant;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -486,6 +512,7 @@ struct DSrtInvariantAlias
     using sorted_invariant = int;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -501,6 +528,7 @@ struct DSrtBothSignals
     static constexpr bool sorted_invariant = true;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -525,40 +553,92 @@ using DSrtPair      = std::pair<int, int>;           // non_container
 // ===========================================================================
 
 // 1.  Sortedness signals           (..._tests_signals.cpp)
-bool tests_has_key_compare_helper();
-bool tests_has_interval_bounds_helper();
-bool tests_interval_bounds_shapes();
-bool tests_sorted_invariant_helper();
-bool tests_sorted_invariant_shapes();
-bool tests_signals_cv_ref();
+bool
+tests_has_key_compare_helper();
+
+bool
+tests_has_interval_bounds_helper();
+
+bool
+tests_interval_bounds_shapes();
+
+bool
+tests_sorted_invariant_helper();
+
+bool
+tests_sorted_invariant_shapes();
+
+bool
+tests_signals_cv_ref();
 
 // 2.  Sortedness classification    (..._tests_classification.cpp)
-bool tests_sortedness_enum();
-bool tests_sortedness_name();
-bool tests_sortedness_of_cascade();
-bool tests_sortedness_of_precedence();
-bool tests_sortedness_of_std_types();
-bool tests_sortedness_out_of_range();
-bool tests_sortedness_cv_ref();
-bool tests_sortedness_companions();
+bool
+tests_sortedness_enum();
+
+bool
+tests_sortedness_name();
+
+bool
+tests_sortedness_of_cascade();
+
+bool
+tests_sortedness_of_precedence();
+
+bool
+tests_sortedness_of_std_types();
+
+bool
+tests_sortedness_out_of_range();
+
+bool
+tests_sortedness_cv_ref();
+
+bool
+tests_sortedness_companions();
 
 // 3.  Classification predicates    (..._tests_predicates.cpp)
-bool tests_is_sorted_container();
-bool tests_is_unsorted_container();
-bool tests_is_unsorted_not_complement();
-bool tests_is_monotone_container();
-bool tests_admits_sorted_enumeration();
-bool tests_predicates_monotone_paradox();
-bool tests_predicates_partition();
-bool tests_predicates_cv_ref();
-bool tests_predicates_companions();
+bool
+tests_is_sorted_container();
+
+bool
+tests_is_unsorted_container();
+
+bool
+tests_is_unsorted_not_complement();
+
+bool
+tests_is_monotone_container();
+
+bool
+tests_admits_sorted_enumeration();
+
+bool
+tests_predicates_monotone_paradox();
+
+bool
+tests_predicates_partition();
+
+bool
+tests_predicates_cv_ref();
+
+bool
+tests_predicates_companions();
 
 // 5.  Aggregate snapshot           (..._tests_class.cpp)
-bool tests_sorted_container_class_signals();
-bool tests_sorted_container_class_kind();
-bool tests_sorted_container_class_predicates();
-bool tests_sorted_container_class_agreement();
-bool tests_sorted_container_class_cv_ref();
+bool
+tests_sorted_container_class_signals();
+
+bool
+tests_sorted_container_class_kind();
+
+bool
+tests_sorted_container_class_predicates();
+
+bool
+tests_sorted_container_class_agreement();
+
+bool
+tests_sorted_container_class_cv_ref();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

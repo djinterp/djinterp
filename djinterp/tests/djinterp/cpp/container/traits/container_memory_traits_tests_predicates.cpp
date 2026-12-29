@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_memory_traits_tests_predicates.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -29,15 +29,15 @@ NS_TESTING
 
 // tests_container_has_inline_storage
 //   true only for the NONE discipline (the container allocates nothing).
-bool tests_container_has_inline_storage()
+bool
+tests_container_has_inline_storage()
 {
     bool _cm_ok = true;
 
     // none: inline
     D_CM_CHECK( (container_has_inline_storage<std::array<int, 4>>::value) );
     D_CM_CHECK( (container_has_inline_storage<extent_aggregate>::value) );
-    D_CM_CHECK(
-        (container_has_inline_storage<descriptive_via_strategy>::value));
+    D_CM_CHECK((container_has_inline_storage<descriptive_via_strategy>::value));
 
     // every other discipline is NOT inline
     // individual
@@ -54,7 +54,8 @@ bool tests_container_has_inline_storage()
 
 // tests_container_uses_individual_heap
 //   true only for the INDIVIDUAL discipline.
-bool tests_container_uses_individual_heap()
+bool
+tests_container_uses_individual_heap()
 {
     bool _cm_ok = true;
 
@@ -86,7 +87,8 @@ bool tests_container_uses_individual_heap()
 
 // tests_container_uses_pool
 //   true only for the POOLED discipline.
-bool tests_container_uses_pool()
+bool
+tests_container_uses_pool()
 {
     bool _cm_ok = true;
 
@@ -107,7 +109,8 @@ bool tests_container_uses_pool()
 
 // tests_container_uses_arena
 //   true only for the ARENA discipline.
-bool tests_container_uses_arena()
+bool
+tests_container_uses_arena()
 {
     bool _cm_ok = true;
 
@@ -127,7 +130,8 @@ bool tests_container_uses_arena()
 // tests_container_allocates
 //   true iff the discipline acquires storage at runtime (individual, pooled,
 // arena).
-bool tests_container_allocates()
+bool
+tests_container_allocates()
 {
     bool _cm_ok = true;
 
@@ -152,7 +156,8 @@ bool tests_container_allocates()
 
 // tests_container_memory_resolved
 //   true iff the discipline was determined (not unknown).
-bool tests_container_memory_resolved()
+bool
+tests_container_memory_resolved()
 {
     bool _cm_ok = true;
 

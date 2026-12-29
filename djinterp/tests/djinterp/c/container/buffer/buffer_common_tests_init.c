@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/container/buffer/buffer_common_tests_init.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./buffer_common_tests.h"  // d_tests_buffer_common_init_sized
@@ -41,13 +41,12 @@ d_tests_buffer_common_init_sized(
     size_t capacity = 0;
     result &= D_TEST_CHECK_MSG(_suite,
                                "init_sized_null_dest",
-                               d_container_code(
-                                   d_buffer_common_init_sized(
-                                       NULL,
-                                       &count,
-                                       &capacity,
-                                       sizeof(int),
-                                       10)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_buffer_common_init_sized(
+                                   NULL,
+                                   &count,
+                                   &capacity,
+                                   sizeof(int),
+                                   10)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL destination should return false");
 
     // test 2: NULL count should fail
@@ -57,13 +56,12 @@ d_tests_buffer_common_init_sized(
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "init_sized_null_count",
-                               d_container_code(
-                                   d_buffer_common_init_sized(
-                                       &elements,
-                                       NULL,
-                                       &capacity,
-                                       sizeof(int),
-                                       10)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_buffer_common_init_sized(
+                                   &elements,
+                                   NULL,
+                                   &capacity,
+                                   sizeof(int),
+                                   10)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL count should return false");
 
     // test 3: NULL capacity should fail
@@ -71,51 +69,50 @@ d_tests_buffer_common_init_sized(
     count    = 0;
     result &= D_TEST_CHECK_MSG(_suite,
                                "init_sized_null_capacity",
-                               d_container_code(
-                                   d_buffer_common_init_sized(
-                                       &elements,
-                                       &count,
-                                       NULL,
-                                       sizeof(int),
-                                       10)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_buffer_common_init_sized(
+                                   &elements,
+                                   &count,
+                                   NULL,
+                                   sizeof(int),
+                                   10)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL capacity should return false");
 
     // test 4: zero element_size should fail
     elements = NULL;
     count    = 0;
     capacity = 0;
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "init_sized_zero_elem_size",
-                               d_container_code(d_buffer_common_init_sized(
-                                                    &elements,
-                                                    &count,
-                                                    &capacity,
-                                                    0,
-                                                    10)) ==
-                               D_CONTAINER_STATUS_INVALID_ARGUMENT,
-                               "Zero element_size should return false");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "init_sized_zero_elem_size",
+                         d_container_code(d_buffer_common_init_sized(&elements,
+                                                                     &count,
+                                                                     &capacity,
+                                                                     0,
+                                                                     10)) ==
+                         D_CONTAINER_STATUS_INVALID_ARGUMENT,
+                         "Zero element_size should return false");
 
     // test 5: zero initial_capacity should use default
     elements = NULL;
     count    = 0;
     capacity = 0;
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "init_sized_zero_cap_success",
-                               d_container_ok(d_buffer_common_init_sized(
-                                                  &elements,
-                                                  &count,
-                                                  &capacity,
-                                                  sizeof(int),
-                                                  0)),
-                               "Zero capacity should succeed (uses default)");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "init_sized_zero_cap_success",
+                         d_container_ok(d_buffer_common_init_sized(&elements,
+                                                                   &count,
+                                                                   &capacity,
+                                                                   sizeof(int),
+                                                                   0)),
+                         "Zero capacity should succeed (uses default)");
 
     if (elements)
     {
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "init_sized_zero_cap_default",
-                      capacity == D_BUFFER_DEFAULT_CAPACITY,
-                      "Capacity should equal D_BUFFER_DEFAULT_CAPACITY");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "init_sized_zero_cap_default",
+                             capacity == D_BUFFER_DEFAULT_CAPACITY,
+                             "Capacity should equal D_BUFFER_DEFAULT_CAPACITY");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "init_sized_zero_cap_count",
@@ -129,15 +126,15 @@ d_tests_buffer_common_init_sized(
     elements = NULL;
     count    = 0;
     capacity = 0;
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "init_sized_explicit_success",
-                               d_container_ok(d_buffer_common_init_sized(
-                                                  &elements,
-                                                  &count,
-                                                  &capacity,
-                                                  sizeof(int),
-                                                  64)),
-                               "Explicit capacity init should succeed");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "init_sized_explicit_success",
+                         d_container_ok(d_buffer_common_init_sized(&elements,
+                                                                   &count,
+                                                                   &capacity,
+                                                                   sizeof(int),
+                                                                   64)),
+                         "Explicit capacity init should succeed");
 
     if (elements)
     {
@@ -187,15 +184,14 @@ d_tests_buffer_common_init_from_data(
     size_t capacity = 0;
     result &= D_TEST_CHECK_MSG(_suite,
                                "init_from_data_null_dest",
-                               d_container_code(
-                                   d_buffer_common_init_from_data(
-                                       NULL,
-                                       &count,
-                                       &capacity,
-                                       sizeof(int),
-                                       source,
-                                       5,
-                                       0)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_buffer_common_init_from_data(
+                                   NULL,
+                                   &count,
+                                   &capacity,
+                                   sizeof(int),
+                                   source,
+                                   5,
+                                   0)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL destination should return false");
 
     // test 2: NULL source with non-zero count should fail
@@ -206,32 +202,31 @@ d_tests_buffer_common_init_from_data(
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "init_from_data_null_src_nonzero",
-                               d_container_code(
-                                   d_buffer_common_init_from_data(
-                                       &elements,
-                                       &count,
-                                       &capacity,
-                                       sizeof(int),
-                                       NULL,
-                                       5,
-                                       0)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_buffer_common_init_from_data(
+                                   &elements,
+                                   &count,
+                                   &capacity,
+                                   sizeof(int),
+                                   NULL,
+                                   5,
+                                   0)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL source with count>0 should return false");
 
     // test 3: NULL source with zero count should succeed
     elements = NULL;
     count    = 0;
     capacity = 0;
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "init_from_data_null_src_zero",
-                               d_container_ok(d_buffer_common_init_from_data(
-                                                  &elements,
-                                                  &count,
-                                                  &capacity,
-                                                  sizeof(int),
-                                                  NULL,
-                                                  0,
-                                                  0)),
-                               "NULL source with count=0 should succeed");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "init_from_data_null_src_zero",
+                  d_container_ok(d_buffer_common_init_from_data(&elements,
+                                                                &count,
+                                                                &capacity,
+                                                                sizeof(int),
+                                                                NULL,
+                                                                0,
+                                                                0)),
+                  "NULL source with count=0 should succeed");
 
     if (elements)
     {
@@ -247,17 +242,17 @@ d_tests_buffer_common_init_from_data(
     elements = NULL;
     count    = 0;
     capacity = 0;
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "init_from_data_success",
-                               d_container_ok(d_buffer_common_init_from_data(
-                                                  &elements,
-                                                  &count,
-                                                  &capacity,
-                                                  sizeof(int),
-                                                  source,
-                                                  5,
-                                                  0)),
-                               "Init from data should succeed");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "init_from_data_success",
+                  d_container_ok(d_buffer_common_init_from_data(&elements,
+                                                                &count,
+                                                                &capacity,
+                                                                sizeof(int),
+                                                                source,
+                                                                5,
+                                                                0)),
+                  "Init from data should succeed");
 
     if (elements)
     {
@@ -288,25 +283,25 @@ d_tests_buffer_common_init_from_data(
     elements = NULL;
     count    = 0;
     capacity = 0;
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "init_from_data_extra_cap_success",
-                               d_container_ok(d_buffer_common_init_from_data(
-                                                  &elements,
-                                                  &count,
-                                                  &capacity,
-                                                  sizeof(int),
-                                                  source,
-                                                  5,
-                                                  500)),
-                               "Extra capacity init should succeed");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "init_from_data_extra_cap_success",
+                  d_container_ok(d_buffer_common_init_from_data(&elements,
+                                                                &count,
+                                                                &capacity,
+                                                                sizeof(int),
+                                                                source,
+                                                                5,
+                                                                500)),
+                  "Extra capacity init should succeed");
 
     if (elements)
     {
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "init_from_data_extra_cap_value",
-                      capacity >= 505,
-                      "Capacity should be >= source_count + extra");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "init_from_data_extra_cap_value",
+                             capacity >= 505,
+                             "Capacity should be >= source_count + extra");
 
         d_buffer_common_free_data(elements);
     }
@@ -360,14 +355,13 @@ d_tests_buffer_common_init_copy(
     size_t capacity = 0;
     result &= D_TEST_CHECK_MSG(_suite,
                                "init_copy_null_dest",
-                               d_container_code(
-                                   d_buffer_common_init_copy(
-                                       NULL,
-                                       &count,
-                                       &capacity,
-                                       sizeof(int),
-                                       source,
-                                       3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_buffer_common_init_copy(
+                                   NULL,
+                                   &count,
+                                   &capacity,
+                                   sizeof(int),
+                                   source,
+                                   3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL destination should return false");
 
     // test 2: successful copy
@@ -376,16 +370,16 @@ d_tests_buffer_common_init_copy(
 
     void* elements = NULL;
 
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "init_copy_success",
-                               d_container_ok(d_buffer_common_init_copy(
-                                                  &elements,
-                                                  &count,
-                                                  &capacity,
-                                                  sizeof(int),
-                                                  source,
-                                                  3)),
-                               "Init copy should succeed");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "init_copy_success",
+                         d_container_ok(d_buffer_common_init_copy(&elements,
+                                                                  &count,
+                                                                  &capacity,
+                                                                  sizeof(int),
+                                                                  source,
+                                                                  3)),
+                         "Init copy should succeed");
 
     if (elements)
     {
@@ -438,17 +432,17 @@ d_tests_buffer_common_init_fill(
     int    fill_val = 42;
     size_t count    = 0;
     size_t capacity = 0;
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "init_fill_null_dest",
-                               d_container_code(d_buffer_common_init_fill(
-                                                    NULL,
-                                                    &count,
-                                                    &capacity,
-                                                    sizeof(int),
-                                                    5,
-                                                    &fill_val)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL destination should return false");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "init_fill_null_dest",
+                  d_container_code(d_buffer_common_init_fill(NULL,
+                                                             &count,
+                                                             &capacity,
+                                                             sizeof(int),
+                                                             5,
+                                                             &fill_val)) ==
+                  D_CONTAINER_STATUS_NULL_ARGUMENT,
+                  "NULL destination should return false");
 
     // test 2: NULL value should fail
     count    = 0;
@@ -456,49 +450,49 @@ d_tests_buffer_common_init_fill(
 
     void* elements = NULL;
 
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "init_fill_null_value",
-                               d_container_code(d_buffer_common_init_fill(
-                                                    &elements,
-                                                    &count,
-                                                    &capacity,
-                                                    sizeof(int),
-                                                    5,
-                                                    NULL)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL value should return false");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "init_fill_null_value",
+                         d_container_code(d_buffer_common_init_fill(&elements,
+                                                                    &count,
+                                                                    &capacity,
+                                                                    sizeof(int),
+                                                                    5,
+                                                                    NULL)) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "NULL value should return false");
 
     // test 3: zero element_size should fail
     elements = NULL;
     count    = 0;
     capacity = 0;
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "init_fill_zero_elem_size",
-                               d_container_code(d_buffer_common_init_fill(
-                                                    &elements,
-                                                    &count,
-                                                    &capacity,
-                                                    0,
-                                                    5,
-                                                    &fill_val)) ==
-                               D_CONTAINER_STATUS_INVALID_ARGUMENT,
-                               "Zero element_size should return false");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "init_fill_zero_elem_size",
+                  d_container_code(d_buffer_common_init_fill(&elements,
+                                                             &count,
+                                                             &capacity,
+                                                             0,
+                                                             5,
+                                                             &fill_val)) ==
+                  D_CONTAINER_STATUS_INVALID_ARGUMENT,
+                  "Zero element_size should return false");
 
     // test 4: successful fill
     elements = NULL;
     count    = 0;
     capacity = 0;
     fill_val = 77;
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "init_fill_success",
-                               d_container_ok(d_buffer_common_init_fill(
-                                                  &elements,
-                                                  &count,
-                                                  &capacity,
-                                                  sizeof(int),
-                                                  5,
-                                                  &fill_val)),
-                               "Init fill should succeed");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "init_fill_success",
+                         d_container_ok(d_buffer_common_init_fill(&elements,
+                                                                  &count,
+                                                                  &capacity,
+                                                                  sizeof(int),
+                                                                  5,
+                                                                  &fill_val)),
+                         "Init fill should succeed");
 
     if (elements)
     {

@@ -31,7 +31,7 @@
 * path:      /tests/djinterp/cpp/container/container_metadata_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -131,7 +131,10 @@ class DCmCarried
 public:
     DCmCarried() = default;
 
-    explicit DCmCarried(DCmStrings _metadata)
+    explicit
+    DCmCarried(
+        DCmStrings _metadata
+    )
         : DMetadataCarrier<DCmStrings>(static_cast<DCmStrings&&>(_metadata))
     {}
 };
@@ -152,22 +155,39 @@ struct DCmNotCarried
 
 // 3.1    store     (container_metadata_tests_store.cpp)
 //------------------------------------------------------------------------------
-bool tests_container_metadata_construction();
-bool tests_container_metadata_set();
-bool tests_container_metadata_lookup();
-bool tests_container_metadata_erase_clear();
-bool tests_container_metadata_iteration();
-bool tests_container_metadata_custom_store();
+bool
+tests_container_metadata_construction();
+
+bool
+tests_container_metadata_set();
+
+bool
+tests_container_metadata_lookup();
+
+bool
+tests_container_metadata_erase_clear();
+
+bool
+tests_container_metadata_iteration();
+
+bool
+tests_container_metadata_custom_store();
 
 // 3.2    detection (container_metadata_tests_detection.cpp)
 //------------------------------------------------------------------------------
-bool tests_container_metadata_detection();
-bool tests_container_metadata_equality();
+bool
+tests_container_metadata_detection();
+
+bool
+tests_container_metadata_equality();
 
 // 3.3    carrier   (container_metadata_tests_carrier.cpp)
 //------------------------------------------------------------------------------
-bool tests_container_metadata_carrier();
-bool tests_container_metadata_protocol();
+bool
+tests_container_metadata_carrier();
+
+bool
+tests_container_metadata_protocol();
 
 
 //==============================================================================
@@ -181,7 +201,8 @@ bool tests_container_metadata_protocol();
 // section TU, one row per test, each carrying the descriptor the report
 // renders.
 inline
-dt::DModuleSpec container_metadata_spec()
+dt::DModuleSpec
+container_metadata_spec()
 {
     return dt::DModuleSpec{
         "container_metadata",

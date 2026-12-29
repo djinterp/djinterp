@@ -10,7 +10,7 @@
 * path:      /build/cmake/config/testing/djinterp/cpp/container/traits/container_transform_traits/container_transform_traits_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #define DTEST_SPEC_MODE  // the suite header shows its spec provider
 
@@ -37,9 +37,9 @@ main()
         std::string("container_transform_traits_tests.pdf"));
 
     return dt::run_module(
-        tt::container_transform_traits_spec(),
-        "container_transform_traits.hpp unit tests",
-        "whether a container may be TRANSFORMED - rewritten position by "
-        "position by a map on its element...",
-        opts);
+               tt::container_transform_traits_spec(),
+               "container_transform_traits.hpp unit tests",
+               "whether a container may be TRANSFORMED - rewritten position by "
+               "position by a map on its element...",
+               opts);
 }

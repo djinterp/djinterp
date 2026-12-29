@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/container/array/array_common_tests_manip.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.10.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // djinterp
@@ -183,22 +183,22 @@ d_tests_array_common_insert_elements(
         elements[3] = 4; elements[4] = 5;
         count = 5;
 
-        result = d_container_ok(d_array_common_insert_elements(
-                                    (void**)&elements,
-                                    &count,
-                                    sizeof(int),
-                                    values,
-                                    2,
-                                    0));
+        result =
+            d_container_ok(d_array_common_insert_elements((void**)&elements,
+                                                          &count,
+                                                          sizeof(int),
+                                                          values,
+                                                          2,
+                                                          0));
 
-        test_result &= D_TEST_CHECK_MSG(
-                           _suite,
-                           "inserts multiple at beginning correctly",
-                           ( (result == true)     &&
-                             (count == 7)         &&
-                             (elements[0] == 88)  &&
-                             (elements[1] == 99) ),
-                           "failed to insert multiple at beginning");
+        test_result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "inserts multiple at beginning correctly",
+                             ( (result == true)     &&
+                               (count == 7)         &&
+                               (elements[0] == 88)  &&
+                               (elements[1] == 99) ),
+                             "failed to insert multiple at beginning");
         free(elements);
     }
 
@@ -212,13 +212,13 @@ d_tests_array_common_insert_elements(
         elements[3] = 4; elements[4] = 5;
         count = 5;
 
-        result = d_container_ok(d_array_common_insert_elements(
-                                    (void**)&elements,
-                                    &count,
-                                    sizeof(int),
-                                    values,
-                                    0,
-                                    2));
+        result =
+            d_container_ok(d_array_common_insert_elements((void**)&elements,
+                                                          &count,
+                                                          sizeof(int),
+                                                          values,
+                                                          0,
+                                                          2));
 
         test_result &= D_TEST_CHECK_MSG(_suite,
                                         "handles zero count correctly",
@@ -265,11 +265,11 @@ d_tests_array_common_prepend_element(
         elements[3] = 4; elements[4] = 5;
         count = 5;
 
-        result = d_container_ok(d_array_common_prepend_element(
-                                    (void**)&elements,
-                                    &count,
-                                    sizeof(int),
-                                    &value));
+        result =
+            d_container_ok(d_array_common_prepend_element((void**)&elements,
+                                                          &count,
+                                                          sizeof(int),
+                                                          &value));
 
         test_result &= D_TEST_CHECK_MSG(_suite,
                                         "prepends element correctly",
@@ -332,12 +332,12 @@ d_tests_array_common_prepend_elements(
         elements[0] = 1; elements[1] = 2; elements[2] = 3;
         count = 3;
 
-        bool result = d_container_ok(d_array_common_prepend_elements(
-                                         (void**)&elements,
-                                         &count,
-                                         sizeof(int),
-                                         values,
-                                         2));
+        bool result =
+            d_container_ok(d_array_common_prepend_elements((void**)&elements,
+                                                           &count,
+                                                           sizeof(int),
+                                                           values,
+                                                           2));
 
         test_result &= D_TEST_CHECK_MSG(_suite,
                                         "prepends multiple elements correctly",
@@ -381,10 +381,10 @@ d_tests_array_common_is_valid_resize_amount(
     //=========================================================================
     // test 1: Valid positive resize (10 + 5 = 15)
     //=========================================================================
-    bool result = d_container_yes(d_array_common_is_valid_resize_amount(
-                                      10,
-                                      5,
-                                      &result_size));
+    bool result =
+        d_container_yes(d_array_common_is_valid_resize_amount(10,
+                                                              5,
+                                                              &result_size));
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles positive resize correctly",
                                     ( (result == true) &&
@@ -394,10 +394,10 @@ d_tests_array_common_is_valid_resize_amount(
     //=========================================================================
     // test 2: Valid negative resize (10 - 3 = 7)
     //=========================================================================
-    result = d_container_yes(d_array_common_is_valid_resize_amount(
-                                 10,
-                                 -3,
-                                 &result_size));
+    result =
+        d_container_yes(d_array_common_is_valid_resize_amount(10,
+                                                              -3,
+                                                              &result_size));
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles negative resize correctly",
                                     ( (result == true) &&
@@ -407,10 +407,10 @@ d_tests_array_common_is_valid_resize_amount(
     //=========================================================================
     // test 3: Underflow detection (5 - 10 < 0) - Expected: failure
     //=========================================================================
-    result = d_container_yes(d_array_common_is_valid_resize_amount(
-                                 5,
-                                 -10,
-                                 &result_size));
+    result =
+        d_container_yes(d_array_common_is_valid_resize_amount(5,
+                                                              -10,
+                                                              &result_size));
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "detects underflow correctly",
                                     (result == false),
@@ -430,10 +430,10 @@ d_tests_array_common_is_valid_resize_amount(
     //=========================================================================
     // test 5: Resize by 0 (no change)
     //=========================================================================
-    result = d_container_yes(d_array_common_is_valid_resize_amount(
-                                 10,
-                                 0,
-                                 &result_size));
+    result =
+        d_container_yes(d_array_common_is_valid_resize_amount(10,
+                                                              0,
+                                                              &result_size));
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles zero resize correctly",
                                     ( (result == true) &&
@@ -467,11 +467,11 @@ d_tests_array_common_is_valid_resize_factor(
     //=========================================================================
     // test 1: Growth factor (2x)
     //=========================================================================
-    bool result = d_container_yes(d_array_common_is_valid_resize_factor(
-                                      10,
-                                      2.0,
-                                      &result_size,
-                                      false));
+    bool result =
+        d_container_yes(d_array_common_is_valid_resize_factor(10,
+                                                              2.0,
+                                                              &result_size,
+                                                              false));
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "handles 2x growth factor",
                                     ( (result == true) &&
@@ -885,13 +885,13 @@ d_tests_array_common_shift_left_circular(
                                                                3,
                                                                sizeof(int),
                                                                3));
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "handles shift by count (returns to original)",
-                       ( (result == true)  &&
-                         (arr[0] == 10)    &&
-                         (arr[2] == 30) ),
-                       "failed with shift by count");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "handles shift by count (returns to original)",
+                         ( (result == true)  &&
+                           (arr[0] == 10)    &&
+                           (arr[2] == 30) ),
+                         "failed with shift by count");
 
     return test_result;
 }
@@ -975,11 +975,11 @@ d_tests_array_common_shift_right_circular(
     //   [1, 2, 3, 4, 5] -> [4, 5, 1, 2, 3]
     //=========================================================================
     arr[0] = 1; arr[1] = 2; arr[2] = 3; arr[3] = 4; arr[4] = 5;
-    bool result = d_container_ok(d_array_common_shift_right_circular(
-                                     arr,
-                                     5,
-                                     sizeof(int),
-                                     2));
+    bool result =
+        d_container_ok(d_array_common_shift_right_circular(arr,
+                                                           5,
+                                                           sizeof(int),
+                                                           2));
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "circular shifts right correctly",
                                     ( (result == true)  &&
@@ -996,13 +996,13 @@ d_tests_array_common_shift_right_circular(
                                                                 3,
                                                                 sizeof(int),
                                                                 3));
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "handles shift by count (returns to original)",
-                       ( (result == true)  &&
-                         (arr[0] == 10)    &&
-                         (arr[2] == 30) ),
-                       "failed with shift by count");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "handles shift by count (returns to original)",
+                         ( (result == true)  &&
+                           (arr[0] == 10)    &&
+                           (arr[2] == 30) ),
+                         "failed with shift by count");
 
     return test_result;
 }

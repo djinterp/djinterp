@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_conversion_traits_tests_robustness.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <type_traits>  // std::declval
@@ -34,7 +34,8 @@ NS_TESTING
 //   probe: does the instantiated trait carry a nested `type`?  Probed rather
 // than named, because naming a member that is not there is a hard error, not a
 // false.
-D_TEST_TYPE_PROBE(p_nested_type, typename Type::type)
+D_TEST_TYPE_PROBE(p_nested_type,
+                  typename Type::type)
 
 // p_bool_conv
 //   probe: is the instantiated trait convertible to bool?  conversion_tier_of
@@ -111,7 +112,8 @@ tests_cvref
     so it cannot go through the matrix
   - the path traits, the per-concern traits and DConversionClass likewise
 */
-bool tests_cvref()
+bool
+tests_cvref()
 {
     bool ok = true;
 
@@ -137,11 +139,21 @@ bool tests_cvref()
         D_CVT_TIER((EXPECTED), FROM&&, TO);                                   \
         D_CVT_TIER((EXPECTED), const FROM&&, TO)
 
-    D_CVT_CVREF_LEFT(DConversionTier::view,         view_from, view_to);
-    D_CVT_CVREF_LEFT(DConversionTier::constructive, view_from, lever_layout);
-    D_CVT_CVREF_LEFT(DConversionTier::lossy,        view_from, lossy_forget);
-    D_CVT_CVREF_LEFT(DConversionTier::structural,   view_from, lever_topology);
-    D_CVT_CVREF_LEFT(DConversionTier::none,         view_from, no_path);
+    D_CVT_CVREF_LEFT(DConversionTier::view,
+                     view_from,
+                     view_to);
+    D_CVT_CVREF_LEFT(DConversionTier::constructive,
+                     view_from,
+                     lever_layout);
+    D_CVT_CVREF_LEFT(DConversionTier::lossy,
+                     view_from,
+                     lossy_forget);
+    D_CVT_CVREF_LEFT(DConversionTier::structural,
+                     view_from,
+                     lever_topology);
+    D_CVT_CVREF_LEFT(DConversionTier::none,
+                     view_from,
+                     no_path);
 
     #undef D_CVT_CVREF_LEFT
 
@@ -156,9 +168,15 @@ bool tests_cvref()
         D_CVT_TIER((EXPECTED), FROM, TO&&);                                   \
         D_CVT_TIER((EXPECTED), FROM, const TO&&)
 
-    D_CVT_CVREF_RIGHT(DConversionTier::view,         view_from, view_to);
-    D_CVT_CVREF_RIGHT(DConversionTier::constructive, view_from, lever_elements);
-    D_CVT_CVREF_RIGHT(DConversionTier::lossy,        view_from, lossy_clamp);
+    D_CVT_CVREF_RIGHT(DConversionTier::view,
+                      view_from,
+                      view_to);
+    D_CVT_CVREF_RIGHT(DConversionTier::constructive,
+                      view_from,
+                      lever_elements);
+    D_CVT_CVREF_RIGHT(DConversionTier::lossy,
+                      view_from,
+                      lossy_clamp);
 
     #undef D_CVT_CVREF_RIGHT
 
@@ -219,7 +237,8 @@ tests_hostile_types
   of them was a view of the other too; since the view predicate's ninth clause,
   a pair of different non-containers is `none`.
 */
-bool tests_hostile_types()
+bool
+tests_hostile_types()
 {
     bool ok = true;
 
@@ -236,11 +255,21 @@ bool tests_hostile_types()
                              D_TEST_HOSTILE_TYPES_COMPLETE>::value == 25));
 
     // the shapes most likely to break a probe, by hand
-    D_CVT_TIER(DConversionTier::view, void, void);
-    D_CVT_TIER(DConversionTier::view, fn_type, fn_type);
-    D_CVT_TIER(DConversionTier::view, raw_array, raw_array);
-    D_CVT_TIER(DConversionTier::view, fixtures::DEvil, fixtures::DEvil);
-    D_CVT_TIER(DConversionTier::view, fixtures::DGreedy, fixtures::DGreedy);
+    D_CVT_TIER(DConversionTier::view,
+               void,
+               void);
+    D_CVT_TIER(DConversionTier::view,
+               fn_type,
+               fn_type);
+    D_CVT_TIER(DConversionTier::view,
+               raw_array,
+               raw_array);
+    D_CVT_TIER(DConversionTier::view,
+               fixtures::DEvil,
+               fixtures::DEvil);
+    D_CVT_TIER(DConversionTier::view,
+               fixtures::DGreedy,
+               fixtures::DGreedy);
 
     D_CVT_CHECK((!has_constructive_path<void, std_vector>::value));
     D_CVT_CHECK((!has_constructive_path<fn_type, std_vector>::value));
@@ -248,16 +277,30 @@ bool tests_hostile_types()
 
     // *** the fixed finding, as a battery: a PAIR of different non-containers
     // is no conversion at all ***
-    D_CVT_TIER(DConversionTier::none, void, fn_type);
-    D_CVT_TIER(DConversionTier::none, fixtures::DEmpty, fixtures::DFinalType);
-    D_CVT_TIER(DConversionTier::none, fixtures::DPlainEnum, void);
-    D_CVT_TIER(DConversionTier::none, raw_array, int);
+    D_CVT_TIER(DConversionTier::none,
+               void,
+               fn_type);
+    D_CVT_TIER(DConversionTier::none,
+               fixtures::DEmpty,
+               fixtures::DFinalType);
+    D_CVT_TIER(DConversionTier::none,
+               fixtures::DPlainEnum,
+               void);
+    D_CVT_TIER(DConversionTier::none,
+               raw_array,
+               int);
 
     // ...and a real container against a hostile type is still rejected, at rung
     // 2
-    D_CVT_TIER(DConversionTier::none, std_vector, void);
-    D_CVT_TIER(DConversionTier::none, void, std_vector);
-    D_CVT_TIER(DConversionTier::none, std_vector, fixtures::DEmpty);
+    D_CVT_TIER(DConversionTier::none,
+               std_vector,
+               void);
+    D_CVT_TIER(DConversionTier::none,
+               void,
+               std_vector);
+    D_CVT_TIER(DConversionTier::none,
+               std_vector,
+               fixtures::DEmpty);
 
     return ok;
 }
@@ -289,7 +332,8 @@ tests_incomplete_type
   tolerates incompleteness, and that is a real property worth protecting - it is
   what would let the other half be fixed without touching it.
 */
-bool tests_incomplete_type()
+bool
+tests_incomplete_type()
 {
     bool ok = true;
 
@@ -354,7 +398,8 @@ tests_trait_shape
   - neither value trait supplies a `::type` carrier, so a caller who wants to
     tag-dispatch on a tier has to build the integral_constant by hand
 */
-bool tests_trait_shape()
+bool
+tests_trait_shape()
 {
     bool ok = true;
 
@@ -397,7 +442,9 @@ bool tests_trait_shape()
     // *** THE TRAP.  `view` is enumerator ZERO, so a boolean reading of a tier
     // would be false exactly when the conversion is FREE ***
     D_CVT_CHECK(static_cast<int>(DConversionTier::view) == 0);
-    D_CVT_TIER(DConversionTier::view, view_from, view_to);
+    D_CVT_TIER(DConversionTier::view,
+               view_from,
+               view_to);
 
     // the value trait has no conversion to bool, so that reading is a COMPILE
     // ERROR rather than a silent inversion.  Probed rather than named

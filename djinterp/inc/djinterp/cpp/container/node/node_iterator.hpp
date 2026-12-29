@@ -32,7 +32,7 @@
 * path:      /inc/djinterp/cpp/container/node/node_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -100,6 +100,7 @@ NS_DJINTERP
                     _state.push_back(*it);
                 }
             }
+
             // Future extension: handle DTupleNode heterogeneous extraction
             return;
         }
@@ -139,6 +140,7 @@ NS_DJINTERP
                     _state.m_queue.push_back(edge);
                 }
             }
+
             return;
         }
 
@@ -179,6 +181,7 @@ NS_DJINTERP
                     _state.m_work.push_back(edge);
                 }
             }
+
             return;
         }
 
@@ -200,10 +203,14 @@ NS_DJINTERP
                 _state.m_output.push_back(id);
 
                 // Push children of this node onto work stack
-                std::visit([&_state](const auto& concrete_node) {
-                    extract(concrete_node, _state);
-                }, _arena.at(id));
+                std::visit([&_state](const auto& concrete_node)
+                           {
+                               extract(concrete_node,
+                                       _state);
+                           },
+                           _arena.at(id));
             }
+
             return;
         }
 
@@ -311,8 +318,7 @@ NS_DJINTERP
         >;
 
         // Sentinel value for end-of-iteration
-        static constexpr index_type npos =
-            static_cast<index_type>(-1);
+        static constexpr index_type npos = static_cast<index_type>(-1);
 
     public:
         // 3.1    constructors
@@ -335,13 +341,15 @@ NS_DJINTERP
             : m_arena(_arena),
               m_current_id(_root_id)
         {
-            if (m_arena && (m_current_id < m_arena->size()))
+            if ( (m_arena) &&
+                 (m_current_id < m_arena->size()) )
             {
                 if constexpr (std::is_same_v<Policy, DPostOrderPolicy>)
                 {
                     // Post-order: build the entire output stack up front
                     m_state.m_work.push_back(m_current_id);
-                    DPostOrderPolicy::build_output(m_state, *m_arena);
+                    DPostOrderPolicy::build_output(m_state,
+                                                   *m_arena);
 
                     // Prime the first element
                     if (!m_state.empty())
@@ -370,9 +378,11 @@ NS_DJINTERP
         D_CONSTEXPR
         reference operator*() const
         {
-            return std::visit([](auto& node) -> reference {
-                return node.data();
-            }, m_arena->at(m_current_id));
+            return std::visit([](auto& node) -> reference
+                              {
+                                  return node.data();
+                              },
+                              m_arena->at(m_current_id));
         }
 
         D_CONSTEXPR
@@ -440,6 +450,7 @@ NS_DJINTERP
             {
                 m_state.push_back(_id);
             }
+
             return;
         }
 
@@ -470,10 +481,14 @@ NS_DJINTERP
                 m_current_id = Policy::pop(m_state);
 
                 // Visit the concrete node and extract children
-                std::visit([this](const auto& concrete_node) {
-                    Policy::extract(concrete_node, m_state);
-                }, m_arena->at(m_current_id));
+                std::visit([this](const auto& concrete_node)
+                           {
+                               Policy::extract(concrete_node,
+                                               m_state);
+                           },
+                           m_arena->at(m_current_id));
             }
+
             return;
         }
 

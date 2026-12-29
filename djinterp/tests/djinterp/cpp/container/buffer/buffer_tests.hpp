@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/cpp/container/buffer/buffer_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -94,7 +94,8 @@ namespace dt = ::djinterp::test;
 // expected and clears the body's verdict.  (The bodies used DTest's retired
 // handler API, record_assertion(handler, condition, what).)
 inline
-void record_assertion(
+void
+record_assertion(
     bool&       _ok,
     bool        _condition,
     const char* _what
@@ -102,7 +103,8 @@ void record_assertion(
 {
     if (!_condition)
     {
-        std::printf("    ! %s\n", _what);
+        std::printf("    ! %s\n",
+                    _what);
         _ok = false;
     }
 
@@ -113,7 +115,8 @@ void record_assertion(
 //   function: the five-argument form the bodies also used: the detail and
 // the extra text are printed with a failure.
 inline
-void record_assertion(
+void
+record_assertion(
     bool&       _ok,
     bool        _condition,
     const char* _what,
@@ -162,7 +165,8 @@ public:
     //   optionally pre-allocates _initial bytes of storage.
     // Zero-fills the region so tests can rely on a known
     // baseline.
-    explicit mock_buffer(
+    explicit
+    mock_buffer(
         std::size_t _initial = 0
     ) noexcept
         : base_type(),
@@ -176,7 +180,9 @@ public:
         {
             m_storage  = new char[_initial];
             m_capacity = _initial;
-            std::memset(m_storage, 0, _initial);
+            std::memset(m_storage,
+                        0,
+                        _initial);
         }
 
         return;
@@ -210,8 +216,7 @@ public:
     }
 
     // move assignment
-    mock_buffer&
-    operator=(
+    mock_buffer& operator=(
         mock_buffer&& _other
     ) noexcept
     {
@@ -238,10 +243,11 @@ public:
 
     // non-copyable
     mock_buffer(
-        const mock_buffer&
+        const mock_buffer& _other
     ) = delete;
+
     mock_buffer& operator=(
-        const mock_buffer&
+        const mock_buffer& _other
     ) = delete;
 
     // --- DBufferBase derived-class interface ---
@@ -279,6 +285,7 @@ public:
         if (m_force_next_grow_failure)
         {
             m_force_next_grow_failure = false;
+
             return false;
         }
 
@@ -297,10 +304,12 @@ public:
         }
 
         // copy existing payload
-        if ( (m_storage)     &&
+        if ( (m_storage) &&
              (m_capacity > 0) )
         {
-            std::memcpy(nb, m_storage, m_capacity);
+            std::memcpy(nb,
+                        m_storage,
+                        m_capacity);
         }
 
         // zero the newly-acquired region for test stability
@@ -347,58 +356,109 @@ private:
 // =============================================================================
 
 // --- 1.   growth strategy enum ---
-bool tests_buffer_growth_strategy();
+bool
+tests_buffer_growth_strategy();
 
 // --- 2.  cursor model enum ---
-bool tests_buffer_cursor_model();
+bool
+tests_buffer_cursor_model();
 
 // --- 3. growth policies ---
-bool tests_fixed_growth_policy();
-bool tests_linear_growth_policy();
-bool tests_exponential_growth_policy();
-bool tests_page_growth_policy();
+bool
+tests_fixed_growth_policy();
+
+bool
+tests_linear_growth_policy();
+
+bool
+tests_exponential_growth_policy();
+
+bool
+tests_page_growth_policy();
 
 // --- 4.  cursor policies ---
-bool tests_write_only_cursor_policy();
-bool tests_dual_cursor_policy();
+bool
+tests_write_only_cursor_policy();
+
+bool
+tests_dual_cursor_policy();
 
 // --- 5.   DBufferBase ---
 //   aliases / constants / predicates
-bool tests_buffer_base_aliases();
-bool tests_buffer_base_constants();
-bool tests_buffer_base_empty();
-bool tests_buffer_base_full();
-bool tests_buffer_base_size();
-bool tests_buffer_base_writable_and_position();
+bool
+tests_buffer_base_aliases();
+
+bool
+tests_buffer_base_constants();
+
+bool
+tests_buffer_base_empty();
+
+bool
+tests_buffer_base_full();
+
+bool
+tests_buffer_base_size();
+
+bool
+tests_buffer_base_writable_and_position();
 
 //   write operations
-bool tests_buffer_base_write();
-bool tests_buffer_base_write_byte();
-bool tests_buffer_base_write_fill();
-bool tests_buffer_base_write_head_commit();
+bool
+tests_buffer_base_write();
+
+bool
+tests_buffer_base_write_byte();
+
+bool
+tests_buffer_base_write_fill();
+
+bool
+tests_buffer_base_write_head_commit();
 
 //   read operations (dual cursor only)
-bool tests_buffer_base_read();
-bool tests_buffer_base_peek();
-bool tests_buffer_base_readable_and_read_position();
-bool tests_buffer_base_advance();
-bool tests_buffer_base_compact();
+bool
+tests_buffer_base_read();
+
+bool
+tests_buffer_base_peek();
+
+bool
+tests_buffer_base_readable_and_read_position();
+
+bool
+tests_buffer_base_advance();
+
+bool
+tests_buffer_base_compact();
 
 //   lifecycle / capacity / move
-bool tests_buffer_base_reset();
-bool tests_buffer_base_clear();
-bool tests_buffer_base_reserve();
-bool tests_buffer_base_move_construction();
-bool tests_buffer_base_move_assignment();
+bool
+tests_buffer_base_reset();
+
+bool
+tests_buffer_base_clear();
+
+bool
+tests_buffer_base_reserve();
+
+bool
+tests_buffer_base_move_construction();
+
+bool
+tests_buffer_base_move_assignment();
 
 // --- 6.  growth policy selection ---
-bool tests_select_growth_policy();
+bool
+tests_select_growth_policy();
 
 // --- 7. cursor policy selection ---
-bool tests_select_cursor_policy();
+bool
+tests_select_cursor_policy();
 
 // --- 8. default policy aliases ---
-bool tests_default_policy_aliases();
+bool
+tests_default_policy_aliases();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

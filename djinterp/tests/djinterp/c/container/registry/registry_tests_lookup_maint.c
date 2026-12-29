@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/container/registry/registry_tests_lookup_maint.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./registry_tests.h"  // d_tests_registry_rebuild_lookup, dj_test_row
@@ -82,16 +82,16 @@ d_tests_registry_rebuild_lookup(
                       "lookup_count should equal row count after rebuild");
 
         // test 4: canonical keys findable
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "rebuild_canon_ok",
-                      ( (d_container_yes(d_registry_get(reg,
-                                                        "alpha",
-                                                        &got))) &&
-                        (d_container_yes(d_registry_get(reg,
-                                                        "beta",
-                                                        &got))) ),
-                      "Canonical keys should be findable after rebuild");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "rebuild_canon_ok",
+                             ( (d_container_yes(d_registry_get(reg,
+                                                               "alpha",
+                                                               &got))) &&
+                               (d_container_yes(d_registry_get(reg,
+                                                               "beta",
+                                                               &got))) ),
+                             "Canonical keys should be findable after rebuild");
 
         // test 5: aliases dropped
         result &= D_TEST_CHECK_MSG(_suite,
@@ -190,11 +190,11 @@ d_tests_registry_sort_lookup(
             }
         }
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "sort_ascending",
-                      sorted == true,
-                      "Lookup entries should be in ascending key order");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "sort_ascending",
+                             sorted == true,
+                             "Lookup entries should be in ascending key order");
 
         // test 4: case-insensitive sort
         reg->flags |= (uint8_t)D_REGISTRY_FLAG_CASE_INSENSITIVE;

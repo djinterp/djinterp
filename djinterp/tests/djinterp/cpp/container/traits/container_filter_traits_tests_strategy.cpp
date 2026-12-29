@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_filter_traits_tests_strategy.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.30
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -46,7 +46,8 @@ NS_TESTING
 
 // tests_filter_strategy_name
 //   the stable spellings, with a couple of non-collision guards.
-bool tests_filter_strategy_name()
+bool
+tests_filter_strategy_name()
 {
     bool _cf_ok = true;
 
@@ -54,9 +55,8 @@ bool tests_filter_strategy_name()
                             "native")) );
     D_CF_CHECK( (cf_cstr_eq(filter_strategy_name(DFilterStrategy::indexed),
                             "indexed")) );
-    D_CF_CHECK( (cf_cstr_eq(
-                     filter_strategy_name(DFilterStrategy::bidirectional),
-                     "bidirectional")) );
+    D_CF_CHECK((cf_cstr_eq(filter_strategy_name(DFilterStrategy::bidirectional),
+                           "bidirectional")));
     D_CF_CHECK( (cf_cstr_eq(filter_strategy_name(DFilterStrategy::forward),
                             "forward")) );
     D_CF_CHECK( (cf_cstr_eq(filter_strategy_name(DFilterStrategy::external),
@@ -74,7 +74,8 @@ bool tests_filter_strategy_name()
 
 // tests_container_filter_strategy
 //   the realization verdict across every branch.
-bool tests_container_filter_strategy()
+bool
+tests_container_filter_strategy()
 {
     bool _cf_ok = true;
 

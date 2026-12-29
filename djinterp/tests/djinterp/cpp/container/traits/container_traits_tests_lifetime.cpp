@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_traits_tests_lifetime.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -29,7 +29,8 @@ NS_TESTING
 
 // tests_lifetime_classification
 //   is_compile_time_container and its negation.
-bool tests_lifetime_classification()
+bool
+tests_lifetime_classification()
 {
     bool _ct_ok = true;
 

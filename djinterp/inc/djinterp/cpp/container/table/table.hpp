@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/cpp/container/table/table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.04
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -262,7 +262,8 @@ public:
         size_type _rows,
         size_type _cols
     )
-        : m_cells(m_cell_count_or_fail(_rows, _cols)),
+        : m_cells(m_cell_count_or_fail(_rows,
+                                       _cols)),
           m_rows(_rows),
           m_cols(_cols)
     {}
@@ -270,30 +271,31 @@ public:
     // dimensioned + fill: a _rows x _cols table with every cell equal to
     // _value.
     DTable(
-        size_type     _rows,
-        size_type     _cols,
-        const Type&  _value
+        size_type   _rows,
+        size_type   _cols,
+        const Type& _value
     )
-        : m_cells(m_cell_count_or_fail(_rows, _cols),
+        : m_cells(m_cell_count_or_fail(_rows,
+                                       _cols),
                   _value),
           m_rows(_rows),
           m_cols(_cols)
     {}
 
     DTable(
-        const DTable&
+        const DTable& _other
     ) = default;
 
     DTable(
-        DTable&&
+        DTable&& _other
     ) = default;
 
     DTable& operator=(
-        const DTable&
+        const DTable& _other
     ) = default;
 
     DTable& operator=(
-        DTable&&
+        DTable&& _other
     ) = default;
 
     ~DTable() = default;
@@ -321,10 +323,12 @@ public:
             if (static_cast<size_type>(r.size()) != result.m_cols)
             {
                 return re_std::unexpected<dj_table_status>(
-                    D_TABLE_STATUS_SHAPE);
+                           D_TABLE_STATUS_SHAPE);
             }
 
-            result.m_cells.insert(result.m_cells.end(), r.begin(), r.end());
+            result.m_cells.insert(result.m_cells.end(),
+                                  r.begin(),
+                                  r.end());
             ++result.m_rows;
         }
 
@@ -346,10 +350,11 @@ public:
         std::size_t count = 0;
 
         // the shape must have a cell count std::size_t can hold
-        if (!m_cell_count(_rows, _cols, count))
+        if (!m_cell_count(_rows,
+                          _cols,
+                          count))
         {
-            return re_std::unexpected<dj_table_status>(
-                D_TABLE_STATUS_OVERFLOW);
+            return re_std::unexpected<dj_table_status>(D_TABLE_STATUS_OVERFLOW);
         }
 
         // the buffer must exactly fill it
@@ -454,7 +459,8 @@ public:
     )
     {
         // reject an index outside the rectangular domain I_T
-        if (!this->contains(_r, _c))
+        if (!this->contains(_r,
+                            _c))
         {
             internal::container_fail<std::out_of_range>("table::at");
         }
@@ -510,7 +516,9 @@ public:
     D_NODISCARD
     row_iterator row_begin() noexcept
     {
-        return row_iterator(m_cells.data(), 0, m_cols);
+        return row_iterator(m_cells.data(),
+                            0,
+                            m_cols);
     }
 
     D_NODISCARD
@@ -532,7 +540,8 @@ public:
         std::initializer_list<Type> _row
     )
     {
-        return push_row(_row.begin(), _row.end());
+        return push_row(_row.begin(),
+                        _row.end());
     }
 
     // push_row (range)
@@ -545,7 +554,8 @@ public:
     )
     {
         const std::size_t width =
-            static_cast<std::size_t>(std::distance(_first, _last));
+            static_cast<std::size_t>(std::distance(_first,
+                                                   _last));
 
         // a row of another width would break the rectangle
         if (!m_adopt_or_check_width(width))
@@ -553,7 +563,9 @@ public:
             return re_std::unexpected<dj_table_status>(D_TABLE_STATUS_SHAPE);
         }
 
-        m_cells.insert(m_cells.end(), _first, _last);
+        m_cells.insert(m_cells.end(),
+                       _first,
+                       _last);
         ++m_rows;
 
         return void_result();
@@ -581,11 +593,10 @@ public:
             return re_std::unexpected<dj_table_status>(D_TABLE_STATUS_SHAPE);
         }
 
-        m_cells.insert(
-            m_cells.begin() + (static_cast<std::size_t>(_at) *
-                               static_cast<std::size_t>(m_cols)),
-            _row.begin(),
-            _row.end());
+        m_cells.insert(m_cells.begin() + (static_cast<std::size_t>(_at) *
+                                          static_cast<std::size_t>(m_cols)),
+                       _row.begin(),
+                       _row.end());
         ++m_rows;
 
         return void_result();
@@ -713,7 +724,8 @@ public:
         std::initializer_list<Type> _column
     )
     {
-        return insert_column(m_cols, _column);
+        return insert_column(m_cols,
+                             _column);
     }
 
     // erase_column
@@ -806,10 +818,11 @@ public:
         std::size_t count = 0;
 
         // the new shape must have a cell count std::size_t can hold
-        if (!m_cell_count(_rows, _cols, count))
+        if (!m_cell_count(_rows,
+                          _cols,
+                          count))
         {
-            return re_std::unexpected<dj_table_status>(
-                D_TABLE_STATUS_OVERFLOW);
+            return re_std::unexpected<dj_table_status>(D_TABLE_STATUS_OVERFLOW);
         }
 
         storage_type rebuilt(count,
@@ -874,10 +887,11 @@ public:
         std::size_t count = 0;
 
         // the rows' cell count must fit std::size_t
-        if (!m_cell_count(_row_capacity, m_cols, count))
+        if (!m_cell_count(_row_capacity,
+                          m_cols,
+                          count))
         {
-            return re_std::unexpected<dj_table_status>(
-                D_TABLE_STATUS_OVERFLOW);
+            return re_std::unexpected<dj_table_status>(D_TABLE_STATUS_OVERFLOW);
         }
 
         m_cells.reserve(count);
@@ -965,11 +979,13 @@ public:
             perm[i] = i;
         }
 
-        std::stable_sort(perm.begin(), perm.end(),
-            [&cself, &_cmp](size_type _a, size_type _b)
-            {
-                return _cmp(cself.row(_a), cself.row(_b));
-            });
+        std::stable_sort(perm.begin(),
+                         perm.end(),
+                         [&cself, &_cmp](size_type _a, size_type _b)
+                         {
+                             return _cmp(cself.row(_a),
+                                         cself.row(_b));
+                         });
 
         // materialize the reordered grid, then adopt it (I_T unchanged)
         storage_type reordered;
@@ -1004,8 +1020,7 @@ public:
     template<typename Fn>
     D_NODISCARD
     DTable<
-        clean_t<decltype(std::declval<Fn&>()(std::declval<const Type&>()))>>
-    map(
+        clean_t<decltype(std::declval<Fn&>()(std::declval<const Type&>()))>> map(
         Fn _fn
     ) const
     {
@@ -1024,7 +1039,9 @@ public:
         // the image has this table's shape, so from_flat cannot fail
         typename DTable<mapped_cell>::table_result image =
             DTable<mapped_cell>::from_flat(
-                static_cast<std::vector<mapped_cell>&&>(out), m_rows, m_cols);
+                static_cast<std::vector<mapped_cell>&&>(out),
+                m_rows,
+                m_cols);
 
         return static_cast<DTable<mapped_cell>&&>(*image);
     }
@@ -1062,7 +1079,8 @@ public:
         Pred _pred
     ) const
     {
-        DTable out(0, m_cols);
+        DTable out(0,
+                   m_cols);
 
         // gather the surviving rows into a fresh table of this width
         for (size_type r = 0; r < m_rows; ++r)
@@ -1072,7 +1090,8 @@ public:
             if (_pred(row_r))
             {
                 // a row of this table's width cannot fail
-                static_cast<void>(out.push_row(row_r.begin(), row_r.end()));
+                static_cast<void>(out.push_row(row_r.begin(),
+                                               row_r.end()));
             }
         }
 
@@ -1146,7 +1165,8 @@ public:
 
         for (const_pointer p = data(); p != (data() + this->size()); ++p)
         {
-            encode_leaf_into<E>(_sink, *p);
+            encode_leaf_into<E>(_sink,
+                                *p);
         }
 
         return;
@@ -1162,20 +1182,22 @@ public:
         re_std::uint64_t _rr = 0;
         re_std::uint64_t _cc = 0;
 
-        if (!internal::get_length<L, E>(_reader, _rr))
+        if (!internal::get_length<L, E>(_reader,
+                                        _rr))
         {
             return decode_failure<DTable>();
         }
-        if (!internal::get_length<L, E>(_reader, _cc))
+
+        if (!internal::get_length<L, E>(_reader,
+                                        _cc))
         {
             return decode_failure<DTable>();
         }
 
         // a shape whose cell count std::size_t cannot hold is corrupt: a
         // wrapped product would read too few cells and pass from_flat
-        const re_std::uint64_t _max =
-            static_cast<re_std::uint64_t>(
-                (std::numeric_limits<std::size_t>::max)());
+        const re_std::uint64_t _max = static_cast<re_std::uint64_t>(
+            (std::numeric_limits<std::size_t>::max)());
 
         if ( (_rr > _max)  ||
              (_cc > _max)  ||
@@ -1198,7 +1220,10 @@ public:
         for (std::size_t i = 0; i < _count; ++i)
         {
             DDecodeResult<Type> _cell = decode_leaf<E, Type>(_reader);
-            if (!_cell.m_ok) { return decode_failure<DTable>(); }
+            if (!_cell.m_ok)
+            {
+                return decode_failure<DTable>();
+            }
 
             _cells.push_back(static_cast<Type&&>(_cell.m_value));
         }
@@ -1281,7 +1306,9 @@ private:
         std::size_t count = 0;
 
         // a count that does not fit has no buffer to make
-        if (!m_cell_count(_rows, _cols, count))
+        if (!m_cell_count(_rows,
+                          _cols,
+                          count))
         {
             internal::container_fail<std::length_error>(
                 "table: rows * cols does not fit std::size_t.");
@@ -1460,7 +1487,8 @@ select_rows(
         if (_pred(row_r))
         {
             // a row of the source's width cannot fail
-            static_cast<void>(out.push_row(row_r.begin(), row_r.end()));
+            static_cast<void>(out.push_row(row_r.begin(),
+                                           row_r.end()));
         }
     }
 

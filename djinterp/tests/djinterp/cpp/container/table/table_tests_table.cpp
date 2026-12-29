@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_table.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <cstddef>      // std::size_t
@@ -36,9 +36,13 @@ using tb_row       = internal::basic_row_view<const int>;
 
 // tb_cells
 //   function: a table's cells in row-major order.
-std::vector<int> tb_cells(const tb_int_table& _t)
+std::vector<int>
+tb_cells(
+    const tb_int_table& _t
+)
 {
-    return std::vector<int>(_t.begin(), _t.end());
+    return std::vector<int>(_t.begin(),
+                            _t.end());
 }
 
 // tb_big
@@ -61,20 +65,24 @@ tests_table_construction
   - a shape whose cell count overflows std::size_t throws std::length_error
     from the constructors, and is D_TABLE_STATUS_OVERFLOW from from_flat
 */
-bool tests_table_construction()
+bool
+tests_table_construction()
 {
     tb_int_table empty;
     D_TBL_CHECK(empty.rows() == 0);
     D_TBL_CHECK(empty.cols() == 0);
     D_TBL_CHECK(empty.empty());
 
-    tb_int_table zeros(2, 3);
+    tb_int_table zeros(2,
+                       3);
     D_TBL_CHECK(zeros.rows() == 2);
     D_TBL_CHECK(zeros.cols() == 3);
     D_TBL_CHECK(zeros.size() == 6);
     D_TBL_CHECK(zeros.count(0) == 6);
 
-    tb_int_table sevens(3, 2, 7);
+    tb_int_table sevens(3,
+                        2,
+                        7);
     D_TBL_CHECK(sevens.size() == 6);
     D_TBL_CHECK(sevens.count(7) == 6);
 
@@ -93,25 +101,35 @@ bool tests_table_construction()
     D_TBL_CHECK((*none_made).cols() == 0);
 
     const tb_int_table::table_result flat_made =
-        tb_int_table::from_flat({ 1, 2, 3, 4, 5, 6 }, 3, 2);
+        tb_int_table::from_flat({ 1, 2, 3, 4, 5, 6 },
+                                3,
+                                2);
     D_TBL_CHECK(tbl_ok(flat_made));
     const tb_int_table& flat = *flat_made;
     D_TBL_CHECK(flat.rows() == 3);
-    D_TBL_CHECK(flat(2, 1) == 6);
-    D_TBL_CHECK(tbl_fails(tb_int_table::from_flat({ 1, 2, 3 }, 2, 2),
+    D_TBL_CHECK(flat(2,
+                     1) == 6);
+    D_TBL_CHECK(tbl_fails(tb_int_table::from_flat({ 1, 2, 3 },
+                                                  2,
+                                                  2),
                           D_TABLE_STATUS_SHAPE));
 
     D_TBL_CHECK(tbl_throws<std::length_error>([]
-    {
-        tb_int_table t(tb_big, tb_big);
-        (void)t;
-    }));
+                                              {
+                                                  tb_int_table t(tb_big,
+                                                                 tb_big);
+                                                  (void)t;
+                                              }));
     D_TBL_CHECK(tbl_throws<std::length_error>([]
-    {
-        tb_int_table t(tb_big, tb_big, 1);
-        (void)t;
-    }));
-    D_TBL_CHECK(tbl_fails(tb_int_table::from_flat({}, tb_big, tb_big),
+                                              {
+                                                  tb_int_table t(tb_big,
+                                                                 tb_big,
+                                                                 1);
+                                                  (void)t;
+                                              }));
+    D_TBL_CHECK(tbl_fails(tb_int_table::from_flat({},
+                                                  tb_big,
+                                                  tb_big),
                           D_TABLE_STATUS_OVERFLOW));
 
     return true;
@@ -125,7 +143,8 @@ tests_table_axes
     multi, hierarchical; neither compile-time iterable nor valued
   - the member types name the views and cursors of table_base.hpp
 */
-bool tests_table_axes()
+bool
+tests_table_axes()
 {
     D_TBL_CHECK(tb_int_table::lifetime == DContainerLifetime::mutable_storage);
     D_TBL_CHECK(tb_int_table::storage_kind
@@ -161,28 +180,42 @@ tests_table_access
   - the cell iterators and the row iterators write
   - the const surface still answers on a non-const table
 */
-bool tests_table_access()
+bool
+tests_table_access()
 {
-    tb_int_table t(2, 3);
+    tb_int_table t(2,
+                   3);
 
-    t(0, 0) = 1;
-    t.at(0, 1) = 2;
+    t(0,
+      0) = 1;
+    t.at(0,
+         1) = 2;
     t.row(0)[2] = 3;
     t[1][0] = 4;
     t.column(1)[1] = 5;
     *(t.end() - 1) = 6;
     D_TBL_CHECK(tb_cells(t) == std::vector<int>({ 1, 2, 3, 4, 5, 6 }));
 
-    D_TBL_CHECK(tbl_throws<std::out_of_range>([&t] { (void)t.at(2, 0); }));
-    D_TBL_CHECK(tbl_throws<std::out_of_range>([&t] { (void)t.at(0, 3); }));
+    D_TBL_CHECK(tbl_throws<std::out_of_range>([&t]
+                                              {
+                                                  (void)t.at(2,
+                                                             0);
+                                              }));
+    D_TBL_CHECK(tbl_throws<std::out_of_range>([&t]
+                                              {
+                                                  (void)t.at(0,
+                                                             3);
+                                              }));
 
     for (int* p = t.begin(); p != t.end(); ++p)
     {
         *p *= 10;
     }
     (*(t.row_begin() + 1))[1] = 55;
-    D_TBL_CHECK(t(1, 1) == 55);
-    D_TBL_CHECK(t(0, 2) == 30);
+    D_TBL_CHECK(t(1,
+                  1) == 55);
+    D_TBL_CHECK(t(0,
+                  2) == 30);
     D_TBL_CHECK((t.row_end() - t.row_begin()) == 2);
 
     const tb_int_table& c = t;
@@ -205,34 +238,47 @@ tests_table_row_operations
   - erase_row; past the end is D_TABLE_STATUS_DOMAIN; pop_row on an empty
     table does nothing
 */
-bool tests_table_row_operations()
+bool
+tests_table_row_operations()
 {
     tb_int_table t;
     D_TBL_CHECK(tbl_ok(t.push_row({ 1, 2 })));
     D_TBL_CHECK(t.rows() == 1);
     D_TBL_CHECK(t.cols() == 2);
-    D_TBL_CHECK(tbl_fails(t.push_row({ 1, 2, 3 }), D_TABLE_STATUS_SHAPE));
+    D_TBL_CHECK(tbl_fails(t.push_row({ 1, 2, 3 }),
+                          D_TABLE_STATUS_SHAPE));
     D_TBL_CHECK(t.rows() == 1);
 
     const std::vector<int> more = { 5, 6 };
-    D_TBL_CHECK(tbl_ok(t.push_row(more.begin(), more.end())));
-    D_TBL_CHECK(tbl_ok(t.insert_row(0, { -1, 0 })));
-    D_TBL_CHECK(tbl_ok(t.insert_row(2, { 3, 4 })));
-    D_TBL_CHECK(tbl_ok(t.insert_row(4, { 7, 8 })));
+    D_TBL_CHECK(tbl_ok(t.push_row(more.begin(),
+                                  more.end())));
+    D_TBL_CHECK(tbl_ok(t.insert_row(0,
+                                    { -1, 0 })));
+    D_TBL_CHECK(tbl_ok(t.insert_row(2,
+                                    { 3, 4 })));
+    D_TBL_CHECK(tbl_ok(t.insert_row(4,
+                                    { 7, 8 })));
     D_TBL_CHECK(tb_cells(t) == std::vector<int>({ -1, 0, 1, 2, 3, 4, 5, 6, 7,
                 8 }));
-    D_TBL_CHECK(tbl_fails(t.insert_row(6, { 0, 0 }), D_TABLE_STATUS_DOMAIN));
-    D_TBL_CHECK(tbl_fails(t.insert_row(0, { 0 }), D_TABLE_STATUS_SHAPE));
+    D_TBL_CHECK(tbl_fails(t.insert_row(6,
+                                       { 0, 0 }),
+                          D_TABLE_STATUS_DOMAIN));
+    D_TBL_CHECK(tbl_fails(t.insert_row(0,
+                                       { 0 }),
+                          D_TABLE_STATUS_SHAPE));
     D_TBL_CHECK(t.rows() == 5);
 
     D_TBL_CHECK(tbl_ok(t.erase_row(1)));
     D_TBL_CHECK(t.rows() == 4);
-    D_TBL_CHECK(t(1, 0) == 3);
-    D_TBL_CHECK(tbl_fails(t.erase_row(4), D_TABLE_STATUS_DOMAIN));
+    D_TBL_CHECK(t(1,
+                  0) == 3);
+    D_TBL_CHECK(tbl_fails(t.erase_row(4),
+                          D_TABLE_STATUS_DOMAIN));
 
     t.pop_row();
     D_TBL_CHECK(t.rows() == 3);
-    D_TBL_CHECK(t(2, 1) == 6);
+    D_TBL_CHECK(t(2,
+                  1) == 6);
 
     tb_int_table none;
     none.pop_row();
@@ -253,28 +299,34 @@ tests_table_column_operations
     D_TABLE_STATUS_DOMAIN
   - erase_column and pop_column; pop_column with no columns does nothing
 */
-bool tests_table_column_operations()
+bool
+tests_table_column_operations()
 {
     auto t_rows = tb_int_table::from_rows({ { 1, 3 }, { 4, 6 } });
     D_TBL_CHECK(tbl_ok(t_rows));
     tb_int_table& t = *t_rows;
 
-    D_TBL_CHECK(tbl_ok(t.insert_column(1, { 2, 5 })));
-    D_TBL_CHECK(tbl_ok(t.insert_column(0, { 0, 3 })));
+    D_TBL_CHECK(tbl_ok(t.insert_column(1,
+                                       { 2, 5 })));
+    D_TBL_CHECK(tbl_ok(t.insert_column(0,
+                                       { 0, 3 })));
     D_TBL_CHECK(tbl_ok(t.push_column({ 9, 9 })));
     D_TBL_CHECK(t.cols() == 5);
     D_TBL_CHECK(tb_cells(t) == std::vector<int>({ 0, 1, 2, 3, 9, 3, 4, 5, 6,
                 9 }));
 
-    D_TBL_CHECK(tbl_fails(t.push_column({ 1 }), D_TABLE_STATUS_SHAPE));
-    D_TBL_CHECK(tbl_fails(t.insert_column(6, { 1, 1 }),
+    D_TBL_CHECK(tbl_fails(t.push_column({ 1 }),
+                          D_TABLE_STATUS_SHAPE));
+    D_TBL_CHECK(tbl_fails(t.insert_column(6,
+                                          { 1, 1 }),
                           D_TABLE_STATUS_DOMAIN));
     D_TBL_CHECK(t.cols() == 5);
 
     D_TBL_CHECK(tbl_ok(t.erase_column(0)));
     t.pop_column();
     D_TBL_CHECK(tb_cells(t) == std::vector<int>({ 1, 2, 3, 4, 5, 6 }));
-    D_TBL_CHECK(tbl_fails(t.erase_column(3), D_TABLE_STATUS_DOMAIN));
+    D_TBL_CHECK(tbl_fails(t.erase_column(3),
+                          D_TABLE_STATUS_DOMAIN));
 
     // a table with no rows: an empty column widens it ...
     tb_int_table bare;
@@ -310,19 +362,27 @@ tests_table_resize_and_capacity
   - row_capacity is 0 with no width; max_size is positive
   - fill sets every cell; clear returns to 0 x 0; shrink_to_fit keeps cells
 */
-bool tests_table_resize_and_capacity()
+bool
+tests_table_resize_and_capacity()
 {
     auto t_rows = tb_int_table::from_rows({ { 1, 2 }, { 3, 4 } });
     D_TBL_CHECK(tbl_ok(t_rows));
     tb_int_table& t = *t_rows;
 
-    D_TBL_CHECK(tbl_ok(t.resize(3, 3, 9)));
+    D_TBL_CHECK(tbl_ok(t.resize(3,
+                                3,
+                                9)));
     D_TBL_CHECK(tb_cells(t) == std::vector<int>({ 1, 2, 9, 3, 4, 9, 9, 9, 9 }));
-    D_TBL_CHECK(tbl_ok(t.resize(1, 2)));
+    D_TBL_CHECK(tbl_ok(t.resize(1,
+                                2)));
     D_TBL_CHECK(tb_cells(t) == std::vector<int>({ 1, 2 }));
-    D_TBL_CHECK(tbl_ok(t.resize(1, 2, 7)));
+    D_TBL_CHECK(tbl_ok(t.resize(1,
+                                2,
+                                7)));
     D_TBL_CHECK(tb_cells(t) == std::vector<int>({ 1, 2 }));
-    D_TBL_CHECK(tbl_fails(t.resize(tb_big, tb_big), D_TABLE_STATUS_OVERFLOW));
+    D_TBL_CHECK(tbl_fails(t.resize(tb_big,
+                                   tb_big),
+                          D_TABLE_STATUS_OVERFLOW));
     D_TBL_CHECK(tb_cells(t) == std::vector<int>({ 1, 2 }));
 
     tb_int_table none;
@@ -339,7 +399,8 @@ bool tests_table_resize_and_capacity()
     D_TBL_CHECK(tbl_fails(t.reserve_rows(static_cast<std::size_t>(-1)),
                           D_TABLE_STATUS_OVERFLOW));
 
-    D_TBL_CHECK(tbl_ok(t.resize(2, 2)));
+    D_TBL_CHECK(tbl_ok(t.resize(2,
+                                2)));
     t.fill(5);
     D_TBL_CHECK(t.count(5) == 4);
 
@@ -367,27 +428,42 @@ tests_table_algorithms
     survivors both keep the width
   - select_rows gathers from any table-like source, keeping its width
 */
-bool tests_table_algorithms()
+bool
+tests_table_algorithms()
 {
-    auto t_rows = tb_int_table::from_rows(
-        { { 2, 0 }, { 1, 1 }, { 2, 2 }, { 1, 3 } });
+    auto t_rows =
+        tb_int_table::from_rows({ { 2, 0 }, { 1, 1 }, { 2, 2 }, { 1, 3 } });
     D_TBL_CHECK(tbl_ok(t_rows));
     tb_int_table& t = *t_rows;
 
-    t.sort_rows([](tb_row _a, tb_row _b) { return (_a[0] < _b[0]); });
+    t.sort_rows([](tb_row _a, tb_row _b)
+                {
+                    return (_a[0] < _b[0]);
+                });
     D_TBL_CHECK(tb_cells(t) == std::vector<int>({ 1, 1, 1, 3, 2, 0, 2, 2 }));
 
     DTable<std::string> s =
-        t.map([](const int& _x) { return std::to_string(_x); });
+        t.map([](const int& _x)
+              {
+                  return std::to_string(_x);
+              });
     D_TBL_CHECK(s.rows() == 4);
     D_TBL_CHECK(s.cols() == 2);
-    D_TBL_CHECK(s(3, 1) == "2");
+    D_TBL_CHECK(s(3,
+                  1) == "2");
     D_TBL_CHECK((std::is_same<decltype(s)::cell_type, std::string>::value));
 
-    t.map_inplace([](const int& _x) { return (2 * _x); });
-    D_TBL_CHECK(t(1, 1) == 6);
+    t.map_inplace([](const int& _x)
+                  {
+                      return (2 * _x);
+                  });
+    D_TBL_CHECK(t(1,
+                  1) == 6);
 
-    auto odd_second = [](tb_row _r) { return ((_r[1] / 2) % 2) == 1; };
+    auto odd_second = [](tb_row _r)
+    {
+        return ((_r[1] / 2) % 2) == 1;
+    };
     tb_int_table kept = t.filter_rows(odd_second);
     D_TBL_CHECK(tb_cells(kept) == std::vector<int>({ 2, 2, 2, 6 }));
 
@@ -395,7 +471,10 @@ bool tests_table_algorithms()
     in_place.filter_rows_inplace(odd_second);
     D_TBL_CHECK(in_place == kept);
 
-    auto none = [](tb_row) { return false; };
+    auto none = [](tb_row)
+    {
+        return false;
+    };
     tb_int_table nothing = t.filter_rows(none);
     tb_int_table nothing_in_place = t;
     nothing_in_place.filter_rows_inplace(none);
@@ -403,10 +482,14 @@ bool tests_table_algorithms()
     D_TBL_CHECK(nothing.cols() == 2);
     D_TBL_CHECK(nothing == nothing_in_place);
 
-    tb_int_table picked = select_rows(t, [](tb_row _r) { return (_r[0]
-                                      == 4); });
+    tb_int_table picked = select_rows(t,
+                                      [](tb_row _r)
+                                      {
+                                          return (_r[0] == 4);
+                                      });
     D_TBL_CHECK(tb_cells(picked) == std::vector<int>({ 4, 0, 4, 4 }));
-    D_TBL_CHECK(select_rows(t, none).cols() == 2);
+    D_TBL_CHECK(select_rows(t,
+                            none).cols() == 2);
 
     return true;
 }
@@ -419,7 +502,8 @@ tests_table_equality_and_swap
   - a 0 x 3 and a 0 x 0 table differ (the width is part of the value)
   - member swap and free swap exchange whole tables
 */
-bool tests_table_equality_and_swap()
+bool
+tests_table_equality_and_swap()
 {
     auto a_rows = tb_int_table::from_rows({ { 1, 2 }, { 3, 4 } });
     D_TBL_CHECK(tbl_ok(a_rows));
@@ -438,15 +522,18 @@ bool tests_table_equality_and_swap()
     D_TBL_CHECK(!(a != b));
     D_TBL_CHECK(a != c);
     D_TBL_CHECK(a != d);
-    D_TBL_CHECK(tb_int_table(0, 3) != tb_int_table());
+    D_TBL_CHECK(tb_int_table(0,
+                             3) != tb_int_table());
 
     a.swap(d);
     D_TBL_CHECK(a.rows() == 1);
     D_TBL_CHECK(d == b);
 
-    swap(a, c);
+    swap(a,
+         c);
     D_TBL_CHECK(a.rows() == 2);
-    D_TBL_CHECK(a(1, 1) == 5);
+    D_TBL_CHECK(a(1,
+                  1) == 5);
     D_TBL_CHECK(c.cols() == 4);
 
     return true;
@@ -463,7 +550,8 @@ tests_table_serial
   - a shape whose cell count overflows std::size_t fails to decode rather
     than yield extents its buffer does not hold
 */
-bool tests_table_serial()
+bool
+tests_table_serial()
 {
     auto t_rows = tb_int_table::from_rows({ { 1, -2, 3 }, { 400, 5, 60000 } });
     D_TBL_CHECK(tbl_ok(t_rows));
@@ -485,7 +573,8 @@ bool tests_table_serial()
     D_TBL_CHECK(lback.m_ok);
     D_TBL_CHECK(lback.m_value == t);
 
-    DByteString cut(bytes.begin(), bytes.end() - 1);
+    DByteString cut(bytes.begin(),
+                    bytes.end() - 1);
     DByteReader creader(cut);
     D_TBL_CHECK(!tb_int_table::decode(creader).m_ok);
 
@@ -512,7 +601,8 @@ tests_table_detection
   Tests the following:
   - true for table instantiations through cv and references; false otherwise
 */
-bool tests_table_detection()
+bool
+tests_table_detection()
 {
     D_TBL_CHECK(is_table<tb_int_table>::value);
     D_TBL_CHECK(is_table<const DTable<std::string>&>::value);

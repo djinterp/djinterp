@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/container/table/sorted_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.05
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -238,19 +238,19 @@ public:
     {}
 
     DSortedTable(
-        const DSortedTable&
+        const DSortedTable& _other
     ) = default;
 
     DSortedTable(
-        DSortedTable&&
+        DSortedTable&& _other
     ) = default;
 
     DSortedTable& operator=(
-        const DSortedTable&
+        const DSortedTable& _other
     ) = default;
 
     DSortedTable& operator=(
-        DSortedTable&&
+        DSortedTable&& _other
     ) = default;
 
     ~DSortedTable() = default;
@@ -326,7 +326,8 @@ public:
         size_type _c
     ) const
     {
-        return m_base(_r, _c);
+        return m_base(_r,
+                      _c);
     }
 
     D_NODISCARD
@@ -335,7 +336,8 @@ public:
         size_type _c
     ) const
     {
-        return m_base.at(_r, _c);
+        return m_base.at(_r,
+                         _c);
     }
 
     // the rank-1 subtable T[r] (read-only row view).
@@ -431,7 +433,8 @@ public:
         {
             const size_type mid = lo + ((hi - lo) / 2);
 
-            if (m_cmp(key_at(mid), _key))
+            if (m_cmp(key_at(mid),
+                      _key))
             {
                 lo = mid + 1;
             }
@@ -458,7 +461,8 @@ public:
         {
             const size_type mid = lo + ((hi - lo) / 2);
 
-            if (m_cmp(_key, key_at(mid)))
+            if (m_cmp(_key,
+                      key_at(mid)))
             {
                 hi = mid;
             }
@@ -513,7 +517,8 @@ public:
 
         // equivalent under the comparator: neither key is less than the other
         if ( (pos < m_base.rows()) &&
-             (!m_cmp(_key, key_at(pos))) )
+             (!m_cmp(_key,
+                     key_at(pos))) )
         {
             return pos;
         }
@@ -580,17 +585,21 @@ public:
 
         // unique-key overlay: an equivalent key already present is overwritten
         // in place (no allocation, and the row keeps its sorted position)
-        if ( UniqueKeys             &&
+        if ( (UniqueKeys)           &&
              (pos < m_base.rows())  &&
-             (!m_cmp(key, key_at(pos))) )
+             (!m_cmp(key,
+                     key_at(pos))) )
         {
-            std::copy(_row.begin(), _row.end(), m_base.row(pos).begin());
+            std::copy(_row.begin(),
+                      _row.end(),
+                      m_base.row(pos).begin());
 
             return pos;
         }
 
         // the row was checked above, and pos is a position the table has
-        const void_result inserted = m_base.insert_row(pos, _row);
+        const void_result inserted = m_base.insert_row(pos,
+                                                       _row);
 
         if (!inserted)
         {

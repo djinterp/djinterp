@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_conversion_traits_tests_view.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
@@ -26,7 +26,8 @@ NS_TESTING
 // conjunction, the most falsifiable thing in the module, and one of its eight
 // clauses is unreachable through the public trait.  A helper that cannot be
 // reached is a helper that cannot be tested, and this is how it gets tested.
-template<typename _From, typename _To>
+template<typename _From,
+         typename _To>
 using view_of = ::djinterp::internal::is_reinterpretation_helper<_From, _To>;
 
 /*
@@ -51,13 +52,16 @@ tests_view_baseline
     at rung 5, so the lesser concern wins.  Without this check the whole
     rung-ordering could be inverted and every test in the suite would still pass
 */
-bool tests_view_baseline()
+bool
+tests_view_baseline()
 {
     bool ok = true;
 
     // *** the baseline ***
     D_CVT_CHECK((view_of<view_from, view_to>::value));
-    D_CVT_TIER(DConversionTier::view, view_from, view_to);
+    D_CVT_TIER(DConversionTier::view,
+               view_from,
+               view_to);
 
     // 1. the same elements
     D_CVT_CHECK((elements_same_type<view_from, view_to>::value));
@@ -65,7 +69,8 @@ bool tests_view_baseline()
     // 2. the same content rung
     D_CVT_CHECK((native_content_level_of<view_from>::value ==
                  native_content_level_of<view_to>::value));
-    D_CVT_LEVEL(DContentLevel::seq, native_content_level_of<view_from>::value);
+    D_CVT_LEVEL(DContentLevel::seq,
+                native_content_level_of<view_from>::value);
 
     // 3. no topology change
     D_CVT_CHECK((!conversion_changes_topology<view_from, view_to>::value));
@@ -93,14 +98,22 @@ bool tests_view_baseline()
     // beats rung 5.  Invert the two and every other check in this suite still
     // passes
     D_CVT_CHECK((has_constructive_path<view_from, view_to>::value));
-    D_CVT_TIER(DConversionTier::view, view_from, view_to);
+    D_CVT_TIER(DConversionTier::view,
+               view_from,
+               view_to);
     D_CVT_CHECK((is_view_conversion<view_from, view_to>::value));
     D_CVT_CHECK((!is_lossy_conversion<view_from, view_to>::value));
 
     // and a type is a view of itself
-    D_CVT_TIER(DConversionTier::view, view_from, view_from);
-    D_CVT_TIER(DConversionTier::view, std_vector, std_vector);
-    D_CVT_TIER(DConversionTier::view, std_set, std_set);
+    D_CVT_TIER(DConversionTier::view,
+               view_from,
+               view_from);
+    D_CVT_TIER(DConversionTier::view,
+               std_vector,
+               std_vector);
+    D_CVT_TIER(DConversionTier::view,
+               std_set,
+               std_set);
 
     return ok;
 }
@@ -120,7 +133,8 @@ tests_view_conjunct_elements
   - the other seven clauses all hold, so the failure is attributable
   - and the same, on the real thing: vector<int> -> vector<long>
 */
-bool tests_view_conjunct_elements()
+bool
+tests_view_conjunct_elements()
 {
     bool ok = true;
 
@@ -147,12 +161,16 @@ bool tests_view_conjunct_elements()
     // so the tier drops exactly one rung: view -> constructive
     D_CVT_CHECK((elements_compatible<view_from, lever_elements>::value));
     D_CVT_CHECK((has_constructive_path<view_from, lever_elements>::value));
-    D_CVT_TIER(DConversionTier::constructive, view_from, lever_elements);
+    D_CVT_TIER(DConversionTier::constructive,
+               view_from,
+               lever_elements);
 
     // the same, on the real thing
     D_CVT_CHECK((!elements_same_type<std_vector, std_vector_long>::value));
     D_CVT_CHECK((elements_convertible<std_vector, std_vector_long>::value));
-    D_CVT_TIER(DConversionTier::constructive, std_vector, std_vector_long);
+    D_CVT_TIER(DConversionTier::constructive,
+               std_vector,
+               std_vector_long);
 
     return ok;
 }
@@ -179,7 +197,8 @@ tests_view_conjunct_content
   - the reverse pair - bag -> set - IS lossy, which is what makes the direction
     of the check visible
 */
-bool tests_view_conjunct_content()
+bool
+tests_view_conjunct_content()
 {
     bool ok = true;
 
@@ -217,17 +236,25 @@ bool tests_view_conjunct_content()
                  DOrderRelation::greater));
 
     // so the tier is constructive, not lossy
-    D_CVT_TIER(DConversionTier::constructive, content_from, content_to);
+    D_CVT_TIER(DConversionTier::constructive,
+               content_from,
+               content_to);
 
     // ...and the REVERSE is lossy, which is what makes the direction visible
     D_CVT_CHECK((conversion_forgets_content<content_to,
                                             content_from>::value));
-    D_CVT_TIER(DConversionTier::lossy, content_to, content_from);
+    D_CVT_TIER(DConversionTier::lossy,
+               content_to,
+               content_from);
 
     // the same, on the real thing: set -> multiset is a faithful build, and
     // multiset -> set is deduplication
-    D_CVT_TIER(DConversionTier::constructive, std_set, std_multiset);
-    D_CVT_TIER(DConversionTier::lossy, std_multiset, std_set);
+    D_CVT_TIER(DConversionTier::constructive,
+               std_set,
+               std_multiset);
+    D_CVT_TIER(DConversionTier::lossy,
+               std_multiset,
+               std_set);
 
     return ok;
 }
@@ -259,7 +286,8 @@ tests_view_conjunct_topology
   - the clause is therefore vacuous at rung 4, restated as an implication: for
     every pair the tier reaches the view check on, the topology is unchanged
 */
-bool tests_view_conjunct_topology()
+bool
+tests_view_conjunct_topology()
 {
     bool ok = true;
 
@@ -269,10 +297,18 @@ bool tests_view_conjunct_topology()
     D_CVT_CHECK((!view_of<view_from, lever_topology>::value));
 
     // ...but the PUBLIC tier never gets there
-    D_CVT_TIER(DConversionTier::structural, view_from, lever_topology);
-    D_CVT_TIER(DConversionTier::structural, lever_topology, view_from);
-    D_CVT_TIER(DConversionTier::structural, std_vector, std_vec_vec);
-    D_CVT_TIER(DConversionTier::structural, std_vec_vec, std_vector);
+    D_CVT_TIER(DConversionTier::structural,
+               view_from,
+               lever_topology);
+    D_CVT_TIER(DConversionTier::structural,
+               lever_topology,
+               view_from);
+    D_CVT_TIER(DConversionTier::structural,
+               std_vector,
+               std_vec_vec);
+    D_CVT_TIER(DConversionTier::structural,
+               std_vec_vec,
+               std_vector);
 
     // the clause is VACUOUS at rung 4: whenever the tier is not `structural`,
     // the topology is unchanged, so !changes_topology holds by construction
@@ -281,13 +317,20 @@ bool tests_view_conjunct_topology()
                       DConversionTier::structural)) ||                        \
                     (!conversion_changes_topology<FROM, TO>::value))
 
-    D_CVT_TOPO_VACUOUS(view_from,  view_to);
-    D_CVT_TOPO_VACUOUS(view_from,  lever_topology);
-    D_CVT_TOPO_VACUOUS(view_from,  lever_elements);
-    D_CVT_TOPO_VACUOUS(std_vector, std_list);
-    D_CVT_TOPO_VACUOUS(std_vector, std_vec_vec);
-    D_CVT_TOPO_VACUOUS(std_vec_vec, std_set);
-    D_CVT_TOPO_VACUOUS(int,        std_vector);
+    D_CVT_TOPO_VACUOUS(view_from,
+                       view_to);
+    D_CVT_TOPO_VACUOUS(view_from,
+                       lever_topology);
+    D_CVT_TOPO_VACUOUS(view_from,
+                       lever_elements);
+    D_CVT_TOPO_VACUOUS(std_vector,
+                       std_list);
+    D_CVT_TOPO_VACUOUS(std_vector,
+                       std_vec_vec);
+    D_CVT_TOPO_VACUOUS(std_vec_vec,
+                       std_set);
+    D_CVT_TOPO_VACUOUS(int,
+                       std_vector);
 
     #undef D_CVT_TOPO_VACUOUS
 
@@ -297,7 +340,9 @@ bool tests_view_conjunct_topology()
     // not the top-level elements, so it stands apart from element compatibility
     // - and this is the check
     D_CVT_CHECK((!elements_compatible<std_vec_vec, std_vector>::value));
-    D_CVT_TIER(DConversionTier::structural, std_vec_vec, std_vector);
+    D_CVT_TIER(DConversionTier::structural,
+               std_vec_vec,
+               std_vector);
 
     return ok;
 }
@@ -323,7 +368,8 @@ tests_view_conjunct_layout
   - the fixture pair does the same, with the layout as the sole lever
   - deque is a third layout again, so vector -> deque is also constructive
 */
-bool tests_view_conjunct_layout()
+bool
+tests_view_conjunct_layout()
 {
     bool ok = true;
 
@@ -354,14 +400,20 @@ bool tests_view_conjunct_layout()
 
     // so the view fails, and the conversion is a COPY
     D_CVT_CHECK((!view_of<std_vector, std_list>::value));
-    D_CVT_TIER(DConversionTier::constructive, std_vector, std_list);
-    D_CVT_TIER(DConversionTier::constructive, std_list, std_vector);
+    D_CVT_TIER(DConversionTier::constructive,
+               std_vector,
+               std_list);
+    D_CVT_TIER(DConversionTier::constructive,
+               std_list,
+               std_vector);
 
     // the fixture pair, with the layout as the sole lever
     D_CVT_CHECK((sequential_layout_of<view_from>::value !=
                  sequential_layout_of<lever_layout>::value));
     D_CVT_CHECK((!view_of<view_from, lever_layout>::value));
-    D_CVT_TIER(DConversionTier::constructive, view_from, lever_layout);
+    D_CVT_TIER(DConversionTier::constructive,
+               view_from,
+               lever_layout);
 
     // ...and the other seven clauses hold for it
     D_CVT_CHECK((elements_same_type<view_from, lever_layout>::value));
@@ -377,7 +429,9 @@ bool tests_view_conjunct_layout()
     // a deque is a third layout, so it too is a copy
     D_CVT_CHECK(sequential_layout_of<std_deque>::value ==
                 DSequentialLayout::deque_like);
-    D_CVT_TIER(DConversionTier::constructive, std_vector, std_deque);
+    D_CVT_TIER(DConversionTier::constructive,
+               std_vector,
+               std_deque);
 
     // a string is a fourth, and vector<char> -> string would be a copy for the
     // same reason - the layout proxy is what carries the whole distinction
@@ -413,7 +467,8 @@ tests_view_conjunct_lifetime
   - the control: nc_runtime -> nc_runtime2, identical, IS a view - which is the
     finding, and gets its own test
 */
-bool tests_view_conjunct_lifetime()
+bool
+tests_view_conjunct_lifetime()
 {
     bool ok = true;
 
@@ -425,11 +480,16 @@ bool tests_view_conjunct_lifetime()
                     ((DIterabilityRelation<FROM, TO>::value) !=               \
                      DOrderRelation::equivalent))
 
-    D_CVT_LIFETIME_IMPLIES_ITER(std_array,  std_vector);
-    D_CVT_LIFETIME_IMPLIES_ITER(std_vector, std_array);
-    D_CVT_LIFETIME_IMPLIES_ITER(view_from,  lossy_clamp);
-    D_CVT_LIFETIME_IMPLIES_ITER(view_from,  view_to);
-    D_CVT_LIFETIME_IMPLIES_ITER(std_vector, std_list);
+    D_CVT_LIFETIME_IMPLIES_ITER(std_array,
+                                std_vector);
+    D_CVT_LIFETIME_IMPLIES_ITER(std_vector,
+                                std_array);
+    D_CVT_LIFETIME_IMPLIES_ITER(view_from,
+                                lossy_clamp);
+    D_CVT_LIFETIME_IMPLIES_ITER(view_from,
+                                view_to);
+    D_CVT_LIFETIME_IMPLIES_ITER(std_vector,
+                                std_list);
 
     #undef D_CVT_LIFETIME_IMPLIES_ITER
 
@@ -447,7 +507,9 @@ bool tests_view_conjunct_lifetime()
     D_CVT_CHECK((sequential_layout_of<std_array>::value ==
                  sequential_layout_of<std_vector>::value));
     D_CVT_CHECK((elements_same_type<std_array, std_vector>::value));
-    D_CVT_TIER(DConversionTier::constructive, std_array, std_vector);
+    D_CVT_TIER(DConversionTier::constructive,
+               std_array,
+               std_vector);
 
     // *** the NON-iterable pair, where conjunct 5 stands alone ***
     D_CVT_CHECK(!is_iterable_container<nc_runtime>::value);
@@ -466,7 +528,9 @@ bool tests_view_conjunct_lifetime()
 
     // ...and there is no construction path either, so the tier is `none`
     D_CVT_CHECK((!has_constructive_path<nc_runtime, nc_compile>::value));
-    D_CVT_TIER(DConversionTier::none, nc_runtime, nc_compile);
+    D_CVT_TIER(DConversionTier::none,
+               nc_runtime,
+               nc_compile);
 
     return ok;
 }
@@ -491,7 +555,8 @@ tests_view_conjunct_storage
       to
     reach for a fixture to exercise it at all
 */
-bool tests_view_conjunct_storage()
+bool
+tests_view_conjunct_storage()
 {
     bool ok = true;
 
@@ -519,7 +584,9 @@ bool tests_view_conjunct_storage()
                  DOrderRelation::equivalent));
 
     // so the tier drops one rung
-    D_CVT_TIER(DConversionTier::constructive, view_from, lever_storage);
+    D_CVT_TIER(DConversionTier::constructive,
+               view_from,
+               lever_storage);
 
     // *** and the axis is INERT for the standard library.  Nothing in it
     // declares a siting, so every stdlib pair reports `equivalent` on this
@@ -557,7 +624,8 @@ tests_view_conjunct_iterability
   - the contrast with conjunct 8 is stated outright, since the asymmetry is the
     point
 */
-bool tests_view_conjunct_iterability()
+bool
+tests_view_conjunct_iterability()
 {
     bool ok = true;
 
@@ -588,7 +656,9 @@ bool tests_view_conjunct_iterability()
                  DOrderRelation::equivalent));
 
     // so the tier drops one rung
-    D_CVT_TIER(DConversionTier::constructive, view_from, lever_iterability);
+    D_CVT_TIER(DConversionTier::constructive,
+               view_from,
+               lever_iterability);
 
     // *** THE ASYMMETRY, stated.  Clause 7 demands `equivalent`; clause 8
     // admits `greater`.  Here is a pair where From is `greater` on BOTH axes -
@@ -623,7 +693,8 @@ tests_view_conjunct_discipline
   - and `greater` PASSES it, which is the whole point - see
     tests_view_discipline_asymmetry
 */
-bool tests_view_conjunct_discipline()
+bool
+tests_view_conjunct_discipline()
 {
     bool ok = true;
 
@@ -659,7 +730,9 @@ bool tests_view_conjunct_discipline()
                                              lever_discipline>::value));
 
     // so the tier drops one rung
-    D_CVT_TIER(DConversionTier::constructive, view_from, lever_discipline);
+    D_CVT_TIER(DConversionTier::constructive,
+               view_from,
+               lever_discipline);
 
     return ok;
 }
@@ -685,7 +758,8 @@ tests_view_discipline_asymmetry
   - so the tier is asymmetric, in the one direction where asymmetry is correct
   - `equivalent` passes the clause too, which is the third of its three cases
 */
-bool tests_view_discipline_asymmetry()
+bool
+tests_view_discipline_asymmetry()
 {
     bool ok = true;
 
@@ -693,12 +767,16 @@ bool tests_view_discipline_asymmetry()
     D_CVT_CHECK((discipline_relation<lever_discipline, view_from>::value ==
                  DOrderRelation::greater));
     D_CVT_CHECK((view_of<lever_discipline, view_from>::value));
-    D_CVT_TIER(DConversionTier::view, lever_discipline, view_from);
+    D_CVT_TIER(DConversionTier::view,
+               lever_discipline,
+               view_from);
 
     D_CVT_CHECK((discipline_relation<view_from, lever_discipline>::value ==
                  DOrderRelation::less));
     D_CVT_CHECK((!view_of<view_from, lever_discipline>::value));
-    D_CVT_TIER(DConversionTier::constructive, view_from, lever_discipline);
+    D_CVT_TIER(DConversionTier::constructive,
+               view_from,
+               lever_discipline);
 
     // ...so the tiers really are asymmetric
     D_CVT_CHECK((conversion_tier_of<lever_discipline, view_from>::value !=
@@ -764,15 +842,24 @@ tests_view_non_container
   - the agreement: no view, no construction path, not convertible
   - a real container against a non-container is rejected, as before
 */
-bool tests_view_non_container()
+bool
+tests_view_non_container()
 {
     bool ok = true;
 
     // *** THE VERDICT: no conversion ***
-    D_CVT_TIER(DConversionTier::none, nc_runtime, nc_runtime2);
-    D_CVT_TIER(DConversionTier::none, int, nc_runtime);
-    D_CVT_TIER(DConversionTier::none, void, int);
-    D_CVT_TIER(DConversionTier::none, fixtures::DEmpty, int);
+    D_CVT_TIER(DConversionTier::none,
+               nc_runtime,
+               nc_runtime2);
+    D_CVT_TIER(DConversionTier::none,
+               int,
+               nc_runtime);
+    D_CVT_TIER(DConversionTier::none,
+               void,
+               int);
+    D_CVT_TIER(DConversionTier::none,
+               fixtures::DEmpty,
+               int);
 
     D_CVT_CHECK((!view_of<int, nc_runtime>::value));
     D_CVT_CHECK((!is_view_conversion<int, nc_runtime>::value));
@@ -802,7 +889,8 @@ bool tests_view_non_container()
     // ...because every axis reports its bottom for a non-container
     D_CVT_CHECK((std::is_same<internal::DElementTypeOfHelper<int>,
                               void>::value));
-    D_CVT_LEVEL(DContentLevel::none, native_content_level_of<int>::value);
+    D_CVT_LEVEL(DContentLevel::none,
+                native_content_level_of<int>::value);
     D_CVT_CHECK(sequential_layout_of<int>::value == DSequentialLayout::none);
     D_CVT_CHECK(!is_iterable_container<int>::value);
     D_CVT_CHECK(!is_iterable_container<nc_runtime>::value);
@@ -813,9 +901,15 @@ bool tests_view_non_container()
     D_CVT_CHECK((!std::is_same<int, nc_runtime>::value));
 
     // the identity is still a view, for any type
-    D_CVT_TIER(DConversionTier::view, nc_runtime, nc_runtime);
-    D_CVT_TIER(DConversionTier::view, int, int);
-    D_CVT_TIER(DConversionTier::view, void, void);
+    D_CVT_TIER(DConversionTier::view,
+               nc_runtime,
+               nc_runtime);
+    D_CVT_TIER(DConversionTier::view,
+               int,
+               int);
+    D_CVT_TIER(DConversionTier::view,
+               void,
+               void);
 
     // DConversionClass agrees: shared rung `none`, tier `none`, no path
     D_CVT_LEVEL(DContentLevel::none,
@@ -825,8 +919,12 @@ bool tests_view_non_container()
     D_CVT_CHECK((!DConversionClass<int, nc_runtime>::has_path));
 
     // ...and a real container against a non-container is rejected, at rung 2
-    D_CVT_TIER(DConversionTier::none, int, std_vector);
-    D_CVT_TIER(DConversionTier::none, std_vector, int);
+    D_CVT_TIER(DConversionTier::none,
+               int,
+               std_vector);
+    D_CVT_TIER(DConversionTier::none,
+               std_vector,
+               int);
 
     return ok;
 }

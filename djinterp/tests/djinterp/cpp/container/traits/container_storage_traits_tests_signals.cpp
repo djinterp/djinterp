@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_storage_traits_tests_signals.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -41,7 +41,8 @@ NS_TESTING
 // tests_has_static_storage_signal
 //   an inline compile-time-fixed aggregate: a bounded C array, extent OR
 // tuple_size.
-bool tests_has_static_storage_signal()
+bool
+tests_has_static_storage_signal()
 {
     bool _stg_ok = true;
 
@@ -77,7 +78,8 @@ bool tests_has_static_storage_signal()
 
 // tests_has_dynamic_storage_signal
 //   out-of-line storage: an allocator_type OR a reserve().
-bool tests_has_dynamic_storage_signal()
+bool
+tests_has_dynamic_storage_signal()
 {
     bool _stg_ok = true;
 

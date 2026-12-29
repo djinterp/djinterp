@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_ios.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -85,10 +85,12 @@ struct DIosScanner
     void scan(
         Ctx&               _ctx,
         const std::string& _dir_path,
-        DFileNodeId       _parent
+        DFileNodeId        _parent
     )
     {
-        DAppleScanner::scan(_ctx, _dir_path, _parent);
+        DAppleScanner::scan(_ctx,
+                            _dir_path,
+                            _parent);
 
         return;
     }

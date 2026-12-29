@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/container/registry/registry_tests_row_manipulation.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./registry_tests.h"  // d_tests_registry_add, dj_test_row
@@ -96,12 +96,12 @@ d_tests_registry_add(
         (void)d_registry_get(reg,
                              "beta",
                              (void**)&found);
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "add_findable",
-                      ( (found != NULL) &&
-                        (found->value == 2) ),
-                      "Added row should be findable with correct value");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "add_findable",
+                             ( (found != NULL) &&
+                               (found->value == 2) ),
+                             "Added row should be findable with correct value");
 
         // test 6: duplicate key
         row.key   = "beta";
@@ -177,28 +177,28 @@ d_tests_registry_add(
         (void)d_registry_at(reg,
                             0,
                             (void**)&found);
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "add_sorted_order",
-                      ( (found != NULL) &&
-                        (d_strcmp_n(found->key,
-                                    strlen(found->key),
-                                    "apple",
-                                    5) == 0) ),
-                      "Sorted registry should have 'apple' at index 0");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "add_sorted_order",
+                             ( (found != NULL) &&
+                               (d_strcmp_n(found->key,
+                                           strlen(found->key),
+                                           "apple",
+                                           5) == 0) ),
+                             "Sorted registry should have 'apple' at index 0");
 
         (void)d_registry_at(reg,
                             1,
                             (void**)&found);
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "add_sorted_mid",
-                      ( (found != NULL) &&
-                        (d_strcmp_n(found->key,
-                                    strlen(found->key),
-                                    "banana",
-                                    6) == 0) ),
-                      "Sorted registry should have 'banana' at index 1");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "add_sorted_mid",
+                             ( (found != NULL) &&
+                               (d_strcmp_n(found->key,
+                                           strlen(found->key),
+                                           "banana",
+                                           6) == 0) ),
+                             "Sorted registry should have 'banana' at index 1");
 
         d_registry_free(reg);
     }
@@ -282,14 +282,14 @@ d_tests_registry_add_rows(
                                    "NULL rows should return false");
 
         // NULL rows with a count of 0 is the empty batch
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "add_rows_null_zero",
-                      ( (d_container_yes(d_registry_add_rows(reg,
-                                                             NULL,
-                                                             0))) &&
-                        (d_registry_count(reg) == 0) ),
-                      "NULL rows with a count of 0 should add nothing");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "add_rows_null_zero",
+                             ( (d_container_yes(d_registry_add_rows(reg,
+                                                                    NULL,
+                                                                    0))) &&
+                               (d_registry_count(reg) == 0) ),
+                             "NULL rows with a count of 0 should add nothing");
         {
             size_t added = 99;
 
@@ -309,13 +309,14 @@ d_tests_registry_add_rows(
         }
 
         // test 3: zero count adds nothing
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "add_rows_zero",
-                                   d_container_yes(d_registry_add_rows(reg,
-                                                                       batch,
-                                                                       0)) &&
-                                       (d_registry_count(reg) == 0),
-                                   "Zero count should succeed, adding nothing");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "add_rows_zero",
+                             ( (d_container_yes(d_registry_add_rows(reg,
+                                                                    batch,
+                                                                    0))) &&
+                               (d_registry_count(reg) == 0) ),
+                             "Zero count should succeed, adding nothing");
 
         // test 4: successful batch add
         result &= D_TEST_CHECK_MSG(_suite,
@@ -357,10 +358,9 @@ d_tests_registry_add_rows(
         result &= D_TEST_CHECK_MSG(_suite,
                                    "add_rows_partial_count",
                                    ( (d_registry_count(reg) == 3) &&
-                                     (d_container_code(
-                                          d_registry_contains(
-                                              reg,
-                                              "a")) == D_CONTAINER_STATUS_NO) ),
+                                     (d_container_code(d_registry_contains(
+                                         reg,
+                                         "a")) == D_CONTAINER_STATUS_NO) ),
                                    "A failed batch should add nothing");
 
         d_registry_free(reg);
@@ -443,25 +443,25 @@ d_tests_registry_set(
         // test 4: key not found
         replacement.key   = "missing";
         replacement.value = 99;
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "set_not_found",
-                                   d_container_code(d_registry_set(
-                                                        reg,
-                                                        "missing",
-                                                        &replacement)) ==
-                                   D_CONTAINER_STATUS_NO,
-                                   "Non-existent key should return false");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "set_not_found",
+                             d_container_code(d_registry_set(reg,
+                                                             "missing",
+                                                             &replacement)) ==
+                             D_CONTAINER_STATUS_NO,
+                             "Non-existent key should return false");
 
         // test 5: successful set
         replacement.key   = "whatever";  // key in row should be ignored
         replacement.value = 777;
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "set_success",
-                                   d_container_yes(d_registry_set(
-                                                       reg,
-                                                       "alpha",
-                                                       &replacement)),
-                                   "Set should succeed on existing key");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "set_success",
+                             d_container_yes(d_registry_set(reg,
+                                                            "alpha",
+                                                            &replacement)),
+                             "Set should succeed on existing key");
 
         (void)d_registry_get(reg,
                              "alpha",
@@ -484,14 +484,14 @@ d_tests_registry_set(
 
         // test 7: frozen registry
         d_registry_freeze(reg);
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "set_frozen",
-                                   d_container_code(d_registry_set(
-                                                        reg,
-                                                        "alpha",
-                                                        &replacement)) ==
-                                   D_CONTAINER_STATUS_FROZEN,
-                                   "Frozen registry should reject set");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "set_frozen",
+                             d_container_code(d_registry_set(reg,
+                                                             "alpha",
+                                                             &replacement)) ==
+                             D_CONTAINER_STATUS_FROZEN,
+                             "Frozen registry should reject set");
         d_registry_thaw(reg);
 
         // test 8: set via alias
@@ -500,13 +500,13 @@ d_tests_registry_set(
                              "a");
         replacement.key   = "ignored";
         replacement.value = 888;
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "set_via_alias",
-                                   d_container_yes(d_registry_set(
-                                                       reg,
-                                                       "a",
-                                                       &replacement)),
-                                   "Set via alias should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "set_via_alias",
+                             d_container_yes(d_registry_set(reg,
+                                                            "a",
+                                                            &replacement)),
+                             "Set via alias should succeed");
 
         (void)d_registry_get(reg,
                              "alpha",
@@ -574,10 +574,9 @@ d_tests_registry_remove(
         // test 3: not found
         result &= D_TEST_CHECK_MSG(_suite,
                                    "remove_not_found",
-                                   d_container_code(
-                                       d_registry_remove(
-                                           reg,
-                                           "ghost")) == D_CONTAINER_STATUS_NO,
+                                   d_container_code(d_registry_remove(
+                                       reg,
+                                       "ghost")) == D_CONTAINER_STATUS_NO,
                                    "Non-existent key should return false");
 
         // populate
@@ -627,16 +626,16 @@ d_tests_registry_remove(
                                    "Alias 'b' should also be removed");
 
         // test 7: other rows still accessible
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "remove_others_remain",
-                      ( (d_container_yes(d_registry_get(reg,
-                                                        "alpha",
-                                                        &got))) &&
-                        (d_container_yes(d_registry_get(reg,
-                                                        "gamma",
-                                                        &got))) ),
-                      "'alpha' and 'gamma' should still be accessible");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "remove_others_remain",
+                             ( (d_container_yes(d_registry_get(reg,
+                                                               "alpha",
+                                                               &got))) &&
+                               (d_container_yes(d_registry_get(reg,
+                                                               "gamma",
+                                                               &got))) ),
+                             "'alpha' and 'gamma' should still be accessible");
 
         d_registry_free(reg);
     }
@@ -686,13 +685,13 @@ d_tests_registry_remove_at(
     if (reg)
     {
         // test 2: out of range on empty
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "remove_at_empty",
-                      d_container_code(d_registry_remove_at(reg,
-                                                            0)) ==
-                      D_CONTAINER_STATUS_INDEX_RANGE,
-                      "Index 0 on empty registry should return false");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "remove_at_empty",
+                             d_container_code(d_registry_remove_at(reg,
+                                                                   0)) ==
+                             D_CONTAINER_STATUS_INDEX_RANGE,
+                             "Index 0 on empty registry should return false");
 
         // populate 3 rows
         row.key = "aaa";  row.value = 1;
@@ -751,30 +750,30 @@ d_tests_registry_remove_at(
         (void)d_registry_at(reg,
                             1,
                             (void**)&found);
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "remove_at_shift_1",
-                      ( (found != NULL) &&
-                        (d_strcmp_n(found->key,
-                                    strlen(found->key),
-                                    "ccc",
-                                    3) == 0) ),
-                      "Index 1 should now be 'ccc' (shifted down)");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "remove_at_shift_1",
+                             ( (found != NULL) &&
+                               (d_strcmp_n(found->key,
+                                           strlen(found->key),
+                                           "ccc",
+                                           3) == 0) ),
+                             "Index 1 should now be 'ccc' (shifted down)");
 
         // test 7: lookup still works for remaining
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "remove_at_lookup_ok",
-                      ( (d_container_yes(d_registry_get(reg,
-                                                        "aaa",
-                                                        &got)))  &&
-                        (d_container_yes(d_registry_get(reg,
-                                                        "ccc",
-                                                        &got)))  &&
-                        (!d_container_yes(d_registry_get(reg,
-                                                         "bbb",
-                                                         &got))) ),
-                      "Lookup should find 'aaa','ccc' but not 'bbb'");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "remove_at_lookup_ok",
+                             ( (d_container_yes(d_registry_get(reg,
+                                                               "aaa",
+                                                               &got)))  &&
+                               (d_container_yes(d_registry_get(reg,
+                                                               "ccc",
+                                                               &got)))  &&
+                               (!d_container_yes(d_registry_get(reg,
+                                                                "bbb",
+                                                                &got))) ),
+                             "Lookup should find 'aaa','ccc' but not 'bbb'");
 
         d_registry_free(reg);
     }

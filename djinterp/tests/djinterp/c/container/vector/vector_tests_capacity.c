@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/container/vector/vector_tests_capacity.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./vector_tests.h"  // d_tests_vector_reserve
@@ -84,12 +84,12 @@ d_tests_vector_reserve(
         d_vector_push_back(vec,
                            &value);
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "reserve_larger_success",
-                      d_container_ok(d_vector_reserve(vec,
-                                                      100)),
-                      "Larger capacity reservation should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "reserve_larger_success",
+                             d_container_ok(d_vector_reserve(vec,
+                                                             100)),
+                             "Larger capacity reservation should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "reserve_larger_capacity",
@@ -188,11 +188,11 @@ d_tests_vector_shrink_to_fit(
                                (arr[1] == 20)  &&
                                (arr[2] == 30) );
 
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "shrink_elements_preserved",
-                          preserved,
-                          "Elements should be preserved after shrink");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "shrink_elements_preserved",
+                                 preserved,
+                                 "Elements should be preserved after shrink");
         }
 
         d_vector_free(vec);
@@ -240,13 +240,13 @@ d_tests_vector_ensure_capacity(
     bool result = true;
 
     // test 1: NULL vector should fail
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "ensure_null_vector",
-                               d_container_code(d_vector_ensure_capacity(
-                                                    NULL,
-                                                    100)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL vector should return D_FAILURE");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "ensure_null_vector",
+                         d_container_code(d_vector_ensure_capacity(NULL,
+                                                                   100)) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "NULL vector should return D_FAILURE");
 
     struct dj_vector* vec = NULL;
 
@@ -257,12 +257,12 @@ d_tests_vector_ensure_capacity(
 
     if (vec)
     {
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "ensure_sufficient_success",
-                      d_container_ok(d_vector_ensure_capacity(vec,
-                                                              30)),
-                      "Sufficient capacity should return D_SUCCESS");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "ensure_sufficient_success",
+                             d_container_ok(d_vector_ensure_capacity(vec,
+                                                                     30)),
+                             "Sufficient capacity should return D_SUCCESS");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "ensure_sufficient_unchanged",
@@ -279,12 +279,12 @@ d_tests_vector_ensure_capacity(
 
     if (vec)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "ensure_growth_success",
-                                   d_container_ok(d_vector_ensure_capacity(
-                                                      vec,
-                                                      100)),
-                                   "Growth should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "ensure_growth_success",
+                             d_container_ok(d_vector_ensure_capacity(vec,
+                                                                     100)),
+                             "Growth should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "ensure_growth_capacity",
@@ -335,11 +335,11 @@ d_tests_vector_available(
     if (vec)
     {
         avail  = d_vector_available(vec);
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "available_empty",
-                      avail == 10,
-                      "Empty vector should return full capacity (10)");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "available_empty",
+                             avail == 10,
+                             "Empty vector should return full capacity (10)");
 
         // test 3: partially filled
         value = 1;

@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/container/vector/ptr_vector_tests_append.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // djinterp
@@ -47,11 +47,10 @@ d_tests_ptr_vector_append(
     // test 1: NULL vector should fail
     result &= D_TEST_CHECK_MSG(_suite,
                                "append_null_vector",
-                               d_container_code(
-                                   d_ptr_vector_append(
-                                       NULL,
-                                       (const void**)source,
-                                       3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_ptr_vector_append(
+                                   NULL,
+                                   (const void**)source,
+                                   3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL vector should return D_FAILURE");
 
     struct dj_ptr_vector* vec = NULL;
@@ -61,14 +60,14 @@ d_tests_ptr_vector_append(
                            &vec);
     if (vec)
     {
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "append_null_source",
-                      d_container_code(d_ptr_vector_append(vec,
-                                                           NULL,
-                                                           3)) ==
-                      D_CONTAINER_STATUS_NULL_ARGUMENT,
-                      "NULL source with non-zero count should fail");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "append_null_source",
+                             d_container_code(d_ptr_vector_append(vec,
+                                                                  NULL,
+                                                                  3)) ==
+                             D_CONTAINER_STATUS_NULL_ARGUMENT,
+                             "NULL source with non-zero count should fail");
 
         d_ptr_vector_free(vec);
     }
@@ -80,14 +79,14 @@ d_tests_ptr_vector_append(
                                      &g_append_test_values[1]);
     if (vec)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "append_zero_count",
-                                   ( (d_container_ok(d_ptr_vector_append(
-                                                         vec,
-                                                         (const void**)source,
-                                                         0))) &&
-                                     (vec->count == 2) ),
-                                   "Zero count should be no-op");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "append_zero_count",
+            ( (d_container_ok(d_ptr_vector_append(vec,
+                                                  (const void**)source,
+                                                  0))) &&
+              (vec->count == 2) ),
+            "Zero count should be no-op");
 
         d_ptr_vector_free(vec);
     }
@@ -97,16 +96,16 @@ d_tests_ptr_vector_append(
                            &vec);
     if (vec)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "append_empty",
-                                   ( (d_container_ok(d_ptr_vector_append(
-                                                         vec,
-                                                         (const void**)source,
-                                                         3)))  &&
-                                     (vec->count == 3)         &&
-                                     (vec->elements[0] ==
-                                      &g_append_test_values[3]) ),
-                                   "Append to empty vector should succeed");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "append_empty",
+            ( (d_container_ok(d_ptr_vector_append(vec,
+                                                  (const void**)source,
+                                                  3)))  &&
+              (vec->count == 3)                         &&
+              (vec->elements[0] ==
+               &g_append_test_values[3]) ),
+            "Append to empty vector should succeed");
 
         d_ptr_vector_free(vec);
     }
@@ -119,16 +118,15 @@ d_tests_ptr_vector_append(
     if (vec)
     {
         result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "append_nonempty",
-                      ( (d_container_ok(d_ptr_vector_append(
-                                            vec,
-                                            (const void**)source,
-                                            3)))                        &&
-                        (vec->count == 5)                               &&
-                        (vec->elements[0] == &g_append_test_values[0])  &&
-                        (vec->elements[2] == &g_append_test_values[3]) ),
-                      "Original preserved, new elements appended");
+            _suite,
+            "append_nonempty",
+            ( (d_container_ok(d_ptr_vector_append(vec,
+                                                  (const void**)source,
+                                                  3)))        &&
+              (vec->count == 5)                               &&
+              (vec->elements[0] == &g_append_test_values[0])  &&
+              (vec->elements[2] == &g_append_test_values[3]) ),
+            "Original preserved, new elements appended");
 
         d_ptr_vector_free(vec);
     }
@@ -163,13 +161,13 @@ d_tests_ptr_vector_append_vector(
                                      &g_append_test_values[1]);
     if (src)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "append_vector_null_dest",
-                                   d_container_code(d_ptr_vector_append_vector(
-                                                        NULL,
-                                                        src)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL destination should return D_FAILURE");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "append_vector_null_dest",
+                      d_container_code(d_ptr_vector_append_vector(NULL,
+                                                                  src)) ==
+                      D_CONTAINER_STATUS_NULL_ARGUMENT,
+                      "NULL destination should return D_FAILURE");
 
         d_ptr_vector_free(src);
     }
@@ -181,13 +179,13 @@ d_tests_ptr_vector_append_vector(
                            &dest);
     if (dest)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "append_vector_null_src",
-                                   d_container_code(d_ptr_vector_append_vector(
-                                                        dest,
-                                                        NULL)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL source should return D_FAILURE");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "append_vector_null_src",
+                      d_container_code(d_ptr_vector_append_vector(dest,
+                                                                  NULL)) ==
+                      D_CONTAINER_STATUS_NULL_ARGUMENT,
+                      "NULL source should return D_FAILURE");
 
         d_ptr_vector_free(dest);
     }
@@ -219,8 +217,15 @@ d_tests_ptr_vector_append_vector(
     }
     else
     {
-        if (dest) d_ptr_vector_free(dest);
-        if (src) d_ptr_vector_free(src);
+        if (dest)
+        {
+            d_ptr_vector_free(dest);
+        }
+
+        if (src)
+        {
+            d_ptr_vector_free(src);
+        }
     }
 
     return result;
@@ -252,11 +257,10 @@ d_tests_ptr_vector_prepend(
     // test 1: NULL vector should fail
     result &= D_TEST_CHECK_MSG(_suite,
                                "prepend_null_vector",
-                               d_container_code(
-                                   d_ptr_vector_prepend(
-                                       NULL,
-                                       (const void**)source,
-                                       3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_ptr_vector_prepend(
+                                   NULL,
+                                   (const void**)source,
+                                   3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL vector should return D_FAILURE");
 
     struct dj_ptr_vector* vec = NULL;
@@ -269,16 +273,15 @@ d_tests_ptr_vector_prepend(
     if (vec)
     {
         result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "prepend_nonempty",
-                      ( (d_container_ok(d_ptr_vector_prepend(
-                                            vec,
-                                            (const void**)source,
-                                            3)))                        &&
-                        (vec->count == 5)                               &&
-                        (vec->elements[0] == &g_append_test_values[0])  &&
-                        (vec->elements[3] == &g_append_test_values[5]) ),
-                      "New elements prepended, original shifted");
+            _suite,
+            "prepend_nonempty",
+            ( (d_container_ok(d_ptr_vector_prepend(vec,
+                                                   (const void**)source,
+                                                   3)))       &&
+              (vec->count == 5)                               &&
+              (vec->elements[0] == &g_append_test_values[0])  &&
+              (vec->elements[3] == &g_append_test_values[5]) ),
+            "New elements prepended, original shifted");
 
         d_ptr_vector_free(vec);
     }
@@ -312,13 +315,13 @@ d_tests_ptr_vector_prepend_vector(
                                      &g_append_test_values[1]);
     if (src)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "prepend_vector_null_dest",
-                                   d_container_code(d_ptr_vector_prepend_vector(
-                                                        NULL,
-                                                        src)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL destination should return D_FAILURE");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "prepend_vector_null_dest",
+                      d_container_code(d_ptr_vector_prepend_vector(NULL,
+                                                                   src)) ==
+                      D_CONTAINER_STATUS_NULL_ARGUMENT,
+                      "NULL destination should return D_FAILURE");
 
         d_ptr_vector_free(src);
     }
@@ -352,8 +355,15 @@ d_tests_ptr_vector_prepend_vector(
     }
     else
     {
-        if (dest) d_ptr_vector_free(dest);
-        if (src) d_ptr_vector_free(src);
+        if (dest)
+        {
+            d_ptr_vector_free(dest);
+        }
+
+        if (src)
+        {
+            d_ptr_vector_free(src);
+        }
     }
 
     return result;

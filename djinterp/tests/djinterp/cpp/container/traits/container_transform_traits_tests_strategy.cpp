@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_transform_traits_tests_strategy.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -42,38 +42,38 @@ NS_TESTING
 
 // tests_transform_strategy_name
 //   the stable spellings.
-bool tests_transform_strategy_name()
+bool
+tests_transform_strategy_name()
 {
     bool _tx_ok = true;
 
     D_TX_CHECK( (tx_cstr_eq(transform_strategy_name(DTransformStrategy::native),
                             "native")) );
-    D_TX_CHECK( (tx_cstr_eq(
-                     transform_strategy_name(DTransformStrategy::indexed),
-                     "indexed")) );
-    D_TX_CHECK( (tx_cstr_eq(
-                     transform_strategy_name(DTransformStrategy::bidirectional),
-                     "bidirectional")) );
-    D_TX_CHECK( (tx_cstr_eq(
-                     transform_strategy_name(DTransformStrategy::forward),
-                     "forward")) );
-    D_TX_CHECK( (tx_cstr_eq(
-                     transform_strategy_name(DTransformStrategy::external),
-                     "external")) );
-    D_TX_CHECK( (tx_cstr_eq(
-                     transform_strategy_name(DTransformStrategy::unsupported),
-                     "unsupported")) );
+    D_TX_CHECK((tx_cstr_eq(transform_strategy_name(DTransformStrategy::indexed),
+                           "indexed")));
+    D_TX_CHECK(
+        (tx_cstr_eq(transform_strategy_name(DTransformStrategy::bidirectional),
+                    "bidirectional")));
+    D_TX_CHECK((tx_cstr_eq(transform_strategy_name(DTransformStrategy::forward),
+                           "forward")));
+    D_TX_CHECK(
+        (tx_cstr_eq(transform_strategy_name(DTransformStrategy::external),
+                    "external")));
+    D_TX_CHECK(
+        (tx_cstr_eq(transform_strategy_name(DTransformStrategy::unsupported),
+                    "unsupported")));
 
-    D_TX_CHECK( (!tx_cstr_eq(
-                      transform_strategy_name(DTransformStrategy::indexed),
-                      "bidirectional")) );
+    D_TX_CHECK(
+        (!tx_cstr_eq(transform_strategy_name(DTransformStrategy::indexed),
+                     "bidirectional")));
 
     return _tx_ok;
 }
 
 // tests_container_transform_strategy
 //   the resolved strategy across every branch (and every priority tie).
-bool tests_container_transform_strategy()
+bool
+tests_container_transform_strategy()
 {
     bool _tx_ok = true;
 

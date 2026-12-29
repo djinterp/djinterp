@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/container/vector/vector_tests_append.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./vector_tests.h"  // d_tests_vector_append_element
@@ -32,13 +32,13 @@ d_tests_vector_append_element(
 
     // test 1: NULL vector should fail
     int value = 42;
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "append_element_null_vector",
-                               d_container_code(d_vector_append_element(
-                                                    NULL,
-                                                    &value)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL vector should return D_FAILURE");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "append_element_null_vector",
+                         d_container_code(d_vector_append_element(NULL,
+                                                                  &value)) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "NULL vector should return D_FAILURE");
 
     struct dj_vector* vec = NULL;
 
@@ -50,12 +50,12 @@ d_tests_vector_append_element(
     if (vec)
     {
         value  = 100;
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "append_element_success",
-                                   d_container_ok(d_vector_append_element(
-                                                      vec,
-                                                      &value)),
-                                   "Append element should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "append_element_success",
+                             d_container_ok(d_vector_append_element(vec,
+                                                                    &value)),
+                             "Append element should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "append_element_result",
@@ -65,12 +65,12 @@ d_tests_vector_append_element(
 
         // test 3: append to non-empty vector
         value  = 200;
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "append_element_nonempty_success",
-                                   d_container_ok(d_vector_append_element(
-                                                      vec,
-                                                      &value)),
-                                   "Append to non-empty should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "append_element_nonempty_success",
+                             d_container_ok(d_vector_append_element(vec,
+                                                                    &value)),
+                             "Append to non-empty should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "append_element_nonempty_result",
@@ -126,13 +126,13 @@ d_tests_vector_append_elements(
 
     if (vec)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "append_elements_zero_count",
-                                   d_container_ok(d_vector_append_elements(
-                                                      vec,
-                                                      source,
-                                                      0)),
-                                   "Zero count should return D_SUCCESS");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "append_elements_zero_count",
+                             d_container_ok(d_vector_append_elements(vec,
+                                                                     source,
+                                                                     0)),
+                             "Zero count should return D_SUCCESS");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "append_elements_zero_count_unchanged",
@@ -140,13 +140,13 @@ d_tests_vector_append_elements(
                                    "Count should remain unchanged");
 
         // test 3: successful append
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "append_elements_success",
-                                   d_container_ok(d_vector_append_elements(
-                                                      vec,
-                                                      source,
-                                                      3)),
-                                   "Append should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "append_elements_success",
+                             d_container_ok(d_vector_append_elements(vec,
+                                                                     source,
+                                                                     3)),
+                             "Append should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "append_elements_count",
@@ -162,11 +162,11 @@ d_tests_vector_append_elements(
                              (arr[4] == 50)  &&
                              (arr[5] == 60) );
 
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "append_elements_values",
-                          correct,
-                          "Elements should be [10, 20, 30, 40, 50, 60]");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "append_elements_values",
+                                 correct,
+                                 "Elements should be [10, 20, 30, 40, 50, 60]");
         }
 
         d_vector_free(vec);
@@ -309,11 +309,11 @@ d_tests_vector_append_vector(
                              (arr[3] == 40)  &&
                              (arr[4] == 50) );
 
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "append_vector_values",
-                          correct,
-                          "Elements should be [10, 20, 30, 40, 50]");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "append_vector_values",
+                                 correct,
+                                 "Elements should be [10, 20, 30, 40, 50]");
         }
 
         d_vector_free(dest);
@@ -342,13 +342,13 @@ d_tests_vector_prepend_element(
 
     // test 1: NULL vector should fail
     int value = 42;
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "prepend_element_null_vector",
-                               d_container_code(d_vector_prepend_element(
-                                                    NULL,
-                                                    &value)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL vector should return D_FAILURE");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "prepend_element_null_vector",
+                         d_container_code(d_vector_prepend_element(NULL,
+                                                                   &value)) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "NULL vector should return D_FAILURE");
 
     struct dj_vector* vec = NULL;
 
@@ -360,12 +360,12 @@ d_tests_vector_prepend_element(
     if (vec)
     {
         value  = 100;
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "prepend_element_success",
-                                   d_container_ok(d_vector_prepend_element(
-                                                      vec,
-                                                      &value)),
-                                   "Prepend element should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "prepend_element_success",
+                             d_container_ok(d_vector_prepend_element(vec,
+                                                                     &value)),
+                             "Prepend element should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "prepend_element_result",
@@ -375,12 +375,12 @@ d_tests_vector_prepend_element(
 
         // test 3: prepend to non-empty vector (shifts existing)
         value  = 50;
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "prepend_element_nonempty_success",
-                                   d_container_ok(d_vector_prepend_element(
-                                                      vec,
-                                                      &value)),
-                                   "Prepend to non-empty should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "prepend_element_nonempty_success",
+                             d_container_ok(d_vector_prepend_element(vec,
+                                                                     &value)),
+                             "Prepend to non-empty should succeed");
 
         {
             int* arr = (int*)vec->elements;
@@ -423,11 +423,10 @@ d_tests_vector_prepend_elements(
     // test 1: NULL vector should fail
     result &= D_TEST_CHECK_MSG(_suite,
                                "prepend_elements_null_vector",
-                               d_container_code(
-                                   d_vector_prepend_elements(
-                                       NULL,
-                                       source,
-                                       2)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_vector_prepend_elements(
+                                   NULL,
+                                   source,
+                                   2)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL vector should return D_FAILURE");
 
     struct dj_vector* vec = NULL;
@@ -442,22 +441,22 @@ d_tests_vector_prepend_elements(
 
     if (vec)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "prepend_elements_zero_count",
-                                   d_container_ok(d_vector_prepend_elements(
-                                                      vec,
-                                                      source,
-                                                      0)),
-                                   "Zero count should return D_SUCCESS");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "prepend_elements_zero_count",
+                             d_container_ok(d_vector_prepend_elements(vec,
+                                                                      source,
+                                                                      0)),
+                             "Zero count should return D_SUCCESS");
 
         // test 3: successful prepend
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "prepend_elements_success",
-                                   d_container_ok(d_vector_prepend_elements(
-                                                      vec,
-                                                      source,
-                                                      2)),
-                                   "Prepend should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "prepend_elements_success",
+                             d_container_ok(d_vector_prepend_elements(vec,
+                                                                      source,
+                                                                      2)),
+                             "Prepend should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "prepend_elements_count",
@@ -530,13 +529,13 @@ d_tests_vector_prepend_vector(
                                  &dest,
                                  10,
                                  20);
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "prepend_vector_null_src",
-                               d_container_code(d_vector_prepend_vector(
-                                                    dest,
-                                                    NULL)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL source should return D_FAILURE");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "prepend_vector_null_src",
+                         d_container_code(d_vector_prepend_vector(dest,
+                                                                  NULL)) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "NULL source should return D_FAILURE");
 
     if (dest)
     {

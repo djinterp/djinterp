@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/container/vector/ptr_vector_tests_resize.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.29
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // djinterp
@@ -92,9 +92,10 @@ d_tests_ptr_vector_resize(
                                      &g_resize_test_values[4]);
     if (vec)
     {
-        const bool resized = d_container_ok(d_ptr_vector_resize(vec, 2));
+        const bool resized = d_container_ok(d_ptr_vector_resize(vec,
+                                                                2));
         const bool kept    =
-            ( resized                                         &&
+            ( (resized)                                       &&
               (vec->count == 2)                               &&
               (vec->elements[0] == &g_resize_test_values[0])  &&
               (vec->elements[1] == &g_resize_test_values[1]) );
@@ -148,14 +149,14 @@ d_tests_ptr_vector_resize_fill(
     void* fill_ptr = &g_resize_test_values[4];
 
     // test 1: NULL vector should fail
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "resize_fill_null_vector",
-                               d_container_code(d_ptr_vector_resize_fill(
-                                                    NULL,
-                                                    10,
-                                                    fill_ptr)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL vector should return D_FAILURE");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "resize_fill_null_vector",
+                         d_container_code(d_ptr_vector_resize_fill(NULL,
+                                                                   10,
+                                                                   fill_ptr)) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "NULL vector should return D_FAILURE");
 
     struct dj_ptr_vector* vec = NULL;
 
@@ -202,17 +203,17 @@ d_tests_ptr_vector_resize_fill(
                                      &g_resize_test_values[1]);
     if (vec)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "resize_fill_null_fill",
-                                   ( (d_container_ok(d_ptr_vector_resize_fill(
-                                                         vec,
-                                                         5,
-                                                         NULL)))  &&
-                                     (vec->count == 5)            &&
-                                     (vec->elements[2] == NULL)   &&
-                                     (vec->elements[3] == NULL)   &&
-                                     (vec->elements[4] == NULL) ),
-                                   "Resize with NULL fill should work");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "resize_fill_null_fill",
+                      ( (d_container_ok(d_ptr_vector_resize_fill(vec,
+                                                                 5,
+                                                                 NULL)))  &&
+                        (vec->count == 5)                                 &&
+                        (vec->elements[2] == NULL)                        &&
+                        (vec->elements[3] == NULL)                        &&
+                        (vec->elements[4] == NULL) ),
+                      "Resize with NULL fill should work");
 
         d_ptr_vector_free(vec);
     }

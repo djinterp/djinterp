@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/cpp/container/sorted_container_tests.hpp
 * link(s):   TBA
 * author(s): DTest suite                                     created: 2026.07.24
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_SORTED_CONTAINER_TESTS_
@@ -95,20 +95,33 @@ struct can_sorted_range<_C,
 // - declarations - visible in BOTH modes ----------------------------------
 
 // 1.  range   (sorted_container_tests_range.cpp)
-bool tests_sorted_default_basic();
-bool tests_sorted_default_duplicates_and_boundary();
-bool tests_sorted_custom_comparator();
-bool tests_sorted_across_containers();
+bool
+tests_sorted_default_basic();
+
+bool
+tests_sorted_default_duplicates_and_boundary();
+
+bool
+tests_sorted_custom_comparator();
+
+bool
+tests_sorted_across_containers();
 
 // 2.  gating   (sorted_container_tests_gating.cpp)
-bool tests_sorted_gating_ordered_enabled();
-bool tests_sorted_gating_associative_disabled();
-bool tests_sorted_gating_non_container_disabled();
+bool
+tests_sorted_gating_ordered_enabled();
+
+bool
+tests_sorted_gating_associative_disabled();
+
+bool
+tests_sorted_gating_non_container_disabled();
 
 // - spec provider - spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
 inline
-dt::DModuleSpec sorted_container_spec()
+dt::DModuleSpec
+sorted_container_spec()
 {
     return dt::DModuleSpec{
         "sorted_container",

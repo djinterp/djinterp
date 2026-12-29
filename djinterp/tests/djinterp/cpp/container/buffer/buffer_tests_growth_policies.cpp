@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/container/buffer/buffer_tests_growth_policies.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -24,6 +24,7 @@
 
 NS_DJINTERP
 NS_TESTING
+
 /*
 tests_fixed_growth_policy
   Covers the DFixedGrowthPolicy struct.
@@ -36,7 +37,8 @@ tests_fixed_growth_policy
     by contract)
   - compute() is noexcept and usable in a constexpr context
 */
-bool tests_fixed_growth_policy()
+bool
+tests_fixed_growth_policy()
 {
     bool ok = true;
 
@@ -44,56 +46,60 @@ bool tests_fixed_growth_policy()
 
     // --- constants ---
 
-    static_assert(
-        policy::strategy == DBufferGrowthStrategy::none,
-        "fixed_growth_policy::strategy must be ::none.");
-    static_assert(
-        policy::can_grow == false,
-        "fixed_growth_policy::can_grow must be false.");
+    static_assert(policy::strategy == DBufferGrowthStrategy::none,
+                  "fixed_growth_policy::strategy must be ::none.");
+    static_assert(policy::can_grow == false,
+                  "fixed_growth_policy::can_grow must be false.");
 
-    record_assertion(ok,
+    record_assertion(
+        ok,
         policy::strategy == DBufferGrowthStrategy::none,
         "fixed_growth_policy::strategy == buffer_growth_strategy::none");
 
     record_assertion(ok,
-        policy::can_grow == false,
-        "fixed_growth_policy::can_grow == false");
+                     policy::can_grow == false,
+                     "fixed_growth_policy::can_grow == false");
 
     // --- compute(): _required is ignored ---
 
     record_assertion(ok,
-        policy::compute(0, 0) == 0,
-        "fixed: compute(0, 0) == 0");
+                     policy::compute(0,
+                                     0) == 0,
+                     "fixed: compute(0, 0) == 0");
 
     record_assertion(ok,
-        policy::compute(0, 1000) == 0,
-        "fixed: compute(0, 1000) == 0  "
-        "(required ignored when current is 0)");
+                     policy::compute(0,
+                                     1000) == 0,
+                     "fixed: compute(0, 1000) == 0  "
+                     "(required ignored when current is 0)");
 
     record_assertion(ok,
-        policy::compute(128, 64) == 128,
-        "fixed: compute(128, 64) == 128");
+                     policy::compute(128,
+                                     64) == 128,
+                     "fixed: compute(128, 64) == 128");
 
     record_assertion(ok,
-        policy::compute(128, 128) == 128,
-        "fixed: compute(128, 128) == 128");
+                     policy::compute(128,
+                                     128) == 128,
+                     "fixed: compute(128, 128) == 128");
 
     record_assertion(ok,
-        policy::compute(128, 1024) == 128,
-        "fixed: compute(128, 1024) == 128  (required ignored)");
+                     policy::compute(128,
+                                     1024) == 128,
+                     "fixed: compute(128, 1024) == 128  (required ignored)");
 
     // --- constexpr usability ---
 
-    constexpr std::size_t k_cx = policy::compute(64, 1024);
+    constexpr std::size_t k_cx = policy::compute(64,
+                                                 1024);
 
-    static_assert(
-        k_cx == 64,
-        "fixed_growth_policy::compute must be constexpr-evaluable "
-        "and return current unchanged.");
+    static_assert(k_cx == 64,
+                  "fixed_growth_policy::compute must be constexpr-evaluable "
+                  "and return current unchanged.");
 
     record_assertion(ok,
-        k_cx == 64,
-        "fixed: compute is constexpr-evaluable");
+                     k_cx == 64,
+                     "fixed: compute is constexpr-evaluable");
 
     return ok;
 
@@ -115,7 +121,8 @@ tests_linear_growth_policy
   - the static_assert on _Increment > 0 is implicitly verified by
     successful instantiation with non-zero increments
 */
-bool tests_linear_growth_policy()
+bool
+tests_linear_growth_policy()
 {
     bool ok = true;
 
@@ -125,91 +132,99 @@ bool tests_linear_growth_policy()
 
     // --- constants ---
 
-    static_assert(
-        default_policy::strategy == DBufferGrowthStrategy::linear,
-        "linear_growth_policy::strategy must be ::linear.");
-    static_assert(
-        default_policy::can_grow == true,
-        "linear_growth_policy::can_grow must be true.");
-    static_assert(
-        default_policy::increment == 4096,
-        "linear_growth_policy<>::increment default must be 4096.");
-    static_assert(
-        small_policy::increment == 16,
-        "linear_growth_policy<16>::increment must be 16.");
-    static_assert(
-        one_policy::increment == 1,
-        "linear_growth_policy<1>::increment must be 1.");
+    static_assert(default_policy::strategy == DBufferGrowthStrategy::linear,
+                  "linear_growth_policy::strategy must be ::linear.");
+    static_assert(default_policy::can_grow == true,
+                  "linear_growth_policy::can_grow must be true.");
+    static_assert(default_policy::increment == 4096,
+                  "linear_growth_policy<>::increment default must be 4096.");
+    static_assert(small_policy::increment == 16,
+                  "linear_growth_policy<16>::increment must be 16.");
+    static_assert(one_policy::increment == 1,
+                  "linear_growth_policy<1>::increment must be 1.");
 
     record_assertion(ok,
-        default_policy::strategy == DBufferGrowthStrategy::linear,
-        "linear: strategy == ::linear");
+                     default_policy::strategy == DBufferGrowthStrategy::linear,
+                     "linear: strategy == ::linear");
 
     record_assertion(ok,
-        default_policy::can_grow == true,
-        "linear: can_grow == true");
+                     default_policy::can_grow == true,
+                     "linear: can_grow == true");
 
     record_assertion(ok,
-        default_policy::increment == 4096,
-        "linear: default increment == 4096");
+                     default_policy::increment == 4096,
+                     "linear: default increment == 4096");
 
     record_assertion(ok,
-        small_policy::increment == 16,
-        "linear<16>::increment == 16");
+                     small_policy::increment == 16,
+                     "linear<16>::increment == 16");
 
     // --- compute(): no growth path (current >= required) ---
 
     record_assertion(ok,
-        small_policy::compute(32, 0) == 32,
-        "linear<16>: compute(32, 0) == 32  (no growth needed)");
+                     small_policy::compute(32,
+                                           0) == 32,
+                     "linear<16>: compute(32, 0) == 32  (no growth needed)");
 
     record_assertion(ok,
-        small_policy::compute(32, 16) == 32,
-        "linear<16>: compute(32, 16) == 32  (no growth needed)");
+                     small_policy::compute(32,
+                                           16) == 32,
+                     "linear<16>: compute(32, 16) == 32  (no growth needed)");
 
-    record_assertion(ok,
-        small_policy::compute(32, 32) == 32,
+    record_assertion(
+        ok,
+        small_policy::compute(32,
+                              32) == 32,
         "linear<16>: compute(32, 32) == 32  (boundary, no growth)");
 
     // --- compute(): single-step growth ---
 
     record_assertion(ok,
-        small_policy::compute(32, 33) == 48,
-        "linear<16>: compute(32, 33) == 48  (one increment)");
+                     small_policy::compute(32,
+                                           33) == 48,
+                     "linear<16>: compute(32, 33) == 48  (one increment)");
 
-    record_assertion(ok,
-        small_policy::compute(0, 16) == 16,
+    record_assertion(
+        ok,
+        small_policy::compute(0,
+                              16) == 16,
         "linear<16>: compute(0, 16) == 16  (one increment from zero)");
 
-    record_assertion(ok,
-        small_policy::compute(0, 1) == 16,
+    record_assertion(
+        ok,
+        small_policy::compute(0,
+                              1) == 16,
         "linear<16>: compute(0, 1) == 16  (rounds up to one increment)");
 
     // --- compute(): multi-step growth ---
 
     record_assertion(ok,
-        small_policy::compute(0, 100) == 112,
-        "linear<16>: compute(0, 100) == 112  (seven increments)");
+                     small_policy::compute(0,
+                                           100) == 112,
+                     "linear<16>: compute(0, 100) == 112  (seven increments)");
 
-    record_assertion(ok,
-        small_policy::compute(32, 100) == 112,
+    record_assertion(
+        ok,
+        small_policy::compute(32,
+                              100) == 112,
         "linear<16>: compute(32, 100) == 112  (five increments above 32)");
 
     record_assertion(ok,
-        one_policy::compute(0, 5) == 5,
-        "linear<1>: compute(0, 5) == 5  (five increments of one)");
+                     one_policy::compute(0,
+                                         5) == 5,
+                     "linear<1>: compute(0, 5) == 5  (five increments of one)");
 
     // --- compute(): constexpr usability ---
 
-    constexpr std::size_t k_cx = small_policy::compute(0, 50);
+    constexpr std::size_t k_cx = small_policy::compute(0,
+                                                       50);
 
-    static_assert(
-        k_cx == 64,
-        "linear<16>::compute(0, 50) should be 64 at compile time.");
+    static_assert(k_cx == 64,
+                  "linear<16>::compute(0, 50) should be 64 at compile time.");
 
     record_assertion(ok,
-        k_cx == 64,
-        "linear<16>: compute is constexpr-evaluable");
+                     k_cx == 64,
+                     "linear<16>: compute is constexpr-evaluable");
 
     return ok;
 
@@ -231,7 +246,8 @@ tests_exponential_growth_policy
   - compute() requires multiple doublings for large required values
   - compute() is constexpr-evaluable
 */
-bool tests_exponential_growth_policy()
+bool
+tests_exponential_growth_policy()
 {
     bool ok = true;
 
@@ -239,87 +255,99 @@ bool tests_exponential_growth_policy()
 
     // --- constants ---
 
-    static_assert(
-        policy::strategy == DBufferGrowthStrategy::exponential,
-        "exponential_growth_policy::strategy must be ::exponential.");
-    static_assert(
-        policy::can_grow == true,
-        "exponential_growth_policy::can_grow must be true.");
-    static_assert(
-        policy::min_capacity == 64,
-        "exponential_growth_policy::min_capacity must be 64.");
+    static_assert(policy::strategy == DBufferGrowthStrategy::exponential,
+                  "exponential_growth_policy::strategy must be ::exponential.");
+    static_assert(policy::can_grow == true,
+                  "exponential_growth_policy::can_grow must be true.");
+    static_assert(policy::min_capacity == 64,
+                  "exponential_growth_policy::min_capacity must be 64.");
 
     record_assertion(ok,
-        policy::strategy == DBufferGrowthStrategy::exponential,
-        "exponential: strategy == ::exponential");
+                     policy::strategy == DBufferGrowthStrategy::exponential,
+                     "exponential: strategy == ::exponential");
 
     record_assertion(ok,
-        policy::can_grow == true,
-        "exponential: can_grow == true");
+                     policy::can_grow == true,
+                     "exponential: can_grow == true");
 
     record_assertion(ok,
-        policy::min_capacity == 64,
-        "exponential: min_capacity == 64");
+                     policy::min_capacity == 64,
+                     "exponential: min_capacity == 64");
 
     // --- compute(): bootstrap from zero uses min_capacity ---
 
     record_assertion(ok,
-        policy::compute(0, 0) == 64,
-        "exponential: compute(0, 0) == 64  "
-        "(zero current bootstraps to min_capacity even when "
-        "required is zero, because loop terminates immediately)");
+                     policy::compute(0,
+                                     0) == 64,
+                     "exponential: compute(0, 0) == 64  "
+                     "(zero current bootstraps to min_capacity even when "
+                     "required is zero, because loop terminates immediately)");
 
     record_assertion(ok,
-        policy::compute(0, 1) == 64,
-        "exponential: compute(0, 1) == 64  (bootstrap to min)");
+                     policy::compute(0,
+                                     1) == 64,
+                     "exponential: compute(0, 1) == 64  (bootstrap to min)");
 
-    record_assertion(ok,
-        policy::compute(0, 64) == 64,
+    record_assertion(
+        ok,
+        policy::compute(0,
+                        64) == 64,
         "exponential: compute(0, 64) == 64  (bootstrap exact match)");
 
-    record_assertion(ok,
-        policy::compute(0, 65) == 128,
+    record_assertion(
+        ok,
+        policy::compute(0,
+                        65) == 128,
         "exponential: compute(0, 65) == 128  (bootstrap then one doubling)");
 
     record_assertion(ok,
-        policy::compute(0, 1000) == 1024,
-        "exponential: compute(0, 1000) == 1024  "
-        "(bootstrap + four doublings: 64->128->256->512->1024)");
+                     policy::compute(0,
+                                     1000) == 1024,
+                     "exponential: compute(0, 1000) == 1024  "
+                     "(bootstrap + four doublings: 64->128->256->512->1024)");
 
     // --- compute(): doubling from non-zero current ---
 
     record_assertion(ok,
-        policy::compute(16, 17) == 32,
-        "exponential: compute(16, 17) == 32  (one doubling)");
+                     policy::compute(16,
+                                     17) == 32,
+                     "exponential: compute(16, 17) == 32  (one doubling)");
 
     record_assertion(ok,
-        policy::compute(8, 100) == 128,
-        "exponential: compute(8, 100) == 128  "
-        "(8->16->32->64->128, four doublings)");
+                     policy::compute(8,
+                                     100) == 128,
+                     "exponential: compute(8, 100) == 128  "
+                     "(8->16->32->64->128, four doublings)");
 
-    record_assertion(ok,
-        policy::compute(1, 1) == 1,
+    record_assertion(
+        ok,
+        policy::compute(1,
+                        1) == 1,
         "exponential: compute(1, 1) == 1  (current already sufficient)");
 
-    record_assertion(ok,
-        policy::compute(128, 50) == 128,
+    record_assertion(
+        ok,
+        policy::compute(128,
+                        50) == 128,
         "exponential: compute(128, 50) == 128  (current already sufficient)");
 
     record_assertion(ok,
-        policy::compute(128, 128) == 128,
-        "exponential: compute(128, 128) == 128  (exact boundary)");
+                     policy::compute(128,
+                                     128) == 128,
+                     "exponential: compute(128, 128) == 128  (exact boundary)");
 
     // --- compute(): constexpr usability ---
 
-    constexpr std::size_t k_cx = policy::compute(0, 200);
+    constexpr std::size_t k_cx = policy::compute(0,
+                                                 200);
 
     static_assert(
         k_cx == 256,
         "exponential::compute(0, 200) should be 256 at compile time.");
 
     record_assertion(ok,
-        k_cx == 256,
-        "exponential: compute is constexpr-evaluable");
+                     k_cx == 256,
+                     "exponential: compute is constexpr-evaluable");
 
     return ok;
 
@@ -343,7 +371,8 @@ tests_page_growth_policy
     is stateless across calls)
   - compute() is constexpr-evaluable
 */
-bool tests_page_growth_policy()
+bool
+tests_page_growth_policy()
 {
     bool ok = true;
 
@@ -356,120 +385,139 @@ bool tests_page_growth_policy()
     static_assert(
         default_policy::strategy == DBufferGrowthStrategy::page_aligned,
         "page_growth_policy::strategy must be ::page_aligned.");
-    static_assert(
-        default_policy::can_grow == true,
-        "page_growth_policy::can_grow must be true.");
-    static_assert(
-        default_policy::page_size == 4096,
-        "page_growth_policy<>::page_size default must be 4096.");
-    static_assert(
-        small_policy::page_size == 16,
-        "page_growth_policy<16>::page_size must be 16.");
+    static_assert(default_policy::can_grow == true,
+                  "page_growth_policy::can_grow must be true.");
+    static_assert(default_policy::page_size == 4096,
+                  "page_growth_policy<>::page_size default must be 4096.");
+    static_assert(small_policy::page_size == 16,
+                  "page_growth_policy<16>::page_size must be 16.");
 
-    record_assertion(ok,
+    record_assertion(
+        ok,
         default_policy::strategy == DBufferGrowthStrategy::page_aligned,
         "page: strategy == ::page_aligned");
 
     record_assertion(ok,
-        default_policy::can_grow == true,
-        "page: can_grow == true");
+                     default_policy::can_grow == true,
+                     "page: can_grow == true");
 
     record_assertion(ok,
-        default_policy::page_size == 4096,
-        "page: default page_size == 4096");
+                     default_policy::page_size == 4096,
+                     "page: default page_size == 4096");
 
     record_assertion(ok,
-        small_policy::page_size == 16,
-        "page<16>::page_size == 16");
+                     small_policy::page_size == 16,
+                     "page<16>::page_size == 16");
 
     // --- compute(): zero required ---
 
     record_assertion(ok,
-        small_policy::compute(0, 0) == 0,
-        "page<16>: compute(0, 0) == 0  (zero required => zero)");
+                     small_policy::compute(0,
+                                           0) == 0,
+                     "page<16>: compute(0, 0) == 0  (zero required => zero)");
 
     record_assertion(ok,
-        small_policy::compute(999, 0) == 0,
-        "page<16>: compute(999, 0) == 0  (current is ignored)");
+                     small_policy::compute(999,
+                                           0) == 0,
+                     "page<16>: compute(999, 0) == 0  (current is ignored)");
 
     // --- compute(): boundary (exact page multiple) ---
 
-    record_assertion(ok,
-        small_policy::compute(0, 16) == 16,
+    record_assertion(
+        ok,
+        small_policy::compute(0,
+                              16) == 16,
         "page<16>: compute(0, 16) == 16  (exact one-page boundary)");
 
-    record_assertion(ok,
-        small_policy::compute(0, 32) == 32,
+    record_assertion(
+        ok,
+        small_policy::compute(0,
+                              32) == 32,
         "page<16>: compute(0, 32) == 32  (exact two-page boundary)");
 
-    record_assertion(ok,
-        small_policy::compute(0, 64) == 64,
+    record_assertion(
+        ok,
+        small_policy::compute(0,
+                              64) == 64,
         "page<16>: compute(0, 64) == 64  (exact four-page boundary)");
 
     // --- compute(): rounding up ---
 
     record_assertion(ok,
-        small_policy::compute(0, 1) == 16,
-        "page<16>: compute(0, 1) == 16  (rounds up to one page)");
+                     small_policy::compute(0,
+                                           1) == 16,
+                     "page<16>: compute(0, 1) == 16  (rounds up to one page)");
 
     record_assertion(ok,
-        small_policy::compute(0, 15) == 16,
-        "page<16>: compute(0, 15) == 16  (rounds up to one page)");
+                     small_policy::compute(0,
+                                           15) == 16,
+                     "page<16>: compute(0, 15) == 16  (rounds up to one page)");
 
-    record_assertion(ok,
-        small_policy::compute(0, 17) == 32,
+    record_assertion(
+        ok,
+        small_policy::compute(0,
+                              17) == 32,
         "page<16>: compute(0, 17) == 32  (rounds up to two pages)");
 
-    record_assertion(ok,
-        small_policy::compute(0, 33) == 48,
+    record_assertion(
+        ok,
+        small_policy::compute(0,
+                              33) == 48,
         "page<16>: compute(0, 33) == 48  (rounds up to three pages)");
 
     // --- compute(): current is unused ---
 
     record_assertion(ok,
-        small_policy::compute(1024, 17) == 32,
-        "page<16>: compute(1024, 17) == 32  "
-        "(current is documented as ignored)");
+                     small_policy::compute(1024,
+                                           17) == 32,
+                     "page<16>: compute(1024, 17) == 32  "
+                     "(current is documented as ignored)");
 
     // --- compute(): tiny page size still works (minimum power of two) ---
 
     record_assertion(ok,
-        tiny_policy::compute(0, 3) == 4,
-        "page<2>: compute(0, 3) == 4");
+                     tiny_policy::compute(0,
+                                          3) == 4,
+                     "page<2>: compute(0, 3) == 4");
 
     record_assertion(ok,
-        tiny_policy::compute(0, 7) == 8,
-        "page<2>: compute(0, 7) == 8");
+                     tiny_policy::compute(0,
+                                          7) == 8,
+                     "page<2>: compute(0, 7) == 8");
 
     // --- compute(): default 4096-byte page ---
 
     record_assertion(ok,
-        default_policy::compute(0, 1) == 4096,
-        "page<>: compute(0, 1) == 4096");
+                     default_policy::compute(0,
+                                             1) == 4096,
+                     "page<>: compute(0, 1) == 4096");
 
     record_assertion(ok,
-        default_policy::compute(0, 4096) == 4096,
-        "page<>: compute(0, 4096) == 4096");
+                     default_policy::compute(0,
+                                             4096) == 4096,
+                     "page<>: compute(0, 4096) == 4096");
 
     record_assertion(ok,
-        default_policy::compute(0, 4097) == 8192,
-        "page<>: compute(0, 4097) == 8192");
+                     default_policy::compute(0,
+                                             4097) == 8192,
+                     "page<>: compute(0, 4097) == 8192");
 
     record_assertion(ok,
-        default_policy::compute(0, 12345) == 16384,
-        "page<>: compute(0, 12345) == 16384");
+                     default_policy::compute(0,
+                                             12345) == 16384,
+                     "page<>: compute(0, 12345) == 16384");
 
     // --- compute(): constexpr usability ---
 
-    constexpr std::size_t k_cx = small_policy::compute(0, 17);
+    constexpr std::size_t k_cx = small_policy::compute(0,
+                                                       17);
 
-    static_assert(
-        k_cx == 32,
-        "page<16>::compute(0, 17) should be 32 at compile time.");
+    static_assert(k_cx == 32,
+                  "page<16>::compute(0, 17) should be 32 at compile time.");
 
     record_assertion(ok,
-        k_cx == 32,
-        "page<16>: compute is constexpr-evaluable");
+                     k_cx == 32,
+                     "page<16>: compute is constexpr-evaluable");
 
     return ok;
 

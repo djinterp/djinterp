@@ -8,7 +8,7 @@
 * path:      /src/djinterp/c/container/registry/registry_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/registry/registry_common.h"  // corresponding header
 // std
@@ -95,7 +95,7 @@ d_registry_strcmp(
 
         // one (or both) ended: compare terminators too (like strcmp).
         return (int)d_internal_ascii_tolower(
-                   *a) - (int)d_internal_ascii_tolower(*b);
+                        *a) - (int)d_internal_ascii_tolower(*b);
     }
 }
 

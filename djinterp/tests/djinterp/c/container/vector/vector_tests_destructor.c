@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/container/vector/vector_tests_destructor.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./vector_tests.h"  // d_tests_vector_free, d_tests_vector_free_deep
@@ -50,11 +50,11 @@ d_tests_vector_free(
     if (vec)
     {
         d_vector_free(vec);
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "free_valid_vector",
-                      true,
-                      "Valid vector should be freed without crash");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "free_valid_vector",
+                             true,
+                             "Valid vector should be freed without crash");
     }
 
     // test 3: free of empty vector
@@ -65,11 +65,11 @@ d_tests_vector_free(
     if (vec)
     {
         d_vector_free(vec);
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "free_empty_vector",
-                      true,
-                      "Empty vector should be freed without crash");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "free_empty_vector",
+                             true,
+                             "Empty vector should be freed without crash");
     }
 
     return result;
@@ -150,11 +150,11 @@ d_tests_vector_free_deep(
 
             d_vector_free_deep(vec,
                                free);
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "free_deep_valid",
-                          true,
-                          "Deep free should succeed without crash");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "free_deep_valid",
+                                 true,
+                                 "Deep free should succeed without crash");
         }
         else
         {

@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/container/vector/vector_common_tests_query.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./vector_common_tests.h"  // d_tests_vector_common_is_empty
@@ -46,9 +46,8 @@ d_tests_vector_common_is_empty(
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "is_empty_many",
-                               d_container_code(
-                                   d_vector_common_is_empty(
-                                       100)) == D_CONTAINER_STATUS_NO,
+                               d_container_code(d_vector_common_is_empty(
+                                   100)) == D_CONTAINER_STATUS_NO,
                                "Count of 100 should return false (not empty)");
 
     return result;
@@ -75,12 +74,11 @@ d_tests_vector_common_is_full(
 
     // test 1: count < capacity should return false
     result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "is_full_not_full",
-                  d_container_code(d_vector_common_is_full(
-                                       5,
-                                       10)) == D_CONTAINER_STATUS_NO,
-                  "Count < capacity should return false (not full)");
+        _suite,
+        "is_full_not_full",
+        d_container_code(d_vector_common_is_full(5,
+                                                 10)) == D_CONTAINER_STATUS_NO,
+        "Count < capacity should return false (not full)");
 
     // test 2: count == capacity should return true
     result &= D_TEST_CHECK_MSG(_suite,
@@ -105,12 +103,11 @@ d_tests_vector_common_is_full(
 
     // test 5: count zero, capacity non-zero should return false
     result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "is_full_empty",
-                  d_container_code(d_vector_common_is_full(
-                                       0,
-                                       10)) == D_CONTAINER_STATUS_NO,
-                  "Empty vector with capacity should return false");
+        _suite,
+        "is_full_empty",
+        d_container_code(d_vector_common_is_full(0,
+                                                 10)) == D_CONTAINER_STATUS_NO,
+        "Empty vector with capacity should return false");
 
     return result;
 }

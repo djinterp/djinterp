@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/cpp/container/iterator/flat_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -103,7 +103,7 @@ public:
 
     // DFlatIterator (pointer)
     //   an iterator addressing the position at _ptr.
-    constexpr explicit
+    explicit constexpr
     DFlatIterator(
         pointer _ptr
     ) noexcept
@@ -114,7 +114,7 @@ public:
     //   a non-const iterator converts to its const counterpart (never the
     // reverse). Enabled only when THIS is the const flavour, taking the
     // non-const.
-    template<bool C = Const,
+    template<bool C   = Const,
              typename = typename std::enable_if<C>::type>
     constexpr
     DFlatIterator(
@@ -296,7 +296,9 @@ public:
         return m_ptr != _o.m_ptr;
     }
 
-    constexpr bool operator<(const DFlatIterator& _o) const noexcept
+    constexpr bool operator<(
+        const DFlatIterator& _o
+    ) const noexcept
     {
         return m_ptr < _o.m_ptr;
     }
@@ -309,7 +311,9 @@ public:
         return m_ptr > _o.m_ptr;
     }
 
-    constexpr bool operator<=(const DFlatIterator& _o) const noexcept
+    constexpr bool operator<=(
+        const DFlatIterator& _o
+    ) const noexcept
     {
         return m_ptr <= _o.m_ptr;
     }

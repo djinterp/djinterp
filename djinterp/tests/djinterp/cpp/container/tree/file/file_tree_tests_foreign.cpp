@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/container/tree/file/file_tree_tests_foreign.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include <djinterp/env/env.h>  // D_ENV_OS_ID, before the knobs it decides
@@ -37,7 +37,8 @@ tests_file_tree_foreign_selectors
     windows10's and windows11's the one with it
   - none selects the null scanner
 */
-bool tests_file_tree_foreign_selectors()
+bool
+tests_file_tree_foreign_selectors()
 {
 #if D_FILESYS_ENABLE_APPLE && D_FILESYS_ENABLE_IOS && D_FILESYS_ENABLE_WINDOWS
     D_FT_CHECK(std::is_same<os_scanner<DOperatingSystem::apple>::type,
@@ -65,7 +66,8 @@ tests_file_tree_foreign_off_platform
     and gives the native tree; ios's delegates to it and gives the same
   - windows's scanner, off Windows, is a stub: the root alone
 */
-bool tests_file_tree_foreign_off_platform()
+bool
+tests_file_tree_foreign_off_platform()
 {
 #if !D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID) && !defined(__APPLE__)
     DFtScratch                         s("foreign");

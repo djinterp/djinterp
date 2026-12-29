@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_conversion_traits_tests_paths.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "container_conversion_traits_tests.hpp"  // the suite's declarations
@@ -33,7 +33,8 @@ tests_path_range_constructible
     own
   - a non-container From is rejected by the FIRST conjunct, whatever To offers
 */
-bool tests_path_range_constructible()
+bool
+tests_path_range_constructible()
 {
     bool ok = true;
 
@@ -91,7 +92,8 @@ tests_path_range_insertable
   exactly as it should, and has_constructive_path for every standard sequence
   rests ENTIRELY on the range constructor.
 */
-bool tests_path_range_insertable()
+bool
+tests_path_range_insertable()
 {
     bool ok = true;
 
@@ -149,7 +151,8 @@ tests_path_iterable_gate
     gate is what rejected it, and not the construction
   - the gate fires for every non-container From: an int, a void, a function type
 */
-bool tests_path_iterable_gate()
+bool
+tests_path_iterable_gate()
 {
     bool ok = true;
 
@@ -198,7 +201,8 @@ tests_path_has_constructive_path
   - neither disjunct: no path
   - a From that is not a container: no path, whatever To offers
 */
-bool tests_path_has_constructive_path()
+bool
+tests_path_has_constructive_path()
 {
     bool ok = true;
 
@@ -238,12 +242,18 @@ bool tests_path_has_constructive_path()
                     ((is_range_constructible<FROM, TO>::value) ||             \
                      (is_range_insertable<FROM, TO>::value)))
 
-    D_CVT_IS_DISJUNCTION(view_from,  view_to);
-    D_CVT_IS_DISJUNCTION(view_from,  insert_only);
-    D_CVT_IS_DISJUNCTION(view_from,  no_path);
-    D_CVT_IS_DISJUNCTION(std_vector, std_set);
-    D_CVT_IS_DISJUNCTION(std_vector, std_array);
-    D_CVT_IS_DISJUNCTION(int,        std_vector);
+    D_CVT_IS_DISJUNCTION(view_from,
+                         view_to);
+    D_CVT_IS_DISJUNCTION(view_from,
+                         insert_only);
+    D_CVT_IS_DISJUNCTION(view_from,
+                         no_path);
+    D_CVT_IS_DISJUNCTION(std_vector,
+                         std_set);
+    D_CVT_IS_DISJUNCTION(std_vector,
+                         std_array);
+    D_CVT_IS_DISJUNCTION(int,
+                         std_vector);
 
     #undef D_CVT_IS_DISJUNCTION
 

@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_comparison_traits_tests_robustness.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <type_traits>  // std::declval
@@ -31,7 +31,8 @@ NS_TESTING
 //   probe: does the instantiated trait carry a nested `type`?  Probed rather
 // than named, because naming a member that is not there is a hard error, not a
 // false.
-D_TEST_TYPE_PROBE(p_nested_type, typename Type::type)
+D_TEST_TYPE_PROBE(p_nested_type,
+                  typename Type::type)
 
 // p_bool_conv
 //   probe: is the instantiated trait convertible to bool?  The value traits in
@@ -95,9 +96,8 @@ D_TEST_STATIC(
     ::djinterp::test::holds_for_all<self_realization_equal,
                                     D_TEST_HOSTILE_TYPES_COMPLETE>::value);
 
-D_TEST_STATIC(
-    ::djinterp::test::trait_ignores_cvref<refines_runtime_seq,
-                                          DCapacitySeq>::value);
+D_TEST_STATIC(::djinterp::test::trait_ignores_cvref<refines_runtime_seq,
+                                                    DCapacitySeq>::value);
 
 /*
 tests_cvref_axes
@@ -118,7 +118,8 @@ tests_cvref_axes
   - the report names the first disagreeing cell, so a regression says
     "const _Type&" rather than merely "cv-ref"
 */
-bool tests_cvref_axes()
+bool
+tests_cvref_axes()
 {
     bool ok = true;
 
@@ -148,16 +149,26 @@ bool tests_cvref_axes()
         D_CCM_REL((EXPECTED), (TRAIT<TYPE&&, OTHER>::value));                 \
         D_CCM_REL((EXPECTED), (TRAIT<const TYPE&&, OTHER>::value))
 
-    D_CCM_CVREF_LEFT(discipline_relation, DOrderRelation::greater,
-                     DCapacitySeq, DRuntimeSeq);
-    D_CCM_CVREF_LEFT(lifetime_relation, DOrderRelation::greater,
-                     DCompileSeq, DRuntimeSeq);
-    D_CCM_CVREF_LEFT(DIterabilityRelation, DOrderRelation::incomparable,
-                     DCompileConstSeq, DRuntimeSeq);
-    D_CCM_CVREF_LEFT(storage_relation, DOrderRelation::incomparable,
-                     static_seq, dynamic_seq);
-    D_CCM_CVREF_LEFT(refinement_of, DOrderRelation::greater,
-                     DCapacitySeq, DRuntimeSeq);
+    D_CCM_CVREF_LEFT(discipline_relation,
+                     DOrderRelation::greater,
+                     DCapacitySeq,
+                     DRuntimeSeq);
+    D_CCM_CVREF_LEFT(lifetime_relation,
+                     DOrderRelation::greater,
+                     DCompileSeq,
+                     DRuntimeSeq);
+    D_CCM_CVREF_LEFT(DIterabilityRelation,
+                     DOrderRelation::incomparable,
+                     DCompileConstSeq,
+                     DRuntimeSeq);
+    D_CCM_CVREF_LEFT(storage_relation,
+                     DOrderRelation::incomparable,
+                     static_seq,
+                     dynamic_seq);
+    D_CCM_CVREF_LEFT(refinement_of,
+                     DOrderRelation::greater,
+                     DCapacitySeq,
+                     DRuntimeSeq);
 
     #undef D_CCM_CVREF_LEFT
 
@@ -172,10 +183,14 @@ bool tests_cvref_axes()
         D_CCM_REL((EXPECTED), (TRAIT<OTHER, TYPE&&>::value));                 \
         D_CCM_REL((EXPECTED), (TRAIT<OTHER, const TYPE&&>::value))
 
-    D_CCM_CVREF_RIGHT(discipline_relation, DOrderRelation::greater,
-                      DCapacitySeq, DRuntimeSeq);
-    D_CCM_CVREF_RIGHT(refinement_of, DOrderRelation::less,
-                      DRuntimeSeq, DCapacitySeq);
+    D_CCM_CVREF_RIGHT(discipline_relation,
+                      DOrderRelation::greater,
+                      DCapacitySeq,
+                      DRuntimeSeq);
+    D_CCM_CVREF_RIGHT(refinement_of,
+                      DOrderRelation::less,
+                      DRuntimeSeq,
+                      DCapacitySeq);
 
     #undef D_CCM_CVREF_RIGHT
 
@@ -197,7 +212,8 @@ tests_cvref_profile
   - every member of the profile agrees across the cv-ref forms of both operands
   - realization_equal and realization_comparable do too
 */
-bool tests_cvref_profile()
+bool
+tests_cvref_profile()
 {
     bool ok = true;
 
@@ -217,13 +233,20 @@ bool tests_cvref_profile()
         D_CCM_CHECK((realization_comparable<const LEFT, volatile RIGHT>::value)\
                     == (realization_comparable<LEFT, RIGHT>::value))
 
-    D_CCM_PROFILE_CVREF(DCompileSeq,       DRuntimeSeq);
-    D_CCM_PROFILE_CVREF(DCapacitySeq,      DRuntimeSeq);
-    D_CCM_PROFILE_CVREF(DSortedSeq,        DCapacitySeq);
-    D_CCM_PROFILE_CVREF(DCompileConstSeq, DRuntimeSeq);
-    D_CCM_PROFILE_CVREF(DNestedSeq,        DRuntimeSeq);
-    D_CCM_PROFILE_CVREF(static_seq,        dynamic_seq);
-    D_CCM_PROFILE_CVREF(DRuntimeSeq,       DRuntimeSeq);
+    D_CCM_PROFILE_CVREF(DCompileSeq,
+                        DRuntimeSeq);
+    D_CCM_PROFILE_CVREF(DCapacitySeq,
+                        DRuntimeSeq);
+    D_CCM_PROFILE_CVREF(DSortedSeq,
+                        DCapacitySeq);
+    D_CCM_PROFILE_CVREF(DCompileConstSeq,
+                        DRuntimeSeq);
+    D_CCM_PROFILE_CVREF(DNestedSeq,
+                        DRuntimeSeq);
+    D_CCM_PROFILE_CVREF(static_seq,
+                        dynamic_seq);
+    D_CCM_PROFILE_CVREF(DRuntimeSeq,
+                        DRuntimeSeq);
 
     #undef D_CCM_PROFILE_CVREF
 
@@ -252,7 +275,8 @@ tests_hostile_types
     count_holds does not short-circuit, so a trait that explodes on the
     twentieth of twenty-five types is still reached
 */
-bool tests_hostile_types()
+bool
+tests_hostile_types()
 {
     bool ok = true;
 
@@ -276,10 +300,14 @@ bool tests_hostile_types()
                                 D_TEST_HOSTILE_TYPES_COMPLETE>::value));
 
     // the shapes most likely to break a probe, by hand
-    D_CCM_LEVEL(DContentLevel::none, native_content_level_of<void>::value);
-    D_CCM_LEVEL(DContentLevel::none, native_content_level_of<fn_type>::value);
-    D_CCM_LEVEL(DContentLevel::none, native_content_level_of<arr_type>::value);
-    D_CCM_LEVEL(DContentLevel::none, native_content_level_of<int&>::value);
+    D_CCM_LEVEL(DContentLevel::none,
+                native_content_level_of<void>::value);
+    D_CCM_LEVEL(DContentLevel::none,
+                native_content_level_of<fn_type>::value);
+    D_CCM_LEVEL(DContentLevel::none,
+                native_content_level_of<arr_type>::value);
+    D_CCM_LEVEL(DContentLevel::none,
+                native_content_level_of<int&>::value);
 
     D_CCM_REL(DOrderRelation::equivalent,
               (refinement_of<void, int>::value));
@@ -332,7 +360,8 @@ tests_incomplete_type
   protecting - it is what would let the other three be fixed without touching
   them.
 */
-bool tests_incomplete_type()
+bool
+tests_incomplete_type()
 {
     bool ok = true;
 
@@ -400,7 +429,8 @@ tests_trait_shape
     conversion makes it a compile error, which is the next best thing - and it
     is worth checking that the conversion really is absent
 */
-bool tests_trait_shape()
+bool
+tests_trait_shape()
 {
     bool ok = true;
 

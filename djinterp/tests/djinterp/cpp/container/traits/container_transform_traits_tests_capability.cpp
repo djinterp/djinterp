@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_transform_traits_tests_capability.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -40,7 +40,8 @@ NS_TESTING
 
 // tests_is_transform_source
 //   iterable AND typed - the read capability.
-bool tests_is_transform_source()
+bool
+tests_is_transform_source()
 {
     bool _tx_ok = true;
 
@@ -63,7 +64,8 @@ bool tests_is_transform_source()
 
 // tests_is_container_transformable
 //   a source that can also gather the images (read + build).
-bool tests_is_container_transformable()
+bool
+tests_is_container_transformable()
 {
     bool _tx_ok = true;
 
@@ -94,7 +96,8 @@ bool tests_is_container_transformable()
 
 // tests_is_transform_input_only
 //   a source WITHOUT the build capability.
-bool tests_is_transform_input_only()
+bool
+tests_is_transform_input_only()
 {
     bool _tx_ok = true;
 
@@ -115,7 +118,8 @@ bool tests_is_transform_input_only()
 
 // tests_has_native_transform
 //   detects a transform(map) member of the container's own.
-bool tests_has_native_transform()
+bool
+tests_has_native_transform()
 {
     bool _tx_ok = true;
 

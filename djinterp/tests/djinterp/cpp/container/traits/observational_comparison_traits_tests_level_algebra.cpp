@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/observational_comparison_traits_tests_level_algebra.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <cstring>      // std::strcmp
@@ -45,7 +45,8 @@ tests_observational_level_enum
     tests_level_algebra_out_of_range, is that the well-defined value range is
     only 0..7
 */
-bool tests_observational_level_enum()
+bool
+tests_observational_level_enum()
 {
     bool ok = true;
 
@@ -77,10 +78,9 @@ bool tests_observational_level_enum()
     }
 
     // usable as a non-type template argument
-    D_OC_STATIC_CHECK(
-        std::integral_constant<DObservationalLevel,
-                               DObservationalLevel::bag>::value
-            == DObservationalLevel::bag);
+    D_OC_STATIC_CHECK(std::integral_constant<DObservationalLevel,
+                                             DObservationalLevel::bag>::value
+                          == DObservationalLevel::bag);
 
     return ok;
 }
@@ -94,17 +94,24 @@ tests_observational_level_name
     levels
   - the function is constexpr and usable in a constant expression
 */
-bool tests_observational_level_name()
+bool
+tests_observational_level_name()
 {
     bool ok = true;
 
     // each level's spelling
-    D_OC_CHECK(oct_name_is(DObservationalLevel::none, "none"));
-    D_OC_CHECK(oct_name_is(DObservationalLevel::size, "size"));
-    D_OC_CHECK(oct_name_is(DObservationalLevel::set,  "set"));
-    D_OC_CHECK(oct_name_is(DObservationalLevel::bag,  "bag"));
-    D_OC_CHECK(oct_name_is(DObservationalLevel::seq,  "seq"));
-    D_OC_CHECK(oct_name_is(DObservationalLevel::str,  "str"));
+    D_OC_CHECK(oct_name_is(DObservationalLevel::none,
+                           "none"));
+    D_OC_CHECK(oct_name_is(DObservationalLevel::size,
+                           "size"));
+    D_OC_CHECK(oct_name_is(DObservationalLevel::set,
+                           "set"));
+    D_OC_CHECK(oct_name_is(DObservationalLevel::bag,
+                           "bag"));
+    D_OC_CHECK(oct_name_is(DObservationalLevel::seq,
+                           "seq"));
+    D_OC_CHECK(oct_name_is(DObservationalLevel::str,
+                           "str"));
 
     // pairwise distinct spellings
     for (int i = 0; i < oct_level_count; ++i)
@@ -141,7 +148,8 @@ tests_observational_level_rank
     updated in lockstep
   - the function is constexpr
 */
-bool tests_observational_level_rank()
+bool
+tests_observational_level_rank()
 {
     bool ok = true;
 
@@ -170,8 +178,7 @@ bool tests_observational_level_rank()
     }
 
     // constexpr
-    D_OC_STATIC_CHECK(
-        observational_level_rank(DObservationalLevel::str) == 5);
+    D_OC_STATIC_CHECK(observational_level_rank(DObservationalLevel::str) == 5);
 
     return ok;
 }
@@ -189,7 +196,8 @@ tests_observational_level_coarser
   - the result is always one of the two arguments, never a third level
   - it is constexpr
 */
-bool tests_observational_level_coarser()
+bool
+tests_observational_level_coarser()
 {
     bool ok = true;
 
@@ -212,13 +220,17 @@ bool tests_observational_level_coarser()
     {
         const DObservationalLevel l = oct_level_at(i);
 
-        D_OC_CHECK(observational_level_coarser(l, DObservationalLevel::none)
+        D_OC_CHECK(observational_level_coarser(l,
+                                               DObservationalLevel::none)
                        == DObservationalLevel::none);
-        D_OC_CHECK(observational_level_coarser(DObservationalLevel::none, l)
+        D_OC_CHECK(observational_level_coarser(DObservationalLevel::none,
+                                               l)
                        == DObservationalLevel::none);
-        D_OC_CHECK(observational_level_coarser(l, DObservationalLevel::str)
+        D_OC_CHECK(observational_level_coarser(l,
+                                               DObservationalLevel::str)
                        == l);
-        D_OC_CHECK(observational_level_coarser(DObservationalLevel::str, l)
+        D_OC_CHECK(observational_level_coarser(DObservationalLevel::str,
+                                               l)
                        == l);
     }
 
@@ -229,9 +241,11 @@ bool tests_observational_level_coarser()
         {
             const DObservationalLevel a = oct_level_at(i);
             const DObservationalLevel b = oct_level_at(j);
-            const DObservationalLevel m = observational_level_coarser(a, b);
+            const DObservationalLevel m = observational_level_coarser(a,
+                                                                      b);
 
-            D_OC_CHECK((m == a) || (m == b));
+            D_OC_CHECK( (m == a) ||
+                        (m == b) );
             D_OC_CHECK(observational_level_rank(m)
                            <= observational_level_rank(a));
             D_OC_CHECK(observational_level_rank(m)
@@ -240,10 +254,9 @@ bool tests_observational_level_coarser()
     }
 
     // constexpr
-    D_OC_STATIC_CHECK(
-        observational_level_coarser(DObservationalLevel::str,
-                                    DObservationalLevel::set)
-            == DObservationalLevel::set);
+    D_OC_STATIC_CHECK(observational_level_coarser(DObservationalLevel::str,
+                                                  DObservationalLevel::set)
+                          == DObservationalLevel::set);
 
     return ok;
 }
@@ -257,7 +270,8 @@ tests_observational_level_finer
   - the result is always one of the two arguments, and is >= both by rank
   - it is constexpr
 */
-bool tests_observational_level_finer()
+bool
+tests_observational_level_finer()
 {
     bool ok = true;
 
@@ -277,13 +291,17 @@ bool tests_observational_level_finer()
     {
         const DObservationalLevel l = oct_level_at(i);
 
-        D_OC_CHECK(observational_level_finer(l, DObservationalLevel::none)
+        D_OC_CHECK(observational_level_finer(l,
+                                             DObservationalLevel::none)
                        == l);
-        D_OC_CHECK(observational_level_finer(DObservationalLevel::none, l)
+        D_OC_CHECK(observational_level_finer(DObservationalLevel::none,
+                                             l)
                        == l);
-        D_OC_CHECK(observational_level_finer(l, DObservationalLevel::str)
+        D_OC_CHECK(observational_level_finer(l,
+                                             DObservationalLevel::str)
                        == DObservationalLevel::str);
-        D_OC_CHECK(observational_level_finer(DObservationalLevel::str, l)
+        D_OC_CHECK(observational_level_finer(DObservationalLevel::str,
+                                             l)
                        == DObservationalLevel::str);
     }
 
@@ -294,9 +312,11 @@ bool tests_observational_level_finer()
         {
             const DObservationalLevel a = oct_level_at(i);
             const DObservationalLevel b = oct_level_at(j);
-            const DObservationalLevel j2 = observational_level_finer(a, b);
+            const DObservationalLevel j2 = observational_level_finer(a,
+                                                                     b);
 
-            D_OC_CHECK((j2 == a) || (j2 == b));
+            D_OC_CHECK( (j2 == a) ||
+                        (j2 == b) );
             D_OC_CHECK(observational_level_rank(j2)
                            >= observational_level_rank(a));
             D_OC_CHECK(observational_level_rank(j2)
@@ -305,10 +325,9 @@ bool tests_observational_level_finer()
     }
 
     // constexpr
-    D_OC_STATIC_CHECK(
-        observational_level_finer(DObservationalLevel::set,
-                                  DObservationalLevel::bag)
-            == DObservationalLevel::bag);
+    D_OC_STATIC_CHECK(observational_level_finer(DObservationalLevel::set,
+                                                DObservationalLevel::bag)
+                          == DObservationalLevel::bag);
 
     return ok;
 }
@@ -327,7 +346,8 @@ tests_observational_level_subsumes
     of the two is b and the finer is a
   - it is constexpr
 */
-bool tests_observational_level_subsumes()
+bool
+tests_observational_level_subsumes()
 {
     bool ok = true;
 
@@ -359,13 +379,20 @@ bool tests_observational_level_subsumes()
         {
             const DObservationalLevel a = oct_level_at(i);
             const DObservationalLevel b = oct_level_at(j);
-            const bool ab = observational_level_subsumes(a, b);
-            const bool ba = observational_level_subsumes(b, a);
+            const bool ab = observational_level_subsumes(a,
+                                                         b);
+            const bool ba = observational_level_subsumes(b,
+                                                         a);
 
-            D_OC_CHECK(ab || ba);
-            D_OC_CHECK(!(ab && ba) || (a == b));
-            D_OC_CHECK(ab == ( observational_level_coarser(a, b) == b ));
-            D_OC_CHECK(ab == ( observational_level_finer(a, b)   == a ));
+            D_OC_CHECK( (ab) ||
+                        (ba) );
+            D_OC_CHECK( (!( (ab) &&
+                            (ba) )) ||
+                        (a == b) );
+            D_OC_CHECK(ab == ( observational_level_coarser(a,
+                                                           b) == b ));
+            D_OC_CHECK(ab == ( observational_level_finer(a,
+                                                         b)   == a ));
         }
     }
 
@@ -380,19 +407,21 @@ bool tests_observational_level_subsumes()
                 const DObservationalLevel b = oct_level_at(j);
                 const DObservationalLevel c = oct_level_at(k);
 
-                if (   observational_level_subsumes(a, b)
-                    && observational_level_subsumes(b, c) )
+                if ( (observational_level_subsumes(a,
+                                                   b)) &&
+                     (observational_level_subsumes(b,
+                                                   c)) )
                 {
-                    D_OC_CHECK(observational_level_subsumes(a, c));
+                    D_OC_CHECK(observational_level_subsumes(a,
+                                                            c));
                 }
             }
         }
     }
 
     // constexpr
-    D_OC_STATIC_CHECK(
-        observational_level_subsumes(DObservationalLevel::seq,
-                                     DObservationalLevel::set));
+    D_OC_STATIC_CHECK(observational_level_subsumes(DObservationalLevel::seq,
+                                                   DObservationalLevel::set));
 
     return ok;
 }
@@ -409,7 +438,8 @@ tests_level_algebra_lattice_laws
   - meet and join are duals through the order: the meet is the greatest lower
     bound and the join the least upper bound
 */
-bool tests_level_algebra_lattice_laws()
+bool
+tests_level_algebra_lattice_laws()
 {
     bool ok = true;
 
@@ -418,8 +448,10 @@ bool tests_level_algebra_lattice_laws()
     {
         const DObservationalLevel a = oct_level_at(i);
 
-        D_OC_CHECK(observational_level_coarser(a, a) == a);
-        D_OC_CHECK(observational_level_finer(a, a)   == a);
+        D_OC_CHECK(observational_level_coarser(a,
+                                               a) == a);
+        D_OC_CHECK(observational_level_finer(a,
+                                             a)   == a);
     }
 
     // commutative, and absorbing
@@ -430,15 +462,23 @@ bool tests_level_algebra_lattice_laws()
             const DObservationalLevel a = oct_level_at(i);
             const DObservationalLevel b = oct_level_at(j);
 
-            D_OC_CHECK(observational_level_coarser(a, b)
-                           == observational_level_coarser(b, a));
-            D_OC_CHECK(observational_level_finer(a, b)
-                           == observational_level_finer(b, a));
+            D_OC_CHECK(observational_level_coarser(a,
+                                                   b)
+                           == observational_level_coarser(b,
+                                                          a));
+            D_OC_CHECK(observational_level_finer(a,
+                                                 b)
+                           == observational_level_finer(b,
+                                                        a));
 
-            D_OC_CHECK(observational_level_coarser(
-                           a, observational_level_finer(a, b)) == a);
-            D_OC_CHECK(observational_level_finer(
-                           a, observational_level_coarser(a, b)) == a);
+            D_OC_CHECK(
+                observational_level_coarser(a,
+                                            observational_level_finer(a,
+                                                                      b)) == a);
+            D_OC_CHECK(
+                observational_level_finer(a,
+                                          observational_level_coarser(a,
+                                                                      b)) == a);
         }
     }
 
@@ -453,23 +493,32 @@ bool tests_level_algebra_lattice_laws()
                 const DObservationalLevel b = oct_level_at(j);
                 const DObservationalLevel c = oct_level_at(k);
 
-                D_OC_CHECK(
-                    observational_level_coarser(
-                        observational_level_coarser(a, b), c)
-                        == observational_level_coarser(
-                               a, observational_level_coarser(b, c)));
-                D_OC_CHECK(
-                    observational_level_finer(
-                        observational_level_finer(a, b), c)
-                        == observational_level_finer(
-                               a, observational_level_finer(b, c)));
+                D_OC_CHECK(observational_level_coarser(
+                               observational_level_coarser(a,
+                                                           b),
+                               c)
+                               == observational_level_coarser(
+                                      a,
+                                      observational_level_coarser(b,
+                                                                  c)));
+                D_OC_CHECK(observational_level_finer(
+                               observational_level_finer(a,
+                                                         b),
+                               c)
+                               == observational_level_finer(
+                                      a,
+                                      observational_level_finer(b,
+                                                                c)));
 
-                D_OC_CHECK(
-                    observational_level_coarser(
-                        a, observational_level_finer(b, c))
-                        == observational_level_finer(
-                               observational_level_coarser(a, b),
-                               observational_level_coarser(a, c)));
+                D_OC_CHECK(observational_level_coarser(
+                               a,
+                               observational_level_finer(b,
+                                                         c))
+                               == observational_level_finer(
+                                      observational_level_coarser(a,
+                                                                  b),
+                                      observational_level_coarser(a,
+                                                                  c)));
             }
         }
     }
@@ -485,18 +534,26 @@ bool tests_level_algebra_lattice_laws()
                 const DObservationalLevel b = oct_level_at(j);
                 const DObservationalLevel c = oct_level_at(k);
 
-                if (   observational_level_subsumes(a, c)
-                    && observational_level_subsumes(b, c) )
+                if ( (observational_level_subsumes(a,
+                                                   c)) &&
+                     (observational_level_subsumes(b,
+                                                   c)) )
                 {
                     D_OC_CHECK(observational_level_subsumes(
-                        observational_level_coarser(a, b), c));
+                                   observational_level_coarser(a,
+                                                               b),
+                                   c));
                 }
 
-                if (   observational_level_subsumes(c, a)
-                    && observational_level_subsumes(c, b) )
+                if ( (observational_level_subsumes(c,
+                                                   a)) &&
+                     (observational_level_subsumes(c,
+                                                   b)) )
                 {
                     D_OC_CHECK(observational_level_subsumes(
-                        c, observational_level_finer(a, b)));
+                                   c,
+                                   observational_level_finer(a,
+                                                             b)));
                 }
             }
         }
@@ -549,7 +606,8 @@ tests_level_algebra_out_of_range
   - by contrast a value-initialised level is none, so default construction is
     safe even though the fall-through is not
 */
-bool tests_level_algebra_out_of_range()
+bool
+tests_level_algebra_out_of_range()
 {
     bool ok = true;
 
@@ -558,8 +616,10 @@ bool tests_level_algebra_out_of_range()
     const DObservationalLevel str   = DObservationalLevel::str;
 
     // the fall-through answers the FINEST level, not the coarsest
-    D_OC_CHECK(oct_name_is(six,   "str"));
-    D_OC_CHECK(oct_name_is(seven, "str"));
+    D_OC_CHECK(oct_name_is(six,
+                           "str"));
+    D_OC_CHECK(oct_name_is(seven,
+                           "str"));
     D_OC_CHECK(observational_level_rank(six)   == 5);
     D_OC_CHECK(observational_level_rank(seven) == 5);
 
@@ -577,24 +637,35 @@ bool tests_level_algebra_out_of_range()
     {
         const DObservationalLevel l = oct_level_at(i);
 
-        D_OC_CHECK(observational_level_subsumes(six, l) == true);
-        D_OC_CHECK(observational_level_coarser(six, l)  == l);
-        D_OC_CHECK(observational_level_coarser(l, six)  == l);
+        D_OC_CHECK(observational_level_subsumes(six,
+                                                l) == true);
+        D_OC_CHECK(observational_level_coarser(six,
+                                               l)  == l);
+        D_OC_CHECK(observational_level_coarser(l,
+                                               six)  == l);
     }
 
     // at the tie with str the tie-break decides, and commutativity fails
-    D_OC_CHECK(observational_level_coarser(six, str) == six);
-    D_OC_CHECK(observational_level_coarser(str, six) == str);
-    D_OC_CHECK(observational_level_coarser(six, str)
-                   != observational_level_coarser(str, six));
+    D_OC_CHECK(observational_level_coarser(six,
+                                           str) == six);
+    D_OC_CHECK(observational_level_coarser(str,
+                                           six) == str);
+    D_OC_CHECK(observational_level_coarser(six,
+                                           str)
+                   != observational_level_coarser(str,
+                                                  six));
 
     // the join ties the same way, in the other direction
-    D_OC_CHECK(observational_level_finer(six, str) == six);
-    D_OC_CHECK(observational_level_finer(str, six) == str);
+    D_OC_CHECK(observational_level_finer(six,
+                                         str) == six);
+    D_OC_CHECK(observational_level_finer(str,
+                                         six) == str);
 
     // and subsumption is mutual between two distinct values
-    D_OC_CHECK(observational_level_subsumes(six, str) == true);
-    D_OC_CHECK(observational_level_subsumes(str, six) == true);
+    D_OC_CHECK(observational_level_subsumes(six,
+                                            str) == true);
+    D_OC_CHECK(observational_level_subsumes(str,
+                                            six) == true);
     D_OC_CHECK(!( six == str ));
 
     // over the NAMED levels none of that can arise, rank being injective there
@@ -614,7 +685,8 @@ bool tests_level_algebra_out_of_range()
     // the DEFAULT is the coarsest, so value initialisation is safe
     D_OC_CHECK(DObservationalLevel{} == DObservationalLevel::none);
     D_OC_CHECK(observational_level_rank(DObservationalLevel{}) == 0);
-    D_OC_CHECK(oct_name_is(DObservationalLevel{}, "none"));
+    D_OC_CHECK(oct_name_is(DObservationalLevel{},
+                           "none"));
 
     return ok;
 }

@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/container/buffer/text_buffer_tests_comparison.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./text_buffer_tests.h"  // d_tests_text_buffer_compare
@@ -82,12 +82,12 @@ d_tests_text_buffer_compare(
 
         if (buf2)
         {
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "compare_shorter",
-                          d_text_buffer_compare(buf1,
-                                                buf2) < 0,
-                          "'abc' < 'abcdef' should return negative");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "compare_shorter",
+                                 d_text_buffer_compare(buf1,
+                                                       buf2) < 0,
+                                 "'abc' < 'abcdef' should return negative");
 
             d_text_buffer_free(buf2);
         }
@@ -128,12 +128,12 @@ d_tests_text_buffer_compare_string(
     if (buffer)
     {
         // test 1: equal
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "compare_str_equal",
-                      d_text_buffer_compare_string(buffer,
-                                                   "hello") == 0,
-                      "Comparing with equal string should return 0");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "compare_str_equal",
+                             d_text_buffer_compare_string(buffer,
+                                                          "hello") == 0,
+                             "Comparing with equal string should return 0");
 
         // test 2: less
         result &= D_TEST_CHECK_MSG(_suite,
@@ -282,12 +282,12 @@ d_tests_text_buffer_equals(
 
         if (buf2)
         {
-            result &= D_TEST_CHECK_MSG(_suite,
-                                       "equals_differ",
-                                       !d_container_yes(d_text_buffer_equals(
-                                                            buf1,
-                                                            buf2)),
-                                       "Different buffers should return false");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "equals_differ",
+                                 !d_container_yes(d_text_buffer_equals(buf1,
+                                                                       buf2)),
+                                 "Different buffers should return false");
 
             d_text_buffer_free(buf2);
         }
@@ -323,10 +323,9 @@ d_tests_text_buffer_equals_string(
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "equals_str_null_buf",
-                               d_container_code(
-                                   d_text_buffer_equals_string(
-                                       NULL,
-                                       "test")) == D_CONTAINER_STATUS_NO,
+                               d_container_code(d_text_buffer_equals_string(
+                                   NULL,
+                                   "test")) == D_CONTAINER_STATUS_NO,
                                "NULL buffer should not equal a string");
 
     struct dj_text_buffer* buffer = NULL;
@@ -337,29 +336,27 @@ d_tests_text_buffer_equals_string(
     if (buffer)
     {
         // test 2: matching
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "equals_str_match",
-                                   d_container_yes(d_text_buffer_equals_string(
-                                                       buffer,
-                                                       "Hello")),
-                                   "Matching string should return true");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "equals_str_match",
+                      d_container_yes(d_text_buffer_equals_string(buffer,
+                                                                  "Hello")),
+                      "Matching string should return true");
 
         // test 3: non-matching
         result &= D_TEST_CHECK_MSG(_suite,
                                    "equals_str_no_match",
-                                   d_container_code(
-                                       d_text_buffer_equals_string(
-                                           buffer,
-                                           "World")) == D_CONTAINER_STATUS_NO,
+                                   d_container_code(d_text_buffer_equals_string(
+                                       buffer,
+                                       "World")) == D_CONTAINER_STATUS_NO,
                                    "Non-matching should return false");
 
         // test 4: different length
         result &= D_TEST_CHECK_MSG(_suite,
                                    "equals_str_diff_len",
-                                   d_container_code(
-                                       d_text_buffer_equals_string(
-                                           buffer,
-                                           "Hell")) == D_CONTAINER_STATUS_NO,
+                                   d_container_code(d_text_buffer_equals_string(
+                                       buffer,
+                                       "Hell")) == D_CONTAINER_STATUS_NO,
                                    "Different length should return false");
 
         d_text_buffer_free(buffer);
@@ -380,9 +377,9 @@ d_tests_text_buffer_comparison_all(
     d_test_suite_block(_suite,
                        "text_buffer_comparison_all");
 
-    return d_tests_text_buffer_compare(_suite)         &&
-           d_tests_text_buffer_compare_string(_suite)  &&
-           d_tests_text_buffer_compare_n(_suite)       &&
-           d_tests_text_buffer_equals(_suite)          &&
-           d_tests_text_buffer_equals_string(_suite);
+    return ( (d_tests_text_buffer_compare(_suite))         &&
+             (d_tests_text_buffer_compare_string(_suite))  &&
+             (d_tests_text_buffer_compare_n(_suite))       &&
+             (d_tests_text_buffer_equals(_suite))          &&
+             (d_tests_text_buffer_equals_string(_suite)) );
 }

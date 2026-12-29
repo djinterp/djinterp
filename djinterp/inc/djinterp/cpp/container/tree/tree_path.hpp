@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/cpp/container/tree/tree_path.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -119,8 +119,8 @@ public:
     DArenaPathPolicy(
         ComponentAccessor _accessor
     )
-            : m_accessor(_accessor)
-        {}
+        : m_accessor(_accessor)
+    {}
 
     // 1.2    Policy interface
     //--------------------------------------------------------------------------
@@ -177,7 +177,8 @@ public:
         index_type            _id
     ) const
     {
-        return m_accessor(_arena, _id);
+        return m_accessor(_arena,
+                          _id);
     }
 
 private:
@@ -233,12 +234,12 @@ public:
     // tree_path
     //   constructs a tree_path bound to an arena and a component accessor.
     DTreePath(
-            const container_type& _arena,
-            ComponentAccessor     _accessor
-        )
-            : m_arena(_arena),
-              m_policy(_accessor)
-        {}
+        const container_type& _arena,
+        ComponentAccessor     _accessor
+    )
+        : m_arena(_arena),
+          m_policy(_accessor)
+    {}
 
     // 2.2    Resolve (generic)
     //--------------------------------------------------------------------------
@@ -251,12 +252,11 @@ public:
         Iter    _end
     ) const
     {
-        return container_path_resolve(
-            m_policy,
-            m_arena,
-            _root,
-            _begin,
-            _end);
+        return container_path_resolve(m_policy,
+                                      m_arena,
+                                      _root,
+                                      _begin,
+                                      _end);
     }
 
     // resolve (pointer + count overload)
@@ -268,12 +268,11 @@ public:
         std::size_t      _count
     ) const
     {
-        return container_path_resolve(
-            m_policy,
-            m_arena,
-            _root,
-            _components,
-            _count);
+        return container_path_resolve(m_policy,
+                                      m_arena,
+                                      _root,
+                                      _components,
+                                      _count);
     }
 
     // resolve (vector overload)
@@ -284,11 +283,10 @@ public:
         const std::vector<Component>& _components
     ) const
     {
-        return container_path_resolve(
-            m_policy,
-            m_arena,
-            _root,
-            _components);
+        return container_path_resolve(m_policy,
+                                      m_arena,
+                                      _root,
+                                      _components);
     }
 
     // 2.3    Resolve (string convenience)
@@ -302,12 +300,11 @@ public:
         std::size_t _path_len
     ) const
     {
-        return container_path_resolve(
-            m_policy,
-            m_arena,
-            _root,
-            _path,
-            _path_len);
+        return container_path_resolve(m_policy,
+                                      m_arena,
+                                      _root,
+                                      _path,
+                                      _path_len);
     }
 
     // resolve (std::string overload)
@@ -317,7 +314,9 @@ public:
         const std::string& _path
     ) const
     {
-        return resolve(_root, _path.c_str(), _path.size());
+        return resolve(_root,
+                       _path.c_str(),
+                       _path.size());
     }
 
     // 2.4    Collect
@@ -328,10 +327,9 @@ public:
         DNodeId _id
     ) const
     {
-        return container_path_collect(
-            m_policy,
-            m_arena,
-            _id);
+        return container_path_collect(m_policy,
+                                      m_arena,
+                                      _id);
     }
 
     // 2.5    Build (string convenience)
@@ -344,11 +342,10 @@ public:
         char    _sep = path_separator
     ) const
     {
-        return container_path_build(
-            m_policy,
-            m_arena,
-            _id,
-            _sep);
+        return container_path_build(m_policy,
+                                    m_arena,
+                                    _id,
+                                    _sep);
     }
 
     // 2.6    Depth
@@ -359,10 +356,9 @@ public:
         DNodeId _id
     ) const
     {
-        return container_path_depth(
-            m_policy,
-            m_arena,
-            _id);
+        return container_path_depth(m_policy,
+                                    m_arena,
+                                    _id);
     }
 
     // 2.7    Ancestors
@@ -373,10 +369,9 @@ public:
         DNodeId _id
     ) const
     {
-        return container_path_ancestors(
-            m_policy,
-            m_arena,
-            _id);
+        return container_path_ancestors(m_policy,
+                                        m_arena,
+                                        _id);
     }
 
     // ancestor_chain
@@ -385,10 +380,9 @@ public:
         DNodeId _id
     ) const
     {
-        return container_path_ancestor_chain(
-            m_policy,
-            m_arena,
-            _id);
+        return container_path_ancestor_chain(m_policy,
+                                             m_arena,
+                                             _id);
     }
 
     // 2.8    Lca
@@ -400,11 +394,10 @@ public:
         DNodeId _b
     ) const
     {
-        return container_path_lca(
-            m_policy,
-            m_arena,
-            _a,
-            _b);
+        return container_path_lca(m_policy,
+                                  m_arena,
+                                  _a,
+                                  _b);
     }
 
     // 2.9    Relative
@@ -416,11 +409,10 @@ public:
         DNodeId _to
     ) const
     {
-        return container_path_relative(
-            m_policy,
-            m_arena,
-            _from,
-            _to);
+        return container_path_relative(m_policy,
+                                       m_arena,
+                                       _from,
+                                       _to);
     }
 
     // relative_string
@@ -432,12 +424,11 @@ public:
         char    _sep = path_separator
     ) const
     {
-        return container_path_relative_string(
-            m_policy,
-            m_arena,
-            _from,
-            _to,
-            _sep);
+        return container_path_relative_string(m_policy,
+                                              m_arena,
+                                              _from,
+                                              _to,
+                                              _sep);
     }
 
     // 2.10   is_ancestor
@@ -449,11 +440,10 @@ public:
         DNodeId _descendant
     ) const
     {
-        return container_path_is_ancestor(
-            m_policy,
-            m_arena,
-            _ancestor,
-            _descendant);
+        return container_path_is_ancestor(m_policy,
+                                          m_arena,
+                                          _ancestor,
+                                          _descendant);
     }
 
     // 2.11   Accessors
@@ -499,9 +489,8 @@ make_tree_path(
     ComponentAccessor          _accessor
 )
 {
-    return DTreePath<Payload, ComponentAccessor, ComponentType>(
-        _arena,
-        _accessor);
+    return DTreePath<Payload, ComponentAccessor, ComponentType>(_arena,
+                                                                _accessor);
 }
 
 NS_END  // djinterp

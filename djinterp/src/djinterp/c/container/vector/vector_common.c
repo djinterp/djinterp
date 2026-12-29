@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/container/vector/vector_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.14
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/vector/vector_common.h"  // corresponding header
 // std
@@ -665,15 +665,15 @@ d_vector_common_next_capacity(
     // _current * NUM / DEN, exact (rounded down), without an intermediate
     // product: the quotient and the remainder by DEN are scaled apart, so
     // only a true result past SIZE_MAX counts as an overflow
-    else if ( d_ckd_mul(&high,
-                        (_current / (size_t)(D_VECTOR_GROWTH_DEN)),
-                        (size_t)(D_VECTOR_GROWTH_NUM))  ||
-              d_ckd_mul(&low,
-                        (_current % (size_t)(D_VECTOR_GROWTH_DEN)),
-                        (size_t)(D_VECTOR_GROWTH_NUM))  ||
-              d_ckd_add(&grown,
-                        high,
-                        (low / (size_t)(D_VECTOR_GROWTH_DEN))) )
+    else if ( (d_ckd_mul(&high,
+                         (_current / (size_t)(D_VECTOR_GROWTH_DEN)),
+                         (size_t)(D_VECTOR_GROWTH_NUM)))  ||
+              (d_ckd_mul(&low,
+                         (_current % (size_t)(D_VECTOR_GROWTH_DEN)),
+                         (size_t)(D_VECTOR_GROWTH_NUM)))  ||
+              (d_ckd_add(&grown,
+                         high,
+                         (low / (size_t)(D_VECTOR_GROWTH_DEN)))) )
     {
         // the result doesn't fit: grow as far as fits
         grown = max_capacity;

@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_filter_traits_tests_result_type.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -35,7 +35,8 @@ NS_TESTING
 
 // tests_filter_result_type
 //   the output container type across the three cases.
-bool tests_filter_result_type()
+bool
+tests_filter_result_type()
 {
     bool _cf_ok = true;
 

@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/cpp/container/traits/container_overlay_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -178,8 +178,8 @@ scope_of_restriction(
 // the pair SHAPE and so is independent of uniqueness (a sequence of pairs is
 // keyed yet wears no mu_1).
 D_TYPE_TRAIT_TRUE(is_keyed_container,
-    typename clean_t<Type>::value_type::first_type,
-    typename clean_t<Type>::value_type::second_type)
+                  typename clean_t<Type>::value_type::first_type,
+                  typename clean_t<Type>::value_type::second_type)
 
 NS_INTERNAL
 
@@ -196,7 +196,8 @@ NS_INTERNAL
     // usable as a bool template argument, and false otherwise - a static
     // member function or a non-static data member asserts nothing. (A
     // function used to assert, decaying to a never-null pointer.)
-    D_TYPE_TRAIT_OPT_IN(overlay_sorted_invariant_helper, sorted_invariant)
+    D_TYPE_TRAIT_OPT_IN(overlay_sorted_invariant_helper,
+                        sorted_invariant)
 
 NS_END  // internal
 
@@ -255,11 +256,15 @@ overlay_subsumes(
 {
     return
         ( ( multiplicity_kind_rank(_a.m_mult)
-                <= multiplicity_kind_rank(_b.m_mult) )         &&
-          ( !_b.m_keyed            || _a.m_keyed )             &&
-          ( !_b.m_sorted           || _a.m_sorted )            &&
-          ( !_b.m_capacity_bounded || _a.m_capacity_bounded )  &&
-          ( !_b.m_domain_bounded   || _a.m_domain_bounded ) );
+                <= multiplicity_kind_rank(_b.m_mult) )  &&
+          ( (!_b.m_keyed) ||
+            (_a.m_keyed) )                              &&
+          ( (!_b.m_sorted) ||
+            (_a.m_sorted) )                             &&
+          ( (!_b.m_capacity_bounded) ||
+            (_a.m_capacity_bounded) )                   &&
+          ( (!_b.m_domain_bounded) ||
+            (_a.m_domain_bounded) ) );
 }
 
 // overlay_meet
@@ -277,10 +282,14 @@ overlay_meet(
         (   multiplicity_kind_rank(_a.m_mult)
                 <= multiplicity_kind_rank(_b.m_mult)
                 ? _a.m_mult : _b.m_mult ),
-        _a.m_keyed            || _b.m_keyed,
-        _a.m_sorted           || _b.m_sorted,
-        _a.m_capacity_bounded || _b.m_capacity_bounded,
-        _a.m_domain_bounded   || _b.m_domain_bounded
+        ( (_a.m_keyed) ||
+          (_b.m_keyed) ),
+        ( (_a.m_sorted) ||
+          (_b.m_sorted) ),
+        ( (_a.m_capacity_bounded) ||
+          (_b.m_capacity_bounded) ),
+        ( (_a.m_domain_bounded) ||
+          (_b.m_domain_bounded) )
     };
 }
 
@@ -340,10 +349,12 @@ D_TYPE_TRAIT_VALUE_BOOL(is_order_blind_overlay)
 // which the C++11 baseline does not admit - constexpr-evaluable at usage sites.
 template<typename Type>
 constexpr bool
-wears_overlay(DOverlay _target) noexcept
+wears_overlay(
+    DOverlay _target
+) noexcept
 {
-    return overlay_subsumes(
-               overlay_of<clean_t<Type>>::value(), _target );
+    return overlay_subsumes(overlay_of<clean_t<Type>>::value(),
+                            _target);
 }
 
 
@@ -407,9 +418,8 @@ private:
 
 public:
     static constexpr DCanonicalOverlay value =
-        classify_canonical(
-            multiplicity_kind_of<clean_type>::value,
-            is_keyed_container<clean_type>::value );
+        classify_canonical(multiplicity_kind_of<clean_type>::value,
+                           is_keyed_container<clean_type>::value);
 
     using type = std::integral_constant<DCanonicalOverlay, value>;
 };

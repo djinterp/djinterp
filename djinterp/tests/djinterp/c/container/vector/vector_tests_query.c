@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/container/vector/vector_tests_query.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./vector_tests.h"  // d_tests_vector_is_empty, d_tests_vector_is_full
@@ -135,11 +135,10 @@ d_tests_vector_is_full(
                            &fill);
 
         result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "is_full_partial",
-                      d_container_code(d_vector_is_full(
-                                           vec)) == D_CONTAINER_STATUS_NO,
-                      "Partially filled vector should return false");
+            _suite,
+            "is_full_partial",
+            d_container_code(d_vector_is_full(vec)) == D_CONTAINER_STATUS_NO,
+            "Partially filled vector should return false");
 
         d_vector_free(vec);
     }

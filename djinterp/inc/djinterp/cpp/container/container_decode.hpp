@@ -67,7 +67,7 @@
 * path:      /inc/djinterp/cpp/container/container_decode.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -135,9 +135,9 @@ NS_INTERNAL
     template<typename    Type,
              std::size_t Depth,
              bool        Recurse =
-                 ( ( Depth > 0 )
-                && is_iterable_container<Type>::value
-                && !is_leaf_decodable<Type>::value )>
+                 ( ( Depth > 0 )                       &&
+                   is_iterable_container<Type>::value  &&
+                   !is_leaf_decodable<Type>::value )>
     struct decodable_probe
         : std::integral_constant<bool, is_leaf_decodable<Type>::value>
     {};
@@ -171,8 +171,8 @@ D_TYPE_TRAIT_VALUE_BOOL(is_decodable)
 template<typename Type>
 struct is_decodable_container
     : std::integral_constant<bool,
-          ( is_iterable_container<clean_t<Type>>::value
-         && is_decodable<clean_t<Type>>::value )>
+          ( is_iterable_container<clean_t<Type>>::value &&
+            is_decodable<clean_t<Type>>::value )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(is_decodable_container)
@@ -216,7 +216,7 @@ NS_INTERNAL
     template<typename Container>
     struct decode_has_reserve<Container,
         D_VOID_T<decltype(std::declval<Container&>().reserve(
-            std::declval<std::size_t>()))>>
+                              std::declval<std::size_t>()))>>
         : std::true_type
     {};
 
@@ -291,8 +291,9 @@ NS_INTERNAL
         std::size_t _hint
     )
     {
-        maybe_reserve(_container, _hint,
-            decode_has_reserve<Container>{});
+        maybe_reserve(_container,
+                      _hint,
+                      decode_has_reserve<Container>{});
 
         return;
     }
@@ -386,7 +387,8 @@ decode_container(
     // pre-size where possible, but never trust a corrupt oversized count
     // beyond the bytes actually left to read (each component costs at least
     // one byte)
-    internal::maybe_reserve(_container,
+    internal::maybe_reserve(
+        _container,
         ( _count < _reader.remaining() ) ? _count : _reader.remaining());
 
     // 2. read exactly |c| components, appending each; the first failure aborts
@@ -402,7 +404,8 @@ decode_container(
         }
 
         internal::container_appender<container_type>::append(
-            _container, static_cast<value_type&&>(_element.m_value));
+            _container,
+            static_cast<value_type&&>(_element.m_value));
     }
 
     return decode_success(static_cast<container_type&&>(_container));

@@ -69,7 +69,7 @@
 * path:      /inc/djinterp/cpp/container/array/rcu_array.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.26
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -186,19 +186,19 @@ public:
     // non-copyable / non-movable: contains an DRcuProtected which owns
     // reclamation infrastructure that must not move.
     DRcuArray(
-        const DRcuArray&
+        const DRcuArray& _other
     ) = delete;
 
     DRcuArray& operator=(
-        const DRcuArray&
+        const DRcuArray& _other
     ) = delete;
 
     DRcuArray(
-        DRcuArray&&
+        DRcuArray&& _other
     ) = delete;
 
     DRcuArray& operator=(
-        DRcuArray&&
+        DRcuArray&& _other
     ) = delete;
 
     ~DRcuArray() = default;
@@ -223,22 +223,20 @@ public:
     // value; the epoch guard is held only during the brief read.
     size_type size() const
     {
-        return read(
-            [](const array_type& _a) -> size_type
-            {
-                return _a.size();
-            });
+        return read([](const array_type& _a) -> size_type
+                    {
+                        return _a.size();
+                    });
     }
 
     value_type at(
         size_type _i
     ) const
     {
-        return read(
-            [_i](const array_type& _a) -> value_type
-            {
-                return _a[_i];
-            });
+        return read([_i](const array_type& _a) -> value_type
+                    {
+                        return _a[_i];
+                    });
     }
 
     bool empty() const
@@ -262,6 +260,7 @@ public:
     )
     {
         m_protected.modify(std::forward<Fn>(_fn));
+
         return;
     }
 
@@ -273,6 +272,7 @@ public:
     )
     {
         m_protected.update(_new_value);
+
         return;
     }
 
@@ -281,6 +281,7 @@ public:
     )
     {
         m_protected.update(std::move(_new_value));
+
         return;
     }
 
@@ -292,11 +293,10 @@ public:
     // updates and epoch transitions. Use for long-lived reads.
     snapshot_type snapshot() const
     {
-        return read(
-            [](const array_type& _a) -> snapshot_type
-            {
-                return snapshot_type(_a);
-            });
+        return read([](const array_type& _a) -> snapshot_type
+                    {
+                        return snapshot_type(_a);
+                    });
     }
 
 private:
@@ -350,41 +350,43 @@ NS_END  // djinterp
 
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
-NS_DJINTERP namespace internal { namespace rcu_array_verify {
+NS_DJINTERP
+NS_INTERNAL
+
+namespace rcu_array_verify
+{
 
     using base = DArray<DArrayOptType<int>, DArrayOptExtent<16>>;
     using rcu  = DRcuArray<DArrayOptType<int>, DArrayOptExtent<16>>;
 
-    static_assert(
-        is_contiguous_array_v<rcu> ==
-        is_contiguous_array_v<base>,
-        "rcu_array drifted on contiguity");
+    static_assert(is_contiguous_array_v<rcu> ==
+                  is_contiguous_array_v<base>,
+                  "rcu_array drifted on contiguity");
 
-    static_assert(
-        is_iterable_array_v<rcu> ==
-        is_iterable_array_v<base>,
-        "rcu_array drifted on iterability");
+    static_assert(is_iterable_array_v<rcu> ==
+                  is_iterable_array_v<base>,
+                  "rcu_array drifted on iterability");
 
-    static_assert(
-        has_static_extent_v<rcu> ==
-        has_static_extent_v<base>,
-        "rcu_array drifted on extent class");
+    static_assert(has_static_extent_v<rcu> ==
+                  has_static_extent_v<base>,
+                  "rcu_array drifted on extent class");
 
-    static_assert(
-        array_lifetime_of<rcu>::value ==
-        array_lifetime_of<base>::value,
-        "rcu_array drifted on lifetime");
+    static_assert(array_lifetime_of<rcu>::value ==
+                  array_lifetime_of<base>::value,
+                  "rcu_array drifted on lifetime");
 
     // axis 8: rcu_array registers as an RCU container; DArray<> does not
-    static_assert(
-        is_rcu_container_v<rcu>,
-        "rcu_array failed to register as rcu");
+    static_assert(is_rcu_container_v<rcu>,
+                  "rcu_array failed to register as rcu");
 
-    static_assert(
-        !is_rcu_container_v<base>,
-        "plain array misclassified as rcu");
+    static_assert(!is_rcu_container_v<base>,
+                  "plain array misclassified as rcu");
 
-}}}  // namespace internal::rcu_array_verify
+}  // rcu_array_verify
+
+NS_END  // internal
+
+NS_END  // djinterp
 
 #endif  // C++14
 

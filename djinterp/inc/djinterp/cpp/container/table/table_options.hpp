@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/cpp/container/table/table_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -452,9 +452,9 @@ struct table_option_value
 
 // table_option_value_v
 //   value: shorthand for table_option_value<...>::value.
-template<typename       Set,
-         DTableOptKey  Key,
-         auto           Default>
+template<typename     Set,
+         DTableOptKey Key,
+         auto         Default>
 D_CONSTEXPR auto table_option_value_v =
     table_option_value<Set, Key, Default>::value;
 

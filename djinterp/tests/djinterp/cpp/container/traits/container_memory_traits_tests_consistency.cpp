@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_memory_traits_tests_consistency.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -36,7 +36,8 @@ NS_TESTING
 // tests_container_memory_consistent
 //   the discipline<->siting bridge across all three holding clauses and the one
 //   contradiction.
-bool tests_container_memory_consistent()
+bool
+tests_container_memory_consistent()
 {
     bool _cm_ok = true;
 
@@ -50,8 +51,7 @@ bool tests_container_memory_consistent()
     // pooled, siting unknown
     D_CM_CHECK( (container_memory_consistent<pooled_via_strategy>::value) );
     // none, siting unknown
-    D_CM_CHECK(
-        (container_memory_consistent<descriptive_via_strategy>::value));
+    D_CM_CHECK((container_memory_consistent<descriptive_via_strategy>::value));
 
     // - clause (c): the siting carries the forced component -
     // individual + dynamic

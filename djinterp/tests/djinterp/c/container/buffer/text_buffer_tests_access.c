@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/container/buffer/text_buffer_tests_access.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./text_buffer_tests.h"  // d_tests_text_buffer_get_char
@@ -194,13 +194,13 @@ d_tests_text_buffer_get_string(
 
     char* got_char = NULL;
 
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "get_string_null",
-                               d_container_code(d_text_buffer_get_string(
-                                                    NULL,
-                                                    &got_char)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL buffer should return NULL");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "get_string_null",
+                  d_container_code(d_text_buffer_get_string(NULL,
+                                                            &got_char)) ==
+                  D_CONTAINER_STATUS_NULL_ARGUMENT,
+                  "NULL buffer should return NULL");
 
     struct dj_text_buffer* buffer = NULL;
 
@@ -267,15 +267,15 @@ d_tests_text_buffer_get_range_string(
 
     char* got_char = NULL;
 
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "get_range_null",
-                               d_container_code(d_text_buffer_get_range_string(
-                                                    NULL,
-                                                    0,
-                                                    5,
-                                                    &got_char)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL buffer should return NULL");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "get_range_null",
+                  d_container_code(d_text_buffer_get_range_string(NULL,
+                                                                  0,
+                                                                  5,
+                                                                  &got_char)) ==
+                  D_CONTAINER_STATUS_NULL_ARGUMENT,
+                  "NULL buffer should return NULL");
 
     struct dj_text_buffer* buffer = NULL;
 
@@ -355,8 +355,8 @@ d_tests_text_buffer_access_all(
     d_test_suite_block(_suite,
                        "text_buffer_access_all");
 
-    return d_tests_text_buffer_get_char(_suite)    &&
-           d_tests_text_buffer_set_char(_suite)    &&
-           d_tests_text_buffer_get_string(_suite)  &&
-           d_tests_text_buffer_get_range_string(_suite);
+    return ( (d_tests_text_buffer_get_char(_suite))    &&
+             (d_tests_text_buffer_set_char(_suite))    &&
+             (d_tests_text_buffer_get_string(_suite))  &&
+             (d_tests_text_buffer_get_range_string(_suite)) );
 }

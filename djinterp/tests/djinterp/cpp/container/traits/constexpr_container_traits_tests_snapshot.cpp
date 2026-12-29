@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/constexpr_container_traits_tests_snapshot.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <array>        // std::array
@@ -30,7 +30,8 @@ tests_class_members
   - the VERDICT member mirrors is_constexpr_container
   - the all-ones and all-zeros rows
 */
-bool tests_class_members()
+bool
+tests_class_members()
 {
     bool ok = true;
 
@@ -90,7 +91,8 @@ tests_class_agrees_with_traits
   - all six members agree with their standalone traits, on every fixture
   - including the cv-ref forms, since the snapshot cleans its argument too
 */
-bool tests_class_agrees_with_traits()
+bool
+tests_class_agrees_with_traits()
 {
     bool ok = true;
 
@@ -164,7 +166,8 @@ tests_class_tuple_size_gap
   diagnostic.  The fix is one member; this check is what would then need a line
   adding to it.
 */
-bool tests_class_tuple_size_gap()
+bool
+tests_class_tuple_size_gap()
 {
     bool ok = true;
 
@@ -188,13 +191,15 @@ bool tests_class_tuple_size_gap()
     D_CCT_CHECK(cc::is_constexpr);
 
     // the same contradiction, one step earlier
-    D_CCT_LIFE(DLifetime::both, DSizeLifetime<tuple_conformer>::value);
+    D_CCT_LIFE(DLifetime::both,
+               DSizeLifetime<tuple_conformer>::value);
 
     // and it is not confined to the fixture: std::tuple and std::pair are
     // promoted by tuple_size alone as well
     D_CCT_CHECK(has_tuple_size<std::tuple<int, char>>::value);
     D_CCT_CHECK(!has_constexpr_size_expression<std::tuple<int, char>>::value);
-    D_CCT_LIFE(DLifetime::both, DSizeLifetime<std::tuple<int, char>>::value);
+    D_CCT_LIFE(DLifetime::both,
+               DSizeLifetime<std::tuple<int, char>>::value);
     D_CCT_CHECK(
         !DConstexprContainerClass<std::tuple<int, char>>::has_size_expr);
 
@@ -211,7 +216,8 @@ tests_class_is_constexpr_and_empty
   - the lifetime member is a constant expression
   - the class is empty - it carries answers, not storage
 */
-bool tests_class_is_constexpr_and_empty()
+bool
+tests_class_is_constexpr_and_empty()
 {
     bool ok = true;
 

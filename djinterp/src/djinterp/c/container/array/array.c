@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/container/array/array.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.30
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/array/array.h"  // corresponding header
 // djinterp
@@ -1714,7 +1714,7 @@ d_array_append_elements(
 {
     if ( (!_array) ||
          ( (!_elements) &&
-         (_count > 0) ) )
+           (_count > 0) ) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
@@ -1945,7 +1945,7 @@ d_array_insert_elements(
 {
     if ( (!_array) ||
          ( (!_elements) &&
-         (_count > 0) ) )
+           (_count > 0) ) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
@@ -2054,7 +2054,7 @@ d_array_prepend_elements(
 {
     if ( (!_array) ||
          ( (!_elements) &&
-         (_count > 0) ) )
+           (_count > 0) ) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }

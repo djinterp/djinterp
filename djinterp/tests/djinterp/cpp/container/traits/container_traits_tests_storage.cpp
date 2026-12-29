@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_traits_tests_storage.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -40,7 +40,8 @@ NS_TESTING
 //   is_static_storage_container, as container_storage_traits.hpp classifies:
 // inline cells (a bounded C array, a member extent, a tuple_size), and no
 // allocator.  size(), max_size() and min_size() are not storage signals.
-bool tests_is_static_storage()
+bool
+tests_is_static_storage()
 {
     bool _ct_ok = true;
 
@@ -68,7 +69,8 @@ bool tests_is_static_storage()
 // tests_is_dynamic_storage
 //   is_dynamic_storage_container: an allocator_type or a reserve(n) - cells
 // drawn from an acquired, out-of-line region.
-bool tests_is_dynamic_storage()
+bool
+tests_is_dynamic_storage()
 {
     bool _ct_ok = true;
 

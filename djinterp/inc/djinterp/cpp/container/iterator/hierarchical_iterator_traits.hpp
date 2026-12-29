@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/cpp/container/iterator/hierarchical_iterator_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -101,26 +101,26 @@ NS_TRAITS
 
 // has_first_child_accessor
 D_TYPE_TRAIT_DETECTED(has_first_child_accessor,
-    decltype(std::declval<const Type&>()
-        .first_child()))
+                      decltype(std::declval<const Type&>()
+                          .first_child()))
 
 // has_last_child_accessor
 D_TYPE_TRAIT_DETECTED(has_last_child_accessor,
-    decltype(std::declval<const Type&>()
-        .last_child()))
+                      decltype(std::declval<const Type&>()
+                          .last_child()))
 
 // has_value_accessor
 //   node has .value() to access the stored datum (distinct from the node
 // structure itself).
 D_TYPE_TRAIT_DETECTED(has_node_value_accessor,
-    decltype(std::declval<const Type&>()
-        .value()))
+                      decltype(std::declval<const Type&>()
+                          .value()))
 
 // has_key_accessor
 //   node has .key() for keyed trees (e.g. JSON, XML).
 D_TYPE_TRAIT_DETECTED(has_node_key_accessor,
-    decltype(std::declval<const Type&>()
-        .key()))
+                      decltype(std::declval<const Type&>()
+                          .key()))
 
 // is_navigable_node
 //   type trait: true if the type supports basic tree navigation (has parent +
@@ -241,8 +241,7 @@ NS_INTERNAL
     template<typename Type>
     struct has_child_at_check<Type,
         std::void_t<decltype(
-            std::declval<const Type&>().child_at(
-                std::declval<std::size_t>()))>>
+            std::declval<const Type&>().child_at(std::declval<std::size_t>()))>>
         : std::true_type
     {};
 
@@ -483,9 +482,8 @@ operator|(
     DTraversalCapability _b
 ) noexcept
 {
-    return static_cast<DTraversalCapability>(
-        static_cast<re_std::uint8_t>(_a) |
-        static_cast<re_std::uint8_t>(_b));
+    return static_cast<DTraversalCapability>(static_cast<re_std::uint8_t>(_a) |
+                                             static_cast<re_std::uint8_t>(_b));
 }
 
 inline constexpr
@@ -528,30 +526,25 @@ NS_INTERNAL
         static constexpr DTraversalCapability value =
             static_cast<DTraversalCapability>(
                 ( has_children
-                    ? static_cast<re_std::uint8_t>(
-                          DTraversalCapability::
-                              pre_order)
+                    ? static_cast<re_std::uint8_t>(DTraversalCapability::
+                                                       pre_order)
                     : 0 ) |
                 ( has_children
-                    ? static_cast<re_std::uint8_t>(
-                          DTraversalCapability::
-                              post_order)
+                    ? static_cast<re_std::uint8_t>(DTraversalCapability::
+                                                       post_order)
                     : 0 ) |
                 ( has_indexed
-                    ? static_cast<re_std::uint8_t>(
-                          DTraversalCapability::
-                              in_order)
+                    ? static_cast<re_std::uint8_t>(DTraversalCapability::
+                                                       in_order)
                     : 0 ) |
                 ( has_bfs
-                    ? static_cast<re_std::uint8_t>(
-                          DTraversalCapability::
-                              level_order)
+                    ? static_cast<re_std::uint8_t>(DTraversalCapability::
+                                                       level_order)
                     : 0 ) |
                 ( has_leaf_test
-                    ? static_cast<re_std::uint8_t>(
-                          DTraversalCapability::
-                              leaf_only)
-                    : 0 ) );
+                    ? static_cast<re_std::uint8_t>(DTraversalCapability::
+                                                       leaf_only)
+                    : 0 ));
     };
 
 NS_END  // internal
@@ -647,10 +640,10 @@ template<typename Type>
 struct is_tree_iterable
 {
     static constexpr bool value =
-        ( container_hierarchical_strategy_v<Type> !=
-              DHierarchicalStrategy::unsupported &&
-          container_hierarchical_strategy_v<Type> !=
-              DHierarchicalStrategy::flat );
+        ( (container_hierarchical_strategy_v<Type> !=
+              DHierarchicalStrategy::unsupported) &&
+          (container_hierarchical_strategy_v<Type> !=
+              DHierarchicalStrategy::flat) );
 };
 
 template<typename Type>

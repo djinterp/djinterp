@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/container/map/enum_map_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_ENUM_MAP_TESTS_
@@ -43,7 +43,8 @@ namespace dt = ::djinterp::test;
 //   function: routes one D_EM_CHECK evaluation.  Prints the failing
 // expression and its location and hands the condition back.
 inline
-bool enum_map_check(
+bool
+enum_map_check(
     bool        _condition,
     const char* _expression,
     const char* _file,
@@ -52,7 +53,10 @@ bool enum_map_check(
 {
     if (!_condition)
     {
-        std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expression);
+        std::printf("    [FAIL] %s:%d: %s\n",
+                    _file,
+                    _line,
+                    _expression);
     }
 
     return _condition;
@@ -94,16 +98,30 @@ enum class em_colour
 // ===========================================================================
 
 // access: enum_map_tests_access.cpp
-bool tests_enum_map_construction();
-bool tests_enum_map_insert();
-bool tests_enum_map_index_operator();
-bool tests_enum_map_lookup();
+bool
+tests_enum_map_construction();
+
+bool
+tests_enum_map_insert();
+
+bool
+tests_enum_map_index_operator();
+
+bool
+tests_enum_map_lookup();
 
 // erase: enum_map_tests_erase.cpp
-bool tests_enum_map_stored_type();
-bool tests_enum_map_erase_by_key();
-bool tests_enum_map_erase_by_position();
-bool tests_enum_map_erase_then_reuse();
+bool
+tests_enum_map_stored_type();
+
+bool
+tests_enum_map_erase_by_key();
+
+bool
+tests_enum_map_erase_by_position();
+
+bool
+tests_enum_map_erase_then_reuse();
 
 // ===========================================================================
 // The spec  (spec mode only)
@@ -114,7 +132,8 @@ bool tests_enum_map_erase_then_reuse();
 //   function: the authoritative description of this suite, one block per
 // section file.
 inline
-dt::DModuleSpec enum_map_spec()
+dt::DModuleSpec
+enum_map_spec()
 {
     return dt::DModuleSpec{
         "enum_map",

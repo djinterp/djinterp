@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/c/container/array/array_common_tests_free.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.10.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // djinterp
@@ -78,11 +78,11 @@ d_tests_array_common_free_elements_arr(
     }
     else
     {
-        test_result &= D_TEST_CHECK_MSG(
-                           _suite,
-                           "test allocation succeeded",
-                           false,
-                           "test allocation failed - cannot test free");
+        test_result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "test allocation succeeded",
+                             false,
+                             "test allocation failed - cannot test free");
     }
 
     //=========================================================================
@@ -172,11 +172,11 @@ d_internal_tests_array_common_free_elements_deep_part1(
     }
     else
     {
-        test_result &= D_TEST_CHECK_MSG(
-                           _suite,
-                           "test allocation succeeded",
-                           false,
-                           "test allocation failed - cannot test deep free");
+        test_result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "test allocation succeeded",
+                             false,
+                             "test allocation failed - cannot test deep free");
     }
 
     //=========================================================================
@@ -276,11 +276,11 @@ d_internal_tests_array_common_free_elements_deep_part2(
         free(elements);
         elements = NULL;
 
-        test_result &= D_TEST_CHECK_MSG(
-                           _suite,
-                           "handles NULL free function (no-op for elements)",
-                           true,
-                           "crashed with NULL free function");
+        test_result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "handles NULL free function (no-op for elements)",
+                             true,
+                             "crashed with NULL free function");
     }
 
     return test_result;
@@ -337,11 +337,11 @@ d_internal_tests_array_common_free_elements_deep_part3(
                                           d_test_free_int_ptr);
         elements = NULL;
 
-        test_result &= D_TEST_CHECK_MSG(
-                           _suite,
-                           "handles array with NULL elements gracefully",
-                           true,
-                           "crashed with NULL elements in array");
+        test_result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "handles array with NULL elements gracefully",
+                             true,
+                             "crashed with NULL elements in array");
     }
 
     //=========================================================================
@@ -367,11 +367,11 @@ d_internal_tests_array_common_free_elements_deep_part3(
                                           d_test_free_int_ptr);
         elements = NULL;
 
-        test_result &= D_TEST_CHECK_MSG(
-                           _suite,
-                           "handles larger array deep free correctly",
-                           true,
-                           "failed with larger array");
+        test_result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "handles larger array deep free correctly",
+                             true,
+                             "failed with larger array");
     }
 
     return test_result;

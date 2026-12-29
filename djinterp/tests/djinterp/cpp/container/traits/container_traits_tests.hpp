@@ -43,7 +43,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_traits_tests.hpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.07.16
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_TRAITS_TESTS_
@@ -112,22 +112,39 @@ namespace dt = ::djinterp::test;
 // empty + constexpr size(), no allocator -> is_compile_time_container
 struct DEmptyCt
 {
-    constexpr std::size_t size() const noexcept { return 0; }
+    constexpr std::size_t size() const noexcept
+    {
+        return 0;
+    }
 };
 
 // constexpr size() == max_size() == 4 -> has_fixed_size, static storage
 struct DFixed4
 {
-    constexpr std::size_t size()     const noexcept { return 4; }
-    constexpr std::size_t max_size() const noexcept { return 4; }
+    constexpr std::size_t size() const noexcept
+    {
+        return 4;
+    }
+
+    constexpr std::size_t max_size() const noexcept
+    {
+        return 4;
+    }
 };
 
 // constexpr max_size() = 100 (< SIZE_MAX/2) -> has_bounded_capacity, static
 // storage
 struct DBoundedCap
 {
-    constexpr std::size_t size()     const noexcept { return 0; }
-    constexpr std::size_t max_size() const noexcept { return 100; }
+    constexpr std::size_t size() const noexcept
+    {
+        return 0;
+    }
+
+    constexpr std::size_t max_size() const noexcept
+    {
+        return 100;
+    }
 };
 
 // bounded capacity BUT an allocator_type -> dynamic storage (not static)
@@ -135,23 +152,44 @@ struct DAllocBounded
 {
     using value_type     = int;
     using allocator_type = std::allocator<int>;
-    constexpr std::size_t size()     const noexcept { return 0; }
-    constexpr std::size_t max_size() const noexcept { return 100; }
+
+    constexpr std::size_t size() const noexcept
+    {
+        return 0;
+    }
+
+    constexpr std::size_t max_size() const noexcept
+    {
+        return 100;
+    }
 };
 
 // constexpr min_size() = 5 (> 0) -> is_lower_bounded
 struct DMin5
 {
-    constexpr std::size_t size()     const noexcept { return 5; }
-    constexpr std::size_t min_size() const noexcept { return 5; }
+    constexpr std::size_t size() const noexcept
+    {
+        return 5;
+    }
+
+    constexpr std::size_t min_size() const noexcept
+    {
+        return 5;
+    }
 };
 
 // constexpr max_size() = SIZE_MAX -> NOT bounded capacity -> unbounded, dynamic
 struct DUnboundedHuge
 {
-    constexpr std::size_t size()     const noexcept { return 0; }
+    constexpr std::size_t size() const noexcept
+    {
+        return 0;
+    }
+
     constexpr std::size_t max_size() const noexcept
-    { return (std::numeric_limits<std::size_t>::max)(); }
+    {
+        return (std::numeric_limits<std::size_t>::max)();
+    }
 };
 
 // an underlying_container_type -> underlying-based (not fundamental)
@@ -159,7 +197,11 @@ struct DAdaptor
 {
     using value_type               = int;
     using underlying_container_type = std::vector<int>;
-    std::size_t size() const noexcept { return 0; }
+
+    std::size_t size() const noexcept
+    {
+        return 0;
+    }
 };
 
 // - detection-only fixtures -
@@ -176,8 +218,15 @@ struct DIntervalsBogus
 // legacy multiplicity accessor pair -> has_bounded_multiplicity
 struct DMultAccessors
 {
-    std::size_t multiplicity_min() const noexcept { return 1; }
-    std::size_t multiplicity_max() const noexcept { return 5; }
+    std::size_t multiplicity_min() const noexcept
+    {
+        return 1;
+    }
+
+    std::size_t multiplicity_max() const noexcept
+    {
+        return 5;
+    }
 };
 
 // hierarchical protocol: node/depth types + parent/children/root/depth
@@ -186,12 +235,36 @@ struct DHier
 {
     using node_type  = int;
     using depth_type = int;
-    int         parent()    const { return 0; }
-    int         children()  const { return 0; }
-    int         root()      const { return 0; }
-    std::size_t depth()     const { return 0; }
-    std::size_t max_depth() const { return 0; }
-    std::size_t min_depth() const { return 0; }
+
+    int parent() const
+    {
+        return 0;
+    }
+
+    int children() const
+    {
+        return 0;
+    }
+
+    int root() const
+    {
+        return 0;
+    }
+
+    std::size_t depth() const
+    {
+        return 0;
+    }
+
+    std::size_t max_depth() const
+    {
+        return 0;
+    }
+
+    std::size_t min_depth() const
+    {
+        return 0;
+    }
 };
 
 // a push_back member and nothing else of a container (the umbrella's
@@ -199,7 +272,11 @@ struct DHier
 struct pusher
 {
     using value_type = int;
-    void push_back(int) {}
+
+    void push_back(
+        int
+    )
+    {}
 };
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
@@ -208,47 +285,88 @@ struct pusher
 // ===========================================================================
 
 // - 1.   Method detection -
-bool tests_size_capacity_detection();
-bool tests_type_member_detection();
-bool tests_hierarchical_detection();
-bool tests_mutation_detection();
-bool tests_iteration_detection();
-bool tests_invariant_detection();
+bool
+tests_size_capacity_detection();
+
+bool
+tests_type_member_detection();
+
+bool
+tests_hierarchical_detection();
+
+bool
+tests_mutation_detection();
+
+bool
+tests_iteration_detection();
+
+bool
+tests_invariant_detection();
 
 // - 3. Public constexpr traits -
-bool tests_constexpr_size_traits();
-bool tests_size_shape_traits();
-bool tests_interval_validity();
+bool
+tests_constexpr_size_traits();
+
+bool
+tests_size_shape_traits();
+
+bool
+tests_interval_validity();
 
 // - 4.  Array detection -
-bool tests_array_detection();
+bool
+tests_array_detection();
 
 // - 5.   Lifetime classification -
-bool tests_lifetime_classification();
+bool
+tests_lifetime_classification();
 
 // - 6.  Bounds classification -
-bool tests_is_lower_bounded();
-bool tests_is_upper_bounded();
-bool tests_is_unbounded_and_interval_bounded();
+bool
+tests_is_lower_bounded();
+
+bool
+tests_is_upper_bounded();
+
+bool
+tests_is_unbounded_and_interval_bounded();
 
 // - 7. Storage classification -
-bool tests_is_static_storage();
-bool tests_is_dynamic_storage();
+bool
+tests_is_static_storage();
+
+bool
+tests_is_dynamic_storage();
 
 // - 12. Uniqueness and multiplicity -
-bool tests_enforces_uniqueness();
-bool tests_allows_duplicates();
-bool tests_has_bounded_multiplicity();
+bool
+tests_enforces_uniqueness();
+
+bool
+tests_allows_duplicates();
+
+bool
+tests_has_bounded_multiplicity();
 
 // - XIII-15. Underlying + extraction -
-bool tests_is_underlying_container();
-bool tests_is_fundamental_container();
-bool tests_underlying_container_type_of();
-bool tests_interval_extraction();
+bool
+tests_is_underlying_container();
+
+bool
+tests_is_fundamental_container();
+
+bool
+tests_underlying_container_type_of();
+
+bool
+tests_interval_extraction();
 
 // - XVI. Combined classification + variable-template companions -
-bool tests_container_class();
-bool tests_container_variable_templates();
+bool
+tests_container_class();
+
+bool
+tests_container_variable_templates();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

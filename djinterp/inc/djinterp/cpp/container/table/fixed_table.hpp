@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/cpp/container/table/fixed_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.04
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -285,20 +285,20 @@ public:
 
     constexpr
     DFixedTable(
-        const DFixedTable&
+        const DFixedTable& _other
     ) = default;
 
     constexpr
     DFixedTable(
-        DFixedTable&&
+        DFixedTable&& _other
     ) = default;
 
     DFixedTable& operator=(
-        const DFixedTable&
+        const DFixedTable& _other
     ) = default;
 
     DFixedTable& operator=(
-        DFixedTable&&
+        DFixedTable&& _other
     ) = default;
 
     ~DFixedTable() = default;
@@ -394,7 +394,8 @@ public:
     )
     {
         // reject an index outside the rectangular domain I_T
-        if (!this->contains(_r, _c))
+        if (!this->contains(_r,
+                            _c))
         {
             internal::container_fail<std::out_of_range>("fixed_table::at");
         }
@@ -410,7 +411,8 @@ public:
         size_type _r
     )
     {
-        return row_type(m_cells.data() + (_r * Cols), Cols);
+        return row_type(m_cells.data() + (_r * Cols),
+                        Cols);
     }
 
     D_NODISCARD
@@ -449,7 +451,9 @@ public:
     D_NODISCARD
     DJINTERP_TABLE_MUT_CONSTEXPR row_iterator row_begin() noexcept
     {
-        return row_iterator(m_cells.data(), 0, Cols);
+        return row_iterator(m_cells.data(),
+                            0,
+                            Cols);
     }
 
     D_NODISCARD
@@ -517,11 +521,13 @@ public:
             perm[i] = i;
         }
 
-        std::stable_sort(perm.begin(), perm.end(),
-            [&cself, &_cmp](size_type _a, size_type _b)
-            {
-                return _cmp(cself.row(_a), cself.row(_b));
-            });
+        std::stable_sort(perm.begin(),
+                         perm.end(),
+                         [&cself, &_cmp](size_type _a, size_type _b)
+                         {
+                             return _cmp(cself.row(_a),
+                                         cself.row(_b));
+                         });
 
         // materialize the reordered grid, then adopt it (I_T unchanged)
         storage_type reordered{};
@@ -555,8 +561,7 @@ public:
     DFixedTable<
         clean_t<decltype(std::declval<Fn&>()(std::declval<const Type&>()))>,
         Rows,
-        Cols>
-    map(
+        Cols> map(
         Fn _fn
     ) const
     {
@@ -616,7 +621,8 @@ public:
 
         for (const_pointer p = data(); p != (data() + this->size()); ++p)
         {
-            encode_leaf_into<E>(_sink, *p);
+            encode_leaf_into<E>(_sink,
+                                *p);
         }
 
         return;
@@ -632,11 +638,14 @@ public:
         re_std::uint64_t _r = 0;
         re_std::uint64_t _c = 0;
 
-        if (!internal::get_length<L, E>(_reader, _r))
+        if (!internal::get_length<L, E>(_reader,
+                                        _r))
         {
             return decode_failure<DFixedTable>();
         }
-        if (!internal::get_length<L, E>(_reader, _c))
+
+        if (!internal::get_length<L, E>(_reader,
+                                        _c))
         {
             return decode_failure<DFixedTable>();
         }
@@ -652,7 +661,10 @@ public:
         for (std::size_t i = 0; i < (Rows * Cols); ++i)
         {
             DDecodeResult<Type> _cell = decode_leaf<E, Type>(_reader);
-            if (!_cell.m_ok) { return decode_failure<DFixedTable>(); }
+            if (!_cell.m_ok)
+            {
+                return decode_failure<DFixedTable>();
+            }
 
             _cells[i] = static_cast<Type&&>(_cell.m_value);
         }
@@ -767,8 +779,8 @@ make_fixed_table(
                   "Rows * Cols.");
 
     return DFixedTable<clean_t<First>, Rows, Cols>(
-        static_cast<First&&>(_first),
-        static_cast<Rest&&>(_rest)...);
+               static_cast<First&&>(_first),
+               static_cast<Rest&&>(_rest)...);
 }
 
 // operator== / operator!=

@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_copy_merge_traits_tests_copy.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <memory>       // std::unique_ptr
@@ -39,7 +39,8 @@ tests_is_copyable_container
   - a copyable non-container is not
   - a type that is neither is not
 */
-bool tests_is_copyable_container()
+bool
+tests_is_copyable_container()
 {
     bool ok = true;
 
@@ -79,43 +80,44 @@ tests_copy_needs_both_conjuncts
   - the conjunction re-derived from its two parts on every carrier
   - the two halves are independent, all four combinations occurring
 */
-bool tests_copy_needs_both_conjuncts()
+bool
+tests_copy_needs_both_conjuncts()
 {
     bool ok = true;
 
     // container, not copyable
-    D_CM_CHECK(   ( is_iterable_container<DCmMoveOnly>::value == true )
-               && ( std::is_copy_constructible<DCmMoveOnly>::value
-                        == false )
-               && ( is_copyable_container<DCmMoveOnly>::value == false ));
+    D_CM_CHECK( ( is_iterable_container<DCmMoveOnly>::value == true )  &&
+                ( std::is_copy_constructible<DCmMoveOnly>::value
+                      == false )                                       &&
+                ( is_copyable_container<DCmMoveOnly>::value == false ) );
 
     // copyable, not a container
-    D_CM_CHECK(   ( is_iterable_container<
-                        DCmCopyableNotContainer>::value == false )
-               && ( std::is_copy_constructible<
-                        DCmCopyableNotContainer>::value == true )
-               && ( is_copyable_container<
-                        DCmCopyableNotContainer>::value == false ));
+    D_CM_CHECK( ( is_iterable_container<
+                        DCmCopyableNotContainer>::value == false )  &&
+                ( std::is_copy_constructible<
+                        DCmCopyableNotContainer>::value == true )   &&
+                ( is_copyable_container<
+                        DCmCopyableNotContainer>::value == false ) );
 
     // both
-    D_CM_CHECK(   ( is_iterable_container<DCmVector>::value == true )
-               && ( std::is_copy_constructible<DCmVector>::value == true )
-               && ( is_copyable_container<DCmVector>::value == true ));
+    D_CM_CHECK( ( is_iterable_container<DCmVector>::value == true )       &&
+                ( std::is_copy_constructible<DCmVector>::value == true )  &&
+                ( is_copyable_container<DCmVector>::value == true ) );
 
     // neither
-    D_CM_CHECK(   ( is_iterable_container<void>::value == false )
-               && ( is_copyable_container<void>::value == false ));
+    D_CM_CHECK( ( is_iterable_container<void>::value == false ) &&
+                ( is_copyable_container<void>::value == false ) );
 
     // the conjunction, re-derived
     D_CM_CHECK(is_copyable_container<DCmVector>::value
-                   == (    is_iterable_container<DCmVector>::value
-                        && std::is_copy_constructible<DCmVector>::value ));
+                   == ( is_iterable_container<DCmVector>::value &&
+                        std::is_copy_constructible<DCmVector>::value ));
     D_CM_CHECK(is_copyable_container<DCmMoveOnly>::value
-                   == (    is_iterable_container<DCmMoveOnly>::value
-                        && std::is_copy_constructible<DCmMoveOnly>::value ));
+                   == ( is_iterable_container<DCmMoveOnly>::value &&
+                        std::is_copy_constructible<DCmMoveOnly>::value ));
     D_CM_CHECK(is_copyable_container<DCmPair>::value
-                   == (    is_iterable_container<DCmPair>::value
-                        && std::is_copy_constructible<DCmPair>::value ));
+                   == ( is_iterable_container<DCmPair>::value &&
+                        std::is_copy_constructible<DCmPair>::value ));
 
     return ok;
 }
@@ -145,7 +147,8 @@ tests_copy_capability_false_positive
     is not simply blind to move-only-ness - it is blind to it only when hidden
     one level down, inside the element type
 */
-bool tests_copy_capability_false_positive()
+bool
+tests_copy_capability_false_positive()
 {
     bool ok = true;
 
@@ -191,7 +194,8 @@ tests_copy_preserves_all_axes
   - it derives from std::true_type exactly, so the constant is structural and
     not a conjunction that happens to hold on the carriers tried
 */
-bool tests_copy_preserves_all_axes()
+bool
+tests_copy_preserves_all_axes()
 {
     bool ok = true;
 
@@ -202,8 +206,8 @@ bool tests_copy_preserves_all_axes()
     D_CM_CHECK(copy_preserves_all_axes<DCmMultimap>::value == true);
 
     // true where the copy capability is FALSE
-    D_CM_CHECK(   ( is_copyable_container<DCmMoveOnly>::value == false )
-               && ( copy_preserves_all_axes<DCmMoveOnly>::value == true ));
+    D_CM_CHECK( ( is_copyable_container<DCmMoveOnly>::value == false ) &&
+                ( copy_preserves_all_axes<DCmMoveOnly>::value == true ) );
 
     // true for non-containers
     D_CM_CHECK(copy_preserves_all_axes<int>::value     == true);
@@ -217,12 +221,10 @@ bool tests_copy_preserves_all_axes()
                    != is_copyable_container<int>::value);
 
     // structurally the constant, not a coincidence of the carriers
-    D_CM_STATIC_CHECK(
-        std::is_base_of<std::true_type,
-                        copy_preserves_all_axes<int> >::value);
-    D_CM_STATIC_CHECK(
-        std::is_base_of<std::true_type,
-                        copy_preserves_all_axes<void> >::value);
+    D_CM_STATIC_CHECK(std::is_base_of<std::true_type,
+                                      copy_preserves_all_axes<int> >::value);
+    D_CM_STATIC_CHECK(std::is_base_of<std::true_type,
+                                      copy_preserves_all_axes<void> >::value);
     D_CM_STATIC_CHECK(
         std::is_base_of<std::true_type,
                         copy_preserves_all_axes<DCmMoveOnly> >::value);
@@ -243,24 +245,40 @@ tests_copy_cv_ref
   - the note trait is trivially uniform, checked so that a future conditional
     implementation would have to keep it so
 */
-bool tests_copy_cv_ref()
+bool
+tests_copy_cv_ref()
 {
     bool ok = true;
 
-    D_CM_CV_REF_AGREE(is_copyable_container, DCmVector,    true);
-    D_CM_CV_REF_AGREE(is_copyable_container, DCmSeq,       true);
-    D_CM_CV_REF_AGREE(is_copyable_container, DCmMap,       true);
-    D_CM_CV_REF_AGREE(is_copyable_container, DCmMoveOnly, false);
-    D_CM_CV_REF_AGREE(is_copyable_container, DCmPair,      false);
     D_CM_CV_REF_AGREE(is_copyable_container,
-                      DCmCopyableNotContainer, false);
+                      DCmVector,
+                      true);
+    D_CM_CV_REF_AGREE(is_copyable_container,
+                      DCmSeq,
+                      true);
+    D_CM_CV_REF_AGREE(is_copyable_container,
+                      DCmMap,
+                      true);
+    D_CM_CV_REF_AGREE(is_copyable_container,
+                      DCmMoveOnly,
+                      false);
+    D_CM_CV_REF_AGREE(is_copyable_container,
+                      DCmPair,
+                      false);
+    D_CM_CV_REF_AGREE(is_copyable_container,
+                      DCmCopyableNotContainer,
+                      false);
 
     // qualification is stripped, not honoured
     D_CM_CHECK(is_copyable_container<const DCmVector>::value == true);
     D_CM_CHECK(is_copyable_container<const DCmVector&>::value == true);
 
-    D_CM_CV_REF_AGREE(copy_preserves_all_axes, DCmVector,    true);
-    D_CM_CV_REF_AGREE(copy_preserves_all_axes, DCmMoveOnly, true);
+    D_CM_CV_REF_AGREE(copy_preserves_all_axes,
+                      DCmVector,
+                      true);
+    D_CM_CV_REF_AGREE(copy_preserves_all_axes,
+                      DCmMoveOnly,
+                      true);
 
     return ok;
 }
@@ -276,7 +294,8 @@ tests_copy_companions
   - the block is gated on variable-template support, since below C++14 the
     engine emits nothing and ::value remains the portable spelling
 */
-bool tests_copy_companions()
+bool
+tests_copy_companions()
 {
     bool ok = true;
 
@@ -284,15 +303,12 @@ bool tests_copy_companions()
     D_CM_STATIC_CHECK(
         std::is_base_of<std::true_type,
                         is_copyable_container<DCmVector> >::value);
-    D_CM_STATIC_CHECK(
-        std::is_base_of<std::false_type,
-                        is_copyable_container<int> >::value);
-    D_CM_STATIC_CHECK(
-        std::is_same<is_copyable_container<DCmVector>::value_type,
-                     bool>::value);
-    D_CM_STATIC_CHECK(
-        std::is_same<copy_preserves_all_axes<int>::type,
-                     std::true_type>::value);
+    D_CM_STATIC_CHECK(std::is_base_of<std::false_type,
+                                      is_copyable_container<int> >::value);
+    D_CM_STATIC_CHECK(std::is_same<is_copyable_container<DCmVector>::value_type,
+                                   bool>::value);
+    D_CM_STATIC_CHECK(std::is_same<copy_preserves_all_axes<int>::type,
+                                   std::true_type>::value);
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 

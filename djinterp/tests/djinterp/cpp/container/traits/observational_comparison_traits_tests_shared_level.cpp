@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/observational_comparison_traits_tests_shared_level.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same, std::integral_constant
@@ -36,7 +36,8 @@ tests_shared_observational_level
   - the trait is SYMMETRIC in its arguments, since the meet is commutative -
     which matters, because a comparison is not directed
 */
-bool tests_shared_observational_level()
+bool
+tests_shared_observational_level()
 {
     bool ok = true;
 
@@ -101,7 +102,8 @@ tests_shared_level_is_meet
   - the coarser operand DOMINATES: if one operand's level already subsumes the
     other's, the result is the other's exactly
 */
-bool tests_shared_level_is_meet()
+bool
+tests_shared_level_is_meet()
 {
     bool ok = true;
 
@@ -181,7 +183,8 @@ tests_shared_level_principle
   - pairing with a bare type annihilates, and pairing with a str-resolving type
     is the identity, matching the meet's absorbing and neutral elements
 */
-bool tests_shared_level_principle()
+bool
+tests_shared_level_principle()
 {
     bool ok = true;
 
@@ -209,11 +212,11 @@ bool tests_shared_level_principle()
                    == DObservationalLevel::seq);
     D_OC_CHECK(observational_level_of<DOctContainsOnly>::value
                    == DObservationalLevel::set);
-    D_OC_CHECK(   ( shared_observational_level<DOctVector,
-                                               DOctContainsOnly>::value
-                        == DObservationalLevel::set )
-               && ( observational_level_of<DOctVector>::value
-                        == DObservationalLevel::seq ));
+    D_OC_CHECK( ( shared_observational_level<DOctVector,
+                                             DOctContainsOnly>::value
+                      == DObservationalLevel::set ) &&
+                ( observational_level_of<DOctVector>::value
+                      == DObservationalLevel::seq ) );
 
     // a bare counterpart annihilates, whatever the other side resolves
     D_OC_CHECK(shared_observational_level<DOctFullInterface,
@@ -253,24 +256,30 @@ tests_shared_level_cv_ref
   - carriers at several rungs, so the invariance is not an accident of one
     level
 */
-bool tests_shared_level_cv_ref()
+bool
+tests_shared_level_cv_ref()
 {
     bool ok = true;
 
     D_OC_CV_REF_PAIR_AGREE(shared_observational_level,
-                           DOctNested, DOctVector,
+                           DOctNested,
+                           DOctVector,
                            DObservationalLevel::seq);
     D_OC_CV_REF_PAIR_AGREE(shared_observational_level,
-                           DOctVector, DOctSizeOnly,
+                           DOctVector,
+                           DOctSizeOnly,
                            DObservationalLevel::size);
     D_OC_CV_REF_PAIR_AGREE(shared_observational_level,
-                           DOctNested, DOctNested,
+                           DOctNested,
+                           DOctNested,
                            DObservationalLevel::str);
     D_OC_CV_REF_PAIR_AGREE(shared_observational_level,
-                           DOctSet, DOctBare,
+                           DOctSet,
+                           DOctBare,
                            DObservationalLevel::none);
     D_OC_CV_REF_PAIR_AGREE(shared_observational_level,
-                           DOctCountOnly, DOctContainsOnly,
+                           DOctCountOnly,
+                           DOctContainsOnly,
                            DObservationalLevel::set);
 
     // both operands volatile at once
@@ -290,7 +299,8 @@ tests_shared_level_companions
   - both are usable in a constant expression
   - the `_v` half is gated on variable-template support
 */
-bool tests_shared_level_companions()
+bool
+tests_shared_level_companions()
 {
     bool ok = true;
 
@@ -311,15 +321,13 @@ bool tests_shared_level_companions()
                                                   DOctCountOnly>::value));
 
     // usable in a constant expression
-    D_OC_STATIC_CHECK(
-        shared_observational_level<DOctNested, DOctNested>::value
-            == DObservationalLevel::str);
+    D_OC_STATIC_CHECK(shared_observational_level<DOctNested, DOctNested>::value
+                          == DObservationalLevel::str);
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
-    D_OC_STATIC_CHECK(
-        (shared_observational_level_v<DOctVector, DOctSizeOnly>
-             == DObservationalLevel::size));
+    D_OC_STATIC_CHECK((shared_observational_level_v<DOctVector, DOctSizeOnly>
+                           == DObservationalLevel::size));
 
     D_OC_CHECK((shared_observational_level_v<DOctNested, DOctVector>
                     == shared_observational_level<DOctNested,

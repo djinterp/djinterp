@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/cpp/container/tree/radix/binary_radix_tree.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.29
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -167,11 +167,11 @@ struct DBinaryRadixNode
     }
 
     DBinaryRadixNode(
-        const DBinaryRadixNode&
+        const DBinaryRadixNode& _other
     ) = delete;
 
     DBinaryRadixNode& operator=(
-        const DBinaryRadixNode&
+        const DBinaryRadixNode& _other
     ) = delete;
 
     std::size_t child_count() const D_NOEXCEPT
@@ -193,9 +193,9 @@ template<typename         Key,
          typename         KeyGuard = enable_if_binary_key<Key>>
 class DBinaryRadixTree
     : public radix_storage_signals<
-          container_option_has(
-              radix_tree_option_resolve(Flags, Capacity),
-              DContainerOption::fixed_size),
+          container_option_has(radix_tree_option_resolve(Flags,
+                                                         Capacity),
+                               DContainerOption::fixed_size),
           DBinaryRadixNode<Key, Value>,
           Capacity>
 {
@@ -205,28 +205,35 @@ private:
         "binary_radix_tree: Key must be an integral or pointer type.");
 
     static D_CONSTEXPR DContainerOption k_resolved =
-        radix_tree_option_resolve(Flags, Capacity);
+        radix_tree_option_resolve(Flags,
+                                  Capacity);
+
+    static_assert(container_option_axis_valid(Flags),
+                  "container_option: at most one flag per axis.");
 
     static_assert(
-        container_option_axis_valid(Flags),
-        "container_option: at most one flag per axis.");
-
-    static_assert(
-        !container_option_has(k_resolved, DContainerOption::compile_time),
+        !container_option_has(k_resolved,
+                              DContainerOption::compile_time),
         "compile_time mutability is handled by binary_radix_tree_ct.");
 
     static D_CONSTEXPR bool k_writable =
-        container_option_has(k_resolved, DContainerOption::writable);
+        container_option_has(k_resolved,
+                             DContainerOption::writable);
     static D_CONSTEXPR bool k_immutable =
-        container_option_has(k_resolved, DContainerOption::immutable);
+        container_option_has(k_resolved,
+                             DContainerOption::immutable);
     static D_CONSTEXPR bool k_ordered =
-        container_option_has(k_resolved, DContainerOption::ordered);
+        container_option_has(k_resolved,
+                             DContainerOption::ordered);
     static D_CONSTEXPR bool k_unordered =
-        container_option_has(k_resolved, DContainerOption::unordered);
+        container_option_has(k_resolved,
+                             DContainerOption::unordered);
     static D_CONSTEXPR bool k_fixed =
-        container_option_has(k_resolved, DContainerOption::fixed_size);
+        container_option_has(k_resolved,
+                             DContainerOption::fixed_size);
     static D_CONSTEXPR bool k_dynamic =
-        container_option_has(k_resolved, DContainerOption::dynamic_size);
+        container_option_has(k_resolved,
+                             DContainerOption::dynamic_size);
 
     // k_key_bits
     //   the length of every address in this tree. Binary keys are FIXED WIDTH,
@@ -289,7 +296,8 @@ public:
         std::size_t _pos
     ) D_NOEXCEPT
     {
-        return bit_at(_key, _pos);
+        return bit_at(_key,
+                      _pos);
     }
 
     // shared_prefix_bits
@@ -301,7 +309,9 @@ public:
         key_type _b
     ) D_NOEXCEPT
     {
-        return binary_prefix_length(_a, _b, k_key_bits);
+        return binary_prefix_length(_a,
+                                    _b,
+                                    k_key_bits);
     }
 
     // mask_for_prefix
@@ -328,7 +338,7 @@ public:
         }
 
         return static_cast<bits>(
-            (~static_cast<bits>(0)) << (k_key_bits - _prefix_len));
+                   (~static_cast<bits>(0)) << (k_key_bits - _prefix_len));
     }
 
     // 2.2    Construction
@@ -348,7 +358,8 @@ public:
     {
         m_init_root();
 
-        m_copy_children(_other.m_root_ptr(), m_root_ptr());
+        m_copy_children(_other.m_root_ptr(),
+                        m_root_ptr());
 
         m_count = _other.m_count;
     }
@@ -379,7 +390,8 @@ public:
 
             m_count = 0u;
 
-            m_copy_children(_other.m_root_ptr(), m_root_ptr());
+            m_copy_children(_other.m_root_ptr(),
+                            m_root_ptr());
 
             m_count = _other.m_count;
         }
@@ -417,7 +429,7 @@ public:
 
     // capacity - FIXED TREES ONLY (see radix_storage_signals): a dynamic tree
     // that answers capacity() is read as BOUNDED by bounded_container_traits.
-    template<bool                                  F = k_fixed,
+    template<bool F                                = k_fixed,
              typename std::enable_if<F, int>::type = 0>
     size_type capacity() const D_NOEXCEPT
     {
@@ -432,7 +444,8 @@ public:
     {
         const node_type* n = m_find_node(_key);
 
-        if (n == nullptr || !n->m_terminal.m_present)
+        if ( (n == nullptr) ||
+             (!n->m_terminal.m_present) )
         {
             return nullptr;
         }
@@ -440,7 +453,7 @@ public:
         return &n->m_terminal.m_value;
     }
 
-    template<bool                                  W = k_writable,
+    template<bool W                                = k_writable,
              typename std::enable_if<W, int>::type = 0>
     pointer find(
         key_type _key
@@ -448,7 +461,8 @@ public:
     {
         node_type* n = m_find_node(_key);
 
-        if (n == nullptr || !n->m_terminal.m_present)
+        if ( (n == nullptr) ||
+             (!n->m_terminal.m_present) )
         {
             return nullptr;
         }
@@ -478,7 +492,7 @@ public:
         return *p;
     }
 
-    template<bool                                  W = k_writable,
+    template<bool W                                = k_writable,
              typename std::enable_if<W, int>::type = 0>
     reference at(
         key_type _key
@@ -497,34 +511,40 @@ public:
 
     // 2.5    Insertion - SPLIT AT THE MEET
     //--------------------------------------------------------------------------
-    template<bool                                  W = k_writable,
+    template<bool W                                = k_writable,
              typename std::enable_if<W, int>::type = 0>
     bool insert(
         key_type          _key,
         const value_type& _value
     )
     {
-        return m_insert_impl(_key, _value, true);
+        return m_insert_impl(_key,
+                             _value,
+                             true);
     }
 
-    template<bool                                  W = k_writable,
+    template<bool W                                = k_writable,
              typename std::enable_if<W, int>::type = 0>
     bool insert(
         key_type     _key,
         value_type&& _value
     )
     {
-        return m_insert_impl(_key, static_cast<value_type&&>(_value), true);
+        return m_insert_impl(_key,
+                             static_cast<value_type&&>(_value),
+                             true);
     }
 
-    template<bool                                  W = k_writable,
+    template<bool W                                = k_writable,
              typename std::enable_if<W, int>::type = 0>
     bool try_insert(
         key_type          _key,
         const value_type& _value
     )
     {
-        return m_insert_impl(_key, _value, false);
+        return m_insert_impl(_key,
+                             _value,
+                             false);
     }
 
     // 2.6    Erasure - MERGE BACK
@@ -534,7 +554,7 @@ public:
     // leaf is left with one child, which means it stands for a run of bits
     // with nothing to choose between - so it goes, and its child's edge
     // absorbs the range. [a,b) + [b,c) == [a,c): the address does not move.
-    template<bool                                  W = k_writable,
+    template<bool W                                = k_writable,
              typename std::enable_if<W, int>::type = 0>
     bool erase(
         key_type _key
@@ -542,7 +562,8 @@ public:
     {
         node_type* n = m_find_node(_key);
 
-        if (n == nullptr || !n->m_terminal.m_present)
+        if ( (n == nullptr) ||
+             (!n->m_terminal.m_present) )
         {
             return false;
         }
@@ -565,7 +586,7 @@ public:
         return true;
     }
 
-    template<bool                                  W = k_writable,
+    template<bool W                                = k_writable,
              typename std::enable_if<W, int>::type = 0>
     void clear() D_NOEXCEPT
     {
@@ -640,10 +661,14 @@ public:
         {}
 
         reference operator*() const D_NOEXCEPT
-        { return m_cur->m_terminal.m_value; }
+        {
+            return m_cur->m_terminal.m_value;
+        }
 
         pointer operator->() const D_NOEXCEPT
-        { return &m_cur->m_terminal.m_value; }
+        {
+            return &m_cur->m_terminal.m_value;
+        }
 
         // key - the address. A binary node carries its own key, so unlike the
         // text tree there is nothing to reassemble: bit_index == k_key_bits
@@ -657,9 +682,11 @@ public:
         {
             do
             {
-                m_cur = m_next_dfs(m_cur, m_root);
+                m_cur = m_next_dfs(m_cur,
+                                   m_root);
             }
-            while (m_cur != nullptr && !m_cur->m_terminal.m_present);
+            while ( (m_cur != nullptr) &&
+                    (!m_cur->m_terminal.m_present) );
 
             return *this;
         }
@@ -667,17 +694,26 @@ public:
         const_iterator operator++(
             int
         )
-        { const_iterator t = *this; ++(*this); return t; }
+        {
+            const_iterator t = *this;
+            ++(*this);
+
+            return t;
+        }
 
         bool operator==(
             const const_iterator& _o
         ) const D_NOEXCEPT
-        { return (m_cur == _o.m_cur); }
+        {
+            return (m_cur == _o.m_cur);
+        }
 
         bool operator!=(
             const const_iterator& _o
         ) const D_NOEXCEPT
-        { return (m_cur != _o.m_cur); }
+        {
+            return (m_cur != _o.m_cur);
+        }
 
     private:
         const node_type* m_root;
@@ -694,14 +730,22 @@ public:
                 return nullptr;
             }
 
-            if (_n->children[0] != nullptr) { return _n->children[0]; }
-            if (_n->children[1] != nullptr) { return _n->children[1]; }
+            if (_n->children[0] != nullptr)
+            {
+                return _n->children[0];
+            }
+
+            if (_n->children[1] != nullptr)
+            {
+                return _n->children[1];
+            }
 
             while (_n != _root)
             {
                 const node_type* p = _n->parent;
 
-                if (p->children[0] == _n && p->children[1] != nullptr)
+                if ( (p->children[0] == _n) &&
+                     (p->children[1] != nullptr) )
                 {
                     return p->children[1];
                 }
@@ -721,10 +765,12 @@ public:
 
         if (r->m_terminal.m_present)
         {
-            return const_iterator(r, r);
+            return const_iterator(r,
+                                  r);
         }
 
-        const_iterator i(r, r);
+        const_iterator i(r,
+                         r);
 
         ++i;
 
@@ -732,7 +778,10 @@ public:
     }
 
     const_iterator end() const D_NOEXCEPT
-    { return const_iterator(m_root_ptr(), nullptr); }
+    {
+        return const_iterator(m_root_ptr(),
+                              nullptr);
+    }
 
     const_iterator cbegin() const D_NOEXCEPT
     {
@@ -801,7 +850,8 @@ public:
     {
         std::vector<key_type> out;
 
-        m_collect_keys(m_root_ptr(), out);
+        m_collect_keys(m_root_ptr(),
+                       out);
 
         return out;
     }
@@ -833,7 +883,8 @@ public:
     // exactly one child is a run of bits with nothing to choose between.
     bool is_compressed() const D_NOEXCEPT
     {
-        return m_check_compressed(m_root_ptr(), true);
+        return m_check_compressed(m_root_ptr(),
+                                  true);
     }
 
     size_type node_count() const D_NOEXCEPT
@@ -850,7 +901,7 @@ private:
     node_type* m_root_ptr() const D_NOEXCEPT
     {
         return m_root_ptr_impl(
-            typename std::integral_constant<bool, k_fixed>::type());
+                   typename std::integral_constant<bool, k_fixed>::type());
     }
 
     node_type* m_root_ptr_impl(
@@ -871,6 +922,7 @@ private:
     {
         m_init_root_impl(
             typename std::integral_constant<bool, k_fixed>::type());
+
         return;
     }
 
@@ -919,8 +971,9 @@ private:
     )
     {
         return m_allocate_node_impl(
-            _bit_index, _key,
-            typename std::integral_constant<bool, k_fixed>::type());
+                   _bit_index,
+                   _key,
+                   typename std::integral_constant<bool, k_fixed>::type());
     }
 
     node_type* m_allocate_node_impl(
@@ -959,7 +1012,8 @@ private:
         std::false_type
     )
     {
-        node_type* n = new node_type(_bit_index, _key);
+        node_type* n = new node_type(_bit_index,
+                                     _key);
 
         ++m_store.m_count;
 
@@ -971,7 +1025,9 @@ private:
     ) D_NOEXCEPT
     {
         m_free_node_impl(
-            _node, typename std::integral_constant<bool, k_fixed>::type());
+            _node,
+            typename std::integral_constant<bool, k_fixed>::type());
+
         return;
     }
 
@@ -980,8 +1036,7 @@ private:
         std::true_type
     ) D_NOEXCEPT
     {
-        std::size_t i =
-            static_cast<std::size_t>(_node - &m_store.m_nodes[0]);
+        std::size_t i = static_cast<std::size_t>(_node - &m_store.m_nodes[0]);
 
         if (i == 0u)
         {
@@ -996,6 +1051,7 @@ private:
 
         m_store.m_used[i] = false;
         --m_store.m_count;
+
         return;
     }
 
@@ -1006,6 +1062,7 @@ private:
     {
         delete _node;
         --m_store.m_count;
+
         return;
     }
 
@@ -1023,6 +1080,7 @@ private:
                 _node->children[i] = nullptr;
             }
         }
+
         return;
     }
 
@@ -1037,6 +1095,7 @@ private:
 
         m_destroy_children(_node);
         m_free_node(_node);
+
         return;
     }
 
@@ -1053,6 +1112,7 @@ private:
 
         m_destroy_root_impl(
             typename std::integral_constant<bool, k_fixed>::type());
+
         return;
     }
 
@@ -1069,6 +1129,7 @@ private:
     {
         delete m_store.m_head;
         m_store.m_head = nullptr;
+
         return;
     }
 
@@ -1086,8 +1147,10 @@ private:
                 continue;
             }
 
-            _dst->children[i] = m_copy_subtree(_src->children[i], _dst);
+            _dst->children[i] = m_copy_subtree(_src->children[i],
+                                               _dst);
         }
+
         return;
     }
 
@@ -1096,13 +1159,15 @@ private:
         node_type*       _parent
     )
     {
-        node_type* n = m_allocate_node(_src->m_bit_index, _src->m_key);
+        node_type* n = m_allocate_node(_src->m_bit_index,
+                                       _src->m_key);
 
         n->m_terminal    = _src->m_terminal;
         n->m_is_terminal = _src->m_is_terminal;
         n->parent        = _parent;
 
-        m_copy_children(_src, n);
+        m_copy_children(_src,
+                        n);
 
         return n;
     }
@@ -1112,13 +1177,16 @@ private:
     )
     {
         m_move_children_impl(
-            _other.m_root_ptr(), m_root_ptr(), _other,
+            _other.m_root_ptr(),
+            m_root_ptr(),
+            _other,
             typename std::integral_constant<bool, k_fixed>::type());
 
         m_count = _other.m_count;
 
         _other.m_destroy_children(_other.m_root_ptr());
         _other.m_count = 0u;
+
         return;
     }
 
@@ -1129,7 +1197,9 @@ private:
         std::true_type    /*fixed: in-object, cannot steal*/
     )
     {
-        m_copy_children(_src, _dst);
+        m_copy_children(_src,
+                        _dst);
+
         return;
     }
 
@@ -1154,6 +1224,7 @@ private:
 
         m_store.m_count += (_other.m_store.m_count - 1u);
         _other.m_store.m_count = 1u;
+
         return;
     }
 
@@ -1173,11 +1244,13 @@ private:
         {
             if (n->m_bit_index >= k_key_bits)
             {
-                return ( (shared_prefix_bits(n->m_key, _key) >= k_key_bits)
+                return ( (shared_prefix_bits(n->m_key,
+                                             _key) >= k_key_bits)
                              ? n : nullptr );
             }
 
-            std::size_t b = ( key_bit_at(_key, n->m_bit_index) ? 1u : 0u );
+            std::size_t b = ( key_bit_at(_key,
+                                         n->m_bit_index) ? 1u : 0u );
 
             node_type* child = n->children[b];
 
@@ -1189,7 +1262,8 @@ private:
             // the child's edge covers [n->m_bit_index, child->m_bit_index). It
             // must agree with the key over that whole range, or the key
             // diverges from this branch and is nowhere.
-            if (shared_prefix_bits(child->m_key, _key) < child->m_bit_index)
+            if (shared_prefix_bits(child->m_key,
+                                   _key) < child->m_bit_index)
             {
                 return nullptr;
             }
@@ -1236,7 +1310,8 @@ private:
                 return true;
             }
 
-            std::size_t b = ( key_bit_at(_key, n->m_bit_index) ? 1u : 0u );
+            std::size_t b = ( key_bit_at(_key,
+                                         n->m_bit_index) ? 1u : 0u );
 
             node_type* child = n->children[b];
 
@@ -1244,7 +1319,8 @@ private:
             {
                 // nothing on this branch: the whole remainder of the key
                 // becomes ONE edge. Compression, on the way in.
-                node_type* leaf = m_allocate_node(k_key_bits, _key);
+                node_type* leaf = m_allocate_node(k_key_bits,
+                                                  _key);
 
 #if (D_ENV_CPP98_HAS_EXCEPTION == 1)
                 try
@@ -1272,7 +1348,8 @@ private:
                 return true;
             }
 
-            std::size_t m = shared_prefix_bits(child->m_key, _key);
+            std::size_t m = shared_prefix_bits(child->m_key,
+                                               _key);
 
             if (m >= child->m_bit_index)
             {
@@ -1294,13 +1371,15 @@ private:
             // a fixed tree that is full throws bad_alloc from the second
             // allocation, and the tree must still be the tree it was, every
             // node compressed and none of the slab lost.
-            node_type* mid  = m_allocate_node(m, child->m_key);
+            node_type* mid  = m_allocate_node(m,
+                                              child->m_key);
             node_type* leaf = nullptr;
 
 #if (D_ENV_CPP98_HAS_EXCEPTION == 1)
             try
             {
-                leaf = m_allocate_node(k_key_bits, _key);
+                leaf = m_allocate_node(k_key_bits,
+                                       _key);
                 leaf->m_terminal.m_value = static_cast<FwdValue&&>(_value);
             }
             catch (...)
@@ -1315,14 +1394,16 @@ private:
                 throw;
             }
 #else
-            leaf = m_allocate_node(k_key_bits, _key);
+            leaf = m_allocate_node(k_key_bits,
+                                   _key);
             leaf->m_terminal.m_value = static_cast<FwdValue&&>(_value);
 #endif  // D_ENV_CPP98_HAS_EXCEPTION
 
             mid->parent    = n;
             n->children[b] = mid;
 
-            std::size_t cb = ( key_bit_at(child->m_key, m) ? 1u : 0u );
+            std::size_t cb = ( key_bit_at(child->m_key,
+                                          m) ? 1u : 0u );
             std::size_t nb = ( cb == 0u ) ? 1u : 0u;
 
             mid->children[cb] = child;
@@ -1354,10 +1435,10 @@ private:
     {
         node_type* n = _node;
 
-        while (n != nullptr              &&
-               n != m_root_ptr()         &&
-               !n->m_terminal.m_present  &&
-               n->child_count() == 1u)
+        while ( (n != nullptr)              &&
+                (n != m_root_ptr())         &&
+                (!n->m_terminal.m_present)  &&
+                (n->child_count() == 1u) )
         {
             node_type* parent = n->parent;
             node_type* kid    =
@@ -1377,6 +1458,7 @@ private:
 
             n = parent;
         }
+
         return;
     }
 
@@ -1396,9 +1478,11 @@ private:
         {
             if (_node->children[i] != nullptr)
             {
-                m_collect_keys(_node->children[i], _out);
+                m_collect_keys(_node->children[i],
+                               _out);
             }
         }
+
         return;
     }
 
@@ -1424,9 +1508,9 @@ private:
         bool             _is_root
     ) const D_NOEXCEPT
     {
-        if (!_is_root                          &&
-            (_node->m_bit_index < k_key_bits)  &&
-            (_node->child_count() < 2u))
+        if ( (!_is_root)                        &&
+             (_node->m_bit_index < k_key_bits)  &&
+             (_node->child_count() < 2u) )
         {
             return false;   // a bit range with nothing to choose between
         }
@@ -1435,7 +1519,8 @@ private:
         {
             if (_node->children[i] != nullptr)
             {
-                if (!m_check_compressed(_node->children[i], false))
+                if (!m_check_compressed(_node->children[i],
+                                        false))
                 {
                     return false;
                 }

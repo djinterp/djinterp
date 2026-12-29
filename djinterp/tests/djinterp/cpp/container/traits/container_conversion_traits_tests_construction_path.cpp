@@ -26,7 +26,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_conversion_traits_tests_construction_path.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -46,7 +46,8 @@ NS_TESTING
 // tests_range_constructible
 //   To(begin, end) - present for every std container with a range constructor;
 //   absent for std::array (aggregate) and for the from-not-iterable gate.
-bool tests_range_constructible()
+bool
+tests_range_constructible()
 {
     bool _ccv_ok = true;
 
@@ -89,7 +90,8 @@ bool tests_range_constructible()
 // tests_range_insertable
 //   To.insert(begin, end) - the two-argument insert is an associative idiom;
 //   sequence containers (position-argument insert) do NOT match it.
-bool tests_range_insertable()
+bool
+tests_range_insertable()
 {
     bool _ccv_ok = true;
 
@@ -120,7 +122,8 @@ bool tests_range_insertable()
 
 // tests_has_constructive_path
 //   the disjunction: some data-preserving construction of To from From exists.
-bool tests_has_constructive_path()
+bool
+tests_has_constructive_path()
 {
     bool _ccv_ok = true;
 

@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_filter_traits_tests_capability.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -45,7 +45,8 @@ NS_TESTING
 // tests_is_filter_source
 //   iterable AND typed (a value_type); the conjunction fails if either half
 // does.
-bool tests_is_filter_source()
+bool
+tests_is_filter_source()
 {
     bool _cf_ok = true;
 
@@ -78,7 +79,8 @@ bool tests_is_filter_source()
 
 // tests_is_container_filterable
 //   a source that can ALSO receive survivors (push_back or single-arg insert).
-bool tests_is_container_filterable()
+bool
+tests_is_container_filterable()
 {
     bool _cf_ok = true;
 
@@ -114,7 +116,8 @@ bool tests_is_container_filterable()
 // tests_is_filter_input_only
 //   a source that CANNOT build its own result - exactly forward_list and array
 //   among the containers here.
-bool tests_is_filter_input_only()
+bool
+tests_is_filter_input_only()
 {
     bool _cf_ok = true;
 
@@ -138,7 +141,8 @@ bool tests_is_filter_input_only()
 // tests_has_native_filter
 //   a container's own filter(bool(*)(const value_type&)) member - detected only
 //   for the exact shape.
-bool tests_has_native_filter()
+bool
+tests_has_native_filter()
 {
     bool _cf_ok = true;
 

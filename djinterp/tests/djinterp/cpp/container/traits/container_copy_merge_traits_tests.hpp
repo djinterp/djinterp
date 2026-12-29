@@ -43,7 +43,7 @@
 *                                   container_copy_merge_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.20
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -115,13 +115,17 @@ namespace dt = ::djinterp::test;
 //   function: reports one failed assertion and yields false, so a check reads
 // as `ok = cm_check_failed(...)` on the failing path only.
 inline
-bool cm_check_failed(
+bool
+cm_check_failed(
     const char* _expr,
     const char* _file,
     int         _line
 )
 {
-    std::printf("      ! %s:%d\n        %s\n", _file, _line, _expr);
+    std::printf("      ! %s:%d\n        %s\n",
+                _file,
+                _line,
+                _expr);
 
     return false;
 }
@@ -207,7 +211,8 @@ static const int cm_kind_count       = 5;
 //   function: the _i-th discipline, in declaration order.  Out-of-range
 // indices clamp to unknown so a loop bug cannot read past the enum.
 inline
-DMergeDiscipline cm_discipline_at(
+DMergeDiscipline
+cm_discipline_at(
     int _i
 )
 {
@@ -227,7 +232,8 @@ DMergeDiscipline cm_discipline_at(
 //   function: the _i-th merge kind, in declaration order.  Out-of-range
 // indices clamp to incompatible.
 inline
-DMergeKind cm_kind_at(
+DMergeKind
+cm_kind_at(
     int _i
 )
 {
@@ -245,21 +251,25 @@ DMergeKind cm_kind_at(
 // cm_disc_is / cm_kind_is
 //   functions: compare a value's spelling against an expected literal.
 inline
-bool cm_disc_is(
+bool
+cm_disc_is(
     DMergeDiscipline _d,
     const char*      _expected
 )
 {
-    return ( std::strcmp(merge_discipline_name(_d), _expected) == 0 );
+    return ( std::strcmp(merge_discipline_name(_d),
+                         _expected) == 0 );
 }
 
 inline
-bool cm_kind_is(
+bool
+cm_kind_is(
     DMergeKind  _k,
     const char* _expected
 )
 {
-    return ( std::strcmp(merge_kind_name(_k), _expected) == 0 );
+    return ( std::strcmp(merge_kind_name(_k),
+                         _expected) == 0 );
 }
 
 // ===========================================================================
@@ -278,6 +288,7 @@ struct DCmSeq
     using value_type = int;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -290,7 +301,9 @@ struct DCmSetLike
     using key_type   = int;
 
     const int* begin() const;
+
     const int* end() const;
+
     std::pair<const int*, bool> insert(
         const int& _v
     );
@@ -305,7 +318,9 @@ struct DCmMultisetLike
     using key_type   = int;
 
     const int* begin() const;
+
     const int* end() const;
+
     const int* insert(
         const int& _v
     );
@@ -319,7 +334,9 @@ struct DCmMapLike
     using key_type   = int;
 
     const value_type* begin() const;
+
     const value_type* end() const;
+
     std::pair<const value_type*, bool> insert(
         const value_type& _v
     );
@@ -333,7 +350,9 @@ struct DCmMultimapLike
     using key_type   = int;
 
     const value_type* begin() const;
+
     const value_type* end() const;
+
     const value_type* insert(
         const value_type& _v
     );
@@ -351,6 +370,7 @@ struct DCmPairSequence
     using value_type = std::pair<int, int>;
 
     const value_type* begin() const;
+
     const value_type* end() const;
 };
 
@@ -363,7 +383,9 @@ struct DCmPairSequenceUnique
     using value_type = std::pair<int, int>;
 
     const value_type* begin() const;
+
     const value_type* end() const;
+
     std::pair<const value_type*, bool> insert(
         const value_type& _v
     );
@@ -384,6 +406,7 @@ struct DCmHalfPairValue
     using value_type = half;
 
     const half* begin() const;
+
     const half* end() const;
 };
 
@@ -403,7 +426,9 @@ struct DCmInsertFirstOnly
     using key_type   = int;
 
     const int* begin() const;
+
     const int* end() const;
+
     DPosResult insert(
         const int& _v
     );
@@ -441,7 +466,9 @@ struct DCmInsertWrongArity
     using key_type   = int;
 
     const int* begin() const;
+
     const int* end() const;
+
     std::pair<const int*, bool> insert(
         const int* _pos,
         const int& _v
@@ -464,7 +491,9 @@ struct DCmInsertSecondNotBool
     using key_type   = int;
 
     const int* begin() const;
+
     const int* end() const;
+
     odd_result insert(
         const int& _v
     );
@@ -478,6 +507,7 @@ struct DCmPrivateKey
     using value_type = int;
 
     const int* begin() const;
+
     const int* end() const;
 
 private:
@@ -501,6 +531,7 @@ struct DCmExtent
     static constexpr std::size_t extent = 8;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -514,6 +545,7 @@ struct DCmStaticBounds
     static constexpr int upper_bound = 7;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -528,6 +560,7 @@ struct DCmLowerBoundOnly
     static constexpr int lower_bound = 0;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -538,7 +571,9 @@ struct DCmCapacityOnly
     using value_type = int;
 
     const int* begin() const;
+
     const int* end() const;
+
     std::size_t capacity() const;
 };
 
@@ -550,8 +585,11 @@ struct DCmCapacityReserve
     using value_type = int;
 
     const int* begin() const;
+
     const int* end() const;
+
     std::size_t capacity() const;
+
     void reserve(
         std::size_t _n
     );
@@ -564,6 +602,7 @@ struct DCmUnbounded
     using value_type = int;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -579,14 +618,17 @@ struct DCmMoveOnly
     using value_type = int;
 
     DCmMoveOnly() = default;
+
     DCmMoveOnly(
-        const DCmMoveOnly&
+        const DCmMoveOnly& _other
     ) = delete;
+
     DCmMoveOnly(
-        DCmMoveOnly&&
+        DCmMoveOnly&& _other
     ) = default;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -615,6 +657,7 @@ struct DCmFrom
     using value_type = elem;
 
     const elem* begin() const;
+
     const elem* end() const;
 };
 
@@ -626,6 +669,7 @@ struct DCmTo
     struct elem
     {
         elem() = default;
+
         elem(
             const DCmFrom::elem& _other
         );
@@ -634,6 +678,7 @@ struct DCmTo
     using value_type = elem;
 
     const elem* begin() const;
+
     const elem* end() const;
 };
 
@@ -652,6 +697,7 @@ struct DCmUnrelatedElem
     using value_type = elem;
 
     const elem* begin() const;
+
     const elem* end() const;
 };
 
@@ -696,63 +742,151 @@ using DCmUniqueVector = std::vector<std::unique_ptr<int> >;
 // ===========================================================================
 
 // 1.  Operand prerequisites       (..._tests_prerequisites.cpp)
-bool tests_merge_elements_compatible();
-bool tests_merge_elements_needs_containers();
-bool tests_merge_elements_convertibility_is_either_way();
-bool tests_merge_elements_cv_ref();
-bool tests_merge_elements_companions();
+bool
+tests_merge_elements_compatible();
+
+bool
+tests_merge_elements_needs_containers();
+
+bool
+tests_merge_elements_convertibility_is_either_way();
+
+bool
+tests_merge_elements_cv_ref();
+
+bool
+tests_merge_elements_companions();
 
 // 2.  Copy                        (..._tests_copy.cpp)
-bool tests_is_copyable_container();
-bool tests_copy_needs_both_conjuncts();
-bool tests_copy_capability_false_positive();
-bool tests_copy_preserves_all_axes();
-bool tests_copy_cv_ref();
-bool tests_copy_companions();
+bool
+tests_is_copyable_container();
+
+bool
+tests_copy_needs_both_conjuncts();
+
+bool
+tests_copy_capability_false_positive();
+
+bool
+tests_copy_preserves_all_axes();
+
+bool
+tests_copy_cv_ref();
+
+bool
+tests_copy_companions();
 
 // 3.  Discipline signals          (..._tests_discipline.cpp)
-bool tests_discipline_signal_probes();
-bool tests_discipline_boundedness_probes();
-bool tests_merge_discipline_enum();
-bool tests_merge_discipline_name();
-bool tests_discipline_family_predicates();
-bool tests_merge_discipline_of();
-bool tests_merge_discipline_of_std_types();
-bool tests_discipline_pair_sequence_misread();
-bool tests_discipline_signal_order();
-bool tests_merge_discipline_cv_ref();
-bool tests_merge_discipline_companions();
+bool
+tests_discipline_signal_probes();
+
+bool
+tests_discipline_boundedness_probes();
+
+bool
+tests_merge_discipline_enum();
+
+bool
+tests_merge_discipline_name();
+
+bool
+tests_discipline_family_predicates();
+
+bool
+tests_merge_discipline_of();
+
+bool
+tests_merge_discipline_of_std_types();
+
+bool
+tests_discipline_pair_sequence_misread();
+
+bool
+tests_discipline_signal_order();
+
+bool
+tests_merge_discipline_cv_ref();
+
+bool
+tests_merge_discipline_companions();
 
 // 4.  Merge kind                  (..._tests_merge_kind.cpp)
-bool tests_merge_kind_enum();
-bool tests_merge_kind_name();
-bool tests_enum_names_fall_through();
-bool tests_merge_kind_from_disciplines();
-bool tests_merge_kind_from_disciplines_total();
-bool tests_merge_kind_of();
-bool tests_merge_kind_of_element_guard();
-bool tests_merge_kind_of_std_types();
-bool tests_is_mergeable();
-bool tests_merge_kind_cv_ref();
-bool tests_merge_kind_companions();
+bool
+tests_merge_kind_enum();
+
+bool
+tests_merge_kind_name();
+
+bool
+tests_enum_names_fall_through();
+
+bool
+tests_merge_kind_from_disciplines();
+
+bool
+tests_merge_kind_from_disciplines_total();
+
+bool
+tests_merge_kind_of();
+
+bool
+tests_merge_kind_of_element_guard();
+
+bool
+tests_merge_kind_of_std_types();
+
+bool
+tests_is_mergeable();
+
+bool
+tests_merge_kind_cv_ref();
+
+bool
+tests_merge_kind_companions();
 
 // 5.  Merge provisos              (..._tests_provisos.cpp)
-bool tests_merge_result_type();
-bool tests_merge_has_key_conflict();
-bool tests_merge_has_key_conflict_needs_keyed_merge();
-bool tests_merge_may_overflow();
-bool tests_merge_may_overflow_routes();
-bool tests_merge_may_overflow_is_left_biased();
-bool tests_provisos_cv_ref();
-bool tests_provisos_companions();
+bool
+tests_merge_result_type();
+
+bool
+tests_merge_has_key_conflict();
+
+bool
+tests_merge_has_key_conflict_needs_keyed_merge();
+
+bool
+tests_merge_may_overflow();
+
+bool
+tests_merge_may_overflow_routes();
+
+bool
+tests_merge_may_overflow_is_left_biased();
+
+bool
+tests_provisos_cv_ref();
+
+bool
+tests_provisos_companions();
 
 // 6.  Aggregate snapshot          (..._tests_class.cpp)
-bool tests_merge_class_disciplines();
-bool tests_merge_class_kind();
-bool tests_merge_class_provisos();
-bool tests_merge_class_agreement();
-bool tests_merge_class_cv_ref();
-bool tests_traits_metafunction_shape();
+bool
+tests_merge_class_disciplines();
+
+bool
+tests_merge_class_kind();
+
+bool
+tests_merge_class_provisos();
+
+bool
+tests_merge_class_agreement();
+
+bool
+tests_merge_class_cv_ref();
+
+bool
+tests_traits_metafunction_shape();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

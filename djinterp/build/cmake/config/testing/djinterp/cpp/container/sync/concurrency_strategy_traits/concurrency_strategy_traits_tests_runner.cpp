@@ -11,7 +11,7 @@
 * path:      /build/cmake/config/testing/djinterp/cpp/container/sync/concurrency_strategy_traits/concurrency_strategy_traits_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #define DTEST_SPEC_MODE  // the suite header shows its spec provider
 
@@ -37,9 +37,9 @@ main()
         std::string("concurrency_strategy_traits_tests.pdf"));
 
     return dt::run_module(
-        tt::concurrency_strategy_traits_spec(),
-        "concurrency_strategy_traits.hpp unit tests",
-        "compile-time concurrency classification (strategy, signature, "
-        "aggregate)",
-        opts);
+               tt::concurrency_strategy_traits_spec(),
+               "concurrency_strategy_traits.hpp unit tests",
+               "compile-time concurrency classification (strategy, signature, "
+               "aggregate)",
+               opts);
 }

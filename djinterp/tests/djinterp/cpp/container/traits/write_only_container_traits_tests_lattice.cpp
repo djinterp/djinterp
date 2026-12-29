@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/write_only_container_traits_tests_lattice.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
@@ -46,7 +46,8 @@ tests_write_only_delegates
   - it agrees on the carrier reached through non-const accessors, a baseline
     reading a re-implementation would be unlikely to reproduce
 */
-bool tests_write_only_delegates()
+bool
+tests_write_only_delegates()
 {
     bool ok = true;
 
@@ -88,9 +89,9 @@ bool tests_write_only_delegates()
 
     // the predicate reads the bits the baseline resolved, not the surfaces
     D_WO_CHECK(is_write_only_container<DWoTaggedOverride>::value
-                   == (    ( access_capability_of<
-                                 DWoTaggedOverride>::can_read == false )
-                        && ( access_capability_of<
+                   == ( ( access_capability_of<
+                                 DWoTaggedOverride>::can_read == false ) &&
+                        ( access_capability_of<
                                  DWoTaggedOverride>::can_write == true ) ));
 
     // agreement on the non-const-accessor reading
@@ -123,7 +124,8 @@ tests_write_only_metadata_exclusion
   - metadata alone, with no mutator, is `none` and not write_only - the
     exclusion cuts in both directions
 */
-bool tests_write_only_metadata_exclusion()
+bool
+tests_write_only_metadata_exclusion()
 {
     bool ok = true;
 
@@ -153,12 +155,12 @@ bool tests_write_only_metadata_exclusion()
     // ... so the read surface is otherwise sensitive
     D_WO_CHECK(access_capability_of<DWoSink>::value
                    != access_capability_of<DWoSinkWithObserver>::value);
-    D_WO_CHECK(   ( access_capability_of<DWoSink>::can_write
-                        == access_capability_of<
-                               DWoSinkWithObserver>::can_write )
-               && ( access_capability_of<DWoSink>::can_read
-                        != access_capability_of<
-                               DWoSinkWithObserver>::can_read ));
+    D_WO_CHECK( ( access_capability_of<DWoSink>::can_write
+                      == access_capability_of<
+                               DWoSinkWithObserver>::can_write ) &&
+                ( access_capability_of<DWoSink>::can_read
+                      != access_capability_of<
+                               DWoSinkWithObserver>::can_read ) );
 
     // metadata alone is not a mutator either
     D_WO_CHECK(internal::has_read_surface<DWoMetadataOnly>::value  == false);
@@ -183,34 +185,35 @@ tests_write_only_lattice_exclusivity
     consequence of one never firing
   - every carrier lands on exactly one of the four capabilities
 */
-bool tests_write_only_lattice_exclusivity()
+bool
+tests_write_only_lattice_exclusivity()
 {
     bool ok = true;
 
     // never both write_only and read_write
-    D_WO_CHECK(!( is_write_only_container<DWoSink>::value
-                  && is_read_write_container<DWoSink>::value ));
-    D_WO_CHECK(!( is_write_only_container<DWoBoth>::value
-                  && is_read_write_container<DWoBoth>::value ));
-    D_WO_CHECK(!( is_write_only_container<DWoObserver>::value
-                  && is_read_write_container<DWoObserver>::value ));
-    D_WO_CHECK(!( is_write_only_container<DWoInert>::value
-                  && is_read_write_container<DWoInert>::value ));
-    D_WO_CHECK(!( is_write_only_container<DWoVector>::value
-                  && is_read_write_container<DWoVector>::value ));
-    D_WO_CHECK(!( is_write_only_container<DWoTaggedOverride>::value
-                  && is_read_write_container<DWoTaggedOverride>::value ));
+    D_WO_CHECK(!( is_write_only_container<DWoSink>::value &&
+                  is_read_write_container<DWoSink>::value ));
+    D_WO_CHECK(!( is_write_only_container<DWoBoth>::value &&
+                  is_read_write_container<DWoBoth>::value ));
+    D_WO_CHECK(!( is_write_only_container<DWoObserver>::value &&
+                  is_read_write_container<DWoObserver>::value ));
+    D_WO_CHECK(!( is_write_only_container<DWoInert>::value &&
+                  is_read_write_container<DWoInert>::value ));
+    D_WO_CHECK(!( is_write_only_container<DWoVector>::value &&
+                  is_read_write_container<DWoVector>::value ));
+    D_WO_CHECK(!( is_write_only_container<DWoTaggedOverride>::value &&
+                  is_read_write_container<DWoTaggedOverride>::value ));
 
     // never both write_only and read_only
-    D_WO_CHECK(!( is_write_only_container<DWoSink>::value
-                  && ( access_capability_of<DWoSink>::value
-                           == DAccessCapability::read_only ) ));
-    D_WO_CHECK(!( is_write_only_container<DWoObserver>::value
-                  && ( access_capability_of<DWoObserver>::value
-                           == DAccessCapability::read_only ) ));
-    D_WO_CHECK(!( is_write_only_container<DWoTaggedElsewhere>::value
-                  && ( access_capability_of<DWoTaggedElsewhere>::value
-                           == DAccessCapability::read_only ) ));
+    D_WO_CHECK(!( (is_write_only_container<DWoSink>::value) &&
+                  ( access_capability_of<DWoSink>::value
+                        == DAccessCapability::read_only ) ));
+    D_WO_CHECK(!( (is_write_only_container<DWoObserver>::value) &&
+                  ( access_capability_of<DWoObserver>::value
+                        == DAccessCapability::read_only ) ));
+    D_WO_CHECK(!( (is_write_only_container<DWoTaggedElsewhere>::value) &&
+                  ( access_capability_of<DWoTaggedElsewhere>::value
+                        == DAccessCapability::read_only ) ));
 
     // each verdict is reached somewhere
     D_WO_CHECK(is_write_only_container<DWoSink>::value == true);
@@ -221,22 +224,16 @@ bool tests_write_only_lattice_exclusivity()
                    == DAccessCapability::none);
 
     // exactly one capability per carrier
-    D_WO_CHECK(   ( static_cast<int>(
-                        is_write_only_container<DWoSink>::value )
-                  + static_cast<int>(
-                        is_read_write_container<DWoSink>::value )
-                  + static_cast<int>(
-                        access_capability_of<DWoSink>::value
-                            == DAccessCapability::read_only ) )
-               == 1);
-    D_WO_CHECK(   ( static_cast<int>(
-                        is_write_only_container<DWoInert>::value )
-                  + static_cast<int>(
-                        is_read_write_container<DWoInert>::value )
-                  + static_cast<int>(
-                        access_capability_of<DWoInert>::value
-                            == DAccessCapability::read_only ) )
-               == 0);
+    D_WO_CHECK(( static_cast<int>(is_write_only_container<DWoSink>::value)
+               + static_cast<int>(is_read_write_container<DWoSink>::value)
+               + static_cast<int>(access_capability_of<DWoSink>::value
+                                      == DAccessCapability::read_only) )
+            == 1);
+    D_WO_CHECK(( static_cast<int>(is_write_only_container<DWoInert>::value)
+               + static_cast<int>(is_read_write_container<DWoInert>::value)
+               + static_cast<int>(access_capability_of<DWoInert>::value
+                                      == DAccessCapability::read_only) )
+            == 0);
 
     return ok;
 }
@@ -258,21 +255,22 @@ tests_write_only_is_not_complement
   - the implication that DOES hold - write_only implies not read_write - and
     the failure of its converse
 */
-bool tests_write_only_is_not_complement()
+bool
+tests_write_only_is_not_complement()
 {
     bool ok = true;
 
     // not read_write, and not write_only either
-    D_WO_CHECK(   ( is_read_write_container<DWoObserver>::value == false )
-               && ( is_write_only_container<DWoObserver>::value == false ));
-    D_WO_CHECK(   ( is_read_write_container<DWoInert>::value == false )
-               && ( is_write_only_container<DWoInert>::value == false ));
-    D_WO_CHECK(   ( is_read_write_container<DWoMetadataOnly>::value
-                        == false )
-               && ( is_write_only_container<DWoMetadataOnly>::value
-                        == false ));
-    D_WO_CHECK(   ( is_read_write_container<DWoPair>::value == false )
-               && ( is_write_only_container<DWoPair>::value == false ));
+    D_WO_CHECK( ( is_read_write_container<DWoObserver>::value == false ) &&
+                ( is_write_only_container<DWoObserver>::value == false ) );
+    D_WO_CHECK( ( is_read_write_container<DWoInert>::value == false ) &&
+                ( is_write_only_container<DWoInert>::value == false ) );
+    D_WO_CHECK( ( is_read_write_container<DWoMetadataOnly>::value
+                      == false ) &&
+                ( is_write_only_container<DWoMetadataOnly>::value
+                      == false ) );
+    D_WO_CHECK( ( is_read_write_container<DWoPair>::value == false ) &&
+                ( is_write_only_container<DWoPair>::value == false ) );
 
     // stated as the failing equivalence
     D_WO_CHECK(is_write_only_container<DWoObserver>::value
@@ -281,24 +279,24 @@ bool tests_write_only_is_not_complement()
                    != !is_read_write_container<DWoInert>::value);
 
     // nor is it the negation of read_only
-    D_WO_CHECK(   ( ( access_capability_of<DWoVector>::value
-                          == DAccessCapability::read_only ) == false )
-               && ( is_write_only_container<DWoVector>::value == false ));
-    D_WO_CHECK(   ( ( access_capability_of<DWoInert>::value
-                          == DAccessCapability::read_only ) == false )
-               && ( is_write_only_container<DWoInert>::value == false ));
+    D_WO_CHECK( ( ( access_capability_of<DWoVector>::value
+                        == DAccessCapability::read_only ) == false ) &&
+                ( is_write_only_container<DWoVector>::value == false ) );
+    D_WO_CHECK( ( ( access_capability_of<DWoInert>::value
+                        == DAccessCapability::read_only ) == false ) &&
+                ( is_write_only_container<DWoInert>::value == false ) );
 
     // the implication that DOES hold, in one direction only
-    D_WO_CHECK(   !is_write_only_container<DWoSink>::value
-               ||  !is_read_write_container<DWoSink>::value );
-    D_WO_CHECK(   !is_write_only_container<DWoSinkView>::value
-               ||  !is_read_write_container<DWoSinkView>::value );
-    D_WO_CHECK(   !is_write_only_container<DWoTagged>::value
-               ||  !is_read_write_container<DWoTagged>::value );
+    D_WO_CHECK( (!is_write_only_container<DWoSink>::value) ||
+                (!is_read_write_container<DWoSink>::value) );
+    D_WO_CHECK( (!is_write_only_container<DWoSinkView>::value) ||
+                (!is_read_write_container<DWoSinkView>::value) );
+    D_WO_CHECK( (!is_write_only_container<DWoTagged>::value) ||
+                (!is_read_write_container<DWoTagged>::value) );
 
     // ... and its converse failing
-    D_WO_CHECK(   ( !is_read_write_container<DWoObserver>::value == true )
-               && ( is_write_only_container<DWoObserver>::value  == false ));
+    D_WO_CHECK( ( !is_read_write_container<DWoObserver>::value == true ) &&
+                ( is_write_only_container<DWoObserver>::value  == false ) );
 
     return ok;
 }
@@ -325,14 +323,14 @@ tests_write_only_orthogonal_to_mutability
   - const-qualifying a type spelling is not a handle restriction, which is the
     distinction that makes the overlay a separate idea from qualification
 */
-bool tests_write_only_orthogonal_to_mutability()
+bool
+tests_write_only_orthogonal_to_mutability()
 {
     bool ok = true;
 
     // same underlying type, different capability
-    D_WO_STATIC_CHECK(
-        std::is_same<DWoSinkView::underlying,
-                     DWoFullView::underlying>::value);
+    D_WO_STATIC_CHECK(std::is_same<DWoSinkView::underlying,
+                                   DWoFullView::underlying>::value);
     D_WO_CHECK(is_write_only_container<DWoSinkView>::value == true);
     D_WO_CHECK(is_write_only_container<DWoFullView>::value == false);
     D_WO_CHECK(access_capability_of<DWoSinkView>::value
@@ -351,10 +349,10 @@ bool tests_write_only_orthogonal_to_mutability()
                    == access_capability_of<DWoFullView::underlying>::value);
 
     // the restriction is what is forwarded, not the wrapping
-    D_WO_CHECK(   ( access_capability_of<DWoSinkView>::can_write
-                        == access_capability_of<DWoFullView>::can_write )
-               && ( access_capability_of<DWoSinkView>::can_read
-                        != access_capability_of<DWoFullView>::can_read ));
+    D_WO_CHECK( ( access_capability_of<DWoSinkView>::can_write
+                      == access_capability_of<DWoFullView>::can_write ) &&
+                ( access_capability_of<DWoSinkView>::can_read
+                      != access_capability_of<DWoFullView>::can_read ) );
 
     // const-qualifying a spelling is not a handle restriction
     D_WO_CHECK(is_write_only_container<const DWoVector>::value == false);
@@ -378,7 +376,8 @@ tests_write_only_tag_agreement
   - a carrier of each other capability re-emits something else, so the
     correspondence is exact rather than one-directional
 */
-bool tests_write_only_tag_agreement()
+bool
+tests_write_only_tag_agreement()
 {
     bool ok = true;
 

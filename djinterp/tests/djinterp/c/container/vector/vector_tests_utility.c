@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/container/vector/vector_tests_utility.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./vector_tests.h"  // d_tests_vector_swap, d_tests_vector_reverse
@@ -242,11 +242,11 @@ d_tests_vector_sort(
                             (arr[1] == 20)  &&
                             (arr[2] == 30) );
 
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "sort_result",
-                          sorted,
-                          "Elements should be sorted [10, 20, 30]");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "sort_result",
+                                 sorted,
+                                 "Elements should be sorted [10, 20, 30]");
         }
 
         d_vector_free(vec);
@@ -330,11 +330,11 @@ d_tests_vector_copy_to(
                             (dest[1] == 20)  &&
                             (dest[2] == 30) );
 
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "copy_to_values",
-                          copied,
-                          "Destination should contain [10, 20, 30]");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "copy_to_values",
+                                 copied,
+                                 "Destination should contain [10, 20, 30]");
         }
 
         d_vector_free(vec);

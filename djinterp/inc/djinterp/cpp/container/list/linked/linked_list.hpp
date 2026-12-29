@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/cpp/container/list/linked/linked_list.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -226,11 +226,11 @@ public:
     // .next pointers and is therefore the only correct path through which
     // nodes are duplicated.
     DSinglyLinkedListNode(
-        const DSinglyLinkedListNode&
+        const DSinglyLinkedListNode& _other
     ) = delete;
 
     DSinglyLinkedListNode& operator=(
-        const DSinglyLinkedListNode&
+        const DSinglyLinkedListNode& _other
     ) = delete;
 };
 
@@ -295,11 +295,11 @@ public:
     }
 
     DDoublyLinkedListNode(
-        const DDoublyLinkedListNode&
+        const DDoublyLinkedListNode& _other
     ) = delete;
 
     DDoublyLinkedListNode& operator=(
-        const DDoublyLinkedListNode&
+        const DDoublyLinkedListNode& _other
     ) = delete;
 };
 
@@ -345,9 +345,9 @@ public:
     DXorLinkedListNode(
         Value&& _v
     ) noexcept(std::is_nothrow_move_constructible<Value>::value)
-    : DLinkedListNodeBase<node_type>(),
-        value(static_cast<Value&&>(_v)),
-        link(0u)
+        : DLinkedListNodeBase<node_type>(),
+          value(static_cast<Value&&>(_v)),
+          link(0u)
     {}
 
     Value& data() noexcept
@@ -361,11 +361,11 @@ public:
     }
 
     DXorLinkedListNode(
-        const DXorLinkedListNode&
+        const DXorLinkedListNode& _other
     ) = delete;
 
     DXorLinkedListNode& operator=(
-        const DXorLinkedListNode&
+        const DXorLinkedListNode& _other
     ) = delete;
 };
 
@@ -436,12 +436,10 @@ linked_list_option_resolve(
 ) noexcept
 {
     return
-        ( linked_list_option_resolve_axis(
-              linked_list_option_direction(_flags),
-              DLinkedListOption::doubly) |
-          linked_list_option_resolve_axis(
-              linked_list_option_ends(_flags),
-              DLinkedListOption::head_and_tail) |
+        ( linked_list_option_resolve_axis(linked_list_option_direction(_flags),
+                                          DLinkedListOption::doubly) |
+          linked_list_option_resolve_axis(linked_list_option_ends(_flags),
+                                          DLinkedListOption::head_and_tail) |
           (_flags & ~( D_LINKED_LIST_OPTION_DIRECTION_MASK |
                        D_LINKED_LIST_OPTION_ENDS_MASK )) );
 }
@@ -482,10 +480,9 @@ private:
     static constexpr DLinkedListOption k_link_resolved =
         linked_list_option_resolve(LinkFlags);
 
-    static_assert(
-        linked_list_option_axis_valid(LinkFlags),
-        "linked_list_option: at most one flag per axis "
-        "(direction / ends / sentinel).");
+    static_assert(linked_list_option_axis_valid(LinkFlags),
+                  "linked_list_option: at most one flag per axis "
+                  "(direction / ends / sentinel).");
 
     // direction axis
     static constexpr bool k_is_singly =
@@ -500,15 +497,15 @@ private:
 
     // end-pointer axis
     static constexpr bool k_has_head =
-        linked_list_option_has(k_link_resolved,
-                               DLinkedListOption::head_only)      ||
-        linked_list_option_has(k_link_resolved,
-                               DLinkedListOption::head_and_tail);
+        ( linked_list_option_has(k_link_resolved,
+                                 DLinkedListOption::head_only) ||
+          linked_list_option_has(k_link_resolved,
+                                 DLinkedListOption::head_and_tail) );
     static constexpr bool k_has_tail =
-        linked_list_option_has(k_link_resolved,
-                               DLinkedListOption::tail_only)      ||
-        linked_list_option_has(k_link_resolved,
-                               DLinkedListOption::head_and_tail);
+        ( linked_list_option_has(k_link_resolved,
+                                 DLinkedListOption::tail_only) ||
+          linked_list_option_has(k_link_resolved,
+                                 DLinkedListOption::head_and_tail) );
 
     // topology axis
     static constexpr bool k_is_circular =
@@ -517,15 +514,15 @@ private:
 
     // sentinel axis
     static constexpr bool k_has_head_sent =
-        linked_list_option_has(k_link_resolved,
-                               DLinkedListOption::head_sentinel)  ||
-        linked_list_option_has(k_link_resolved,
-                               DLinkedListOption::both_sentinels);
+        ( linked_list_option_has(k_link_resolved,
+                                 DLinkedListOption::head_sentinel) ||
+          linked_list_option_has(k_link_resolved,
+                                 DLinkedListOption::both_sentinels) );
     static constexpr bool k_has_tail_sent =
-        linked_list_option_has(k_link_resolved,
-                               DLinkedListOption::tail_sentinel)  ||
-        linked_list_option_has(k_link_resolved,
-                               DLinkedListOption::both_sentinels);
+        ( linked_list_option_has(k_link_resolved,
+                                 DLinkedListOption::tail_sentinel) ||
+          linked_list_option_has(k_link_resolved,
+                                 DLinkedListOption::both_sentinels) );
 
     // ownership axis
     static constexpr bool k_is_intrusive =
@@ -550,13 +547,14 @@ private:
     static constexpr bool k_unique =
         ((ContainerFlags & 0x400u) == 0u);  // default unique
     static constexpr bool k_fixed =
-        ((ContainerFlags & 0x020u) != 0u)                         ||
-        (Capacity > 0u);
+        ( ((ContainerFlags & 0x020u) != 0u) ||
+          (Capacity > 0u) );
 
     // assembled mutability default — "writable unless explicitly immutable" so
     // that the typical case requires no flag.
     static constexpr bool k_is_mutable =
-        ( k_writable || (!k_immutable) );
+        ( k_writable ||
+          (!k_immutable) );
 
 public:
 
@@ -865,7 +863,7 @@ public:
 
     // empty
     //   function: whether the list holds no element.
-    bool      empty() const noexcept
+    bool empty() const noexcept
     {
         return (m_count == 0u);
     }
@@ -886,7 +884,7 @@ public:
         else
         {
             return std::allocator_traits<node_alloc_type>::max_size(
-                m_store.m_alloc);
+                       m_store.m_alloc);
         }
     }
 
@@ -910,28 +908,28 @@ public:
     // head / tail
     //   function: the first and the last element's node, or nullptr when the
     // list is empty; a sentinel is never returned.
-    template<bool                                  H = k_has_head,
+    template<bool H                                = k_has_head,
              typename std::enable_if<H, int>::type = 0>
-    node_type*       head() noexcept
+    node_type* head() noexcept
     {
         return m_head;
     }
 
-    template<bool                                  H = k_has_head,
+    template<bool H                                = k_has_head,
              typename std::enable_if<H, int>::type = 0>
     const node_type* head() const noexcept
     {
         return m_head;
     }
 
-    template<bool                                  T = k_has_tail,
+    template<bool T                                = k_has_tail,
              typename std::enable_if<T, int>::type = 0>
-    node_type*       tail() noexcept
+    node_type* tail() noexcept
     {
         return m_tail;
     }
 
-    template<bool                                  T = k_has_tail,
+    template<bool T                                = k_has_tail,
              typename std::enable_if<T, int>::type = 0>
     const node_type* tail() const noexcept
     {
@@ -950,7 +948,7 @@ public:
     // front / back
     //   function: the first and the last element. The list must not be
     // empty.
-    reference       front()
+    reference front()
     {
         return m_head->value;
     }
@@ -960,14 +958,14 @@ public:
         return m_head->value;
     }
 
-    template<bool                                  T = k_has_tail,
+    template<bool T                                = k_has_tail,
              typename std::enable_if<T, int>::type = 0>
-    reference       back()
+    reference back()
     {
         return m_tail->value;
     }
 
-    template<bool                                  T = k_has_tail,
+    template<bool T                                = k_has_tail,
              typename std::enable_if<T, int>::type = 0>
     const_reference back() const
     {
@@ -982,15 +980,15 @@ public:
     // goes back. In a circular list the iterators end on returning to the
     // first node, so an insertion or erasure at the front moves the end that
     // the iterators made before it hold.
-    template<bool                                  I = k_iterable,
+    template<bool I                                = k_iterable,
              typename std::enable_if<I, int>::type = 0>
-    iterator       begin() noexcept
+    iterator begin() noexcept
     {
         return m_make_iterator(m_begin_node(),
                                m_before_first());
     }
 
-    template<bool                                  I = k_iterable,
+    template<bool I                                = k_iterable,
              typename std::enable_if<I, int>::type = 0>
     const_iterator begin() const noexcept
     {
@@ -998,15 +996,15 @@ public:
                                      m_before_first());
     }
 
-    template<bool                                  I = k_iterable,
+    template<bool I                                = k_iterable,
              typename std::enable_if<I, int>::type = 0>
-    iterator       end() noexcept
+    iterator end() noexcept
     {
         return m_make_iterator(m_end_node(),
                                m_tail);
     }
 
-    template<bool                                  I = k_iterable,
+    template<bool I                                = k_iterable,
              typename std::enable_if<I, int>::type = 0>
     const_iterator end() const noexcept
     {
@@ -1014,7 +1012,7 @@ public:
                                      m_tail);
     }
 
-    template<bool                                  I = k_iterable,
+    template<bool I                                = k_iterable,
              typename std::enable_if<I, int>::type = 0>
     const_iterator cbegin() const noexcept
     {
@@ -1022,7 +1020,7 @@ public:
                                      m_before_first());
     }
 
-    template<bool                                  I = k_iterable,
+    template<bool I                                = k_iterable,
              typename std::enable_if<I, int>::type = 0>
     const_iterator cend() const noexcept
     {
@@ -1036,17 +1034,21 @@ public:
     //   function: the last element and the place before the first, walked
     // toward the front.
     template<bool I = k_iterable,
-             bool B = ( k_is_doubly || k_is_xor ),
-             typename std::enable_if<I && B, int>::type = 0>
-    reverse_iterator       rbegin() noexcept
+             bool B = ( k_is_doubly ||
+                        k_is_xor ),
+             typename std::enable_if<( I &&
+                                       B ), int>::type = 0>
+    reverse_iterator rbegin() noexcept
     {
         return m_make_reverse<reverse_iterator>(m_rbegin_node(),
                                                 m_after_last());
     }
 
     template<bool I = k_iterable,
-             bool B = ( k_is_doubly || k_is_xor ),
-             typename std::enable_if<I && B, int>::type = 0>
+             bool B = ( k_is_doubly ||
+                        k_is_xor ),
+             typename std::enable_if<( I &&
+                                       B ), int>::type = 0>
     const_reverse_iterator rbegin() const noexcept
     {
         return m_make_reverse<const_reverse_iterator>(m_rbegin_node(),
@@ -1054,17 +1056,21 @@ public:
     }
 
     template<bool I = k_iterable,
-             bool B = ( k_is_doubly || k_is_xor ),
-             typename std::enable_if<I && B, int>::type = 0>
-    reverse_iterator       rend() noexcept
+             bool B = ( k_is_doubly ||
+                        k_is_xor ),
+             typename std::enable_if<( I &&
+                                       B ), int>::type = 0>
+    reverse_iterator rend() noexcept
     {
         return m_make_reverse<reverse_iterator>(m_rend_node(),
                                                 m_head);
     }
 
     template<bool I = k_iterable,
-             bool B = ( k_is_doubly || k_is_xor ),
-             typename std::enable_if<I && B, int>::type = 0>
+             bool B = ( k_is_doubly ||
+                        k_is_xor ),
+             typename std::enable_if<( I &&
+                                       B ), int>::type = 0>
     const_reverse_iterator rend() const noexcept
     {
         return m_make_reverse<const_reverse_iterator>(m_rend_node(),
@@ -1072,16 +1078,20 @@ public:
     }
 
     template<bool I = k_iterable,
-             bool B = ( k_is_doubly || k_is_xor ),
-             typename std::enable_if<I && B, int>::type = 0>
+             bool B = ( k_is_doubly ||
+                        k_is_xor ),
+             typename std::enable_if<( I &&
+                                       B ), int>::type = 0>
     const_reverse_iterator crbegin() const noexcept
     {
         return rbegin();
     }
 
     template<bool I = k_iterable,
-             bool B = ( k_is_doubly || k_is_xor ),
-             typename std::enable_if<I && B, int>::type = 0>
+             bool B = ( k_is_doubly ||
+                        k_is_xor ),
+             typename std::enable_if<( I &&
+                                       B ), int>::type = 0>
     const_reverse_iterator crend() const noexcept
     {
         return rend();
@@ -1095,7 +1105,7 @@ public:
 
     // push_front
     //   function: inserts _value before the first element.
-    template<bool                                  W = k_is_mutable,
+    template<bool W                                = k_is_mutable,
              typename std::enable_if<W, int>::type = 0>
     void push_front(
         const Value& _value
@@ -1106,7 +1116,7 @@ public:
         return;
     }
 
-    template<bool                                  W = k_is_mutable,
+    template<bool W                                = k_is_mutable,
              typename std::enable_if<W, int>::type = 0>
     void push_front(
         Value&& _value
@@ -1123,9 +1133,10 @@ public:
     // honest).
     //   push_back
     //   function: appends _value after the last element.
-    template<bool                                       W = k_is_mutable,
-             bool                                       T = k_has_tail,
-             typename std::enable_if<W && T, int>::type = 0>
+    template<bool W = k_is_mutable,
+             bool T = k_has_tail,
+             typename std::enable_if<( W &&
+                                       T ), int>::type = 0>
     void push_back(
         const Value& _value
     )
@@ -1135,9 +1146,10 @@ public:
         return;
     }
 
-    template<bool                                       W = k_is_mutable,
-             bool                                       T = k_has_tail,
-             typename std::enable_if<W && T, int>::type = 0>
+    template<bool W = k_is_mutable,
+             bool T = k_has_tail,
+             typename std::enable_if<( W &&
+                                       T ), int>::type = 0>
     void push_back(
         Value&& _value
     )
@@ -1149,13 +1161,14 @@ public:
 
     // pop_front
     //   function: erases the first element. The list must not be empty.
-    template<bool                                  W = k_is_mutable,
+    template<bool W                                = k_is_mutable,
              typename std::enable_if<W, int>::type = 0>
     void pop_front()
     {
         node_type* const node = m_head;
 
-        m_unlink(node, m_before_first());
+        m_unlink(node,
+                 m_before_first());
         m_release(node);
 
         return;
@@ -1164,13 +1177,16 @@ public:
     // pop_back
     //   function: erases the last element. The list must not be empty.
     template<bool W = k_is_mutable,
-             bool B = ( k_is_doubly || k_is_xor ),
-             typename std::enable_if<W && B, int>::type = 0>
+             bool B = ( k_is_doubly ||
+                        k_is_xor ),
+             typename std::enable_if<( W &&
+                                       B ), int>::type = 0>
     void pop_back()
     {
         node_type* const node = m_tail;
 
-        m_unlink(node, m_prev_of_tail());
+        m_unlink(node,
+                 m_prev_of_tail());
         m_release(node);
 
         return;
@@ -1182,26 +1198,30 @@ public:
     //   function: inserts _value before _pos and returns its place. In a
     // singly-linked list the node before _pos is found by walking from the
     // front, unless _pos is the first element or the end.
-    template<bool                                       W = k_is_mutable,
-             bool                                       I = k_iterable,
-             typename std::enable_if<W && I, int>::type = 0>
+    template<bool W = k_is_mutable,
+             bool I = k_iterable,
+             typename std::enable_if<( W &&
+                                       I ), int>::type = 0>
     iterator insert(
         const_iterator _pos,
         const Value&   _value
     )
     {
-        return m_insert_impl(_pos, _value);
+        return m_insert_impl(_pos,
+                             _value);
     }
 
-    template<bool                                       W = k_is_mutable,
-             bool                                       I = k_iterable,
-             typename std::enable_if<W && I, int>::type = 0>
+    template<bool W = k_is_mutable,
+             bool I = k_iterable,
+             typename std::enable_if<( W &&
+                                       I ), int>::type = 0>
     iterator insert(
         const_iterator _pos,
         Value&&        _value
     )
     {
-        return m_insert_impl(_pos, static_cast<Value&&>(_value));
+        return m_insert_impl(_pos,
+                             static_cast<Value&&>(_value));
     }
 
     // erase
@@ -1209,9 +1229,10 @@ public:
     // the place of the element after it. An iterator at the erased element
     // is invalid after; in an XOR-linked list, so is one at an element next
     // to it, whose step reads the erased node's address.
-    template<bool                                       W = k_is_mutable,
-             bool                                       I = k_iterable,
-             typename std::enable_if<W && I, int>::type = 0>
+    template<bool W = k_is_mutable,
+             bool I = k_iterable,
+             typename std::enable_if<( W &&
+                                       I ), int>::type = 0>
     iterator erase(
         const_iterator _pos
     )
@@ -1219,7 +1240,8 @@ public:
         node_type* const node = m_mutable(_pos.node());
         node_type* const prev = m_prev_for(node,
                                            m_mutable(_pos.prev_node()));
-        node_type* const next = m_unlink(node, prev);
+        node_type* const next = m_unlink(node,
+                                         prev);
 
         m_release(node);
 
@@ -1230,9 +1252,10 @@ public:
     // erase
     //   function: erases the elements of [_first, _last) and returns _last's
     // place.
-    template<bool                                       W = k_is_mutable,
-             bool                                       I = k_iterable,
-             typename std::enable_if<W && I, int>::type = 0>
+    template<bool W = k_is_mutable,
+             bool I = k_iterable,
+             typename std::enable_if<( W &&
+                                       I ), int>::type = 0>
     iterator erase(
         const_iterator _first,
         const_iterator _last
@@ -1250,7 +1273,7 @@ public:
 
     // clear
     //   function: erases every element; an intrusive list unlinks its nodes.
-    template<bool                                  W = k_is_mutable,
+    template<bool W                                = k_is_mutable,
              typename std::enable_if<W, int>::type = 0>
     void clear() noexcept
     {
@@ -1268,9 +1291,10 @@ public:
     // splice
     //   function: moves every element of _other before _pos, leaving _other
     // empty. Splicing a list into itself changes nothing.
-    template<bool                                       W = k_is_mutable,
-             bool                                       I = k_iterable,
-             typename std::enable_if<W && I, int>::type = 0>
+    template<bool W = k_is_mutable,
+             bool I = k_iterable,
+             typename std::enable_if<( W &&
+                                       I ), int>::type = 0>
     void splice(
         const_iterator _pos,
         DLinkedList&   _other
@@ -1278,7 +1302,7 @@ public:
     {
         // nothing to move, or a list into itself
         if ( (this == &_other) ||
-             _other.empty() )
+             (_other.empty()) )
         {
             return;
         }
@@ -1291,8 +1315,9 @@ public:
 
             while (!_other.empty())
             {
-                iterator placed = m_insert_impl(
-                    at, static_cast<Value&&>(_other.front()));
+                iterator placed =
+                    m_insert_impl(at,
+                                  static_cast<Value&&>(_other.front()));
 
                 ++placed;
                 at = placed;
@@ -1301,7 +1326,8 @@ public:
         }
         else
         {
-            m_splice_chain(_pos, _other);
+            m_splice_chain(_pos,
+                           _other);
         }
 
         return;
@@ -1310,9 +1336,10 @@ public:
     // splice
     //   function: moves the element at _other_pos, which must be one of
     // _other's, before _pos. _other may be this list.
-    template<bool                                       W = k_is_mutable,
-             bool                                       I = k_iterable,
-             typename std::enable_if<W && I, int>::type = 0>
+    template<bool W = k_is_mutable,
+             bool I = k_iterable,
+             typename std::enable_if<( W &&
+                                       I ), int>::type = 0>
     void splice(
         const_iterator _pos,
         DLinkedList&   _other,
@@ -1341,21 +1368,26 @@ public:
                 Value moved(static_cast<Value&&>(node->value));
 
                 _other.erase(_other_pos);
-                m_insert_impl(m_find_const(_pos), static_cast<Value&&>(moved));
+                m_insert_impl(m_find_const(_pos),
+                              static_cast<Value&&>(moved));
             }
             else
             {
-                m_insert_impl(_pos, static_cast<Value&&>(node->value));
+                m_insert_impl(_pos,
+                              static_cast<Value&&>(node->value));
                 _other.erase(_other_pos);
             }
         }
         else
         {
             node_type* const prev =
-                _other.m_prev_for(node, m_mutable(_other_pos.prev_node()));
+                _other.m_prev_for(node,
+                                  m_mutable(_other_pos.prev_node()));
 
-            _other.m_unlink(node, prev);
-            m_link_at(node, m_find_const(_pos));
+            _other.m_unlink(node,
+                            prev);
+            m_link_at(node,
+                      m_find_const(_pos));
         }
 
         return;
@@ -1367,7 +1399,7 @@ public:
     // pointer to each node while it works; a refused allocation, or a _cmp
     // that throws, leaves the list as it was. These hide DListBase's sort,
     // which does nothing.
-    template<bool                                  W = k_is_mutable,
+    template<bool W                                = k_is_mutable,
              typename std::enable_if<W, int>::type = 0>
     void sort()
     {
@@ -1376,8 +1408,8 @@ public:
         return;
     }
 
-    template<typename                              Compare,
-             bool                                  W = k_is_mutable,
+    template<typename Compare,
+             bool     W                            = k_is_mutable,
              typename std::enable_if<W, int>::type = 0>
     void sort(
         Compare _cmp
@@ -1401,7 +1433,8 @@ public:
         {
             nodes.push_back(node);
 
-            node_type* const next = m_next_of(node, prev);
+            node_type* const next = m_next_of(node,
+                                              prev);
 
             prev = node;
             node = next;
@@ -1412,7 +1445,8 @@ public:
                          [&_cmp](const node_type* _a,
                                  const node_type* _b)
                          {
-                             return _cmp(_a->value, _b->value);
+                             return _cmp(_a->value,
+                                         _b->value);
                          });
 
         m_head  = nullptr;
@@ -1436,19 +1470,20 @@ public:
     // and the rest keep their places. _other is left empty; a list merged
     // into itself is unchanged. A _cmp that throws leaves each element in one
     // list or the other.
-    template<bool                                  W = k_is_mutable,
+    template<bool W                                = k_is_mutable,
              typename std::enable_if<W, int>::type = 0>
     void merge(
         DLinkedList& _other
     )
     {
-        merge(_other, std::less<Value>());
+        merge(_other,
+              std::less<Value>());
 
         return;
     }
 
-    template<typename                              Compare,
-             bool                                  W = k_is_mutable,
+    template<typename Compare,
+             bool     W                            = k_is_mutable,
              typename std::enable_if<W, int>::type = 0>
     void merge(
         DLinkedList& _other,
@@ -1472,9 +1507,11 @@ public:
 
             // pass this list's elements that do not come after it
             while ( (left > 0u) &&
-                    (!_cmp(first->value, node->value)) )
+                    (!_cmp(first->value,
+                           node->value)) )
             {
-                node_type* const next = m_next_of(node, prev);
+                node_type* const next = m_next_of(node,
+                                                  prev);
 
                 prev  = node;
                 node  = next;
@@ -1487,14 +1524,22 @@ public:
                 node_type* const moved =
                     m_make_node(static_cast<Value&&>(first->value));
 
-                _other.m_unlink(first, _other.m_before_first());
+                _other.m_unlink(first,
+                                _other.m_before_first());
                 _other.m_release(first);
-                prev = m_merge_link(moved, prev, node, left);
+                prev = m_merge_link(moved,
+                                    prev,
+                                    node,
+                                    left);
             }
             else
             {
-                _other.m_unlink(first, _other.m_before_first());
-                prev = m_merge_link(first, prev, node, left);
+                _other.m_unlink(first,
+                                _other.m_before_first());
+                prev = m_merge_link(first,
+                                    prev,
+                                    node,
+                                    left);
             }
         }
 
@@ -1510,24 +1555,30 @@ public:
 
     // push_front_node
     //   function: links _node before the first element.
-    template<bool                                       W = k_is_mutable,
-             bool                                       X = k_is_intrusive,
-             typename std::enable_if<W && X, int>::type = 0>
+    template<bool W = k_is_mutable,
+             bool X = k_is_intrusive,
+             typename std::enable_if<( W &&
+                                       X ), int>::type = 0>
     void push_front_node(
         node_type* _node
     ) noexcept
     {
-        m_link(_node, m_before_first(), m_begin_link(), true);
+        m_link(_node,
+               m_before_first(),
+               m_begin_link(),
+               true);
 
         return;
     }
 
     // push_back_node
     //   function: links _node after the last element.
-    template<bool                                            W = k_is_mutable,
-             bool                                            T = k_has_tail,
-             bool                                            X = k_is_intrusive,
-             typename std::enable_if<W && T && X, int>::type = 0>
+    template<bool W = k_is_mutable,
+             bool T = k_has_tail,
+             bool X = k_is_intrusive,
+             typename std::enable_if<( W  &&
+                                       T  &&
+                                       X ), int>::type = 0>
     void push_back_node(
         node_type* _node
     ) noexcept
@@ -1541,14 +1592,17 @@ public:
     //   function: unlinks _node, which must be in this list, and clears its
     // links; its owner keeps it. In a singly- or XOR-linked list the node
     // before it is found by walking from the front.
-    template<bool                                       W = k_is_mutable,
-             bool                                       X = k_is_intrusive,
-             typename std::enable_if<W && X, int>::type = 0>
+    template<bool W = k_is_mutable,
+             bool X = k_is_intrusive,
+             typename std::enable_if<( W &&
+                                       X ), int>::type = 0>
     void erase_node(
         node_type* _node
     ) noexcept
     {
-        m_unlink(_node, m_prev_for(_node, nullptr));
+        m_unlink(_node,
+                 m_prev_for(_node,
+                            nullptr));
         m_clear_links(_node);
 
         return;
@@ -1569,20 +1623,20 @@ private:
     //   constant: whether the list makes its nodes in a pool of its own; an
     // intrusive list makes none, fixed or not.
     static constexpr bool k_pooled =
-        ( k_fixed  &&
+        ( k_fixed &&
           (!k_is_intrusive) );
 
-    static_assert(
-        ( (!k_fixed) || (Capacity > 0u) ),
-        "a fixed-size linked list needs a Capacity above 0");
+    static_assert(( (!k_fixed) ||
+                    (Capacity > 0u) ),
+                  "a fixed-size linked list needs a Capacity above 0");
 
-    static_assert(
-        ( (!k_is_circular) || ( (!k_has_head_sent) && (!k_has_tail_sent) ) ),
-        "a circular linked list has no end for a sentinel to mark");
+    static_assert(( (!k_is_circular) ||
+                    ( (!k_has_head_sent) &&
+                      (!k_has_tail_sent) ) ),
+                  "a circular linked list has no end for a sentinel to mark");
 
-    static_assert(
-        !k_is_hierarchical,
-        "the hierarchical (skip-list) structure has no node yet");
+    static_assert(!k_is_hierarchical,
+                  "the hierarchical (skip-list) structure has no node yet");
 
     using node_alloc_type =
         typename std::allocator_traits<Allocator>::
@@ -1692,8 +1746,8 @@ private:
         else
         {
             return storage_type(
-                node_alloc_traits::select_on_container_copy_construction(
-                    _other.m_alloc));
+                       node_alloc_traits::select_on_container_copy_construction(
+                           _other.m_alloc));
         }
     }
 
@@ -1790,11 +1844,12 @@ private:
             const std::size_t slot = m_store.m_free[m_store.m_free_count];
 
             return reinterpret_cast<node_type*>(
-                m_store.m_bytes + (slot * sizeof(node_type)));
+                       m_store.m_bytes + (slot * sizeof(node_type)));
         }
         else
         {
-            return node_alloc_traits::allocate(m_store.m_alloc, 1u);
+            return node_alloc_traits::allocate(m_store.m_alloc,
+                                               1u);
         }
     }
 
@@ -1815,7 +1870,9 @@ private:
         }
         else
         {
-            node_alloc_traits::deallocate(m_store.m_alloc, _n, 1u);
+            node_alloc_traits::deallocate(m_store.m_alloc,
+                                          _n,
+                                          1u);
         }
 
         return;
@@ -1921,7 +1978,8 @@ private:
         // release each node, reading the next before the node goes
         for (size_type i = 0u; i < m_count; ++i)
         {
-            node_type* const next = m_next_of(node, prev);
+            node_type* const next = m_next_of(node,
+                                              prev);
 
             prev = node;
             m_release(node);
@@ -1945,13 +2003,17 @@ private:
         if constexpr (k_has_head_sent)
         {
             m_head_sentinel.m_is_sentinel = true;
-            m_set_links(&m_head_sentinel, nullptr, m_after());
+            m_set_links(&m_head_sentinel,
+                        nullptr,
+                        m_after());
         }
 
         if constexpr (k_has_tail_sent)
         {
             m_tail_sentinel.m_is_sentinel = true;
-            m_set_links(&m_tail_sentinel, m_before(), nullptr);
+            m_set_links(&m_tail_sentinel,
+                        m_before(),
+                        nullptr);
         }
 
         return;
@@ -2121,7 +2183,9 @@ private:
         node_type* _x
     ) noexcept
     {
-        m_set_links(_x, nullptr, nullptr);
+        m_set_links(_x,
+                    nullptr,
+                    nullptr);
 
         return;
     }
@@ -2259,7 +2323,8 @@ private:
                     return prev;
                 }
 
-                node_type* const next = m_next_of(node, prev);
+                node_type* const next = m_next_of(node,
+                                                  prev);
 
                 prev = node;
                 node = next;
@@ -2276,11 +2341,12 @@ private:
         if constexpr (k_is_xor)
         {
             return reinterpret_cast<node_type*>(
-                m_bits(m_after_last()) ^ m_tail->link);
+                       m_bits(m_after_last()) ^ m_tail->link);
         }
         else
         {
-            return m_prev_for(m_tail, nullptr);
+            return m_prev_for(m_tail,
+                              nullptr);
         }
     }
 
@@ -2299,31 +2365,37 @@ private:
         const bool was_empty = (m_count == 0u);
 
         // a ring's only node links to itself
-        if ( k_is_circular &&
-             was_empty )
+        if ( (k_is_circular) &&
+             (was_empty) )
         {
             _p = _x;
             _n = _x;
         }
 
-        bool at_front = ( was_empty ||
+        bool at_front = ( (was_empty) ||
                           (_n == m_head) );
-        bool at_back  = ( was_empty ||
+        bool at_back  = ( (was_empty) ||
                           (_p == m_tail) );
 
         // in a ring, between the last node and the first is both places
-        if ( k_is_circular  &&
-             at_front       &&
-             at_back        &&
+        if ( (k_is_circular)  &&
+             (at_front)       &&
+             (at_back)        &&
              (!was_empty) )
         {
             at_front = _as_first;
             at_back  = !_as_first;
         }
 
-        m_set_links(_x, _p, _n);
-        m_relink_next(_p, _n, _x);
-        m_relink_prev(_n, _p, _x);
+        m_set_links(_x,
+                    _p,
+                    _n);
+        m_relink_next(_p,
+                      _n,
+                      _x);
+        m_relink_prev(_n,
+                      _p,
+                      _x);
 
         // the ends move onto the node
         if (at_front)
@@ -2352,7 +2424,10 @@ private:
                                   ? m_tail
                                   : m_before_first() );
 
-        return m_link(_x, last, m_after_last(), false);
+        return m_link(_x,
+                      last,
+                      m_after_last(),
+                      false);
     }
 
     // m_merge_link
@@ -2372,7 +2447,10 @@ private:
         }
         else
         {
-            m_link(_x, _p, _n, true);
+            m_link(_x,
+                   _p,
+                   _n,
+                   true);
         }
 
         return _x;
@@ -2395,7 +2473,8 @@ private:
         }
 
         return m_link(_x,
-                      m_prev_for(at, m_mutable(_pos.prev_node())),
+                      m_prev_for(at,
+                                 m_mutable(_pos.prev_node())),
                       at,
                       true);
     }
@@ -2408,7 +2487,8 @@ private:
         node_type* _p
     ) noexcept
     {
-        node_type* const n       = m_next_of(_x, _p);
+        node_type* const n       = m_next_of(_x,
+                                             _p);
         const bool       is_last = (_x == m_tail);
 
         // the only node: the list's ends are each other again
@@ -2422,8 +2502,12 @@ private:
             return m_end_node();
         }
 
-        m_relink_next(_p, _x, n);
-        m_relink_prev(n, _x, _p);
+        m_relink_next(_p,
+                      _x,
+                      n);
+        m_relink_prev(n,
+                      _x,
+                      _p);
 
         // the ends move past the node
         if (_x == m_head)
@@ -2451,7 +2535,10 @@ private:
     {
         node_type* const node = m_make_node(static_cast<FwdValue&&>(_v));
 
-        m_link(node, m_before_first(), m_begin_link(), true);
+        m_link(node,
+               m_before_first(),
+               m_begin_link(),
+               true);
 
         return;
     }
@@ -2477,9 +2564,11 @@ private:
     )
     {
         node_type* const node = m_make_node(static_cast<FwdValue&&>(_v));
-        node_type* const prev = m_link_at(node, _pos);
+        node_type* const prev = m_link_at(node,
+                                          _pos);
 
-        return m_make_iterator(node, prev);
+        return m_make_iterator(node,
+                               prev);
     }
 
     // m_append_copy
@@ -2496,7 +2585,8 @@ private:
         {
             m_push_back_impl(static_cast<const Value&>(node->value));
 
-            node_type* const next = m_next_of(node, prev);
+            node_type* const next = m_next_of(node,
+                                              prev);
 
             prev = node;
             node = next;
@@ -2528,7 +2618,10 @@ private:
             // another allocator's nodes cannot be freed by this one's
             if (m_store.m_alloc == _other.m_store.m_alloc)
             {
-                m_adopt_chain(_other, m_before_first(), m_after_last(), false);
+                m_adopt_chain(_other,
+                              m_before_first(),
+                              m_after_last(),
+                              false);
             }
             else
             {
@@ -2537,7 +2630,10 @@ private:
         }
         else
         {
-            m_adopt_chain(_other, m_before_first(), m_after_last(), false);
+            m_adopt_chain(_other,
+                          m_before_first(),
+                          m_after_last(),
+                          false);
         }
 
         return;
@@ -2558,7 +2654,8 @@ private:
         {
             m_push_back_impl(static_cast<Value&&>(node->value));
 
-            node_type* const next = m_next_of(node, prev);
+            node_type* const next = m_next_of(node,
+                                              prev);
 
             prev = node;
             node = next;
@@ -2590,36 +2687,45 @@ private:
         const bool       was_empty = (m_count == 0u);
 
         // a ring's chain, into an empty ring, closes on itself
-        if ( k_is_circular &&
-             was_empty )
+        if ( (k_is_circular) &&
+             (was_empty) )
         {
             _p = last;
             _n = first;
         }
 
-        bool at_front = ( was_empty ||
+        bool at_front = ( (was_empty) ||
                           (_n == m_head) );
-        bool at_back  = ( was_empty ||
+        bool at_back  = ( (was_empty) ||
                           (_p == m_tail) );
 
         // in a ring, between the last node and the first is both places
-        if ( k_is_circular  &&
-             at_front       &&
-             at_back        &&
+        if ( (k_is_circular)  &&
+             (at_front)       &&
+             (at_back)        &&
              (!was_empty) )
         {
             at_front = _as_first;
             at_back  = !_as_first;
         }
 
-        m_relink_prev(first, old_p, _p);
-        m_relink_next(last, old_n, _n);
+        m_relink_prev(first,
+                      old_p,
+                      _p);
+        m_relink_next(last,
+                      old_n,
+                      _n);
 
         // the chain closed on itself already has its ends
-        if (!( k_is_circular && was_empty ))
+        if (!( (k_is_circular) &&
+               (was_empty) ))
         {
-            m_relink_next(_p, _n, first);
-            m_relink_prev(_n, _p, last);
+            m_relink_next(_p,
+                          _n,
+                          first);
+            m_relink_prev(_n,
+                          _p,
+                          last);
         }
 
         if (at_front)
@@ -2663,7 +2769,8 @@ private:
         }
 
         m_adopt_chain(_other,
-                      m_prev_for(at, m_mutable(_pos.prev_node())),
+                      m_prev_for(at,
+                                 m_mutable(_pos.prev_node())),
                       at,
                       true);
 
@@ -2679,7 +2786,9 @@ private:
     {
         node_type* const at = m_mutable(_pos.node());
 
-        return m_make_const_iterator(at, m_prev_for(at, nullptr));
+        return m_make_const_iterator(at,
+                                     m_prev_for(at,
+                                                nullptr));
     }
 
     // 3.13.5 Iterators

@@ -8,7 +8,7 @@
 * path:      /build/cmake/config/testing/djinterp/cpp/container/tree/file/file_tree_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #define DTEST_SPEC_MODE  // the suite's spec provider, not its fixtures
 
@@ -18,15 +18,15 @@
 #include "file_tree_tests.hpp"  // the suite, through INCLUDES
 
 
-int main()
+int
+main()
 {
     namespace dt = ::djinterp::test;
     namespace tt = ::djinterp::testing;
 
     dt::DTestOptionSet opts = dt::default_test_options();
     opts.set<dt::DTestOption::document>(dt::test_doc_type::pdf);
-    opts.set<dt::DTestOption::output_file>(
-        std::string("file_tree_tests.pdf"));
+    opts.set<dt::DTestOption::output_file>(std::string("file_tree_tests.pdf"));
 
     return dt::run_module(
         tt::file_tree_spec(),

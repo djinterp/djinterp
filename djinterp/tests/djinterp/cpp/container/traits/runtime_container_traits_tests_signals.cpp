@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/runtime_container_traits_tests_signals.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_base_of, std::true_type, std::false_type
@@ -39,7 +39,8 @@ tests_has_size_accessor_signal
     and not a semantic one
   - a type with no size() at all is not container-shaped, whatever else it has
 */
-bool tests_has_size_accessor_signal()
+bool
+tests_has_size_accessor_signal()
 {
     bool ok = true;
 
@@ -86,7 +87,8 @@ tests_has_allocator_alias
   - the probe does NOT require a container shape, so a type carrying only the
     alias is detected
 */
-bool tests_has_allocator_alias()
+bool
+tests_has_allocator_alias()
 {
     bool ok = true;
 
@@ -109,10 +111,10 @@ bool tests_has_allocator_alias()
     D_RT_CHECK(has_allocator_alias<DRtAllocatorPrivate>::value == false);
 
     // no container shape is required
-    D_RT_CHECK(   ( has_size_accessor_signal<DRtAllocatorNoShape>::value
-                        == false )
-               && ( has_allocator_alias<DRtAllocatorNoShape>::value
-                        == true ));
+    D_RT_CHECK( ( has_size_accessor_signal<DRtAllocatorNoShape>::value
+                      == false ) &&
+                ( has_allocator_alias<DRtAllocatorNoShape>::value
+                      == true ) );
 
     // absent
     D_RT_CHECK(has_allocator_alias<DRtShaped>::value == false);
@@ -137,7 +139,8 @@ tests_has_reserve_method_signal
     accepted too - a const member function may be called on a non-const object
   - no container shape is required here either
 */
-bool tests_has_reserve_method_signal()
+bool
+tests_has_reserve_method_signal()
 {
     bool ok = true;
 
@@ -148,12 +151,12 @@ bool tests_has_reserve_method_signal()
 
     // the two storage signals are not redundant: these have an allocator but
     // no reserve
-    D_RT_CHECK(   ( has_allocator_alias<rt_deque>::value        == true )
-               && ( has_reserve_method_signal<rt_deque>::value  == false ));
-    D_RT_CHECK(   ( has_allocator_alias<DRtList>::value         == true )
-               && ( has_reserve_method_signal<DRtList>::value   == false ));
-    D_RT_CHECK(   ( has_allocator_alias<DRtSet>::value          == true )
-               && ( has_reserve_method_signal<DRtSet>::value    == false ));
+    D_RT_CHECK( ( has_allocator_alias<rt_deque>::value        == true ) &&
+                ( has_reserve_method_signal<rt_deque>::value  == false ) );
+    D_RT_CHECK( ( has_allocator_alias<DRtList>::value         == true ) &&
+                ( has_reserve_method_signal<DRtList>::value   == false ) );
+    D_RT_CHECK( ( has_allocator_alias<DRtSet>::value          == true ) &&
+                ( has_reserve_method_signal<DRtSet>::value    == false ) );
     D_RT_CHECK(has_reserve_method_signal<DRtMap>::value   == false);
     D_RT_CHECK(has_reserve_method_signal<rt_array>::value == false);
 
@@ -165,10 +168,10 @@ bool tests_has_reserve_method_signal()
     D_RT_CHECK(has_reserve_method_signal<DRtReserveConst>::value == true);
 
     // no container shape is required
-    D_RT_CHECK(   ( has_size_accessor_signal<DRtReserveNoShape>::value
-                        == false )
-               && ( has_reserve_method_signal<DRtReserveNoShape>::value
-                        == true ));
+    D_RT_CHECK( ( has_size_accessor_signal<DRtReserveNoShape>::value
+                      == false ) &&
+                ( has_reserve_method_signal<DRtReserveNoShape>::value
+                      == true ) );
 
     // absent
     D_RT_CHECK(has_reserve_method_signal<DRtShaped>::value == false);
@@ -190,50 +193,51 @@ tests_signals_are_independent
   - all three together
   - none of the three
 */
-bool tests_signals_are_independent()
+bool
+tests_signals_are_independent()
 {
     bool ok = true;
 
     // shape alone
-    D_RT_CHECK(   ( has_size_accessor_signal<DRtShaped>::value   == true )
-               && ( has_allocator_alias<DRtShaped>::value        == false )
-               && ( has_reserve_method_signal<DRtShaped>::value  == false ));
+    D_RT_CHECK( ( has_size_accessor_signal<DRtShaped>::value   == true )   &&
+                ( has_allocator_alias<DRtShaped>::value        == false )  &&
+                ( has_reserve_method_signal<DRtShaped>::value  == false ) );
 
     // allocator alone
-    D_RT_CHECK(   ( has_size_accessor_signal<DRtAllocatorNoShape>::value
-                        == false )
-               && ( has_allocator_alias<DRtAllocatorNoShape>::value
-                        == true )
-               && ( has_reserve_method_signal<DRtAllocatorNoShape>::value
-                        == false ));
+    D_RT_CHECK( ( has_size_accessor_signal<DRtAllocatorNoShape>::value
+                      == false )  &&
+                ( has_allocator_alias<DRtAllocatorNoShape>::value
+                      == true )   &&
+                ( has_reserve_method_signal<DRtAllocatorNoShape>::value
+                      == false ) );
 
     // reserve alone
-    D_RT_CHECK(   ( has_size_accessor_signal<DRtReserveNoShape>::value
-                        == false )
-               && ( has_allocator_alias<DRtReserveNoShape>::value
-                        == false )
-               && ( has_reserve_method_signal<DRtReserveNoShape>::value
-                        == true ));
+    D_RT_CHECK( ( has_size_accessor_signal<DRtReserveNoShape>::value
+                      == false )  &&
+                ( has_allocator_alias<DRtReserveNoShape>::value
+                      == false )  &&
+                ( has_reserve_method_signal<DRtReserveNoShape>::value
+                      == true ) );
 
     // shape and allocator, no reserve
-    D_RT_CHECK(   ( has_size_accessor_signal<DRtAllocator>::value  == true )
-               && ( has_allocator_alias<DRtAllocator>::value       == true )
-               && ( has_reserve_method_signal<DRtAllocator>::value == false ));
+    D_RT_CHECK( ( has_size_accessor_signal<DRtAllocator>::value  == true )  &&
+                ( has_allocator_alias<DRtAllocator>::value       == true )  &&
+                ( has_reserve_method_signal<DRtAllocator>::value == false ) );
 
     // shape and reserve, no allocator
-    D_RT_CHECK(   ( has_size_accessor_signal<DRtReserve>::value   == true )
-               && ( has_allocator_alias<DRtReserve>::value        == false )
-               && ( has_reserve_method_signal<DRtReserve>::value  == true ));
+    D_RT_CHECK( ( has_size_accessor_signal<DRtReserve>::value   == true )   &&
+                ( has_allocator_alias<DRtReserve>::value        == false )  &&
+                ( has_reserve_method_signal<DRtReserve>::value  == true ) );
 
     // all three
-    D_RT_CHECK(   ( has_size_accessor_signal<rt_vector>::value   == true )
-               && ( has_allocator_alias<rt_vector>::value        == true )
-               && ( has_reserve_method_signal<rt_vector>::value  == true ));
+    D_RT_CHECK( ( has_size_accessor_signal<rt_vector>::value   == true )  &&
+                ( has_allocator_alias<rt_vector>::value        == true )  &&
+                ( has_reserve_method_signal<rt_vector>::value  == true ) );
 
     // none of the three
-    D_RT_CHECK(   ( has_size_accessor_signal<DRtPair>::value   == false )
-               && ( has_allocator_alias<DRtPair>::value        == false )
-               && ( has_reserve_method_signal<DRtPair>::value  == false ));
+    D_RT_CHECK( ( has_size_accessor_signal<DRtPair>::value   == false )  &&
+                ( has_allocator_alias<DRtPair>::value        == false )  &&
+                ( has_reserve_method_signal<DRtPair>::value  == false ) );
 
     return ok;
 }
@@ -249,7 +253,8 @@ tests_signals_std_types
   - the node-based and associative containers carry the allocator only
   - a std::pair carries none, having no size()
 */
-bool tests_signals_std_types()
+bool
+tests_signals_std_types()
 {
     bool ok = true;
 
@@ -260,25 +265,25 @@ bool tests_signals_std_types()
     D_RT_CHECK(has_size_accessor_signal<DRtMap>::value    == true);
 
     // the fixed array carries neither storage signal
-    D_RT_CHECK(   ( has_allocator_alias<rt_array>::value       == false )
-               && ( has_reserve_method_signal<rt_array>::value == false ));
+    D_RT_CHECK( ( has_allocator_alias<rt_array>::value       == false ) &&
+                ( has_reserve_method_signal<rt_array>::value == false ) );
 
     // contiguous growable: both
-    D_RT_CHECK(   ( has_allocator_alias<rt_vector>::value       == true )
-               && ( has_reserve_method_signal<rt_vector>::value == true ));
-    D_RT_CHECK(   ( has_allocator_alias<DRtString>::value       == true )
-               && ( has_reserve_method_signal<DRtString>::value == true ));
+    D_RT_CHECK( ( has_allocator_alias<rt_vector>::value       == true ) &&
+                ( has_reserve_method_signal<rt_vector>::value == true ) );
+    D_RT_CHECK( ( has_allocator_alias<DRtString>::value       == true ) &&
+                ( has_reserve_method_signal<DRtString>::value == true ) );
 
     // node-based and associative: allocator only
-    D_RT_CHECK(   ( has_allocator_alias<rt_deque>::value       == true )
-               && ( has_reserve_method_signal<rt_deque>::value == false ));
-    D_RT_CHECK(   ( has_allocator_alias<DRtMap>::value         == true )
-               && ( has_reserve_method_signal<DRtMap>::value   == false ));
+    D_RT_CHECK( ( has_allocator_alias<rt_deque>::value       == true ) &&
+                ( has_reserve_method_signal<rt_deque>::value == false ) );
+    D_RT_CHECK( ( has_allocator_alias<DRtMap>::value         == true ) &&
+                ( has_reserve_method_signal<DRtMap>::value   == false ) );
 
     // a pair carries none
-    D_RT_CHECK(   ( has_size_accessor_signal<DRtPair>::value   == false )
-               && ( has_allocator_alias<DRtPair>::value        == false )
-               && ( has_reserve_method_signal<DRtPair>::value  == false ));
+    D_RT_CHECK( ( has_size_accessor_signal<DRtPair>::value   == false )  &&
+                ( has_allocator_alias<DRtPair>::value        == false )  &&
+                ( has_reserve_method_signal<DRtPair>::value  == false ) );
 
     return ok;
 }
@@ -295,22 +300,43 @@ tests_signals_cv_ref
     rather than by spelling it directly - so the claim covers it only if the
     macro cooperates
 */
-bool tests_signals_cv_ref()
+bool
+tests_signals_cv_ref()
 {
     bool ok = true;
 
-    D_RT_CV_REF_AGREE(has_size_accessor_signal, rt_vector,  true);
-    D_RT_CV_REF_AGREE(has_size_accessor_signal, DRtShaped,  true);
-    D_RT_CV_REF_AGREE(has_size_accessor_signal, DRtNoSize, false);
-    D_RT_CV_REF_AGREE(has_size_accessor_signal, DRtPair,    false);
+    D_RT_CV_REF_AGREE(has_size_accessor_signal,
+                      rt_vector,
+                      true);
+    D_RT_CV_REF_AGREE(has_size_accessor_signal,
+                      DRtShaped,
+                      true);
+    D_RT_CV_REF_AGREE(has_size_accessor_signal,
+                      DRtNoSize,
+                      false);
+    D_RT_CV_REF_AGREE(has_size_accessor_signal,
+                      DRtPair,
+                      false);
 
-    D_RT_CV_REF_AGREE(has_allocator_alias, rt_vector, true);
-    D_RT_CV_REF_AGREE(has_allocator_alias, rt_array,  false);
-    D_RT_CV_REF_AGREE(has_allocator_alias, DRtShaped, false);
+    D_RT_CV_REF_AGREE(has_allocator_alias,
+                      rt_vector,
+                      true);
+    D_RT_CV_REF_AGREE(has_allocator_alias,
+                      rt_array,
+                      false);
+    D_RT_CV_REF_AGREE(has_allocator_alias,
+                      DRtShaped,
+                      false);
 
-    D_RT_CV_REF_AGREE(has_reserve_method_signal, rt_vector, true);
-    D_RT_CV_REF_AGREE(has_reserve_method_signal, rt_deque,  false);
-    D_RT_CV_REF_AGREE(has_reserve_method_signal, DRtShaped, false);
+    D_RT_CV_REF_AGREE(has_reserve_method_signal,
+                      rt_vector,
+                      true);
+    D_RT_CV_REF_AGREE(has_reserve_method_signal,
+                      rt_deque,
+                      false);
+    D_RT_CV_REF_AGREE(has_reserve_method_signal,
+                      DRtShaped,
+                      false);
 
     return ok;
 }
@@ -326,7 +352,8 @@ tests_signals_companions
   - the block is gated on variable-template support, since below C++14 the
     engine emits nothing and ::value remains the portable spelling
 */
-bool tests_signals_companions()
+bool
+tests_signals_companions()
 {
     bool ok = true;
 
@@ -334,9 +361,8 @@ bool tests_signals_companions()
     D_RT_STATIC_CHECK(
         std::is_base_of<std::true_type,
                         has_size_accessor_signal<rt_vector> >::value);
-    D_RT_STATIC_CHECK(
-        std::is_base_of<std::false_type,
-                        has_allocator_alias<rt_array> >::value);
+    D_RT_STATIC_CHECK(std::is_base_of<std::false_type,
+                                      has_allocator_alias<rt_array> >::value);
     D_RT_STATIC_CHECK(
         std::is_same<has_reserve_method_signal<rt_vector>::value_type,
                      bool>::value);

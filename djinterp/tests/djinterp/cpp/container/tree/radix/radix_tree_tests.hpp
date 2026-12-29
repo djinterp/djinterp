@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/cpp/container/tree/radix/radix_tree_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_RADIX_TREE_TESTS_
@@ -47,7 +47,8 @@ namespace dt = ::djinterp::test;
 //   function: routes one D_RX_CHECK evaluation: prints the failing
 // expression and its place, and hands the condition back.
 inline
-bool radix_tree_check(
+bool
+radix_tree_check(
     bool        _condition,
     const char* _expression,
     const char* _file,
@@ -56,7 +57,10 @@ bool radix_tree_check(
 {
     if (!_condition)
     {
-        std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expression);
+        std::printf("    [FAIL] %s:%d: %s\n",
+                    _file,
+                    _line,
+                    _expression);
     }
 
     return _condition;
@@ -77,23 +81,46 @@ bool radix_tree_check(
     while (0)
 
 // 1.  radix_tree_common.hpp   (radix_tree_tests_common.cpp)
-bool tests_radix_tree_common_key_kinds();
-bool tests_radix_tree_common_key_bits();
-bool tests_radix_tree_common_node_probes();
+bool
+tests_radix_tree_common_key_kinds();
+
+bool
+tests_radix_tree_common_key_bits();
+
+bool
+tests_radix_tree_common_node_probes();
 
 // 2.  binary_radix_tree.hpp   (radix_tree_tests_binary.cpp)
-bool tests_radix_tree_binary_insert_find_erase();
-bool tests_radix_tree_binary_structure();
-bool tests_radix_tree_binary_fixed();
-bool tests_radix_tree_binary_iterate();
+bool
+tests_radix_tree_binary_insert_find_erase();
+
+bool
+tests_radix_tree_binary_structure();
+
+bool
+tests_radix_tree_binary_fixed();
+
+bool
+tests_radix_tree_binary_iterate();
 
 // 3.  text_radix_tree.hpp   (radix_tree_tests_text.cpp)
-bool tests_radix_tree_text_insert_find_erase();
-bool tests_radix_tree_text_prefixes();
-bool tests_radix_tree_text_structure();
-bool tests_radix_tree_text_child_map();
-bool tests_radix_tree_text_fixed();
-bool tests_radix_tree_text_iterate();
+bool
+tests_radix_tree_text_insert_find_erase();
+
+bool
+tests_radix_tree_text_prefixes();
+
+bool
+tests_radix_tree_text_structure();
+
+bool
+tests_radix_tree_text_child_map();
+
+bool
+tests_radix_tree_text_fixed();
+
+bool
+tests_radix_tree_text_iterate();
 
 #ifdef DTEST_SPEC_MODE
 
@@ -101,7 +128,8 @@ bool tests_radix_tree_text_iterate();
 //   function: the suite's description: one block per section, one row per
 // tests_* body.
 inline
-dt::DModuleSpec radix_tree_spec()
+dt::DModuleSpec
+radix_tree_spec()
 {
     return dt::DModuleSpec{
         "radix_tree",

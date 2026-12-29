@@ -32,7 +32,7 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_windows.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -94,25 +94,37 @@ struct DBasicWindowsScanner
         const wchar_t* _wide
     )
     {
-        if (_wide == nullptr || _wide[0] == L'\0')
+        if ( (_wide == nullptr) ||
+             (_wide[0] == L'\0') )
         {
             return std::string();
         }
 
-        int needed = ::WideCharToMultiByte(
-            CP_UTF8, 0, _wide, -1,
-            nullptr, 0, nullptr, nullptr);
+        int needed = ::WideCharToMultiByte(CP_UTF8,
+                                           0,
+                                           _wide,
+                                           -1,
+                                           nullptr,
+                                           0,
+                                           nullptr,
+                                           nullptr);
 
         if (needed <= 1)
         {
             return std::string();
         }
 
-        std::string out(static_cast<std::size_t>(needed - 1), '\0');
+        std::string out(static_cast<std::size_t>(needed - 1),
+                        '\0');
 
-        ::WideCharToMultiByte(
-            CP_UTF8, 0, _wide, -1,
-            &out[0], needed, nullptr, nullptr);
+        ::WideCharToMultiByte(CP_UTF8,
+                              0,
+                              _wide,
+                              -1,
+                              &out[0],
+                              needed,
+                              nullptr,
+                              nullptr);
 
         return out;
     }
@@ -129,15 +141,22 @@ struct DBasicWindowsScanner
             return std::wstring();
         }
 
-        int needed = ::MultiByteToWideChar(
-            CP_UTF8, 0, _utf8.data(),
-            static_cast<int>(_utf8.size()), nullptr, 0);
+        int needed = ::MultiByteToWideChar(CP_UTF8,
+                                           0,
+                                           _utf8.data(),
+                                           static_cast<int>(_utf8.size()),
+                                           nullptr,
+                                           0);
 
-        std::wstring out(static_cast<std::size_t>(needed), L'\0');
+        std::wstring out(static_cast<std::size_t>(needed),
+                         L'\0');
 
-        ::MultiByteToWideChar(
-            CP_UTF8, 0, _utf8.data(),
-            static_cast<int>(_utf8.size()), &out[0], needed);
+        ::MultiByteToWideChar(CP_UTF8,
+                              0,
+                              _utf8.data(),
+                              static_cast<int>(_utf8.size()),
+                              &out[0],
+                              needed);
 
         return out;
     }
@@ -177,7 +196,8 @@ struct DBasicWindowsScanner
             return true;
         }
 
-        return (_name[1] == L'.' && _name[2] == L'\0');
+        return ( (_name[1] == L'.') &&
+                 (_name[2] == L'\0') );
     }
 
     // scan
@@ -186,7 +206,7 @@ struct DBasicWindowsScanner
     void scan(
         Ctx&               _ctx,
         const std::string& _dir_path,
-        DFileNodeId       _parent
+        DFileNodeId        _parent
     )
     {
         std::wstring pattern = widen(_dir_path + "\\*");
@@ -197,23 +217,21 @@ struct DBasicWindowsScanner
 
         if (LargeFetch)
         {
-            h = ::FindFirstFileExW(
-                pattern.c_str(),
-                FindExInfoBasic,            // skip 8.3 names
-                &fd,
-                FindExSearchNameMatch,
-                nullptr,
-                FIND_FIRST_EX_LARGE_FETCH); // bigger batches
+            h = ::FindFirstFileExW(pattern.c_str(),
+                                   FindExInfoBasic,            // skip 8.3 names
+                                   &fd,
+                                   FindExSearchNameMatch,
+                                   nullptr,
+                                   FIND_FIRST_EX_LARGE_FETCH); // bigger batches
         }
         else
         {
-            h = ::FindFirstFileExW(
-                pattern.c_str(),
-                FindExInfoStandard,
-                &fd,
-                FindExSearchNameMatch,
-                nullptr,
-                0);
+            h = ::FindFirstFileExW(pattern.c_str(),
+                                   FindExInfoStandard,
+                                   &fd,
+                                   FindExSearchNameMatch,
+                                   nullptr,
+                                   0);
         }
 
         if (h == INVALID_HANDLE_VALUE)
@@ -244,10 +262,12 @@ struct DBasicWindowsScanner
 
             if (type == file_type_directory)
             {
-                _ctx.recurse(_dir_path + "\\" + child_name, id);
+                _ctx.recurse(_dir_path + "\\" + child_name,
+                             id);
             }
-
-        } while (::FindNextFileW(h, &fd));
+        }
+        while (::FindNextFileW(h,
+                               &fd));
 
         ::FindClose(h);
 

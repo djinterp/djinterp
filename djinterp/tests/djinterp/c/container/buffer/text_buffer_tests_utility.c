@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/container/buffer/text_buffer_tests_utility.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./text_buffer_tests.h"  // d_tests_text_buffer_clear
@@ -55,17 +55,17 @@ d_tests_text_buffer_clear(
                                    d_text_buffer_capacity(buffer) == cap_before,
                                    "Capacity should be preserved after clear");
 
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "clear_is_empty",
-                                   d_container_yes(d_text_buffer_is_empty(
-                                                       buffer)),
-                                   "Buffer should be empty after clear");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "clear_is_empty",
+                             d_container_yes(d_text_buffer_is_empty(buffer)),
+                             "Buffer should be empty after clear");
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "clear_data_valid",
-                      buffer->data != NULL,
-                      "Data pointer should remain valid after clear");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "clear_data_valid",
+                             buffer->data != NULL,
+                             "Data pointer should remain valid after clear");
 
         result &= D_TEST_CHECK_MSG(
                       _suite,
@@ -83,11 +83,11 @@ d_tests_text_buffer_clear(
     {
         d_text_buffer_clear(buffer);
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "clear_empty",
-                      d_text_buffer_length(buffer) == 0,
-                      "Clearing empty buffer should leave length 0");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "clear_empty",
+                             d_text_buffer_length(buffer) == 0,
+                             "Clearing empty buffer should leave length 0");
 
         d_text_buffer_free(buffer);
     }
@@ -128,11 +128,11 @@ d_tests_text_buffer_is_empty(
 
     if (buffer)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "is_empty_new",
-                                   d_container_yes(d_text_buffer_is_empty(
-                                                       buffer)),
-                                   "New buffer should be empty");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "is_empty_new",
+                             d_container_yes(d_text_buffer_is_empty(buffer)),
+                             "New buffer should be empty");
 
         d_text_buffer_free(buffer);
     }
@@ -145,19 +145,18 @@ d_tests_text_buffer_is_empty(
     {
         result &= D_TEST_CHECK_MSG(_suite,
                                    "is_empty_with_content",
-                                   d_container_code(
-                                       d_text_buffer_is_empty(
-                                           buffer)) == D_CONTAINER_STATUS_NO,
+                                   d_container_code(d_text_buffer_is_empty(
+                                       buffer)) == D_CONTAINER_STATUS_NO,
                                    "Buffer with content should not be empty");
 
         // test 4: after clear
         d_text_buffer_clear(buffer);
 
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "is_empty_after_clear",
-                                   d_container_yes(d_text_buffer_is_empty(
-                                                       buffer)),
-                                   "Buffer after clear should be empty");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "is_empty_after_clear",
+                             d_container_yes(d_text_buffer_is_empty(buffer)),
+                             "Buffer after clear should be empty");
 
         d_text_buffer_free(buffer);
     }
@@ -265,12 +264,11 @@ d_tests_text_buffer_capacity(
     {
         size_t cap = d_text_buffer_capacity(buffer);
 
-        result &=
-            D_TEST_CHECK_MSG(
-                _suite,
-                "capacity_default",
-                cap >= D_BUFFER_DEFAULT_CAPACITY,
-                "Default capacity should be >= D_BUFFER_DEFAULT_CAPACITY");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "capacity_default",
+            cap >= D_BUFFER_DEFAULT_CAPACITY,
+            "Default capacity should be >= D_BUFFER_DEFAULT_CAPACITY");
 
         d_text_buffer_free(buffer);
     }
@@ -295,11 +293,11 @@ d_tests_text_buffer_capacity(
 
     if (buffer)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "capacity_gte_length",
-                                   d_text_buffer_capacity(
-                                       buffer) >= d_text_buffer_length(buffer),
-                                   "Capacity should always be >= length");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "capacity_gte_length",
+            d_text_buffer_capacity(buffer) >= d_text_buffer_length(buffer),
+            "Capacity should always be >= length");
 
         d_text_buffer_free(buffer);
     }
@@ -364,11 +362,11 @@ d_tests_text_buffer_utilization(
                                      (util <= 1.0) ),
                                    "Utilization should be between 0.0 and 1.0");
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "util_nonzero",
-                      util > 0.0,
-                      "Utilization of populated buffer should be > 0.0");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "util_nonzero",
+                             util > 0.0,
+                             "Utilization of populated buffer should be > 0.0");
 
         d_text_buffer_free(buffer);
     }
@@ -439,12 +437,11 @@ d_tests_text_buffer_hash(
         hash1 = d_text_buffer_hash(buf1);
         hash2 = d_text_buffer_hash(buf2);
 
-        result &=
-            D_TEST_CHECK_MSG(
-                _suite,
-                "hash_differ",
-                hash1 != hash2,
-                "Different content should likely produce different hashes");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "hash_differ",
+            hash1 != hash2,
+            "Different content should likely produce different hashes");
 
         d_text_buffer_free(buf2);
     }
@@ -461,11 +458,11 @@ d_tests_text_buffer_hash(
     if ( (buf1) &&
          (buf2) )
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "hash_empty_consistent",
-                                   d_text_buffer_hash(
-                                       buf1) == d_text_buffer_hash(buf2),
-                                   "Empty buffer hashes should be equal");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "hash_empty_consistent",
+                      d_text_buffer_hash(buf1) == d_text_buffer_hash(buf2),
+                      "Empty buffer hashes should be equal");
 
         d_text_buffer_free(buf2);
     }

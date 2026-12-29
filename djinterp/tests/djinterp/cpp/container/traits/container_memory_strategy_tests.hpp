@@ -30,7 +30,7 @@
 *                                        container_memory_strategy_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -126,6 +126,7 @@ struct DCnElementDynamic
     value_type* allocate(
         std::size_t _n
     );
+
     void deallocate(
         value_type* _p,
         std::size_t _n
@@ -148,6 +149,7 @@ struct DCnElementStaticMonotonic
     value_type* allocate(
         std::size_t _n
     );
+
     void deallocate(
         value_type* _p,
         std::size_t _n
@@ -214,6 +216,7 @@ struct DCnContainerGrowable
     using value_type = int;
 
     std::size_t capacity() const;
+
     void reserve(
         std::size_t _n
     );
@@ -241,11 +244,20 @@ struct DCnContainerOpaque
 // 4.  Test declarations   (visible in BOTH faces)
 //==============================================================================
 
-bool tests_container_shape_detection();
-bool tests_container_strategy_resolution();
-bool tests_container_strategy_precedence();
-bool tests_container_kind_inference();
-bool tests_container_strategy_concepts();
+bool
+tests_container_shape_detection();
+
+bool
+tests_container_strategy_resolution();
+
+bool
+tests_container_strategy_precedence();
+
+bool
+tests_container_kind_inference();
+
+bool
+tests_container_strategy_concepts();
 
 
 //==============================================================================
@@ -257,7 +269,8 @@ bool tests_container_strategy_concepts();
 //   the suite as data: one block per section TU, one row per test, each row
 // carrying the address of its declaration and a descriptor of what it verifies.
 inline
-dt::DModuleSpec container_memory_strategy_spec()
+dt::DModuleSpec
+container_memory_strategy_spec()
 {
     return dt::DModuleSpec{
         "container_memory_strategy",

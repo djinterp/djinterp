@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/constexpr_container_traits_tests_stdlib.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <array>        // std::array
@@ -43,7 +43,8 @@ tests_stdlib_array
     it, despite the header's comment naming "our array<>::extent" alongside
     std::span - that convention belongs to the djinterp array, not to std::array
 */
-bool tests_stdlib_array()
+bool
+tests_stdlib_array()
 {
     bool ok = true;
 
@@ -53,8 +54,10 @@ bool tests_stdlib_array()
 
     D_CCT_LIFE(DLifetime::both,
                container_lifetime_of<std::array<int, 3>>::value);
-    D_CCT_LIFE(DLifetime::both, DSizeLifetime<std::array<int, 3>>::value);
-    D_CCT_LIFE(DLifetime::both, lifetime_of<std::array<int, 3>>::value);
+    D_CCT_LIFE(DLifetime::both,
+               DSizeLifetime<std::array<int, 3>>::value);
+    D_CCT_LIFE(DLifetime::both,
+               lifetime_of<std::array<int, 3>>::value);
 
     // two signals promote it, and `extent` is not one of them
     D_CCT_CHECK(has_tuple_size<std::array<int, 3>>::value);
@@ -99,7 +102,8 @@ tests_stdlib_vector_string
     INCONSISTENTLY
     - which is the surest sign the signal is measuring the wrong thing
 */
-bool tests_stdlib_vector_string()
+bool
+tests_stdlib_vector_string()
 {
     bool ok = true;
 
@@ -107,19 +111,22 @@ bool tests_stdlib_vector_string()
 
     // C++20: vector{} is a constant expression, so the SIZE probe fires
     D_CCT_CHECK(has_constexpr_size_expression<std::vector<int>>::value);
-    D_CCT_LIFE(DLifetime::both, DSizeLifetime<std::vector<int>>::value);
+    D_CCT_LIFE(DLifetime::both,
+               DSizeLifetime<std::vector<int>>::value);
 
 #else
 
     D_CCT_CHECK(!has_constexpr_size_expression<std::vector<int>>::value);
-    D_CCT_LIFE(DLifetime::runtime, DSizeLifetime<std::vector<int>>::value);
+    D_CCT_LIFE(DLifetime::runtime,
+               DSizeLifetime<std::vector<int>>::value);
 
 #endif  // __cpp_lib_constexpr_vector
 
 #if defined(__cpp_lib_constexpr_string) && (__cpp_lib_constexpr_string >= 201907L)
 
     D_CCT_CHECK(has_constexpr_size_expression<std::string>::value);
-    D_CCT_LIFE(DLifetime::both, DSizeLifetime<std::string>::value);
+    D_CCT_LIFE(DLifetime::both,
+               DSizeLifetime<std::string>::value);
 
     // the same thing one level up: a plain struct holding a std::string is now
     // "compile-time sized" too
@@ -128,18 +135,22 @@ bool tests_stdlib_vector_string()
 #else
 
     D_CCT_CHECK(!has_constexpr_size_expression<std::string>::value);
-    D_CCT_LIFE(DLifetime::runtime, DSizeLifetime<std::string>::value);
+    D_CCT_LIFE(DLifetime::runtime,
+               DSizeLifetime<std::string>::value);
     D_CCT_CHECK(!has_constexpr_size_expression<DSizeWithStringMember>::value);
 
 #endif  // __cpp_lib_constexpr_string
 
     // whatever the library, the CONTENTS are runtime and the meet rescues the
     // verdict - this is the invariant that actually holds
-    D_CCT_LIFE(DLifetime::runtime, lifetime_of<std::vector<int>>::value);
-    D_CCT_LIFE(DLifetime::runtime, lifetime_of<std::string>::value);
+    D_CCT_LIFE(DLifetime::runtime,
+               lifetime_of<std::vector<int>>::value);
+    D_CCT_LIFE(DLifetime::runtime,
+               lifetime_of<std::string>::value);
     D_CCT_LIFE(DLifetime::runtime,
                container_lifetime_of<std::vector<int>>::value);
-    D_CCT_LIFE(DLifetime::runtime, container_lifetime_of<std::string>::value);
+    D_CCT_LIFE(DLifetime::runtime,
+               container_lifetime_of<std::string>::value);
     D_CCT_CHECK(!is_constexpr_container<std::vector<int>>::value);
     D_CCT_CHECK(!is_constexpr_container<std::string>::value);
     D_CCT_CHECK(!is_constexpr_container<DSizeWithStringMember>::value);
@@ -166,7 +177,8 @@ tests_stdlib_node_containers
   the default constructor constexpr.  That is a property of libstdc++, not of
   the container.
 */
-bool tests_stdlib_node_containers()
+bool
+tests_stdlib_node_containers()
 {
     bool ok = true;
 
@@ -232,19 +244,24 @@ tests_stdlib_tuple_pair
     constructor and the general template a user-provided one.  The trait is
     measuring the library, not the language
 */
-bool tests_stdlib_tuple_pair()
+bool
+tests_stdlib_tuple_pair()
 {
     bool ok = true;
 
     // the SIZE half is fine
     D_CCT_CHECK(has_tuple_size<std::tuple<int, char>>::value);
     D_CCT_CHECK(has_tuple_size<std::pair<int, char>>::value);
-    D_CCT_LIFE(DLifetime::both, DSizeLifetime<std::tuple<int, char>>::value);
-    D_CCT_LIFE(DLifetime::both, DSizeLifetime<std::pair<int, char>>::value);
+    D_CCT_LIFE(DLifetime::both,
+               DSizeLifetime<std::tuple<int, char>>::value);
+    D_CCT_LIFE(DLifetime::both,
+               DSizeLifetime<std::pair<int, char>>::value);
 
     // the CONTENTS half is not
-    D_CCT_LIFE(DLifetime::runtime, lifetime_of<std::tuple<int, char>>::value);
-    D_CCT_LIFE(DLifetime::runtime, lifetime_of<std::pair<int, char>>::value);
+    D_CCT_LIFE(DLifetime::runtime,
+               lifetime_of<std::tuple<int, char>>::value);
+    D_CCT_LIFE(DLifetime::runtime,
+               lifetime_of<std::pair<int, char>>::value);
     D_CCT_CHECK(!is_literal_type<std::tuple<int, char>>::value);
     D_CCT_CHECK(!is_literal_type<std::pair<int, char>>::value);
 
@@ -276,7 +293,8 @@ bool tests_stdlib_tuple_pair()
     D_CCT_CHECK(is_constexpr_container<std::tuple<>>::value);
     D_CCT_CHECK(!is_constexpr_container<std::tuple<int>>::value);
 
-    D_CCT_LIFE(DLifetime::both,    container_lifetime_of<std::tuple<>>::value);
+    D_CCT_LIFE(DLifetime::both,
+               container_lifetime_of<std::tuple<>>::value);
     D_CCT_LIFE(DLifetime::runtime,
                container_lifetime_of<std::tuple<int>>::value);
 

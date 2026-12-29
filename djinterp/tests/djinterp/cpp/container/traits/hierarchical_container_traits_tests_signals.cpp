@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/cpp/container/traits/hierarchical_container_traits_tests_signals.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -38,7 +38,8 @@ NS_TESTING
 
 // tests_is_container_shape
 //   a value_type AND a const-callable size().
-bool tests_is_container_shape()
+bool
+tests_is_container_shape()
 {
     bool _hc_ok = true;
 
@@ -62,7 +63,8 @@ bool tests_is_container_shape()
 
 // tests_has_node_summand
 //   a node_type that is ITSELF container-shaped (the strong tell).
-bool tests_has_node_summand()
+bool
+tests_has_node_summand()
 {
     bool _hc_ok = true;
 
@@ -84,7 +86,8 @@ bool tests_has_node_summand()
 
 // tests_has_structure_category
 //   detects an opt-in structure_category alias, whatever kind it carries.
-bool tests_has_structure_category()
+bool
+tests_has_structure_category()
 {
     bool _hc_ok = true;
 

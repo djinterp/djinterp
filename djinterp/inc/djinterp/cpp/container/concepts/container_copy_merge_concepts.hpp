@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/cpp/container/concepts/container_copy_merge_concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -81,21 +81,24 @@ concept copyable_container =
 // mergeable_with
 //   concept: the two can be merged - their elements are compatible and a
 // merge discipline exists.
-template<typename From, typename To>
+template<typename From,
+         typename To>
 concept mergeable_with =
     is_mergeable<clean_t<From>, clean_t<To>>::value;
 
 // merge_elements_compatible_with
 //   concept: just the element half of mergeability, for constraining the value
 // type without committing to a discipline.
-template<typename From, typename To>
+template<typename From,
+         typename To>
 concept merge_elements_compatible_with =
     merge_elements_compatible<clean_t<From>, clean_t<To>>::value;
 
 // merge_may_overflow_into
 //   concept: the merge CAN exceed To's capacity. Bounded targets need this
 // checked; unbounded ones never trip it.
-template<typename From, typename To>
+template<typename From,
+         typename To>
 concept merge_may_overflow_into =
     DMergeMayOverflow<clean_t<From>, clean_t<To>>::value;
 

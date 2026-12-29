@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/container/vector/ptr_vector_tests_constructor.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // djinterp
@@ -49,14 +49,13 @@ d_tests_ptr_vector_new(
 
     if (vec)
     {
-        result &=
-            D_TEST_CHECK_MSG(
-                _suite,
-                "new_zero_capacity_state",
-                ( (vec->count == 0)     &&
-                  (vec->capacity == 0)  &&
-                  (vec->elements == NULL) ),
-                "Zero-capacity vector: count=0, capacity=0, elements=NULL");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "new_zero_capacity_state",
+            ( (vec->count == 0)     &&
+              (vec->capacity == 0)  &&
+              (vec->elements == NULL) ),
+            "Zero-capacity vector: count=0, capacity=0, elements=NULL");
 
         d_ptr_vector_free(vec);
     }
@@ -116,25 +115,25 @@ d_tests_ptr_vector_new_default(
     struct dj_ptr_vector* vec = NULL;
 
     (void)d_ptr_vector_new_default(&vec);
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "new_default_not_null",
-                  vec != NULL,
-                  "Default constructor should return non-NULL vector");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "new_default_not_null",
+                         vec != NULL,
+                         "Default constructor should return non-NULL vector");
 
     if (vec)
     {
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "new_default_count_zero",
-                      vec->count == 0,
-                      "Count should be 0 for newly created vector");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "new_default_count_zero",
+                             vec->count == 0,
+                             "Count should be 0 for newly created vector");
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "new_default_has_capacity",
-                      vec->capacity > 0,
-                      "Default vector should have non-zero capacity");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "new_default_has_capacity",
+                             vec->capacity > 0,
+                             "Default vector should have non-zero capacity");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "new_default_elements_allocated",
@@ -173,11 +172,11 @@ d_tests_ptr_vector_new_from_array(
     (void)d_ptr_vector_new_from_array(NULL,
                                       5,
                                       &vec);
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "new_from_array_null_source_nonzero",
-                  vec == NULL,
-                  "NULL source with non-zero count should return NULL");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "new_from_array_null_source_nonzero",
+                         vec == NULL,
+                         "NULL source with non-zero count should return NULL");
 
     // test 2: NULL source with zero count should succeed
     (void)d_ptr_vector_new_from_array(NULL,
@@ -281,12 +280,12 @@ d_tests_ptr_vector_new_from_args(
                                      &g_test_values[0],
                                      &g_test_values[1],
                                      &g_test_values[2]);
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "new_from_args_valid",
-                  ( (vec != NULL) &&
-                    (vec->count == 3) ),
-                  "Variadic args should create vector with count=3");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "new_from_args_valid",
+                         ( (vec != NULL) &&
+                           (vec->count == 3) ),
+                         "Variadic args should create vector with count=3");
 
     if (vec)
     {
@@ -396,11 +395,11 @@ d_tests_ptr_vector_new_copy(
                           "Shallow copy: element pointers should be same");
 
             // but the elements arrays should be different
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "new_copy_different_arrays",
-                          copy->elements != original->elements,
-                          "Copy should have different elements array");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "new_copy_different_arrays",
+                                 copy->elements != original->elements,
+                                 "Copy should have different elements array");
 
             d_ptr_vector_free(copy);
         }
@@ -620,9 +619,20 @@ d_tests_ptr_vector_new_merge(
         }
     }
 
-    if (vec1) d_ptr_vector_free(vec1);
-    if (vec2) d_ptr_vector_free(vec2);
-    if (vec3) d_ptr_vector_free(vec3);
+    if (vec1)
+    {
+        d_ptr_vector_free(vec1);
+    }
+
+    if (vec2)
+    {
+        d_ptr_vector_free(vec2);
+    }
+
+    if (vec3)
+    {
+        d_ptr_vector_free(vec3);
+    }
 
     return result;
 }

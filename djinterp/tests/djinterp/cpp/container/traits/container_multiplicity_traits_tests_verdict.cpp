@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_multiplicity_traits_tests_verdict.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -44,7 +44,8 @@ NS_TESTING
 
 // tests_multiplicity_kind_of
 //   the resolved kind across every branch and every enum value.
-bool tests_multiplicity_kind_of()
+bool
+tests_multiplicity_kind_of()
 {
     bool _cmp_ok = true;
 
@@ -113,7 +114,8 @@ bool tests_multiplicity_kind_of()
 
 // tests_multiplicity_kind_companions
 //   the ::type carrier and the `_v` value agree with ::value.
-bool tests_multiplicity_kind_companions()
+bool
+tests_multiplicity_kind_companions()
 {
     bool _cmp_ok = true;
 
@@ -145,7 +147,8 @@ bool tests_multiplicity_kind_companions()
 // tests_multiplicity_bound_of
 //   the numeric bound m - opt-in verbatim where present, else implied by the
 // kind.
-bool tests_multiplicity_bound_of()
+bool
+tests_multiplicity_bound_of()
 {
     bool _cmp_ok = true;
 

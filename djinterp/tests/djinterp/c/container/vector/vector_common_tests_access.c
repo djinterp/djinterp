@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/container/vector/vector_common_tests_access.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./vector_common_tests.h"  // d_tests_vector_common_at
@@ -168,22 +168,22 @@ d_tests_vector_common_at(
                              sizeof(int),
                              10,
                              &elem_ptr);
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "at_out_of_bounds_positive",
-                  elem_ptr == NULL,
-                  "Out-of-bounds positive index should return NULL");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "at_out_of_bounds_positive",
+                         elem_ptr == NULL,
+                         "Out-of-bounds positive index should return NULL");
 
     (void)d_vector_common_at(elements,
                              count,
                              sizeof(int),
                              -10,
                              &elem_ptr);
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "at_out_of_bounds_negative",
-                  elem_ptr == NULL,
-                  "Out-of-bounds negative index should return NULL");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "at_out_of_bounds_negative",
+                         elem_ptr == NULL,
+                         "Out-of-bounds negative index should return NULL");
 
     if (elements)
     {
@@ -255,18 +255,18 @@ d_tests_vector_common_front(
     (void)d_vector_common_front(elements,
                                 count,
                                 &elem_ptr);
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "front_valid",
-                  ( (elem_ptr != NULL) &&
-                    (*(int*)elem_ptr == 111) ),
-                  "Front should return pointer to first element (111)");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "front_valid",
+                         ( (elem_ptr != NULL) &&
+                           (*(int*)elem_ptr == 111) ),
+                         "Front should return pointer to first element (111)");
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "front_same_as_elements",
-                  elem_ptr == elements,
-                  "Front pointer should be same as elements pointer");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "front_same_as_elements",
+                         elem_ptr == elements,
+                         "Front pointer should be same as elements pointer");
 
     if (elements)
     {
@@ -355,12 +355,12 @@ d_tests_vector_common_back(
                                count,
                                sizeof(int),
                                &elem_ptr);
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "back_valid",
-                  ( (elem_ptr != NULL) &&
-                    (*(int*)elem_ptr == 333) ),
-                  "Back should return pointer to last element (333)");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "back_valid",
+                         ( (elem_ptr != NULL) &&
+                           (*(int*)elem_ptr == 333) ),
+                         "Back should return pointer to last element (333)");
 
     // test 5: single element vector
     count    = 1;

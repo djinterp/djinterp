@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/container/tree/nary/nary_tree_tests_ownership.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -53,7 +53,9 @@ namespace
             m_begin();
         }
 
-        DCounted& operator=(const DCounted&) = default;
+        DCounted& operator=(
+            const DCounted& _other
+        ) = default;
 
         ~DCounted()
         {
@@ -92,11 +94,13 @@ namespace
 
         for (int i = 0; i < 3; ++i)
         {
-            auto* const child = _tree.append_child(root, i);
+            auto* const child = _tree.append_child(root,
+                                                   i);
 
             for (int j = 0; j < 3; ++j)
             {
-                _tree.append_child(child, j);
+                _tree.append_child(child,
+                                   j);
             }
         }
 
@@ -175,8 +179,11 @@ tests_nary_tree_detach()
             return false;
         }
 
-        traits_type::destroy(allocator, gone);
-        traits_type::deallocate(allocator, gone, 1u);
+        traits_type::destroy(allocator,
+                             gone);
+        traits_type::deallocate(allocator,
+                                gone,
+                                1u);
 
         // a tree of one, and its root taken
         tree_type        single;
@@ -189,8 +196,11 @@ tests_nary_tree_detach()
             return false;
         }
 
-        traits_type::destroy(allocator, root);
-        traits_type::deallocate(allocator, root, 1u);
+        traits_type::destroy(allocator,
+                             root);
+        traits_type::deallocate(allocator,
+                                root,
+                                1u);
         tree.remove_subtree(tree.root());
 
         if ( (!tree.empty()) ||
@@ -275,7 +285,8 @@ tests_nary_tree_throwing_value()
 
     try
     {
-        tree.append_child(tree.root(), 1);
+        tree.append_child(tree.root(),
+                          1);
     }
     catch (const std::runtime_error&)
     {
@@ -325,7 +336,8 @@ tests_nary_tree_deep()
 
     for (int i = 1; i < count; ++i)
     {
-        at = tree.append_child(at, i);
+        at = tree.append_child(at,
+                               i);
     }
 
     const DNaryTree<int> kept   = tree.filter(early);

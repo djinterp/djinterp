@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/cpp/container/traits/element_relation_traits_tests_container.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -38,7 +38,8 @@ NS_TESTING
 
 // tests_has_container_equality_and_less
 //   the DECLARED container operators (not yet gated by element support).
-bool tests_has_container_equality_and_less()
+bool
+tests_has_container_equality_and_less()
 {
     bool _er_ok = true;
 
@@ -64,7 +65,8 @@ bool tests_has_container_equality_and_less()
 
 // tests_has_three_way_comparable_container
 //   the container itself admits <=> (unreachable below C++20).
-bool tests_has_three_way_comparable_container()
+bool
+tests_has_three_way_comparable_container()
 {
     bool _er_ok = true;
 
@@ -85,7 +87,8 @@ bool tests_has_three_way_comparable_container()
 
 // tests_container_comparison_degree_of
 //   weaker(declared degree, element degree) - the ACTUAL comparability.
-bool tests_container_comparison_degree_of()
+bool
+tests_container_comparison_degree_of()
 {
     bool _er_ok = true;
 
@@ -122,7 +125,8 @@ bool tests_container_comparison_degree_of()
 
 // tests_is_equality_comparable_container
 //   degree at least equality - two of these can actually be == compared.
-bool tests_is_equality_comparable_container()
+bool
+tests_is_equality_comparable_container()
 {
     bool _er_ok = true;
 
@@ -144,7 +148,8 @@ bool tests_is_equality_comparable_container()
 
 // tests_is_ordered_comparable_container
 //   degree at least partial_order - two of these can actually be < compared.
-bool tests_is_ordered_comparable_container()
+bool
+tests_is_ordered_comparable_container()
 {
     bool _er_ok = true;
 

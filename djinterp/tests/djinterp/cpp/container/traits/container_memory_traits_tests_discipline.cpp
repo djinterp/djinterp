@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_memory_traits_tests_discipline.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -44,7 +44,8 @@ NS_TESTING
 
 // tests_container_memory_discipline
 //   the resolved discipline across every branch and every enum value.
-bool tests_container_memory_discipline()
+bool
+tests_container_memory_discipline()
 {
     bool _cm_ok = true;
 
@@ -120,7 +121,8 @@ bool tests_container_memory_discipline()
 
 // tests_container_memory_discipline_companions
 //   the ::type carrier and the `_v` value agree with ::value.
-bool tests_container_memory_discipline_companions()
+bool
+tests_container_memory_discipline_companions()
 {
     bool _cm_ok = true;
 

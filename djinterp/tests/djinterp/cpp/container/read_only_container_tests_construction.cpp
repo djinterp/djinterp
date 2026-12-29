@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/read_only_container_tests_construction.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <array>        // std::array
@@ -30,7 +30,8 @@ tests_read_only_default_construction
   - it reports empty, with size zero
   - it is available for containers that are themselves default-constructible
 */
-bool tests_read_only_default_construction()
+bool
+tests_read_only_default_construction()
 {
     const dj::DReadOnlyContainer<std::vector<int> > v;
 
@@ -66,7 +67,8 @@ tests_read_only_wraps_a_container_value
   - an lvalue container is copied rather than consumed
   - an rvalue container may be moved from
 */
-bool tests_read_only_wraps_a_container_value()
+bool
+tests_read_only_wraps_a_container_value()
 {
     std::vector<int> src;
 
@@ -108,19 +110,20 @@ tests_read_only_emplaces_from_arguments
   - each argument reaches the container's own constructor unchanged
   - an iterator pair is forwarded as readily as a count and a value
 */
-bool tests_read_only_emplaces_from_arguments()
+bool
+tests_read_only_emplaces_from_arguments()
 {
     // count and value
-    const dj::DReadOnlyContainer<std::vector<int> > filled(
-        std::size_t(4), 7);
+    const dj::DReadOnlyContainer<std::vector<int> > filled(std::size_t(4),
+                                                           7);
 
     D_RO_CHECK(filled.size() == 4u);
     D_RO_CHECK(filled[0] == 7);
     D_RO_CHECK(filled[3] == 7);
 
     // the two arguments are not transposed
-    const dj::DReadOnlyContainer<std::vector<int> > other(
-        std::size_t(2), 9);
+    const dj::DReadOnlyContainer<std::vector<int> > other(std::size_t(2),
+                                                          9);
 
     D_RO_CHECK(other.size() == 2u);
     D_RO_CHECK(other[0] == 9);
@@ -132,15 +135,16 @@ bool tests_read_only_emplaces_from_arguments()
     src.push_back(2);
     src.push_back(3);
 
-    const dj::DReadOnlyContainer<std::vector<int> > ranged(
-        src.begin(), src.end());
+    const dj::DReadOnlyContainer<std::vector<int> > ranged(src.begin(),
+                                                           src.end());
 
     D_RO_CHECK(ranged.size() == 3u);
     D_RO_CHECK(ranged[0] == 1);
     D_RO_CHECK(ranged[2] == 3);
 
     // a character container built from a count and a character
-    const dj::DReadOnlyContainer<std::string> text(std::size_t(3), 'x');
+    const dj::DReadOnlyContainer<std::string> text(std::size_t(3),
+                                                   'x');
 
     D_RO_CHECK(text.size() == 3u);
     D_RO_CHECK(text[0] == 'x');
@@ -157,7 +161,8 @@ tests_read_only_copy_and_move_construction
   - a handle can be move-constructed
   - copy assignment is likewise available and preserves the elements
 */
-bool tests_read_only_copy_and_move_construction()
+bool
+tests_read_only_copy_and_move_construction()
 {
     std::vector<int> src;
 
@@ -214,7 +219,8 @@ tests_read_only_variadic_ctor_excludes_self
     non-const lvalue, a const lvalue and an rvalue alike
   - a single argument of a DIFFERENT type still reaches the variadic form
 */
-bool tests_read_only_variadic_ctor_excludes_self()
+bool
+tests_read_only_variadic_ctor_excludes_self()
 {
     typedef dj::DReadOnlyContainer<std::vector<int> > handle;
 
@@ -260,7 +266,8 @@ tests_read_only_factory_deduces_container
   - deduction works from an lvalue, a const lvalue and an rvalue
   - the wrapped elements survive the trip
 */
-bool tests_read_only_factory_deduces_container()
+bool
+tests_read_only_factory_deduces_container()
 {
     std::vector<int> src;
 
@@ -316,7 +323,8 @@ tests_read_only_holds_an_independent_copy
     handle, which is what makes the seal meaningful
   - two handles built from one source are independent of each other
 */
-bool tests_read_only_holds_an_independent_copy()
+bool
+tests_read_only_holds_an_independent_copy()
 {
     std::vector<int> src;
 

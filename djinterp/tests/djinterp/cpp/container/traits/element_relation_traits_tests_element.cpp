@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/cpp/container/traits/element_relation_traits_tests_element.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -35,7 +35,8 @@ NS_TESTING
 
 // tests_element_type_of
 //   the value_type, or void where there is none.
-bool tests_element_type_of()
+bool
+tests_element_type_of()
 {
     bool _er_ok = true;
 
@@ -58,7 +59,8 @@ bool tests_element_type_of()
 
 // tests_has_equality_comparable_elements
 //   the value_type admits == (the =tau of the content equalities).
-bool tests_has_equality_comparable_elements()
+bool
+tests_has_equality_comparable_elements()
 {
     bool _er_ok = true;
 
@@ -78,7 +80,8 @@ bool tests_has_equality_comparable_elements()
 
 // tests_has_less_than_comparable_elements
 //   the value_type admits < (an order to sort or order by).
-bool tests_has_less_than_comparable_elements()
+bool
+tests_has_less_than_comparable_elements()
 {
     bool _er_ok = true;
 
@@ -97,7 +100,8 @@ bool tests_has_less_than_comparable_elements()
 
 // tests_has_totally_ordered_elements
 //   the value_type admits the full relational set (==, <, <=, >, >=).
-bool tests_has_totally_ordered_elements()
+bool
+tests_has_totally_ordered_elements()
 {
     bool _er_ok = true;
 
@@ -117,7 +121,8 @@ bool tests_has_totally_ordered_elements()
 
 // tests_has_three_way_comparable_elements
 //   the value_type admits <=> (unreachable below C++20).
-bool tests_has_three_way_comparable_elements()
+bool
+tests_has_three_way_comparable_elements()
 {
     bool _er_ok = true;
 

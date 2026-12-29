@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_overlay_traits_tests_classification.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -32,7 +32,8 @@ NS_TESTING
 
 // tests_overlay_container_class
 //   the assembled snapshot, one representative per canonical kind (and route).
-bool tests_overlay_container_class()
+bool
+tests_overlay_container_class()
 {
     bool _ovl_ok = true;
 
@@ -40,13 +41,14 @@ bool tests_overlay_container_class()
     {
         using C = DOverlayContainerClass<std::vector<int>>;
         D_OVL_CHECK( (C::mult == DMultiplicityKind::sequence) );
-        D_OVL_CHECK( (!C::keyed             &&
-                      !C::sorted            &&
-                      !C::capacity_bounded  &&
-                      !C::domain_bounded) );
+        D_OVL_CHECK(( (!C::keyed)             &&
+                      (!C::sorted)            &&
+                      (!C::capacity_bounded)  &&
+                      (!C::domain_bounded) ));
         D_OVL_CHECK( (C::order_blind) );
         D_OVL_CHECK( (C::canonical == DCanonicalOverlay::none) );
-        D_OVL_CHECK( (ovl_cstr_eq(C::canonical_name, "none")) );
+        D_OVL_CHECK((ovl_cstr_eq(C::canonical_name,
+                                 "none")));
     }
 
     // - set<int>: canonical set -
@@ -56,7 +58,8 @@ bool tests_overlay_container_class()
         D_OVL_CHECK( (!C::keyed) );
         D_OVL_CHECK( (C::order_blind) );
         D_OVL_CHECK( (C::canonical == DCanonicalOverlay::set) );
-        D_OVL_CHECK( (ovl_cstr_eq(C::canonical_name, "set")) );
+        D_OVL_CHECK((ovl_cstr_eq(C::canonical_name,
+                                 "set")));
     }
 
     // - map<int,int>: canonical map (keyed) -
@@ -65,7 +68,8 @@ bool tests_overlay_container_class()
         D_OVL_CHECK( (C::mult == DMultiplicityKind::unique) );
         D_OVL_CHECK( (C::keyed) );
         D_OVL_CHECK( (C::canonical == DCanonicalOverlay::map) );
-        D_OVL_CHECK( (ovl_cstr_eq(C::canonical_name, "map")) );
+        D_OVL_CHECK((ovl_cstr_eq(C::canonical_name,
+                                 "map")));
     }
 
     // - multiset<int>: canonical multiset -
@@ -74,7 +78,8 @@ bool tests_overlay_container_class()
         D_OVL_CHECK( (C::mult == DMultiplicityKind::unbounded_multiset) );
         D_OVL_CHECK( (!C::keyed) );
         D_OVL_CHECK( (C::canonical == DCanonicalOverlay::multiset) );
-        D_OVL_CHECK( (ovl_cstr_eq(C::canonical_name, "multiset")) );
+        D_OVL_CHECK((ovl_cstr_eq(C::canonical_name,
+                                 "multiset")));
     }
 
     // - multimap<int,int>: canonical multimap -
@@ -82,7 +87,8 @@ bool tests_overlay_container_class()
         using C = DOverlayContainerClass<std::multimap<int, int>>;
         D_OVL_CHECK( (C::keyed) );
         D_OVL_CHECK( (C::canonical == DCanonicalOverlay::multimap) );
-        D_OVL_CHECK( (ovl_cstr_eq(C::canonical_name, "multimap")) );
+        D_OVL_CHECK((ovl_cstr_eq(C::canonical_name,
+                                 "multimap")));
     }
 
     // - array<int,4>: capacity-bounded sequence -
@@ -122,13 +128,14 @@ bool tests_overlay_container_class()
     {
         using C = DOverlayContainerClass<int>;
         D_OVL_CHECK( (C::mult == DMultiplicityKind::unknown) );
-        D_OVL_CHECK( (!C::keyed             &&
-                      !C::sorted            &&
-                      !C::capacity_bounded  &&
-                      !C::domain_bounded) );
+        D_OVL_CHECK(( (!C::keyed)             &&
+                      (!C::sorted)            &&
+                      (!C::capacity_bounded)  &&
+                      (!C::domain_bounded) ));
         D_OVL_CHECK( (C::order_blind) );
         D_OVL_CHECK( (C::canonical == DCanonicalOverlay::none) );
-        D_OVL_CHECK( (ovl_cstr_eq(C::canonical_name, "none")) );
+        D_OVL_CHECK((ovl_cstr_eq(C::canonical_name,
+                                 "none")));
     }
 
     return _ovl_ok;
@@ -137,7 +144,8 @@ bool tests_overlay_container_class()
 // tests_overlay_variable_templates
 //   the `_v` companions agree with their `::value` forms.  Gated on variable-
 //   template support exactly as the header emits them.
-bool tests_overlay_variable_templates()
+bool
+tests_overlay_variable_templates()
 {
     bool _ovl_ok = true;
 

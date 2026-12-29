@@ -24,7 +24,7 @@
 * path:      /inc/djinterp/cpp/container/node/poly_tree.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -105,7 +105,7 @@ NS_DJINTERP
               m_root_id(npos)
         {}
 
-        D_CONSTEXPR explicit
+        explicit D_CONSTEXPR
         DPolyTree(
             std::size_t _reserve_size
         )
@@ -244,7 +244,8 @@ NS_DJINTERP
         ) noexcept
         {
             m_arena.swap(_other.m_arena);
-            djinterp::constexpr_swap(m_root_id, _other.m_root_id);
+            djinterp::constexpr_swap(m_root_id,
+                                     _other.m_root_id);
 
             return;
         }
@@ -254,7 +255,8 @@ NS_DJINTERP
         D_CONSTEXPR
         iterator begin()
         {
-            return iterator(&m_arena, m_root_id);
+            return iterator(&m_arena,
+                            m_root_id);
         }
 
         D_CONSTEXPR
@@ -266,7 +268,8 @@ NS_DJINTERP
         D_CONSTEXPR
         const_iterator begin() const
         {
-            return const_iterator(&m_arena, m_root_id);
+            return const_iterator(&m_arena,
+                                  m_root_id);
         }
 
         D_CONSTEXPR
@@ -278,7 +281,8 @@ NS_DJINTERP
         D_CONSTEXPR
         const_iterator cbegin() const
         {
-            return const_iterator(&m_arena, m_root_id);
+            return const_iterator(&m_arena,
+                                  m_root_id);
         }
 
         D_CONSTEXPR
@@ -292,7 +296,8 @@ NS_DJINTERP
         D_CONSTEXPR
         bfs_iterator bfs_begin()
         {
-            return bfs_iterator(&m_arena, m_root_id);
+            return bfs_iterator(&m_arena,
+                                m_root_id);
         }
 
         D_CONSTEXPR
@@ -304,7 +309,8 @@ NS_DJINTERP
         D_CONSTEXPR
         const_bfs_iterator bfs_begin() const
         {
-            return const_bfs_iterator(&m_arena, m_root_id);
+            return const_bfs_iterator(&m_arena,
+                                      m_root_id);
         }
 
         D_CONSTEXPR
@@ -318,7 +324,8 @@ NS_DJINTERP
         D_CONSTEXPR
         post_order_iterator post_begin()
         {
-            return post_order_iterator(&m_arena, m_root_id);
+            return post_order_iterator(&m_arena,
+                                       m_root_id);
         }
 
         D_CONSTEXPR
@@ -330,7 +337,8 @@ NS_DJINTERP
         D_CONSTEXPR
         const_post_order_iterator post_begin() const
         {
-            return const_post_order_iterator(&m_arena, m_root_id);
+            return const_post_order_iterator(&m_arena,
+                                             m_root_id);
         }
 
         D_CONSTEXPR
@@ -341,17 +349,17 @@ NS_DJINTERP
 
         // 1.8    comparison
         //----------------------------------------------------------------------
-        D_CONSTEXPR friend
+        friend D_CONSTEXPR
         bool operator==(
             const DPolyTree& _a,
             const DPolyTree& _b
         )
         {
-            return ( _a.m_root_id == _b.m_root_id &&
-                     _a.m_arena   == _b.m_arena );
+            return ( (_a.m_root_id == _b.m_root_id) &&
+                     (_a.m_arena   == _b.m_arena) );
         }
 
-        D_CONSTEXPR friend
+        friend D_CONSTEXPR
         bool operator!=(
             const DPolyTree& _a,
             const DPolyTree& _b

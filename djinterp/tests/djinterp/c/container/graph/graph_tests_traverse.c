@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/container/graph/graph_tests_traverse.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #include "./graph_tests.h"  // corresponding header
@@ -264,41 +264,37 @@ d_tests_graph_traverse_reach(void)
     size_t                    count  = 99u;
 
     D_TEST_REQUIRE(graph != NULL);
-    D_TEST_REQUIRE(d_tests_graph_is(d_graph_is_reachable(
-                                        graph,
-                                        v[0],
-                                        v[4],
-                                        D_GRAPH_DIRECTION_OUT),
+    D_TEST_REQUIRE(d_tests_graph_is(d_graph_is_reachable(graph,
+                                                         v[0],
+                                                         v[4],
+                                                         D_GRAPH_DIRECTION_OUT),
                                     D_CONTAINER_STATUS_OK));
-    D_TEST_REQUIRE(d_tests_graph_is(d_graph_is_reachable(
-                                        graph,
-                                        v[4],
-                                        v[0],
-                                        D_GRAPH_DIRECTION_OUT),
+    D_TEST_REQUIRE(d_tests_graph_is(d_graph_is_reachable(graph,
+                                                         v[4],
+                                                         v[0],
+                                                         D_GRAPH_DIRECTION_OUT),
                                     D_CONTAINER_STATUS_NO));
-    D_TEST_REQUIRE(d_tests_graph_is(d_graph_is_reachable(
-                                        graph,
-                                        v[4],
-                                        v[0],
-                                        D_GRAPH_DIRECTION_IN),
+    D_TEST_REQUIRE(d_tests_graph_is(d_graph_is_reachable(graph,
+                                                         v[4],
+                                                         v[0],
+                                                         D_GRAPH_DIRECTION_IN),
                                     D_CONTAINER_STATUS_OK));
-    D_TEST_REQUIRE(d_tests_graph_is(d_graph_is_reachable(
-                                        graph,
-                                        v[1],
-                                        v[2],
-                                        D_GRAPH_DIRECTION_BOTH),
-                                    D_CONTAINER_STATUS_OK));
-    D_TEST_REQUIRE(d_tests_graph_is(d_graph_is_reachable(
-                                        graph,
-                                        v[5],
-                                        v[0],
-                                        D_GRAPH_DIRECTION_BOTH),
-                                    D_CONTAINER_STATUS_NO));
-    D_TEST_REQUIRE(d_tests_graph_is(d_graph_is_reachable(
-                                        graph,
-                                        v[5],
-                                        v[5],
-                                        D_GRAPH_DIRECTION_OUT),
+    D_TEST_REQUIRE(
+        d_tests_graph_is(d_graph_is_reachable(graph,
+                                              v[1],
+                                              v[2],
+                                              D_GRAPH_DIRECTION_BOTH),
+                         D_CONTAINER_STATUS_OK));
+    D_TEST_REQUIRE(
+        d_tests_graph_is(d_graph_is_reachable(graph,
+                                              v[5],
+                                              v[0],
+                                              D_GRAPH_DIRECTION_BOTH),
+                         D_CONTAINER_STATUS_NO));
+    D_TEST_REQUIRE(d_tests_graph_is(d_graph_is_reachable(graph,
+                                                         v[5],
+                                                         v[5],
+                                                         D_GRAPH_DIRECTION_OUT),
                                     D_CONTAINER_STATUS_OK));
 
     D_TEST_REQUIRE(d_tests_graph_is(d_graph_reachable(graph,
@@ -336,11 +332,10 @@ d_tests_graph_traverse_reach(void)
                                                       6u,
                                                       &count),
                                     D_CONTAINER_STATUS_INDEX_RANGE));
-    D_TEST_REQUIRE(d_tests_graph_is(d_graph_is_reachable(
-                                        graph,
-                                        v[0],
-                                        v[5],
-                                        D_GRAPH_DIRECTION_OUT),
+    D_TEST_REQUIRE(d_tests_graph_is(d_graph_is_reachable(graph,
+                                                         v[0],
+                                                         v[5],
+                                                         D_GRAPH_DIRECTION_OUT),
                                     D_CONTAINER_STATUS_INDEX_RANGE));
     D_TEST_REQUIRE(d_tests_graph_is(d_graph_reachable(graph,
                                                       v[0],

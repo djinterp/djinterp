@@ -10,7 +10,7 @@
 * path:      /build/cmake/config/testing/djinterp/cpp/container/traits/bounded_container_traits/bounded_container_traits_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #define DTEST_SPEC_MODE  // the suite header shows its spec provider
 
@@ -36,9 +36,8 @@ main()
     opts.set<dt::DTestOption::output_file>(
         std::string("bounded_container_traits_tests.pdf"));
 
-    return dt::run_module(
-        tt::bounded_container_traits_spec(),
-        "bounded_container_traits.hpp unit tests",
-        "SFINAE structural traits for the BOUNDEDNESS axis",
-        opts);
+    return dt::run_module(tt::bounded_container_traits_spec(),
+                          "bounded_container_traits.hpp unit tests",
+                          "SFINAE structural traits for the BOUNDEDNESS axis",
+                          opts);
 }

@@ -10,7 +10,7 @@
 * path:      /build/cmake/config/testing/djinterp/cpp/container/traits/read_only_container_traits/read_only_container_traits_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #define DTEST_SPEC_MODE  // the suite header shows its spec provider
 
@@ -37,9 +37,9 @@ main()
         std::string("read_only_container_traits_tests.pdf"));
 
     return dt::run_module(
-        tt::read_only_container_traits_spec(),
-        "read_only_container_traits.hpp unit tests",
-        "is_read_only_container, true iff a handle to the type grants "
-        "observation but NOT mutation",
-        opts);
+               tt::read_only_container_traits_spec(),
+               "read_only_container_traits.hpp unit tests",
+               "is_read_only_container, true iff a handle to the type grants "
+               "observation but NOT mutation",
+               opts);
 }

@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/container/vector/vector_common_tests_cleanup.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./vector_common_tests.h"  // d_tests_vector_common_free_elements
@@ -70,11 +70,11 @@ d_tests_vector_common_free_elements(
     // test 3: free of small allocation
     elements = malloc(sizeof(int));
     d_vector_common_free_elements(elements);
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "free_elements_small",
-                  true,
-                  "Small allocation should be freed without crash");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "free_elements_small",
+                         true,
+                         "Small allocation should be freed without crash");
 
     // test 4: free of larger allocation with struct type
     {
@@ -87,11 +87,11 @@ d_tests_vector_common_free_elements(
 
         elements = malloc(10 * sizeof(struct dj_test_large_struct));
         d_vector_common_free_elements(elements);
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "free_elements_large",
-                      true,
-                      "Large allocation should be freed without crash");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "free_elements_large",
+                             true,
+                             "Large allocation should be freed without crash");
     }
 
     return result;

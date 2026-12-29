@@ -26,7 +26,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_conversion_traits_tests_classification.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -49,7 +49,8 @@ NS_TESTING
 //   zero-cost reinterpretations: identities across the backing shapes, a
 //   discipline-stronger source through a weaker interface, and the type-level
 //   view between two distinct-but-equivalent array sizes.
-bool tests_conversion_tier_of_view()
+bool
+tests_conversion_tier_of_view()
 {
     bool _ccv_ok = true;
 
@@ -109,7 +110,8 @@ bool tests_conversion_tier_of_view()
 // tests_conversion_tier_of_constructive
 //   O(n) / O(n log n) moves that preserve content: a differing backing, a
 //   converting element copy, or a lossless invariant added.
-bool tests_conversion_tier_of_constructive()
+bool
+tests_conversion_tier_of_constructive()
 {
     bool _ccv_ok = true;
 
@@ -158,7 +160,8 @@ bool tests_conversion_tier_of_constructive()
 
 // tests_conversion_tier_of_lossy
 //   the conversion forgets (a strict coarsening) or clamps a capacity.
-bool tests_conversion_tier_of_lossy()
+bool
+tests_conversion_tier_of_lossy()
 {
     bool _ccv_ok = true;
 
@@ -211,7 +214,8 @@ bool tests_conversion_tier_of_lossy()
 // tests_conversion_tier_of_structural
 //   flat <-> hierarchical: a full reconstruction, judged before element
 //   compatibility (so it stands even when the leaves do not match).
-bool tests_conversion_tier_of_structural()
+bool
+tests_conversion_tier_of_structural()
 {
     bool _ccv_ok = true;
 
@@ -242,7 +246,8 @@ bool tests_conversion_tier_of_structural()
 //   no conversion path - reached two distinct ways: incompatible elements
 //   (step 2), and a compatible-but-unbuildable, non-view target (the final
 //   fallthrough, step 6).
-bool tests_conversion_tier_of_none()
+bool
+tests_conversion_tier_of_none()
 {
     bool _ccv_ok = true;
 
@@ -271,7 +276,8 @@ bool tests_conversion_tier_of_none()
 // tests_conversion_tier_of_cvref
 //   the verdict is taken on clean_t of each operand, so cv-qualification and
 //   references never change the tier.
-bool tests_conversion_tier_of_cvref()
+bool
+tests_conversion_tier_of_cvref()
 {
     bool _ccv_ok = true;
 
@@ -303,7 +309,8 @@ bool tests_conversion_tier_of_cvref()
 // tests_conversion_predicates
 //   the boolean projections of the tier, checked as a consistent set on one
 //   representative pair per tier.
-bool tests_conversion_predicates()
+bool
+tests_conversion_predicates()
 {
     bool _ccv_ok = true;
 

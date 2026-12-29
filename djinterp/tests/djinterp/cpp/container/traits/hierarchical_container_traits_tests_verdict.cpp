@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/cpp/container/traits/hierarchical_container_traits_tests_verdict.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -41,7 +41,8 @@ NS_TESTING
 // tests_is_hierarchical_container
 //   node_type / hierarchical-tag decide outright, else (no flat tag) depth >=
 //   2.
-bool tests_is_hierarchical_container()
+bool
+tests_is_hierarchical_container()
 {
     bool _hc_ok = true;
 
@@ -79,7 +80,8 @@ bool tests_is_hierarchical_container()
 
 // tests_is_depth_bounded_container
 //   hierarchical AND value_type-chain depth <= N.
-bool tests_is_depth_bounded_container()
+bool
+tests_is_depth_bounded_container()
 {
     bool _hc_ok = true;
 

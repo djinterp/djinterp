@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/container/buffer/buffer_tests_enums.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -22,6 +22,7 @@
 
 NS_DJINTERP
 NS_TESTING
+
 /*
 tests_buffer_growth_strategy
   DBufferGrowthStrategy enum sanity coverage.
@@ -34,7 +35,8 @@ tests_buffer_growth_strategy
   - every value is reachable through a switch statement (every case
     branch returns true)
 */
-bool tests_buffer_growth_strategy()
+bool
+tests_buffer_growth_strategy()
 {
     bool ok = true;
 
@@ -43,45 +45,44 @@ bool tests_buffer_growth_strategy()
     // --- distinctness ---
 
     record_assertion(ok,
-        (static_cast<int>(strategy::none) !=
-         static_cast<int>(strategy::linear)),
-        "buffer_growth_strategy::none != ::linear");
+                     (static_cast<int>(strategy::none) !=
+                      static_cast<int>(strategy::linear)),
+                     "buffer_growth_strategy::none != ::linear");
 
     record_assertion(ok,
-        (static_cast<int>(strategy::none) !=
-         static_cast<int>(strategy::exponential)),
-        "buffer_growth_strategy::none != ::exponential");
+                     (static_cast<int>(strategy::none) !=
+                      static_cast<int>(strategy::exponential)),
+                     "buffer_growth_strategy::none != ::exponential");
 
     record_assertion(ok,
-        (static_cast<int>(strategy::none) !=
-         static_cast<int>(strategy::page_aligned)),
-        "buffer_growth_strategy::none != ::page_aligned");
+                     (static_cast<int>(strategy::none) !=
+                      static_cast<int>(strategy::page_aligned)),
+                     "buffer_growth_strategy::none != ::page_aligned");
 
     record_assertion(ok,
-        (static_cast<int>(strategy::linear) !=
-         static_cast<int>(strategy::exponential)),
-        "buffer_growth_strategy::linear != ::exponential");
+                     (static_cast<int>(strategy::linear) !=
+                      static_cast<int>(strategy::exponential)),
+                     "buffer_growth_strategy::linear != ::exponential");
 
     record_assertion(ok,
-        (static_cast<int>(strategy::linear) !=
-         static_cast<int>(strategy::page_aligned)),
-        "buffer_growth_strategy::linear != ::page_aligned");
+                     (static_cast<int>(strategy::linear) !=
+                      static_cast<int>(strategy::page_aligned)),
+                     "buffer_growth_strategy::linear != ::page_aligned");
 
     record_assertion(ok,
-        (static_cast<int>(strategy::exponential) !=
-         static_cast<int>(strategy::page_aligned)),
-        "buffer_growth_strategy::exponential != ::page_aligned");
+                     (static_cast<int>(strategy::exponential) !=
+                      static_cast<int>(strategy::page_aligned)),
+                     "buffer_growth_strategy::exponential != ::page_aligned");
 
     // --- scoped enum: not implicitly convertible from int ---
 
-    static_assert(
-        !std::is_convertible<int, strategy>::value,
-        "buffer_growth_strategy must be a scoped enum (enum class).");
+    static_assert(!std::is_convertible<int, strategy>::value,
+                  "buffer_growth_strategy must be a scoped enum (enum class).");
 
     record_assertion(ok,
-        !std::is_convertible<int, strategy>::value,
-        "buffer_growth_strategy is enum class (not implicitly "
-        "convertible from int)");
+                     !std::is_convertible<int, strategy>::value,
+                     "buffer_growth_strategy is enum class (not implicitly "
+                     "convertible from int)");
 
     // --- switch reachability for all four cases ---
 
@@ -101,20 +102,20 @@ bool tests_buffer_growth_strategy()
     };
 
     record_assertion(ok,
-        reachable(strategy::none),
-        "switch reaches buffer_growth_strategy::none");
+                     reachable(strategy::none),
+                     "switch reaches buffer_growth_strategy::none");
 
     record_assertion(ok,
-        reachable(strategy::linear),
-        "switch reaches buffer_growth_strategy::linear");
+                     reachable(strategy::linear),
+                     "switch reaches buffer_growth_strategy::linear");
 
     record_assertion(ok,
-        reachable(strategy::exponential),
-        "switch reaches buffer_growth_strategy::exponential");
+                     reachable(strategy::exponential),
+                     "switch reaches buffer_growth_strategy::exponential");
 
     record_assertion(ok,
-        reachable(strategy::page_aligned),
-        "switch reaches buffer_growth_strategy::page_aligned");
+                     reachable(strategy::page_aligned),
+                     "switch reaches buffer_growth_strategy::page_aligned");
 
     return ok;
 
@@ -130,7 +131,8 @@ tests_buffer_cursor_model
   - the enum is scoped (not implicitly int-convertible)
   - every value is reachable through a switch statement
 */
-bool tests_buffer_cursor_model()
+bool
+tests_buffer_cursor_model()
 {
     bool ok = true;
 
@@ -139,20 +141,19 @@ bool tests_buffer_cursor_model()
     // --- distinctness ---
 
     record_assertion(ok,
-        (static_cast<int>(model::write_only) !=
-         static_cast<int>(model::dual)),
-        "buffer_cursor_model::write_only != ::dual");
+                     (static_cast<int>(model::write_only) !=
+                      static_cast<int>(model::dual)),
+                     "buffer_cursor_model::write_only != ::dual");
 
     // --- scoped enum: not implicitly convertible from int ---
 
-    static_assert(
-        !std::is_convertible<int, model>::value,
-        "buffer_cursor_model must be a scoped enum (enum class).");
+    static_assert(!std::is_convertible<int, model>::value,
+                  "buffer_cursor_model must be a scoped enum (enum class).");
 
     record_assertion(ok,
-        !std::is_convertible<int, model>::value,
-        "buffer_cursor_model is enum class (not implicitly "
-        "convertible from int)");
+                     !std::is_convertible<int, model>::value,
+                     "buffer_cursor_model is enum class (not implicitly "
+                     "convertible from int)");
 
     // --- switch reachability for both cases ---
 
@@ -168,12 +169,12 @@ bool tests_buffer_cursor_model()
     };
 
     record_assertion(ok,
-        reachable(model::write_only),
-        "switch reaches buffer_cursor_model::write_only");
+                     reachable(model::write_only),
+                     "switch reaches buffer_cursor_model::write_only");
 
     record_assertion(ok,
-        reachable(model::dual),
-        "switch reaches buffer_cursor_model::dual");
+                     reachable(model::dual),
+                     "switch reaches buffer_cursor_model::dual");
 
     return ok;
 

@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_model.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <cstddef>      // std::size_t
@@ -36,7 +36,14 @@ namespace
 
 // std
 // djinterp
-struct A{}; struct B{}; struct C{};
+struct A
+{};
+
+struct B
+{};
+
+struct C
+{};
 
 using bld = DTableBuilder< DColumns<int, int, int>,
                            DRow<A, DMergedCell<1,2,B>>,
@@ -57,12 +64,15 @@ tests_table_model_compile_time
   Tests the following:
   - each assertion of the original block, as one check, in its order
 */
-bool tests_table_model_compile_time()
+bool
+tests_table_model_compile_time()
 {
     D_TBL_CHECK(is_table_model<m>::value);  // is a model
-    D_TBL_CHECK(m::width == 3 && m::height == 2);  // extents carried
+    D_TBL_CHECK( (m::width == 3) &&
+                 (m::height == 2) );  // extents carried
     D_TBL_CHECK(m::rank == 2);  // rank
-    D_TBL_CHECK(m::has_merges && m::merge_count == 1);  // cover carried
+    D_TBL_CHECK( (m::has_merges) &&
+                 (m::merge_count == 1) );  // cover carried
     D_TBL_CHECK(m::owner_of<0,2>::anchor_col == 1);  // (0,2) defers to (0,1)
     D_TBL_CHECK(m::is_homogeneous);  // homogeneous
     D_TBL_CHECK(std::is_same<m::element_type, int>::value);  // element
@@ -90,26 +100,45 @@ tests_table_model_runtime
   Tests the following:
   - each assertion of the original block, as one check, in its order
 */
-bool tests_table_model_runtime()
+bool
+tests_table_model_runtime()
 {
     // -----------------------------------------------------------------------
     // 2.  the runtime model: layout-aware access
     // -----------------------------------------------------------------------
-    DTableModelValue<> v(2, 3);
-    v.set(0, 0, "a");
-    v.merge(0, 1, 1, 2, "bc");     // one cell spanning columns 1-2
-    v.set(1, 0, "d");
-    v.set(1, 1, "e");
-    v.set(1, 2, "f");
+    DTableModelValue<> v(2,
+                         3);
+    v.set(0,
+          0,
+          "a");
+    v.merge(0,
+            1,
+            1,
+            2,
+            "bc");  // one cell spanning columns 1-2
+    v.set(1,
+          0,
+          "d");
+    v.set(1,
+          1,
+          "e");
+    v.set(1,
+          2,
+          "f");
 
-    D_TBL_CHECK(v.rows() == 2 && v.cols() == 3);
+    D_TBL_CHECK( (v.rows() == 2) &&
+                 (v.cols() == 3) );
     D_TBL_CHECK(v.has_merges());
     // T[i] = T[anchor(cell(i))]: the covered position reports the merge's value
-    D_TBL_CHECK(v.at(0, 1) == "bc");
-    D_TBL_CHECK(v.at(0, 2) == "bc");
+    D_TBL_CHECK(v.at(0,
+                     1) == "bc");
+    D_TBL_CHECK(v.at(0,
+                     2) == "bc");
     // raw access reaches past the overlay
-    D_TBL_CHECK(v.raw_at(0, 2) == "");
-    D_TBL_CHECK(v.at(1, 2) == "f");
+    D_TBL_CHECK(v.raw_at(0,
+                         2) == "");
+    D_TBL_CHECK(v.at(1,
+                     2) == "f");
     D_TBL_CHECK(v.conforms());
 
     // -----------------------------------------------------------------------
@@ -120,14 +149,31 @@ bool tests_table_model_runtime()
     // every line is the same length -> the grid is square
     {
         std::size_t first = out.find('\n');
-        std::string l0 = out.substr(0, first);
-        std::string l1 = out.substr(first + 1, out.find('\n',
-                                    first + 1) - first - 1);
+        std::string l0 = out.substr(0,
+                                    first);
+        std::string l1 = out.substr(first + 1,
+                                    out.find('\n',
+                                             first + 1) - first - 1);
         D_TBL_CHECK(l0.size() == l1.size());
         // the merged row has ONE interior delimiter; the plain row has TWO
         std::size_t p0 = 0, p1 = 0;
-        for (char ch : l0) if (ch == '|') ++p0;
-        for (char ch : l1) if (ch == '|') ++p1;
+
+        for (char ch : l0)
+        {
+            if (ch == '|')
+            {
+                ++p0;
+            }
+        }
+
+        for (char ch : l1)
+        {
+            if (ch == '|')
+            {
+                ++p1;
+            }
+        }
+
         D_TBL_CHECK(p0 == 3);   // | a | bc |
         D_TBL_CHECK(p1 == 4);   // | d | e | f |
         // the closing delimiters align -> the span is readable from position
@@ -138,16 +184,32 @@ bool tests_table_model_runtime()
     // 4.  an over-long merged cell widens its span's last column
     // -----------------------------------------------------------------------
     {
-        DTableModelValue<> w(2, 3);
-        w.set(0, 0, "x");
-        w.merge(0, 1, 1, 2, "a very long merged label");
-        w.set(1, 0, "y");
-        w.set(1, 1, "p");
-        w.set(1, 2, "q");
+        DTableModelValue<> w(2,
+                             3);
+        w.set(0,
+              0,
+              "x");
+        w.merge(0,
+                1,
+                1,
+                2,
+                "a very long merged label");
+        w.set(1,
+              0,
+              "y");
+        w.set(1,
+              1,
+              "p");
+        w.set(1,
+              2,
+              "q");
         const std::string o = render(w);
         std::size_t f = o.find('\n');
-        std::string a0 = o.substr(0, f);
-        std::string a1 = o.substr(f + 1, o.find('\n', f + 1) - f - 1);
+        std::string a0 = o.substr(0,
+                                  f);
+        std::string a1 = o.substr(f + 1,
+                                  o.find('\n',
+                                         f + 1) - f - 1);
         D_TBL_CHECK(a0.size() == a1.size());          // still square
         D_TBL_CHECK(a0.rfind('|') == a1.rfind('|'));  // still aligned
     }
@@ -158,13 +220,27 @@ bool tests_table_model_runtime()
     //    | id  |  x  |  y  |  z |
     // -----------------------------------------------------------------------
     {
-        DTableModelValue<> h(1, 4);
-        h.set(0, 0, "1"); h.set(0, 1, "9"); h.set(0, 2, "8"); h.set(0, 3, "7");
+        DTableModelValue<> h(1,
+                             4);
+        h.set(0,
+              0,
+              "1");
+        h.set(0,
+              1,
+              "9");
+        h.set(0,
+              2,
+              "8");
+        h.set(0,
+              3,
+              "7");
 
         DHeaderLevel<std::string> outer;
-        outer.push_back(DHeaderCell<std::string>("", 1));
+        outer.push_back(DHeaderCell<std::string>("",
+                                                 1));
         // spans x,y,z
-        outer.push_back(DHeaderCell<std::string>("coordinate", 3));
+        outer.push_back(DHeaderCell<std::string>("coordinate",
+                                                 3));
         DHeaderLevel<std::string> inner =
             make_header_level<std::string>({"id", "x", "y", "z"});
 
@@ -181,20 +257,49 @@ bool tests_table_model_runtime()
 
         // outer level: 2 cells; inner: 4; separator present
         std::vector<std::string> lines;
-        std::size_t s = 0, e;
-        while ((e = o.find('\n', s))
-               != std::string::npos) { lines.push_back(o.substr(s,
-                                                       e - s)); s = e + 1; }
+        std::size_t s = 0;
+
+        for (std::size_t e = o.find('\n');
+             e != std::string::npos;
+             e = o.find('\n',
+                        s))
+        {
+            lines.push_back(o.substr(s,
+                                     e - s));
+            s = e + 1;
+        }
+
         // outer, inner, separator, body
         D_TBL_CHECK(lines.size() == 4);
         // the separator
         D_TBL_CHECK(lines[2].find("---") != std::string::npos);
+
+        // all square
         for (std::size_t i = 1; i < lines.size(); ++i)
-            D_TBL_CHECK(lines[i].size() == lines[0].size());     // all square
-        std::size_t pouter = 0; for (char ch : lines[0]) if (ch
-                                     == '|') ++pouter;
-        std::size_t pinner = 0; for (char ch : lines[1]) if (ch
-                                     == '|') ++pinner;
+        {
+            D_TBL_CHECK(lines[i].size() == lines[0].size());
+        }
+
+        std::size_t pouter = 0;
+
+        for (char ch : lines[0])
+        {
+            if (ch == '|')
+            {
+                ++pouter;
+            }
+        }
+
+        std::size_t pinner = 0;
+
+        for (char ch : lines[1])
+        {
+            if (ch == '|')
+            {
+                ++pinner;
+            }
+        }
+
         D_TBL_CHECK(pouter == 3);   // |  | coordinate |
         D_TBL_CHECK(pinner == 5);   // | id | x | y | z |
     }
@@ -204,10 +309,17 @@ bool tests_table_model_runtime()
     // -----------------------------------------------------------------------
     static_assert(is_table_model_value<DTableModelValue<>>::value,
                   "detect value model");
-    static_assert(!is_table_model_value<int>::value, "not a model");
+    static_assert(!is_table_model_value<int>::value,
+                  "not a model");
     {
-        DTableModelValue<> p(1, 2);
-        p.set(0,0,"a"); p.set(0,1,"b");
+        DTableModelValue<> p(1,
+                             2);
+        p.set(0,
+              0,
+              "a");
+        p.set(0,
+              1,
+              "b");
         D_TBL_CHECK(!p.has_merges());
         D_TBL_CHECK(render(p) == "| a | b |\n");
     }

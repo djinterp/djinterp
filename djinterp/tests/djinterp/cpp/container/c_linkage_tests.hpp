@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/container/c_linkage_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_C_LINKAGE_TESTS_
@@ -40,7 +40,8 @@ namespace dt = ::djinterp::test;
 //   function: routes one D_CK_CHECK evaluation.  Prints the failing
 // expression and its location and hands the condition back.
 inline
-bool c_linkage_check(
+bool
+c_linkage_check(
     bool        _condition,
     const char* _expression,
     const char* _file,
@@ -49,7 +50,10 @@ bool c_linkage_check(
 {
     if (!_condition)
     {
-        std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expression);
+        std::printf("    [FAIL] %s:%d: %s\n",
+                    _file,
+                    _line,
+                    _expression);
     }
 
     return _condition;
@@ -76,7 +80,8 @@ bool c_linkage_check(
 // ===========================================================================
 
 // headers: c_linkage_tests_headers.cpp
-bool tests_c_linkage_container_headers();
+bool
+tests_c_linkage_container_headers();
 
 // ===========================================================================
 // The spec  (spec mode only)
@@ -86,7 +91,8 @@ bool tests_c_linkage_container_headers();
 // c_linkage_spec
 //   function: the authoritative description of this suite.
 inline
-dt::DModuleSpec c_linkage_spec()
+dt::DModuleSpec
+c_linkage_spec()
 {
     return dt::DModuleSpec{
         "c_linkage",

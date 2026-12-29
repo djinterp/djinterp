@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/cpp/container/traits/iterable_container_traits_tests_classification.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -39,7 +39,8 @@ NS_TESTING
 
 // tests_is_iterable_container
 //   both begin() and end() are required.
-bool tests_is_iterable_container()
+bool
+tests_is_iterable_container()
 {
     bool _ic_ok = true;
 
@@ -78,7 +79,8 @@ bool tests_is_iterable_container()
 
 // tests_is_non_iterable_container
 //   container-shaped (a value_type) but with no traversal.
-bool tests_is_non_iterable_container()
+bool
+tests_is_non_iterable_container()
 {
     bool _ic_ok = true;
 
@@ -103,11 +105,11 @@ bool tests_is_non_iterable_container()
     D_IC_CHECK( (!is_non_iterable_container<DNoValueTypeIter>::value) );
 
     // the two classifications are disjoint, but do NOT partition all types
-    D_IC_CHECK( (!(is_iterable_container<positional_only>::value
-                   && is_non_iterable_container<positional_only>::value)) );
-    D_IC_CHECK( (!is_iterable_container<int>::value
-                 // neither
-                 && !is_non_iterable_container<int>::value) );
+    D_IC_CHECK((!( is_iterable_container<positional_only>::value &&
+                   is_non_iterable_container<positional_only>::value )));
+    // an int is in neither
+    D_IC_CHECK( (!is_iterable_container<int>::value) &&
+                (!is_non_iterable_container<int>::value) );
 
     return _ic_ok;
 }

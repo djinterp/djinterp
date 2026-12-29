@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/cpp/container/set/set.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.06
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -196,8 +196,8 @@ D_TYPE_TRAIT_VALUE_BOOL(is_set_like)
 template<typename Type>
 struct is_monotone_set
     : std::integral_constant<bool,
-            is_set_like<clean_t<Type>>::value
-         && is_monotone_container<clean_t<Type>>::value>
+            ( is_set_like<clean_t<Type>>::value &&
+              is_monotone_container<clean_t<Type>>::value )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(is_monotone_set)
@@ -210,8 +210,8 @@ D_TYPE_TRAIT_VALUE_BOOL(is_monotone_set)
 template<typename Type>
 struct is_hashed_set
     : std::integral_constant<bool,
-            is_set_like<clean_t<Type>>::value
-         && has_hasher_type<clean_t<Type>>::value>
+            ( is_set_like<clean_t<Type>>::value &&
+              has_hasher_type<clean_t<Type>>::value )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(is_hashed_set)
@@ -232,8 +232,8 @@ D_TYPE_TRAIT_VALUE_BOOL(is_hashed_set)
 template<typename Type>
 struct is_unique_set
     : std::integral_constant<bool,
-            is_set_like<clean_t<Type>>::value
-         && is_unique_container<clean_t<Type>>::value>
+            ( is_set_like<clean_t<Type>>::value &&
+              is_unique_container<clean_t<Type>>::value )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(is_unique_set)
@@ -244,8 +244,8 @@ D_TYPE_TRAIT_VALUE_BOOL(is_unique_set)
 template<typename Type>
 struct is_multi_set
     : std::integral_constant<bool,
-            is_set_like<clean_t<Type>>::value
-         && is_multiset_container<clean_t<Type>>::value>
+            ( is_set_like<clean_t<Type>>::value &&
+              is_multiset_container<clean_t<Type>>::value )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(is_multi_set)
@@ -264,8 +264,8 @@ D_TYPE_TRAIT_VALUE_BOOL(is_multi_set)
 template<typename Type>
 struct is_flat_set
     : std::integral_constant<bool,
-            is_monotone_set<clean_t<Type>>::value
-         && is_underlying_container<clean_t<Type>>::value>
+            ( is_monotone_set<clean_t<Type>>::value &&
+              is_underlying_container<clean_t<Type>>::value )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(is_flat_set)
@@ -282,8 +282,8 @@ D_TYPE_TRAIT_VALUE_BOOL(is_flat_set)
 template<typename Type>
 struct is_monotone_unique_set
     : std::integral_constant<bool,
-            is_monotone_set<clean_t<Type>>::value
-         && is_unique_set<clean_t<Type>>::value>
+            ( is_monotone_set<clean_t<Type>>::value &&
+              is_unique_set<clean_t<Type>>::value )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(is_monotone_unique_set)
@@ -293,8 +293,8 @@ D_TYPE_TRAIT_VALUE_BOOL(is_monotone_unique_set)
 template<typename Type>
 struct is_monotone_multi_set
     : std::integral_constant<bool,
-            is_monotone_set<clean_t<Type>>::value
-         && is_multi_set<clean_t<Type>>::value>
+            ( is_monotone_set<clean_t<Type>>::value &&
+              is_multi_set<clean_t<Type>>::value )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(is_monotone_multi_set)
@@ -304,8 +304,8 @@ D_TYPE_TRAIT_VALUE_BOOL(is_monotone_multi_set)
 template<typename Type>
 struct is_hashed_unique_set
     : std::integral_constant<bool,
-            is_hashed_set<clean_t<Type>>::value
-         && is_unique_set<clean_t<Type>>::value>
+            ( is_hashed_set<clean_t<Type>>::value &&
+              is_unique_set<clean_t<Type>>::value )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(is_hashed_unique_set)
@@ -315,8 +315,8 @@ D_TYPE_TRAIT_VALUE_BOOL(is_hashed_unique_set)
 template<typename Type>
 struct is_hashed_multi_set
     : std::integral_constant<bool,
-            is_hashed_set<clean_t<Type>>::value
-         && is_multi_set<clean_t<Type>>::value>
+            ( is_hashed_set<clean_t<Type>>::value &&
+              is_multi_set<clean_t<Type>>::value )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(is_hashed_multi_set)
@@ -326,8 +326,8 @@ D_TYPE_TRAIT_VALUE_BOOL(is_hashed_multi_set)
 template<typename Type>
 struct is_flat_unique_set
     : std::integral_constant<bool,
-            is_flat_set<clean_t<Type>>::value
-         && is_unique_set<clean_t<Type>>::value>
+            ( is_flat_set<clean_t<Type>>::value &&
+              is_unique_set<clean_t<Type>>::value )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(is_flat_unique_set)
@@ -337,8 +337,8 @@ D_TYPE_TRAIT_VALUE_BOOL(is_flat_unique_set)
 template<typename Type>
 struct is_flat_multi_set
     : std::integral_constant<bool,
-            is_flat_set<clean_t<Type>>::value
-         && is_multi_set<clean_t<Type>>::value>
+            ( is_flat_set<clean_t<Type>>::value &&
+              is_multi_set<clean_t<Type>>::value )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(is_flat_multi_set)
@@ -390,75 +390,75 @@ D_TYPE_TRAIT_VALUE_BOOL(wears_multiset_overlay)
 // has_set_find
 //   trait: true iff Type has find(key_type).
 D_TYPE_TRAIT_TRUE(has_set_find,
-    decltype(std::declval<const clean_t<Type>&>().find(
-        std::declval<typename clean_t<Type>::key_type>())))
+                  decltype(std::declval<const clean_t<Type>&>().find(
+                      std::declval<typename clean_t<Type>::key_type>())))
 
 // has_set_count
 //   trait: true iff Type has count(key_type).
 D_TYPE_TRAIT_TRUE(has_set_count,
-    decltype(std::declval<const clean_t<Type>&>().count(
-        std::declval<typename clean_t<Type>::key_type>())))
+                  decltype(std::declval<const clean_t<Type>&>().count(
+                      std::declval<typename clean_t<Type>::key_type>())))
 
 // has_set_contains
 //   trait: true iff Type has contains(key_type) (C++20).
 D_TYPE_TRAIT_TRUE(has_set_contains,
-    decltype(std::declval<const clean_t<Type>&>().contains(
-        std::declval<typename clean_t<Type>::key_type>())))
+                  decltype(std::declval<const clean_t<Type>&>().contains(
+                      std::declval<typename clean_t<Type>::key_type>())))
 
 // has_set_equal_range
 //   trait: true iff Type has equal_range(key_type).
 D_TYPE_TRAIT_TRUE(has_set_equal_range,
-    decltype(std::declval<const clean_t<Type>&>().equal_range(
-        std::declval<typename clean_t<Type>::key_type>())))
+                  decltype(std::declval<const clean_t<Type>&>().equal_range(
+                      std::declval<typename clean_t<Type>::key_type>())))
 
 // has_set_lower_bound
 //   trait: true iff Type has lower_bound(key_type) (monotone sets only).
 D_TYPE_TRAIT_TRUE(has_set_lower_bound,
-    decltype(std::declval<const clean_t<Type>&>().lower_bound(
-        std::declval<typename clean_t<Type>::key_type>())))
+                  decltype(std::declval<const clean_t<Type>&>().lower_bound(
+                      std::declval<typename clean_t<Type>::key_type>())))
 
 // has_set_upper_bound
 //   trait: true iff Type has upper_bound(key_type) (monotone sets only).
 D_TYPE_TRAIT_TRUE(has_set_upper_bound,
-    decltype(std::declval<const clean_t<Type>&>().upper_bound(
-        std::declval<typename clean_t<Type>::key_type>())))
+                  decltype(std::declval<const clean_t<Type>&>().upper_bound(
+                      std::declval<typename clean_t<Type>::key_type>())))
 
 // has_set_insert
 //   trait: true iff Type has insert(value_type).
 D_TYPE_TRAIT_TRUE(has_set_insert,
-    decltype(std::declval<clean_t<Type>&>().insert(
-        std::declval<typename clean_t<Type>::value_type>())))
+                  decltype(std::declval<clean_t<Type>&>().insert(
+                      std::declval<typename clean_t<Type>::value_type>())))
 
 // has_set_emplace
 //   trait: true iff Type has emplace(...).
 D_TYPE_TRAIT_TRUE(has_set_emplace,
-    decltype(std::declval<clean_t<Type>&>().emplace(
-        std::declval<typename clean_t<Type>::value_type>())))
+                  decltype(std::declval<clean_t<Type>&>().emplace(
+                      std::declval<typename clean_t<Type>::value_type>())))
 
 // has_set_erase_key
 //   trait: true iff Type has erase(key_type) (key-based removal).
 D_TYPE_TRAIT_TRUE(has_set_erase_key,
-    decltype(std::declval<clean_t<Type>&>().erase(
-        std::declval<typename clean_t<Type>::key_type>())))
+                  decltype(std::declval<clean_t<Type>&>().erase(
+                      std::declval<typename clean_t<Type>::key_type>())))
 
 // has_set_erase_iterator
 //   trait: true iff Type has erase(const_iterator) - the fallback removal
 // path after a lookup, when no key-based erase is offered.
 D_TYPE_TRAIT_TRUE(has_set_erase_iterator,
-    decltype(std::declval<clean_t<Type>&>().erase(
-        std::declval<typename clean_t<Type>::const_iterator>())))
+                  decltype(std::declval<clean_t<Type>&>().erase(
+                      std::declval<typename clean_t<Type>::const_iterator>())))
 
 // has_set_extract
 //   trait: true iff Type has extract(key_type) (node extraction, C++17).
 D_TYPE_TRAIT_TRUE(has_set_extract,
-    decltype(std::declval<clean_t<Type>&>().extract(
-        std::declval<typename clean_t<Type>::key_type>())))
+                  decltype(std::declval<clean_t<Type>&>().extract(
+                      std::declval<typename clean_t<Type>::key_type>())))
 
 // has_set_merge
 //   trait: true iff Type has merge(other) (node splice, C++17).
 D_TYPE_TRAIT_TRUE(has_set_merge,
-    decltype(std::declval<clean_t<Type>&>().merge(
-        std::declval<clean_t<Type>&>())))
+                  decltype(std::declval<clean_t<Type>&>().merge(
+                               std::declval<clean_t<Type>&>())))
 
 
 //==============================================================================
@@ -623,7 +623,8 @@ public:
     static constexpr DSetEraseStrategy erase_strategy =
         ( has_erase_key
               ? DSetEraseStrategy::erase_key :
-          ( has_find && has_erase_iterator )
+          ( has_find &&
+            has_erase_iterator )
               ? DSetEraseStrategy::erase_iterator :
                 DSetEraseStrategy::unsupported );
 
@@ -675,19 +676,27 @@ public:
 
 // set_key_type_of / _t
 //   the element (== key) type of a set, or void.
-D_TYPE_TRAIT_MEMBER_TYPE_OR(set_key_type_of, key_type, void)
+D_TYPE_TRAIT_MEMBER_TYPE_OR(set_key_type_of,
+                            key_type,
+                            void)
 
 // set_value_type_of / _t
 //   the value type of a set (== key_type for a genuine set), or void.
-D_TYPE_TRAIT_MEMBER_TYPE_OR(set_value_type_of, value_type, void)
+D_TYPE_TRAIT_MEMBER_TYPE_OR(set_value_type_of,
+                            value_type,
+                            void)
 
 // set_key_compare_of / _t
 //   the comparator of a monotone set, or void.
-D_TYPE_TRAIT_MEMBER_TYPE_OR(set_key_compare_of, key_compare, void)
+D_TYPE_TRAIT_MEMBER_TYPE_OR(set_key_compare_of,
+                            key_compare,
+                            void)
 
 // set_hasher_of / _t
 //   the hasher of a hashed set, or void.
-D_TYPE_TRAIT_MEMBER_TYPE_OR(set_hasher_of, hasher, void)
+D_TYPE_TRAIT_MEMBER_TYPE_OR(set_hasher_of,
+                            hasher,
+                            void)
 
 // ###########################################################################
 // ##  PART 2  -  CONCEPTS  (C++20)                                         ##
@@ -945,41 +954,47 @@ public:
         const Compare&   _comp,
         const Allocator& _allocator = Allocator()
     )
-        : m_data(_comp, _allocator)
+        : m_data(_comp,
+                 _allocator)
     {}
 
     template<typename InputIt>
     DSet(
         InputIt          _first,
         InputIt          _last,
-        const Compare&   _comp = Compare(),
+        const Compare&   _comp      = Compare(),
         const Allocator& _allocator = Allocator()
     )
-        : m_data(_first, _last, _comp, _allocator)
+        : m_data(_first,
+                 _last,
+                 _comp,
+                 _allocator)
     {}
 
     DSet(
         std::initializer_list<Key> _init,
-        const Compare&             _comp = Compare(),
+        const Compare&             _comp      = Compare(),
         const Allocator&           _allocator = Allocator()
     )
-        : m_data(_init, _comp, _allocator)
+        : m_data(_init,
+                 _comp,
+                 _allocator)
     {}
 
     DSet(
-        const DSet&
+        const DSet& _other
     ) = default;
 
     DSet(
-        DSet&&
+        DSet&& _other
     ) = default;
 
     DSet& operator=(
-        const DSet&
+        const DSet& _other
     ) = default;
 
     DSet& operator=(
-        DSet&&
+        DSet&& _other
     ) = default;
 
     // --- iteration (const traversal only; the element is frozen) ---
@@ -1056,6 +1071,7 @@ public:
     void clear() noexcept
     {
         m_data.clear();
+
         return;
     }
 
@@ -1078,7 +1094,8 @@ public:
         const value_type& _value
     )
     {
-        return m_data.insert(_hint, _value);
+        return m_data.insert(_hint,
+                             _value);
     }
 
     template<typename InputIt>
@@ -1087,7 +1104,9 @@ public:
         InputIt _last
     )
     {
-        m_data.insert(_first, _last);
+        m_data.insert(_first,
+                      _last);
+
         return;
     }
 
@@ -1096,6 +1115,7 @@ public:
     )
     {
         m_data.insert(_init);
+
         return;
     }
 
@@ -1113,7 +1133,8 @@ public:
         Args&&...      _args
     )
     {
-        return m_data.emplace_hint(_hint, std::forward<Args>(_args)...);
+        return m_data.emplace_hint(_hint,
+                                   std::forward<Args>(_args)...);
     }
 
     iterator erase(
@@ -1128,7 +1149,8 @@ public:
         const_iterator _last
     )
     {
-        return m_data.erase(_first, _last);
+        return m_data.erase(_first,
+                            _last);
     }
 
     size_type erase(
@@ -1143,6 +1165,7 @@ public:
     ) noexcept
     {
         m_data.swap(_other.m_data);
+
         return;
     }
 
@@ -1166,6 +1189,7 @@ public:
     )
     {
         m_data.merge(_source);
+
         return;
     }
 
@@ -1174,6 +1198,7 @@ public:
     )
     {
         m_data.merge(_source.m_data);
+
         return;
     }
 
@@ -1368,41 +1393,47 @@ public:
         const Compare&   _comp,
         const Allocator& _allocator = Allocator()
     )
-        : m_data(_comp, _allocator)
+        : m_data(_comp,
+                 _allocator)
     {}
 
     template<typename InputIt>
     DMultiset(
         InputIt          _first,
         InputIt          _last,
-        const Compare&   _comp = Compare(),
+        const Compare&   _comp      = Compare(),
         const Allocator& _allocator = Allocator()
     )
-        : m_data(_first, _last, _comp, _allocator)
+        : m_data(_first,
+                 _last,
+                 _comp,
+                 _allocator)
     {}
 
     DMultiset(
         std::initializer_list<Key> _init,
-        const Compare&             _comp = Compare(),
+        const Compare&             _comp      = Compare(),
         const Allocator&           _allocator = Allocator()
     )
-        : m_data(_init, _comp, _allocator)
+        : m_data(_init,
+                 _comp,
+                 _allocator)
     {}
 
     DMultiset(
-        const DMultiset&
+        const DMultiset& _other
     ) = default;
 
     DMultiset(
-        DMultiset&&
+        DMultiset&& _other
     ) = default;
 
     DMultiset& operator=(
-        const DMultiset&
+        const DMultiset& _other
     ) = default;
 
     DMultiset& operator=(
-        DMultiset&&
+        DMultiset&& _other
     ) = default;
 
     // --- iteration ---
@@ -1482,6 +1513,7 @@ public:
     void clear() noexcept
     {
         m_data.clear();
+
         return;
     }
 
@@ -1504,7 +1536,8 @@ public:
         const value_type& _value
     )
     {
-        return m_data.insert(_hint, _value);
+        return m_data.insert(_hint,
+                             _value);
     }
 
     template<typename InputIt>
@@ -1513,7 +1546,9 @@ public:
         InputIt _last
     )
     {
-        m_data.insert(_first, _last);
+        m_data.insert(_first,
+                      _last);
+
         return;
     }
 
@@ -1522,6 +1557,7 @@ public:
     )
     {
         m_data.insert(_init);
+
         return;
     }
 
@@ -1539,7 +1575,8 @@ public:
         Args&&...      _args
     )
     {
-        return m_data.emplace_hint(_hint, std::forward<Args>(_args)...);
+        return m_data.emplace_hint(_hint,
+                                   std::forward<Args>(_args)...);
     }
 
     iterator erase(
@@ -1554,7 +1591,8 @@ public:
         const_iterator _last
     )
     {
-        return m_data.erase(_first, _last);
+        return m_data.erase(_first,
+                            _last);
     }
 
     size_type erase(
@@ -1569,6 +1607,7 @@ public:
     ) noexcept
     {
         m_data.swap(_other.m_data);
+
         return;
     }
 
@@ -1592,6 +1631,7 @@ public:
     )
     {
         m_data.merge(_source);
+
         return;
     }
 
@@ -1600,6 +1640,7 @@ public:
     )
     {
         m_data.merge(_source.m_data);
+
         return;
     }
 
@@ -1790,11 +1831,14 @@ public:
     explicit
     DUnorderedSet(
         size_type        _bucket_count,
-        const Hash&      _hash = Hash(),
-        const KeyEqual&  _equal = KeyEqual(),
+        const Hash&      _hash      = Hash(),
+        const KeyEqual&  _equal     = KeyEqual(),
         const Allocator& _allocator = Allocator()
     )
-        : m_data(_bucket_count, _hash, _equal, _allocator)
+        : m_data(_bucket_count,
+                 _hash,
+                 _equal,
+                 _allocator)
     {}
 
     template<typename InputIt>
@@ -1802,37 +1846,46 @@ public:
         InputIt          _first,
         InputIt          _last,
         size_type        _bucket_count = 0,
-        const Hash&      _hash = Hash(),
-        const KeyEqual&  _equal = KeyEqual(),
-        const Allocator& _allocator = Allocator()
+        const Hash&      _hash         = Hash(),
+        const KeyEqual&  _equal        = KeyEqual(),
+        const Allocator& _allocator    = Allocator()
     )
-        : m_data(_first, _last, _bucket_count, _hash, _equal, _allocator)
+        : m_data(_first,
+                 _last,
+                 _bucket_count,
+                 _hash,
+                 _equal,
+                 _allocator)
     {}
 
     DUnorderedSet(
         std::initializer_list<Key> _init,
         size_type                  _bucket_count = 0,
-        const Hash&                _hash = Hash(),
-        const KeyEqual&            _equal = KeyEqual(),
-        const Allocator&           _allocator = Allocator()
+        const Hash&                _hash         = Hash(),
+        const KeyEqual&            _equal        = KeyEqual(),
+        const Allocator&           _allocator    = Allocator()
     )
-        : m_data(_init, _bucket_count, _hash, _equal, _allocator)
+        : m_data(_init,
+                 _bucket_count,
+                 _hash,
+                 _equal,
+                 _allocator)
     {}
 
     DUnorderedSet(
-        const DUnorderedSet&
+        const DUnorderedSet& _other
     ) = default;
 
     DUnorderedSet(
-        DUnorderedSet&&
+        DUnorderedSet&& _other
     ) = default;
 
     DUnorderedSet& operator=(
-        const DUnorderedSet&
+        const DUnorderedSet& _other
     ) = default;
 
     DUnorderedSet& operator=(
-        DUnorderedSet&&
+        DUnorderedSet&& _other
     ) = default;
 
     // --- iteration ---
@@ -1889,6 +1942,7 @@ public:
     void clear() noexcept
     {
         m_data.clear();
+
         return;
     }
 
@@ -1911,7 +1965,8 @@ public:
         const value_type& _value
     )
     {
-        return m_data.insert(_hint, _value);
+        return m_data.insert(_hint,
+                             _value);
     }
 
     template<typename InputIt>
@@ -1920,7 +1975,9 @@ public:
         InputIt _last
     )
     {
-        m_data.insert(_first, _last);
+        m_data.insert(_first,
+                      _last);
+
         return;
     }
 
@@ -1929,6 +1986,7 @@ public:
     )
     {
         m_data.insert(_init);
+
         return;
     }
 
@@ -1946,7 +2004,8 @@ public:
         Args&&...      _args
     )
     {
-        return m_data.emplace_hint(_hint, std::forward<Args>(_args)...);
+        return m_data.emplace_hint(_hint,
+                                   std::forward<Args>(_args)...);
     }
 
     iterator erase(
@@ -1961,7 +2020,8 @@ public:
         const_iterator _last
     )
     {
-        return m_data.erase(_first, _last);
+        return m_data.erase(_first,
+                            _last);
     }
 
     size_type erase(
@@ -1976,6 +2036,7 @@ public:
     ) noexcept
     {
         m_data.swap(_other.m_data);
+
         return;
     }
 
@@ -1998,6 +2059,7 @@ public:
     )
     {
         m_data.merge(_source.m_data);
+
         return;
     }
 
@@ -2088,6 +2150,7 @@ public:
     )
     {
         m_data.max_load_factor(_mlf);
+
         return;
     }
 
@@ -2096,6 +2159,7 @@ public:
     )
     {
         m_data.rehash(_count);
+
         return;
     }
 
@@ -2104,6 +2168,7 @@ public:
     )
     {
         m_data.reserve(_count);
+
         return;
     }
 
@@ -2187,11 +2252,14 @@ public:
     explicit
     DUnorderedMultiset(
         size_type        _bucket_count,
-        const Hash&      _hash = Hash(),
-        const KeyEqual&  _equal = KeyEqual(),
+        const Hash&      _hash      = Hash(),
+        const KeyEqual&  _equal     = KeyEqual(),
         const Allocator& _allocator = Allocator()
     )
-        : m_data(_bucket_count, _hash, _equal, _allocator)
+        : m_data(_bucket_count,
+                 _hash,
+                 _equal,
+                 _allocator)
     {}
 
     template<typename InputIt>
@@ -2199,37 +2267,46 @@ public:
         InputIt          _first,
         InputIt          _last,
         size_type        _bucket_count = 0,
-        const Hash&      _hash = Hash(),
-        const KeyEqual&  _equal = KeyEqual(),
-        const Allocator& _allocator = Allocator()
+        const Hash&      _hash         = Hash(),
+        const KeyEqual&  _equal        = KeyEqual(),
+        const Allocator& _allocator    = Allocator()
     )
-        : m_data(_first, _last, _bucket_count, _hash, _equal, _allocator)
+        : m_data(_first,
+                 _last,
+                 _bucket_count,
+                 _hash,
+                 _equal,
+                 _allocator)
     {}
 
     DUnorderedMultiset(
         std::initializer_list<Key> _init,
         size_type                  _bucket_count = 0,
-        const Hash&                _hash = Hash(),
-        const KeyEqual&            _equal = KeyEqual(),
-        const Allocator&           _allocator = Allocator()
+        const Hash&                _hash         = Hash(),
+        const KeyEqual&            _equal        = KeyEqual(),
+        const Allocator&           _allocator    = Allocator()
     )
-        : m_data(_init, _bucket_count, _hash, _equal, _allocator)
+        : m_data(_init,
+                 _bucket_count,
+                 _hash,
+                 _equal,
+                 _allocator)
     {}
 
     DUnorderedMultiset(
-        const DUnorderedMultiset&
+        const DUnorderedMultiset& _other
     ) = default;
 
     DUnorderedMultiset(
-        DUnorderedMultiset&&
+        DUnorderedMultiset&& _other
     ) = default;
 
     DUnorderedMultiset& operator=(
-        const DUnorderedMultiset&
+        const DUnorderedMultiset& _other
     ) = default;
 
     DUnorderedMultiset& operator=(
-        DUnorderedMultiset&&
+        DUnorderedMultiset&& _other
     ) = default;
 
     // --- iteration ---
@@ -2286,6 +2363,7 @@ public:
     void clear() noexcept
     {
         m_data.clear();
+
         return;
     }
 
@@ -2308,7 +2386,8 @@ public:
         const value_type& _value
     )
     {
-        return m_data.insert(_hint, _value);
+        return m_data.insert(_hint,
+                             _value);
     }
 
     template<typename InputIt>
@@ -2317,7 +2396,9 @@ public:
         InputIt _last
     )
     {
-        m_data.insert(_first, _last);
+        m_data.insert(_first,
+                      _last);
+
         return;
     }
 
@@ -2326,6 +2407,7 @@ public:
     )
     {
         m_data.insert(_init);
+
         return;
     }
 
@@ -2343,7 +2425,8 @@ public:
         Args&&...      _args
     )
     {
-        return m_data.emplace_hint(_hint, std::forward<Args>(_args)...);
+        return m_data.emplace_hint(_hint,
+                                   std::forward<Args>(_args)...);
     }
 
     iterator erase(
@@ -2358,7 +2441,8 @@ public:
         const_iterator _last
     )
     {
-        return m_data.erase(_first, _last);
+        return m_data.erase(_first,
+                            _last);
     }
 
     size_type erase(
@@ -2373,6 +2457,7 @@ public:
     ) noexcept
     {
         m_data.swap(_other.m_data);
+
         return;
     }
 
@@ -2395,6 +2480,7 @@ public:
     )
     {
         m_data.merge(_source.m_data);
+
         return;
     }
 
@@ -2485,6 +2571,7 @@ public:
     )
     {
         m_data.max_load_factor(_mlf);
+
         return;
     }
 
@@ -2493,6 +2580,7 @@ public:
     )
     {
         m_data.rehash(_count);
+
         return;
     }
 
@@ -2501,6 +2589,7 @@ public:
     )
     {
         m_data.reserve(_count);
+
         return;
     }
 

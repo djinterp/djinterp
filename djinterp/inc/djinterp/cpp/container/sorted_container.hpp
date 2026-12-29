@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/container/sorted_container.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -121,7 +121,8 @@ is_sorted_range(
     const Container& _container
 )
 {
-    return std::is_sorted(std::begin(_container), std::end(_container));
+    return std::is_sorted(std::begin(_container),
+                          std::end(_container));
 }
 
 // is_sorted_range (custom comparator)
@@ -134,10 +135,12 @@ typename std::enable_if<
 >::type
 is_sorted_range(
     const Container& _container,
-    Compare           _cmp
+    Compare          _cmp
 )
 {
-    return std::is_sorted(std::begin(_container), std::end(_container), _cmp);
+    return std::is_sorted(std::begin(_container),
+                          std::end(_container),
+                          _cmp);
 }
 
 

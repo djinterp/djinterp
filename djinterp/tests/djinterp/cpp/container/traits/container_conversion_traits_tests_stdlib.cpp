@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_conversion_traits_tests_stdlib.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "container_conversion_traits_tests.hpp"  // the suite's declarations
@@ -28,20 +28,41 @@ tests_stdlib_identity
   - which is reflexivity, and is the one property of the whole module a caller
     can take entirely for granted - and which is therefore the one nobody checks
 */
-bool tests_stdlib_identity()
+bool
+tests_stdlib_identity()
 {
     bool ok = true;
 
-    D_CVT_TIER(DConversionTier::view, std_vector, std_vector);
-    D_CVT_TIER(DConversionTier::view, std_list, std_list);
-    D_CVT_TIER(DConversionTier::view, std_deque, std_deque);
-    D_CVT_TIER(DConversionTier::view, std_set, std_set);
-    D_CVT_TIER(DConversionTier::view, std_multiset, std_multiset);
-    D_CVT_TIER(DConversionTier::view, std_map, std_map);
-    D_CVT_TIER(DConversionTier::view, std_str, std_str);
-    D_CVT_TIER(DConversionTier::view, std_array, std_array);
-    D_CVT_TIER(DConversionTier::view, std_vec_vec, std_vec_vec);
-    D_CVT_TIER(DConversionTier::view, std_fwd_list, std_fwd_list);
+    D_CVT_TIER(DConversionTier::view,
+               std_vector,
+               std_vector);
+    D_CVT_TIER(DConversionTier::view,
+               std_list,
+               std_list);
+    D_CVT_TIER(DConversionTier::view,
+               std_deque,
+               std_deque);
+    D_CVT_TIER(DConversionTier::view,
+               std_set,
+               std_set);
+    D_CVT_TIER(DConversionTier::view,
+               std_multiset,
+               std_multiset);
+    D_CVT_TIER(DConversionTier::view,
+               std_map,
+               std_map);
+    D_CVT_TIER(DConversionTier::view,
+               std_str,
+               std_str);
+    D_CVT_TIER(DConversionTier::view,
+               std_array,
+               std_array);
+    D_CVT_TIER(DConversionTier::view,
+               std_vec_vec,
+               std_vec_vec);
+    D_CVT_TIER(DConversionTier::view,
+               std_fwd_list,
+               std_fwd_list);
 
     // and each is lossless, and not lossy, and not structural
     #define D_CVT_IDENTITY(TYPE)                                              \
@@ -78,17 +99,30 @@ tests_stdlib_sequences
     semantically nonsensical conversion that the model reports honestly: the
     element relation is convertibility, and int converts to char
 */
-bool tests_stdlib_sequences()
+bool
+tests_stdlib_sequences()
 {
     bool ok = true;
 
     // vector, list and deque: all constructive, both ways
-    D_CVT_TIER(DConversionTier::constructive, std_vector, std_list);
-    D_CVT_TIER(DConversionTier::constructive, std_list, std_vector);
-    D_CVT_TIER(DConversionTier::constructive, std_vector, std_deque);
-    D_CVT_TIER(DConversionTier::constructive, std_deque, std_vector);
-    D_CVT_TIER(DConversionTier::constructive, std_list, std_deque);
-    D_CVT_TIER(DConversionTier::constructive, std_deque, std_list);
+    D_CVT_TIER(DConversionTier::constructive,
+               std_vector,
+               std_list);
+    D_CVT_TIER(DConversionTier::constructive,
+               std_list,
+               std_vector);
+    D_CVT_TIER(DConversionTier::constructive,
+               std_vector,
+               std_deque);
+    D_CVT_TIER(DConversionTier::constructive,
+               std_deque,
+               std_vector);
+    D_CVT_TIER(DConversionTier::constructive,
+               std_list,
+               std_deque);
+    D_CVT_TIER(DConversionTier::constructive,
+               std_deque,
+               std_list);
 
     // ...and the ONLY thing separating them is the layout
     D_CVT_CHECK((realization_equal<std_vector, std_list>::value));
@@ -109,15 +143,21 @@ bool tests_stdlib_sequences()
     D_CVT_CHECK((is_lossless_conversion<std_list, std_deque>::value));
 
     // a CONVERTING element copy: the bits change, so it is not a view
-    D_CVT_TIER(DConversionTier::constructive, std_vector, std_vector_long);
-    D_CVT_TIER(DConversionTier::constructive, std_vector_long, std_vector);
+    D_CVT_TIER(DConversionTier::constructive,
+               std_vector,
+               std_vector_long);
+    D_CVT_TIER(DConversionTier::constructive,
+               std_vector_long,
+               std_vector);
     D_CVT_CHECK((!elements_same_type<std_vector, std_vector_long>::value));
     D_CVT_CHECK((elements_convertible<std_vector, std_vector_long>::value));
 
     // vector<int> -> string: an int converts to a char, so the model says
     // constructive.  Semantically absurd, and honestly reported - the element
     // relation is CONVERTIBILITY, and it is doing exactly what it says
-    D_CVT_TIER(DConversionTier::constructive, std_vector, std_str);
+    D_CVT_TIER(DConversionTier::constructive,
+               std_vector,
+               std_str);
     D_CVT_CHECK((elements_convertible<std_vector, std_str>::value));
     D_CVT_CHECK((!elements_same_type<std_vector, std_str>::value));
 
@@ -139,28 +179,49 @@ tests_stdlib_associative
     content hierarchy says they should, and the direction of the arrow is what
     decides
 */
-bool tests_stdlib_associative()
+bool
+tests_stdlib_associative()
 {
     bool ok = true;
 
     // *** DOWN the hierarchy: lossy ***
-    D_CVT_TIER(DConversionTier::lossy, std_vector, std_set);
-    D_CVT_TIER(DConversionTier::lossy, std_vector, std_multiset);
-    D_CVT_TIER(DConversionTier::lossy, std_multiset, std_set);
-    D_CVT_TIER(DConversionTier::lossy, std_list, std_set);
-    D_CVT_TIER(DConversionTier::lossy, std_deque, std_multiset);
+    D_CVT_TIER(DConversionTier::lossy,
+               std_vector,
+               std_set);
+    D_CVT_TIER(DConversionTier::lossy,
+               std_vector,
+               std_multiset);
+    D_CVT_TIER(DConversionTier::lossy,
+               std_multiset,
+               std_set);
+    D_CVT_TIER(DConversionTier::lossy,
+               std_list,
+               std_set);
+    D_CVT_TIER(DConversionTier::lossy,
+               std_deque,
+               std_multiset);
 
     // *** UP the hierarchy: constructive ***
-    D_CVT_TIER(DConversionTier::constructive, std_set, std_multiset);
-    D_CVT_TIER(DConversionTier::constructive, std_set, std_vector);
-    D_CVT_TIER(DConversionTier::constructive, std_multiset, std_vector);
-    D_CVT_TIER(DConversionTier::constructive, std_set, std_list);
+    D_CVT_TIER(DConversionTier::constructive,
+               std_set,
+               std_multiset);
+    D_CVT_TIER(DConversionTier::constructive,
+               std_set,
+               std_vector);
+    D_CVT_TIER(DConversionTier::constructive,
+               std_multiset,
+               std_vector);
+    D_CVT_TIER(DConversionTier::constructive,
+               std_set,
+               std_list);
 
     // ...and the rungs really are the rungs
-    D_CVT_LEVEL(DContentLevel::seq, native_content_level_of<std_vector>::value);
+    D_CVT_LEVEL(DContentLevel::seq,
+                native_content_level_of<std_vector>::value);
     D_CVT_LEVEL(DContentLevel::bag,
                 native_content_level_of<std_multiset>::value);
-    D_CVT_LEVEL(DContentLevel::set, native_content_level_of<std_set>::value);
+    D_CVT_LEVEL(DContentLevel::set,
+                native_content_level_of<std_set>::value);
 
     // so the DIRECTION of the arrow is what decides
     D_CVT_CHECK((is_lossy_conversion<std_vector, std_set>::value));
@@ -178,7 +239,8 @@ bool tests_stdlib_associative()
 
     // std::map is at `DSet` too - one value per key - so a vector of pairs
     // would deduplicate into it, and a map fans out into a vector losslessly
-    D_CVT_LEVEL(DContentLevel::set, native_content_level_of<std_map>::value);
+    D_CVT_LEVEL(DContentLevel::set,
+                native_content_level_of<std_map>::value);
 
     return ok;
 }
@@ -208,12 +270,15 @@ tests_stdlib_array
   - array<int,3> -> array<int,64> does not clamp - both are bounded - and has no
     path either, so it is `none`.  The extent's VALUE is never read
 */
-bool tests_stdlib_array()
+bool
+tests_stdlib_array()
 {
     bool ok = true;
 
     // array -> vector: a COPY, and correctly so
-    D_CVT_TIER(DConversionTier::constructive, std_array, std_vector);
+    D_CVT_TIER(DConversionTier::constructive,
+               std_array,
+               std_vector);
     D_CVT_CHECK((has_constructive_path<std_array, std_vector>::value));
     D_CVT_CHECK((is_lossless_conversion<std_array, std_vector>::value));
 
@@ -229,7 +294,9 @@ bool tests_stdlib_array()
     D_CVT_CHECK((!is_view_conversion<std_array, std_vector>::value));
 
     // *** vector -> array: LOSSY, and NO WAY TO DO IT ***
-    D_CVT_TIER(DConversionTier::lossy, std_vector, std_array);
+    D_CVT_TIER(DConversionTier::lossy,
+               std_vector,
+               std_array);
     D_CVT_CHECK((conversion_clamps_capacity<std_vector, std_array>::value));
     D_CVT_CHECK((is_convertible_between<std_vector, std_array>::value));
     D_CVT_CHECK((!has_constructive_path<std_vector, std_array>::value));
@@ -318,25 +385,34 @@ tests_stdlib_array_extent
     clauses
   - the unbounded -> bounded clamp, as before
 */
-bool tests_stdlib_array_extent()
+bool
+tests_stdlib_array_extent()
 {
     bool ok = true;
 
     // *** THE VERDICT: widening is no view, and has no detected path ***
-    D_CVT_TIER(DConversionTier::none, std_array, std_array_64);
+    D_CVT_TIER(DConversionTier::none,
+               std_array,
+               std_array_64);
     D_CVT_CHECK((!is_view_conversion<std_array, std_array_64>::value));
     D_CVT_CHECK((!internal::is_reinterpretation_helper<std_array,
                                                        std_array_64>::value));
     D_CVT_CHECK((!has_constructive_path<std_array, std_array_64>::value));
 
     // *** AND NARROWING, WHICH DISCARDS 60 ELEMENTS, IS LOSSY ***
-    D_CVT_TIER(DConversionTier::lossy, std_array_64, std_array);
+    D_CVT_TIER(DConversionTier::lossy,
+               std_array_64,
+               std_array);
     D_CVT_CHECK((!is_view_conversion<std_array_64, std_array>::value));
     D_CVT_CHECK((is_lossy_conversion<std_array_64, std_array>::value));
 
     // the same extent is still a view
-    D_CVT_TIER(DConversionTier::view, std_array, std_array);
-    D_CVT_TIER(DConversionTier::view, std_array_64, std_array_64);
+    D_CVT_TIER(DConversionTier::view,
+               std_array,
+               std_array);
+    D_CVT_TIER(DConversionTier::view,
+               std_array_64,
+               std_array_64);
 
     // THE EIGHT OLD CLAUSES, one by one - every one of them still passes
     D_CVT_CHECK((elements_same_type<std_array, std_array_64>::value));
@@ -384,9 +460,13 @@ bool tests_stdlib_array_extent()
     // AS BEFORE.  An UNBOUNDED source against a bounded target is `lossy` -
     // there the bound is being ADDED
     D_CVT_CHECK((conversion_clamps_capacity<std_vector, std_array>::value));
-    D_CVT_TIER(DConversionTier::lossy, std_vector, std_array);
+    D_CVT_TIER(DConversionTier::lossy,
+               std_vector,
+               std_array);
     D_CVT_CHECK((conversion_clamps_capacity<std_vector, std_array_64>::value));
-    D_CVT_TIER(DConversionTier::lossy, std_vector, std_array_64);
+    D_CVT_TIER(DConversionTier::lossy,
+               std_vector,
+               std_array_64);
 
     return ok;
 }
@@ -426,12 +506,15 @@ tests_stdlib_forward_list
   - the mechanism: no size(), no rung, rank zero - still so
   - the symmetry the fix restores
 */
-bool tests_stdlib_forward_list()
+bool
+tests_stdlib_forward_list()
 {
     bool ok = true;
 
     // *** THE VERDICT: a faithful construction ***
-    D_CVT_TIER(DConversionTier::constructive, std_vector, std_fwd_list);
+    D_CVT_TIER(DConversionTier::constructive,
+               std_vector,
+               std_fwd_list);
     D_CVT_CHECK((!is_lossy_conversion<std_vector, std_fwd_list>::value));
     D_CVT_CHECK((is_lossless_conversion<std_vector, std_fwd_list>::value));
 
@@ -443,10 +526,10 @@ bool tests_stdlib_forward_list()
     // THE MECHANISM: no size(), so no rung, so rank zero - the coarsest
     D_CVT_LEVEL(DContentLevel::none,
                 native_content_level_of<std_fwd_list>::value);
-    D_CVT_CHECK(content_level_rank(
-                    native_content_level_of<std_fwd_list>::value) == 0);
-    D_CVT_CHECK(content_level_rank(
-                    native_content_level_of<std_vector>::value) == 3);
+    D_CVT_CHECK(
+        content_level_rank(native_content_level_of<std_fwd_list>::value) == 0);
+    D_CVT_CHECK(
+        content_level_rank(native_content_level_of<std_vector>::value) == 3);
     // ...and a rung of `none` is no longer read as a coarsening
     D_CVT_CHECK((!conversion_forgets_content<std_vector,
                                              std_fwd_list>::value));
@@ -459,7 +542,9 @@ bool tests_stdlib_forward_list()
     // *** THE SYMMETRY.  The reverse copy is constructive too ***
     D_CVT_CHECK((!conversion_forgets_content<std_fwd_list,
                                              std_vector>::value));
-    D_CVT_TIER(DConversionTier::constructive, std_fwd_list, std_vector);
+    D_CVT_TIER(DConversionTier::constructive,
+               std_fwd_list,
+               std_vector);
     D_CVT_CHECK((is_lossless_conversion<std_fwd_list, std_vector>::value));
 
     // ...so the two directions agree about the same pair of types
@@ -490,15 +575,24 @@ tests_stdlib_structural
   - a vector of vectors against a SET is structural too - the topology is judged
     before anything else, so no flat rung can override it
 */
-bool tests_stdlib_structural()
+bool
+tests_stdlib_structural()
 {
     bool ok = true;
 
     // across the divide, both ways
-    D_CVT_TIER(DConversionTier::structural, std_vector, std_vec_vec);
-    D_CVT_TIER(DConversionTier::structural, std_vec_vec, std_vector);
-    D_CVT_TIER(DConversionTier::structural, std_vec_vec, std_list);
-    D_CVT_TIER(DConversionTier::structural, std_set, std_vec_vec);
+    D_CVT_TIER(DConversionTier::structural,
+               std_vector,
+               std_vec_vec);
+    D_CVT_TIER(DConversionTier::structural,
+               std_vec_vec,
+               std_vector);
+    D_CVT_TIER(DConversionTier::structural,
+               std_vec_vec,
+               std_list);
+    D_CVT_TIER(DConversionTier::structural,
+               std_set,
+               std_vec_vec);
 
     // ...and the sides really are the sides
     D_CVT_CHECK(is_hierarchical_container<std_vec_vec>::value);
@@ -509,12 +603,16 @@ bool tests_stdlib_structural()
     // *** rung 1 beats rung 2: the ELEMENTS are incompatible, and it is still
     // structural ***
     D_CVT_CHECK((!elements_compatible<std_vec_vec, std_vector>::value));
-    D_CVT_TIER(DConversionTier::structural, std_vec_vec, std_vector);
+    D_CVT_TIER(DConversionTier::structural,
+               std_vec_vec,
+               std_vector);
 
     // *** and rung 1 beats rung 3: it also FORGETS content (str is rank 4, seq
     // is 3), and it is still structural ***
     D_CVT_CHECK((conversion_forgets_content<std_vec_vec, std_vector>::value));
-    D_CVT_TIER(DConversionTier::structural, std_vec_vec, std_vector);
+    D_CVT_TIER(DConversionTier::structural,
+               std_vec_vec,
+               std_vector);
 
     // it is its own category: not a view, not lossless, not lossy
     D_CVT_CHECK((conversion_requires_restructuring<std_vector,
@@ -530,7 +628,9 @@ bool tests_stdlib_structural()
     // they are on the same side of the divide
     D_CVT_CHECK((!conversion_changes_topology<std_vec_vec,
                                               std_vec_vec>::value));
-    D_CVT_TIER(DConversionTier::view, std_vec_vec, std_vec_vec);
+    D_CVT_TIER(DConversionTier::view,
+               std_vec_vec,
+               std_vec_vec);
 
     return ok;
 }

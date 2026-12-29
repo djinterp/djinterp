@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/cpp/container/node/node_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -154,14 +154,14 @@ public:
         : m_data{}
     {}
 
-    D_CONSTEXPR explicit
+    explicit D_CONSTEXPR
     DLeafNode(
         const value_type& _val
     )
         : m_data(_val)
     {}
 
-    D_CONSTEXPR explicit
+    explicit D_CONSTEXPR
     DLeafNode(
         value_type&& _val
     )
@@ -220,7 +220,7 @@ public:
           m_edges{}
     {}
 
-    D_CONSTEXPR explicit
+    explicit D_CONSTEXPR
     DDynamicNode(
         const value_type& _val
     )
@@ -228,7 +228,7 @@ public:
           m_edges{}
     {}
 
-    D_CONSTEXPR explicit
+    explicit D_CONSTEXPR
     DDynamicNode(
         value_type&& _val
     )
@@ -327,7 +327,7 @@ public:
           m_edges{}
     {}
 
-    D_CONSTEXPR explicit
+    explicit D_CONSTEXPR
     DTupleNode(
         const value_type& _val
     )
@@ -335,7 +335,7 @@ public:
           m_edges{}
     {}
 
-    D_CONSTEXPR explicit
+    explicit D_CONSTEXPR
     DTupleNode(
         value_type&& _val
     )
@@ -361,6 +361,7 @@ public:
     {
         static_assert(Index < edge_groups,
                       "Edge index out of bounds.");
+
         return std::get<Index>(m_edges);
     }
 
@@ -370,6 +371,7 @@ public:
     {
         static_assert(Index < edge_groups,
                       "Edge index out of bounds.");
+
         return std::get<Index>(m_edges);
     }
 
@@ -1491,7 +1493,8 @@ is_null_link(
     const LinkType& _link
 )
 {
-    return internal::is_null_link_test(_link, 0);
+    return internal::is_null_link_test(_link,
+                                       0);
 }
 
 // ###########################################################################
@@ -1542,10 +1545,10 @@ NS_INTERNAL
     struct has_fixed_link_block
     {
         static constexpr bool value =
-            ( ( node_link_count<N>::value != dynamic_link_extent &&
-                node_link_count<N>::value != 0 )                    ||
+            ( ( (node_link_count<N>::value != dynamic_link_extent) &&
+                (node_link_count<N>::value != 0) ) ||
               ( is_heterogeneous_node<N>::value &&
-                node_edge_group_count<N>::value != 0 ) );
+                (node_edge_group_count<N>::value != 0) ) );
     };
 
     // has_unbounded_edges
@@ -1557,8 +1560,8 @@ NS_INTERNAL
     {
         static constexpr bool value =
             ( ( is_dynamic_node<N>::value &&
-                node_link_count<N>::value == dynamic_link_extent )  ||
-              is_nary_node<N>::value                                ||
+                (node_link_count<N>::value == dynamic_link_extent) )  ||
+              is_nary_node<N>::value                                  ||
               is_graph_node<N>::value );
     };
 
@@ -1574,7 +1577,8 @@ NS_INTERNAL
 
         static constexpr DVertexArity value =
             // a fixed block AND an unbounded overflow -> hybrid
-            ( fixed_block && unbounded )
+            ( fixed_block &&
+              unbounded )
                 ? DVertexArity::hybrid
 
             // an unbounded edge collection -> n-ary

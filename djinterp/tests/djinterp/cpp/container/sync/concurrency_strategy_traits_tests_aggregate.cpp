@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/container/sync/concurrency_strategy_traits_tests_aggregate.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // FLOOR, FOR NOW: below C++17, concurrency_strategy_traits.hpp's floor,
@@ -32,7 +32,8 @@ NS_TESTING
 //   Tests the following:
 //   - true for each strategy-bearing fixture, false for the empty type
 //   - equals (locked || cow || rcu || atomic || hazard) on mixed inputs
-bool tests_aggregate_synchronized()
+bool
+tests_aggregate_synchronized()
 {
     D_CS_CHECK(is_synchronized_container_v<DStLockedRw>);
     D_CS_CHECK(is_synchronized_container_v<DStCowState>);
@@ -50,6 +51,7 @@ bool tests_aggregate_synchronized()
                  is_rcu_container_v<DHyLockedCow>     ||
                  is_atomic_container_v<DHyLockedCow>  ||
                  is_hazard_container_v<DHyLockedCow> ));
+
     return true;
 }
 
@@ -61,7 +63,8 @@ bool tests_aggregate_synchronized()
 //   Tests the following:
 //   - is_vacuously_concurrent_v<T> == is_immutable_container_v<T>
 //   - a synchronized-but-mutable fixture is not vacuously concurrent
-bool tests_aggregate_vacuous()
+bool
+tests_aggregate_vacuous()
 {
     D_CS_CHECK(is_vacuously_concurrent_v<DImmutableProbe> ==
                is_immutable_container_v<DImmutableProbe>);
@@ -73,6 +76,7 @@ bool tests_aggregate_vacuous()
     // a live-machinery fixture is not immutable, so not vacuously concurrent
     D_CS_CHECK(!is_vacuously_concurrent_v<DStLockedRw>);
     D_CS_CHECK(is_vacuously_concurrent_v<DImmutableProbe>);
+
     return true;
 }
 
@@ -84,7 +88,8 @@ bool tests_aggregate_vacuous()
 //   - equals (synchronized || vacuously-concurrent) across inputs
 //   - true for each strategy-bearing fixture
 //   - the empty mutable type is not concurrent
-bool tests_aggregate_concurrent()
+bool
+tests_aggregate_concurrent()
 {
     D_CS_CHECK(is_concurrent_container_v<DStLockedRw> ==
                ( is_synchronized_container_v<DStLockedRw> ||
@@ -99,6 +104,7 @@ bool tests_aggregate_concurrent()
     D_CS_CHECK(is_concurrent_container_v<DStCowState>);
     D_CS_CHECK(is_concurrent_container_v<st_atomic_value>);
     D_CS_CHECK(!is_concurrent_container_v<DStPlain>);
+
     return true;
 }
 
@@ -109,7 +115,8 @@ bool tests_aggregate_concurrent()
 //   - is_unsynchronized_container_v<T> == !is_concurrent_container_v<T> across
 //     inputs
 //   - the empty mutable type is sequential; strategy-bearing types are not
-bool tests_aggregate_sequential()
+bool
+tests_aggregate_sequential()
 {
     D_CS_CHECK(is_unsynchronized_container_v<DStPlain> ==
                !is_concurrent_container_v<DStPlain>);
@@ -121,6 +128,7 @@ bool tests_aggregate_sequential()
     D_CS_CHECK(is_unsynchronized_container_v<DStPlain>);
     D_CS_CHECK(!is_unsynchronized_container_v<DStCowState>);
     D_CS_CHECK(!is_unsynchronized_container_v<DStHazard>);
+
     return true;
 }
 

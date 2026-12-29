@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/container/tree/file/file_tree_tests_path.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <string>  // std::string
@@ -42,14 +42,27 @@ namespace
         DFpBuilt()
             : m_tree(),
               m_root(m_tree.scan("proj")),
-              m_src(m_tree.add_child(m_root, "src", file_type_directory)),
-              m_lib(m_tree.add_child(m_src, "lib", file_type_directory)),
-              m_archive(
-                  m_tree.add_child(m_lib, "a.tar.gz", file_type_regular, 7)),
-              m_main(m_tree.add_child(m_src, "main.cpp", file_type_regular, 9)),
-              m_docs(m_tree.add_child(m_root, "docs", file_type_directory)),
-              m_guide(
-                  m_tree.add_child(m_docs, "guide.md", file_type_regular, 2))
+              m_src(m_tree.add_child(m_root,
+                                     "src",
+                                     file_type_directory)),
+              m_lib(m_tree.add_child(m_src,
+                                     "lib",
+                                     file_type_directory)),
+              m_archive(m_tree.add_child(m_lib,
+                                         "a.tar.gz",
+                                         file_type_regular,
+                                         7)),
+              m_main(m_tree.add_child(m_src,
+                                      "main.cpp",
+                                      file_type_regular,
+                                      9)),
+              m_docs(m_tree.add_child(m_root,
+                                      "docs",
+                                      file_type_directory)),
+              m_guide(m_tree.add_child(m_docs,
+                                       "guide.md",
+                                       file_type_regular,
+                                       2))
         {}
     };
 }
@@ -65,7 +78,8 @@ tests_file_tree_path_resolve_and_build
   - build_posix and build_windows differ only in the separator
   - extension and stem split at the last dot
 */
-bool tests_file_tree_path_resolve_and_build()
+bool
+tests_file_tree_path_resolve_and_build()
 {
     DFpBuilt                     b;
     DFileTreePath<DFpCore>       path(b.m_tree);
@@ -79,7 +93,8 @@ bool tests_file_tree_path_resolve_and_build()
     D_FT_CHECK(many[0] == b.m_main);
     D_FT_CHECK(many[1] == null_file_node);
     D_FT_CHECK(many[2] == b.m_guide);
-    D_FT_CHECK(path.resolve("lib/a.tar.gz", b.m_src) == b.m_archive);
+    D_FT_CHECK(path.resolve("lib/a.tar.gz",
+                            b.m_src) == b.m_archive);
     D_FT_CHECK(path.all_paths().size() == b.m_tree.size());
     D_FT_CHECK(path.nodes_at_depth(1).size() == 2);
 
@@ -90,8 +105,8 @@ bool tests_file_tree_path_resolve_and_build()
     D_FT_CHECK(posix.find("src/lib/a.tar.gz") != std::string::npos);
     D_FT_CHECK(windows.find("src\\lib\\a.tar.gz") != std::string::npos);
 
-    D_FT_CHECK(path.extension(b.m_main) == "cpp" ||
-               path.extension(b.m_main) == ".cpp");
+    D_FT_CHECK( (path.extension(b.m_main) == "cpp") ||
+                (path.extension(b.m_main) == ".cpp") );
     D_FT_CHECK(path.stem(b.m_main) == "main");
     D_FT_CHECK(path.stem(b.m_archive) == "a.tar");
 
@@ -107,7 +122,8 @@ tests_file_tree_path_relations
   - ancestors, lca, is_ancestor and is_descendant
   - the relative path climbs with ".." and descends by name
 */
-bool tests_file_tree_path_relations()
+bool
+tests_file_tree_path_relations()
 {
     DFpBuilt               b;
     DFileTreePath<DFpCore> path(b.m_tree);
@@ -118,13 +134,19 @@ bool tests_file_tree_path_relations()
     D_FT_CHECK(path.height(b.m_archive) == 0);
 
     D_FT_CHECK(path.ancestors(b.m_archive).size() == 3);
-    D_FT_CHECK(path.lca(b.m_archive, b.m_main) == b.m_src);
-    D_FT_CHECK(path.lca(b.m_archive, b.m_guide) == b.m_root);
-    D_FT_CHECK(path.is_ancestor(b.m_src, b.m_archive));
-    D_FT_CHECK(path.is_descendant(b.m_archive, b.m_src));
-    D_FT_CHECK(!path.is_ancestor(b.m_docs, b.m_archive));
+    D_FT_CHECK(path.lca(b.m_archive,
+                        b.m_main) == b.m_src);
+    D_FT_CHECK(path.lca(b.m_archive,
+                        b.m_guide) == b.m_root);
+    D_FT_CHECK(path.is_ancestor(b.m_src,
+                                b.m_archive));
+    D_FT_CHECK(path.is_descendant(b.m_archive,
+                                  b.m_src));
+    D_FT_CHECK(!path.is_ancestor(b.m_docs,
+                                 b.m_archive));
 
-    const std::string rel = path.relative_string(b.m_archive, b.m_guide);
+    const std::string rel = path.relative_string(b.m_archive,
+                                                 b.m_guide);
 
     D_FT_CHECK(rel.find("..") != std::string::npos);
     D_FT_CHECK(rel.find("docs") != std::string::npos);

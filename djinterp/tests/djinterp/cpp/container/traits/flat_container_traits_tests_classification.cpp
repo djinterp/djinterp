@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/cpp/container/traits/flat_container_traits_tests_classification.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -40,7 +40,8 @@ NS_TESTING
 
 // tests_is_flat_container
 //   container-shaped and not hierarchical.
-bool tests_is_flat_container()
+bool
+tests_is_flat_container()
 {
     bool _fc_ok = true;
 
@@ -79,7 +80,8 @@ bool tests_is_flat_container()
 
 // tests_is_strictly_flat_container
 //   flat AND value_type-chain depth exactly 1.
-bool tests_is_strictly_flat_container()
+bool
+tests_is_strictly_flat_container()
 {
     bool _fc_ok = true;
 
@@ -101,8 +103,7 @@ bool tests_is_strictly_flat_container()
     // not flat at all -> not strictly flat
     D_FC_CHECK(
         (!is_strictly_flat_container<std::vector<std::vector<int>>>::value));
-    D_FC_CHECK(
-        (!is_strictly_flat_container<std::vector<std::string>>::value));
+    D_FC_CHECK((!is_strictly_flat_container<std::vector<std::string>>::value));
     D_FC_CHECK( (!is_strictly_flat_container<nested_box>::value) );
     D_FC_CHECK( (!is_strictly_flat_container<node_box>::value) );
     D_FC_CHECK( (!is_strictly_flat_container<hier_tagged>::value) );

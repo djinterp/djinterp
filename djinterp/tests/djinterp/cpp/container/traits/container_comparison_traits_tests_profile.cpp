@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_comparison_traits_tests_profile.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <type_traits>  // std::integral_constant, std::is_empty, std::is_same
@@ -29,32 +29,44 @@ tests_profile_members
     prove it
   - the profile is an EMPTY type: it carries answers, not storage
 */
-bool tests_profile_members()
+bool
+tests_profile_members()
 {
     bool ok = true;
 
     using p = DComparisonProfile<DCompileSeq, DRuntimeSeq>;
 
     // content
-    D_CCM_LEVEL(DContentLevel::seq, p::content_left);
-    D_CCM_LEVEL(DContentLevel::seq, p::content_right);
-    D_CCM_LEVEL(DContentLevel::seq, p::content_shared);
+    D_CCM_LEVEL(DContentLevel::seq,
+                p::content_left);
+    D_CCM_LEVEL(DContentLevel::seq,
+                p::content_right);
+    D_CCM_LEVEL(DContentLevel::seq,
+                p::content_shared);
 
     // axes
-    D_CCM_REL(DOrderRelation::equivalent, p::discipline_order);
-    D_CCM_REL(DOrderRelation::greater,    p::lifetime_order);
-    D_CCM_REL(DOrderRelation::greater,    p::iterability_order);
-    D_CCM_REL(DOrderRelation::equivalent, p::storage_order);
+    D_CCM_REL(DOrderRelation::equivalent,
+              p::discipline_order);
+    D_CCM_REL(DOrderRelation::greater,
+              p::lifetime_order);
+    D_CCM_REL(DOrderRelation::greater,
+              p::iterability_order);
+    D_CCM_REL(DOrderRelation::equivalent,
+              p::storage_order);
 
     // verdict
-    D_CCM_REL(DOrderRelation::greater, p::refinement);
+    D_CCM_REL(DOrderRelation::greater,
+              p::refinement);
 
     // a profile whose content rungs DIFFER, so content_shared is doing work
     using q = DComparisonProfile<DNestedSeq, DUniqueSeq>;
 
-    D_CCM_LEVEL(DContentLevel::str, q::content_left);
-    D_CCM_LEVEL(DContentLevel::set, q::content_right);
-    D_CCM_LEVEL(DContentLevel::set, q::content_shared);   // the COARSER
+    D_CCM_LEVEL(DContentLevel::str,
+                q::content_left);
+    D_CCM_LEVEL(DContentLevel::set,
+                q::content_right);
+    D_CCM_LEVEL(DContentLevel::set,
+                q::content_shared);  // the COARSER
 
     // every member is a constant expression
     D_CCM_CHECK((std::integral_constant<DContentLevel,
@@ -81,7 +93,8 @@ tests_profile_agrees_with_axes
   - content_shared is exactly content_level_coarser(content_left, content_right)
   - refinement is exactly the three nested meets of the four axis members
 */
-bool tests_profile_agrees_with_axes()
+bool
+tests_profile_agrees_with_axes()
 {
     bool ok = true;
 
@@ -121,25 +134,42 @@ bool tests_profile_agrees_with_axes()
         D_CCM_CHECK((refinement_of<LEFT, RIGHT>::value) ==                    \
                     (DComparisonProfile<LEFT, RIGHT>::refinement))
 
-    D_CCM_PROFILE_AGREES(DRuntimeSeq,       DRuntimeSeq);
-    D_CCM_PROFILE_AGREES(DCompileSeq,       DRuntimeSeq);
-    D_CCM_PROFILE_AGREES(DCompileConstSeq, DRuntimeSeq);
-    D_CCM_PROFILE_AGREES(DConstSeq,         DRuntimeSeq);
-    D_CCM_PROFILE_AGREES(DNotIterable,      DRuntimeSeq);
-    D_CCM_PROFILE_AGREES(DUniqueSeq,        DRuntimeSeq);
-    D_CCM_PROFILE_AGREES(DBoundedBag,       DUnboundedBag);
-    D_CCM_PROFILE_AGREES(DSortedSeq,        DCapacitySeq);
-    D_CCM_PROFILE_AGREES(DKeyedSeq,         DRuntimeSeq);
-    D_CCM_PROFILE_AGREES(DNestedSeq,        DRuntimeSeq);
-    D_CCM_PROFILE_AGREES(DHierarchicalUnique, DUniqueSeq);
-    D_CCM_PROFILE_AGREES(static_seq,        dynamic_seq);
-    D_CCM_PROFILE_AGREES(DHybridSeq,        DRuntimeSeq);
-    D_CCM_PROFILE_AGREES(DNotAContainer,   DNotIterable);
-    D_CCM_PROFILE_AGREES(int,               std_vector);
-    D_CCM_PROFILE_AGREES(std_array, std_vector);
+    D_CCM_PROFILE_AGREES(DRuntimeSeq,
+                         DRuntimeSeq);
+    D_CCM_PROFILE_AGREES(DCompileSeq,
+                         DRuntimeSeq);
+    D_CCM_PROFILE_AGREES(DCompileConstSeq,
+                         DRuntimeSeq);
+    D_CCM_PROFILE_AGREES(DConstSeq,
+                         DRuntimeSeq);
+    D_CCM_PROFILE_AGREES(DNotIterable,
+                         DRuntimeSeq);
+    D_CCM_PROFILE_AGREES(DUniqueSeq,
+                         DRuntimeSeq);
+    D_CCM_PROFILE_AGREES(DBoundedBag,
+                         DUnboundedBag);
+    D_CCM_PROFILE_AGREES(DSortedSeq,
+                         DCapacitySeq);
+    D_CCM_PROFILE_AGREES(DKeyedSeq,
+                         DRuntimeSeq);
+    D_CCM_PROFILE_AGREES(DNestedSeq,
+                         DRuntimeSeq);
+    D_CCM_PROFILE_AGREES(DHierarchicalUnique,
+                         DUniqueSeq);
+    D_CCM_PROFILE_AGREES(static_seq,
+                         dynamic_seq);
+    D_CCM_PROFILE_AGREES(DHybridSeq,
+                         DRuntimeSeq);
+    D_CCM_PROFILE_AGREES(DNotAContainer,
+                         DNotIterable);
+    D_CCM_PROFILE_AGREES(int,
+                         std_vector);
+    D_CCM_PROFILE_AGREES(std_array,
+                         std_vector);
 
     // it cleans its arguments, so the cv-ref forms agree with the bare ones
-    D_CCM_PROFILE_AGREES(const DRuntimeSeq&, DCompileSeq&&);
+    D_CCM_PROFILE_AGREES(const DRuntimeSeq&,
+                         DCompileSeq&&);
 
     #undef D_CCM_PROFILE_AGREES
 
@@ -163,19 +193,32 @@ tests_refinement_composition
   `less` and an axis that says `greater` mean neither refines the other, and any
   fold that averaged, summed or majority-voted would say otherwise.
 */
-bool tests_refinement_composition()
+bool
+tests_refinement_composition()
 {
     bool ok = true;
 
     // every axis agrees
-    D_CCM_DUAL(DOrderRelation::equivalent, DRuntimeSeq, DRuntimeSeq);
-    D_CCM_DUAL(DOrderRelation::equivalent, DRuntimeSeq, DNestedSeq);
+    D_CCM_DUAL(DOrderRelation::equivalent,
+               DRuntimeSeq,
+               DRuntimeSeq);
+    D_CCM_DUAL(DOrderRelation::equivalent,
+               DRuntimeSeq,
+               DNestedSeq);
 
     // ONE axis moves: discipline
-    D_CCM_DUAL(DOrderRelation::greater, DCapacitySeq, DRuntimeSeq);
-    D_CCM_DUAL(DOrderRelation::greater, DSortedSeq,   DRuntimeSeq);
-    D_CCM_DUAL(DOrderRelation::greater, DKeyedSeq,    DRuntimeSeq);
-    D_CCM_DUAL(DOrderRelation::greater, DUniqueSeq,   DRuntimeSeq);
+    D_CCM_DUAL(DOrderRelation::greater,
+               DCapacitySeq,
+               DRuntimeSeq);
+    D_CCM_DUAL(DOrderRelation::greater,
+               DSortedSeq,
+               DRuntimeSeq);
+    D_CCM_DUAL(DOrderRelation::greater,
+               DKeyedSeq,
+               DRuntimeSeq);
+    D_CCM_DUAL(DOrderRelation::greater,
+               DUniqueSeq,
+               DRuntimeSeq);
 
     // TWO axes move the SAME way: DCompileSeq is more static AND more capable
     // (the stage bit feeds both the lifetime axis and the iterability lattice)
@@ -183,18 +226,30 @@ bool tests_refinement_composition()
               (lifetime_relation<DCompileSeq, DRuntimeSeq>::value));
     D_CCM_REL(DOrderRelation::greater,
               (DIterabilityRelation<DCompileSeq, DRuntimeSeq>::value));
-    D_CCM_DUAL(DOrderRelation::greater, DCompileSeq, DRuntimeSeq);
+    D_CCM_DUAL(DOrderRelation::greater,
+               DCompileSeq,
+               DRuntimeSeq);
 
     // ONE axis is INCOMPARABLE: discipline
-    D_CCM_DUAL(DOrderRelation::incomparable, DSortedSeq, DCapacitySeq);
-    D_CCM_DUAL(DOrderRelation::incomparable, DUniqueSeq, DSortedSeq);
+    D_CCM_DUAL(DOrderRelation::incomparable,
+               DSortedSeq,
+               DCapacitySeq);
+    D_CCM_DUAL(DOrderRelation::incomparable,
+               DUniqueSeq,
+               DSortedSeq);
 
     // ONE axis is INCOMPARABLE: iterability (the mixed kinds)
-    D_CCM_DUAL(DOrderRelation::incomparable, DCompileConstSeq, DRuntimeSeq);
+    D_CCM_DUAL(DOrderRelation::incomparable,
+               DCompileConstSeq,
+               DRuntimeSeq);
 
     // ONE axis is INCOMPARABLE: storage
-    D_CCM_DUAL(DOrderRelation::incomparable, static_seq, dynamic_seq);
-    D_CCM_DUAL(DOrderRelation::incomparable, static_seq, DRuntimeSeq);
+    D_CCM_DUAL(DOrderRelation::incomparable,
+               static_seq,
+               dynamic_seq);
+    D_CCM_DUAL(DOrderRelation::incomparable,
+               static_seq,
+               DRuntimeSeq);
 
     // ...and the storage veto really is the storage veto: static_seq and
     // DRuntimeSeq agree on discipline, lifetime AND iterability
@@ -214,7 +269,9 @@ bool tests_refinement_composition()
               (discipline_relation<DCapacitySeq, DRuntimeSeq>::value));
     D_CCM_REL(DOrderRelation::less,
               (DIterabilityRelation<DConstSeq, DRuntimeSeq>::value));
-    D_CCM_DUAL(DOrderRelation::less, DConstSeq, DRuntimeSeq);
+    D_CCM_DUAL(DOrderRelation::less,
+               DConstSeq,
+               DRuntimeSeq);
 
     return ok;
 }
@@ -262,7 +319,8 @@ tests_refinement_non_container
     the refinement, so it cannot veto - but a caller reading the whole PROFILE
     has the information, and a caller reading only refinement_of does not
 */
-bool tests_refinement_non_container()
+bool
+tests_refinement_non_container()
 {
     bool ok = true;
 
@@ -295,19 +353,21 @@ bool tests_refinement_non_container()
 
     // nothing is left to veto the bogus `greater`
     D_CCM_CHECK(order_relation_meet(
-                    order_relation_meet(
-                        order_relation_meet(DOrderRelation::greater,
-                                            DOrderRelation::equivalent),
-                        DOrderRelation::equivalent),
-                    DOrderRelation::equivalent) == DOrderRelation::greater);
+        order_relation_meet(order_relation_meet(DOrderRelation::greater,
+                                                DOrderRelation::equivalent),
+                            DOrderRelation::equivalent),
+        DOrderRelation::equivalent) == DOrderRelation::greater);
 
     // THE ONE THING THAT DOES SAY SO: the content axis, which is not in the
     // fold
     using p = DComparisonProfile<DNotAContainer, DNotIterable>;
 
-    D_CCM_LEVEL(DContentLevel::none, p::content_left);
-    D_CCM_LEVEL(DContentLevel::seq,  p::content_right);
-    D_CCM_LEVEL(DContentLevel::none, p::content_shared);
+    D_CCM_LEVEL(DContentLevel::none,
+                p::content_left);
+    D_CCM_LEVEL(DContentLevel::seq,
+                p::content_right);
+    D_CCM_LEVEL(DContentLevel::none,
+                p::content_shared);
 
     // a caller reading content_shared knows.  A caller reading refinement_of
     // does not - and refinement_of is the trait the header names as "the
@@ -333,7 +393,8 @@ tests_realization_equal
   - types differing on ANY axis are not realization-equal
   - it is exactly `refinement == equivalent`, restated
 */
-bool tests_realization_equal()
+bool
+tests_realization_equal()
 {
     bool ok = true;
 
@@ -364,12 +425,18 @@ bool tests_realization_equal()
                     ((refinement_of<LEFT, RIGHT>::value) ==                   \
                      DOrderRelation::equivalent))
 
-    D_CCM_EQ_IS_REF(DRuntimeSeq, DRuntimeSeq);
-    D_CCM_EQ_IS_REF(DCompileSeq, DRuntimeSeq);
-    D_CCM_EQ_IS_REF(DSortedSeq,  DCapacitySeq);
-    D_CCM_EQ_IS_REF(DNestedSeq,  DRuntimeSeq);
-    D_CCM_EQ_IS_REF(static_seq,  dynamic_seq);
-    D_CCM_EQ_IS_REF(int,         std_vector);
+    D_CCM_EQ_IS_REF(DRuntimeSeq,
+                    DRuntimeSeq);
+    D_CCM_EQ_IS_REF(DCompileSeq,
+                    DRuntimeSeq);
+    D_CCM_EQ_IS_REF(DSortedSeq,
+                    DCapacitySeq);
+    D_CCM_EQ_IS_REF(DNestedSeq,
+                    DRuntimeSeq);
+    D_CCM_EQ_IS_REF(static_seq,
+                    dynamic_seq);
+    D_CCM_EQ_IS_REF(int,
+                    std_vector);
 
     #undef D_CCM_EQ_IS_REF
 
@@ -388,7 +455,8 @@ tests_realization_comparable
     two are a nested pair, and a caller who used them interchangeably would be
     substituting a strictly weaker container where an equal one was required
 */
-bool tests_realization_comparable()
+bool
+tests_realization_comparable()
 {
     bool ok = true;
 
@@ -414,14 +482,22 @@ bool tests_realization_comparable()
         D_CCM_CHECK(!(realization_equal<LEFT, RIGHT>::value) ||               \
                     (realization_comparable<LEFT, RIGHT>::value))
 
-    D_CCM_CMP_IS_REF(DRuntimeSeq,       DRuntimeSeq);
-    D_CCM_CMP_IS_REF(DCompileSeq,       DRuntimeSeq);
-    D_CCM_CMP_IS_REF(DCompileConstSeq, DRuntimeSeq);
-    D_CCM_CMP_IS_REF(DSortedSeq,        DCapacitySeq);
-    D_CCM_CMP_IS_REF(static_seq,        dynamic_seq);
-    D_CCM_CMP_IS_REF(DNestedSeq,        DRuntimeSeq);
-    D_CCM_CMP_IS_REF(DNotAContainer,   DNotIterable);
-    D_CCM_CMP_IS_REF(int,               std_vector);
+    D_CCM_CMP_IS_REF(DRuntimeSeq,
+                     DRuntimeSeq);
+    D_CCM_CMP_IS_REF(DCompileSeq,
+                     DRuntimeSeq);
+    D_CCM_CMP_IS_REF(DCompileConstSeq,
+                     DRuntimeSeq);
+    D_CCM_CMP_IS_REF(DSortedSeq,
+                     DCapacitySeq);
+    D_CCM_CMP_IS_REF(static_seq,
+                     dynamic_seq);
+    D_CCM_CMP_IS_REF(DNestedSeq,
+                     DRuntimeSeq);
+    D_CCM_CMP_IS_REF(DNotAContainer,
+                     DNotIterable);
+    D_CCM_CMP_IS_REF(int,
+                     std_vector);
 
     #undef D_CCM_CMP_IS_REF
 
@@ -442,7 +518,8 @@ tests_profile_value_companions
     a boolean expression by accident, which is precisely the mistake
     realization_comparable exists to prevent
 */
-bool tests_profile_value_companions()
+bool
+tests_profile_value_companions()
 {
     bool ok = true;
 

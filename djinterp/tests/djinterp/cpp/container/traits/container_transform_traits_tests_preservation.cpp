@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_transform_traits_tests_preservation.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -43,7 +43,8 @@ NS_TESTING
 
 // tests_transform_preserves_order
 //   equals is_ordered_container: sequences keep order, associatives have none.
-bool tests_transform_preserves_order()
+bool
+tests_transform_preserves_order()
 {
     bool _tx_ok = true;
 
@@ -69,7 +70,8 @@ bool tests_transform_preserves_order()
 // tests_transform_preserves_size_and_capacity
 //   size, capacity ceiling, and capacity floor are all unconditionally
 // preserved.
-bool tests_transform_preserves_size_and_capacity()
+bool
+tests_transform_preserves_size_and_capacity()
 {
     bool _tx_ok = true;
 
@@ -81,8 +83,7 @@ bool tests_transform_preserves_size_and_capacity()
     D_TX_CHECK( (transform_preserves_size<int>::value) );
 
     // capacity ceiling preserved (size unchanged, so a bound always survives)
-    D_TX_CHECK(
-        (transform_preserves_capacity_ceiling<std::vector<int>>::value));
+    D_TX_CHECK((transform_preserves_capacity_ceiling<std::vector<int>>::value));
     D_TX_CHECK( (transform_preserves_capacity_ceiling<std::array<int,
                                                                  4>>::value) );
     D_TX_CHECK( (transform_preserves_capacity_ceiling<int>::value) );
@@ -99,7 +100,8 @@ bool tests_transform_preserves_size_and_capacity()
 // tests_transform_preserves_sortedness_and_uniqueness
 //   both unconditionally NOT preserved - a map may invert an order or collide
 // values.
-bool tests_transform_preserves_sortedness_and_uniqueness()
+bool
+tests_transform_preserves_sortedness_and_uniqueness()
 {
     bool _tx_ok = true;
 

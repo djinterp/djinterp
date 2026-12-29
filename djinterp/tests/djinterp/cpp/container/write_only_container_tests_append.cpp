@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/write_only_container_tests_append.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <array>    // std::array
@@ -32,7 +32,8 @@ tests_write_only_push_back_appends
   - an lvalue argument is accepted as readily as a temporary
   - it works on every container that offers it
 */
-bool tests_write_only_push_back_appends()
+bool
+tests_write_only_push_back_appends()
 {
     dj::DWriteOnlyContainer<std::vector<int> > sink;
 
@@ -87,7 +88,8 @@ tests_write_only_emplace_back_forwards_args
   - several arguments reach the ELEMENT's constructor, not the container's
   - a call with no arguments constructs a default element
 */
-bool tests_write_only_emplace_back_forwards_args()
+bool
+tests_write_only_emplace_back_forwards_args()
 {
     dj::DWriteOnlyContainer<std::vector<int> > sink;
 
@@ -102,11 +104,13 @@ bool tests_write_only_emplace_back_forwards_args()
 
     dj::DWriteOnlyContainer<std::vector<wo_probe_type> > objs;
 
-    objs.emplace_back(7, 'q');
+    objs.emplace_back(7,
+                      'q');
     D_WO_CHECK(objs.size() == 1u);
     D_WO_CHECK(wo_probe_type::s_constructed > before);
 
-    objs.emplace_back(-3, 'z');
+    objs.emplace_back(-3,
+                      'z');
     D_WO_CHECK(objs.size() == 2u);
 
     // no arguments at all
@@ -116,7 +120,8 @@ bool tests_write_only_emplace_back_forwards_args()
     // a node container
     dj::DWriteOnlyContainer<std::list<wo_probe_type> > l;
 
-    l.emplace_back(5, 'm');
+    l.emplace_back(5,
+                   'm');
     D_WO_CHECK(l.size() == 1u);
 
     // and the sink still reports correctly after many emplacements
@@ -141,9 +146,11 @@ tests_write_only_clear_empties_the_sink
   - clearing an already-empty sink is harmless
   - the sink remains usable
 */
-bool tests_write_only_clear_empties_the_sink()
+bool
+tests_write_only_clear_empties_the_sink()
 {
-    dj::DWriteOnlyContainer<std::vector<int> > sink(std::size_t(5), 7);
+    dj::DWriteOnlyContainer<std::vector<int> > sink(std::size_t(5),
+                                                    7);
 
     D_WO_CHECK(sink.size() == 5u);
 
@@ -164,8 +171,10 @@ bool tests_write_only_clear_empties_the_sink()
     {
         dj::DWriteOnlyContainer<std::vector<wo_probe_type> > objs;
 
-        objs.emplace_back(1, 'a');
-        objs.emplace_back(2, 'b');
+        objs.emplace_back(1,
+                          'a');
+        objs.emplace_back(2,
+                          'b');
 
         const int live_before = wo_probe_type::s_live;
 
@@ -179,12 +188,14 @@ bool tests_write_only_clear_empties_the_sink()
     }
 
     // a node container and a character container
-    dj::DWriteOnlyContainer<std::list<int> > l(std::size_t(3), 1);
+    dj::DWriteOnlyContainer<std::list<int> > l(std::size_t(3),
+                                               1);
 
     l.clear();
     D_WO_CHECK(l.empty());
 
-    dj::DWriteOnlyContainer<std::string> s(std::size_t(4), 'a');
+    dj::DWriteOnlyContainer<std::string> s(std::size_t(4),
+                                           'a');
 
     s.clear();
     D_WO_CHECK(s.empty());
@@ -200,7 +211,8 @@ tests_write_only_append_and_reset_cycle
   - each cycle starts from an empty sink and ends where it began
   - the counts through a cycle are exactly what was put in
 */
-bool tests_write_only_append_and_reset_cycle()
+bool
+tests_write_only_append_and_reset_cycle()
 {
     dj::DWriteOnlyContainer<std::vector<int> > sink;
     std::size_t                                 cycle = 0;
@@ -253,7 +265,8 @@ tests_write_only_append_stores_the_element
   - none of this requires reading an element back, which the overlay
     forbids
 */
-bool tests_write_only_append_stores_the_element()
+bool
+tests_write_only_append_stores_the_element()
 {
     const int live_at_entry = wo_probe_type::s_live;
 
@@ -262,16 +275,19 @@ bool tests_write_only_append_stores_the_element()
 
         D_WO_CHECK(wo_probe_type::s_live == live_at_entry);
 
-        sink.emplace_back(1, 'a');
+        sink.emplace_back(1,
+                          'a');
         D_WO_CHECK(sink.size() == 1u);
         D_WO_CHECK(wo_probe_type::s_live == (live_at_entry + 1));
 
-        sink.emplace_back(2, 'b');
+        sink.emplace_back(2,
+                          'b');
         D_WO_CHECK(sink.size() == 2u);
         D_WO_CHECK(wo_probe_type::s_live == (live_at_entry + 2));
 
         // push_back of a prepared value stores a copy
-        wo_probe_type value(3, 'c');
+        wo_probe_type value(3,
+                            'c');
 
         sink.push_back(value);
         D_WO_CHECK(sink.size() == 3u);
@@ -293,7 +309,8 @@ tests_write_only_append_surface_tracks_container
     holder with only the metadata surface
   - the growable containers keep all three
 */
-bool tests_write_only_append_surface_tracks_container()
+bool
+tests_write_only_append_surface_tracks_container()
 {
     // the growable containers keep all three
     typedef dj::DWriteOnlyContainer<std::vector<int> > vec_sink;

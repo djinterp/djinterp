@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/cpp/container/traits/element_relation_traits_tests_degree.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -32,7 +32,8 @@ NS_TESTING
 
 // tests_comparison_degree_name
 //   the stable spellings.
-bool tests_comparison_degree_name()
+bool
+tests_comparison_degree_name()
 {
     bool _er_ok = true;
 
@@ -40,26 +41,25 @@ bool tests_comparison_degree_name()
                             "none")) );
     D_ER_CHECK( (er_cstr_eq(comparison_degree_name(DComparisonDegree::equality),
                             "equality")) );
-    D_ER_CHECK( (er_cstr_eq(
-                     comparison_degree_name(DComparisonDegree::partial_order),
-                     "partial_order")) );
-    D_ER_CHECK( (er_cstr_eq(
-                     comparison_degree_name(DComparisonDegree::total_order),
-                     "total_order")) );
-    D_ER_CHECK( (er_cstr_eq(
-                     comparison_degree_name(DComparisonDegree::three_way),
-                     "three_way")) );
+    D_ER_CHECK(
+        (er_cstr_eq(comparison_degree_name(DComparisonDegree::partial_order),
+                    "partial_order")));
+    D_ER_CHECK(
+        (er_cstr_eq(comparison_degree_name(DComparisonDegree::total_order),
+                    "total_order")));
+    D_ER_CHECK((er_cstr_eq(comparison_degree_name(DComparisonDegree::three_way),
+                           "three_way")));
 
-    D_ER_CHECK( (!er_cstr_eq(
-                      comparison_degree_name(DComparisonDegree::equality),
-                      "partial_order")) );
+    D_ER_CHECK((!er_cstr_eq(comparison_degree_name(DComparisonDegree::equality),
+                            "partial_order")));
 
     return _er_ok;
 }
 
 // tests_comparison_degree_rank_and_weaker
 //   rank is the monotone strength; weaker picks the lower-ranked of two.
-bool tests_comparison_degree_rank_and_weaker()
+bool
+tests_comparison_degree_rank_and_weaker()
 {
     bool _er_ok = true;
 
@@ -100,7 +100,8 @@ bool tests_comparison_degree_rank_and_weaker()
 
 // tests_element_comparison_degree_of
 //   the rung a container's value_type reaches.
-bool tests_element_comparison_degree_of()
+bool
+tests_element_comparison_degree_of()
 {
     bool _er_ok = true;
 

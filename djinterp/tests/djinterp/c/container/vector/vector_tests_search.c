@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/container/vector/vector_tests_search.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./vector_tests.h"  // d_tests_vector_find, d_tests_vector_find_last
@@ -169,11 +169,11 @@ d_tests_vector_find_last(
                                                  &at))
                   ? (ssize_t)at
                   : -1;
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "find_last_found",
-                      idx == 4,
-                      "Last occurrence of 10 should be at index 4");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "find_last_found",
+                             idx == 4,
+                             "Last occurrence of 10 should be at index 4");
 
         // test 3: not found
         search_val = 999;
@@ -214,14 +214,14 @@ d_tests_vector_contains(
 
     // test 1: NULL vector returns false
     int search_val = 10;
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "contains_null_vector",
-                               d_container_code(d_vector_contains(
-                                                    NULL,
-                                                    &search_val,
-                                                    int_comparator)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL vector should return false");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "contains_null_vector",
+                         d_container_code(d_vector_contains(NULL,
+                                                            &search_val,
+                                                            int_comparator)) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "NULL vector should return false");
 
     struct dj_vector* vec = NULL;
 
@@ -236,23 +236,23 @@ d_tests_vector_contains(
     if (vec)
     {
         search_val = 20;
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "contains_found",
-                                   d_container_yes(d_vector_contains(
-                                                       vec,
-                                                       &search_val,
-                                                       int_comparator)),
-                                   "Value 20 should be found");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "contains_found",
+                             d_container_yes(d_vector_contains(vec,
+                                                               &search_val,
+                                                               int_comparator)),
+                             "Value 20 should be found");
 
         // test 3: value not found returns false
         search_val = 999;
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "contains_not_found",
-                                   !d_container_yes(d_vector_contains(
-                                                        vec,
-                                                        &search_val,
-                                                        int_comparator)),
-                                   "Value 999 should not be found");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "contains_not_found",
+                      !d_container_yes(d_vector_contains(vec,
+                                                         &search_val,
+                                                         int_comparator)),
+                      "Value 999 should not be found");
 
         d_vector_free(vec);
     }

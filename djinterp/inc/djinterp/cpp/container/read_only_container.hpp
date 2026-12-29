@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/cpp/container/read_only_container.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_READ_ONLY_CONTAINER_HPP
@@ -102,13 +102,17 @@ public:
     D_CONSTEXPR
     auto size() const
         -> decltype(std::declval<const C&>().size())
-    { return m_container.size(); }
+    {
+        return m_container.size();
+    }
 
     template<typename C = Container>
     D_CONSTEXPR
     auto empty() const
         -> decltype(std::declval<const C&>().empty())
-    { return m_container.empty(); }
+    {
+        return m_container.empty();
+    }
 
     template<typename C = Container>
     D_CONSTEXPR
@@ -116,49 +120,65 @@ public:
         std::size_t _i
     ) const
         -> decltype(std::declval<const C&>()[_i])
-    { return m_container[_i]; }
+    {
+        return m_container[_i];
+    }
 
     template<typename C = Container>
     D_CONSTEXPR
     auto front() const
         -> decltype(std::declval<const C&>().front())
-    { return m_container.front(); }
+    {
+        return m_container.front();
+    }
 
     template<typename C = Container>
     D_CONSTEXPR
     auto back() const
         -> decltype(std::declval<const C&>().back())
-    { return m_container.back(); }
+    {
+        return m_container.back();
+    }
 
     template<typename C = Container>
     D_CONSTEXPR
     auto data() const
         -> decltype(std::declval<const C&>().data())
-    { return m_container.data(); }
+    {
+        return m_container.data();
+    }
 
     template<typename C = Container>
     D_CONSTEXPR
     auto begin() const
         -> decltype(std::declval<const C&>().begin())
-    { return m_container.begin(); }
+    {
+        return m_container.begin();
+    }
 
     template<typename C = Container>
     D_CONSTEXPR
     auto end() const
         -> decltype(std::declval<const C&>().end())
-    { return m_container.end(); }
+    {
+        return m_container.end();
+    }
 
     template<typename C = Container>
     D_CONSTEXPR
     auto cbegin() const
         -> decltype(std::declval<const C&>().cbegin())
-    { return m_container.cbegin(); }
+    {
+        return m_container.cbegin();
+    }
 
     template<typename C = Container>
     D_CONSTEXPR
     auto cend() const
         -> decltype(std::declval<const C&>().cend())
-    { return m_container.cend(); }
+    {
+        return m_container.cend();
+    }
 
 private:
     Container m_container;
@@ -174,8 +194,7 @@ make_read_only(
     Container&& _c
 )
 {
-    return DReadOnlyContainer<clean_t<Container>>(
-        static_cast<Container&&>(_c));
+    return DReadOnlyContainer<clean_t<Container>>(static_cast<Container&&>(_c));
 }
 
 NS_END  // djinterp

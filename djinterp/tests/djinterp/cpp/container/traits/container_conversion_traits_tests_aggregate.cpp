@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_conversion_traits_tests_aggregate.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
@@ -36,7 +36,8 @@ NS_TESTING
 // tests_conversion_class
 //   the five assembled members, over one pair per tier plus the two contrasting
 //   `none` shapes.
-bool tests_conversion_class()
+bool
+tests_conversion_class()
 {
     bool _ccv_ok = true;
 
@@ -136,7 +137,8 @@ bool tests_conversion_class()
 //   the `_v` companions agree with their `::value` / member counterparts.
 //   Gated on variable-template support exactly as the header emits them, so the
 //   suite still builds on a C++11 baseline (where the companions are absent).
-bool tests_conversion_variable_templates()
+bool
+tests_conversion_variable_templates()
 {
     bool _ccv_ok = true;
 

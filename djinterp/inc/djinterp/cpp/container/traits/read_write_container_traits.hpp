@@ -66,7 +66,7 @@
 * path:      /inc/djinterp/cpp/container/traits/read_write_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.01
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -206,10 +206,10 @@ NS_INTERNAL
     template<typename Type>
     struct has_read_surface
         : std::integral_constant<bool,
-                has_const_index_helper<Type>::value
-             || has_const_front_helper<Type>::value
-             || has_const_data_helper<Type>::value
-             || has_const_begin_helper<Type>::value>
+                ( has_const_index_helper<Type>::value  ||
+                  has_const_front_helper<Type>::value  ||
+                  has_const_data_helper<Type>::value   ||
+                  has_const_begin_helper<Type>::value )>
     {};
 
     // --- write surface: mutation on a NON-CONST instance ---
@@ -223,7 +223,7 @@ NS_INTERNAL
     template<typename Type>
     struct has_push_back_helper<Type,
         D_VOID_T<decltype(std::declval<clean_t<Type>&>().push_back(
-                     std::declval<typename clean_t<Type>::value_type>()))>>
+            std::declval<typename clean_t<Type>::value_type>()))>>
         : std::true_type
     {};
 
@@ -234,7 +234,7 @@ NS_INTERNAL
     template<typename Type>
     struct has_emplace_back_helper<Type,
         D_VOID_T<decltype(std::declval<clean_t<Type>&>().emplace_back(
-                     std::declval<typename clean_t<Type>::value_type>()))>>
+            std::declval<typename clean_t<Type>::value_type>()))>>
         : std::true_type
     {};
 
@@ -245,7 +245,7 @@ NS_INTERNAL
     template<typename Type>
     struct has_push_front_helper<Type,
         D_VOID_T<decltype(std::declval<clean_t<Type>&>().push_front(
-                     std::declval<typename clean_t<Type>::value_type>()))>>
+            std::declval<typename clean_t<Type>::value_type>()))>>
         : std::true_type
     {};
 
@@ -259,7 +259,7 @@ NS_INTERNAL
     template<typename Type>
     struct has_insert_value_helper<Type,
         D_VOID_T<decltype(std::declval<clean_t<Type>&>().insert(
-                     std::declval<typename clean_t<Type>::value_type>()))>>
+            std::declval<typename clean_t<Type>::value_type>()))>>
         : std::true_type
     {};
 
@@ -272,8 +272,8 @@ NS_INTERNAL
     template<typename Type>
     struct build_capable_helper
         : std::integral_constant<bool,
-                has_push_back_helper<Type>::value
-             || has_insert_value_helper<Type>::value>
+                ( has_push_back_helper<Type>::value ||
+                  has_insert_value_helper<Type>::value )>
     {};
 
     // has_clear_helper
@@ -317,11 +317,11 @@ NS_INTERNAL
     template<typename Type>
     struct has_write_surface
         : std::integral_constant<bool,
-                has_push_back_helper<Type>::value
-             || has_emplace_back_helper<Type>::value
-             || has_push_front_helper<Type>::value
-             || has_clear_helper<Type>::value
-             || has_assignable_index_helper<Type>::value>
+                ( has_push_back_helper<Type>::value     ||
+                  has_emplace_back_helper<Type>::value  ||
+                  has_push_front_helper<Type>::value    ||
+                  has_clear_helper<Type>::value         ||
+                  has_assignable_index_helper<Type>::value )>
     {};
 
     // --- (can_read, can_write) resolution: tag first, else structure ---
@@ -389,10 +389,11 @@ access_capability_from_bits(
     bool _can_write
 ) noexcept
 {
-    return ( _can_read && _can_write ? DAccessCapability::read_write
-           : _can_read               ? DAccessCapability::read_only
-           : _can_write              ? DAccessCapability::write_only
-           :                           DAccessCapability::none );
+    return ( ( (_can_read) &&
+               (_can_write) ) ? DAccessCapability::read_write
+           : _can_read        ? DAccessCapability::read_only
+           : _can_write       ? DAccessCapability::write_only
+           :                    DAccessCapability::none );
 }
 
 // access_capability_of
@@ -415,7 +416,8 @@ public:
         internal::has_capability_bits_helper<clean_type>::value;
 
     static constexpr DAccessCapability value =
-        access_capability_from_bits(can_read, can_write);
+        access_capability_from_bits(can_read,
+                                    can_write);
 
     using type = std::integral_constant<DAccessCapability, value>;
 };
@@ -460,7 +462,7 @@ D_TYPE_TRAIT_VALUE_BOOL(is_read_write_container)
 // for posterity.
 NS_INTERNAL
 
-    template<typename Type,
+    template<typename          Type,
              DAccessCapability K = access_capability_of<clean_t<Type>>::value>
     struct access_tag_dispatch
     {

@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/container/sync/concurrency_strategy_traits_tests_structural.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // FLOOR, FOR NOW: below C++17, concurrency_strategy_traits.hpp's floor,
@@ -30,7 +30,8 @@ NS_TESTING
 //   Tests the following:
 //   - has_read_lock_method_v true for a const read_lock(), false otherwise
 //   - has_write_lock_method_v true for write_lock(), false otherwise
-bool tests_structural_locked_members()
+bool
+tests_structural_locked_members()
 {
     D_CS_CHECK(has_read_lock_method_v<DStLockedRw>);
     D_CS_CHECK(has_read_lock_method_v<DStLockedReadOnly>);
@@ -42,6 +43,7 @@ bool tests_structural_locked_members()
     D_CS_CHECK(has_write_lock_method_v<DStLockedWriteOnly>);
     D_CS_CHECK(!has_write_lock_method_v<DStLockedReadOnly>);
     D_CS_CHECK(!has_write_lock_method_v<DStPlain>);
+
     return true;
 }
 
@@ -50,7 +52,8 @@ bool tests_structural_locked_members()
 //   Tests the following:
 //   - has_cow_state_type_v true for the cow_state_type alias, false otherwise
 //   - has_snapshot_method_v true for a const snapshot(), false otherwise
-bool tests_structural_cow_members()
+bool
+tests_structural_cow_members()
 {
     D_CS_CHECK(has_cow_state_type_v<DStCowState>);
     D_CS_CHECK(!has_cow_state_type_v<DStCowSnapshot>);
@@ -59,6 +62,7 @@ bool tests_structural_cow_members()
     D_CS_CHECK(has_snapshot_method_v<DStCowSnapshot>);
     D_CS_CHECK(!has_snapshot_method_v<DStCowState>);
     D_CS_CHECK(!has_snapshot_method_v<DStPlain>);
+
     return true;
 }
 
@@ -68,7 +72,8 @@ bool tests_structural_cow_members()
 //   - has_rcu_protected_type_v true for the rcu_protected_type alias
 //   - has_epoch_type_v true for the epoch_counter_type alias
 //   - both false for the empty type
-bool tests_structural_rcu_members()
+bool
+tests_structural_rcu_members()
 {
     D_CS_CHECK(has_rcu_protected_type_v<DStRcuProtected>);
     D_CS_CHECK(!has_rcu_protected_type_v<DStRcuEpoch>);
@@ -77,6 +82,7 @@ bool tests_structural_rcu_members()
     D_CS_CHECK(has_epoch_type_v<DStRcuEpoch>);
     D_CS_CHECK(!has_epoch_type_v<DStRcuProtected>);
     D_CS_CHECK(!has_epoch_type_v<DStPlain>);
+
     return true;
 }
 
@@ -89,7 +95,8 @@ bool tests_structural_rcu_members()
 //   - is_atomic_container_v true for a load(size_t) member (indexed probe)
 //   - a plain (non-atomic) value_type is not atomic
 //   - has_atomic_load_at_v tracks the load(size_t) member specifically
-bool tests_structural_atomic_members()
+bool
+tests_structural_atomic_members()
 {
     // value_type-is-atomic path (probe reached via the predicate)
     D_CS_CHECK(is_atomic_container_v<st_atomic_value>);
@@ -100,6 +107,7 @@ bool tests_structural_atomic_members()
     D_CS_CHECK(!has_atomic_load_at_v<st_atomic_value>);
     D_CS_CHECK(!has_atomic_load_at_v<DStPlain>);
     D_CS_CHECK(is_atomic_container_v<DStAtomicLoadat>);
+
     return true;
 }
 
@@ -108,11 +116,13 @@ bool tests_structural_atomic_members()
 //   Tests the following:
 //   - has_hazard_domain_type_v true for the hazard_domain_type alias, false
 //     otherwise
-bool tests_structural_hazard_member()
+bool
+tests_structural_hazard_member()
 {
     D_CS_CHECK(has_hazard_domain_type_v<DStHazard>);
     D_CS_CHECK(!has_hazard_domain_type_v<DStPlain>);
     D_CS_CHECK(!has_hazard_domain_type_v<DStCowState>);
+
     return true;
 }
 

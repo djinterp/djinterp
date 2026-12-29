@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/cpp/container/registry/registry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -263,9 +263,9 @@ public:
     // input order yields the keyed, sorted invariant.
     DRegistry(
         std::initializer_list<Record> _records,
-        KeyProj                        _kproj = KeyProj(),
-        ValueProj                      _vproj = ValueProj(),
-        KeyCompare                     _cmp   = KeyCompare()
+        KeyProj                       _kproj = KeyProj(),
+        ValueProj                     _vproj = ValueProj(),
+        KeyCompare                    _cmp   = KeyCompare()
     )
         : m_records(),
           m_kproj(_kproj),
@@ -280,19 +280,19 @@ public:
     }
 
     DRegistry(
-        const DRegistry&
+        const DRegistry& _other
     ) = default;
 
     DRegistry(
-        DRegistry&&
+        DRegistry&& _other
     ) = default;
 
     DRegistry& operator=(
-        const DRegistry&
+        const DRegistry& _other
     ) = default;
 
     DRegistry& operator=(
-        DRegistry&&
+        DRegistry&& _other
     ) = default;
 
     ~DRegistry() = default;
@@ -328,7 +328,8 @@ public:
         const Record& _rec
     ) const
     {
-        return std::invoke(m_kproj, _rec);
+        return std::invoke(m_kproj,
+                           _rec);
     }
 
     // record iteration, in key order.
@@ -364,8 +365,10 @@ public:
         const key_type& _k
     ) const
     {
-        const std::size_t pos =
-            internal::reg_find(m_records, _k, m_kproj, m_cmp);
+        const std::size_t pos = internal::reg_find(m_records,
+                                                   _k,
+                                                   m_kproj,
+                                                   m_cmp);
 
         return (pos < m_records.size()) ? static_cast<size_type>(pos)
                                         : npos;
@@ -378,8 +381,10 @@ public:
         const key_type& _k
     ) const
     {
-        const std::size_t pos =
-            internal::reg_find(m_records, _k, m_kproj, m_cmp);
+        const std::size_t pos = internal::reg_find(m_records,
+                                                   _k,
+                                                   m_kproj,
+                                                   m_cmp);
 
         return (pos < m_records.size())
                    ? &m_records[static_cast<std::size_t>(pos)]
@@ -402,10 +407,14 @@ public:
         const key_type& _k
     ) const
     {
-        const std::size_t lo =
-            internal::reg_lower_bound(m_records, _k, m_kproj, m_cmp);
-        const std::size_t hi =
-            internal::reg_upper_bound(m_records, _k, m_kproj, m_cmp);
+        const std::size_t lo = internal::reg_lower_bound(m_records,
+                                                         _k,
+                                                         m_kproj,
+                                                         m_cmp);
+        const std::size_t hi = internal::reg_upper_bound(m_records,
+                                                         _k,
+                                                         m_kproj,
+                                                         m_cmp);
 
         return static_cast<size_type>(hi - lo);
     }
@@ -443,16 +452,19 @@ public:
         const key_type& _k
     ) const
     {
-        const std::size_t pos =
-            internal::reg_find(m_records, _k, m_kproj, m_cmp);
+        const std::size_t pos = internal::reg_find(m_records,
+                                                   _k,
+                                                   m_kproj,
+                                                   m_cmp);
 
         return (pos < m_records.size())
-                   ? &std::invoke(m_vproj, m_records[pos])
+                   ? &std::invoke(m_vproj,
+                                  m_records[pos])
                    : nullptr;
     }
 
     // at (value, write) - models A/B only (value disjoint from key).
-    template<bool                                   KD = KeyDisjoint,
+    template<bool KD                                = KeyDisjoint,
              typename std::enable_if<KD, int>::type = 0>
     D_NODISCARD
     mapped_type& at(
@@ -474,7 +486,7 @@ public:
     // operator[] - writable value at an existing key (models A/B). Unlike
     // std::map it does NOT insert a missing key (there is no record factory in
     // the general core); it throws, as at() does.
-    template<bool                                   KD = KeyDisjoint,
+    template<bool KD                                = KeyDisjoint,
              typename std::enable_if<KD, int>::type = 0>
     D_NODISCARD
     mapped_type& operator[](
@@ -486,39 +498,45 @@ public:
 
     // try_get (value, write) - pointer to the writable value, or nullptr
     // (models A/B).
-    template<bool                                   KD = KeyDisjoint,
+    template<bool KD                                = KeyDisjoint,
              typename std::enable_if<KD, int>::type = 0>
     D_NODISCARD
     mapped_type* try_get(
         const key_type& _k
     )
     {
-        const std::size_t pos =
-            internal::reg_find(m_records, _k, m_kproj, m_cmp);
+        const std::size_t pos = internal::reg_find(m_records,
+                                                   _k,
+                                                   m_kproj,
+                                                   m_cmp);
 
         return (pos < m_records.size())
-                   ? &std::invoke(m_vproj, m_records[pos])
+                   ? &std::invoke(m_vproj,
+                                  m_records[pos])
                    : nullptr;
     }
 
     // set - overwrite the value at an existing key in place (key-const value
     // write); returns whether the key was present (models A/B).
-    template<bool                                   KD = KeyDisjoint,
+    template<bool KD                                = KeyDisjoint,
              typename std::enable_if<KD, int>::type = 0>
     bool set(
         const key_type&    _k,
         const mapped_type& _v
     )
     {
-        const std::size_t pos =
-            internal::reg_find(m_records, _k, m_kproj, m_cmp);
+        const std::size_t pos = internal::reg_find(m_records,
+                                                   _k,
+                                                   m_kproj,
+                                                   m_cmp);
 
         if (pos >= m_records.size())
         {
             return false;
         }
 
-        std::invoke(m_vproj, m_records[pos]) = _v;
+        std::invoke(m_vproj,
+                    m_records[pos]) = _v;
 
         return true;
     }
@@ -533,9 +551,12 @@ public:
         Record _rec
     )
     {
-        const std::size_t pos = internal::reg_insert(
-            m_records, static_cast<Record&&>(_rec),
-            m_kproj, m_cmp, UniqueKeys);
+        const std::size_t pos =
+            internal::reg_insert(m_records,
+                                 static_cast<Record&&>(_rec),
+                                 m_kproj,
+                                 m_cmp,
+                                 UniqueKeys);
 
         return static_cast<size_type>(pos);
     }
@@ -552,7 +573,7 @@ public:
     )
     {
         return insert(Record(static_cast<K&&>(_k),
-                              static_cast<V&&>(_v)));
+                             static_cast<V&&>(_v)));
     }
 
     // erase - remove every record whose key is equivalent to _k; returns the
@@ -561,10 +582,14 @@ public:
         const key_type& _k
     )
     {
-        const std::size_t lo =
-            internal::reg_lower_bound(m_records, _k, m_kproj, m_cmp);
-        const std::size_t hi =
-            internal::reg_upper_bound(m_records, _k, m_kproj, m_cmp);
+        const std::size_t lo = internal::reg_lower_bound(m_records,
+                                                         _k,
+                                                         m_kproj,
+                                                         m_cmp);
+        const std::size_t hi = internal::reg_upper_bound(m_records,
+                                                         _k,
+                                                         m_kproj,
+                                                         m_cmp);
 
         // the equivalent keys occupy the contiguous run [lo, hi)
         m_records.erase(m_records.begin() + static_cast<std::ptrdiff_t>(lo),
@@ -578,7 +603,8 @@ public:
         size_type _i
     )
     {
-        internal::reg_erase_at(m_records, static_cast<std::size_t>(_i));
+        internal::reg_erase_at(m_records,
+                               static_cast<std::size_t>(_i));
 
         return;
     }
@@ -608,8 +634,10 @@ public:
         Mutate          _mutate
     )
     {
-        const std::size_t pos =
-            internal::reg_find(m_records, _k, m_kproj, m_cmp);
+        const std::size_t pos = internal::reg_find(m_records,
+                                                   _k,
+                                                   m_kproj,
+                                                   m_cmp);
 
         // no such key - nothing to edit
         if (pos >= m_records.size())
@@ -618,8 +646,13 @@ public:
                                   static_cast<std::size_t>(npos) };
         }
 
-        return update_at<Policy, KeyDisjoint>(
-            m_records, pos, m_vproj, m_kproj, m_cmp, UniqueKeys, _mutate);
+        return update_at<Policy, KeyDisjoint>(m_records,
+                                              pos,
+                                              m_vproj,
+                                              m_kproj,
+                                              m_cmp,
+                                              UniqueKeys,
+                                              _mutate);
     }
 
     // try_update - update guarded: a key move is refused, the entry untouched.
@@ -630,7 +663,8 @@ public:
     )
     {
         return this->template update<DRejectRekey>(
-            _k, static_cast<Mutate&&>(_mutate));
+                                  _k,
+                                  static_cast<Mutate&&>(_mutate));
     }
 
     // update_or_move - update relaxed: a key move relocates the entry to its
@@ -642,7 +676,8 @@ public:
     )
     {
         return this->template update<DRepositionRekey>(
-            _k, static_cast<Mutate&&>(_mutate));
+                                  _k,
+                                  static_cast<Mutate&&>(_mutate));
     }
 
 private:
@@ -743,7 +778,9 @@ make_registry(
 )
 {
     return DRegistry<Record, KeyProj, ValueProj, std::less<>,
-                    UniqueKeys, KeyDisjoint>(_records, _kproj, _vproj);
+                    UniqueKeys, KeyDisjoint>(_records,
+                                             _kproj,
+                                             _vproj);
 }
 
 NS_END  // djinterp

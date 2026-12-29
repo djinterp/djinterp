@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_comparison_traits_tests_laws.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "container_comparison_traits_tests.hpp"  // the suite's declarations
@@ -61,7 +61,8 @@ tests_law_reflexivity
   - and over the whole hostile zoo, which is the only way to state it as a
     property of the trait rather than a list of instances
 */
-bool tests_law_reflexivity()
+bool
+tests_law_reflexivity()
 {
     bool ok = true;
 
@@ -129,7 +130,8 @@ tests_law_direction
     to invert - and is checked anyway, because "trivially" is how these things
     get left out
 */
-bool tests_law_direction()
+bool
+tests_law_direction()
 {
     bool ok = true;
 
@@ -146,34 +148,53 @@ bool tests_law_direction()
                     ccm_dual(refinement_of<LEFT, RIGHT>::value))
 
     // ordered pairs
-    D_CCM_DUAL_AXES(DCompileSeq,  DRuntimeSeq);
-    D_CCM_DUAL_AXES(DCapacitySeq, DRuntimeSeq);
-    D_CCM_DUAL_AXES(DUniqueSeq,   DBoundedBag);
-    D_CCM_DUAL_AXES(DBoundedBag,  DRuntimeSeq);
-    D_CCM_DUAL_AXES(DConstSeq,    DRuntimeSeq);
-    D_CCM_DUAL_AXES(DNotIterable, DRuntimeSeq);
-    D_CCM_DUAL_AXES(DKeyedSeq,    DRuntimeSeq);
-    D_CCM_DUAL_AXES(DSortedSeq,   DRuntimeSeq);
+    D_CCM_DUAL_AXES(DCompileSeq,
+                    DRuntimeSeq);
+    D_CCM_DUAL_AXES(DCapacitySeq,
+                    DRuntimeSeq);
+    D_CCM_DUAL_AXES(DUniqueSeq,
+                    DBoundedBag);
+    D_CCM_DUAL_AXES(DBoundedBag,
+                    DRuntimeSeq);
+    D_CCM_DUAL_AXES(DConstSeq,
+                    DRuntimeSeq);
+    D_CCM_DUAL_AXES(DNotIterable,
+                    DRuntimeSeq);
+    D_CCM_DUAL_AXES(DKeyedSeq,
+                    DRuntimeSeq);
+    D_CCM_DUAL_AXES(DSortedSeq,
+                    DRuntimeSeq);
 
     // equivalent pairs
-    D_CCM_DUAL_AXES(DRuntimeSeq,  DNestedSeq);
-    D_CCM_DUAL_AXES(DRuntimeSeq,  DRuntimeSeq);
+    D_CCM_DUAL_AXES(DRuntimeSeq,
+                    DNestedSeq);
+    D_CCM_DUAL_AXES(DRuntimeSeq,
+                    DRuntimeSeq);
 
     // incomparable pairs
-    D_CCM_DUAL_AXES(DSortedSeq,        DCapacitySeq);
-    D_CCM_DUAL_AXES(DCompileConstSeq, DRuntimeSeq);
-    D_CCM_DUAL_AXES(static_seq,        dynamic_seq);
-    D_CCM_DUAL_AXES(DUniqueSeq,        DSortedSeq);
-    D_CCM_DUAL_AXES(DNotAContainer,   DRuntimeSeq);
+    D_CCM_DUAL_AXES(DSortedSeq,
+                    DCapacitySeq);
+    D_CCM_DUAL_AXES(DCompileConstSeq,
+                    DRuntimeSeq);
+    D_CCM_DUAL_AXES(static_seq,
+                    dynamic_seq);
+    D_CCM_DUAL_AXES(DUniqueSeq,
+                    DSortedSeq);
+    D_CCM_DUAL_AXES(DNotAContainer,
+                    DRuntimeSeq);
 
     // the finding, which obeys the law while being wrong - a broken order and a
     // broken RELATION are different failures, and this suite catches both
-    D_CCM_DUAL_AXES(DNotAContainer, DNotIterable);
+    D_CCM_DUAL_AXES(DNotAContainer,
+                    DNotIterable);
 
     // the standard library
-    D_CCM_DUAL_AXES(std_array, std_vector);
-    D_CCM_DUAL_AXES(std_set,      std_vector);
-    D_CCM_DUAL_AXES(int,                std_vector);
+    D_CCM_DUAL_AXES(std_array,
+                    std_vector);
+    D_CCM_DUAL_AXES(std_set,
+                    std_vector);
+    D_CCM_DUAL_AXES(int,
+                    std_vector);
 
     #undef D_CCM_DUAL_AXES
 
@@ -213,7 +234,8 @@ tests_law_transitivity
   - transitivity of EQUIVALENCE: realization_equal is transitive, so a chain of
     equal types is equal end to end
 */
-bool tests_law_transitivity()
+bool
+tests_law_transitivity()
 {
     bool ok = true;
 
@@ -228,12 +250,12 @@ bool tests_law_transitivity()
               (refinement_of<DUniqueSeq, DRuntimeSeq>::value));
 
     // stated as the law
-    D_CCM_CHECK(!((refinement_of<DUniqueSeq, DBoundedBag>::value ==
-                   DOrderRelation::greater) &&
-                  (refinement_of<DBoundedBag, DRuntimeSeq>::value ==
-                   DOrderRelation::greater)) ||
-                (refinement_of<DUniqueSeq, DRuntimeSeq>::value ==
-                 DOrderRelation::greater));
+    D_CCM_CHECK( (!( (refinement_of<DUniqueSeq, DBoundedBag>::value ==
+                      DOrderRelation::greater) &&
+                     (refinement_of<DBoundedBag, DRuntimeSeq>::value ==
+                      DOrderRelation::greater) )) ||
+                 (refinement_of<DUniqueSeq, DRuntimeSeq>::value ==
+                  DOrderRelation::greater) );
 
     // a longer chain, adding a flag at the top: DCapacitySeq bears a
     // restriction DRuntimeSeq does not, and DUniqueSeq's multiplicity is
@@ -298,12 +320,14 @@ tests_law_content_excluded
   - the same for DHierarchicalUnique against DUniqueSeq, which differ on content
     (str against set) AND agree on every fold axis
 */
-bool tests_law_content_excluded()
+bool
+tests_law_content_excluded()
 {
     bool ok = true;
 
     // the content rungs differ
-    D_CCM_LEVEL(DContentLevel::str, native_content_level_of<DNestedSeq>::value);
+    D_CCM_LEVEL(DContentLevel::str,
+                native_content_level_of<DNestedSeq>::value);
     D_CCM_LEVEL(DContentLevel::seq,
                 native_content_level_of<DRuntimeSeq>::value);
     D_CCM_CHECK((native_content_level_of<DNestedSeq>::value !=
@@ -327,10 +351,14 @@ bool tests_law_content_excluded()
     // and the information is REPORTED, not lost
     using p = DComparisonProfile<DNestedSeq, DRuntimeSeq>;
 
-    D_CCM_LEVEL(DContentLevel::str, p::content_left);
-    D_CCM_LEVEL(DContentLevel::seq, p::content_right);
-    D_CCM_LEVEL(DContentLevel::seq, p::content_shared);   // the coarser
-    D_CCM_REL(DOrderRelation::equivalent, p::refinement);
+    D_CCM_LEVEL(DContentLevel::str,
+                p::content_left);
+    D_CCM_LEVEL(DContentLevel::seq,
+                p::content_right);
+    D_CCM_LEVEL(DContentLevel::seq,
+                p::content_shared);  // the coarser
+    D_CCM_REL(DOrderRelation::equivalent,
+              p::refinement);
 
     // the same, one rung further apart: str against set
     D_CCM_LEVEL(DContentLevel::str,
@@ -343,8 +371,10 @@ bool tests_law_content_excluded()
 
     using q = DComparisonProfile<DHierarchicalUnique, DUniqueSeq>;
 
-    D_CCM_LEVEL(DContentLevel::set, q::content_shared);
-    D_CCM_REL(DOrderRelation::equivalent, q::refinement);
+    D_CCM_LEVEL(DContentLevel::set,
+                q::content_shared);
+    D_CCM_REL(DOrderRelation::equivalent,
+              q::refinement);
 
     // and the real thing: a vector of vectors is realization-equal to a vector
     D_CCM_LEVEL(DContentLevel::str,
@@ -396,7 +426,8 @@ tests_axis_coupling
   - the ONE way iterability vetoes a lifetime ordering is through the mode bit,
     and the verdict is `incomparable`, not `less`
 */
-bool tests_axis_coupling()
+bool
+tests_axis_coupling()
 {
     bool ok = true;
 
@@ -427,13 +458,20 @@ bool tests_axis_coupling()
                       (DIterabilityRelation<LEFT, RIGHT>::value ==            \
                        DOrderRelation::greater)))
 
-    D_CCM_NO_STAGE_CONFLICT(DCompileSeq,       DRuntimeSeq);
-    D_CCM_NO_STAGE_CONFLICT(DCompileConstSeq, DRuntimeSeq);
-    D_CCM_NO_STAGE_CONFLICT(DCompileConstSeq, DConstSeq);
-    D_CCM_NO_STAGE_CONFLICT(DCompileSeq,       DConstSeq);
-    D_CCM_NO_STAGE_CONFLICT(DRuntimeSeq,       DConstSeq);
-    D_CCM_NO_STAGE_CONFLICT(DCompileSeq,       DNotIterable);
-    D_CCM_NO_STAGE_CONFLICT(DNotAContainer,   DCompileSeq);
+    D_CCM_NO_STAGE_CONFLICT(DCompileSeq,
+                            DRuntimeSeq);
+    D_CCM_NO_STAGE_CONFLICT(DCompileConstSeq,
+                            DRuntimeSeq);
+    D_CCM_NO_STAGE_CONFLICT(DCompileConstSeq,
+                            DConstSeq);
+    D_CCM_NO_STAGE_CONFLICT(DCompileSeq,
+                            DConstSeq);
+    D_CCM_NO_STAGE_CONFLICT(DRuntimeSeq,
+                            DConstSeq);
+    D_CCM_NO_STAGE_CONFLICT(DCompileSeq,
+                            DNotIterable);
+    D_CCM_NO_STAGE_CONFLICT(DNotAContainer,
+                            DCompileSeq);
 
     #undef D_CCM_NO_STAGE_CONFLICT
 

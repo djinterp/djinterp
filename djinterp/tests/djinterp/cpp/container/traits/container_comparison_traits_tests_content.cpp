@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_comparison_traits_tests_content.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <cstring>      // std::strcmp
@@ -29,7 +29,8 @@ tests_content_level_enum
     the enumerators and `coarser` silently starts returning the finer rung, with
     no other line in the header needing to change and nothing to warn you
 */
-bool tests_content_level_enum()
+bool
+tests_content_level_enum()
 {
     bool ok = true;
 
@@ -86,7 +87,8 @@ tests_content_level_name
   and the checks below pin the current behaviour so that doing so is a visible
   change rather than a silent one.
 */
-bool tests_content_level_name()
+bool
+tests_content_level_name()
 {
     bool ok = true;
 
@@ -104,21 +106,24 @@ bool tests_content_level_name()
     // constexpr and noexcept
     D_CONSTEXPR const char* bag_name = content_level_name(DContentLevel::bag);
 
-    D_CCM_CHECK(std::strcmp(bag_name, "bag") == 0);
+    D_CCM_CHECK(std::strcmp(bag_name,
+                            "bag") == 0);
     D_CCM_CHECK(noexcept(content_level_name(DContentLevel::seq)));
 
     // THE FALL-THROUGH: an uninterpretable rung reads as the FINEST one
     const DContentLevel out_of_range = static_cast<DContentLevel>(42);
 
     D_CCM_CHECK(content_level_name(out_of_range) != nullptr);
-    D_CCM_CHECK(std::strcmp(content_level_name(out_of_range), "str") == 0);
-    D_CCM_CHECK(std::strcmp(content_level_name(out_of_range), "none") != 0);
+    D_CCM_CHECK(std::strcmp(content_level_name(out_of_range),
+                            "str") == 0);
+    D_CCM_CHECK(std::strcmp(content_level_name(out_of_range),
+                            "none") != 0);
 
     // ...whereas the analogous chain on the other enum falls through to the
     // SAFE end of its scale.  The two are inconsistent, and only one of them
     // can be right
-    D_CCM_CHECK(std::strcmp(
-                    order_relation_name(static_cast<DOrderRelation>(42)),
+    D_CCM_CHECK(
+        std::strcmp(order_relation_name(static_cast<DOrderRelation>(42)),
                     "incomparable") == 0);
 
     return ok;
@@ -132,7 +137,8 @@ tests_content_level_rank
   - none is the coarsest (lowest) and str the finest (highest)
   - it is constexpr and noexcept
 */
-bool tests_content_level_rank()
+bool
+tests_content_level_rank()
 {
     bool ok = true;
 
@@ -172,7 +178,8 @@ tests_content_level_coarser
   - `str` is the IDENTITY - the finest rung asserts nothing extra about the
     other operand
 */
-bool tests_content_level_coarser()
+bool
+tests_content_level_coarser()
 {
     bool ok = true;
 
@@ -192,34 +199,44 @@ bool tests_content_level_coarser()
             const DContentLevel expected =
                 ( content_level_rank(a) <= content_level_rank(b) ) ? a : b;
 
-            D_CCM_CHECK(content_level_coarser(a, b) == expected);
+            D_CCM_CHECK(content_level_coarser(a,
+                                              b) == expected);
 
             // commutative
-            D_CCM_CHECK(content_level_coarser(a, b) ==
-                        content_level_coarser(b, a));
+            D_CCM_CHECK(content_level_coarser(a,
+                                              b) ==
+                        content_level_coarser(b,
+                                              a));
         }
 
         // idempotent
-        D_CCM_CHECK(content_level_coarser(all[i], all[i]) == all[i]);
+        D_CCM_CHECK(content_level_coarser(all[i],
+                                          all[i]) == all[i]);
 
         // none is absorbing: nothing compares with a non-container
-        D_CCM_CHECK(content_level_coarser(DContentLevel::none, all[i]) ==
+        D_CCM_CHECK(content_level_coarser(DContentLevel::none,
+                                          all[i]) ==
                     DContentLevel::none);
 
         // str is the identity
-        D_CCM_CHECK(content_level_coarser(DContentLevel::str, all[i]) ==
+        D_CCM_CHECK(content_level_coarser(DContentLevel::str,
+                                          all[i]) ==
                     all[i]);
     }
 
     // the cases a reader would want to see spelled out
     D_CCM_LEVEL(DContentLevel::set,
-                content_level_coarser(DContentLevel::set, DContentLevel::seq));
+                content_level_coarser(DContentLevel::set,
+                                      DContentLevel::seq));
     D_CCM_LEVEL(DContentLevel::seq,
-                content_level_coarser(DContentLevel::str, DContentLevel::seq));
+                content_level_coarser(DContentLevel::str,
+                                      DContentLevel::seq));
     D_CCM_LEVEL(DContentLevel::bag,
-                content_level_coarser(DContentLevel::bag, DContentLevel::str));
+                content_level_coarser(DContentLevel::bag,
+                                      DContentLevel::str));
     D_CCM_LEVEL(DContentLevel::none,
-                content_level_coarser(DContentLevel::none, DContentLevel::str));
+                content_level_coarser(DContentLevel::none,
+                                      DContentLevel::str));
 
     D_CCM_CHECK(noexcept(content_level_coarser(DContentLevel::set,
                                                DContentLevel::seq)));
@@ -242,7 +259,8 @@ tests_native_content_level_rungs
   - a sequence is `seq`
   - a nested container is `str`
 */
-bool tests_native_content_level_rungs()
+bool
+tests_native_content_level_rungs()
 {
     bool ok = true;
 
@@ -266,8 +284,10 @@ bool tests_native_content_level_rungs()
                 multiplicity_kind_rank(overlay_of<DUnboundedBag>::mult));
 
     // and a non-container really is one
-    D_CCM_LEVEL(DContentLevel::none, native_content_level_of<int>::value);
-    D_CCM_LEVEL(DContentLevel::none, native_content_level_of<void>::value);
+    D_CCM_LEVEL(DContentLevel::none,
+                native_content_level_of<int>::value);
+    D_CCM_LEVEL(DContentLevel::none,
+                native_content_level_of<void>::value);
     D_CCM_LEVEL(DContentLevel::none,
                 native_content_level_of<fixtures::DEmpty>::value);
 
@@ -297,7 +317,8 @@ tests_native_content_level_precedence
   - a flat container with the same multiplicity is `DSet`, so the difference is
     the nesting and nothing else
 */
-bool tests_native_content_level_precedence()
+bool
+tests_native_content_level_precedence()
 {
     bool ok = true;
 
@@ -314,13 +335,15 @@ bool tests_native_content_level_precedence()
     // is the only difference
     D_CCM_CHECK(!is_hierarchical_container<DUniqueSeq>::value);
     D_CCM_CHECK(overlay_of<DUniqueSeq>::mult == DMultiplicityKind::unique);
-    D_CCM_LEVEL(DContentLevel::set, native_content_level_of<DUniqueSeq>::value);
+    D_CCM_LEVEL(DContentLevel::set,
+                native_content_level_of<DUniqueSeq>::value);
 
     // ...and the nested SEQUENCE is str as well, so `str` is about the nesting
     // and not about the multiplicity at all
     D_CCM_CHECK(is_hierarchical_container<DNestedSeq>::value);
     D_CCM_CHECK(overlay_of<DNestedSeq>::mult == DMultiplicityKind::sequence);
-    D_CCM_LEVEL(DContentLevel::str, native_content_level_of<DNestedSeq>::value);
+    D_CCM_LEVEL(DContentLevel::str,
+                native_content_level_of<DNestedSeq>::value);
 
     return ok;
 }
@@ -341,7 +364,8 @@ tests_native_content_level_value_companion
   rung has to build the carrier by hand for this one trait and not for the
   others.
 */
-bool tests_native_content_level_value_companion()
+bool
+tests_native_content_level_value_companion()
 {
     bool ok = true;
 

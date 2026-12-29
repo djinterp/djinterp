@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_comparison_traits_tests_realization.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "container_comparison_traits_tests.hpp"  // the suite's declarations
@@ -26,7 +26,8 @@ tests_lifetime_relation
   - the fixtures really do differ on the stage and on nothing else the lifetime
     axis reads
 */
-bool tests_lifetime_relation()
+bool
+tests_lifetime_relation()
 {
     bool ok = true;
 
@@ -85,7 +86,8 @@ tests_lifetime_is_total
     - the bottom - is treated as identical to a runtime one.  Worth pinning: the
     Lifetime axis is richer than what this module reads of it
 */
-bool tests_lifetime_is_total()
+bool
+tests_lifetime_is_total()
 {
     bool ok = true;
 
@@ -95,16 +97,26 @@ bool tests_lifetime_is_total()
         D_CCM_CHECK((lifetime_relation<RIGHT, LEFT>::value) !=                \
                     DOrderRelation::incomparable)
 
-    D_CCM_NOT_IC(DRuntimeSeq,       DCompileSeq);
-    D_CCM_NOT_IC(DRuntimeSeq,       DConstSeq);
-    D_CCM_NOT_IC(DCompileSeq,       DCompileConstSeq);
-    D_CCM_NOT_IC(DNotAContainer,   DCompileSeq);
-    D_CCM_NOT_IC(DNotIterable,      DCompileConstSeq);
-    D_CCM_NOT_IC(DUniqueSeq,        DSortedSeq);
-    D_CCM_NOT_IC(static_seq,        dynamic_seq);
-    D_CCM_NOT_IC(int,               std_vector);
-    D_CCM_NOT_IC(std_array, std_vector);
-    D_CCM_NOT_IC(void,              std_set);
+    D_CCM_NOT_IC(DRuntimeSeq,
+                 DCompileSeq);
+    D_CCM_NOT_IC(DRuntimeSeq,
+                 DConstSeq);
+    D_CCM_NOT_IC(DCompileSeq,
+                 DCompileConstSeq);
+    D_CCM_NOT_IC(DNotAContainer,
+                 DCompileSeq);
+    D_CCM_NOT_IC(DNotIterable,
+                 DCompileConstSeq);
+    D_CCM_NOT_IC(DUniqueSeq,
+                 DSortedSeq);
+    D_CCM_NOT_IC(static_seq,
+                 dynamic_seq);
+    D_CCM_NOT_IC(int,
+                 std_vector);
+    D_CCM_NOT_IC(std_array,
+                 std_vector);
+    D_CCM_NOT_IC(void,
+                 std_set);
 
     #undef D_CCM_NOT_IC
 
@@ -131,7 +143,8 @@ tests_iterability_bottom
     and it is the half of the finding that lets the discipline axis's bogus
     `greater` survive the meet.  See tests_refinement_non_container
 */
-bool tests_iterability_bottom()
+bool
+tests_iterability_bottom()
 {
     bool ok = true;
 
@@ -189,7 +202,8 @@ tests_iterability_lattice
   The two MIXED kinds are the interesting pair and have their own test; see
   tests_iterability_mixed_kinds.
 */
-bool tests_iterability_lattice()
+bool
+tests_iterability_lattice()
 {
     bool ok = true;
 
@@ -199,15 +213,25 @@ bool tests_iterability_lattice()
                   (DIterabilityRelation<RIGHT, LEFT>::value))
 
     // the diagonal: both bits up
-    D_CCM_ITER(DOrderRelation::greater, DCompileSeq, DConstSeq);
+    D_CCM_ITER(DOrderRelation::greater,
+               DCompileSeq,
+               DConstSeq);
 
     // one bit at a time, up from the bottom iterable kind
-    D_CCM_ITER(DOrderRelation::greater, DRuntimeSeq,       DConstSeq);
-    D_CCM_ITER(DOrderRelation::greater, DCompileConstSeq, DConstSeq);
+    D_CCM_ITER(DOrderRelation::greater,
+               DRuntimeSeq,
+               DConstSeq);
+    D_CCM_ITER(DOrderRelation::greater,
+               DCompileConstSeq,
+               DConstSeq);
 
     // one bit at a time, up to the top
-    D_CCM_ITER(DOrderRelation::greater, DCompileSeq, DRuntimeSeq);
-    D_CCM_ITER(DOrderRelation::greater, DCompileSeq, DCompileConstSeq);
+    D_CCM_ITER(DOrderRelation::greater,
+               DCompileSeq,
+               DRuntimeSeq);
+    D_CCM_ITER(DOrderRelation::greater,
+               DCompileSeq,
+               DCompileConstSeq);
 
     #undef D_CCM_ITER
 
@@ -263,7 +287,8 @@ tests_iterability_mixed_kinds
   - the meet consequence: an incomparable axis poisons the whole refinement,
     which is what a product order is FOR
 */
-bool tests_iterability_mixed_kinds()
+bool
+tests_iterability_mixed_kinds()
 {
     bool ok = true;
 
@@ -275,8 +300,8 @@ bool tests_iterability_mixed_kinds()
 
     // ...and they really are mixed: each has one bit the other lacks
     D_CCM_CHECK(
-        is_compile_time(container_lifetime_of<DCompileConstSeq>::value) &&
-        !is_compile_time(container_lifetime_of<DRuntimeSeq>::value));
+        (is_compile_time(container_lifetime_of<DCompileConstSeq>::value)) &&
+        (!is_compile_time(container_lifetime_of<DRuntimeSeq>::value)) );
     D_CCM_CHECK((iteration_mode_of<DRuntimeSeq>::value ==
                  DIterationMode::non_const) &&
                 (iteration_mode_of<DCompileConstSeq>::value ==
@@ -324,7 +349,8 @@ tests_storage_relation
   - the axis yields ONLY equivalent and incomparable, over every pair in the
     suite
 */
-bool tests_storage_relation()
+bool
+tests_storage_relation()
 {
     bool ok = true;
 
@@ -346,11 +372,16 @@ bool tests_storage_relation()
         D_CCM_REL(DOrderRelation::incomparable,                               \
                   (storage_relation<RIGHT, LEFT>::value))
 
-    D_CCM_STOR_IC(static_seq,  dynamic_seq);
-    D_CCM_STOR_IC(static_seq,  DHybridSeq);
-    D_CCM_STOR_IC(dynamic_seq, DHybridSeq);
-    D_CCM_STOR_IC(static_seq,  DRuntimeSeq);    // declared vs unknown
-    D_CCM_STOR_IC(DHybridSeq,  DRuntimeSeq);
+    D_CCM_STOR_IC(static_seq,
+                  dynamic_seq);
+    D_CCM_STOR_IC(static_seq,
+                  DHybridSeq);
+    D_CCM_STOR_IC(dynamic_seq,
+                  DHybridSeq);
+    D_CCM_STOR_IC(static_seq,
+                  DRuntimeSeq);  // declared vs unknown
+    D_CCM_STOR_IC(DHybridSeq,
+                  DRuntimeSeq);
 
     #undef D_CCM_STOR_IC
 
@@ -368,10 +399,14 @@ bool tests_storage_relation()
         D_CCM_CHECK((storage_relation<LEFT, RIGHT>::value) !=                 \
                     DOrderRelation::less)
 
-    D_CCM_NEVER_ORDERED(static_seq, dynamic_seq);
-    D_CCM_NEVER_ORDERED(DHybridSeq, static_seq);
-    D_CCM_NEVER_ORDERED(DRuntimeSeq, static_seq);
-    D_CCM_NEVER_ORDERED(std_vector, std_array);
+    D_CCM_NEVER_ORDERED(static_seq,
+                        dynamic_seq);
+    D_CCM_NEVER_ORDERED(DHybridSeq,
+                        static_seq);
+    D_CCM_NEVER_ORDERED(DRuntimeSeq,
+                        static_seq);
+    D_CCM_NEVER_ORDERED(std_vector,
+                        std_array);
 
     #undef D_CCM_NEVER_ORDERED
 
@@ -423,7 +458,8 @@ tests_storage_inert
   - it is NOT inert for the fixtures, which opt in - so the axis works, and
     simply has no data
 */
-bool tests_storage_inert()
+bool
+tests_storage_inert()
 {
     bool ok = true;
 
@@ -448,10 +484,9 @@ bool tests_storage_inert()
               (storage_relation<int, void>::value));
 
     // and the axis is the meet's IDENTITY for them, so it drops out entirely
-    D_CCM_CHECK(order_relation_meet(
-                    DOrderRelation::greater,
-                    storage_relation<std_vector,
-                                     std_array>::value) ==
+    D_CCM_CHECK(order_relation_meet(DOrderRelation::greater,
+                                    storage_relation<std_vector,
+                                                     std_array>::value) ==
                 DOrderRelation::greater);
 
     // it is not BROKEN - it works perfectly for a type that opts in.  It simply

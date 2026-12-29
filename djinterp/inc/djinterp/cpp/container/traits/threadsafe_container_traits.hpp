@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/cpp/container/traits/threadsafe_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.23
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -119,15 +119,16 @@ NS_DJINTERP
 // has_lock_policy_type
 //   type trait: true if the container exposes a lock_policy_type alias.
 D_TYPE_TRAIT_DETECTED(has_lock_policy_type,
-                  typename Type::lock_policy_type)
+                      typename Type::lock_policy_type)
 
 // has_mutex_type_alias
 //   type trait: true if the container (or its policy) exposes a mutex_type
 // alias.
 D_TYPE_TRAIT_DETECTED(has_mutex_type_alias,
-                  typename Type::mutex_type)
+                      typename Type::mutex_type)
 
 NS_INTERNAL
+
     // --- policy structural checks ---
 
     // policy_has_mutex_type
@@ -405,39 +406,40 @@ inline constexpr bool policy_supports_timed_v =
 // has_lock_method
 //   type trait: true if Type exposes a .lock() method.
 D_TYPE_TRAIT_DETECTED(has_lock_method,
-    decltype(std::declval<Type&>().lock()))
+                      decltype(std::declval<Type&>().lock()))
 
 // has_unlock_method
 //   type trait: true if Type exposes a .unlock() method.
 D_TYPE_TRAIT_DETECTED(has_unlock_method,
-    decltype(std::declval<Type&>().unlock()))
+                      decltype(std::declval<Type&>().unlock()))
 
 // has_try_lock_method
 //   type trait: true if Type exposes a .try_lock() method.
 D_TYPE_TRAIT_DETECTED(has_try_lock_method,
-    decltype(std::declval<Type&>().try_lock()))
+                      decltype(std::declval<Type&>().try_lock()))
 
 // has_lock_shared_method
 //   type trait: true if Type exposes a .lock_shared() method.
 D_TYPE_TRAIT_DETECTED(has_lock_shared_method,
-    decltype(std::declval<Type&>().lock_shared()))
+                      decltype(std::declval<Type&>().lock_shared()))
 
 // has_unlock_shared_method
 //   type trait: true if Type exposes a .unlock_shared() method.
 D_TYPE_TRAIT_DETECTED(has_unlock_shared_method,
-    decltype(std::declval<Type&>().unlock_shared()))
+                      decltype(std::declval<Type&>().unlock_shared()))
 
 // has_try_lock_shared_method
 //   type trait: true if Type exposes a .try_lock_shared() method.
 D_TYPE_TRAIT_DETECTED(has_try_lock_shared_method,
-    decltype(std::declval<Type&>().try_lock_shared()))
+                      decltype(std::declval<Type&>().try_lock_shared()))
 
 NS_INTERNAL
 
     // has_try_lock_for_helper
     //   helper: detects try_lock_for(duration) by probing with a concrete
     // std::chrono::nanoseconds argument.
-    template<typename Type, typename = void>
+    template<typename Type,
+             typename = void>
     struct has_try_lock_for_helper : std::false_type
     {};
 
@@ -449,7 +451,7 @@ NS_INTERNAL
     template<typename Type>
     struct has_try_lock_for_helper<Type,
         void_t<decltype(std::declval<Type&>().try_lock_for(
-            std::declval<std::chrono::nanoseconds>()))>>
+                            std::declval<std::chrono::nanoseconds>()))>>
         : std::true_type
     {};
 
@@ -475,7 +477,7 @@ template<typename Type>
 struct is_basic_lockable
 {
     static constexpr bool value =
-        ( has_lock_method<Type>::value    &&
+        ( has_lock_method<Type>::value &&
           has_unlock_method<Type>::value );
 };
 
@@ -490,7 +492,7 @@ template<typename Type>
 struct is_lockable
 {
     static constexpr bool value =
-        ( is_basic_lockable<Type>::value      &&
+        ( is_basic_lockable<Type>::value &&
           has_try_lock_method<Type>::value );
 };
 
@@ -505,7 +507,7 @@ template<typename Type>
 struct is_shared_lockable
 {
     static constexpr bool value =
-        ( has_lock_shared_method<Type>::value    &&
+        ( has_lock_shared_method<Type>::value &&
           has_unlock_shared_method<Type>::value );
 };
 
@@ -520,7 +522,7 @@ template<typename Type>
 struct is_timed_lockable
 {
     static constexpr bool value =
-        ( is_basic_lockable<Type>::value          &&
+        ( is_basic_lockable<Type>::value &&
           has_try_lock_for_method<Type>::value );
 };
 
@@ -585,10 +587,10 @@ inline constexpr bool is_directly_timed_lockable_v =
 //   type trait: true if the container exposes a .get_mutex() or .mutex()
 // method returning a reference to its internal mutex.
 D_TYPE_TRAIT_DETECTED(has_get_mutex_method,
-    decltype(std::declval<Type&>().mutex()))
+                      decltype(std::declval<Type&>().mutex()))
 
 D_TYPE_TRAIT_DETECTED(has_get_mutex_accessor,
-    decltype(std::declval<Type&>().get_mutex()))
+                      decltype(std::declval<Type&>().get_mutex()))
 
 
 //==============================================================================
@@ -601,13 +603,13 @@ D_TYPE_TRAIT_DETECTED(has_get_mutex_accessor,
 //   type trait: true if the container exposes an atomic_size_type alias or
 // uses std::atomic<size_t> for its size member.
 D_TYPE_TRAIT_DETECTED(has_atomic_size_type,
-                  typename Type::atomic_size_type)
+                      typename Type::atomic_size_type)
 
 // has_atomic_version
 //   type trait: true if the container exposes a version stamp via std::atomic
 // for ABA-safe operations.
 D_TYPE_TRAIT_DETECTED(has_atomic_version_type,
-                  typename Type::atomic_version_type)
+                      typename Type::atomic_version_type)
 
 // has_version_method
 //   type trait: true if the container has a .version() const method returning
@@ -623,7 +625,8 @@ D_TYPE_TRAIT_DETECTED(has_atomic_version_type,
 
 NS_INTERNAL
 
-    template<typename Type, typename = void>
+    template<typename Type,
+             typename = void>
     struct container_mutex_type_impl
     {
         using type = void;
@@ -633,9 +636,9 @@ NS_INTERNAL
     template<typename Type>
     struct container_mutex_type_impl<Type,
         std::enable_if_t<
-            has_lock_policy_type_v<Type> &&
-            policy_has_mutex_type<
-                safe_lock_policy_t<Type>>::value>>
+            ( has_lock_policy_type_v<Type> &&
+              policy_has_mutex_type<
+                safe_lock_policy_t<Type>>::value )>>
     {
         using type =
             typename safe_lock_policy_t<
@@ -646,8 +649,8 @@ NS_INTERNAL
     template<typename Type>
     struct container_mutex_type_impl<Type,
         std::enable_if_t<
-            !has_lock_policy_type_v<Type> &&
-            has_mutex_type_alias_v<Type>>>
+            ( !has_lock_policy_type_v<Type> &&
+              has_mutex_type_alias_v<Type> )>>
     {
         using type = typename Type::mutex_type;
     };

@@ -41,7 +41,7 @@
 * path:      /tests/djinterp/cpp/container/traits/hierarchical_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.07.17
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_HIERARCHICAL_CONTAINER_TRAITS_TESTS_
@@ -105,12 +105,15 @@ namespace dt = ::djinterp::test;
 //   helper: constexpr C-string equality, so the kind name spellings can be
 // checked directly (std::strcmp is not constexpr before C++23).
 constexpr
-bool hc_cstr_eq(
+bool
+hc_cstr_eq(
     const char* _a,
     const char* _b
 ) noexcept
 {
-    return (*_a == *_b) && (*_a == '\0' ? true : hc_cstr_eq(_a + 1, _b + 1));
+    return ( (*_a == *_b) &&
+             (*_a == '\0' ? true : hc_cstr_eq(_a + 1,
+                                              _b + 1)) );
 }
 
 // ===========================================================================
@@ -121,6 +124,7 @@ bool hc_cstr_eq(
 struct flat_leaf
 {
     using value_type = int;
+
     std::size_t size() const;
 };
 
@@ -128,6 +132,7 @@ struct flat_leaf
 struct strlike
 {
     using value_type = char;
+
     std::size_t size() const;
 };
 
@@ -135,6 +140,7 @@ struct strlike
 struct nested_box
 {
     using value_type = flat_leaf;
+
     std::size_t size() const;
 };
 
@@ -144,6 +150,7 @@ struct tagged_flat_str
 {
     using value_type         = strlike;
     using structure_category = DFlat;
+
     std::size_t size() const;
 };
 
@@ -153,6 +160,7 @@ struct node_box
 {
     using value_type = int;
     using node_type  = flat_leaf;   // container-shaped -> node summand present
+
     std::size_t size() const;
 };
 
@@ -163,6 +171,7 @@ struct node_box_flat_tagged
     using value_type         = int;
     using node_type          = flat_leaf;
     using structure_category = DFlat;
+
     std::size_t size() const;
 };
 
@@ -172,6 +181,7 @@ struct hier_tagged
 {
     using value_type         = int;
     using structure_category = DHierarchical;
+
     std::size_t size() const;
 };
 
@@ -190,6 +200,7 @@ struct node_handle_box
     using value_type = int;
     // has value_type but no size() -> not a node summand
     using node_type  = nh;
+
     std::size_t size() const;
 };
 
@@ -205,26 +216,45 @@ using vec3 = std::vector<std::vector<std::vector<int>>>;
 // ===========================================================================
 
 // - 1.   Structural detection signals -
-bool tests_is_container_shape();
-bool tests_has_node_summand();
-bool tests_has_structure_category();
+bool
+tests_is_container_shape();
+
+bool
+tests_has_node_summand();
+
+bool
+tests_has_structure_category();
 
 // - 2.  Recursive depth -
-bool tests_container_depth();
-bool tests_container_depth_maxdepth_cap();
-bool tests_max_depth_of();
+bool
+tests_container_depth();
+
+bool
+tests_container_depth_maxdepth_cap();
+
+bool
+tests_max_depth_of();
 
 // - 3. Tag reading + verdict -
-bool tests_is_hierarchical_container();
-bool tests_is_depth_bounded_container();
+bool
+tests_is_hierarchical_container();
+
+bool
+tests_is_depth_bounded_container();
 
 // - 4.  Structure-kind summary -
-bool tests_structure_kind_name();
-bool tests_structure_kind_of();
+bool
+tests_structure_kind_name();
+
+bool
+tests_structure_kind_of();
 
 // - 5.   Aggregate snapshot + variable-template companions -
-bool tests_hierarchical_container_class();
-bool tests_variable_templates();
+bool
+tests_hierarchical_container_class();
+
+bool
+tests_variable_templates();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

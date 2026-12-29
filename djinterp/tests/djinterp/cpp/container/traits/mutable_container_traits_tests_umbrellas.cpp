@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/mutable_container_traits_tests_umbrellas.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "mutable_container_traits_tests.hpp"  // the suite's declarations
@@ -37,7 +37,8 @@ tests_is_element_mutable_container
   - set and map do not qualify: neither exposes a writable element handle
   - either signal alone suffices, and neither near-miss does
 */
-bool tests_is_element_mutable_container()
+bool
+tests_is_element_mutable_container()
 {
     bool ok = true;
 
@@ -96,7 +97,8 @@ tests_is_structurally_mutable_container
   - each of the six structural signals promotes on its own
   - an element-only probe does not promote
 */
-bool tests_is_structurally_mutable_container()
+bool
+tests_is_structurally_mutable_container()
 {
     bool ok = true;
 
@@ -166,7 +168,8 @@ tests_is_mutable_container
     (vector), neither (string_view)
   - a type with no mutators does not qualify, whether or not it is a container
 */
-bool tests_is_mutable_container()
+bool
+tests_is_mutable_container()
 {
     bool ok = true;
 
@@ -222,7 +225,8 @@ tests_is_immutable_container
   - span does NOT qualify: it has a size() but writes through
   - the trait equals its definition, size() AND no mutation, term by term
 */
-bool tests_is_immutable_container()
+bool
+tests_is_immutable_container()
 {
     bool ok = true;
 
@@ -263,14 +267,14 @@ bool tests_is_immutable_container()
     // term-by-term agreement with the definition (has_size_signal is consumed
     // from bounded_container_traits.hpp, its single owner)
     D_MC_CHECK(is_immutable_container<DMcSizedOnly>::value
-                   == (    has_size_signal<DMcSizedOnly>::value
-                        && !is_mutable_container<DMcSizedOnly>::value ));
+                   == ( (has_size_signal<DMcSizedOnly>::value) &&
+                        (!is_mutable_container<DMcSizedOnly>::value) ));
     D_MC_CHECK(is_immutable_container<DMcVectorInt>::value
-                   == (    has_size_signal<DMcVectorInt>::value
-                        && !is_mutable_container<DMcVectorInt>::value ));
+                   == ( (has_size_signal<DMcVectorInt>::value) &&
+                        (!is_mutable_container<DMcVectorInt>::value) ));
     D_MC_CHECK(is_immutable_container<DMcBare>::value
-                   == (    has_size_signal<DMcBare>::value
-                        && !is_mutable_container<DMcBare>::value ));
+                   == ( (has_size_signal<DMcBare>::value) &&
+                        (!is_mutable_container<DMcBare>::value) ));
 
     return ok;
 }
@@ -287,77 +291,78 @@ tests_umbrella_signal_composition
   - the identities are checked across carriers that light different subsets, so
     a dropped or duplicated term cannot pass
 */
-bool tests_umbrella_signal_composition()
+bool
+tests_umbrella_signal_composition()
 {
     bool ok = true;
 
     // element = subscript OR data
     D_MC_CHECK(is_element_mutable_container<DMcVectorInt>::value
-                   == (    has_mutable_subscript_signal<DMcVectorInt>::value
-                        || has_mutable_data_signal<DMcVectorInt>::value ));
+                   == ( has_mutable_subscript_signal<DMcVectorInt>::value ||
+                        has_mutable_data_signal<DMcVectorInt>::value ));
     D_MC_CHECK(is_element_mutable_container<DMcVectorBool>::value
-                   == (    has_mutable_subscript_signal<DMcVectorBool>::value
-                        || has_mutable_data_signal<DMcVectorBool>::value ));
+                   == ( has_mutable_subscript_signal<DMcVectorBool>::value ||
+                        has_mutable_data_signal<DMcVectorBool>::value ));
     D_MC_CHECK(is_element_mutable_container<DMcListInt>::value
-                   == (    has_mutable_subscript_signal<DMcListInt>::value
-                        || has_mutable_data_signal<DMcListInt>::value ));
+                   == ( has_mutable_subscript_signal<DMcListInt>::value ||
+                        has_mutable_data_signal<DMcListInt>::value ));
 
     // structural = the six-way disjunction
     D_MC_CHECK(is_structurally_mutable_container<DMcVectorInt>::value
-                   == (    has_push_back_signal<DMcVectorInt>::value
-                        || has_push_front_signal<DMcVectorInt>::value
-                        || has_insert_signal<DMcVectorInt>::value
-                        || has_erase_signal<DMcVectorInt>::value
-                        || has_clear_signal<DMcVectorInt>::value
-                        || has_resize_signal<DMcVectorInt>::value ));
+                   == ( has_push_back_signal<DMcVectorInt>::value   ||
+                        has_push_front_signal<DMcVectorInt>::value  ||
+                        has_insert_signal<DMcVectorInt>::value      ||
+                        has_erase_signal<DMcVectorInt>::value       ||
+                        has_clear_signal<DMcVectorInt>::value       ||
+                        has_resize_signal<DMcVectorInt>::value ));
     D_MC_CHECK(is_structurally_mutable_container<DMcSetInt>::value
-                   == (    has_push_back_signal<DMcSetInt>::value
-                        || has_push_front_signal<DMcSetInt>::value
-                        || has_insert_signal<DMcSetInt>::value
-                        || has_erase_signal<DMcSetInt>::value
-                        || has_clear_signal<DMcSetInt>::value
-                        || has_resize_signal<DMcSetInt>::value ));
+                   == ( has_push_back_signal<DMcSetInt>::value   ||
+                        has_push_front_signal<DMcSetInt>::value  ||
+                        has_insert_signal<DMcSetInt>::value      ||
+                        has_erase_signal<DMcSetInt>::value       ||
+                        has_clear_signal<DMcSetInt>::value       ||
+                        has_resize_signal<DMcSetInt>::value ));
     D_MC_CHECK(is_structurally_mutable_container<DMcArray4>::value
-                   == (    has_push_back_signal<DMcArray4>::value
-                        || has_push_front_signal<DMcArray4>::value
-                        || has_insert_signal<DMcArray4>::value
-                        || has_erase_signal<DMcArray4>::value
-                        || has_clear_signal<DMcArray4>::value
-                        || has_resize_signal<DMcArray4>::value ));
+                   == ( has_push_back_signal<DMcArray4>::value   ||
+                        has_push_front_signal<DMcArray4>::value  ||
+                        has_insert_signal<DMcArray4>::value      ||
+                        has_erase_signal<DMcArray4>::value       ||
+                        has_clear_signal<DMcArray4>::value       ||
+                        has_resize_signal<DMcArray4>::value ));
 
     // mutable = element OR structural
     D_MC_CHECK(is_mutable_container<DMcVectorInt>::value
-                   == (   is_element_mutable_container<DMcVectorInt>::value
-                       || is_structurally_mutable_container<
+                   == ( is_element_mutable_container<DMcVectorInt>::value ||
+                        is_structurally_mutable_container<
                               DMcVectorInt>::value ));
     D_MC_CHECK(is_mutable_container<DMcArray4>::value
-                   == (   is_element_mutable_container<DMcArray4>::value
-                       || is_structurally_mutable_container<
+                   == ( is_element_mutable_container<DMcArray4>::value ||
+                        is_structurally_mutable_container<
                               DMcArray4>::value ));
     D_MC_CHECK(is_mutable_container<DMcSetInt>::value
-                   == (   is_element_mutable_container<DMcSetInt>::value
-                       || is_structurally_mutable_container<
+                   == ( is_element_mutable_container<DMcSetInt>::value ||
+                        is_structurally_mutable_container<
                               DMcSetInt>::value ));
     D_MC_CHECK(is_mutable_container<DMcSizedOnly>::value
-                   == (   is_element_mutable_container<DMcSizedOnly>::value
-                       || is_structurally_mutable_container<
+                   == ( is_element_mutable_container<DMcSizedOnly>::value ||
+                        is_structurally_mutable_container<
                               DMcSizedOnly>::value ));
 
     // the two capabilities are independent: all four corners are occupied
-    D_MC_CHECK(   ( is_element_mutable_container<DMcArray4>::value == true )
-               && ( is_structurally_mutable_container<DMcArray4>::value
-                        == false ));
-    D_MC_CHECK(   ( is_element_mutable_container<DMcSetInt>::value == false )
-               && ( is_structurally_mutable_container<DMcSetInt>::value
-                        == true ));
-    D_MC_CHECK(   ( is_element_mutable_container<DMcVectorInt>::value
-                        == true )
-               && ( is_structurally_mutable_container<DMcVectorInt>::value
-                        == true ));
-    D_MC_CHECK(   ( is_element_mutable_container<DMcSizedOnly>::value
-                        == false )
-               && ( is_structurally_mutable_container<DMcSizedOnly>::value
-                        == false ));
+    D_MC_CHECK( ( is_element_mutable_container<DMcArray4>::value == true ) &&
+                ( is_structurally_mutable_container<DMcArray4>::value
+                      == false ) );
+    D_MC_CHECK( ( is_element_mutable_container<DMcSetInt>::value == false ) &&
+                ( is_structurally_mutable_container<DMcSetInt>::value
+                      == true ) );
+    D_MC_CHECK( ( is_element_mutable_container<DMcVectorInt>::value
+                      == true ) &&
+                ( is_structurally_mutable_container<DMcVectorInt>::value
+                      == true ) );
+    D_MC_CHECK( ( is_element_mutable_container<DMcSizedOnly>::value
+                      == false ) &&
+                ( is_structurally_mutable_container<DMcSizedOnly>::value
+                      == false ) );
 
     return ok;
 }
@@ -372,29 +377,62 @@ tests_umbrella_cv_ref_invariance
   - const in particular: a const vector still reads fully capable, because the
     trait describes the TYPE's interface, not the access path in hand
 */
-bool tests_umbrella_cv_ref_invariance()
+bool
+tests_umbrella_cv_ref_invariance()
 {
     bool ok = true;
 
-    D_MC_CV_REF_AGREE(is_element_mutable_container, DMcVectorInt, true);
-    D_MC_CV_REF_AGREE(is_element_mutable_container, DMcArray4,    true);
-    D_MC_CV_REF_AGREE(is_element_mutable_container, DMcSetInt,    false);
-    D_MC_CV_REF_AGREE(is_element_mutable_container, DMcListInt,   false);
+    D_MC_CV_REF_AGREE(is_element_mutable_container,
+                      DMcVectorInt,
+                      true);
+    D_MC_CV_REF_AGREE(is_element_mutable_container,
+                      DMcArray4,
+                      true);
+    D_MC_CV_REF_AGREE(is_element_mutable_container,
+                      DMcSetInt,
+                      false);
+    D_MC_CV_REF_AGREE(is_element_mutable_container,
+                      DMcListInt,
+                      false);
 
-    D_MC_CV_REF_AGREE(is_structurally_mutable_container, DMcVectorInt, true);
-    D_MC_CV_REF_AGREE(is_structurally_mutable_container, DMcSetInt,    true);
-    D_MC_CV_REF_AGREE(is_structurally_mutable_container, DMcArray4,    false);
+    D_MC_CV_REF_AGREE(is_structurally_mutable_container,
+                      DMcVectorInt,
+                      true);
+    D_MC_CV_REF_AGREE(is_structurally_mutable_container,
+                      DMcSetInt,
+                      true);
+    D_MC_CV_REF_AGREE(is_structurally_mutable_container,
+                      DMcArray4,
+                      false);
 
-    D_MC_CV_REF_AGREE(is_mutable_container, DMcVectorInt,  true);
-    D_MC_CV_REF_AGREE(is_mutable_container, DMcSetInt,     true);
-    D_MC_CV_REF_AGREE(is_mutable_container, DMcArray4,     true);
-    D_MC_CV_REF_AGREE(is_mutable_container, DMcSizedOnly,  false);
-    D_MC_CV_REF_AGREE(is_mutable_container, DMcBare,        false);
+    D_MC_CV_REF_AGREE(is_mutable_container,
+                      DMcVectorInt,
+                      true);
+    D_MC_CV_REF_AGREE(is_mutable_container,
+                      DMcSetInt,
+                      true);
+    D_MC_CV_REF_AGREE(is_mutable_container,
+                      DMcArray4,
+                      true);
+    D_MC_CV_REF_AGREE(is_mutable_container,
+                      DMcSizedOnly,
+                      false);
+    D_MC_CV_REF_AGREE(is_mutable_container,
+                      DMcBare,
+                      false);
 
-    D_MC_CV_REF_AGREE(is_immutable_container, DMcSizedOnly,  true);
-    D_MC_CV_REF_AGREE(is_immutable_container, DMcInitList,   true);
-    D_MC_CV_REF_AGREE(is_immutable_container, DMcVectorInt,  false);
-    D_MC_CV_REF_AGREE(is_immutable_container, DMcBare,        false);
+    D_MC_CV_REF_AGREE(is_immutable_container,
+                      DMcSizedOnly,
+                      true);
+    D_MC_CV_REF_AGREE(is_immutable_container,
+                      DMcInitList,
+                      true);
+    D_MC_CV_REF_AGREE(is_immutable_container,
+                      DMcVectorInt,
+                      false);
+    D_MC_CV_REF_AGREE(is_immutable_container,
+                      DMcBare,
+                      false);
 
     return ok;
 }
@@ -407,7 +445,8 @@ tests_umbrella_value_companions
   - the companions are usable in a constant expression
   - gated on variable-template support, as in section 1
 */
-bool tests_umbrella_value_companions()
+bool
+tests_umbrella_value_companions()
 {
     bool ok = true;
 

@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -196,44 +196,71 @@ struct os_scanner
 // asserting primary template.
 
 #if D_FILESYS_ENABLE_POSIX
-    template<> struct os_scanner<DOperatingSystem::posix>
-    { using type = DPosixScanner; };
+    template<>
+    struct os_scanner<DOperatingSystem::posix>
+    {
+        using type = DPosixScanner;
+    };
 #endif
 
 #if D_FILESYS_ENABLE_BSD
-    template<> struct os_scanner<DOperatingSystem::bsd>
-    { using type = DBsdScanner; };
+    template<>
+    struct os_scanner<DOperatingSystem::bsd>
+    {
+        using type = DBsdScanner;
+    };
 #endif
 
 #if D_FILESYS_ENABLE_LINUX
-    template<> struct os_scanner<DOperatingSystem::linux_generic>
-    { using type = DLinuxScanner; };
+    template<>
+    struct os_scanner<DOperatingSystem::linux_generic>
+    {
+        using type = DLinuxScanner;
+    };
 #endif
 
 #if D_FILESYS_ENABLE_APPLE
-    template<> struct os_scanner<DOperatingSystem::apple>
-    { using type = DAppleScanner; };
+    template<>
+    struct os_scanner<DOperatingSystem::apple>
+    {
+        using type = DAppleScanner;
+    };
 #endif
 
 #if D_FILESYS_ENABLE_IOS
-    template<> struct os_scanner<DOperatingSystem::ios>
-    { using type = DIosScanner; };
+    template<>
+    struct os_scanner<DOperatingSystem::ios>
+    {
+        using type = DIosScanner;
+    };
 #endif
 
 #if D_FILESYS_ENABLE_WINDOWS
-    template<> struct os_scanner<DOperatingSystem::windows>
-    { using type = DWindowsScanner; };
+    template<>
+    struct os_scanner<DOperatingSystem::windows>
+    {
+        using type = DWindowsScanner;
+    };
 
-    template<> struct os_scanner<DOperatingSystem::windows10>
-    { using type = DWindows10Scanner; };
+    template<>
+    struct os_scanner<DOperatingSystem::windows10>
+    {
+        using type = DWindows10Scanner;
+    };
 
-    template<> struct os_scanner<DOperatingSystem::windows11>
-    { using type = DWindows10Scanner; };
+    template<>
+    struct os_scanner<DOperatingSystem::windows11>
+    {
+        using type = DWindows10Scanner;
+    };
 #endif
 
 // `none` is always available: an explicit, portable no-op tree.
-template<> struct os_scanner<DOperatingSystem::none>
-{ using type = DNullScanner; };
+template<>
+struct os_scanner<DOperatingSystem::none>
+{
+    using type = DNullScanner;
+};
 
 NS_INTERNAL
 

@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/container/buffer/text_buffer_tests_string_ops.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./text_buffer_tests.h"  // d_tests_text_buffer_append_string
@@ -35,13 +35,13 @@ d_tests_text_buffer_append_string(
     bool result = true;
 
     // test 1: NULL buffer
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "append_str_null_buf",
-                               d_container_code(d_text_buffer_append_string(
-                                                    NULL,
-                                                    "test")) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL buffer should return false");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "append_str_null_buf",
+                  d_container_code(d_text_buffer_append_string(NULL,
+                                                               "test")) ==
+                  D_CONTAINER_STATUS_NULL_ARGUMENT,
+                  "NULL buffer should return false");
 
     struct dj_text_buffer* buffer = NULL;
 
@@ -53,21 +53,21 @@ d_tests_text_buffer_append_string(
     if (buffer)
     {
         // test 2: NULL string
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "append_str_null_str",
-                                   d_container_code(d_text_buffer_append_string(
-                                                        buffer,
-                                                        NULL)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL string should return false");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "append_str_null_str",
+                      d_container_code(d_text_buffer_append_string(buffer,
+                                                                   NULL)) ==
+                      D_CONTAINER_STATUS_NULL_ARGUMENT,
+                      "NULL string should return false");
 
         // test 3: append to empty buffer
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "append_str_empty",
-                                   d_container_ok(d_text_buffer_append_string(
-                                                      buffer,
-                                                      "Hello")),
-                                   "Append to empty should succeed");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "append_str_empty",
+                      d_container_ok(d_text_buffer_append_string(buffer,
+                                                                 "Hello")),
+                      "Append to empty should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "append_str_empty_len",
@@ -75,12 +75,12 @@ d_tests_text_buffer_append_string(
                                    "Length should be 5");
 
         // test 4: append to non-empty
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "append_str_nonempty",
-                                   d_container_ok(d_text_buffer_append_string(
-                                                      buffer,
-                                                      ", World!")),
-                                   "Append to non-empty should succeed");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "append_str_nonempty",
+                      d_container_ok(d_text_buffer_append_string(buffer,
+                                                                 ", World!")),
+                      "Append to non-empty should succeed");
 
         (void)d_text_buffer_get_string(buffer,
                                        (char**)&str);
@@ -92,18 +92,18 @@ d_tests_text_buffer_append_string(
                                    "Content should be 'Hello, World!'");
 
         // test 5: append empty string
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "append_str_empty_str",
-                                   d_container_ok(d_text_buffer_append_string(
-                                                      buffer,
-                                                      "")),
-                                   "Appending empty string should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "append_str_empty_str",
+                             d_container_ok(d_text_buffer_append_string(buffer,
+                                                                        "")),
+                             "Appending empty string should succeed");
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "append_str_empty_str_len",
-                      d_text_buffer_length(buffer) == 13,
-                      "Length should remain 13 after empty append");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "append_str_empty_str_len",
+                             d_text_buffer_length(buffer) == 13,
+                             "Length should remain 13 after empty append");
 
         d_text_buffer_free(buffer);
     }
@@ -134,11 +134,10 @@ d_tests_text_buffer_append_string_n(
     // test 1: NULL buffer
     result &= D_TEST_CHECK_MSG(_suite,
                                "append_str_n_null_buf",
-                               d_container_code(
-                                   d_text_buffer_append_string_n(
-                                       NULL,
-                                       "test",
-                                       4)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_text_buffer_append_string_n(
+                                   NULL,
+                                   "test",
+                                   4)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL buffer should return false");
 
     struct dj_text_buffer* buffer = NULL;
@@ -151,28 +150,27 @@ d_tests_text_buffer_append_string_n(
     if (buffer)
     {
         // test 2: NULL string
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "append_str_n_null_str",
-                                   d_container_code(
-                                       d_text_buffer_append_string_n(buffer,
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "append_str_n_null_str",
+                      d_container_code(d_text_buffer_append_string_n(buffer,
                                                                      NULL,
                                                                      5)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL string should return false");
+                      D_CONTAINER_STATUS_NULL_ARGUMENT,
+                      "NULL string should return false");
 
         // a NULL source with no characters adds nothing
         {
             size_t before = d_text_buffer_length(buffer);
 
-            result &=
-                D_TEST_CHECK_MSG(
-                    _suite,
-                    "append_str_n_null_zero",
-                    ( (d_container_yes(d_text_buffer_append_string_n(buffer,
-                                                                     NULL,
-                                                                     0))) &&
-                      (d_text_buffer_length(buffer) == before) ),
-                    "A NULL source with no characters should add nothing");
+            result &= D_TEST_CHECK_MSG(
+                _suite,
+                "append_str_n_null_zero",
+                ( (d_container_yes(d_text_buffer_append_string_n(buffer,
+                                                                 NULL,
+                                                                 0))) &&
+                  (d_text_buffer_length(buffer) == before) ),
+                "A NULL source with no characters should add nothing");
         }
 
         // test 3: zero length -> a no-op success
@@ -184,20 +182,20 @@ d_tests_text_buffer_append_string_n(
                                                                     0)),
                       "Zero length append should succeed, appending nothing");
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "append_str_n_zero_len",
-                      d_text_buffer_length(buffer) == 5,
-                      "Length should be unchanged after zero append");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "append_str_n_zero_len",
+                             d_text_buffer_length(buffer) == 5,
+                             "Length should be unchanged after zero append");
 
         // test 4: partial append
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "append_str_n_partial",
-                                   d_container_ok(d_text_buffer_append_string_n(
-                                                      buffer,
-                                                      ", World!!!",
-                                                      8)),
-                                   "Partial append should succeed");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "append_str_n_partial",
+                      d_container_ok(d_text_buffer_append_string_n(buffer,
+                                                                   ", World!!!",
+                                                                   8)),
+                      "Partial append should succeed");
 
         (void)d_text_buffer_get_string(buffer,
                                        (char**)&str);
@@ -238,11 +236,10 @@ d_tests_text_buffer_append_buffer(
     // test 1: NULL buffer
     result &= D_TEST_CHECK_MSG(_suite,
                                "append_buf_null_buf",
-                               d_container_code(
-                                   d_text_buffer_append_buffer(
-                                       NULL,
-                                       "ab",
-                                       2)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_text_buffer_append_buffer(
+                                   NULL,
+                                   "ab",
+                                   2)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL buffer should return false");
 
     struct dj_text_buffer* buffer = NULL;
@@ -255,38 +252,37 @@ d_tests_text_buffer_append_buffer(
     if (buffer)
     {
         // test 2: NULL data
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "append_buf_null_data",
-                                   d_container_code(d_text_buffer_append_buffer(
-                                                        buffer,
-                                                        NULL,
-                                                        5)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL data should return false");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "append_buf_null_data",
+                      d_container_code(d_text_buffer_append_buffer(buffer,
+                                                                   NULL,
+                                                                   5)) ==
+                      D_CONTAINER_STATUS_NULL_ARGUMENT,
+                      "NULL data should return false");
 
         // a NULL source with no characters adds nothing
         {
             size_t before = d_text_buffer_length(buffer);
 
-            result &=
-                D_TEST_CHECK_MSG(
-                    _suite,
-                    "append_buf_null_zero",
-                    ( (d_container_yes(d_text_buffer_append_buffer(buffer,
-                                                                   NULL,
-                                                                   0))) &&
-                      (d_text_buffer_length(buffer) == before) ),
-                    "A NULL source with no characters should add nothing");
+            result &= D_TEST_CHECK_MSG(
+                _suite,
+                "append_buf_null_zero",
+                ( (d_container_yes(d_text_buffer_append_buffer(buffer,
+                                                               NULL,
+                                                               0))) &&
+                  (d_text_buffer_length(buffer) == before) ),
+                "A NULL source with no characters should add nothing");
         }
 
         // test 3: zero length -> a no-op success
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "append_buf_zero",
-                      d_container_yes(d_text_buffer_append_buffer(buffer,
-                                                                  "XY",
-                                                                  0)),
-                      "Zero length should succeed, appending nothing");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "append_buf_zero",
+                             d_container_yes(d_text_buffer_append_buffer(buffer,
+                                                                         "XY",
+                                                                         0)),
+                             "Zero length should succeed, appending nothing");
 
         // test 4: raw data append
         data[0] = 'C';
@@ -294,13 +290,13 @@ d_tests_text_buffer_append_buffer(
         data[2] = 'E';
         data[3] = 'F';
 
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "append_buf_raw",
-                                   d_container_ok(d_text_buffer_append_buffer(
-                                                      buffer,
-                                                      data,
-                                                      4)),
-                                   "Raw data append should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "append_buf_raw",
+                             d_container_ok(d_text_buffer_append_buffer(buffer,
+                                                                        data,
+                                                                        4)),
+                             "Raw data append should succeed");
 
         (void)d_text_buffer_get_string(buffer,
                                        (char**)&str);
@@ -337,13 +333,13 @@ d_tests_text_buffer_append_char(
     bool result = true;
 
     // test 1: NULL buffer
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "append_char_null",
-                               d_container_code(d_text_buffer_append_char(
-                                                    NULL,
-                                                    'A')) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL buffer should return false");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "append_char_null",
+                         d_container_code(d_text_buffer_append_char(NULL,
+                                                                    'A')) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "NULL buffer should return false");
 
     struct dj_text_buffer* buffer = NULL;
 
@@ -355,12 +351,12 @@ d_tests_text_buffer_append_char(
     if (buffer)
     {
         // test 2: append to empty
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "append_char_empty",
-                                   d_container_ok(d_text_buffer_append_char(
-                                                      buffer,
-                                                      'H')),
-                                   "Append char to empty should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "append_char_empty",
+                             d_container_ok(d_text_buffer_append_char(buffer,
+                                                                      'H')),
+                             "Append char to empty should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "append_char_empty_len",
@@ -410,11 +406,10 @@ d_tests_text_buffer_append_chars(
     // test 1: NULL buffer
     result &= D_TEST_CHECK_MSG(_suite,
                                "append_chars_null",
-                               d_container_code(
-                                   d_text_buffer_append_chars(
-                                       NULL,
-                                       'X',
-                                       5)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_text_buffer_append_chars(
+                                   NULL,
+                                   'X',
+                                   5)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL buffer should return false");
 
     struct dj_text_buffer* buffer = NULL;
@@ -427,13 +422,13 @@ d_tests_text_buffer_append_chars(
     if (buffer)
     {
         // test 2: zero count -> a no-op success
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "append_chars_zero",
-                      d_container_yes(d_text_buffer_append_chars(buffer,
-                                                                 'X',
-                                                                 0)),
-                      "Zero count should succeed, appending nothing");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "append_chars_zero",
+                             d_container_yes(d_text_buffer_append_chars(buffer,
+                                                                        'X',
+                                                                        0)),
+                             "Zero count should succeed, appending nothing");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "append_chars_zero_len",
@@ -441,13 +436,13 @@ d_tests_text_buffer_append_chars(
                                    "Length should be unchanged");
 
         // test 3: append 5 copies of '-'
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "append_chars_multi",
-                                   d_container_ok(d_text_buffer_append_chars(
-                                                      buffer,
-                                                      '-',
-                                                      5)),
-                                   "Appending 5 chars should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "append_chars_multi",
+                             d_container_ok(d_text_buffer_append_chars(buffer,
+                                                                       '-',
+                                                                       5)),
+                             "Appending 5 chars should succeed");
 
         (void)d_text_buffer_get_string(buffer,
                                        (char**)&str);
@@ -499,13 +494,13 @@ d_tests_text_buffer_append_formatted(
     bool result = true;
 
     // test 1: NULL buffer
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "append_fmt_null_buf",
-                               d_container_code(d_text_buffer_append_formatted(
-                                                    NULL,
-                                                    "test")) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL buffer should return false");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "append_fmt_null_buf",
+                  d_container_code(d_text_buffer_append_formatted(NULL,
+                                                                  "test")) ==
+                  D_CONTAINER_STATUS_NULL_ARGUMENT,
+                  "NULL buffer should return false");
 
     struct dj_text_buffer* buffer = NULL;
 
@@ -517,22 +512,22 @@ d_tests_text_buffer_append_formatted(
     if (buffer)
     {
         // test 2: NULL format
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "append_fmt_null_fmt",
-                                   d_container_code(
-                                       d_text_buffer_append_formatted(buffer,
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "append_fmt_null_fmt",
+                      d_container_code(d_text_buffer_append_formatted(buffer,
                                                                       NULL)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL format should return false");
+                      D_CONTAINER_STATUS_NULL_ARGUMENT,
+                      "NULL format should return false");
 
         // test 3: formatted append
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "append_fmt_int",
-                                   d_container_ok(
-                                       d_text_buffer_append_formatted(buffer,
-                                                                      "%d",
-                                                                      42)),
-                                   "Formatted int append should succeed");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "append_fmt_int",
+                      d_container_ok(d_text_buffer_append_formatted(buffer,
+                                                                    "%d",
+                                                                    42)),
+                      "Formatted int append should succeed");
 
         (void)d_text_buffer_get_string(buffer,
                                        (char**)&str);
@@ -543,13 +538,13 @@ d_tests_text_buffer_append_formatted(
                                    "Content should be 'Count: 42'");
 
         // test 4: cumulative formatting
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "append_fmt_cumulative",
-                                   d_container_ok(
-                                       d_text_buffer_append_formatted(buffer,
-                                                                      " (%s)",
-                                                                      "ok")),
-                                   "Cumulative append should succeed");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "append_fmt_cumulative",
+                      d_container_ok(d_text_buffer_append_formatted(buffer,
+                                                                    " (%s)",
+                                                                    "ok")),
+                      "Cumulative append should succeed");
 
         (void)d_text_buffer_get_string(buffer,
                                        (char**)&str);
@@ -585,13 +580,13 @@ d_tests_text_buffer_append_buffer_obj(
     bool result = true;
 
     // test 1: NULL destination
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "append_buf_obj_null_dest",
-                               d_container_code(d_text_buffer_append_buffer_obj(
-                                                    NULL,
-                                                    NULL)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL destination should return false");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "append_buf_obj_null_dest",
+                  d_container_code(d_text_buffer_append_buffer_obj(NULL,
+                                                                   NULL)) ==
+                  D_CONTAINER_STATUS_NULL_ARGUMENT,
+                  "NULL destination should return false");
 
     struct dj_text_buffer* dest = NULL;
 
@@ -610,21 +605,21 @@ d_tests_text_buffer_append_buffer_obj(
          (src) )
     {
         // test 2: NULL source
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "append_buf_obj_null_src",
-                                   d_container_code(
-                                       d_text_buffer_append_buffer_obj(dest,
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "append_buf_obj_null_src",
+                      d_container_code(d_text_buffer_append_buffer_obj(dest,
                                                                        NULL)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL source should return false");
+                      D_CONTAINER_STATUS_NULL_ARGUMENT,
+                      "NULL source should return false");
 
         // test 3: successful append
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "append_buf_obj_success",
-                                   d_container_ok(
-                                       d_text_buffer_append_buffer_obj(dest,
-                                                                       src)),
-                                   "Append buffer obj should succeed");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "append_buf_obj_success",
+                      d_container_ok(d_text_buffer_append_buffer_obj(dest,
+                                                                     src)),
+                      "Append buffer obj should succeed");
 
         (void)d_text_buffer_get_string(dest,
                                        (char**)&str);
@@ -636,16 +631,15 @@ d_tests_text_buffer_append_buffer_obj(
                                    "Content should be 'Hello, World!'");
 
         // test 4: source unmodified
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "append_buf_obj_src_intact",
-                                   ( (d_text_buffer_length(src) == 8) &&
-                                     ( (d_container_yes(
-                                            d_text_buffer_get_string(
-                                                src,
-                                                &got_char))) &&
-                                       (d_strcasecmp(got_char,
-                                                     ", World!") == 0) ) ),
-                                   "Source should be unmodified");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "append_buf_obj_src_intact",
+            ( (d_text_buffer_length(src) == 8) &&
+              ( (d_container_yes(d_text_buffer_get_string(src,
+                                                          &got_char))) &&
+                (d_strcasecmp(got_char,
+                              ", World!") == 0) ) ),
+            "Source should be unmodified");
     }
 
     if (src)
@@ -682,13 +676,13 @@ d_tests_text_buffer_prepend_string(
     bool result = true;
 
     // test 1: NULL buffer
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "prepend_str_null_buf",
-                               d_container_code(d_text_buffer_prepend_string(
-                                                    NULL,
-                                                    "test")) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL buffer should return false");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "prepend_str_null_buf",
+                  d_container_code(d_text_buffer_prepend_string(NULL,
+                                                                "test")) ==
+                  D_CONTAINER_STATUS_NULL_ARGUMENT,
+                  "NULL buffer should return false");
 
     struct dj_text_buffer* buffer = NULL;
 
@@ -700,21 +694,21 @@ d_tests_text_buffer_prepend_string(
     if (buffer)
     {
         // test 2: NULL string
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "prepend_str_null_str",
-                                   d_container_code(
-                                       d_text_buffer_prepend_string(buffer,
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "prepend_str_null_str",
+                      d_container_code(d_text_buffer_prepend_string(buffer,
                                                                     NULL)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL string should return false");
+                      D_CONTAINER_STATUS_NULL_ARGUMENT,
+                      "NULL string should return false");
 
         // test 3: prepend
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "prepend_str_success",
-                                   d_container_ok(d_text_buffer_prepend_string(
-                                                      buffer,
-                                                      "Hello, ")),
-                                   "Prepend should succeed");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "prepend_str_success",
+                      d_container_ok(d_text_buffer_prepend_string(buffer,
+                                                                  "Hello, ")),
+                      "Prepend should succeed");
 
         (void)d_text_buffer_get_string(buffer,
                                        (char**)&str);
@@ -726,18 +720,18 @@ d_tests_text_buffer_prepend_string(
                                    "Content should be 'Hello, World!'");
 
         // test 4: prepend empty string
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "prepend_str_empty",
-                                   d_container_ok(d_text_buffer_prepend_string(
-                                                      buffer,
-                                                      "")),
-                                   "Prepending empty string should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "prepend_str_empty",
+                             d_container_ok(d_text_buffer_prepend_string(buffer,
+                                                                         "")),
+                             "Prepending empty string should succeed");
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "prepend_str_empty_len",
-                      d_text_buffer_length(buffer) == 13,
-                      "Length should be unchanged after empty prepend");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "prepend_str_empty_len",
+                             d_text_buffer_length(buffer) == 13,
+                             "Length should be unchanged after empty prepend");
 
         d_text_buffer_free(buffer);
     }
@@ -769,11 +763,10 @@ d_tests_text_buffer_prepend_buffer(
     // test 1: NULL buffer
     result &= D_TEST_CHECK_MSG(_suite,
                                "prepend_buf_null",
-                               d_container_code(
-                                   d_text_buffer_prepend_buffer(
-                                       NULL,
-                                       "ab",
-                                       2)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_text_buffer_prepend_buffer(
+                                   NULL,
+                                   "ab",
+                                   2)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL buffer should return false");
 
     struct dj_text_buffer* buffer = NULL;
@@ -786,41 +779,40 @@ d_tests_text_buffer_prepend_buffer(
     if (buffer)
     {
         // test 2: NULL data
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "prepend_buf_null_data",
-                                   d_container_code(
-                                       d_text_buffer_prepend_buffer(buffer,
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "prepend_buf_null_data",
+                      d_container_code(d_text_buffer_prepend_buffer(buffer,
                                                                     NULL,
                                                                     3)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL data should return false");
+                      D_CONTAINER_STATUS_NULL_ARGUMENT,
+                      "NULL data should return false");
 
         // a NULL source with no characters adds nothing
         {
             size_t before = d_text_buffer_length(buffer);
 
-            result &=
-                D_TEST_CHECK_MSG(
-                    _suite,
-                    "prepend_buf_null_zero",
-                    ( (d_container_yes(d_text_buffer_prepend_buffer(buffer,
-                                                                    NULL,
-                                                                    0))) &&
-                      (d_text_buffer_length(buffer) == before) ),
-                    "A NULL source with no characters should add nothing");
+            result &= D_TEST_CHECK_MSG(
+                _suite,
+                "prepend_buf_null_zero",
+                ( (d_container_yes(d_text_buffer_prepend_buffer(buffer,
+                                                                NULL,
+                                                                0))) &&
+                  (d_text_buffer_length(buffer) == before) ),
+                "A NULL source with no characters should add nothing");
         }
 
         // test 3: raw data prepend
         prefix[0] = 'A';
         prefix[1] = 'B';
 
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "prepend_buf_success",
-                                   d_container_ok(d_text_buffer_prepend_buffer(
-                                                      buffer,
-                                                      prefix,
-                                                      2)),
-                                   "Prepend buffer should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "prepend_buf_success",
+                             d_container_ok(d_text_buffer_prepend_buffer(buffer,
+                                                                         prefix,
+                                                                         2)),
+                             "Prepend buffer should succeed");
 
         (void)d_text_buffer_get_string(buffer,
                                        (char**)&str);
@@ -856,13 +848,13 @@ d_tests_text_buffer_prepend_char(
     bool result = true;
 
     // test 1: NULL buffer
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "prepend_char_null",
-                               d_container_code(d_text_buffer_prepend_char(
-                                                    NULL,
-                                                    'X')) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL buffer should return false");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "prepend_char_null",
+                         d_container_code(d_text_buffer_prepend_char(NULL,
+                                                                     'X')) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "NULL buffer should return false");
 
     struct dj_text_buffer* buffer = NULL;
 
@@ -874,12 +866,12 @@ d_tests_text_buffer_prepend_char(
     if (buffer)
     {
         // test 2: prepend
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "prepend_char_success",
-                                   d_container_ok(d_text_buffer_prepend_char(
-                                                      buffer,
-                                                      'B')),
-                                   "Prepend char should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "prepend_char_success",
+                             d_container_ok(d_text_buffer_prepend_char(buffer,
+                                                                       'B')),
+                             "Prepend char should succeed");
 
         // test 3: prepend again
         d_text_buffer_prepend_char(buffer,
@@ -887,13 +879,13 @@ d_tests_text_buffer_prepend_char(
 
         (void)d_text_buffer_get_string(buffer,
                                        (char**)&str);
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "prepend_char_multi",
-                      ( (d_text_buffer_length(buffer) == 3) &&
-                        (d_strcasecmp(str,
-                                      "ABC") == 0) ),
-                      "Content should be 'ABC' after two prepends");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "prepend_char_multi",
+                             ( (d_text_buffer_length(buffer) == 3) &&
+                               (d_strcasecmp(str,
+                                             "ABC") == 0) ),
+                             "Content should be 'ABC' after two prepends");
 
         d_text_buffer_free(buffer);
     }
@@ -923,14 +915,14 @@ d_tests_text_buffer_insert_string(
     bool result = true;
 
     // test 1: NULL buffer
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "insert_str_null_buf",
-                               d_container_code(d_text_buffer_insert_string(
-                                                    NULL,
-                                                    0,
-                                                    "test")) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL buffer should return false");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "insert_str_null_buf",
+                  d_container_code(d_text_buffer_insert_string(NULL,
+                                                               0,
+                                                               "test")) ==
+                  D_CONTAINER_STATUS_NULL_ARGUMENT,
+                  "NULL buffer should return false");
 
     struct dj_text_buffer* buffer = NULL;
 
@@ -942,23 +934,23 @@ d_tests_text_buffer_insert_string(
     if (buffer)
     {
         // test 2: NULL string
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "insert_str_null_str",
-                                   d_container_code(d_text_buffer_insert_string(
-                                                        buffer,
-                                                        0,
-                                                        NULL)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL string should return false");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "insert_str_null_str",
+                      d_container_code(d_text_buffer_insert_string(buffer,
+                                                                   0,
+                                                                   NULL)) ==
+                      D_CONTAINER_STATUS_NULL_ARGUMENT,
+                      "NULL string should return false");
 
         // test 3: insert at middle
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "insert_str_middle",
-                                   d_container_ok(d_text_buffer_insert_string(
-                                                      buffer,
-                                                      1,
-                                                      "BCD")),
-                                   "Insert at middle should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "insert_str_middle",
+                             d_container_ok(d_text_buffer_insert_string(buffer,
+                                                                        1,
+                                                                        "BCD")),
+                             "Insert at middle should succeed");
 
         (void)d_text_buffer_get_string(buffer,
                                        (char**)&str);
@@ -970,13 +962,13 @@ d_tests_text_buffer_insert_string(
                                    "Content should be 'ABCDE'");
 
         // test 4: insert at beginning
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "insert_str_begin",
-                                   d_container_ok(d_text_buffer_insert_string(
-                                                      buffer,
-                                                      0,
-                                                      ">>")),
-                                   "Insert at beginning should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "insert_str_begin",
+                             d_container_ok(d_text_buffer_insert_string(buffer,
+                                                                        0,
+                                                                        ">>")),
+                             "Insert at beginning should succeed");
 
         (void)d_text_buffer_get_string(buffer,
                                        (char**)&str);
@@ -987,14 +979,13 @@ d_tests_text_buffer_insert_string(
                                    "Content should be '>>ABCDE'");
 
         // test 5: insert at end
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "insert_str_end",
-                      d_container_ok(d_text_buffer_insert_string(
-                                         buffer,
-                                         (dj_index)d_text_buffer_length(buffer),
-                                         "<<")),
-                      "Insert at end should succeed");
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "insert_str_end",
+                                   d_container_ok(d_text_buffer_insert_string(
+                                       buffer,
+                                       (dj_index)d_text_buffer_length(buffer),
+                                       "<<")),
+                                   "Insert at end should succeed");
 
         (void)d_text_buffer_get_string(buffer,
                                        (char**)&str);
@@ -1034,12 +1025,11 @@ d_tests_text_buffer_insert_buffer(
     // test 1: NULL buffer
     result &= D_TEST_CHECK_MSG(_suite,
                                "insert_buf_null",
-                               d_container_code(
-                                   d_text_buffer_insert_buffer(
-                                       NULL,
-                                       0,
-                                       "ab",
-                                       2)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_text_buffer_insert_buffer(
+                                   NULL,
+                                   0,
+                                   "ab",
+                                   2)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL buffer should return false");
 
     struct dj_text_buffer* buffer = NULL;
@@ -1052,44 +1042,43 @@ d_tests_text_buffer_insert_buffer(
     if (buffer)
     {
         // test 2: NULL data
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "insert_buf_null_data",
-                                   d_container_code(d_text_buffer_insert_buffer(
-                                                        buffer,
-                                                        1,
-                                                        NULL,
-                                                        3)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL data should return false");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "insert_buf_null_data",
+                      d_container_code(d_text_buffer_insert_buffer(buffer,
+                                                                   1,
+                                                                   NULL,
+                                                                   3)) ==
+                      D_CONTAINER_STATUS_NULL_ARGUMENT,
+                      "NULL data should return false");
 
         // a NULL source with no characters adds nothing
         {
             size_t before = d_text_buffer_length(buffer);
 
-            result &=
-                D_TEST_CHECK_MSG(
-                    _suite,
-                    "insert_buf_null_zero",
-                    ( (d_container_yes(d_text_buffer_insert_buffer(buffer,
-                                                                   0,
-                                                                   NULL,
-                                                                   0))) &&
-                      (d_text_buffer_length(buffer) == before) ),
-                    "A NULL source with no characters should add nothing");
+            result &= D_TEST_CHECK_MSG(
+                _suite,
+                "insert_buf_null_zero",
+                ( (d_container_yes(d_text_buffer_insert_buffer(buffer,
+                                                               0,
+                                                               NULL,
+                                                               0))) &&
+                  (d_text_buffer_length(buffer) == before) ),
+                "A NULL source with no characters should add nothing");
         }
 
         // test 3: insert raw data
         data[0] = 'B';
         data[1] = 'C';
 
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "insert_buf_success",
-                                   d_container_ok(d_text_buffer_insert_buffer(
-                                                      buffer,
-                                                      1,
-                                                      data,
-                                                      2)),
-                                   "Insert buffer should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "insert_buf_success",
+                             d_container_ok(d_text_buffer_insert_buffer(buffer,
+                                                                        1,
+                                                                        data,
+                                                                        2)),
+                             "Insert buffer should succeed");
 
         (void)d_text_buffer_get_string(buffer,
                                        (char**)&str);
@@ -1127,14 +1116,14 @@ d_tests_text_buffer_insert_char(
     bool result = true;
 
     // test 1: NULL buffer
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "insert_char_null",
-                               d_container_code(d_text_buffer_insert_char(
-                                                    NULL,
-                                                    0,
-                                                    'X')) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL buffer should return false");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "insert_char_null",
+                         d_container_code(d_text_buffer_insert_char(NULL,
+                                                                    0,
+                                                                    'X')) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "NULL buffer should return false");
 
     struct dj_text_buffer* buffer = NULL;
 
@@ -1146,13 +1135,13 @@ d_tests_text_buffer_insert_char(
     if (buffer)
     {
         // test 2: insert at middle
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "insert_char_middle",
-                                   d_container_ok(d_text_buffer_insert_char(
-                                                      buffer,
-                                                      1,
-                                                      'B')),
-                                   "Insert char at middle should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "insert_char_middle",
+                             d_container_ok(d_text_buffer_insert_char(buffer,
+                                                                      1,
+                                                                      'B')),
+                             "Insert char at middle should succeed");
 
         (void)d_text_buffer_get_string(buffer,
                                        (char**)&str);
@@ -1164,13 +1153,13 @@ d_tests_text_buffer_insert_char(
                                    "Content should be 'ABC'");
 
         // test 3: insert at beginning
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "insert_char_begin",
-                                   d_container_ok(d_text_buffer_insert_char(
-                                                      buffer,
-                                                      0,
-                                                      '_')),
-                                   "Insert at beginning should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "insert_char_begin",
+                             d_container_ok(d_text_buffer_insert_char(buffer,
+                                                                      0,
+                                                                      '_')),
+                             "Insert at beginning should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "insert_char_begin_content",
@@ -1179,14 +1168,13 @@ d_tests_text_buffer_insert_char(
                                    "First char should be '_'");
 
         // test 4: insert at end
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "insert_char_end",
-                      d_container_ok(d_text_buffer_insert_char(
-                                         buffer,
-                                         (dj_index)d_text_buffer_length(buffer),
-                                         '!')),
-                      "Insert at end should succeed");
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "insert_char_end",
+                                   d_container_ok(d_text_buffer_insert_char(
+                                       buffer,
+                                       (dj_index)d_text_buffer_length(buffer),
+                                       '!')),
+                                   "Insert at end should succeed");
 
         (void)d_text_buffer_get_string(buffer,
                                        (char**)&str);

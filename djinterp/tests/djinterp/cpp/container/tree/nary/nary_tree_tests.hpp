@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/container/tree/nary/nary_tree_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_NARY_TREE_TESTS_
@@ -30,20 +30,37 @@ NS_DJINTERP
 NS_TESTING
 
 // - section: model (nary_tree_tests_model.cpp)
-bool tests_nary_tree_model();
-bool tests_nary_tree_empty();
+bool
+tests_nary_tree_model();
+
+bool
+tests_nary_tree_empty();
 
 // - section: shape (nary_tree_tests_shape.cpp)
-bool tests_nary_tree_addresses();
-bool tests_nary_tree_relations();
-bool tests_nary_tree_separation();
+bool
+tests_nary_tree_addresses();
+
+bool
+tests_nary_tree_relations();
+
+bool
+tests_nary_tree_separation();
 
 // - section: ownership (nary_tree_tests_ownership.cpp)
-bool tests_nary_tree_moves();
-bool tests_nary_tree_detach();
-bool tests_nary_tree_shared();
-bool tests_nary_tree_throwing_value();
-bool tests_nary_tree_deep();
+bool
+tests_nary_tree_moves();
+
+bool
+tests_nary_tree_detach();
+
+bool
+tests_nary_tree_shared();
+
+bool
+tests_nary_tree_throwing_value();
+
+bool
+tests_nary_tree_deep();
 
 #ifdef DTEST_SPEC_MODE
 

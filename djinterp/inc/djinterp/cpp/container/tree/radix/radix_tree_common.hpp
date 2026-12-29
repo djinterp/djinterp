@@ -110,7 +110,7 @@
 * path:      /inc/djinterp/cpp/container/tree/radix/radix_tree_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.29
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -312,7 +312,7 @@ NS_INTERNAL
     ) D_NOEXCEPT
     {
         return static_cast<key_bits_t<Key>>(
-            reinterpret_cast<re_std::uintptr_t>(_key));
+                   reinterpret_cast<re_std::uintptr_t>(_key));
     }
 
     template<typename Key>
@@ -339,8 +339,8 @@ key_bits(
     Key _key
 ) D_NOEXCEPT
 {
-    return internal::key_bits_impl(
-        _key, typename std::is_pointer<Key>::type());
+    return internal::key_bits_impl(_key,
+                                   typename std::is_pointer<Key>::type());
 }
 
 // 1.3    key_bit_width
@@ -416,7 +416,7 @@ NS_INTERNAL
         Type,
         typename std::enable_if<
             ( is_binary_key<Type>::value &&
-             !is_text_key<Type>::value )>::type>
+              !is_text_key<Type>::value )>::type>
     {
         static D_CONSTEXPR DRadixKeyCategory value =
             DRadixKeyCategory::binary;
@@ -682,7 +682,7 @@ operator|(
 ) D_NOEXCEPT
 {
     return static_cast<DContainerOption>(
-        static_cast<unsigned>(_lhs) | static_cast<unsigned>(_rhs));
+               static_cast<unsigned>(_lhs) | static_cast<unsigned>(_rhs));
 }
 
 D_CONSTEXPR_INLINE
@@ -693,7 +693,7 @@ operator&(
 ) D_NOEXCEPT
 {
     return static_cast<DContainerOption>(
-        static_cast<unsigned>(_lhs) & static_cast<unsigned>(_rhs));
+               static_cast<unsigned>(_lhs) & static_cast<unsigned>(_rhs));
 }
 
 D_CONSTEXPR_INLINE
@@ -704,7 +704,7 @@ operator^(
 ) D_NOEXCEPT
 {
     return static_cast<DContainerOption>(
-        static_cast<unsigned>(_lhs) ^ static_cast<unsigned>(_rhs));
+               static_cast<unsigned>(_lhs) ^ static_cast<unsigned>(_rhs));
 }
 
 D_CONSTEXPR_INLINE
@@ -845,11 +845,12 @@ container_option_axis_valid(
 {
     return (
         ( internal::popcount_constexpr(static_cast<unsigned>(
-              container_option_mutability(_flags))) <= 1u )  &&
+                                           container_option_mutability(
+                                               _flags))) <= 1u )  &&
         ( internal::popcount_constexpr(static_cast<unsigned>(
-              container_option_ordering(_flags))) <= 1u )    &&
-        ( internal::popcount_constexpr(static_cast<unsigned>(
-              container_option_storage(_flags))) <= 1u ) );
+            container_option_ordering(_flags))) <= 1u )           &&
+        ( internal::popcount_constexpr(
+            static_cast<unsigned>(container_option_storage(_flags))) <= 1u ) );
 }
 
 // radix_tree_option_resolve
@@ -887,9 +888,11 @@ radix_lifetime_of(
     DContainerOption _flags
 ) D_NOEXCEPT
 {
-    return ( container_option_has(_flags, DContainerOption::compile_time)
+    return ( container_option_has(_flags,
+                                  DContainerOption::compile_time)
                  ? DContainerLifetime::constexpr_storage
-           : container_option_has(_flags, DContainerOption::immutable)
+           : container_option_has(_flags,
+                                  DContainerOption::immutable)
                  ? DContainerLifetime::immutable
                  : DContainerLifetime::mutable_storage );
 }
@@ -900,7 +903,8 @@ radix_ordering_of(
     DContainerOption _flags
 ) D_NOEXCEPT
 {
-    return ( container_option_has(_flags, DContainerOption::ordered)
+    return ( container_option_has(_flags,
+                                  DContainerOption::ordered)
                  ? DContainerOrdering::ordered
                  : DContainerOrdering::unordered );
 }
@@ -911,7 +915,8 @@ radix_storage_kind_of(
     DContainerOption _flags
 ) D_NOEXCEPT
 {
-    return ( container_option_has(_flags, DContainerOption::fixed_size)
+    return ( container_option_has(_flags,
+                                  DContainerOption::fixed_size)
                  ? DContainerStorageKind::static_storage
                  : DContainerStorageKind::dynamic_storage );
 }
@@ -970,7 +975,8 @@ common_prefix_length(
     std::size_t i   = 0u;
     std::size_t len = ( (_a.size() < _b.size()) ? _a.size() : _b.size() );
 
-    while ( (i < len) && (_a[i] == _b[i]) )
+    while ( (i < len) &&
+            (_a[i] == _b[i]) )
     {
         ++i;
     }
@@ -990,10 +996,12 @@ text_prefix_compare(
 {
     DTextPrefixMatchResult r = {};
 
-    r.m_common_len    = common_prefix_length(_key, _edge);
+    r.m_common_len    = common_prefix_length(_key,
+                                             _edge);
     r.m_key_consumed  = (r.m_common_len == _key.size());
     r.m_edge_consumed = (r.m_common_len == _edge.size());
-    r.m_exact         = (r.m_key_consumed && r.m_edge_consumed);
+    r.m_exact         = ( (r.m_key_consumed) &&
+                          (r.m_edge_consumed) );
 
     return r;
 }
@@ -1025,8 +1033,8 @@ bit_at(
 ) D_NOEXCEPT
 {
     return static_cast<bool>(
-        ( key_bits(_key) >> ((sizeof(Key) * 8u) - 1u - _pos) ) &
-        static_cast<key_bits_t<Key>>(1));
+               ( key_bits(_key) >> ((sizeof(Key) * 8u) - 1u - _pos) ) &
+               static_cast<key_bits_t<Key>>(1));
 }
 
 // binary_prefix_length
@@ -1045,7 +1053,10 @@ binary_prefix_length(
 {
     std::size_t i = 0u;
 
-    while ( (i < _max_bits) && (bit_at(_a, i) == bit_at(_b, i)) )
+    while ( (i < _max_bits) &&
+            (bit_at(_a,
+                    i) == bit_at(_b,
+                                 i)) )
     {
         ++i;
     }
@@ -1082,7 +1093,7 @@ struct DRadixTerminal
           m_value()
     {}
 
-    D_CONSTEXPR explicit
+    explicit D_CONSTEXPR
     DRadixTerminal(
         const Value& _v
     )
@@ -1091,7 +1102,7 @@ struct DRadixTerminal
           m_value(_v)
     {}
 
-    D_CONSTEXPR explicit
+    explicit D_CONSTEXPR
     DRadixTerminal(
         Value&& _v
     )
@@ -1140,7 +1151,7 @@ struct DRadixTraversalFrame
     NodePtr     m_node;
     std::size_t m_child_index;
 
-    D_CONSTEXPR explicit
+    explicit D_CONSTEXPR
     DRadixTraversalFrame(
         NodePtr _n
     ) D_NOEXCEPT
