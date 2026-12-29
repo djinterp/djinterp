@@ -14,10 +14,11 @@
 * path:      /tests/djinterp/modules/net/cpp/api/claude_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "./claude_tests.hpp"  // corresponding header
 // std
+#include <climits>  // LONG_MAX
 #include <cstddef>  // std::size_t
 #include <cstdio>   // std::sprintf
 #include <cstdlib>  // std::strtoul
@@ -660,6 +661,38 @@ tests_claude_batches()
 }
 
 /*
+tests_claude_integers
+  Tests the following:
+  - a count is read with its sign, after its key alone
+  - one past what a long holds stops at LONG_MAX, either way
+  - a key with no integer gives the fallback
+*/
+bool
+tests_claude_integers()
+{
+    const std::string text   = "{\"a\":\"b\", \"b\" : -12, \"c\":true, "
+                               "\"d\":99999999999999999999999, "
+                               "\"e\":-99999999999999999999999}";
+    bool              result = true;
+
+    result = D_TESTS_NET_CHECK( (claude::internal::json_int(text,
+                                                            "b") == -12) &&
+                                (claude::internal::json_int(text,
+                                                            "c",
+                                                            7) == 7),
+                                "a count, and none") && result;
+    result = D_TESTS_NET_CHECK( (claude::internal::json_int(text,
+                                                            "d")
+                                     == LONG_MAX) &&
+                                (claude::internal::json_int(text,
+                                                            "e")
+                                     == -LONG_MAX),
+                                "a count past a long stops there") && result;
+
+    return result;
+}
+
+/*
 tests_claude_spec
   The suite as DTest runs it: one block, a row for each test, in the order
 they ran in.
@@ -676,12 +709,15 @@ tests_claude_spec()
         D_TEST_CASE(tests_claude_stream,
                     "stream"),
         D_TEST_CASE(tests_claude_batches,
-                    "batches")
+                    "batches"),
+        D_TEST_CASE(tests_claude_integers,
+                    "integers")
     };
     static const struct dj_test_block_spec BLOCKS[] =
     {
         { "claude",
-          "requests, sends, streams and batches, against a local server",
+          "requests, sends, streams and batches, against a local server; and "
+          "the counts' reader",
           ROWS,
           sizeof(ROWS) / sizeof(ROWS[0]) }
     };
