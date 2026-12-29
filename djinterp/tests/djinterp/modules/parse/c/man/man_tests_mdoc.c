@@ -86,6 +86,7 @@ d_tests_man_mdoc_hand
   - read with nothing said; its name NAME's first, its line .Nd's, its
     section .Dt's, its date $Mdocdate:'s with its comma
   - its lists, quote, literals and subsection in the model
+  - a node with no text, its list of tags, with the empty text for its own
   - its mdoc the page as written, byte for byte
 */
 bool
@@ -96,6 +97,7 @@ d_tests_man_mdoc_hand(void)
     const char*                    hand = d_internal_hand();
     uint32_t                       size = 0u;
     uint32_t                       root = D_PARSE_MAN_NO_NODE;
+    uint32_t                       tags = D_PARSE_MAN_NO_NODE;
 
     d_tests_man_mdoc(&run,
                      hand);
@@ -115,9 +117,14 @@ d_tests_man_mdoc_hand(void)
                     (memcmp(run.page.text + run.page.date,
                             "December 20, 2026",
                             17u) == 0) );
-    D_TEST_REQUIRE(d_tests_man_find(&run.page,
-                                    (int)D_PARSE_MAN_NODE_TAGS,
-                                    NULL) != D_PARSE_MAN_NO_NODE);
+    tags = d_tests_man_find(&run.page,
+                            (int)D_PARSE_MAN_NODE_TAGS,
+                            NULL);
+    D_TEST_REQUIRE(tags != D_PARSE_MAN_NO_NODE);
+    D_TESTS_MAN_SAME(d_parse_man_page_text(&run.page,
+                                           tags,
+                                           &size),
+                     "");
     D_TEST_REQUIRE(d_tests_man_find(&run.page,
                                     (int)D_PARSE_MAN_NODE_SUBSECTION,
                                     "Files kept") != D_PARSE_MAN_NO_NODE);
@@ -355,7 +362,7 @@ d_tests_man_mdoc_unread(void)
                   ".Sh\n.Nm\n",
                   8u,
                   "unnamed.1");
-    d_parse_man_page_init(&page);
+    D_TEST_REQUIRE(d_parse_man_page_init(&page));
     D_TEST_REQUIRE(!d_parse_man_page_from_mdoc(&page,
                                                &source,
                                                NULL,
