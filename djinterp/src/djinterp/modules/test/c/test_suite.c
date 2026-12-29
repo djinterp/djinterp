@@ -42713,19 +42713,32 @@ struct dj_test_mock_expect
     struct dj_test_mock_expect*      next;          // the one made before
 };
 
+// dj_internal_test_mock_watcher
+//   struct: what a frame calls as it closes, a C++ mock method's check.
+struct dj_internal_test_mock_watcher
+{
+    fn_test_mock_watch                    watch;    // what it calls
+    void*                                 context;  // what it gives
+    size_t                                frame;    // the frame it watches
+    struct dj_internal_test_mock_watcher* next;     // the one made before
+};
+
 // dj_internal_test_mocks
 //   variable: the program's mocks, as its fakes are the program's: the
 // frames open, each one's choice for an uninteresting call, and the mocks,
-// expectations and sequences, the last made first.
+// expectations, sequences and watchers, the last made first.
 static struct
 {
-    size_t                        depth;
-    int                           calls[D_INTERNAL_TEST_MOCK_FRAMES + 1u];
-    struct dj_test_mock*          mocks;
-    struct dj_test_mock_expect*   expects;
-    struct dj_test_mock_sequence* sequences;
+    size_t                                depth;
+    int                                   calls[D_INTERNAL_TEST_MOCK_FRAMES +
+                                                1u];
+    struct dj_test_mock*                  mocks;
+    struct dj_test_mock_expect*           expects;
+    struct dj_test_mock_sequence*         sequences;
+    struct dj_internal_test_mock_watcher* watchers;
 } dj_internal_test_mocks = { 0u,
                              { D_INTERNAL_TEST_SUITE_MOCK_CALLS },
+                             NULL,
                              NULL,
                              NULL,
                              NULL };
@@ -44950,6 +44963,18 @@ d_internal_test_mocks_end(
 {
     size_t failed = 0u;
 
+    // what watches the frames, a C++ mock method's check each
+    while ( (dj_internal_test_mocks.watchers) &&
+            (dj_internal_test_mocks.watchers->frame >= _frame) )
+    {
+        struct dj_internal_test_mock_watcher* const at =
+            dj_internal_test_mocks.watchers;
+
+        dj_internal_test_mocks.watchers = at->next;
+        at->watch(at->context);
+        free(at);
+    }
+
     // the expectations, the last made first
     while ( (dj_internal_test_mocks.expects) &&
             (dj_internal_test_mocks.expects->frame >= _frame) )
@@ -45089,4 +45114,89 @@ int
 d_test_mocks_calls(void)
 {
     return d_internal_test_mock_frame_calls(d_internal_test_mock_frame());
+}
+
+/*
+d_test_mocks_watch
+  In the innermost frame, once; with no frame, none.
+*/
+size_t
+d_test_mocks_watch(
+    fn_test_mock_watch _watch,
+    void*              _context
+)
+{
+    const size_t                          frame   =
+        d_internal_test_mock_frame();
+    struct dj_internal_test_mock_watcher* watcher = NULL;
+
+    // parameter validation; no frame open, or beside other tests
+    if ( (!_watch)      ||
+         (frame == 0u)  ||
+         (d_test_jobs_thread() == D_TEST_JOBS_BESIDE) )
+    {
+        return 0u;
+    }
+
+    // the innermost frame's watchers lead the list
+    for (struct dj_internal_test_mock_watcher* at =
+             dj_internal_test_mocks.watchers;
+         ( (at) && (at->frame >= frame) );
+         at = at->next)
+    {
+        if ( (at->watch == _watch) &&
+             (at->context == _context) )
+        {
+            return frame;
+        }
+    }
+
+    watcher = (struct dj_internal_test_mock_watcher*)calloc(1u,
+                                                            sizeof(*watcher));
+
+    // no memory: the method's own end still checks it
+    if (!watcher)
+    {
+        return 0u;
+    }
+
+    watcher->watch                  = _watch;
+    watcher->context                = _context;
+    watcher->frame                  = frame;
+    watcher->next                   = dj_internal_test_mocks.watchers;
+    dj_internal_test_mocks.watchers = watcher;
+
+    return frame;
+}
+
+/*
+d_test_mocks_unwatch
+  Every one of the pair, in any frame.
+*/
+void
+d_test_mocks_unwatch(
+    fn_test_mock_watch _watch,
+    void*              _context
+)
+{
+    struct dj_internal_test_mock_watcher** at =
+        &dj_internal_test_mocks.watchers;
+
+    while (*at)
+    {
+        struct dj_internal_test_mock_watcher* const here = *at;
+
+        if ( (here->watch == _watch) &&
+             (here->context == _context) )
+        {
+            *at = here->next;
+            free(here);
+        }
+        else
+        {
+            at = &here->next;
+        }
+    }
+
+    return;
 }

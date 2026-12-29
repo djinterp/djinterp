@@ -327,6 +327,10 @@ bool tests_suite_mock_cpp_calls();
 
 bool tests_suite_mock_cpp_runner();
 
+bool tests_suite_mock_cpp_class_met();
+
+bool tests_suite_mock_cpp_class_runner();
+
 
 //==============================================================================
 // 3.  SPEC
@@ -557,13 +561,19 @@ suite_spec()
             },
             ::djinterp::test::DBlockSpec{
                 "mock",
-                "test_mock.h's mocks from C++, and the runner's frames",
+                "test_mock.h's mocks from C++, test_mock.hpp's classes",
                 {
                     D_TEST_CASE(tests_suite_mock_cpp_calls,
                                 "the C macros' mocks, from C++"),
                     D_TEST_CASE(tests_suite_mock_cpp_runner,
                                 "each test's own mocks, checked as its "
-                                "body returns")
+                                "body returns"),
+                    D_TEST_CASE(tests_suite_mock_cpp_class_met,
+                                "a mock class's expectations met and "
+                                "answered"),
+                    D_TEST_CASE(tests_suite_mock_cpp_class_runner,
+                                "a mock class's failures, kinds and "
+                                "checks")
                 }
             }
         }

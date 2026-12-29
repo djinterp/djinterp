@@ -42,6 +42,9 @@
 * Mocks are the program's, as fakes are: a test that makes one beside other
 * tests in worker threads fails (test_jobs.h), and the code under test's
 * own threads meet them as the test's does.
+*   The C++ face's mock classes (cpp/test_mock.hpp) watch the same frames,
+* each method checked as the frame it took an expectation in closes
+* (d_test_mocks_watch).
 *
 * HOW TO USE
 * ----------
@@ -95,6 +98,7 @@ TABLE OF CONTENTS
     7.  dj_test_mock_expect
     8.  dj_test_mock_sequence
     9.  fn_test_mock_arg
+    10. fn_test_mock_watch
 2.  FUNCTIONS
     ---------
     1.  Mocks
@@ -177,6 +181,13 @@ struct dj_test_mock_sequence;
 typedef bool (*fn_test_mock_arg)(const void* _arg,
                                  size_t      _size,
                                  void*       _context);
+
+// 1.10
+// fn_test_mock_watch
+//   function type: what a frame calls of what watches it as it closes, with
+// the context it was given: a C++ mock method's check of its expectations
+// (cpp/test_mock.hpp).
+typedef void (*fn_test_mock_watch)(void* _context);
 
 D_EXTERN_C_BEGIN
 
@@ -650,6 +661,36 @@ d_test_mocks_verify(void);
  */
 int
 d_test_mocks_calls(void);
+
+/**
+ * @brief Has the innermost frame call `_watch` with `_context` as it
+ *        closes (or a verify checks it), then forget it: how a C++ mock
+ *        method's expectations are checked as the test's body returns.
+ *        Watching it there already, it changes nothing.
+ *
+ * @param[in] _watch    what the frame calls.
+ * @param[in] _context  what it is given.
+ * @return the frame watched, from 1; 0 for none open, beside other tests in
+ *         worker threads, or with no memory.
+ */
+size_t
+d_test_mocks_watch(
+    fn_test_mock_watch _watch,
+    void*              _context
+);
+
+/**
+ * @brief Forgets `_watch` with `_context` in every frame, as what it
+ *        checks goes.
+ *
+ * @param[in] _watch    what a frame was to call.
+ * @param[in] _context  what it was to be given.
+ */
+void
+d_test_mocks_unwatch(
+    fn_test_mock_watch _watch,
+    void*              _context
+);
 
 D_EXTERN_C_END
 

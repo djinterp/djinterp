@@ -4288,7 +4288,7 @@ and the fake asks the test's expectations first: a call that meets one
 is answered as it says; a call that meets none of its fake's fails the
 test there; and as the test's function returns, each expectation that
 took fewer calls than it wants fails the test, at the line it was
-made.</p>
+made. The C++ face's mocks are classes (12.35).</p>
 <pre><code>D_TEST_FAKE_VALUE(int, uart_send, const char*, size_t)
 D_TEST_FAKE_VOID(led_set, int)
 
@@ -4440,6 +4440,92 @@ declarations too; <code>--no-preprocess</code> reads the header as it is
 written, <code>--ignore=WORD</code> dropping a macro that would have
 expanded to nothing; and <code>--list</code> names the functions it
 would fake and writes nothing.</p>
+<h3 id="1235-mock-classes">12.35 Mock classes</h3>
+<p>The C++ face's mocks are classes (<code>cpp/test_mock.hpp</code>,
+C++11 and later): a class derived from an interface, each of whose
+virtual methods <code>D_TEST_MOCK_METHOD</code> writes, so that a call of
+it is checked against the expectations a test set and answered by them,
+as 12.33's mocks of C functions are.</p>
+<pre><code>class MockTurtle : public Turtle
+{
+public:
+    D_TEST_MOCK_METHOD(int, forward, (int), (override));
+    D_TEST_MOCK_METHOD(void, turn, (double), (override));
+    D_TEST_MOCK_METHOD(std::string, name, (), (const, override));
+};
+
+static bool
+tests_square_walks_four_sides()
+{
+    MockTurtle turtle;
+
+    D_TEST_EXPECT_CALL(turtle, forward(10)).times(4).returns(10);
+    D_TEST_EXPECT_CALL(turtle, turn(near_abs(90.0, 1e-9))).times(4);
+    D_TEST_EXPECT(draw_square(turtle, 10));
+
+    return true;
+}</code></pre>
+<p><strong>Methods.</strong> <code>D_TEST_MOCK_METHOD(type, name,
+(types...), (specs...))</code> writes the method, of up to ten
+parameters, its specs as they follow its parameters
+(<code>const</code>, <code>override</code>, <code>noexcept</code>,
+<code>final</code>), and they may be left out with their parentheses. An
+overload is written as any method is. A type with a comma in it is given
+an alias first, and a method's mock is not copied, so neither is the
+class.</p>
+<p><strong>Expectations.</strong> <code>D_TEST_EXPECT_CALL(mock,
+name(matchers...))</code> makes one, a matcher for each argument: one of
+12.21's, <code>anything()</code>, <code>that(predicate,
+text)</code>, or a value, which an equal argument meets (a C
+string's by its text). An overload's expectation names its matchers'
+types where a value would fit either, as
+<code>DTestMockArg&lt;int&gt;(1)</code>. Its calls set it, each returning
+it: <code>times</code>, <code>at_least</code>, <code>at_most</code>,
+<code>between</code> and <code>any_times</code> its count, exactly one
+call unless told; <code>returns</code> a result each call in turn, the
+last again past them, taking as many calls as it has results unless
+told, and for a method that returns a reference, what it refers to;
+<code>does</code> a function of the method's own kind, its result the
+call's; <code>throws</code> a copy of what it is given (a build without
+exceptions refuses it); <code>sets&lt;N&gt;(value)</code> what the Nth
+argument, a pointer or a reference, points or refers to, before the call
+returns; and <code>in(sequence)</code> its place in a
+<code>DTestMockSequence</code>, across methods and mocks, one in several
+coming after the ones ahead of it in each.</p>
+<p><strong>Failures.</strong> As in C: a call none of its method's
+expectations meets, past an expectation's most, or before those ahead of
+it in a sequence took their least, fails the test there; an expectation
+short of its least fails it as its mock is destroyed, as the test's body
+returns (the runners' frames of 12.33, each method watching the frame it
+took an expectation in), or when the test checks it first,
+<code>verify_mock(mock)</code>, which lets the mock's expectations go.
+A call no expectation answers returns its type's default; a type with
+none, or a reference, fails the test and throws
+<code>std::logic_error</code>.</p>
+<p><strong>Kinds.</strong> A call of a method with no expectation at
+all is uninteresting: noted by default, allowed or failed as the mock
+chooses, <code>DTestNaggyMock&lt;M&gt;</code>,
+<code>DTestNiceMock&lt;M&gt;</code> or
+<code>DTestStrictMock&lt;M&gt;</code>, else as the run does
+(<code>mock_calls</code>, 12.33). A mock's bookkeeping is locked, so the
+code under test's own threads may call it; an action runs outside the
+lock.</p>
+<p><strong>Mocks of a header.</strong>
+<code>scripts/dtest/dtest_mocks.py</code> writes the mock classes of a
+C++ header's interfaces, read by libclang, and CMake's
+<code>dtest_mocks</code> (<code>dtest_mocks.cmake</code>) runs it as a
+test program builds: <code>NAME_mocks.hpp</code> holds, for each class
+named (<code>CLASSES</code>) or each with a virtual method the header
+defines, <code>MockX</code> (<code>PREFIX</code>) in its namespace, its
+constructors inherited, a <code>D_TEST_MOCK_METHOD</code> of each virtual
+method it has or inherits, and an alias for a type with a comma. Left
+out, and said so: a final method, a variadic one, one of more than ten
+parameters, one with a ref qualifier, and a final class. libclang is the
+clang package's Python bindings and the library they load
+(<code>DTEST_LIBCLANG</code> or <code>--libclang</code> names one): where
+the configure step finds none, the helper says so and writes nothing, and
+<code>D_TEST_WRITTEN_MOCKS</code> is 0 for the program's sources, 1 where
+the mocks were written.</p>
 <hr />
 <h2 id="13-dtests-frozen-api-2026-11-06">13. DTest's frozen API
 (2026-11-06)</h2>
@@ -4927,7 +5013,11 @@ Added 2027-01-01 (12.34), by the same ruling: <code>test_fake.h</code>'s
 with its options and the files it writes, <code>NAME_fakes.h</code>,
 <code>NAME_fakes.c</code> and <code>NAME_fakes.wrap</code>, and the
 typedefs <code>name_fake_argN_t</code>; and CMake's
-<code>dtest_fakes</code>.</p>
+<code>dtest_fakes</code>.
+Added 2027-01-01 (12.35), by the same ruling: <code>test_mock.h</code>'s
+<code>fn_test_mock_watch</code>, <code>d_test_mocks_watch</code> and
+<code>_unwatch</code>, by which the C++ face's mock methods watch a
+frame.</p>
 <p><strong>C++ face</strong>
 (<code>modules/test/cpp/test_defaults.hpp</code>, C++17 and up): the
 suite layout of Sections 2 to 7 and its <code>DTEST_SPEC_MODE</code>
@@ -5058,7 +5148,23 @@ Added 2027-01-01 (12.33), by the same ruling: the option
 <code>mock_calls</code>, <code>run_mock_calls</code> and
 <code>DTestRunControl</code>'s <code>mock_calls</code>; and each test's
 frame of mocks, which the runner opens as its body begins and closes as
-it returns.</p>
+it returns.
+Added 2027-01-01 (12.35), by the same ruling:
+<code>cpp/test_mock.hpp</code>'s <code>D_TEST_MOCK_METHOD</code> and
+<code>D_TEST_EXPECT_CALL</code>; <code>anything</code>,
+<code>that</code>, <code>DTestAnything</code>, <code>DTestThat</code> and
+<code>DTestMockArg</code>; <code>DTestMockSequence</code>;
+<code>DTestMockExpect</code> with <code>times</code>,
+<code>at_least</code>, <code>at_most</code>, <code>between</code>,
+<code>any_times</code>, <code>returns</code>, <code>does</code>,
+<code>throws</code>, <code>sets</code> and <code>in</code>;
+<code>DTestMockMethod</code>, <code>DTestMockSpec</code>,
+<code>verify_mock</code> and <code>unmocked_call</code>;
+<code>DTestNaggyMock</code>, <code>DTestNiceMock</code> and
+<code>DTestStrictMock</code>; <code>D_TEST_WRITTEN_MOCKS</code>; and
+<code>scripts/dtest/dtest_mocks.py</code> with its options and the file
+it writes, <code>NAME_mocks.hpp</code>, and CMake's
+<code>dtest_mocks</code>.</p>
 <p><strong>Shared</strong>: the status values of
 <code>modules/test/c/test_common.h</code> (<code>D_TEST_STATUS_*</code>,
 with C++'s <code>DTestStatus</code> over the same values; its values
