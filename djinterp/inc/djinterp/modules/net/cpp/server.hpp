@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/modules/net/cpp/server.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -661,13 +661,34 @@ NS_INTERNAL
     }
 
     /**
+     * @brief What is left of the head's cap once a line of it is read, the
+     *        line's CR LF counted with it.
+     *
+     * @param[in] _left  the bytes left before the line.
+     * @param[in] _line  the line, its CR LF removed.
+     * @return the bytes left after it; 0 for none.
+     */
+    D_NODISCARD inline
+    std::size_t
+    head_left(
+        std::size_t        _left,
+        const std::string& _line
+    )
+    {
+        const std::size_t taken = _line.size() + 2u;
+
+        return (_left > taken) ? (_left - taken) : 0u;
+    }
+
+    /**
      * @brief Reads each header line up to the blank one into `_out`'s headers;
      *        a line with no colon is skipped.
      *
      * @param[in,out] _reader   the reader.
      * @param[in]     _options  the caps.
+     * @param[in]     _left     what the request line left of the head's cap.
      * @param[in,out] _out      receives the headers.
-     * @return ok at the blank line; too_large for a header past the cap;
+     * @return ok at the blank line; too_large for a head past its cap;
      *         bad_request when the stream ends first.
      */
     D_NODISCARD inline
@@ -675,17 +696,26 @@ NS_INTERNAL
     read_headers(
         DReader&              _reader,
         const DServerOptions& _options,
+        std::size_t           _left,
         DRequest&             _out
     )
     {
         std::string line;
+        std::size_t left = _left;
 
         // each header, to the blank line
         for (;;)
         {
+            // a head that has used up its cap, when it has one
+            if ( (left == 0u) &&
+                 (_options.max_header_bytes != 0u) )
+            {
+                return DRequestRead::too_large;
+            }
+
             const net::DIoError::value got =
                 _reader.read_line(line,
-                                  _options.max_header_bytes);
+                                  left);
 
             // a header past the cap
             if (got == net::DIoError::message_too_large)
@@ -704,6 +734,9 @@ NS_INTERNAL
             {
                 return DRequestRead::ok;
             }
+
+            left = head_left(left,
+                             line);
 
             const std::size_t colon = line.find(':');
 
@@ -774,9 +807,12 @@ NS_INTERNAL
             return DRequestRead::bad_request;
         }
 
-        const DRequestRead::value headers = read_headers(_reader,
-                                                         _options,
-                                                         _out);
+        const DRequestRead::value headers =
+            read_headers(_reader,
+                         _options,
+                         head_left(_options.max_header_bytes,
+                                   line),
+                         _out);
 
         // a header past the cap, or a stream that ended mid-headers
         if (headers != DRequestRead::ok)
