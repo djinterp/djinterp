@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/env_tests_arch.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.24
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // djinterp
@@ -1088,6 +1088,7 @@ d_tests_env_arch_consistency_check
   - known little-endian architectures are correctly classified
   - known big-endian architectures are correctly classified
   - the width is no less than a pointer's
+  - the pointer's width is the one void* has
   - the byte order named is the one numbers have in memory
   - 32-bit variants have correct bit width
   - 64-bit variants have correct bit width
@@ -1137,6 +1138,17 @@ bool d_tests_env_arch_consistency_check(
                               ((size_t)D_ENV_ARCH_BITS >=
                                (sizeof(void*) * 8u)),
                           "BITS should not be less than a pointer's"))
+    {
+        all_assertions_passed = false;
+    }
+
+    // verify the pointer's width is the compiler's, where env states one
+    if (!D_TEST_CHECK_MSG(_suite,
+                          "the pointer's width is the one void* has",
+                          (D_ENV_ARCH_POINTER_BITS == 0) ||
+                              ((size_t)D_ENV_ARCH_POINTER_BITS ==
+                               (sizeof(void*) * 8u)),
+                          "POINTER_BITS should be the width of void*"))
     {
         all_assertions_passed = false;
     }

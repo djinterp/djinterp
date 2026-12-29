@@ -6,17 +6,21 @@
 # for, and runs them: src/re_std/c/cstdint/dstdint.c, which holds the
 # header's claims for the compiler to check wherever it is compiled, and
 # tests/re_std/c/cstdint/t_dstdint.c, the harness that prints and reads back
-# every type's limits with every format and checks the digits. Each row is
-# one configuration, of one of five kinds:
-#     unit     dstdint.c compiled (checked, not linked), every warning an
-#              error: natively from C99 and C++98 up, on both backends, in
-#              32-bit processes, and with the predefined types or the
-#              platform's headers taken away (RE_STD_INTERNAL_STDINT_USE_LIMITS,
-#              RE_STD_HAS_HEADER_INTTYPES, RE_STD_HAS_HEADER_STDINT), as a
-#              compiler or library without them builds it; and for other
-#              targets with Clang, whose C++11 build on the header's own
-#              backend holds each format macro to the specifier Clang
-#              predefines for the type, and with zig's C libraries
+# every type's limits with every format and checks the digits. Beside
+# dstdint.c goes src/djinterp/env/env_arch.c, which holds env's own word on a
+# pointer's width to the compiler's, as dstdint.c holds re_std's: the two
+# libraries state it apart, and must agree on every target. Each row is one
+# configuration, of one of five kinds:
+#     unit     dstdint.c compiled, then env_arch.c the same way (checked, not
+#              linked), every warning an error: natively from C99 and C++98
+#              up, on both backends, in 32-bit processes, and with the
+#              predefined types or the platform's headers taken away
+#              (RE_STD_INTERNAL_STDINT_USE_LIMITS, RE_STD_HAS_HEADER_INTTYPES,
+#              RE_STD_HAS_HEADER_STDINT), as a compiler or library without
+#              them builds it; and for other targets with Clang, whose C++11
+#              build on the header's own backend holds each format macro to
+#              the specifier Clang predefines for the type, and with zig's C
+#              libraries
 #     header   dstdint.h alone, in C++98's default mode with -Wlong-long on,
 #              as a program that only declares with it builds it: on the
 #              header's own backend, where a 64-bit type is long long (a
@@ -54,7 +58,7 @@
 # path:      /scripts/ci/check_dstdint.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19
-#                                                            revised: 2026.12.19
+#                                                            revised: 2026.12.28
 #*******************************************************************************
 # the flag lists below are split into words on purpose, everywhere
 # shellcheck disable=SC2086
@@ -69,6 +73,7 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
 unit="src/re_std/c/cstdint/dstdint.c"
+width="src/djinterp/env/env_arch.c"
 harness="tests/re_std/c/cstdint/t_dstdint.c"
 header="inc/re_std/c/cstdint/dstdint.h"
 warn="-Wall -Wextra -Werror"
@@ -273,6 +278,11 @@ check() {
             fi
             $cc $flags $warn $only "$file" > "$out.build" 2>&1
             local status=$?
+            # env's word on the pointer's width, for the same target
+            if [[ "$kind" == unit && $status -eq 0 ]]; then
+                $cc $flags $warn $only "$width" > "$out.build" 2>&1
+                status=$?
+            fi
             if [[ "$kind" == error ]]; then
                 if [[ $status -ne 0 ]] && grep -qF "$expect" "$out.build"; then
                     pass "$label (refused: $expect)"
@@ -292,7 +302,7 @@ check() {
 }
 
 
-for f in "$unit" "$harness" "$header"; do
+for f in "$unit" "$width" "$harness" "$header"; do
     [[ -f "$f" ]] || { echo "check_dstdint: $f is missing" >&2; exit 2; }
 done
 
