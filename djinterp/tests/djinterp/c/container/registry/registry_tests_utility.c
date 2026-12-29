@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/container/registry/registry_tests_utility.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp
 #include "./registry_tests.h"  // d_tests_registry_reserve, dj_test_row
@@ -189,6 +189,7 @@ d_tests_registry_shrink_to_fit
   - reduces lookup_capacity to match lookup_count
   - data and lookup still valid after shrink
   - empty registry shrink succeeds
+  - it keeps no storage, and takes rows again
 */
 bool
 d_tests_registry_shrink_to_fit(
@@ -281,6 +282,27 @@ d_tests_registry_shrink_to_fit(
                                    d_container_ok(d_registry_shrink_to_fit(
                                                       reg)),
                                    "Empty registry shrink should succeed");
+
+        // test 7: a registry of nothing keeps no storage
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "shrink_empty_storage",
+                                   ( (reg->rows == NULL)    &&
+                                     (reg->capacity == 0)   &&
+                                     (reg->lookup == NULL)  &&
+                                     (reg->lookup_capacity == 0) ),
+                                   "Nothing should be kept for no rows");
+
+        // test 8: and takes rows again
+        row.key = "a";  row.value = 1;
+        d_registry_add(reg,
+                       &row);
+
+        result &= D_TEST_CHECK_MSG(_suite,
+                                   "shrink_empty_add",
+                                   d_container_yes(d_registry_get(reg,
+                                                                  "a",
+                                                                  &got)),
+                                   "A row added after should be found");
 
         d_registry_free(reg);
     }
