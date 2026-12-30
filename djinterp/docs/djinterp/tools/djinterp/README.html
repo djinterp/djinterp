@@ -166,13 +166,13 @@
 </head>
 <body>
 <h1 id="the-djinterp-program">The djinterp program</h1>
-<p><code>djinterp</code> is the djinterp language's command line. In
-0.8, the preview of 11-30, it is the djins' and their settings': it
-lists the djins the program registers, describes them, and reads and
-writes their settings. The interpreter, with
-<code>djinterp -c 'LINE'</code>, <code>djinterp FILE</code> and standard
-input, comes in 0.9 (<a href="../../modules/interp/cpp/DESIGN.html">DESIGN.html</a>,
-sections 1 to 5).</p>
+<p><code>djinterp</code> is the djinterp language's command line. A djin
+is a named, versioned part of djinterp, with commands, settings, or
+both. The program lists the djins it was built with and describes each,
+runs their commands, reads and writes their settings, and runs scripts
+of the language, whose commands are theirs (<a
+href="../../modules/interp/cpp/DESIGN.html">DESIGN.html</a>, sections 1
+to 6).</p>
 <p>It is a program on the command-line kit, so it has everything the
 kit's grammar gives every program: <code>--help</code>,
 <code>--version</code>, <code>-q</code>, <code>-v</code>,
@@ -190,21 +190,26 @@ djinterp get [--show-origin] [NAME]...
                                       every one without a NAME; where each
                                       value came from
 djinterp set [--section=PROGRAM] [--unchecked] NAME=VALUE...
-                                      settings written to the user&#39;s file</code></pre>
+                                      settings written to the user&#39;s file
+djinterp DJIN COMMAND [ARGUMENT]...   a djin&#39;s command
+djinterp [-c LINE | -i | SCRIPT]      a script of the language: LINE, or the
+                                      file SCRIPT, - for standard input&#39;s
+                                      text, or standard input</code></pre>
 <p>The program registers every core djin before it runs: parse's,
 desc's, the environment printer's and the log's, then awk's frame,
-<code>awk</code>, which no djin names yet: its four rows,
-<code>fs</code>, <code>ofs</code>, <code>rs</code> and
-<code>ors</code> (<code>tools/dawk/dframe.h</code>). With the kit's
-own, <code>cli</code>, they are what 0.8 lists, each as "settings
-only", since none has commands yet.</p>
+<code>awk</code>, with its four rows, <code>fs</code>, <code>ofs</code>,
+<code>rs</code> and <code>ors</code> (<code>tools/dawk/dframe.h</code>).
+desc's djin and awk's have commands of their own, and <code>list</code>
+names them first, by their records; a frame that no djin names is listed
+after them as "settings only", the kit's own, <code>cli</code>, among
+them.</p>
 <pre><code>$ djinterp list
-parse        -  settings only
-desc         -  settings only
-env_printer  -  settings only
-log          -  settings only
-awk          -  settings only
-cli          -  settings only
+desc         1.0.0-dev  desc&#39;s natural language: its settings, and its word form
+awk          0.9.0      awk programs, run by dawk
+parse        -          settings only
+env_printer  -          settings only
+log          -          settings only
+cli          -          settings only
 $ djinterp get cli.unknown_settings cli.plugin_strict_version
 cli.unknown_settings = typos
 cli.plugin_strict_version = true
@@ -258,36 +263,143 @@ description, <code>djins</code> and <code>reserved</code> (DESIGN.html,
 command line stand, and how its sections are read: the kit's grammar,
 section 6.</p>
 <hr />
+<h2 id="a-djins-commands">A djin's commands</h2>
+<p>A djin with commands is a command of <code>djinterp</code> itself,
+its own commands under it, as git's subcommands are. Two have them:</p>
+<ul>
+<li><p><strong><code>awk run</code></strong> runs an awk program by
+dawk. The program is its first operand, or the file <code>-f</code>
+names; the other operands are awk's, files and <code>NAME=VALUE</code>
+assignments, and standard input is read where none names a file.
+<code>-F</code> and <code>-v</code> are awk's. The frame's four rows are
+FS, OFS, RS and ORS, given to each run before the program starts. The
+run's status is the program's exit where that is 0 or 1; any other is
+trouble.</p></li>
+<li><p><strong><code>desc form</code></strong> asks about a word, a
+question at a time, and settles its line in desc's lexicon; with
+<code>--sheet</code> it asks each word of a review Sheet, an .xlsx file,
+from its row; with <code>--tree</code> it writes the line into a tree's
+lexicon.</p></li>
+</ul>
+<!-- -->
+<pre><code>$ djinterp awk run &#39;{ print $1 }&#39; notes.txt
+$ djinterp --awk.ofs=- awk run &#39;{ print $1, $2 }&#39; notes.txt
+$ djinterp desc form box --category=noun</code></pre>
+<p><code>djinterp describe awk</code> says what a djin has, and
+<code>djinterp help awk run</code> gives one command's options and
+operands.</p>
+<p>No djin may take a name the program keeps for its own commands, the
+kit's, or a page of the manual: <code>list</code>,
+<code>describe</code>, <code>get</code>, <code>set</code>,
+<code>help</code>, <code>completion</code>, <code>settings</code>,
+<code>cli</code> or <code>language</code>.</p>
+<hr />
+<h2 id="scripts">Scripts</h2>
+<p>With no command, <code>djinterp</code> runs a script of the djinterp
+language, in which each djin's commands are commands, and so are the
+program's own: the line <code>-c</code> gives; else the file SCRIPT
+names, or standard input's text where it is <code>-</code>; else
+standard input, at a prompt where that is a terminal or <code>-i</code>
+asks, and whole where it is not. <code>-c</code>, <code>-i</code> and
+SCRIPT exclude each other, and each is refused with a command.</p>
+<pre><code>$ djinterp -c &#39;awk run { print $1 } notes.txt&#39;
+$ djinterp -c &quot;&#39;b&#39; &lt; &#39;a&#39;&quot;
+false
+$ djinterp -c &#39;set awk.ofs=- ; awk run { print $1, $2 } notes.txt&#39;
+$ djinterp report.txt</code></pre>
+<ul>
+<li><p><strong>What a statement comes to</strong> is written as it
+comes: a command's output as the command wrote it, a truth or another
+value on a line of its own.</p></li>
+<li><p><strong>Trouble</strong> is said at its place, by the script's
+name, line and column, and the next statement runs; a script that does
+not read runs nothing.</p></li>
+<li><p><strong>The status</strong> is the last statement's: 0 for yes, 1
+for no, 2 for trouble.</p></li>
+<li><p><strong>A raw block</strong> is its command's own dialect:
+<code>{ print $1 }</code> after <code>awk run</code> is an awk program,
+read by dawk to the brace that closes it.</p></li>
+<li><p><strong><code>set</code> in a script</strong> binds each setting
+for the session, as the command line would, and writes no file;
+<code>list</code>, <code>describe</code> and <code>get</code> are as on
+the command line.</p></li>
+<li><p><strong>At the prompt</strong> a line that leaves a block, a
+group or a quote open is followed by the next, and the script runs once
+it ends. The prompt's two texts are the build's,
+<code>D_CFG_DJINTERP_PROMPT</code> and
+<code>D_CFG_DJINTERP_PROMPT_MORE</code>
+(<code>djinterp_script.cpp</code>).</p></li>
+</ul>
+<hr />
 <h2 id="not-yet">Not yet</h2>
 <ul>
-<li><strong>A djin's commands.</strong>
-<code>djinterp DJIN COMMAND [ARGUMENT]...</code> runs them from the
-first djin with commands of its own, in 0.9. Its names are kept now: no
-djin may be named <code>list</code>, <code>describe</code>,
-<code>get</code>, <code>set</code>, <code>help</code>,
-<code>completion</code>, <code>settings</code>, <code>cli</code> or
-<code>language</code>.</li>
-<li><strong>Loadable djins,</strong> <code>djinterp-DJIN</code> modules
-found as the kit finds a command's module (DESIGN.html, 6.5).</li>
-<li><strong><code>--show-origin</code>'s file and line.</strong> 0.8
-shows the source's word.</li>
+<li><p><strong>Loadable djins,</strong> <code>djinterp-DJIN</code>
+modules found as the kit finds a command's module (DESIGN.html,
+6.5).</p></li>
+<li><p><strong><code>--show-origin</code>'s file and line.</strong> It
+shows the source's word.</p></li>
 </ul>
 <hr />
 <h2 id="building">Building</h2>
 <p>The program's leaf builds it with the kit, the djin records and the
-core djins' sources, as C99, and runs its tests:</p>
+core djins' sources, as C99, and the interpreter's, as C++11, and runs
+its tests:</p>
 <pre><code>cmake -S build/cmake/config/djinterp/tools/djinterp -B build/djinterp
 cmake --build build/djinterp
 ctest --test-dir build/djinterp</code></pre>
+<p>Three parts of the program follow what the build finds, and its
+configure step says what it leaves out:</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 43%" />
+<col style="width: 36%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>part</th>
+<th>built where</th>
+<th>elsewhere</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>awk run</code></td>
+<td>the C library declares <code>popen</code>, which dawk's interpreter
+opens pipes with</td>
+<td>awk's settings alone</td>
+</tr>
+<tr class="even">
+<td>scripts and the prompt</td>
+<td>a C++ compiler is found, for the interpreter, unless
+<code>DJINTERP_PROGRAM_SCRIPTS</code> is off</td>
+<td>a run needs a command</td>
+</tr>
+<tr class="odd">
+<td><code>desc form --sheet</code></td>
+<td>zlib is found, as a Sheet's parts are DEFLATE'd</td>
+<td>no Sheet is read</td>
+</tr>
+</tbody>
+</table>
+<p>The target <code>djinterp_man</code> writes the man page,
+<code>djinterp.1</code>, from the program's own description and its
+prose, where the build has both awk's command and scripts, which the
+prose describes.</p>
 <p><code>DJINTERP_PROGRAM_BUILD_TESTS</code> (on by default) builds the
 tests. Each runs the program as a user would, through the kit's
 <code>d_cli_add_test</code>, with a home of its own, so that no user's
 settings file is read or written: the <code>set</code> runs write
 theirs, and the runs after them read it. The djin records' describers
-have a DTest suite of their own, <code>djinterp_djin_desc</code>.</p>
+have a DTest suite of their own, <code>djinterp_djin_desc</code>; and a
+run checks the man page's prose against the program's description.</p>
 <hr />
 <h2 id="files">Files</h2>
 <table>
+<colgroup>
+<col style="width: 28%" />
+<col style="width: 71%" />
+</colgroup>
 <thead>
 <tr class="header">
 <th>file</th>
@@ -303,20 +415,43 @@ it</td>
 <tr class="even">
 <td><code>src/djinterp/tools/djinterp/djinterp_commands.h</code>,
 <code>.c</code></td>
-<td>the four commands, the core djins registered, and the members
+<td>the program's four commands, the core djins registered, the djins'
+commands routed, what a run with no command reads, and the members
 <code>help --format=json</code> adds</td>
 </tr>
 <tr class="odd">
+<td><code>src/djinterp/tools/djinterp/djinterp_script.h</code>,
+<code>.cpp</code></td>
+<td>the program's C face on the interpreter: a script run a statement at
+a time, and the prompt</td>
+</tr>
+<tr class="even">
 <td><code>inc/djinterp/modules/interp/c/djin.h</code>,
 <code>djin_desc.h</code></td>
 <td>the djin records, the set the program keeps them in, and their text
 and JSON describers</td>
 </tr>
+<tr class="odd">
+<td><code>inc/djinterp/modules/interp/c/awk_djin.h</code></td>
+<td>awk's record, its command <code>run</code></td>
+</tr>
 <tr class="even">
-<td><code>build/cmake/config/djinterp/tools/djinterp/</code></td>
-<td>the leaf: the program and its tests</td>
+<td><code>inc/djinterp/c/desc/desc_djin.h</code></td>
+<td>desc's record, its command <code>form</code></td>
 </tr>
 <tr class="odd">
+<td><code>res/djinterp/tools/djinterp/djinterp.prose.txt</code></td>
+<td>the man page's prose</td>
+</tr>
+<tr class="even">
+<td><code>build/cmake/config/djinterp/tools/djinterp/</code></td>
+<td>the leaf: the program, its tests and its man page</td>
+</tr>
+<tr class="odd">
+<td><code>tests/djinterp/tools/djinterp/</code></td>
+<td>what the leaf's runs read: records, scripts, answers and Sheets</td>
+</tr>
+<tr class="even">
 <td><code>tests/djinterp/modules/interp/c/djin_desc_tests.c</code></td>
 <td>the describers' suite</td>
 </tr>
