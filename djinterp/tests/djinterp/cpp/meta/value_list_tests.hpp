@@ -45,7 +45,7 @@
 * path:      /tests/djinterp/cpp/meta/value_list_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -78,14 +78,18 @@ TABLE OF CONTENTS
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/meta/value_list.hpp"  // the header under test
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -340,9 +344,10 @@ struct is_complete<_Type, decltype(void(sizeof(_Type)))> : std::true_type
 {
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///             CONCEPT-FACING HELPERS  (C++20)                             ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// CONCEPT-FACING HELPERS (C++20)
+//==============================================================================
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 

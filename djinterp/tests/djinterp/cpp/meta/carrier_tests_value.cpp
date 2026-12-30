@@ -6,11 +6,12 @@
 * path:      /tests/djinterp/cpp/meta/carrier_tests_value.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same, std::remove_const_t
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "carrier_tests.hpp"  // the suite's declarations
 
 
@@ -32,23 +33,24 @@ tests_carrier_val_t_carries_value()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-    static_assert(val_t<10>::value == 10,
-                  "carry int 10");
-    static_assert(val_t<true>::value == true,
-                  "carry bool true");
-    static_assert(val_t<'a'>::value == 'a',
-                  "carry char 'a'");
-    static_assert(val_t<color::green>::value == color::green,
-                  "carry enumerator");
-    static_assert(val_t<-7>::value == -7,
-                  "carry a negative value");
+    D_STATIC_ASSERT(val_t<10>::value == 10,
+                    "carry int 10");
+    D_STATIC_ASSERT(val_t<true>::value == true,
+                    "carry bool true");
+    D_STATIC_ASSERT(val_t<'a'>::value == 'a',
+                    "carry char 'a'");
+    D_STATIC_ASSERT(val_t<color::green>::value == color::green,
+                    "carry enumerator");
+    D_STATIC_ASSERT(val_t<-7>::value == -7,
+                    "carry a negative value");
 
-    static_assert(std::is_same<std::remove_const_t<decltype(val_t<10>::value)>,
-                               int>::value,
-                  "an int NTTP stays int");
-    static_assert(
-        std::is_same<std::remove_const_t<decltype(val_t<true>::value)>,
-                     bool>::value,
+    D_STATIC_ASSERT(
+        (std::is_same<std::remove_const_t<decltype(val_t<10>::value)>,
+                      int>::value),
+        "an int NTTP stays int");
+    D_STATIC_ASSERT(
+        (std::is_same<std::remove_const_t<decltype(val_t<true>::value)>,
+                      bool>::value),
         "a bool NTTP stays bool");
 
 #endif
@@ -69,12 +71,12 @@ tests_carrier_val_object()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-    static_assert(std::is_same<decltype(val<10>), const val_t<10>>::value,
-                  "val is a const carrier object");
-    static_assert(carrier_value_v<decltype(val<10>)> == 10,
-                  "recover 10 through the object (const cleaned)");
-    static_assert(is_value_carrier_v<decltype(val<10>)> == true,
-                  "the object is detected as a value carrier");
+    D_STATIC_ASSERT((std::is_same<decltype(val<10>), const val_t<10>>::value),
+                    "val is a const carrier object");
+    D_STATIC_ASSERT(carrier_value_v<decltype(val<10>)> == 10,
+                    "recover 10 through the object (const cleaned)");
+    D_STATIC_ASSERT(is_value_carrier_v<decltype(val<10>)> == true,
+                    "the object is detected as a value carrier");
 
 #endif
 
@@ -92,14 +94,14 @@ tests_carrier_value_recover()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-    static_assert(carrier_value_v<val_t<10>> == 10,
-                  "recover int");
-    static_assert(carrier_value_v<val_t<true>> == true,
-                  "recover bool");
-    static_assert(carrier_value_v<val_t<'a'>> == 'a',
-                  "recover char");
-    static_assert(carrier_value_v<val_t<color::blue>> == color::blue,
-                  "recover enumerator");
+    D_STATIC_ASSERT(carrier_value_v<val_t<10>> == 10,
+                    "recover int");
+    D_STATIC_ASSERT(carrier_value_v<val_t<true>> == true,
+                    "recover bool");
+    D_STATIC_ASSERT(carrier_value_v<val_t<'a'>> == 'a',
+                    "recover char");
+    D_STATIC_ASSERT(carrier_value_v<val_t<color::blue>> == color::blue,
+                    "recover enumerator");
 
 #endif
 
@@ -119,14 +121,14 @@ tests_carrier_value_recover_cvref()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-    static_assert(carrier_value_v<const val_t<10>> == 10,
-                  "const carrier");
-    static_assert(carrier_value_v<val_t<10>&> == 10,
-                  "reference carrier");
-    static_assert(carrier_value_v<const val_t<10>&> == 10,
-                  "const-ref carrier");
-    static_assert(carrier_value_v<volatile val_t<10>> == 10,
-                  "volatile carrier");
+    D_STATIC_ASSERT(carrier_value_v<const val_t<10>> == 10,
+                    "const carrier");
+    D_STATIC_ASSERT(carrier_value_v<val_t<10>&> == 10,
+                    "reference carrier");
+    D_STATIC_ASSERT(carrier_value_v<const val_t<10>&> == 10,
+                    "const-ref carrier");
+    D_STATIC_ASSERT(carrier_value_v<volatile val_t<10>> == 10,
+                    "volatile carrier");
 
 #endif
 

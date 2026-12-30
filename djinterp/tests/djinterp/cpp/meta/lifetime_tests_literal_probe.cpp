@@ -6,11 +6,12 @@
 * path:      /tests/djinterp/cpp/meta/lifetime_tests_literal_probe.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <string>  // std::string
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "lifetime_tests.hpp"  // the suite's declarations
 
 
@@ -35,7 +36,11 @@ tests_literal_probe_scalars_are_literal()
     D_LT_CHECK(is_literal_type<double>::value);
     D_LT_CHECK(is_literal_type<int*>::value);
 
-    enum an_enum { a, b };
+    enum an_enum
+    {
+        a,
+        b
+    };
     D_LT_CHECK(is_literal_type<an_enum>::value);
 
     // the module's own lifetime enum is scalar too
@@ -140,10 +145,10 @@ tests_literal_probe_value_companion()
     D_LT_CHECK(is_literal_type_v<DLiteralNoopt> ==
                is_literal_type<DLiteralNoopt>::value);
 
-    static_assert(is_literal_type_v<int>,
-                  "scalar is literal (constexpr)");
-    static_assert(!is_literal_type_v<std::string>,
-                  "string is not literal (constexpr)");
+    D_STATIC_ASSERT(is_literal_type_v<int>,
+                    "scalar is literal (constexpr)");
+    D_STATIC_ASSERT(!is_literal_type_v<std::string>,
+                    "string is not literal (constexpr)");
 #else
     D_LT_CHECK(is_literal_type<int>::value);
     D_LT_CHECK(!is_literal_type<std::string>::value);

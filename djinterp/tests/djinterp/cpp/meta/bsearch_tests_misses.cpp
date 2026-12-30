@@ -6,12 +6,13 @@
 * path:      /tests/djinterp/cpp/meta/bsearch_tests_misses.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <cstddef>      // std::size_t
 #include <type_traits>  // std::is_same, std::is_class
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "bsearch_tests.hpp"  // the suite's declarations
 
 
@@ -184,8 +185,8 @@ tests_misses_sentinels_are_shared_values()
     D_BS_CHECK(std::is_class<DLookupNotFound>::value);
     D_BS_CHECK((std::is_same<miss::type, DLookupNotFound>::value));
 
-    static_assert(miss::index == lookup_npos,
-                  "miss index is the shared sentinel");
+    D_STATIC_ASSERT(miss::index == lookup_npos,
+                    "miss index is the shared sentinel");
 
     return true;
 }

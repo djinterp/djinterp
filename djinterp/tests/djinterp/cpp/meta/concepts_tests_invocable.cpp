@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_invocable.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // djinterp
@@ -32,6 +32,11 @@
 NS_DJINTERP
 NS_TESTING
 
+/*
+concepts_tests_invocable
+  Each concept of the group, met by the fixtures that should meet it and
+refused by the others.
+*/
 bool
 concepts_tests_invocable()
 {
@@ -49,61 +54,61 @@ concepts_tests_invocable()
     //   (b) std::is_void_v<Ret>  ||  convertible_to<invoke_result, Ret>
 
     // - positive: matching return type ----------------------------------
-    DT_CONCEPT    ((invocable_r<int,    returns_int,         int>));
-    DT_CONCEPT    ((invocable_r<int,    returns_int_noexcept, int>));
-    DT_CONCEPT    ((invocable_r<void,   returns_void>));
+    D_CHECK_IS    ((invocable_r<int,    returns_int,         int>));
+    D_CHECK_IS    ((invocable_r<int,    returns_int_noexcept, int>));
+    D_CHECK_IS    ((invocable_r<void,   returns_void>));
 
     // - positive: convertible return type -------------------------------
-    DT_CONCEPT    ((invocable_r<long,    returns_int, int>));   // int -> long
-    DT_CONCEPT    ((invocable_r<double,  returns_int, int>));   // int -> double
-    DT_CONCEPT    ((invocable_r<bool,    returns_int, int>));   // int -> bool
+    D_CHECK_IS    ((invocable_r<long,    returns_int, int>));   // int -> long
+    D_CHECK_IS    ((invocable_r<double,  returns_int, int>));   // int -> double
+    D_CHECK_IS    ((invocable_r<bool,    returns_int, int>));   // int -> bool
 
     // - positive: void return is unconstrained --------------------------
     //   Documented: void on the left short-circuits the convertibility
     // check.  A non-void-returning callable still satisfies the void
     // form.
-    DT_CONCEPT    ((invocable_r<void,    returns_int, int>));
+    D_CHECK_IS    ((invocable_r<void,    returns_int, int>));
 
     // - negative: not invocable at all ----------------------------------
-    DT_NOT_CONCEPT((invocable_r<int, returns_int>));  // missing arg
-    DT_NOT_CONCEPT((invocable_r<int, int, int>));     // int isn't callable
+    D_CHECK_IS_NOT((invocable_r<int, returns_int>));  // missing arg
+    D_CHECK_IS_NOT((invocable_r<int, int, int>));     // int isn't callable
 
     // - negative: invocable, but return not convertible -----------------
     //   returns_void's invoke_result is void, NOT convertible to int
-    DT_NOT_CONCEPT((invocable_r<int,  returns_void>));
+    D_CHECK_IS_NOT((invocable_r<int,  returns_void>));
 
     // -------------------------------------------------------------------
     // nothrow_invocable
     // -------------------------------------------------------------------
 
-    DT_CONCEPT    ((nothrow_invocable<returns_int_noexcept, int>));
+    D_CHECK_IS    ((nothrow_invocable<returns_int_noexcept, int>));
     // potentially throws
-    DT_NOT_CONCEPT((nothrow_invocable<returns_int,          int>));
+    D_CHECK_IS_NOT((nothrow_invocable<returns_int,          int>));
     // not invocable
-    DT_NOT_CONCEPT((nothrow_invocable<returns_int>));
+    D_CHECK_IS_NOT((nothrow_invocable<returns_int>));
     // int not callable
-    DT_NOT_CONCEPT((nothrow_invocable<int>));
+    D_CHECK_IS_NOT((nothrow_invocable<int>));
 
     // -------------------------------------------------------------------
     // nothrow_invocable_r
     // -------------------------------------------------------------------
     //   The combination: nothrow + return-type convertibility.
 
-    DT_CONCEPT    ((nothrow_invocable_r<int,    returns_int_noexcept, int>));
+    D_CHECK_IS    ((nothrow_invocable_r<int,    returns_int_noexcept, int>));
     // convertible
-    DT_CONCEPT    ((nothrow_invocable_r<long,   returns_int_noexcept, int>));
+    D_CHECK_IS    ((nothrow_invocable_r<long,   returns_int_noexcept, int>));
     // void short-circuit
-    DT_CONCEPT    ((nothrow_invocable_r<void,   returns_int_noexcept, int>));
+    D_CHECK_IS    ((nothrow_invocable_r<void,   returns_int_noexcept, int>));
 
     //   throwing version fails the nothrow predicate even if the
     // return type matches
-    DT_NOT_CONCEPT((nothrow_invocable_r<int,    returns_int, int>));
+    D_CHECK_IS_NOT((nothrow_invocable_r<int,    returns_int, int>));
 
     //   missing arg
-    DT_NOT_CONCEPT((nothrow_invocable_r<int,    returns_int_noexcept>));
+    D_CHECK_IS_NOT((nothrow_invocable_r<int,    returns_int_noexcept>));
 
     //   non-callable
-    DT_NOT_CONCEPT((nothrow_invocable_r<int,    int, int>));
+    D_CHECK_IS_NOT((nothrow_invocable_r<int,    int, int>));
 
     // -------------------------------------------------------------------
     // Structural invariants
@@ -113,9 +118,9 @@ concepts_tests_invocable()
     //   The outer double-parens shield the inner template-argument
     // commas from the preprocessor.  Without them the macro would see
     // multiple comma-separated args rather than one boolean expression.
-    DT_CONCEPT(( (!(nothrow_invocable_r<int, returns_int_noexcept, int>)) ||
+    D_CHECK_IS(( (!(nothrow_invocable_r<int, returns_int_noexcept, int>)) ||
                  (invocable_r<int, returns_int_noexcept, int>) ));
-    DT_CONCEPT(( (!(nothrow_invocable_r<int, returns_int_noexcept, int>)) ||
+    D_CHECK_IS(( (!(nothrow_invocable_r<int, returns_int_noexcept, int>)) ||
                  (nothrow_invocable<returns_int_noexcept, int>) ));
 
     return verdict;

@@ -10,12 +10,13 @@
 * path:      /tests/djinterp/cpp/meta/kv_pair_tests_comparison.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <string>  // std::string
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "kv_pair_tests.hpp"  // the suite's declarations
 
 
@@ -229,14 +230,14 @@ tests_comparison_operators_are_constexpr()
     constexpr bool ke = a.key_eq(b);   // one key: true
     constexpr bool lt = (a < c);       // 1 < 2: true
 
-    static_assert(eq,
-                  "equality is constexpr and true");
-    static_assert(ne,
-                  "inequality on the value is constexpr and true");
-    static_assert(ke,
-                  "key equality is constexpr and true");
-    static_assert(lt,
-                  "key ordering is constexpr and true");
+    D_STATIC_ASSERT(eq,
+                    "equality is constexpr and true");
+    D_STATIC_ASSERT(ne,
+                    "inequality on the value is constexpr and true");
+    D_STATIC_ASSERT(ke,
+                    "key equality is constexpr and true");
+    D_STATIC_ASSERT(lt,
+                    "key ordering is constexpr and true");
 
     D_KV_CHECK(eq);
     D_KV_CHECK(ne);

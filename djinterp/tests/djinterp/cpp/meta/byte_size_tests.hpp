@@ -46,7 +46,7 @@
 * path:      /tests/djinterp/cpp/meta/byte_size_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.03
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -68,15 +68,19 @@ TABLE OF CONTENTS
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/meta/byte_size.hpp"  // system under test
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -123,9 +127,11 @@ struct has_allocator_only
 struct has_reserve_only
 {
     void reserve(
-        std::size_t
+        std::size_t /*_n*/
     )
-    {}
+    {
+        return;
+    }
 };
 
 struct has_c_str_only
@@ -152,9 +158,11 @@ struct sited_alloc_only
 struct sited_reserve_only
 {
     void reserve(
-        std::size_t
+        std::size_t /*_n*/
     )
-    {}
+    {
+        return;
+    }
 };
 
 struct sited_both
@@ -162,9 +170,11 @@ struct sited_both
     using allocator_type = std::allocator<int>;
 
     void reserve(
-        std::size_t
+        std::size_t /*_n*/
     )
-    {}
+    {
+        return;
+    }
 };
 
 // (has_nothing is the "sited by neither" corner.)
@@ -184,9 +194,11 @@ struct dyn_data_no_capacity
 struct dyn_via_reserve_contig
 {
     void reserve(
-        std::size_t
+        std::size_t /*_n*/
     )
-    {}
+    {
+        return;
+    }
 
     const int* data() const
     {

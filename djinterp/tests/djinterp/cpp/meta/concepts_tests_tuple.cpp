@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_tuple.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -34,6 +34,11 @@
 NS_DJINTERP
 NS_TESTING
 
+/*
+concepts_tests_tuple
+  Each concept of the group, met by the fixtures that should meet it and
+refused by the others.
+*/
 bool
 concepts_tests_tuple()
 {
@@ -49,89 +54,89 @@ concepts_tests_tuple()
     // is_tuple_c - std::tuple specializations only, cv-stripped
     // -------------------------------------------------------------------
 
-    DT_CONCEPT    (is_tuple_c<empty_tuple_t>);
-    DT_CONCEPT    (is_tuple_c<single_element_tuple_t>);
-    DT_CONCEPT    (is_tuple_c<homogeneous_tuple_t>);
-    DT_CONCEPT    (is_tuple_c<heterogeneous_tuple_t>);
+    D_CHECK_IS    (is_tuple_c<empty_tuple_t>);
+    D_CHECK_IS    (is_tuple_c<single_element_tuple_t>);
+    D_CHECK_IS    (is_tuple_c<homogeneous_tuple_t>);
+    D_CHECK_IS    (is_tuple_c<heterogeneous_tuple_t>);
 
     //   cv-qualifiers must not defeat the concept
-    DT_CONCEPT    (is_tuple_c<const heterogeneous_tuple_t>);
-    DT_CONCEPT    (is_tuple_c<volatile heterogeneous_tuple_t>);
-    DT_CONCEPT    (is_tuple_c<const volatile heterogeneous_tuple_t>);
+    D_CHECK_IS    (is_tuple_c<const heterogeneous_tuple_t>);
+    D_CHECK_IS    (is_tuple_c<volatile heterogeneous_tuple_t>);
+    D_CHECK_IS    (is_tuple_c<const volatile heterogeneous_tuple_t>);
 
     //   not tuples: arrays, pairs, plain types
-    DT_NOT_CONCEPT(is_tuple_c<int>);
-    DT_NOT_CONCEPT(is_tuple_c<trivial_class>);
+    D_CHECK_IS_NOT(is_tuple_c<int>);
+    D_CHECK_IS_NOT(is_tuple_c<trivial_class>);
     //   the extra outer parens are required: the comma inside the
     // std::pair / std::array argument list would otherwise split the
     // expression into multiple macro arguments at the preprocessor
     // level.  Wrapping in `((expr))` makes the comma a sub-expression
     // and the preprocessor sees one argument.
-    DT_NOT_CONCEPT((is_tuple_c<std::pair<int, int>>));
-    DT_NOT_CONCEPT((is_tuple_c<std::array<int, 3>>));
+    D_CHECK_IS_NOT((is_tuple_c<std::pair<int, int>>));
+    D_CHECK_IS_NOT((is_tuple_c<std::array<int, 3>>));
 
     // -------------------------------------------------------------------
     // tuple_like - broader: anything with tuple_size / tuple_element
     // -------------------------------------------------------------------
 
-    DT_CONCEPT    (tuple_like<empty_tuple_t>);
-    DT_CONCEPT    (tuple_like<heterogeneous_tuple_t>);
-    DT_CONCEPT    ((tuple_like<std::pair<int, double>>));
-    DT_CONCEPT    ((tuple_like<std::array<int, 3>>));
+    D_CHECK_IS    (tuple_like<empty_tuple_t>);
+    D_CHECK_IS    (tuple_like<heterogeneous_tuple_t>);
+    D_CHECK_IS    ((tuple_like<std::pair<int, double>>));
+    D_CHECK_IS    ((tuple_like<std::array<int, 3>>));
 
     //   cvref does not defeat tuple_like (remove_cvref is applied)
-    DT_CONCEPT    (tuple_like<const heterogeneous_tuple_t&>);
+    D_CHECK_IS    (tuple_like<const heterogeneous_tuple_t&>);
 
-    DT_NOT_CONCEPT(tuple_like<int>);
-    DT_NOT_CONCEPT(tuple_like<trivial_class>);
+    D_CHECK_IS_NOT(tuple_like<int>);
+    D_CHECK_IS_NOT(tuple_like<trivial_class>);
 
     //   structural invariant: every tuple is tuple_like
-    DT_CONCEPT( (!is_tuple_c<heterogeneous_tuple_t>) ||
+    D_CHECK_IS( (!is_tuple_c<heterogeneous_tuple_t>) ||
                 (tuple_like<heterogeneous_tuple_t>) );
-    DT_CONCEPT( (!is_tuple_c<empty_tuple_t>) ||
+    D_CHECK_IS( (!is_tuple_c<empty_tuple_t>) ||
                 (tuple_like<empty_tuple_t>) );
 
     // -------------------------------------------------------------------
     // homogeneous_tuple - all elements same type
     // -------------------------------------------------------------------
 
-    DT_CONCEPT    (homogeneous_tuple<homogeneous_tuple_t>);
-    DT_CONCEPT    (homogeneous_tuple<single_element_tuple_t>);   // vacuously
-    DT_CONCEPT    (homogeneous_tuple<const homogeneous_tuple_t>);
-    DT_NOT_CONCEPT(homogeneous_tuple<heterogeneous_tuple_t>);
+    D_CHECK_IS    (homogeneous_tuple<homogeneous_tuple_t>);
+    D_CHECK_IS    (homogeneous_tuple<single_element_tuple_t>);   // vacuously
+    D_CHECK_IS    (homogeneous_tuple<const homogeneous_tuple_t>);
+    D_CHECK_IS_NOT(homogeneous_tuple<heterogeneous_tuple_t>);
     //   empty tuple is intentionally NOT classified as homogeneous -
     // the trait's "all same" predicate requires at least one type to
     // sample from.  See the helper in concepts.hpp section 3.4 -
     // is_tuple_homogeneous_impl only inherits true_type for the
     // single-element and N-element-same specializations, leaving
     // empty as the primary false_type.
-    DT_NOT_CONCEPT(homogeneous_tuple<empty_tuple_t>);
-    DT_NOT_CONCEPT(homogeneous_tuple<int>);                      // not a tuple
+    D_CHECK_IS_NOT(homogeneous_tuple<empty_tuple_t>);
+    D_CHECK_IS_NOT(homogeneous_tuple<int>);                      // not a tuple
 
     // -------------------------------------------------------------------
     // empty_tuple - size 0
     // -------------------------------------------------------------------
 
-    DT_CONCEPT    (empty_tuple<empty_tuple_t>);
-    DT_CONCEPT    (empty_tuple<const empty_tuple_t>);
-    DT_NOT_CONCEPT(empty_tuple<single_element_tuple_t>);
-    DT_NOT_CONCEPT(empty_tuple<heterogeneous_tuple_t>);
-    DT_NOT_CONCEPT(empty_tuple<int>);
+    D_CHECK_IS    (empty_tuple<empty_tuple_t>);
+    D_CHECK_IS    (empty_tuple<const empty_tuple_t>);
+    D_CHECK_IS_NOT(empty_tuple<single_element_tuple_t>);
+    D_CHECK_IS_NOT(empty_tuple<heterogeneous_tuple_t>);
+    D_CHECK_IS_NOT(empty_tuple<int>);
 
     // -------------------------------------------------------------------
     // nonempty_tuple - size > 0
     // -------------------------------------------------------------------
 
-    DT_CONCEPT    (nonempty_tuple<single_element_tuple_t>);
-    DT_CONCEPT    (nonempty_tuple<heterogeneous_tuple_t>);
-    DT_NOT_CONCEPT(nonempty_tuple<empty_tuple_t>);
-    DT_NOT_CONCEPT(nonempty_tuple<int>);
+    D_CHECK_IS    (nonempty_tuple<single_element_tuple_t>);
+    D_CHECK_IS    (nonempty_tuple<heterogeneous_tuple_t>);
+    D_CHECK_IS_NOT(nonempty_tuple<empty_tuple_t>);
+    D_CHECK_IS_NOT(nonempty_tuple<int>);
 
     //   structural invariant: empty_tuple and nonempty_tuple partition
     // is_tuple_c
-    DT_CONCEPT( (!is_tuple_c<empty_tuple_t>) ||
+    D_CHECK_IS( (!is_tuple_c<empty_tuple_t>) ||
                 (empty_tuple<empty_tuple_t> != nonempty_tuple<empty_tuple_t>) );
-    DT_CONCEPT( (!is_tuple_c<heterogeneous_tuple_t>) ||
+    D_CHECK_IS( (!is_tuple_c<heterogeneous_tuple_t>) ||
                 (empty_tuple<heterogeneous_tuple_t> !=
                  nonempty_tuple<heterogeneous_tuple_t>) );
 
@@ -139,10 +144,10 @@ concepts_tests_tuple()
     // single_element_tuple - size 1
     // -------------------------------------------------------------------
 
-    DT_CONCEPT    (single_element_tuple<single_element_tuple_t>);
-    DT_NOT_CONCEPT(single_element_tuple<empty_tuple_t>);
-    DT_NOT_CONCEPT(single_element_tuple<heterogeneous_tuple_t>);
-    DT_NOT_CONCEPT(single_element_tuple<int>);
+    D_CHECK_IS    (single_element_tuple<single_element_tuple_t>);
+    D_CHECK_IS_NOT(single_element_tuple<empty_tuple_t>);
+    D_CHECK_IS_NOT(single_element_tuple<heterogeneous_tuple_t>);
+    D_CHECK_IS_NOT(single_element_tuple<int>);
 
     return verdict;
 }

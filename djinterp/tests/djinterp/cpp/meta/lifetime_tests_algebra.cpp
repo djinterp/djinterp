@@ -6,12 +6,13 @@
 * path:      /tests/djinterp/cpp/meta/lifetime_tests_algebra.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <cstddef>  // std::size_t
 #include <cstring>  // std::strcmp
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "lifetime_tests.hpp"  // the suite's declarations
 
 
@@ -76,10 +77,10 @@ tests_algebra_meet_is_bitwise_and()
                              DLifetime::runtime) ==
                DLifetime::none);
 
-    static_assert(lifetime_meet(DLifetime::both,
-                                DLifetime::compile_time) ==
-                      DLifetime::compile_time,
-                  "meet is constexpr");
+    D_STATIC_ASSERT(lifetime_meet(DLifetime::both,
+                                  DLifetime::compile_time) ==
+                        DLifetime::compile_time,
+                    "meet is constexpr");
 
     return true;
 }
@@ -117,10 +118,10 @@ tests_algebra_join_is_bitwise_or()
     D_LT_CHECK(lifetime_join(DLifetime::none,
                              DLifetime::runtime) == DLifetime::runtime);
 
-    static_assert(lifetime_join(DLifetime::compile_time,
-                                DLifetime::runtime) ==
-                      DLifetime::both,
-                  "join is constexpr");
+    D_STATIC_ASSERT(lifetime_join(DLifetime::compile_time,
+                                  DLifetime::runtime) ==
+                        DLifetime::both,
+                    "join is constexpr");
 
     return true;
 }
@@ -222,9 +223,9 @@ tests_algebra_make_lifetime_from_stage_facts()
     D_LT_CHECK(make_lifetime(false,
                              false) == DLifetime::none);
 
-    static_assert(make_lifetime(true,
-                                true) == DLifetime::both,
-                  "make_lifetime constexpr");
+    D_STATIC_ASSERT(make_lifetime(true,
+                                  true) == DLifetime::both,
+                    "make_lifetime constexpr");
 
     return true;
 }

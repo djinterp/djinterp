@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_macros.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // djinterp
@@ -29,7 +29,8 @@
 // argument.  The macros are namespace-agnostic by design, so they're
 // emitted here at unnamed-namespace scope to keep their names local.
 
-namespace {
+namespace
+{
 
     // D_CONCEPT_HAS_METHOD : detects T.foo() with no args
     D_CONCEPT_HAS_METHOD(has_foo,
@@ -84,6 +85,11 @@ namespace {
 NS_DJINTERP
 NS_TESTING
 
+/*
+concepts_tests_macros
+  Each concept of the group, met by the fixtures that should meet it and
+refused by the others.
+*/
 bool
 concepts_tests_macros()
 {
@@ -93,44 +99,44 @@ concepts_tests_macros()
     using fixtures::method_lacker;
 
     // - D_CONCEPT_HAS_METHOD ------------------------------------------------
-    DT_CONCEPT    (has_foo<method_haver>);
-    DT_NOT_CONCEPT(has_foo<method_lacker>);
+    D_CHECK_IS    (has_foo<method_haver>);
+    D_CHECK_IS_NOT(has_foo<method_lacker>);
     //   negative case: a type that has bar but not foo also fails has_foo,
     // because foo() specifically is what's being detected
-    DT_NOT_CONCEPT(has_foo<int>);
+    D_CHECK_IS_NOT(has_foo<int>);
 
     // - D_CONCEPT_HAS_METHOD_ARGS -------------------------------------------
-    DT_CONCEPT    (has_bar_int<method_haver>);
-    DT_NOT_CONCEPT(has_bar_int<method_lacker>);
+    D_CHECK_IS    (has_bar_int<method_haver>);
+    D_CHECK_IS_NOT(has_bar_int<method_lacker>);
     //   negative: method exists but with a different signature - e.g. on
     // a type that has foo() (no args) but not bar(int)
-    DT_NOT_CONCEPT(has_bar_int<int>);
+    D_CHECK_IS_NOT(has_bar_int<int>);
 
     // - D_CONCEPT_HAS_METHOD_TYPED ------------------------------------------
-    DT_CONCEPT    (has_baz_returns_int<method_haver>);
-    DT_NOT_CONCEPT(has_baz_returns_int<method_lacker>);
+    D_CHECK_IS    (has_baz_returns_int<method_haver>);
+    D_CHECK_IS_NOT(has_baz_returns_int<method_lacker>);
     //   the method exists but returns int, not double - the typed
     // form must reject it
-    DT_NOT_CONCEPT(has_baz_returns_double<method_haver>);
+    D_CHECK_IS_NOT(has_baz_returns_double<method_haver>);
 
     // - D_CONCEPT_HAS_METHOD_ARGS_TYPED -------------------------------------
-    DT_CONCEPT    (has_qux_int_returns_int<method_haver>);
-    DT_NOT_CONCEPT(has_qux_int_returns_int<method_lacker>);
+    D_CHECK_IS    (has_qux_int_returns_int<method_haver>);
+    D_CHECK_IS_NOT(has_qux_int_returns_int<method_lacker>);
     //   right arg type, wrong return type
-    DT_NOT_CONCEPT(has_qux_int_returns_void<method_haver>);
+    D_CHECK_IS_NOT(has_qux_int_returns_void<method_haver>);
 
     // - D_CONCEPT_HAS_TYPE --------------------------------------------------
-    DT_CONCEPT    (has_nested_type<method_haver>);
-    DT_NOT_CONCEPT(has_nested_type<method_lacker>);
-    DT_NOT_CONCEPT(has_missing_type<method_haver>);
+    D_CHECK_IS    (has_nested_type<method_haver>);
+    D_CHECK_IS_NOT(has_nested_type<method_lacker>);
+    D_CHECK_IS_NOT(has_missing_type<method_haver>);
     //   primitive types have no nested types
-    DT_NOT_CONCEPT(has_nested_type<int>);
+    D_CHECK_IS_NOT(has_nested_type<int>);
 
     // - D_CONCEPT_HAS_STATIC_MEMBER -----------------------------------------
-    DT_CONCEPT    (has_kStatic<method_haver>);
-    DT_NOT_CONCEPT(has_kStatic<method_lacker>);
-    DT_NOT_CONCEPT(has_missing_static<method_haver>);
-    DT_NOT_CONCEPT(has_kStatic<int>);
+    D_CHECK_IS    (has_kStatic<method_haver>);
+    D_CHECK_IS_NOT(has_kStatic<method_lacker>);
+    D_CHECK_IS_NOT(has_missing_static<method_haver>);
+    D_CHECK_IS_NOT(has_kStatic<int>);
 
     return verdict;
 }

@@ -25,7 +25,7 @@
 * path:      /tests/djinterp/cpp/meta/dtuple_tests_transformation.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.19
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -33,6 +33,7 @@
 #include <tuple>        // std::tuple
 #include <type_traits>  // std::is_same, std::add_const, std::add_const_t
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "./dtuple_tests.hpp"  // the suite's declarations
 
 
@@ -48,100 +49,126 @@ using namespace dtuple_test_types;
 
 // empty pack - to_tuple<>::type collapses to std::tuple<>, helper base
 // case yields the same empty tuple
-static_assert(std::is_same<typename tuple_apply_all<std::add_const>::type,
-                           std::tuple<>>::value,
-              "tuple_apply_all<add_const> (empty pack) should be std::tuple<>");
+D_STATIC_ASSERT((std::is_same<typename tuple_apply_all<std::add_const>::type,
+                              std::tuple<>>::value),
+                "tuple_apply_all<add_const> (empty pack) should be "
+                "std::tuple<>");
 
 // single tuple holding the empty pack - same answer via the unwrapping
 // route
-static_assert(
-    std::is_same<typename tuple_apply_all<std::add_const_t, std::tuple<>>::type,
-                 std::tuple<>>::value,
-    "tuple_apply_all<add_const_t, std::tuple<>>::type should be std::tuple<>");
+D_STATIC_ASSERT((std::is_same<typename tuple_apply_all<std::add_const_t,
+                                                       std::tuple<>>::type,
+                              std::tuple<>>::value),
+                "tuple_apply_all<add_const_t, std::tuple<>>::type should be "
+                "std::tuple<>");
 
 // single-element transformations
-static_assert(
-    std::is_same<typename tuple_apply_all<std::add_const_t, int>::type,
-                 std::tuple<const int>>::value,
+D_STATIC_ASSERT(
+    (std::is_same<typename tuple_apply_all<std::add_const_t, int>::type,
+                  std::tuple<const int>>::value),
     "tuple_apply_all<add_const_t, int>::type should be std::tuple<const int>");
-static_assert(
-    std::is_same<typename tuple_apply_all<std::add_pointer_t, int>::type,
-                 std::tuple<int*>>::value,
+D_STATIC_ASSERT(
+    (std::is_same<typename tuple_apply_all<std::add_pointer_t, int>::type,
+                  std::tuple<int*>>::value),
     "tuple_apply_all<add_pointer_t, int>::type should be std::tuple<int*>");
 
 // multi-element pack-shape
-static_assert(std::is_same<typename tuple_apply_all<std::add_const_t,
-                                                    int,
-                                                    char,
-                                                    float>::type,
-                           std::tuple<const int,
-                                      const char,
-                                      const float>>::value,
-              "tuple_apply_all<add_const_t, int, char, float>::type should add const to each");
-static_assert(std::is_same<typename tuple_apply_all<std::add_pointer_t,
-                                                     int, char, double>::type,
-                           std::tuple<int*, char*, double*>>::value,
-              "tuple_apply_all<add_pointer_t, int, char, double>::type should add pointer to each");
-static_assert(std::is_same<typename tuple_apply_all<std::add_volatile_t,
-                                                     int, char>::type,
-                           std::tuple<volatile int, volatile char>>::value,
-              "tuple_apply_all<add_volatile_t, int, char>::type should add volatile to each");
+D_STATIC_ASSERT((std::is_same<typename tuple_apply_all<std::add_const_t,
+                                                       int,
+                                                       char,
+                                                       float>::type,
+                              std::tuple<const int,
+                                         const char,
+                                         const float>>::value),
+                "tuple_apply_all<add_const_t, int, char, float>::type should "
+                "add const to each");
+D_STATIC_ASSERT((std::is_same<typename tuple_apply_all<std::add_pointer_t,
+                                                       int,
+                                                       char,
+                                                       double>::type,
+                              std::tuple<int*, char*, double*>>::value),
+                "tuple_apply_all<add_pointer_t, int, char, double>::type "
+                "should add pointer to each");
+D_STATIC_ASSERT((std::is_same<typename tuple_apply_all<std::add_volatile_t,
+                                                        int, char>::type,
+                              std::tuple<volatile int, volatile char>>::value),
+                "tuple_apply_all<add_volatile_t, int, char>::type should add "
+                "volatile to each");
 
 // multi-element tuple-shape - to_tuple unwraps it before iterating
-static_assert(std::is_same<typename tuple_apply_all<std::add_const_t,
-                                                     std::tuple<int,
-                                                                char,
-                                                                float>>::type,
-                           std::tuple<const int,
-                                      const char,
-                                      const float>>::value,
-              "tuple_apply_all<add_const_t, std::tuple<int, char, float>>::type should match pack-shape result");
-static_assert(std::is_same<typename tuple_apply_all<std::add_pointer_t,
-                                                     std::tuple<alpha,
-                                                                bravo>>::type,
-                           std::tuple<alpha*, bravo*>>::value,
-              "tuple_apply_all<add_pointer_t, std::tuple<alpha, bravo>>::type should add pointer to each");
+D_STATIC_ASSERT((std::is_same<typename tuple_apply_all<std::add_const_t,
+                                                       std::tuple<int,
+                                                                  char,
+                                                                  float>>::type,
+                              std::tuple<const int,
+                                         const char,
+                                         const float>>::value),
+                "tuple_apply_all<add_const_t, std::tuple<int, char, "
+                "float>>::type should match pack-shape result");
+D_STATIC_ASSERT((std::is_same<typename tuple_apply_all<std::add_pointer_t,
+                                                       std::tuple<alpha,
+                                                                  bravo>>::type,
+                              std::tuple<alpha*, bravo*>>::value),
+                "tuple_apply_all<add_pointer_t, std::tuple<alpha, "
+                "bravo>>::type should add pointer to each");
 
 // identity trait - result should equal the input tuple shape
-static_assert(std::is_same<typename tuple_apply_all<identity, int, char>::type,
-                           std::tuple<int, char>>::value,
-              "tuple_apply_all<identity, int, char>::type should be std::tuple<int, char>");
-static_assert(std::is_same<typename tuple_apply_all<identity,
-                                                     std::tuple<alpha,
-                                                                bravo,
-                                                                charlie>>::type,
-                           std::tuple<alpha, bravo, charlie>>::value,
-              "tuple_apply_all<identity, std::tuple<alpha, bravo, charlie>>::type should preserve the tuple");
+D_STATIC_ASSERT((std::is_same<typename tuple_apply_all<identity,
+                                                       int,
+                                                       char>::type,
+                              std::tuple<int, char>>::value),
+                "tuple_apply_all<identity, int, char>::type should be "
+                "std::tuple<int, char>");
+D_STATIC_ASSERT(
+    (std::is_same<typename tuple_apply_all<identity,
+                                           std::tuple<alpha,
+                                                      bravo,
+                                                      charlie>>::type,
+                  std::tuple<alpha, bravo, charlie>>::value),
+    "tuple_apply_all<identity, std::tuple<alpha, bravo, charlie>>::type should "
+    "preserve the tuple");
 
 // trait that REPLACES the type entirely (different output type) - proves
 // the transformation is independent of the input type identity
-static_assert(
-    std::is_same<typename tuple_apply_all<add_array_2, int, char>::type,
-                 std::tuple<std::array<int, 2>, std::array<char, 2>>>::value,
-    "tuple_apply_all<add_array_2, int, char>::type should wrap each in std::array<_,2>");
+D_STATIC_ASSERT(
+    (std::is_same<typename tuple_apply_all<add_array_2, int, char>::type,
+                  std::tuple<std::array<int, 2>, std::array<char, 2>>>::value),
+    "tuple_apply_all<add_array_2, int, char>::type should wrap each in "
+    "std::array<_,2>");
 
 // repeated input types are transformed once per occurrence (positional)
-static_assert(std::is_same<typename tuple_apply_all<std::add_const_t,
-                                                     int, int, int>::type,
-                           std::tuple<const int, const int, const int>>::value,
-              "tuple_apply_all<add_const_t, int, int, int>::type should add const three times");
+D_STATIC_ASSERT((std::is_same<typename tuple_apply_all<std::add_const_t,
+                                                       int,
+                                                       int,
+                                                       int>::type,
+                              std::tuple<const int,
+                                         const int,
+                                         const int>>::value),
+                "tuple_apply_all<add_const_t, int, int, int>::type should add "
+                "const three times");
 
 // alias consistency
-static_assert(std::is_same<tuple_apply_all_t<std::add_const_t, int, char>,
-                           typename tuple_apply_all<std::add_const_t,
-                                                    int,
-                                                    char>::type>::value,
-              "tuple_apply_all_t: alias should match ::type");
-static_assert(std::is_same<tuple_apply_all_t<std::add_pointer_t,
-                                              std::tuple<int, char, float>>,
-                           std::tuple<int*, char*, float*>>::value,
-              "tuple_apply_all_t<add_pointer_t, std::tuple<int, char, float>> should be std::tuple<int*, char*, float*>");
+D_STATIC_ASSERT((std::is_same<tuple_apply_all_t<std::add_const_t, int, char>,
+                              typename tuple_apply_all<std::add_const_t,
+                                                       int,
+                                                       char>::type>::value),
+                "tuple_apply_all_t: alias should match ::type");
+D_STATIC_ASSERT((std::is_same<tuple_apply_all_t<std::add_pointer_t,
+                                                 std::tuple<int, char, float>>,
+                              std::tuple<int*, char*, float*>>::value),
+                "tuple_apply_all_t<add_pointer_t, std::tuple<int, char, "
+                "float>> should be std::tuple<int*, char*, float*>");
 
 
 //==============================================================================
 // 2.  RUNTIME DRIVER
 //==============================================================================
 
+/*
+dtuple_tests_transformation_all
+  What the static assertions above say, again at run time, each under a label
+of its own.
+*/
 bool
 dtuple_tests_transformation_all()
 {

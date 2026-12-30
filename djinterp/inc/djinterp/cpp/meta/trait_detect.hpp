@@ -90,7 +90,7 @@
 * path:      /inc/djinterp/cpp/meta/trait_detect.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.04
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -456,30 +456,21 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 // engine.  That baked content is the resolution difference that earns the
 // macro its place - none of these is a rename of the engine.
 
+// D_TYPE_TRAIT_DETECTED
+//   macro: the general detector, the trait and its _v companion, from a full
+// type or expression rather than a member's bare name, which is what
+// D_TYPE_TRAIT_HAS_TYPE takes. It is D_TYPE_TRAIT_TRUE by its old spelling.
+#define D_TYPE_TRAIT_DETECTED(TRAIT_NAME, ...)                                \
+    D_TYPE_TRAIT_TRUE(TRAIT_NAME, __VA_ARGS__)
+
 // D_TYPE_TRAIT_HAS_TYPE
 //   macro: trait true iff `Type` exposes a nested typedef `TYPE_NAME`.  The
 // probe strips cv-ref via `clean_t` first, so `has_X<const T&>` agrees with
 // `has_X<T>` - this is the behavior the old member_traits detector had, now
 // the single canonical one.  (Subsumes member_traits' D_DEFINE_HAS_MEMBER_TYPE
 // and the cv-naive D_TRAIT_HAS_TYPE.)
-// D_TYPE_TRAIT_DETECTED
-//   macro: the general detector - emits the trait AND its _v companion.
-//
-//   THIS MACRO WAS NEVER DEFINED.  Thirty-one call sites across four headers
-// use it (threadsafe_container_traits 13, concurrency_strategy_traits 9,
-// flat_iterator_traits 5, hierarchical_iterator_traits 4), and every one of
-// those headers therefore fails to compile:
-//
-//     error: expected constructor, destructor, or type conversion
-//     error: 'has_lock_policy_type_v' was not declared in this scope
-//
-// The callers pass a full type-or-expression, not a bare member name (which is
-// what D_TYPE_TRAIT_HAS_TYPE takes).  That is exactly D_TYPE_TRAIT_TRUE, which
-// already emits the _v companion the callers use.  DETECTED is its old
-// spelling.
-#define D_TYPE_TRAIT_DETECTED(TRAIT_NAME, ...)                                \
-    D_TYPE_TRAIT_TRUE(TRAIT_NAME, __VA_ARGS__)
-
+// D_INTERNAL_TYPE_TRAIT_11_HAS_TYPE
+//   macro (internal): the same, from the void_t engine.
 #define D_INTERNAL_TYPE_TRAIT_11_HAS_TYPE(TRAIT_NAME, TYPE_NAME)               \
     D_INTERNAL_TYPE_TRAIT_11_TRUE(TRAIT_NAME, typename clean_t<Type>::TYPE_NAME)
 
@@ -488,6 +479,8 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 // name exists at class scope).  Does NOT constrain the member's type; combine
 // with the multi-expression form of D_TYPE_TRAIT_TRUE for that.
 // (Was D_TRAIT_HAS_STATIC_MEMBER.)
+// D_INTERNAL_TYPE_TRAIT_11_HAS_STATIC_MEMBER
+//   macro (internal): the same, from the void_t engine.
 #define D_INTERNAL_TYPE_TRAIT_11_HAS_STATIC_MEMBER(TRAIT_NAME, MEMBER_NAME)    \
     D_INTERNAL_TYPE_TRAIT_11_TRUE(TRAIT_NAME, decltype(Type::MEMBER_NAME))
 
@@ -495,6 +488,8 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 //   macro: trait true iff `Type` has `METHOD_NAME` callable with a single
 // `Type::value_type` argument.
 // (Was D_TRAIT_HAS_METHOD.)
+// D_INTERNAL_TYPE_TRAIT_11_HAS_METHOD
+//   macro (internal): the same, from the void_t engine.
 #define D_INTERNAL_TYPE_TRAIT_11_HAS_METHOD(TRAIT_NAME, METHOD_NAME)           \
     D_INTERNAL_TYPE_TRAIT_11_TRUE(TRAIT_NAME,                                \
         D_TYPE_TRAIT_EXPR_METHOD(METHOD_NAME))
@@ -542,12 +537,16 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 //   macro: trait true iff `Type` supports binary `OP` between two instances
 // of itself.
 // (Was D_TRAIT_HAS_BINARY_OP.)
+// D_INTERNAL_TYPE_TRAIT_11_HAS_BINARY_OP
+//   macro (internal): the same, from the void_t engine.
 #define D_INTERNAL_TYPE_TRAIT_11_HAS_BINARY_OP(TRAIT_NAME, OP)                 \
     D_INTERNAL_TYPE_TRAIT_11_TRUE(TRAIT_NAME, D_TYPE_TRAIT_EXPR_BINARY_OP(OP))
 
 // D_TYPE_TRAIT_HAS_UNARY_OP
 //   macro: trait true iff `Type` supports prefix unary `OP`.
 // (Was D_TRAIT_HAS_UNARY_OP.)
+// D_INTERNAL_TYPE_TRAIT_11_HAS_UNARY_OP
+//   macro (internal): the same, from the void_t engine.
 #define D_INTERNAL_TYPE_TRAIT_11_HAS_UNARY_OP(TRAIT_NAME, OP)                  \
     D_INTERNAL_TYPE_TRAIT_11_TRUE(TRAIT_NAME, D_TYPE_TRAIT_EXPR_UNARY_OP(OP))
 
@@ -560,6 +559,8 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 // name are not. MEMBER_NAME may be qualified (`capability::can_read`). Every
 // failure is in substitution's immediate context, so none is a hard error.
 // C++11 and up (see Portability, in the banner).
+// D_INTERNAL_TYPE_TRAIT_11_HAS_BOOL_CONSTANT
+//   macro (internal): the same, from the void_t engine.
 #define D_INTERNAL_TYPE_TRAIT_11_HAS_BOOL_CONSTANT(TRAIT_NAME, MEMBER_NAME)  \
     D_INTERNAL_TYPE_TRAIT_11_TRUE(TRAIT_NAME,                                \
         std::integral_constant<bool,                                         \
@@ -575,6 +576,8 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 // true - it decays to a pointer that is never null - and a non-static data
 // member was a hard error.) A std::integral_constant, plus the _v companion.
 // C++11 and up (see Portability, in the banner).
+// D_INTERNAL_TYPE_TRAIT_11_OPT_IN
+//   macro (internal): the same, from the void_t engine.
 #define D_INTERNAL_TYPE_TRAIT_11_OPT_IN(TRAIT_NAME, MEMBER_NAME)             \
     template<typename Type,                                                  \
              typename = void>                                                \
@@ -605,6 +608,8 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 //   Invoke inside the djinterp namespace: the void_t form keeps its detector
 // in `internal`, as TRAIT_NAME##_helper (see Invocation scope, in the banner).
 // C++11 and up.
+// D_INTERNAL_TYPE_TRAIT_11_HAS_METHOD_WITH
+//   macro (internal): the same, from the void_t engine.
 #define D_INTERNAL_TYPE_TRAIT_11_HAS_METHOD_WITH(TRAIT_NAME, METHOD_NAME)    \
     NS_INTERNAL                                                              \
                                                                              \
@@ -752,8 +757,12 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
                                                                              \
         D_TYPE_TRAIT_VALUE_BOOL(TRAIT_NAME)
 
-    // D_INTERNAL_TYPE_TRAIT_20_HAS_*
-    //   macro (internal): the five named shapes, as requirements.
+    // D_INTERNAL_TYPE_TRAIT_20_HAS_TYPE
+    // D_INTERNAL_TYPE_TRAIT_20_HAS_STATIC_MEMBER
+    // D_INTERNAL_TYPE_TRAIT_20_HAS_METHOD
+    // D_INTERNAL_TYPE_TRAIT_20_HAS_BINARY_OP
+    // D_INTERNAL_TYPE_TRAIT_20_HAS_UNARY_OP
+    //   macros (internal): the five named shapes, as requirements.
     #define D_INTERNAL_TYPE_TRAIT_20_HAS_TYPE(TRAIT_NAME, TYPE_NAME)          \
         D_INTERNAL_TYPE_TRAIT_20(TRAIT_NAME,                                 \
             typename ::djinterp::clean_t<Type>::TYPE_NAME;)
@@ -920,7 +929,10 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
     #define D_TYPE_TRAIT_HAS_METHOD_WITH                                      \
         D_INTERNAL_TYPE_TRAIT_20_HAS_METHOD_WITH
 #else
-    // ... and from the void_t engine at C++11 to C++17
+    // D_TYPE_TRAIT_TRUE
+    // D_TYPE_TRAIT_TRUE_AS
+    //   macros: the engine, its core and the named shapes, from the void_t
+    // engine at C++11 to C++17.
     #define D_TYPE_TRAIT_TRUE                  D_INTERNAL_TYPE_TRAIT_11_TRUE
     #define D_TYPE_TRAIT_TRUE_AS               D_INTERNAL_TYPE_TRAIT_11_TRUE_AS
     #define D_TYPE_TRAIT_HAS_TYPE              D_INTERNAL_TYPE_TRAIT_11_HAS_TYPE
@@ -943,6 +955,12 @@ D_ENV_PP_VARIADIC_QUIET_END
 
 #else  // below C++11: the named shapes from the sizeof engine
 
+    // D_TYPE_TRAIT_HAS_TYPE
+    // D_TYPE_TRAIT_HAS_STATIC_MEMBER
+    // D_TYPE_TRAIT_HAS_METHOD
+    // D_TYPE_TRAIT_HAS_BINARY_OP
+    // D_TYPE_TRAIT_HAS_UNARY_OP
+    //   macros: the named shapes, as documented above, from the sizeof engine.
     #define D_TYPE_TRAIT_HAS_TYPE              D_INTERNAL_TYPE_TRAIT_98_HAS_TYPE
     #define D_TYPE_TRAIT_HAS_STATIC_MEMBER                                    \
         D_INTERNAL_TYPE_TRAIT_98_HAS_STATIC_MEMBER

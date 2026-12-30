@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/cpp/meta/type_traits_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <cstddef>      // std::size_t
@@ -32,6 +32,7 @@
 #include <type_traits>  // std::is_class, std::is_arithmetic
 #include <vector>       // std::vector
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "./type_traits_tests.hpp"  // the suite's declarations
 
 
@@ -120,6 +121,8 @@ struct is_sized_strange_t
 
     using size_type = opaque;
 
+    // size
+    //   method: there to be found, by its name and its type.
     std::size_t size() const
     {
         return 0;
@@ -140,20 +143,21 @@ struct is_sized_negative_t
 // 1.  has_max_size  (compile-time)
 //==============================================================================
 
-static_assert(has_max_size<has_max_size_subject_t>::value == true,
-              "has_max_size<positive subject> -> true");
-static_assert(has_max_size<has_max_size_wrong_type_t>::value == false,
-              "has_max_size: max_size wrong type -> false (strict type identity)");
-static_assert(has_max_size<no_max_size_t>::value == false,
-              "has_max_size: no max_size -> false");
-static_assert(has_max_size<int>::value == false,
-              "has_max_size<int> -> false");
+D_STATIC_ASSERT(has_max_size<has_max_size_subject_t>::value == true,
+                "has_max_size<positive subject> -> true");
+D_STATIC_ASSERT(has_max_size<has_max_size_wrong_type_t>::value == false,
+                "has_max_size: max_size wrong type -> false (strict type "
+                "identity)");
+D_STATIC_ASSERT(has_max_size<no_max_size_t>::value == false,
+                "has_max_size: no max_size -> false");
+D_STATIC_ASSERT(has_max_size<int>::value == false,
+                "has_max_size<int> -> false");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    static_assert(has_max_size_v<has_max_size_subject_t> == true,
-                  "has_max_size_v: matches struct (true)");
-    static_assert(has_max_size_v<no_max_size_t> == false,
-                  "has_max_size_v: matches struct (false)");
+    D_STATIC_ASSERT(has_max_size_v<has_max_size_subject_t> == true,
+                    "has_max_size_v: matches struct (true)");
+    D_STATIC_ASSERT(has_max_size_v<no_max_size_t> == false,
+                    "has_max_size_v: matches struct (false)");
 #endif
 
 
@@ -161,22 +165,24 @@ static_assert(has_max_size<int>::value == false,
 // 2.  has_nested_template_type  (compile-time)
 //==============================================================================
 
-static_assert(
+D_STATIC_ASSERT(
     has_nested_template_type<has_nested_template_type_subject_t>::value == true,
     "has_nested_template_type: nested alias template -> true");
-static_assert(has_nested_template_type<
-                  has_nested_template_type_negative_t>::value == false,
-              "has_nested_template_type: non-template `type` -> false");
-static_assert(has_nested_template_type<int>::value == false,
-              "has_nested_template_type<int> -> false");
+D_STATIC_ASSERT(
+    has_nested_template_type<has_nested_template_type_negative_t>::value ==
+    false,
+    "has_nested_template_type: non-template `type` -> false");
+D_STATIC_ASSERT(has_nested_template_type<int>::value == false,
+                "has_nested_template_type<int> -> false");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    static_assert(
+    D_STATIC_ASSERT(
         has_nested_template_type_v<has_nested_template_type_subject_t> == true,
         "has_nested_template_type_v: matches struct (true)");
-    static_assert(has_nested_template_type_v<
-                      has_nested_template_type_negative_t> == false,
-                  "has_nested_template_type_v: matches struct (false)");
+    D_STATIC_ASSERT(
+        has_nested_template_type_v<has_nested_template_type_negative_t> ==
+        false,
+        "has_nested_template_type_v: matches struct (false)");
 #endif
 
 
@@ -187,19 +193,19 @@ static_assert(has_nested_template_type<int>::value == false,
 // i.e. constructible from itself.  Any copy- or move-constructible type
 // passes; only types that delete or hide the relevant constructor fail.
 
-static_assert(
+D_STATIC_ASSERT(
     has_variadic_constructor<has_variadic_constructor_subject_t>::value == true,
     "has_variadic_constructor<copy-constructible> -> true");
-static_assert(has_variadic_constructor<int>::value == true,
-              "has_variadic_constructor<int> -> true (builtin)");
-static_assert(
+D_STATIC_ASSERT(has_variadic_constructor<int>::value == true,
+                "has_variadic_constructor<int> -> true (builtin)");
+D_STATIC_ASSERT(
     has_variadic_constructor<not_constructible_from_self_t>::value == false,
     "has_variadic_constructor<copy-deleted> -> false");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    static_assert(has_variadic_constructor_v<int> == true,
-                  "has_variadic_constructor_v: matches struct (true)");
-    static_assert(
+    D_STATIC_ASSERT(has_variadic_constructor_v<int> == true,
+                    "has_variadic_constructor_v: matches struct (true)");
+    D_STATIC_ASSERT(
         has_variadic_constructor_v<not_constructible_from_self_t> == false,
         "has_variadic_constructor_v: matches struct (false)");
 #endif
@@ -215,20 +221,20 @@ static_assert(
 // an rvalue where an lvalue is taken, so no allocator qualified. Both are
 // fixed (2026-11-09), so the negative cases are checked as well.
 
-static_assert(is_allocator<std::allocator<int>>::value == true,
-              "is_allocator<allocator<int>> -> true");
-static_assert(is_allocator<std::allocator<char>>::value == true,
-              "is_allocator<allocator<char>> -> true");
-static_assert(is_allocator<int>::value == false,
-              "is_allocator<int> -> false");
-static_assert(is_allocator<std::vector<int>>::value == false,
-              "is_allocator<vector<int>> -> false (no allocate)");
+D_STATIC_ASSERT(is_allocator<std::allocator<int>>::value == true,
+                "is_allocator<allocator<int>> -> true");
+D_STATIC_ASSERT(is_allocator<std::allocator<char>>::value == true,
+                "is_allocator<allocator<char>> -> true");
+D_STATIC_ASSERT(is_allocator<int>::value == false,
+                "is_allocator<int> -> false");
+D_STATIC_ASSERT(is_allocator<std::vector<int>>::value == false,
+                "is_allocator<vector<int>> -> false (no allocate)");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    static_assert(is_allocator_v<std::allocator<int>> == true,
-                  "is_allocator_v matches struct (true)");
-    static_assert(is_allocator_v<int> == false,
-                  "is_allocator_v matches struct (false)");
+    D_STATIC_ASSERT(is_allocator_v<std::allocator<int>> == true,
+                    "is_allocator_v matches struct (true)");
+    D_STATIC_ASSERT(is_allocator_v<int> == false,
+                    "is_allocator_v matches struct (false)");
 #endif
 
 
@@ -238,27 +244,31 @@ static_assert(is_allocator<std::vector<int>>::value == false,
 //   is_bounded<T, Trait> := Trait<T>::value AND has_max_size<T>::value.
 
 // has_max_size_subject_t satisfies has_max_size; is_class is also true
-static_assert(is_bounded<has_max_size_subject_t, std::is_class>::value == true,
-              "is_bounded<positive, is_class> -> true (both predicates pass)");
+D_STATIC_ASSERT((is_bounded<has_max_size_subject_t,
+                            std::is_class>::value == true),
+                "is_bounded<positive, is_class> -> true (both predicates "
+                "pass)");
 
 // passes has_max_size but fails the secondary trait
-static_assert(is_bounded<has_max_size_subject_t,
-                         std::is_arithmetic>::value == false,
-              "is_bounded<positive, is_arithmetic> -> false (secondary trait fails)");
+D_STATIC_ASSERT((is_bounded<has_max_size_subject_t,
+                            std::is_arithmetic>::value == false),
+                "is_bounded<positive, is_arithmetic> -> false (secondary trait "
+                "fails)");
 
 // fails has_max_size
-static_assert(is_bounded<no_max_size_t, std::is_class>::value == false,
-              "is_bounded<no_max_size, is_class> -> false");
+D_STATIC_ASSERT((is_bounded<no_max_size_t, std::is_class>::value == false),
+                "is_bounded<no_max_size, is_class> -> false");
 
 // fails both
-static_assert(is_bounded<int, std::is_class>::value == false,
-              "is_bounded<int, is_class> -> false");
+D_STATIC_ASSERT((is_bounded<int, std::is_class>::value == false),
+                "is_bounded<int, is_class> -> false");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    static_assert(is_bounded_v<has_max_size_subject_t, std::is_class> == true,
-                  "is_bounded_v matches struct (true)");
-    static_assert(is_bounded_v<int, std::is_class> == false,
-                  "is_bounded_v matches struct (false)");
+    D_STATIC_ASSERT((is_bounded_v<has_max_size_subject_t,
+                                  std::is_class> == true),
+                    "is_bounded_v matches struct (true)");
+    D_STATIC_ASSERT((is_bounded_v<int, std::is_class> == false),
+                    "is_bounded_v matches struct (false)");
 #endif
 
 
@@ -267,28 +277,29 @@ static_assert(is_bounded<int, std::is_class>::value == false,
 //==============================================================================
 
 // positive cases
-static_assert(is_nonvoid<int>::value == true,
-              "is_nonvoid<int> -> true");
-static_assert(is_nonvoid<int*>::value == true,
-              "is_nonvoid<int*> -> true (pointer to void is still nonvoid)");
-static_assert(is_nonvoid<void*>::value == true,
-              "is_nonvoid<void*> -> true (pointer to void is itself nonvoid)");
-static_assert(is_nonvoid<std::vector<int>>::value == true,
-              "is_nonvoid<vector<int>> -> true");
+D_STATIC_ASSERT(is_nonvoid<int>::value == true,
+                "is_nonvoid<int> -> true");
+D_STATIC_ASSERT(is_nonvoid<int*>::value == true,
+                "is_nonvoid<int*> -> true (pointer to void is still nonvoid)");
+D_STATIC_ASSERT(is_nonvoid<void*>::value == true,
+                "is_nonvoid<void*> -> true (pointer to void is itself "
+                "nonvoid)");
+D_STATIC_ASSERT(is_nonvoid<std::vector<int>>::value == true,
+                "is_nonvoid<vector<int>> -> true");
 
 // negative cases (cv-void)
-static_assert(is_nonvoid<void>::value == false,
-              "is_nonvoid<void> -> false");
-static_assert(is_nonvoid<const void>::value == false,
-              "is_nonvoid<const void> -> false");
-static_assert(is_nonvoid<volatile void>::value == false,
-              "is_nonvoid<volatile void> -> false");
+D_STATIC_ASSERT(is_nonvoid<void>::value == false,
+                "is_nonvoid<void> -> false");
+D_STATIC_ASSERT(is_nonvoid<const void>::value == false,
+                "is_nonvoid<const void> -> false");
+D_STATIC_ASSERT(is_nonvoid<volatile void>::value == false,
+                "is_nonvoid<volatile void> -> false");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    static_assert(is_nonvoid_v<int> == true,
-                  "is_nonvoid_v: matches struct (true)");
-    static_assert(is_nonvoid_v<void> == false,
-                  "is_nonvoid_v: matches struct (false)");
+    D_STATIC_ASSERT(is_nonvoid_v<int> == true,
+                    "is_nonvoid_v: matches struct (true)");
+    D_STATIC_ASSERT(is_nonvoid_v<void> == false,
+                    "is_nonvoid_v: matches struct (false)");
 #endif
 
 
@@ -301,30 +312,30 @@ static_assert(is_nonvoid<volatile void>::value == false,
 using DSizedSubject = type_traits_test_types::with_size_and_size_type;
 
 // positive case
-static_assert(is_sized<DSizedSubject>::value == true,
-              "is_sized<with_size_and_size_type> -> true");
+D_STATIC_ASSERT(is_sized<DSizedSubject>::value == true,
+                "is_sized<with_size_and_size_type> -> true");
 
 // also positive: std::vector<int>
-static_assert(is_sized<std::vector<int>>::value == true,
-              "is_sized<vector<int>> -> true");
+D_STATIC_ASSERT(is_sized<std::vector<int>>::value == true,
+                "is_sized<vector<int>> -> true");
 
 // negative: missing size()
-static_assert(is_sized<is_sized_negative_t>::value == false,
-              "is_sized: missing size() -> false");
+D_STATIC_ASSERT(is_sized<is_sized_negative_t>::value == false,
+                "is_sized: missing size() -> false");
 
 // negative: size_type isn't convertible to size_t
-static_assert(is_sized<is_sized_strange_t>::value == false,
-              "is_sized: size_type not convertible to size_t -> false");
+D_STATIC_ASSERT(is_sized<is_sized_strange_t>::value == false,
+                "is_sized: size_type not convertible to size_t -> false");
 
 // negative: builtin
-static_assert(is_sized<int>::value == false,
-              "is_sized<int> -> false");
+D_STATIC_ASSERT(is_sized<int>::value == false,
+                "is_sized<int> -> false");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    static_assert(is_sized_v<DSizedSubject> == true,
-                  "is_sized_v: matches struct (true)");
-    static_assert(is_sized_v<int> == false,
-                  "is_sized_v: matches struct (false)");
+    D_STATIC_ASSERT(is_sized_v<DSizedSubject> == true,
+                    "is_sized_v: matches struct (true)");
+    D_STATIC_ASSERT(is_sized_v<int> == false,
+                    "is_sized_v: matches struct (false)");
 #endif
 
 
@@ -334,40 +345,40 @@ static_assert(is_sized<int>::value == false,
 //   is_valid_size_type<T> := is_unsigned<T> AND is_arithmetic<T>.
 
 // positive cases - unsigned arithmetic
-static_assert(is_valid_size_type<std::size_t>::value == true,
-              "is_valid_size_type<size_t> -> true");
-static_assert(is_valid_size_type<unsigned int>::value == true,
-              "is_valid_size_type<unsigned int> -> true");
-static_assert(is_valid_size_type<unsigned char>::value == true,
-              "is_valid_size_type<unsigned char> -> true");
-static_assert(is_valid_size_type<unsigned long long>::value == true,
-              "is_valid_size_type<unsigned long long> -> true");
+D_STATIC_ASSERT(is_valid_size_type<std::size_t>::value == true,
+                "is_valid_size_type<size_t> -> true");
+D_STATIC_ASSERT(is_valid_size_type<unsigned int>::value == true,
+                "is_valid_size_type<unsigned int> -> true");
+D_STATIC_ASSERT(is_valid_size_type<unsigned char>::value == true,
+                "is_valid_size_type<unsigned char> -> true");
+D_STATIC_ASSERT(is_valid_size_type<unsigned long long>::value == true,
+                "is_valid_size_type<unsigned long long> -> true");
 
 // negative cases - signed arithmetic
-static_assert(is_valid_size_type<int>::value == false,
-              "is_valid_size_type<int> -> false (signed)");
-static_assert(is_valid_size_type<long>::value == false,
-              "is_valid_size_type<long> -> false (signed)");
+D_STATIC_ASSERT(is_valid_size_type<int>::value == false,
+                "is_valid_size_type<int> -> false (signed)");
+D_STATIC_ASSERT(is_valid_size_type<long>::value == false,
+                "is_valid_size_type<long> -> false (signed)");
 
 // negative cases - non-arithmetic
-static_assert(is_valid_size_type<void>::value == false,
-              "is_valid_size_type<void> -> false");
-static_assert(is_valid_size_type<int*>::value == false,
-              "is_valid_size_type<int*> -> false");
-static_assert(is_valid_size_type<std::vector<int>>::value == false,
-              "is_valid_size_type<vector<int>> -> false");
+D_STATIC_ASSERT(is_valid_size_type<void>::value == false,
+                "is_valid_size_type<void> -> false");
+D_STATIC_ASSERT(is_valid_size_type<int*>::value == false,
+                "is_valid_size_type<int*> -> false");
+D_STATIC_ASSERT(is_valid_size_type<std::vector<int>>::value == false,
+                "is_valid_size_type<vector<int>> -> false");
 
 // negative case - floating point (arithmetic but signed)
-static_assert(is_valid_size_type<float>::value == false,
-              "is_valid_size_type<float> -> false");
-static_assert(is_valid_size_type<double>::value == false,
-              "is_valid_size_type<double> -> false");
+D_STATIC_ASSERT(is_valid_size_type<float>::value == false,
+                "is_valid_size_type<float> -> false");
+D_STATIC_ASSERT(is_valid_size_type<double>::value == false,
+                "is_valid_size_type<double> -> false");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    static_assert(is_valid_size_type_v<std::size_t> == true,
-                  "is_valid_size_type_v: matches struct (true)");
-    static_assert(is_valid_size_type_v<int> == false,
-                  "is_valid_size_type_v: matches struct (false)");
+    D_STATIC_ASSERT(is_valid_size_type_v<std::size_t> == true,
+                    "is_valid_size_type_v: matches struct (true)");
+    D_STATIC_ASSERT(is_valid_size_type_v<int> == false,
+                    "is_valid_size_type_v: matches struct (false)");
 #endif
 
 
@@ -375,6 +386,11 @@ static_assert(is_valid_size_type<double>::value == false,
 // 9.  RUNTIME DRIVER
 //==============================================================================
 
+/*
+type_traits_tests_traits
+  What the static assertions above say, again at run time, each under a label
+of its own.
+*/
 bool
 type_traits_tests_traits()
 {

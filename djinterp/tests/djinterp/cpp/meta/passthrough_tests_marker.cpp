@@ -6,11 +6,12 @@
 * path:      /tests/djinterp/cpp/meta/passthrough_tests_marker.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_class, std::is_empty, std::is_standard_layout
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "passthrough_tests.hpp"  // the suite's declarations
 
 
@@ -104,7 +105,11 @@ tests_marker_fundamentals_and_void_are_not_passthrough()
     D_PT_CHECK(!is_passthrough<void>::value);
     D_PT_CHECK(!is_passthrough<int*>::value);
 
-    enum an_enum { a, b };
+    enum an_enum
+    {
+        a,
+        b
+    };
     D_PT_CHECK(!is_passthrough<an_enum>::value);
 
     return true;
@@ -127,10 +132,10 @@ tests_marker_variable_companion_agrees()
     D_PT_CHECK(is_passthrough_v<DPtMulti> == is_passthrough<DPtMulti>::value);
     D_PT_CHECK(is_passthrough_v<int> == is_passthrough<int>::value);
 
-    static_assert(is_passthrough_v<DPtDirect>,
-                  "companion is a constant expression");
-    static_assert(!is_passthrough_v<plain>,
-                  "companion rejects non-passthroughs");
+    D_STATIC_ASSERT(is_passthrough_v<DPtDirect>,
+                    "companion is a constant expression");
+    D_STATIC_ASSERT(!is_passthrough_v<plain>,
+                    "companion rejects non-passthroughs");
 
     return true;
 }

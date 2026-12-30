@@ -34,13 +34,14 @@
 * path:      /tests/djinterp/cpp/meta/type_traits_tests_detection.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <type_traits>  // std::declval, std::is_default_constructible
 #include <utility>      // std::declval
 #include <vector>       // std::vector
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "./type_traits_tests.hpp"  // the suite's declarations
 
 
@@ -107,14 +108,14 @@ struct with_unrelated_value_type
 // the compiler refuses to default-construct, copy-construct, destroy,
 // or copy-assign it.
 
-static_assert(std::is_default_constructible<nonesuch>::value == false,
-              "nonesuch should NOT be default-constructible");
-static_assert(std::is_copy_constructible<nonesuch>::value == false,
-              "nonesuch should NOT be copy-constructible");
-static_assert(std::is_destructible<nonesuch>::value == false,
-              "nonesuch should NOT be destructible");
-static_assert(std::is_copy_assignable<nonesuch>::value == false,
-              "nonesuch should NOT be copy-assignable");
+D_STATIC_ASSERT(std::is_default_constructible<nonesuch>::value == false,
+                "nonesuch should NOT be default-constructible");
+D_STATIC_ASSERT(std::is_copy_constructible<nonesuch>::value == false,
+                "nonesuch should NOT be copy-constructible");
+D_STATIC_ASSERT(std::is_destructible<nonesuch>::value == false,
+                "nonesuch should NOT be destructible");
+D_STATIC_ASSERT(std::is_copy_assignable<nonesuch>::value == false,
+                "nonesuch should NOT be copy-assignable");
 
 
 //==============================================================================
@@ -128,40 +129,41 @@ static_assert(std::is_copy_assignable<nonesuch>::value == false,
 //                                        ::value_t = std::false_type
 
 // success path - value_type is int
-static_assert(std::is_same<typename DDetectedOr<float,
-                                                 has_value_type_expr,
-                                                 with_int_value_type>::type,
-                           int>::value,
-              "detected_or success: yields int (value_type of subject)");
-static_assert(std::is_same<typename DDetectedOr<float,
-                                                 has_value_type_expr,
-                                                 with_int_value_type>::value_t,
-                           std::true_type>::value,
-              "detected_or success: value_t is std::true_type");
+D_STATIC_ASSERT((std::is_same<typename DDetectedOr<float,
+                                                    has_value_type_expr,
+                                                    with_int_value_type>::type,
+                              int>::value),
+                "detected_or success: yields int (value_type of subject)");
+D_STATIC_ASSERT(
+    (std::is_same<typename DDetectedOr<float,
+                                       has_value_type_expr,
+                                       with_int_value_type>::value_t,
+                  std::true_type>::value),
+    "detected_or success: value_t is std::true_type");
 
 // failure path - falls back to the supplied default
-static_assert(std::is_same<typename DDetectedOr<float,
-                                                 has_value_type_expr,
-                                                 without_value_type>::type,
-                           float>::value,
-              "detected_or failure: yields the supplied default (float)");
-static_assert(std::is_same<typename DDetectedOr<float,
-                                                 has_value_type_expr,
-                                                 without_value_type>::value_t,
-                           std::false_type>::value,
-              "detected_or failure: value_t is std::false_type");
+D_STATIC_ASSERT((std::is_same<typename DDetectedOr<float,
+                                                    has_value_type_expr,
+                                                    without_value_type>::type,
+                              float>::value),
+                "detected_or failure: yields the supplied default (float)");
+D_STATIC_ASSERT((std::is_same<typename DDetectedOr<float,
+                                                   has_value_type_expr,
+                                                   without_value_type>::value_t,
+                              std::false_type>::value),
+                "detected_or failure: value_t is std::false_type");
 
 // detected_or_t alias
-static_assert(std::is_same<detected_or_t<float,
-                                          has_value_type_expr,
-                                          with_int_value_type>,
-                           int>::value,
-              "detected_or_t alias: success path yields int");
-static_assert(std::is_same<detected_or_t<float,
-                                          has_value_type_expr,
-                                          without_value_type>,
-                           float>::value,
-              "detected_or_t alias: failure path yields default");
+D_STATIC_ASSERT((std::is_same<detected_or_t<float,
+                                             has_value_type_expr,
+                                             with_int_value_type>,
+                              int>::value),
+                "detected_or_t alias: success path yields int");
+D_STATIC_ASSERT((std::is_same<detected_or_t<float,
+                                             has_value_type_expr,
+                                             without_value_type>,
+                              float>::value),
+                "detected_or_t alias: failure path yields default");
 
 
 //==============================================================================
@@ -170,39 +172,41 @@ static_assert(std::is_same<detected_or_t<float,
 //   detected_t uses `nonesuch` as its built-in default (i.e. always
 // signals failure with a sentinel type).
 
-static_assert(std::is_same<detected_t<has_value_type_expr, with_int_value_type>,
-                           int>::value,
-              "detected_t success: yields int");
+D_STATIC_ASSERT((std::is_same<detected_t<has_value_type_expr,
+                                         with_int_value_type>,
+                              int>::value),
+                "detected_t success: yields int");
 
-static_assert(std::is_same<detected_t<has_value_type_expr, without_value_type>,
-                           nonesuch>::value,
-              "detected_t failure: yields nonesuch sentinel");
+D_STATIC_ASSERT((std::is_same<detected_t<has_value_type_expr,
+                                         without_value_type>,
+                              nonesuch>::value),
+                "detected_t failure: yields nonesuch sentinel");
 
 
 //==============================================================================
 // 4.  is_detected / is_detected_v  (compile-time)
 //==============================================================================
 
-static_assert(is_detected<has_value_type_expr,
-                          with_int_value_type>::value == true,
-              "is_detected: with value_type -> true");
-static_assert(is_detected<has_value_type_expr,
-                          without_value_type>::value == false,
-              "is_detected: without value_type -> false");
+D_STATIC_ASSERT((is_detected<has_value_type_expr,
+                             with_int_value_type>::value == true),
+                "is_detected: with value_type -> true");
+D_STATIC_ASSERT((is_detected<has_value_type_expr,
+                             without_value_type>::value == false),
+                "is_detected: without value_type -> false");
 
-static_assert(is_detected<has_size_member_expr,
-                          std::vector<int>>::value == true,
-              "is_detected: std::vector<int> has .size() -> true");
-static_assert(is_detected<has_size_member_expr, int>::value == false,
-              "is_detected: int has no .size() -> false");
+D_STATIC_ASSERT((is_detected<has_size_member_expr,
+                             std::vector<int>>::value == true),
+                "is_detected: std::vector<int> has .size() -> true");
+D_STATIC_ASSERT((is_detected<has_size_member_expr, int>::value == false),
+                "is_detected: int has no .size() -> false");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    static_assert(is_detected_v<has_value_type_expr,
-                                with_int_value_type> == true,
-                  "is_detected_v: matches ::value (true case)");
-    static_assert(is_detected_v<has_value_type_expr,
-                                without_value_type> == false,
-                  "is_detected_v: matches ::value (false case)");
+    D_STATIC_ASSERT((is_detected_v<has_value_type_expr,
+                                   with_int_value_type> == true),
+                    "is_detected_v: matches ::value (true case)");
+    D_STATIC_ASSERT((is_detected_v<has_value_type_expr,
+                                   without_value_type> == false),
+                    "is_detected_v: matches ::value (false case)");
 #endif
 
 
@@ -214,41 +218,41 @@ static_assert(is_detected<has_size_member_expr, int>::value == false,
 // `nonesuch` cannot be converted to anything useful).
 
 // success + convertible (int -> long)
-static_assert(
-    is_detected_convertible<long,
-                            has_value_type_expr,
-                            with_int_value_type>::value == true,
+D_STATIC_ASSERT(
+    (is_detected_convertible<long,
+                             has_value_type_expr,
+                             with_int_value_type>::value == true),
     "is_detected_convertible: int probed, convertible to long -> true");
 
 // success + convertible (int -> int)
-static_assert(
-    is_detected_convertible<int,
-                            has_value_type_expr,
-                            with_int_value_type>::value == true,
+D_STATIC_ASSERT(
+    (is_detected_convertible<int,
+                             has_value_type_expr,
+                             with_int_value_type>::value == true),
     "is_detected_convertible: int probed, convertible to int -> true");
 
 // success + NOT convertible (opaque -> long)
-static_assert(
-    is_detected_convertible<long,
-                            has_value_type_expr,
-                            with_unrelated_value_type>::value == false,
+D_STATIC_ASSERT(
+    (is_detected_convertible<long,
+                             has_value_type_expr,
+                             with_unrelated_value_type>::value == false),
     "is_detected_convertible: opaque probed, not convertible to long -> false");
 
 // failure (probe ill-formed) - nonesuch is not convertible to anything
-static_assert(is_detected_convertible<long,
-                                       has_value_type_expr,
-                                       without_value_type>::value == false,
-              "is_detected_convertible: probe failure -> false");
+D_STATIC_ASSERT((is_detected_convertible<long,
+                                          has_value_type_expr,
+                                          without_value_type>::value == false),
+                "is_detected_convertible: probe failure -> false");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    static_assert(is_detected_convertible_v<long,
-                                             has_value_type_expr,
-                                             with_int_value_type> == true,
-                  "is_detected_convertible_v: matches ::value (true)");
-    static_assert(is_detected_convertible_v<long,
-                                             has_value_type_expr,
-                                             without_value_type> == false,
-                  "is_detected_convertible_v: matches ::value (false)");
+    D_STATIC_ASSERT((is_detected_convertible_v<long,
+                                                has_value_type_expr,
+                                                with_int_value_type> == true),
+                    "is_detected_convertible_v: matches ::value (true)");
+    D_STATIC_ASSERT((is_detected_convertible_v<long,
+                                                has_value_type_expr,
+                                                without_value_type> == false),
+                    "is_detected_convertible_v: matches ::value (false)");
 #endif
 
 
@@ -257,38 +261,38 @@ static_assert(is_detected_convertible<long,
 //==============================================================================
 
 // success + exact (int == int)
-static_assert(is_detected_exact<int,
-                                 has_value_type_expr,
-                                 with_int_value_type>::value == true,
-              "is_detected_exact: int matches int -> true");
+D_STATIC_ASSERT((is_detected_exact<int,
+                                    has_value_type_expr,
+                                    with_int_value_type>::value == true),
+                "is_detected_exact: int matches int -> true");
 
 // success + NOT exact (long != int)
-static_assert(is_detected_exact<long,
-                                 has_value_type_expr,
-                                 with_int_value_type>::value == false,
-              "is_detected_exact: long does not match int -> false");
+D_STATIC_ASSERT((is_detected_exact<long,
+                                    has_value_type_expr,
+                                    with_int_value_type>::value == false),
+                "is_detected_exact: long does not match int -> false");
 
 // failure - nonesuch != int
-static_assert(is_detected_exact<int,
-                                 has_value_type_expr,
-                                 without_value_type>::value == false,
-              "is_detected_exact: probe failure (nonesuch != int) -> false");
+D_STATIC_ASSERT((is_detected_exact<int,
+                                    has_value_type_expr,
+                                    without_value_type>::value == false),
+                "is_detected_exact: probe failure (nonesuch != int) -> false");
 
 // exact with cv-qualified expected - strict type-identity
-static_assert(is_detected_exact<const int,
-                                 has_value_type_expr,
-                                 with_int_value_type>::value == false,
-              "is_detected_exact: const int does not match int -> false");
+D_STATIC_ASSERT((is_detected_exact<const int,
+                                    has_value_type_expr,
+                                    with_int_value_type>::value == false),
+                "is_detected_exact: const int does not match int -> false");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    static_assert(is_detected_exact_v<int,
-                                       has_value_type_expr,
-                                       with_int_value_type> == true,
-                  "is_detected_exact_v: matches ::value (true)");
-    static_assert(is_detected_exact_v<long,
-                                       has_value_type_expr,
-                                       with_int_value_type> == false,
-                  "is_detected_exact_v: matches ::value (false)");
+    D_STATIC_ASSERT((is_detected_exact_v<int,
+                                          has_value_type_expr,
+                                          with_int_value_type> == true),
+                    "is_detected_exact_v: matches ::value (true)");
+    D_STATIC_ASSERT((is_detected_exact_v<long,
+                                          has_value_type_expr,
+                                          with_int_value_type> == false),
+                    "is_detected_exact_v: matches ::value (false)");
 #endif
 
 
@@ -296,6 +300,11 @@ static_assert(is_detected_exact<const int,
 // 7.  RUNTIME DRIVER
 //==============================================================================
 
+/*
+type_traits_tests_detection
+  What the static assertions above say, again at run time, each under a label
+of its own.
+*/
 bool
 type_traits_tests_detection()
 {

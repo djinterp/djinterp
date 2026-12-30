@@ -66,7 +66,7 @@
 * path:      /tests/djinterp/cpp/meta/lifetime_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_LIFETIME_TESTS_
@@ -80,14 +80,18 @@
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/meta/lifetime.hpp"  // the header under test (normal)
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec + run_module (spec)
-#endif
+#endif  // DTEST_SPEC_MODE
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -136,9 +140,10 @@ lifetime_check(
 
 #ifndef DTEST_SPEC_MODE  // (part 1 cont.) fixtures - normal mode only
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.1   OPT-IN TYPES                                          ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// OPT-IN TYPES
+//==============================================================================
 //   Each declares its own lifetime via the opt-in static member.  opt_rt and
 // opt_none are ALSO structurally literal types, so they double as the override
 // probes: the opt-in must beat the literal-type default.
@@ -174,9 +179,10 @@ struct opt_none
     static constexpr DLifetime::value lifetime_category = DLifetime::none;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.2   STRUCTURAL FIXTURES                                   ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// STRUCTURAL FIXTURES
+//==============================================================================
 
 // DLiteralNoopt
 //   struct: a literal type with NO opt-in - classifies as both via
@@ -195,9 +201,10 @@ struct nonliteral
     {}
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.3   LATTICE SWEEP HELPER                                  ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// LATTICE SWEEP HELPER
+//==============================================================================
 
 // all_lifetimes
 //   function: the four lattice values in a fixed order, so the algebra tests

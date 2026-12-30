@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/cpp/meta/byte_size.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.02
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -288,7 +288,7 @@ NS_INTERNAL
     std::size_t
     byte_node_count(
         const Container& _container,
-        std::true_type
+        std::true_type   /*_tag*/
     )
     {
         return static_cast<std::size_t>(_container.size());
@@ -298,7 +298,7 @@ NS_INTERNAL
     std::size_t
     byte_node_count(
         const Container& _container,
-        std::false_type
+        std::false_type  /*_tag*/
     )
     {
         return static_cast<std::size_t>(std::distance(std::begin(_container),

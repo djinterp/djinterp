@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/cpp/meta/type_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.03.09
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -64,7 +64,7 @@ TABLE OF CONTENTS
     1.  void_t (foundational SFINAE helper)
     2.  Detection idiom (C++11+)
     3.  Detection macros  ->  trait_detect.hpp
-    4.  HAS_METHOD_OF_TYPE family (enable_if expressions)
+    4.  D_HAS_METHOD_OF_TYPE family (enable_if expressions)
 2.  PORTABLE STANDARD-LIBRARY TRAITS
     --------------------------------
     1.  Logical metafunctions
@@ -293,11 +293,11 @@ NS_END  // djinterp
 //   The D_VOID_T selector and the D_TYPE_TRAIT_* detection-trait macro family
 // (formerly the D_TRAIT_* macros that lived here) now live in trait_detect.hpp,
 // included above.  The detection idiom in 1.2 and the call sites in section 4
-// use them from there.  Only the HAS_METHOD_OF_TYPE enable_if family - a
+// use them from there.  Only the D_HAS_METHOD_OF_TYPE enable_if family - a
 // different shape (it yields enable_if expressions, not trait definitions) -
 // remains below, pending a future fold into the D_TYPE_TRAIT_* family.
 
-// 1.4    HAS_METHOD_OF_TYPE family (enable_if expressions)
+// 1.4    D_HAS_METHOD_OF_TYPE family (enable_if expressions)
 //------------------------------------------------------------------------------
 // These are a different shape from the D_TYPE_TRAIT_* family - they expand to
 // `std::enable_if_t<...>` (or a bool value) rather than to a struct
@@ -305,11 +305,11 @@ NS_END  // djinterp
 // in one section; consider folding them into the D_TYPE_TRAIT_* family in a
 // follow-up pass.
 
-// HAS_METHOD_OF_TYPE
+// D_HAS_METHOD_OF_TYPE
 //   macro: SFINAE-guard expression for methods without arguments.
 // Yields void if `Type::method_name()` returns exactly `return_type`,
 // otherwise substitution fails.
-#define HAS_METHOD_OF_TYPE(method_name, return_type)                          \
+#define D_HAS_METHOD_OF_TYPE(method_name, return_type)                        \
     std::enable_if_t<std::is_same_v<                                          \
         decltype(std::declval<Type>().method_name()),                        \
         return_type>                                                          \
@@ -317,16 +317,16 @@ NS_END  // djinterp
 
 D_ENV_PP_VARIADIC_QUIET_BEGIN
 
-// HAS_METHOD_OF_TYPE_ARGS
+// D_HAS_METHOD_OF_TYPE_ARGS
 //   macro: SFINAE-guard expression for methods with arguments.
-#define HAS_METHOD_OF_TYPE_ARGS(method_name, return_type, ...)                \
+#define D_HAS_METHOD_OF_TYPE_ARGS(method_name, return_type, ...)              \
     std::enable_if_t<std::is_same_v<                                          \
         decltype(std::declval<Type>().method_name(__VA_ARGS__)),             \
         return_type>>
 
-// HAS_METHOD_OF_TYPE_ARGS_V
+// D_HAS_METHOD_OF_TYPE_ARGS_V
 //   macro: bool-valued version for methods with arguments.
-#define HAS_METHOD_OF_TYPE_ARGS_V(T, method_name, return_type, ...)           \
+#define D_HAS_METHOD_OF_TYPE_ARGS_V(T, method_name, return_type, ...)         \
     std::is_same_v<                                                           \
         decltype(std::declval<T>().method_name(__VA_ARGS__)),                 \
         return_type                                                           \
@@ -334,9 +334,9 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 
 D_ENV_PP_VARIADIC_QUIET_END
 
-// HAS_METHOD_OF_TYPE_V
+// D_HAS_METHOD_OF_TYPE_V
 //   macro: bool-valued version for methods without arguments.
-#define HAS_METHOD_OF_TYPE_V(T, method_name, return_type)                     \
+#define D_HAS_METHOD_OF_TYPE_V(T, method_name, return_type)                   \
 std::is_same_v<decltype(std::declval<T>().method_name()), return_type>
 
 

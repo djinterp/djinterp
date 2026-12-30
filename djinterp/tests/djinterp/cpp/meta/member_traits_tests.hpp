@@ -58,7 +58,7 @@
 * path:      /tests/djinterp/cpp/meta/member_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_MEMBER_TRAITS_TESTS_
@@ -71,14 +71,18 @@
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/meta/member_traits.hpp"  // the deprecated shim under test
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec + run_module (spec)
-#endif
+#endif  // DTEST_SPEC_MODE
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -127,9 +131,10 @@ member_traits_check(
 
 #ifndef DTEST_SPEC_MODE  // (part 1 cont.) fixtures - normal mode only
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.1   PROBE TYPES                                           ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// PROBE TYPES
+//==============================================================================
 
 // has_flavor
 //   struct: exposes a nested `flavor_type` typedef (the member the invoked
@@ -152,9 +157,10 @@ struct DFlavorValueShaped
     static constexpr int flavor_type = 0;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.2   TRAITS BUILT VIA THE DEPRECATED SPELLINGS             ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// TRAITS BUILT VIA THE DEPRECATED SPELLINGS
+//==============================================================================
 //   These invocations are the crux of the suite: they exercise the shim's two
 // forwarded macro spellings.  If the forwards were broken, this region would
 // not compile.
@@ -172,9 +178,10 @@ D_DEFINE_MEMBER_TYPE_OR(shim_extract_flavor,
                         flavor_type,
                         void)
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.3   TWIN TRAITS BUILT VIA THE CANONICAL MACROS            ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// TWIN TRAITS BUILT VIA THE CANONICAL MACROS
+//==============================================================================
 //   The differential baseline: the same two traits built through the canonical
 // macros the shim forwards to.  The tests prove the shim-built traits agree
 // with these pointwise.

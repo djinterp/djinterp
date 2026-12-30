@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/cpp/meta/trait_detect_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.01
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../inc/djinterp/cpp/meta/trait_detect.hpp"  // the engines
 // std
@@ -350,14 +350,16 @@ NS_END  // internal
 
 NS_END  // djinterp
 
-// D_INTERNAL_PARITY_CHECK
-//   macro (internal): one row of the table - TRAIT applied to TYPE gives
-// EXPECTED from every engine this level has.
+// D_INTERNAL_PARITY_CHECK_ONE
+//   macro (internal): TRAIT, as the engine PREFIX names makes it, applied to
+// TYPE gives EXPECTED.
 #define D_INTERNAL_PARITY_CHECK_ONE(PREFIX, TRAIT, TYPE, EXPECTED)            \
     D_STATIC_ASSERT(                                                          \
         (djinterp::internal::PREFIX##_##TRAIT<TYPE>::value == (EXPECTED)),    \
         #PREFIX "_" #TRAIT "<" #TYPE "> should be " #EXPECTED)
 
+// D_INTERNAL_PARITY_CHECK_20
+//   macro (internal): the same for the requires engine, where the level has it.
 #if ( (D_ENV_LANG_IS_CPP20_OR_HIGHER) &&                                      \
       (D_ENV_CPP_FEATURE_LANG_CONCEPTS) )
     #define D_INTERNAL_PARITY_CHECK_20(TRAIT, TYPE, EXPECTED)                 \
@@ -366,6 +368,8 @@ NS_END  // djinterp
     #define D_INTERNAL_PARITY_CHECK_20(TRAIT, TYPE, EXPECTED)
 #endif
 
+// D_INTERNAL_PARITY_CHECK_11
+//   macro (internal): the same for the void_t engine, where the level has it.
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     #define D_INTERNAL_PARITY_CHECK_11(TRAIT, TYPE, EXPECTED)                 \
         D_INTERNAL_PARITY_CHECK_ONE(p11, TRAIT, TYPE, EXPECTED);
@@ -373,6 +377,9 @@ NS_END  // djinterp
     #define D_INTERNAL_PARITY_CHECK_11(TRAIT, TYPE, EXPECTED)
 #endif
 
+// D_INTERNAL_PARITY_CHECK
+//   macro (internal): one row of the table - TRAIT applied to TYPE gives
+// EXPECTED from every engine this level has.
 #define D_INTERNAL_PARITY_CHECK(TRAIT, TYPE, EXPECTED)                        \
     D_INTERNAL_PARITY_CHECK_ONE(p98, TRAIT, TYPE, EXPECTED);                  \
     D_INTERNAL_PARITY_CHECK_ONE(pub, TRAIT, TYPE, EXPECTED);                  \
@@ -595,15 +602,16 @@ D_STATIC_ASSERT((!djinterp::internal::pub_has_flag_constant_v<
                 "pub_has_flag_constant_v<parity_flag_function> should be 0");
 #endif
 
-// D_INTERNAL_PARITY_CHECK_WITH
-//   macro (internal): one row for HAS_METHOD_WITH - TRAIT applied to the
-// type and argument types after EXPECTED gives EXPECTED from the void_t
-// engine, the public name, and the requires engine where the level has it.
+// D_INTERNAL_PARITY_CHECK_WITH_ONE
+//   macro (internal): TRAIT, as the engine PREFIX names makes it, applied to
+// the type and argument types after EXPECTED gives EXPECTED.
 #define D_INTERNAL_PARITY_CHECK_WITH_ONE(PREFIX, TRAIT, EXPECTED, ...)        \
     D_STATIC_ASSERT(                                                          \
         (djinterp::PREFIX##_##TRAIT<__VA_ARGS__>::value == (EXPECTED)),      \
         #PREFIX "_" #TRAIT "<" #__VA_ARGS__ "> should be " #EXPECTED)
 
+// D_INTERNAL_PARITY_CHECK_WITH_20
+//   macro (internal): the same for the requires engine, where the level has it.
 #if ( (D_ENV_LANG_IS_CPP20_OR_HIGHER) &&                                      \
       (D_ENV_CPP_FEATURE_LANG_CONCEPTS) )
     #define D_INTERNAL_PARITY_CHECK_WITH_20(TRAIT, EXPECTED, ...)            \
@@ -612,6 +620,10 @@ D_STATIC_ASSERT((!djinterp::internal::pub_has_flag_constant_v<
     #define D_INTERNAL_PARITY_CHECK_WITH_20(TRAIT, EXPECTED, ...)
 #endif
 
+// D_INTERNAL_PARITY_CHECK_WITH
+//   macro (internal): one row for HAS_METHOD_WITH - TRAIT applied to the
+// type and argument types after EXPECTED gives EXPECTED from the void_t
+// engine, the public name, and the requires engine where the level has it.
 #define D_INTERNAL_PARITY_CHECK_WITH(TRAIT, EXPECTED, ...)                    \
     D_INTERNAL_PARITY_CHECK_WITH_ONE(p11, TRAIT, EXPECTED, __VA_ARGS__);      \
     D_INTERNAL_PARITY_CHECK_WITH_ONE(pub, TRAIT, EXPECTED, __VA_ARGS__);      \

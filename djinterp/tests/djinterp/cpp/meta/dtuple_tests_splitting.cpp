@@ -30,13 +30,14 @@
 * path:      /tests/djinterp/cpp/meta/dtuple_tests_splitting.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.19
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <tuple>        // std::tuple
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "./dtuple_tests.hpp"  // the suite's declarations
 
 
@@ -52,138 +53,151 @@ using namespace dtuple_test_types;
 
 // ---- empty input ----
 
-static_assert(std::is_same<typename DTupleSplit<0, std::tuple<>>::before,
-                           std::tuple<>>::value,
-              "tuple_split<0, std::tuple<>>::before should be std::tuple<>");
-static_assert(std::is_same<typename DTupleSplit<0, std::tuple<>>::after,
-                           std::tuple<>>::value,
-              "tuple_split<0, std::tuple<>>::after should be std::tuple<>");
+D_STATIC_ASSERT((std::is_same<typename DTupleSplit<0, std::tuple<>>::before,
+                              std::tuple<>>::value),
+                "tuple_split<0, std::tuple<>>::before should be std::tuple<>");
+D_STATIC_ASSERT((std::is_same<typename DTupleSplit<0, std::tuple<>>::after,
+                              std::tuple<>>::value),
+                "tuple_split<0, std::tuple<>>::after should be std::tuple<>");
 
 // ---- pack-shape, size 3 (int, char, float) ----
 
 // index 0 - empty before, full after
-static_assert(
-    std::is_same<typename DTupleSplit<0, int, char, float>::before,
-                 std::tuple<>>::value,
+D_STATIC_ASSERT(
+    (std::is_same<typename DTupleSplit<0, int, char, float>::before,
+                  std::tuple<>>::value),
     "tuple_split<0, int, char, float>::before should be std::tuple<>");
-static_assert(std::is_same<typename DTupleSplit<0, int, char, float>::after,
-                           std::tuple<int, char, float>>::value,
-              "tuple_split<0, int, char, float>::after should be std::tuple<int, char, float>");
+D_STATIC_ASSERT((std::is_same<typename DTupleSplit<0, int, char, float>::after,
+                              std::tuple<int, char, float>>::value),
+                "tuple_split<0, int, char, float>::after should be "
+                "std::tuple<int, char, float>");
 
 // index 1 - before has the first element
-static_assert(
-    std::is_same<typename DTupleSplit<1, int, char, float>::before,
-                 std::tuple<int>>::value,
+D_STATIC_ASSERT(
+    (std::is_same<typename DTupleSplit<1, int, char, float>::before,
+                  std::tuple<int>>::value),
     "tuple_split<1, int, char, float>::before should be std::tuple<int>");
-static_assert(std::is_same<typename DTupleSplit<1, int, char, float>::after,
-                           std::tuple<char, float>>::value,
-              "tuple_split<1, int, char, float>::after should be std::tuple<char, float>");
+D_STATIC_ASSERT((std::is_same<typename DTupleSplit<1, int, char, float>::after,
+                              std::tuple<char, float>>::value),
+                "tuple_split<1, int, char, float>::after should be "
+                "std::tuple<char, float>");
 
 // index 2 - before has the first two, after has the last
-static_assert(
-    std::is_same<typename DTupleSplit<2, int, char, float>::before,
-                 std::tuple<int, char>>::value,
+D_STATIC_ASSERT(
+    (std::is_same<typename DTupleSplit<2, int, char, float>::before,
+                  std::tuple<int, char>>::value),
     "tuple_split<2, int, char, float>::before should be std::tuple<int, char>");
-static_assert(
-    std::is_same<typename DTupleSplit<2, int, char, float>::after,
-                 std::tuple<float>>::value,
+D_STATIC_ASSERT(
+    (std::is_same<typename DTupleSplit<2, int, char, float>::after,
+                  std::tuple<float>>::value),
     "tuple_split<2, int, char, float>::after should be std::tuple<float>");
 
 // index 3 (= size) - full before, empty after
-static_assert(
-    std::is_same<typename DTupleSplit<3, int, char, float>::before,
-                 std::tuple<int, char, float>>::value,
+D_STATIC_ASSERT(
+    (std::is_same<typename DTupleSplit<3, int, char, float>::before,
+                  std::tuple<int, char, float>>::value),
     "tuple_split<3, int, char, float>::before should be the whole input");
-static_assert(std::is_same<typename DTupleSplit<3, int, char, float>::after,
-                           std::tuple<>>::value,
-              "tuple_split<3, int, char, float>::after should be std::tuple<>");
+D_STATIC_ASSERT((std::is_same<typename DTupleSplit<3, int, char, float>::after,
+                              std::tuple<>>::value),
+                "tuple_split<3, int, char, float>::after should be "
+                "std::tuple<>");
 
 // ---- tuple-shape, size 3 (same expected output as pack-shape) ----
 
-static_assert(
-    std::is_same<typename DTupleSplit<0, std::tuple<int, char, float>>::before,
-                 std::tuple<>>::value,
+D_STATIC_ASSERT(
+    (std::is_same<typename DTupleSplit<0, std::tuple<int, char, float>>::before,
+                  std::tuple<>>::value),
     "tuple_split tuple-shape index 0 ::before");
-static_assert(
-    std::is_same<typename DTupleSplit<2, std::tuple<int, char, float>>::after,
-                 std::tuple<float>>::value,
+D_STATIC_ASSERT(
+    (std::is_same<typename DTupleSplit<2, std::tuple<int, char, float>>::after,
+                  std::tuple<float>>::value),
     "tuple_split tuple-shape index 2 ::after");
-static_assert(
-    std::is_same<typename DTupleSplit<3, std::tuple<int, char, float>>::before,
-                 std::tuple<int, char, float>>::value,
+D_STATIC_ASSERT(
+    (std::is_same<typename DTupleSplit<3, std::tuple<int, char, float>>::before,
+                  std::tuple<int, char, float>>::value),
     "tuple_split tuple-shape index 3 ::before");
 
 // ---- pack-shape, size 5 - larger sample to exercise deeper recursion ----
 
-static_assert(std::is_same<typename DTupleSplit<2,
-                                                int,
-                                                char,
-                                                float,
-                                                double,
-                                                long>::before,
-                           std::tuple<int, char>>::value,
-              "tuple_split<2, 5-pack>::before should be std::tuple<int, char>");
-static_assert(
-    std::is_same<typename DTupleSplit<2, int, char, float, double, long>::after,
-                 std::tuple<float, double, long>>::value,
-    "tuple_split<2, 5-pack>::after should be std::tuple<float, double, long>");
-static_assert(std::is_same<typename DTupleSplit<4,
-                                                int,
-                                                char,
-                                                float,
-                                                double,
-                                                long>::before,
-                           std::tuple<int, char, float, double>>::value,
-              "tuple_split<4, 5-pack>::before should be std::tuple<int, char, float, double>");
-static_assert(std::is_same<typename DTupleSplit<4,
-                                                int,
-                                                char,
-                                                float,
-                                                double,
-                                                long>::after,
-                           std::tuple<long>>::value,
-              "tuple_split<4, 5-pack>::after should be std::tuple<long>");
+D_STATIC_ASSERT((std::is_same<typename DTupleSplit<2,
+                                                   int,
+                                                   char,
+                                                   float,
+                                                   double,
+                                                   long>::before,
+                              std::tuple<int, char>>::value),
+                "tuple_split<2, 5-pack>::before should be std::tuple<int, "
+                "char>");
+D_STATIC_ASSERT((std::is_same<typename DTupleSplit<2,
+                                                   int,
+                                                   char,
+                                                   float,
+                                                   double,
+                                                   long>::after,
+                              std::tuple<float, double, long>>::value),
+                "tuple_split<2, 5-pack>::after should be std::tuple<float, "
+                "double, long>");
+D_STATIC_ASSERT((std::is_same<typename DTupleSplit<4,
+                                                   int,
+                                                   char,
+                                                   float,
+                                                   double,
+                                                   long>::before,
+                              std::tuple<int, char, float, double>>::value),
+                "tuple_split<4, 5-pack>::before should be std::tuple<int, "
+                "char, float, double>");
+D_STATIC_ASSERT((std::is_same<typename DTupleSplit<4,
+                                                   int,
+                                                   char,
+                                                   float,
+                                                   double,
+                                                   long>::after,
+                              std::tuple<long>>::value),
+                "tuple_split<4, 5-pack>::after should be std::tuple<long>");
 
 // ---- size 1 (edge: minimal non-empty) ----
 
-static_assert(std::is_same<typename DTupleSplit<0, int>::before,
-                           std::tuple<>>::value,
-              "tuple_split<0, int>::before should be std::tuple<>");
-static_assert(std::is_same<typename DTupleSplit<0, int>::after,
-                           std::tuple<int>>::value,
-              "tuple_split<0, int>::after should be std::tuple<int>");
-static_assert(std::is_same<typename DTupleSplit<1, int>::before,
-                           std::tuple<int>>::value,
-              "tuple_split<1, int>::before should be std::tuple<int>");
-static_assert(std::is_same<typename DTupleSplit<1, int>::after,
-                           std::tuple<>>::value,
-              "tuple_split<1, int>::after should be std::tuple<>");
+D_STATIC_ASSERT((std::is_same<typename DTupleSplit<0, int>::before,
+                              std::tuple<>>::value),
+                "tuple_split<0, int>::before should be std::tuple<>");
+D_STATIC_ASSERT((std::is_same<typename DTupleSplit<0, int>::after,
+                              std::tuple<int>>::value),
+                "tuple_split<0, int>::after should be std::tuple<int>");
+D_STATIC_ASSERT((std::is_same<typename DTupleSplit<1, int>::before,
+                              std::tuple<int>>::value),
+                "tuple_split<1, int>::before should be std::tuple<int>");
+D_STATIC_ASSERT((std::is_same<typename DTupleSplit<1, int>::after,
+                              std::tuple<>>::value),
+                "tuple_split<1, int>::after should be std::tuple<>");
 
 // ---- preserves cv-/ref-qualified element types ----
 
-static_assert(std::is_same<
-                  typename DTupleSplit<
-                               1,
-                               std::tuple<const int, int&, int*>>::before,
-                  std::tuple<const int>>::value,
-              "tuple_split preserves cv on element 0");
-static_assert(
-    std::is_same<typename DTupleSplit<1,
-                                      std::tuple<const int, int&, int*>>::after,
-                 std::tuple<int&, int*>>::value,
-    "tuple_split preserves ref + pointer on element 1, 2");
+D_STATIC_ASSERT((std::is_same<typename DTupleSplit<1,
+                                                   std::tuple<const int,
+                                                              int&,
+                                                              int*>>::before,
+                              std::tuple<const int>>::value),
+                "tuple_split preserves cv on element 0");
+D_STATIC_ASSERT((std::is_same<typename DTupleSplit<1,
+                                                   std::tuple<const int,
+                                                              int&,
+                                                              int*>>::after,
+                              std::tuple<int&, int*>>::value),
+                "tuple_split preserves ref + pointer on element 1, 2");
 
 // ---- tuple_split_t alias ----
 
-static_assert(
-    std::is_same<typename tuple_split_t<1,
-                                        std::tuple<int, char, float>>::before,
-                 std::tuple<int>>::value,
+D_STATIC_ASSERT(
+    (std::is_same<typename tuple_split_t<1,
+                                         std::tuple<int, char, float>>::before,
+                  std::tuple<int>>::value),
     "tuple_split_t::before alias");
-static_assert(
-    std::is_same<typename tuple_split_t<1, std::tuple<int, char, float>>::after,
-                 std::tuple<char, float>>::value,
-    "tuple_split_t::after alias");
+D_STATIC_ASSERT((std::is_same<typename tuple_split_t<1,
+                                                     std::tuple<int,
+                                                                char,
+                                                                float>>::after,
+                              std::tuple<char, float>>::value),
+                "tuple_split_t::after alias");
 
 
 //==============================================================================
@@ -195,95 +209,107 @@ using DSubseqFixture = std::tuple<int, char, float, double, long>;
 
 // ---- empty input ----
 
-static_assert(
-    std::is_same<typename tuple_subsequence<0, 0, std::tuple<>>::type,
-                 std::tuple<>>::value,
+D_STATIC_ASSERT(
+    (std::is_same<typename tuple_subsequence<0, 0, std::tuple<>>::type,
+                  std::tuple<>>::value),
     "tuple_subsequence<0, 0, std::tuple<>>::type should be std::tuple<>");
 
 // ---- empty slice (Start == End) at various positions ----
 
-static_assert(
-    std::is_same<typename tuple_subsequence<0, 0, DSubseqFixture>::type,
-                 std::tuple<>>::value,
-    "tuple_subsequence<0, 0, fixture>::type should be empty (Start == End at 0)");
-static_assert(
-    std::is_same<typename tuple_subsequence<2, 2, DSubseqFixture>::type,
-                 std::tuple<>>::value,
-    "tuple_subsequence<2, 2, fixture>::type should be empty (Start == End in middle)");
-static_assert(
-    std::is_same<typename tuple_subsequence<5, 5, DSubseqFixture>::type,
-                 std::tuple<>>::value,
-    "tuple_subsequence<5, 5, fixture>::type should be empty (Start == End at size)");
+D_STATIC_ASSERT(
+    (std::is_same<typename tuple_subsequence<0, 0, DSubseqFixture>::type,
+                  std::tuple<>>::value),
+    "tuple_subsequence<0, 0, fixture>::type should be empty (Start == End at "
+    "0)");
+D_STATIC_ASSERT(
+    (std::is_same<typename tuple_subsequence<2, 2, DSubseqFixture>::type,
+                  std::tuple<>>::value),
+    "tuple_subsequence<2, 2, fixture>::type should be empty (Start == End in "
+    "middle)");
+D_STATIC_ASSERT(
+    (std::is_same<typename tuple_subsequence<5, 5, DSubseqFixture>::type,
+                  std::tuple<>>::value),
+    "tuple_subsequence<5, 5, fixture>::type should be empty (Start == End at "
+    "size)");
 
 // ---- single-element slices ----
 
-static_assert(
-    std::is_same<typename tuple_subsequence<0, 1, DSubseqFixture>::type,
-                 std::tuple<int>>::value,
+D_STATIC_ASSERT(
+    (std::is_same<typename tuple_subsequence<0, 1, DSubseqFixture>::type,
+                  std::tuple<int>>::value),
     "tuple_subsequence<0, 1, fixture>::type should be std::tuple<int>");
-static_assert(
-    std::is_same<typename tuple_subsequence<2, 3, DSubseqFixture>::type,
-                 std::tuple<float>>::value,
+D_STATIC_ASSERT(
+    (std::is_same<typename tuple_subsequence<2, 3, DSubseqFixture>::type,
+                  std::tuple<float>>::value),
     "tuple_subsequence<2, 3, fixture>::type should be std::tuple<float>");
-static_assert(
-    std::is_same<typename tuple_subsequence<4, 5, DSubseqFixture>::type,
-                 std::tuple<long>>::value,
+D_STATIC_ASSERT(
+    (std::is_same<typename tuple_subsequence<4, 5, DSubseqFixture>::type,
+                  std::tuple<long>>::value),
     "tuple_subsequence<4, 5, fixture>::type should be std::tuple<long>");
 
 // ---- prefix slice ----
 
-static_assert(
-    std::is_same<typename tuple_subsequence<0, 3, DSubseqFixture>::type,
-                 std::tuple<int, char, float>>::value,
-    "tuple_subsequence<0, 3, fixture>::type should be std::tuple<int, char, float>");
+D_STATIC_ASSERT(
+    (std::is_same<typename tuple_subsequence<0, 3, DSubseqFixture>::type,
+                  std::tuple<int, char, float>>::value),
+    "tuple_subsequence<0, 3, fixture>::type should be std::tuple<int, char, "
+    "float>");
 
 // ---- suffix slice ----
 
-static_assert(
-    std::is_same<typename tuple_subsequence<2, 5, DSubseqFixture>::type,
-                 std::tuple<float, double, long>>::value,
-    "tuple_subsequence<2, 5, fixture>::type should be std::tuple<float, double, long>");
+D_STATIC_ASSERT(
+    (std::is_same<typename tuple_subsequence<2, 5, DSubseqFixture>::type,
+                  std::tuple<float, double, long>>::value),
+    "tuple_subsequence<2, 5, fixture>::type should be std::tuple<float, "
+    "double, long>");
 
 // ---- middle slice ----
 
-static_assert(
-    std::is_same<typename tuple_subsequence<1, 4, DSubseqFixture>::type,
-                 std::tuple<char, float, double>>::value,
-    "tuple_subsequence<1, 4, fixture>::type should be std::tuple<char, float, double>");
+D_STATIC_ASSERT(
+    (std::is_same<typename tuple_subsequence<1, 4, DSubseqFixture>::type,
+                  std::tuple<char, float, double>>::value),
+    "tuple_subsequence<1, 4, fixture>::type should be std::tuple<char, float, "
+    "double>");
 
 // ---- whole-tuple slice ----
 
-static_assert(
-    std::is_same<typename tuple_subsequence<0, 5, DSubseqFixture>::type,
-                 DSubseqFixture>::value,
+D_STATIC_ASSERT(
+    (std::is_same<typename tuple_subsequence<0, 5, DSubseqFixture>::type,
+                  DSubseqFixture>::value),
     "tuple_subsequence<0, 5, fixture>::type should be the whole fixture");
 
 // ---- cv-/ref-qualified element types preserved ----
 
-static_assert(
-    std::is_same<typename tuple_subsequence<1,
-                                            3,
-                                            std::tuple<int,
-                                                       const char,
-                                                       int&,
-                                                       float*>>::type,
-                 std::tuple<const char, int&>>::value,
+D_STATIC_ASSERT(
+    (std::is_same<typename tuple_subsequence<1,
+                                             3,
+                                             std::tuple<int,
+                                                        const char,
+                                                        int&,
+                                                        float*>>::type,
+                  std::tuple<const char, int&>>::value),
     "tuple_subsequence preserves cv + ref qualifiers in extracted range");
 
 // ---- tuple_subsequence_t alias consistency ----
 
-static_assert(std::is_same<tuple_subsequence_t<1, 4, DSubseqFixture>,
-                           std::tuple<char, float, double>>::value,
-              "tuple_subsequence_t: alias");
-static_assert(std::is_same<tuple_subsequence_t<0, 0, std::tuple<>>,
-                           std::tuple<>>::value,
-              "tuple_subsequence_t<0, 0, std::tuple<>> should be std::tuple<>");
+D_STATIC_ASSERT((std::is_same<tuple_subsequence_t<1, 4, DSubseqFixture>,
+                              std::tuple<char, float, double>>::value),
+                "tuple_subsequence_t: alias");
+D_STATIC_ASSERT((std::is_same<tuple_subsequence_t<0, 0, std::tuple<>>,
+                              std::tuple<>>::value),
+                "tuple_subsequence_t<0, 0, std::tuple<>> should be "
+                "std::tuple<>");
 
 
 //==============================================================================
 // 3.  RUNTIME DRIVER
 //==============================================================================
 
+/*
+dtuple_tests_splitting_all
+  What the static assertions above say, again at run time, each under a label
+of its own.
+*/
 bool
 dtuple_tests_splitting_all()
 {

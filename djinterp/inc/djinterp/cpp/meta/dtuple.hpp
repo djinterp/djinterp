@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/cpp/meta/dtuple.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.04.25
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -478,9 +478,9 @@ struct DTupleTypeAt
 private:
     using tuple_type = to_tuple_t<Types...>;
 
-    static_assert((Index < std::tuple_size<tuple_type>::value),
-                  "Non-type parameter `Index` cannot be greater than or "
-                  "equal to the tuple size of type parameter `Tuple`.");
+    D_STATIC_ASSERT((Index < std::tuple_size<tuple_type>::value),
+                    "Non-type parameter `Index` cannot be greater than or "
+                    "equal to the tuple size of type parameter `Tuple`.");
 
 public:
     using type =
@@ -786,9 +786,9 @@ struct DTupleSplit
 {
 private:
     using tuple_type = to_tuple_t<Types...>;
-    static_assert((Index <= std::tuple_size<tuple_type>::value),
-                  "`Index` must be less than or equal to the `std::tuple` "
-                  "size.");
+    D_STATIC_ASSERT((Index <= std::tuple_size<tuple_type>::value),
+                    "`Index` must be less than or equal to the `std::tuple` "
+                    "size.");
 
 public:
     using type   = internal::tuple_split_helper<Index,
@@ -830,7 +830,7 @@ NS_INTERNAL
              std::size_t... Is>
     auto
     tuple_subsequence_select(
-        std::index_sequence<Is...>
+        std::index_sequence<Is...> _indices
     ) -> std::tuple<typename std::tuple_element< (Start + Is), Tuple>::type...>;
 
 NS_END  // internal
@@ -848,10 +848,10 @@ template<std::size_t Start,
          typename... Types>
 struct tuple_subsequence<Start, End, std::tuple<Types...>>
 {
-    static_assert(Start <= End,
-                  "Start index must be less than or equal to End index.");
-    static_assert(End <= sizeof...(Types),
-                  "End index must be less than or equal to tuple size.");
+    D_STATIC_ASSERT((Start <= End),
+                    "Start index must be less than or equal to End index.");
+    D_STATIC_ASSERT(End <= sizeof...(Types),
+                    "End index must be less than or equal to tuple size.");
 
     using type = decltype(
         internal::tuple_subsequence_select<Start, std::tuple<Types...>>(
@@ -1095,8 +1095,8 @@ NS_END  // internal
 template<typename Tuple>
 struct tuple_inner_sizes
 {
-    static_assert(is_2d_tuple<Tuple>::value,
-                  "`Tuple` must be a 2D tuple (tuple of tuples).");
+    D_STATIC_ASSERT((is_2d_tuple<Tuple>::value),
+                    "`Tuple` must be a 2D tuple (tuple of tuples).");
     using type = typename internal::tuple_inner_sizes_helper<Tuple>::type;
 };
 
@@ -1335,8 +1335,8 @@ NS_END  // internal
 template<typename Tuple>
 struct tuple_common_element_type
 {
-    static_assert(is_2d_tuple<Tuple>::value,
-                  "`Tuple` must be a 2D tuple (tuple of tuples).");
+    D_STATIC_ASSERT((is_2d_tuple<Tuple>::value),
+                    "`Tuple` must be a 2D tuple (tuple of tuples).");
 
     using type = typename internal::common_type_from_tuple<
         typename tuple_flatten_types<Tuple>::type
@@ -1381,10 +1381,10 @@ template<std::size_t RowIndex,
          typename    Tuple>
 struct tuple_row_type
 {
-    static_assert(is_2d_tuple<Tuple>::value,
-                  "`Tuple` must be a 2D tuple (tuple of tuples).");
-    static_assert(RowIndex < std::tuple_size<Tuple>::value,
-                  "`RowIndex` must be less than the number of rows.");
+    D_STATIC_ASSERT((is_2d_tuple<Tuple>::value),
+                    "`Tuple` must be a 2D tuple (tuple of tuples).");
+    D_STATIC_ASSERT((RowIndex < std::tuple_size<Tuple>::value),
+                    "`RowIndex` must be less than the number of rows.");
 
     using type = clean_t<
         typename std::tuple_element<RowIndex, Tuple>::type>;

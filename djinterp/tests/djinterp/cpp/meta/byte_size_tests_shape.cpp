@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/cpp/meta/byte_size_tests_shape.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.03
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -34,6 +34,7 @@
 #include <string>        // std::string
 #include <vector>        // std::vector
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "byte_size_tests.hpp"  // the suite's declarations
 
 
@@ -50,48 +51,53 @@ namespace bi = ::djinterp::internal;
 //==============================================================================
 
 // contiguous: sited && data() && capacity()
-static_assert(
+D_STATIC_ASSERT(
     bi::byte_shape_of<std::vector<int>>() == bi::byte_shape::contiguous_dynamic,
     "shape: vector -> contiguous");
-static_assert(
+D_STATIC_ASSERT(
     bi::byte_shape_of<std::string>() == bi::byte_shape::contiguous_dynamic,
     "shape: string -> contiguous");
-static_assert(bi::byte_shape_of<
-        dyn_via_reserve_contig>() == bi::byte_shape::contiguous_dynamic,
-              "shape: reserve-driven + data + capacity -> contiguous");
+D_STATIC_ASSERT(bi::byte_shape_of<dyn_via_reserve_contig>() ==
+                bi::byte_shape::contiguous_dynamic,
+                "shape: reserve-driven + data + capacity -> contiguous");
 
 // node: sited but the contiguous conjunction fails
-static_assert(
+D_STATIC_ASSERT(
     bi::byte_shape_of<std::list<int>>() == bi::byte_shape::node_dynamic,
     "shape: list (no data) -> node");
-static_assert(
+D_STATIC_ASSERT(
     bi::byte_shape_of<std::deque<int>>() == bi::byte_shape::node_dynamic,
     "shape: deque (no data) -> node");
-static_assert(
+D_STATIC_ASSERT(
     bi::byte_shape_of<std::forward_list<int>>() == bi::byte_shape::node_dynamic,
     "shape: forward_list (no data) -> node");
-static_assert(
+D_STATIC_ASSERT(
     bi::byte_shape_of<dyn_data_no_capacity>() == bi::byte_shape::node_dynamic,
     "shape: sited + data but NO capacity -> node");
-static_assert(
+D_STATIC_ASSERT(
     bi::byte_shape_of<sited_alloc_only>() == bi::byte_shape::node_dynamic,
     "shape: sited, no data, no capacity -> node");
 
 // static: not sited (regardless of data()/capacity())
-static_assert(
-    bi::byte_shape_of<std::array<int, 4>>() == bi::byte_shape::static_sited,
+D_STATIC_ASSERT(
+    (bi::byte_shape_of<std::array<int, 4>>() == bi::byte_shape::static_sited),
     "shape: array -> static");
-static_assert(
-    bi::byte_shape_of<inline_bag<int, 3>>() == bi::byte_shape::static_sited,
+D_STATIC_ASSERT(
+    (bi::byte_shape_of<inline_bag<int, 3>>() == bi::byte_shape::static_sited),
     "shape: inline_bag -> static");
-static_assert(bi::byte_shape_of<has_nothing>() == bi::byte_shape::static_sited,
-              "shape: no signals -> static");
+D_STATIC_ASSERT(bi::byte_shape_of<has_nothing>() ==
+                bi::byte_shape::static_sited,
+                "shape: no signals -> static");
 
 
 //==============================================================================
 // 2.  RUN-TIME MIRRORS
 //==============================================================================
 
+/*
+tests_byte_size_shape_of
+  The shape found for each kind of container.
+*/
 bool
 tests_byte_size_shape_of()
 {
@@ -131,6 +137,10 @@ tests_byte_size_shape_of()
     return _ok;
 }
 
+/*
+tests_byte_size_own_contiguous
+  A contiguous container is counted by its capacity.
+*/
 bool
 tests_byte_size_own_contiguous()
 {
@@ -181,6 +191,10 @@ tests_byte_size_own_contiguous()
     return _ok;
 }
 
+/*
+tests_byte_size_own_node_size
+  A node container is counted by its size().
+*/
 bool
 tests_byte_size_own_node_size()
 {
@@ -203,6 +217,10 @@ tests_byte_size_own_node_size()
     return _ok;
 }
 
+/*
+tests_byte_size_own_node_distance
+  A node container without size() is counted from begin() to end().
+*/
 bool
 tests_byte_size_own_node_distance()
 {
@@ -224,6 +242,10 @@ tests_byte_size_own_node_distance()
     return _ok;
 }
 
+/*
+tests_byte_size_own_static
+  The static shape's own dynamic bytes are none.
+*/
 bool
 tests_byte_size_own_static()
 {

@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/cpp/meta/kv.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.06
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -404,9 +404,9 @@ kv_read(
     Type&            _out
 ) D_NOEXCEPT
 {
-    static_assert(std::is_trivially_copyable<Type>::value,
-                  "kv: only a trivially copyable type may be read "
-                  "byte-wise.");
+    D_STATIC_ASSERT(std::is_trivially_copyable<Type>::value,
+                    "kv: only a trivially copyable type may be read "
+                    "byte-wise.");
 
     return ::d_kv_read(_base,
                        _offset,
@@ -438,9 +438,9 @@ kv_load_field(
     re_std::uint32_t _capacity
 ) D_NOEXCEPT
 {
-    static_assert(is_kv_addressable<typename Field::record_type>::value,
-                  "kv: a record whose fields cross to C must be "
-                  "standard-layout and trivially copyable.");
+    D_STATIC_ASSERT(is_kv_addressable<typename Field::record_type>::value,
+                    "kv: a record whose fields cross to C must be "
+                    "standard-layout and trivially copyable.");
 
     return kv_load<typename Field::member_type>(
                _base,
@@ -463,9 +463,9 @@ kv_store_field(
     typename Field::member_type _value
 ) D_NOEXCEPT
 {
-    static_assert(is_kv_addressable<typename Field::record_type>::value,
-                  "kv: a record whose fields cross to C must be "
-                  "standard-layout and trivially copyable.");
+    D_STATIC_ASSERT(is_kv_addressable<typename Field::record_type>::value,
+                    "kv: a record whose fields cross to C must be "
+                    "standard-layout and trivially copyable.");
 
     return kv_store<typename Field::member_type>(
                _base,

@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/meta/kv_pair_tests_construction.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -17,6 +17,7 @@
 #include <type_traits>  // std::is_same, std::declval
 #include <utility>      // std::declval
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "kv_pair_tests.hpp"  // the suite's declarations
 
 
@@ -182,10 +183,10 @@ tests_construction_is_constexpr_constructible()
 {
     constexpr ii p(9,
                    10);
-    static_assert(p.key == 9,
-                  "constexpr key");
-    static_assert(p.value == 10,
-                  "constexpr value");
+    D_STATIC_ASSERT(p.key == 9,
+                    "constexpr key");
+    D_STATIC_ASSERT(p.value == 10,
+                    "constexpr value");
 
     D_KV_CHECK(p.key == 9);
     D_KV_CHECK(p.value == 10);

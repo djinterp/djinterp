@@ -60,7 +60,7 @@
 * path:      /inc/djinterp/cpp/meta/value_list.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.05
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -239,9 +239,9 @@ template<std::size_t Index,
 struct value_list_at<Index, DValueList<Values...>>
 {
 private:
-    static_assert((Index < sizeof...(Values)),
-                  "Non-type parameter `Index` is out of range for the "
-                  "value_list.");
+    D_STATIC_ASSERT((Index < sizeof...(Values)),
+                    "Non-type parameter `Index` is out of range for the "
+                    "value_list.");
 
 public:
     static constexpr auto value =

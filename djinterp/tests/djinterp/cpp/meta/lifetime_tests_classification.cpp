@@ -6,12 +6,13 @@
 * path:      /tests/djinterp/cpp/meta/lifetime_tests_classification.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <string>       // std::string
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "lifetime_tests.hpp"  // the suite's declarations
 
 
@@ -63,8 +64,8 @@ tests_classification_opt_in_overrides_literal()
     // contrast: a literal type with no opt-in is both
     D_LT_CHECK(lifetime_of<DLiteralNoopt>::value == DLifetime::both);
 
-    static_assert(lifetime_of<opt_rt>::value == DLifetime::runtime,
-                  "opt-in overrides literal at compile time");
+    D_STATIC_ASSERT(lifetime_of<opt_rt>::value == DLifetime::runtime,
+                    "opt-in overrides literal at compile time");
 
     return true;
 }
@@ -195,10 +196,10 @@ tests_classification_value_companion()
     D_LT_CHECK(lifetime_of_v<int> == lifetime_of<int>::value);
     D_LT_CHECK(lifetime_of_v<std::string> == lifetime_of<std::string>::value);
 
-    static_assert(lifetime_of_v<int> == DLifetime::both,
-                  "companion is constexpr");
-    static_assert(lifetime_of_v<opt_rt> == DLifetime::runtime,
-                  "override is constexpr");
+    D_STATIC_ASSERT(lifetime_of_v<int> == DLifetime::both,
+                    "companion is constexpr");
+    D_STATIC_ASSERT(lifetime_of_v<opt_rt> == DLifetime::runtime,
+                    "override is constexpr");
 #else
     D_LT_CHECK(lifetime_of<int>::value == DLifetime::both);
 #endif

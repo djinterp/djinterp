@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/cpp/meta/dtuple_tests_utilities.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.19
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -32,6 +32,7 @@
 #include <type_traits>  // std::declval, std::true_type, std::false_type
 #include <utility>      // std::declval
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "./dtuple_tests.hpp"  // the suite's declarations
 
 
@@ -70,15 +71,16 @@ namespace
 
     // each instantiation forces the compiler to fully type-check a call
     // shape we expect to be valid
-    static_assert(
+    D_STATIC_ASSERT(
         decltype(sfinae_probe<std::tuple<>, void(*)()>(0))::value,
         "tuple_to_pack should accept an empty tuple and a nullary callable");
-    static_assert(
+    D_STATIC_ASSERT(
         decltype(sfinae_probe<std::tuple<int>, void(*)(int)>(0))::value,
         "tuple_to_pack should accept a one-element tuple and a unary callable");
-    static_assert(decltype(sfinae_probe<std::tuple<int, char>,
-                                        void(*)(int, char)>(0))::value,
-                  "tuple_to_pack should accept a two-element tuple and a binary callable");
+    D_STATIC_ASSERT(decltype(sfinae_probe<std::tuple<int, char>,
+                                          void(*)(int, char)>(0))::value,
+                    "tuple_to_pack should accept a two-element tuple and a "
+                    "binary callable");
 }
 
 
@@ -86,6 +88,11 @@ namespace
 // 2.  RUNTIME DRIVER
 //==============================================================================
 
+/*
+dtuple_tests_utilities_all
+  What the static assertions above say, again at run time, each under a label
+of its own.
+*/
 bool
 dtuple_tests_utilities_all()
 {

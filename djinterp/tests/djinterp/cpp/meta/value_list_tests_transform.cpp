@@ -8,12 +8,13 @@
 * path:      /tests/djinterp/cpp/meta/value_list_tests_transform.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "value_list_tests.hpp"  // the suite's declarations
 
 
@@ -34,20 +35,20 @@ tests_transform_maps_every_element()
     bool ok = true;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    static_assert(std::is_same<decltype(transform(DValueList<1, 2, 3>{},
-                                                  DDoubleOp{})),
-                               DValueList<2, 4, 6> >::value,
-                  "doubled");
+    D_STATIC_ASSERT((std::is_same<decltype(transform(DValueList<1, 2, 3>{},
+                                                     DDoubleOp{})),
+                                  DValueList<2, 4, 6> >::value),
+                    "doubled");
 
-    static_assert(std::is_same<decltype(transform(DValueList<5>{},
-                                                  DDoubleOp{})),
-                               DValueList<10> >::value,
-                  "singleton");
+    D_STATIC_ASSERT((std::is_same<decltype(transform(DValueList<5>{},
+                                                     DDoubleOp{})),
+                                  DValueList<10> >::value),
+                    "singleton");
 
-    static_assert(std::is_same<decltype(transform(DValueList<0, 1, 2, 3>{},
-                                                  DAdd3Op{})),
-                               DValueList<3, 4, 5, 6> >::value,
-                  "order kept");
+    D_STATIC_ASSERT((std::is_same<decltype(transform(DValueList<0, 1, 2, 3>{},
+                                                     DAdd3Op{})),
+                                  DValueList<3, 4, 5, 6> >::value),
+                    "order kept");
 
     ok = ( (ok) &&
            (value_list_at_v<1, decltype(transform(DValueList<1, 2, 3>{},
@@ -71,19 +72,19 @@ tests_transform_empty()
     bool ok = true;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    static_assert(std::is_same<decltype(transform(DValueList<>{},
-                                                  DDoubleOp{})),
-                               DValueList<> >::value,
-                  "empty -> empty");
-    static_assert(decltype(transform(DValueList<>{},
-                                     DDoubleOp{}))::size() == 0u,
-                  "still empty");
+    D_STATIC_ASSERT((std::is_same<decltype(transform(DValueList<>{},
+                                                     DDoubleOp{})),
+                                  DValueList<> >::value),
+                    "empty -> empty");
+    D_STATIC_ASSERT(decltype(transform(DValueList<>{},
+                                       DDoubleOp{}))::size() == 0u,
+                    "still empty");
 
     // the leaf is never probed, so even the never-defined one is fine here.
-    static_assert(std::is_same<decltype(transform(DValueList<>{},
-                                                  DDeclOnlyOp{})),
-                               DValueList<> >::value,
-                  "nothing to probe");
+    D_STATIC_ASSERT((std::is_same<decltype(transform(DValueList<>{},
+                                                     DDeclOnlyOp{})),
+                                  DValueList<> >::value),
+                    "nothing to probe");
 
     ok = ( (ok) &&
            (decltype(transform(DValueList<>{},
@@ -105,18 +106,18 @@ tests_transform_law_identity()
     bool ok = true;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    static_assert(std::is_same<decltype(transform(DValueList<1, 2, 3>{},
-                                                  DIdentOp{})),
-                               DValueList<1, 2, 3> >::value,
-                  "identity");
-    static_assert(std::is_same<decltype(transform(DValueList<>{},
-                                                  DIdentOp{})),
-                               DValueList<> >::value,
-                  "identity, empty");
-    static_assert(std::is_same<decltype(transform(DValueList<1, 'x', true>{},
-                                                  DIdentOp{})),
-                               DValueList<1, 'x', true> >::value,
-                  "identity, heterogeneous - types survive");
+    D_STATIC_ASSERT((std::is_same<decltype(transform(DValueList<1, 2, 3>{},
+                                                     DIdentOp{})),
+                                  DValueList<1, 2, 3> >::value),
+                    "identity");
+    D_STATIC_ASSERT((std::is_same<decltype(transform(DValueList<>{},
+                                                     DIdentOp{})),
+                                  DValueList<> >::value),
+                    "identity, empty");
+    D_STATIC_ASSERT((std::is_same<decltype(transform(DValueList<1, 'x', true>{},
+                                                     DIdentOp{})),
+                                  DValueList<1, 'x', true> >::value),
+                    "identity, heterogeneous - types survive");
 
     ok = ( (ok) &&
            (std::is_same<decltype(transform(DValueList<1, 2>{},
@@ -144,32 +145,32 @@ tests_transform_law_composition()
     using list = DValueList<1, 2>;
 
     // double, then add three: (1*2)+3 = 5, (2*2)+3 = 7.
-    static_assert(std::is_same<decltype(transform(transform(list{},
-                                                            DDoubleOp{}),
-                                                  DAdd3Op{})),
-                               DValueList<5, 7> >::value,
-                  "f then g");
+    D_STATIC_ASSERT((std::is_same<decltype(transform(transform(list{},
+                                                               DDoubleOp{}),
+                                                     DAdd3Op{})),
+                                  DValueList<5, 7> >::value),
+                    "f then g");
 
     // the same thing in one pass.
-    static_assert(std::is_same<decltype(transform(list{},
-                                                  DDoubleThenAdd3Op{})),
-                               DValueList<5, 7> >::value,
-                  "g . f in one pass");
+    D_STATIC_ASSERT((std::is_same<decltype(transform(list{},
+                                                     DDoubleThenAdd3Op{})),
+                                  DValueList<5, 7> >::value),
+                    "g . f in one pass");
 
-    static_assert(std::is_same<decltype(transform(transform(list{},
-                                                            DDoubleOp{}),
-                                                  DAdd3Op{})),
-                               decltype(transform(list{},
-                                                  DDoubleThenAdd3Op{}))
-                              >::value,
-                  "composition law");
+    D_STATIC_ASSERT((std::is_same<decltype(transform(transform(list{},
+                                                               DDoubleOp{}),
+                                                     DAdd3Op{})),
+                                  decltype(transform(list{},
+                                                     DDoubleThenAdd3Op{}))
+                                 >::value),
+                    "composition law");
 
     // order matters: add three, then double, is a different list.
-    static_assert(std::is_same<decltype(transform(transform(list{},
-                                                            DAdd3Op{}),
-                                                  DDoubleOp{})),
-                               DValueList<8, 10> >::value,
-                  "g then f differs");
+    D_STATIC_ASSERT((std::is_same<decltype(transform(transform(list{},
+                                                               DAdd3Op{}),
+                                                     DDoubleOp{})),
+                                  DValueList<8, 10> >::value),
+                    "g then f differs");
 
     ok = ( (ok) &&
            (std::is_same<decltype(transform(transform(list{},
@@ -198,14 +199,17 @@ tests_transform_changes_value_type()
     using mapped = decltype(transform(DValueList<0, 1, 2, 3>{},
                                       DGt1Op{}));
 
-    static_assert(std::is_same<mapped,
-                               DValueList<false, false, true, true> >::value,
-                  "int -> bool");
-    static_assert(std::is_same<decltype(value_list_at_v<0, mapped>),
-                               const bool>::value,
-                  "the element is a bool");
-    static_assert(mapped::size() == 4u,
-                  "length unchanged");
+    D_STATIC_ASSERT((std::is_same<mapped,
+                                  DValueList<false,
+                                             false,
+                                             true,
+                                             true> >::value),
+                    "int -> bool");
+    D_STATIC_ASSERT((std::is_same<decltype(value_list_at_v<0, mapped>),
+                                  const bool>::value),
+                    "the element is a bool");
+    D_STATIC_ASSERT(mapped::size() == 4u,
+                    "length unchanged");
 
     ok = ( (ok) &&
            (value_list_at_v<3, mapped> == true) );
@@ -233,21 +237,22 @@ tests_transform_unevaluated_probe()
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     // DDeclOnlyOp has no definition anywhere - and this links.
-    static_assert(std::is_same<decltype(transform(DValueList<5>{},
-                                                  DDeclOnlyOp{})),
-                               DValueList<15> >::value,
-                  "V -> V * 3");
-    static_assert(std::is_same<decltype(transform(DValueList<1, 2, 3>{},
-                                                  DDeclOnlyOp{})),
-                               DValueList<3, 6, 9> >::value,
-                  "over a longer list");
+    D_STATIC_ASSERT((std::is_same<decltype(transform(DValueList<5>{},
+                                                     DDeclOnlyOp{})),
+                                  DValueList<15> >::value),
+                    "V -> V * 3");
+    D_STATIC_ASSERT((std::is_same<decltype(transform(DValueList<1, 2, 3>{},
+                                                     DDeclOnlyOp{})),
+                                  DValueList<3, 6, 9> >::value),
+                    "over a longer list");
 
     // and it composes with an ordinary, defined leaf.
-    static_assert(std::is_same<decltype(transform(transform(DValueList<1, 2>{},
-                                                            DDeclOnlyOp{}),
-                                                  DAdd3Op{})),
-                               DValueList<6, 9> >::value,
-                  "composed");
+    D_STATIC_ASSERT(
+        (std::is_same<decltype(transform(transform(DValueList<1, 2>{},
+                                                   DDeclOnlyOp{}),
+                                         DAdd3Op{})),
+                      DValueList<6, 9> >::value),
+        "composed");
 
     ok = ( (ok) &&
            (decltype(transform(DValueList<5>{},
@@ -274,11 +279,14 @@ tests_transform_heterogeneous()
     using mapped = decltype(transform(DValueList<0, 'x', false, color::red>{},
                                       DTruthyOp{}));
 
-    static_assert(std::is_same<mapped,
-                               DValueList<false, true, false, true> >::value,
-                  "truthiness across four kinds");
-    static_assert(mapped::size() == 4u,
-                  "length preserved");
+    D_STATIC_ASSERT((std::is_same<mapped,
+                                  DValueList<false,
+                                             true,
+                                             false,
+                                             true> >::value),
+                    "truthiness across four kinds");
+    D_STATIC_ASSERT(mapped::size() == 4u,
+                    "length preserved");
 
     ok = ( (ok) &&
            (value_list_at_v<1, mapped> == true) );
@@ -300,26 +308,26 @@ tests_transform_preserves_length()
     bool ok = true;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    static_assert(decltype(transform(DValueList<>{},
-                                     DDoubleOp{}))::size()
-                  == DValueList<>::size(),
-                  "0");
-    static_assert(decltype(transform(DValueList<1>{},
-                                     DDoubleOp{}))::size()
-                  == DValueList<1>::size(),
-                  "1");
-    static_assert(decltype(transform(DValueList<1, 2, 3>{},
-                                     DDoubleOp{}))::size()
-                  == DValueList<1, 2, 3>::size(),
-                  "3");
-    static_assert(decltype(transform(DValueList<0, 1, 2, 3, 4, 5, 6, 7>{},
-                                     DGt1Op{}))::size() == 8u,
-                  "8");
+    D_STATIC_ASSERT(decltype(transform(DValueList<>{},
+                                       DDoubleOp{}))::size()
+                    == DValueList<>::size(),
+                    "0");
+    D_STATIC_ASSERT(decltype(transform(DValueList<1>{},
+                                       DDoubleOp{}))::size()
+                    == DValueList<1>::size(),
+                    "1");
+    D_STATIC_ASSERT((decltype(transform(DValueList<1, 2, 3>{},
+                                        DDoubleOp{}))::size()
+                     == DValueList<1, 2, 3>::size()),
+                    "3");
+    D_STATIC_ASSERT(decltype(transform(DValueList<0, 1, 2, 3, 4, 5, 6, 7>{},
+                                       DGt1Op{}))::size() == 8u,
+                    "8");
 
     // even a leaf that collapses every value to the same one keeps the length.
-    static_assert(decltype(transform(DValueList<7, 7, 7>{},
-                                     DTruthyOp{}))::size() == 3u,
-                  "duplicates are not merged");
+    D_STATIC_ASSERT(decltype(transform(DValueList<7, 7, 7>{},
+                                       DTruthyOp{}))::size() == 3u,
+                    "duplicates are not merged");
 
     ok = ( (ok) &&
            (decltype(transform(DValueList<1, 2, 3>{},

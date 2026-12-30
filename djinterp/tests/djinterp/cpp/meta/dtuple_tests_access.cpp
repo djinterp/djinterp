@@ -24,13 +24,14 @@
 * path:      /tests/djinterp/cpp/meta/dtuple_tests_access.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.19
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <tuple>        // std::tuple, std::tuple_size, std::get
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "./dtuple_tests.hpp"  // the suite's declarations
 
 
@@ -45,72 +46,88 @@ using namespace dtuple_test_types;
 //==============================================================================
 
 // pack-shape: single-element tuple
-static_assert(std::is_same<typename DTupleTypeAt<0, int>::type, int>::value,
-              "tuple_type_at<0, int>::type should be int");
-static_assert(std::is_same<typename DTupleTypeAt<0, alpha>::type, alpha>::value,
-              "tuple_type_at<0, alpha>::type should be alpha");
+D_STATIC_ASSERT((std::is_same<typename DTupleTypeAt<0, int>::type, int>::value),
+                "tuple_type_at<0, int>::type should be int");
+D_STATIC_ASSERT((std::is_same<typename DTupleTypeAt<0, alpha>::type,
+                              alpha>::value),
+                "tuple_type_at<0, alpha>::type should be alpha");
 
 // pack-shape: multi-element
-static_assert(std::is_same<typename DTupleTypeAt<0, int, char, float>::type,
-                           int>::value,
-              "tuple_type_at<0, int, char, float>::type should be int");
-static_assert(std::is_same<typename DTupleTypeAt<1, int, char, float>::type,
-                           char>::value,
-              "tuple_type_at<1, int, char, float>::type should be char");
-static_assert(std::is_same<typename DTupleTypeAt<2, int, char, float>::type,
-                           float>::value,
-              "tuple_type_at<2, int, char, float>::type should be float");
+D_STATIC_ASSERT((std::is_same<typename DTupleTypeAt<0, int, char, float>::type,
+                              int>::value),
+                "tuple_type_at<0, int, char, float>::type should be int");
+D_STATIC_ASSERT((std::is_same<typename DTupleTypeAt<1, int, char, float>::type,
+                              char>::value),
+                "tuple_type_at<1, int, char, float>::type should be char");
+D_STATIC_ASSERT((std::is_same<typename DTupleTypeAt<2, int, char, float>::type,
+                              float>::value),
+                "tuple_type_at<2, int, char, float>::type should be float");
 
 // tuple-shape: same answers
-static_assert(
-    std::is_same<typename DTupleTypeAt<0, std::tuple<int, char, float>>::type,
-                 int>::value,
+D_STATIC_ASSERT(
+    (std::is_same<typename DTupleTypeAt<0, std::tuple<int, char, float>>::type,
+                  int>::value),
     "tuple_type_at<0, std::tuple<int, char, float>>::type should be int");
-static_assert(
-    std::is_same<typename DTupleTypeAt<1, std::tuple<int, char, float>>::type,
-                 char>::value,
+D_STATIC_ASSERT(
+    (std::is_same<typename DTupleTypeAt<1, std::tuple<int, char, float>>::type,
+                  char>::value),
     "tuple_type_at<1, std::tuple<int, char, float>>::type should be char");
-static_assert(
-    std::is_same<typename DTupleTypeAt<2, std::tuple<int, char, float>>::type,
-                 float>::value,
+D_STATIC_ASSERT(
+    (std::is_same<typename DTupleTypeAt<2, std::tuple<int, char, float>>::type,
+                  float>::value),
     "tuple_type_at<2, std::tuple<int, char, float>>::type should be float");
 
 // long tuple - exercises a deeper recursion through tuple_type_at_helper
-static_assert(
-    std::is_same<typename DTupleTypeAt<3, int, char, float, double, long>::type,
-                 double>::value,
-    "tuple_type_at<3, int, char, float, double, long>::type should be double");
-static_assert(
-    std::is_same<typename DTupleTypeAt<4, int, char, float, double, long>::type,
-                 long>::value,
-    "tuple_type_at<4, int, char, float, double, long>::type should be long");
+D_STATIC_ASSERT((std::is_same<typename DTupleTypeAt<3,
+                                                    int,
+                                                    char,
+                                                    float,
+                                                    double,
+                                                    long>::type,
+                              double>::value),
+                "tuple_type_at<3, int, char, float, double, long>::type should "
+                "be double");
+D_STATIC_ASSERT((std::is_same<typename DTupleTypeAt<4,
+                                                    int,
+                                                    char,
+                                                    float,
+                                                    double,
+                                                    long>::type,
+                              long>::value),
+                "tuple_type_at<4, int, char, float, double, long>::type should "
+                "be long");
 
 // cv-/ref-qualified element types are preserved
-static_assert(
-    std::is_same<typename DTupleTypeAt<1, int, const char&, float*>::type,
-                 const char&>::value,
+D_STATIC_ASSERT(
+    (std::is_same<typename DTupleTypeAt<1, int, const char&, float*>::type,
+                  const char&>::value),
     "tuple_type_at<1, int, const char&, float*>::type should be const char&");
-static_assert(
-    std::is_same<typename DTupleTypeAt<2,
-                                       int,
-                                       char,
-                                       const volatile float*>::type,
-                 const volatile float*>::value,
+D_STATIC_ASSERT(
+    (std::is_same<typename DTupleTypeAt<2,
+                                        int,
+                                        char,
+                                        const volatile float*>::type,
+                  const volatile float*>::value),
     "tuple_type_at<2, ...>::type should preserve const volatile pointer");
 
 // alias consistency
-static_assert(std::is_same<tuple_type_at_t<2, int, char, float, double>,
-                           float>::value,
-              "tuple_type_at_t<2, int, char, float, double> should be float");
-static_assert(std::is_same<tuple_type_at_t<0, std::tuple<alpha, bravo>>,
-                           alpha>::value,
-              "tuple_type_at_t<0, std::tuple<alpha, bravo>> should be alpha");
+D_STATIC_ASSERT((std::is_same<tuple_type_at_t<2, int, char, float, double>,
+                              float>::value),
+                "tuple_type_at_t<2, int, char, float, double> should be float");
+D_STATIC_ASSERT((std::is_same<tuple_type_at_t<0, std::tuple<alpha, bravo>>,
+                              alpha>::value),
+                "tuple_type_at_t<0, std::tuple<alpha, bravo>> should be alpha");
 
 
 //==============================================================================
 // 2.  RUNTIME DRIVER
 //==============================================================================
 
+/*
+dtuple_tests_access_all
+  What the static assertions above say, again at run time, each under a label
+of its own.
+*/
 bool
 dtuple_tests_access_all()
 {

@@ -48,12 +48,13 @@
 * path:      /tests/djinterp/cpp/meta/type_traits_tests_macros_member.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <cstddef>      // std::size_t
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "./type_traits_tests.hpp"  // the suite's declarations
 
 
@@ -76,6 +77,8 @@ struct DContainerLike
     using size_type  = std::size_t;
     using element_t  = value_type;  // alternate-name typedef for HAS_TYPE
 
+    // push_back
+    //   method: there to be found, by its name and its argument.
     int push_back(
         value_type _v
     )
@@ -85,6 +88,8 @@ struct DContainerLike
         return 0;
     }
 
+    // erase
+    //   method: there to be found, by its name and its argument.
     int erase(
         value_type _v
     )
@@ -132,20 +137,20 @@ struct unrelated_t
 D_TYPE_TRAIT_HAS_METHOD(has_push_back,
                         push_back)
 
-static_assert(has_push_back<DContainerLike>::value == true,
-              "D_TYPE_TRAIT_HAS_METHOD: positive case");
-static_assert(has_push_back<has_value_type_no_methods>::value == false,
-              "D_TYPE_TRAIT_HAS_METHOD: value_type but no method -> false");
-static_assert(has_push_back<DBareClass>::value == false,
-              "D_TYPE_TRAIT_HAS_METHOD: nothing -> false");
-static_assert(has_push_back<int>::value == false,
-              "D_TYPE_TRAIT_HAS_METHOD: builtin int -> false");
+D_STATIC_ASSERT(has_push_back<DContainerLike>::value == true,
+                "D_TYPE_TRAIT_HAS_METHOD: positive case");
+D_STATIC_ASSERT(has_push_back<has_value_type_no_methods>::value == false,
+                "D_TYPE_TRAIT_HAS_METHOD: value_type but no method -> false");
+D_STATIC_ASSERT(has_push_back<DBareClass>::value == false,
+                "D_TYPE_TRAIT_HAS_METHOD: nothing -> false");
+D_STATIC_ASSERT(has_push_back<int>::value == false,
+                "D_TYPE_TRAIT_HAS_METHOD: builtin int -> false");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    static_assert(has_push_back_v<DContainerLike>      == true,
-                  "D_TYPE_TRAIT_HAS_METHOD _v alias (true case)");
-    static_assert(has_push_back_v<DBareClass>          == false,
-                  "D_TYPE_TRAIT_HAS_METHOD _v alias (false case)");
+    D_STATIC_ASSERT(has_push_back_v<DContainerLike>      == true,
+                    "D_TYPE_TRAIT_HAS_METHOD _v alias (true case)");
+    D_STATIC_ASSERT(has_push_back_v<DBareClass>          == false,
+                    "D_TYPE_TRAIT_HAS_METHOD _v alias (false case)");
 #endif
 
 
@@ -161,26 +166,26 @@ D_TYPE_TRAIT_HAS_METHOD_ARGS(has_erase_int,
                              erase,
                              int)
 
-static_assert(has_erase_int<DContainerLike>::value == true,
-              "D_TYPE_TRAIT_HAS_METHOD_ARGS: erase(int) found");
-static_assert(has_erase_int<DBareClass>::value == false,
-              "D_TYPE_TRAIT_HAS_METHOD_ARGS: not present -> false");
-static_assert(has_erase_int<int>::value == false,
-              "D_TYPE_TRAIT_HAS_METHOD_ARGS: builtin int -> false");
+D_STATIC_ASSERT(has_erase_int<DContainerLike>::value == true,
+                "D_TYPE_TRAIT_HAS_METHOD_ARGS: erase(int) found");
+D_STATIC_ASSERT(has_erase_int<DBareClass>::value == false,
+                "D_TYPE_TRAIT_HAS_METHOD_ARGS: not present -> false");
+D_STATIC_ASSERT(has_erase_int<int>::value == false,
+                "D_TYPE_TRAIT_HAS_METHOD_ARGS: builtin int -> false");
 
 // genuinely-incompatible arg type - no implicit conversion path
 D_TYPE_TRAIT_HAS_METHOD_ARGS(has_erase_unrelated,
                              erase,
                              unrelated_t)
 
-static_assert(has_erase_unrelated<DContainerLike>::value == false,
-              "D_TYPE_TRAIT_HAS_METHOD_ARGS: incompatible arg type -> false");
+D_STATIC_ASSERT(has_erase_unrelated<DContainerLike>::value == false,
+                "D_TYPE_TRAIT_HAS_METHOD_ARGS: incompatible arg type -> false");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    static_assert(has_erase_int_v<DContainerLike>      == true,
-                  "D_TYPE_TRAIT_HAS_METHOD_ARGS _v alias (true)");
-    static_assert(has_erase_int_v<DBareClass>          == false,
-                  "D_TYPE_TRAIT_HAS_METHOD_ARGS _v alias (false)");
+    D_STATIC_ASSERT(has_erase_int_v<DContainerLike>      == true,
+                    "D_TYPE_TRAIT_HAS_METHOD_ARGS _v alias (true)");
+    D_STATIC_ASSERT(has_erase_int_v<DBareClass>          == false,
+                    "D_TYPE_TRAIT_HAS_METHOD_ARGS _v alias (false)");
 #endif
 
 
@@ -191,37 +196,38 @@ static_assert(has_erase_unrelated<DContainerLike>::value == false,
 D_TYPE_TRAIT_HAS_TYPE(has_value_type_alias,
                       value_type)
 
-static_assert(has_value_type_alias<DContainerLike>::value == true,
-              "D_TYPE_TRAIT_HAS_TYPE: value_type present -> true");
-static_assert(has_value_type_alias<has_value_type_no_methods>::value == true,
-              "D_TYPE_TRAIT_HAS_TYPE: value_type alone -> true");
-static_assert(has_value_type_alias<DBareClass>::value == false,
-              "D_TYPE_TRAIT_HAS_TYPE: no nested type -> false");
-static_assert(has_value_type_alias<int>::value == false,
-              "D_TYPE_TRAIT_HAS_TYPE: builtin -> false");
+D_STATIC_ASSERT(has_value_type_alias<DContainerLike>::value == true,
+                "D_TYPE_TRAIT_HAS_TYPE: value_type present -> true");
+D_STATIC_ASSERT(has_value_type_alias<has_value_type_no_methods>::value == true,
+                "D_TYPE_TRAIT_HAS_TYPE: value_type alone -> true");
+D_STATIC_ASSERT(has_value_type_alias<DBareClass>::value == false,
+                "D_TYPE_TRAIT_HAS_TYPE: no nested type -> false");
+D_STATIC_ASSERT(has_value_type_alias<int>::value == false,
+                "D_TYPE_TRAIT_HAS_TYPE: builtin -> false");
 
 D_TYPE_TRAIT_HAS_TYPE(has_size_type_alias,
                       size_type)
 
-static_assert(has_size_type_alias<DContainerLike>::value == true,
-              "D_TYPE_TRAIT_HAS_TYPE: size_type present -> true");
-static_assert(has_size_type_alias<has_value_type_no_methods>::value == false,
-              "D_TYPE_TRAIT_HAS_TYPE: size_type absent (other typedefs present) -> false");
+D_STATIC_ASSERT(has_size_type_alias<DContainerLike>::value == true,
+                "D_TYPE_TRAIT_HAS_TYPE: size_type present -> true");
+D_STATIC_ASSERT(has_size_type_alias<has_value_type_no_methods>::value == false,
+                "D_TYPE_TRAIT_HAS_TYPE: size_type absent (other typedefs "
+                "present) -> false");
 
 // alternate-name probe - catches a typedef whose name differs from value_type
 D_TYPE_TRAIT_HAS_TYPE(has_element_t_alias,
                       element_t)
 
-static_assert(has_element_t_alias<DContainerLike>::value == true,
-              "D_TYPE_TRAIT_HAS_TYPE: element_t alias present");
-static_assert(has_element_t_alias<has_value_type_no_methods>::value == false,
-              "D_TYPE_TRAIT_HAS_TYPE: element_t missing -> false");
+D_STATIC_ASSERT(has_element_t_alias<DContainerLike>::value == true,
+                "D_TYPE_TRAIT_HAS_TYPE: element_t alias present");
+D_STATIC_ASSERT(has_element_t_alias<has_value_type_no_methods>::value == false,
+                "D_TYPE_TRAIT_HAS_TYPE: element_t missing -> false");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    static_assert(has_value_type_alias_v<DContainerLike>             == true,
-                  "D_TYPE_TRAIT_HAS_TYPE _v alias (true)");
-    static_assert(has_value_type_alias_v<DBareClass>                 == false,
-                  "D_TYPE_TRAIT_HAS_TYPE _v alias (false)");
+    D_STATIC_ASSERT(has_value_type_alias_v<DContainerLike>             == true,
+                    "D_TYPE_TRAIT_HAS_TYPE _v alias (true)");
+    D_STATIC_ASSERT(has_value_type_alias_v<DBareClass>                 == false,
+                    "D_TYPE_TRAIT_HAS_TYPE _v alias (false)");
 #endif
 
 
@@ -235,18 +241,18 @@ static_assert(has_element_t_alias<has_value_type_no_methods>::value == false,
 D_TYPE_TRAIT_HAS_STATIC_MEMBER(has_magic_static,
                                magic)
 
-static_assert(has_magic_static<DContainerLike>::value == true,
-              "D_TYPE_TRAIT_HAS_STATIC_MEMBER: static const present -> true");
-static_assert(has_magic_static<DBareClass>::value == false,
-              "D_TYPE_TRAIT_HAS_STATIC_MEMBER: no static -> false");
-static_assert(has_magic_static<int>::value == false,
-              "D_TYPE_TRAIT_HAS_STATIC_MEMBER: builtin int -> false");
+D_STATIC_ASSERT(has_magic_static<DContainerLike>::value == true,
+                "D_TYPE_TRAIT_HAS_STATIC_MEMBER: static const present -> true");
+D_STATIC_ASSERT(has_magic_static<DBareClass>::value == false,
+                "D_TYPE_TRAIT_HAS_STATIC_MEMBER: no static -> false");
+D_STATIC_ASSERT(has_magic_static<int>::value == false,
+                "D_TYPE_TRAIT_HAS_STATIC_MEMBER: builtin int -> false");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    static_assert(has_magic_static_v<DContainerLike>  == true,
-                  "D_TYPE_TRAIT_HAS_STATIC_MEMBER _v alias (true)");
-    static_assert(has_magic_static_v<DBareClass>      == false,
-                  "D_TYPE_TRAIT_HAS_STATIC_MEMBER _v alias (false)");
+    D_STATIC_ASSERT(has_magic_static_v<DContainerLike>  == true,
+                    "D_TYPE_TRAIT_HAS_STATIC_MEMBER _v alias (true)");
+    D_STATIC_ASSERT(has_magic_static_v<DBareClass>      == false,
+                    "D_TYPE_TRAIT_HAS_STATIC_MEMBER _v alias (false)");
 #endif
 
 
@@ -282,43 +288,49 @@ namespace
 }  // namespace
 
 // present -> extracts the nested typedef
-static_assert(std::is_same<typename value_type_or_void<DContainerLike>::type,
-                           int>::value,
-              "MEMBER_TYPE_OR: value_type present -> extracted (int)");
+D_STATIC_ASSERT((std::is_same<typename value_type_or_void<DContainerLike>::type,
+                              int>::value),
+                "MEMBER_TYPE_OR: value_type present -> extracted (int)");
 
 // absent -> the supplied fall-back
-static_assert(std::is_same<typename value_type_or_void<DBareClass>::type,
-                           void>::value,
-              "MEMBER_TYPE_OR: value_type absent -> fall-back (void)");
-static_assert(
-    std::is_same<typename value_type_or_void<int>::type, void>::value,
+D_STATIC_ASSERT((std::is_same<typename value_type_or_void<DBareClass>::type,
+                              void>::value),
+                "MEMBER_TYPE_OR: value_type absent -> fall-back (void)");
+D_STATIC_ASSERT(
+    (std::is_same<typename value_type_or_void<int>::type, void>::value),
     "MEMBER_TYPE_OR: builtin int has no ::value_type -> fall-back (void)");
 
 // cv / ref are stripped before the probe (clean_t)
-static_assert(
-    std::is_same<typename value_type_or_void<const DContainerLike&>::type,
-                 int>::value,
+D_STATIC_ASSERT(
+    (std::is_same<typename value_type_or_void<const DContainerLike&>::type,
+                  int>::value),
     "MEMBER_TYPE_OR: const-ref probe strips cv/ref -> agrees with bare (int)");
 
 // the _t alias mirrors ::type
-static_assert(std::is_same<value_type_or_void_t<DContainerLike>, int>::value,
-              "MEMBER_TYPE_OR: _t alias yields the extracted type");
-static_assert(std::is_same<value_type_or_void_t<DBareClass>, void>::value,
-              "MEMBER_TYPE_OR: _t alias yields the fall-back on absence");
+D_STATIC_ASSERT((std::is_same<value_type_or_void_t<DContainerLike>,
+                              int>::value),
+                "MEMBER_TYPE_OR: _t alias yields the extracted type");
+D_STATIC_ASSERT((std::is_same<value_type_or_void_t<DBareClass>, void>::value),
+                "MEMBER_TYPE_OR: _t alias yields the fall-back on absence");
 
 // the fall-back is the caller's type, not a hardcoded void
-static_assert(std::is_same<typename value_type_or_long<DBareClass>::type,
-                           long>::value,
-              "MEMBER_TYPE_OR: distinct fall-back honored (long, not void)");
-static_assert(std::is_same<typename value_type_or_long<DContainerLike>::type,
-                           int>::value,
-              "MEMBER_TYPE_OR: present typedef wins over fall-back");
+D_STATIC_ASSERT((std::is_same<typename value_type_or_long<DBareClass>::type,
+                              long>::value),
+                "MEMBER_TYPE_OR: distinct fall-back honored (long, not void)");
+D_STATIC_ASSERT((std::is_same<typename value_type_or_long<DContainerLike>::type,
+                              int>::value),
+                "MEMBER_TYPE_OR: present typedef wins over fall-back");
 
 
 //==============================================================================
 // 6.  RUNTIME DRIVER
 //==============================================================================
 
+/*
+type_traits_tests_macros_member
+  What the static assertions above say, again at run time, each under a label
+of its own.
+*/
 bool
 type_traits_tests_macros_member()
 {

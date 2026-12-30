@@ -28,7 +28,7 @@
 * path:      /tests/djinterp/cpp/meta/math_vocabulary_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_MATH_VOCABULARY_TESTS_
@@ -43,14 +43,18 @@
 #ifndef DTEST_SPEC_MODE
 #include <djinterp/cpp/meta/math_vocabulary.hpp>  // under test
 #include <djinterp/cpp/container/traits/ordered_container_traits.hpp>  // DOrderingKind
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include <djinterp/modules/test/cpp/test_defaults.hpp>  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 
 // the name ::djinterp::test exists in both faces for the dt alias below
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING

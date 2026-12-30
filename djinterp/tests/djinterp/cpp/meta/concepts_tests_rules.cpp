@@ -31,7 +31,7 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_rules.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // djinterp
@@ -100,6 +100,11 @@ namespace
 NS_DJINTERP
 NS_TESTING
 
+/*
+concepts_tests_rules
+  Each concept of the group, met by the fixtures that should meet it and
+refused by the others.
+*/
 bool
 concepts_tests_rules()
 {
@@ -119,40 +124,40 @@ concepts_tests_rules()
     // The canonical positive case is a class with no user-provided
     // special members.
 
-    DT_CONCEPT    (follows_rule_of_zero_c<rule_of_zero_class>);
-    DT_CONCEPT    (follows_rule_of_zero_c<trivial_class>);
-    DT_CONCEPT    (follows_rule_of_zero_c<int>);           // primitives qualify
+    D_CHECK_IS    (follows_rule_of_zero_c<rule_of_zero_class>);
+    D_CHECK_IS    (follows_rule_of_zero_c<trivial_class>);
+    D_CHECK_IS    (follows_rule_of_zero_c<int>);           // primitives qualify
 
     //   user-provided non-trivial special members defeat rule-of-zero
-    DT_NOT_CONCEPT(follows_rule_of_zero_c<nontrivial_class>);
-    DT_NOT_CONCEPT(follows_rule_of_zero_c<rule_of_three_class>);
-    DT_NOT_CONCEPT(follows_rule_of_zero_c<rule_of_five_class>);
+    D_CHECK_IS_NOT(follows_rule_of_zero_c<nontrivial_class>);
+    D_CHECK_IS_NOT(follows_rule_of_zero_c<rule_of_three_class>);
+    D_CHECK_IS_NOT(follows_rule_of_zero_c<rule_of_five_class>);
 
     //   polymorphic types: the implicit virtual dtor is NOT trivial,
     // so rule-of-zero fails
-    DT_NOT_CONCEPT(follows_rule_of_zero_c<polymorphic_class>);
+    D_CHECK_IS_NOT(follows_rule_of_zero_c<polymorphic_class>);
 
     //   five-deleted: no special members exist - the trivially_*
     // predicates fold to false because the operations themselves
     // don't exist
-    DT_NOT_CONCEPT(follows_rule_of_zero_c<DFiveDeleted>);
+    D_CHECK_IS_NOT(follows_rule_of_zero_c<DFiveDeleted>);
 
     // -------------------------------------------------------------------
     // follows_rule_of_three_c
     // -------------------------------------------------------------------
     //   Defined as: copy ctor + copy assign + dtor exist.
 
-    DT_CONCEPT    (follows_rule_of_three_c<rule_of_three_class>);
-    DT_CONCEPT    (follows_rule_of_three_c<rule_of_five_class>);
+    D_CHECK_IS    (follows_rule_of_three_c<rule_of_three_class>);
+    D_CHECK_IS    (follows_rule_of_three_c<rule_of_five_class>);
     // copies are implicit
-    DT_CONCEPT    (follows_rule_of_three_c<rule_of_zero_class>);
-    DT_CONCEPT    (follows_rule_of_three_c<trivial_class>);
-    DT_CONCEPT    (follows_rule_of_three_c<nontrivial_class>);
-    DT_CONCEPT    (follows_rule_of_three_c<int>);
+    D_CHECK_IS    (follows_rule_of_three_c<rule_of_zero_class>);
+    D_CHECK_IS    (follows_rule_of_three_c<trivial_class>);
+    D_CHECK_IS    (follows_rule_of_three_c<nontrivial_class>);
+    D_CHECK_IS    (follows_rule_of_three_c<int>);
 
     //   copy deleted: rule_of_three breaks
-    DT_NOT_CONCEPT(follows_rule_of_three_c<DCopyDeleted>);
-    DT_NOT_CONCEPT(follows_rule_of_three_c<DFiveDeleted>);
+    D_CHECK_IS_NOT(follows_rule_of_three_c<DCopyDeleted>);
+    D_CHECK_IS_NOT(follows_rule_of_three_c<DFiveDeleted>);
 
     // -------------------------------------------------------------------
     // follows_rule_of_five_c
@@ -160,10 +165,10 @@ concepts_tests_rules()
     //   Defined as: copy ctor + move ctor + copy assign + move assign +
     // dtor all exist.
 
-    DT_CONCEPT    (follows_rule_of_five_c<rule_of_five_class>);
-    DT_CONCEPT    (follows_rule_of_five_c<rule_of_zero_class>);
-    DT_CONCEPT    (follows_rule_of_five_c<trivial_class>);
-    DT_CONCEPT    (follows_rule_of_five_c<int>);
+    D_CHECK_IS    (follows_rule_of_five_c<rule_of_five_class>);
+    D_CHECK_IS    (follows_rule_of_five_c<rule_of_zero_class>);
+    D_CHECK_IS    (follows_rule_of_five_c<trivial_class>);
+    D_CHECK_IS    (follows_rule_of_five_c<int>);
 
     //   note on rule_of_three_class: it has user-provided copy ctor,
     // copy assign, and dtor, which SUPPRESS the implicit move ctor /
@@ -171,27 +176,27 @@ concepts_tests_rules()
     // back: an rvalue is bound through the copy ctor.  So
     // `std::is_move_constructible<rule_of_three_class>` is true (via
     // copy fallback) and follows_rule_of_five_c is satisfied here too.
-    DT_CONCEPT    (follows_rule_of_five_c<rule_of_three_class>);
+    D_CHECK_IS    (follows_rule_of_five_c<rule_of_three_class>);
 
     //   copy deleted - moves still work, but copy ctor / copy assign
     // don't, so rule_of_five fails
-    DT_NOT_CONCEPT(follows_rule_of_five_c<DCopyDeleted>);
-    DT_NOT_CONCEPT(follows_rule_of_five_c<DFiveDeleted>);
+    D_CHECK_IS_NOT(follows_rule_of_five_c<DCopyDeleted>);
+    D_CHECK_IS_NOT(follows_rule_of_five_c<DFiveDeleted>);
 
     // -------------------------------------------------------------------
     // Inclusion invariants
     // -------------------------------------------------------------------
     //   rule_of_zero => rule_of_five (a trivially-defined class still
     // has all five operations)
-    DT_CONCEPT( (!follows_rule_of_zero_c<rule_of_zero_class>) ||
+    D_CHECK_IS( (!follows_rule_of_zero_c<rule_of_zero_class>) ||
                 (follows_rule_of_five_c<rule_of_zero_class>) );
-    DT_CONCEPT( (!follows_rule_of_zero_c<trivial_class>) ||
+    D_CHECK_IS( (!follows_rule_of_zero_c<trivial_class>) ||
                 (follows_rule_of_five_c<trivial_class>) );
 
     //   rule_of_five => rule_of_three (three is a subset of five)
-    DT_CONCEPT( (!follows_rule_of_five_c<rule_of_five_class>) ||
+    D_CHECK_IS( (!follows_rule_of_five_c<rule_of_five_class>) ||
                 (follows_rule_of_three_c<rule_of_five_class>) );
-    DT_CONCEPT( (!follows_rule_of_five_c<rule_of_zero_class>) ||
+    D_CHECK_IS( (!follows_rule_of_five_c<rule_of_zero_class>) ||
                 (follows_rule_of_three_c<rule_of_zero_class>) );
 
     return verdict;

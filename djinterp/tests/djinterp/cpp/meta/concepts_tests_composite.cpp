@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_composite.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -31,6 +31,11 @@
 NS_DJINTERP
 NS_TESTING
 
+/*
+concepts_tests_composite
+  Each concept of the group, met by the fixtures that should meet it and
+refused by the others.
+*/
 bool
 concepts_tests_composite()
 {
@@ -44,69 +49,69 @@ concepts_tests_composite()
     // ref-stripped)
     // -------------------------------------------------------------------
 
-    DT_CONCEPT    (is_arithmetic_c<int>);
-    DT_CONCEPT    (is_arithmetic_c<unsigned long>);
-    DT_CONCEPT    (is_arithmetic_c<float>);
-    DT_CONCEPT    (is_arithmetic_c<double>);
-    DT_CONCEPT    (is_arithmetic_c<char>);
-    DT_CONCEPT    (is_arithmetic_c<bool>);
-    DT_CONCEPT    (is_arithmetic_c<const int>);          // cv preserved
-    DT_NOT_CONCEPT(is_arithmetic_c<void>);
-    DT_NOT_CONCEPT(is_arithmetic_c<int*>);
+    D_CHECK_IS    (is_arithmetic_c<int>);
+    D_CHECK_IS    (is_arithmetic_c<unsigned long>);
+    D_CHECK_IS    (is_arithmetic_c<float>);
+    D_CHECK_IS    (is_arithmetic_c<double>);
+    D_CHECK_IS    (is_arithmetic_c<char>);
+    D_CHECK_IS    (is_arithmetic_c<bool>);
+    D_CHECK_IS    (is_arithmetic_c<const int>);          // cv preserved
+    D_CHECK_IS_NOT(is_arithmetic_c<void>);
+    D_CHECK_IS_NOT(is_arithmetic_c<int*>);
     // enum is not arithmetic
-    DT_NOT_CONCEPT(is_arithmetic_c<unscoped_enum_t>);
-    DT_NOT_CONCEPT(is_arithmetic_c<trivial_class>);
+    D_CHECK_IS_NOT(is_arithmetic_c<unscoped_enum_t>);
+    D_CHECK_IS_NOT(is_arithmetic_c<trivial_class>);
 
     // -------------------------------------------------------------------
     // is_fundamental_c - arithmetic + void + nullptr_t
     // -------------------------------------------------------------------
 
-    DT_CONCEPT    (is_fundamental_c<int>);
-    DT_CONCEPT    (is_fundamental_c<double>);
-    DT_CONCEPT    (is_fundamental_c<void>);
-    DT_CONCEPT    (is_fundamental_c<std::nullptr_t>);
-    DT_CONCEPT    (is_fundamental_c<const void>);
-    DT_NOT_CONCEPT(is_fundamental_c<int*>);              // pointer is compound
-    DT_NOT_CONCEPT(is_fundamental_c<trivial_class>);
-    DT_NOT_CONCEPT(is_fundamental_c<unscoped_enum_t>);
+    D_CHECK_IS    (is_fundamental_c<int>);
+    D_CHECK_IS    (is_fundamental_c<double>);
+    D_CHECK_IS    (is_fundamental_c<void>);
+    D_CHECK_IS    (is_fundamental_c<std::nullptr_t>);
+    D_CHECK_IS    (is_fundamental_c<const void>);
+    D_CHECK_IS_NOT(is_fundamental_c<int*>);              // pointer is compound
+    D_CHECK_IS_NOT(is_fundamental_c<trivial_class>);
+    D_CHECK_IS_NOT(is_fundamental_c<unscoped_enum_t>);
 
     // -------------------------------------------------------------------
     // is_scalar_c - arithmetic + enum + pointer + member-pointer + nullptr_t
     // -------------------------------------------------------------------
 
-    DT_CONCEPT    (is_scalar_c<int>);
-    DT_CONCEPT    (is_scalar_c<int*>);
-    DT_CONCEPT    (is_scalar_c<unscoped_enum_t>);
-    DT_CONCEPT    (is_scalar_c<std::nullptr_t>);
-    DT_NOT_CONCEPT(is_scalar_c<void>);                   // void is NOT scalar
-    DT_NOT_CONCEPT(is_scalar_c<trivial_class>);
-    DT_NOT_CONCEPT(is_scalar_c<int[3]>);  // array is NOT scalar
-    DT_NOT_CONCEPT(is_scalar_c<int&>);    // reference is NOT scalar
+    D_CHECK_IS    (is_scalar_c<int>);
+    D_CHECK_IS    (is_scalar_c<int*>);
+    D_CHECK_IS    (is_scalar_c<unscoped_enum_t>);
+    D_CHECK_IS    (is_scalar_c<std::nullptr_t>);
+    D_CHECK_IS_NOT(is_scalar_c<void>);                   // void is NOT scalar
+    D_CHECK_IS_NOT(is_scalar_c<trivial_class>);
+    D_CHECK_IS_NOT(is_scalar_c<int[3]>);  // array is NOT scalar
+    D_CHECK_IS_NOT(is_scalar_c<int&>);    // reference is NOT scalar
 
     // -------------------------------------------------------------------
     // is_object_c - scalar + array + union + class
     // -------------------------------------------------------------------
 
-    DT_CONCEPT    (is_object_c<int>);
-    DT_CONCEPT    (is_object_c<int[3]>);
-    DT_CONCEPT    (is_object_c<trivial_class>);
-    DT_NOT_CONCEPT(is_object_c<void>);   // void is NOT object
-    DT_NOT_CONCEPT(is_object_c<int&>);   // reference is NOT object
-    DT_NOT_CONCEPT(is_object_c<int()>);  // function is NOT object
+    D_CHECK_IS    (is_object_c<int>);
+    D_CHECK_IS    (is_object_c<int[3]>);
+    D_CHECK_IS    (is_object_c<trivial_class>);
+    D_CHECK_IS_NOT(is_object_c<void>);   // void is NOT object
+    D_CHECK_IS_NOT(is_object_c<int&>);   // reference is NOT object
+    D_CHECK_IS_NOT(is_object_c<int()>);  // function is NOT object
 
     // -------------------------------------------------------------------
     // is_compound_c - everything except fundamental
     // -------------------------------------------------------------------
 
-    DT_CONCEPT    (is_compound_c<int*>);
-    DT_CONCEPT    (is_compound_c<int[3]>);
-    DT_CONCEPT    (is_compound_c<int&>);
-    DT_CONCEPT    (is_compound_c<trivial_class>);
-    DT_CONCEPT    (is_compound_c<unscoped_enum_t>);
-    DT_CONCEPT    (is_compound_c<int()>);                // function is compound
-    DT_NOT_CONCEPT(is_compound_c<int>);                  // fundamental
-    DT_NOT_CONCEPT(is_compound_c<void>);                 // fundamental
-    DT_NOT_CONCEPT(is_compound_c<std::nullptr_t>);       // fundamental
+    D_CHECK_IS    (is_compound_c<int*>);
+    D_CHECK_IS    (is_compound_c<int[3]>);
+    D_CHECK_IS    (is_compound_c<int&>);
+    D_CHECK_IS    (is_compound_c<trivial_class>);
+    D_CHECK_IS    (is_compound_c<unscoped_enum_t>);
+    D_CHECK_IS    (is_compound_c<int()>);                // function is compound
+    D_CHECK_IS_NOT(is_compound_c<int>);                  // fundamental
+    D_CHECK_IS_NOT(is_compound_c<void>);                 // fundamental
+    D_CHECK_IS_NOT(is_compound_c<std::nullptr_t>);       // fundamental
 
     // -------------------------------------------------------------------
     // Inclusion / partition invariants
@@ -117,32 +122,32 @@ concepts_tests_composite()
     // catch it.
 
     //   arithmetic implies fundamental, scalar, AND object
-    DT_CONCEPT( (!is_arithmetic_c<int>) ||
+    D_CHECK_IS( (!is_arithmetic_c<int>) ||
                 (is_fundamental_c<int>) );
-    DT_CONCEPT( (!is_arithmetic_c<int>) ||
+    D_CHECK_IS( (!is_arithmetic_c<int>) ||
                 (is_scalar_c<int>) );
-    DT_CONCEPT( (!is_arithmetic_c<int>) ||
+    D_CHECK_IS( (!is_arithmetic_c<int>) ||
                 (is_object_c<int>) );
 
     //   scalar implies object
-    DT_CONCEPT( (!is_scalar_c<int*>) ||
+    D_CHECK_IS( (!is_scalar_c<int*>) ||
                 (is_object_c<int*>) );
 
     //   fundamental and compound are disjoint
-    DT_NOT_CONCEPT( is_fundamental_c<int> &&
+    D_CHECK_IS_NOT( is_fundamental_c<int> &&
                     is_compound_c<int> );
-    DT_NOT_CONCEPT( is_fundamental_c<int*> &&
+    D_CHECK_IS_NOT( is_fundamental_c<int*> &&
                     is_compound_c<int*> );
 
     //   fundamental OR compound covers everything except... actually,
     // every type is exactly one of fundamental or compound
-    DT_CONCEPT( is_fundamental_c<int> ||
+    D_CHECK_IS( is_fundamental_c<int> ||
                 is_compound_c<int> );
-    DT_CONCEPT( is_fundamental_c<void> ||
+    D_CHECK_IS( is_fundamental_c<void> ||
                 is_compound_c<void> );
-    DT_CONCEPT( is_fundamental_c<int*> ||
+    D_CHECK_IS( is_fundamental_c<int*> ||
                 is_compound_c<int*> );
-    DT_CONCEPT( is_fundamental_c<trivial_class> ||
+    D_CHECK_IS( is_fundamental_c<trivial_class> ||
                 is_compound_c<trivial_class> );
 
     return verdict;

@@ -34,7 +34,7 @@
 * path:      /tests/djinterp/cpp/meta/type_traits_tests_macros_spec.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <tuple>        // std::tuple
@@ -42,6 +42,7 @@
 #include <utility>      // std::pair
 #include <vector>       // std::vector
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "./type_traits_tests.hpp"  // the suite's declarations
 
 
@@ -58,34 +59,36 @@ D_TYPE_TRAIT_IS_SPECIALIZATION_OF(macro_is_tuple,
                                   std::tuple)
 
 // positive cases
-static_assert(macro_is_tuple<std::tuple<int, char>>::value == true,
-              "D_TYPE_TRAIT_IS_SPECIALIZATION_OF: tuple<int, char> -> true");
-static_assert(macro_is_tuple<std::tuple<>>::value == true,
-              "D_TYPE_TRAIT_IS_SPECIALIZATION_OF: empty tuple -> true (variadic accepts empty)");
-static_assert(
+D_STATIC_ASSERT((macro_is_tuple<std::tuple<int, char>>::value == true),
+                "D_TYPE_TRAIT_IS_SPECIALIZATION_OF: tuple<int, char> -> true");
+D_STATIC_ASSERT(macro_is_tuple<std::tuple<>>::value == true,
+                "D_TYPE_TRAIT_IS_SPECIALIZATION_OF: empty tuple -> true "
+                "(variadic accepts empty)");
+D_STATIC_ASSERT(
     macro_is_tuple<std::tuple<int>>::value == true,
     "D_TYPE_TRAIT_IS_SPECIALIZATION_OF: single-element tuple -> true");
-static_assert(
-    macro_is_tuple<std::tuple<int, char, float, double>>::value == true,
+D_STATIC_ASSERT(
+    (macro_is_tuple<std::tuple<int, char, float, double>>::value == true),
     "D_TYPE_TRAIT_IS_SPECIALIZATION_OF: 4-element tuple -> true");
 
 // negative cases
-static_assert(macro_is_tuple<int>::value == false,
-              "D_TYPE_TRAIT_IS_SPECIALIZATION_OF: builtin int -> false");
-static_assert(macro_is_tuple<std::vector<int>>::value == false,
-              "D_TYPE_TRAIT_IS_SPECIALIZATION_OF: vector<int> is not tuple<...> -> false");
+D_STATIC_ASSERT(macro_is_tuple<int>::value == false,
+                "D_TYPE_TRAIT_IS_SPECIALIZATION_OF: builtin int -> false");
+D_STATIC_ASSERT(macro_is_tuple<std::vector<int>>::value == false,
+                "D_TYPE_TRAIT_IS_SPECIALIZATION_OF: vector<int> is not "
+                "tuple<...> -> false");
 
 // nested-pair edge case: pair<tuple, tuple> is NOT itself a tuple
-static_assert(
-    macro_is_tuple<std::pair<std::tuple<int>,
-                             std::tuple<char>>>::value == false,
+D_STATIC_ASSERT(
+    (macro_is_tuple<std::pair<std::tuple<int>,
+                              std::tuple<char>>>::value == false),
     "D_TYPE_TRAIT_IS_SPECIALIZATION_OF: pair-of-tuples is not tuple -> false");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    static_assert(macro_is_tuple_v<std::tuple<int>>  == true,
-                  "D_TYPE_TRAIT_IS_SPECIALIZATION_OF _v alias (true case)");
-    static_assert(macro_is_tuple_v<int>              == false,
-                  "D_TYPE_TRAIT_IS_SPECIALIZATION_OF _v alias (false case)");
+    D_STATIC_ASSERT(macro_is_tuple_v<std::tuple<int>>  == true,
+                    "D_TYPE_TRAIT_IS_SPECIALIZATION_OF _v alias (true case)");
+    D_STATIC_ASSERT(macro_is_tuple_v<int>              == false,
+                    "D_TYPE_TRAIT_IS_SPECIALIZATION_OF _v alias (false case)");
 #endif
 
 
@@ -105,24 +108,25 @@ D_TYPE_TRAIT_IS_SPECIALIZATION_OF_AS(macro_is_vector_count_13,
 
 // match cases inherit from the supplied base; verify ::value is the
 // base's value, not std::true_type's 1.
-static_assert(macro_is_vector_count_13<std::vector<int>>::value == 13,
-              "D_TYPE_TRAIT_IS_SPECIALIZATION_OF_AS: match inherits supplied base (value=13)");
-static_assert(
-    std::is_base_of<DMacroSpecCount13Base,
-                    macro_is_vector_count_13<std::vector<int>>>::value,
+D_STATIC_ASSERT(macro_is_vector_count_13<std::vector<int>>::value == 13,
+                "D_TYPE_TRAIT_IS_SPECIALIZATION_OF_AS: match inherits supplied "
+                "base (value=13)");
+D_STATIC_ASSERT(
+    (std::is_base_of<DMacroSpecCount13Base,
+                     macro_is_vector_count_13<std::vector<int>>>::value),
     "D_TYPE_TRAIT_IS_SPECIALIZATION_OF_AS: base type matches INHERIT_EXPR");
 
 // no-match: primary template -> std::false_type
-static_assert(
+D_STATIC_ASSERT(
     macro_is_vector_count_13<int>::value == false,
     "D_TYPE_TRAIT_IS_SPECIALIZATION_OF_AS: non-match ::value is false");
-static_assert(
-    std::is_base_of<std::false_type, macro_is_vector_count_13<int>>::value,
+D_STATIC_ASSERT(
+    (std::is_base_of<std::false_type, macro_is_vector_count_13<int>>::value),
     "D_TYPE_TRAIT_IS_SPECIALIZATION_OF_AS: non-match base is std::false_type");
 
 // vector of a different element type still matches - the macro detects
 // "any specialization of vector"
-static_assert(
+D_STATIC_ASSERT(
     macro_is_vector_count_13<std::vector<double>>::value == 13,
     "D_TYPE_TRAIT_IS_SPECIALIZATION_OF_AS: vector<double> also matches");
 
@@ -136,21 +140,26 @@ static_assert(
 D_TYPE_TRAIT_IS_SPECIALIZATION_OF(macro_is_pair, std::pair)
 D_TYPE_TRAIT_IS_SPECIALIZATION_OF(macro_is_vector, std::vector)
 
-static_assert(macro_is_pair<std::pair<int, char>>::value == true,
-              "macro_is_pair: pair<int, char> -> true");
-static_assert(macro_is_pair<std::tuple<int, char>>::value == false,
-              "macro_is_pair: tuple<int, char> -> false (not pair)");
+D_STATIC_ASSERT((macro_is_pair<std::pair<int, char>>::value == true),
+                "macro_is_pair: pair<int, char> -> true");
+D_STATIC_ASSERT((macro_is_pair<std::tuple<int, char>>::value == false),
+                "macro_is_pair: tuple<int, char> -> false (not pair)");
 
-static_assert(macro_is_vector<std::vector<int>>::value == true,
-              "macro_is_vector: vector<int> -> true");
-static_assert(macro_is_vector<std::tuple<int>>::value == false,
-              "macro_is_vector: tuple<int> -> false (not vector)");
+D_STATIC_ASSERT(macro_is_vector<std::vector<int>>::value == true,
+                "macro_is_vector: vector<int> -> true");
+D_STATIC_ASSERT(macro_is_vector<std::tuple<int>>::value == false,
+                "macro_is_vector: tuple<int> -> false (not vector)");
 
 
 //==============================================================================
 // 4.  RUNTIME DRIVER
 //==============================================================================
 
+/*
+type_traits_tests_macros_spec
+  What the static assertions above say, again at run time, each under a label
+of its own.
+*/
 bool
 type_traits_tests_macros_spec()
 {

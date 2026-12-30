@@ -62,7 +62,7 @@
 * path:      /inc/djinterp/cpp/meta/tuple_partition.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.24
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -309,9 +309,9 @@ template<std::size_t... Ns,
          typename...    Source>
 struct partition_tuples_trait<DSizes<Ns...>, Source...>
 {
-    static_assert(internal::sum_sizes<Ns...>::value <= sizeof...(Source),
-                  "partition_tuples: sum of requested sizes exceeds source "
-                  "length.");
+    D_STATIC_ASSERT(internal::sum_sizes<Ns...>::value <= sizeof...(Source),
+                    "partition_tuples: sum of requested sizes exceeds source "
+                    "length.");
 
     using type = typename internal::partition_var_recurse<
         std::index_sequence<Ns...>,
@@ -405,8 +405,8 @@ template<std::size_t N,
          typename... Source>
 struct DPartitionTuplesSizedTrait
 {
-    static_assert(N > 0,
-                  "partition_tuples_sized: chunk size N must be > 0.");
+    D_STATIC_ASSERT(N > 0,
+                    "partition_tuples_sized: chunk size N must be > 0.");
 
 private:
     static constexpr std::size_t total = sizeof...(Source);
@@ -502,8 +502,8 @@ copy_tuples_sized(
     const Args&... _args
 )
 {
-    static_assert(N > 0,
-                  "copy_tuples_sized: chunk size N must be > 0.");
+    D_STATIC_ASSERT(N > 0,
+                    "copy_tuples_sized: chunk size N must be > 0.");
 
     constexpr std::size_t total = sizeof...(Args);
     constexpr std::size_t count = total / N;
@@ -528,8 +528,8 @@ copy_tuples_sized(
     const std::tuple<Inner...>& _tuple
 )
 {
-    static_assert(N > 0,
-                  "copy_tuples_sized: chunk size N must be > 0.");
+    D_STATIC_ASSERT(N > 0,
+                    "copy_tuples_sized: chunk size N must be > 0.");
 
     constexpr std::size_t total = sizeof...(Inner);
     constexpr std::size_t count = total / N;
@@ -695,7 +695,7 @@ copy_tuples(
     const Args&... _args
 )
 {
-    static_assert(
+    D_STATIC_ASSERT(
         internal::sum_sizes<Ns...>::value <= sizeof...(Args),
         "copy_tuples: sum of requested sizes exceeds argument count.");
 
@@ -717,8 +717,8 @@ copy_tuples(
     const std::tuple<Inner...>& _tuple
 )
 {
-    static_assert(internal::sum_sizes<Ns...>::value <= sizeof...(Inner),
-                  "copy_tuples: sum of requested sizes exceeds tuple size.");
+    D_STATIC_ASSERT(internal::sum_sizes<Ns...>::value <= sizeof...(Inner),
+                    "copy_tuples: sum of requested sizes exceeds tuple size.");
 
     return internal::copy_var_outer<sizeof...(Inner)>(
                _tuple,
@@ -791,8 +791,8 @@ partition_tuples_sized(
     Args&&... _args
 )
 {
-    static_assert(N > 0,
-                  "partition_tuples_sized: chunk size N must be > 0.");
+    D_STATIC_ASSERT(N > 0,
+                    "partition_tuples_sized: chunk size N must be > 0.");
 
     constexpr std::size_t total = sizeof...(Args);
     constexpr std::size_t count = total / N;
@@ -816,8 +816,8 @@ partition_tuples_sized(
     std::tuple<Inner...>&& _tuple
 )
 {
-    static_assert(N > 0,
-                  "partition_tuples_sized: chunk size N must be > 0.");
+    D_STATIC_ASSERT(N > 0,
+                    "partition_tuples_sized: chunk size N must be > 0.");
 
     constexpr std::size_t total = sizeof...(Inner);
     constexpr std::size_t count = total / N;
@@ -911,9 +911,9 @@ partition_tuples(
     Args&&... _args
 )
 {
-    static_assert(internal::sum_sizes<Ns...>::value <= sizeof...(Args),
-                  "partition_tuples: sum of requested sizes exceeds argument "
-                  "count.");
+    D_STATIC_ASSERT(internal::sum_sizes<Ns...>::value <= sizeof...(Args),
+                    "partition_tuples: sum of requested sizes exceeds argument "
+                    "count.");
 
     auto src = std::forward_as_tuple(static_cast<Args&&>(_args)...);
 
@@ -933,7 +933,7 @@ partition_tuples(
     std::tuple<Inner...>&& _tuple
 )
 {
-    static_assert(
+    D_STATIC_ASSERT(
         internal::sum_sizes<Ns...>::value <= sizeof...(Inner),
         "partition_tuples: sum of requested sizes exceeds tuple size.");
 
@@ -1092,9 +1092,9 @@ partition_tuples(
              auto...        Vs>
     struct partition_pack<DSizes<Ns...>, Vs...>
     {
-        static_assert(internal::sum_sizes<Ns...>::value <= sizeof...(Vs),
-                      "partition_pack: sum of requested sizes exceeds pack "
-                      "length.");
+        D_STATIC_ASSERT(internal::sum_sizes<Ns...>::value <= sizeof...(Vs),
+                        "partition_pack: sum of requested sizes exceeds pack "
+                        "length.");
 
         using type = typename internal::partition_pack_var_recurse<
             std::index_sequence<Ns...>,
@@ -1118,8 +1118,8 @@ partition_tuples(
              auto...     Vs>
     struct DPartitionPackSized
     {
-        static_assert(N > 0,
-                      "partition_pack_sized: chunk size N must be > 0.");
+        D_STATIC_ASSERT(N > 0,
+                        "partition_pack_sized: chunk size N must be > 0.");
 
     private:
         static constexpr std::size_t total = sizeof...(Vs);

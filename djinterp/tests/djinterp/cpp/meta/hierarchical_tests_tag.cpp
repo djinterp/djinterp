@@ -6,13 +6,14 @@
 * path:      /tests/djinterp/cpp/meta/hierarchical_tests_tag.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <cstddef>      // std::size_t
 #include <cstring>      // std::strcmp
 #include <type_traits>  // std::is_same, std::is_class, std::is_empty
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "hierarchical_tests.hpp"  // the suite's declarations
 
 
@@ -36,8 +37,8 @@ tests_tag_hierarchical_nests_is_true()
     D_HR_CHECK((std::is_same<decltype(DHierarchical::nests),
                              const bool>::value));
 
-    static_assert(DHierarchical::nests == true,
-                  "hierarchical nests");
+    D_STATIC_ASSERT(DHierarchical::nests == true,
+                    "hierarchical nests");
 
     return true;
 }
@@ -60,8 +61,8 @@ tests_tag_hierarchical_min_depth_is_two()
     // deeper than flat, per the model
     D_HR_CHECK(DHierarchical::min_depth > 1u);
 
-    static_assert(DHierarchical::min_depth == 2u,
-                  "hierarchical depth is 2");
+    D_STATIC_ASSERT(DHierarchical::min_depth == 2u,
+                    "hierarchical depth is 2");
 
     return true;
 }
@@ -137,7 +138,7 @@ tests_tag_hierarchical_members_are_constant_expressions()
     constexpr const char* n = DHierarchical::name();
     D_HR_CHECK(n != nullptr);
 
-    static_assert(
+    D_STATIC_ASSERT(
         hierarchical_depth_probe<DHierarchical::min_depth>::value == 2u,
         "min_depth is a constant expression");
 

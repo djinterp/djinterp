@@ -27,12 +27,13 @@
 * path:      /tests/djinterp/cpp/meta/type_traits_tests_arity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
 #include <vector>       // std::vector
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "./type_traits_tests.hpp"  // the suite's declarations
 
 
@@ -44,42 +45,42 @@ NS_TESTING
 // 1.  is_zero  (compile-time)
 //==============================================================================
 
-static_assert(is_zero<0>::value == true,
-              "is_zero<0> -> true");
-static_assert(is_zero<1>::value == false,
-              "is_zero<1> -> false");
-static_assert(is_zero<5>::value == false,
-              "is_zero<5> -> false");
-static_assert(is_zero<100>::value == false,
-              "is_zero<100> -> false");
-static_assert(is_zero<SIZE_MAX>::value == false,
-              "is_zero<SIZE_MAX> -> false");
+D_STATIC_ASSERT(is_zero<0>::value == true,
+                "is_zero<0> -> true");
+D_STATIC_ASSERT(is_zero<1>::value == false,
+                "is_zero<1> -> false");
+D_STATIC_ASSERT(is_zero<5>::value == false,
+                "is_zero<5> -> false");
+D_STATIC_ASSERT(is_zero<100>::value == false,
+                "is_zero<100> -> false");
+D_STATIC_ASSERT(is_zero<SIZE_MAX>::value == false,
+                "is_zero<SIZE_MAX> -> false");
 
 
 //==============================================================================
 // 2.  is_nonzero  (compile-time)
 //==============================================================================
 
-static_assert(is_nonzero<0>::value == false,
-              "is_nonzero<0> -> false");
-static_assert(is_nonzero<1>::value == true,
-              "is_nonzero<1> -> true");
-static_assert(is_nonzero<5>::value == true,
-              "is_nonzero<5> -> true");
-static_assert(is_nonzero<SIZE_MAX>::value == true,
-              "is_nonzero<SIZE_MAX> -> true");
+D_STATIC_ASSERT(is_nonzero<0>::value == false,
+                "is_nonzero<0> -> false");
+D_STATIC_ASSERT(is_nonzero<1>::value == true,
+                "is_nonzero<1> -> true");
+D_STATIC_ASSERT(is_nonzero<5>::value == true,
+                "is_nonzero<5> -> true");
+D_STATIC_ASSERT(is_nonzero<SIZE_MAX>::value == true,
+                "is_nonzero<SIZE_MAX> -> true");
 
 // complementary
-static_assert(is_zero<0>::value != is_nonzero<0>::value,
-              "is_zero<0> and is_nonzero<0> are complementary");
-static_assert(is_zero<7>::value != is_nonzero<7>::value,
-              "is_zero<7> and is_nonzero<7> are complementary");
+D_STATIC_ASSERT(is_zero<0>::value != is_nonzero<0>::value,
+                "is_zero<0> and is_nonzero<0> are complementary");
+D_STATIC_ASSERT(is_zero<7>::value != is_nonzero<7>::value,
+                "is_zero<7> and is_nonzero<7> are complementary");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    static_assert(is_nonzero_v<0> == false,
-                  "is_nonzero_v<0> -> false");
-    static_assert(is_nonzero_v<5> == true,
-                  "is_nonzero_v<5> -> true");
+    D_STATIC_ASSERT(is_nonzero_v<0> == false,
+                    "is_nonzero_v<0> -> false");
+    D_STATIC_ASSERT(is_nonzero_v<5> == true,
+                    "is_nonzero_v<5> -> true");
 #endif
 
 
@@ -88,37 +89,38 @@ static_assert(is_zero<7>::value != is_nonzero<7>::value,
 //==============================================================================
 
 // empty pack -> false
-static_assert(is_single_arg<>::value == false,
-              "is_single_arg<> -> false (empty pack)");
+D_STATIC_ASSERT(is_single_arg<>::value == false,
+                "is_single_arg<> -> false (empty pack)");
 
 // single arg -> true; ::type names the type
-static_assert(is_single_arg<int>::value == true,
-              "is_single_arg<int> -> true");
-static_assert(std::is_same<typename is_single_arg<int>::type, int>::value,
-              "is_single_arg<int>::type == int");
-static_assert(is_single_arg<double>::value == true,
-              "is_single_arg<double> -> true");
-static_assert(std::is_same<typename is_single_arg<double>::type, double>::value,
-              "is_single_arg<double>::type == double");
-static_assert(is_single_arg<std::vector<int>>::value == true,
-              "is_single_arg<vector<int>> -> true");
+D_STATIC_ASSERT(is_single_arg<int>::value == true,
+                "is_single_arg<int> -> true");
+D_STATIC_ASSERT((std::is_same<typename is_single_arg<int>::type, int>::value),
+                "is_single_arg<int>::type == int");
+D_STATIC_ASSERT(is_single_arg<double>::value == true,
+                "is_single_arg<double> -> true");
+D_STATIC_ASSERT((std::is_same<typename is_single_arg<double>::type,
+                              double>::value),
+                "is_single_arg<double>::type == double");
+D_STATIC_ASSERT(is_single_arg<std::vector<int>>::value == true,
+                "is_single_arg<vector<int>> -> true");
 
 // multi-arg pack -> false
-static_assert(is_single_arg<int, char>::value == false,
-              "is_single_arg<int, char> -> false");
-static_assert(is_single_arg<int, char, float>::value == false,
-              "is_single_arg<int, char, float> -> false");
-static_assert(
-    is_single_arg<int, int>::value == false,
+D_STATIC_ASSERT((is_single_arg<int, char>::value == false),
+                "is_single_arg<int, char> -> false");
+D_STATIC_ASSERT((is_single_arg<int, char, float>::value == false),
+                "is_single_arg<int, char, float> -> false");
+D_STATIC_ASSERT(
+    (is_single_arg<int, int>::value == false),
     "is_single_arg<int, int> -> false (two of same type still multi-arg)");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    static_assert(is_single_arg_v<int> == true,
-                  "is_single_arg_v<int> -> true");
-    static_assert(is_single_arg_v<>     == false,
-                  "is_single_arg_v<> -> false");
-    static_assert(is_single_arg_v<int, char> == false,
-                  "is_single_arg_v<int, char> -> false");
+    D_STATIC_ASSERT(is_single_arg_v<int> == true,
+                    "is_single_arg_v<int> -> true");
+    D_STATIC_ASSERT(is_single_arg_v<>     == false,
+                    "is_single_arg_v<> -> false");
+    D_STATIC_ASSERT((is_single_arg_v<int, char> == false),
+                    "is_single_arg_v<int, char> -> false");
 #endif
 
 
@@ -129,20 +131,20 @@ static_assert(
 // exactly one element AND that element == _Probe.
 
 // positive case - exact match
-static_assert(is_single_type_arg<int, int>::value == true,
-              "is_single_type_arg<int, int> -> true");
-static_assert(is_single_type_arg<double, double>::value == true,
-              "is_single_type_arg<double, double> -> true");
+D_STATIC_ASSERT((is_single_type_arg<int, int>::value == true),
+                "is_single_type_arg<int, int> -> true");
+D_STATIC_ASSERT((is_single_type_arg<double, double>::value == true),
+                "is_single_type_arg<double, double> -> true");
 
 // negative case - single arg but wrong type
-static_assert(is_single_type_arg<int, char>::value == false,
-              "is_single_type_arg<int, char> -> false (type mismatch)");
-static_assert(is_single_type_arg<long, int>::value == false,
-              "is_single_type_arg<long, int> -> false (long != int)");
+D_STATIC_ASSERT((is_single_type_arg<int, char>::value == false),
+                "is_single_type_arg<int, char> -> false (type mismatch)");
+D_STATIC_ASSERT((is_single_type_arg<long, int>::value == false),
+                "is_single_type_arg<long, int> -> false (long != int)");
 
 // negative case - wrong arity (2 instead of 1)
-static_assert(is_single_type_arg<int, int, int>::value == false,
-              "is_single_type_arg<int, int, int> -> false (arity)");
+D_STATIC_ASSERT((is_single_type_arg<int, int, int>::value == false),
+                "is_single_type_arg<int, int, int> -> false (arity)");
 
 // NOTE: is_single_type_arg<int> (no pack - empty _Types...) is NOT
 // tested because it hard-errors: see file header.
@@ -151,10 +153,11 @@ static_assert(is_single_type_arg<int, int, int>::value == false,
 // so the first type given to it acts as the probe and the rest as the
 // candidates.
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    static_assert(is_single_type_arg_v<int, int> == true,
-                  "is_single_type_arg_v<int, int> -> true (matches struct)");
-    static_assert(is_single_type_arg_v<int, char> == false,
-                  "is_single_type_arg_v<int, char> -> false (matches struct)");
+    D_STATIC_ASSERT((is_single_type_arg_v<int, int> == true),
+                    "is_single_type_arg_v<int, int> -> true (matches struct)");
+    D_STATIC_ASSERT((is_single_type_arg_v<int, char> == false),
+                    "is_single_type_arg_v<int, char> -> false (matches "
+                    "struct)");
 #endif
 
 
@@ -162,6 +165,11 @@ static_assert(is_single_type_arg<int, int, int>::value == false,
 // 5.  RUNTIME DRIVER
 //==============================================================================
 
+/*
+type_traits_tests_arity
+  What the static assertions above say, again at run time, each under a label
+of its own.
+*/
 bool
 type_traits_tests_arity()
 {

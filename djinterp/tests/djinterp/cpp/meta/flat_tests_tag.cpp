@@ -6,13 +6,14 @@
 * path:      /tests/djinterp/cpp/meta/flat_tests_tag.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <cstddef>      // std::size_t
 #include <cstring>      // std::strcmp
 #include <type_traits>  // std::is_same, std::is_class, std::is_empty
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "flat_tests.hpp"  // the suite's declarations
 
 
@@ -35,8 +36,8 @@ tests_tag_flat_nests_is_false()
     D_FL_CHECK(!DFlat::nests);
     D_FL_CHECK((std::is_same<decltype(DFlat::nests), const bool>::value));
 
-    static_assert(DFlat::nests == false,
-                  "flat does not nest");
+    D_STATIC_ASSERT(DFlat::nests == false,
+                    "flat does not nest");
 
     return true;
 }
@@ -60,8 +61,8 @@ tests_tag_flat_min_depth_is_one()
     // the hierarchical floor, per the model
     D_FL_CHECK(DFlat::min_depth < 2u);
 
-    static_assert(DFlat::min_depth == 1u,
-                  "flat depth is 1");
+    D_STATIC_ASSERT(DFlat::min_depth == 1u,
+                    "flat depth is 1");
 
     return true;
 }
@@ -138,8 +139,8 @@ tests_tag_flat_members_are_constant_expressions()
     constexpr const char* n = DFlat::name();
     D_FL_CHECK(n != nullptr);
 
-    static_assert(flat_depth_probe<DFlat::min_depth>::value == 1u,
-                  "min_depth is a constant expression");
+    D_STATIC_ASSERT(flat_depth_probe<DFlat::min_depth>::value == 1u,
+                    "min_depth is a constant expression");
 
     return true;
 }

@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/cpp/meta/byte_size_tests_descent.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.03
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -49,6 +49,10 @@ using namespace byte_size_test_types;
 // 1.  LEAF ELEMENT -> primary helper (no descent)
 //==============================================================================
 
+/*
+tests_byte_size_descent_leaf_element
+  A scalar element ends the descent, so only the container's own bytes count.
+*/
 bool
 tests_byte_size_descent_leaf_element()
 {
@@ -72,6 +76,10 @@ tests_byte_size_descent_leaf_element()
 // 2.  NESTED CONTAINER -> recursing helper (own + sum over elements)
 //==============================================================================
 
+/*
+tests_byte_size_descent_nested
+  A container of containers: its own bytes and the sum over its elements.
+*/
 bool
 tests_byte_size_descent_nested()
 {
@@ -114,6 +122,10 @@ tests_byte_size_descent_nested()
 // 3.  c_str LEAF FRONTIER  (strings are not descended into)
 //==============================================================================
 
+/*
+tests_byte_size_descent_c_str_frontier
+  A string is a leaf: its characters are not descended into.
+*/
 bool
 tests_byte_size_descent_c_str_frontier()
 {
@@ -144,6 +156,10 @@ tests_byte_size_descent_c_str_frontier()
 // 4.  RECURSION THROUGH STATIC-SITED ELEMENTS  (entered, contribute zero)
 //==============================================================================
 
+/*
+tests_byte_size_descent_static_elements
+  Elements that hold no memory of their own are entered, and add nothing.
+*/
 bool
 tests_byte_size_descent_static_elements()
 {
@@ -171,6 +187,10 @@ tests_byte_size_descent_static_elements()
 // 5.  MIXED NEST  (contiguous outer, node inner)
 //==============================================================================
 
+/*
+tests_byte_size_descent_mixed
+  A contiguous container of node ones: its own bytes and each inner one's.
+*/
 bool
 tests_byte_size_descent_mixed()
 {
@@ -209,6 +229,10 @@ tests_byte_size_descent_mixed()
 // 6.  EMPTY OUTER / EMPTY INNER
 //==============================================================================
 
+/*
+tests_byte_size_descent_empty
+  An empty outer container, and one whose inner containers are empty.
+*/
 bool
 tests_byte_size_descent_empty()
 {

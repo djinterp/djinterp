@@ -6,11 +6,12 @@
 * path:      /tests/djinterp/cpp/meta/memory_discipline_tests_taxonomy.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <cstddef>  // std::size_t
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "memory_discipline_tests.hpp"  // the suite's declarations
 
 
@@ -96,10 +97,10 @@ tests_memory_discipline_predicates()
     D_MD_CHECK(!is_unknown_discipline(DMemoryDiscipline::arena));
 
     // constant-expression usability
-    static_assert(is_no_allocation_discipline(DMemoryDiscipline::none),
-                  "none allocates nothing");
-    static_assert(is_arena_discipline(DMemoryDiscipline::arena),
-                  "arena is arena");
+    D_STATIC_ASSERT(is_no_allocation_discipline(DMemoryDiscipline::none),
+                    "none allocates nothing");
+    D_STATIC_ASSERT(is_arena_discipline(DMemoryDiscipline::arena),
+                    "arena is arena");
 
     return true;
 }

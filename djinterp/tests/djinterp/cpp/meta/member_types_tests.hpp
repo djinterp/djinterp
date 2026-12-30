@@ -67,7 +67,7 @@
 * path:      /tests/djinterp/cpp/meta/member_types_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_MEMBER_TYPES_TESTS_
@@ -81,14 +81,18 @@
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/meta/member_types.hpp"  // the header under test (normal)
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec + run_module (spec)
-#endif
+#endif  // DTEST_SPEC_MODE
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -137,9 +141,10 @@ member_types_check(
 
 #ifndef DTEST_SPEC_MODE  // (part 1 cont.) fixtures - normal mode only
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.1   ALL / NONE                                            ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// ALL / NONE
+//==============================================================================
 
 // has_all
 //   struct: exposes all ten detected typedefs at once, with deliberately
@@ -164,9 +169,10 @@ struct has_all
 struct has_none
 {};
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.2   ONE-OF FIXTURES (exactly one typedef each)            ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// ONE-OF FIXTURES (exactly one typedef each)
+//==============================================================================
 //   Each exposes exactly one of the ten typedefs, so a detector can be shown to
 // fire on its own and stay silent on the other nine.
 
@@ -220,9 +226,10 @@ struct DOnlyAllocator
     using allocator_type  = int;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.3   SEMANTIC EDGE FIXTURES                                ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// SEMANTIC EDGE FIXTURES
+//==============================================================================
 
 // DValueShaped
 //   struct: a static DATA member named like a typedef.  The typedef probe must
@@ -252,9 +259,10 @@ struct incomplete_type;
 struct derived_from_has_all : has_all
 {};
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.4   EXTRACTION TAGS                                       ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// EXTRACTION TAGS
+//==============================================================================
 
 // DProbePresent / DProbeFallback / DProbeExtracted
 //   struct: distinct tags so pick_member_type's two branches are provable by

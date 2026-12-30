@@ -8,13 +8,14 @@
 * path:      /tests/djinterp/cpp/meta/value_list_tests_detection.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <tuple>        // std::tuple
 #include <type_traits>  // std::is_base_of, std::is_same
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "value_list_tests.hpp"  // the suite's declarations
 
 
@@ -165,15 +166,15 @@ tests_is_value_list_v_agrees()
     ok = ( (ok) &&
            (is_value_list_v<int> == is_value_list<int>::value) );
 
-    static_assert(is_value_list_v<DValueList<> >,
-                  "empty list");
-    static_assert(!is_value_list_v<DFakeList>,
-                  "look-alike");
-    static_assert(is_value_list_v<const DValueList<1>&>,
-                  "clean_t applied");
-    static_assert(std::is_same<decltype(is_value_list_v<DValueList<1> >),
-                               const bool>::value,
-                  "typed bool");
+    D_STATIC_ASSERT(is_value_list_v<DValueList<> >,
+                    "empty list");
+    D_STATIC_ASSERT(!is_value_list_v<DFakeList>,
+                    "look-alike");
+    D_STATIC_ASSERT(is_value_list_v<const DValueList<1>&>,
+                    "clean_t applied");
+    D_STATIC_ASSERT((std::is_same<decltype(is_value_list_v<DValueList<1> >),
+                                  const bool>::value),
+                    "typed bool");
 #endif
 
     return ok;
@@ -195,24 +196,24 @@ tests_concept_value_list()
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 #  if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    static_assert(ValueList<DValueList<1, 2> > ==
-                  is_value_list<DValueList<1, 2> >::value,
-                  "mirrors");
-    static_assert(ValueList<int> == is_value_list<int>::value,
-                  "mirrors, negative");
+    D_STATIC_ASSERT((ValueList<DValueList<1, 2> > ==
+                     is_value_list<DValueList<1, 2> >::value),
+                    "mirrors");
+    D_STATIC_ASSERT(ValueList<int> == is_value_list<int>::value,
+                    "mirrors, negative");
 
-    static_assert(ValueList<DValueList<> >,
-                  "the empty list");
-    static_assert(!ValueList<DFakeList>,
-                  "a look-alike is not one");
-    static_assert(!ValueList<DDerivedList>,
-                  "derived is not a specialization");
-    static_assert(!ValueList<std::tuple<int> >,
-                  "the type sequence is not one");
+    D_STATIC_ASSERT(ValueList<DValueList<> >,
+                    "the empty list");
+    D_STATIC_ASSERT(!ValueList<DFakeList>,
+                    "a look-alike is not one");
+    D_STATIC_ASSERT(!ValueList<DDerivedList>,
+                    "derived is not a specialization");
+    D_STATIC_ASSERT(!ValueList<std::tuple<int> >,
+                    "the type sequence is not one");
 
     // a constrained function, applied.
-    static_assert(list_size_of(DValueList<1, 2, 3>{}) == 3u,
-                  "constrained call");
+    D_STATIC_ASSERT(list_size_of(DValueList<1, 2, 3>{}) == 3u,
+                    "constrained call");
     ok = ( (ok) &&
            (list_size_of(DValueList<1, 2, 3>{}) == 3u) );
     ok = ( (ok) &&

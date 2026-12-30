@@ -30,7 +30,7 @@
 * path:      /tests/djinterp/cpp/meta/memory_discipline_tests.hpp
 * link(s):   TBA
 * author(s): unit-test generator                             created: 2026.07.17
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_META_MEMORY_DISCIPLINE_TESTS_
@@ -43,14 +43,18 @@
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
 #include <djinterp/cpp/meta/memory_discipline.hpp>  // the module under test
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include <djinterp/modules/test/cpp/test_defaults.hpp>  // DModuleSpec (spec)
-#endif
+#endif  // DTEST_SPEC_MODE
 
 
 // the name ::djinterp::test exists in both faces for the dt alias below
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -151,7 +155,7 @@ struct md_arena_absent
     static constexpr int strategy_storage_kind = 0;
 
     void* allocate(
-        std::size_t
+        std::size_t /*_n*/
     )
     {
         return nullptr;
@@ -168,7 +172,7 @@ struct md_arena_false
     static constexpr bool supports_individual_release  = false;
 
     void* allocate(
-        std::size_t
+        std::size_t /*_n*/
     )
     {
         return nullptr;
@@ -185,8 +189,8 @@ struct md_byte_alloc
     static constexpr int strategy_storage_kind = 0;
 
     void* allocate(
-        std::size_t,
-        std::size_t
+        std::size_t /*_n*/,
+        std::size_t /*_n*/
     )
     {
         return nullptr;
@@ -203,7 +207,7 @@ struct md_pooled
     static constexpr bool pointer_stable              = true;
 
     void* allocate(
-        std::size_t
+        std::size_t /*_n*/
     )
     {
         return nullptr;
@@ -220,7 +224,7 @@ struct md_individual_absent
     static constexpr bool supports_individual_release = true;
 
     void* allocate(
-        std::size_t
+        std::size_t /*_n*/
     )
     {
         return nullptr;
@@ -238,7 +242,7 @@ struct md_individual_false
     static constexpr bool pointer_stable              = false;
 
     void* allocate(
-        std::size_t
+        std::size_t /*_n*/
     )
     {
         return nullptr;
@@ -262,7 +266,7 @@ struct md_function_constants
     bool pointer_stable();
 
     void* allocate(
-        std::size_t
+        std::size_t /*_n*/
     )
     {
         return nullptr;
@@ -282,7 +286,7 @@ struct md_member_constants
     bool m_pointer_stable;
 
     void* allocate(
-        std::size_t
+        std::size_t /*_n*/
     )
     {
         return nullptr;

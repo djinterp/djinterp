@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/meta/dtuple_wrap_partition.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_META_DTUPLE_WRAP_PARTITION_HPP
@@ -120,7 +120,7 @@ NS_INTERNAL
     struct pwe_dispatch<true, ChunkCompletes, Wrap, N, IsPassthrough,
                         std::tuple<ChunkTs...>, Head, Tail...>
     {
-        static_assert(
+        D_STATIC_ASSERT(
             sizeof...(ChunkTs) == 0,
             "partition_wrap_except: a passthrough must sit at a chunk "
             "boundary, not inside a chunk of N consecutive non-passthrough "
@@ -182,7 +182,7 @@ NS_INTERNAL
              typename...                 ChunkTs>
     struct pwe_walk<Wrap, N, IsPassthrough, std::tuple<ChunkTs...>>
     {
-        static_assert(
+        D_STATIC_ASSERT(
             sizeof...(ChunkTs) == 0,
             "partition_wrap_except: the schema ended mid-chunk - the run of "
             "non-passthrough slots is not a whole multiple of N.");

@@ -16,13 +16,14 @@
 * path:      /tests/djinterp/cpp/meta/dtuple_wrap_partition_tests_integration.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <tuple>        // std::tuple
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "dtuple_wrap_partition_tests.hpp"  // the suite's declarations
 
 
@@ -36,62 +37,62 @@ using namespace pwp_test_types;
 // 1.  ALIAS CONSISTENCY  (partition_wrap_except_t == ::type)
 //==============================================================================
 
-static_assert(std::is_same<partition_wrap_except_t<group,
-                                                   3,
-                                                   is_pass,
-                                                   slot<0>,
-                                                   slot<1>,
-                                                   slot<2>>,
-                           partition_wrap_except<group,
-                                                 3,
-                                                 is_pass,
-                                                 slot<0>,
-                                                 slot<1>,
-                                                 slot<2>>::type>::value,
-              "alias == ::type (pack form)");
-static_assert(std::is_same<partition_wrap_except_t<
-                               group,
-                               2,
-                               is_pass,
-                               std::tuple<slot<0>, slot<1>>>,
-                           partition_wrap_except<
-                               group,
-                               2,
-                               is_pass,
-                               std::tuple<slot<0>, slot<1>>>::type>::value,
-              "alias == ::type (single-tuple form)");
+D_STATIC_ASSERT((std::is_same<partition_wrap_except_t<group,
+                                                      3,
+                                                      is_pass,
+                                                      slot<0>,
+                                                      slot<1>,
+                                                      slot<2>>,
+                              partition_wrap_except<group,
+                                                    3,
+                                                    is_pass,
+                                                    slot<0>,
+                                                    slot<1>,
+                                                    slot<2>>::type>::value),
+                "alias == ::type (pack form)");
+D_STATIC_ASSERT(
+    (std::is_same<partition_wrap_except_t<group,
+                                          2,
+                                          is_pass,
+                                          std::tuple<slot<0>, slot<1>>>,
+                  partition_wrap_except<group,
+                                        2,
+                                        is_pass,
+                                        std::tuple<slot<0>,
+                                                   slot<1>>>::type>::value),
+    "alias == ::type (single-tuple form)");
 
 
 //==============================================================================
 // 2.  ARBITRARY WRAPPER
 //==============================================================================
 
-static_assert(
-    std::is_same<partition_wrap_except_t<bundle,
-                                         2,
-                                         is_pass,
-                                         slot<0>,
-                                         slot<1>,
-                                         DPassA,
-                                         slot<2>,
-                                         slot<3>>,
-                 std::tuple<bundle<slot<0>, slot<1>>,
-                            DPassA,
-                            bundle<slot<2>, slot<3>>>>::value,
+D_STATIC_ASSERT(
+    (std::is_same<partition_wrap_except_t<bundle,
+                                          2,
+                                          is_pass,
+                                          slot<0>,
+                                          slot<1>,
+                                          DPassA,
+                                          slot<2>,
+                                          slot<3>>,
+                  std::tuple<bundle<slot<0>, slot<1>>,
+                             DPassA,
+                             bundle<slot<2>, slot<3>>>>::value),
     "arbitrary wrapper: engine wraps with the handed template (bundle)");
 
 // same schema, different wrapper -> different result
-static_assert(!std::is_same<partition_wrap_except_t<bundle,
-                                                    2,
-                                                    is_pass,
-                                                    slot<0>,
-                                                    slot<1>>,
-                            partition_wrap_except_t<group,
-                                                    2,
-                                                    is_pass,
-                                                    slot<0>,
-                                                    slot<1>>>::value,
-              "arbitrary wrapper: bundle result differs from group result");
+D_STATIC_ASSERT((!std::is_same<partition_wrap_except_t<bundle,
+                                                       2,
+                                                       is_pass,
+                                                       slot<0>,
+                                                       slot<1>>,
+                               partition_wrap_except_t<group,
+                                                       2,
+                                                       is_pass,
+                                                       slot<0>,
+                                                       slot<1>>>::value),
+                "arbitrary wrapper: bundle result differs from group result");
 
 
 //==============================================================================
@@ -100,36 +101,55 @@ static_assert(!std::is_same<partition_wrap_except_t<bundle,
 
 // N=2: leading passthrough, two adjacent chunks, two adjacent passthroughs,
 // a final chunk, and a trailing passthrough.
-static_assert(std::is_same<
-                  DPartitionGrouped<2, DPassA,
-                                       slot<0>, slot<1>, slot<2>, slot<3>,
-                                       DPassB, DPassC,
-                                       slot<4>, slot<5>,
-                                       DPassA>,
-                  std::tuple<DPassA,
-                             group<slot<0>, slot<1>>, group<slot<2>, slot<3>>,
-                             DPassB, DPassC,
-                             group<slot<4>, slot<5>>,
-                             DPassA>>::value,
-              "complex N=2 mixed schema");
+D_STATIC_ASSERT((std::is_same<DPartitionGrouped<2,
+                                                DPassA,
+                                                slot<0>,
+                                                slot<1>,
+                                                slot<2>,
+                                                slot<3>,
+                                                DPassB,
+                                                DPassC,
+                                                slot<4>,
+                                                slot<5>,
+                                                DPassA>,
+                              std::tuple<DPassA,
+                                         group<slot<0>, slot<1>>,
+                                         group<slot<2>, slot<3>>,
+                                         DPassB,
+                                         DPassC,
+                                         group<slot<4>, slot<5>>,
+                                         DPassA>>::value),
+                "complex N=2 mixed schema");
 
 // N=3: three chunks with a single interior passthrough.
-static_assert(std::is_same<
-                  DPartitionGrouped<3, slot<0>, slot<1>, slot<2>,
-                                       DPassA,
-                                       slot<3>, slot<4>, slot<5>,
-                                       slot<6>, slot<7>, slot<8>>,
-                  std::tuple<group<slot<0>, slot<1>, slot<2>>,
-                             DPassA,
-                             group<slot<3>, slot<4>, slot<5>>,
-                             group<slot<6>, slot<7>, slot<8>>>>::value,
-              "complex N=3 mixed schema");
+D_STATIC_ASSERT((std::is_same<DPartitionGrouped<3,
+                                                slot<0>,
+                                                slot<1>,
+                                                slot<2>,
+                                                DPassA,
+                                                slot<3>,
+                                                slot<4>,
+                                                slot<5>,
+                                                slot<6>,
+                                                slot<7>,
+                                                slot<8>>,
+                              std::tuple<group<slot<0>, slot<1>, slot<2>>,
+                                         DPassA,
+                                         group<slot<3>, slot<4>, slot<5>>,
+                                         group<slot<6>,
+                                               slot<7>,
+                                               slot<8>>>>::value),
+                "complex N=3 mixed schema");
 
 
 //==============================================================================
 // 4.  RUN-TIME MIRRORS
 //==============================================================================
 
+/*
+tests_pwp_integration_alias
+  The alias is the trait's type.
+*/
 bool
 tests_pwp_integration_alias()
 {
@@ -152,6 +172,10 @@ tests_pwp_integration_alias()
     return _ok;
 }
 
+/*
+tests_pwp_integration_wrapper_arbitrary
+  The wrapper can be any template.
+*/
 bool
 tests_pwp_integration_wrapper_arbitrary()
 {
@@ -178,6 +202,10 @@ tests_pwp_integration_wrapper_arbitrary()
     return _ok;
 }
 
+/*
+tests_pwp_integration_complex
+  Groups, passed elements and a tuple's schema, all in one.
+*/
 bool
 tests_pwp_integration_complex()
 {

@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/cpp/meta/stl/cpp_named23.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.27
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -297,48 +297,48 @@ NS_END  // concepts
 //   macro: static_assert that T is default-constructible with a
 // descriptive error message.
 #define D_STATIC_ASSERT_DEFAULT_CONSTRUCTIBLE(T)                          \
-    static_assert(                                                         \
-        std::is_default_constructible_v<T>,                               \
+    D_STATIC_ASSERT(                                                       \
+        std::is_default_constructible_v<T>,                                \
         "Type " #T " does not satisfy DefaultConstructible")
 
 // D_STATIC_ASSERT_COPY_CONSTRUCTIBLE
 //   macro: static_assert that T is copy-constructible with a
 // descriptive error message.
 #define D_STATIC_ASSERT_COPY_CONSTRUCTIBLE(T)                             \
-    static_assert(                                                         \
-        std::is_copy_constructible_v<T>,                                  \
+    D_STATIC_ASSERT(                                                       \
+        std::is_copy_constructible_v<T>,                                   \
         "Type " #T " does not satisfy CopyConstructible")
 
 // D_STATIC_ASSERT_MOVE_CONSTRUCTIBLE
 //   macro: static_assert that T is move-constructible with a
 // descriptive error message.
 #define D_STATIC_ASSERT_MOVE_CONSTRUCTIBLE(T)                             \
-    static_assert(                                                         \
-        std::is_move_constructible_v<T>,                                  \
+    D_STATIC_ASSERT(                                                       \
+        std::is_move_constructible_v<T>,                                   \
         "Type " #T " does not satisfy MoveConstructible")
 
 // D_STATIC_ASSERT_COPY_ASSIGNABLE
 //   macro: static_assert that T is copy-assignable with a
 // descriptive error message.
 #define D_STATIC_ASSERT_COPY_ASSIGNABLE(T)                                \
-    static_assert(                                                         \
-        std::is_copy_assignable_v<T>,                                     \
+    D_STATIC_ASSERT(                                                       \
+        std::is_copy_assignable_v<T>,                                      \
         "Type " #T " does not satisfy CopyAssignable")
 
 // D_STATIC_ASSERT_MOVE_ASSIGNABLE
 //   macro: static_assert that T is move-assignable with a
 // descriptive error message.
 #define D_STATIC_ASSERT_MOVE_ASSIGNABLE(T)                                \
-    static_assert(                                                         \
-        std::is_move_assignable_v<T>,                                     \
+    D_STATIC_ASSERT(                                                       \
+        std::is_move_assignable_v<T>,                                      \
         "Type " #T " does not satisfy MoveAssignable")
 
 // D_STATIC_ASSERT_DESTRUCTIBLE
 //   macro: static_assert that T is destructible with a descriptive
 // error message.
 #define D_STATIC_ASSERT_DESTRUCTIBLE(T)                                   \
-    static_assert(                                                         \
-        std::is_destructible_v<T>,                                        \
+    D_STATIC_ASSERT(                                                       \
+        std::is_destructible_v<T>,                                         \
         "Type " #T " does not satisfy Destructible")
 
 // D_STATIC_ASSERT_VALUE_TYPE
@@ -416,16 +416,16 @@ NS_END  // concepts
 //   macro: static_assert that T is trivially copyable with a
 // descriptive error message.
 #define D_STATIC_ASSERT_TRIVIALLY_COPYABLE(T)                             \
-    static_assert(                                                         \
-        std::is_trivially_copyable_v<T>,                                  \
+    D_STATIC_ASSERT(                                                       \
+        std::is_trivially_copyable_v<T>,                                   \
         "Type " #T " does not satisfy TriviallyCopyable")
 
 // D_STATIC_ASSERT_STANDARD_LAYOUT
 //   macro: static_assert that T is standard-layout with a descriptive
 // error message.
 #define D_STATIC_ASSERT_STANDARD_LAYOUT(T)                                \
-    static_assert(                                                         \
-        std::is_standard_layout_v<T>,                                     \
+    D_STATIC_ASSERT(                                                       \
+        std::is_standard_layout_v<T>,                                      \
         "Type " #T " does not satisfy StandardLayoutType")
 
 // D_STATIC_ASSERT_POD
@@ -434,8 +434,8 @@ NS_END  // concepts
 #define D_STATIC_ASSERT_POD(T)                                            \
     D_STATIC_ASSERT_TRIVIALLY_COPYABLE(T);                                \
     D_STATIC_ASSERT_STANDARD_LAYOUT(T);                                   \
-    static_assert(                                                         \
-        std::is_trivial_v<T>,                                             \
+    D_STATIC_ASSERT(                                                       \
+        std::is_trivial_v<T>,                                              \
         "Type " #T " does not satisfy TrivialType (required for POD)")
 
 
@@ -561,8 +561,8 @@ NS_END  // concepts
 // D_STATIC_ASSERT_CONTAINER
 //   macro: static_assert that C satisfies the Container named requirement.
 #define D_STATIC_ASSERT_CONTAINER(C)                                      \
-    static_assert(                                                         \
-        djinterp::re_std::is_container_v<C>,                              \
+    D_STATIC_ASSERT(                                                       \
+        djinterp::re_std::is_container_v<C>,                               \
         "Type " #C " does not satisfy Container")
 
 // D_STATIC_ASSERT_REVERSIBLE_CONTAINER
@@ -570,8 +570,8 @@ NS_END  // concepts
 // named requirement.
 #define D_STATIC_ASSERT_REVERSIBLE_CONTAINER(C)                           \
     D_STATIC_ASSERT_CONTAINER(C);                                         \
-    static_assert(                                                         \
-        djinterp::re_std::is_reversible_container_v<C>,                   \
+    D_STATIC_ASSERT(                                                       \
+        djinterp::re_std::is_reversible_container_v<C>,                    \
         "Type " #C " does not satisfy ReversibleContainer")
 
 // D_STATIC_ASSERT_SEQUENCE_CONTAINER
@@ -579,8 +579,8 @@ NS_END  // concepts
 // named requirement.
 #define D_STATIC_ASSERT_SEQUENCE_CONTAINER(C)                             \
     D_STATIC_ASSERT_CONTAINER(C);                                         \
-    static_assert(                                                         \
-        djinterp::re_std::is_sequence_container_v<C>,                     \
+    D_STATIC_ASSERT(                                                       \
+        djinterp::re_std::is_sequence_container_v<C>,                      \
         "Type " #C " does not satisfy SequenceContainer")
 
 // D_STATIC_ASSERT_ASSOCIATIVE_CONTAINER
@@ -588,8 +588,8 @@ NS_END  // concepts
 // named requirement.
 #define D_STATIC_ASSERT_ASSOCIATIVE_CONTAINER(C)                          \
     D_STATIC_ASSERT_CONTAINER(C);                                         \
-    static_assert(                                                         \
-        djinterp::re_std::is_associative_container_v<C>,                  \
+    D_STATIC_ASSERT(                                                       \
+        djinterp::re_std::is_associative_container_v<C>,                   \
         "Type " #C " does not satisfy AssociativeContainer")
 
 // D_STATIC_ASSERT_UNORDERED_ASSOCIATIVE_CONTAINER
@@ -597,8 +597,8 @@ NS_END  // concepts
 // UnorderedAssociativeContainer named requirement.
 #define D_STATIC_ASSERT_UNORDERED_ASSOCIATIVE_CONTAINER(C)                \
     D_STATIC_ASSERT_CONTAINER(C);                                         \
-    static_assert(                                                         \
-        djinterp::re_std::is_unordered_associative_container_v<C>,        \
+    D_STATIC_ASSERT(                                                       \
+        djinterp::re_std::is_unordered_associative_container_v<C>,         \
         "Type " #C " does not satisfy UnorderedAssociativeContainer")
 
 
@@ -677,8 +677,8 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 //   macro: static_assert that T is DefaultInsertable with
 // allocator A (defaults to std::allocator<T>).
 #define D_STATIC_ASSERT_DEFAULT_INSERTABLE(T, ...)                        \
-    static_assert(                                                         \
-        djinterp::re_std::is_default_insertable_v<T __VA_OPT__(,)        \
+    D_STATIC_ASSERT(                                                       \
+        djinterp::re_std::is_default_insertable_v<T __VA_OPT__(,)          \
             __VA_ARGS__>,                                                  \
         "Type " #T " does not satisfy DefaultInsertable")
 
@@ -686,8 +686,8 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 //   macro: static_assert that T is CopyInsertable with
 // allocator A (defaults to std::allocator<T>).
 #define D_STATIC_ASSERT_COPY_INSERTABLE(T, ...)                           \
-    static_assert(                                                         \
-        djinterp::re_std::is_copy_insertable_v<T __VA_OPT__(,)           \
+    D_STATIC_ASSERT(                                                       \
+        djinterp::re_std::is_copy_insertable_v<T __VA_OPT__(,)             \
             __VA_ARGS__>,                                                  \
         "Type " #T " does not satisfy CopyInsertable")
 
@@ -695,8 +695,8 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 //   macro: static_assert that T is MoveInsertable with
 // allocator A (defaults to std::allocator<T>).
 #define D_STATIC_ASSERT_MOVE_INSERTABLE(T, ...)                           \
-    static_assert(                                                         \
-        djinterp::re_std::is_move_insertable_v<T __VA_OPT__(,)           \
+    D_STATIC_ASSERT(                                                       \
+        djinterp::re_std::is_move_insertable_v<T __VA_OPT__(,)             \
             __VA_ARGS__>,                                                  \
         "Type " #T " does not satisfy MoveInsertable")
 
@@ -704,8 +704,8 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 //   macro: static_assert that T is Erasable with allocator A
 // (defaults to std::allocator<T>).
 #define D_STATIC_ASSERT_ERASABLE(T, ...)                                  \
-    static_assert(                                                         \
-        djinterp::re_std::is_erasable_v<T __VA_OPT__(,)                  \
+    D_STATIC_ASSERT(                                                       \
+        djinterp::re_std::is_erasable_v<T __VA_OPT__(,)                    \
             __VA_ARGS__>,                                                  \
         "Type " #T " does not satisfy Erasable")
 
@@ -812,8 +812,8 @@ NS_END  // concepts
 // D_STATIC_ASSERT_LEGACY_ITERATOR
 //   macro: static_assert that I satisfies the LegacyIterator named requirement.
 #define D_STATIC_ASSERT_LEGACY_ITERATOR(I)                                \
-    static_assert(                                                         \
-        djinterp::re_std::is_legacy_iterator_v<I>,                        \
+    D_STATIC_ASSERT(                                                       \
+        djinterp::re_std::is_legacy_iterator_v<I>,                         \
         "Type " #I " does not satisfy LegacyIterator")
 
 // D_STATIC_ASSERT_LEGACY_INPUT_ITERATOR
@@ -821,8 +821,8 @@ NS_END  // concepts
 // LegacyInputIterator named requirement.
 #define D_STATIC_ASSERT_LEGACY_INPUT_ITERATOR(I)                          \
     D_STATIC_ASSERT_LEGACY_ITERATOR(I);                                   \
-    static_assert(                                                         \
-        djinterp::re_std::is_legacy_input_iterator_v<I>,                  \
+    D_STATIC_ASSERT(                                                       \
+        djinterp::re_std::is_legacy_input_iterator_v<I>,                   \
         "Type " #I " does not satisfy LegacyInputIterator")
 
 // D_STATIC_ASSERT_LEGACY_FORWARD_ITERATOR
@@ -830,8 +830,8 @@ NS_END  // concepts
 // LegacyForwardIterator named requirement.
 #define D_STATIC_ASSERT_LEGACY_FORWARD_ITERATOR(I)                        \
     D_STATIC_ASSERT_LEGACY_INPUT_ITERATOR(I);                             \
-    static_assert(                                                         \
-        djinterp::re_std::is_legacy_forward_iterator_v<I>,                \
+    D_STATIC_ASSERT(                                                       \
+        djinterp::re_std::is_legacy_forward_iterator_v<I>,                 \
         "Type " #I " does not satisfy LegacyForwardIterator")
 
 // D_STATIC_ASSERT_LEGACY_BIDIRECTIONAL_ITERATOR
@@ -839,8 +839,8 @@ NS_END  // concepts
 // LegacyBidirectionalIterator named requirement.
 #define D_STATIC_ASSERT_LEGACY_BIDIRECTIONAL_ITERATOR(I)                  \
     D_STATIC_ASSERT_LEGACY_FORWARD_ITERATOR(I);                           \
-    static_assert(                                                         \
-        djinterp::re_std::is_legacy_bidirectional_iterator_v<I>,          \
+    D_STATIC_ASSERT(                                                       \
+        djinterp::re_std::is_legacy_bidirectional_iterator_v<I>,           \
         "Type " #I " does not satisfy LegacyBidirectionalIterator")
 
 // D_STATIC_ASSERT_LEGACY_RANDOM_ACCESS_ITERATOR
@@ -848,8 +848,8 @@ NS_END  // concepts
 // LegacyRandomAccessIterator named requirement.
 #define D_STATIC_ASSERT_LEGACY_RANDOM_ACCESS_ITERATOR(I)                  \
     D_STATIC_ASSERT_LEGACY_BIDIRECTIONAL_ITERATOR(I);                     \
-    static_assert(                                                         \
-        djinterp::re_std::is_legacy_random_access_iterator_v<I>,          \
+    D_STATIC_ASSERT(                                                       \
+        djinterp::re_std::is_legacy_random_access_iterator_v<I>,           \
         "Type " #I " does not satisfy LegacyRandomAccessIterator")
 
 
@@ -949,53 +949,53 @@ NS_END  // concepts
 // D_STATIC_ASSERT_UNFORMATTED_INPUT_STREAM
 //   macro: static_assert that S supports unformatted input.
 #define D_STATIC_ASSERT_UNFORMATTED_INPUT_STREAM(S)                       \
-    static_assert(                                                         \
-        djinterp::re_std::is_unformatted_input_stream_v<S>,               \
+    D_STATIC_ASSERT(                                                       \
+        djinterp::re_std::is_unformatted_input_stream_v<S>,                \
         "Type " #S " does not support UnformattedInputFunction")
 
 // D_STATIC_ASSERT_FORMATTED_INPUT_STREAM
 //   macro: static_assert that S supports formatted input.
 #define D_STATIC_ASSERT_FORMATTED_INPUT_STREAM(S)                         \
-    static_assert(                                                         \
-        djinterp::re_std::is_formatted_input_stream_v<S>,                 \
+    D_STATIC_ASSERT(                                                       \
+        djinterp::re_std::is_formatted_input_stream_v<S>,                  \
         "Type " #S " does not support FormattedInputFunction")
 
 // D_STATIC_ASSERT_UNFORMATTED_OUTPUT_STREAM
 //   macro: static_assert that S supports unformatted output.
 #define D_STATIC_ASSERT_UNFORMATTED_OUTPUT_STREAM(S)                      \
-    static_assert(                                                         \
-        djinterp::re_std::is_unformatted_output_stream_v<S>,              \
+    D_STATIC_ASSERT(                                                       \
+        djinterp::re_std::is_unformatted_output_stream_v<S>,               \
         "Type " #S " does not support UnformattedOutputFunction")
 
 // D_STATIC_ASSERT_FORMATTED_OUTPUT_STREAM
 //   macro: static_assert that S supports formatted output.
 #define D_STATIC_ASSERT_FORMATTED_OUTPUT_STREAM(S)                        \
-    static_assert(                                                         \
-        djinterp::re_std::is_formatted_output_stream_v<S>,                \
+    D_STATIC_ASSERT(                                                       \
+        djinterp::re_std::is_formatted_output_stream_v<S>,                 \
         "Type " #S " does not support FormattedOutputFunction")
 
 // D_STATIC_ASSERT_UNIFORM_RANDOM_BIT_GENERATOR
 //   macro: static_assert that G satisfies
 // UniformRandomBitGenerator.
 #define D_STATIC_ASSERT_UNIFORM_RANDOM_BIT_GENERATOR(G)                   \
-    static_assert(                                                         \
-        djinterp::re_std::is_uniform_random_bit_generator_v<G>,           \
+    D_STATIC_ASSERT(                                                       \
+        djinterp::re_std::is_uniform_random_bit_generator_v<G>,            \
         "Type " #G " does not satisfy UniformRandomBitGenerator")
 
 // D_STATIC_ASSERT_RANDOM_NUMBER_ENGINE
 //   macro: static_assert that E satisfies RandomNumberEngine.
 #define D_STATIC_ASSERT_RANDOM_NUMBER_ENGINE(E)                           \
     D_STATIC_ASSERT_UNIFORM_RANDOM_BIT_GENERATOR(E);                     \
-    static_assert(                                                         \
-        djinterp::re_std::is_random_number_engine_v<E>,                   \
+    D_STATIC_ASSERT(                                                       \
+        djinterp::re_std::is_random_number_engine_v<E>,                    \
         "Type " #E " does not satisfy RandomNumberEngine")
 
 // D_STATIC_ASSERT_RANDOM_NUMBER_DISTRIBUTION
 //   macro: static_assert that D satisfies
 // RandomNumberDistribution.
 #define D_STATIC_ASSERT_RANDOM_NUMBER_DISTRIBUTION(D)                     \
-    static_assert(                                                         \
-        djinterp::re_std::is_random_number_distribution_v<D>,             \
+    D_STATIC_ASSERT(                                                       \
+        djinterp::re_std::is_random_number_distribution_v<D>,              \
         "Type " #D " does not satisfy RandomNumberDistribution")
 
 
@@ -1081,40 +1081,40 @@ NS_END  // concepts
 // D_STATIC_ASSERT_BASIC_LOCKABLE
 //   macro: static_assert that M satisfies BasicLockable.
 #define D_STATIC_ASSERT_BASIC_LOCKABLE(M)                                 \
-    static_assert(                                                         \
-        djinterp::re_std::is_basic_lockable_v<M>,                         \
+    D_STATIC_ASSERT(                                                       \
+        djinterp::re_std::is_basic_lockable_v<M>,                          \
         "Type " #M " does not satisfy BasicLockable")
 
 // D_STATIC_ASSERT_LOCKABLE
 //   macro: static_assert that M satisfies Lockable.
 #define D_STATIC_ASSERT_LOCKABLE(M)                                       \
     D_STATIC_ASSERT_BASIC_LOCKABLE(M);                                    \
-    static_assert(                                                         \
-        djinterp::re_std::is_lockable_v<M>,                               \
+    D_STATIC_ASSERT(                                                       \
+        djinterp::re_std::is_lockable_v<M>,                                \
         "Type " #M " does not satisfy Lockable")
 
 // D_STATIC_ASSERT_TIMED_LOCKABLE
 //   macro: static_assert that M satisfies TimedLockable.
 #define D_STATIC_ASSERT_TIMED_LOCKABLE(M)                                 \
     D_STATIC_ASSERT_LOCKABLE(M);                                          \
-    static_assert(                                                         \
-        djinterp::re_std::is_timed_lockable_v<M>,                         \
+    D_STATIC_ASSERT(                                                       \
+        djinterp::re_std::is_timed_lockable_v<M>,                          \
         "Type " #M " does not satisfy TimedLockable")
 
 // D_STATIC_ASSERT_MUTEX
 //   macro: static_assert that M satisfies Mutex.
 #define D_STATIC_ASSERT_MUTEX(M)                                          \
     D_STATIC_ASSERT_LOCKABLE(M);                                          \
-    static_assert(                                                         \
-        djinterp::re_std::is_mutex_v<M>,                                  \
+    D_STATIC_ASSERT(                                                       \
+        djinterp::re_std::is_mutex_v<M>,                                   \
         "Type " #M " does not satisfy Mutex")
 
 // D_STATIC_ASSERT_SHARED_MUTEX
 //   macro: static_assert that M satisfies SharedMutex.
 #define D_STATIC_ASSERT_SHARED_MUTEX(M)                                   \
     D_STATIC_ASSERT_MUTEX(M);                                             \
-    static_assert(                                                         \
-        djinterp::re_std::is_shared_mutex_v<M>,                           \
+    D_STATIC_ASSERT(                                                       \
+        djinterp::re_std::is_shared_mutex_v<M>,                            \
         "Type " #M " does not satisfy SharedMutex")
 
 
@@ -1377,22 +1377,22 @@ NS_END  // concepts
 // D_STATIC_ASSERT_LAYOUT_MAPPING
 //   macro: static_assert that M satisfies LayoutMapping.
 #define D_STATIC_ASSERT_LAYOUT_MAPPING(M)                                 \
-    static_assert(                                                         \
-        djinterp::re_std::is_layout_mapping_v<M>,                         \
+    D_STATIC_ASSERT(                                                       \
+        djinterp::re_std::is_layout_mapping_v<M>,                          \
         "Type " #M " does not satisfy LayoutMapping")
 
 // D_STATIC_ASSERT_LAYOUT_MAPPING_POLICY
 //   macro: static_assert that L satisfies LayoutMappingPolicy.
 #define D_STATIC_ASSERT_LAYOUT_MAPPING_POLICY(L)                          \
-    static_assert(                                                         \
-        djinterp::re_std::is_layout_mapping_policy_v<L>,                  \
+    D_STATIC_ASSERT(                                                       \
+        djinterp::re_std::is_layout_mapping_policy_v<L>,                   \
         "Type " #L " does not satisfy LayoutMappingPolicy")
 
 // D_STATIC_ASSERT_ACCESSOR_POLICY
 //   macro: static_assert that A satisfies AccessorPolicy.
 #define D_STATIC_ASSERT_ACCESSOR_POLICY(A)                                \
-    static_assert(                                                         \
-        djinterp::re_std::is_accessor_policy_v<A>,                        \
+    D_STATIC_ASSERT(                                                       \
+        djinterp::re_std::is_accessor_policy_v<A>,                         \
         "Type " #A " does not satisfy AccessorPolicy")
 
 #endif  // D_ENV_CPP_FEATURE_STL_MDSPAN
@@ -1472,37 +1472,37 @@ NS_END  // concepts
 // D_STATIC_ASSERT_CLOCK
 //   macro: static_assert that C satisfies Clock.
 #define D_STATIC_ASSERT_CLOCK(C)                                          \
-    static_assert(                                                         \
-        djinterp::re_std::is_clock_v<C>,                                  \
+    D_STATIC_ASSERT(                                                       \
+        djinterp::re_std::is_clock_v<C>,                                   \
         "Type " #C " does not satisfy Clock")
 
 // D_STATIC_ASSERT_TRIVIAL_CLOCK
 //   macro: static_assert that C satisfies TrivialClock.
 #define D_STATIC_ASSERT_TRIVIAL_CLOCK(C)                                  \
     D_STATIC_ASSERT_CLOCK(C);                                             \
-    static_assert(                                                         \
-        djinterp::re_std::is_trivial_clock_v<C>,                          \
+    D_STATIC_ASSERT(                                                       \
+        djinterp::re_std::is_trivial_clock_v<C>,                           \
         "Type " #C " does not satisfy TrivialClock")
 
 // D_STATIC_ASSERT_CHAR_TRAITS
 //   macro: static_assert that Tr satisfies CharTraits.
 #define D_STATIC_ASSERT_CHAR_TRAITS(Tr)                                   \
-    static_assert(                                                         \
-        djinterp::re_std::is_char_traits_v<Tr>,                           \
+    D_STATIC_ASSERT(                                                       \
+        djinterp::re_std::is_char_traits_v<Tr>,                            \
         "Type " #Tr " does not satisfy CharTraits")
 
 // D_STATIC_ASSERT_BITMASK_TYPE
 //   macro: static_assert that B satisfies BitmaskType.
 #define D_STATIC_ASSERT_BITMASK_TYPE(B)                                   \
-    static_assert(                                                         \
-        djinterp::re_std::is_bitmask_type_v<B>,                           \
+    D_STATIC_ASSERT(                                                       \
+        djinterp::re_std::is_bitmask_type_v<B>,                            \
         "Type " #B " does not satisfy BitmaskType")
 
 // D_STATIC_ASSERT_REGEX_TRAITS
 //   macro: static_assert that Tr satisfies RegexTraits.
 #define D_STATIC_ASSERT_REGEX_TRAITS(Tr)                                  \
-    static_assert(                                                         \
-        djinterp::re_std::is_regex_traits_v<Tr>,                          \
+    D_STATIC_ASSERT(                                                       \
+        djinterp::re_std::is_regex_traits_v<Tr>,                           \
         "Type " #Tr " does not satisfy RegexTraits")
 
 NS_END  // stl

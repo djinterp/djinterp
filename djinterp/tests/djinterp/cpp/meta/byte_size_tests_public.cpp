@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/cpp/meta/byte_size_tests_public.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.03
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -43,6 +43,10 @@ using namespace byte_size_test_types;
 // 1.  total == static + dynamic
 //==============================================================================
 
+/*
+tests_byte_size_total_identity
+  The total is the static size plus the dynamic one.
+*/
 bool
 tests_byte_size_total_identity()
 {
@@ -84,6 +88,11 @@ tests_byte_size_total_identity()
 // 2.  STATIC-SITED: total == exact static, dynamic == 0
 //==============================================================================
 
+/*
+tests_byte_size_total_static_sited
+  What holds its elements inside itself has no dynamic bytes, and a total
+equal to its static size.
+*/
 bool
 tests_byte_size_total_static_sited()
 {
@@ -113,6 +122,10 @@ tests_byte_size_total_static_sited()
 // 3.  CONST-QUALIFIED INPUTS
 //==============================================================================
 
+/*
+tests_byte_size_total_const_input
+  A const container is measured as the same one that is not.
+*/
 bool
 tests_byte_size_total_const_input()
 {
@@ -145,6 +158,11 @@ tests_byte_size_total_const_input()
 // 4.  INTEGRATION SANITY
 //==============================================================================
 
+/*
+tests_byte_size_integration
+  The total against the static part: never below it, and above it where the
+elements are held elsewhere.
+*/
 bool
 tests_byte_size_integration()
 {

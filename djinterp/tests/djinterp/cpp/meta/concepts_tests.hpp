@@ -8,7 +8,7 @@
 * concepts_spec(), lists for run_module.
 *
 *   STRUCTURE:
-*     1.  Shared assertion macros (DT_CONCEPT / DT_NOT_CONCEPT) that
+*     1.  Shared assertion macros (D_CHECK_IS / D_CHECK_IS_NOT) that
 *         both static_assert and record_assertion the predicate.
 *     2.  Shared helper types - empty / trivial / polymorphic / abstract
 *         / final / aggregate classes; an empty / non-empty struct; a
@@ -23,13 +23,13 @@
 *     Each predicate is checked twice:
 *       - at compile time via static_assert (build-time guarantee), and
 *       - at run time via record_assertion (report-side mirror).
-*     The two are bundled into DT_CONCEPT / DT_NOT_CONCEPT so the call
+*     The two are bundled into D_CHECK_IS / D_CHECK_IS_NOT so the call
 *     site stays single-line.  The runtime arm is what populates the
 *     framework's test report; the compile-time arm is the hard fence.
 *
 *   NAMING CONVENTION:
 *     Every per-section function keeps its result in a local `verdict`,
-*     because the DT_CONCEPT / DT_NOT_CONCEPT macros record on that name
+*     because the D_CHECK_IS / D_CHECK_IS_NOT macros record on that name
 *     unqualified.  Don't rename it in the .cpp implementations or the
 *     macros will fail to compile.
 *
@@ -44,7 +44,7 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -66,18 +66,23 @@ TABLE OF CONTENTS
 #include <cstddef>  // std::size_t
 #include <tuple>    // std::tuple
 // djinterp
-#include <djinterp/cpp/djinterp.hpp>  // framework root
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
+#include <djinterp/cpp/djinterp.hpp>                  // framework root
 #ifndef DTEST_SPEC_MODE
 #include <djinterp/cpp/meta/concepts.hpp>  // the header under test
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -179,23 +184,23 @@ run_unit_test(
 // 1.  ASSERTION MACROS
 //==============================================================================
 
-// DT_CONCEPT
+// D_CHECK_IS
 //   macro: assert `expr` (a constexpr bool, typically a concept evaluation)
 // is true at compile time AND record it on the body's verdict for the
 // runtime report.
-#define DT_CONCEPT(expr)                                                      \
+#define D_CHECK_IS(expr)                                                      \
     do {                                                                      \
-        static_assert((expr), "DT_CONCEPT failed: " #expr);                   \
+        D_STATIC_ASSERT((expr), "D_CHECK_IS failed: " #expr);                 \
         record_assertion(verdict, (expr), #expr);                             \
     } while (0)
 
-// DT_NOT_CONCEPT
+// D_CHECK_IS_NOT
 //   macro: assert `expr` (a constexpr bool, typically a concept evaluation)
 // is false at compile time AND record it on the body's verdict for the
 // runtime report.
-#define DT_NOT_CONCEPT(expr)                                                  \
+#define D_CHECK_IS_NOT(expr)                                                  \
     do {                                                                      \
-        static_assert(!(expr), "DT_NOT_CONCEPT failed: " #expr);              \
+        D_STATIC_ASSERT(!(expr), "D_CHECK_IS_NOT failed: " #expr);            \
         record_assertion(verdict, !(expr), "!(" #expr ")");                   \
     } while (0)
 
@@ -215,9 +220,8 @@ namespace fixtures
 // they live in a sub-namespace specifically so they cannot collide with
 // the djinterp:: names they're testing.
 
-// -----------------------------------------------------------------------------
-// C.1  Class fixtures (triviality / polymorphism / abstraction / finality)
-// -----------------------------------------------------------------------------
+// 2.1    Class fixtures (triviality / polymorphism / abstraction / finality)
+//------------------------------------------------------------------------------
 // Consumed by: properties, rules, fundamental, composite.
 
 // empty_class
@@ -281,7 +285,9 @@ public:
 struct polymorphic_class
 {
     virtual void poke()
-    {}
+    {
+        return;
+    }
 
     virtual
     ~polymorphic_class()
@@ -324,7 +330,10 @@ struct derived_from_polymorphic : polymorphic_class
 //   helper: derives from polymorphic_class and provides poke().
 struct DDerivedConcrete : abstract_class
 {
-    void poke() override {}
+    void poke() override
+    {
+        return;
+    }
 };
 
 // rule_of_zero_class
@@ -430,9 +439,8 @@ public:
     ~noncopyable_class() = default;
 };
 
-// -----------------------------------------------------------------------------
-// C.2  Enum fixtures
-// -----------------------------------------------------------------------------
+// 2.2    Enum fixtures
+//------------------------------------------------------------------------------
 // Consumed by: fundamental.
 
 // unscoped_enum_t
@@ -451,9 +459,8 @@ enum class scoped_enum_t
     B
 };
 
-// -----------------------------------------------------------------------------
-// C.3  Union fixture
-// -----------------------------------------------------------------------------
+// 2.3    Union fixture
+//------------------------------------------------------------------------------
 // Consumed by: fundamental.
 
 // union_t
@@ -464,9 +471,8 @@ union union_t
     float m_f;
 };
 
-// -----------------------------------------------------------------------------
-// C.4  Pointer-to-member fixtures
-// -----------------------------------------------------------------------------
+// 2.4    Pointer-to-member fixtures
+//------------------------------------------------------------------------------
 // Consumed by: fundamental.
 
 // pointee_class
@@ -477,12 +483,13 @@ struct pointee_class
     int  data;
 
     void member_fn()
-    {}
+    {
+        return;
+    }
 };
 
-// -----------------------------------------------------------------------------
-// C.5  Container-shaped fixtures (nested types, size(), max_size, ...)
-// -----------------------------------------------------------------------------
+// 2.5    Container-shaped fixtures (nested types, size(), max_size, ...)
+//------------------------------------------------------------------------------
 // Consumed by: container, templates.
 
 // sized_container
@@ -539,9 +546,8 @@ struct no_size_type
     }
 };
 
-// -----------------------------------------------------------------------------
-// C.6  Allocator fixture
-// -----------------------------------------------------------------------------
+// 2.6    Allocator fixture
+//------------------------------------------------------------------------------
 // Consumed by: container.  std::allocator<T> is itself an allocator and
 // is also exercised; this fixture is the bare-minimum shape that still
 // satisfies `allocator_c`.
@@ -595,9 +601,8 @@ struct minimal_allocator
     }
 };
 
-// -----------------------------------------------------------------------------
-// C.7  Template fixtures
-// -----------------------------------------------------------------------------
+// 2.7    Template fixtures
+//------------------------------------------------------------------------------
 // Consumed by: templates.
 
 // empty_template
@@ -637,9 +642,8 @@ struct template_with_base_value_type : base_for_value_type
     using value_type = base_for_value_type;
 };
 
-// -----------------------------------------------------------------------------
-// C.8  Tuple fixtures
-// -----------------------------------------------------------------------------
+// 2.8    Tuple fixtures
+//------------------------------------------------------------------------------
 // Consumed by: tuple, pack.
 
 // homogeneous_tuple_t
@@ -658,9 +662,8 @@ using empty_tuple_t = std::tuple<>;
 //   helper: a one-element tuple.
 using single_element_tuple_t = std::tuple<int>;
 
-// -----------------------------------------------------------------------------
-// C.9  Callable fixtures (invocable concepts)
-// -----------------------------------------------------------------------------
+// 2.9    Callable fixtures (invocable concepts)
+//------------------------------------------------------------------------------
 // Consumed by: invocable, std_reexports.
 
 // returns_int
@@ -691,12 +694,14 @@ struct returns_int_noexcept
 //   helper: a callable taking nothing and returning void.
 struct returns_void
 {
-    void operator()() const { }
+    void operator()() const
+    {
+        return;
+    }
 };
 
-// -----------------------------------------------------------------------------
-// C.10  Method-detection fixtures
-// -----------------------------------------------------------------------------
+// 2.10   Method-detection fixtures
+//------------------------------------------------------------------------------
 // Consumed by: macros, container.
 
 // method_haver
@@ -709,12 +714,16 @@ struct method_haver
     static const int kStatic = 42;
 
     void foo()
-    {}
+    {
+        return;
+    }
 
     void bar(
         int /*arg*/
     )
-    {}
+    {
+        return;
+    }
 
     int baz()
     {

@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_templates.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -51,6 +51,11 @@ namespace
 NS_DJINTERP
 NS_TESTING
 
+/*
+concepts_tests_templates
+  Each concept of the group, met by the fixtures that should meet it and
+refused by the others.
+*/
 bool
 concepts_tests_templates()
 {
@@ -68,44 +73,44 @@ concepts_tests_templates()
     // is_template_c - empty instantiation only (Foo<>)
     // -------------------------------------------------------------------
 
-    DT_CONCEPT    (is_template_c<empty_template<>>);
-    DT_CONCEPT    (is_template_c<args_template<>>);
+    D_CHECK_IS    (is_template_c<empty_template<>>);
+    D_CHECK_IS    (is_template_c<args_template<>>);
     //   non-empty instantiations do NOT match
-    DT_NOT_CONCEPT(is_template_c<args_template<int>>);
-    DT_NOT_CONCEPT(is_template_c<empty_template<int>>);
-    DT_NOT_CONCEPT(is_template_c<int>);
-    DT_NOT_CONCEPT(is_template_c<trivial_class>);
+    D_CHECK_IS_NOT(is_template_c<args_template<int>>);
+    D_CHECK_IS_NOT(is_template_c<empty_template<int>>);
+    D_CHECK_IS_NOT(is_template_c<int>);
+    D_CHECK_IS_NOT(is_template_c<trivial_class>);
 
     // -------------------------------------------------------------------
     // is_template_with_args_c - non-empty instantiation
     // -------------------------------------------------------------------
 
-    DT_CONCEPT    (is_template_with_args_c<args_template<int>>);
-    DT_CONCEPT    ((is_template_with_args_c<args_template<int, double>>));
-    DT_CONCEPT    (is_template_with_args_c<empty_template<int>>);
-    DT_CONCEPT    ((is_template_with_args_c<std::tuple<int, double>>));
+    D_CHECK_IS    (is_template_with_args_c<args_template<int>>);
+    D_CHECK_IS    ((is_template_with_args_c<args_template<int, double>>));
+    D_CHECK_IS    (is_template_with_args_c<empty_template<int>>);
+    D_CHECK_IS    ((is_template_with_args_c<std::tuple<int, double>>));
     //   empty instantiations do NOT match
-    DT_NOT_CONCEPT(is_template_with_args_c<args_template<>>);
-    DT_NOT_CONCEPT(is_template_with_args_c<empty_template<>>);
-    DT_NOT_CONCEPT(is_template_with_args_c<int>);
-    DT_NOT_CONCEPT(is_template_with_args_c<trivial_class>);
+    D_CHECK_IS_NOT(is_template_with_args_c<args_template<>>);
+    D_CHECK_IS_NOT(is_template_with_args_c<empty_template<>>);
+    D_CHECK_IS_NOT(is_template_with_args_c<int>);
+    D_CHECK_IS_NOT(is_template_with_args_c<trivial_class>);
 
     //   structural invariant: is_template_c and is_template_with_args_c
     // are mutually exclusive (a particular instantiation is either
     // empty or non-empty, never both)
-    DT_NOT_CONCEPT( is_template_c<empty_template<>> &&
+    D_CHECK_IS_NOT( is_template_c<empty_template<>> &&
                     is_template_with_args_c<empty_template<>> );
-    DT_NOT_CONCEPT( is_template_c<args_template<int>> &&
+    D_CHECK_IS_NOT( is_template_c<args_template<int>> &&
                     is_template_with_args_c<args_template<int>> );
 
     // -------------------------------------------------------------------
     // has_nested_template_type_c - `typename T::template type<int>`
     // -------------------------------------------------------------------
 
-    DT_CONCEPT    (has_nested_template_type_c<nested_template_holder>);
-    DT_NOT_CONCEPT(has_nested_template_type_c<method_haver>);
-    DT_NOT_CONCEPT(has_nested_template_type_c<method_lacker>);
-    DT_NOT_CONCEPT(has_nested_template_type_c<int>);
+    D_CHECK_IS    (has_nested_template_type_c<nested_template_holder>);
+    D_CHECK_IS_NOT(has_nested_template_type_c<method_haver>);
+    D_CHECK_IS_NOT(has_nested_template_type_c<method_lacker>);
+    D_CHECK_IS_NOT(has_nested_template_type_c<int>);
 
     // -------------------------------------------------------------------
     // has_variadic_constructor_c - T(declval<T>()) is valid
@@ -114,20 +119,20 @@ concepts_tests_templates()
     // T be constructed from itself?", i.e. is the copy ctor or move
     // ctor accessible.  So almost any well-formed class satisfies it.
 
-    DT_CONCEPT    (has_variadic_constructor_c<trivial_class>);
-    DT_CONCEPT    (has_variadic_constructor_c<int>);
-    DT_CONCEPT    (has_variadic_constructor_c<method_haver>);
+    D_CHECK_IS    (has_variadic_constructor_c<trivial_class>);
+    D_CHECK_IS    (has_variadic_constructor_c<int>);
+    D_CHECK_IS    (has_variadic_constructor_c<method_haver>);
 
     // -------------------------------------------------------------------
     // template_parameter_base_of - T::value_type is a base of T
     // -------------------------------------------------------------------
 
-    DT_CONCEPT    (template_parameter_base_of<template_with_base_value_type>);
+    D_CHECK_IS    (template_parameter_base_of<template_with_base_value_type>);
     //   alias exists but is NOT a base
-    DT_NOT_CONCEPT(template_parameter_base_of<value_type_not_base>);
+    D_CHECK_IS_NOT(template_parameter_base_of<value_type_not_base>);
     //   no value_type alias at all
-    DT_NOT_CONCEPT(template_parameter_base_of<trivial_class>);
-    DT_NOT_CONCEPT(template_parameter_base_of<int>);
+    D_CHECK_IS_NOT(template_parameter_base_of<trivial_class>);
+    D_CHECK_IS_NOT(template_parameter_base_of<int>);
 
     return verdict;
 }

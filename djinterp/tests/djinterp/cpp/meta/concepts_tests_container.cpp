@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_container.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -37,6 +37,11 @@
 NS_DJINTERP
 NS_TESTING
 
+/*
+concepts_tests_container
+  Each concept of the group, met by the fixtures that should meet it and
+refused by the others.
+*/
 bool
 concepts_tests_container()
 {
@@ -53,46 +58,46 @@ concepts_tests_container()
     // has_value_type / has_size_type / has_iterator / has_const_iterator
     // -------------------------------------------------------------------
 
-    DT_CONCEPT    (has_value_type_c<sized_container>);
-    DT_CONCEPT    (has_value_type_c<std::vector<int>>);
-    DT_NOT_CONCEPT(has_value_type_c<trivial_class>);
-    DT_NOT_CONCEPT(has_value_type_c<int>);
+    D_CHECK_IS    (has_value_type_c<sized_container>);
+    D_CHECK_IS    (has_value_type_c<std::vector<int>>);
+    D_CHECK_IS_NOT(has_value_type_c<trivial_class>);
+    D_CHECK_IS_NOT(has_value_type_c<int>);
 
-    DT_CONCEPT    (has_size_type_c<sized_container>);
-    DT_CONCEPT    (has_size_type_c<no_size_member>);  // has only size_type
-    DT_NOT_CONCEPT(has_size_type_c<no_size_type>);    // has only size()
-    DT_NOT_CONCEPT(has_size_type_c<trivial_class>);
+    D_CHECK_IS    (has_size_type_c<sized_container>);
+    D_CHECK_IS    (has_size_type_c<no_size_member>);  // has only size_type
+    D_CHECK_IS_NOT(has_size_type_c<no_size_type>);    // has only size()
+    D_CHECK_IS_NOT(has_size_type_c<trivial_class>);
 
-    DT_CONCEPT    (has_iterator<sized_container>);
-    DT_CONCEPT    (has_iterator<std::vector<int>>);
-    DT_NOT_CONCEPT(has_iterator<trivial_class>);
+    D_CHECK_IS    (has_iterator<sized_container>);
+    D_CHECK_IS    (has_iterator<std::vector<int>>);
+    D_CHECK_IS_NOT(has_iterator<trivial_class>);
 
-    DT_CONCEPT    (has_const_iterator<sized_container>);
-    DT_CONCEPT    (has_const_iterator<std::vector<int>>);
-    DT_NOT_CONCEPT(has_const_iterator<trivial_class>);
+    D_CHECK_IS    (has_const_iterator<sized_container>);
+    D_CHECK_IS    (has_const_iterator<std::vector<int>>);
+    D_CHECK_IS_NOT(has_const_iterator<trivial_class>);
 
     // -------------------------------------------------------------------
     // sizeable - size_type + size() returning a size_type-convertible
     // -------------------------------------------------------------------
 
-    DT_CONCEPT    (sizeable<sized_container>);
-    DT_CONCEPT    (sizeable<bounded_container>);
-    DT_CONCEPT    (sizeable<std::vector<int>>);
+    D_CHECK_IS    (sizeable<sized_container>);
+    D_CHECK_IS    (sizeable<bounded_container>);
+    D_CHECK_IS    (sizeable<std::vector<int>>);
 
     //   asymmetric negatives - missing either half breaks sizeable
-    DT_NOT_CONCEPT(sizeable<no_size_member>);              // no size()
-    DT_NOT_CONCEPT(sizeable<no_size_type>);                // no size_type
-    DT_NOT_CONCEPT(sizeable<trivial_class>);
-    DT_NOT_CONCEPT(sizeable<int>);
+    D_CHECK_IS_NOT(sizeable<no_size_member>);              // no size()
+    D_CHECK_IS_NOT(sizeable<no_size_type>);                // no size_type
+    D_CHECK_IS_NOT(sizeable<trivial_class>);
+    D_CHECK_IS_NOT(sizeable<int>);
 
     // -------------------------------------------------------------------
     // has_max_size_c - size_type + static max_size convertible to size_type
     // -------------------------------------------------------------------
 
-    DT_CONCEPT    (has_max_size_c<bounded_container>);
-    DT_NOT_CONCEPT(has_max_size_c<sized_container>);       // no max_size
-    DT_NOT_CONCEPT(has_max_size_c<no_size_type>);          // no size_type
-    DT_NOT_CONCEPT(has_max_size_c<int>);
+    D_CHECK_IS    (has_max_size_c<bounded_container>);
+    D_CHECK_IS_NOT(has_max_size_c<sized_container>);       // no max_size
+    D_CHECK_IS_NOT(has_max_size_c<no_size_type>);          // no size_type
+    D_CHECK_IS_NOT(has_max_size_c<int>);
 
     // -------------------------------------------------------------------
     // bounded_c - the predicate-template version
@@ -100,25 +105,25 @@ concepts_tests_container()
     //   bounded_c<T, UnaryTrait> = UnaryTrait<T>::value && has_max_size_c<T>
     // We pass std::is_class as the predicate.
 
-    DT_CONCEPT    ((bounded_c<bounded_container, std::is_class>));
+    D_CHECK_IS    ((bounded_c<bounded_container, std::is_class>));
     // no max_size
-    DT_NOT_CONCEPT((bounded_c<sized_container,   std::is_class>));
+    D_CHECK_IS_NOT((bounded_c<sized_container,   std::is_class>));
     // !is_class
-    DT_NOT_CONCEPT((bounded_c<int,               std::is_class>));
+    D_CHECK_IS_NOT((bounded_c<int,               std::is_class>));
     // !is_union
-    DT_NOT_CONCEPT((bounded_c<bounded_container, std::is_union>));
+    D_CHECK_IS_NOT((bounded_c<bounded_container, std::is_union>));
 
     // -------------------------------------------------------------------
     // allocator_c
     // -------------------------------------------------------------------
 
-    DT_CONCEPT    (allocator_c<std::allocator<int>>);
-    DT_CONCEPT    (allocator_c<std::allocator<double>>);
-    DT_CONCEPT    (allocator_c<minimal_allocator<int>>);
-    DT_NOT_CONCEPT(allocator_c<int>);
-    DT_NOT_CONCEPT(allocator_c<trivial_class>);
+    D_CHECK_IS    (allocator_c<std::allocator<int>>);
+    D_CHECK_IS    (allocator_c<std::allocator<double>>);
+    D_CHECK_IS    (allocator_c<minimal_allocator<int>>);
+    D_CHECK_IS_NOT(allocator_c<int>);
+    D_CHECK_IS_NOT(allocator_c<trivial_class>);
     // no allocate
-    DT_NOT_CONCEPT(allocator_c<sized_container>);
+    D_CHECK_IS_NOT(allocator_c<sized_container>);
 
     return verdict;
 }

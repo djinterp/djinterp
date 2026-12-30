@@ -46,8 +46,19 @@
 * path:      /tests/djinterp/cpp/meta/type_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  SHARED HELPER TYPES
+    -------------------
+2.  PER-SECTION WORKER DECLARATIONS
+    -------------------------------
+3.  MODULE SPEC
+    -----------
+*/
 
 #ifndef DJINTERP_TEST_TYPE_TRAITS_TESTS_
 #define DJINTERP_TEST_TYPE_TRAITS_TESTS_ 1
@@ -60,15 +71,19 @@
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/meta/type_traits.hpp"  // the header under test
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -345,11 +360,11 @@ enum unscoped_enum_t
 
 
 //==============================================================================
-// 3.  PER-SECTION WORKER DECLARATIONS  (defined in the .cpp files)
+// 2.  PER-SECTION WORKER DECLARATIONS  (defined in the .cpp files)
 //==============================================================================
 
 // Each worker is a `bool()` unit test: it records its section's checks on
-// a local verdict and returns it. The spec provider (section 4) lists them
+// a local verdict and returns it. The spec provider (section 3) lists them
 // for run_module.
 
 bool
@@ -399,7 +414,7 @@ type_traits_tests_tuple();
 
 
 //==============================================================================
-// 4.  MODULE SPEC  (the data view the spec-based runner consumes)
+// 3.  MODULE SPEC  (the data view the spec-based runner consumes)
 //==============================================================================
 //   The framework's one-call runner (run_module in test_defaults.hpp)
 // consumes a DModuleSpec: plain data describing a module as blocks of unit
@@ -452,7 +467,7 @@ type_traits_spec()
           &type_traits_tests_macros_member },
         { "macros_op",
           "0.3  operator macros: HAS_BINARY_OP, HAS_UNARY_OP, and the "
-          "legacy HAS_METHOD_OF_TYPE family",
+          "legacy D_HAS_METHOD_OF_TYPE family",
           &type_traits_tests_macros_op },
         { "macros_spec",
           "0.3  specialization macros: IS_SPECIALIZATION_OF[_AS]",

@@ -8,12 +8,13 @@
 * path:      /tests/djinterp/cpp/meta/value_list_tests_growth.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "value_list_tests.hpp"  // the suite's declarations
 
 
@@ -35,34 +36,34 @@ tests_append()
     bool ok = true;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    static_assert(std::is_same<decltype(append(DValueList<1, 2>{},
-                                               val<3>)),
-                               DValueList<1, 2, 3> >::value,
-                  "at the end");
-    static_assert(std::is_same<decltype(append(DValueList<1>{},
-                                               val<2>)),
-                               DValueList<1, 2> >::value,
-                  "singleton");
+    D_STATIC_ASSERT((std::is_same<decltype(append(DValueList<1, 2>{},
+                                                  val<3>)),
+                                  DValueList<1, 2, 3> >::value),
+                    "at the end");
+    D_STATIC_ASSERT((std::is_same<decltype(append(DValueList<1>{},
+                                                  val<2>)),
+                                  DValueList<1, 2> >::value),
+                    "singleton");
 
     // appending twice.
-    static_assert(std::is_same<decltype(append(append(DValueList<1>{},
-                                                      val<2>),
-                                               val<3>)),
-                               DValueList<1, 2, 3> >::value,
-                  "twice");
+    D_STATIC_ASSERT((std::is_same<decltype(append(append(DValueList<1>{},
+                                                         val<2>),
+                                                  val<3>)),
+                                  DValueList<1, 2, 3> >::value),
+                    "twice");
 
     // the length grows by exactly one.
-    static_assert(decltype(append(DValueList<1, 2>{},
-                                  val<3>))::size() == 3u,
-                  "length + 1");
+    D_STATIC_ASSERT(decltype(append(DValueList<1, 2>{},
+                                    val<3>))::size() == 3u,
+                    "length + 1");
 
     // NB: `constexpr auto g = append(...)` would make decltype(g) CONST, which
     // value_list_at does not accept - see
     // tests_traits_require_an_unqualified_list.
     using grown = decltype(append(DValueList<1, 2>{},
                                   val<3>));
-    static_assert(value_list_at_v<2, grown> == 3,
-                  "the new tail");
+    D_STATIC_ASSERT((value_list_at_v<2, grown> == 3),
+                    "the new tail");
 
     ok = ( (ok) &&
            (grown::size() == 3u) );
@@ -83,13 +84,13 @@ tests_append_to_empty()
     bool ok = true;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    static_assert(std::is_same<decltype(append(DValueList<>{},
-                                               val<3>)),
-                               DValueList<3> >::value,
-                  "empty -> singleton");
-    static_assert(decltype(append(DValueList<>{},
-                                  val<3>))::size() == 1u,
-                  "one element");
+    D_STATIC_ASSERT((std::is_same<decltype(append(DValueList<>{},
+                                                  val<3>)),
+                                  DValueList<3> >::value),
+                    "empty -> singleton");
+    D_STATIC_ASSERT(decltype(append(DValueList<>{},
+                                    val<3>))::size() == 1u,
+                    "one element");
 
     ok = ( (ok) &&
            (decltype(append(DValueList<>{},
@@ -113,26 +114,26 @@ tests_prepend()
     bool ok = true;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    static_assert(std::is_same<decltype(prepend(val<0>,
-                                                DValueList<1, 2>{})),
-                               DValueList<0, 1, 2> >::value,
-                  "at the front");
+    D_STATIC_ASSERT((std::is_same<decltype(prepend(val<0>,
+                                                   DValueList<1, 2>{})),
+                                  DValueList<0, 1, 2> >::value),
+                    "at the front");
 
     // the two ends are genuinely different.
-    static_assert(!std::is_same<decltype(prepend(val<0>,
-                                                 DValueList<1, 2>{})),
-                                decltype(append(DValueList<1, 2>{},
-                                                val<0>))
-                               >::value,
-                  "front is not back");
-    static_assert(std::is_same<decltype(append(DValueList<1, 2>{},
-                                               val<0>)),
-                               DValueList<1, 2, 0> >::value,
-                  "...and here it is");
+    D_STATIC_ASSERT((!std::is_same<decltype(prepend(val<0>,
+                                                    DValueList<1, 2>{})),
+                                   decltype(append(DValueList<1, 2>{},
+                                                   val<0>))
+                                  >::value),
+                    "front is not back");
+    D_STATIC_ASSERT((std::is_same<decltype(append(DValueList<1, 2>{},
+                                                  val<0>)),
+                                  DValueList<1, 2, 0> >::value),
+                    "...and here it is");
 
-    static_assert(
-        value_list_at_v<0, decltype(prepend(val<0>,
-                                            DValueList<1, 2>{}))> == 0,
+    D_STATIC_ASSERT(
+        (value_list_at_v<0, decltype(prepend(val<0>,
+                                             DValueList<1, 2>{}))> == 0),
         "the new head");
 
     ok = ( (ok) &&
@@ -155,18 +156,18 @@ tests_prepend_to_empty()
     bool ok = true;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    static_assert(std::is_same<decltype(prepend(val<3>,
-                                                DValueList<>{})),
-                               DValueList<3> >::value,
-                  "empty -> singleton");
+    D_STATIC_ASSERT((std::is_same<decltype(prepend(val<3>,
+                                                   DValueList<>{})),
+                                  DValueList<3> >::value),
+                    "empty -> singleton");
 
     // on the empty list the two ends coincide.
-    static_assert(std::is_same<decltype(prepend(val<3>,
-                                                DValueList<>{})),
-                               decltype(append(DValueList<>{},
-                                               val<3>))
-                              >::value,
-                  "same result on the empty list");
+    D_STATIC_ASSERT((std::is_same<decltype(prepend(val<3>,
+                                                   DValueList<>{})),
+                                  decltype(append(DValueList<>{},
+                                                  val<3>))
+                                 >::value),
+                    "same result on the empty list");
 
     ok = ( (ok) &&
            (decltype(prepend(val<3>,
@@ -189,21 +190,22 @@ tests_growth_heterogeneous()
     bool ok = true;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    static_assert(std::is_same<decltype(append(DValueList<1, 2>{},
-                                               val<'x'>)),
-                               DValueList<1, 2, 'x'> >::value,
-                  "char appended");
-    static_assert(std::is_same<
-        decltype(value_list_at_v<2, decltype(append(DValueList<1, 2>{},
-                                                    val<'x'>))>),
-        const char>::value,
-                  "and it is still a char");
+    D_STATIC_ASSERT((std::is_same<decltype(append(DValueList<1, 2>{},
+                                                  val<'x'>)),
+                                  DValueList<1, 2, 'x'> >::value),
+                    "char appended");
+    D_STATIC_ASSERT(
+        (std::is_same<decltype(value_list_at_v<2, decltype(append(DValueList<
+                                                                      1,
+                                                                      2>{},
+                                                                  val<'x'>))>),
+                      const char>::value),
+        "and it is still a char");
 
-    static_assert(std::is_same<
-        decltype(prepend(val<color::green>,
-                         DValueList<1, 'x'>{})),
-        DValueList<color::green, 1, 'x'> >::value,
-                  "enum prepended");
+    D_STATIC_ASSERT((std::is_same<decltype(prepend(val<color::green>,
+                                                   DValueList<1, 'x'>{})),
+                                  DValueList<color::green, 1, 'x'> >::value),
+                    "enum prepended");
 
     ok = ( (ok) &&
            (value_list_at_v<2, decltype(append(DValueList<1, 2>{},
@@ -227,17 +229,17 @@ tests_concat_nullary_and_unary()
     bool ok = true;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    static_assert(std::is_same<decltype(concat()), DValueList<> >::value,
-                  "concat() -> empty");
-    static_assert(decltype(concat())::size() == 0u,
-                  "no elements");
+    D_STATIC_ASSERT((std::is_same<decltype(concat()), DValueList<> >::value),
+                    "concat() -> empty");
+    D_STATIC_ASSERT(decltype(concat())::size() == 0u,
+                    "no elements");
 
-    static_assert(std::is_same<decltype(concat(DValueList<1, 2>{})),
-                               DValueList<1, 2> >::value,
-                  "identity");
-    static_assert(std::is_same<decltype(concat(DValueList<>{})),
-                               DValueList<> >::value,
-                  "identity, empty");
+    D_STATIC_ASSERT((std::is_same<decltype(concat(DValueList<1, 2>{})),
+                                  DValueList<1, 2> >::value),
+                    "identity");
+    D_STATIC_ASSERT((std::is_same<decltype(concat(DValueList<>{})),
+                                  DValueList<> >::value),
+                    "identity, empty");
 
     ok = ( (ok) &&
            (decltype(concat())::size() == 0u) );
@@ -261,27 +263,27 @@ tests_concat_binary()
     bool ok = true;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    static_assert(std::is_same<decltype(concat(DValueList<1>{},
-                                               DValueList<2, 3>{})),
-                               DValueList<1, 2, 3> >::value,
-                  "left then right");
+    D_STATIC_ASSERT((std::is_same<decltype(concat(DValueList<1>{},
+                                                  DValueList<2, 3>{})),
+                                  DValueList<1, 2, 3> >::value),
+                    "left then right");
 
     // order is preserved, so concat is not commutative.
-    static_assert(std::is_same<decltype(concat(DValueList<2, 3>{},
-                                               DValueList<1>{})),
-                               DValueList<2, 3, 1> >::value,
-                  "the other way");
-    static_assert(!std::is_same<decltype(concat(DValueList<1>{},
-                                                DValueList<2, 3>{})),
-                                decltype(concat(DValueList<2, 3>{},
-                                                DValueList<1>{}))
-                               >::value,
-                  "not commutative");
+    D_STATIC_ASSERT((std::is_same<decltype(concat(DValueList<2, 3>{},
+                                                  DValueList<1>{})),
+                                  DValueList<2, 3, 1> >::value),
+                    "the other way");
+    D_STATIC_ASSERT((!std::is_same<decltype(concat(DValueList<1>{},
+                                                   DValueList<2, 3>{})),
+                                   decltype(concat(DValueList<2, 3>{},
+                                                   DValueList<1>{}))
+                                  >::value),
+                    "not commutative");
 
     // lengths add.
-    static_assert(decltype(concat(DValueList<1, 2>{},
-                                  DValueList<3, 4, 5>{}))::size() == 5u,
-                  "2 + 3 = 5");
+    D_STATIC_ASSERT(decltype(concat(DValueList<1, 2>{},
+                                    DValueList<3, 4, 5>{}))::size() == 5u,
+                    "2 + 3 = 5");
 
     ok = ( (ok) &&
            (decltype(concat(DValueList<1>{},
@@ -305,37 +307,35 @@ tests_concat_variadic()
     bool ok = true;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    static_assert(std::is_same<decltype(concat(DValueList<1>{},
-                                               DValueList<2>{},
-                                               DValueList<3>{})),
-                               DValueList<1, 2, 3> >::value,
-                  "three");
+    D_STATIC_ASSERT((std::is_same<decltype(concat(DValueList<1>{},
+                                                  DValueList<2>{},
+                                                  DValueList<3>{})),
+                                  DValueList<1, 2, 3> >::value),
+                    "three");
 
-    static_assert(std::is_same<decltype(concat(DValueList<1>{},
-                                               DValueList<2>{},
-                                               DValueList<3>{},
-                                               DValueList<4>{})),
-                               DValueList<1, 2, 3, 4> >::value,
-                  "four");
+    D_STATIC_ASSERT((std::is_same<decltype(concat(DValueList<1>{},
+                                                  DValueList<2>{},
+                                                  DValueList<3>{},
+                                                  DValueList<4>{})),
+                                  DValueList<1, 2, 3, 4> >::value),
+                    "four");
 
-    static_assert(std::is_same<decltype(concat(DValueList<1, 2>{},
-                                               DValueList<3>{},
-                                               DValueList<4, 5>{},
-                                               DValueList<6>{},
-                                               DValueList<7>{})),
-                               DValueList<1, 2, 3, 4, 5, 6, 7> >::value,
-                  "five");
+    D_STATIC_ASSERT((std::is_same<decltype(concat(DValueList<1, 2>{},
+                                                  DValueList<3>{},
+                                                  DValueList<4, 5>{},
+                                                  DValueList<6>{},
+                                                  DValueList<7>{})),
+                                  DValueList<1, 2, 3, 4, 5, 6, 7> >::value),
+                    "five");
 
     // and it really is the left-pairwise fold it claims to be.
-    static_assert(std::is_same<
-        decltype(concat(DValueList<1>{},
-                        DValueList<2>{},
-                        DValueList<3>{})),
-        decltype(concat(concat(DValueList<1>{},
-                               DValueList<2>{}),
-                        DValueList<3>{}))
-        >::value,
-                  "folds pairwise from the left");
+    D_STATIC_ASSERT((std::is_same<decltype(concat(DValueList<1>{},
+                                                  DValueList<2>{},
+                                                  DValueList<3>{})),
+                                  decltype(concat(concat(DValueList<1>{},
+                                                         DValueList<2>{}),
+                                                  DValueList<3>{}))>::value),
+                    "folds pairwise from the left");
 
     ok = ( (ok) &&
            (decltype(concat(DValueList<1>{},
@@ -359,27 +359,27 @@ tests_concat_empty_lists()
     bool ok = true;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    static_assert(std::is_same<decltype(concat(DValueList<1>{},
-                                               DValueList<>{},
-                                               DValueList<2>{})),
-                               DValueList<1, 2> >::value,
-                  "empty in the middle");
+    D_STATIC_ASSERT((std::is_same<decltype(concat(DValueList<1>{},
+                                                  DValueList<>{},
+                                                  DValueList<2>{})),
+                                  DValueList<1, 2> >::value),
+                    "empty in the middle");
 
-    static_assert(std::is_same<decltype(concat(DValueList<>{},
-                                               DValueList<1, 2>{})),
-                               DValueList<1, 2> >::value,
-                  "empty at the front");
+    D_STATIC_ASSERT((std::is_same<decltype(concat(DValueList<>{},
+                                                  DValueList<1, 2>{})),
+                                  DValueList<1, 2> >::value),
+                    "empty at the front");
 
-    static_assert(std::is_same<decltype(concat(DValueList<1, 2>{},
-                                               DValueList<>{})),
-                               DValueList<1, 2> >::value,
-                  "empty at the end");
+    D_STATIC_ASSERT((std::is_same<decltype(concat(DValueList<1, 2>{},
+                                                  DValueList<>{})),
+                                  DValueList<1, 2> >::value),
+                    "empty at the end");
 
-    static_assert(std::is_same<decltype(concat(DValueList<>{},
-                                               DValueList<>{},
-                                               DValueList<>{})),
-                               DValueList<> >::value,
-                  "all empty");
+    D_STATIC_ASSERT((std::is_same<decltype(concat(DValueList<>{},
+                                                  DValueList<>{},
+                                                  DValueList<>{})),
+                                  DValueList<> >::value),
+                    "all empty");
 
     ok = ( (ok) &&
            (decltype(concat(DValueList<1>{},
@@ -410,27 +410,27 @@ tests_concat_monoid_laws()
     using c = DValueList<4, 5>;
 
     // identity, both sides.
-    static_assert(std::is_same<decltype(concat(DValueList<>{},
-                                               a{})), a>::value,
-                  "left identity");
-    static_assert(std::is_same<decltype(concat(a{},
-                                               DValueList<>{})), a>::value,
-                  "right identity");
+    D_STATIC_ASSERT((std::is_same<decltype(concat(DValueList<>{},
+                                                  a{})), a>::value),
+                    "left identity");
+    D_STATIC_ASSERT((std::is_same<decltype(concat(a{},
+                                                  DValueList<>{})), a>::value),
+                    "right identity");
 
     // associativity.
-    static_assert(std::is_same<decltype(concat(concat(a{},
-                                                      b{}),
-                                               c{})),
-                               decltype(concat(a{},
-                                               concat(b{},
-                                                      c{})))
-                              >::value,
-                  "associative");
-    static_assert(std::is_same<decltype(concat(concat(a{},
-                                                      b{}),
-                                               c{})),
-                               DValueList<1, 2, 3, 4, 5> >::value,
-                  "...and it is the joined pack");
+    D_STATIC_ASSERT((std::is_same<decltype(concat(concat(a{},
+                                                         b{}),
+                                                  c{})),
+                                  decltype(concat(a{},
+                                                  concat(b{},
+                                                         c{})))
+                                 >::value),
+                    "associative");
+    D_STATIC_ASSERT((std::is_same<decltype(concat(concat(a{},
+                                                         b{}),
+                                                  c{})),
+                                  DValueList<1, 2, 3, 4, 5> >::value),
+                    "...and it is the joined pack");
 
     ok = ( (ok) &&
            (decltype(concat(concat(a{},

@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/cpp/meta/member_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_META_MEMBER_TRAITS_HPP
@@ -60,14 +60,15 @@
 #include "./member_types.hpp"  // concrete detectors + pick_member_type
 
 
-// D_DEFINE_HAS_MEMBER_TYPE  (deprecated)
-//   macro: forwards to the canonical D_TYPE_TRAIT_HAS_TYPE, auto-deriving the
-// trait name `has_<NAME>` as the old macro did.
+// D_DEFINE_HAS_MEMBER_TYPE
+//   macro (deprecated): forwards to the canonical D_TYPE_TRAIT_HAS_TYPE,
+// auto-deriving the trait name `has_<NAME>` as the old macro did.
 #define D_DEFINE_HAS_MEMBER_TYPE(NAME)                                        \
     D_TYPE_TRAIT_HAS_TYPE(has_##NAME, NAME)
 
-// D_DEFINE_MEMBER_TYPE_OR  (deprecated)
-//   macro: forwards verbatim to the canonical D_TYPE_TRAIT_MEMBER_TYPE_OR.
+// D_DEFINE_MEMBER_TYPE_OR
+//   macro (deprecated): forwards verbatim to the canonical
+// D_TYPE_TRAIT_MEMBER_TYPE_OR.
 #define D_DEFINE_MEMBER_TYPE_OR(TRAIT, MEMBER, FALLBACK)                      \
     D_TYPE_TRAIT_MEMBER_TYPE_OR(TRAIT, MEMBER, FALLBACK)
 

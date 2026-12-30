@@ -31,9 +31,10 @@
 * path:      /tests/djinterp/cpp/meta/type_traits_tests_rules.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "./type_traits_tests.hpp"  // the suite's declarations
 
 
@@ -53,36 +54,36 @@ using nc = type_traits_test_types::noncopyable_t;
 // assign (returns Type&) all well-formed.
 
 // positive: all five special members are well-formed
-static_assert(follows_rule_of_five<fs>::value == true,
-              "follows_rule_of_five<full_special_member_t> -> true");
+D_STATIC_ASSERT(follows_rule_of_five<fs>::value == true,
+                "follows_rule_of_five<full_special_member_t> -> true");
 
 // positive: trivial_t - all special members default-generated, which is
 // equally well-formed.  The trait doesn't distinguish user-defined from
 // compiler-generated.
-static_assert(follows_rule_of_five<tt>::value == true,
-              "follows_rule_of_five<trivial_t> -> true (defaults are OK)");
+D_STATIC_ASSERT(follows_rule_of_five<tt>::value == true,
+                "follows_rule_of_five<trivial_t> -> true (defaults are OK)");
 
 // negative: DNoncopyable - copy ctor deleted -> probe fails
-static_assert(follows_rule_of_five<nc>::value == false,
-              "follows_rule_of_five<noncopyable_t> -> false (copy deleted)");
+D_STATIC_ASSERT(follows_rule_of_five<nc>::value == false,
+                "follows_rule_of_five<noncopyable_t> -> false (copy deleted)");
 
 // negative: builtin int - the probe `_Type& = _Type&&` should succeed for
 // int.  In fact, follows_rule_of_five<int> probably IS true under the
 // current spec (the probes succeed for built-in arithmetic).  Test what
 // the implementation actually does:
-static_assert(
+D_STATIC_ASSERT(
     follows_rule_of_five<int>::value == true,
     "follows_rule_of_five<int> -> true (all int operations well-formed)");
 
 // negative: void - probes are ill-formed
-static_assert(follows_rule_of_five<void>::value == false,
-              "follows_rule_of_five<void> -> false");
+D_STATIC_ASSERT(follows_rule_of_five<void>::value == false,
+                "follows_rule_of_five<void> -> false");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    static_assert(follows_rule_of_five_v<fs> == true,
-                  "follows_rule_of_five_v matches struct (true)");
-    static_assert(follows_rule_of_five_v<nc> == false,
-                  "follows_rule_of_five_v matches struct (false)");
+    D_STATIC_ASSERT(follows_rule_of_five_v<fs> == true,
+                    "follows_rule_of_five_v matches struct (true)");
+    D_STATIC_ASSERT(follows_rule_of_five_v<nc> == false,
+                    "follows_rule_of_five_v matches struct (false)");
 #endif
 
 
@@ -94,34 +95,34 @@ static_assert(follows_rule_of_five<void>::value == false,
 // still passes.
 
 // positive: copy-only class - declares copy ctor + copy assign
-static_assert(follows_rule_of_three<co>::value == true,
-              "follows_rule_of_three<copy_only_t> -> true");
+D_STATIC_ASSERT(follows_rule_of_three<co>::value == true,
+                "follows_rule_of_three<copy_only_t> -> true");
 
 // positive: full Rule-of-Five class - has copy ctor + copy assign too
-static_assert(follows_rule_of_three<fs>::value == true,
-              "follows_rule_of_three<full_special_member_t> -> true");
+D_STATIC_ASSERT(follows_rule_of_three<fs>::value == true,
+                "follows_rule_of_three<full_special_member_t> -> true");
 
 // positive: trivial_t - compiler-generated copy is well-formed
-static_assert(follows_rule_of_three<tt>::value == true,
-              "follows_rule_of_three<trivial_t> -> true");
+D_STATIC_ASSERT(follows_rule_of_three<tt>::value == true,
+                "follows_rule_of_three<trivial_t> -> true");
 
 // negative: DNoncopyable
-static_assert(follows_rule_of_three<nc>::value == false,
-              "follows_rule_of_three<noncopyable_t> -> false");
+D_STATIC_ASSERT(follows_rule_of_three<nc>::value == false,
+                "follows_rule_of_three<noncopyable_t> -> false");
 
 // negative: void
-static_assert(follows_rule_of_three<void>::value == false,
-              "follows_rule_of_three<void> -> false");
+D_STATIC_ASSERT(follows_rule_of_three<void>::value == false,
+                "follows_rule_of_three<void> -> false");
 
 // positive: builtin int (built-in copy & assignment are well-formed)
-static_assert(follows_rule_of_three<int>::value == true,
-              "follows_rule_of_three<int> -> true (builtin ops well-formed)");
+D_STATIC_ASSERT(follows_rule_of_three<int>::value == true,
+                "follows_rule_of_three<int> -> true (builtin ops well-formed)");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    static_assert(follows_rule_of_three_v<co> == true,
-                  "follows_rule_of_three_v: true case");
-    static_assert(follows_rule_of_three_v<nc> == false,
-                  "follows_rule_of_three_v: false case");
+    D_STATIC_ASSERT(follows_rule_of_three_v<co> == true,
+                    "follows_rule_of_three_v: true case");
+    D_STATIC_ASSERT(follows_rule_of_three_v<nc> == false,
+                    "follows_rule_of_three_v: false case");
 #endif
 
 
@@ -133,30 +134,31 @@ static_assert(follows_rule_of_three<int>::value == true,
 // requires triviality, rule_of_five just requires well-formedness.
 
 // positive: trivial_t - all defaulted, hence trivial
-static_assert(follows_rule_of_zero<tt>::value == true,
-              "follows_rule_of_zero<trivial_t> -> true");
+D_STATIC_ASSERT(follows_rule_of_zero<tt>::value == true,
+                "follows_rule_of_zero<trivial_t> -> true");
 
 // positive: builtin int - all operations trivial
-static_assert(follows_rule_of_zero<int>::value == true,
-              "follows_rule_of_zero<int> -> true");
+D_STATIC_ASSERT(follows_rule_of_zero<int>::value == true,
+                "follows_rule_of_zero<int> -> true");
 
 // negative: full_special_member_t - user-defined operations are NOT trivial
-static_assert(follows_rule_of_zero<fs>::value == false,
-              "follows_rule_of_zero<full_special_member_t> -> false (user-defined ops not trivial)");
+D_STATIC_ASSERT(follows_rule_of_zero<fs>::value == false,
+                "follows_rule_of_zero<full_special_member_t> -> false "
+                "(user-defined ops not trivial)");
 
 // negative: copy_only_t - user-defined ops not trivial
-static_assert(follows_rule_of_zero<co>::value == false,
-              "follows_rule_of_zero<copy_only_t> -> false");
+D_STATIC_ASSERT(follows_rule_of_zero<co>::value == false,
+                "follows_rule_of_zero<copy_only_t> -> false");
 
 // negative: noncopyable_t - copy operations deleted -> not trivially-copyable
-static_assert(follows_rule_of_zero<nc>::value == false,
-              "follows_rule_of_zero<noncopyable_t> -> false");
+D_STATIC_ASSERT(follows_rule_of_zero<nc>::value == false,
+                "follows_rule_of_zero<noncopyable_t> -> false");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    static_assert(follows_rule_of_zero_v<tt>  == true,
-                  "follows_rule_of_zero_v: true case");
-    static_assert(follows_rule_of_zero_v<fs>  == false,
-                  "follows_rule_of_zero_v: false case");
+    D_STATIC_ASSERT(follows_rule_of_zero_v<tt>  == true,
+                    "follows_rule_of_zero_v: true case");
+    D_STATIC_ASSERT(follows_rule_of_zero_v<fs>  == false,
+                    "follows_rule_of_zero_v: false case");
 #endif
 
 
@@ -164,6 +166,11 @@ static_assert(follows_rule_of_zero<nc>::value == false,
 // 4.  RUNTIME DRIVER
 //==============================================================================
 
+/*
+type_traits_tests_rules
+  What the static assertions above say, again at run time, each under a label
+of its own.
+*/
 bool
 type_traits_tests_rules()
 {

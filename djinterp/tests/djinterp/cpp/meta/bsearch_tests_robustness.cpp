@@ -6,11 +6,12 @@
 * path:      /tests/djinterp/cpp/meta/bsearch_tests_robustness.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "bsearch_tests.hpp"  // the suite's declarations
 
 
@@ -146,10 +147,10 @@ tests_robustness_members_usable_as_template_arguments()
     D_BS_CHECK(miss_idx::value == lookup_npos);
     D_BS_CHECK(miss_fnd::value == miss::found);
 
-    static_assert(hit::index == 8u,
-                  "hit index is constexpr");
-    static_assert(miss::index == lookup_npos,
-                  "miss index is constexpr");
+    D_STATIC_ASSERT(hit::index == 8u,
+                    "hit index is constexpr");
+    D_STATIC_ASSERT(miss::index == lookup_npos,
+                    "miss index is constexpr");
 
     return true;
 }

@@ -6,11 +6,12 @@
 * path:      /tests/djinterp/cpp/meta/passthrough_tests_semantics.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_base_of, std::true_type, std::false_type
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "passthrough_tests.hpp"  // the suite's declarations
 
 
@@ -197,10 +198,10 @@ tests_semantics_trait_shape_is_integral_constant()
     D_PT_CHECK(std::is_same<yes::type, std::true_type>::value);
     D_PT_CHECK(std::is_same<no::type, std::false_type>::value);
 
-    static_assert(yes::value,
-                  "passthrough must be detected");
-    static_assert(!no::value,
-                  "non-passthrough must not be detected");
+    D_STATIC_ASSERT(yes::value,
+                    "passthrough must be detected");
+    D_STATIC_ASSERT(!no::value,
+                    "non-passthrough must not be detected");
 
     D_PT_CHECK(static_cast<bool>(yes()) == yes::value);
     D_PT_CHECK(static_cast<bool>(no()) == no::value);

@@ -87,7 +87,7 @@
 * path:      /tests/djinterp/cpp/meta/bsearch_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_BSEARCH_TESTS_
@@ -104,14 +104,18 @@
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/meta/bsearch.hpp"  // the header under test (normal)
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec + run_module (spec)
-#endif
+#endif  // DTEST_SPEC_MODE
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -162,9 +166,10 @@ bsearch_check(
 
 #ifndef DTEST_SPEC_MODE  // (part 1 cont.) fixtures - normal mode only
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.1   VALUE-KEYED ENTRIES AND PREDICATES                    ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// VALUE-KEYED ENTRIES AND PREDICATES
+//==============================================================================
 
 // ikey
 //   struct: the canonical value-keyed entry - an ::key NTTP ordered by `<`.
@@ -230,9 +235,10 @@ struct scaled
     static constexpr int key = _Key;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.2   TYPE-KEYED ENTRIES AND PREDICATES                     ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// TYPE-KEYED ENTRIES AND PREDICATES
+//==============================================================================
 
 // sized
 //   struct: a type of a chosen size and NO ::key, ordered by sizeof - the
@@ -260,9 +266,10 @@ struct DSizePreds
     {};
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.3   DEGENERATE PREDICATE PAIRS                            ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// DEGENERATE PREDICATE PAIRS
+//==============================================================================
 
 // always_below
 //   trait: every entry sorts before the needle -> the engine always steps
@@ -288,9 +295,10 @@ struct never_either
     : std::false_type
 {};
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.4   SEARCH ALIASES                                        ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// SEARCH ALIASES
+//==============================================================================
 
 // search
 //   alias: DBsearchBy with the ascending int-needle predicates baked in, so a
@@ -320,9 +328,10 @@ using DSearchSize =
                DSizePreds<_Needle>::template above,
                _Entries...>;
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.5   COMPILE-TIME PROBES                                   ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// COMPILE-TIME PROBES
+//==============================================================================
 
 // index_is_constexpr
 //   trait: instantiable ONLY if _Index is a genuine constant expression - the

@@ -47,7 +47,7 @@
 * path:      /tests/djinterp/cpp/meta/kv_pair_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_KV_PAIR_TESTS_
@@ -60,14 +60,18 @@
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/meta/kv_pair.hpp"  // the header under test (normal)
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec + run_module (spec)
-#endif
+#endif  // DTEST_SPEC_MODE
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -116,18 +120,20 @@ kv_pair_check(
 
 #ifndef DTEST_SPEC_MODE  // (part 1 cont.) fixtures - normal mode only
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.1   SHORTHANDS                                            ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// SHORTHANDS
+//==============================================================================
 
 // ii
 //   alias: the common DKvPair<int, int>, so a body reads ii(1, 2) rather than
 // restating the type each time.
 using ii = DKvPair<int, int>;
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.2   MOVE-OBSERVING VALUE                                  ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// MOVE-OBSERVING VALUE
+//==============================================================================
 
 // tracked
 //   struct: a value type that counts move-constructions in a member, so the

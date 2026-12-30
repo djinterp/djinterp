@@ -6,11 +6,12 @@
 * path:      /tests/djinterp/cpp/meta/bsearch_tests_guard.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "bsearch_tests.hpp"  // the suite's declarations
 
 
@@ -138,11 +139,13 @@ tests_guard_defers_instantiation_at_invalid_index()
     D_BS_CHECK((std::is_same<guarded_oob, DLookupNotFound>::value));
 
     // and the compile-time face of the same fact
-    static_assert(
-        std::is_same<
-            pack_element_or_t<false, lookup_npos, DLookupNotFound, int>,
-            DLookupNotFound>::value,
-        "false-branch pack_element_or must not instantiate pack_element_t");
+    D_STATIC_ASSERT((std::is_same<pack_element_or_t<false,
+                                                    lookup_npos,
+                                                    DLookupNotFound,
+                                                    int>,
+                                  DLookupNotFound>::value),
+                    "false-branch pack_element_or must not instantiate "
+                    "pack_element_t");
 
     return true;
 }

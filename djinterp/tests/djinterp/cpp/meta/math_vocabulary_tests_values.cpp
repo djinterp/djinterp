@@ -10,13 +10,14 @@
 * path:      /tests/djinterp/cpp/meta/math_vocabulary_tests_values.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <cstddef>      // std::size_t
 #include <type_traits>  // std::underlying_type, std::is_same
 // djinterp
-#include "math_vocabulary_tests.hpp"  // the suite
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
+#include "math_vocabulary_tests.hpp"                  // the suite
 
 
 NS_DJINTERP
@@ -151,8 +152,8 @@ tests_values_sentinels_and_sizes()
     D_MV_CHECK(kInvalidSize == static_cast<std::size_t>(-1));
     D_MV_CHECK(kInvalidIndex == static_cast<std::size_t>(-1));
 
-    static_assert(kInvalidIndex == kInvalidSize,
-                  "the sentinels are constant expressions");
+    D_STATIC_ASSERT(kInvalidIndex == kInvalidSize,
+                    "the sentinels are constant expressions");
 
     return true;
 }
