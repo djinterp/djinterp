@@ -1,12 +1,14 @@
 /*******************************************************************************
 * djinterp [desc]                                                  t_desc_of.cpp
 *
-*   The harness of the C++ faces of desc's describers of filesys's and
-* DTest's types (cpp/desc/of/filesys_desc.hpp and test_desc.hpp), at every
-* level from C++98: each type's units are its C description and its name
-* is its noun; describe() writes what d_desc_units_say writes; facts() reaches
-* the field list, a spec's contents included; and the describers' units
-* lay the types out as this program does. filesys's headers reach
+*   The harness of the C++ faces of desc's describers of filesys's, DTest's,
+* db's and db's vendors' types (cpp/desc/of/filesys_desc.hpp, test_desc.hpp,
+* db_desc.hpp and db_vendor_desc.hpp), at every level from C++98: each
+* type's units are its C description and its name is its noun; describe()
+* writes what d_desc_units_say writes; facts() reaches the field list, a
+* spec's and a list's contents included; a secret shows through the face
+* no more than the C describers show it; and the describers' units lay the
+* types out as this program does. filesys's headers reach
 * memory's, whose variadic macros C++98 has only as an extension: build at
 * C++98 with -Wno-variadic-macros beside -pedantic-errors. A standalone
 * program, as the other tests not yet in DTest are: it prints a line per
@@ -18,7 +20,7 @@
 * path:      /tests/unintegrated/cpp/desc/t_desc_of.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <cstddef>  // NULL
@@ -26,8 +28,10 @@
 #include <cstring>  // std::strcmp
 #include <string>   // std::string
 // djinterp
-#include "../../../../inc/djinterp/cpp/desc/of/filesys_desc.hpp"  // a face
-#include "../../../../inc/djinterp/cpp/desc/of/test_desc.hpp"     // a face
+#include "../../../../inc/djinterp/cpp/desc/of/filesys_desc.hpp"    // a face
+#include "../../../../inc/djinterp/cpp/desc/of/test_desc.hpp"       // a face
+#include "../../../../inc/djinterp/cpp/desc/of/db_desc.hpp"         // a face
+#include "../../../../inc/djinterp/cpp/desc/of/db_vendor_desc.hpp"  // a face
 // re_std
 #include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // uint32_t
 
@@ -125,6 +129,38 @@ d_tests_said(
 
     return std::string(room);
 }
+
+#if D_CFG_DESC_FACTS
+/**
+ * @brief How many facts d_desc_facts gives of an object: what facts() is
+ *        checked against.
+ *
+ * @param[in] _type    the object's description.
+ * @param[in] _object  the object.
+ * @return the count, or 0 when d_desc_facts fails.
+ */
+static
+unsigned long
+d_tests_fact_count(
+    const struct dj_desc_type* _type,
+    const void*                _object
+)
+{
+    static const struct dj_desc_machine machine =
+        { NULL, d_tests_count_fact, NULL, NULL, NULL, NULL };
+    unsigned long       count = 0u;
+    struct dj_desc_sink sink = {};
+
+    d_desc_sink_init(&sink,
+                     &machine,
+                     &count);
+
+    return (d_desc_facts(_type,
+                         _object,
+                         &sink) == 0) ? count
+                                      : 0u;
+}
+#endif  // D_CFG_DESC_FACTS
 
 /**
  * @brief A spec's one test, which passes.
@@ -292,6 +328,183 @@ d_tests_dtest()
 }
 #endif  // D_INTERNAL_DESC_OF_TEST
 
+#if D_INTERNAL_DESC_OF_DB
+/*
+d_tests_db
+  db's face.
+  Tests the following:
+  - each type's units are its C description, and its name its noun
+  - describe() writes what d_desc_units_say writes, in every ring
+  - a wait's line
+  - facts() reaches a name list's names, as d_desc_facts does
+  - the describers' units lay the types out as this program does
+*/
+static
+void
+d_tests_db()
+{
+    using djinterp::desc::describe;
+    using djinterp::desc::type_name;
+    using djinterp::desc::units;
+
+    static char             first[]  = "id";
+    static char             second[] = "email";
+    static char*            names[]  = { first, second, NULL };
+    struct dj_db_column     column   = {};
+    struct dj_db_pending    pending  = {};
+    struct dj_db_name_list  list     = {};
+
+    std::printf("  db: units, names, describe() and facts()\n");
+    column.name    = "email";
+    column.type    = D_DB_TYPE_STRING;
+    column.flags   = (D_DB_COLUMN_NOT_NULL | D_DB_COLUMN_UNIQUE);
+    pending.events = (D_DB_WAIT_READ | D_DB_WAIT_WRITE);
+    list.count     = 2u;
+    list.names     = names;
+    D_TESTS_CHECK(&units<dj_db_column>::type() ==
+                  &dj_desc_type_dj_db_column);
+    D_TESTS_CHECK(&units<dj_db_name_list>::type() ==
+                  D_DESC_OF(dj_db_name_list));
+    D_TESTS_CHECK(std::strcmp(type_name<dj_db_pending>::text(),
+                              "database wait") == 0);
+    // each ring
+    for (uint32_t ring = D_DESC_RING_NAME;
+         ring <= D_DESC_RING_DETAILED;
+         ++ring)
+    {
+        D_TESTS_CHECK(describe(column,
+                               ring,
+                               D_DESC_LAYERS_ALL) ==
+                      d_tests_said(D_DESC_OF(dj_db_column),
+                                   &column,
+                                   ring));
+        D_TESTS_CHECK(describe(pending,
+                               ring,
+                               D_DESC_LAYERS_ALL) ==
+                      d_tests_said(D_DESC_OF(dj_db_pending),
+                                   &pending,
+                                   ring));
+        D_TESTS_CHECK(describe(list,
+                               ring,
+                               D_DESC_LAYERS_ALL) ==
+                      d_tests_said(D_DESC_OF(dj_db_name_list),
+                                   &list,
+                                   ring));
+    }
+#if ( (D_CFG_DESC_UNITS)     &&                                                \
+      (D_CFG_DESC_ARTICLES)  &&                                                \
+      (D_CFG_DESC_RING_MAX >= 1) )
+    D_TESTS_CHECK(describe(pending,
+                           D_DESC_RING_LINE,
+                           D_DESC_LAYERS_ALL) ==
+                  "a database wait to read or write");
+#endif
+#if D_CFG_DESC_FACTS
+    {
+        static const struct dj_desc_machine machine =
+            { NULL, d_tests_count_fact, NULL, NULL, NULL, NULL };
+        unsigned long       count = 0u;
+        struct dj_desc_sink sink = {};
+
+        // the list's own facts and its two names, a level down
+        d_desc_sink_init(&sink,
+                         &machine,
+                         &count);
+        D_TESTS_CHECK(djinterp::desc::facts(list,
+                                            &sink) == 0);
+        D_TESTS_CHECK(count == d_tests_fact_count(D_DESC_OF(dj_db_name_list),
+                                                  &list));
+        D_TESTS_CHECK(count > 2u);
+    }
+#endif
+    D_TESTS_CHECK(d_desc_of_db_agrees(NULL) == 1);
+
+    return;
+}
+#endif  // D_INTERNAL_DESC_OF_DB
+
+#if D_INTERNAL_DESC_OF_DB_VENDORS
+/*
+d_tests_db_vendor
+  db's vendors' face.
+  Tests the following:
+  - each type's units are its C description, and its name its noun
+  - describe() writes what d_desc_units_say writes, in every ring
+  - a PostgreSQL connection's line
+  - a password shows through the face only where the build shows secrets
+    (D_CFG_DESC_OF_DB_SECRETS 2)
+  - the describers' units lay the types out as this program does
+*/
+static
+void
+d_tests_db_vendor()
+{
+    using djinterp::desc::describe;
+    using djinterp::desc::type_name;
+    using djinterp::desc::units;
+
+    struct dj_postgres_options options = {};
+    struct dj_mariadb_setting  setting = {};
+    std::string                detail;
+
+    std::printf("  db's vendors: units, names, describe() and secrets\n");
+    options.host     = "db.example";
+    options.user     = "app";
+    options.password = "hunter2";
+    options.database = "shop";
+    options.port     = 5433u;
+    setting.name     = D_MARIADB_SETTING_READ_TIMEOUT;
+    setting.number   = 30ul;
+    D_TESTS_CHECK(&units<dj_postgres_options>::type() ==
+                  &dj_desc_type_dj_postgres_options);
+    D_TESTS_CHECK(&units<dj_mariadb_setting>::type() ==
+                  D_DESC_OF(dj_mariadb_setting));
+    D_TESTS_CHECK(std::strcmp(type_name<dj_mongodb_options>::text(),
+                              "MongoDB connection options") == 0);
+    // each ring
+    for (uint32_t ring = D_DESC_RING_NAME;
+         ring <= D_DESC_RING_DETAILED;
+         ++ring)
+    {
+        D_TESTS_CHECK(describe(options,
+                               ring,
+                               D_DESC_LAYERS_ALL) ==
+                      d_tests_said(D_DESC_OF(dj_postgres_options),
+                                   &options,
+                                   ring));
+        D_TESTS_CHECK(describe(setting,
+                               ring,
+                               D_DESC_LAYERS_ALL) ==
+                      d_tests_said(D_DESC_OF(dj_mariadb_setting),
+                                   &setting,
+                                   ring));
+    }
+#if ( (D_CFG_DESC_UNITS)     &&                                                \
+      (D_CFG_DESC_ARTICLES)  &&                                                \
+      (D_CFG_DESC_RING_MAX >= 1) )
+    D_TESTS_CHECK(describe(options,
+                           D_DESC_RING_LINE,
+                           D_DESC_LAYERS_ALL) ==
+                  "a PostgreSQL connection to db.example, with user app and "
+                  "a password");
+#endif
+    detail = describe(options,
+                      D_DESC_RING_DETAILED,
+                      D_DESC_LAYERS_ALL);
+#if ( (D_CFG_DESC_OF_DB_SECRETS == 2)  &&                                      \
+      (D_CFG_DESC_UNITS)               &&                                      \
+      (D_CFG_DESC_RING_MAX == 3)       &&                                      \
+      (D_CFG_DESC_LAYERS_BUILT == 0x1FF) )
+    D_TESTS_CHECK(detail.find("hunter2") != std::string::npos);
+#else
+    D_TESTS_CHECK(detail.find("hunter2") == std::string::npos);
+#endif
+    D_TESTS_CHECK(d_desc_of_db_vendor_agrees(NULL) == 1);
+
+    return;
+}
+#endif  // D_INTERNAL_DESC_OF_DB_VENDORS
+
 /*
 main
   Every group, then the count.
@@ -308,9 +521,19 @@ main()
 #if D_INTERNAL_DESC_OF_TEST
     d_tests_dtest();
 #endif
+#if D_INTERNAL_DESC_OF_DB
+    d_tests_db();
+#endif
+#if D_INTERNAL_DESC_OF_DB_VENDORS
+    d_tests_db_vendor();
+#endif
+    (void)d_tests_check;
     (void)d_tests_said;
     (void)d_tests_pass;
     (void)d_tests_count_fact;
+#if D_CFG_DESC_FACTS
+    (void)d_tests_fact_count;
+#endif
 
     std::printf("%lu checks, %lu failed\n",
                 g_checks,

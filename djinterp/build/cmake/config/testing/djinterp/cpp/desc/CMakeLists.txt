@@ -25,13 +25,13 @@
 # template stream:
 #     - cpp_desc_units_tests: t_desc_units.cpp, desc_units.hpp's face.
 #     - cpp_desc_of_mem_tests: t_mem_desc.cpp, mem_desc.hpp's face.
-#     - cpp_desc_of_tests: t_desc_of.cpp, the faces of filesys's and
-#       DTest's describers.
+#     - cpp_desc_of_tests: t_desc_of.cpp, the faces of filesys's, DTest's,
+#       db's and db's vendors' describers.
 #
 #
 # path:      /build/cmake/config/testing/djinterp/cpp/desc/CMakeLists.txt
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-#                                                            revised: 2026.12.22
+#                                                            revised: 2026.12.28
 # =============================================================================
 
 set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/cpp/desc")
@@ -144,4 +144,6 @@ djinterp_add_test_executable(cpp_desc_of_tests
         "${_unintegrated}/t_desc_of.cpp"
         "${_desc}/of/filesys_desc.c"
         "${_desc}/of/test_desc.c"
+        "${_desc}/of/db_desc.c"
+        "${_desc}/of/db_vendor_desc.c"
         ${_units})
