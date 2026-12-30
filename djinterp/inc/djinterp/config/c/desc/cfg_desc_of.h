@@ -11,13 +11,13 @@
 *   targets:  c/desc/of/desc_of.h, c/desc/of/mem_desc.h,
 *             c/desc/of/filesys_desc.h, c/desc/of/test_desc.h,
 *             c/desc/of/db_desc.h, c/desc/of/db_vendor_desc.h,
-*             c/desc/of/net_desc.h,
+*             c/desc/of/net_desc.h, c/desc/of/net_options_desc.h,
 *             cpp/desc/of/desc_of.hpp and each module's .hpp ->
 *                 D_CFG_DESC_OF, D_CFG_DESC_OF_MEMORY,
 *                 D_CFG_DESC_OF_FILESYS, D_CFG_DESC_OF_TEST,
 *                 D_CFG_DESC_OF_DB, D_CFG_DESC_OF_DB_VENDORS,
 *                 D_CFG_DESC_OF_DB_SECRETS, D_CFG_DESC_OF_NET,
-*                 D_CFG_DESC_OF_NET_SECRETS
+*                 D_CFG_DESC_OF_NET_OPTIONS, D_CFG_DESC_OF_NET_SECRETS
 *   requires: cfg_common.h, cfg_desc.h
 *
 * HOW TO USE
@@ -33,8 +33,9 @@
 * CONFIGURATION
 * -------------
 *   The D_CFG_DESC_OF family, below: D_CFG_DESC_OF itself, one knob for
-* each module's describers, and for db and net a knob each for how much of
-* a secret their describers show (D_CFG_DESC_OF_DB_SECRETS,
+* each module's describers, one for db's vendors' and one for net's
+* protocols' options, and for db and net a knob each for how much of a
+* secret their describers show (D_CFG_DESC_OF_DB_SECRETS,
 * D_CFG_DESC_OF_NET_SECRETS).
 *
 *
@@ -61,7 +62,8 @@ TABLE OF CONTENTS
          5.  D_CFG_DESC_OF_DB_VENDORS
          6.  D_CFG_DESC_OF_DB_SECRETS
          7.  D_CFG_DESC_OF_NET
-         8.  D_CFG_DESC_OF_NET_SECRETS
+         8.  D_CFG_DESC_OF_NET_OPTIONS
+         9.  D_CFG_DESC_OF_NET_SECRETS
 2.  VALIDATION
     ----------
     1.  Ranges
@@ -74,6 +76,7 @@ TABLE OF CONTENTS
          4.  D_INTERNAL_DESC_OF_DB
          5.  D_INTERNAL_DESC_OF_DB_VENDORS
          6.  D_INTERNAL_DESC_OF_NET
+         7.  D_INTERNAL_DESC_OF_NET_OPTIONS
 */
 
 #ifndef DJINTERP_CONFIG_C_DESC_CFG_DESC_OF_H
@@ -190,6 +193,17 @@ TABLE OF CONTENTS
 #endif  // D_CFG_DESC_OF_NET
 
 // 1.2.8
+// D_CFG_DESC_OF_NET_OPTIONS
+//   configuration: 0 leaves out the describers of net's protocols' options
+// (an SMTP client's and its attach options, an IMAP client's, an FTP
+// client's and curl's), and keeps net's common describers, which
+// D_CFG_DESC_OF_NET keeps. They need net's protocol headers and none of
+// their units (ruled 2026.12.23). 1 by default.
+#ifndef D_CFG_DESC_OF_NET_OPTIONS
+    #define D_CFG_DESC_OF_NET_OPTIONS 1
+#endif  // D_CFG_DESC_OF_NET_OPTIONS
+
+// 1.2.9
 // D_CFG_DESC_OF_NET_SECRETS
 //   configuration: how much of a secret net's describers show, in prose and
 // in facts alike, with the same three settings as db's knob and set apart
@@ -201,7 +215,12 @@ TABLE OF CONTENTS
 //     2  everything, meant for a build made to debug with, not for a
 //        release.
 //   A URL's user, host, port, path and fragment are not secrets, and show
-// at every setting.
+// at every setting. The protocols' options follow a URL's password (ruled
+// 2026.12.23): IMAP's password and OAuth token and FTP's password show
+// only whether each is set below 2; curl's proxy shows its host and user at
+// every setting, its text with the password masked at 1 (and not at all
+// where curl would refuse it and it may hold a password elsewhere), in full
+// at 2.
 #ifndef D_CFG_DESC_OF_NET_SECRETS
     #define D_CFG_DESC_OF_NET_SECRETS 0
 #endif  // D_CFG_DESC_OF_NET_SECRETS
@@ -219,7 +238,8 @@ TABLE OF CONTENTS
       (D_CFG_DESC_OF_TEST < 0) || (D_CFG_DESC_OF_TEST > 1)              ||  \
       (D_CFG_DESC_OF_DB < 0) || (D_CFG_DESC_OF_DB > 1)                  ||  \
       (D_CFG_DESC_OF_DB_VENDORS < 0) || (D_CFG_DESC_OF_DB_VENDORS > 1)  || \
-      (D_CFG_DESC_OF_NET < 0) || (D_CFG_DESC_OF_NET > 1) )
+      (D_CFG_DESC_OF_NET < 0) || (D_CFG_DESC_OF_NET > 1)                ||  \
+      (D_CFG_DESC_OF_NET_OPTIONS < 0) || (D_CFG_DESC_OF_NET_OPTIONS > 1) )
     #error "D_CFG_DESC_OF and each D_CFG_DESC_OF_<MODULE> are 0 or 1"
 #endif
 #if ( (D_CFG_DESC_OF_DB_SECRETS < 0) ||                                        \
@@ -303,6 +323,17 @@ TABLE OF CONTENTS
     #define D_INTERNAL_DESC_OF_NET 1
 #else
     #define D_INTERNAL_DESC_OF_NET 0
+#endif
+
+// 3.1.7
+// D_INTERNAL_DESC_OF_NET_OPTIONS
+//   constant: 1 when the describers of net's protocols' options are built:
+// net's are, and the options' knob keeps them; else 0.
+#if ( (D_INTERNAL_DESC_OF_NET) &&                                              \
+      (D_CFG_DESC_OF_NET_OPTIONS) )
+    #define D_INTERNAL_DESC_OF_NET_OPTIONS 1
+#else
+    #define D_INTERNAL_DESC_OF_NET_OPTIONS 0
 #endif
 
 

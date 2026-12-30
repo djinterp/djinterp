@@ -7,7 +7,8 @@
 #     - c_desc_tests: desc_facts.h's core, which is header-only; the units
 #       engine, its derived facts, its djin and its macro layer; desc's
 #       machines; and the describers of memory's, filesys's, DTest's,
-#       db's and net's types, and of db's vendors'. They link desc's three
+#       db's and net's types, of db's vendors', and of net's protocols'
+#       options. They link desc's three
 #       units, option_env's, and the stream's template unit (the runtime
 #       has the stream itself), beside DTest's C face; and the describers'
 #       units, with db's common units, which the suite reads db's own type
@@ -74,6 +75,7 @@ set(_desc_suite
         "${_tests_dir}/desc_of_db_tests.c"
         "${_tests_dir}/desc_of_db_vendor_tests.c"
         "${_tests_dir}/desc_of_net_tests.c"
+        "${_tests_dir}/desc_of_net_options_tests.c"
         "${_desc}/desc_units.c"
         "${_desc}/desc_options.c"
         "${_desc}/desc_machines.c"
@@ -89,6 +91,7 @@ set(_desc_suite
         "${_desc}/of/db_desc.c"
         "${_desc}/of/db_vendor_desc.c"
         "${_desc}/of/net_desc.c"
+        "${_desc}/of/net_options_desc.c"
         "${DJINTERP_SRC_ROOT}/djinterp/modules/db/c/db_common.c"
         "${DJINTERP_SRC_ROOT}/djinterp/modules/db/c/db_internal.c"
         "${DJINTERP_SRC_ROOT}/djinterp/modules/net/c/net_common.c"

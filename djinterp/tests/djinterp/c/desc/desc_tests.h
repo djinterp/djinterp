@@ -5,8 +5,8 @@
 * facts into, what it wants, how it stops and how it nests, the machine it
 * writes to, and both describer forms; then the units engine, the machines,
 * and the describers of memory's, filesys's, DTest's, db's and net's types,
-* db's vendors' among them. The runner in its CMake leaf makes the suite and
-* runs each section.
+* db's vendors' and net's protocols' options among them. The runner in its
+* CMake leaf makes the suite and runs each section.
 *
 *
 * requires:  C17
@@ -142,6 +142,20 @@ d_tests_desc_of_db_vendor(
  */
 void
 d_tests_desc_of_net(
+    struct dj_test_suite* _suite
+);
+
+/**
+ * @brief Adds desc's describers of net's protocols' options to a suite, in
+ *        the block of desc/of/net_options_desc.h; each password, token and
+ *        proxy password as the build's D_CFG_DESC_OF_NET_SECRETS shows it.
+ *
+ * @note Call it after d_tests_desc_of_net.
+ *
+ * @param[in,out] _suite  the suite.
+ */
+void
+d_tests_desc_of_net_options(
     struct dj_test_suite* _suite
 );
 

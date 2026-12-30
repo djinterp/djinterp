@@ -2,8 +2,9 @@
 * djinterp [desc]                                                  t_desc_of.cpp
 *
 *   The harness of the C++ faces of desc's describers of filesys's, DTest's,
-* db's, db's vendors' and net's types (cpp/desc/of/filesys_desc.hpp,
-* test_desc.hpp, db_desc.hpp, db_vendor_desc.hpp and net_desc.hpp), at
+* db's, db's vendors' and net's types and net's protocols' options
+* (cpp/desc/of/filesys_desc.hpp, test_desc.hpp, db_desc.hpp,
+* db_vendor_desc.hpp, net_desc.hpp and net_options_desc.hpp), at
 * every level from C++98: each
 * type's units are its C description and its name is its noun; describe()
 * writes what d_desc_units_say writes; facts() reaches the field list, a
@@ -29,11 +30,12 @@
 #include <cstring>  // std::strcmp
 #include <string>   // std::string
 // djinterp
-#include "../../../../inc/djinterp/cpp/desc/of/filesys_desc.hpp"    // a face
-#include "../../../../inc/djinterp/cpp/desc/of/test_desc.hpp"       // a face
-#include "../../../../inc/djinterp/cpp/desc/of/db_desc.hpp"         // a face
-#include "../../../../inc/djinterp/cpp/desc/of/db_vendor_desc.hpp"  // a face
-#include "../../../../inc/djinterp/cpp/desc/of/net_desc.hpp"        // a face
+#include "../../../../inc/djinterp/cpp/desc/of/filesys_desc.hpp"      // a face
+#include "../../../../inc/djinterp/cpp/desc/of/test_desc.hpp"         // a face
+#include "../../../../inc/djinterp/cpp/desc/of/db_desc.hpp"           // a face
+#include "../../../../inc/djinterp/cpp/desc/of/db_vendor_desc.hpp"    // a face
+#include "../../../../inc/djinterp/cpp/desc/of/net_desc.hpp"          // a face
+#include "../../../../inc/djinterp/cpp/desc/of/net_options_desc.hpp"  // a face
 // re_std
 #include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // uint32_t
 
@@ -601,6 +603,124 @@ d_tests_net()
 }
 #endif  // D_INTERNAL_DESC_OF_NET
 
+#if D_INTERNAL_DESC_OF_NET_OPTIONS
+/*
+d_tests_net_options
+  net's protocols' options' face.
+  Tests the following:
+  - each type's units are its C description, and its name its noun
+  - describe() writes what d_desc_units_say writes, in every ring
+  - an FTP client's line
+  - IMAP's password, and curl's proxy password, show through the face only
+    where the build shows secrets (D_CFG_DESC_OF_NET_SECRETS 2)
+  - the describers' units lay the types out as this program does
+*/
+static
+void
+d_tests_net_options()
+{
+    using djinterp::desc::describe;
+    using djinterp::desc::type_name;
+    using djinterp::desc::units;
+
+    struct dj_smtp_client_options        smtp   = {};
+    struct dj_smtp_client_attach_options attach = {};
+    struct dj_ftp_options                ftp    = {};
+    struct dj_curl_options               curl   = {};
+    std::string                          detail;
+
+    std::printf("  net's options: units, names, describe() and secrets\n");
+    smtp.host          = "mail.example";
+    smtp.port          = 587u;
+    smtp.security      = D_SMTP_SECURITY_STARTTLS;
+    attach.secure      = true;
+    ftp.user           = "ann";
+    ftp.password       = "hunter2";
+    ftp.security       = D_FTP_SECURITY_EXPLICIT;
+    curl.timeout_ms    = 1000L;
+    curl.verify_tls    = true;
+    curl.proxy         = "http://bob:hunter2@proxy.example:3128";
+    D_TESTS_CHECK(&units<dj_smtp_client_options>::type() ==
+                  &dj_desc_type_dj_smtp_client_options);
+    D_TESTS_CHECK(&units<dj_curl_options>::type() ==
+                  D_DESC_OF(dj_curl_options));
+    D_TESTS_CHECK(std::strcmp(type_name<dj_ftp_options>::text(),
+                              "FTP client options") == 0);
+    // each ring
+    for (uint32_t ring_in = D_DESC_RING_NAME;
+         ring_in <= D_DESC_RING_DETAILED;
+         ++ring_in)
+    {
+        D_TESTS_CHECK(describe(smtp,
+                               ring_in,
+                               D_DESC_LAYERS_ALL) ==
+                      d_tests_said(D_DESC_OF(dj_smtp_client_options),
+                                   &smtp,
+                                   ring_in));
+        D_TESTS_CHECK(describe(attach,
+                               ring_in,
+                               D_DESC_LAYERS_ALL) ==
+                      d_tests_said(D_DESC_OF(dj_smtp_client_attach_options),
+                                   &attach,
+                                   ring_in));
+        D_TESTS_CHECK(describe(ftp,
+                               ring_in,
+                               D_DESC_LAYERS_ALL) ==
+                      d_tests_said(D_DESC_OF(dj_ftp_options),
+                                   &ftp,
+                                   ring_in));
+        D_TESTS_CHECK(describe(curl,
+                               ring_in,
+                               D_DESC_LAYERS_ALL) ==
+                      d_tests_said(D_DESC_OF(dj_curl_options),
+                                   &curl,
+                                   ring_in));
+    }
+#if ( (D_CFG_DESC_UNITS)     &&                                                \
+      (D_CFG_DESC_ARTICLES)  &&                                                \
+      (D_CFG_DESC_RING_MAX >= 1) )
+    D_TESTS_CHECK(describe(ftp,
+                           D_DESC_RING_LINE,
+                           D_DESC_LAYERS_ALL) ==
+                  "an FTP connection with user ann, a password and explicit "
+                  "TLS");
+#endif
+#if D_INTERNAL_DESC_OF_NET_IMAP
+    {
+        struct dj_imap_options imap = {};
+
+        imap.password.data   = "hunter2";
+        imap.password.length = 7u;
+        detail = describe(imap,
+                          D_DESC_RING_DETAILED,
+                          D_DESC_LAYERS_ALL);
+#if ( (D_CFG_DESC_OF_NET_SECRETS == 2)  &&                                     \
+      (D_CFG_DESC_UNITS)                &&                                     \
+      (D_CFG_DESC_RING_MAX == 3)        &&                                     \
+      (D_CFG_DESC_LAYERS_BUILT == 0x1FF) )
+        D_TESTS_CHECK(detail.find("hunter2") != std::string::npos);
+#else
+        D_TESTS_CHECK(detail.find("hunter2") == std::string::npos);
+#endif
+    }
+#endif
+    detail = describe(curl,
+                      D_DESC_RING_DETAILED,
+                      D_DESC_LAYERS_ALL);
+#if ( (D_CFG_DESC_OF_NET_SECRETS == 2)  &&                                     \
+      (D_CFG_DESC_UNITS)                &&                                     \
+      (D_CFG_DESC_RING_MAX == 3)        &&                                     \
+      (D_CFG_DESC_LAYERS_BUILT == 0x1FF) )
+    D_TESTS_CHECK(detail.find("hunter2") != std::string::npos);
+#else
+    D_TESTS_CHECK(detail.find("hunter2") == std::string::npos);
+#endif
+    D_TESTS_CHECK(d_desc_of_net_options_agrees(NULL) == 1);
+
+    return;
+}
+#endif  // D_INTERNAL_DESC_OF_NET_OPTIONS
+
 /*
 main
   Every group, then the count.
@@ -625,6 +745,9 @@ main()
 #endif
 #if D_INTERNAL_DESC_OF_NET
     d_tests_net();
+#endif
+#if D_INTERNAL_DESC_OF_NET_OPTIONS
+    d_tests_net_options();
 #endif
     (void)d_tests_check;
     (void)d_tests_said;
