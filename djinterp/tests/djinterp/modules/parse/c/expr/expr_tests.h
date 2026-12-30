@@ -13,6 +13,10 @@
 * nothing more: math's, the command language's, an awk-like one's and
 * dawk's (the review of 11-05). Every case of the design's tables is a case
 * here, with the term it must give.
+*   The module's setup installs the settings the tests are written against
+* (d_parse_expr_settings_from), so what a test leaves 0 is the same whatever
+* the build's knobs; one test, d_tests_expr_settings, takes them off, and
+* holds the settings in force to the knobs.
 *
 * TABLE OF CONTENTS
 * =================
@@ -25,6 +29,8 @@
 *     5.  Reasons to skip
 * 2.  TESTS
 *     -----
+*     1.  The settings
+*     2.  The tests
 * 3.  SPEC
 *     ----
 *     1.  The provider
@@ -34,7 +40,7 @@
 * path:      /tests/djinterp/modules/parse/c/expr/expr_tests.h
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_PARSE_EXPR_TESTS_H
@@ -359,6 +365,18 @@ d_tests_expr_atom_name(
 //==============================================================================
 // 2.  TESTS
 //==============================================================================
+
+// 2.1    The settings
+//------------------------------------------------------------------------------
+// the module's setup and teardown, defined in expr_tests_fixtures.c.
+bool
+d_tests_expr_settle(void);
+
+bool
+d_tests_expr_unsettle(void);
+
+// 2.2    The tests
+//------------------------------------------------------------------------------
 // one test per section of the old suite, each in its block's unit.
 bool
 d_tests_expr_term(void);
@@ -398,6 +416,9 @@ d_tests_expr_code_table(void);
 
 bool
 d_tests_expr_limits(void);
+
+bool
+d_tests_expr_settings(void);
 
 bool
 d_tests_expr_roundtrip(void);
@@ -504,7 +525,10 @@ static const struct dj_test_case_spec d_tests_parse_expr_parsing_rows[] =
       d_tests_expr_code_table, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_expr_limits",
       "the guards, the allowance, the check hook",
-      d_tests_expr_limits, 0, NULL, NULL, __FILE__, __LINE__ }
+      d_tests_expr_limits, 0, NULL, NULL, __FILE__, __LINE__ },
+    { "d_tests_expr_settings",
+      "what an option of 0 stands for: the knob, or the reader's setting",
+      d_tests_expr_settings, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // d_tests_parse_expr_output_rows
@@ -641,8 +665,8 @@ static const struct dj_test_module_spec d_tests_parse_expr_module =
     "parse/expr: expression core v2's C core",
     d_tests_parse_expr_blocks,
     sizeof(d_tests_parse_expr_blocks) / sizeof(d_tests_parse_expr_blocks[0]),
-    NULL,
-    NULL,
+    d_tests_expr_settle,
+    d_tests_expr_unsettle,
     NULL
 };
 

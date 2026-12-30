@@ -1,19 +1,71 @@
 /*******************************************************************************
 * djinterp [parse.expr]                             expr_face_tests_fixtures.cpp
 *
-* The face suite's fixtures: the calculator built by the C API and by the
-* face, the texts the parity block reads, the scanner's classes, and the
-* parse by the C API alone that the face's is held to.
+* The face suite's fixtures: the settings its tests are written against, the
+* calculator built by the C API and by the face, the texts the parity block
+* reads, the scanner's classes, and the parse by the C API alone that the
+* face's is held to.
 *
 *
 * requires:  C++98 <--> C++23
 * path:      /tests/djinterp/modules/parse/cpp/expr/expr_face_tests_fixtures.cpp
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #include "./expr_face_tests.hpp"  // corresponding header
+
+
+//==============================================================================
+// THE SETTINGS
+//==============================================================================
+
+/**
+ * @brief The settings the suite's cases are written against, whatever the
+ *        build's knobs.
+ *
+ * @param[out] _settings  the settings.
+ */
+static void
+d_tests_face_settled(
+    struct dj_parse_expr_settings* _settings
+)
+{
+    std::memset(_settings,
+                0,
+                sizeof(*_settings));
+    _settings->max_depth   = 1000u;
+    _settings->max_errors  = 16u;
+    _settings->error_order =
+        static_cast<re_std::uint8_t>(D_PARSE_EXPR_ORDER_LEFTMOST);
+
+    return;
+}
+
+/*
+d_tests_face_settle
+  Installs d_tests_face_settled as the reader of the settings in force.
+*/
+bool
+d_tests_face_settle(void)
+{
+    d_parse_expr_settings_from(d_tests_face_settled);
+
+    return true;
+}
+
+/*
+d_tests_face_unsettle
+  Takes the reader off, which leaves the knobs.
+*/
+bool
+d_tests_face_unsettle(void)
+{
+    d_parse_expr_settings_from(NULL);
+
+    return true;
+}
 
 #if (D_TESTS_FACE_FULL == 1)
 

@@ -2736,14 +2736,15 @@ three rows, register, unregister, the reader</td>
 <tr class="odd">
 <td><code>tests/.../parse/c/expr/expr_tests*</code>, leaf
 <code>build/.../parse/c/expr/</code></td>
-<td>the C suite, <code>parse_expr</code>, on DTest 2.0's C face: five
-blocks, sixteen tests; every case of 6.3 and 6.4 (dawk's ladder and its
+<td>the C suite, <code>parse_expr</code>, on DTest 2.0's C face: six
+blocks, 28 tests; every case of 6.3 and 6.4 (dawk's ladder and its
 review's eight among them), every code of 7.1, recovery, both error orders,
 the guard, a full arena on caller storage, the stop option, the
 sub-parse and hole modes, a hook's own mode, the command language
 rendered back, 3,000 random round trips, the renderings named in 9,
 folds and walks, <code>locate</code>, the scanner, the caller's
-scratch</td>
+scratch, the settings an option of 0 stands for, and the diagnostics'
+tables, templates and facts</td>
 </tr>
 <tr class="even">
 <td><code>tests/.../parse/c/syntax/syntax_tests*</code>,
@@ -2761,7 +2762,7 @@ leaf</td>
 <tr class="even">
 <td><code>tests/.../modules/parse/cpp/expr/expr_face_tests*</code>, leaf
 <code>build/.../modules/parse/cpp/expr/</code></td>
-<td><code>parse_expr_face</code>: three blocks, nineteen tests (section
+<td><code>parse_expr_face</code>: three blocks, 20 tests (section
 14), at ISO strict C++98 and C++98 to C++26</td>
 </tr>
 </tbody>
@@ -2787,10 +2788,15 @@ it.</li>
 <li>Under the knob matrix: <code>parse_settings</code> skips its seven
 tests with the group compiled out (<code>D_CFG_PARSE_SETTINGS</code> or
 <code>D_CFG_PARSE_ALL</code> 0) and passes them without the heap, the
-scanner or the renderer; <code>parse_expr_face</code> skips its nineteen
-without the heap, the scanner or the renderer, or with a guard under 16,
-and passes with the group compiled out and with the guard at 16 or
-unbounded.</li>
+scanner or the renderer; <code>parse_expr_face</code> skips its tests
+without the heap, the scanner or the renderer, and passes with the group
+compiled out.</li>
+<li>Whatever the guard, the error allowance and the error order a build
+is given, <code>parse_expr</code> and <code>parse_expr_face</code> pass
+whole (12-29): each suite's setup installs the settings its cases are
+written against, through <code>d_parse_expr_settings_from</code>, and
+one test takes them off and holds the settings in force to the
+knobs.</li>
 <li>Line coverage of the core's six sources under
 <code>parse_expr</code>: 89.8% (term 86%, signature 91%, parse 92%, fold
 96%, render 81%, scan 97%), against the floor of 80%.</li>

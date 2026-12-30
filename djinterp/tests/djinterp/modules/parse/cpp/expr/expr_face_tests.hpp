@@ -17,6 +17,8 @@
 * them. Two faces, chosen by DTEST_SPEC_MODE: a section unit sees the face,
 * the C core and the fixtures; the runner, which defines DTEST_SPEC_MODE
 * first, sees the tests and the spec provider, d_tests_parse_expr_face_spec().
+*   The module's setup installs the settings the tests are written against, so
+* that an option left 0 is the same whatever the build's knobs.
 *
 * TABLE OF CONTENTS
 * =================
@@ -35,7 +37,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/expr/expr_face_tests.hpp
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_PARSE_EXPR_FACE_TESTS_HPP
@@ -53,9 +55,9 @@
     #include <string>     // std::string
     #include <vector>     // std::vector
     // djinterp
-    #include "../../../../../../inc/djinterp/modules/parse/cpp/expr/expr.hpp"    // the face
+    #include "../../../../../../inc/djinterp/modules/parse/cpp/expr/expr.hpp"  // the face
     #include "../../../../../../inc/djinterp/modules/parse/cpp/expr/bridge.hpp"  // from C++11
-    #include "../../../../../../inc/djinterp/modules/parse/c/expr/expr.h"        // the C core
+    #include "../../../../../../inc/djinterp/modules/parse/c/expr/expr.h"  // the C core
 #endif  // DTEST_SPEC_MODE
 
 
@@ -67,12 +69,10 @@
 
 // D_TESTS_FACE_FULL
 //   macro: 1 where the parts the suite stands on are built (the heap, the
-// scanner and the renderer) and the depth guard's knob lets its texts
-// through (16 or more); where not, each test is skipped, and says why.
-#if ( (D_INTERNAL_PARSE_EXPR_HEAP == 1)    && \
-      (D_INTERNAL_PARSE_EXPR_SCAN == 1)    && \
-      (D_INTERNAL_PARSE_EXPR_RENDER == 1)  && \
-      (D_CFG_PARSE_EXPR_MAX_DEPTH >= 16) )
+// scanner and the renderer); where not, each test is skipped, and says why.
+#if ( (D_INTERNAL_PARSE_EXPR_HEAP == 1)  && \
+      (D_INTERNAL_PARSE_EXPR_SCAN == 1)  && \
+      (D_INTERNAL_PARSE_EXPR_RENDER == 1) )
     #define D_TESTS_FACE_FULL 1
 #else
     #define D_TESTS_FACE_FULL 0
@@ -81,8 +81,7 @@
 // D_TESTS_FACE_WITHOUT
 //   constant: the reason a test gives where D_TESTS_FACE_FULL is 0.
 #define D_TESTS_FACE_WITHOUT \
-    "the heap, the scanner or the renderer is not built, or the depth " \
-    "guard's knob is under 16"
+    "the heap, the scanner or the renderer is not built"
 
 #endif  // DTEST_SPEC_MODE
 
@@ -187,6 +186,10 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 2.  TESTS
 //==============================================================================
+
+// the module's setup and teardown (expr_face_tests_fixtures.cpp)
+bool d_tests_face_settle(void);
+bool d_tests_face_unsettle(void);
 
 // the face (expr_face_tests_face.cpp)
 bool d_tests_face_term_storage(void);
@@ -346,8 +349,8 @@ static const struct dj_test_module_spec d_tests_parse_expr_face_module =
     d_tests_parse_expr_face_blocks,
     sizeof(d_tests_parse_expr_face_blocks) /
         sizeof(d_tests_parse_expr_face_blocks[0]),
-    NULL,
-    NULL,
+    d_tests_face_settle,
+    d_tests_face_unsettle,
     NULL
 };
 

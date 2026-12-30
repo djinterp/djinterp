@@ -3,14 +3,15 @@
 *
 * Expression core v2's C suite: the fixtures every section uses - the
 * checks, the test lexer, terms written as s-expressions, a parse made
-* whole, and the four languages, each a table built on the core.
+* whole, the settings the tests are written against, and the four languages,
+* each a table built on the core.
 *
 *
 * requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/parse/c/expr/expr_tests_fixtures.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./expr_tests.h"  // corresponding header
 
@@ -42,6 +43,51 @@ d_tests_expr_expect(
     }
 
     return _held;
+}
+
+/**
+ * @brief The settings the suite's cases are written against, whatever the
+ *        build's knobs.
+ *
+ * @param[out] _settings  the settings.
+ */
+static void
+d_internal_settled(
+    struct dj_parse_expr_settings* _settings
+)
+{
+    memset(_settings,
+           0,
+           sizeof(*_settings));
+    _settings->max_depth   = 1000u;
+    _settings->max_errors  = 16u;
+    _settings->error_order = (uint8_t)D_PARSE_EXPR_ORDER_LEFTMOST;
+
+    return;
+}
+
+/*
+d_tests_expr_settle
+  Installs d_internal_settled as the reader of the settings in force.
+*/
+bool
+d_tests_expr_settle(void)
+{
+    d_parse_expr_settings_from(d_internal_settled);
+
+    return true;
+}
+
+/*
+d_tests_expr_unsettle
+  Takes the reader off, which leaves the knobs.
+*/
+bool
+d_tests_expr_unsettle(void)
+{
+    d_parse_expr_settings_from(NULL);
+
+    return true;
 }
 
 // dj_internal_op_names
@@ -1384,7 +1430,7 @@ d_internal_lvalue(
     }
 
     return ( ( (node->kind == D_PARSE_EXPR_NODE_LEAF) &&
-               (node->op == C_NAME) )                        ||
+               (node->op == C_NAME) ) ||
              ( (node->kind == D_PARSE_EXPR_NODE_APPLY) &&
                ( (node->op == O_FIELD) ||
                  (node->op == O_INDEX) ) ) );

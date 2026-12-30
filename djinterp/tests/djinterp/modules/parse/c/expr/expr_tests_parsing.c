@@ -2,15 +2,15 @@
 * djinterp [parse.expr]                                     expr_tests_parsing.c
 *
 * Expression core v2's C suite, block "parsing": the stop option, the
-* sub-parse and hole modes, hooks and their reports, the diagnostics, and the
-* limits.
+* sub-parse and hole modes, hooks and their reports, the diagnostics, the
+* limits, and the settings an option of 0 stands for.
 *
 *
 * requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/parse/c/expr/expr_tests_parsing.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./expr_tests.h"  // corresponding header
 
@@ -1465,6 +1465,45 @@ d_tests_expr_limits(void)
     return ok;
 }
 
+/**
+ * @brief Whether a parse of a text by math's signature, its options 0 but for
+ *        the text, ends with a status and that many errors.
+ *
+ * @param[in] _s       the signature.
+ * @param[in] _text    the text, terminated.
+ * @param[in] _depth   the option `max_depth`; 0 leaves it to the settings.
+ * @param[in] _status  the status expected.
+ * @param[in] _errors  how many errors.
+ * @return true when it does, false otherwise.
+ */
+static bool
+d_internal_ends(
+    const struct dj_parse_expr_signature* _s,
+    const char*                           _text,
+    uint32_t                              _depth,
+    int                                   _status,
+    uint32_t                              _errors
+)
+{
+    static struct dj_tests_expr_run run;
+
+    memset(&run,
+           0,
+           sizeof(run));
+    run.options.max_depth = _depth;
+    (void)d_tests_expr_parse(&run,
+                             _s,
+                             _text,
+                             0u);
+
+    const bool held = ( (run.status == _status) &&
+                        (run.result.errors == _errors) );
+
+    d_parse_expr_term_release(&run.term);
+
+    return held;
+}
+
 #else
 
 /*
@@ -1527,5 +1566,143 @@ d_tests_expr_limits(void)
     D_TEST_SKIP(D_TESTS_EXPR_NO_HEAP);
 }
 
-
 #endif  // D_INTERNAL_PARSE_EXPR_HEAP
+
+/**
+ * @brief Whether the settings in force are these three.
+ *
+ * @param[in] _depth   the depth guard.
+ * @param[in] _errors  the error allowance.
+ * @param[in] _order   the error order.
+ * @return true when they are, false otherwise.
+ */
+static bool
+d_internal_in_force(
+    uint32_t _depth,
+    uint32_t _errors,
+    unsigned _order
+)
+{
+    struct dj_parse_expr_settings settings = {0};
+
+    d_parse_expr_settings(&settings);
+
+    return ( (settings.max_depth == _depth)    &&
+             (settings.max_errors == _errors)  &&
+             (settings.error_order == (uint8_t)_order) );
+}
+
+/**
+ * @brief A reader of small settings: three deep, two errors, and the leftmost
+ *        bracket error first.
+ *
+ * @param[out] _settings  the settings.
+ */
+static void
+d_internal_small(
+    struct dj_parse_expr_settings* _settings
+)
+{
+    _settings->max_depth   = 3u;
+    _settings->max_errors  = 2u;
+    _settings->error_order = (uint8_t)D_PARSE_EXPR_ORDER_STRUCTURE_FIRST;
+
+    return;
+}
+
+/**
+ * @brief A reader of settings no option could give.
+ *
+ * @param[out] _settings  the settings.
+ */
+static void
+d_internal_refused(
+    struct dj_parse_expr_settings* _settings
+)
+{
+    _settings->max_depth   = D_PARSE_EXPR_NODE_DEPTH_MAX + 1u;
+    _settings->max_errors  = D_PARSE_EXPR_ERRORS_MAX + 1u;
+    _settings->error_order = 9u;
+
+    return;
+}
+
+/*
+d_tests_expr_settings
+  What an option of 0 stands for.
+  Tests the following:
+  - without a reader, the knobs of the build
+  - with one, its settings, which a parse takes: past the guard it stops, and
+    at the allowance; an option given is kept over them
+  - of a reader's settings, only what an option could give: the knob stands for
+    each of the others
+*/
+bool
+d_tests_expr_settings(void)
+{
+    const uint32_t depth  = (uint32_t)D_CFG_PARSE_EXPR_MAX_DEPTH;
+    const uint32_t errors = (uint32_t)D_CFG_PARSE_EXPR_MAX_ERRORS;
+    const unsigned order  = (unsigned)D_CFG_PARSE_EXPR_ERROR_ORDER;
+
+    d_parse_expr_settings_from(NULL);
+
+    bool ok = d_tests_expr_expect(d_internal_in_force(depth,
+                                                      errors,
+                                                      order),
+                                  "without a reader, the knobs",
+                                  __LINE__);
+
+    d_parse_expr_settings_from(d_internal_refused);
+    ok = ( (d_tests_expr_expect(d_internal_in_force(depth,
+                                                    errors,
+                                                    order),
+                                "what no option could give is not taken",
+                                __LINE__)) &&
+           (ok) );
+    d_parse_expr_settings_from(d_internal_small);
+    ok = ( (d_tests_expr_expect(
+               d_internal_in_force(3u,
+                                   2u,
+                                   D_PARSE_EXPR_ORDER_STRUCTURE_FIRST),
+               "a reader's settings",
+               __LINE__)) &&
+           (ok) );
+
+#if (D_INTERNAL_PARSE_EXPR_HEAP == 1)
+    struct dj_parse_expr_signature s = {0};
+
+    ok = ( (d_tests_expr_math(&s,
+                              true)) &&
+           (ok) );
+    ok = ( (d_tests_expr_expect(d_internal_ends(&s,
+                                                "((((x))))",
+                                                0u,
+                                                D_PARSE_EXPR_FATAL,
+                                                1u),
+                                "the reader's guard stops a parse",
+                                __LINE__)) &&
+           (ok) );
+    ok = ( (d_tests_expr_expect(d_internal_ends(&s,
+                                                "((((x))))",
+                                                8u,
+                                                D_PARSE_EXPR_OK,
+                                                0u),
+                                "a guard given is kept over the reader's",
+                                __LINE__)) &&
+           (ok) );
+    ok = ( (d_tests_expr_expect(d_internal_ends(&s,
+                                                "* * * * 1",
+                                                0u,
+                                                D_PARSE_EXPR_ERROR,
+                                                2u),
+                                "the reader's allowance stops a parse",
+                                __LINE__)) &&
+           (ok) );
+    d_parse_expr_signature_release(&s);
+#endif  // D_INTERNAL_PARSE_EXPR_HEAP
+
+    // back to the suite's own
+    (void)d_tests_expr_settle();
+
+    return ok;
+}
