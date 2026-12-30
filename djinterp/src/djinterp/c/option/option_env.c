@@ -34,7 +34,7 @@
 * path:      /src/djinterp/c/option/option_env.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_env.h"  // corresponding header
 // std
@@ -42,12 +42,12 @@
 #include <stdio.h>   // snprintf
 #include <string.h>  // memchr, memcpy, memmove, strcmp, strlen
 // djinterp
-#include "../../../../inc/djinterp/c/djinterp.h"              // framework root
-#include "../../../../inc/djinterp/c/meta/type_info.h"        // D_TYPE_*
-#include "../../../../inc/djinterp/c/option/option_common.h"  // d_option_*
+#include "../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../inc/djinterp/c/meta/type_info.h"            // D_TYPE_*
+#include "../../../../inc/djinterp/c/option/option_common.h"      // d_option_*
 #include "../../../../inc/djinterp/c/option/option_set_common.h"  // the set
-#include "../../../../inc/djinterp/c/text/text_distance.h"    // d_text_distance
-#include "../../../../inc/djinterp/c/text/float_text.h"       // reals read and written in C's form
+#include "../../../../inc/djinterp/c/text/text_distance.h"  // d_text_distance
+#include "../../../../inc/djinterp/c/text/float_text.h"  // reals read and written in C's form
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t,
                                                        // uintptr_t, INT64_MAX
@@ -632,6 +632,9 @@ d_internal_option_env_source_ok(
     #define D_INTERNAL_OPTION_ENV_TSAN 0
 #endif
 
+// D_INTERNAL_OPTION_ENV_RACY_BEGIN / D_INTERNAL_OPTION_ENV_RACY_END
+//   macros: around the reads that race by a sequence lock's design. They tell
+// ThreadSanitizer so, where it is there, and are nothing elsewhere.
 #if ( (D_INTERNAL_OPTION_ENV_LOCK == 1) && D_INTERNAL_OPTION_ENV_TSAN )
 
 // ThreadSanitizer's annotations, from its runtime: the reads between the two
@@ -5648,17 +5651,35 @@ d_internal_option_env_escape(
 {
     int64_t code = 0;
 
+    // an escape of one character: itself, or the character it names
     switch (_text[*_at])
     {
-        case '"':  *_out = '"';  return 1;
-        case '\\': *_out = '\\'; return 1;
-        case '\'': *_out = '\''; return 1;
-        case 'n':  *_out = '\n'; return 1;
-        case 'r':  *_out = '\r'; return 1;
-        case 't':  *_out = '\t'; return 1;
-        case '0':  *_out = '\0'; return 1;
-        case 'x':  break;
-        default:   return 0;
+        case '"':
+        case '\\':
+        case '\'':
+            *_out = _text[*_at];
+
+            return 1;
+        case 'n':
+            *_out = '\n';
+
+            return 1;
+        case 'r':
+            *_out = '\r';
+
+            return 1;
+        case 't':
+            *_out = '\t';
+
+            return 1;
+        case '0':
+            *_out = '\0';
+
+            return 1;
+        case 'x':
+            break;
+        default:
+            return 0;
     }
 
     // x: exactly two hexadecimal digits
@@ -5670,7 +5691,7 @@ d_internal_option_env_escape(
     const char digits[5] = { '0', 'x', _text[*_at + 1u], _text[*_at + 2u],
                              '\0' };
 
-    // an escape needs four hex digits
+    // both characters are hexadecimal digits
     if (d_internal_option_env_read_int(digits,
                                        4u,
                                        &code) == 0)
@@ -6464,6 +6485,7 @@ d_internal_option_env_ask(
     return (read == 1) ? 1 : ( (read == 0) ? 0 : -1 );
 }
 
+#if D_CFG_OPTION_ENV_GETENV_C
 /*
 d_option_env_getenv_c
   The runtime's d_getenv_copy, which is getenv_s under the Microsoft runtime
@@ -6475,7 +6497,6 @@ value needs; ENOENT is unset, and so is EINVAL, a name no variable can have
   Built with D_CFG_OPTION_ENV_GETENV_C 1, so a build with 0 asks nothing of
 the runtime's environment.
 */
-#if D_CFG_OPTION_ENV_GETENV_C
 int32_t
 d_option_env_getenv_c(
     void*       _context,

@@ -24,17 +24,19 @@
 * off its default. option_common.h asserts sizeof == 24 and six exact
 * offsets today; under three knobs those become expressions, and an
 * assertion that computes both sides from the same arithmetic checks
-* nothing. The resolution is in option_common.h's section VIII: the exact
-* assertions survive for the default build, guarded on
-* D_INTERNAL_OPTION_LAYOUT_IS_DEFAULT below, and a narrowed build gets a
-* derived set that checks the relations still expressible - the key leads,
-* and the struct is exactly the sum of its members. That is weaker, and
-* weaker only where the strong form has stopped being expressible.
+* nothing. So its section 8 is to keep the exact assertions for the default
+* build, guarded on D_INTERNAL_OPTION_LAYOUT_IS_DEFAULT below, and to give a
+* narrowed build a derived set that checks the relations still expressible -
+* the key leads, and the struct is exactly the sum of its members. That is
+* weaker, and weaker only where the strong form has stopped being
+* expressible.
+*
+*   NOTHING READS THESE KNOBS YET: c/option/option_common.h does not include
+* this file, and a cell is 24 bytes whatever a build sets here.
 *
 *   targets:  c/option/option_common.h, which is to read
 *             D_CFG_OPTION_KEY_TYPE, _OFFSET_TYPE, _SIZE_TYPE and
-*             D_INTERNAL_OPTION_LAYOUT_IS_DEFAULT; it does not include
-*             this file yet
+*             D_INTERNAL_OPTION_LAYOUT_IS_DEFAULT
 *   requires: cfg_common.h (user overrides); re_std's cstdint/dstdint.h
 *             (the fixed-width types the widths name)
 *
@@ -58,8 +60,17 @@
 * path:      /inc/djinterp/config/cpp/option/cfg_option.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.06
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.28
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  KNOBS
+    -----
+2.  NORMALIZATION
+    -------------
+*/
 
 #ifndef DJINTERP_CONFIG_CPP_OPTION_CFG_OPTION_H
 #define DJINTERP_CONFIG_CPP_OPTION_CFG_OPTION_H 1
@@ -70,7 +81,9 @@
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
 
 
-// I.     the knobs
+//==============================================================================
+// 1.  KNOBS
+//==============================================================================
 
 // D_CFG_OPTION_KEY_TYPE
 //   knob: type of the option key carrier. Must be an UNSIGNED integral type of
@@ -83,9 +96,9 @@
 // as an INTERNED HANDLE (D_OPTION_FLAG_INTERNED_KEY). At uint16_t a build gets
 // 65,535 distinct class-type keys for its whole lifetime, which is generous
 // for a configuration surface and wrong for anything content-derived.
-//   Whether handles are session-local or content-derived is still open -
-// AGENT_README §9 item 3 - so a build that narrows this is betting on the
-// answer to a question the framework has not settled.
+//   Whether handles are session-local or content-derived is still open, so a
+// build that narrows this is betting on the answer to a question the framework
+// has not settled.
 #ifndef D_CFG_OPTION_KEY_TYPE
 #   define D_CFG_OPTION_KEY_TYPE        uint64_t
 #endif  // D_CFG_OPTION_KEY_TYPE
@@ -95,9 +108,11 @@
 // value_capacity. UNSIGNED, 2 or 4 bytes. Default uint32_t.
 //
 //   THIS BOUNDS THE VALUE BLOCK, NOT A VALUE. uint16_t caps a set's whole
-// block at 64 KiB and takes the cell from 24 bytes to 16, which is the reason
-// to want it: a configuration surface with a hundred small options fits inside
-// that bound comfortably, and the saving is per-cell.
+// block at 64 KiB, a bound a configuration surface with a hundred small
+// options fits inside comfortably.
+//   ALONE IT SAVES NOTHING. A 64-bit key aligns the cell to 8 bytes, so with a
+// 16-bit offset, and a 16-bit size too, a cell is 24 bytes still. With a key of
+// 32 bits or less and both at 16 it is 16, and the saving is per-cell.
 #ifndef D_CFG_OPTION_OFFSET_TYPE
 #   define D_CFG_OPTION_OFFSET_TYPE     uint32_t
 #endif  // D_CFG_OPTION_OFFSET_TYPE
@@ -113,14 +128,17 @@
 //
 //   MIXING WIDTHS REINTRODUCES PADDING. Narrowing the offset to uint16_t while
 // the size stays uint32_t puts two bytes of alignment filler back between
-// them, and the saving the narrowing was for is spent on padding. Section II's
-// assertion is what catches that; it is the one assertion in the option module
-// that earns its place purely from these knobs existing.
+// them, and the saving the narrowing was for is spent on padding. The derived
+// assertion that the struct is the sum of its members is what is to catch that;
+// it earns its place purely from these knobs existing.
 #ifndef D_CFG_OPTION_SIZE_TYPE
 #   define D_CFG_OPTION_SIZE_TYPE       uint32_t
 #endif  // D_CFG_OPTION_SIZE_TYPE
 
-// II.    normalisation
+
+//==============================================================================
+// 2.  NORMALIZATION
+//==============================================================================
 
 // D_INTERNAL_OPTION_LAYOUT_IS_DEFAULT
 //   macro: whether all three knobs sit at their defaults, which is the
@@ -136,8 +154,8 @@
 // is a compile-time operator and the preprocessor cannot evaluate it, so
 // `#if D_INTERNAL_OPTION_LAYOUT_IS_DEFAULT` is a hard error - "missing binary
 // operator before token '('". The guard belongs INSIDE the static assertion,
-// as `(!IS_DEFAULT) || (the strong claim)`, which is how option_common.h
-// section VIII spells it. Rewriting this in terms the preprocessor can read
+// as `(!IS_DEFAULT) || (the strong claim)`, for option_common.h's section 8
+// to spell. Rewriting this in terms the preprocessor can read
 // would mean comparing tokens, and that is the imprecision the paragraph above
 // exists to reject.
 #define D_INTERNAL_OPTION_LAYOUT_IS_DEFAULT                                    \

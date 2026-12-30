@@ -94,7 +94,7 @@
 * path:      /inc/djinterp/c/option/option_diff_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -255,7 +255,7 @@ d_option_set_changed_keys(
  *       + |unchanged| == |key_intersection|` always - a second disjointness
  *       property, worth asserting alongside the one in the file header.
  * @note Not named in the .tex, which is why it sits here rather than in
- *       section III: it is a convenience over the document's operators, not
+ *       section 3: it is a convenience over the document's operators, not
  *       one of them.
  *
  * @param[in]  _base      the base set.
@@ -393,7 +393,7 @@ d_option_set_diff_count(
 // 4.  THE DIFFERENCE AS DATA
 //==============================================================================
 //
-//   Sections I to III answer questions about a difference. This section IS
+//   Sections 1 to 3 answer questions about a difference. This section IS
 // one: a flat record of per-key verdicts, which is what a report projects and
 // what the parity oracle's parseable row is a fold of.
 //

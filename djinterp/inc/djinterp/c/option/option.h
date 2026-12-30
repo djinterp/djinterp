@@ -13,8 +13,8 @@
 * by deriving rather than reimplementing.
 *
 * The schema table is the point of this header.
-*   The rest is convenience. `D_OPTION_SCHEMA` is the single declaration of a
-* key set - its keys, their value types, their defaults, their flags - and
+*   The rest is convenience. A schema (section 3) is the single declaration of
+* a key set - its keys, their value types, their defaults, their flags - and
 * it is an X-macro, so it can be expanded into an enum, into a cell table,
 * into a registry, into CLI binding, and into documentation, from one source.
 *
@@ -60,7 +60,7 @@
 * path:      /inc/djinterp/c/option/option.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -193,7 +193,7 @@ D_EXTERN_C_BEGIN
 //         X(visible, win_opt_visible, enum win_opt, char,        0,
 //                                                  D_OPTION_FLAG_UNARY)
 //
-//   ...and then expanded by the emitters in option_set_c.h, or by any
+//   ...and then expanded by the emitters in option_set.h, or by any
 // consumer of your own - a CLI binder, a help printer, a registry, the
 // parity oracle's parseable row. The framework provides emitters; it does not
 // require you to use only those.
@@ -246,7 +246,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 //
 //   The deduced forms. Absent below C11 rather than degraded, per the Tier
-// law; the C99 forms in sections I and II remain the portable path and every
+// law; the C99 forms in sections 1 and 2 remain the portable path and every
 // macro here has one.
 
 #if D_ENV_LANG_IS_C11_OR_HIGHER

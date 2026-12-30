@@ -77,7 +77,7 @@
 * path:      /inc/djinterp/c/option/option_override_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -134,7 +134,7 @@ D_EXTERN_C_BEGIN
 
 // D_OPTION_VERDICT_IS_ERROR
 //   macro: whether a verdict is an error.
-//   Any NEGATIVE return is a status from option_common.h section I, negated.
+//   Any NEGATIVE return is a status from option_common.h section 1, negated.
 // A policy that refuses an input - `strict` meeting an extension - returns
 // `-D_OPTION_STATUS_POLICY_REJECTED`, and the engine stops and reports it.
 // Keeping verdicts non-negative and errors negative means one comparison
@@ -357,7 +357,7 @@ d_option_merge_mode_policy(
 //      The practical reading is that `(+)` only ever "elects a winner" on
 //      keys where the sets conflict - which is the same sentence as
 //      "`u` is the agreement-restricted total of `(+)`" from
-//      option_set_common.h section VI, seen from the other side.
+//      option_set_common.h section 6, seen from the other side.
 //
 //   3. NON-COMMUTATIVITY IS A STATED NON-PROPERTY. "non-commutative in
 //      general, by the proposition." So the conformance suite must exhibit a
@@ -422,7 +422,7 @@ d_option_set_commutes(
  *     (A (+) B)[k] = B[k] if k in K(B), else A[k]
  * @note The other policies are not `(+)`. They are engine configurations that
  *       answer a different question - keep the base, drop extensions, reject
- *       them - and none of them is claimed to satisfy the laws in section V,
+ *       them - and none of them is claimed to satisfy the laws in section 5,
  *       which are stated for `(+)` alone. A conformance test must therefore
  *       instantiate the monoid laws against `d_option_policy_replace` and not
  *       against the engine in general, or it will fail for reasons that are

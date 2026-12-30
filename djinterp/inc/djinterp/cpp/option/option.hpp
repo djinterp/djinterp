@@ -6,8 +6,8 @@
 * A DOption<Key, Args...> has a key that is a value, a non-type template
 * parameter, and after it any number of "arg" types, context-less by
 * default: DOption<> imposes no meaning on what an arg represents. Meaning is
-* layered on by the consumer - the context tags of option_tags.hpp, say -
-* never by DOption<> itself.
+* layered on by the consumer - option_set.hpp's field<T>, say, which gives a
+* key a value of type T - never by DOption<> itself.
 *
 *   In order, it gives DArgNotFound and arg_npos, the reserved sentinels of
 * an arg search; DOption<>, the core type, in its unary and its args forms;
@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/cpp/option/option.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*

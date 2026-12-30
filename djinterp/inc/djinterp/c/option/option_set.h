@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/c/option/option_set.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -172,7 +172,7 @@ D_EXTERN_C_BEGIN
 // D_OPTION_SET_INIT_SCHEMA
 //   macro: populate a viewed set from a schema, in declaration order, seeding
 // every default. Declaration order is preserved because the parity oracle
-// diffs line by line - see option_set_common.h section I.
+// diffs line by line - see option_set_common.h section 1.
 //
 //   Note the seeding leaves D_OPTION_FLAG_ASSIGNED raised on every valued
 // column, since a default IS a write. Clear it with

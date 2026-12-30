@@ -38,10 +38,10 @@
 *
 * Equality takes its comparator as an argument. Byte comparison is not value
 * comparison: floats and padding both break it. Where the per-type equality
-* hook lives - a global registry or a passed context - is an open question
-* (AGENT_README section 9, item 2), so this header takes the pure branch and
-* passes the comparator in. That is not a decision about the open question; it
-* is a refusal to encode one, and it costs a parameter.
+* hook lives - a global registry or a passed context - is an open question, so
+* this header takes the pure branch and passes the comparator in. That is not a
+* decision about the open question; it is a refusal to encode one, and it costs
+* a parameter.
 *
 * Status ranges, not status codes. Formal failures (the operation is undefined
 * on these arguments) and mechanical ones (the buffer is full) occupy disjoint
@@ -76,7 +76,7 @@
 * path:      /inc/djinterp/c/option/option_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -293,10 +293,9 @@ d_option_result_status(
 //   Integral and enumeration keys store their value directly. A class-type
 // NTTP key (a fixed_string, say) has no integral value to store, so it must be
 // interned - and whether interned handles are session-local or content-
-// derived is OPEN (AGENT_README section 9, item 3). This flag does not settle
-// that. It records WHICH of the two a given cell holds, so that when the
-// question is settled the seam is already named and nothing has to be
-// re-derived from context.
+// derived is OPEN. This flag does not settle that. It records WHICH of the two
+// a given cell holds, so that when the question is settled the seam is already
+// named and nothing has to be re-derived from context.
 #define D_OPTION_FLAG_INTERNED_KEY  ((uint32_t)(1u << 2))
 
 // D_OPTION_FLAG_MASK
@@ -314,7 +313,7 @@ d_option_result_status(
 //   struct: one option - a key and the description of its value column.
 //   Field order is chosen so the struct is 24 bytes with no padding on every
 // supported target, which is why `key` leads and the two 16-bit descriptors
-// are adjacent. The layout assertions in section VII are the check; this
+// are adjacent. The layout assertions in section 8 are the check; this
 // comment is not.
 struct dj_option
 {
@@ -572,7 +571,7 @@ d_option_carrier_eq(
 //==============================================================================
 //
 //   "Two options are IDENTICAL if, and only if, they have the same key and the
-// same value." A DIFFERENT relation from section IV, and deliberately not
+// same value." A DIFFERENT relation from section 4, and deliberately not
 // spelled with a similar name, so that no future maintainer can simplify one
 // into the other: they disagree on exactly the pairs that matter, and the C++
 // tree already shipped that bug once - `DKvPair::operator==` compares key
@@ -754,7 +753,7 @@ D_STATIC_ASSERT(offsetof(struct dj_option_carrier,
                 "dj_option_carrier layout drift: has_value");
 
 //   the status ranges are disjoint, and stay disjoint. Asserted because the
-// range test in section I is only meaningful while this holds.
+// range test in section 1 is only meaningful while this holds.
 D_STATIC_ASSERT(D_OPTION_STATUS_INVALID_ARGUMENT <
                     D_OPTION_STATUS_MECHANICAL_FLOOR,
                 "dj_option status: a formal status has crossed the floor");

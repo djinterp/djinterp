@@ -14,18 +14,16 @@
 *   The functor module stays untouched: optionator imposes no meaning on an
 * option's args and knows no particular functor. A stage becomes
 * configurable by options purely through a configures<Tag> adapter
-* (pattern C), which may live in an adapter header of its own
-* (optionator_adapters.hpp), so the functor module a stage wraps never
-* imports the option machinery and is never edited: binding options to
-* parameters is the adapter's alone.
+* (pattern C), which may live in an adapter header of its own, so the functor
+* module a stage wraps never imports the option machinery and is never
+* edited: binding options to parameters is the adapter's alone.
 *
 *   It keeps its dependencies few: option_set.hpp, for find and contains and,
 * through option_compose.hpp, normalization; and the dataflow trio's
 * detection surface (producer.hpp, transducer.hpp). It does not depend on
-* the tag vocabulary (option_tags.hpp) or the extractors
-* (option_set_compare.hpp): reading values out of the environment is the
-* adapter's job, so the bridge holds no opinion of how an option carries
-* its value.
+* any vocabulary of tags, nor on the extractors (option_set_compare.hpp):
+* reading values out of the environment is the adapter's job, so the bridge
+* holds no opinion of how an option carries its value.
 *
 * HOW TO USE
 * ----------
@@ -54,7 +52,7 @@
 * path:      /inc/djinterp/cpp/option/optionator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*

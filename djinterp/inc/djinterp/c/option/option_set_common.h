@@ -26,7 +26,7 @@
 *     set. The oracle's need for a stable line sequence is what `canon` is for
 *     - and `canon` is already named in the parity law,
 *     `canon(lower(A (x) B))`, precisely so that representation choices cannot
-*     leak into semantic ones. `d_option_set_canon` (section VII) sorts by key;
+*     leak into semantic ones. `d_option_set_canon` (section 7) sorts by key;
 *     every relation below is order-insensitive.
 *   - comparator means the ordering is available but not imposed;
 *     `d_option_key_less` is it.
@@ -96,7 +96,7 @@
 * path:      /inc/djinterp/c/option/option_set_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -321,7 +321,7 @@ d_option_set_add_cell(
 // key; the cells after the removed one move down by one, so the remaining
 // cells keep their declaration order and a traversal reads as it did. The
 // removed slot's bytes stay where they were, a hole that `value_used` still
-// counts, until d_option_set_compact (section VII) gives them back: removal
+// counts, until d_option_set_compact (section 7) gives them back: removal
 // itself never moves a value, so every other slot's pointer stays good.
 
 /**
@@ -361,7 +361,7 @@ d_option_set_remove_at(
 //==============================================================================
 //
 //   "An option is shorthand for (lookup by key) + (set value in its column)."
-// This section is the first half and section IV is the second, which is why
+// This section is the first half and section 4 is the second, which is why
 // they are adjacent and why nothing sits between them.
 
 /**

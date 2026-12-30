@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/cpp/option/option_override.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -186,8 +186,8 @@ NS_INTERNAL
     // replace_or_append_arg
     //   trait: walk In..., emit Out... where each arg satisfying
     // Predicate is replaced by New.  If no arg matched at the end,
-    // append New.  (Formerly used by the removed merge_actual_only;
-    //  currently unused � see the section II note.)
+    // append New.  (Formerly used by the removed merge_actual_only; now
+    // for a program's own policies: see the note in section 2.)
     template<template<typename> typename Predicate,
              typename                    New,
              typename                    Out,
@@ -291,10 +291,10 @@ NS_END  // internal
 // vocabulary, which was retired together with the `actual<>` option
 // carrier (no longer defined anywhere in the option layer).  Its only
 // consumers, the `value_only_delta` / `value_only_strict` policies in
-// section V, were never instantiated and have likewise been removed.
-// The generic swap helpers in section I (option_swap_arg,
-// replace_or_append_arg, rebuild_option_from_tuple) are left in place
-// but are now unused; remove them too if a full cleanup is desired.
+// section 5, were never instantiated and have likewise been removed.
+// The generic swap helpers in section 1 (option_swap_arg,
+// replace_or_append_arg, rebuild_option_from_tuple) stay, for a program's
+// own policies; nothing here uses them.
 
 // 2.1    Merging arguments
 //------------------------------------------------------------------------------
@@ -308,7 +308,7 @@ NS_END  // internal
 // carry duplicates by tag role; downstream queries skip them by
 // design.
 // Primary template: a neutral fallback for operands that are NOT a matching
-// pair of same-keyed options.  It exists so DArgUnionDelta (section V) can
+// pair of same-keyed options.  It exists so DArgUnionDelta (section 5) can
 // satisfy the container-agnostic OverridePolicy concept, whose probe forms
 // on_both<int, int> == merge_args_union<int, int>::type.  Every REAL engine
 // call supplies two options sharing a key and therefore selects one of the
@@ -671,7 +671,7 @@ using DOverrideStrict = DStrictSubset;
 using DOverrideFilter = DDropUnmatchedBase;
 
 // NOTE: `value_only_delta` / `value_only_strict` removed with the
-// obsolete `merge_actual_only` (see section II).  If the value-only
+// obsolete `merge_actual_only` (see section 2).  If the value-only
 // merge feature is reinstated, restore the `actual<>` vocabulary
 // first, then re-add these two aliases.
 

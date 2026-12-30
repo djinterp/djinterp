@@ -18,10 +18,9 @@
 * after expansion through ::expanded_t, must be a DOption<...> by
 * is_option_v. A multi-expander, a type exposing ::expanded_t, must expand
 * to a tuple of DOption<>s, or to an empty tuple, the right shape for a
-* passthrough marker (meta/passthrough.hpp and option_passthrough.hpp). The
-* loose is_keyed contract is retired: a custom option-like type meets
-* is_option_v, by specializing the trait or, more idiomatically, by being
-* some DOption<K, ...> specialization.
+* passthrough marker (meta/passthrough.hpp). The loose is_keyed contract is
+* retired: a custom option-like type meets is_option_v, by specializing the
+* trait or, more idiomatically, by being some DOption<K, ...> specialization.
 *
 *   It depends on option.hpp, for DOption<> and is_option_v, and on
 * util/lookup, for value_pack_unique, contains_key and find_by_key. It does
@@ -49,7 +48,7 @@
 * path:      /inc/djinterp/cpp/option/option_set.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
