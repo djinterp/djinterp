@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/text/markdown_tests_render.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./markdown_tests.hpp"  // corresponding header
 // std
@@ -139,17 +139,16 @@ d_tests_markdown_render_markdown(void)
     para->add_inline(d_tests_markdown_text("b"));
     root.add_block(std::move(para));
 
-    D_TESTS_TEXT_CHECK(d_tests_text_same(
-        doc.render_to_markdown().c_str(),
-        "## Title \\<x\\> \\& 1\\.5\n\n"
-        "See ``a`b`` and "
-        "[site](<https://example.com/a b> \"T \\\"q\\\"\")\n\n"
-        "![a \\[b\\]](p.png)`` `x` `` `  a  `\n\n"
-        "***\n\n"
-        "````c\nx\n```\ny\n````\n\n"
-        "~~~a`b\nz\n~~~\n\n"
-        "> q1\n>\n> q2\n\n"
-        "a  \nb\n\n"));
+    D_TESTS_TEXT_SAME(doc.render_to_markdown().c_str(),
+                      "## Title \\<x\\> \\& 1\\.5\n\n"
+                      "See ``a`b`` and "
+                      "[site](<https://example.com/a b> \"T \\\"q\\\"\")\n\n"
+                      "![a \\[b\\]](p.png)`` `x` `` `  a  `\n\n"
+                      "***\n\n"
+                      "````c\nx\n```\ny\n````\n\n"
+                      "~~~a`b\nz\n~~~\n\n"
+                      "> q1\n>\n> q2\n\n"
+                      "a  \nb\n\n");
 
     return;
 }
@@ -214,13 +213,12 @@ d_tests_markdown_render_lists(void)
     list->set_loose(true);
     root.add_block(std::move(list));
 
-    D_TESTS_TEXT_CHECK(d_tests_text_same(
-                           doc.render_to_markdown().c_str(),
-                           "3. one\n4. two\n\n"
-                           "- a\n  - one\n\n"
-                           "1. a\n   1. x\n\n"
-                           "- p1\n\n  p2\n\n"
-                           "* x\n\n* y\n\n"));
+    D_TESTS_TEXT_SAME(doc.render_to_markdown().c_str(),
+                      "3. one\n4. two\n\n"
+                      "- a\n  - one\n\n"
+                      "1. a\n   1. x\n\n"
+                      "- p1\n\n  p2\n\n"
+                      "* x\n\n* y\n\n");
 
     md_document  other;
     md_new_block quote = make_block_quote<md_backend>();
@@ -241,9 +239,8 @@ d_tests_markdown_render_lists(void)
                                            2u));
     root.add_block(std::move(quote));
 
-    D_TESTS_TEXT_CHECK(d_tests_text_same(
-                           other.render_to_markdown().c_str(),
-                           "+ [x] done\n+ [ ] todo\n\n" "> - x\n> - y\n\n"));
+    D_TESTS_TEXT_SAME(other.render_to_markdown().c_str(),
+                      "+ [x] done\n+ [ ] todo\n\n" "> - x\n> - y\n\n");
 
     md_document  apart;
     md_new_block code =
@@ -273,10 +270,9 @@ d_tests_markdown_render_lists(void)
     code.backend_handle()->text = "k\n";
     root.add_block(std::move(code));
 
-    D_TESTS_TEXT_CHECK(d_tests_text_same(
-                           apart.render_to_markdown().c_str(),
-                           "- one\n\n* two\n\n1. x\n\n5) y\n\n- x\n\n"
-                           "<!-- end list -->\n\n    k\n\n"));
+    D_TESTS_TEXT_SAME(apart.render_to_markdown().c_str(),
+                      "- one\n\n* two\n\n1. x\n\n5) y\n\n- x\n\n"
+                      "<!-- end list -->\n\n    k\n\n");
 
     return;
 }
@@ -323,13 +319,13 @@ d_tests_markdown_html_table(void)
 
     tables.root_block().add_block(std::move(table));
 
-    D_TESTS_TEXT_CHECK(d_tests_text_same(
+    D_TESTS_TEXT_SAME(
         tables.render_to_html().c_str(),
         "<table>\n<thead>\n<tr>\n"
         "<th align=\"left\">A</th>\n<th>B</th>\n<th align=\"right\">C</th>\n"
         "</tr>\n</thead>\n<tbody>\n<tr>\n"
         "<td align=\"left\">1</td>\n<td>2</td>\n<td align=\"right\">3</td>\n"
-        "</tr>\n</tbody>\n</table>\n"));
+        "</tr>\n</tbody>\n</table>\n");
 
     return;
 }
@@ -381,7 +377,7 @@ d_tests_markdown_html_inlines(void)
     quote->add_block(d_tests_markdown_paragraph("q"));
     inlines.root_block().add_block(std::move(quote));
 
-    D_TESTS_TEXT_CHECK(d_tests_text_same(
+    D_TESTS_TEXT_SAME(
         inlines.render_to_html().c_str(),
         "<p>a&lt;b&gt;&amp;<em>em</em><strong>st</strong>"
         "<code>&lt;c&gt;</code><a href=\"u?a=1&amp;b=2\" title=\"t\">l</a>"
@@ -391,7 +387,7 @@ d_tests_markdown_html_inlines(void)
         "<h3>H</h3>\n"
         "<pre><code class=\"language-c\">&lt;x&gt;</code></pre>\n"
         "<hr />\n"
-        "<blockquote>\n<p>q</p>\n</blockquote>\n"));
+        "<blockquote>\n<p>q</p>\n</blockquote>\n");
 
     return;
 }
@@ -453,14 +449,14 @@ d_tests_markdown_render_html(void)
     list->add_block(std::move(item));
     root.add_block(std::move(list));
 
-    D_TESTS_TEXT_CHECK(d_tests_text_same(
+    D_TESTS_TEXT_SAME(
         doc.render_to_html().c_str(),
         "<ul>\n<li>a</li>\n<li>b</li>\n</ul>\n"
         "<ol start=\"3\">\n<li>b</li>\n</ol>\n"
         "<ul>\n<li>\n<p>a</p>\n</li>\n</ul>\n"
         "<ul>\n<li><input type=\"checkbox\" disabled checked /> a\n"
         "<ul>\n<li>b</li>\n</ul>\n</li>\n</ul>\n"
-        "<ul>\n<li>\n<p>p1</p>\n<p>p2</p>\n</li>\n</ul>\n"));
+        "<ul>\n<li>\n<p>p1</p>\n<p>p2</p>\n</li>\n</ul>\n");
 
     d_tests_markdown_html_table();
     d_tests_markdown_html_inlines();
@@ -508,9 +504,8 @@ d_tests_markdown_render_plaintext(void)
     root.add_block(std::move(table));
     root.add_block(make_fenced_code_block<md_backend>("code\n"));
 
-    D_TESTS_TEXT_CHECK(d_tests_text_same(
-                           doc.render_to_plaintext().c_str(),
-                           "Title\na b cpichttps://x.y\nA\tB\ncode\n"));
+    D_TESTS_TEXT_SAME(doc.render_to_plaintext().c_str(),
+                      "Title\na b cpichttps://x.y\nA\tB\ncode\n");
 
     return;
 }
@@ -551,35 +546,34 @@ d_tests_markdown_render_xml(void)
                                          one,
                                          1u));
 
-    D_TESTS_TEXT_CHECK(d_tests_text_same(
-        doc.render_to_xml().c_str(),
-        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
-        "<!DOCTYPE document SYSTEM \"CommonMark.dtd\">\n"
-        "<document xmlns=\"http://commonmark.org/xml/1.0\">\n"
-        "  <paragraph>\n"
-        "    <text xml:space=\"preserve\">Hi </text>\n"
-        "    <emph>\n"
-        "      <text xml:space=\"preserve\">there</text>\n"
-        "    </emph>\n"
-        "    <link destination=\"https://x.y\" title=\"\">\n"
-        "      <text xml:space=\"preserve\">https://x.y</text>\n"
-        "    </link>\n"
-        "  </paragraph>\n"
-        "  <heading level=\"1\">\n"
-        "    <text xml:space=\"preserve\">T</text>\n"
-        "  </heading>\n"
-        "  <thematic_break />\n"
-        "  <code_block info=\"c\" xml:space=\"preserve\">a&lt;b\n"
-        "</code_block>\n"
-        "  <list type=\"ordered\" start=\"2\" delim=\"period\" "
-        "tight=\"true\">\n"
-        "    <item>\n"
-        "      <paragraph>\n"
-        "        <text xml:space=\"preserve\">x</text>\n"
-        "      </paragraph>\n"
-        "    </item>\n"
-        "  </list>\n"
-        "</document>\n"));
+    D_TESTS_TEXT_SAME(doc.render_to_xml().c_str(),
+                      "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+                      "<!DOCTYPE document SYSTEM \"CommonMark.dtd\">\n"
+                      "<document xmlns=\"http://commonmark.org/xml/1.0\">\n"
+                      "  <paragraph>\n"
+                      "    <text xml:space=\"preserve\">Hi </text>\n"
+                      "    <emph>\n"
+                      "      <text xml:space=\"preserve\">there</text>\n"
+                      "    </emph>\n"
+                      "    <link destination=\"https://x.y\" title=\"\">\n"
+                      "      <text xml:space=\"preserve\">https://x.y</text>\n"
+                      "    </link>\n"
+                      "  </paragraph>\n"
+                      "  <heading level=\"1\">\n"
+                      "    <text xml:space=\"preserve\">T</text>\n"
+                      "  </heading>\n"
+                      "  <thematic_break />\n"
+                      "  <code_block info=\"c\" xml:space=\"preserve\">a&lt;b\n"
+                      "</code_block>\n"
+                      "  <list type=\"ordered\" start=\"2\" delim=\"period\" "
+                      "tight=\"true\">\n"
+                      "    <item>\n"
+                      "      <paragraph>\n"
+                      "        <text xml:space=\"preserve\">x</text>\n"
+                      "      </paragraph>\n"
+                      "    </item>\n"
+                      "  </list>\n"
+                      "</document>\n");
 
     return;
 }

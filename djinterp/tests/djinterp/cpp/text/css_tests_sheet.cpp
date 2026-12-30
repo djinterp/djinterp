@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/text/css_tests_sheet.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./css_tests.hpp"  // corresponding header
 // std
@@ -151,13 +151,12 @@ d_tests_css_sheet_render(void)
         "  }\n"
         "}\n";
 
-    D_TESTS_TEXT_CHECK(d_tests_text_same(sheet.render_to_css().c_str(),
-                                         FORMATTED));
-    D_TESTS_TEXT_CHECK(d_tests_text_same(
-        sheet.render_to_minified_css().c_str(),
-        ".a{color:red;margin:0!important;&:hover{color:blue;}}"));
-    D_TESTS_TEXT_CHECK(d_tests_text_same(sheet.render_to_scss().c_str(),
-                                         FORMATTED));
+    D_TESTS_TEXT_SAME(sheet.render_to_css().c_str(),
+                      FORMATTED);
+    D_TESTS_TEXT_SAME(sheet.render_to_minified_css().c_str(),
+                      ".a{color:red;margin:0!important;&:hover{color:blue;}}");
+    D_TESTS_TEXT_SAME(sheet.render_to_scss().c_str(),
+                      FORMATTED);
 
     return;
 }
@@ -204,7 +203,7 @@ d_tests_css_sheet_at_rules(void)
         .add_declaration("opacity",
                          "0.5");
 
-    D_TESTS_TEXT_CHECK(d_tests_text_same(
+    D_TESTS_TEXT_SAME(
         sheet.render_to_css().c_str(),
         "@charset \"UTF-8\";\n"
         "@import url(\"a.css\");\n"
@@ -215,13 +214,13 @@ d_tests_css_sheet_at_rules(void)
         "  from {\n    opacity: 0;\n  }\n"
         "  to {\n    opacity: 1;\n  }\n"
         "}\n"
-        "@-webkit-keyframes x {\n  50% {\n    opacity: 0.5;\n  }\n}\n"));
-    D_TESTS_TEXT_CHECK(d_tests_text_same(
+        "@-webkit-keyframes x {\n  50% {\n    opacity: 0.5;\n  }\n}\n");
+    D_TESTS_TEXT_SAME(
         sheet.render_to_minified_css().c_str(),
         "@charset \"UTF-8\";@import url(\"a.css\");@layer base, theme;"
         "@media print{p{color:black;}}@font-face{font-family:X;}"
         "@keyframes spin{from{opacity:0;}to{opacity:1;}}"
-        "@-webkit-keyframes x{50%{opacity:0.5;}}"));
+        "@-webkit-keyframes x{50%{opacity:0.5;}}");
 
     return;
 }

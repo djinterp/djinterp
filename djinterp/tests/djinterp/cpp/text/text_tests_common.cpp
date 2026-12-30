@@ -2,21 +2,17 @@
 * djinterp [text]                                          text_tests_common.cpp
 *
 *   The check and the run that every suite of text's C++ headers shares:
-* the suite checks are recorded against, as bound, a comparison of texts that
-* notes both when they differ, and a test run or skipped below its header's
-* floor.
+* the suite checks are recorded against, as bound, and a test run or skipped
+* below its header's floor.
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/text/text_tests_common.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./text_tests_common.hpp"  // corresponding header
-// std
-#include <cstring>  // std::strcmp
-#include <string>   // std::string
 
 
 // g_suite
@@ -61,59 +57,13 @@ d_tests_text_check(
 }
 
 /*
-d_tests_text_visible
-  A text with its newlines and tabs written as \n and \t, for a note.
-
+d_tests_text_suite
+  The suite bound, for a check that DTest's own macros record.
 */
-static
-std::string
-d_tests_text_visible(
-    const char* _text
-)
+dj_test_suite*
+d_tests_text_suite()
 {
-    std::string out;
-
-    for (const char* c = _text;
-         ( (c != NULL) &&
-           (*c != '\0') );
-         ++c)
-    {
-        out += (*c == '\n') ? std::string("\\n")
-             : (*c == '\t') ? std::string("\\t")
-             :                std::string(1,
-                                          *c);
-    }
-
-    return out;
-}
-
-/*
-d_tests_text_same
-  Compares two texts, noting both against the open test when they differ.
-
-*/
-bool
-d_tests_text_same(
-    const char* _got,
-    const char* _expected
-)
-{
-    const bool same = ( (_got != NULL)       &&
-                        (_expected != NULL)  &&
-                        (std::strcmp(_got,
-                                     _expected) == 0) );
-
-    if (!same)
-    {
-        (void)d_test_suite_note(g_suite,
-                                "got      [%s]",
-                                d_tests_text_visible(_got).c_str());
-        (void)d_test_suite_note(g_suite,
-                                "expected [%s]",
-                                d_tests_text_visible(_expected).c_str());
-    }
-
-    return same;
+    return g_suite;
 }
 
 /*

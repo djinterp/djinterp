@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/text/sass_tests_sheet.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./sass_tests.hpp"  // corresponding header
 // std
@@ -181,15 +181,14 @@ d_tests_sass_sheet_scss(void)
 
     d_tests_sass_sample(sheet);
 
-    D_TESTS_TEXT_CHECK(d_tests_text_same(
-        sheet.render_to_scss_source().c_str(),
-        "$w: 1px !default;\n"
-        "@use 'my \\'lib\\'' as lib;\n"
-        "@mixin empty {\n}\n"
-        "@include m(red);\n"
-        "/*a * / b\nsecond*/\n"
-        ".a {\n  color: red !important;\n}\n"
-        "@keyframes k {\n  to {\n    opacity: 1;\n  }\n}\n"));
+    D_TESTS_TEXT_SAME(sheet.render_to_scss_source().c_str(),
+                      "$w: 1px !default;\n"
+                      "@use 'my \\'lib\\'' as lib;\n"
+                      "@mixin empty {\n}\n"
+                      "@include m(red);\n"
+                      "/*a * / b\nsecond*/\n"
+                      ".a {\n  color: red !important;\n}\n"
+                      "@keyframes k {\n  to {\n    opacity: 1;\n  }\n}\n");
 
     return;
 }
@@ -209,15 +208,14 @@ d_tests_sass_sheet_indented(void)
 
     d_tests_sass_sample(sheet);
 
-    D_TESTS_TEXT_CHECK(d_tests_text_same(
-                           sheet.render_to_sass_source().c_str(),
-                           "$w: 1px !default\n"
-                           "@use 'my \\'lib\\'' as lib\n"
-                           "@mixin empty\n"
-                           "@include m(red)\n"
-                           "// a */ b\n  second\n"
-                           ".a\n  color: red !important\n"
-                           "@keyframes k\n  to\n    opacity: 1\n"));
+    D_TESTS_TEXT_SAME(sheet.render_to_sass_source().c_str(),
+                      "$w: 1px !default\n"
+                      "@use 'my \\'lib\\'' as lib\n"
+                      "@mixin empty\n"
+                      "@include m(red)\n"
+                      "// a */ b\n  second\n"
+                      ".a\n  color: red !important\n"
+                      "@keyframes k\n  to\n    opacity: 1\n");
 
     return;
 }
