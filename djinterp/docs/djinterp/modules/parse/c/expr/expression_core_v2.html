@@ -1418,9 +1418,21 @@ span, its facts, and its notes as a level <code>notes</code>, keyed
 <code>"0"</code>, <code>"1"</code> in order however many there are, so a
 reader meets one shape. It asks for
 facts alone, since the log writes the text from the template. A
-diagnostic whose emitter gave words of its own (the machine's, the
-program's) is written with its code's template and those words as the
-fact <code>message</code>.</p>
+diagnostic whose emitter gave words of its own (an operator family's,
+through <code>d_parse_machine_fail</code>) is written with its code's
+template and those words as the fact <code>message</code>.</p>
+<p><strong>The core's own emitters (built 12-29).</strong> The machine
+and the program report as the parser does: a row of
+<code>D_PARSE_CORE_CODES</code> and its facts, through
+<code>d_parse_diag_emit_core</code>, or
+<code>d_parse_machine_fail_core</code> where the machine is to halt as
+well. So a reader of the log finds the step limit, the opcode and the
+step, the operand, its instruction and what it named, or the bytes a
+written program lacks, each under its own name, where it found a
+sentence before. A row reads well with none of its facts, so a code
+reported bare still says what its number means; where a number may be 0,
+which a template's block reads as false, the row carries the flag
+<code>known</code> beside it.</p>
 <p>Math maps them onto its statuses: 0 to <code>unexpected_token</code>,
 1 to <code>missing_operand</code>, 2, 3 and 4 to
 <code>unbalanced</code>, 6 to <code>wrong_arity</code>, 7 to a new

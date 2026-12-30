@@ -27,7 +27,7 @@
 * path:      /src/djinterp/modules/parse/c/expr/parse.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/expr/parse.h"  // corresponding header
 // std
@@ -492,26 +492,6 @@ d_internal_expr_pattern(
     }
 }
 
-/**
- * @brief The template a code's row of parse.core's table gives.
- *
- * @param[in] _code  the code.
- * @return the template, or NULL for a code with no row.
- */
-static const char*
-d_internal_expr_core_pattern(
-    uint16_t _code
-)
-{
-    switch (_code)
-    {
-        D_PARSE_CORE_CODES(D_INTERNAL_EXPR_PATTERN_ROW,
-                           d_internal_m)
-        default:
-            return NULL;
-    }
-}
-
 #else
 
 // no text is carried, so no template is kept
@@ -524,22 +504,6 @@ d_internal_expr_core_pattern(
  */
 static const char*
 d_internal_expr_pattern(
-    uint16_t _code
-)
-{
-    (void)_code;
-
-    return NULL;
-}
-
-/**
- * @brief No core template, where diagnostics carry no text.
- *
- * @param[in] _code  the code; unused.
- * @return NULL.
- */
-static const char*
-d_internal_expr_core_pattern(
     uint16_t _code
 )
 {
@@ -863,7 +827,7 @@ d_internal_expr_no_room(
                               (uint16_t)D_PARSE_DIAG_DOMAIN_CORE,
                               (uint16_t)D_PARSE_DIAG_CAPACITY,
                               at,
-                              d_internal_expr_core_pattern(
+                              d_parse_diag_core_pattern(
                                   (uint16_t)D_PARSE_DIAG_CAPACITY),
                               NULL,
                               what,
@@ -876,7 +840,7 @@ d_internal_expr_no_room(
                           (uint16_t)D_PARSE_DIAG_DOMAIN_CORE,
                           (uint16_t)D_PARSE_DIAG_OUT_OF_MEMORY,
                           at,
-                          d_internal_expr_core_pattern(
+                          d_parse_diag_core_pattern(
                               (uint16_t)D_PARSE_DIAG_OUT_OF_MEMORY),
                           NULL,
                           NULL,
@@ -1663,7 +1627,7 @@ d_internal_expr_decide(
     }
 
     if ( ( (_kind == D_INTERNAL_EXPR_FRAME_CHAIN) &&
-           (_op->assoc == D_PARSE_EXPR_ASSOC_CHAIN) )  ||
+           (_op->assoc == D_PARSE_EXPR_ASSOC_CHAIN) ) ||
          ( (_kind == D_INTERNAL_EXPR_FRAME_FLAT) &&
            (_open == _op) ) )
     {
@@ -1825,7 +1789,7 @@ d_internal_expr_role_active(
 )
 {
     return ( ( (_role->modes == 0u) ||
-               ((_role->modes & _p->mode) != 0u) )                       &&
+               ((_role->modes & _p->mode) != 0u) ) &&
              ( ((_role->flags & D_PARSE_EXPR_ROLE_ADJACENT) == 0u) ||
                ((_token->flags & D_PARSE_EXPR_TOKEN_SPACE_BEFORE) == 0u) ) );
 }
@@ -2208,7 +2172,7 @@ d_internal_expr_is_structural(
         if ( (!_closes)      &&
              (m->list_hole)  &&
              ( ( (m->separator != D_PARSE_EXPR_CLASS_END) &&
-                 (m->separator == _class) )                          ||
+                 (m->separator == _class) ) ||
                ( (m->row_separator != D_PARSE_EXPR_CLASS_END) &&
                  (m->row_separator == _class) ) ) )
         {
@@ -2242,7 +2206,7 @@ d_internal_expr_left_in(
 {
     return ( ( (_p->has_peeked)            &&
                (_p->peeked_mode != _mode)  &&
-               (_p->peeked.cls != D_PARSE_EXPR_CLASS_END) )  ||
+               (_p->peeked.cls != D_PARSE_EXPR_CLASS_END) ) ||
              ( (_p->has_current)            &&
                (_p->current_mode != _mode)  &&
                (_p->current.cls != D_PARSE_EXPR_CLASS_END) ) );
@@ -2315,7 +2279,7 @@ d_internal_expr_run_custom(
     }
 
     // a node the hook made, of this term, within the guard
-    if ( (built > 0)                                                  &&
+    if ( (built > 0) &&
          ( (out >= _p->term->node_count) ||
            ((uint32_t)_p->term->nodes[out].depth > _p->max_depth) ) )
     {
@@ -2942,7 +2906,7 @@ d_internal_expr_operator_roles(
 
         if ( (!d_internal_expr_role_active(_p,
                                            role,
-                                           _token))          ||
+                                           _token)) ||
              ( ((role->flags & D_PARSE_EXPR_ROLE_CALLEE) != 0u) &&
                (!d_internal_expr_callable(_p)) ) )
         {
@@ -3539,7 +3503,7 @@ d_internal_expr_scratch_rooms(
 
     // enough for more than the rooms the parser has: as many links as it
     // keeps, and twice that of the rest
-    if ( (units < (size_t)D_INTERNAL_EXPR_LOCAL_FRAMES)  ||
+    if ( (units < (size_t)D_INTERNAL_EXPR_LOCAL_FRAMES) ||
          (units > (size_t)0x7FFFFFFFu) )
     {
         return;
@@ -3696,7 +3660,7 @@ d_parse_expr_scratch_size(
     // a size that does not fit is none
     if ( (d_ckd_add(&units,
                     (size_t)_tokens,
-                    2u))                         ||
+                    2u)) ||
          (d_ckd_mul(&bytes,
                     units,
                     d_internal_expr_scratch_unit())) )
@@ -3974,7 +3938,7 @@ d_parse_expr_sub(
     p->position    = saved_position;
 
     // one operand above the barrier is the expression; it is the hook's now
-    if ( (p->stopped)                    ||
+    if ( (p->stopped) ||
          (p->operand_count != base + 1u) )
     {
         return -1;

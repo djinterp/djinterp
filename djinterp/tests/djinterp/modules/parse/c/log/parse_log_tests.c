@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/parse/c/log/parse_log_tests.c
 * link(s):   /docs/djinterp/c/log/log_design.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./parse_log_tests.h"  // corresponding header
 
@@ -629,7 +629,8 @@ template and facts, for every row and each wording of it.
   Tests the following:
   - each of parse.expr's ten rows, with its flags held and not, its tokens
     named and not ("a token"), the outer close, the unbounded list
-  - parse.core's capacity, with what named and not
+  - each row of parse.core that has facts, with each choice of them, a number
+    that is 0 among them, and with none
   - for each, the log's body is the sink's text, byte for byte: parse's
     writer and the log's agree on the template language they share
 */
@@ -637,7 +638,7 @@ bool
 d_tests_parse_log_agree(void)
 {
 #if (D_TESTS_PARSE_LOG_LINES == 1)
-    struct dj_tests_parse_log_case cases[24] = {0};
+    struct dj_tests_parse_log_case cases[40] = {0};
     size_t                         n = 0u;
     struct dj_parse_diagnostic     items[4] = {0};
     char                           text[1024] = {0};
@@ -817,6 +818,121 @@ d_tests_parse_log_agree(void)
                            D_PARSE_DIAG_CAPACITY);
         (void)D_TESTS_CASE(D_PARSE_DIAG_DOMAIN_CORE,
                            D_PARSE_DIAG_OUT_OF_MEMORY);
+        c = D_TESTS_CASE(D_PARSE_DIAG_DOMAIN_CORE,
+                         D_PARSE_DIAG_STEP_LIMIT);
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_signed("limit",
+                                              100L));
+        (void)D_TESTS_CASE(D_PARSE_DIAG_DOMAIN_CORE,
+                           D_PARSE_DIAG_STEP_LIMIT);
+        c = D_TESTS_CASE(D_PARSE_DIAG_DOMAIN_CORE,
+                         D_PARSE_DIAG_UNKNOWN_OP);
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_signed("op",
+                                              -3L));
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_signed("step",
+                                              5L));
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_flag("known",
+                                            1));
+        c = D_TESTS_CASE(D_PARSE_DIAG_DOMAIN_CORE,
+                         D_PARSE_DIAG_UNKNOWN_OP);
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_unsigned("op",
+                                                0ul));
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_unsigned("pc",
+                                                0ul));
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_flag("known",
+                                            1));
+        (void)D_TESTS_CASE(D_PARSE_DIAG_DOMAIN_CORE,
+                           D_PARSE_DIAG_UNKNOWN_OP);
+        c = D_TESTS_CASE(D_PARSE_DIAG_DOMAIN_CORE,
+                         D_PARSE_DIAG_OUT_OF_MEMORY);
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_text("what",
+                                            "program",
+                                            7u));
+        c = D_TESTS_CASE(D_PARSE_DIAG_DOMAIN_CORE,
+                         D_PARSE_DIAG_FAMILY_MISMATCH);
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_unsigned("family",
+                                                0ul));
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_unsigned("reads",
+                                                9ul));
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_flag("known",
+                                            1));
+        (void)D_TESTS_CASE(D_PARSE_DIAG_DOMAIN_CORE,
+                           D_PARSE_DIAG_FAMILY_MISMATCH);
+        c = D_TESTS_CASE(D_PARSE_DIAG_DOMAIN_CORE,
+                         D_PARSE_DIAG_BAD_TARGET);
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_text("operand",
+                                            "b",
+                                            1u));
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_signed("pc",
+                                              0L));
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_signed("target",
+                                              -1L));
+        c = D_TESTS_CASE(D_PARSE_DIAG_DOMAIN_CORE,
+                         D_PARSE_DIAG_BAD_TARGET);
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_unsigned("entry",
+                                                7ul));
+        (void)D_TESTS_CASE(D_PARSE_DIAG_DOMAIN_CORE,
+                           D_PARSE_DIAG_BAD_TARGET);
+        c = D_TESTS_CASE(D_PARSE_DIAG_DOMAIN_CORE,
+                         D_PARSE_DIAG_BAD_OPERAND);
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_text("operand",
+                                            "a",
+                                            1u));
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_signed("pc",
+                                              3L));
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_signed("value",
+                                              17L));
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_text("wants",
+                                            "string",
+                                            6u));
+        (void)D_TESTS_CASE(D_PARSE_DIAG_DOMAIN_CORE,
+                           D_PARSE_DIAG_BAD_OPERAND);
+        c = D_TESTS_CASE(D_PARSE_DIAG_DOMAIN_CORE,
+                         D_PARSE_DIAG_BAD_FORMAT);
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_unsigned("size",
+                                                3ul));
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_unsigned("needed",
+                                                28ul));
+        c = D_TESTS_CASE(D_PARSE_DIAG_DOMAIN_CORE,
+                         D_PARSE_DIAG_BAD_FORMAT);
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_unsigned("entry",
+                                                0ul));
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_text("fault",
+                                            "empty",
+                                            5u));
+        (void)D_TESTS_CASE(D_PARSE_DIAG_DOMAIN_CORE,
+                           D_PARSE_DIAG_BAD_FORMAT);
+        c = D_TESTS_CASE(D_PARSE_DIAG_DOMAIN_CORE,
+                         D_PARSE_DIAG_CAPACITY);
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_text("what",
+                                            "program",
+                                            7u));
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_flag("no_heap",
+                                            1));
     }
 
 #undef D_TESTS_FACT
@@ -871,7 +987,7 @@ d_tests_parse_log_agree(void)
     }
 
     D_TEST_REQUIRE(ok);
-    D_TEST_REQUIRE(n == 21u);
+    D_TEST_REQUIRE(n == 38u);
 
     return true;
 #else

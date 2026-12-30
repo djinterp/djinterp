@@ -39,8 +39,8 @@
 *   Initialize a sink on caller storage (d_parse_diag_sink_init, with
 * d_parse_diag_sink_facts for its facts) or on the heap
 * (d_parse_diag_sink_init_heap), and hand it to each stage. A stage reports
-* with d_parse_diag_report, or d_parse_diag_emit for a plain message. Read the
-* results with d_parse_diag_failed, d_parse_diag_at, d_parse_diag_message and
+* with d_parse_diag_report, with d_parse_diag_emit_core for a core code and its
+* facts, or with d_parse_diag_emit for a plain message. Read the results with d_parse_diag_failed, d_parse_diag_at, d_parse_diag_message and
 * d_parse_diag_fact_at; set a hook with d_parse_diag_sink_hook, or a streaming
 * hook with d_parse_diag_sink_stream.
 *
@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/modules/parse/c/diagnostic.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -296,21 +296,24 @@ enum dj_parse_diag_code
 // reported in the core, machine and program domains alike, so a reader keys on
 // the code. The table needs no header: it is text until expanded. diagnostic.c
 // holds each row's name and number to the enum at compile time.
-//   Where an emitter gives words of its own rather than a template (the
-// machine's and the program's, until they move onto the table), a sink
-// stores those words, and the log writes the row's template with the
-// emitter's words as the fact `message`.
-#define D_PARSE_CORE_CODES(X, m)                                                                                    \
-    X(m, 0, truncated,       FORMAT_TRUNCATED,   REJECTED, "the input ends before it is complete", ())              \
-    X(m, 1, step_limit,      RESOURCE_BUDGET,    FAILED, "the run passed its step limit", ())                       \
-    X(m, 2, unknown_op,      LOOKUP_NOT_FOUND,   REJECTED, "no operator is registered for an opcode", ())           \
-    X(m, 3, bad_argument,    ARGUMENT_INVALID,   REJECTED, "an argument is not valid", ())                          \
-    X(m, 4, out_of_memory,   RESOURCE_MEMORY,    FAILED, "out of memory", ())                                       \
-    X(m, 5, family_mismatch, TYPE_MISMATCH,      REJECTED, "the program was built for another operator family", ()) \
-    X(m, 6, bad_target,      POSITION_RANGE,     REJECTED, "a target lies outside the program", ())                 \
-    X(m, 7, bad_operand,     LOOKUP_NOT_FOUND,   REJECTED, "an operand names nothing the program holds", ())        \
-    X(m, 8, bad_format,      FORMAT_UNSUPPORTED, REJECTED, "the buffer is not a program of a known format", ())     \
-    X(m, 9, capacity,        RESOURCE_BUDGET,    FAILED, "{?what}the {what}'s{:}the{/} storage is full", (what))
+//   d_parse_diag_emit_core reports a code in its row's template and the facts
+// it is given; a row whose facts may be left out reads well without them,
+// `known` holding where the numbers beside it are given, since a number may be
+// 0. Where an emitter gives words of its own rather than a template, as a
+// family does through d_parse_machine_fail, a sink stores those words, and the
+// log writes the row's template with the emitter's words as the fact
+// `message`.
+#define D_PARSE_CORE_CODES(X, m)                                                                                                                                                                                                                                                           \
+    X(m, 0, truncated,       FORMAT_TRUNCATED,   REJECTED, "the input ends before it is complete", ())                                                                                                                                                                                     \
+    X(m, 1, step_limit,      RESOURCE_BUDGET,    FAILED,   "the run passed its step limit{?limit} of {limit}{/}", (limit))                                                                                                                                                                 \
+    X(m, 2, unknown_op,      LOOKUP_NOT_FOUND,   REJECTED, "no operator is registered for {?known}opcode {op}, at {?step}step {step}{:}pc {pc}{/}{:}an opcode{/}", (op, step, pc, known))                                                                                                  \
+    X(m, 3, bad_argument,    ARGUMENT_INVALID,   REJECTED, "an argument is not valid", ())                                                                                                                                                                                                 \
+    X(m, 4, out_of_memory,   RESOURCE_MEMORY,    FAILED,   "out of memory{?what} for the {what}{/}", (what))                                                                                                                                                                               \
+    X(m, 5, family_mismatch, TYPE_MISMATCH,      REJECTED, "the program is written for {?known}operator family {family}, and the registry reads family {reads}{:}another operator family{/}", (family, reads, known))                                                                      \
+    X(m, 6, bad_target,      POSITION_RANGE,     REJECTED, "{?operand}operand {operand} of pc {pc} branches to {target}, which is outside the program{:}{?entry}the entry point, {entry}, is outside the program{:}a target lies outside the program{/}{/}", (operand, pc, target, entry)) \
+    X(m, 7, bad_operand,     LOOKUP_NOT_FOUND,   REJECTED, "{?operand}operand {operand} of pc {pc} is {value}, which names no {wants}{:}an operand names nothing the program holds{/}", (operand, pc, value, wants))                                                                       \
+    X(m, 8, bad_format,      FORMAT_UNSUPPORTED, REJECTED, "{?needed}the buffer holds {size} bytes of the {needed} its program takes{:}{?fault}pool entry {entry} is {fault}{:}the buffer is not a program of a known format{/}{/}", (size, needed, entry, fault))                         \
+    X(m, 9, capacity,        RESOURCE_BUDGET,    FAILED,   "{?no_heap}a {what} is read into the heap, which this build leaves out{:}{?what}the {what}'s{:}the{/} storage is full{/}", (what, no_heap))
 
 
 //==============================================================================
@@ -1059,6 +1062,46 @@ d_parse_diag_emit_flagged(
     uint8_t                    _flags,
     struct dj_parse_span       _span,
     const char*                _message
+);
+
+/**
+ * @brief The template a core code's row gives (D_PARSE_CORE_CODES).
+ *
+ * @param[in] _code  a dj_parse_diag_code value.
+ * @return the template; NULL for a code with no row, and for every code where
+ *         the build's diagnostics carry no text (D_CFG_PARSE_DIAG_TEXT).
+ */
+D_NODISCARD
+const char*
+d_parse_diag_core_pattern(
+    uint16_t _code
+);
+
+/**
+ * @brief Accepts a diagnostic of a core code, written from the code's row of
+ *        D_PARSE_CORE_CODES and the facts it is given.
+ *
+ * @param[in,out] _sink        the sink to emit into; may be NULL.
+ * @param[in]     _severity    a dj_parse_severity value.
+ * @param[in]     _domain      the emitting stage's domain, of those that report
+ *                             the core codes: D_PARSE_DIAG_DOMAIN_CORE,
+ *                             _MACHINE or _PROGRAM.
+ * @param[in]     _code        a dj_parse_diag_code value.
+ * @param[in]     _span        where in the source the condition was found.
+ * @param[in]     _facts       its facts, by the names its row lists; may be
+ *                             NULL with 0.
+ * @param[in]     _fact_count  how many.
+ * @return 0 if the diagnostic was accepted; -1 otherwise.
+ */
+int
+d_parse_diag_emit_core(
+    struct dj_parse_diag_sink*       _sink,
+    int                              _severity,
+    uint16_t                         _domain,
+    uint16_t                         _code,
+    struct dj_parse_span             _span,
+    const struct dj_parse_diag_fact* _facts,
+    uint16_t                         _fact_count
 );
 
 #if (D_INTERNAL_PARSE_DIAG_FORMAT == 1)

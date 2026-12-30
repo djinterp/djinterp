@@ -8,7 +8,7 @@
 * path:      /src/djinterp/modules/parse/c/program.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parse/c/program.h"  // corresponding header
 // std
@@ -17,7 +17,7 @@
 // djinterp
 #include "../../../../../inc/djinterp/c/dbit.h"                   // d_load_le32
 #include "../../../../../inc/djinterp/c/dckdint.h"                // d_ckd_mul
-#include "../../../../../inc/djinterp/c/util/dhash.h"             // d_hash_fnv1a64_fold
+#include "../../../../../inc/djinterp/c/util/dhash.h"  // d_hash_fnv1a64_fold
 #include "../../../../../inc/djinterp/modules/parse/c/storage.h"  // d_parse_grow
 #if (D_INTERNAL_PARSE_PROGRAM_HEAP == 1)
 #include <stdlib.h>  // malloc, free
@@ -377,13 +377,128 @@ d_parse_program_intern_name(
 }
 
 /**
+ * @brief Reports an error of the program's domain, in its code's own words.
+ *
+ * @param[in,out] _diag   the sink to report through; may be NULL.
+ * @param[in]     _code   a dj_parse_diag_code value.
+ * @param[in]     _span   the instructions it is about.
+ * @param[in]     _facts  its facts, by the names its row lists; may be NULL
+ *                        with 0.
+ * @param[in]     _count  how many.
+ */
+static void
+d_internal_program_error(
+    struct dj_parse_diag_sink*       _diag,
+    int                              _code,
+    struct dj_parse_span             _span,
+    const struct dj_parse_diag_fact* _facts,
+    uint16_t                         _count
+)
+{
+    (void)d_parse_diag_emit_core(_diag,
+                                 (int)D_PARSE_SEVERITY_ERROR,
+                                 (uint16_t)D_PARSE_DIAG_DOMAIN_PROGRAM,
+                                 (uint16_t)_code,
+                                 _span,
+                                 _facts,
+                                 _count);
+
+    return;
+}
+
+/**
+ * @brief Reports an instruction whose opcode no operator stands for.
+ *
+ * @param[in,out] _diag  the sink to report through; may be NULL.
+ * @param[in]     _op    the opcode.
+ * @param[in]     _pc    the instruction's counter.
+ */
+static void
+d_internal_program_unknown_op(
+    struct dj_parse_diag_sink* _diag,
+    uint32_t                   _op,
+    uint32_t                   _pc
+)
+{
+    const struct dj_parse_diag_fact facts[3] =
+    {
+        d_parse_diag_fact_unsigned("op",
+                                   (unsigned long)_op),
+        d_parse_diag_fact_unsigned("pc",
+                                   (unsigned long)_pc),
+        d_parse_diag_fact_flag("known",
+                               1)
+    };
+
+    d_internal_program_error(_diag,
+                             (int)D_PARSE_DIAG_UNKNOWN_OP,
+                             d_parse_span_make(_pc,
+                                               1u),
+                             facts,
+                             3u);
+
+    return;
+}
+
+/**
+ * @brief What an operand must name and does not, or NULL where it may stand.
+ *
+ * @param[in] _program  the program being verified.
+ * @param[in] _kind     the declared operand kind.
+ * @param[in] _value    the operand as stored.
+ * @return the thing's name, for the diagnostic; NULL for an operand that names
+ *         it, and for a kind that names nothing in the pool, a target among
+ *         them.
+ */
+static const char*
+d_internal_operand_lacks(
+    const struct dj_parse_program* _program,
+    uint8_t                        _kind,
+    int32_t                        _value
+)
+{
+    // a class is its own kind of entry
+    if (_kind == D_PARSE_OPERAND_CHARSET)
+    {
+        return (d_parse_program_charset(_program,
+                                        (uint32_t)_value))
+               ? NULL
+               : "character class";
+    }
+
+    // a target is the caller's to check, and the immediate and the unused
+    // carry nothing this level can
+    if ( (_kind != D_PARSE_OPERAND_NAME) &&
+         (_kind != D_PARSE_OPERAND_BLOB) )
+    {
+        return NULL;
+    }
+
+    const uint32_t length = d_parse_pool_length(&_program->pool,
+                                                (uint32_t)_value);
+
+    // nothing there
+    if (length == 0u)
+    {
+        return "pool entry";
+    }
+
+    // a name is read as a string, so its entry must end as one
+    return ( (_kind == D_PARSE_OPERAND_NAME) &&
+             (d_parse_pool_string(&_program->pool,
+                                  (uint32_t)_value)[length - 1u] != '\0') )
+           ? "string"
+           : NULL;
+}
+
+/**
  * @brief Verifies one operand against the kind its opcode declares.
  *
  * @param[in,out] _program  the program being verified.
  * @param[in]     _kind     the declared operand kind.
  * @param[in]     _value    the operand as stored.
  * @param[in]     _pc       the instruction's counter, for the diagnostic.
- * @param[in]     _which    'a' or 'b', for the diagnostic.
+ * @param[in]     _which    "a" or "b", for the diagnostic.
  * @param[in,out] _diag     the sink to report through; may be NULL.
  * @retval 1  when the operand is usable.
  * @retval 0  otherwise.
@@ -394,109 +509,60 @@ d_internal_check_operand(
     uint8_t                    _kind,
     int32_t                    _value,
     int32_t                    _pc,
-    char                       _which,
+    const char*                _which,
     struct dj_parse_diag_sink* _diag
 )
 {
-    const struct dj_parse_span where = d_parse_span_make((uint32_t)_pc,
-                                                         1u);
+    // a branch must land on an instruction of this program; one past the end
+    // is not a target, it is a fall-off
+    const bool target = (_kind == D_PARSE_OPERAND_TARGET);
+    const bool lands  = ( (_value >= 0) &&
+                          ((uint32_t)_value < _program->count) );
 
-    switch (_kind)
+    // record the landing site while we are here, so a code generator does not
+    // have to re-derive it
+    if ( (target) &&
+         (lands) )
     {
-        case D_PARSE_OPERAND_TARGET:
-            // a branch must land on an instruction of this program; one past
-            // the end is not a target, it is a fall-off
-            if ( (_value < 0) ||
-                 ((uint32_t)_value >= _program->count) )
-            {
-                char message[128] = {0};
+        _program->code[_value].flags |= (uint16_t)D_PARSE_INSTR_FLAG_TARGET;
 
-                (void)snprintf(message,
-                               sizeof(message),
-                               "operand %c of pc %d branches to %d, which is "
-                               "outside the program",
-                               _which,
-                               (int)_pc,
-                               (int)_value);
-
-                (void)d_parse_diag_emit(_diag,
-                                        (int)D_PARSE_SEVERITY_ERROR,
-                                        (uint16_t)D_PARSE_DIAG_DOMAIN_PROGRAM,
-                                        (uint16_t)D_PARSE_DIAG_BAD_TARGET,
-                                        where,
-                                        message);
-
-                return 0;
-            }
-
-            // record the landing site while we are here, so a code generator
-            // does not have to re-derive it
-            _program->code[_value].flags |= (uint16_t)
-                                            D_PARSE_INSTR_FLAG_TARGET;
-            break;
-
-        case D_PARSE_OPERAND_CHARSET:
-            if (!d_parse_program_charset(_program,
-                                         (uint32_t)_value))
-            {
-                (void)d_parse_diag_emit(_diag,
-                                        (int)D_PARSE_SEVERITY_ERROR,
-                                        (uint16_t)D_PARSE_DIAG_DOMAIN_PROGRAM,
-                                        (uint16_t)D_PARSE_DIAG_BAD_OPERAND,
-                                        where,
-                                        "operand does not name a "
-                                        "character class");
-
-                return 0;
-            }
-
-            break;
-
-        case D_PARSE_OPERAND_NAME:
-        case D_PARSE_OPERAND_BLOB:
-        {
-            const uint32_t length = d_parse_pool_length(&_program->pool,
-                                                        (uint32_t)_value);
-
-            if (length == 0u)
-            {
-                (void)d_parse_diag_emit(_diag,
-                                        (int)D_PARSE_SEVERITY_ERROR,
-                                        (uint16_t)D_PARSE_DIAG_DOMAIN_PROGRAM,
-                                        (uint16_t)D_PARSE_DIAG_BAD_OPERAND,
-                                        where,
-                                        "operand does not name a "
-                                        "pool entry");
-
-                return 0;
-            }
-
-            // a name is read as a string, so its entry must end as one
-            if ( (_kind == D_PARSE_OPERAND_NAME) &&
-                 (d_parse_pool_string(&_program->pool,
-                                      (uint32_t)_value)[length - 1u] !=
-                  '\0') )
-            {
-                (void)d_parse_diag_emit(_diag,
-                                        (int)D_PARSE_SEVERITY_ERROR,
-                                        (uint16_t)D_PARSE_DIAG_DOMAIN_PROGRAM,
-                                        (uint16_t)D_PARSE_DIAG_BAD_OPERAND,
-                                        where,
-                                        "operand names an entry that is "
-                                        "not a string");
-
-                return 0;
-            }
-
-            break;
-        }
-
-        default:
-            // NONE and IMM carry nothing this level can check
-            break;
+        return 1;
     }
 
-    return 1;
+    const char* const lacks = d_internal_operand_lacks(_program,
+                                                       _kind,
+                                                       _value);
+
+    // a usable operand of any other kind
+    if ( (!target) &&
+         (!lacks) )
+    {
+        return 1;
+    }
+
+    const struct dj_parse_diag_fact facts[4] =
+    {
+        d_parse_diag_fact_text("operand",
+                               _which,
+                               1u),
+        d_parse_diag_fact_signed("pc",
+                                 (long)_pc),
+        d_parse_diag_fact_signed((target) ? "target" : "value",
+                                 (long)_value),
+        d_parse_diag_fact_text("wants",
+                               lacks,
+                               (lacks) ? (uint32_t)strlen(lacks) : 0u)
+    };
+
+    d_internal_program_error(_diag,
+                             (target) ? (int)D_PARSE_DIAG_BAD_TARGET
+                                      : (int)D_PARSE_DIAG_BAD_OPERAND,
+                             d_parse_span_make((uint32_t)_pc,
+                                               1u),
+                             facts,
+                             (target) ? 3u : 4u);
+
+    return 0;
 }
 
 /**
@@ -524,21 +590,21 @@ d_internal_verify_header(
     if ( (_ops != NULL) &&
          (_ops->family != _program->family) )
     {
-        char message[128] = {0};
+        const struct dj_parse_diag_fact facts[3] =
+        {
+            d_parse_diag_fact_unsigned("family",
+                                       (unsigned long)_program->family),
+            d_parse_diag_fact_unsigned("reads",
+                                       (unsigned long)_ops->family),
+            d_parse_diag_fact_flag("known",
+                                   1)
+        };
 
-        (void)snprintf(message,
-                       sizeof(message),
-                       "program is written for family %u but the registry "
-                       "reads family %u",
-                       (unsigned)_program->family,
-                       (unsigned)_ops->family);
-
-        (void)d_parse_diag_emit(_diag,
-                                (int)D_PARSE_SEVERITY_ERROR,
-                                (uint16_t)D_PARSE_DIAG_DOMAIN_PROGRAM,
-                                (uint16_t)D_PARSE_DIAG_FAMILY_MISMATCH,
-                                d_parse_span_unknown(),
-                                message);
+        d_internal_program_error(_diag,
+                                 (int)D_PARSE_DIAG_FAMILY_MISMATCH,
+                                 d_parse_span_unknown(),
+                                 facts,
+                                 3u);
 
         ok = false;
     }
@@ -547,12 +613,15 @@ d_internal_verify_header(
     if ( (_program->count > 0u) &&
          (_program->entry >= _program->count) )
     {
-        (void)d_parse_diag_emit(_diag,
-                                (int)D_PARSE_SEVERITY_ERROR,
-                                (uint16_t)D_PARSE_DIAG_DOMAIN_PROGRAM,
-                                (uint16_t)D_PARSE_DIAG_BAD_TARGET,
-                                d_parse_span_unknown(),
-                                "entry point is outside the program");
+        const struct dj_parse_diag_fact entry =
+            d_parse_diag_fact_unsigned("entry",
+                                       (unsigned long)_program->entry);
+
+        d_internal_program_error(_diag,
+                                 (int)D_PARSE_DIAG_BAD_TARGET,
+                                 d_parse_span_unknown(),
+                                 &entry,
+                                 1u);
 
         ok = false;
     }
@@ -591,22 +660,9 @@ d_internal_verify_instr(
          (!d_parse_op_set_find(_ops,
                                (int)instruction->op)) )
     {
-        char message[128] = {0};
-
-        (void)snprintf(message,
-                       sizeof(message),
-                       "pc %d holds opcode %u, which the registry does "
-                       "not implement",
-                       (int)_pc,
-                       (unsigned)instruction->op);
-
-        (void)d_parse_diag_emit(_diag,
-                                (int)D_PARSE_SEVERITY_ERROR,
-                                (uint16_t)D_PARSE_DIAG_DOMAIN_PROGRAM,
-                                (uint16_t)D_PARSE_DIAG_UNKNOWN_OP,
-                                d_parse_span_make(_pc,
-                                                  1u),
-                                message);
+        d_internal_program_unknown_op(_diag,
+                                      (uint32_t)instruction->op,
+                                      _pc);
 
         return false;
     }
@@ -626,13 +682,13 @@ d_internal_verify_instr(
                                             shape.a,
                                             instruction->a,
                                             (int32_t)_pc,
-                                            'a',
+                                            "a",
                                             _diag);
     const bool b = d_internal_check_operand(_program,
                                             shape.b,
                                             instruction->b,
                                             (int32_t)_pc,
-                                            'b',
+                                            "b",
                                             _diag);
 
     return ( (a) &&
@@ -913,6 +969,62 @@ struct dj_internal_program_header
 };
 
 /**
+ * @brief Reports that what a program is read into could not be had.
+ *
+ * @param[in,out] _diag  the sink to report through; may be NULL.
+ * @param[in]     _what  what it was: "program", or its "pool".
+ * @param[in]     _heap  whether the build gives it the heap: out of memory
+ *                       where it does, and no storage at all where it does not.
+ */
+static void
+d_internal_program_no_storage(
+    struct dj_parse_diag_sink* _diag,
+    const char*                _what,
+    bool                       _heap
+)
+{
+    const struct dj_parse_diag_fact facts[2] =
+    {
+        d_parse_diag_fact_text("what",
+                               _what,
+                               (uint32_t)strlen(_what)),
+        d_parse_diag_fact_flag("no_heap",
+                               1)
+    };
+
+    d_internal_program_error(_diag,
+                             (_heap) ? (int)D_PARSE_DIAG_OUT_OF_MEMORY
+                                     : (int)D_PARSE_DIAG_CAPACITY,
+                             d_parse_span_unknown(),
+                             facts,
+                             (_heap) ? 1u : 2u);
+
+    return;
+}
+
+/**
+ * @brief A count as a fact, of 64 bits whatever `unsigned long` holds.
+ *
+ * @param[in] _name   the fact's name.
+ * @param[in] _value  the count.
+ * @return the fact.
+ */
+static struct dj_parse_diag_fact
+d_internal_program_fact(
+    const char* _name,
+    uint64_t    _value
+)
+{
+    struct dj_parse_diag_fact fact =
+        d_parse_diag_fact_unsigned(_name,
+                                   (unsigned long)(_value & 0xFFFFFFFFu));
+
+    fact.high = (uint32_t)(_value >> 32);
+
+    return fact;
+}
+
+/**
  * @brief Reads a written program's header, checking its magic, its format
  *        and that its counts describe bytes that are there.
  *
@@ -931,21 +1043,11 @@ d_internal_read_header(
     struct dj_parse_diag_sink*         _diag
 )
 {
-    const char* problem = NULL;
+    uint64_t needed = (uint64_t)D_INTERNAL_PROGRAM_HEADER;
+    bool     known  = true;
 
     // a buffer too short to hold a header cannot be checked field by field
-    if (_size < (size_t)D_INTERNAL_PROGRAM_HEADER)
-    {
-        problem = "buffer is too short to be a program";
-    }
-    else if ( (d_load_le32(_in) !=
-               (uint32_t)D_INTERNAL_PROGRAM_MAGIC) ||
-              (d_load_le32(_in + 4u) !=
-               (uint32_t)D_INTERNAL_PROGRAM_FORMAT) )
-    {
-        problem = "buffer is not a program of a known format";
-    }
-    else
+    if (_size >= (size_t)D_INTERNAL_PROGRAM_HEADER)
     {
         _header->family     = d_load_le32(_in + 8u);
         _header->entry      = d_load_le32(_in + 12u);
@@ -953,33 +1055,124 @@ d_internal_read_header(
         _header->pool_count = d_load_le32(_in + 20u);
         _header->pool_used  = d_load_le32(_in + 24u);
 
-        // in 64 bits, where no counts a header can hold wrap the sum
-        const uint64_t needed = (uint64_t)D_INTERNAL_PROGRAM_HEADER +
-                                ((uint64_t)_header->count * 12u) +
-                                ((uint64_t)_header->pool_count * 8u) +
-                                (uint64_t)_header->pool_used;
+        // the format's own, and a family of 16 bits, as one is
+        known = ( (d_load_le32(_in) ==
+                   (uint32_t)D_INTERNAL_PROGRAM_MAGIC)   &&
+                  (d_load_le32(_in + 4u) ==
+                   (uint32_t)D_INTERNAL_PROGRAM_FORMAT)  &&
+                  (_header->family <= (uint32_t)UINT16_MAX) );
 
-        // the counts must describe the bytes actually present, or they lie
-        if ((uint64_t)_size < needed)
-        {
-            problem = "program claims more content than the buffer holds";
-        }
+        // in 64 bits, where no counts a header can hold wrap the sum
+        needed += ((uint64_t)_header->count * 12u) +
+                  ((uint64_t)_header->pool_count * 8u) +
+                  (uint64_t)_header->pool_used;
     }
 
-    // each refusal is reported as a bad format
-    if (problem)
+    // the counts must describe the bytes actually present, or they lie
+    if ( (known) &&
+         ((uint64_t)_size >= needed) )
     {
-        (void)d_parse_diag_emit(_diag,
-                                (int)D_PARSE_SEVERITY_ERROR,
-                                (uint16_t)D_PARSE_DIAG_DOMAIN_PROGRAM,
-                                (uint16_t)D_PARSE_DIAG_BAD_FORMAT,
-                                d_parse_span_unknown(),
-                                problem);
+        return true;
+    }
+
+    const struct dj_parse_diag_fact facts[2] =
+    {
+        d_internal_program_fact("size",
+                                (uint64_t)_size),
+        d_internal_program_fact("needed",
+                                needed)
+    };
+
+    // what is no program of this format needs nothing that can be told
+    d_internal_program_error(_diag,
+                             (int)D_PARSE_DIAG_BAD_FORMAT,
+                             d_parse_span_unknown(),
+                             facts,
+                             (known) ? 2u : 0u);
+
+    return false;
+}
+
+/**
+ * @brief Reads one entry of a written program's pool into the program's.
+ *
+ * @param[in,out] _program  the program being read.
+ * @param[in]     _bytes    the written pool's bytes.
+ * @param[in]     _used     how many there are.
+ * @param[in]     _entry    the entry as it is written: its offset, then its
+ *                          length.
+ * @param[in]     _index    which entry it is, from 0.
+ * @param[in,out] _diag     the sink to report through; may be NULL.
+ * @retval true   when the program's pool holds it, under the same index.
+ * @retval false  when it does not, reported.
+ *
+ * The operands name entries by index, so an entry that the pool would store
+ * under another, as a repeat of an earlier one, is refused with the malformed
+ * ones: no pool a program is written from holds either.
+ */
+static bool
+d_internal_read_entry(
+    struct dj_parse_program*   _program,
+    const unsigned char*       _bytes,
+    uint32_t                   _used,
+    const unsigned char*       _entry,
+    uint32_t                   _index,
+    struct dj_parse_diag_sink* _diag
+)
+{
+    const uint32_t offset = d_load_le32(_entry);
+    const uint32_t length = d_load_le32(_entry + 4u);
+
+    // an entry must lie inside the blob it claims to index, its end reckoned in
+    // 64 bits, where it cannot wrap
+    const char* const misplaced =
+        (((uint64_t)offset + (uint64_t)length) > (uint64_t)_used)
+        ? "outside the pool"
+        : (length == 0u) ? "empty"
+                         : NULL;
+    const uint32_t    stored    =
+        (misplaced) ? D_PARSE_POOL_NONE
+                    : d_parse_pool_intern(&_program->pool,
+                                          _bytes + offset,
+                                          length);
+
+    // where its operands look for it
+    if (stored == _index)
+    {
+        return true;
+    }
+
+    // a blob the pool cannot hold
+    if ( (!misplaced) &&
+         (stored == D_PARSE_POOL_NONE) )
+    {
+        d_internal_program_no_storage(
+            _diag,
+            "pool",
+            (D_INTERNAL_PARSE_POOL_HEAP == 1));
 
         return false;
     }
 
-    return true;
+    const char* const               fault    = (misplaced)
+                                               ? misplaced
+                                               : "a repeat of another";
+    const struct dj_parse_diag_fact facts[2] =
+    {
+        d_parse_diag_fact_unsigned("entry",
+                                   (unsigned long)_index),
+        d_parse_diag_fact_text("fault",
+                               fault,
+                               (uint32_t)strlen(fault))
+    };
+
+    d_internal_program_error(_diag,
+                             (int)D_PARSE_DIAG_BAD_FORMAT,
+                             d_parse_span_unknown(),
+                             facts,
+                             2u);
+
+    return false;
 }
 
 /**
@@ -1010,12 +1203,27 @@ d_internal_read_body(
         const uint32_t a  = d_load_le32(_in + cursor + 4u);
         const uint32_t b  = d_load_le32(_in + cursor + 8u);
 
-        // an instruction the program cannot hold
+        // an opcode is 16 bits, and one that is not would run as another
+        if (op > (uint32_t)UINT16_MAX)
+        {
+            d_internal_program_unknown_op(_diag,
+                                          op,
+                                          pc);
+
+            return false;
+        }
+
+        // room was made for them all, so none is refused; one that was would
+        // leave the rest misplaced
         if (d_parse_program_emit(_program,
-                                 (int)(op & 0xFFFFu),
+                                 (int)op,
                                  (int32_t)a,
                                  (int32_t)b) < 0)
         {
+            d_internal_program_no_storage(_diag,
+                                          "program",
+                                          true);
+
             return false;
         }
 
@@ -1030,29 +1238,13 @@ d_internal_read_body(
 
     for (uint32_t index = 0u; index < _header->pool_count; index++)
     {
-        const size_t   entry_at = entries_at + ((size_t)index * 8u);
-        const uint32_t offset   = d_load_le32(_in + entry_at);
-        const uint32_t length   = d_load_le32(_in + entry_at + 4u);
-
-        // an entry must lie inside the blob it claims to index, its end
-        // reckoned in 64 bits, where it cannot wrap
-        if ( ((uint64_t)offset + (uint64_t)length) >
-             (uint64_t)_header->pool_used )
-        {
-            (void)d_parse_diag_emit(_diag,
-                                    (int)D_PARSE_SEVERITY_ERROR,
-                                    (uint16_t)D_PARSE_DIAG_DOMAIN_PROGRAM,
-                                    (uint16_t)D_PARSE_DIAG_BAD_FORMAT,
-                                    d_parse_span_unknown(),
-                                    "a pool entry points outside the pool");
-
-            return false;
-        }
-
-        // a blob the pool cannot hold
-        if (d_parse_pool_intern(&_program->pool,
-                                _in + bytes_at + offset,
-                                length) == D_PARSE_POOL_NONE)
+        // each under the index it was written under
+        if (!d_internal_read_entry(_program,
+                                   _in + bytes_at,
+                                   _header->pool_used,
+                                   _in + entries_at + ((size_t)index * 8u),
+                                   index,
+                                   _diag))
         {
             return false;
         }
@@ -1086,12 +1278,9 @@ d_internal_read_storage(
                                   (_header->count > 0u) ? _header->count
                                                         : 1u) != 0)
     {
-        (void)d_parse_diag_emit(_diag,
-                                (int)D_PARSE_SEVERITY_ERROR,
-                                (uint16_t)D_PARSE_DIAG_DOMAIN_PROGRAM,
-                                (uint16_t)D_PARSE_DIAG_OUT_OF_MEMORY,
-                                d_parse_span_unknown(),
-                                "could not allocate the program");
+        d_internal_program_no_storage(_diag,
+                                      "program",
+                                      true);
 
         return false;
     }
@@ -1120,12 +1309,9 @@ d_internal_read_storage(
     (void)_program;
     (void)_header;
 
-    (void)d_parse_diag_emit(_diag,
-                            (int)D_PARSE_SEVERITY_ERROR,
-                            (uint16_t)D_PARSE_DIAG_DOMAIN_PROGRAM,
-                            (uint16_t)D_PARSE_DIAG_CAPACITY,
-                            d_parse_span_unknown(),
-                            "reading a program needs heap-backed storage");
+    d_internal_program_no_storage(_diag,
+                                  "program",
+                                  false);
 
     return false;
 }

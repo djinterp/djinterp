@@ -15,8 +15,8 @@
 *   It asks for facts alone, since the log writes a record's text from its
 * code's template - the template parse writes the sink's text from - so a
 * run that only logs writes no text. A diagnostic whose emitter gave words of
-* its own rather than its code's template (the machine's, the program's) is
-* written with those words as the fact `message`.
+* its own rather than its code's template (an operator family's, through
+* d_parse_machine_fail) is written with those words as the fact `message`.
 *
 * HOW TO USE
 * ----------
@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/modules/parse/c/parse_log.h
 * link(s):   /docs/djinterp/c/log/log_design.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
