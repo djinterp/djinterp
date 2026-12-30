@@ -21,7 +21,7 @@
 * path:      /src/djinterp/c/filesys/file_io.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_io.h"  // corresponding header
 // std
@@ -1619,7 +1619,8 @@ d_internal_io_store(
  * the call created, or the rename that replaced one. The directory is the
  * path's own (d_path_dirname). A platform that cannot sync a directory says so
  * with EINVAL or EBADF, as PostgreSQL found, and that is taken as done: there
- * is nothing more to do there.
+ * is nothing more to do there. Nor is there for a directory the caller may
+ * write in and not read, which cannot be opened to be synced: EACCES.
  */
 static
 int
@@ -1639,6 +1640,13 @@ d_internal_io_sync_dir(
 
     const int fd = d_file_open(dir,
                                O_RDONLY);
+
+    // a directory that may be written in and not read: nothing more to do
+    if ( (fd < 0) &&
+         (errno == EACCES) )
+    {
+        return 0;
+    }
 
     // d_file_open has already reported the failure
     if (fd < 0)
