@@ -25,7 +25,7 @@
 * path:      /src/djinterp/tools/vparse/cli/cli.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./cli.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -132,8 +132,8 @@ const char* const DEFAULT_ROOT = "vparse_runs";
 //   constant: what the root's help ends with: how an `@FILE`, which the
 // kit's options list (GRAMMAR.html, R14), is split, and why vparse reads one.
 const char* const RESPONSE_FILES =
-    "An @FILE is split as GCC splits a response file -- as cl splits one, "
-    "on Windows -- and an argument after -- is never read so: a match over "
+    "An @FILE is split as GCC splits a response file - as cl splits one, "
+    "on Windows - and an argument after -- is never read so: a match over "
     "thousands of inputs is not held to a command line's length.";
 
 // CHECK_ANSWERS ... COMPARE_ANSWERS
@@ -146,17 +146,17 @@ const char* const CHECK_ANSWERS =
     "the status says whether the grammar was accepted.";
 const char* const COMPILE_ANSWERS =
     "Exit status: 0 when the program is written; 2 when the grammar is "
-    "refused -- the reason said as an error -- and for any other trouble.";
+    "refused - the reason said as an error - and for any other trouble.";
 const char* const MATCH_ANSWERS =
     "Exit status: 0 when every input matched; 1 when one did not; 2 when "
-    "the grammar is refused -- the reason said as an error -- and for any "
+    "the grammar is refused - the reason said as an error - and for any "
     "other trouble. -q prints nothing but errors: the status says whether "
     "every input matched, and an input that did not is not run again to "
     "say where it stopped.";
 const char* const RUN_ANSWERS =
     "Exit status: 0 when the input matched; 1 when it did not; 2 when the "
-    "grammar is refused -- the run printed all the same, and the reason "
-    "said as an error -- and for any other trouble. -q prints the parts "
+    "grammar is refused - the run printed all the same, and the reason "
+    "said as an error - and for any other trouble. -q prints the parts "
     "alone, without the run's headline; JSON is printed whole.";
 const char* const REPLAY_ANSWERS =
     "Exit status: as run's, for the saved input: 0 when it matched; 1 when "
@@ -167,17 +167,17 @@ const char* const SAVED_ANSWERS =
     "Exit status: 0, also when there are no runs; 2 for trouble.";
 const char* const BENCH_ANSWERS =
     "Exit status: 0 when every run was made, matched or not; 2 when the "
-    "grammar is refused, or --memoize names a rule it does not have -- the "
-    "reason said as an error -- and for any other trouble.";
+    "grammar is refused, or --memoize names a rule it does not have - the "
+    "reason said as an error - and for any other trouble.";
 const char* const CORPUS_ANSWERS =
     "Exit status: 0, also for a grammar whose start rule no walk can end, "
-    "which has no corpus; 2 when the grammar is refused -- the reason said "
-    "as an error -- and for any other trouble.";
+    "which has no corpus; 2 when the grammar is refused - the reason said "
+    "as an error - and for any other trouble.";
 const char* const COMPARE_ANSWERS =
     "Exit status: 0 when the two programs agree over every input; 1 when "
     "they differ on one; 2 when either grammar is refused, or --memoize "
-    "names a rule the second does not have -- the reason said as an error "
-    "-- and for any other trouble. -q prints nothing but errors: the status "
+    "names a rule the second does not have - the reason said as an error "
+    "- and for any other trouble. -q prints nothing but errors: the status "
     "says whether the two agreed.";
 
 /**

@@ -5,7 +5,7 @@
 *   Three of these are ordinary spellings that C++ never adopted; the rest
 * are the underscore-capital forms C reserved so that a keyword could be added
 * without breaking existing identifiers.  C23 gave four of them unreserved
-* spellings -- `alignas`, `alignof`, `bool`, `static_assert` -- which live in
+* spellings - `alignas`, `alignof`, `bool`, `static_assert` - which live in
 * token_shared.def; the reserved forms remain valid and are kept here, so a
 * dialect table carries both and the scanner accepts either.
 *   The values these names take begin at D_TOKEN_C_FIRST rather than at the
@@ -17,7 +17,7 @@
 * path:      /inc/djinterp/parse/lex/token_c.def
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*

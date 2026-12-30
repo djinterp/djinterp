@@ -13,7 +13,7 @@
 * path:      /src/ui/vparse/view.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../inc/ui/vparse/view.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -38,9 +38,10 @@
 // vparse
 #include "../../../inc/ui/vparse/elements.hpp"  // listing_view, tape_view
 #include "../../../inc/djinterp/tools/vparse/store.hpp"  // save_run,
-                                                               // list_saved,
-                                                               // load_request,
-                                                               // UTF-8 paths
+                                                         // list_saved,
+                                                         // load_request,
+                                                         // UTF-8 paths
+
 
 namespace vparse
 {
@@ -320,7 +321,7 @@ element_template heat_tab(
                          with("width", 48.0)),
               label(_wb.heat_arrivals
                         ? "arrivals: separate times the parser came to "
-                          "each place -- re-parsing"
+                          "each place - re-parsing"
                         : "steps: machine steps spent at each place",
                     with("tone", "muted")) }, 2),
         tabs("heat_parts",

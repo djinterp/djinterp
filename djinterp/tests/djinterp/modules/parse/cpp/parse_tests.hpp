@@ -89,7 +89,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/parse_tests.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_PARSE_TESTS_
@@ -673,7 +673,7 @@ dt::DModuleSpec parse_spec()
                       "pointers, arrays, functions, and std::vector.",
                       &tests_parse_is_parseable_primary },
                     { "tests_parse_is_parseable_detection",
-                      "The SFINAE specialisation requires BOTH aliases -- "
+                      "The SFINAE specialisation requires BOTH aliases - "
                       "minor alone and major alone are each rejected, and "
                       "the pair is accepted.",
                       &tests_parse_is_parseable_detection },
@@ -716,7 +716,7 @@ dt::DModuleSpec parse_spec()
                 "the user-defined code range above DParseStatusUserBase.",
                 {
                     { "tests_parse_status_underlying_type",
-                      "parse_status is exactly std::int32_t -- signed, four "
+                      "parse_status is exactly std::int32_t - signed, four "
                       "bytes, and an integral type rather than an enum.",
                       &tests_parse_status_underlying_type },
                     { "tests_parse_status_constant_values",

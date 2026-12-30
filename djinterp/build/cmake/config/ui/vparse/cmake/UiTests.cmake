@@ -27,7 +27,7 @@
 # path:      /build/cmake/config/ui/vparse/cmake/UiTests.cmake
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.26
-#                                                            revised: 2026.10.26
+#                                                            revised: 2026.12.29
 #*******************************************************************************
 include_guard(GLOBAL)
 
@@ -74,7 +74,7 @@ if(EXISTS "${_vparse_ui_null}")
                     vparse::workbench_imgui
                     vparse_imgui_null)
 else()
-    message(STATUS "vparse: the workbench's ImGui suite left out -- the "
+    message(STATUS "vparse: the workbench's ImGui suite left out - the "
                    "Dear ImGui at ${VPARSE_IMGUI_ROOT} has no "
                    "backends/imgui_impl_null.cpp")
 endif()

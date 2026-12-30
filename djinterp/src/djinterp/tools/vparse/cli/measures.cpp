@@ -24,7 +24,7 @@
 * path:      /src/djinterp/tools/vparse/cli/measures.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./commands.hpp"  // the records, subcommand::*
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -529,12 +529,12 @@ std::string memo_sentence(
     // asked for, and nothing to call through it
     if (_report.m_memoized.empty())
     {
-        return chose ? "Memo: auto -- no rule repeats enough work to pay "
+        return chose ? "Memo: auto - no rule repeats enough work to pay "
                        "for it."
                      : "Memo: none.";
     }
 
-    std::string out = "Memo: " + std::string(chose ? "auto -- " : "") +
+    std::string out = "Memo: " + std::string(chose ? "auto - " : "") +
                       joined(_report.m_memoized) + "; " +
                       std::to_string(_report.m_total.m_memo_entries) +
                       " results kept at most, " +
