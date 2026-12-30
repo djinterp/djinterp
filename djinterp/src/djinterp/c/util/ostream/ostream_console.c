@@ -14,11 +14,10 @@
 * path:      /src/djinterp/c/util/ostream/ostream_console.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/ostream/ostream_console.h"  // corresponding header
 // std
-#include <errno.h>   // errno, EBADF, ENOSYS
 #include <stddef.h>  // size_t
 #if (D_INTERNAL_OSTREAM_CONSOLE != D_CFG_OSTREAM_CONSOLE_NONE)
     #include <stdio.h>   // FILE, stdout, stderr, fwrite, fflush, fileno
@@ -42,6 +41,8 @@
 #include "../../../../../inc/djinterp/config/c/util/ostream/cfg_ostream.h"  // D_INTERNAL_OSTREAM_CONSOLE
 #include "../../../../../inc/djinterp/config/cfg_common.h"   // D_CFG_IS_ON
 #include "../../../../../inc/djinterp/config/c/filesys/cfg_file_common.h"  // D_CFG_FILE_HAS_WIN32
+#include "../../../../../inc/djinterp/env/c/env_errno.h"  // errno, EBADF,
+                                                          // ENOSYS
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 

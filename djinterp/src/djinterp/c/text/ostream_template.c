@@ -24,11 +24,10 @@
 * path:      /src/djinterp/c/text/ostream_template.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/ostream_template.h"  // corresponding header
 // std
-#include <errno.h>   // EINVAL, EILSEQ
 #include <float.h>   // DBL_MAX, DBL_MIN
 #include <limits.h>  // LONG_MAX, LONG_MIN
 #include <stddef.h>  // size_t, NULL
@@ -39,6 +38,7 @@
 #include "../../../../inc/djinterp/config/c/text/cfg_ostream_template.h"  // D_CFG_OSTREAM_TEMPLATE_DEPTH, D_CFG_OSTREAM_TEMPLATE_UTF8
 #include "../../../../inc/djinterp/config/cfg_common.h"       // D_CFG_NORM
 #include "../../../../inc/djinterp/c/text/float_text.h"  // d_float_text_read_double
+#include "../../../../inc/djinterp/env/c/env_errno.h"  // EINVAL, EILSEQ
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t,
                                                        // uint16_t, uint8_t
@@ -2182,7 +2182,7 @@ d_internal_template_reads_back(
 
     return ( (d_float_text_read_double(_text,
                                        _size,
-                                       &back) == D_FLOAT_TEXT_OK)  &&
+                                       &back) == D_FLOAT_TEXT_OK) &&
              (back == _value) ) ? 1 : 0;
 }
 

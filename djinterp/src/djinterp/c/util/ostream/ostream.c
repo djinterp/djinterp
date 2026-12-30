@@ -16,17 +16,18 @@
 * path:      /src/djinterp/c/util/ostream/ostream.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/ostream/ostream.h"  // corresponding header
 // std
-#include <errno.h>   // errno, EINVAL, ENOSPC
 #include <limits.h>  // CHAR_BIT
 #include <stddef.h>  // offsetof, size_t
 #include <string.h>  // memcpy, memchr, memset
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"          // framework root
 #include "../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_sink
+#include "../../../../../inc/djinterp/env/c/env_errno.h"     // errno, EINVAL,
+                                                             // ENOSPC
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
 
