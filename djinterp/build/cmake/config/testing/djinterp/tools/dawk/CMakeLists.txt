@@ -55,7 +55,7 @@
 # path:      /build/cmake/config/testing/djinterp/tools/dawk/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-#                                                            revised: 2026.12.26
+#                                                            revised: 2026.12.29
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -98,10 +98,17 @@ set(_tool  "${DJINTERP_DAWK_ROOT}/src/djinterp/tools/dawk")
 set(_ext   "${_tool}/ext")
 set(_parse "${DJINTERP_DAWK_ROOT}/src/djinterp/modules/parse/c")
 set(_text  "${DJINTERP_DAWK_ROOT}/src/djinterp/c/text")
-set(_files "${DJINTERP_DAWK_ROOT}/src/djinterp/c/filesys")
 set(_util  "${DJINTERP_DAWK_ROOT}/src/djinterp/c/util")
 set(_mine  "${DJINTERP_DAWK_ROOT}/tests/dawk")
 set(_unit  "${DJINTERP_DAWK_ROOT}/tests/djinterp/tools/dawk")
+
+# c/filesys, whole, from its one list, so that a unit it gains is here too; dio,
+# whose fault hook its units ask, and dstdlib, whose environment they read
+include("${DJINTERP_DAWK_ROOT}/build/cmake/djinterp/filesys_sources.cmake")
+
+set(_files ${DJINTERP_C_FILESYS_SOURCES}
+           "${DJINTERP_DAWK_ROOT}/src/djinterp/c/dio.c"
+           "${DJINTERP_DAWK_ROOT}/src/djinterp/c/dstdlib.c")
 
 
 #------------------------------------------------------------------------------
@@ -265,11 +272,9 @@ add_library(djinterp_dawk_checker STATIC
     "${_tool}/dtokens.c"
     "${_tool}/dtree.c"
     "${_tool}/dxml.c"
-    # c/filesys's portable streams, which drenumber reads and writes through,
-    # and dio, whose fault hook they ask
-    "${_files}/file_common.c"
-    "${_files}/file_open.c"
-    "${DJINTERP_DAWK_ROOT}/src/djinterp/c/dio.c"
+    # c/filesys, whose streams drenumber reads and writes through, and which
+    # text_source reads and replaces whole files with
+    ${_files}
     # the library's text: interning, edits, and the text as read
     "${_text}/text_edit.c"
     "${_text}/text_intern.c"
@@ -319,11 +324,8 @@ add_library(djinterp_dawk_ninja STATIC
     "${_ext}/ninja/dninja.c"
     "${_ext}/ninja/dninja_eval.c"
     "${_ext}/ninja/dninja_doc.c"
-    # c/filesys's portable streams, which text_source opens its files
-    # through, and dio, whose fault hook they ask
-    "${_files}/file_common.c"
-    "${_files}/file_open.c"
-    "${DJINTERP_DAWK_ROOT}/src/djinterp/c/dio.c"
+    # c/filesys, which text_source reads and replaces whole files with
+    ${_files}
     "${_text}/text_edit.c"
     "${_text}/text_source.c"
     "${_tool}/dfs.c"
@@ -470,10 +472,8 @@ if(DJINTERP_DAWK_HAS_POPEN)
         "${_tool}/dxml.c"
         "${_tool}/dzip.c"
         ${_hosts}
-        # c/filesys's portable streams, and dio, whose fault hook they ask
-        "${_files}/file_common.c"
-        "${_files}/file_open.c"
-        "${DJINTERP_DAWK_ROOT}/src/djinterp/c/dio.c"
+        # c/filesys, which text_source reads and replaces whole files with
+        ${_files}
         "${_text}/text_edit.c"
         "${_text}/text_region.c"
         "${_text}/text_source.c"

@@ -18,6 +18,9 @@
 * worked lines and files out for themselves. d_text_read and d_text_write moved
 * here from dsplice; d_text_write no longer deletes its new text when it cannot
 * put it in place.
+*   New on 2026.12.29: both go through c/filesys. d_text_write replaces a file
+* in one step on Windows too, keeps the old one's permission bits, may be asked
+* for one file by two writers at once, and waits for the device.
 *
 * HOW TO USE
 * ----------
@@ -25,8 +28,8 @@
 * d_text_source_borrow, which does not; or read a file into one with
 * d_text_source_read. d_text_source_line gives a line's span, and
 * d_text_source_locate an offset's line and column. d_text_read reads a whole
-* file into an allocation, and d_text_write writes one whole, through a part
-* file renamed into place.
+* file into an allocation, and d_text_write writes one whole, in the old one's
+* place.
 *
 * OPTIONS
 * -------
@@ -34,7 +37,10 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no knob of its own changes it.
+*   None: no knob of its own changes it. c/filesys's hold for the files: how
+* large a file is read whole (D_CFG_FILE_READ_MAX_SIZE, D_CFG_FILE_MAX_ALLOC),
+* whether one that cannot be measured is (D_CFG_FILE_READ_GROW_UNSIZED), and the
+* permission bits a new one is given (D_CFG_FILE_WRITE_CREATE_MODE).
 *
 *
 * requires:  C99   <--> C23, or
@@ -42,7 +48,7 @@
 * path:      /inc/djinterp/c/text/text_source.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 /*
 TABLE OF CONTENTS
@@ -221,7 +227,8 @@ d_text_source_locate(
  * @param[out] _out_length  receives the text's length; 0 on failure. May be
  *                          NULL.
  * @return the text, terminated, for the caller to free; NULL when the file
- *         cannot be opened or read through, or memory runs out.
+ *         cannot be opened or read through, is larger than c/filesys reads
+ *         whole, or memory runs out.
  */
 char*
 d_text_read(
@@ -232,19 +239,27 @@ d_text_read(
 // 3.2    d_text_write
 //------------------------------------------------------------------------------
 /**
- * @brief Writes a whole file: `<path>.part` first, renamed over the path
- *        once it is whole. Where a rename will not replace a file, as on
- *        Windows, the old file is removed and the rename tried again.
+ * @brief Writes a whole file, so that a reader and a crash find the old text or
+ *        the new, never a part, and the new is on the device on return.
+ *
+ * @note The text goes to a new file beside the old, which then takes its place
+ *       and its permission bits. It is a new file all the same: a symbolic link
+ *       at the path is replaced, not followed, and hard links, ownership and
+ *       ACLs do not carry over (d_file_write_all_with has the rules).
+ * @note Where ISO C is all there is, the new file is `<path>.part`, and nothing
+ *       waits for the device; two writers of one file must take turns. Where a
+ *       rename will not replace a file, the old one is removed first.
  *
  * @param[in]  _path      the file.
  * @param[in]  _text      the text; may be NULL only when _length is 0.
  * @param[in]  _length    its length.
  * @param[out] _problem   receives why it failed, terminated; may be NULL.
  * @param[in]  _capacity  _problem's size.
- * @return true when the file holds the text. On false, the file is as it
- *         was, or, where its old text was removed and the second rename
- *         failed, the new text is left whole in `<path>.part`, as _problem
- *         says.
+ * @return true when the file holds the text. On false, the file is as it was,
+ *         but in two cases: its directory could not be synced, and it holds
+ *         the new text; or, with ISO C alone, the old text was removed and the
+ *         new one could not take its place, and `<path>.part` holds it whole,
+ *         as _problem says.
  */
 bool
 d_text_write(
