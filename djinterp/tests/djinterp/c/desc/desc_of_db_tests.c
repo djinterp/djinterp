@@ -416,6 +416,7 @@ d_tests_desc_of_db_lists
     empty
   - a column list's facts nest its columns, a level each, with a table
     column's facts; a name list's its names, a fact each
+  - in JSON both are arrays, so every name is there to read
 */
 static
 void
@@ -468,6 +469,15 @@ d_tests_desc_of_db_lists(
                                               "name") == 2u) ));
 
 #if D_TESTS_OF_FULL_BUILD
+    (void)d_tests_of_json(D_DESC_OF(dj_db_name_list),
+                          &named,
+                          text,
+                          sizeof(text));
+    D_TESTS_OF_SAYS(_suite,
+                    "names, in JSON",
+                    text,
+                    "{\"type\":\"name list\",\"count\":2,"
+                    "\"names\":[\"users\",\"orders\"]}");
     (void)d_tests_of_say(D_DESC_OF(dj_db_column_list),
                          &list,
                          D_DESC_RING_LINE,
@@ -837,6 +847,26 @@ d_tests_desc_of_db_rows(
                     "rows",
                     text,
                     D_TESTS_OF_A "query result with 3 rows and 2 columns");
+    {
+        // two columns of one name, as a join returns them: both are there
+        char json[512] = { 0 };
+
+        fields[1].name = fields[0].name;
+        (void)d_tests_of_json(D_DESC_OF(dj_db_rows),
+                              &rows,
+                              json,
+                              sizeof(json));
+        D_TEST_CHECK_MSG(_suite,
+                         "two columns of one name, in JSON",
+                         ( (strstr(json,
+                                   "\"columns\":[{") != NULL)  &&
+                           (strstr(json,
+                                   "},{") != NULL)             &&
+                           (strstr(strstr(json,
+                                          "},{"),
+                                   "\"name\":\"id\"") != NULL) ),
+                         json);
+    }
     rows.row_count = 0u;
     (void)d_tests_of_say(D_DESC_OF(dj_db_rows),
                          &rows,

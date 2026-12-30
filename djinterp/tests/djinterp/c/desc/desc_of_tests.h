@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/c/desc/desc_of_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -219,6 +219,23 @@ d_tests_of_say(
     const struct dj_desc_type* _type,
     const void*                _object,
     uint32_t                   _ring,
+    char*                      _text,
+    size_t                     _capacity
+);
+
+/**
+ * @brief An object's facts as JSON, every layer, into a buffer.
+ *
+ * @param[in]  _type      the type's description.
+ * @param[in]  _object    the object.
+ * @param[out] _text      the buffer.
+ * @param[in]  _capacity  the buffer's size.
+ * @return what d_desc_run_facts returns.
+ */
+int
+d_tests_of_json(
+    const struct dj_desc_type* _type,
+    const void*                _object,
     char*                      _text,
     size_t                     _capacity
 );

@@ -17,7 +17,7 @@
 * path:      /src/djinterp/c/log/log_writers.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/log/log.h"  // corresponding header
 
@@ -587,16 +587,69 @@ d_log_writer_text(void)
 
 // dj_internal_log_dotted
 //   struct: a machine over desc's JSON machine that writes nested facts with
-// dotted keys at one level, for log.nesting=dotted.
+// dotted keys at one level, for log.nesting=dotted. A list is an array under
+// its dotted key, its items as the JSON machine nests them: a key says
+// nothing of an item's place.
 struct dj_internal_log_dotted
 {
     struct dj_desc_json_state* json;
     const char*                path[D_CFG_LOG_DEPTH_MAX + 1];
+    uint32_t                   list;     // the open list's depth
+    uint32_t                   in_list;  // 1 inside a list; else 0
 };
 
 /**
+ * @brief Writes the key of a fact or a list: the path of the objects it is
+ *        in, joined by '.', and its own.
+ *
+ * @param[in]  _dotted  the machine.
+ * @param[in]  _depth   the depth it is at.
+ * @param[in]  _own     its own key; may be null.
+ * @param[out] _key     the key, cut to fit, always ended.
+ * @param[in]  _size    _key's size in bytes.
+ */
+static
+void
+d_internal_log_dotted_key(
+    const struct dj_internal_log_dotted* _dotted,
+    uint32_t                             _depth,
+    const char*                          _own,
+    char*                                _key,
+    size_t                               _size
+)
+{
+    struct dj_ostream       os = { 0 };
+    struct dj_ostream_fixed fixed = { 0 };
+
+    (void)d_ostream_init_fixed(&os,
+                               &fixed,
+                               _key,
+                               _size,
+                               1);
+
+    // one path part a level, as deep as the path keeps
+    for (uint32_t level = 0u;
+         ( (level < _depth) &&
+           (level <= (uint32_t)D_CFG_LOG_DEPTH_MAX) );
+         ++level)
+    {
+        (void)d_ostream_write_cstr(&os,
+                                   (_dotted->path[level] != NULL)
+                                       ? _dotted->path[level] : "?");
+        (void)d_ostream_write_char(&os,
+                                   '.');
+    }
+
+    (void)d_ostream_write_cstr(&os,
+                               (_own != NULL) ? _own : "?");
+    (void)d_ostream_close(&os);
+
+    return;
+}
+
+/**
  * @brief A fact for desc's JSON machine at the top level, its key the path of
- *        the objects it is in, joined by '.'.
+ *        the objects it is in; one in a list, at its depth in the list.
  *
  * @param[in,out] _context  the machine, struct dj_internal_log_dotted.
  * @param[in]     _fact     the fact.
@@ -613,49 +666,38 @@ d_internal_log_dotted_fact(
 {
     struct dj_internal_log_dotted* const dotted =
         (struct dj_internal_log_dotted*)_context;
-    char                    key[256] = { 0 };
-    struct dj_ostream       os = { 0 };
-    struct dj_ostream_fixed fixed = { 0 };
-    struct dj_desc_fact     flat = *_fact;
+    char                key[256] = { 0 };
+    struct dj_desc_fact flat = *_fact;
 
-    (void)d_ostream_init_fixed(&os,
-                               &fixed,
-                               key,
-                               sizeof(key),
-                               1);
-
-    // one path part a level, as deep as the path keeps
-    for (uint32_t level = 0u;
-         ( (level < _fact->depth) &&
-           (level <= (uint32_t)D_CFG_LOG_DEPTH_MAX) );
-         ++level)
+    // in a list, as the JSON machine nests it
+    if (dotted->in_list != 0u)
     {
-        (void)d_ostream_write_cstr(&os,
-                                   (dotted->path[level] != NULL)
-                                       ? dotted->path[level] : "?");
-        (void)d_ostream_write_char(&os,
-                                   '.');
+        flat.depth = _fact->depth - dotted->list;
     }
-
-    (void)d_ostream_write_cstr(&os,
-                               (_fact->key != NULL) ? _fact->key : "?");
-    (void)d_ostream_close(&os);
-    flat.key   = key;
-    flat.depth = 0u;
+    else
+    {
+        d_internal_log_dotted_key(dotted,
+                                  _fact->depth,
+                                  _fact->key,
+                                  key,
+                                  sizeof(key));
+        flat.key   = key;
+        flat.depth = 0u;
+    }
 
     return d_desc_json_machine()->fact(dotted->json,
                                        &flat);
 }
 
 /**
- * @brief Records an object's key as the path's part at its depth; nothing is
- *        written.
+ * @brief Records an object's key as the path's part at its depth, with nothing
+ *        written; one in a list, opened there.
  *
  * @param[in,out] _context  the machine, struct dj_internal_log_dotted.
  * @param[in]     _key      the object's key.
  * @param[in]     _label    unused.
  * @param[in]     _depth    the object's depth.
- * @return 0.
+ * @return 0; or what desc's JSON machine returns.
  */
 static
 int
@@ -669,7 +711,14 @@ d_internal_log_dotted_enter(
     struct dj_internal_log_dotted* const dotted =
         (struct dj_internal_log_dotted*)_context;
 
-    (void)_label;
+    // in a list, as the JSON machine nests it
+    if (dotted->in_list != 0u)
+    {
+        return d_desc_json_machine()->enter(dotted->json,
+                                            _key,
+                                            _label,
+                                            _depth - dotted->list);
+    }
 
     // a level no deeper than the path keeps puts its key there
     if (_depth <= (uint32_t)D_CFG_LOG_DEPTH_MAX)
@@ -680,10 +729,87 @@ d_internal_log_dotted_enter(
     return 0;
 }
 
+/**
+ * @brief Opens a list under its dotted key at the top level, or, in a list,
+ *        there.
+ *
+ * @param[in,out] _context  the machine, struct dj_internal_log_dotted.
+ * @param[in]     _key      the list's key.
+ * @param[in]     _label    unused.
+ * @param[in]     _depth    the list's depth.
+ * @return what desc's JSON machine returns.
+ */
+static
+int
+d_internal_log_dotted_enter_list(
+    void*       _context,
+    const char* _key,
+    const char* _label,
+    uint32_t    _depth
+)
+{
+    struct dj_internal_log_dotted* const dotted =
+        (struct dj_internal_log_dotted*)_context;
+    char key[256] = { 0 };
+
+    // in a list, as the JSON machine nests it
+    if (dotted->in_list != 0u)
+    {
+        return d_desc_json_machine()->enter_list(dotted->json,
+                                                 _key,
+                                                 _label,
+                                                 _depth - dotted->list);
+    }
+
+    d_internal_log_dotted_key(dotted,
+                              _depth,
+                              _key,
+                              key,
+                              sizeof(key));
+    dotted->list    = _depth;
+    dotted->in_list = 1u;
+
+    return d_desc_json_machine()->enter_list(dotted->json,
+                                             key,
+                                             _label,
+                                             0u);
+}
+
+/**
+ * @brief Closes a list, or an object in one; an object outside one was never
+ *        opened.
+ *
+ * @param[in,out] _context  the machine, struct dj_internal_log_dotted.
+ * @param[in]     _depth    the depth left to.
+ * @return 0; or what desc's JSON machine returns.
+ */
+static
+int
+d_internal_log_dotted_leave(
+    void*    _context,
+    uint32_t _depth
+)
+{
+    struct dj_internal_log_dotted* const dotted =
+        (struct dj_internal_log_dotted*)_context;
+
+    // an object's key, dropped as the next takes its place in the path
+    if (dotted->in_list == 0u)
+    {
+        return 0;
+    }
+
+    // the list itself, once back at its depth
+    dotted->in_list = (_depth != dotted->list) ? 1u : 0u;
+
+    return d_desc_json_machine()->leave(dotted->json,
+                                        _depth - dotted->list);
+}
+
 static const struct dj_desc_machine dj_internal_log_dotted_machine =
 {
-    NULL, d_internal_log_dotted_fact, d_internal_log_dotted_enter, NULL,
-    NULL, NULL
+    NULL, d_internal_log_dotted_fact, d_internal_log_dotted_enter,
+    d_internal_log_dotted_leave, NULL, NULL, d_internal_log_dotted_enter_list
 };
 
 /**
@@ -954,14 +1080,15 @@ d_log_writer_json(void)
 #if (D_CFG_LOG_FORMATS & 0x4)
 
 // dj_internal_log_otlp
-//   struct: the OTLP attribute machine's state: a KeyValue list a level,
-// and what a record's own facts are written under.
+//   struct: the OTLP attribute machine's state: a KeyValue list a level, or
+// for a list an AnyValue's, and what a record's own facts are written under.
 struct dj_internal_log_otlp
 {
     struct dj_ostream*          os;
     uint32_t                    depth;
     uint64_t                    empty;   // bit per level: 1 while nothing is
                                          // in it
+    uint64_t                    lists;   // bit per level: 1 when it is a list
     const struct dj_msg_module* module;  // the record's
     uint32_t                    names;   // D_LOG_OTLP_NAMES_*
 };
@@ -998,7 +1125,7 @@ d_internal_log_otlp_any(
             // int64 holds a magnitude to 2^63 - 1, or to 2^63 below zero;
             // a collector refuses an intValue past it, and the whole
             // request with it
-            if ( (_value->high > 0x7FFFFFFFu)        &&
+            if ( (_value->high > 0x7FFFFFFFu) &&
                  ( (_value->negative == 0)        ||
                    (_value->high != 0x80000000u)  ||
                    (_value->low != 0u) ) )
@@ -1169,7 +1296,68 @@ d_internal_log_otlp_named(
 }
 
 /**
- * @brief Writes a fact as a KeyValue.
+ * @brief Starts the next of the level's: a KeyValue under its key, or in a
+ *        list, whose items are values alone, a comma unless it is the first.
+ *
+ * @param[in,out] _state  the state.
+ * @param[in]     _key    the key.
+ * @param[in]     _depth  the depth.
+ */
+static
+void
+d_internal_log_otlp_start(
+    struct dj_internal_log_otlp* _state,
+    const char*                  _key,
+    uint32_t                     _depth
+)
+{
+    const uint64_t bit = (uint64_t)1u << _state->depth;
+
+    // a KeyValue
+    if ((_state->lists & bit) == 0u)
+    {
+        d_internal_log_otlp_named(_state,
+                                  _key,
+                                  _depth);
+
+        return;
+    }
+
+    if ((_state->empty & bit) == 0u)
+    {
+        (void)d_ostream_write_char(_state->os,
+                                   ',');
+    }
+
+    _state->empty &= ~bit;
+
+    return;
+}
+
+/**
+ * @brief Ends what d_internal_log_otlp_start started, at the level's depth: a
+ *        KeyValue's brace, and nothing in a list.
+ *
+ * @param[in,out] _state  the state.
+ */
+static
+void
+d_internal_log_otlp_finish(
+    struct dj_internal_log_otlp* _state
+)
+{
+    // a KeyValue
+    if ((_state->lists & ((uint64_t)1u << _state->depth)) == 0u)
+    {
+        (void)d_ostream_write_char(_state->os,
+                                   '}');
+    }
+
+    return;
+}
+
+/**
+ * @brief Writes a fact as a KeyValue, or in a list as its value.
  *
  * @param[in,out] _context  the list's state, struct dj_internal_log_otlp.
  * @param[in]     _fact     the fact.
@@ -1185,19 +1373,52 @@ d_internal_log_otlp_fact(
     struct dj_internal_log_otlp* const state =
         (struct dj_internal_log_otlp*)_context;
 
-    d_internal_log_otlp_named(state,
+    d_internal_log_otlp_start(state,
                               _fact->key,
                               _fact->depth);
     d_internal_log_otlp_any(state->os,
                             &_fact->value);
-    (void)d_ostream_write_char(state->os,
-                               '}');
+    d_internal_log_otlp_finish(state);
 
     return 0;
 }
 
 /**
- * @brief Opens an object as a KeyValue whose value is a kvlistValue.
+ * @brief Opens an object as a value that is a kvlistValue, or a list as one
+ *        that is an arrayValue.
+ *
+ * @param[in,out] _state  the state.
+ * @param[in]     _key    the key.
+ * @param[in]     _depth  the depth.
+ * @param[in]     _list   1 for a list; 0 for an object.
+ */
+static
+void
+d_internal_log_otlp_open(
+    struct dj_internal_log_otlp* _state,
+    const char*                  _key,
+    uint32_t                     _depth,
+    uint32_t                     _list
+)
+{
+    _state->depth = _depth;
+    d_internal_log_otlp_start(_state,
+                              _key,
+                              _depth);
+    (void)d_ostream_write_cstr(_state->os,
+                               (_list != 0u)
+                                   ? "{\"arrayValue\":{\"values\":["
+                                   : "{\"kvlistValue\":{\"values\":[");
+    _state->depth  = _depth + 1u;
+    _state->empty |= (uint64_t)1u << _state->depth;
+    _state->lists &= ~((uint64_t)1u << _state->depth);
+    _state->lists |= (uint64_t)_list << _state->depth;
+
+    return;
+}
+
+/**
+ * @brief Opens an object, whose value is a kvlistValue.
  *
  * @param[in,out] _context  the list's state, struct dj_internal_log_otlp.
  * @param[in]     _key      the object's key.
@@ -1214,25 +1435,44 @@ d_internal_log_otlp_enter(
     uint32_t    _depth
 )
 {
-    struct dj_internal_log_otlp* const state =
-        (struct dj_internal_log_otlp*)_context;
-
     (void)_label;
-    state->depth = _depth;
-    d_internal_log_otlp_named(state,
-                              _key,
-                              _depth);
-    (void)d_ostream_write(state->os,
-                          "{\"kvlistValue\":{\"values\":[",
-                          26u);
-    state->depth  = _depth + 1u;
-    state->empty |= (uint64_t)1u << state->depth;
+    d_internal_log_otlp_open((struct dj_internal_log_otlp*)_context,
+                             _key,
+                             _depth,
+                             0u);
 
     return 0;
 }
 
 /**
- * @brief Closes the object d_internal_log_otlp_enter opened.
+ * @brief Opens a list, whose value is an arrayValue.
+ *
+ * @param[in,out] _context  the list's state, struct dj_internal_log_otlp.
+ * @param[in]     _key      the list's key.
+ * @param[in]     _label    unused.
+ * @param[in]     _depth    the list's depth.
+ * @return 0.
+ */
+static
+int
+d_internal_log_otlp_enter_list(
+    void*       _context,
+    const char* _key,
+    const char* _label,
+    uint32_t    _depth
+)
+{
+    (void)_label;
+    d_internal_log_otlp_open((struct dj_internal_log_otlp*)_context,
+                             _key,
+                             _depth,
+                             1u);
+
+    return 0;
+}
+
+/**
+ * @brief Closes the object or the list opened last.
  *
  * @param[in,out] _context  the list's state, struct dj_internal_log_otlp.
  * @param[in]     _depth    the object's depth.
@@ -1249,9 +1489,10 @@ d_internal_log_otlp_leave(
         (struct dj_internal_log_otlp*)_context;
 
     (void)d_ostream_write(state->os,
-                          "]}}}",
-                          4u);
+                          "]}}",
+                          3u);
     state->depth = _depth;
+    d_internal_log_otlp_finish(state);
 
     return 0;
 }
@@ -1259,7 +1500,7 @@ d_internal_log_otlp_leave(
 static const struct dj_desc_machine dj_internal_log_otlp_attributes =
 {
     NULL, d_internal_log_otlp_fact, d_internal_log_otlp_enter,
-    d_internal_log_otlp_leave, NULL, NULL
+    d_internal_log_otlp_leave, NULL, NULL, d_internal_log_otlp_enter_list
 };
 
 /**

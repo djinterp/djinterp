@@ -18,7 +18,7 @@
 * path:      /tests/unintegrated/cpp/desc/t_mem_desc.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <cstddef>  // NULL
@@ -217,7 +217,7 @@ main()
 #if D_CFG_DESC_FACTS
     {
         static const struct dj_desc_machine machine =
-            { NULL, d_tests_count_fact, NULL, NULL, NULL, NULL };
+            { NULL, d_tests_count_fact, NULL, NULL, NULL, NULL, NULL };
         unsigned long       count = 0u;
         struct dj_desc_sink sink = {};
 

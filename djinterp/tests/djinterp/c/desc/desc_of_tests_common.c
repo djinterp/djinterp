@@ -18,6 +18,9 @@
 #include <stddef.h>  // NULL, size_t
 #include <stdio.h>   // snprintf
 #include <string.h>  // memset, strcmp
+// djinterp
+#include "../../../../inc/djinterp/c/desc/desc_machines.h"  // the JSON machine
+#include "../../../../inc/djinterp/c/util/ostream/ostream.h"  // a fixed stream
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t
 
@@ -81,7 +84,7 @@ d_internal_tests_of_keep_enter(
 static const struct dj_desc_machine dj_internal_tests_of_keeping =
 {
     NULL, d_internal_tests_of_keep_fact, d_internal_tests_of_keep_enter, NULL,
-    NULL, NULL
+    NULL, NULL, NULL
 };
 
 /*
@@ -253,6 +256,41 @@ d_tests_of_say(
                             0u,
                             d_desc_put_buffer,
                             &buffer);
+}
+
+/*
+d_tests_of_json
+  The facts through desc's JSON machine, compact.
+*/
+int
+d_tests_of_json(
+    const struct dj_desc_type* _type,
+    const void*                _object,
+    char*                      _text,
+    size_t                     _capacity
+)
+{
+    struct dj_ostream       os     = { 0 };
+    struct dj_ostream_fixed fixed  = { 0 };
+    struct dj_desc_output   output = { 0 };
+    int                     result = 0;
+
+    (void)d_ostream_init_fixed(&os,
+                               &fixed,
+                               _text,
+                               _capacity,
+                               1);
+    (void)d_desc_output_init(&output,
+                             &os,
+                             _type,
+                             D_DESC_FORMAT_JSON,
+                             0u);
+    result = d_desc_run_facts(&output.sink,
+                              _type,
+                              _object);
+    (void)d_ostream_close(&os);
+
+    return result;
 }
 
 

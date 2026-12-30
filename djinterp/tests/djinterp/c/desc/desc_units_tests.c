@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/desc/desc_units_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./desc_tests.h"  // corresponding header
 
@@ -1011,7 +1011,7 @@ d_internal_tests_desc_keep_end(
 static const struct dj_desc_machine dj_internal_tests_desc_keeping =
 {
     d_internal_tests_desc_keep_begin, d_internal_tests_desc_keep_fact, NULL,
-    NULL, NULL, d_internal_tests_desc_keep_end
+    NULL, NULL, d_internal_tests_desc_keep_end, NULL
 };
 
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS

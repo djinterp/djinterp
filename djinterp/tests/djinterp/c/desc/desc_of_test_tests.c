@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/desc/desc_of_test_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./desc_of_tests.h"  // corresponding header
 
@@ -715,18 +715,36 @@ d_tests_desc_of_test_specs(
                                   2u))             &&
                    (d_tests_of_is(&keep,
                                   "test_count",
-                                  1u,
+                                  2u,
                                   2u)) ));
     const struct dj_desc_fact* fact = d_tests_of_find(&keep,
                                                       "test",
-                                                      2u);
+                                                      3u);
     D_TESTS_FACT(_suite,
                  ( (fact != NULL)                &&
                    (fact->value.text != NULL)    &&
                    (strcmp(fact->value.text,
                            "d_tests_one") == 0)  &&
-                   (keep.enters == 2u) ));
+                   (keep.enters == 3u) ));
 #if D_TESTS_OF_FULL_BUILD
+    {
+        // the blocks and their tests, each an array
+        char json[1024] = { 0 };
+
+        (void)d_tests_of_json(D_DESC_OF(dj_test_module_spec),
+                              &dj_internal_tests_of_module,
+                              json,
+                              sizeof(json));
+        D_TEST_CHECK_MSG(_suite,
+                         "a module, in JSON",
+                         ( (strstr(json,
+                                   "\"blocks\":[{\"type\":"
+                                   "\"test block\"") != NULL) &&
+                           (strstr(json,
+                                   "\"tests\":[\"d_tests_one\",") != NULL) ),
+                         json);
+    }
+
     (void)d_tests_of_say(D_DESC_OF(dj_test_module_spec),
                          &dj_internal_tests_of_module,
                          D_DESC_RING_DETAILED,

@@ -151,7 +151,7 @@ d_tests_fact_count(
 )
 {
     static const struct dj_desc_machine machine =
-        { NULL, d_tests_count_fact, NULL, NULL, NULL, NULL };
+        { NULL, d_tests_count_fact, NULL, NULL, NULL, NULL, NULL };
     unsigned long       count = 0u;
     struct dj_desc_sink sink = {};
 
@@ -312,7 +312,7 @@ d_tests_dtest()
 #if D_CFG_DESC_FACTS
     {
         static const struct dj_desc_machine machine =
-            { NULL, d_tests_count_fact, NULL, NULL, NULL, NULL };
+            { NULL, d_tests_count_fact, NULL, NULL, NULL, NULL, NULL };
         unsigned long       count = 0u;
         struct dj_desc_sink sink = {};
 
@@ -406,7 +406,7 @@ d_tests_db()
 #if D_CFG_DESC_FACTS
     {
         static const struct dj_desc_machine machine =
-            { NULL, d_tests_count_fact, NULL, NULL, NULL, NULL };
+            { NULL, d_tests_count_fact, NULL, NULL, NULL, NULL, NULL };
         unsigned long       count = 0u;
         struct dj_desc_sink sink = {};
 

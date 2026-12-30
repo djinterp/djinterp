@@ -507,8 +507,8 @@ string (one past int64's range, which <code>intValue</code> cannot hold,
 as its digits in <code>stringValue</code>, as OpenTelemetry's mapping of
 values has it), an enum (<code>severityNumber</code>) as its number, a double's
 NaN and infinities as <code>"NaN"</code>, <code>"Infinity"</code> and
-<code>"-Infinity"</code>, and a nested fact as a
-<code>kvlistValue</code>. JSON lines use the data model's names in the
+<code>"-Infinity"</code>, a nested fact as a
+<code>kvlistValue</code>, and a list as an <code>arrayValue</code>. JSON lines use the data model's names in the
 same case: <code>timestamp</code> (RFC 3339),
 <code>observedTimestamp</code>, <code>severityText</code>,
 <code>severityNumber</code>, <code>body</code>, <code>attributes</code>,
@@ -562,7 +562,9 @@ front to back.</p>
 <p>The knobs are the stack's room, so an option cannot raise a cap past
 its knob. Facts past a cap are counted in a final <code>truncated</code>
 fact (the dropped attributes count). <code>log.nesting</code> chooses
-nested objects, or dotted keys for tools that want flat attributes.</p>
+nested objects, or dotted keys for tools that want flat attributes. A list
+(<code>d_desc_enter_list</code>) is an array in either, under its dotted
+key where keys are dotted, its items nested in it.</p>
 <h2 id="message-codes-tables-and-a-manifest-decision-23-c">Message
 codes: tables and a manifest (decision 23 (c))</h2>
 <ul>

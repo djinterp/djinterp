@@ -930,8 +930,8 @@ d_internal_db_desc_name_list_read(
 }
 
 /**
- * @brief A column list's contents: its columns, a level each, keyed by the
- *        column's name, with a table column's facts.
+ * @brief A column list's contents: its columns, a list of a table column's
+ *        facts, each item under the column's name.
  *
  * @param[in]     _object  the list described, a struct dj_db_column_list.
  * @param[in,out] _sink    the sink, one level down.
@@ -950,9 +950,9 @@ d_internal_db_desc_column_list_contents(
     int                             stopped = 0;
 
     // no level for the columns
-    if (d_desc_enter(_sink,
-                     "columns",
-                     "columns") == 0)
+    if (d_desc_enter_list(_sink,
+                          "columns",
+                          "columns") == 0)
     {
         return (_sink->stopped != 0u) ? 1 : 0;
     }
@@ -991,7 +991,7 @@ d_internal_db_desc_column_list_contents(
 }
 
 /**
- * @brief A name list's contents: its names, a "name" fact each.
+ * @brief A name list's contents: its names, a list of "name" facts.
  *
  * @param[in]     _object  the list described, a struct dj_db_name_list.
  * @param[in,out] _sink    the sink, one level down.
@@ -1009,9 +1009,9 @@ d_internal_db_desc_name_list_contents(
     int                           stopped = 0;
 
     // no level for the names
-    if (d_desc_enter(_sink,
-                     "names",
-                     "names") == 0)
+    if (d_desc_enter_list(_sink,
+                          "names",
+                          "names") == 0)
     {
         return (_sink->stopped != 0u) ? 1 : 0;
     }
@@ -1950,8 +1950,8 @@ d_internal_db_desc_rows_read(
 }
 
 /**
- * @brief The rows' contents: their columns, a level each, keyed by the
- *        field's name, with a field's facts.
+ * @brief The rows' contents: their columns, a list of a field's facts, each
+ *        item under the field's name, which another may have too.
  *
  * @param[in]     _object  the rows described, a struct dj_db_rows.
  * @param[in,out] _sink    the sink, one level down.
@@ -1969,9 +1969,9 @@ d_internal_db_desc_rows_contents(
     int                       stopped = 0;
 
     // no level for the columns
-    if (d_desc_enter(_sink,
-                     "columns",
-                     "columns") == 0)
+    if (d_desc_enter_list(_sink,
+                          "columns",
+                          "columns") == 0)
     {
         return (_sink->stopped != 0u) ? 1 : 0;
     }

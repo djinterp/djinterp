@@ -257,6 +257,35 @@ d_internal_dcc_enter(
 }
 
 /**
+ * @brief The recording machine's enter_list: the list's key and depth.
+ *
+ * @param[in,out] _context  the record.
+ * @param[in]     _key      the list's key.
+ * @param[in]     _label    its label, unused.
+ * @param[in]     _depth    its depth.
+ * @return the verdict.
+ */
+static
+int
+d_internal_dcc_enter_list(
+    void*       _context,
+    const char* _key,
+    const char* _label,
+    uint32_t    _depth
+)
+{
+    struct dj_tests_dcc_rec* const rec = (struct dj_tests_dcc_rec*)_context;
+
+    (void)_label;
+    d_internal_dcc_note_op(rec,
+                           'I',
+                           _key,
+                           _depth);
+
+    return d_internal_dcc_verdict(rec);
+}
+
+/**
  * @brief The recording machine's leave: the depth returned to.
  *
  * @param[in,out] _context  the record.
@@ -339,12 +368,13 @@ static const struct dj_desc_machine dj_internal_dcc_machine =
     d_internal_dcc_enter,
     d_internal_dcc_leave,
     d_internal_dcc_text,
-    d_internal_dcc_end
+    d_internal_dcc_end,
+    d_internal_dcc_enter_list
 };
 
 // dj_internal_dcc_no_text
 //   variable: the recording machine without a text operation, so text
-// arrives as a fact.
+// arrives as a fact, and without a list's, so a list opens as a level.
 static const struct dj_desc_machine dj_internal_dcc_no_text =
 {
     d_internal_dcc_begin,
@@ -352,13 +382,15 @@ static const struct dj_desc_machine dj_internal_dcc_no_text =
     d_internal_dcc_enter,
     d_internal_dcc_leave,
     NULL,
-    d_internal_dcc_end
+    d_internal_dcc_end,
+    NULL
 };
 
 // dj_internal_dcc_no_ops
 //   variable: a machine with no operations at all.
 static const struct dj_desc_machine dj_internal_dcc_no_ops =
 {
+    NULL,
     NULL,
     NULL,
     NULL,
@@ -1104,6 +1136,97 @@ d_tests_dcc_nest(
     d_desc_leave(&sink);
     D_TEST_CHECK(_suite,
                  ( (sink.depth == 0u) &&
+                   (sink.stopped == 1u) ));
+
+    return;
+}
+
+/*
+d_tests_dcc_list
+  desc_facts.h 3.3: opening a list.
+  Tests the following:
+  - a list opens with the machine's enter_list, told its key and depth, and
+    leave closes it; with enter, where the machine has no enter_list; and
+    with no call, where it has neither, or there is no machine
+  - it is refused as a level is: contents unwanted, or the sink's limit;
+    and a machine that says stop stops the sink
+*/
+static
+void
+d_tests_dcc_list(
+    struct dj_test_suite* _suite
+)
+{
+    struct dj_tests_dcc_rec rec;
+    struct dj_desc_sink     sink;
+
+    (void)d_test_suite_test(_suite,
+                            "a list");
+    (void)d_test_suite_describe(_suite,
+                                "enter_list, desc_facts.h 3.3");
+
+    d_desc_sink_init(&sink,
+                     &dj_internal_dcc_machine,
+                     d_internal_dcc_rec_init(&rec,
+                                             0u));
+    sink.max_depth = 2u;
+    D_TEST_CHECK(_suite,
+                 ( (d_desc_enter_list(&sink,
+                                      "a",
+                                      "the a") == 1)  &&
+                   (d_desc_enter_list(&sink,
+                                      "b",
+                                      NULL) == 1)     &&
+                   (d_desc_enter_list(&sink,
+                                      "c",
+                                      NULL) == 0)     &&
+                   (sink.depth == 2u) ));
+    d_desc_leave(&sink);
+    d_desc_leave(&sink);
+    D_TEST_CHECK(_suite,
+                 ( (sink.depth == 0u) &&
+                   (strcmp(rec.log, "I:a@0 I:b@1 L@1 L@0 ") == 0) ));
+
+    // contents unwanted: refused, with no call
+    sink.layers = D_DESC_LAYERS_ALL &
+                  ~((uint32_t)1u << (uint32_t)D_DESC_LAYER_CONTENTS);
+    D_TEST_CHECK(_suite,
+                 ( (d_desc_enter_list(&sink,
+                                      "a",
+                                      NULL) == 0) &&
+                   (rec.ops == 4u) ));
+
+    // no enter_list: enter
+    d_desc_sink_init(&sink,
+                     &dj_internal_dcc_no_text,
+                     d_internal_dcc_rec_init(&rec,
+                                             0u));
+    D_TEST_CHECK(_suite,
+                 ( (d_desc_enter_list(&sink,
+                                      "a",
+                                      NULL) == 1) &&
+                   (strcmp(rec.log, "E:a@0 ") == 0) ));
+
+    // neither operation: open, with no call
+    d_desc_sink_init(&sink,
+                     &dj_internal_dcc_no_ops,
+                     NULL);
+    D_TEST_CHECK(_suite,
+                 ( (d_desc_enter_list(&sink,
+                                      "a",
+                                      NULL) == 1) &&
+                   (sink.depth == 1u) ));
+
+    // a machine that says stop
+    d_desc_sink_init(&sink,
+                     &dj_internal_dcc_machine,
+                     d_internal_dcc_rec_init(&rec,
+                                             1u));
+    D_TEST_CHECK(_suite,
+                 ( (d_desc_enter_list(&sink,
+                                      "a",
+                                      NULL) == 0)  &&
+                   (sink.depth == 0u)              &&
                    (sink.stopped == 1u) ));
 
     return;
@@ -2188,6 +2311,7 @@ d_tests_desc_core_contracts(
     d_tests_dcc_sink(_suite);
     d_tests_dcc_emit(_suite);
     d_tests_dcc_nest(_suite);
+    d_tests_dcc_list(_suite);
     d_tests_dcc_run(_suite);
     d_tests_dcc_text_machine(_suite);
     d_tests_dcc_json_machine(_suite);

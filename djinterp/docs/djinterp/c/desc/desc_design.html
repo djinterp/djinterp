@@ -580,7 +580,7 @@ state now).</li>
 </ul>
 <h3 id="the-machine-decision-20">The machine (decision 20)</h3>
 <p>The work is a machine's: <code>struct dj_desc_machine</code> is a
-table of six operations, each of which may be null and is then
+table of seven operations, each of which may be null and is then
 skipped:</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> dj_desc_machine</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
@@ -590,7 +590,8 @@ skipped:</p>
 <span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    fn_desc_leave leave<span class="op">;</span>  <span class="co">// the level closes</span></span>
 <span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    fn_desc_text  text<span class="op">;</span>   <span class="co">// words from a text describer</span></span>
 <span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    fn_desc_end   end<span class="op">;</span>    <span class="co">// the description is over, stopped or not</span></span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    fn_desc_enter enter_list<span class="op">;</span>  <span class="co">// a list opens; null: as a level</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
 <p>Each operation that returns int returns 0 to go on and anything else
 to stop. desc's own machines - text, JSON, a collecting one, a log
 record's - are built on this table, and a program writes any other. A
@@ -622,7 +623,8 @@ line carries</td>
 </tr>
 <tr class="odd">
 <td>JSON</td>
-<td>an object a level (<code>"key": {</code>), compact or pretty</td>
+<td>an object a level (<code>"key": {</code>), an array a list
+(<code>"key": [</code>), compact or pretty</td>
 <td>integers as strings (OTLP's rule), non-finite reals as strings,
 members only (<code>BARE</code>, for a caller's own object)</td>
 </tr>
@@ -641,9 +643,17 @@ line, are escaped by the stream's one escaper. A text describer's words
 arrive in pieces, and are escaped a piece at a time, cut where a UTF-8
 character starts, into one string. A machine's state is the caller's,
 and nothing allocates.</p>
-<p>Keys within a level are unique, so every machine's output is well
-formed: a describer of a list keys its items by position
-(<code>"0"</code>, <code>"1"</code>).</p>
+<p>Keys within a level are unique: a JSON reader keeps one of two
+members with the same key, and drops the other. What repeats a key is a
+list (ruled 2026.12.28), opened with <code>d_desc_enter_list</code>. Its
+items are facts and levels in an order, each still with a key, which the
+text machine writes (<code>names.name=users names.name=orders</code>),
+and the JSON machine does not
+(<code>"names":["users","orders"]</code>): there an item that is a level
+says what it is in its facts. The collecting machine keeps a list as one,
+and a machine without <code>enter_list</code> is given a level. A setting's
+layers, whose JSON has a shape with a version, are keyed by position as
+before (<code>"0"</code>, <code>"1"</code>).</p>
 <h3 id="the-sink">The sink</h3>
 <p>A describer emits into a <code>struct dj_desc_sink</code>, which the
 caller owns, usually on its stack. The sink holds the machine and its
@@ -663,7 +673,8 @@ machine's <code>text</code>, or, to a machine without one, as one fact:
 <li><code>d_desc_enter</code> opens a named level (a JSON machine writes
 <code>"key": {</code> there), and refuses when the sink does not want
 contents, has reached its limit or has stopped, so a describer that
-meets an object again ends; <code>d_desc_leave</code> closes it;</li>
+meets an object again ends; <code>d_desc_enter_list</code> opens a list,
+and refuses as it does; <code>d_desc_leave</code> closes either;</li>
 <li><code>d_desc_run</code> and <code>d_desc_run_text</code> describe an
 object in either form: begin, the describer, then end, which is always
 called, so a machine can close what begin opened.</li>

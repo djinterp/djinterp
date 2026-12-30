@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/desc/desc_machines_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./desc_tests.h"  // corresponding header
 
@@ -23,11 +23,10 @@
 #include <stdio.h>   // printf
 #include <string.h>  // strcmp, strstr
 // djinterp
-#include "../../../../inc/djinterp/c/desc/desc_machines.h"  // the machines
-#include "../../../../inc/djinterp/c/desc/desc_options.h"   // the djin
-#include "../../../../inc/djinterp/c/option/option_env_desc.h"  // a frame's
-                                                                // facts
-#include "../../../../inc/djinterp/c/util/ostream/ostream.h"  // fixed streams
+#include "../../../../inc/djinterp/c/desc/desc_machines.h"      // the machines
+#include "../../../../inc/djinterp/c/desc/desc_options.h"       // the djin
+#include "../../../../inc/djinterp/c/option/option_env_desc.h"  // frame facts
+#include "../../../../inc/djinterp/c/util/ostream/ostream.h"    // fixed streams
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t,
                                                        // INT64_MAX, INT64_MIN
@@ -792,7 +791,7 @@ d_tests_desc_machines_collect(
         static const struct dj_desc_machine counting =
         {
             NULL, NULL, d_internal_tests_count_enter,
-            d_internal_tests_count_leave, NULL, NULL
+            d_internal_tests_count_leave, NULL, NULL, NULL
         };
         int levels = 0;
 
@@ -824,6 +823,237 @@ d_tests_desc_machines_collect(
                                   NULL) == 0) ));
 #else
     (void)_suite;
+#endif
+
+    return;
+}
+
+/**
+ * @brief Emits an integer, wanted by any sink that wants contents.
+ *
+ * @param[in,out] _sink   the sink.
+ * @param[in]     _key    the key.
+ * @param[in]     _value  the integer.
+ */
+static
+void
+d_internal_tests_lists_put(
+    struct dj_desc_sink* _sink,
+    const char*          _key,
+    long                 _value
+)
+{
+    (void)d_desc_emit(_sink,
+                      _key,
+                      NULL,
+                      d_ostream_value_long(_value),
+                      D_DESC_LAYER_CONTENTS,
+                      0u,
+                      D_DESC_TRUTH_OBSERVED);
+
+    return;
+}
+
+/**
+ * @brief A describer of lists: of facts, of levels, of lists and of nothing,
+ *        with a fact before and after them.
+ *
+ * @param[in]     _object  unused; a describer takes one.
+ * @param[in,out] _sink    the sink.
+ * @return 1 when the sink has stopped; else 0.
+ */
+static
+int
+d_internal_tests_lists(
+    const void*          _object,
+    struct dj_desc_sink* _sink
+)
+{
+    (void)_object;
+    d_internal_tests_lists_put(_sink, "n", 1L);
+
+    if (d_desc_enter_list(_sink, "ages", "ages") != 0)
+    {
+        d_internal_tests_lists_put(_sink, "age", 7L);
+        d_internal_tests_lists_put(_sink, "age", 9L);
+        d_desc_leave(_sink);
+    }
+
+    // levels, as items; then a level of its own, no list
+    if (d_desc_enter_list(_sink, "points", NULL) != 0)
+    {
+        for (long index = 1L; index <= 2L; ++index)
+        {
+            if (d_desc_enter(_sink, "point", NULL) != 0)
+            {
+                d_internal_tests_lists_put(_sink, "x", index);
+                d_desc_leave(_sink);
+            }
+        }
+
+        d_desc_leave(_sink);
+    }
+
+    if (d_desc_enter(_sink, "origin", NULL) != 0)
+    {
+        d_internal_tests_lists_put(_sink, "x", 0L);
+        d_desc_leave(_sink);
+    }
+
+    // nothing; then lists, as items
+    if (d_desc_enter_list(_sink, "none", NULL) != 0)
+    {
+        d_desc_leave(_sink);
+    }
+
+    if (d_desc_enter_list(_sink, "grid", NULL) != 0)
+    {
+        for (long row = 1L; row <= 2L; ++row)
+        {
+            if (d_desc_enter_list(_sink, "row", NULL) != 0)
+            {
+                d_internal_tests_lists_put(_sink, "cell", row);
+                d_internal_tests_lists_put(_sink, "cell", row * 10L);
+                d_desc_leave(_sink);
+            }
+        }
+
+        d_desc_leave(_sink);
+    }
+
+    d_internal_tests_lists_put(_sink, "last", 2L);
+
+    return (_sink->stopped != 0u) ? 1 : 0;
+}
+
+// D_TESTS_LISTS_JSON
+//   constant: d_internal_tests_lists as the JSON machine writes it.
+#define D_TESTS_LISTS_JSON                                                     \
+    "{\"n\":1,\"ages\":[7,9],\"points\":[{\"x\":1},{\"x\":2}],"                 \
+    "\"origin\":{\"x\":0},\"none\":[],\"grid\":[[1,10],[2,20]],\"last\":2}"
+
+/*
+d_tests_desc_machines_lists
+  A list, through each machine.
+  Tests the following:
+  - the JSON machine writes an array: values, objects or arrays, in order
+    and without keys; compact and pretty; and a level beside one is an
+    object still
+  - one left open is closed as an array, and a text in one is its item
+  - collected and replayed, it is a list still; to a machine without
+    enter_list, a level
+  - the text machine writes each item under its key, as in any level
+*/
+static
+void
+d_tests_desc_machines_lists(
+    struct dj_test_suite* _suite
+)
+{
+#if ( (D_DESC_MACHINE_BUILT(D_DESC_FORMAT_COLLECT))  &&                        \
+      (D_DESC_MACHINE_BUILT(D_DESC_FORMAT_JSON))     &&                        \
+      (D_DESC_MACHINE_BUILT(D_DESC_FORMAT_TEXT)) )
+    struct dj_tests_out          out       = { 0 };
+    struct dj_desc_json_state    json      = { 0 };
+    struct dj_desc_text_state    text      = { 0 };
+    struct dj_desc_collect_state state     = { 0 };
+    struct dj_desc_item          items[32] = { 0 };
+    struct dj_desc_sink          sink      = { 0 };
+
+    (void)d_test_suite_test(_suite,
+                            "a list, through each machine");
+    d_desc_json_init(&json, d_internal_tests_out_init(&out), 0u);
+    d_desc_sink_init(&sink, d_desc_json_machine(), &json);
+    (void)d_desc_run(&sink, d_internal_tests_lists, NULL);
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_out_is(&out,
+                                         D_TESTS_LISTS_JSON));
+
+    d_desc_json_init(&json,
+                     d_internal_tests_out_init(&out),
+                     D_DESC_JSON_PRETTY);
+    d_desc_sink_init(&sink, d_desc_json_machine(), &json);
+    (void)d_desc_json_machine()->begin(&json);
+    (void)d_desc_enter_list(&sink, "ages", NULL);
+    d_internal_tests_lists_put(&sink, "age", 7L);
+    (void)d_desc_enter(&sink, "point", NULL);
+    d_internal_tests_lists_put(&sink, "x", 1L);
+    d_desc_leave(&sink);
+    d_desc_leave(&sink);
+    d_desc_json_machine()->end(&json);
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_out_is(
+                     &out,
+                     "{\n  \"ages\": [\n    7,\n    {\n      \"x\": 1\n    }\n"
+                     "  ]\n}"));
+
+    // left open, with a text as an item
+    d_desc_json_init(&json, d_internal_tests_out_init(&out), 0u);
+    d_desc_sink_init(&sink, d_desc_json_machine(), &json);
+    (void)d_desc_json_machine()->begin(&json);
+    (void)d_desc_enter_list(&sink, "words", NULL);
+    (void)d_desc_enter(&sink, "word", NULL);
+    d_desc_leave(&sink);
+#if D_CFG_DESC_TEXT
+    (void)d_desc_text(&sink, "hi", 2u);
+    (void)d_desc_text(&sink, "!", 1u);
+    d_desc_json_machine()->end(&json);
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_out_is(&out,
+                                         "{\"words\":[{},\"hi!\"]}"));
+#else
+    d_desc_json_machine()->end(&json);
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_out_is(&out,
+                                         "{\"words\":[{}]}"));
+#endif  // D_CFG_DESC_TEXT
+
+    // collected, then given to JSON
+    d_desc_collect_init(&state, items, 32u);
+    d_desc_sink_init(&sink, d_desc_collect_machine(), &state);
+    (void)d_desc_run(&sink, d_internal_tests_lists, NULL);
+    d_desc_json_init(&json, d_internal_tests_out_init(&out), 0u);
+    (void)d_desc_json_machine()->begin(&json);
+    D_TEST_CHECK(_suite,
+                 ( (state.dropped == 0u)                &&
+                   (items[1].kind == D_DESC_ITEM_LIST)  &&
+                   (d_desc_replay(&state,
+                                  d_desc_json_machine(),
+                                  &json) == 0) ));
+    d_desc_json_machine()->end(&json);
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_out_is(&out,
+                                         D_TESTS_LISTS_JSON));
+
+    // to the text machine, each item under its key, and so when replayed
+    d_desc_text_init(&text,
+                     d_internal_tests_out_init(&out),
+                     D_DESC_TEXT_LINE,
+                     0u);
+    d_desc_sink_init(&sink, d_desc_text_machine(), &text);
+    (void)d_desc_run(&sink, d_internal_tests_lists, NULL);
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_out_is(
+                     &out,
+                     "n=1 ages.age=7 ages.age=9 points.point.x=1 "
+                     "points.point.x=2 origin.x=0 grid.row.cell=1 "
+                     "grid.row.cell=10 grid.row.cell=2 grid.row.cell=20 "
+                     "last=2"));
+    d_desc_text_init(&text,
+                     d_internal_tests_out_init(&out),
+                     D_DESC_TEXT_LINE,
+                     0u);
+    (void)d_desc_text_machine()->begin(&text);
+    (void)d_desc_replay(&state,
+                        d_desc_text_machine(),
+                        &text);
+    d_desc_text_machine()->end(&text);
+    D_TEST_CHECK(_suite,
+                 ( (strstr(out.text, "ages.age=7 ages.age=9") != NULL) &&
+                   (strstr(out.text, "grid.row.cell=20 last=2") != NULL) ));
+#else
+    (void)d_test_suite_skip(_suite,
+                            "a machine it needs is not built");
 #endif
 
     return;
@@ -1520,6 +1750,7 @@ d_tests_desc_machines(
     d_tests_desc_machines_text(_suite);
     d_tests_desc_machines_json(_suite);
     d_tests_desc_machines_collect(_suite);
+    d_tests_desc_machines_lists(_suite);
     d_tests_desc_machines_options(_suite);
     d_tests_desc_machines_shape(_suite);
     d_tests_desc_machines_utf8(_suite);

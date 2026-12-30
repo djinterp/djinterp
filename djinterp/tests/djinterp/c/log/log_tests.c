@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/log/log_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./log_tests.h"  // corresponding header
 
@@ -1238,6 +1238,136 @@ d_tests_log_otlp(
     return;
 }
 
+/**
+ * @brief A describer of lists: a level that holds one of texts and one of
+ *        levels, with a list of integers in it, then a fact.
+ *
+ * @param[in,out] _sink  the sink.
+ */
+static
+void
+d_internal_log_lists(
+    struct dj_desc_sink* _sink
+)
+{
+    // a level refused ends the description here
+    if (d_desc_enter(_sink, "route", NULL) == 0)
+    {
+        return;
+    }
+
+    if (d_desc_enter_list(_sink, "via", NULL) != 0)
+    {
+        (void)d_desc_emit(_sink, "city", NULL, d_ostream_value_text("Oslo"),
+                          D_DESC_LAYER_STATE, 0u, D_DESC_TRUTH_OBSERVED);
+        (void)d_desc_emit(_sink, "city", NULL, d_ostream_value_text("Rome"),
+                          D_DESC_LAYER_STATE, 0u, D_DESC_TRUTH_OBSERVED);
+        d_desc_leave(_sink);
+    }
+
+    if (d_desc_enter_list(_sink, "legs", NULL) != 0)
+    {
+        for (long leg = 1L; leg <= 2L; ++leg)
+        {
+            if (d_desc_enter(_sink, "leg", NULL) != 0)
+            {
+                (void)d_desc_emit(_sink, "km", NULL,
+                                  d_ostream_value_long(leg),
+                                  D_DESC_LAYER_STATE, 0u,
+                                  D_DESC_TRUTH_OBSERVED);
+                d_desc_leave(_sink);
+            }
+        }
+
+        d_desc_leave(_sink);
+    }
+
+    (void)d_desc_emit(_sink, "done", NULL, d_ostream_value_bool(1),
+                      D_DESC_LAYER_STATE, 0u, D_DESC_TRUTH_OBSERVED);
+    d_desc_leave(_sink);
+
+    return;
+}
+
+/**
+ * @brief Writes a record with d_internal_log_lists's lists.
+ */
+static
+void
+d_internal_log_lists_record(void)
+{
+    struct dj_log_record record = { 0 };
+
+    // the record, where the log takes it
+    if (d_log_open(&record,
+                   &dj_log_code_tnet_connect_timeout,
+                   0u) != 0)
+    {
+        d_internal_log_lists(d_log_sink(&record));
+        (void)d_log_close(&record);
+    }
+
+    return;
+}
+
+/*
+d_tests_log_lists
+  A list among a record's facts.
+  Tests the following:
+  - JSON lines: an array, of values and of objects; and under
+    log.nesting=dotted an array under its dotted key, its items nested, and
+    the fact after it dotted again
+  - OTLP: an arrayValue, of AnyValues, an object in it a kvlistValue
+*/
+static
+void
+d_tests_log_lists(
+    struct dj_test_suite* _suite
+)
+{
+    (void)d_test_suite_test(_suite,
+                            "a list among the facts");
+
+#if !D_TESTS_LOG_DEFAULTS
+    (void)d_test_suite_skip(_suite,
+                            "its output is the default knobs'");
+#else
+    d_internal_log_reset();
+    (void)d_internal_log_put("format=json");
+    d_internal_log_lists_record();
+    D_TEST_CHECK(_suite,
+                 d_internal_log_has(
+                     "\"route\":{\"via\":[\"Oslo\",\"Rome\"],\"legs\":"
+                     "[{\"km\":1},{\"km\":2}],\"done\":true}}"));
+
+    d_internal_log_reset();
+    (void)d_internal_log_put("format=json");
+    (void)d_internal_log_put("nesting=dotted");
+    d_internal_log_lists_record();
+    D_TEST_CHECK(_suite,
+                 d_internal_log_has(
+                     "\"route.via\":[\"Oslo\",\"Rome\"],\"route.legs\":"
+                     "[{\"km\":1},{\"km\":2}],\"route.done\":true}"));
+
+    d_internal_log_reset();
+    (void)d_internal_log_put("format=otlp");
+    d_internal_log_lists_record();
+    D_TEST_CHECK(_suite,
+                 d_internal_log_has(
+                     "\"value\":{\"kvlistValue\":{\"values\":[{\"key\":"
+                     "\"via\",\"value\":{\"arrayValue\":{\"values\":["
+                     "{\"stringValue\":\"Oslo\"},{\"stringValue\":\"Rome\"}"
+                     "]}}},{\"key\":\"legs\",\"value\":{\"arrayValue\":"
+                     "{\"values\":[{\"kvlistValue\":{\"values\":[{\"key\":"
+                     "\"km\",\"value\":{\"intValue\":\"1\"}}]}},"
+                     "{\"kvlistValue\":{\"values\":[{\"key\":\"km\","
+                     "\"value\":{\"intValue\":\"2\"}}]}}]}}},{\"key\":"
+                     "\"done\",\"value\":{\"boolValue\":true}}]}}}]"));
+#endif
+
+    return;
+}
+
 /*
 d_tests_log_otlp_names
   OpenTelemetry's names for a module's facts.
@@ -2231,6 +2361,7 @@ d_tests_log(
     d_tests_log_text(_suite);
     d_tests_log_json(_suite);
     d_tests_log_otlp(_suite);
+    d_tests_log_lists(_suite);
     d_tests_log_otlp_names(_suite);
     d_tests_log_json_utf8(_suite);
     d_tests_log_caps(_suite);
