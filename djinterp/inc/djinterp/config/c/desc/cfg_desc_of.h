@@ -11,11 +11,13 @@
 *   targets:  c/desc/of/desc_of.h, c/desc/of/mem_desc.h,
 *             c/desc/of/filesys_desc.h, c/desc/of/test_desc.h,
 *             c/desc/of/db_desc.h, c/desc/of/db_vendor_desc.h,
+*             c/desc/of/net_desc.h,
 *             cpp/desc/of/desc_of.hpp and each module's .hpp ->
 *                 D_CFG_DESC_OF, D_CFG_DESC_OF_MEMORY,
 *                 D_CFG_DESC_OF_FILESYS, D_CFG_DESC_OF_TEST,
 *                 D_CFG_DESC_OF_DB, D_CFG_DESC_OF_DB_VENDORS,
-*                 D_CFG_DESC_OF_DB_SECRETS
+*                 D_CFG_DESC_OF_DB_SECRETS, D_CFG_DESC_OF_NET,
+*                 D_CFG_DESC_OF_NET_SECRETS
 *   requires: cfg_common.h, cfg_desc.h
 *
 * HOW TO USE
@@ -31,8 +33,9 @@
 * CONFIGURATION
 * -------------
 *   The D_CFG_DESC_OF family, below: D_CFG_DESC_OF itself, one knob for
-* each module's describers, and D_CFG_DESC_OF_DB_SECRETS, how much of a
-* secret db's vendors' describers show.
+* each module's describers, and for db and net a knob each for how much of
+* a secret their describers show (D_CFG_DESC_OF_DB_SECRETS,
+* D_CFG_DESC_OF_NET_SECRETS).
 *
 *
 * requires:  C99   <--> C23, or
@@ -57,6 +60,8 @@ TABLE OF CONTENTS
          4.  D_CFG_DESC_OF_DB
          5.  D_CFG_DESC_OF_DB_VENDORS
          6.  D_CFG_DESC_OF_DB_SECRETS
+         7.  D_CFG_DESC_OF_NET
+         8.  D_CFG_DESC_OF_NET_SECRETS
 2.  VALIDATION
     ----------
     1.  Ranges
@@ -68,6 +73,7 @@ TABLE OF CONTENTS
          3.  D_INTERNAL_DESC_OF_TEST
          4.  D_INTERNAL_DESC_OF_DB
          5.  D_INTERNAL_DESC_OF_DB_VENDORS
+         6.  D_INTERNAL_DESC_OF_NET
 */
 
 #ifndef DJINTERP_CONFIG_C_DESC_CFG_DESC_OF_H
@@ -173,6 +179,33 @@ TABLE OF CONTENTS
     #define D_CFG_DESC_OF_DB_SECRETS 0
 #endif  // D_CFG_DESC_OF_DB_SECRETS
 
+// 1.2.7
+// D_CFG_DESC_OF_NET
+//   configuration: 0 leaves net's describers out of the library (an
+// endpoint, an I/O result, a parsed URL and a pipe's byte ring). net's
+// headers are all they need: they call none of net's functions, and need
+// none of its backends. 1 by default.
+#ifndef D_CFG_DESC_OF_NET
+    #define D_CFG_DESC_OF_NET 1
+#endif  // D_CFG_DESC_OF_NET
+
+// 1.2.8
+// D_CFG_DESC_OF_NET_SECRETS
+//   configuration: how much of a secret net's describers show, in prose and
+// in facts alike, with the same three settings as db's knob and set apart
+// from it (ruled 2026.12.22).
+//     0  present or absent only: a URL's password and its query each show
+//        only whether it is set. The default.
+//     1  a URL's password is set or unset, and the URL's text shows with
+//        the password masked; the query shows in full.
+//     2  everything, meant for a build made to debug with, not for a
+//        release.
+//   A URL's user, host, port, path and fragment are not secrets, and show
+// at every setting.
+#ifndef D_CFG_DESC_OF_NET_SECRETS
+    #define D_CFG_DESC_OF_NET_SECRETS 0
+#endif  // D_CFG_DESC_OF_NET_SECRETS
+
 
 //==============================================================================
 // 2.  VALIDATION
@@ -180,17 +213,22 @@ TABLE OF CONTENTS
 
 // 2.1    Ranges
 //------------------------------------------------------------------------------
-#if ( (D_CFG_DESC_OF < 0) || (D_CFG_DESC_OF > 1)                  ||        \
-      (D_CFG_DESC_OF_MEMORY < 0) || (D_CFG_DESC_OF_MEMORY > 1)    ||        \
-      (D_CFG_DESC_OF_FILESYS < 0) || (D_CFG_DESC_OF_FILESYS > 1)  ||        \
-      (D_CFG_DESC_OF_TEST < 0) || (D_CFG_DESC_OF_TEST > 1)        ||        \
-      (D_CFG_DESC_OF_DB < 0) || (D_CFG_DESC_OF_DB > 1)            ||        \
-      (D_CFG_DESC_OF_DB_VENDORS < 0) || (D_CFG_DESC_OF_DB_VENDORS > 1) )
+#if ( (D_CFG_DESC_OF < 0) || (D_CFG_DESC_OF > 1)                        ||  \
+      (D_CFG_DESC_OF_MEMORY < 0) || (D_CFG_DESC_OF_MEMORY > 1)          ||  \
+      (D_CFG_DESC_OF_FILESYS < 0) || (D_CFG_DESC_OF_FILESYS > 1)        ||  \
+      (D_CFG_DESC_OF_TEST < 0) || (D_CFG_DESC_OF_TEST > 1)              ||  \
+      (D_CFG_DESC_OF_DB < 0) || (D_CFG_DESC_OF_DB > 1)                  ||  \
+      (D_CFG_DESC_OF_DB_VENDORS < 0) || (D_CFG_DESC_OF_DB_VENDORS > 1)  || \
+      (D_CFG_DESC_OF_NET < 0) || (D_CFG_DESC_OF_NET > 1) )
     #error "D_CFG_DESC_OF and each D_CFG_DESC_OF_<MODULE> are 0 or 1"
 #endif
 #if ( (D_CFG_DESC_OF_DB_SECRETS < 0) ||                                        \
       (D_CFG_DESC_OF_DB_SECRETS > 2) )
     #error "D_CFG_DESC_OF_DB_SECRETS is 0, 1 or 2"
+#endif
+#if ( (D_CFG_DESC_OF_NET_SECRETS < 0) ||                                       \
+      (D_CFG_DESC_OF_NET_SECRETS > 2) )
+    #error "D_CFG_DESC_OF_NET_SECRETS is 0, 1 or 2"
 #endif
 
 
@@ -254,6 +292,17 @@ TABLE OF CONTENTS
     #define D_INTERNAL_DESC_OF_DB_VENDORS 1
 #else
     #define D_INTERNAL_DESC_OF_DB_VENDORS 0
+#endif
+
+// 3.1.6
+// D_INTERNAL_DESC_OF_NET
+//   constant: 1 when net's describers are built; else 0.
+#if ( (D_CFG_DESC_ENABLED)  &&                                                 \
+      (D_CFG_DESC_OF)       &&                                                 \
+      (D_CFG_DESC_OF_NET) )
+    #define D_INTERNAL_DESC_OF_NET 1
+#else
+    #define D_INTERNAL_DESC_OF_NET 0
 #endif
 
 

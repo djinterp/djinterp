@@ -26,7 +26,8 @@
 #     - cpp_desc_units_tests: t_desc_units.cpp, desc_units.hpp's face.
 #     - cpp_desc_of_mem_tests: t_mem_desc.cpp, mem_desc.hpp's face.
 #     - cpp_desc_of_tests: t_desc_of.cpp, the faces of filesys's, DTest's,
-#       db's and db's vendors' describers.
+#       db's, db's vendors' and net's describers, with net's common and URL
+#       units, which it parses its URL with.
 #
 #
 # path:      /build/cmake/config/testing/djinterp/cpp/desc/CMakeLists.txt
@@ -146,4 +147,7 @@ djinterp_add_test_executable(cpp_desc_of_tests
         "${_desc}/of/test_desc.c"
         "${_desc}/of/db_desc.c"
         "${_desc}/of/db_vendor_desc.c"
+        "${_desc}/of/net_desc.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/net/c/net_common.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/net/c/net_url.c"
         ${_units})

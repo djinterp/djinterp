@@ -1,13 +1,13 @@
 /*******************************************************************************
 * djinterp [desc]                                            desc_tests_runner.c
 *
-* The runner for c/desc's suite: options, then its eight sections,
+* The runner for c/desc's suite: options, then its nine sections,
 * d_tests_desc over desc_facts.h's core, d_tests_desc_units over the units
 * engine, d_tests_desc_machines over the machines, and d_tests_desc_of_mem,
-* d_tests_desc_of_filesys, d_tests_desc_of_test, d_tests_desc_of_db and
-* d_tests_desc_of_db_vendor over the describers of memory's, filesys's,
-* DTest's, db's and db's vendors' types, each building desc's module call by
-* call (test_suite.h 3.2).
+* d_tests_desc_of_filesys, d_tests_desc_of_test, d_tests_desc_of_db,
+* d_tests_desc_of_db_vendor and d_tests_desc_of_net over the describers of
+* memory's, filesys's, DTest's, db's, db's vendors' and net's types, each
+* building desc's module call by call (test_suite.h 3.2).
 *
 *
 * requires:  C17
@@ -67,6 +67,7 @@ main(
     d_tests_desc_of_test(suite);
     d_tests_desc_of_db(suite);
     d_tests_desc_of_db_vendor(suite);
+    d_tests_desc_of_net(suite);
 
     rc = d_test_suite_run(suite,
                           NULL);

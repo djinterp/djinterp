@@ -2,8 +2,9 @@
 * djinterp [desc]                                                  t_desc_of.cpp
 *
 *   The harness of the C++ faces of desc's describers of filesys's, DTest's,
-* db's and db's vendors' types (cpp/desc/of/filesys_desc.hpp, test_desc.hpp,
-* db_desc.hpp and db_vendor_desc.hpp), at every level from C++98: each
+* db's, db's vendors' and net's types (cpp/desc/of/filesys_desc.hpp,
+* test_desc.hpp, db_desc.hpp, db_vendor_desc.hpp and net_desc.hpp), at
+* every level from C++98: each
 * type's units are its C description and its name is its noun; describe()
 * writes what d_desc_units_say writes; facts() reaches the field list, a
 * spec's and a list's contents included; a secret shows through the face
@@ -32,6 +33,7 @@
 #include "../../../../inc/djinterp/cpp/desc/of/test_desc.hpp"       // a face
 #include "../../../../inc/djinterp/cpp/desc/of/db_desc.hpp"         // a face
 #include "../../../../inc/djinterp/cpp/desc/of/db_vendor_desc.hpp"  // a face
+#include "../../../../inc/djinterp/cpp/desc/of/net_desc.hpp"        // a face
 // re_std
 #include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // uint32_t
 
@@ -505,6 +507,100 @@ d_tests_db_vendor()
 }
 #endif  // D_INTERNAL_DESC_OF_DB_VENDORS
 
+#if D_INTERNAL_DESC_OF_NET
+/*
+d_tests_net
+  net's face.
+  Tests the following:
+  - each type's units are its C description, and its name its noun
+  - describe() writes what d_desc_units_say writes, in every ring
+  - an endpoint's line
+  - a URL's password shows through the face only where the build shows
+    secrets (D_CFG_DESC_OF_NET_SECRETS 2)
+  - the describers' units lay the types out as this program does
+*/
+static
+void
+d_tests_net()
+{
+    using djinterp::desc::describe;
+    using djinterp::desc::type_name;
+    using djinterp::desc::units;
+
+    static const char       reference[] = "https://app:hunter2@db.example/";
+    struct dj_net_endpoint  endpoint    = {};
+    struct dj_net_ring      ring        = {};
+    struct dj_net_url       url         = {};
+    struct dj_pack_text     text        = {};
+    size_t                  error_at    = 0u;
+    std::string             detail;
+
+    std::printf("  net: units, names, describe() and secrets\n");
+    endpoint.host[0]  = 'd';
+    endpoint.host[1]  = 'b';
+    endpoint.port     = 443u;
+    endpoint.protocol = D_NET_PROTOCOL_TCP;
+    ring.capacity     = 64u;
+    ring.size         = 12u;
+    text.data         = reference;
+    text.length       = sizeof(reference) - 1u;
+    D_TESTS_CHECK(d_net_url_parse(text,
+                                  &url,
+                                  &error_at) == D_NET_URL_OK);
+    D_TESTS_CHECK(&units<dj_net_endpoint>::type() ==
+                  &dj_desc_type_dj_net_endpoint);
+    D_TESTS_CHECK(&units<dj_net_url>::type() == D_DESC_OF(dj_net_url));
+    D_TESTS_CHECK(std::strcmp(type_name<dj_net_io_result>::text(),
+                              "I/O result") == 0);
+    // each ring
+    for (uint32_t ring_in = D_DESC_RING_NAME;
+         ring_in <= D_DESC_RING_DETAILED;
+         ++ring_in)
+    {
+        D_TESTS_CHECK(describe(endpoint,
+                               ring_in,
+                               D_DESC_LAYERS_ALL) ==
+                      d_tests_said(D_DESC_OF(dj_net_endpoint),
+                                   &endpoint,
+                                   ring_in));
+        D_TESTS_CHECK(describe(url,
+                               ring_in,
+                               D_DESC_LAYERS_ALL) ==
+                      d_tests_said(D_DESC_OF(dj_net_url),
+                                   &url,
+                                   ring_in));
+        D_TESTS_CHECK(describe(ring,
+                               ring_in,
+                               D_DESC_LAYERS_ALL) ==
+                      d_tests_said(D_DESC_OF(dj_net_ring),
+                                   &ring,
+                                   ring_in));
+    }
+#if ( (D_CFG_DESC_UNITS)     &&                                                \
+      (D_CFG_DESC_ARTICLES)  &&                                                \
+      (D_CFG_DESC_RING_MAX >= 1) )
+    D_TESTS_CHECK(describe(endpoint,
+                           D_DESC_RING_LINE,
+                           D_DESC_LAYERS_ALL) ==
+                  "a TCP endpoint at db, with port 443");
+#endif
+    detail = describe(url,
+                      D_DESC_RING_DETAILED,
+                      D_DESC_LAYERS_ALL);
+#if ( (D_CFG_DESC_OF_NET_SECRETS == 2)  &&                                     \
+      (D_CFG_DESC_UNITS)                &&                                     \
+      (D_CFG_DESC_RING_MAX == 3)        &&                                     \
+      (D_CFG_DESC_LAYERS_BUILT == 0x1FF) )
+    D_TESTS_CHECK(detail.find("hunter2") != std::string::npos);
+#else
+    D_TESTS_CHECK(detail.find("hunter2") == std::string::npos);
+#endif
+    D_TESTS_CHECK(d_desc_of_net_agrees(NULL) == 1);
+
+    return;
+}
+#endif  // D_INTERNAL_DESC_OF_NET
+
 /*
 main
   Every group, then the count.
@@ -526,6 +622,9 @@ main()
 #endif
 #if D_INTERNAL_DESC_OF_DB_VENDORS
     d_tests_db_vendor();
+#endif
+#if D_INTERNAL_DESC_OF_NET
+    d_tests_net();
 #endif
     (void)d_tests_check;
     (void)d_tests_said;

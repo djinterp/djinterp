@@ -6,18 +6,21 @@
 # directory:
 #     - c_desc_tests: desc_facts.h's core, which is header-only; the units
 #       engine, its derived facts, its djin and its macro layer; desc's
-#       machines; and the describers of memory's, filesys's, DTest's and
-#       db's types, and of db's vendors'. They link desc's three units,
-#       option_env's, and the stream's template unit (the runtime has the
-#       stream itself), beside DTest's C face; and the describers' units,
-#       with db's common units, which the suite reads db's own type names
-#       from. Memory's units, arena and pool among them, are the runtime's,
-#       whose layout knobs are the whole build's (ruled 2026.11.26), so the
-#       describers and the runtime lay memory's types out alike; the suite
-#       checks that they agree (d_desc_of_mem_agrees and its kin).
+#       machines; and the describers of memory's, filesys's, DTest's,
+#       db's and net's types, and of db's vendors'. They link desc's three
+#       units, option_env's, and the stream's template unit (the runtime
+#       has the stream itself), beside DTest's C face; and the describers'
+#       units, with db's common units, which the suite reads db's own type
+#       names from, and net's common and URL units, which it reads net's
+#       error phrases from and parses its URLs with. Memory's units, arena
+#       and pool among them, are the runtime's, whose layout knobs are the
+#       whole build's (ruled 2026.11.26), so the describers and the runtime
+#       lay memory's types out alike; the suite checks that they agree
+#       (d_desc_of_mem_agrees and its kin).
 #     - c_desc_secrets_masked_tests and c_desc_secrets_shown_tests: the same
-#       suite and units built with D_CFG_DESC_OF_DB_SECRETS at 1 and at 2,
-#       where the vendors' describers show more of their secrets.
+#       suite and units built with D_CFG_DESC_OF_DB_SECRETS and
+#       D_CFG_DESC_OF_NET_SECRETS at 1 and at 2, where the vendors' and
+#       net's describers show more of their secrets.
 #     - c_desc_core_contracts_tests: desc_facts.h's, desc_machines.h's and
 #       desc_units.h's functions, each held to its header, with its runner
 #       in this directory and the units c_desc_tests links but the
@@ -70,6 +73,7 @@ set(_desc_suite
         "${_tests_dir}/desc_of_test_tests.c"
         "${_tests_dir}/desc_of_db_tests.c"
         "${_tests_dir}/desc_of_db_vendor_tests.c"
+        "${_tests_dir}/desc_of_net_tests.c"
         "${_desc}/desc_units.c"
         "${_desc}/desc_options.c"
         "${_desc}/desc_machines.c"
@@ -84,26 +88,31 @@ set(_desc_suite
         "${_desc}/of/test_desc.c"
         "${_desc}/of/db_desc.c"
         "${_desc}/of/db_vendor_desc.c"
+        "${_desc}/of/net_desc.c"
         "${DJINTERP_SRC_ROOT}/djinterp/modules/db/c/db_common.c"
         "${DJINTERP_SRC_ROOT}/djinterp/modules/db/c/db_internal.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/net/c/net_common.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/net/c/net_url.c"
         "${_dtest}")
 
 djinterp_add_test_executable(c_desc_tests
     SOURCES   ${_desc_suite}
     INCLUDES  "${_tests_dir}")
 
-# the suite where the vendors' describers mask a connection string's
-# password and show the rest (D_CFG_DESC_OF_DB_SECRETS 1), and where they
-# show every secret (2)
+# the suite where the vendors' and net's describers mask a password and
+# show the rest (D_CFG_DESC_OF_DB_SECRETS and D_CFG_DESC_OF_NET_SECRETS 1),
+# and where they show every secret (2)
 djinterp_add_test_executable(c_desc_secrets_masked_tests
     SOURCES   ${_desc_suite}
     INCLUDES  "${_tests_dir}"
-    DEFINES   D_CFG_DESC_OF_DB_SECRETS=1)
+    DEFINES   D_CFG_DESC_OF_DB_SECRETS=1
+              D_CFG_DESC_OF_NET_SECRETS=1)
 
 djinterp_add_test_executable(c_desc_secrets_shown_tests
     SOURCES   ${_desc_suite}
     INCLUDES  "${_tests_dir}"
-    DEFINES   D_CFG_DESC_OF_DB_SECRETS=2)
+    DEFINES   D_CFG_DESC_OF_DB_SECRETS=2
+              D_CFG_DESC_OF_NET_SECRETS=2)
 
 # the core's contracts: its three headers, each function held to its words
 djinterp_add_test_executable(c_desc_core_contracts_tests
