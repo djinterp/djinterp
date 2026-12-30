@@ -36,6 +36,7 @@
 #include "../../../../inc/djinterp/cpp/desc/of/db_vendor_desc.hpp"    // a face
 #include "../../../../inc/djinterp/cpp/desc/of/net_desc.hpp"          // a face
 #include "../../../../inc/djinterp/cpp/desc/of/net_options_desc.hpp"  // a face
+#include "../../../../inc/djinterp/cpp/desc/of/container_desc.hpp"    // a face
 // re_std
 #include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // uint32_t
 
@@ -743,6 +744,69 @@ d_tests_net_options()
 }
 #endif  // D_INTERNAL_DESC_OF_NET_OPTIONS
 
+#if D_INTERNAL_DESC_OF_CONTAINER
+/*
+d_tests_container
+  The containers' face.
+  Tests the following:
+  - each type's units are its C description, and its name its noun
+  - describe() writes what d_desc_units_say writes, in every ring
+  - the describers' units lay the types out as this program does
+*/
+static
+void
+d_tests_container()
+{
+    using djinterp::desc::describe;
+    using djinterp::desc::type_name;
+    using djinterp::desc::units;
+
+    struct dj_registry     registry = {};
+    struct dj_min_enum_map map      = {};
+    struct dj_ptr_vector   vector   = {};
+
+    std::printf("  the containers: units, names and describe()\n");
+    registry.count    = 2u;
+    registry.capacity = 4u;
+    registry.row_size = 16u;
+    map.count         = 1u;
+    vector.capacity   = 8u;
+    D_TESTS_CHECK(&units<dj_registry>::type() ==
+                  &dj_desc_type_dj_registry);
+    D_TESTS_CHECK(&units<dj_min_enum_map>::type() ==
+                  D_DESC_OF(dj_min_enum_map));
+    D_TESTS_CHECK(std::strcmp(type_name<dj_ptr_vector>::text(),
+                              "pointer vector") == 0);
+    // each ring
+    for (uint32_t ring_in = D_DESC_RING_NAME;
+         ring_in <= D_DESC_RING_DETAILED;
+         ++ring_in)
+    {
+        D_TESTS_CHECK(describe(registry,
+                               ring_in,
+                               D_DESC_LAYERS_ALL) ==
+                      d_tests_said(D_DESC_OF(dj_registry),
+                                   &registry,
+                                   ring_in));
+        D_TESTS_CHECK(describe(map,
+                               ring_in,
+                               D_DESC_LAYERS_ALL) ==
+                      d_tests_said(D_DESC_OF(dj_min_enum_map),
+                                   &map,
+                                   ring_in));
+        D_TESTS_CHECK(describe(vector,
+                               ring_in,
+                               D_DESC_LAYERS_ALL) ==
+                      d_tests_said(D_DESC_OF(dj_ptr_vector),
+                                   &vector,
+                                   ring_in));
+    }
+    D_TESTS_CHECK(d_desc_of_container_agrees(NULL) == 1);
+
+    return;
+}
+#endif  // D_INTERNAL_DESC_OF_CONTAINER
+
 /*
 main
   Every group, then the count.
@@ -770,6 +834,9 @@ main()
 #endif
 #if D_INTERNAL_DESC_OF_NET_OPTIONS
     d_tests_net_options();
+#endif
+#if D_INTERNAL_DESC_OF_CONTAINER
+    d_tests_container();
 #endif
     (void)d_tests_check;
     (void)d_tests_said;

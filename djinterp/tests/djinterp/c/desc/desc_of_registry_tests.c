@@ -20,6 +20,7 @@
 #include <stddef.h>  // NULL, size_t
 #include <string.h>  // strcmp
 // djinterp
+#include "../../../../inc/djinterp/c/desc/of/container_desc.h"    // rows
 #include "../../../../inc/djinterp/c/desc/of/db_desc.h"           // rows
 #include "../../../../inc/djinterp/c/desc/of/db_vendor_desc.h"    // rows
 #include "../../../../inc/djinterp/c/desc/of/desc_registry.h"     // the subject
@@ -46,7 +47,8 @@ static const fn_desc_of_layout dj_internal_tests_of_layouts[] =
     d_desc_of_db_layout,
     d_desc_of_db_vendor_layout,
     d_desc_of_net_layout,
-    d_desc_of_net_options_layout
+    d_desc_of_net_options_layout,
+    d_desc_of_container_layout
 };
 
 // D_TESTS_OF_LAYOUTS
@@ -58,7 +60,8 @@ static const fn_desc_of_layout dj_internal_tests_of_layouts[] =
 /**
  * @brief Whether a laid-out type is a part of a described one, which its
  *        describer reads there and does not describe alone: an arena's
- *        region, and a memory source's calls.
+ *        region, a memory source's calls, a registry's name and an enum
+ *        map's entry.
  *
  * @param[in] _name  the type's name in C.
  * @return 1 when it is; else 0.
@@ -69,8 +72,23 @@ d_internal_tests_of_part(
     const char* _name
 )
 {
-    return ( (strcmp(_name, "dj_arena_region") == 0) ||
-             (strcmp(_name, "dj_mem_source_vtable") == 0) );
+    static const char* const parts[] =
+    {
+        "dj_arena_region", "dj_enum_map_entry", "dj_mem_source_vtable",
+        "dj_registry_lookup_entry"
+    };
+
+    // each part
+    for (size_t index = 0u; index < (sizeof(parts) / sizeof(parts[0])); ++index)
+    {
+        if (strcmp(_name,
+                   parts[index]) == 0)
+        {
+            return 1;
+        }
+    }
+
+    return 0;
 }
 
 /**

@@ -1,15 +1,15 @@
 /*******************************************************************************
 * djinterp [desc]                                            desc_tests_runner.c
 *
-* The runner for c/desc's suite: options, then its eleven sections,
+* The runner for c/desc's suite: options, then its twelve sections,
 * d_tests_desc over desc_facts.h's core, d_tests_desc_units over the units
 * engine, d_tests_desc_machines over the machines, and d_tests_desc_of_mem,
 * d_tests_desc_of_filesys, d_tests_desc_of_test, d_tests_desc_of_db,
-* d_tests_desc_of_db_vendor, d_tests_desc_of_net and
-* d_tests_desc_of_net_options over the describers of memory's, filesys's,
-* DTest's, db's, db's vendors' and net's types and net's protocols' options,
-* and d_tests_desc_of_registry over the fixed registry of them all, each
-* building desc's module call by call (test_suite.h 3.2).
+* d_tests_desc_of_db_vendor, d_tests_desc_of_net, d_tests_desc_of_net_options
+* and d_tests_desc_of_container over the describers of memory's, filesys's,
+* DTest's, db's, db's vendors', net's, net's protocols' options' and the
+* containers' types, and d_tests_desc_of_registry over the fixed registry of
+* them all, each building desc's module call by call (test_suite.h 3.2).
 *
 *
 * requires:  C17
@@ -71,6 +71,7 @@ main(
     d_tests_desc_of_db_vendor(suite);
     d_tests_desc_of_net(suite);
     d_tests_desc_of_net_options(suite);
+    d_tests_desc_of_container(suite);
     d_tests_desc_of_registry(suite);
 
     rc = d_test_suite_run(suite,

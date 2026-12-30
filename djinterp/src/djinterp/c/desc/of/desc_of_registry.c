@@ -21,6 +21,7 @@
 // std
 #include <stddef.h>  // NULL
 // djinterp
+#include "../../../../../inc/djinterp/c/desc/of/container_desc.h"  // containers'
 #include "../../../../../inc/djinterp/c/desc/of/db_desc.h"  // db's types
 #include "../../../../../inc/djinterp/c/desc/of/db_vendor_desc.h"  // its vendors'
 #include "../../../../../inc/djinterp/c/desc/of/filesys_desc.h"  // filesys's
@@ -98,6 +99,9 @@ static const struct dj_desc_named dj_internal_desc_of_registry_rows[] =
     D_INTERNAL_DESC_OF_ROW(dj_mem_source),
     D_INTERNAL_DESC_OF_ROW(dj_mem_stats),
 #endif
+#if D_INTERNAL_DESC_OF_CONTAINER
+    D_INTERNAL_DESC_OF_ROW(dj_min_enum_map),
+#endif
 #if D_INTERNAL_DESC_OF_DB_VENDORS
     D_INTERNAL_DESC_OF_ROW(dj_mongodb_options),
     D_INTERNAL_DESC_OF_ROW(dj_mongodb_setting),
@@ -129,6 +133,10 @@ static const struct dj_desc_named dj_internal_desc_of_registry_rows[] =
 #endif
 #if D_INTERNAL_DESC_OF_DB_VENDORS
     D_INTERNAL_DESC_OF_ROW(dj_postgres_options),
+#endif
+#if D_INTERNAL_DESC_OF_CONTAINER
+    D_INTERNAL_DESC_OF_ROW(dj_ptr_vector),
+    D_INTERNAL_DESC_OF_ROW(dj_registry),
 #endif
 #if D_INTERNAL_DESC_OF_NET_OPTIONS
     D_INTERNAL_DESC_OF_ROW(dj_smtp_client_attach_options),

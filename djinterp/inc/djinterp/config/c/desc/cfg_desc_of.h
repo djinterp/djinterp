@@ -14,12 +14,14 @@
 *             c/desc/of/filesys_desc.h, c/desc/of/test_desc.h,
 *             c/desc/of/db_desc.h, c/desc/of/db_vendor_desc.h,
 *             c/desc/of/net_desc.h, c/desc/of/net_options_desc.h,
+*             c/desc/of/container_desc.h,
 *             cpp/desc/of/desc_of.hpp and each module's .hpp ->
 *                 D_CFG_DESC_OF, D_CFG_DESC_OF_MEMORY,
 *                 D_CFG_DESC_OF_FILESYS, D_CFG_DESC_OF_TEST,
 *                 D_CFG_DESC_OF_DB, D_CFG_DESC_OF_DB_VENDORS,
 *                 D_CFG_DESC_OF_DB_SECRETS, D_CFG_DESC_OF_NET,
-*                 D_CFG_DESC_OF_NET_OPTIONS, D_CFG_DESC_OF_NET_SECRETS
+*                 D_CFG_DESC_OF_NET_OPTIONS, D_CFG_DESC_OF_NET_SECRETS,
+*                 D_CFG_DESC_OF_CONTAINER
 *             c/desc/of/desc_registry.h, cpp/desc/of/desc_registry.hpp ->
 *                 D_CFG_DESC_REGISTRY, D_CFG_DESC_REGISTRY_TYPES,
 *                 D_CFG_DESC_REGISTRY_SHOW
@@ -70,6 +72,7 @@ TABLE OF CONTENTS
          7.  D_CFG_DESC_OF_NET
          8.  D_CFG_DESC_OF_NET_OPTIONS
          9.  D_CFG_DESC_OF_NET_SECRETS
+         10. D_CFG_DESC_OF_CONTAINER
     3.  The name registry
          1.  D_CFG_DESC_REGISTRY
          2.  D_CFG_DESC_REGISTRY_TYPES
@@ -88,6 +91,7 @@ TABLE OF CONTENTS
          6.  D_INTERNAL_DESC_OF_NET
          7.  D_INTERNAL_DESC_OF_NET_OPTIONS
          8.  D_INTERNAL_DESC_REGISTRY
+         9.  D_INTERNAL_DESC_OF_CONTAINER
 */
 
 #ifndef DJINTERP_CONFIG_C_DESC_CFG_DESC_OF_H
@@ -238,6 +242,15 @@ TABLE OF CONTENTS
     #define D_CFG_DESC_OF_NET_SECRETS 0
 #endif  // D_CFG_DESC_OF_NET_SECRETS
 
+// 1.2.10
+// D_CFG_DESC_OF_CONTAINER
+//   configuration: 0 leaves the containers' describers out of the library (a
+// registry, an enum map and a pointer vector), and their C++ units with
+// them. The containers' headers are all they need. 1 by default.
+#ifndef D_CFG_DESC_OF_CONTAINER
+    #define D_CFG_DESC_OF_CONTAINER 1
+#endif  // D_CFG_DESC_OF_CONTAINER
+
 // 1.3    The name registry
 //------------------------------------------------------------------------------
 // 1.3.1
@@ -289,6 +302,7 @@ TABLE OF CONTENTS
       (D_CFG_DESC_OF_TEST < 0) || (D_CFG_DESC_OF_TEST > 1)              ||  \
       (D_CFG_DESC_OF_DB < 0) || (D_CFG_DESC_OF_DB > 1)                  ||  \
       (D_CFG_DESC_OF_DB_VENDORS < 0) || (D_CFG_DESC_OF_DB_VENDORS > 1)  || \
+      (D_CFG_DESC_OF_CONTAINER < 0) || (D_CFG_DESC_OF_CONTAINER > 1)    ||  \
       (D_CFG_DESC_OF_NET < 0) || (D_CFG_DESC_OF_NET > 1)                ||  \
       (D_CFG_DESC_OF_NET_OPTIONS < 0) || (D_CFG_DESC_OF_NET_OPTIONS > 1) )
     #error "D_CFG_DESC_OF and each D_CFG_DESC_OF_<MODULE> are 0 or 1"
@@ -407,6 +421,17 @@ TABLE OF CONTENTS
     #define D_INTERNAL_DESC_REGISTRY D_CFG_DESC_REGISTRY
 #else
     #define D_INTERNAL_DESC_REGISTRY 0
+#endif
+
+// 3.1.9
+// D_INTERNAL_DESC_OF_CONTAINER
+//   constant: 1 when the containers' describers are built.
+#if ( (D_CFG_DESC_ENABLED)  &&                                                 \
+      (D_CFG_DESC_OF)       &&                                                 \
+      (D_CFG_DESC_OF_CONTAINER) )
+    #define D_INTERNAL_DESC_OF_CONTAINER 1
+#else
+    #define D_INTERNAL_DESC_OF_CONTAINER 0
 #endif
 
 

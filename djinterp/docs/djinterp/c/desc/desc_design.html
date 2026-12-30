@@ -1074,6 +1074,12 @@ curl's. A describer never shows a secret unless the build says it may:
 <code>D_CFG_DESC_OF_NET_SECRETS</code> are 0, whether each is set, by
 default; 1 masks a password and shows the rest; 2 shows everything, for a
 build made to debug with.</p>
+<p>The containers' describers (Monday 12-28, ruled 2026.12.12): the
+registry, the enum map and the pointer vector
+(<code>D_CFG_DESC_OF_CONTAINER</code>). Each says how much it holds and has
+room for; a registry's names and an enum map's keys are its contents, a
+list. A row, a value and a pointer are the program's, of a type the
+container does not know, and are not described.</p>
 <h2 id="when-each-part-lands">When each part lands</h2>
 <ul>
 <li><strong>Friday 11-13</strong>: desc.h's core with its machines; the
@@ -1115,9 +1121,9 @@ registry, with a suite of its own at each of its settings
 suite that every described type is in the library's table, and a C++
 harness, <code>tests/unintegrated/cpp/desc/t_desc_registry.cpp</code>, from
 C++98.</li>
-<li><strong>Still to come</strong>: the containers' describers, in
-<code>djinterp_c_desc_of</code>; the declaring macros per family, with
-the containers' module (decision 31).</li>
+<li><strong>Still to come</strong>: describers of the other containers;
+the declaring macros per family, with the containers' module (decision
+31).</li>
 </ul>
 <h2 id="settled">Settled</h2>
 <ol type="1">

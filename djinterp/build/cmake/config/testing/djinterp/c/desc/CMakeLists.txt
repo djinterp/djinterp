@@ -84,6 +84,7 @@ set(_desc_suite
         "${_tests_dir}/desc_of_db_vendor_tests.c"
         "${_tests_dir}/desc_of_net_tests.c"
         "${_tests_dir}/desc_of_net_options_tests.c"
+        "${_tests_dir}/desc_of_container_tests.c"
         "${_tests_dir}/desc_of_registry_tests.c"
         "${_desc}/desc_units.c"
         "${_desc}/desc_options.c"
@@ -101,12 +102,15 @@ set(_desc_suite
         "${_desc}/of/db_vendor_desc.c"
         "${_desc}/of/net_desc.c"
         "${_desc}/of/net_options_desc.c"
+        "${_desc}/of/container_desc.c"
         "${_desc}/of/desc_registry.c"
         "${_desc}/of/desc_of_registry.c"
         "${DJINTERP_SRC_ROOT}/djinterp/modules/db/c/db_common.c"
         "${DJINTERP_SRC_ROOT}/djinterp/modules/db/c/db_internal.c"
         "${DJINTERP_SRC_ROOT}/djinterp/modules/net/c/net_common.c"
         "${DJINTERP_SRC_ROOT}/djinterp/modules/net/c/net_url.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/c/container/map/min_enum_map.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/c/container/registry/registry.c"
         "${_dtest}")
 
 djinterp_add_test_executable(c_desc_tests
@@ -165,6 +169,7 @@ djinterp_add_test_executable(c_desc_registry_every_tests
         "${_desc}/of/db_vendor_desc.c"
         "${_desc}/of/net_desc.c"
         "${_desc}/of/net_options_desc.c"
+        "${_desc}/of/container_desc.c"
     INCLUDES  "${_tests_dir}"
     DEFINES   D_CFG_DESC_REGISTRY=2)
 

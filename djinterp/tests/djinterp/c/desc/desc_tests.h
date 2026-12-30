@@ -160,11 +160,25 @@ d_tests_desc_of_net_options(
 );
 
 /**
+ * @brief Adds desc's describers of the containers' types to a suite, in the
+ *        block of container_desc.h: a registry, an enum map and a pointer
+ *        vector, their prose, their facts and what they hold.
+ *
+ * @note Call it after d_tests_desc_of_net_options.
+ *
+ * @param[in,out] _suite  the suite.
+ */
+void
+d_tests_desc_of_container(
+    struct dj_test_suite* _suite
+);
+
+/**
  * @brief Adds the fixed registry of every type desc describes in its library
  *        to a suite, in the block of desc_of_registry: its rows, held to the
  *        describers' layout rows, and the names they are found by.
  *
- * @note Call it after d_tests_desc_of_net_options.
+ * @note Call it after d_tests_desc_of_container.
  *
  * @param[in,out] _suite  the suite.
  */
