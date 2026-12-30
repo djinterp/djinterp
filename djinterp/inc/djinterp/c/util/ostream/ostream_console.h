@@ -16,6 +16,10 @@
 *             write, so an earlier printf is never overtaken.
 *     STDC    ISO C stdio and nothing else: no terminal detection, and binary
 *             output refused where the C library translates newlines.
+*     HOST    a WebAssembly module whose only system is its host: the bytes go
+*             to the host's write as they are, text and binary alike, in order
+*             with the module's printf, which holds nothing back. The host does
+*             not say what they reach, so no terminal is claimed.
 *     NONE    no console (a freestanding build): the stream is refused with
 *             D_OSTREAM_UNSUPPORTED.
 *
@@ -49,7 +53,7 @@
 *   D_CFG_OSTREAM_CONSOLE_BACKEND (config/c/util/ostream/cfg_ostream.h), the
 * backend: D_CFG_OSTREAM_CONSOLE_AUTO, the default, or one of the
 * D_CFG_OSTREAM_CONSOLE_* backends that file lists (none, standard C, POSIX,
-* native).
+* native, a wasm module's host).
 *
 *
 * requires:  C99   <--> C23, or
@@ -57,7 +61,7 @@
 * path:      /inc/djinterp/c/util/ostream/ostream_console.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
