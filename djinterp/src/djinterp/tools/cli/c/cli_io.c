@@ -6,13 +6,12 @@
 * file. Colour is decided here from `--color`'s mode and the environment, and
 * the terminal is asked to take ANSI sequences only when it would be
 * coloured. Files go through djinterp's filesys, whose calls take UTF-8 names
-* on every system; a file is replaced as filesys's own atomic write replaces
-* one - a sibling made exclusively with the mode it is to have, the old
-* file's permission bits or a new file's, filled, synced and renamed over it
-* - so the replacement does not depend on the build's
-* D_CFG_FILE_WRITE_ATOMIC. The sibling is made by the call filesys makes its
-* own with (d_internal_file_temp_create), which alone creates one with a
-* mode under the umask, as a new file must be. A path that is no file - a
+* on every system; a file is replaced by filesys's whole-file write, asked for
+* a replacement and for bytes on the device (d_file_write_all_with, with
+* D_FILE_WRITE_ATOMIC and D_FILE_WRITE_SYNC), so neither depends on the
+* build's D_CFG_FILE_WRITE_ATOMIC and D_CFG_FILE_WRITE_SYNC. What it leaves
+* to its caller is done here: a symbolic link is followed first, since a
+* replacement would take the link's place; and a path that is no file - a
 * device, a pipe, a socket - is written to, since renaming over one would
 * put a file where the device was.
 *
@@ -21,31 +20,26 @@
 * path:      /src/djinterp/tools/cli/c/cli_io.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../../inc/djinterp/tools/cli/c/cli_io.h"  // corresponding header
 // std
-#include <errno.h>    // errno, EINVAL, EIO, EISDIR, ENOENT, ENOMEM,
-                      // ENOTDIR, ENAMETOOLONG
+#include <errno.h>    // errno, EINVAL, EIO, EISDIR, ENOENT, ENOMEM, ENOTDIR
 #include <fcntl.h>    // O_WRONLY
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 #include <stdio.h>    // stdin
-#include <stdlib.h>   // the hooks' malloc, realloc and free
-#include <string.h>   // memcpy, strcmp, strlen
+#include <stdlib.h>   // the hooks' realloc and free
+#include <string.h>   // strcmp
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../inc/djinterp/c/filesys/file_desc.h"  // d_file_open,
                                                               // d_file_close_fd
 #include "../../../../../inc/djinterp/c/filesys/file_dir.h"  // d_path_resolve
-#include "../../../../../inc/djinterp/c/filesys/file_io.h"  // d_file_read_all, d_file_write_full_fd
-#include "../../../../../inc/djinterp/c/filesys/file_ops.h"  // d_file_rename,
-                                                             // d_file_unlink
-#include "../../../../../inc/djinterp/c/filesys/file_stat.h"  // d_file_mode, d_file_mode_nofollow, d_file_chmod
-#include "../../../../../inc/djinterp/c/filesys/file_sync.h"  // d_file_sync_fd
-#include "../../../../../inc/djinterp/c/filesys/file_temp.h"  // d_internal_file_temp_create
+#include "../../../../../inc/djinterp/c/filesys/file_io.h"  // reads, writes
+#include "../../../../../inc/djinterp/c/filesys/file_stat.h"  // a path's mode
 #include "../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_sink
-#include "../../../../../inc/djinterp/config/c/filesys/cfg_file_io.h"  // D_CFG_FILE_READ_NUL_TERMINATE, D_INTERNAL_FILE_WRITE_MODE
+#include "../../../../../inc/djinterp/config/c/filesys/cfg_file_io.h"  // D_CFG_FILE_READ_NUL_TERMINATE
 #include "./cli_internal.h"  // the system's answers
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
@@ -375,87 +369,6 @@ d_cli_read_file(
 // 2.3    Writing
 //------------------------------------------------------------------------------
 /**
- * @brief The name a replacement is made at: the file's own, `.~`, and the
- *        six `X`s d_file_temp_create replaces.
- *
- * @param[in] _path  the file's name.
- * @return the template, to be freed with D_INTERNAL_CLI_FREE; NULL when
- *         there is no room.
- */
-static
-char*
-d_internal_cli_template(
-    const char* _path
-)
-{
-    static const char SUFFIX[] = ".~XXXXXX";
-    const size_t      length   = strlen(_path);
-    const size_t      size     = length + sizeof(SUFFIX);
-    char* const       name     = (char*)D_INTERNAL_CLI_MALLOC(size);
-
-    // no room
-    if (!name)
-    {
-        return NULL;
-    }
-
-    memcpy(name,
-           _path,
-           length);
-    memcpy(name + length,
-           SUFFIX,
-           sizeof(SUFFIX));
-
-    return name;
-}
-
-/**
- * @brief Fills, syncs and closes a replacement; on failure removes it too.
- *
- * @param[in] _fd    the replacement's descriptor.
- * @param[in] _name  its name.
- * @param[in] _data  the bytes.
- * @param[in] _size  how many.
- * @return 0, or an errno value, the replacement then gone.
- */
-static
-int
-d_internal_cli_fill(
-    int         _fd,
-    const char* _name,
-    const void* _data,
-    size_t      _size
-)
-{
-    int result = 0;
-
-    // every byte, then on to the disk before it may be renamed
-    if ( ( (_size > 0u) &&
-           (d_file_write_full_fd(_fd,
-                                 _data,
-                                 _size) != (ssize_t)_size) ) ||
-         (d_file_sync_fd(_fd) != 0) )
-    {
-        result = (errno != 0) ? errno : EIO;
-    }
-
-    // the close reports a failure the writes deferred
-    if ( (d_file_close_fd(_fd) != 0) &&
-         (result == 0) )
-    {
-        result = (errno != 0) ? errno : EIO;
-    }
-
-    // a write that failed leaves no file behind
-    if (result != 0)
-    {
-        (void)d_file_unlink(_name);
-    }
-
-    return result;
-}
-
-/**
  * @brief Writes to what no file can stand in for: a device, a pipe, a
  *        socket, opened as it is and written whole.
  *
@@ -496,81 +409,6 @@ d_internal_cli_write_through(
     {
         result = (errno != 0) ? errno : EIO;
     }
-
-    return result;
-}
-
-/**
- * @brief Replaces a file: a sibling made exclusively with the mode it is to
- *        have - owner-only until the old file's bits are given it, or a new
- *        file's under the umask - filled, synced, and renamed over it.
- *
- * @param[in] _path  the file, which need not exist; a regular file, never a
- *                   link.
- * @param[in] _data  the bytes.
- * @param[in] _size  how many.
- * @return 0, or an errno value, the file as it was.
- */
-static
-int
-d_internal_cli_replace(
-    const char* _path,
-    const void* _data,
-    size_t      _size
-)
-{
-    uint32_t    mode = 0u;
-    const bool  kept = (d_file_mode(_path,
-                                    &mode) == 0);
-    char* const name = d_internal_cli_template(_path);
-
-    // no memory
-    if (!name)
-    {
-        return ENOMEM;
-    }
-
-    errno = 0;
-
-    const int fd = d_internal_file_temp_create(
-                       name,
-                       kept ? 0600 : (int)D_INTERNAL_FILE_WRITE_MODE);
-
-    // no sibling could be made: the directory, or the name
-    if (fd < 0)
-    {
-        const int error = (errno != 0) ? errno : EIO;
-
-        D_INTERNAL_CLI_FREE(name);
-
-        return error;
-    }
-
-    int result = d_internal_cli_fill(fd,
-                                     name,
-                                     _data,
-                                     _size);
-
-    // the old file's permission bits, exactly; a refusal leaves the
-    // replacement owner-only, narrower and never wider
-    if ( (result == 0) &&
-         (kept) )
-    {
-        (void)d_file_chmod(name,
-                           mode & 07777u);
-    }
-
-    // the one step a reader can see
-    if ( (result == 0) &&
-         (d_file_rename(name,
-                        _path,
-                        1) != 0) )
-    {
-        result = (errno != 0) ? errno : EIO;
-        (void)d_file_unlink(name);
-    }
-
-    D_INTERNAL_CLI_FREE(name);
 
     return result;
 }
@@ -668,12 +506,12 @@ d_internal_cli_link_target(
 d_cli_write_file
   Standard output through the kit's sink. Otherwise the path is asked what it
 is, through any link: a directory is refused; what is no file is written
-to; a file - or nothing yet - is replaced, through a link to where it
-points: d_path_resolve follows every link on the way, and the file there
-must exist, which it does when the link is one to follow. A link it cannot
-follow for any other reason than that it leads nowhere - memory,
-permission, a loop - fails the write with that reason, so that the link is
-never replaced by a file for want of a few bytes.
+to; a file - or nothing yet - is replaced (d_file_write_all_with), through a
+link to where it points: d_path_resolve follows every link on the way, and
+the file there must exist, which it does when the link is one to follow. A
+link it cannot follow for any other reason than that it leads nowhere -
+memory, permission, a loop - fails the write with that reason, so that the
+link is never replaced by a file for want of a few bytes.
 */
 int
 d_cli_write_file(
@@ -727,12 +565,18 @@ d_cli_write_file(
         return reason;
     }
 
+    errno = 0;
+
     // a link: replace the file it leads to, and keep the link; any other
     // name, a link that leads nowhere among them, as a file
-    const int result = d_internal_cli_replace((target != NULL) ? target
-                                                               : _path,
-                                              _data,
-                                              _length);
+    const int written =
+        d_file_write_all_with((target != NULL) ? target : _path,
+                              _data,
+                              _length,
+                              D_FILE_WRITE_ATOMIC | D_FILE_WRITE_SYNC);
+    const int result  = (written == 0)
+                        ? 0
+                        : ( (errno != 0) ? errno : EIO );
 
     D_INTERNAL_CLI_FREE(target);
 

@@ -30,7 +30,7 @@
 * path:      /tests/djinterp/tools/cli/c/cli_sweep_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./cli_sweep_tests.h"  // corresponding header
 // std
@@ -45,6 +45,7 @@
 #include "../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_copy
 #include "../../../../../inc/djinterp/c/filesys/file_dir.h"  // d_path_resolve
 #include "../../../../../inc/djinterp/c/filesys/file_open.h"  // streams
+#include "../../../../../inc/djinterp/config/c/filesys/cfg_file_io.h"  // D_INTERNAL_FILE_WRITE_TEMP_SUFFIX
 #include "../../../../../inc/djinterp/modules/parse/config/c/cli/arg_parser/cfg_arg_parser.h"  // D_INTERNAL_ARG_PARSER_COMPLETION
 #include "../../../../../inc/djinterp/env/env.h"  // D_ENV_COMPILER_CLANG
 #include "../../../../../inc/djinterp/env/tools/cli/env_cli.h"  // D_ENV_CLI_*
@@ -2991,8 +2992,9 @@ d_internal_cli_sweep_get(
 
 /**
  * @brief Whether the working directory holds a file a write left beside
- *        the one it wrote: a name with `.~` in it, as d_cli_write_file
- *        names the file it writes before renaming it. Windows' search.
+ *        the one it wrote: a name with D_INTERNAL_FILE_WRITE_TEMP_SUFFIX in
+ *        it, as filesys names the file it writes before renaming it.
+ *        Windows' search.
  *
  * @return whether such a file is there.
  */
@@ -3013,7 +3015,7 @@ d_internal_cli_sweep_leftover(void)
                           &entry))
     {
         found = (strstr(entry.name,
-                        ".~") != NULL);
+                        D_INTERNAL_FILE_WRITE_TEMP_SUFFIX) != NULL);
     }
 
     // a search begun: closed
@@ -3029,8 +3031,9 @@ d_internal_cli_sweep_leftover(void)
 
 /**
  * @brief Whether the working directory holds a file a write left beside
- *        the one it wrote: a name with `.~` in it, as d_cli_write_file
- *        names the file it writes before renaming it. POSIX's directory.
+ *        the one it wrote: a name with D_INTERNAL_FILE_WRITE_TEMP_SUFFIX in
+ *        it, as filesys names the file it writes before renaming it.
+ *        POSIX's directory.
  *
  * @return whether such a file is there.
  */
@@ -3048,7 +3051,7 @@ d_internal_cli_sweep_leftover(void)
             ((entry = readdir(directory)) != NULL) )
     {
         found = (strstr(entry->d_name,
-                        ".~") != NULL);
+                        D_INTERNAL_FILE_WRITE_TEMP_SUFFIX) != NULL);
     }
 
     // a directory opened: closed
@@ -3322,7 +3325,7 @@ d_internal_cli_sweep_edited(
     {
         d_internal_cli_sweep_holds("target.txt",
                                    ( (_back) &&
-                                  (_result->status != D_CLI_EXIT_TROUBLE) )
+                                     (_result->status != D_CLI_EXIT_TROUBLE) )
                                    ? D_TESTS_CLI_SWEEP_OLD "three\n"
                                    : D_TESTS_CLI_SWEEP_OLD,
                                    _result);
@@ -3604,7 +3607,7 @@ d_internal_cli_sweep_run_find(
                               found.length);
     _result->status = d_internal_cli_sweep_status(status,
                                                   ( (found.failed) ||
-                                                 (searched.failed) ));
+                                                    (searched.failed) ));
     d_arg_buffer_release(&found);
     d_arg_buffer_release(&searched);
     d_internal_cli_sweep_arm(false);

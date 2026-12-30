@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/tools/cli/c/cli_io_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./cli_io_tests.h"  // corresponding header
 // std
@@ -636,8 +636,9 @@ d_internal_cli_io_umask(
 }
 
 /**
- * @brief The permission bits a write gives: a new file's under the umask,
- *        a replaced file's own, whatever they were.
+ * @brief The permission bits a write gives: a new file's under the umask;
+ *        a replaced file's own, whatever they were, but its set-user-ID bit,
+ *        which a rewritten file does not keep.
  *
  * @param[in,out] _files  the scratch directory.
  * @return whether every check held.
@@ -660,7 +661,13 @@ d_internal_cli_io_modes(
                                                   "old"))  &&
                           (d_tests_arg_files_mode(_files,
                                                   "tool.sh",
-                                                  0755u)) );
+                                                  0755u))  &&
+                          (d_tests_arg_files_file(_files,
+                                                  "owner.sh",
+                                                  "old"))  &&
+                          (d_tests_arg_files_mode(_files,
+                                                  "owner.sh",
+                                                  04755u)) );
 
     held =
         ( (D_TESTS_CLI_CHECK(held,
@@ -678,7 +685,11 @@ d_internal_cli_io_modes(
                  (d_cli_write_file("tool.sh",
                                    "new",
                                    3u) == 0)                       &&
-                 (d_internal_cli_io_mode("tool.sh") == 0755u) ),
+                 (d_internal_cli_io_mode("tool.sh") == 0755u)      &&
+                 (d_cli_write_file("owner.sh",
+                                   "new",
+                                   3u) == 0)                       &&
+                 (d_internal_cli_io_mode("owner.sh") == 0755u) ),
                "W03",
                "a new file's mode under the umask; a replaced file's kept")) );
 
@@ -840,7 +851,7 @@ directory must hold what the section made and nothing else.
   - writing files on every system: a new one, one replaced, an empty one, a big
     one; a directory and a missing directory refused, with nothing made
   - the permission bits a write gives: a new file's under the umask, a replaced
-    file's own, whatever they were
+    file's own, whatever they were, but its set-user-ID bit
   - writing through symbolic links: the file a link leads to is replaced and the
     link kept; a link that leads nowhere is replaced as a file would be; a link
     that cannot be followed - round a loop - fails the write, and is kept
@@ -873,7 +884,7 @@ d_tests_cli_io_writing(void)
     static const char* const made[] =
     {
         "old.txt", "dir", "new.bin", "empty.txt", "big.bin",
-        "private.txt", "tool.sh", "target.txt", "link.txt",
+        "private.txt", "tool.sh", "owner.sh", "target.txt", "link.txt",
         "dangling.txt", "loop.txt", NULL
     };
 
