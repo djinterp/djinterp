@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/c/desc/desc_facts.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -268,9 +268,10 @@ typedef int (*fn_desc_describer)(const void*          _object,
 // 3.1.3
 // fn_desc_put
 //   function pointer: where a text describer's words go. It returns 0 to go
-// on, and anything else to stop. Each piece holds whole UTF-8 characters: the
-// JSON machine and the text machine's line escape a piece at a time, so a
-// character cut between two pieces comes out as two invalid ones.
+// on, and anything else to stop. A piece may cut a UTF-8 character: the JSON
+// machine and the text machine's line hold its first bytes back for the next
+// piece, so it comes out whole, and a buffer or a stream joins the pieces as
+// they come.
 typedef int (*fn_desc_put)(void*       _context,
                            const char* _text,
                            size_t      _size);

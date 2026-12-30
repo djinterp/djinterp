@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/desc/desc_machines.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_machines.h"  // corresponding header
 
@@ -180,7 +180,214 @@ d_internal_desc_inner(
 
     return;
 }
+
+/**
+ * @brief Writes what a carry holds, as it is: the start of a character the
+ *        text never finished, which the stream's choice for invalid UTF-8
+ *        then judges.
+ *
+ * @param[in,out] _os     the stream written to.
+ * @param[in,out] _carry  the carry; 0 on return.
+ * @param[in]     _utf8   as d_internal_desc_inner's.
+ */
+static
+void
+d_internal_desc_carry_flush(
+    struct dj_ostream* _os,
+    uint32_t*          _carry,
+    uint8_t            _utf8
+)
+{
+    char         bytes[3] = { 0 };
+    const size_t count    = (size_t)(*_carry & 0xFFu);
+
+    for (size_t index = 0u; index < count; ++index)
+    {
+        bytes[index] = (char)((*_carry >> (8u * (index + 1u))) & 0xFFu);
+    }
+
+    // nothing held writes nothing
+    if (count != 0u)
+    {
+        d_internal_desc_inner(_os,
+                              bytes,
+                              count,
+                              _utf8);
+    }
+
+    *_carry = 0u;
+
+    return;
+}
+
+/**
+ * @brief The bytes a UTF-8 character takes, by its first byte: 1 for ASCII,
+ *        and for a byte that starts no character.
+ *
+ * @param[in] _lead  the character's first byte.
+ * @return 1 to 4.
+ */
+static
+size_t
+d_internal_desc_utf8_length(
+    unsigned char _lead
+)
+{
+    return ( (_lead >= 0xC2u) &&
+             (_lead <= 0xDFu) ) ? 2u
+         : ( (_lead >= 0xE0u) &&
+             (_lead <= 0xEFu) ) ? 3u
+         : ( (_lead >= 0xF0u) &&
+             (_lead <= 0xF4u) ) ? 4u
+                                : 1u;
+}
+
+/**
+ * @brief Holds the first bytes of a character a piece cut: their count in the
+ *        low byte, the bytes above it, the first lowest.
+ *
+ * @param[in] _bytes  the bytes, 1 to 3.
+ * @param[in] _count  how many.
+ * @return the carry.
+ */
+static
+uint32_t
+d_internal_desc_carry_pack(
+    const char* _bytes,
+    size_t      _count
+)
+{
+    uint32_t carry = (uint32_t)_count;
+
+    for (size_t index = 0u; index < _count; ++index)
+    {
+        carry |= (uint32_t)(unsigned char)_bytes[index] << (8u * (index + 1u));
+    }
+
+    return carry;
+}
+
+/**
+ * @brief d_internal_desc_inner for one piece of a text that comes in pieces:
+ *        a character the last piece cut is finished from this one's first
+ *        bytes, and one this piece cuts at its end is held for the next.
+ *
+ * @param[in,out] _os     the stream written to.
+ * @param[in]     _text   the piece.
+ * @param[in]     _size   its length in bytes.
+ * @param[in]     _utf8   as d_internal_desc_inner's.
+ * @param[in,out] _carry  the character held between pieces.
+ */
+static
+void
+d_internal_desc_inner_piece(
+    struct dj_ostream* _os,
+    const char*        _text,
+    size_t             _size,
+    uint8_t            _utf8,
+    uint32_t*          _carry
+)
+{
+    char   held[4] = { 0 };
+    size_t count   = (size_t)(*_carry & 0xFFu);
+    size_t at      = 0u;
+    size_t end     = _size;
+    size_t lead    = _size;
+
+    // a character the last piece cut, finished from this one's first bytes
+    if (count != 0u)
+    {
+        size_t whole = 0u;
+
+        for (size_t index = 0u; index < count; ++index)
+        {
+            held[index] = (char)((*_carry >> (8u * (index + 1u))) & 0xFFu);
+        }
+
+        whole = d_internal_desc_utf8_length((unsigned char)held[0]);
+
+        while ( (count < whole)  &&
+                (at < _size)     &&
+                ((((unsigned char)_text[at]) & 0xC0u) == 0x80u) )
+        {
+            held[count++] = _text[at++];
+        }
+
+        // still cut, and the piece spent: held on for the next
+        if ( (count < whole) &&
+             (at == _size) )
+        {
+            *_carry = d_internal_desc_carry_pack(held,
+                                                 count);
+
+            return;
+        }
+
+        // whole, or broken off by a byte that continues nothing: as it is
+        d_internal_desc_inner(_os,
+                              held,
+                              count,
+                              _utf8);
+        *_carry = 0u;
+    }
+
+    // the piece's last character's first byte, three bytes back at most
+    while ( (lead > at)            &&
+            ((_size - lead) < 3u)  &&
+            ((((unsigned char)_text[lead - 1u]) & 0xC0u) == 0x80u) )
+    {
+        --lead;
+    }
+
+    // a character this piece cuts at its end: held for the next
+    if ( (lead > at) &&
+         ((_size - (lead - 1u)) <
+          d_internal_desc_utf8_length((unsigned char)_text[lead - 1u])) )
+    {
+        end = lead - 1u;
+    }
+
+    d_internal_desc_inner(_os,
+                          _text + at,
+                          end - at,
+                          _utf8);
+
+    // what it held back
+    if (end < _size)
+    {
+        *_carry = d_internal_desc_carry_pack(_text + end,
+                                             _size - end);
+    }
+
+    return;
+}
 #endif  // D_CFG_DESC_TEXT && D_INTERNAL_DESC_WRITERS
+
+#if ( (!(D_CFG_DESC_TEXT)) &&                                                  \
+      (D_INTERNAL_DESC_WRITERS) )
+/**
+ * @brief With no text describers, no text is ever open: nothing is held, and
+ *        nothing is written.
+ *
+ * @param[in]     _os     unused.
+ * @param[in,out] _carry  the carry; 0 on return.
+ * @param[in]     _utf8   unused.
+ */
+static
+void
+d_internal_desc_carry_flush(
+    struct dj_ostream* _os,
+    uint32_t*          _carry,
+    uint8_t            _utf8
+)
+{
+    (void)_os;
+    (void)_utf8;
+    *_carry = 0u;
+
+    return;
+}
+#endif  // !D_CFG_DESC_TEXT && D_INTERNAL_DESC_WRITERS
 
 
 //==============================================================================
@@ -216,9 +423,12 @@ d_internal_desc_text_close(
     struct dj_desc_text_state* _state
 )
 {
-    // a quoted text left open is closed
+    // a quoted text left open is closed, a character it cut written first
     if ((_state->open & D_INTERNAL_DESC_QUOTED) != 0u)
     {
+        d_internal_desc_carry_flush(_state->os,
+                                    &_state->carry,
+                                    0u);
         (void)d_ostream_write_char(_state->os,
                                    '"');
     }
@@ -402,6 +612,7 @@ d_internal_desc_text_begin(
     state->depth   = 0u;
     state->written = 0u;
     state->open    = 0u;
+    state->carry   = 0u;
 
     return 0;
 }
@@ -587,10 +798,11 @@ d_internal_desc_text_text(
             state->open |= D_INTERNAL_DESC_QUOTED;
         }
 
-        d_internal_desc_inner(state->os,
-                              _text,
-                              _size,
-                              0u);
+        d_internal_desc_inner_piece(state->os,
+                                    _text,
+                                    _size,
+                                    0u,
+                                    &state->carry);
     }
     else
     {
@@ -687,6 +899,7 @@ d_desc_text_init(
     _state->depth     = 0u;
     _state->written   = 0u;
     _state->open      = 0u;
+    _state->carry     = 0u;
 
     // the path starts empty
     for (uint32_t level = 0u; level < D_DESC_TEXT_PATH_MAX; ++level)
@@ -815,9 +1028,12 @@ d_internal_desc_json_member(
 {
     const uint64_t bit = (uint64_t)1u << _state->depth;
 
-    // a text left open is closed first
+    // a text left open is closed first, a character it cut written first
     if (_state->text != 0u)
     {
+        d_internal_desc_carry_flush(_state->os,
+                                    &_state->carry,
+                                    d_internal_desc_json_utf8(_state));
         (void)d_ostream_write_char(_state->os,
                                    '"');
         _state->text = 0u;
@@ -1027,9 +1243,12 @@ d_internal_desc_json_leave(
         (struct dj_desc_json_state*)_context;
     const uint64_t bit = (uint64_t)1u << (_depth + 1u);
 
-    // a text left open is closed first
+    // a text left open is closed first, a character it cut written first
     if (state->text != 0u)
     {
+        d_internal_desc_carry_flush(state->os,
+                                    &state->carry,
+                                    d_internal_desc_json_utf8(state));
         (void)d_ostream_write_char(state->os,
                                    '"');
         state->text = 0u;
@@ -1080,10 +1299,11 @@ d_internal_desc_json_text(
         state->text = 1u;
     }
 
-    d_internal_desc_inner(state->os,
-                          _text,
-                          _size,
-                          d_internal_desc_json_utf8(state));
+    d_internal_desc_inner_piece(state->os,
+                                _text,
+                                _size,
+                                d_internal_desc_json_utf8(state),
+                                &state->carry);
 
     return (d_ostream_is_ok(state->os) != 0) ? 0 : 1;
 }
@@ -1104,9 +1324,12 @@ d_internal_desc_json_end(
     struct dj_desc_json_state* const state =
         (struct dj_desc_json_state*)_context;
 
-    // a text left open is closed first
+    // a text left open is closed first, a character it cut written first
     if (state->text != 0u)
     {
+        d_internal_desc_carry_flush(state->os,
+                                    &state->carry,
+                                    d_internal_desc_json_utf8(state));
         (void)d_ostream_write_char(state->os,
                                    '"');
         state->text = 0u;
@@ -1183,7 +1406,7 @@ d_desc_json_init(
     _state->depth    = 0u;
     _state->empty    = 1u;
     _state->text     = 0u;
-    _state->reserved = 0u;
+    _state->carry    = 0u;
 
     return;
 }

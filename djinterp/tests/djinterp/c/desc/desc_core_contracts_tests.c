@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/c/desc/desc_core_contracts_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./desc_core_contracts_tests.h"  // corresponding header
 
@@ -30,10 +30,10 @@
 #include <stddef.h>  // NULL, size_t
 #include <string.h>  // memcmp, memset, strcmp, strlen, strstr
 // djinterp
-#include "../../../../inc/djinterp/c/desc/desc_facts.h"     // tested
-#include "../../../../inc/djinterp/c/desc/desc_machines.h"  // tested
-#include "../../../../inc/djinterp/c/desc/desc_options.h"   // the djin
-#include "../../../../inc/djinterp/c/desc/desc_units.h"     // tested
+#include "../../../../inc/djinterp/c/desc/desc_facts.h"       // tested
+#include "../../../../inc/djinterp/c/desc/desc_machines.h"    // tested
+#include "../../../../inc/djinterp/c/desc/desc_options.h"     // the djin
+#include "../../../../inc/djinterp/c/desc/desc_units.h"       // tested
 #include "../../../../inc/djinterp/c/util/ostream/ostream.h"  // fixed streams
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
@@ -963,7 +963,7 @@ d_tests_dcc_emit(
     D_TEST_CHECK(_suite,
                  ( (d_desc_text(&sink,
                                 "hi",
-                                2u) == 0)          &&
+                                2u) == 0) &&
                    (strcmp(rec.log, "Thi ") == 0) ));
 
     // words with no text operation: one fact, "text"
@@ -1144,7 +1144,7 @@ d_tests_dcc_run(
     D_TEST_CHECK(_suite,
                  ( (d_desc_run(&sink,
                                d_internal_dcc_nest,
-                               &levels) == 0)  &&
+                               &levels) == 0) &&
                    (strcmp(rec.log,
                            "B F:k@0 E:in@0 F:k@1 E:in@1 F:leaf@2 L@1 L@0 Z ")
                     == 0) ));
@@ -1424,6 +1424,125 @@ d_tests_dcc_json_machine(
 }
 
 /*
+d_tests_dcc_pieces
+  desc_machines.h 2-3: a text whose pieces cut its characters.
+  Tests the following:
+  - the JSON machine and the line write a character cut between two pieces,
+    or among three, whole: two bytes cut one and one, four cut one and
+    three, three and one, and one, one and two; under
+    D_DESC_JSON_UTF8_REFUSE the stream stays well
+  - a character the text never finishes is written as it is when the text
+    closes: one U+FFFD under D_DESC_JSON_UTF8_REPLACE, a failed stream
+    under D_DESC_JSON_UTF8_REFUSE
+*/
+static
+void
+d_tests_dcc_pieces(
+    struct dj_test_suite* _suite
+)
+{
+    (void)d_test_suite_test(_suite,
+                            "pieces that cut characters");
+#if ( D_DESC_MACHINE_BUILT(D_DESC_FORMAT_JSON)  &&                             \
+      D_DESC_MACHINE_BUILT(D_DESC_FORMAT_TEXT)  &&                             \
+      (D_CFG_DESC_TEXT) )
+    static const char* const two[]   = { "caf", "\xC3", "\xA9!", NULL };
+    static const char* const four[]  = { "a\xF0", "\x9F\x98\x80" "b",
+                                         "\xF0\x9F\x98", "\x80", NULL };
+    static const char* const three[] = { "\xE2", "\x82", "\xAC", NULL };
+    static const char* const never[] = { "ab\xE2\x82", NULL };
+    struct dj_tests_dcc_out   out;
+    struct dj_desc_json_state json;
+    struct dj_desc_text_state line;
+    struct dj_desc_sink       sink;
+    int                       well = 0;
+
+    (void)d_test_suite_describe(_suite,
+                                "the JSON machine's and the line's carry");
+
+    // two bytes, cut one and one
+    d_desc_json_init(&json,
+                     d_internal_dcc_out_init(&out),
+                     D_DESC_JSON_UTF8_REFUSE);
+    d_desc_sink_init(&sink,
+                     d_desc_json_machine(),
+                     &json);
+    (void)d_desc_run_text(&sink,
+                          d_internal_dcc_pieces,
+                          two);
+    well = d_ostream_is_ok(&out.os);
+    D_TEST_CHECK(_suite,
+                 ( (well != 0) &&
+                   (strcmp(d_internal_dcc_out_text(&out),
+                           "{\"text\":\"caf\xC3\xA9!\"}") == 0) ));
+
+    // four bytes, cut one and three, then three and one
+    d_desc_json_init(&json,
+                     d_internal_dcc_out_init(&out),
+                     D_DESC_JSON_UTF8_REFUSE);
+    d_desc_sink_init(&sink,
+                     d_desc_json_machine(),
+                     &json);
+    (void)d_desc_run_text(&sink,
+                          d_internal_dcc_pieces,
+                          four);
+    well = d_ostream_is_ok(&out.os);
+    D_TEST_CHECK(_suite,
+                 ( (well != 0) &&
+                   (strcmp(d_internal_dcc_out_text(&out),
+                           "{\"text\":\"a\xF0\x9F\x98\x80"
+                           "b\xF0\x9F\x98\x80\"}") == 0) ));
+
+    // three bytes among three pieces, on one line
+    d_desc_text_init(&line,
+                     d_internal_dcc_out_init(&out),
+                     D_DESC_TEXT_LINE,
+                     0u);
+    d_desc_sink_init(&sink,
+                     d_desc_text_machine(),
+                     &line);
+    (void)d_desc_run_text(&sink,
+                          d_internal_dcc_pieces,
+                          three);
+    D_TEST_CHECK(_suite,
+                 strstr(d_internal_dcc_out_text(&out),
+                        "\"\xE2\x82\xAC\"") != NULL);
+
+    // never finished: one replacement, or a refusal
+    d_desc_json_init(&json,
+                     d_internal_dcc_out_init(&out),
+                     D_DESC_JSON_UTF8_REPLACE);
+    d_desc_sink_init(&sink,
+                     d_desc_json_machine(),
+                     &json);
+    (void)d_desc_run_text(&sink,
+                          d_internal_dcc_pieces,
+                          never);
+    D_TEST_CHECK(_suite,
+                 strcmp(d_internal_dcc_out_text(&out),
+                        "{\"text\":\"ab\xEF\xBF\xBD\"}") == 0);
+    d_desc_json_init(&json,
+                     d_internal_dcc_out_init(&out),
+                     D_DESC_JSON_UTF8_REFUSE);
+    d_desc_sink_init(&sink,
+                     d_desc_json_machine(),
+                     &json);
+    (void)d_desc_run_text(&sink,
+                          d_internal_dcc_pieces,
+                          never);
+    well = d_ostream_is_ok(&out.os);
+    (void)d_internal_dcc_out_text(&out);
+    D_TEST_CHECK(_suite,
+                 well == 0);
+#else
+    (void)d_test_suite_skip(_suite,
+                            "the JSON and text machines' text is not built");
+#endif
+
+    return;
+}
+
+/*
 d_tests_dcc_collect
   desc_machines.h 4: collecting, and replaying.
   Tests the following:
@@ -1570,7 +1689,7 @@ d_tests_dcc_output(
                                        os,
                                        NULL,
                                        D_DESC_FORMAT_TEXT,
-                                       0u) == -1)          &&
+                                       0u) == -1) &&
                    (d_desc_output_init(&output,
                                        NULL,
                                        NULL,
@@ -2072,6 +2191,7 @@ d_tests_desc_core_contracts(
     d_tests_dcc_run(_suite);
     d_tests_dcc_text_machine(_suite);
     d_tests_dcc_json_machine(_suite);
+    d_tests_dcc_pieces(_suite);
     d_tests_dcc_collect(_suite);
     d_tests_dcc_output(_suite);
     d_tests_dcc_write(_suite);
