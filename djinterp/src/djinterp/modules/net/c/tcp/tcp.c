@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/net/c/tcp/tcp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"  // corresponding header
 // std
@@ -1003,7 +1003,7 @@ d_internal_os_expired(
  */
 static
 bool
-d_tcp_os_count(
+d_internal_tcp_os_count(
     dj_tcp_socket _socket,
     size_t*       _out_count
 )
@@ -1035,7 +1035,7 @@ d_tcp_os_count(
  */
 static
 bool
-d_tcp_os_count(
+d_internal_tcp_os_count(
     dj_tcp_socket _socket,
     size_t*       _out_count
 )
@@ -1058,7 +1058,7 @@ d_tcp_os_count(
  */
 static
 bool
-d_tcp_os_host_name(
+d_internal_tcp_os_host_name(
     char*  _name,
     size_t _size
 )
@@ -1217,7 +1217,7 @@ d_internal_os_resolver_system(
  */
 static
 BOOL CALLBACK
-d_tcp_winsock_start(
+d_internal_tcp_winsock_start(
     PINIT_ONCE _once,
     PVOID      _parameter,
     PVOID*     _context
@@ -1246,7 +1246,7 @@ bool
 d_internal_os_startup(void)
 {
     (void)InitOnceExecuteOnce(&dj_internal_winsock_once,
-                              d_tcp_winsock_start,
+                              d_internal_tcp_winsock_start,
                               NULL,
                               NULL);
 
@@ -1838,7 +1838,7 @@ d_internal_os_expired(
  */
 static
 bool
-d_tcp_os_count(
+d_internal_tcp_os_count(
     dj_tcp_socket _socket,
     size_t*       _out_count
 )
@@ -1871,7 +1871,7 @@ d_tcp_os_count(
  */
 static
 bool
-d_tcp_os_host_name(
+d_internal_tcp_os_host_name(
     char*  _name,
     size_t _size
 )
@@ -1896,7 +1896,7 @@ d_tcp_os_host_name(
  */
 static
 enum dj_net_error
-d_tcp_resolver_error(
+d_internal_tcp_resolver_error(
     int _code
 )
 {
@@ -1942,7 +1942,7 @@ d_tcp_resolver_error(
  */
 static
 void
-d_tcp_set_option(
+d_internal_tcp_set_option(
     dj_tcp_socket _socket,
     int           _level,
     int           _name,
@@ -1968,15 +1968,15 @@ d_tcp_set_option(
  */
 static
 void
-d_tcp_set_no_delay(
+d_internal_tcp_set_no_delay(
     dj_tcp_socket _socket
 )
 {
 #if D_ENV_TCP_HAS_NODELAY
-    d_tcp_set_option(_socket,
-                     IPPROTO_TCP,
-                     TCP_NODELAY,
-                     true);
+    d_internal_tcp_set_option(_socket,
+                              IPPROTO_TCP,
+                              TCP_NODELAY,
+                              true);
 #else
     (void)_socket;
 #endif  // D_ENV_TCP_HAS_NODELAY
@@ -1991,15 +1991,15 @@ d_tcp_set_no_delay(
  */
 static
 void
-d_tcp_set_reuse_port(
+d_internal_tcp_set_reuse_port(
     dj_tcp_socket _socket
 )
 {
 #ifdef SO_REUSEPORT
-    d_tcp_set_option(_socket,
-                     SOL_SOCKET,
-                     SO_REUSEPORT,
-                     true);
+    d_internal_tcp_set_option(_socket,
+                              SOL_SOCKET,
+                              SO_REUSEPORT,
+                              true);
 #else
     (void)_socket;
 #endif  // SO_REUSEPORT
@@ -2019,7 +2019,7 @@ d_tcp_set_reuse_port(
  */
 static
 bool
-d_tcp_endpoint_numeric(
+d_internal_tcp_endpoint_numeric(
     int                     _family,
     const void*             _address,
     dj_net_port             _port,
@@ -2062,7 +2062,7 @@ d_tcp_endpoint_numeric(
  */
 static
 bool
-d_tcp_endpoint_from(
+d_internal_tcp_endpoint_from(
     const struct sockaddr_storage* _address,
     socklen_t                      _length,
     enum dj_net_protocol           _protocol,
@@ -2080,11 +2080,11 @@ d_tcp_endpoint_from(
     {
         const struct sockaddr_in* ip4 = (const struct sockaddr_in*)_address;
 
-        return d_tcp_endpoint_numeric(AF_INET,
-                                      &ip4->sin_addr,
-                                      ntohs(ip4->sin_port),
-                                      ip,
-                                      _out);
+        return d_internal_tcp_endpoint_numeric(AF_INET,
+                                               &ip4->sin_addr,
+                                               ntohs(ip4->sin_port),
+                                               ip,
+                                               _out);
     }
 
     // IPv6 likewise
@@ -2092,11 +2092,11 @@ d_tcp_endpoint_from(
     {
         const struct sockaddr_in6* ip6 = (const struct sockaddr_in6*)_address;
 
-        return d_tcp_endpoint_numeric(AF_INET6,
-                                      &ip6->sin6_addr,
-                                      ntohs(ip6->sin6_port),
-                                      ip,
-                                      _out);
+        return d_internal_tcp_endpoint_numeric(AF_INET6,
+                                               &ip6->sin6_addr,
+                                               ntohs(ip6->sin6_port),
+                                               ip,
+                                               _out);
     }
 
     return d_internal_os_endpoint_other(_address,
@@ -2114,7 +2114,7 @@ d_tcp_endpoint_from(
  */
 static
 void
-d_tcp_record_endpoints(
+d_internal_tcp_record_endpoints(
     struct dj_tcp_connection* _connection
 )
 {
@@ -2130,10 +2130,10 @@ d_tcp_record_endpoints(
                     (struct sockaddr*)&address,
                     &length) == 0)
     {
-        (void)d_tcp_endpoint_from(&address,
-                                  length,
-                                  _connection->protocol,
-                                  &_connection->remote);
+        (void)d_internal_tcp_endpoint_from(&address,
+                                           length,
+                                           _connection->protocol,
+                                           &_connection->remote);
     }
 
     length = (socklen_t)sizeof(address);
@@ -2143,10 +2143,10 @@ d_tcp_record_endpoints(
                     (struct sockaddr*)&address,
                     &length) == 0)
     {
-        (void)d_tcp_endpoint_from(&address,
-                                  length,
-                                  _connection->protocol,
-                                  &_connection->local);
+        (void)d_internal_tcp_endpoint_from(&address,
+                                           length,
+                                           _connection->protocol,
+                                           &_connection->local);
     }
 
     return;
@@ -2164,7 +2164,7 @@ d_tcp_record_endpoints(
  */
 static
 enum dj_net_error
-d_tcp_take(
+d_internal_tcp_take(
     struct dj_tcp_connection* _connection,
     dj_tcp_socket             _socket,
     enum dj_net_protocol      _protocol
@@ -2172,7 +2172,7 @@ d_tcp_take(
 {
     _connection->socket   = _socket;
     _connection->protocol = _protocol;
-    d_tcp_record_endpoints(_connection);
+    d_internal_tcp_record_endpoints(_connection);
 
     return D_NET_OK;
 }
@@ -2186,7 +2186,7 @@ d_tcp_take(
  */
 static
 enum dj_net_error
-d_tcp_pending_error(
+d_internal_tcp_pending_error(
     dj_tcp_socket _socket
 )
 {
@@ -2225,7 +2225,7 @@ d_tcp_pending_error(
  */
 static
 enum dj_net_error
-d_tcp_connect_once(
+d_internal_tcp_connect_once(
     dj_tcp_socket          _socket,
     const struct sockaddr* _address,
     socklen_t              _length,
@@ -2247,7 +2247,7 @@ d_tcp_connect_once(
         const enum dj_net_error ready = d_internal_os_await_connect(_socket,
                                                                     _wait_ms);
 
-        return (ready == D_NET_OK) ? d_tcp_pending_error(_socket)
+        return (ready == D_NET_OK) ? d_internal_tcp_pending_error(_socket)
                                            : ready;
     }
 
@@ -2270,7 +2270,7 @@ d_tcp_connect_once(
  */
 static
 enum dj_net_error
-d_tcp_connect_socket(
+d_internal_tcp_connect_socket(
     dj_tcp_socket          _socket,
     const struct sockaddr* _address,
     socklen_t              _length,
@@ -2290,10 +2290,10 @@ d_tcp_connect_socket(
         return d_internal_os_error();
     }
 
-    const enum dj_net_error result = d_tcp_connect_once(_socket,
-                                                        _address,
-                                                        _length,
-                                                        wait);
+    const enum dj_net_error result = d_internal_tcp_connect_once(_socket,
+                                                                 _address,
+                                                                 _length,
+                                                                 wait);
 
     // the socket blocks again
     if (timed)
@@ -2320,7 +2320,7 @@ d_tcp_connect_socket(
  */
 static
 enum dj_net_error
-d_tcp_resolve(
+d_internal_tcp_resolve(
     const struct dj_net_endpoint* _endpoint,
     bool                          _passive,
     struct addrinfo**             _out
@@ -2345,7 +2345,7 @@ d_tcp_resolve(
                                  _out);
 
     return (code == 0) ? D_NET_OK
-                       : d_tcp_resolver_error(code);
+                       : d_internal_tcp_resolver_error(code);
 }
 
 /**
@@ -2360,7 +2360,7 @@ d_tcp_resolve(
  */
 static
 enum dj_net_error
-d_tcp_connect_address(
+d_internal_tcp_connect_address(
     struct dj_tcp_connection*    _connection,
     const struct addrinfo*       _entry,
     const struct dj_tcp_options* _options
@@ -2377,14 +2377,14 @@ d_tcp_connect_address(
     // Nagle is disabled before the first byte
     if (_options->no_delay)
     {
-        d_tcp_set_no_delay(candidate);
+        d_internal_tcp_set_no_delay(candidate);
     }
 
     const enum dj_net_error result =
-        d_tcp_connect_socket(candidate,
-                             _entry->ai_addr,
-                             (socklen_t)_entry->ai_addrlen,
-                             _options->connect_timeout_ms);
+        d_internal_tcp_connect_socket(candidate,
+                                      _entry->ai_addr,
+                                      (socklen_t)_entry->ai_addrlen,
+                                      _options->connect_timeout_ms);
 
     // a failed connect's socket is discarded
     if (result != D_NET_OK)
@@ -2394,9 +2394,9 @@ d_tcp_connect_address(
         return result;
     }
 
-    return d_tcp_take(_connection,
-                      candidate,
-                      D_NET_PROTOCOL_TCP);
+    return d_internal_tcp_take(_connection,
+                               candidate,
+                               D_NET_PROTOCOL_TCP);
 }
 
 /**
@@ -2412,16 +2412,16 @@ d_tcp_connect_address(
  */
 static
 enum dj_net_error
-d_tcp_connect_tcp(
+d_internal_tcp_connect_tcp(
     struct dj_tcp_connection*     _connection,
     const struct dj_net_endpoint* _endpoint,
     const struct dj_tcp_options*  _options
 )
 {
     struct addrinfo*        results = NULL;
-    const enum dj_net_error found   = d_tcp_resolve(_endpoint,
-                                                    false,
-                                                    &results);
+    const enum dj_net_error found   = d_internal_tcp_resolve(_endpoint,
+                                                             false,
+                                                             &results);
 
     // an unresolved host has no address to try
     if (found != D_NET_OK)
@@ -2436,9 +2436,9 @@ d_tcp_connect_tcp(
          entry != NULL;
          entry = entry->ai_next)
     {
-        last = d_tcp_connect_address(_connection,
-                                     entry,
-                                     _options);
+        last = d_internal_tcp_connect_address(_connection,
+                                              entry,
+                                              _options);
 
         // the first connection ends the search
         if (last == D_NET_OK)
@@ -2464,7 +2464,7 @@ d_tcp_connect_tcp(
  */
 static
 enum dj_net_error
-d_tcp_connect_unix(
+d_internal_tcp_connect_unix(
     struct dj_tcp_connection*     _connection,
     const struct dj_net_endpoint* _endpoint,
     const struct dj_tcp_options*  _options
@@ -2491,10 +2491,10 @@ d_tcp_connect_unix(
     }
 
     const enum dj_net_error result =
-        d_tcp_connect_socket(candidate,
-                             (const struct sockaddr*)&address,
-                             length,
-                             _options->connect_timeout_ms);
+        d_internal_tcp_connect_socket(candidate,
+                                      (const struct sockaddr*)&address,
+                                      length,
+                                      _options->connect_timeout_ms);
 
     // a failed connect's socket is discarded
     if (result != D_NET_OK)
@@ -2504,9 +2504,9 @@ d_tcp_connect_unix(
         return result;
     }
 
-    return d_tcp_take(_connection,
-                      candidate,
-                      D_NET_PROTOCOL_UNIX);
+    return d_internal_tcp_take(_connection,
+                               candidate,
+                               D_NET_PROTOCOL_UNIX);
 }
 
 /*
@@ -2583,7 +2583,7 @@ d_tcp_socket_no_sigpipe(
  */
 static
 enum dj_net_error
-d_tcp_limit(
+d_internal_tcp_limit(
     struct dj_tcp_connection* _connection,
     long                      _timeout_ms
 )
@@ -2619,7 +2619,7 @@ d_tcp_limit(
  */
 static
 enum dj_net_error
-d_tcp_connect_protocol(
+d_internal_tcp_connect_protocol(
     struct dj_tcp_connection*     _connection,
     const struct dj_net_endpoint* _endpoint,
     const struct dj_tcp_options*  _options
@@ -2628,13 +2628,13 @@ d_tcp_connect_protocol(
     switch (_endpoint->protocol)
     {
         case D_NET_PROTOCOL_TCP:
-            return d_tcp_connect_tcp(_connection,
-                                     _endpoint,
-                                     _options);
+            return d_internal_tcp_connect_tcp(_connection,
+                                              _endpoint,
+                                              _options);
         case D_NET_PROTOCOL_UNIX:
-            return d_tcp_connect_unix(_connection,
-                                      _endpoint,
-                                      _options);
+            return d_internal_tcp_connect_unix(_connection,
+                                               _endpoint,
+                                               _options);
         default:
             return D_NET_ERROR_INVALID_ARGUMENT;
     }
@@ -2675,9 +2675,10 @@ d_tcp_connect(
 
     const struct dj_tcp_options* chosen    = (_options) ? _options
                                                        : &defaults;
-    const enum dj_net_error      connected = d_tcp_connect_protocol(_connection,
-                                                                    _endpoint,
-                                                                    chosen);
+    const enum dj_net_error      connected =
+        d_internal_tcp_connect_protocol(_connection,
+                                        _endpoint,
+                                        chosen);
 
     // a connection that failed to open has nothing to limit
     if (connected != D_NET_OK)
@@ -2685,8 +2686,8 @@ d_tcp_connect(
         return connected;
     }
 
-    return d_tcp_limit(_connection,
-                       chosen->io_timeout_ms);
+    return d_internal_tcp_limit(_connection,
+                                chosen->io_timeout_ms);
 }
 
 /*
@@ -2720,9 +2721,9 @@ d_tcp_connection_adopt(
         return D_NET_ERROR_INVALID_ARGUMENT;
     }
 
-    return d_tcp_take(_connection,
-                      _socket,
-                      _protocol);
+    return d_internal_tcp_take(_connection,
+                               _socket,
+                               _protocol);
 }
 
 /*
@@ -2921,8 +2922,8 @@ d_tcp_connection_available(
     }
 
     // a failed count leaves the count unknown
-    if (!d_tcp_os_count(_connection->socket,
-                        _out_count))
+    if (!d_internal_tcp_os_count(_connection->socket,
+                                 _out_count))
     {
         *_out_count = 0u;
 
@@ -2968,7 +2969,7 @@ d_tcp_connection_close(
  */
 static
 enum dj_net_error
-d_tcp_bind_listen(
+d_internal_tcp_bind_listen(
     dj_tcp_socket          _socket,
     const struct sockaddr* _address,
     socklen_t              _length,
@@ -3004,7 +3005,7 @@ d_tcp_bind_listen(
  */
 static
 enum dj_net_error
-d_tcp_bind_address(
+d_internal_tcp_bind_address(
     struct dj_tcp_listener*      _listener,
     const struct addrinfo*       _entry,
     const struct dj_tcp_options* _options
@@ -3022,23 +3023,23 @@ d_tcp_bind_address(
     // take a port another holds, and Windows rebinds past TIME_WAIT anyway
     if (D_INTERNAL_TCP_BACKEND != D_ENV_TCP_BACKEND_WINSOCK)
     {
-        d_tcp_set_option(candidate,
-                         SOL_SOCKET,
-                         SO_REUSEADDR,
-                         _options->reuse_address);
+        d_internal_tcp_set_option(candidate,
+                                  SOL_SOCKET,
+                                  SO_REUSEADDR,
+                                  _options->reuse_address);
     }
 
     // SO_REUSEPORT is only ever turned on
     if (_options->reuse_port)
     {
-        d_tcp_set_reuse_port(candidate);
+        d_internal_tcp_set_reuse_port(candidate);
     }
 
     const enum dj_net_error bound =
-        d_tcp_bind_listen(candidate,
-                          _entry->ai_addr,
-                          (socklen_t)_entry->ai_addrlen,
-                          _options->listen_backlog);
+        d_internal_tcp_bind_listen(candidate,
+                                   _entry->ai_addr,
+                                   (socklen_t)_entry->ai_addrlen,
+                                   _options->listen_backlog);
 
     // a socket that failed to bind is discarded
     if (bound != D_NET_OK)
@@ -3067,16 +3068,16 @@ d_tcp_bind_address(
  */
 static
 enum dj_net_error
-d_tcp_listen_tcp(
+d_internal_tcp_listen_tcp(
     struct dj_tcp_listener*       _listener,
     const struct dj_net_endpoint* _endpoint,
     const struct dj_tcp_options*  _options
 )
 {
     struct addrinfo*        results = NULL;
-    const enum dj_net_error found   = d_tcp_resolve(_endpoint,
-                                                    true,
-                                                    &results);
+    const enum dj_net_error found   = d_internal_tcp_resolve(_endpoint,
+                                                             true,
+                                                             &results);
 
     // an unresolved host has no address to bind
     if (found != D_NET_OK)
@@ -3091,9 +3092,9 @@ d_tcp_listen_tcp(
          entry != NULL;
          entry = entry->ai_next)
     {
-        last = d_tcp_bind_address(_listener,
-                                  entry,
-                                  _options);
+        last = d_internal_tcp_bind_address(_listener,
+                                           entry,
+                                           _options);
 
         // the first bound address ends the search
         if (last == D_NET_OK)
@@ -3120,7 +3121,7 @@ d_tcp_listen_tcp(
  */
 static
 enum dj_net_error
-d_tcp_listen_unix(
+d_internal_tcp_listen_unix(
     struct dj_tcp_listener*       _listener,
     const struct dj_net_endpoint* _endpoint,
     const struct dj_tcp_options*  _options
@@ -3149,10 +3150,10 @@ d_tcp_listen_unix(
     d_internal_os_remove_path(_endpoint);
 
     const enum dj_net_error bound =
-        d_tcp_bind_listen(candidate,
-                          (const struct sockaddr*)&address,
-                          length,
-                          _options->listen_backlog);
+        d_internal_tcp_bind_listen(candidate,
+                                   (const struct sockaddr*)&address,
+                                   length,
+                                   _options->listen_backlog);
 
     // a socket that failed to bind is discarded
     if (bound != D_NET_OK)
@@ -3183,7 +3184,7 @@ d_tcp_listen_unix(
  */
 static
 enum dj_net_error
-d_tcp_listen_protocol(
+d_internal_tcp_listen_protocol(
     struct dj_tcp_listener*       _listener,
     const struct dj_net_endpoint* _endpoint,
     const struct dj_tcp_options*  _options
@@ -3192,13 +3193,13 @@ d_tcp_listen_protocol(
     switch (_endpoint->protocol)
     {
         case D_NET_PROTOCOL_TCP:
-            return d_tcp_listen_tcp(_listener,
-                                    _endpoint,
-                                    _options);
+            return d_internal_tcp_listen_tcp(_listener,
+                                             _endpoint,
+                                             _options);
         case D_NET_PROTOCOL_UNIX:
-            return d_tcp_listen_unix(_listener,
-                                     _endpoint,
-                                     _options);
+            return d_internal_tcp_listen_unix(_listener,
+                                              _endpoint,
+                                              _options);
         default:
             return D_NET_ERROR_INVALID_ARGUMENT;
     }
@@ -3214,7 +3215,7 @@ d_tcp_listen_protocol(
  */
 static
 void
-d_tcp_record_listener(
+d_internal_tcp_record_listener(
     struct dj_tcp_listener* _listener
 )
 {
@@ -3227,10 +3228,10 @@ d_tcp_record_listener(
                       (struct sockaddr*)&address,
                       &length) == 0) )
     {
-        (void)d_tcp_endpoint_from(&address,
-                                  length,
-                                  D_NET_PROTOCOL_TCP,
-                                  &_listener->local);
+        (void)d_internal_tcp_endpoint_from(&address,
+                                           length,
+                                           D_NET_PROTOCOL_TCP,
+                                           &_listener->local);
     }
 
     return;
@@ -3263,11 +3264,12 @@ d_tcp_listen(
 
     const struct dj_tcp_options* chosen = (_options) ? _options
                                                     : &defaults;
-    const enum dj_net_error      bound  = (d_internal_os_startup())
-                                        ? d_tcp_listen_protocol(_listener,
-                                                                _endpoint,
-                                                                chosen)
-                                        : D_NET_ERROR_NETWORK_DOWN;
+    const enum dj_net_error      bound  =
+        (d_internal_os_startup())
+            ? d_internal_tcp_listen_protocol(_listener,
+                                             _endpoint,
+                                             chosen)
+            : D_NET_ERROR_NETWORK_DOWN;
 
     // without an open socket there is nothing more to do
     if (bound != D_NET_OK)
@@ -3288,7 +3290,7 @@ d_tcp_listen(
     _listener->io_timeout_ms = chosen->io_timeout_ms;
     _listener->no_delay      = chosen->no_delay;
     d_internal_os_listening(_listener->socket);
-    d_tcp_record_listener(_listener);
+    d_internal_tcp_record_listener(_listener);
 
     return D_NET_OK;
 }
@@ -3308,7 +3310,7 @@ d_tcp_listen(
  */
 static
 enum dj_net_error
-d_tcp_welcome(
+d_internal_tcp_welcome(
     struct dj_tcp_listener*   _listener,
     struct dj_tcp_connection* _connection,
     dj_tcp_socket             _accepted
@@ -3321,15 +3323,15 @@ d_tcp_welcome(
     if ( (_listener->no_delay) &&
          (_listener->protocol == D_NET_PROTOCOL_TCP) )
     {
-        d_tcp_set_no_delay(_accepted);
+        d_internal_tcp_set_no_delay(_accepted);
     }
 
-    (void)d_tcp_take(_connection,
-                     _accepted,
-                     _listener->protocol);
+    (void)d_internal_tcp_take(_connection,
+                              _accepted,
+                              _listener->protocol);
 
-    return d_tcp_limit(_connection,
-                       _listener->io_timeout_ms);
+    return d_internal_tcp_limit(_connection,
+                                _listener->io_timeout_ms);
 }
 
 /**
@@ -3349,7 +3351,7 @@ d_tcp_welcome(
  */
 static
 enum dj_net_error
-d_tcp_refused(
+d_internal_tcp_refused(
     const struct dj_tcp_listener* _listener,
     int                           _wait_ms
 )
@@ -3385,7 +3387,7 @@ d_tcp_refused(
  */
 static
 enum dj_net_error
-d_tcp_accept_rounds(
+d_internal_tcp_accept_rounds(
     struct dj_tcp_listener*   _listener,
     struct dj_tcp_connection* _connection,
     int                       _wait_ms
@@ -3421,17 +3423,17 @@ d_tcp_accept_rounds(
         // a connection
         if (accepted != D_TCP_SOCKET_INVALID)
         {
-            return d_tcp_welcome(_listener,
-                                 _connection,
-                                 accepted);
+            return d_internal_tcp_welcome(_listener,
+                                          _connection,
+                                          accepted);
         }
 
         // an interruption, or a connection gone under an unlimited wait, goes
         // round again; anything else is the answer
         if (!d_internal_os_interrupted())
         {
-            const enum dj_net_error refused = d_tcp_refused(_listener,
-                                                            _wait_ms);
+            const enum dj_net_error refused = d_internal_tcp_refused(_listener,
+                                                                     _wait_ms);
 
             // the answer, unless the wait goes on
             if (refused != D_NET_OK)
@@ -3470,9 +3472,9 @@ d_tcp_accept_wait(
     D_INTERNAL_TCP_ADD(_listener->accepting,
                        1);
 
-    const enum dj_net_error answer = d_tcp_accept_rounds(_listener,
-                                                         _connection,
-                                                         wait);
+    const enum dj_net_error answer = d_internal_tcp_accept_rounds(_listener,
+                                                                  _connection,
+                                                                  wait);
 
     D_INTERNAL_TCP_ADD(_listener->accepting,
                        -1);
@@ -3510,8 +3512,8 @@ d_tcp_host_name(
     char name[256] = { 0 };
 
     // the system's name, its last byte left as the terminator
-    if (!d_tcp_os_host_name(name,
-                            sizeof(name) - 1u))
+    if (!d_internal_tcp_os_host_name(name,
+                                     sizeof(name) - 1u))
     {
         return d_internal_os_error();
     }
@@ -3905,7 +3907,7 @@ d_tcp_options_init(
  */
 static
 struct dj_net_io_result
-d_tcp_read_operation(
+d_internal_tcp_read_operation(
     struct dj_net_connection* _connection,
     void*                     _buffer,
     size_t                    _size
@@ -3924,11 +3926,11 @@ d_tcp_read_operation(
  * @param[in]     _size        how many.
  * @return as d_tcp_connection_write's.
  *
- * The table's write, as d_tcp_read_operation.
+ * The table's write, as d_internal_tcp_read_operation.
  */
 static
 struct dj_net_io_result
-d_tcp_write_operation(
+d_internal_tcp_write_operation(
     struct dj_net_connection* _connection,
     const void*               _data,
     size_t                    _size
@@ -3947,7 +3949,7 @@ d_tcp_write_operation(
  */
 static
 bool
-d_tcp_is_open_operation(
+d_internal_tcp_is_open_operation(
     const struct dj_net_connection* _connection
 )
 {
@@ -3962,7 +3964,7 @@ d_tcp_is_open_operation(
  */
 static
 void
-d_tcp_close_operation(
+d_internal_tcp_close_operation(
     struct dj_net_connection* _connection
 )
 {
@@ -3978,11 +3980,11 @@ d_tcp_close_operation(
  * @param[in]     _mode        the direction or directions.
  * @return as d_tcp_connection_shutdown's.
  *
- * The table's shutdown, as d_tcp_read_operation.
+ * The table's shutdown, as d_internal_tcp_read_operation.
  */
 static
 enum dj_net_error
-d_tcp_shutdown_operation(
+d_internal_tcp_shutdown_operation(
     struct dj_net_connection* _connection,
     enum dj_net_shutdown      _mode
 )
@@ -4000,7 +4002,7 @@ d_tcp_shutdown_operation(
  */
 static
 bool
-d_tcp_remote_operation(
+d_internal_tcp_remote_operation(
     const struct dj_net_connection* _connection,
     struct dj_net_endpoint*         _out
 )
@@ -4019,7 +4021,7 @@ d_tcp_remote_operation(
  */
 static
 bool
-d_tcp_local_operation(
+d_internal_tcp_local_operation(
     const struct dj_net_connection* _connection,
     struct dj_net_endpoint*         _out
 )
@@ -4038,7 +4040,7 @@ d_tcp_local_operation(
  */
 static
 bool
-d_tcp_available_operation(
+d_internal_tcp_available_operation(
     const struct dj_net_connection* _connection,
     size_t*                         _out_count
 )
@@ -4055,15 +4057,15 @@ connection's storage is its owner's.
 */
 static const struct dj_net_connection_vtable TCP_OPERATIONS =
 {
-    d_tcp_read_operation,
-    d_tcp_write_operation,
-    d_tcp_is_open_operation,
-    d_tcp_close_operation,
-    d_tcp_shutdown_operation,
-    d_tcp_remote_operation,
-    d_tcp_local_operation,
+    d_internal_tcp_read_operation,
+    d_internal_tcp_write_operation,
+    d_internal_tcp_is_open_operation,
+    d_internal_tcp_close_operation,
+    d_internal_tcp_shutdown_operation,
+    d_internal_tcp_remote_operation,
+    d_internal_tcp_local_operation,
     NULL,
-    d_tcp_available_operation
+    d_internal_tcp_available_operation
 };
 
 /*
@@ -4099,7 +4101,7 @@ d_tcp_connection_init(
  */
 static
 bool
-d_tcp_copy_endpoint(
+d_internal_tcp_copy_endpoint(
     const struct dj_net_endpoint* _recorded,
     struct dj_net_endpoint*       _out
 )
@@ -4140,8 +4142,8 @@ d_tcp_connection_remote_endpoint(
 )
 {
     return ( (_connection) &&
-             (d_tcp_copy_endpoint(&_connection->remote,
-                                  _out)) );
+             (d_internal_tcp_copy_endpoint(&_connection->remote,
+                                           _out)) );
 }
 
 /*
@@ -4155,8 +4157,8 @@ d_tcp_connection_local_endpoint(
 )
 {
     return ( (_connection) &&
-             (d_tcp_copy_endpoint(&_connection->local,
-                                  _out)) );
+             (d_internal_tcp_copy_endpoint(&_connection->local,
+                                           _out)) );
 }
 
 /*
@@ -4245,8 +4247,8 @@ d_tcp_listener_local_endpoint(
 )
 {
     return ( (_listener) &&
-             (d_tcp_copy_endpoint(&_listener->local,
-                                  _out)) );
+             (d_internal_tcp_copy_endpoint(&_listener->local,
+                                           _out)) );
 }
 
 /*

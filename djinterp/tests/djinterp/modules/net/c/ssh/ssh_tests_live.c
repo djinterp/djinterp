@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/modules/net/c/ssh/ssh_tests_live.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./ssh_tests.h"  // corresponding header
 // std
@@ -472,7 +472,7 @@ d_tests_ssh_live_judged(
     enum dj_ssh_host_match             _match
 )
 {
-    struct dj_tests_ssh_live_session open;
+    struct dj_tests_ssh_live_session open;  // filled before it is read
     const enum dj_ssh_error          status =
         d_tests_ssh_live_open(_live,
                               &open,
@@ -636,7 +636,7 @@ d_tests_ssh_live_logins(
     const struct dj_tests_ssh_live* _live
 )
 {
-    struct dj_tests_ssh_live_session open;
+    struct dj_tests_ssh_live_session open;  // filled before it is read
     struct dj_ssh_channel            channel     = { .exit_status = 0 };
     struct dj_ssh_credentials        credentials = d_ssh_credentials_default();
     const bool                       opened      =
@@ -729,7 +729,7 @@ d_tests_ssh_live_commands(
     const struct dj_tests_ssh_live* _live
 )
 {
-    struct dj_tests_ssh_live_session open;
+    struct dj_tests_ssh_live_session open;  // filled before it is read
     struct dj_tests_ssh_live_ran     ran     = { 0 };
     struct dj_ssh_channel            channel = { .exit_status = 0 };
     const bool                       ready   = d_tests_ssh_live_ready(_live,
@@ -838,7 +838,7 @@ d_tests_ssh_live_streams(
 )
 {
     static unsigned char             big[1u << 20] = { 0 };
-    struct dj_tests_ssh_live_session open;
+    struct dj_tests_ssh_live_session open;  // filled before it is read
     struct dj_tests_ssh_live_ran     ran           = { 0 };
     struct dj_ssh_channel            one           = { .exit_status = 0 };
     struct dj_ssh_channel            two           = { .exit_status = 0 };
@@ -943,7 +943,7 @@ d_tests_ssh_live_forwarded(
     const struct dj_tests_ssh_live* _live
 )
 {
-    struct dj_tests_ssh_live_session open;
+    struct dj_tests_ssh_live_session open;  // filled before it is read
     struct dj_tests_ssh_live_ran     ran      = { 0 };
     struct dj_ssh_channel            channel  = { .exit_status = 0 };
     char                             text[16] = { 0 };
@@ -1008,7 +1008,7 @@ d_tests_ssh_live_deadline(
     const struct dj_tests_ssh_live* _live
 )
 {
-    struct dj_tests_ssh_live_session open;
+    struct dj_tests_ssh_live_session open;  // filled before it is read
     struct dj_ssh_channel            channel = { .exit_status = 0 };
     struct dj_ssh_channel            other   = { .exit_status = 0 };
     char                             text[8] = { 0 };

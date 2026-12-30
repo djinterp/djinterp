@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/modules/net/c/net_tests_pki.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./net_tests_pki.h"  // corresponding header
 // std
@@ -28,9 +28,9 @@
 #include <string.h>   // memset
 // djinterp
 #include "../../../../../inc/djinterp/c/filesys/file_desc.h"  // d_file_close_fd
-#include "../../../../../inc/djinterp/c/filesys/file_dir.h"   // d_dir_create,
-                                                              // d_dir_entry_path,
-                                                              // d_dir_remove_all
+#include "../../../../../inc/djinterp/c/filesys/file_dir.h"  // d_dir_create,
+                                                             // d_dir_entry_path,
+                                                             // d_dir_remove_all
 #include "../../../../../inc/djinterp/c/filesys/file_ops.h"   // d_file_remove
 #include "../../../../../inc/djinterp/c/filesys/file_temp.h"  // d_dir_temp,
                                                               // d_file_temp_create

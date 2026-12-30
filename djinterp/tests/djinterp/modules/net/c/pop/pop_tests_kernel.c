@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/net/c/pop/pop_tests_kernel.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./pop_tests.h"  // corresponding header
 // std
@@ -411,7 +411,7 @@ d_tests_pop_kernel_listings(
     struct dj_pop_maildrop      drop      = { 0u, 0u };
     struct dj_pop_scan_listing  scan      = { 0u, 0u };
     struct dj_pop_uid_listing   uid       = { .number = 0u };
-    struct dj_pop_capabilities  caps;
+    struct dj_pop_capabilities  caps;  // filled before it is read
     char                        far[80]   = { 0 };
     uint64_t                    value     = 0u;
     bool                        read      = true;
@@ -565,7 +565,7 @@ d_tests_pop_kernel_stuffing(
     {
         struct dj_tests_pop_capture out     = { .length = 0u };
         const struct dj_pack_sink   sink    = { d_tests_pop_store, &out };
-        struct dj_pop_body_encoder  encoder;
+        struct dj_pop_body_encoder  encoder;  // filled before it is read
 
         d_pop_body_encoder_init(&encoder);
         stuffed = ( (stuffed)                                     &&
@@ -589,7 +589,7 @@ d_tests_pop_kernel_stuffing(
     {
         struct dj_tests_pop_capture out     = { .length = 0u };
         const struct dj_pack_sink   sink    = { d_tests_pop_store, &out };
-        struct dj_pop_body_decoder  decoder;
+        struct dj_pop_body_decoder  decoder;  // filled before it is read
         size_t                      first   = 0u;
         size_t                      second  = 0u;
 

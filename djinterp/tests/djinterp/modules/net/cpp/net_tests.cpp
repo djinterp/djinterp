@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/cpp/net_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./net_tests.hpp"  // corresponding header
 // std
@@ -31,14 +31,9 @@ namespace net = ::djinterp::net;
 
 NS_INTERNAL
 
-    /**
-     * @brief A vector's first byte, or null when it has none;
-     *
-     * @param[in,out] _bytes  the vector.
-     * @return its first byte; NULL when it is empty.
-     *
-     * C++98's std::vector has no data().
-     */
+    // bytes_of
+    //   function: a vector's first byte, or null when it has none: std::vector
+    // has no data() in C++98.
     inline
     net::DByte*
     bytes_of(
@@ -49,12 +44,8 @@ NS_INTERNAL
                                 : &_bytes[0];
     }
 
-    /**
-     * @brief A const vector's first byte, or null when it has none.
-     *
-     * @param[in] _bytes  the vector.
-     * @return its first byte; NULL when it is empty.
-     */
+    // bytes_of
+    //   function: a const vector's first byte, or null when it has none.
     inline
     const net::DByte*
     bytes_of(
