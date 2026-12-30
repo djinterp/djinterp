@@ -13,7 +13,8 @@
 #       declared by event's own expander.
 #     - c_event_core_own_hash_tests: the same harness and units built with a
 #       hash of the harness's own for the keys (D_CFG_EVENT_KEY_HASH), from
-#       a basis of its own.
+#       a basis of its own, and with events named by their handles
+#       (D_CFG_EVENT_NAME_FROM_TYPE).
 #     - c_event_dispatcher_contracts_tests: each function of
 #       event_dispatcher_common.h held to its header, the queue's and the
 #       facade's, in DTest's C face (modules/test/c/test_suite.h), with its
@@ -69,7 +70,8 @@ djinterp_add_test_executable(c_event_core_own_hash_tests
         "${_tests_dir}/t_event_core.c"
         ${_event_units}
     DEFINES   D_CFG_EVENT_KEY_HASH=d_tests_event_key_hash
-              D_CFG_EVENT_KEY_BASIS=5381u)
+              D_CFG_EVENT_KEY_BASIS=5381u
+              D_CFG_EVENT_NAME_FROM_TYPE=1)
 
 djinterp_add_test_executable(c_event_dispatcher_contracts_tests
     SOURCES

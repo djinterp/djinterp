@@ -25,7 +25,7 @@
 * path:      /tests/djinterp/c/event/t_event_core.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // D_TESTS_EVENT_TIER_DETECTED
 //   macro: 1 when the configuration is left to find dmacro.h itself.
@@ -669,6 +669,20 @@ D_EVENT_DECLARE_EMPTY_KEYED(t_empty_keyed,
                             "t.event.core.empty_keyed",
                             0x1002u);
 
+#if ( (D_ENV_PP_HAS_VARIADIC_MACROS) &&                                        \
+      (D_CFG_EVENT_NAME_FROM_TYPE) )
+// t_by_id
+//   fixture: an event named by its handle's spelling, in a build that names
+// events so.
+D_EVENT_DECLARE_BY_ID(t_by_id,
+                      int,
+                      double);
+
+// t_by_id_empty
+//   fixture: one with no payload.
+D_EVENT_DECLARE_EMPTY_BY_ID(t_by_id_empty);
+#endif
+
 /*
 d_tests_event_declare
   The declaration macros.
@@ -678,6 +692,8 @@ d_tests_event_declare
     here; or the program's own hash of it, from the basis the build gives,
     where the build names one, and a key of 0 is made 1
   - the arity and the payload view follow the declared domains
+  - where a build names events by their handles, the name is the handle's
+    spelling and the key that name's
   - a key given is the event's, whatever the name hashes to
   - the knobs find dmacro.h, whichever of event's headers comes first (here
     event_dispatcher_common.h), so an event may have more than 12 values
@@ -740,6 +756,17 @@ d_tests_event_declare(void)
                                "t.event.core.empty_keyed") == 0);
     D_TESTS_EVENT_CHECK(D_EVENT_KEY(t_empty_keyed) == (dj_event_key)0x1002u);
     D_TESTS_EVENT_CHECK(D_EVENT_ARITY(t_empty_keyed) == 0u);
+#if ( (D_ENV_PP_HAS_VARIADIC_MACROS) &&                                        \
+      (D_CFG_EVENT_NAME_FROM_TYPE) )
+    D_TESTS_EVENT_CHECK( (strcmp(D_EVENT_NAME(t_by_id),
+                                 "t_by_id") == 0)          &&
+                         (D_EVENT_KEY(t_by_id) ==
+                          d_event_key_of_name("t_by_id"))  &&
+                         (D_EVENT_ARITY(t_by_id) == 2u) );
+    D_TESTS_EVENT_CHECK( (strcmp(D_EVENT_NAME(t_by_id_empty),
+                                 "t_by_id_empty") == 0) &&
+                         (D_EVENT_ARITY(t_by_id_empty) == 0u) );
+#endif
 
     return;
 }
