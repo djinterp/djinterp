@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/functional/result_tests_factories.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -21,6 +21,10 @@
 NS_DJINTERP
 NS_TESTING
 
+/*
+test_factories
+  ok<T, E> and err<T, E>, from lvalue and rvalue sources.
+*/
 bool
 test_factories()
 {

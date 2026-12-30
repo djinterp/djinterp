@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/functional_common_tests_callable.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  functional_traits_tests_callable.cpp
 //   Section 1 - is_callable and callable_result_t.
@@ -15,6 +15,7 @@
 #include <string>       // std::string
 #include <type_traits>  // std::is_same, std::true_type, std::false_type
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "functional_common_tests.hpp"  // the suite's declarations
 
 
@@ -251,24 +252,24 @@ tests_is_callable_integral_constant
 bool
 tests_is_callable_integral_constant()
 {
-    static_assert(is_callable<const_fn, int>::value,
-                  "value");
-    static_assert(std::is_same<is_callable<const_fn, int>::value_type,
-                               bool>::value,
-                  "value_type");
-    static_assert(std::is_same<is_callable<const_fn, int>::type,
-                               std::true_type>::value,
-                  "type = true_type");
-    static_assert(std::is_same<is_callable<not_callable, int>::type,
-                               std::false_type>::value,
-                  "type = false_type");
+    D_STATIC_ASSERT((is_callable<const_fn, int>::value),
+                    "value");
+    D_STATIC_ASSERT((std::is_same<is_callable<const_fn, int>::value_type,
+                                  bool>::value),
+                    "value_type");
+    D_STATIC_ASSERT((std::is_same<is_callable<const_fn, int>::type,
+                                  std::true_type>::value),
+                    "type = true_type");
+    D_STATIC_ASSERT((std::is_same<is_callable<not_callable, int>::type,
+                                  std::false_type>::value),
+                    "type = false_type");
 
-    static_assert(std::is_base_of<std::true_type,
-                                  is_callable<const_fn, int> >::value,
-                  "derives from true_type");
-    static_assert(std::is_base_of<std::false_type,
-                                  is_callable<not_callable, int> >::value,
-                  "derives from false_type");
+    D_STATIC_ASSERT((std::is_base_of<std::true_type,
+                                     is_callable<const_fn, int> >::value),
+                    "derives from true_type");
+    D_STATIC_ASSERT((std::is_base_of<std::false_type,
+                                     is_callable<not_callable, int> >::value),
+                    "derives from false_type");
 
     // implicit conversion to bool.
     const bool b = is_callable<const_fn, int>();
@@ -287,12 +288,12 @@ tests_is_callable_reuses_invocable_with
 bool
 tests_is_callable_reuses_invocable_with()
 {
-    static_assert(std::is_base_of<is_invocable_with<const_fn, int>,
-                                  is_callable<const_fn, int> >::value,
-                  "derives from is_invocable_with");
-    static_assert(std::is_base_of<is_invocable_with<not_callable, int>,
-                                  is_callable<not_callable, int> >::value,
-                  "derives, negative case too");
+    D_STATIC_ASSERT((std::is_base_of<is_invocable_with<const_fn, int>,
+                                     is_callable<const_fn, int> >::value),
+                    "derives from is_invocable_with");
+    D_STATIC_ASSERT((std::is_base_of<is_invocable_with<not_callable, int>,
+                                     is_callable<not_callable, int> >::value),
+                    "derives, negative case too");
 
     // each side read into its own name: is_callable inherits ::value from
     // is_invocable_with, so comparing the two spellings directly compares one
@@ -326,24 +327,26 @@ tests_callable_result_basic
 bool
 tests_callable_result_basic()
 {
-    static_assert(std::is_same<callable_result_t<const_fn, int>, int>::value,
-                  "int result");
-    static_assert(std::is_same<callable_result_t<void_fn, int>, void>::value,
-                  "void result");
-    static_assert(std::is_same<callable_result_t<DOverloadedFn, std::string>,
-                               std::string>::value,
-                  "overload result");
-    static_assert(std::is_same<callable_result_t<DOverloadedFn, int>,
-                               int>::value,
-                  "other overload result");
-    static_assert(std::is_same<callable_result_t<generic_fn, double>,
-                               double>::value,
-                  "templated result follows arg");
-    static_assert(std::is_same<callable_result_t<DNiladicFn>, int>::value,
-                  "niladic result");
-    static_assert(std::is_same<callable_result_t<DTwoArgFn, int, double>,
-                               int>::value,
-                  "two-arg result");
+    D_STATIC_ASSERT((std::is_same<callable_result_t<const_fn, int>,
+                                  int>::value),
+                    "int result");
+    D_STATIC_ASSERT((std::is_same<callable_result_t<void_fn, int>,
+                                  void>::value),
+                    "void result");
+    D_STATIC_ASSERT((std::is_same<callable_result_t<DOverloadedFn, std::string>,
+                                  std::string>::value),
+                    "overload result");
+    D_STATIC_ASSERT((std::is_same<callable_result_t<DOverloadedFn, int>,
+                                  int>::value),
+                    "other overload result");
+    D_STATIC_ASSERT((std::is_same<callable_result_t<generic_fn, double>,
+                                  double>::value),
+                    "templated result follows arg");
+    D_STATIC_ASSERT((std::is_same<callable_result_t<DNiladicFn>, int>::value),
+                    "niladic result");
+    D_STATIC_ASSERT((std::is_same<callable_result_t<DTwoArgFn, int, double>,
+                                  int>::value),
+                    "two-arg result");
 
     return true;
 }
@@ -375,20 +378,20 @@ tests_callable_result_absent
 bool
 tests_callable_result_absent()
 {
-    static_assert(!DHasType<callable_result<not_callable, int> >::value,
-                  "non-callable: no type");
-    static_assert(!DHasType<callable_result<const_fn, int, int> >::value,
-                  "wrong arity: no type");
-    static_assert(!DHasType<callable_result<ref_fn, const int&> >::value,
-                  "wrong arg category: no type");
-    static_assert(DHasType<callable_result<const_fn, int> >::value,
-                  "well-formed call: type");
+    D_STATIC_ASSERT((!DHasType<callable_result<not_callable, int> >::value),
+                    "non-callable: no type");
+    D_STATIC_ASSERT((!DHasType<callable_result<const_fn, int, int> >::value),
+                    "wrong arity: no type");
+    D_STATIC_ASSERT((!DHasType<callable_result<ref_fn, const int&> >::value),
+                    "wrong arg category: no type");
+    D_STATIC_ASSERT((DHasType<callable_result<const_fn, int> >::value),
+                    "well-formed call: type");
 
-    static_assert(std::is_same<callable_result_t<nonconst_fn, int>,
-                               int>::value,
-                  "an rvalue call finds a non-const operator()");
-    static_assert(!is_callable<nonconst_fn, int>::value,
-                  "is_callable probes a const lvalue");
+    D_STATIC_ASSERT((std::is_same<callable_result_t<nonconst_fn, int>,
+                                  int>::value),
+                    "an rvalue call finds a non-const operator()");
+    D_STATIC_ASSERT((!is_callable<nonconst_fn, int>::value),
+                    "is_callable probes a const lvalue");
 
     return true;
 }
@@ -403,12 +406,15 @@ tests_callable_result_preserves_reference
 bool
 tests_callable_result_preserves_reference()
 {
-    static_assert(std::is_same<callable_result_t<ref_fn, int&>, int&>::value,
-                  "reference preserved");
-    static_assert(!std::is_same<callable_result_t<ref_fn, int&>, int>::value,
-                  "not decayed to a value");
-    static_assert(std::is_reference<callable_result_t<ref_fn, int&> >::value,
-                  "is a reference");
+    D_STATIC_ASSERT((std::is_same<callable_result_t<ref_fn, int&>,
+                                  int&>::value),
+                    "reference preserved");
+    D_STATIC_ASSERT((!std::is_same<callable_result_t<ref_fn, int&>,
+                                   int>::value),
+                    "not decayed to a value");
+    D_STATIC_ASSERT(
+        (std::is_reference<callable_result_t<ref_fn, int&> >::value),
+        "is a reference");
 
     // and the call really does alias the caller's object.
     int  n = 1;
@@ -431,17 +437,18 @@ tests_callable_result_agrees
 bool
 tests_callable_result_agrees()
 {
-    static_assert(std::is_same<callable_result_t<const_fn, int>,
-                               call_result_t<const_fn, int> >::value,
-                  "agree, well-formed");
-    static_assert(std::is_same<callable_result_t<generic_fn, std::string>,
-                               call_result_t<generic_fn, std::string> >::value,
-                  "agree, templated");
-    static_assert(std::is_same<call_result_t<not_callable, int>,
-                               internal::call_nonesuch>::value,
-                  "call_result_t: call_nonesuch");
-    static_assert(!DHasType<callable_result<not_callable, int> >::value,
-                  "callable_result: no type");
+    D_STATIC_ASSERT((std::is_same<callable_result_t<const_fn, int>,
+                                  call_result_t<const_fn, int> >::value),
+                    "agree, well-formed");
+    D_STATIC_ASSERT((std::is_same<callable_result_t<generic_fn, std::string>,
+                                  call_result_t<generic_fn,
+                                                std::string> >::value),
+                    "agree, templated");
+    D_STATIC_ASSERT((std::is_same<call_result_t<not_callable, int>,
+                                  internal::call_nonesuch>::value),
+                    "call_result_t: call_nonesuch");
+    D_STATIC_ASSERT((!DHasType<callable_result<not_callable, int> >::value),
+                    "callable_result: no type");
 
     return true;
 }
@@ -469,8 +476,8 @@ tests_reexports_function_traits()
     ok = ( (ok) &&
            (!is_invocable_r_with<bool, pred_str, int>::value) );
 
-    static_assert(std::is_same<call_result_t<const_fn, int>, int>::value,
-                  "call_result_t visible");
+    D_STATIC_ASSERT((std::is_same<call_result_t<const_fn, int>, int>::value),
+                    "call_result_t visible");
 
     return ok;
 }

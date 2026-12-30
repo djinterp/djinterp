@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/functional/cofree_tests_type.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -162,10 +162,15 @@ tests_unwrap_returns_const_ref()
         const ::djinterp::DCofree< opt, int >::layer_type& >::value;
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                BLOCK PROVIDER                                            ///
-///////////////////////////////////////////////////////////////////////////////
 
+//==============================================================================
+// BLOCK PROVIDER
+//==============================================================================
+
+/*
+cofree_type_block
+  This file's block of the suite: its name, what it covers and its tests.
+*/
 dt::DBlockSpec
 cofree_type_block()
 {

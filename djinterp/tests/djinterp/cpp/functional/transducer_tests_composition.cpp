@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/transducer_tests_composition.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <vector>  // std::vector
@@ -191,6 +191,10 @@ run_composition_tests()
 
 #else  // !DJINTERP_TEST_TRANSDUCER_ENABLED
 
+/*
+run_composition_tests
+  Nothing to check without the C++ level the module needs.
+*/
 bool
 run_composition_tests()
 {

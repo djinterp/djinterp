@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/functional/result_tests_conversions.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -26,6 +26,10 @@ NS_TESTING
 
 using ri = DResult<int, std::string>;
 
+/*
+test_conversions
+  DResult::ok(), DResult::err(), and to_maybe across both branches.
+*/
 bool
 test_conversions()
 {

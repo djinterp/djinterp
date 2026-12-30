@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/functional/fn_builder_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTING_FN_BUILDER_STANDALONE_
@@ -28,7 +28,7 @@
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
-// i.    builder creation tests
+// 1.  builder creation tests
 bool
 d_tests_fn_builder_new(
     struct dj_test_suite* _suite
@@ -39,7 +39,7 @@ d_tests_fn_builder_creation_all(
     struct dj_test_suite* _suite
 );
 
-// ii.   fluent operation tests (chainable)
+// 2.  fluent operation tests (chainable)
 bool
 d_tests_fn_builder_map(
     struct dj_test_suite* _suite
@@ -75,7 +75,7 @@ d_tests_fn_builder_operations_all(
     struct dj_test_suite* _suite
 );
 
-// iii.  builder execution tests
+// 3.  builder execution tests
 bool
 d_tests_fn_builder_execute_validation(
     struct dj_test_suite* _suite
@@ -126,7 +126,7 @@ d_tests_fn_builder_execution_all(
     struct dj_test_suite* _suite
 );
 
-// iv.   builder cleanup tests
+// 4.  builder cleanup tests
 bool
 d_tests_fn_builder_free(
     struct dj_test_suite* _suite
@@ -137,7 +137,7 @@ d_tests_fn_builder_cleanup_all(
     struct dj_test_suite* _suite
 );
 
-// v.    comprehensive test runner
+// 5.  comprehensive test runner
 bool
 d_tests_fn_builder_all(
     struct dj_test_suite* _suite

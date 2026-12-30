@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/functional/alternative_tests_alt.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -288,10 +288,15 @@ tests_alt_string_element()
     return (r == opt<std::string>("hi"));
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                BLOCK PROVIDER                                            ///
-///////////////////////////////////////////////////////////////////////////////
 
+//==============================================================================
+// BLOCK PROVIDER
+//==============================================================================
+
+/*
+alternative_alt_block
+  This file's block of the suite: its name, what it covers and its tests.
+*/
 dt::DBlockSpec
 alternative_alt_block()
 {

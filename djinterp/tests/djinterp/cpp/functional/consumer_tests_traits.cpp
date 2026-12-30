@@ -14,13 +14,14 @@
 * path:      /tests/djinterp/cpp/functional/consumer_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <string>       // std::string
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "consumer_tests.hpp"  // the suite's declarations
 
 
@@ -93,22 +94,22 @@ namespace
 
     // ---- variable-template `_v` aliases (C++14+) -------------------------
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    static_assert(is_consumer_v<discard_t, int>,
-                  "is_consumer_v should agree with is_consumer");
-    static_assert(!is_consumer_v<doubler, int>,
-                  "is_consumer_v negative case");
-    static_assert(is_predicate_v<is_even, int>,
-                  "is_predicate_v positive case");
-    static_assert(!is_predicate_v<void_returning, int>,
-                  "is_predicate_v negative case");
-    static_assert(is_transformer_v<to_string_fn, int>,
-                  "is_transformer_v positive case");
-    static_assert(!is_transformer_v<void_returning, int>,
-                  "is_transformer_v negative case");
-    static_assert(is_boxable_v<free_sink_t, int>,
-                  "is_boxable_v positive case");
-    static_assert(!is_boxable_v<not_callable, int>,
-                  "is_boxable_v negative case");
+    D_STATIC_ASSERT((is_consumer_v<discard_t, int>),
+                    "is_consumer_v should agree with is_consumer");
+    D_STATIC_ASSERT((!is_consumer_v<doubler, int>),
+                    "is_consumer_v negative case");
+    D_STATIC_ASSERT((is_predicate_v<is_even, int>),
+                    "is_predicate_v positive case");
+    D_STATIC_ASSERT((!is_predicate_v<void_returning, int>),
+                    "is_predicate_v negative case");
+    D_STATIC_ASSERT((is_transformer_v<to_string_fn, int>),
+                    "is_transformer_v positive case");
+    D_STATIC_ASSERT((!is_transformer_v<void_returning, int>),
+                    "is_transformer_v negative case");
+    D_STATIC_ASSERT((is_boxable_v<free_sink_t, int>),
+                    "is_boxable_v positive case");
+    D_STATIC_ASSERT((!is_boxable_v<not_callable, int>),
+                    "is_boxable_v negative case");
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
     // ---- concept mirrors (C++20) -----------------------------------------

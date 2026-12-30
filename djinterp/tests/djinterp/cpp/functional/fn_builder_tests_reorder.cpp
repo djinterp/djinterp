@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/functional/fn_builder_tests_reorder.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -23,6 +23,10 @@
 NS_DJINTERP
 NS_TESTING
 
+/*
+test_take_skip
+  Take and skip, including edge counts.
+*/
 bool
 test_take_skip()
 {
@@ -67,6 +71,10 @@ test_take_skip()
     return verdict;
 }
 
+/*
+test_distinct
+  De-duplication via operator==.
+*/
 bool
 test_distinct()
 {
@@ -89,6 +97,10 @@ test_distinct()
     return verdict;
 }
 
+/*
+test_reverse_sort
+  Reversed and sorted(cmp).
+*/
 bool
 test_reverse_sort()
 {

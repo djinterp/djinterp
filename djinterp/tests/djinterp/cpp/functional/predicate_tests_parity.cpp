@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/functional/predicate_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -39,8 +39,8 @@ namespace
     const std::size_t k_predicate_element_count =
         sizeof(k_predicate_elements) / sizeof(k_predicate_elements[0]);
 
-    // the C face's predicates; the threshold one reads its bound from the
-    // context, as a C caller binds one
+    // c_is_even
+    //   function: the C face's test for an even int.
     bool
     c_is_even(
         const void* _element,
@@ -52,6 +52,8 @@ namespace
         return (*static_cast<const int*>(_element) % 2) == 0;
     }
 
+    // c_is_negative
+    //   function: the C face's test for a negative int.
     bool
     c_is_negative(
         const void* _element,
@@ -63,6 +65,9 @@ namespace
         return *static_cast<const int*>(_element) < 0;
     }
 
+    // c_greater_than
+    //   function: the C face's threshold test, its bound read from the context,
+    // as a C caller binds one.
     bool
     c_greater_than(
         const void* _element,

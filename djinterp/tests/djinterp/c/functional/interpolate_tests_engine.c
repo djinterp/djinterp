@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/functional/interpolate_tests_engine.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <string.h>  // strcmp, memcmp
@@ -16,15 +16,15 @@
 
 
 // the bindings most tests resolve against
-static const struct dj_test_interp_row g_interp_rows[] =
+static const struct dj_test_interp_row dj_internal_interp_rows[] =
 {
     { "name", "Ada" },
     { "n",    "42"  }
 };
 
-static const struct dj_test_interp_table g_interp_table =
+static const struct dj_test_interp_table dj_internal_interp_table =
 {
-    g_interp_rows,
+    dj_internal_interp_rows,
     2
 };
 
@@ -119,7 +119,7 @@ d_tests_interp_engine_substitution(
     later.rows  = later_rows;
     later.count = 1;
     frames[0]   = d_interp_frame_make(&interp_lookup,
-                                      (void*)&g_interp_table);
+                                      (void*)&dj_internal_interp_table);
 
     struct dj_interp_chain chain = {0};
 
@@ -173,7 +173,7 @@ d_tests_interp_engine_substitution(
                                "a second pass completes a partial one");
 
     frames[0] = d_interp_frame_make(&interp_lookup,
-                                    (void*)&g_interp_table);
+                                    (void*)&dj_internal_interp_table);
     (void)interp_render("{ gone } {  } {\tgone\n}",
                         &chain,
                         out,
@@ -223,7 +223,7 @@ d_tests_interp_engine_escapes(
 
     bool result = true;
     frames[0] = d_interp_frame_make(&interp_lookup,
-                                    (void*)&g_interp_table);
+                                    (void*)&dj_internal_interp_table);
 
     struct dj_interp_chain chain = {0};
 
@@ -464,7 +464,7 @@ d_tests_interp_engine_sink(
 
     bool result = true;
     frames[0] = d_interp_frame_make(&interp_lookup,
-                                    (void*)&g_interp_table);
+                                    (void*)&dj_internal_interp_table);
 
     struct dj_interp_chain chain = {0};
 
@@ -553,7 +553,7 @@ d_tests_interp_engine_own_scanners(
 
     bool result = true;
     frames[0] = d_interp_frame_make(&interp_lookup,
-                                    (void*)&g_interp_table);
+                                    (void*)&dj_internal_interp_table);
 
     struct dj_interp_chain chain = {0};
 

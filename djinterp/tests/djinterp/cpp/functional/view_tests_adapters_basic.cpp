@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/functional/view_tests_adapters_basic.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -28,6 +28,10 @@
 NS_DJINTERP
 NS_TESTING
 
+/*
+test_transform
+  Maps each element, including a type-changing map.
+*/
 bool
 test_transform()
 {
@@ -56,6 +60,10 @@ test_transform()
     return verdict;
 }
 
+/*
+test_filter
+  Keeps only elements satisfying a predicate.
+*/
 bool
 test_filter()
 {
@@ -85,6 +93,10 @@ test_filter()
     return verdict;
 }
 
+/*
+test_take
+  Prefix of n, with n == 0 and n > size edge cases.
+*/
 bool
 test_take()
 {
@@ -112,6 +124,10 @@ test_take()
     return verdict;
 }
 
+/*
+test_drop
+  Skips n, with n == 0 and n > size edge cases.
+*/
 bool
 test_drop()
 {
@@ -139,6 +155,10 @@ test_drop()
     return verdict;
 }
 
+/*
+test_take_while
+  Prefix while predicate holds (all / none / partial).
+*/
 bool
 test_take_while()
 {
@@ -169,6 +189,10 @@ test_take_while()
     return verdict;
 }
 
+/*
+test_drop_while
+  Drops the leading run satisfying the predicate.
+*/
 bool
 test_drop_while()
 {

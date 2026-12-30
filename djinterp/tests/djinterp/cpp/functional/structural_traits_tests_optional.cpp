@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/structural_traits_tests_optional.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  structural_traits_tests_optional.cpp
 //   Section 3 - DProducesOptionalLike and is_unfold_step: the pull-based
@@ -153,7 +153,7 @@ tests_produces_optional_like_pull_protocol()
     bool ok = true;
 
     DSrcPull source;
-    int      got[8];
+    int      got[8];  // filled before it is read
     int      n = 0;
 
     for (int guard = 0; guard < 8; ++guard)

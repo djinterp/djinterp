@@ -11,13 +11,14 @@
 * path:      /tests/djinterp/cpp/functional/interpolate_tests_resolvers.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <string>       // std::string
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "interpolate_tests.hpp"  // the suite's declarations
 
 
@@ -26,7 +27,10 @@ NS_TESTING
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-// the empty resolver misses on every key (the identity source)
+/*
+test_empty_resolver
+  The empty resolver misses on every key (the identity source).
+*/
 bool
 test_empty_resolver()
 {
@@ -38,7 +42,10 @@ test_empty_resolver()
     return true;
 }
 
-// DMapResolver hits a bound key with its value
+/*
+test_map_hit
+  DMapResolver hits a bound key with its value.
+*/
 bool
 test_map_hit()
 {
@@ -52,7 +59,10 @@ test_map_hit()
     return true;
 }
 
-// an unbound key is a MISS (not an empty hit)
+/*
+test_map_miss
+  An unbound key is a MISS (not an empty hit).
+*/
 bool
 test_map_miss()
 {
@@ -63,7 +73,10 @@ test_map_miss()
     return true;
 }
 
-// on duplicate keys, the first binding wins (linear scan order)
+/*
+test_map_first_wins
+  On duplicate keys, the first binding wins (linear scan order).
+*/
 bool
 test_map_first_wins()
 {
@@ -74,7 +87,10 @@ test_map_first_wins()
     return true;
 }
 
-// an empty binding list misses on everything
+/*
+test_map_empty
+  An empty binding list misses on everything.
+*/
 bool
 test_map_empty()
 {
@@ -85,7 +101,10 @@ test_map_empty()
     return true;
 }
 
-// the bindings() factory builds an equivalent DMapResolver
+/*
+test_bindings_factory
+  The bindings() factory builds an equivalent DMapResolver.
+*/
 bool
 test_bindings_factory()
 {
@@ -98,7 +117,11 @@ test_bindings_factory()
     return true;
 }
 
-// DLookupResolver ALWAYS hits (a missing key still resolves), via its callable
+/*
+test_lookup_always_hit
+  DLookupResolver ALWAYS hits (a missing key still resolves), via its
+callable.
+*/
 bool
 test_lookup_always_hit()
 {
@@ -113,7 +136,10 @@ test_lookup_always_hit()
     return true;
 }
 
-// the lookup() factory builds an equivalent DLookupResolver
+/*
+test_lookup_factory
+  The lookup() factory builds an equivalent DLookupResolver.
+*/
 bool
 test_lookup_factory()
 {
@@ -125,27 +151,34 @@ test_lookup_factory()
     return true;
 }
 
-// the resolvers advertise their value types (view for map/empty, owning
-// string for lookup)
+/*
+test_resolver_value_types
+  The resolvers advertise their value types (view for map/empty, owning string
+for lookup).
+*/
 bool
 test_resolver_value_types()
 {
-    static_assert(std::is_same<::djinterp::DMapResolver<char>::value_type,
-                               sv>::value,
-                  "map_resolver yields views");
-    static_assert(
-        std::is_same<::djinterp::DLookupResolver<char, DWrapFn>::value_type,
-                     std::string>::value,
+    D_STATIC_ASSERT((std::is_same<::djinterp::DMapResolver<char>::value_type,
+                                  sv>::value),
+                    "map_resolver yields views");
+    D_STATIC_ASSERT(
+        (std::is_same<::djinterp::DLookupResolver<char, DWrapFn>::value_type,
+                      std::string>::value),
         "lookup_resolver owns a string value");
-    static_assert(std::is_same<::djinterp::DEmptyResolver<char>::view_type,
-                               sv>::value,
-                  "empty_resolver view_type is the view");
+    D_STATIC_ASSERT((std::is_same<::djinterp::DEmptyResolver<char>::view_type,
+                                  sv>::value),
+                    "empty_resolver view_type is the view");
 
     return true;
 }
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
+/*
+resolvers_block
+  This file's block of the suite: its name, what it covers and its tests.
+*/
 dt::DBlockSpec
 resolvers_block()
 {

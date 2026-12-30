@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/test_functional_parity.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 /*
 test_functional_parity.cpp
@@ -55,6 +55,8 @@ namespace
         std::size_t m_agreed;
     };
 
+    // record
+    //   function: counts one comparison, and names it where the faces disagree.
     void
     record(
         parity_tally& _tally,
@@ -107,13 +109,10 @@ namespace
     {
         std::vector<intmax_t>       sample;
         std::vector<_CppNewtype>    lifted;
-        intmax_t                    c_identity;
-        intmax_t                    c_combined;
-        intmax_t                    c_folded;
-        intmax_t                    cpp_identity;
-        intmax_t                    cpp_combined;
-        intmax_t                    cpp_folded;
-        char                        name[128];
+        intmax_t                    c_identity;  // filled before it is read
+        intmax_t                    c_combined;  // filled before it is read
+        intmax_t                    c_folded;    // filled before it is read
+        char                        name[128];   // filled before it is read
 
         sample.push_back(3);
         sample.push_back(-7);
@@ -126,7 +125,7 @@ namespace
         }
 
         // identity
-        cpp_identity = djinterp::mempty<_CppNewtype>().m_value;
+        intmax_t cpp_identity = djinterp::mempty<_CppNewtype>().m_value;
         d_mempty(&_c_monoid,
                  &c_identity);
         std::snprintf(name,
@@ -139,8 +138,11 @@ namespace
                name);
 
         // pairwise combine
-        cpp_combined = djinterp::mappend(_CppNewtype(sample[0]),
-                                         _CppNewtype(sample[1])).m_value;
+        const _CppNewtype cpp_pair     = djinterp::mappend(
+                                             _CppNewtype(sample[0]),
+                                             _CppNewtype(sample[1]));
+        const intmax_t    cpp_combined = cpp_pair.m_value;
+
         d_mappend(d_monoid_semigroup(&_c_monoid),
                   &c_combined,
                   &sample[0],
@@ -155,7 +157,7 @@ namespace
                name);
 
         // fold over the whole sequence
-        cpp_folded = djinterp::mconcat(lifted).m_value;
+        intmax_t cpp_folded = djinterp::mconcat(lifted).m_value;
         d_mconcat(&_c_monoid,
                   sample.data(),
                   sample.size(),
@@ -201,12 +203,10 @@ namespace
     {
         std::vector<bool>        sample;
         std::vector<_CppNewtype> lifted;
-        bool                     c_value;
-        bool                     cpp_value;
-        bool                     c_pair;
-        bool                     cpp_pair;
-        bool                     packed[3];
-        char                     name[128];
+        bool                     c_value;    // filled before it is read
+        bool                     c_pair;     // filled before it is read
+        bool                     packed[3];  // filled before it is read
+        char                     name[128];  // filled before it is read
 
         sample.push_back(true);
         sample.push_back(false);
@@ -218,7 +218,7 @@ namespace
             packed[i] = sample[i];
         }
 
-        cpp_value = djinterp::mempty<_CppNewtype>().m_value;
+        bool cpp_value = djinterp::mempty<_CppNewtype>().m_value;
         d_mempty(&_c_monoid,
                  &c_value);
         std::snprintf(name,
@@ -229,8 +229,8 @@ namespace
                (cpp_value == c_value),
                name);
 
-        cpp_pair = djinterp::mappend(_CppNewtype(true),
-                                     _CppNewtype(false)).m_value;
+        bool cpp_pair = djinterp::mappend(_CppNewtype(true),
+                                          _CppNewtype(false)).m_value;
         {
             bool left  = true;
             bool right = false;
@@ -280,9 +280,8 @@ namespace
     {
         std::vector<double>      sample;
         std::vector<_CppNewtype> lifted;
-        double                   c_value;
-        double                   cpp_value;
-        char                     name[128];
+        double                   c_value;    // filled before it is read
+        char                     name[128];  // filled before it is read
 
         // powers of two, so every partial result is exactly representable and
         // the comparison is not secretly testing the rounding mode
@@ -296,7 +295,7 @@ namespace
             lifted.push_back(_CppNewtype(sample[i]));
         }
 
-        cpp_value = djinterp::mempty<_CppNewtype>().m_value;
+        double cpp_value = djinterp::mempty<_CppNewtype>().m_value;
         d_mempty(&_c_monoid,
                  &c_value);
         std::snprintf(name,
@@ -325,10 +324,8 @@ namespace
         return;
     }
 
-    /*
-    d_parity_fold_add
-      The C fold step used to mirror the C++ runtime reducer.
-    */
+    // parity_fold_add
+    //   function: the C fold step that mirrors the C++ runtime reducer.
     void
     parity_fold_add(
         void*       _accumulator,
@@ -356,8 +353,6 @@ namespace
     )
     {
         std::vector<intmax_t> sample;
-        intmax_t              cpp_result;
-        intmax_t              c_result;
 
         sample.push_back(4);
         sample.push_back(-9);
@@ -365,15 +360,15 @@ namespace
         sample.push_back(0);
         sample.push_back(7);
 
-        cpp_result = djinterp::reduce_rt([](intmax_t _acc, intmax_t _x)
-                                         {
-                                             return _acc + _x;
-                                         },
-                                         (intmax_t)0,
-                                         sample.begin(),
-                                         sample.end());
+        intmax_t cpp_result = djinterp::reduce_rt([](intmax_t _acc, intmax_t _x)
+                                                  {
+                                                      return _acc + _x;
+                                                  },
+                                                  (intmax_t)0,
+                                                  sample.begin(),
+                                                  sample.end());
 
-        c_result = 0;
+        intmax_t c_result = 0;
         d_fold_left(sample.data(),
                     sample.size(),
                     sizeof(intmax_t),
@@ -422,12 +417,10 @@ namespace
         parity_tally& _tally
     )
     {
-        struct dj_semigroup first;
-        intmax_t           sample;
-        intmax_t           sink;
+        intmax_t           sink;  // filled before it is read
 
-        first  = d_semigroup_first(sizeof(intmax_t));
-        sample = 5;
+        struct dj_semigroup first = d_semigroup_first(sizeof(intmax_t));
+        intmax_t sample = 5;
 
         record(_tally,
                (!d_semigroup_reduce(&first,
@@ -458,6 +451,8 @@ namespace
 // linkage matches the typedefs it declares.
 extern "C"
 {
+    // parity_pred_even
+    //   function: the C face's test for an even intmax_t.
     static
     bool
     parity_pred_even(
@@ -470,6 +465,8 @@ extern "C"
         return ( ((*(const intmax_t*)_element) % 2) == 0 );
     }
 
+    // parity_pred_below_eight
+    //   function: the C face's test for an intmax_t below eight.
     static
     bool
     parity_pred_below_eight(
@@ -482,6 +479,8 @@ extern "C"
         return ( (*(const intmax_t*)_element) < 8 );
     }
 
+    // parity_pred_positive
+    //   function: the C face's test for a positive intmax_t.
     static
     bool
     parity_pred_positive(
@@ -494,6 +493,8 @@ extern "C"
         return ( (*(const intmax_t*)_element) > 0 );
     }
 
+    // parity_transform_double
+    //   function: the C face's doubling of an intmax_t.
     static
     bool
     parity_transform_double(
@@ -512,6 +513,8 @@ extern "C"
 
 namespace
 {
+    // parity_sample_ten
+    //   function: one to ten, the sample that every sequence case starts from.
     std::vector<intmax_t>
     parity_sample_ten()
     {
@@ -525,6 +528,8 @@ namespace
         return v;
     }
 
+    // same_sequence
+    //   function: whether both faces gave the same elements, in the same order.
     bool
     same_sequence(
         const std::vector<intmax_t>& _cpp,
@@ -560,10 +565,9 @@ namespace
     {
         std::vector<intmax_t>     input;
         std::vector<intmax_t>     cpp_out;
-        struct dj_transducer_stage stages[2];
+        struct dj_transducer_stage stages[2];  // filled before it is read
         intmax_t                  c_out[32];
-        intmax_t                  scratch;
-        std::size_t               written;
+        intmax_t                  scratch;  // filled before it is read
 
         input = parity_sample_ten();
 
@@ -575,7 +579,7 @@ namespace
                       input);
         stages[0] = d_transducer_filter(&parity_pred_even,
                                         NULL);
-        written   = 0;
+        std::size_t written = 0;
         d_transduce_into_array(stages,
                                1,
                                input.data(),
@@ -718,21 +722,19 @@ namespace
     {
         std::vector<intmax_t> input;
         std::vector<intmax_t> empty;
-        bool                  cpp_value;
-        bool                  c_value;
 
         input = parity_sample_ten();
 
         // any: satisfied at the second element
-        cpp_value = djinterp::any_match<intmax_t>([](intmax_t _x)
-                                                  {
-                                                      return (_x % 2) == 0;
-                                                  }).run(input);
-        c_value   = d_reducer_any(input.data(),
-                                  input.size(),
-                                  sizeof(intmax_t),
-                                  &parity_pred_even,
-                                  NULL);
+        bool cpp_value = djinterp::any_match<intmax_t>([](intmax_t _x)
+                                                       {
+                                                           return (_x % 2) == 0;
+                                                       }).run(input);
+        bool c_value = d_reducer_any(input.data(),
+                                     input.size(),
+                                     sizeof(intmax_t),
+                                     &parity_pred_even,
+                                     NULL);
         record(_tally,
                (cpp_value == c_value),
                "quantifier: any");
@@ -822,6 +824,10 @@ namespace
     }
 }
 
+/*
+main
+  Every comparison of the two faces, in turn; 0 when none disagrees.
+*/
 int
 main(void)
 {
@@ -834,9 +840,8 @@ main(void)
     std::printf("  algebra, fold, transducers and quantifiers\n");
 
     {
-        struct dj_monoid m;
 
-        m = d_monoid_sum_intmax();
+        struct dj_monoid m = d_monoid_sum_intmax();
         compare_integer_monoid< djinterp::DSum<intmax_t> >(tally,
                                                            m,
                                                            "sum");

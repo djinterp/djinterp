@@ -16,13 +16,14 @@
 * path:      /tests/djinterp/cpp/functional/maybe_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.01
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <string>  // std::string
 #include <vector>  // std::vector
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "./maybe_tests.hpp"  // the suite's declarations
 
 
@@ -32,58 +33,62 @@ NS_TESTING
 // ---- compile-time guarantees (struct form, always available) ----
 
 // is_maybe: positive forms, including cv-/ref-qualified
-static_assert(is_maybe<DMaybe<int>>::value,
-              "is_maybe: maybe<int> is a maybe");
-static_assert(is_maybe<DMaybe<std::string>>::value,
-              "is_maybe: maybe<string> is a maybe");
-static_assert(is_maybe<const DMaybe<int>&>::value,
-              "is_maybe: cv/ref-qualified maybe is still a maybe");
+D_STATIC_ASSERT(is_maybe<DMaybe<int>>::value,
+                "is_maybe: maybe<int> is a maybe");
+D_STATIC_ASSERT(is_maybe<DMaybe<std::string>>::value,
+                "is_maybe: maybe<string> is a maybe");
+D_STATIC_ASSERT(is_maybe<const DMaybe<int>&>::value,
+                "is_maybe: cv/ref-qualified maybe is still a maybe");
 
 // is_maybe: negative forms
-static_assert(!is_maybe<int>::value,
-              "is_maybe: int is not a maybe");
-static_assert(!is_maybe<std::vector<int>>::value,
-              "is_maybe: vector is not a maybe");
-static_assert(!is_maybe<nothing_t>::value,
-              "is_maybe: nothing_t is not a maybe");
+D_STATIC_ASSERT(!is_maybe<int>::value,
+                "is_maybe: int is not a maybe");
+D_STATIC_ASSERT(!is_maybe<std::vector<int>>::value,
+                "is_maybe: vector is not a maybe");
+D_STATIC_ASSERT(!is_maybe<nothing_t>::value,
+                "is_maybe: nothing_t is not a maybe");
 
 // is_maybe_predicate: positive forms
-static_assert(is_maybe_predicate<pred_is_even, int>::value,
-              "is_maybe_predicate: even-test is a predicate over int");
-static_assert(is_maybe_predicate<pred_is_positive, int>::value,
-              "is_maybe_predicate: positive-test is a predicate over int");
+D_STATIC_ASSERT((is_maybe_predicate<pred_is_even, int>::value),
+                "is_maybe_predicate: even-test is a predicate over int");
+D_STATIC_ASSERT((is_maybe_predicate<pred_is_positive, int>::value),
+                "is_maybe_predicate: positive-test is a predicate over int");
 
 // is_maybe_predicate: negative forms
-static_assert(!is_maybe_predicate<DFnReturnsVoid, int>::value,
-              "is_maybe_predicate: void result is not a predicate");
-static_assert(
-    !is_maybe_predicate<DFnStringOnly, int>::value,
+D_STATIC_ASSERT((!is_maybe_predicate<DFnReturnsVoid, int>::value),
+                "is_maybe_predicate: void result is not a predicate");
+D_STATIC_ASSERT(
+    (!is_maybe_predicate<DFnStringOnly, int>::value),
     "is_maybe_predicate: not callable with int is not a predicate over int");
-static_assert(!is_maybe_predicate<int, int>::value,
-              "is_maybe_predicate: a non-callable is not a predicate");
+D_STATIC_ASSERT((!is_maybe_predicate<int, int>::value),
+                "is_maybe_predicate: a non-callable is not a predicate");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-static_assert(is_maybe_v<DMaybe<int>>,
-              "is_maybe_v: positive");
-static_assert(!is_maybe_v<int>,
-              "is_maybe_v: negative");
-static_assert(is_maybe_predicate_v<pred_is_even, int>,
-              "is_maybe_predicate_v: positive");
-static_assert(!is_maybe_predicate_v<DFnReturnsVoid, int>,
-              "is_maybe_predicate_v: negative");
+D_STATIC_ASSERT(is_maybe_v<DMaybe<int>>,
+                "is_maybe_v: positive");
+D_STATIC_ASSERT(!is_maybe_v<int>,
+                "is_maybe_v: negative");
+D_STATIC_ASSERT((is_maybe_predicate_v<pred_is_even, int>),
+                "is_maybe_predicate_v: positive");
+D_STATIC_ASSERT((!is_maybe_predicate_v<DFnReturnsVoid, int>),
+                "is_maybe_predicate_v: negative");
 #endif
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-static_assert(maybe_type<DMaybe<int>>,
-              "maybe_type: positive");
-static_assert(!maybe_type<int>,
-              "maybe_type: negative");
-static_assert(maybe_predicate_for<pred_is_even, int>,
-              "maybe_predicate_for: positive");
-static_assert(!maybe_predicate_for<DFnReturnsVoid, int>,
-              "maybe_predicate_for: negative");
+D_STATIC_ASSERT(maybe_type<DMaybe<int>>,
+                "maybe_type: positive");
+D_STATIC_ASSERT(!maybe_type<int>,
+                "maybe_type: negative");
+D_STATIC_ASSERT((maybe_predicate_for<pred_is_even, int>),
+                "maybe_predicate_for: positive");
+D_STATIC_ASSERT((!maybe_predicate_for<DFnReturnsVoid, int>),
+                "maybe_predicate_for: negative");
 #endif
 
+/*
+test_traits
+  The traits of a maybe, on maybes and on types that are none.
+*/
 bool
 test_traits()
 {

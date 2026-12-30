@@ -45,24 +45,22 @@
 * path:      /tests/djinterp/cpp/functional/functor_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-0.    FIXTURES  (two monads, a non-monad view functor, negatives, probes)
-      -------------------------------------------------------------------
-
-1.  FUNCTOR PROTOCOL        (functor_traits, is_functor)
-      ----------------------------------------------------
-
-    2.  THE MONAD BRIDGE        (every monad is a functor)
-
-      0'.   STRUCTURAL TRAITS       (functor_value_type, is_fmappable, concepts)
-
-2.  GENERIC OPERATIONS      (functor_map)
-      -------------------------------------
+1.  FIXTURES  (two monads, a non-monad view functor, negatives, probes)
+    -------------------------------------------------------------------
+2.  FUNCTOR PROTOCOL  (functor_traits, is_functor)
+    ----------------------------------------------
+3.  THE MONAD BRIDGE  (every monad is a functor)
+    --------------------------------------------
+4.  STRUCTURAL TRAITS  (functor_value_type, is_fmappable, concepts)
+    ---------------------------------------------------------------
+5.  GENERIC OPERATIONS  (functor_map)
+    ---------------------------------
 */
 
 #ifndef DJINTERP_TEST_FUNCTOR_TESTS_
@@ -77,14 +75,18 @@ TABLE OF CONTENTS
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/functional/functor.hpp"  // the header under test
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -94,9 +96,10 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-///////////////////////////////////////////////////////////////////////////////
-///             0.    FIXTURES                                              ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  FIXTURES
+//==============================================================================
 
 // - mapping functions ----------------------------------------------------
 
@@ -361,9 +364,10 @@ bump(
                                    _fn);
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             CONCEPT-FACING HELPERS  (C++20)                             ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// CONCEPT-FACING HELPERS (C++20)
+//==============================================================================
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -415,9 +419,10 @@ which_fmappable(
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-///////////////////////////////////////////////////////////////////////////////
-///             1.    FUNCTOR PROTOCOL                                      ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  FUNCTOR PROTOCOL
+//==============================================================================
 
 bool
 tests_is_functor_positive();
@@ -443,9 +448,10 @@ tests_is_functor_v_agrees();
 bool
 tests_rebind_is_not_core_protocol();
 
-///////////////////////////////////////////////////////////////////////////////
-///             1.2   THE MONAD BRIDGE                                      ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  THE MONAD BRIDGE
+//==============================================================================
 
 bool
 tests_bridge_every_monad_is_a_functor();
@@ -471,9 +477,10 @@ tests_bridge_does_not_overlap_explicit();
 bool
 tests_bridge_preserves_monad_context();
 
-///////////////////////////////////////////////////////////////////////////////
-///             0'.   STRUCTURAL TRAITS & CONCEPTS                          ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 4.  STRUCTURAL TRAITS
+//==============================================================================
 
 bool
 tests_functor_value_type();
@@ -505,9 +512,10 @@ tests_fmappable_with_concept();
 bool
 tests_concepts_gating();
 
-///////////////////////////////////////////////////////////////////////////////
-///             2.    GENERIC OPERATIONS (functor_map)                      ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 5.  GENERIC OPERATIONS  (functor_map)
+//==============================================================================
 
 bool
 tests_functor_map_over_a_monad();
@@ -754,9 +762,10 @@ functor_spec()
 
 NS_END  // testing
 
-///////////////////////////////////////////////////////////////////////////////
-///             FIXTURE INSTANCES  (djinterp scope)                         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// FIXTURE INSTANCES (djinterp scope)
+//==============================================================================
 
 // monad_traits<tmaybe<T>>  - the ONLY wiring tmaybe receives. No functor_traits
 // specialization exists for it anywhere: the blanket bridge supplies that.

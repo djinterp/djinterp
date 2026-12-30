@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/functional/extractor_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -51,6 +51,8 @@ namespace
         return true;
     }
 
+    // c_times_two
+    //   function: the C face's doubling of an int.
     bool
     c_times_two(
         const void* _input,
@@ -65,6 +67,8 @@ namespace
         return true;
     }
 
+    // c_is_adult
+    //   function: the C face's test for an age of 18 or more.
     bool
     c_is_adult(
         const void* _element,
@@ -76,6 +80,8 @@ namespace
         return *static_cast<const int*>(_element) >= 18;
     }
 
+    // c_less
+    //   function: the C face's order of two ints.
     bool
     c_less(
         const void* _a,
@@ -120,9 +126,9 @@ test_parity_c_kernel()
                                                              (void*)&off_age);
     struct dj_extractor            c_dept = d_extractor_make(&c_field,
                                                              (void*)&off_dept);
-    struct dj_extractor_chain      chain;
-    struct dj_contramap_predicate  adult;
-    struct dj_contramap_comparator younger;
+    struct dj_extractor_chain      chain;    // filled before it is read
+    struct dj_contramap_predicate  adult;    // filled before it is read
+    struct dj_contramap_comparator younger;  // filled before it is read
     int                            mid   = 0;
     int                            left  = 0;
     int                            right = 0;

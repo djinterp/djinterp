@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/polynomial_tests_shapes.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.11
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  polynomial_tests_shapes.cpp
 //   Section 2 - type-level shapes (poly_*_t, documentation-only builders).
@@ -16,6 +16,7 @@
 #include <tuple>        // std::tuple
 #include <type_traits>  // std::is_same, std::is_class, std::is_empty
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "polynomial_tests.hpp"  // the suite's declarations
 
 
@@ -31,16 +32,16 @@ tests_poly_constant_t
 bool
 tests_poly_constant_t()
 {
-    static_assert(std::is_same<poly_constant_t<char>::constant_type,
-                               char>::value,
-                  "poly_constant_t<char>");
-    static_assert(std::is_same<poly_constant_t<int>::constant_type,
-                               int>::value,
-                  "poly_constant_t<int>");
-    static_assert(std::is_same<
-                      poly_constant_t<DPolyVar<int> >::constant_type,
-                      DPolyVar<int> >::value,
-                  "poly_constant_t of a carrier");
+    D_STATIC_ASSERT((std::is_same<poly_constant_t<char>::constant_type,
+                                  char>::value),
+                    "poly_constant_t<char>");
+    D_STATIC_ASSERT((std::is_same<poly_constant_t<int>::constant_type,
+                                  int>::value),
+                    "poly_constant_t<int>");
+    D_STATIC_ASSERT(
+        (std::is_same<poly_constant_t<DPolyVar<int> >::constant_type,
+                      DPolyVar<int> >::value),
+        "poly_constant_t of a carrier");
 
     return true;
 }
@@ -54,12 +55,12 @@ tests_poly_recursion_t
 bool
 tests_poly_recursion_t()
 {
-    static_assert(std::is_class<poly_recursion_t>::value,
-                  "poly_recursion_t is a class");
-    static_assert(std::is_empty<poly_recursion_t>::value,
-                  "poly_recursion_t is empty");
-    static_assert(std::is_default_constructible<poly_recursion_t>::value,
-                  "poly_recursion_t is default-constructible");
+    D_STATIC_ASSERT(std::is_class<poly_recursion_t>::value,
+                    "poly_recursion_t is a class");
+    D_STATIC_ASSERT(std::is_empty<poly_recursion_t>::value,
+                    "poly_recursion_t is empty");
+    D_STATIC_ASSERT(std::is_default_constructible<poly_recursion_t>::value,
+                    "poly_recursion_t is default-constructible");
 
     poly_recursion_t r;
     (void)r;
@@ -78,10 +79,10 @@ tests_poly_sum_t()
 {
     typedef poly_sum_t<DPolyVar<int>, DPolyUnit<int> > s;
 
-    static_assert(std::is_same<s::left,  DPolyVar<int> >::value,
-                  "poly_sum_t left");
-    static_assert(std::is_same<s::right, DPolyUnit<int> >::value,
-                  "poly_sum_t right");
+    D_STATIC_ASSERT((std::is_same<s::left,  DPolyVar<int> >::value),
+                    "poly_sum_t left");
+    D_STATIC_ASSERT((std::is_same<s::right, DPolyUnit<int> >::value),
+                    "poly_sum_t right");
 
     return true;
 }
@@ -98,21 +99,23 @@ bool
 tests_poly_product_t()
 {
     // children is the variant tuple.
-    static_assert(std::is_same<
-            poly_product_t<DPolyVar<int>, DPolyUnit<int> >::children,
-            std::tuple<DPolyVar<int>, DPolyUnit<int> > >::value,
-                  "poly_product_t children");
+    D_STATIC_ASSERT((std::is_same<poly_product_t<DPolyVar<int>,
+                                                 DPolyUnit<int> >::children,
+                                  std::tuple<DPolyVar<int>,
+                                             DPolyUnit<int> > >::value),
+                    "poly_product_t children");
 
     // arity mirrors the pack size (and is a constant expression).
-    static_assert(poly_product_t<>::arity == 0u,
-                  "arity 0");
-    static_assert(poly_product_t<DPolyVar<int> >::arity == 1u,
-                  "arity 1");
-    static_assert(poly_product_t<DPolyVar<int>, DPolyUnit<int> >::arity == 2u,
-                  "arity 2");
-    static_assert(poly_product_t<DPolyVar<int>, DPolyUnit<int>,
-                                 DPolyConst<char, int> >::arity == 3u,
-                  "arity 3");
+    D_STATIC_ASSERT(poly_product_t<>::arity == 0u,
+                    "arity 0");
+    D_STATIC_ASSERT(poly_product_t<DPolyVar<int> >::arity == 1u,
+                    "arity 1");
+    D_STATIC_ASSERT((poly_product_t<DPolyVar<int>,
+                                    DPolyUnit<int> >::arity == 2u),
+                    "arity 2");
+    D_STATIC_ASSERT((poly_product_t<DPolyVar<int>, DPolyUnit<int>,
+                                    DPolyConst<char, int> >::arity == 3u),
+                    "arity 3");
 
     // usable as a constant expression at runtime too.
     bool ok = true;
@@ -135,10 +138,10 @@ tests_poly_compose_t()
 {
     typedef poly_compose_t<DPolyVar<int>, DPolyUnit<int> > c;
 
-    static_assert(std::is_same<c::outer, DPolyVar<int> >::value,
-                  "poly_compose_t outer");
-    static_assert(std::is_same<c::inner, DPolyUnit<int> >::value,
-                  "poly_compose_t inner");
+    D_STATIC_ASSERT((std::is_same<c::outer, DPolyVar<int> >::value),
+                    "poly_compose_t outer");
+    D_STATIC_ASSERT((std::is_same<c::inner, DPolyUnit<int> >::value),
+                    "poly_compose_t inner");
 
     return true;
 }
@@ -152,9 +155,9 @@ tests_poly_mu_t
 bool
 tests_poly_mu_t()
 {
-    static_assert(std::is_same<poly_mu_t<DPolyVar<int> >::functor,
-                               DPolyVar<int> >::value,
-                  "poly_mu_t functor");
+    D_STATIC_ASSERT((std::is_same<poly_mu_t<DPolyVar<int> >::functor,
+                                  DPolyVar<int> >::value),
+                    "poly_mu_t functor");
 
     return true;
 }

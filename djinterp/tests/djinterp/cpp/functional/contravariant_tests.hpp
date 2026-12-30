@@ -72,7 +72,7 @@
 * path:      /tests/djinterp/cpp/functional/contravariant_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CONTRAVARIANT_TESTS_
@@ -92,10 +92,10 @@
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/functional/contravariant.hpp"  // the header under test (normal)
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec + run_module (spec)
-#endif
+#endif  // DTEST_SPEC_MODE
 
 // D_CV_CONSTEXPR_TESTS
 //   macro: 1 when the constant-expression tests can be compiled - C++14 or
@@ -113,7 +113,11 @@
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -164,9 +168,10 @@ contravariant_check(
 
 #ifndef DTEST_SPEC_MODE  // (part 1 cont.) fixtures - normal mode only
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.1   ADAPTER-DOMAIN DEDUCTION                              ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// ADAPTER-DOMAIN DEDUCTION
+//==============================================================================
 //   contramap's result type is F<B>, where B is the DOMAIN of the adapter
 // g : B -> A.  A bare lambda does not advertise its domain, so the instances
 // below recover it from the callable's declared shape.  Every step is
@@ -228,9 +233,10 @@ template<typename _Function>
 using unary_domain_t =
     typename DUnaryDomain<typename std::decay<_Function>::type>::type;
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.2   OBSERVATION STATE                                     ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// OBSERVATION STATE
+//==============================================================================
 
 // DForwardRecord
 //   struct: what predicate_of's contramap saw about how the generic contramap
@@ -285,9 +291,10 @@ order_log()
     return log;
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.3   THE INSTANCE ZOO                                      ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// THE INSTANCE ZOO
+//==============================================================================
 
 // to_string_of
 //   struct: a serializer, A -> std::string.  The header's documented
@@ -441,9 +448,10 @@ struct DRefConsumer
     std::string m_tag;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.4   DETECTOR EDGE FIXTURES                                ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// DETECTOR EDGE FIXTURES
+//==============================================================================
 
 // no_default
 //   struct: a type that cannot be value-initialized.  Used as an
@@ -490,9 +498,10 @@ struct plain_probe
 // forward declarations
 struct never_defined;
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.5   COMPILE-TIME PROBES                                   ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// COMPILE-TIME PROBES
+//==============================================================================
 
 // has_inner_value_type
 //   trait: does internal::DContravariantValueTypeHelper resolve a `type` for
@@ -558,9 +567,10 @@ struct can_contramap<
 
 NS_END  // testing - reopened below; trait specializations belong to djinterp
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.6   REGISTRATIONS (namespace djinterp)                    ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// REGISTRATIONS (namespace djinterp)
+//==============================================================================
 
 // contravariant_traits (to_string_of)
 //   trait: the documented serializer instance.  Plain partial specialization on
@@ -751,9 +761,10 @@ struct contravariant_traits< ::djinterp::testing::DHostileMarked >
 
 NS_TESTING  // reopened - everything below depends on the registrations above
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.7   POST-REGISTRATION HELPERS                             ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// POST-REGISTRATION HELPERS
+//==============================================================================
 
 // long_to_text
 //   function: render a long in decimal without <sstream>, so instance bodies
@@ -764,7 +775,8 @@ long_to_text(
     long _value
 )
 {
-    char buffer[32];
+    char buffer[32];  // filled before it is read
+
     std::snprintf(buffer,
                   sizeof(buffer),
                   "%ld",

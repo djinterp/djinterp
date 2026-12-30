@@ -12,10 +12,11 @@
 * path:      /tests/djinterp/cpp/functional/compose_tests_variadic.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "compose_tests.hpp"  // the suite's declarations
 
 
@@ -32,8 +33,8 @@ namespace
         ::djinterp::compose_all(add_one(),
                                 doubler(),
                                 add_one())(3);
-    static_assert(k_constexpr_compose_all == 9,
-                  "compose_all must fold in a constexpr context");
+    D_STATIC_ASSERT(k_constexpr_compose_all == 9,
+                    "compose_all must fold in a constexpr context");
 
     // pipe_all(f, g, h)(x) = h(g(f(x)))
     // add_one(double(add_one(3))) = 9 for this particular operand set
@@ -41,8 +42,8 @@ namespace
         ::djinterp::pipe_all(add_one(),
                              doubler(),
                              add_one())(3);
-    static_assert(k_constexpr_pipe_all == 9,
-                  "pipe_all must fold in a constexpr context");
+    D_STATIC_ASSERT(k_constexpr_pipe_all == 9,
+                    "pipe_all must fold in a constexpr context");
 #endif
 
 }  // namespace

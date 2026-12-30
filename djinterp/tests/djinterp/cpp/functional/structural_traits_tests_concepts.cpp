@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/structural_traits_tests_concepts.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  structural_traits_tests_concepts.cpp
 //   Section 5 - the protocol concepts: BinaryCallable, Reducer, Transducer,
@@ -15,6 +15,7 @@
 // std
 #include <type_traits>  // std::is_same, std::declval
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "structural_traits_tests.hpp"  // the suite's declarations
 
 
@@ -34,21 +35,21 @@ tests_concept_binary_callable_mirrors()
     bool ok = true;
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    static_assert(BinaryCallable<sum_reducer, int, int> ==
-                  is_binary_callable<sum_reducer, int, int>::value,
-                  "mirrors");
-    static_assert(BinaryCallable<DConstStep, int, int> ==
-                  is_binary_callable<DConstStep, int, int>::value,
-                  "mirrors, negative");
+    D_STATIC_ASSERT((BinaryCallable<sum_reducer, int, int> ==
+                     is_binary_callable<sum_reducer, int, int>::value),
+                    "mirrors");
+    D_STATIC_ASSERT((BinaryCallable<DConstStep, int, int> ==
+                     is_binary_callable<DConstStep, int, int>::value),
+                    "mirrors, negative");
 
-    static_assert(BinaryCallable<sum_reducer, int, int>,
-                  "pure reducer");
-    static_assert(BinaryCallable<DTallyReducer, int, int>,
-                  "stateful reducer");
-    static_assert(!BinaryCallable<DConstStep, int, int>,
-                  "unary is not binary");
-    static_assert(!BinaryCallable<not_callable, int, int>,
-                  "not callable");
+    D_STATIC_ASSERT((BinaryCallable<sum_reducer, int, int>),
+                    "pure reducer");
+    D_STATIC_ASSERT((BinaryCallable<DTallyReducer, int, int>),
+                    "stateful reducer");
+    D_STATIC_ASSERT((!BinaryCallable<DConstStep, int, int>),
+                    "unary is not binary");
+    D_STATIC_ASSERT((!BinaryCallable<not_callable, int, int>),
+                    "not callable");
 
     ok = ( (ok) &&
            (BinaryCallable<sum_reducer, int, int>) );
@@ -73,22 +74,22 @@ tests_concept_reducer()
     bool ok = true;
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    static_assert(Reducer<sum_reducer, int, int>,
-                  "pure reducer");
-    static_assert(Reducer<DTallyReducer, int, int>,
-                  "stateful reducer");
+    D_STATIC_ASSERT((Reducer<sum_reducer, int, int>),
+                    "pure reducer");
+    D_STATIC_ASSERT((Reducer<DTallyReducer, int, int>),
+                    "stateful reducer");
 
-    static_assert(!Reducer<DConstStep, int, int>,
-                  "unary");
-    static_assert(!Reducer<DNilConst, int, int>,
-                  "nullary");
-    static_assert(!Reducer<not_callable, int, int>,
-                  "not callable");
+    D_STATIC_ASSERT((!Reducer<DConstStep, int, int>),
+                    "unary");
+    D_STATIC_ASSERT((!Reducer<DNilConst, int, int>),
+                    "nullary");
+    D_STATIC_ASSERT((!Reducer<not_callable, int, int>),
+                    "not callable");
 
     // Reducer is defined as BinaryCallable, so they answer identically.
-    static_assert(Reducer<sum_reducer, int, int> ==
-                  BinaryCallable<sum_reducer, int, int>,
-                  "same requirement");
+    D_STATIC_ASSERT((Reducer<sum_reducer, int, int> ==
+                     BinaryCallable<sum_reducer, int, int>),
+                    "same requirement");
 
     ok = ( (ok) &&
            (Reducer<DTallyReducer, int, int>) );
@@ -113,19 +114,19 @@ tests_concept_reducer_ignores_result()
     bool ok = true;
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    static_assert(Reducer<void_reducer, int, int>,
-                  "void result still satisfies Reducer - arity only");
-    static_assert(std::is_same<decltype(std::declval<void_reducer&>()(0, 0)),
-                               void>::value,
-                  "and it really does yield void");
+    D_STATIC_ASSERT((Reducer<void_reducer, int, int>),
+                    "void result still satisfies Reducer - arity only");
+    D_STATIC_ASSERT((std::is_same<decltype(std::declval<void_reducer&>()(0, 0)),
+                                  void>::value),
+                    "and it really does yield void");
 
     // the accumulator-typed result is what the documented shape intends, and it
     // of course satisfies the concept too.
-    static_assert(std::is_same<decltype(std::declval<sum_reducer&>()(0, 0)),
-                               int>::value,
-                  "(acc, x) -> acc");
-    static_assert(Reducer<sum_reducer, int, int>,
-                  "the intended shape");
+    D_STATIC_ASSERT((std::is_same<decltype(std::declval<sum_reducer&>()(0, 0)),
+                                  int>::value),
+                    "(acc, x) -> acc");
+    D_STATIC_ASSERT((Reducer<sum_reducer, int, int>),
+                    "the intended shape");
 
     ok = ( (ok) &&
            (Reducer<void_reducer, int, int>) );
@@ -150,19 +151,19 @@ tests_concept_transducer()
     bool ok = true;
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    static_assert(Transducer<DDoublingXform, sum_reducer>,
-                  "reducer -> reducer");
-    static_assert(!Transducer<not_callable, sum_reducer>,
-                  "not callable");
-    static_assert(!Transducer<sum_reducer, sum_reducer>,
-                  "binary, not unary");
+    D_STATIC_ASSERT((Transducer<DDoublingXform, sum_reducer>),
+                    "reducer -> reducer");
+    D_STATIC_ASSERT((!Transducer<not_callable, sum_reducer>),
+                    "not callable");
+    D_STATIC_ASSERT((!Transducer<sum_reducer, sum_reducer>),
+                    "binary, not unary");
 
     // the result of applying it is itself a Reducer - checked at the point of
     // application, as the header says.
     DDoubledReducer rf = apply_xform(DDoublingXform(),
                                      sum_reducer());
-    static_assert(Reducer<DDoubledReducer, int, int>,
-                  "the transformed reducer is a Reducer");
+    D_STATIC_ASSERT((Reducer<DDoubledReducer, int, int>),
+                    "the transformed reducer is a Reducer");
 
     // and it doubles: (0 + 1*2) + 2*2 = 6.
     ok = ( (ok) &&
@@ -187,23 +188,23 @@ tests_concept_unfold_step()
     bool ok = true;
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    static_assert(UnfoldStep<step_count, int> ==
-                  is_unfold_step<step_count, int>::value,
-                  "mirrors");
-    static_assert(UnfoldStep<DStepPlain, int> ==
-                  is_unfold_step<DStepPlain, int>::value,
-                  "mirrors, negative");
+    D_STATIC_ASSERT((UnfoldStep<step_count, int> ==
+                     is_unfold_step<step_count, int>::value),
+                    "mirrors");
+    D_STATIC_ASSERT((UnfoldStep<DStepPlain, int> ==
+                     is_unfold_step<DStepPlain, int>::value),
+                    "mirrors, negative");
 
-    static_assert(UnfoldStep<step_count, int>,
-                  "const step");
-    static_assert(UnfoldStep<DStepMut, int>,
-                  "stateful step");
-    static_assert(!UnfoldStep<DStepPlain, int>,
-                  "result not optional-like");
-    static_assert(!UnfoldStep<DStepDeref, int>,
-                  "result not bool-testable");
-    static_assert(!UnfoldStep<DSrcPull, int>,
-                  "a nullary source is not a step");
+    D_STATIC_ASSERT((UnfoldStep<step_count, int>),
+                    "const step");
+    D_STATIC_ASSERT((UnfoldStep<DStepMut, int>),
+                    "stateful step");
+    D_STATIC_ASSERT((!UnfoldStep<DStepPlain, int>),
+                    "result not optional-like");
+    D_STATIC_ASSERT((!UnfoldStep<DStepDeref, int>),
+                    "result not bool-testable");
+    D_STATIC_ASSERT((!UnfoldStep<DSrcPull, int>),
+                    "a nullary source is not a step");
 
     ok = ( (ok) &&
            (UnfoldStep<step_count, int>) );

@@ -41,7 +41,10 @@ TABLE OF CONTENTS
 8.  CONVENIENCE MACRO TESTS
     -----------------------
     1.  aggregation function
-9.  MODULE-LEVEL AGGREGATION
+9.  COMPLETENESS TESTS
+    ------------------
+    1.  aggregation function
+10. MODULE-LEVEL AGGREGATION
     ------------------------
 */
 
@@ -385,7 +388,7 @@ d_tests_filter_builder_complete(
     struct dj_test_suite* _suite
 );
 
-// IX.  aggregation function
+// 9.1    aggregation function
 bool
 d_tests_filter_complete_all(
     struct dj_test_suite* _suite

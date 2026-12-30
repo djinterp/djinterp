@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/functional/monad_tests_pipeline.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <string>       // std::string
@@ -36,6 +36,9 @@ namespace
         int m_value;
     };
 
+    // operator|
+    //   function: an operator of the fixture's own, which the pipeline's must
+    // not take.
     inline
     DPipedFlag
     operator|(

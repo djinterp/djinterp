@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/functional/interpolate_tests_composition.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // djinterp
@@ -24,7 +24,10 @@ NS_TESTING
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-// chain: the first frame's hit wins
+/*
+test_chain_first_hit
+  Chain: the first frame's hit wins.
+*/
 bool
 test_chain_first_hit()
 {
@@ -38,7 +41,10 @@ test_chain_first_hit()
     return true;
 }
 
-// chain: a first-frame miss falls through to the second
+/*
+test_chain_second_hit
+  Chain: a first-frame miss falls through to the second.
+*/
 bool
 test_chain_second_hit()
 {
@@ -52,7 +58,10 @@ test_chain_second_hit()
     return true;
 }
 
-// chain: both frames missing yields a miss
+/*
+test_chain_both_miss
+  Chain: both frames missing yields a miss.
+*/
 bool
 test_chain_both_miss()
 {
@@ -65,7 +74,10 @@ test_chain_both_miss()
     return true;
 }
 
-// chain: when both frames bind a key, the first frame's value is used
+/*
+test_chain_first_frame_priority
+  Chain: when both frames bind a key, the first frame's value is used.
+*/
 bool
 test_chain_first_frame_priority()
 {
@@ -78,7 +90,10 @@ test_chain_first_frame_priority()
     return true;
 }
 
-// chain is LAZY: the second frame is consulted only when the first misses
+/*
+test_chain_lazy
+  Chain is LAZY: the second frame is consulted only when the first misses.
+*/
 bool
 test_chain_lazy()
 {
@@ -100,7 +115,10 @@ test_chain_lazy()
     return true;
 }
 
-// chain composition is associative
+/*
+test_chain_associative
+  Chain composition is associative.
+*/
 bool
 test_chain_associative()
 {
@@ -128,7 +146,10 @@ test_chain_associative()
     return true;
 }
 
-// the chain() factory composes two resolvers
+/*
+test_chain_factory
+  The chain() factory composes two resolvers.
+*/
 bool
 test_chain_factory()
 {
@@ -142,7 +163,10 @@ test_chain_factory()
     return true;
 }
 
-// when: a key passing the predicate is resolved by the inner resolver
+/*
+test_when_gate_open
+  When: a key passing the predicate is resolved by the inner resolver.
+*/
 bool
 test_when_gate_open()
 {
@@ -158,7 +182,10 @@ test_when_gate_open()
     return true;
 }
 
-// when: a key failing the predicate is a miss (gate closed)
+/*
+test_when_gate_closed
+  When: a key failing the predicate is a miss (gate closed).
+*/
 bool
 test_when_gate_closed()
 {
@@ -171,7 +198,10 @@ test_when_gate_closed()
     return true;
 }
 
-// when: an open gate over an inner miss is still a miss
+/*
+test_when_open_inner_miss
+  When: an open gate over an inner miss is still a miss.
+*/
 bool
 test_when_open_inner_miss()
 {
@@ -184,7 +214,10 @@ test_when_open_inner_miss()
     return true;
 }
 
-// the when() factory gates a resolver on a predicate
+/*
+test_when_factory
+  The when() factory gates a resolver on a predicate.
+*/
 bool
 test_when_factory()
 {
@@ -200,6 +233,10 @@ test_when_factory()
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
+/*
+composition_block
+  This file's block of the suite: its name, what it covers and its tests.
+*/
 dt::DBlockSpec
 composition_block()
 {

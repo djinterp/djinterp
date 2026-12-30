@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/filter_tests_filterable.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <array>        // std::array
@@ -15,6 +15,7 @@
 #include <type_traits>  // std::is_same
 #include <vector>       // std::vector
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "filter_tests.hpp"  // the suite's declarations
 
 
@@ -30,6 +31,8 @@ struct DPushBackOnly
 {
     typedef int value_type;
 
+    // push_back
+    //   method: takes the value and keeps nothing.
     void push_back(
         int
     )
@@ -43,11 +46,15 @@ struct DInsertOnly
     typedef int  value_type;
     typedef int* iterator;
 
+    // end
+    //   method: no place at all: the fixture holds nothing.
     iterator end()
     {
         return nullptr;
     }
 
+    // insert
+    //   method: gives back the place it is given.
     iterator insert(
         iterator _at,
         int
@@ -59,51 +66,52 @@ struct DInsertOnly
 
 // the members the composite reads: value_type (meta's has_value_type) and
 // either insertion; a scalar has none of them.
-static_assert(has_value_type<std::vector<int> >::value,
-              "vector value_type");
-static_assert(!has_value_type<int>::value,
-              "int no value_type");
-static_assert(is_output_capable<DPushBackOnly>::value,
-              "push_back alone");
-static_assert(is_output_capable<DInsertOnly>::value,
-              "insert alone");
-static_assert(!is_output_capable<int>::value,
-              "int no insertion");
+D_STATIC_ASSERT(has_value_type<std::vector<int> >::value,
+                "vector value_type");
+D_STATIC_ASSERT(!has_value_type<int>::value,
+                "int no value_type");
+D_STATIC_ASSERT(is_output_capable<DPushBackOnly>::value,
+                "push_back alone");
+D_STATIC_ASSERT(is_output_capable<DInsertOnly>::value,
+                "insert alone");
+D_STATIC_ASSERT(!is_output_capable<int>::value,
+                "int no insertion");
 
 // std::array is iterable and has value_type, but has neither push_back nor
 // insert, so it is NOT output-capable and therefore NOT filterable.
-static_assert( internal::is_filter_iterable<std::array<int, 3> >::value,
-               "array iterable");
-static_assert(has_value_type<std::array<int, 3> >::value,
-              "array value_type");
-static_assert(!is_output_capable<std::array<int, 3> >::value,
-              "array !output");
-static_assert( !is_filterable<std::array<int, 3> >::value,
-               "array !filterable");
+D_STATIC_ASSERT( (internal::is_filter_iterable<std::array<int, 3> >::value),
+                 "array iterable");
+D_STATIC_ASSERT((has_value_type<std::array<int, 3> >::value),
+                "array value_type");
+D_STATIC_ASSERT((!is_output_capable<std::array<int, 3> >::value),
+                "array !output");
+D_STATIC_ASSERT( (!is_filterable<std::array<int, 3> >::value),
+                 "array !filterable");
 
 // composite contract on the standard containers.
-static_assert(is_filterable<std::vector<int> >::value,
-              "vector filterable");
-static_assert(is_filterable<std::list<int> >::value,
-              "list filterable");
-static_assert(is_filterable<std::map<int, int> >::value,
-              "map filterable");
-static_assert(!is_filterable<int>::value,
-              "int !filterable");
+D_STATIC_ASSERT(is_filterable<std::vector<int> >::value,
+                "vector filterable");
+D_STATIC_ASSERT(is_filterable<std::list<int> >::value,
+                "list filterable");
+D_STATIC_ASSERT((is_filterable<std::map<int, int> >::value),
+                "map filterable");
+D_STATIC_ASSERT(!is_filterable<int>::value,
+                "int !filterable");
 
 // cv / ref qualifiers are stripped before the composite check.
-static_assert( is_filterable<const std::vector<int>& >::value,
-               "const-ref filterable");
+D_STATIC_ASSERT( is_filterable<const std::vector<int>& >::value,
+                 "const-ref filterable");
 
 // native .filter() detection.
-static_assert( has_filter_method<native_filter_type>::value,
-               "native has filter()");
-static_assert( !has_filter_method<std::vector<int> >::value,
-               "vector no filter()");
+D_STATIC_ASSERT( has_filter_method<native_filter_type>::value,
+                 "native has filter()");
+D_STATIC_ASSERT( !has_filter_method<std::vector<int> >::value,
+                 "vector no filter()");
 
 // value-type extraction.
-static_assert(std::is_same<filterable_value_t<std::vector<int> >, int>::value,
-              "filterable_value_t<vector<int>> == int");
+D_STATIC_ASSERT((std::is_same<filterable_value_t<std::vector<int> >,
+                              int>::value),
+                "filterable_value_t<vector<int>> == int");
 
 /*
 test_filterable_member_detection

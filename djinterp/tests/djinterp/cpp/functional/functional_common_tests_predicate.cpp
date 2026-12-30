@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/functional_common_tests_predicate.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  functional_traits_tests_predicate.cpp
 //   Section 2 - is_predicate.
@@ -15,6 +15,7 @@
 #include <string>       // std::string
 #include <type_traits>  // std::is_same, std::is_convertible, std::is_base_of
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "functional_common_tests.hpp"  // the suite's declarations
 
 
@@ -106,10 +107,12 @@ tests_is_predicate_convertible_results()
     ok = ( (ok) &&
            (is_predicate<DPredImplicit, int>::value) );  // operator bool
 
-    static_assert(!std::is_same<callable_result_t<pred_int, int>, bool>::value,
-                  "result is int, not bool");
-    static_assert(!std::is_same<callable_result_t<DPredPtr, int>, bool>::value,
-                  "result is a pointer, not bool");
+    D_STATIC_ASSERT((!std::is_same<callable_result_t<pred_int, int>,
+                                   bool>::value),
+                    "result is int, not bool");
+    D_STATIC_ASSERT((!std::is_same<callable_result_t<DPredPtr, int>,
+                                   bool>::value),
+                    "result is a pointer, not bool");
 
     return ok;
 }
@@ -140,10 +143,10 @@ tests_is_predicate_explicit_operator_bool()
     ok = ( (ok) &&
            (is_callable<DPredImplicit, int>::value) );
 
-    static_assert(!std::is_convertible<DExplicitBool, bool>::value,
-                  "explicit_bool is not implicitly convertible");
-    static_assert(std::is_convertible<DImplicitBool, bool>::value,
-                  "implicit_bool is");
+    D_STATIC_ASSERT((!std::is_convertible<DExplicitBool, bool>::value),
+                    "explicit_bool is not implicitly convertible");
+    D_STATIC_ASSERT((std::is_convertible<DImplicitBool, bool>::value),
+                    "implicit_bool is");
 
     return ok;
 }
@@ -276,12 +279,12 @@ tests_is_predicate_reuses_invocable_r_with
 bool
 tests_is_predicate_reuses_invocable_r_with()
 {
-    static_assert(std::is_base_of<is_invocable_r_with<bool, pred_int, int>,
-                                  is_predicate<pred_int, int> >::value,
-                  "derives from is_invocable_r_with");
-    static_assert(std::is_base_of<is_invocable_r_with<bool, pred_str, int>,
-                                  is_predicate<pred_str, int> >::value,
-                  "derives, negative case too");
+    D_STATIC_ASSERT((std::is_base_of<is_invocable_r_with<bool, pred_int, int>,
+                                     is_predicate<pred_int, int> >::value),
+                    "derives from is_invocable_r_with");
+    D_STATIC_ASSERT((std::is_base_of<is_invocable_r_with<bool, pred_str, int>,
+                                     is_predicate<pred_str, int> >::value),
+                    "derives, negative case too");
 
     // each side read into its own name: is_predicate inherits ::value from
     // is_invocable_r_with, so comparing the two spellings directly compares
@@ -313,20 +316,20 @@ tests_is_predicate_integral_constant
 bool
 tests_is_predicate_integral_constant()
 {
-    static_assert(is_predicate<pred_int, int>::value,
-                  "value");
-    static_assert(std::is_same<is_predicate<pred_int, int>::value_type,
-                               bool>::value,
-                  "value_type");
-    static_assert(std::is_same<is_predicate<pred_int, int>::type,
-                               std::true_type>::value,
-                  "type = true_type");
-    static_assert(std::is_same<is_predicate<pred_str, int>::type,
-                               std::false_type>::value,
-                  "type = false_type");
-    static_assert(std::is_base_of<std::false_type,
-                                  is_predicate<pred_str, int> >::value,
-                  "derives from false_type");
+    D_STATIC_ASSERT((is_predicate<pred_int, int>::value),
+                    "value");
+    D_STATIC_ASSERT((std::is_same<is_predicate<pred_int, int>::value_type,
+                                  bool>::value),
+                    "value_type");
+    D_STATIC_ASSERT((std::is_same<is_predicate<pred_int, int>::type,
+                                  std::true_type>::value),
+                    "type = true_type");
+    D_STATIC_ASSERT((std::is_same<is_predicate<pred_str, int>::type,
+                                  std::false_type>::value),
+                    "type = false_type");
+    D_STATIC_ASSERT((std::is_base_of<std::false_type,
+                                     is_predicate<pred_str, int> >::value),
+                    "derives from false_type");
 
     const bool b = is_predicate<pred_int, int>();
 

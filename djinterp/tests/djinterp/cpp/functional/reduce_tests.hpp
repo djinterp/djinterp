@@ -58,7 +58,7 @@
 * path:      /tests/djinterp/cpp/functional/reduce_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -88,14 +88,18 @@ TABLE OF CONTENTS
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/functional/reduce.hpp"  // the header under test
 #include "../../../../inc/djinterp/cpp/functional/structural_traits.hpp"  // Reducer (C++20 face)
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -105,9 +109,10 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-///////////////////////////////////////////////////////////////////////////////
-///             0.    FIXTURES                                              ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 0.  FIXTURES
+//==============================================================================
 //   reduce_ct and the value carriers are C++17 facilities, so the module - and
 // therefore every fixture and every test body here - is gated to that floor.
 // That this suite still COMPILES under C++11 and C++14, having included the
@@ -442,9 +447,10 @@ sum_fn(
     return _acc + _x;
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             CONCEPT-FACING HELPER  (C++20)                              ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// CONCEPT-FACING HELPER (C++20)
+//==============================================================================
 //   The drivers are deliberately UNCONSTRAINED so one body serves every domain.
 // The header notes that a C++20 caller MAY layer the Reducer concept at the
 // call site instead - this is that call site, compiled.
@@ -472,9 +478,10 @@ reduce_rt_checked(
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-///////////////////////////////////////////////////////////////////////////////
-///             1.    reduce_rt  (the runtime driver)                       ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  reduce_rt (the runtime driver)
+//==============================================================================
 
 bool
 tests_rt_range_form();
@@ -512,9 +519,10 @@ tests_rt_visits_each_element_once();
 bool
 tests_rt_does_not_consume_its_source();
 
-///////////////////////////////////////////////////////////////////////////////
-///             2.    reduce_ct  (the value domain)                         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  reduce_ct (the value domain)
+//==============================================================================
 
 bool
 tests_ct_value_list_folds();
@@ -540,9 +548,10 @@ tests_ct_value_list_single_element();
 bool
 tests_ct_value_list_visits_each_element_once();
 
-///////////////////////////////////////////////////////////////////////////////
-///             3.    reduce_ct  (the type domain)                          ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  reduce_ct (the type domain)
+//==============================================================================
 
 bool
 tests_ct_tuple_type_c_entry();
@@ -580,9 +589,10 @@ tests_ct_tuple_heterogeneous_sizes();
 bool
 tests_ct_tuple_visits_each_element_once();
 
-///////////////////////////////////////////////////////////////////////////////
-///             4.    THE STEP/DRIVER SPLIT                                 ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 4.  THE STEP/DRIVER SPLIT
+//==============================================================================
 
 bool
 tests_one_reducer_body_three_domains();

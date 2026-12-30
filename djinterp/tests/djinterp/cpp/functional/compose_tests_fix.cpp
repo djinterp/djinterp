@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/functional/compose_tests_fix.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // djinterp
@@ -33,6 +33,8 @@ namespace
     // works on every standard without a generic lambda.
     struct DFactorialFn
     {
+        // operator()
+        //   method: a factorial, by the function it is given for itself.
         template<typename _Self>
         int operator()(
             _Self& _self,

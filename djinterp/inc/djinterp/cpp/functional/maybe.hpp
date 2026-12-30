@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/cpp/functional/maybe.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -671,10 +671,8 @@ private:
     bool m_has_value;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//                            EQUALITY OPERATORS                             //
-///////////////////////////////////////////////////////////////////////////////
-
+// 1.1    Equality operators
+//------------------------------------------------------------------------------
 // operator== (maybe vs maybe)
 //   true if both empty, or both non-empty with equal values.
 template<typename Type>

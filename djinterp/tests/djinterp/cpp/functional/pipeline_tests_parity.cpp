@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/functional/pipeline_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -34,6 +34,8 @@ NS_TESTING
 namespace
 {
 
+    // c_is_odd
+    //   function: the C face's test for an odd int.
     bool
     c_is_odd(
         const void* _element,
@@ -45,6 +47,8 @@ namespace
         return (*static_cast<const int*>(_element) % 2) != 0;
     }
 
+    // c_times_three
+    //   function: the C face's tripling of an int.
     bool
     c_times_three(
         const void* _input,
@@ -59,6 +63,8 @@ namespace
         return true;
     }
 
+    // c_plus_one
+    //   function: the C face's addition of one.
     bool
     c_plus_one(
         const void* _input,
@@ -73,6 +79,8 @@ namespace
         return true;
     }
 
+    // c_add
+    //   function: the C face's addition of an int to what was accumulated.
     bool
     c_add(
         void*       _accumulated,
@@ -87,6 +95,9 @@ namespace
         return true;
     }
 
+    // c_record
+    //   function: the C face's visit, which appends the element to the vector
+    // it is given.
     void
     c_record(
         void* _element,
@@ -128,15 +139,14 @@ namespace
     {
         std::vector<int> out;
         std::size_t      count = 0;
-        int*             data;
 
         if (_pipe.error_code != 0)
         {
             _ok = false;
         }
 
-        data = static_cast<int*>(d_functional_pipeline_end(_pipe,
-                                                           &count));
+        int* data = static_cast<int*>(d_functional_pipeline_end(_pipe,
+                                                                &count));
 
         if (data)
         {
@@ -271,15 +281,16 @@ test_parity_c_kernel()
                                                   })));
 
             {
-                std::vector<int>              c_seen;
-                std::vector<int>              cpp_seen;
-                struct dj_functional_pipeline pipe;
+                std::vector<int> c_seen;
+                std::vector<int> cpp_seen;
 
-                pipe = d_functional_pipeline_for_each(c_begin(copy,
-                                                              data,
-                                                              n),
-                                                      &c_record,
-                                                      &c_seen);
+                struct dj_functional_pipeline pipe =
+                    d_functional_pipeline_for_each(c_begin(copy,
+                                                           data,
+                                                           n),
+                                                   &c_record,
+                                                   &c_seen);
+
                 (void)c_end(pipe,
                             ok);
                 (void)cpp.for_each([&cpp_seen](int _v)

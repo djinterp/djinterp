@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/monoid_tests_protocol.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.11
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  monoid_tests_protocol.cpp
 //   Section 2 - MONOID PROTOCOL (is_monoid / is_monoid_v / Monoid).
@@ -15,6 +15,7 @@
 #include <string>  // std::string
 #include <vector>  // std::vector
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "monoid_tests.hpp"  // the suite's declarations
 
 
@@ -176,21 +177,21 @@ bool
 tests_monoid_concept()
 {
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    static_assert(Monoid<DSum<int> >,
-                  "sum models Monoid");
-    static_assert(Monoid<std::string>,
-                  "string models Monoid");
-    static_assert(Monoid<std::vector<int> >,
-                  "vector models Monoid");
-    static_assert(Monoid<DAll>,
-                  "all models Monoid");
-    static_assert(Monoid<DMin<int> >,
-                  "min models Monoid");
+    D_STATIC_ASSERT(Monoid<DSum<int> >,
+                    "sum models Monoid");
+    D_STATIC_ASSERT(Monoid<std::string>,
+                    "string models Monoid");
+    D_STATIC_ASSERT(Monoid<std::vector<int> >,
+                    "vector models Monoid");
+    D_STATIC_ASSERT(Monoid<DAll>,
+                    "all models Monoid");
+    D_STATIC_ASSERT(Monoid<DMin<int> >,
+                    "min models Monoid");
 
-    static_assert(!Monoid<int>,
-                  "int does not model Monoid");
-    static_assert(!Monoid<DNotAMonoid>,
-                  "plain struct is not a Monoid");
+    D_STATIC_ASSERT(!Monoid<int>,
+                    "int does not model Monoid");
+    D_STATIC_ASSERT(!Monoid<DNotAMonoid>,
+                    "plain struct is not a Monoid");
 #endif
 
     return true;

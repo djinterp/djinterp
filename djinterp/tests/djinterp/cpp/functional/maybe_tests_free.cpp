@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/functional/maybe_tests_free.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.01
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -25,6 +25,10 @@
 NS_DJINTERP
 NS_TESTING
 
+/*
+test_zip_with
+  Combine two maybes via a binary function; nothing if either side is empty.
+*/
 bool
 test_zip_with()
 {
@@ -70,6 +74,10 @@ test_zip_with()
     return verdict;
 }
 
+/*
+test_flatten
+  Collapse DMaybe<DMaybe<T>> to DMaybe<T>.
+*/
 bool
 test_flatten()
 {
@@ -100,6 +108,11 @@ test_flatten()
     return verdict;
 }
 
+/*
+test_collect
+  Container of DMaybe<T> -> DMaybe<vector<T>>: just iff all elements are
+present.
+*/
 bool
 test_collect()
 {

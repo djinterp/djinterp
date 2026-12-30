@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/functional/fn_builder_tests_boxed.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -27,6 +27,12 @@
 NS_DJINTERP
 NS_TESTING
 
+/*
+test_boxed
+  Erase a typed builder into a single concrete DBoxedFnBuilder type (via
+direct construction and via box_builder), then execute it; including a
+type-changing chain and the operator() container overload.
+*/
 bool
 test_boxed()
 {

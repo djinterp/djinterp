@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/cpp/functional/function_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -163,8 +163,8 @@ struct function_traits<Return(Args...)>
     template<std::size_t N>
     struct arg
     {
-        static_assert(N < sizeof...(Args),
-                      "function_traits::arg: index out of range");
+        D_STATIC_ASSERT((N < sizeof...(Args)),
+                        "function_traits::arg: index out of range");
 
         using type = typename std::tuple_element<
             N, std::tuple<Args...>>::type;

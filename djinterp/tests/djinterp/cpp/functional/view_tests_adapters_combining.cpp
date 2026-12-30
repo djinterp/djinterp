@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/functional/view_tests_adapters_combining.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -30,6 +30,10 @@
 NS_DJINTERP
 NS_TESTING
 
+/*
+test_enumerate
+  Pairs each element with its zero-based index.
+*/
 bool
 test_enumerate()
 {
@@ -58,6 +62,10 @@ test_enumerate()
     return verdict;
 }
 
+/*
+test_zip
+  Pairs two views in lockstep, stopping at the shorter.
+*/
 bool
 test_zip()
 {
@@ -89,6 +97,10 @@ test_zip()
     return verdict;
 }
 
+/*
+test_concat
+  Yields all of one view then all of another.
+*/
 bool
 test_concat()
 {
@@ -117,6 +129,10 @@ test_concat()
     return verdict;
 }
 
+/*
+test_reverse
+  Reverses a bidirectional view.
+*/
 bool
 test_reverse()
 {
@@ -139,6 +155,10 @@ test_reverse()
     return verdict;
 }
 
+/*
+test_chunk
+  Groups into fixed-size vectors (last may be short).
+*/
 bool
 test_chunk()
 {
@@ -165,6 +185,10 @@ test_chunk()
     return verdict;
 }
 
+/*
+test_stride
+  Yields every n-th element starting from the first.
+*/
 bool
 test_stride()
 {

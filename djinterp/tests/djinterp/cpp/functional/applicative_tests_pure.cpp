@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/functional/applicative_tests_pure.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -111,10 +111,15 @@ tests_pure_type_identity()
              (ident_type) );
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                BLOCK PROVIDER                                            ///
-///////////////////////////////////////////////////////////////////////////////
 
+//==============================================================================
+// BLOCK PROVIDER
+//==============================================================================
+
+/*
+applicative_pure_block
+  This file's block of the suite: its name, what it covers and its tests.
+*/
 dt::DBlockSpec
 applicative_pure_block()
 {

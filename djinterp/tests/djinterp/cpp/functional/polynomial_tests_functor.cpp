@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/polynomial_tests_functor.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.11
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  polynomial_tests_functor.cpp
 //   Section 3 - functor_traits specialisations, functor_map, the functor
@@ -15,6 +15,7 @@
 // std
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "polynomial_tests.hpp"  // the suite's declarations
 
 
@@ -94,24 +95,26 @@ tests_functor_value_type
 bool
 tests_functor_value_type()
 {
-    static_assert(std::is_same<functor_value_type_t<DPolyVar<int> >,
-                               int>::value,
-                  "var");
-    static_assert(std::is_same<functor_value_type_t<DPolyUnit<int> >,
-                               int>::value,
-                  "unit");
-    static_assert(std::is_same<functor_value_type_t<DPolyConst<char, int> >,
-                               int>::value,
-                  "const");
-    static_assert(std::is_same<functor_value_type_t<
-                         DPolySum<DPolyVar<int>, DPolyUnit<int> > >,
-                               int>::value,
-                  "sum");
-    static_assert(std::is_same<functor_value_type_t<
-                         DPolyProduct<DPolyVar<int>,
-                                      DPolyConst<char, int> > >,
-                               int>::value,
-                  "product");
+    D_STATIC_ASSERT((std::is_same<functor_value_type_t<DPolyVar<int> >,
+                                  int>::value),
+                    "var");
+    D_STATIC_ASSERT((std::is_same<functor_value_type_t<DPolyUnit<int> >,
+                                  int>::value),
+                    "unit");
+    D_STATIC_ASSERT((std::is_same<functor_value_type_t<DPolyConst<char, int> >,
+                                  int>::value),
+                    "const");
+    D_STATIC_ASSERT(
+        (std::is_same<functor_value_type_t<DPolySum<DPolyVar<int>,
+                                                    DPolyUnit<int> > >,
+                      int>::value),
+        "sum");
+    D_STATIC_ASSERT(
+        (std::is_same<functor_value_type_t<DPolyProduct<DPolyVar<int>,
+                                                        DPolyConst<char,
+                                                                   int> > >,
+                      int>::value),
+        "product");
 
     return true;
 }
@@ -127,27 +130,33 @@ tests_functor_rebind
 bool
 tests_functor_rebind()
 {
-    static_assert(std::is_same<functor_traits<DPolyVar<int> >::rebind<double>,
-                               DPolyVar<double> >::value,
-                  "var rebind");
-    static_assert(std::is_same<functor_traits<DPolyUnit<int> >::rebind<double>,
-                               DPolyUnit<double> >::value,
-                  "unit rebind");
-    static_assert(
-        std::is_same<functor_traits<DPolyConst<char, int> >::rebind<double>,
-                     DPolyConst<char, double> >::value,
+    D_STATIC_ASSERT(
+        (std::is_same<functor_traits<DPolyVar<int> >::rebind<double>,
+                      DPolyVar<double> >::value),
+        "var rebind");
+    D_STATIC_ASSERT(
+        (std::is_same<functor_traits<DPolyUnit<int> >::rebind<double>,
+                      DPolyUnit<double> >::value),
+        "unit rebind");
+    D_STATIC_ASSERT(
+        (std::is_same<functor_traits<DPolyConst<char, int> >::rebind<double>,
+                      DPolyConst<char, double> >::value),
         "const rebind");
-    static_assert(std::is_same<
-            functor_traits<DPolySum<DPolyVar<int>, DPolyUnit<int> > >
-                ::rebind<double>,
-            DPolySum<DPolyVar<double>, DPolyUnit<double> > >::value,
-                  "sum rebind");
-    static_assert(std::is_same<
-            functor_traits<DPolyProduct<DPolyVar<int>,
-                                        DPolyConst<char, int> > >
-                ::rebind<double>,
-            DPolyProduct<DPolyVar<double>, DPolyConst<char, double> > >::value,
-                  "product rebind");
+    D_STATIC_ASSERT(
+        (std::is_same<functor_traits<
+                          DPolySum<DPolyVar<int>,
+                                   DPolyUnit<int> > >::rebind<double>,
+                      DPolySum<DPolyVar<double>, DPolyUnit<double> > >::value),
+        "sum rebind");
+    D_STATIC_ASSERT(
+        (std::is_same<functor_traits<
+                          DPolyProduct<DPolyVar<int>,
+                                       DPolyConst<char,
+                                                  int> > >::rebind<double>,
+                      DPolyProduct<
+                          DPolyVar<double>,
+                          DPolyConst<char, double> > >::value),
+        "product rebind");
 
     return true;
 }

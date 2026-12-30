@@ -35,7 +35,7 @@
 * path:      /tests/djinterp/cpp/functional/transducer_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.25
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -76,7 +76,7 @@ TABLE OF CONTENTS
     // C++14+, so DJINTERP_TEST_TRANSDUCER_ENABLED is always true wherever the
     // spec is compiled.)
 #   include <djinterp/modules/test/cpp/test_defaults.hpp>  // DModuleSpec
-#endif
+#endif  // DTEST_SPEC_MODE
 
 // D_INTERNAL_TRD_CHECK
 //   macro: returns false from the enclosing test the moment a condition
@@ -103,16 +103,21 @@ TABLE OF CONTENTS
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
 
 #if DJINTERP_TEST_TRANSDUCER_ENABLED
 
-///////////////////////////////////////////////////////////////////////////////
-///                1.   HELPERS                                              ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  HELPERS
+//==============================================================================
 
 // square
 //   struct: transform doubling-as-squaring an int (for map / flat-shape).
@@ -311,12 +316,13 @@ struct DNotAReducer
     int m_x;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                2.   PER-SECTION TEST DECLARATIONS                        ///
-///////////////////////////////////////////////////////////////////////////////
 
-// 1.  reduced + DReducingState
-//////////////////////////////////////////
+//==============================================================================
+// 2.  PER-SECTION TEST DECLARATIONS
+//==============================================================================
+
+// 2.1    Reduced + DReducingState
+//------------------------------------------------------------------------------
 bool
 test_state_reducing_basic();
 
@@ -329,8 +335,8 @@ test_state_reduced_wrapper();
 bool
 test_state_reduced_move();
 
-// 2.  core transducers (map / filter / filter_not / take / drop)
-//////////////////////////////////////////
+// 2.2    Core transducers (map / filter / filter_not / take / drop)
+//------------------------------------------------------------------------------
 bool
 test_core_map();
 
@@ -355,8 +361,8 @@ test_core_drop();
 bool
 test_core_drop_all();
 
-// 2.  core transducers (take_while / drop_while / distinct / tap / flat_map)
-//////////////////////////////////////////
+// 2.3    Core transducers (take_while / drop_while / distinct / tap / flat_map)
+//------------------------------------------------------------------------------
 bool
 test_core2_take_while();
 
@@ -381,8 +387,8 @@ test_core2_flat_map();
 bool
 test_core2_flat_map_short_circuit();
 
-// 3.  composition
-//////////////////////////////////////////
+// 2.4    Composition
+//------------------------------------------------------------------------------
 bool
 test_composition_compose2();
 
@@ -401,8 +407,8 @@ test_composition_order();
 bool
 test_composition_into_reducer();
 
-// 4.  drivers
-//////////////////////////////////////////
+// 2.5    Drivers
+//------------------------------------------------------------------------------
 bool
 test_drivers_transduce();
 
@@ -421,8 +427,8 @@ test_drivers_producer_to_consumer();
 bool
 test_drivers_short_circuit_stops_source();
 
-// 5.  traits & concepts
-//////////////////////////////////////////
+// 2.6    Traits & concepts
+//------------------------------------------------------------------------------
 bool
 test_traits_is_reducing_state();
 
@@ -446,9 +452,10 @@ test_traits_concepts();
 
 #endif  // DJINTERP_TEST_TRANSDUCER_ENABLED
 
-///////////////////////////////////////////////////////////////////////////////
-///                3.   SECTION RUNNERS + TOP-LEVEL AGGREGATE                ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  SECTION RUNNERS + TOP-LEVEL AGGREGATE
+//==============================================================================
 
 bool
 run_state_tests();
@@ -487,9 +494,10 @@ run_all_transducer_tests()
              (run_traits_tests()) );
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                4.   SPEC PROVIDER  (DTEST_SPEC_MODE)                     ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 4.  SPEC PROVIDER (DTEST_SPEC_MODE)
+//==============================================================================
 
 #if defined(DTEST_SPEC_MODE) && DJINTERP_TEST_TRANSDUCER_ENABLED
 

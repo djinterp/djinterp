@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/test_face_laws.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 /*
 test_face_laws.cpp
@@ -37,6 +37,8 @@ namespace
     std::size_t g_checked = 0;
     std::size_t g_passed  = 0;
 
+    // ck
+    //   function: counts one check, and names it where it fails.
     void
     ck(
         bool        _c,
@@ -61,6 +63,8 @@ namespace
 
 extern "C"
 {
+    // face_double
+    //   function: the C face's doubling of an intmax_t.
     static
     bool
     face_double(
@@ -69,9 +73,15 @@ extern "C"
         void*       _x
     )
     {
-        (void)_x; *(intmax_t*)_o = (*(const intmax_t*)_i) * 2; return true;
+        (void)_x;
+        *(intmax_t*)_o = (*(const intmax_t*)_i) * 2;
+
+        return true;
     }
 
+    // face_k_inc
+    //   function: a step of the C face that gives its argument plus one,
+    // present.
     static
     void
     face_k_inc(
@@ -89,6 +99,11 @@ extern "C"
     }
 }
 
+/*
+main
+  The layout, cost and parity laws of the C++ face, checked in turn; 0 when
+each holds.
+*/
 int
 main()
 {

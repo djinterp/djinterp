@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/functional/pipeline_tests_query.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -25,6 +25,10 @@ NS_TESTING
 
 using pi = DFunctionPipeline<int>;
 
+/*
+test_query
+  Any, all, none, count over populated and empty pipelines.
+*/
 bool
 test_query()
 {
@@ -73,6 +77,11 @@ test_query()
     return verdict;
 }
 
+/*
+test_for_each
+  Visits every element for side effects and returns the same pipeline for
+chaining.
+*/
 bool
 test_for_each()
 {

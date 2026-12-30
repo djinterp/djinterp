@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/functional/view_tests_fundamental.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -25,6 +25,10 @@
 NS_DJINTERP
 NS_TESTING
 
+/*
+test_ref_view
+  Non-owning wrap over a container.
+*/
 bool
 test_ref_view()
 {
@@ -54,6 +58,10 @@ test_ref_view()
     return verdict;
 }
 
+/*
+test_owning_view
+  By-value capture of a (moved-in) container.
+*/
 bool
 test_owning_view()
 {
@@ -72,6 +80,10 @@ test_owning_view()
     return verdict;
 }
 
+/*
+test_iterator_pair_view
+  A view defined by a raw [first, last) range.
+*/
 bool
 test_iterator_pair_view()
 {

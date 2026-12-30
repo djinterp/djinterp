@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/functional/maybe_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -61,6 +61,8 @@ namespace
     // the C face's callables, one per operation; the C++ face's are lambdas
     // beside each check, doing the same
 
+    // c_double
+    //   function: the C face's doubling of an int.
     bool
     c_double(
         const void* _input,
@@ -74,6 +76,9 @@ namespace
         return true;
     }
 
+    // c_half_if_even
+    //   function: the C face's step that can give nothing: half of an even int,
+    // and nothing of an odd one.
     void
     c_half_if_even(
         const void* _value,
@@ -101,6 +106,8 @@ namespace
         return;
     }
 
+    // c_is_even
+    //   function: the C face's test for an even int.
     bool
     c_is_even(
         const void* _element,
@@ -191,18 +198,16 @@ test_parity_c_kernel()
     {
         const maybe_parity_case& c = k_maybe_cases[i];
 
-        struct dj_parity_maybe_int cell;
-        struct dj_parity_maybe_int out;
-        struct dj_maybe            in_view;
-        struct dj_maybe            out_view;
+        struct dj_parity_maybe_int cell;  // filled before it is read
+        struct dj_parity_maybe_int out;   // filled before it is read
         DMaybe<int>                m = cpp_maybe(c);
         int                        fallback = -99;
         int                        got      = 0;
 
         c_cell(c,
                cell);
-        in_view  = D_MAYBE_VIEW(cell);
-        out_view = D_MAYBE_VIEW(out);
+        struct dj_maybe in_view = D_MAYBE_VIEW(cell);
+        struct dj_maybe out_view = D_MAYBE_VIEW(out);
 
         // just and nothing, and value_or
         D_MAYBE_CHECK(same(cell,
@@ -258,13 +263,12 @@ test_parity_c_kernel()
         // alt, against every case as the second
         for (std::size_t j = 0; j < k_maybe_case_count; ++j)
         {
-            struct dj_parity_maybe_int second;
-            struct dj_maybe            second_view;
+            struct dj_parity_maybe_int second;  // filled before it is read
             DMaybe<int>                m2 = cpp_maybe(k_maybe_cases[j]);
 
             c_cell(k_maybe_cases[j],
                    second);
-            second_view = D_MAYBE_VIEW(second);
+            struct dj_maybe second_view = D_MAYBE_VIEW(second);
 
             DMaybe<int> either = m.or_else([&m2]()
                                            {

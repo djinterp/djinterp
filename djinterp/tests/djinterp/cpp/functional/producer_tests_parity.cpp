@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/functional/producer_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -98,7 +98,7 @@ test_parity_c_kernel()
          ++i)
     {
         const producer_parity_range& r = k_producer_ranges[i];
-        struct dj_producer_range_state st;
+        struct dj_producer_range_state st;  // filled before it is read
         struct dj_producer             p = d_producer_range(&st,
                                                             r.m_start,
                                                             r.m_end,
@@ -120,7 +120,7 @@ test_parity_c_kernel()
     for (std::size_t n = 0; n < 4; ++n)
     {
         const intmax_t                  v = 7;
-        struct dj_producer_repeat_state st;
+        struct dj_producer_repeat_state st;  // filled before it is read
         struct dj_producer              p = d_producer_repeat_n(&st,
                                                                 &v,
                                                                 sizeof(v),
@@ -135,7 +135,7 @@ test_parity_c_kernel()
         const intmax_t                 a[] = { 4, -1, 9, 0, 2 };
         std::vector<intmax_t>          v(a,
                                          a + 5);
-        struct dj_producer_array_state st;
+        struct dj_producer_array_state st;  // filled before it is read
         struct dj_producer             p = d_producer_from_array(&st,
                                                                  a,
                                                                  5,
@@ -147,19 +147,17 @@ test_parity_c_kernel()
     // take_n and drop_n over range(0, 6)
     for (std::size_t n = 0; n <= 8; n += 2)
     {
-        struct dj_producer_range_state inner_state;
-        struct dj_producer             inner;
-        struct dj_producer_take_state  take_state;
-        struct dj_producer_drop_state  drop_state;
-        struct dj_producer             p;
+        struct dj_producer_range_state inner_state;  // filled before it is read
+        struct dj_producer_take_state  take_state;   // filled before it is read
+        struct dj_producer_drop_state  drop_state;   // filled before it is read
 
-        inner = d_producer_range(&inner_state,
-                                 0,
-                                 6,
-                                 1);
-        p     = d_producer_take_n(&take_state,
-                                  &inner,
-                                  n);
+        struct dj_producer inner = d_producer_range(&inner_state,
+                                                    0,
+                                                    6,
+                                                    1);
+        struct dj_producer p = d_producer_take_n(&take_state,
+                                                 &inner,
+                                                 n);
         D_PRODUCER_CHECK(c_drain(p) ==
                          take_n(range<intmax_t>(0,
                                                 6),

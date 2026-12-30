@@ -6,10 +6,10 @@
 * path:      /tests/djinterp/cpp/functional/curry_tests_predicate_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
-// djinterp [test] - curry.hpp Section 2 (predicate traits & concepts)
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "./curry_tests.hpp"  // the suite's declarations
 
 
@@ -23,62 +23,62 @@ NS_TESTING
 // This double-checks the *_v shorthands and (under C++20) the concept
 // parallels resolve identically to the ::value form.
 
-static_assert(is_predicate<is_positive, int>::value,
-              "unary bool callable is a predicate");
-static_assert(is_predicate<less_than, int, int>::value,
-              "binary bool callable is a predicate");
-static_assert(is_predicate<always_true>::value,
-              "nullary bool callable is a predicate");
-static_assert(is_predicate<DEchoInt, int>::value,
-              "int result is convertible to bool -> predicate");
-static_assert(is_predicate<DReturnsPointer, int>::value,
-              "pointer result is convertible to bool -> predicate");
-static_assert(!is_predicate<returns_void, int>::value,
-              "void result is not convertible to bool -> not a predicate");
-static_assert(!is_predicate<int, int>::value,
-              "non-invocable type is not a predicate");
+D_STATIC_ASSERT((is_predicate<is_positive, int>::value),
+                "unary bool callable is a predicate");
+D_STATIC_ASSERT((is_predicate<less_than, int, int>::value),
+                "binary bool callable is a predicate");
+D_STATIC_ASSERT(is_predicate<always_true>::value,
+                "nullary bool callable is a predicate");
+D_STATIC_ASSERT((is_predicate<DEchoInt, int>::value),
+                "int result is convertible to bool -> predicate");
+D_STATIC_ASSERT((is_predicate<DReturnsPointer, int>::value),
+                "pointer result is convertible to bool -> predicate");
+D_STATIC_ASSERT((!is_predicate<returns_void, int>::value),
+                "void result is not convertible to bool -> not a predicate");
+D_STATIC_ASSERT((!is_predicate<int, int>::value),
+                "non-invocable type is not a predicate");
 
-static_assert(is_nullary_predicate<always_true>::value,
-              "");
-static_assert(!is_nullary_predicate<is_positive>::value,
-              "");
+D_STATIC_ASSERT(is_nullary_predicate<always_true>::value,
+                "");
+D_STATIC_ASSERT(!is_nullary_predicate<is_positive>::value,
+                "");
 
-static_assert(is_unary_predicate<is_positive, int>::value,
-              "");
-static_assert(!is_unary_predicate<less_than, int>::value,
-              "");
+D_STATIC_ASSERT((is_unary_predicate<is_positive, int>::value),
+                "");
+D_STATIC_ASSERT((!is_unary_predicate<less_than, int>::value),
+                "");
 
-static_assert(is_binary_predicate<less_than, int, int>::value,
-              "");
-static_assert(!is_binary_predicate<is_positive, int, int>::value,
-              "");
+D_STATIC_ASSERT((is_binary_predicate<less_than, int, int>::value),
+                "");
+D_STATIC_ASSERT((!is_binary_predicate<is_positive, int, int>::value),
+                "");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-static_assert(is_predicate_v<is_positive, int>,
-              "");
-static_assert(is_nullary_predicate_v<always_true>,
-              "");
-static_assert(is_unary_predicate_v<is_positive, int>,
-              "");
-static_assert(is_binary_predicate_v<less_than, int, int>,
-              "");
+D_STATIC_ASSERT((is_predicate_v<is_positive, int>),
+                "");
+D_STATIC_ASSERT(is_nullary_predicate_v<always_true>,
+                "");
+D_STATIC_ASSERT((is_unary_predicate_v<is_positive, int>),
+                "");
+D_STATIC_ASSERT((is_binary_predicate_v<less_than, int, int>),
+                "");
 #endif
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-static_assert(Predicate<is_positive, int>,
-              "");
-static_assert(Predicate<less_than, int, int>,
-              "");
-static_assert(nullary_predicate<always_true>,
-              "");
-static_assert(unary_predicate<is_positive, int>,
-              "");
-static_assert(binary_predicate<less_than, int, int>,
-              "");
-static_assert(!unary_predicate<less_than, int>,
-              "");
-static_assert(!Predicate<returns_void, int>,
-              "");
+D_STATIC_ASSERT((Predicate<is_positive, int>),
+                "");
+D_STATIC_ASSERT((Predicate<less_than, int, int>),
+                "");
+D_STATIC_ASSERT(nullary_predicate<always_true>,
+                "");
+D_STATIC_ASSERT((unary_predicate<is_positive, int>),
+                "");
+D_STATIC_ASSERT((binary_predicate<less_than, int, int>),
+                "");
+D_STATIC_ASSERT((!unary_predicate<less_than, int>),
+                "");
+D_STATIC_ASSERT((!Predicate<returns_void, int>),
+                "");
 #endif
 
 /*

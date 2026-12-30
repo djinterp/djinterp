@@ -12,13 +12,14 @@
 * path:      /tests/djinterp/cpp/functional/result_tests_monad_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <string>       // std::string
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "./result_tests.hpp"  // the suite's declarations
 
 
@@ -28,17 +29,21 @@ NS_TESTING
 using ri = DResult<int, std::string>;
 
 // compile-time surface of the specialization
-static_assert(monad_traits<ri>::is_specialized::value,
-              "monad_traits<result>: is_specialized is true_type");
-static_assert(std::is_same<monad_traits<ri>::value_type, int>::value,
-              "monad_traits<result>: value_type is the success type");
-static_assert(std::is_same<monad_traits<ri>::error_type, std::string>::value,
-              "monad_traits<result>: error_type is the error type");
-static_assert(std::is_same<
-        monad_traits<ri>::template rebind<std::string>,
-        DResult<std::string, std::string>>::value,
-              "monad_traits<result>: rebind<U> yields result<U, E>");
+D_STATIC_ASSERT(monad_traits<ri>::is_specialized::value,
+                "monad_traits<result>: is_specialized is true_type");
+D_STATIC_ASSERT((std::is_same<monad_traits<ri>::value_type, int>::value),
+                "monad_traits<result>: value_type is the success type");
+D_STATIC_ASSERT((std::is_same<monad_traits<ri>::error_type,
+                              std::string>::value),
+                "monad_traits<result>: error_type is the error type");
+D_STATIC_ASSERT((std::is_same<monad_traits<ri>::template rebind<std::string>,
+                              DResult<std::string, std::string>>::value),
+                "monad_traits<result>: rebind<U> yields result<U, E>");
 
+/*
+test_monad_traits
+  Unit and bind as the monad's traits give them, for a value and for an error.
+*/
 bool
 test_monad_traits()
 {

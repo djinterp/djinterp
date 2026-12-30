@@ -32,7 +32,7 @@
 * path:      /tests/djinterp/cpp/functional/profunctor_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.11
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -61,14 +61,18 @@ TABLE OF CONTENTS
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/functional/profunctor.hpp"  // the header under test
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -511,9 +515,10 @@ profunctor_spec()
 
 NS_END  // testing
 
-///////////////////////////////////////////////////////////////////////////////
-///             FIXTURE PROFUNCTOR INSTANCES  (djinterp scope)              ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// FIXTURE PROFUNCTOR INSTANCES (djinterp scope)
+//==============================================================================
 
 // profunctor_traits<DPfArrow<_Fn>>  - the second instance: dimap composes a
 // fresh DPfArrow around post . fn . pre, exactly as profn does for itself.

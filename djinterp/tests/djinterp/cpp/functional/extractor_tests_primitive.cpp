@@ -6,12 +6,13 @@
 * path:      /tests/djinterp/cpp/functional/extractor_tests_primitive.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <tuple>    // std::tuple
 #include <utility>  // std::pair
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "extractor_tests.hpp"  // the suite's declarations
 
 
@@ -147,18 +148,18 @@ test_primitive_constexpr()
 {
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
     constexpr int a = djinterp::make_identity<int>()(5);
-    static_assert(a == 5,
-                  "identity is constexpr");
+    D_STATIC_ASSERT(a == 5,
+                    "identity is constexpr");
 
     constexpr int b = djinterp::constant(9)(0);
-    static_assert(b == 9,
-                  "constant is constexpr");
+    D_STATIC_ASSERT(b == 9,
+                    "constant is constexpr");
 
     constexpr int c =
         djinterp::then_extract(djinterp::make_identity<int>(),
                                djinterp::constant(3))(123);
-    static_assert(c == 3,
-                  "then_extract(identity, constant) is constexpr");
+    D_STATIC_ASSERT(c == 3,
+                    "then_extract(identity, constant) is constexpr");
 #endif  // D_ENV_LANG_IS_CPP14_OR_HIGHER
 
     return true;

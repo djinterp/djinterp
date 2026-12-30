@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/traversable_tests_structural.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  traversable_tests_structural.cpp
 //   Section 0 - traversable_value_type, the internal helpers (identity and
@@ -17,6 +17,7 @@
 #include <type_traits>  // std::is_same, std::declval
 #include <vector>       // std::vector
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "traversable_tests.hpp"  // the suite's declarations
 
 
@@ -36,26 +37,28 @@ tests_traversable_value_type()
 {
     bool ok = true;
 
-    static_assert(std::is_same<
-        traversable_value_type<std::vector<int> >::type, int>::value,
-                  "vector<int>");
-    static_assert(std::is_same<
-        traversable_value_type<std::vector<std::string> >::type,
-        std::string>::value,
-                  "vector<string>");
-    static_assert(std::is_same<
-        traversable_value_type<std::vector<DTmaybe<int> > >::type,
-        DTmaybe<int> >::value,
-                  "vector of effects");
+    D_STATIC_ASSERT(
+        (std::is_same<traversable_value_type<std::vector<int> >::type,
+                      int>::value),
+        "vector<int>");
+    D_STATIC_ASSERT(
+        (std::is_same<traversable_value_type<std::vector<std::string> >::type,
+                      std::string>::value),
+        "vector<string>");
+    D_STATIC_ASSERT(
+        (std::is_same<traversable_value_type<std::vector<DTmaybe<int> > >::type,
+                      DTmaybe<int> >::value),
+        "vector of effects");
 
-    static_assert(std::is_same<traversable_value_type<DTmaybe<int> >::type,
-                               int>::value,
-                  "tmaybe<int>");
+    D_STATIC_ASSERT((std::is_same<traversable_value_type<DTmaybe<int> >::type,
+                                  int>::value),
+                    "tmaybe<int>");
 
     // decayed.
-    static_assert(std::is_same<
-        traversable_value_type<const std::vector<int>&>::type, int>::value,
-                  "decay applied");
+    D_STATIC_ASSERT(
+        (std::is_same<traversable_value_type<const std::vector<int>&>::type,
+                      int>::value),
+        "decay applied");
 
     ok = ( (ok) &&
            (std::is_same<traversable_value_type<DTmaybe<int> >::type,
@@ -75,18 +78,19 @@ tests_traversable_value_type_t_alias()
 {
     bool ok = true;
 
-    static_assert(std::is_same<
-        traversable_value_type_t<std::vector<int> >,
-        traversable_value_type<std::vector<int> >::type>::value,
-                  "vector");
-    static_assert(std::is_same<
-        traversable_value_type_t<DTmaybe<std::string> >,
-        traversable_value_type<DTmaybe<std::string> >::type>::value,
-                  "maybe");
+    D_STATIC_ASSERT(
+        (std::is_same<traversable_value_type_t<std::vector<int> >,
+                      traversable_value_type<std::vector<int> >::type>::value),
+        "vector");
+    D_STATIC_ASSERT((std::is_same<traversable_value_type_t<
+                                      DTmaybe<std::string> >,
+                                  traversable_value_type<
+                                      DTmaybe<std::string> >::type>::value),
+                    "maybe");
 
-    static_assert(std::is_same<traversable_value_type_t<std::vector<int> >,
-                               int>::value,
-                  "and it is the element type");
+    D_STATIC_ASSERT((std::is_same<traversable_value_type_t<std::vector<int> >,
+                                  int>::value),
+                    "and it is the element type");
 
     ok = ( (ok) &&
            (std::is_same<traversable_value_type_t<DTmaybe<int> >,
@@ -116,27 +120,27 @@ tests_traversable_value_type_helper_sfinae()
     bool ok = true;
 
     // present for both instances.
-    static_assert(has_type<vt_helper<std::vector<int> > >::value,
-                  "vector");
-    static_assert(has_type<vt_helper<DTmaybe<int> > >::value,
-                  "maybe");
+    D_STATIC_ASSERT(has_type<vt_helper<std::vector<int> > >::value,
+                    "vector");
+    D_STATIC_ASSERT(has_type<vt_helper<DTmaybe<int> > >::value,
+                    "maybe");
 
     // absent for a non-traversable - softly.
-    static_assert(!has_type<vt_helper<not_traversable> >::value,
-                  "no ::type for a non-traversable");
-    static_assert(!has_type<vt_helper<int> >::value,
-                  "nor for a scalar");
-    static_assert(!has_type<vt_helper<DTbox<int> > >::value,
-                  "nor for a mere applicative");
+    D_STATIC_ASSERT(!has_type<vt_helper<not_traversable> >::value,
+                    "no ::type for a non-traversable");
+    D_STATIC_ASSERT(!has_type<vt_helper<int> >::value,
+                    "nor for a scalar");
+    D_STATIC_ASSERT(!has_type<vt_helper<DTbox<int> > >::value,
+                    "nor for a mere applicative");
 
     // the failure IS soft: the primary is complete, just memberless.
-    static_assert(is_complete<vt_helper<not_traversable> >::value,
-                  "complete, but memberless");
+    D_STATIC_ASSERT(is_complete<vt_helper<not_traversable> >::value,
+                    "complete, but memberless");
 
     // helper and public face agree wherever the public face is usable.
-    static_assert(
-        std::is_same<vt_helper<std::vector<int> >::type,
-                     traversable_value_type_t<std::vector<int> > >::value,
+    D_STATIC_ASSERT(
+        (std::is_same<vt_helper<std::vector<int> >::type,
+                      traversable_value_type_t<std::vector<int> > >::value),
         "the same answer");
 
     ok = ( (ok) &&
@@ -160,18 +164,18 @@ tests_traversable_value_type_mirrors_siblings()
 
     // the maybe structure is both a functor (via the monad bridge) and a
     // traversable, and both name the same A.
-    static_assert(std::is_same<traversable_value_type_t<DTmaybe<int> >,
-                               functor_value_type_t<DTmaybe<int> > >::value,
-                  "traversable A == functor A");
-    static_assert(std::is_same<
-        traversable_value_type_t<DTmaybe<std::string> >,
-        functor_value_type_t<DTmaybe<std::string> > >::value,
-                  "and for string");
+    D_STATIC_ASSERT((std::is_same<traversable_value_type_t<DTmaybe<int> >,
+                                  functor_value_type_t<DTmaybe<int> > >::value),
+                    "traversable A == functor A");
+    D_STATIC_ASSERT(
+        (std::is_same<traversable_value_type_t<DTmaybe<std::string> >,
+                      functor_value_type_t<DTmaybe<std::string> > >::value),
+        "and for string");
 
     // the vector's A is its element type.
-    static_assert(std::is_same<traversable_value_type_t<std::vector<int> >,
-                               std::vector<int>::value_type>::value,
-                  "vector A == element type");
+    D_STATIC_ASSERT((std::is_same<traversable_value_type_t<std::vector<int> >,
+                                  std::vector<int>::value_type>::value),
+                    "vector A == element type");
 
     ok = ( (ok) &&
            (std::is_same<traversable_value_type_t<DTmaybe<int> >,
@@ -205,17 +209,18 @@ tests_identity_helper()
     ok = ( (ok) &&
            (id(true) == true) );
 
-    static_assert(internal::traversable_identity_helper{}(7) == 7,
-                  "constexpr");
+    D_STATIC_ASSERT(internal::traversable_identity_helper{}(7) == 7,
+                    "constexpr");
 
     // applied to an effect, it is the effect - the key to sequence.
     const DTbox<int> b = id(boxed(9));
     ok = ( (ok) &&
            (b.value == 9) );
-    static_assert(std::is_same<
-        decltype(internal::traversable_identity_helper{}(boxed(1))),
-        DTbox<int> >::value,
-                  "F<A> in, F<A> out");
+    D_STATIC_ASSERT(
+        (std::is_same<
+             decltype(internal::traversable_identity_helper{}(boxed(1))),
+             DTbox<int> >::value),
+        "F<A> in, F<A> out");
 
     const DTmaybe<int> m = id(nothing<int>());
     ok = ( (ok) &&
@@ -318,11 +323,11 @@ tests_append_helper_threads_by_value()
              (source[1] == 2) ) );
 
     // the parameter really is by value, not by reference.
-    static_assert(std::is_same<
-        decltype(append(std::declval<std::vector<int> >(),
-                        0)),
-        std::vector<int> >::value,
-                  "returns a vector by value");
+    D_STATIC_ASSERT(
+        (std::is_same<decltype(append(std::declval<std::vector<int> >(),
+                                      0)),
+                      std::vector<int> >::value),
+        "returns a vector by value");
 
     return ok;
 }
@@ -342,23 +347,23 @@ tests_traversable_concept()
     bool ok = true;
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    static_assert(Traversable<std::vector<int> > ==
-                  is_traversable<std::vector<int> >::value,
-                  "mirrors");
-    static_assert(Traversable<not_traversable> ==
-                  is_traversable<not_traversable>::value,
-                  "mirrors, negative");
+    D_STATIC_ASSERT(Traversable<std::vector<int> > ==
+                    is_traversable<std::vector<int> >::value,
+                    "mirrors");
+    D_STATIC_ASSERT(Traversable<not_traversable> ==
+                    is_traversable<not_traversable>::value,
+                    "mirrors, negative");
 
-    static_assert(Traversable<std::vector<int> >,
-                  "the vector instance");
-    static_assert(Traversable<DTmaybe<int> >,
-                  "the maybe instance");
-    static_assert(!Traversable<DTbox<int> >,
-                  "a Functor + Applicative is still not a Traversable");
-    static_assert(!Traversable<no_marker>,
-                  "no marker");
-    static_assert(!Traversable<int>,
-                  "a scalar");
+    D_STATIC_ASSERT(Traversable<std::vector<int> >,
+                    "the vector instance");
+    D_STATIC_ASSERT(Traversable<DTmaybe<int> >,
+                    "the maybe instance");
+    D_STATIC_ASSERT(!Traversable<DTbox<int> >,
+                    "a Functor + Applicative is still not a Traversable");
+    D_STATIC_ASSERT(!Traversable<no_marker>,
+                    "no marker");
+    D_STATIC_ASSERT(!Traversable<int>,
+                    "a scalar");
 
     // and it gates.
     ok = ( (ok) &&

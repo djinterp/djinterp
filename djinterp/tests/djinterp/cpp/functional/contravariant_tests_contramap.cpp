@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/contravariant_tests_contramap.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <functional>   // std::function
@@ -15,6 +15,7 @@
 #include <utility>      // std::move
 #include <vector>       // std::vector
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "contravariant_tests.hpp"  // the suite's declarations
 
 
@@ -615,10 +616,10 @@ tests_contramap_is_usable_in_constant_expressions()
     constexpr auto adapted = contramap(DCtDoubled(),
                                        base);
 
-    static_assert(adapted.run(6),
-                  "6 doubled is 12, which is big");
-    static_assert(!adapted.run(4),
-                  "4 doubled is 8, which is not big");
+    D_STATIC_ASSERT(adapted.run(6),
+                    "6 doubled is 12, which is big");
+    D_STATIC_ASSERT(!adapted.run(4),
+                    "4 doubled is 8, which is not big");
 
     // the rebound literal type
     D_CV_CHECK((std::is_same<
@@ -632,10 +633,10 @@ tests_contramap_is_usable_in_constant_expressions()
     constexpr auto chained = contramap(DCtDoubled(),
                                        adapted);
 
-    static_assert(chained.run(3),
-                  "3 doubled twice is 12, which is big");
-    static_assert(!chained.run(2),
-                  "2 doubled twice is 8, which is not big");
+    D_STATIC_ASSERT(chained.run(3),
+                    "3 doubled twice is 12, which is big");
+    D_STATIC_ASSERT(!chained.run(2),
+                    "2 doubled twice is 8, which is not big");
 
     // and the same objects answer at run time
     D_CV_CHECK(base.run(11));

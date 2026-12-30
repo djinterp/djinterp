@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/cpp/functional/producer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -317,10 +317,10 @@ NS_INTERNAL
     template<typename Int>
     D_CONSTEXPR Int
     range_after(
-        Int _current,
-        Int _end,
-        Int _step,
-        std::true_type
+        Int            _current,
+        Int            _end,
+        Int            _step,
+        std::true_type /*_tag*/
     )
     {
         using size_type = typename std::make_unsigned<Int>::type;
@@ -342,10 +342,10 @@ NS_INTERNAL
     template<typename Number>
     D_CONSTEXPR Number
     range_after(
-        Number _current,
+        Number          _current,
         Number,
-        Number _step,
-        std::false_type
+        Number          _step,
+        std::false_type /*_tag*/
     )
     {
         return static_cast<Number>(_current + _step);

@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/functional/foldable_tests_protocol.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -30,9 +30,10 @@ NS_TESTING
 
 namespace dt = ::djinterp::test;
 
-///////////////////////////////////////////////////////////////////////////////
-///                DETECTION:  is_foldable                                   ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// DETECTION: is_foldable
+//==============================================================================
 
 /*
 tests_is_foldable_vector_true
@@ -112,9 +113,10 @@ tests_is_foldable_cvref_decays()
              (seq_const_ref) );
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                INNER TYPE:  foldable_value_type / has_value_type         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// INNER TYPE: foldable_value_type / has_value_type
+//==============================================================================
 
 /*
 tests_value_type_vector
@@ -192,9 +194,10 @@ tests_value_type_present_absent()
              (!absent_string) );
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                THE std::vector INSTANCE                                  ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// THE std::vector INSTANCE
+//==============================================================================
 
 /*
 tests_vector_traits_markers
@@ -230,19 +233,18 @@ bool
 tests_vector_traits_fold_left_direct()
 {
     std::vector<int> xs;
-    int              sum;
 
     xs.push_back(2);
     xs.push_back(3);
     xs.push_back(5);
 
-    sum = ::djinterp::foldable_traits< std::vector<int> >::fold_left(
-              xs,
-              0,
-              [](int _acc, int _x) -> int
-              {
-                  return _acc + _x;
-              });
+    int sum = ::djinterp::foldable_traits< std::vector<int> >::fold_left(
+                  xs,
+                  0,
+                  [](int _acc, int _x) -> int
+                  {
+                      return _acc + _x;
+                  });
 
     return (sum == 10);
 }
@@ -289,10 +291,15 @@ tests_concept_foldable()
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-///////////////////////////////////////////////////////////////////////////////
-///                BLOCK PROVIDER                                            ///
-///////////////////////////////////////////////////////////////////////////////
 
+//==============================================================================
+// BLOCK PROVIDER
+//==============================================================================
+
+/*
+foldable_protocol_block
+  This file's block of the suite: its name, what it covers and its tests.
+*/
 dt::DBlockSpec
 foldable_protocol_block()
 {

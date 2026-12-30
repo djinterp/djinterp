@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/semigroup_tests_mappend.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.11
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  semigroup_tests_mappend.cpp
 //   Section 2 - mappend, the associative combine.
@@ -16,6 +16,7 @@
 #include <type_traits>  // std::is_same, std::declval
 #include <utility>      // std::declval
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "semigroup_tests.hpp"  // the suite's declarations
 
 
@@ -188,27 +189,27 @@ tests_mappend_constexpr
 bool
 tests_mappend_constexpr()
 {
-    static_assert(mappend(DSgSum{2},
-                          DSgSum{3}) == DSgSum{5},
-                  "sum");
-    static_assert(mappend(DSgMax{3},
-                          DSgMax{7}) == DSgMax{7},
-                  "max");
-    static_assert(mappend(DSgFirst{4},
-                          DSgFirst{9}) == DSgFirst{4},
-                  "first");
-    static_assert(mappend(z3{2},
-                          z3{2}) == z3{1},
-                  "z3");
-    static_assert(mappend(DZ5{4},
-                          DZ5{3}) == DZ5{2},
-                  "z5");
+    D_STATIC_ASSERT(mappend(DSgSum{2},
+                            DSgSum{3}) == DSgSum{5},
+                    "sum");
+    D_STATIC_ASSERT(mappend(DSgMax{3},
+                            DSgMax{7}) == DSgMax{7},
+                    "max");
+    D_STATIC_ASSERT(mappend(DSgFirst{4},
+                            DSgFirst{9}) == DSgFirst{4},
+                    "first");
+    D_STATIC_ASSERT(mappend(z3{2},
+                            z3{2}) == z3{1},
+                    "z3");
+    D_STATIC_ASSERT(mappend(DZ5{4},
+                            DZ5{3}) == DZ5{2},
+                    "z5");
 
     // a nested fold is also a single constant expression.
-    static_assert(mappend(DSgSum{1},
-                          mappend(DSgSum{2},
-                                  DSgSum{3})) == DSgSum{6},
-                  "nested sum");
+    D_STATIC_ASSERT(mappend(DSgSum{1},
+                            mappend(DSgSum{2},
+                                    DSgSum{3})) == DSgSum{6},
+                    "nested sum");
 
     return true;
 }
@@ -311,18 +312,18 @@ tests_mappend_return_type
 bool
 tests_mappend_return_type()
 {
-    static_assert(std::is_same<decltype(mappend(std::declval<DSgSum>(),
-                                                std::declval<DSgSum>())),
-                               DSgSum>::value,
-                  "sum result");
-    static_assert(std::is_same<decltype(mappend(std::declval<DSgString>(),
-                                                std::declval<DSgString>())),
-                               DSgString>::value,
-                  "string result");
-    static_assert(std::is_same<decltype(mappend(std::declval<z3>(),
-                                                std::declval<z3>())),
-                               z3>::value,
-                  "z3 result");
+    D_STATIC_ASSERT((std::is_same<decltype(mappend(std::declval<DSgSum>(),
+                                                   std::declval<DSgSum>())),
+                                  DSgSum>::value),
+                    "sum result");
+    D_STATIC_ASSERT((std::is_same<decltype(mappend(std::declval<DSgString>(),
+                                                   std::declval<DSgString>())),
+                                  DSgString>::value),
+                    "string result");
+    D_STATIC_ASSERT((std::is_same<decltype(mappend(std::declval<z3>(),
+                                                   std::declval<z3>())),
+                                  z3>::value),
+                    "z3 result");
 
     return true;
 }
@@ -338,17 +339,17 @@ tests_mappend_requires_same_type
 bool
 tests_mappend_requires_same_type()
 {
-    static_assert(can_mappend<DSgSum, DSgSum>::value,
-                  "sum/sum ok");
-    static_assert(can_mappend<DSgString, DSgString>::value,
-                  "string/string ok");
+    D_STATIC_ASSERT((can_mappend<DSgSum, DSgSum>::value),
+                    "sum/sum ok");
+    D_STATIC_ASSERT((can_mappend<DSgString, DSgString>::value),
+                    "string/string ok");
 
-    static_assert(!can_mappend<DSgSum, DSgMax>::value,
-                  "sum/max rejected");
-    static_assert(!can_mappend<z3, DZ5>::value,
-                  "z3/z5 rejected");
-    static_assert(!can_mappend<DSgSum, int>::value,
-                  "sum/int rejected");
+    D_STATIC_ASSERT((!can_mappend<DSgSum, DSgMax>::value),
+                    "sum/max rejected");
+    D_STATIC_ASSERT((!can_mappend<z3, DZ5>::value),
+                    "z3/z5 rejected");
+    D_STATIC_ASSERT((!can_mappend<DSgSum, int>::value),
+                    "sum/int rejected");
 
     return true;
 }

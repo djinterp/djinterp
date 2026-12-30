@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/cpp/functional/pipeline.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -118,10 +118,8 @@ private:
 
 public:
 
-    ///////////////////////////////////////////////////////////////////////////
-    ///         i.    PIPELINE CREATION                                     ///
-    ///////////////////////////////////////////////////////////////////////////
-
+    // 1.1    Pipeline creation
+    //--------------------------------------------------------------------------
     // default constructor (empty pipeline)
     DFunctionPipeline()
         : m_data(),
@@ -213,10 +211,8 @@ public:
                                  _code);
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    ///         ii.   CHAINABLE OPERATIONS                                  ///
-    ///////////////////////////////////////////////////////////////////////////
-
+    // 1.2    Chainable operations
+    //--------------------------------------------------------------------------
     // map
     //   method: applies a transformer to each element, producing a pipeline
     // of the result type.
@@ -761,10 +757,8 @@ public:
         return DFunctionPipeline<ResultType>::from(std::move(result));
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    ///         iii.  TERMINAL OPERATIONS                                   ///
-    ///////////////////////////////////////////////////////////////////////////
-
+    // 1.3    Terminal operations
+    //--------------------------------------------------------------------------
     // to_vector
     //   method: returns the pipeline data as a vector.
     //   NOTE: const overload is lvalue-ref-qualified (const &) so it
@@ -905,10 +899,8 @@ public:
         return n;
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    ///         iv.   ACCESSORS AND STATUS                                  ///
-    ///////////////////////////////////////////////////////////////////////////
-
+    // 1.4    Accessors and status
+    //--------------------------------------------------------------------------
     D_NODISCARD D_CONSTEXPR
     std::size_t size() const
     {

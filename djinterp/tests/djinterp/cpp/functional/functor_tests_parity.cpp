@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/functional/functor_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -39,6 +39,8 @@ NS_TESTING
 namespace
 {
 
+    // c_triple_plus_one
+    //   function: the C face's 3v + 1.
     bool
     c_triple_plus_one(
         const void* _input,
@@ -52,6 +54,8 @@ namespace
         return true;
     }
 
+    // cpp_triple_plus_one
+    //   function: the C++ face's 3v + 1.
     int
     cpp_triple_plus_one(
         const int& _v
@@ -85,8 +89,8 @@ test_parity_c_kernel()
         // maybe: held, then empty
         for (int held = 1; held >= 0; --held)
         {
-            struct dj_parity_functor_maybe_int in;
-            struct dj_parity_functor_maybe_int out;
+            struct dj_parity_functor_maybe_int in;   // filled before it is read
+            struct dj_parity_functor_maybe_int out;  // filled before it is read
             struct dj_maybe                    in_view  = D_MAYBE_VIEW(in);
             struct dj_maybe                    out_view = D_MAYBE_VIEW(out);
             DMaybe<int> m = held ? ::djinterp::just(vals[i])
@@ -122,7 +126,9 @@ test_parity_c_kernel()
         // result: success, then error
         for (int success = 1; success >= 0; --success)
         {
+            // filled before it is read
             struct dj_parity_functor_result_int in;
+            // filled before it is read
             struct dj_parity_functor_result_int out;
             struct dj_result                    in_view  = D_RESULT_VIEW(in);
             struct dj_result                    out_view = D_RESULT_VIEW(out);

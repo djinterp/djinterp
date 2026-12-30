@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/functional/fn_builder_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./fn_builder_tests.h"  // corresponding header
 // djinterp
@@ -30,16 +30,16 @@ d_tests_fn_builder_all(
 
     bool all_passed = true;
 
-    // i.   builder creation
+    // 1.  builder creation
     all_passed &= d_tests_fn_builder_creation_all(_suite);
 
-    // ii.  fluent operations (chainable)
+    // 2.  fluent operations (chainable)
     all_passed &= d_tests_fn_builder_operations_all(_suite);
 
-    // iii. builder execution
+    // 3.  builder execution
     all_passed &= d_tests_fn_builder_execution_all(_suite);
 
-    // iv.  builder cleanup
+    // 4.  builder cleanup
     all_passed &= d_tests_fn_builder_cleanup_all(_suite);
 
     return all_passed;

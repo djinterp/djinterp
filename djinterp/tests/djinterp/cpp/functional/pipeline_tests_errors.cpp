@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/functional/pipeline_tests_errors.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -32,6 +32,13 @@ NS_TESTING
 
 using pi = DFunctionPipeline<int>;
 
+/*
+test_error_propagation
+  Map/filter/take/slice/partition/zip_with carry the error and code; fold
+returns init; for_each no-ops; any/all/none/count and group_by take their
+documented errored-pipeline values. Note in particular that all() on an
+errored pipeline is false (not vacuously true).
+*/
 bool
 test_error_propagation()
 {

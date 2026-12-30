@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/functional/pipeline_tests_accessors.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -25,6 +25,11 @@ NS_TESTING
 
 using pi = DFunctionPipeline<int>;
 
+/*
+test_accessors
+  Size, empty, has_error, error_code, data, operator[], and the two to_vector
+overloads (const& and &&).
+*/
 bool
 test_accessors()
 {
@@ -79,6 +84,10 @@ test_accessors()
     return verdict;
 }
 
+/*
+test_iteration
+  Begin/end range-for support.
+*/
 bool
 test_iteration()
 {

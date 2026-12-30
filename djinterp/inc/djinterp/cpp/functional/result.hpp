@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/cpp/functional/result.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -165,8 +165,8 @@ public:
     // constructor (ok, copy)
     D_CONSTEXPR_CPP14
     DResult(
-        internal::DOkTag,
-        const Type& _value
+        internal::DOkTag /*_tag*/,
+        const Type&      _value
     )
         : m_is_ok(true)
     {
@@ -176,8 +176,8 @@ public:
     // constructor (ok, move)
     D_CONSTEXPR_CPP14
     DResult(
-        internal::DOkTag,
-        Type&& _value
+        internal::DOkTag /*_tag*/,
+        Type&&           _value
     )
         : m_is_ok(true)
     {
@@ -187,8 +187,8 @@ public:
     // constructor (err, copy)
     D_CONSTEXPR_CPP14
     DResult(
-        internal::DErrTag,
-        const Error& _error
+        internal::DErrTag /*_tag*/,
+        const Error&      _error
     )
         : m_is_ok(false)
     {
@@ -198,8 +198,8 @@ public:
     // constructor (err, move)
     D_CONSTEXPR_CPP14
     DResult(
-        internal::DErrTag,
-        Error&& _error
+        internal::DErrTag /*_tag*/,
+        Error&&           _error
     )
         : m_is_ok(false)
     {
@@ -767,10 +767,8 @@ private:
     bool m_is_ok;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//                            EQUALITY OPERATORS                             //
-///////////////////////////////////////////////////////////////////////////////
-
+// 1.1    Equality operators
+//------------------------------------------------------------------------------
 // operator== (result vs result)
 //   true if both are ok with equal values, or both are err with equal errors.
 template<typename Type,

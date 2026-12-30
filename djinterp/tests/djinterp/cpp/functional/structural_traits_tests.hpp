@@ -48,31 +48,24 @@
 * path:      /tests/djinterp/cpp/functional/structural_traits_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-0.    FIXTURES  (patterns, callables by arity and qualifier, sources, steps)
-      ----------------------------------------------------------------------
-
-1.  MEMBER DETECTION   (has_match_result_type, has_find_method)
-      -----------------------------------------------------------
-
-2.  ARITY TRILOGY      (is_nullary_callable, is_unary_callable,
-      -----------------------------------------------------------
-
-      is_binary_callable)
-
-3.  OPTIONAL-LIKE      (DProducesOptionalLike, is_unfold_step)
-      -----------------------------------------------------------
-
-4.  CONVENIENCE ALIASES(the _v shorthands)
-      --------------------------------------
-
+0.  FIXTURES  (patterns, callables by arity and qualifier, sources, steps)
+    ----------------------------------------------------------------------
+1.  MEMBER DETECTION  (has_match_result_type, has_find_method)
+    ----------------------------------------------------------
+2.  ARITY TRILOGY  (is_nullary_callable and its unary and binary kin)
+    -----------------------------------------------------------------
+3.  OPTIONAL-LIKE  (DProducesOptionalLike, is_unfold_step)
+    ------------------------------------------------------
+4.  CONVENIENCE ALIASES  (the _v shorthands)
+    ----------------------------------------
 5.  PROTOCOL CONCEPTS  (BinaryCallable, Reducer, Transducer, UnfoldStep)
-      --------------------------------------------------------------------
+    --------------------------------------------------------------------
 */
 
 #ifndef DJINTERP_TEST_STRUCTURAL_TRAITS_TESTS_
@@ -86,14 +79,18 @@ TABLE OF CONTENTS
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/functional/structural_traits.hpp"  // the header under test
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -103,9 +100,10 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-///////////////////////////////////////////////////////////////////////////////
-///             0.    FIXTURES                                              ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 0.  FIXTURES
+//==============================================================================
 
 // - the optional-like carrier -------------------------------------------
 
@@ -207,7 +205,9 @@ struct DPatVoid
         std::size_t&,
         int&
     ) const
-    {}
+    {
+        return;
+    }
 };
 
 // DPatString:    find yields a type with no conversion to bool.
@@ -256,7 +256,7 @@ struct DPatByvalue
 {
     bool find(
         const std::string&,
-        std::size_t,
+        std::size_t /*_n*/,
         const int&
     ) const
     {
@@ -474,7 +474,9 @@ struct void_reducer
         int,
         int
     ) const
-    {}
+    {
+        return;
+    }
 };
 
 // DDoubledReducer: the reducer a transducer produces - doubles each element
@@ -583,7 +585,10 @@ struct DSrcDeref
 // DSrcVoid:  yields void - neither.
 struct DSrcVoid
 {
-    void operator()() const {}
+    void operator()() const
+    {
+        return;
+    }
 };
 
 // step_count: an unfold step - State -> DMaybe<next State>; terminates at 3.
@@ -648,9 +653,10 @@ struct DStepDeref
     }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///             CONCEPT-FACING HELPERS  (C++20)                             ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// CONCEPT-FACING HELPERS (C++20)
+//==============================================================================
 //   The protocol faces put to work: a reduction driven by a Reducer, an unfold
 // driven by an UnfoldStep, and constrained/fallback overload pairs proving the
 // concepts GATE resolution rather than merely evaluating to a bool.
@@ -759,9 +765,10 @@ which_unfold(
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-///////////////////////////////////////////////////////////////////////////////
-///             1.    MEMBER DETECTION                                      ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  MEMBER DETECTION
+//==============================================================================
 
 bool
 tests_has_match_result_type_positive();
@@ -793,9 +800,10 @@ tests_has_find_method_parameter_binding();
 bool
 tests_has_find_method_cvref();
 
-///////////////////////////////////////////////////////////////////////////////
-///             2.    ARITY TRILOGY                                         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  ARITY TRILOGY
+//==============================================================================
 
 bool
 tests_is_nullary_callable_positive();
@@ -827,9 +835,10 @@ tests_arity_type_decay();
 bool
 tests_arity_trilogy_exclusive();
 
-///////////////////////////////////////////////////////////////////////////////
-///             3.    OPTIONAL-LIKE                                         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  OPTIONAL-LIKE
+//==============================================================================
 
 bool
 tests_produces_optional_like_positive();
@@ -861,9 +870,10 @@ tests_is_unfold_step_unfold_protocol();
 bool
 tests_optional_like_nullary_vs_unary();
 
-///////////////////////////////////////////////////////////////////////////////
-///             4.    CONVENIENCE ALIASES                                   ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 4.  CONVENIENCE ALIASES
+//==============================================================================
 
 bool
 tests_has_match_result_type_v_agrees();
@@ -883,9 +893,10 @@ tests_aliases_are_constant_expressions();
 bool
 tests_aliases_gating();
 
-///////////////////////////////////////////////////////////////////////////////
-///             5.    PROTOCOL CONCEPTS                                     ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 5.  PROTOCOL CONCEPTS
+//==============================================================================
 
 bool
 tests_concept_binary_callable_mirrors();

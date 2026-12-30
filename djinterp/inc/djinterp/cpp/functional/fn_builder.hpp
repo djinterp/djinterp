@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/cpp/functional/fn_builder.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -448,10 +448,8 @@ public:
         : m_chain(std::move(_chain))
     {}
 
-    ///////////////////////////////////////////////////////////////////////////
-    ///         i.    BUILDER CREATION                                      ///
-    ///////////////////////////////////////////////////////////////////////////
-
+    // 2.1    Builder creation
+    //--------------------------------------------------------------------------
     // create
     //   static: a new empty builder seeded with the identity chain.
     static
@@ -463,10 +461,8 @@ public:
                    internal::DIdentityChain<InputType>());
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    ///         ii.   FLUENT OPERATIONS                                     ///
-    ///////////////////////////////////////////////////////////////////////////
-
+    // 2.2    Fluent operations
+    //--------------------------------------------------------------------------
     // map
     template<typename Fn,
              typename ResultType = callable_result_t<Fn, const CurrentType&>,
@@ -615,10 +611,8 @@ public:
                                                                       _fn));
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    ///         iii.  EXECUTION                                             ///
-    ///////////////////////////////////////////////////////////////////////////
-
+    // 2.3    Execution
+    //--------------------------------------------------------------------------
     // execute (vector)
     D_NODISCARD
     std::vector<CurrentType> execute(

@@ -12,12 +12,13 @@
 * path:      /tests/djinterp/cpp/functional/interpolate_tests_sigil.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "interpolate_tests.hpp"  // the suite's declarations
 
 
@@ -28,7 +29,10 @@ NS_TESTING
 
 using sigil_t = ::djinterp::DSigilScanner<char>;
 
-// a format with no sigils is a single literal run
+/*
+test_sigil_plain
+  A format with no sigils is a single literal run.
+*/
 bool
 test_sigil_plain()
 {
@@ -41,7 +45,10 @@ test_sigil_plain()
     return true;
 }
 
-// a lone $name yields one key; raw includes the sigil
+/*
+test_sigil_single
+  A lone $name yields one key; raw includes the sigil.
+*/
 bool
 test_sigil_single()
 {
@@ -55,7 +62,10 @@ test_sigil_single()
     return true;
 }
 
-// a mid-string placeholder splits literal / key / literal
+/*
+test_sigil_mid
+  A mid-string placeholder splits literal / key / literal.
+*/
 bool
 test_sigil_mid()
 {
@@ -72,7 +82,10 @@ test_sigil_mid()
     return true;
 }
 
-// "$$" is an escaped literal sigil
+/*
+test_sigil_escaped
+  "$$" is an escaped literal sigil.
+*/
 bool
 test_sigil_escaped()
 {
@@ -89,7 +102,10 @@ test_sigil_escaped()
     return true;
 }
 
-// a bare sigil (no name follows) is kept literally
+/*
+test_sigil_bare
+  A bare sigil (no name follows) is kept literally.
+*/
 bool
 test_sigil_bare()
 {
@@ -102,7 +118,10 @@ test_sigil_bare()
     return true;
 }
 
-// a sigil at end-of-source (no name) is kept literally
+/*
+test_sigil_at_end
+  A sigil at end-of-source (no name) is kept literally.
+*/
 bool
 test_sigil_at_end()
 {
@@ -115,7 +134,10 @@ test_sigil_at_end()
     return true;
 }
 
-// the sigil character is configurable
+/*
+test_sigil_custom
+  The sigil character is configurable.
+*/
 bool
 test_sigil_custom()
 {
@@ -129,7 +151,10 @@ test_sigil_custom()
     return true;
 }
 
-// adjacent placeholders yield two keys, no literal between
+/*
+test_sigil_adjacent
+  Adjacent placeholders yield two keys, no literal between.
+*/
 bool
 test_sigil_adjacent()
 {
@@ -144,7 +169,10 @@ test_sigil_adjacent()
     return true;
 }
 
-// a name is a maximal run of alnum + underscore
+/*
+test_sigil_name_chars
+  A name is a maximal run of alnum + underscore.
+*/
 bool
 test_sigil_name_chars()
 {
@@ -157,7 +185,10 @@ test_sigil_name_chars()
     return true;
 }
 
-// the name stops at the first non-name character; the rest is literal
+/*
+test_sigil_name_boundary
+  The name stops at the first non-name character; the rest is literal.
+*/
 bool
 test_sigil_name_boundary()
 {
@@ -172,20 +203,26 @@ test_sigil_name_boundary()
     return true;
 }
 
-// the scanner exposes the framework scanner typedefs
+/*
+test_sigil_typedefs
+  The scanner exposes the framework scanner typedefs.
+*/
 bool
 test_sigil_typedefs()
 {
-    static_assert(std::is_same<sigil_t::input_type, char>::value,
-                  "input_type");
-    static_assert(std::is_same<sigil_t::result_type,
-                               ::djinterp::DPiece<char>>::value,
-                  "result_type");
+    D_STATIC_ASSERT((std::is_same<sigil_t::input_type, char>::value),
+                    "input_type");
+    D_STATIC_ASSERT((std::is_same<sigil_t::result_type,
+                                  ::djinterp::DPiece<char>>::value),
+                    "result_type");
 
     return true;
 }
 
-// the scan is a constant expression
+/*
+test_sigil_constexpr
+  The scan is a constant expression.
+*/
 bool
 test_sigil_constexpr()
 {
@@ -200,8 +237,8 @@ test_sigil_constexpr()
                  (!_s.next(_p)) );
     };
 
-    static_assert(_scan(),
-                  "sigil_scanner scans at compile time");
+    D_STATIC_ASSERT(_scan(),
+                    "sigil_scanner scans at compile time");
     D_INTERP_CHECK(_scan());
 
     return true;
@@ -209,6 +246,10 @@ test_sigil_constexpr()
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
+/*
+sigil_block
+  This file's block of the suite: its name, what it covers and its tests.
+*/
 dt::DBlockSpec
 sigil_block()
 {

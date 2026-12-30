@@ -11,12 +11,13 @@
 * path:      /tests/djinterp/cpp/functional/interpolate_tests_resolution.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "interpolate_tests.hpp"  // the suite's declarations
 
 
@@ -25,7 +26,10 @@ NS_TESTING
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-// resolved() builds a hit carrying its value
+/*
+test_resolution_hit
+  resolved() builds a hit carrying its value.
+*/
 bool
 test_resolution_hit()
 {
@@ -37,7 +41,10 @@ test_resolution_hit()
     return true;
 }
 
-// unresolved() builds a miss
+/*
+test_resolution_miss
+  unresolved() builds a miss.
+*/
 bool
 test_resolution_miss()
 {
@@ -48,7 +55,10 @@ test_resolution_miss()
     return true;
 }
 
-// or_else on a hit returns the hit and does NOT invoke the alternative (lazy)
+/*
+test_resolution_or_else_hit
+  or_else on a hit returns the hit and does NOT invoke the alternative (lazy).
+*/
 bool
 test_resolution_or_else_hit()
 {
@@ -68,7 +78,10 @@ test_resolution_or_else_hit()
     return true;
 }
 
-// or_else on a miss invokes the alternative and returns its result
+/*
+test_resolution_or_else_miss
+  or_else on a miss invokes the alternative and returns its result.
+*/
 bool
 test_resolution_or_else_miss()
 {
@@ -88,7 +101,10 @@ test_resolution_or_else_miss()
     return true;
 }
 
-// or_else chains: the first hit down the chain wins
+/*
+test_resolution_or_else_chain
+  or_else chains: the first hit down the chain wins.
+*/
 bool
 test_resolution_or_else_chain()
 {
@@ -109,19 +125,22 @@ test_resolution_or_else_chain()
     return true;
 }
 
-// value_type is the carried value; resolved() decays its argument
+/*
+test_resolution_value_type
+  value_type is the carried value; resolved() decays its argument.
+*/
 bool
 test_resolution_value_type()
 {
-    static_assert(std::is_same<::djinterp::DResolution<sv>::value_type,
-                               sv>::value,
-                  "resolution value_type is the value");
+    D_STATIC_ASSERT((std::is_same<::djinterp::DResolution<sv>::value_type,
+                                  sv>::value),
+                    "resolution value_type is the value");
 
     // resolved(const view&) decays to DResolution<view>
     const sv   _k = sv("x");
     const auto _r = ::djinterp::resolved(_k);
-    static_assert(std::is_same<decltype(_r)::value_type, sv>::value,
-                  "resolved decays its argument type");
+    D_STATIC_ASSERT((std::is_same<decltype(_r)::value_type, sv>::value),
+                    "resolved decays its argument type");
 
     D_INTERP_CHECK( (_r.found()) &&
                     (_r.value() == "x") );
@@ -129,7 +148,10 @@ test_resolution_value_type()
     return true;
 }
 
-// resolution and or_else are constant expressions
+/*
+test_resolution_constexpr
+  Resolution and or_else are constant expressions.
+*/
 bool
 test_resolution_constexpr()
 {
@@ -148,8 +170,8 @@ test_resolution_constexpr()
                       .value() == "x") );
     };
 
-    static_assert(_eval(),
-                  "resolution + or_else at compile time");
+    D_STATIC_ASSERT(_eval(),
+                    "resolution + or_else at compile time");
     D_INTERP_CHECK(_eval());
 
     return true;
@@ -157,6 +179,10 @@ test_resolution_constexpr()
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
+/*
+resolution_block
+  This file's block of the suite: its name, what it covers and its tests.
+*/
 dt::DBlockSpec
 resolution_block()
 {

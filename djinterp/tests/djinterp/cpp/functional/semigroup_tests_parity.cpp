@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/functional/semigroup_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -71,6 +71,8 @@ namespace
         return out;
     }
 
+    // c_combine_bool
+    //   function: the C face's combination of two bools.
     bool
     c_combine_bool(
         const struct dj_monoid& _monoid,

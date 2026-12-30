@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/functional/pipeline_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -23,6 +23,7 @@
 #include <type_traits>  // std::is_same
 #include <vector>       // std::vector
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "./pipeline_tests.hpp"  // the suite's declarations
 
 
@@ -32,72 +33,80 @@ NS_TESTING
 using pi = DFunctionPipeline<int>;
 
 // ---- is_pipeline (structural) ----
-static_assert(is_pipeline<pi>::value,
-              "is_pipeline: function_pipeline<int> is a pipeline");
-static_assert(is_pipeline<const pi&>::value,
-              "is_pipeline: cv/ref-qualified pipeline is still a pipeline");
-static_assert(is_pipeline<DFunctionPipeline<std::string>>::value,
-              "is_pipeline: pipeline over another element type is a pipeline");
-static_assert(!is_pipeline<int>::value,
-              "is_pipeline: int is not a pipeline");
-static_assert(!is_pipeline<std::vector<int>>::value,
-              "is_pipeline: a vector is not a pipeline");
+D_STATIC_ASSERT(is_pipeline<pi>::value,
+                "is_pipeline: function_pipeline<int> is a pipeline");
+D_STATIC_ASSERT(is_pipeline<const pi&>::value,
+                "is_pipeline: cv/ref-qualified pipeline is still a pipeline");
+D_STATIC_ASSERT(is_pipeline<DFunctionPipeline<std::string>>::value,
+                "is_pipeline: pipeline over another element type is a "
+                "pipeline");
+D_STATIC_ASSERT(!is_pipeline<int>::value,
+                "is_pipeline: int is not a pipeline");
+D_STATIC_ASSERT(!is_pipeline<std::vector<int>>::value,
+                "is_pipeline: a vector is not a pipeline");
 
 // ---- pipeline_value_type ----
-static_assert(std::is_same<pipeline_value_type_t<pi>, int>::value,
-              "pipeline_value_type_t: yields the element type");
-static_assert(std::is_same<pipeline_value_type_t<const pi&>, int>::value,
-              "pipeline_value_type_t: decays cv/ref before extracting");
-static_assert(std::is_same<
-        pipeline_value_type_t<DFunctionPipeline<std::string>>,
-        std::string>::value,
-              "pipeline_value_type_t: tracks the element type");
+D_STATIC_ASSERT((std::is_same<pipeline_value_type_t<pi>, int>::value),
+                "pipeline_value_type_t: yields the element type");
+D_STATIC_ASSERT((std::is_same<pipeline_value_type_t<const pi&>, int>::value),
+                "pipeline_value_type_t: decays cv/ref before extracting");
+D_STATIC_ASSERT(
+    (std::is_same<pipeline_value_type_t<DFunctionPipeline<std::string>>,
+                  std::string>::value),
+    "pipeline_value_type_t: tracks the element type");
 
 // ---- is_pipeline_mapper ----
-static_assert(is_pipeline_mapper<DFnDouble, int>::value,
-              "is_pipeline_mapper: int->int callable is a mapper over int");
-static_assert(is_pipeline_mapper<fn_to_string, int>::value,
-              "is_pipeline_mapper: int->string callable is a mapper over int");
-static_assert(
-    !is_pipeline_mapper<DFnStringOnly, int>::value,
+D_STATIC_ASSERT((is_pipeline_mapper<DFnDouble, int>::value),
+                "is_pipeline_mapper: int->int callable is a mapper over int");
+D_STATIC_ASSERT((is_pipeline_mapper<fn_to_string, int>::value),
+                "is_pipeline_mapper: int->string callable is a mapper over "
+                "int");
+D_STATIC_ASSERT(
+    (!is_pipeline_mapper<DFnStringOnly, int>::value),
     "is_pipeline_mapper: string-only callable is not a mapper over int");
-static_assert(!is_pipeline_mapper<int, int>::value,
-              "is_pipeline_mapper: a non-callable is not a mapper");
+D_STATIC_ASSERT((!is_pipeline_mapper<int, int>::value),
+                "is_pipeline_mapper: a non-callable is not a mapper");
 
 // ---- is_pipeline_predicate ----
-static_assert(is_pipeline_predicate<fn_is_even, int>::value,
-              "is_pipeline_predicate: bool-returning callable is a predicate");
-static_assert(
-    !is_pipeline_predicate<fn_to_string, int>::value,
+D_STATIC_ASSERT((is_pipeline_predicate<fn_is_even, int>::value),
+                "is_pipeline_predicate: bool-returning callable is a "
+                "predicate");
+D_STATIC_ASSERT(
+    (!is_pipeline_predicate<fn_to_string, int>::value),
     "is_pipeline_predicate: non-bool-convertible result is not a predicate");
-static_assert(
-    !is_pipeline_predicate<DFnStringOnly, int>::value,
+D_STATIC_ASSERT(
+    (!is_pipeline_predicate<DFnStringOnly, int>::value),
     "is_pipeline_predicate: not callable with int is not a predicate");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-static_assert(( is_pipeline_v<pi> &&
-                !is_pipeline_v<int> ),
-              "is_pipeline_v: matches the struct form");
-static_assert(( is_pipeline_mapper_v<DFnDouble, int> &&
-                !is_pipeline_mapper_v<DFnStringOnly, int> ),
-              "is_pipeline_mapper_v: matches the struct form");
-static_assert(( is_pipeline_predicate_v<fn_is_even, int> &&
-                !is_pipeline_predicate_v<fn_to_string, int> ),
-              "is_pipeline_predicate_v: matches the struct form");
+D_STATIC_ASSERT(( is_pipeline_v<pi> &&
+                  !is_pipeline_v<int> ),
+                "is_pipeline_v: matches the struct form");
+D_STATIC_ASSERT(( is_pipeline_mapper_v<DFnDouble, int> &&
+                  !is_pipeline_mapper_v<DFnStringOnly, int> ),
+                "is_pipeline_mapper_v: matches the struct form");
+D_STATIC_ASSERT(( is_pipeline_predicate_v<fn_is_even, int> &&
+                  !is_pipeline_predicate_v<fn_to_string, int> ),
+                "is_pipeline_predicate_v: matches the struct form");
 #endif
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-static_assert(( pipeline_type<pi> &&
-                !pipeline_type<int> ),
-              "pipeline_type: concept matches is_pipeline");
-static_assert(( pipeline_mapper_for<DFnDouble, int> &&
-                !pipeline_mapper_for<DFnStringOnly, int> ),
-              "pipeline_mapper_for: concept matches is_pipeline_mapper");
-static_assert(( pipeline_predicate_for<fn_is_even, int> &&
-                !pipeline_predicate_for<fn_to_string, int> ),
-              "pipeline_predicate_for: concept matches is_pipeline_predicate");
+D_STATIC_ASSERT(( pipeline_type<pi> &&
+                  !pipeline_type<int> ),
+                "pipeline_type: concept matches is_pipeline");
+D_STATIC_ASSERT(( pipeline_mapper_for<DFnDouble, int> &&
+                  !pipeline_mapper_for<DFnStringOnly, int> ),
+                "pipeline_mapper_for: concept matches is_pipeline_mapper");
+D_STATIC_ASSERT(( pipeline_predicate_for<fn_is_even, int> &&
+                  !pipeline_predicate_for<fn_to_string, int> ),
+                "pipeline_predicate_for: concept matches "
+                "is_pipeline_predicate");
 #endif
 
+/*
+test_traits
+  The traits of a pipeline, on pipelines and on types that are none.
+*/
 bool
 test_traits()
 {

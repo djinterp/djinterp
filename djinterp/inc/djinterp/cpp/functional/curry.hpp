@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/cpp/functional/curry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -186,12 +186,6 @@ NS_INTERNAL
                 typename std::decay<Tuple>::type>::value>{});
     }
 
-NS_END  // internal
-
-///////////////////////////////////////////////////////////////////////////////
-
-NS_INTERNAL
-
     // DCurryHelper
     //   helper: stores a callable and a tuple of accumulated arguments.
     // On each invocation, dispatches via SFINAE: if the function is
@@ -298,8 +292,8 @@ NS_INTERNAL
         template<typename Arg>
         D_CONSTEXPR
         auto m_dispatch(
-            Arg&& _arg,
-            std::true_type
+            Arg&&          _arg,
+            std::true_type  /*_tag*/
         ) const
         -> decltype(
             internal::apply_tuple(
@@ -319,8 +313,8 @@ NS_INTERNAL
         template<typename Arg>
         D_CONSTEXPR
         DCurryHelper<Fn, Args..., typename std::decay<Arg>::type> m_dispatch(
-            Arg&& _arg,
-            std::false_type
+            Arg&&           _arg,
+            std::false_type /*_tag*/
         ) const
         {
             return DCurryHelper<Fn, Args...,
@@ -336,8 +330,8 @@ NS_INTERNAL
         template<typename... NewArgs>
         D_CONSTEXPR
         auto m_call_multi(
-            std::true_type,
-            NewArgs&&... _new_args
+            std::true_type /*_tag*/,
+            NewArgs&&...   _new_args
         ) const
         -> decltype(
             internal::apply_tuple(
@@ -361,8 +355,8 @@ NS_INTERNAL
         DCurryHelper<Fn,
                      Args...,
                      typename std::decay<NewArgs>::type...> m_call_multi(
-            std::false_type,
-            NewArgs&&... _new_args
+            std::false_type /*_tag*/,
+            NewArgs&&...    _new_args
         ) const
         {
             return DCurryHelper<Fn,

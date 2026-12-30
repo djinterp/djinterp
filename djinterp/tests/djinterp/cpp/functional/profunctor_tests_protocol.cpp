@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/profunctor_tests_protocol.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  profunctor_tests_protocol.cpp
 //   Section 2 - profunctor_traits, is_profunctor, the internal helpers, the
@@ -17,6 +17,7 @@
 #include <type_traits>  // std::is_same, std::true_type, std::declval
 #include <utility>      // std::declval
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "profunctor_tests.hpp"  // the suite's declarations
 
 
@@ -136,17 +137,17 @@ tests_profunctor_traits_members
 bool
 tests_profunctor_traits_members()
 {
-    static_assert(
-        std::is_same<profunctor_traits<DProfn<doubler> >::is_specialized,
-                     std::true_type>::value,
+    D_STATIC_ASSERT(
+        (std::is_same<profunctor_traits<DProfn<doubler> >::is_specialized,
+                      std::true_type>::value),
         "profn marker");
 
     using dimap_ret = decltype(profunctor_traits<DProfn<doubler> >::dimap(
                                    std::declval<DProfn<doubler> >(),
                                    add_one{},
                                    add_ten{}));
-    static_assert(is_profn_type<dimap_ret>::value,
-                  "dimap yields a profn");
+    D_STATIC_ASSERT(is_profn_type<dimap_ret>::value,
+                    "dimap yields a profn");
 
     return true;
 }
@@ -163,14 +164,14 @@ tests_profunctor_concept()
     bool ok = true;
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    static_assert(Profunctor<DProfn<doubler> >,
-                  "profn is a Profunctor");
-    static_assert(Profunctor<DPfArrow<doubler> >,
-                  "pf_arrow is a Profunctor");
-    static_assert(!Profunctor<DNotProfunctor>,
-                  "not_profunctor is not");
-    static_assert(!Profunctor<int>,
-                  "int is not");
+    D_STATIC_ASSERT(Profunctor<DProfn<doubler> >,
+                    "profn is a Profunctor");
+    D_STATIC_ASSERT(Profunctor<DPfArrow<doubler> >,
+                    "pf_arrow is a Profunctor");
+    D_STATIC_ASSERT(!Profunctor<DNotProfunctor>,
+                    "not_profunctor is not");
+    D_STATIC_ASSERT(!Profunctor<int>,
+                    "int is not");
 
     ok = ( (ok) &&
            (Profunctor<DProfn<doubler> >) );
@@ -203,8 +204,8 @@ tests_internal_helpers()
            (id(std::string("hi")) == std::string("hi")) );
     ok = ( (ok) &&
            (id(true) == true) );
-    static_assert(internal::DProfunctorIdentityHelper{}(7) == 7,
-                  "identity constexpr");
+    D_STATIC_ASSERT(internal::DProfunctorIdentityHelper{}(7) == 7,
+                    "identity constexpr");
 
     // composition post . fn . pre, order-sensitive.
     internal::DProfunctorDimapHelper<add_one, doubler, add_ten>
@@ -213,9 +214,11 @@ tests_internal_helpers()
            (dh(5) == 22) );  // ((5 + 1) * 2) + 10
     ok = ( (ok) &&
            (dh(0) == 12) );  // ((0 + 1) * 2) + 10
-    static_assert(internal::DProfunctorDimapHelper<add_one, doubler, add_ten>{
-            add_one{}, doubler{}, add_ten{} }(5) == 22,
-                  "dimap helper constexpr");
+    D_STATIC_ASSERT((internal::DProfunctorDimapHelper<
+                         add_one,
+                         doubler,
+                         add_ten>{ add_one{}, doubler{}, add_ten{} }(5) == 22),
+                    "dimap helper constexpr");
 
     return ok;
 }

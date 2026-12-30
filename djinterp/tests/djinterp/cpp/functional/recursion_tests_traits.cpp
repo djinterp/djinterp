@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/recursion_tests_traits.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.11
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  recursion_tests_traits.cpp
 //   Sections 2-4 - recursive_traits / corecursive_traits, the detection
@@ -16,6 +16,7 @@
 #include <type_traits>  // std::is_same
 #include <vector>       // std::vector
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "recursion_tests.hpp"  // the suite's declarations
 
 
@@ -32,18 +33,18 @@ tests_recursive_traits_mu
 bool
 tests_recursive_traits_mu()
 {
-    static_assert(recursive_traits<DMu<nat_f> >::is_specialized::value,
-                  "mu<nat_f> is recursive");
+    D_STATIC_ASSERT(recursive_traits<DMu<nat_f> >::is_specialized::value,
+                    "mu<nat_f> is recursive");
 
-    static_assert(std::is_same<recursive_traits<DMu<nat_f> >::base<int>,
-                               nat_f<int> >::value,
-                  "nat base<int>");
-    static_assert(std::is_same<recursive_traits<DMu<list_f> >::base<int>,
-                               list_f<int> >::value,
-                  "list base<int>");
-    static_assert(std::is_same<recursive_traits<DMu<tree_f> >::base<double>,
-                               tree_f<double> >::value,
-                  "tree base<double>");
+    D_STATIC_ASSERT((std::is_same<recursive_traits<DMu<nat_f> >::base<int>,
+                                  nat_f<int> >::value),
+                    "nat base<int>");
+    D_STATIC_ASSERT((std::is_same<recursive_traits<DMu<list_f> >::base<int>,
+                                  list_f<int> >::value),
+                    "list base<int>");
+    D_STATIC_ASSERT((std::is_same<recursive_traits<DMu<tree_f> >::base<double>,
+                                  tree_f<double> >::value),
+                    "tree base<double>");
 
     return true;
 }
@@ -86,15 +87,15 @@ tests_corecursive_traits_mu
 bool
 tests_corecursive_traits_mu()
 {
-    static_assert(corecursive_traits<DMu<nat_f> >::is_specialized::value,
-                  "mu<nat_f> is corecursive");
+    D_STATIC_ASSERT(corecursive_traits<DMu<nat_f> >::is_specialized::value,
+                    "mu<nat_f> is corecursive");
 
-    static_assert(std::is_same<corecursive_traits<DMu<nat_f> >::base<int>,
-                               nat_f<int> >::value,
-                  "nat base<int>");
-    static_assert(std::is_same<corecursive_traits<DMu<list_f> >::base<char>,
-                               list_f<char> >::value,
-                  "list base<char>");
+    D_STATIC_ASSERT((std::is_same<corecursive_traits<DMu<nat_f> >::base<int>,
+                                  nat_f<int> >::value),
+                    "nat base<int>");
+    D_STATIC_ASSERT((std::is_same<corecursive_traits<DMu<list_f> >::base<char>,
+                                  list_f<char> >::value),
+                    "list base<char>");
 
     return true;
 }
@@ -192,10 +193,10 @@ tests_is_recursive()
 #endif
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    static_assert(Recursive<DMu<nat_f> >,
-                  "mu is Recursive");
-    static_assert(!Recursive<int>,
-                  "int is not Recursive");
+    D_STATIC_ASSERT(Recursive<DMu<nat_f> >,
+                    "mu is Recursive");
+    D_STATIC_ASSERT(!Recursive<int>,
+                    "int is not Recursive");
 #endif
 
     return ok;
@@ -237,10 +238,10 @@ tests_is_corecursive()
 #endif
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    static_assert(Corecursive<DMu<nat_f> >,
-                  "mu is Corecursive");
-    static_assert(!Corecursive<int>,
-                  "int is not Corecursive");
+    D_STATIC_ASSERT(Corecursive<DMu<nat_f> >,
+                    "mu is Corecursive");
+    D_STATIC_ASSERT(!Corecursive<int>,
+                    "int is not Corecursive");
 #endif
 
     return ok;
@@ -265,9 +266,10 @@ tests_custom_carrier_registration()
     ok = ( (ok) &&
            (is_corecursive<std::vector<int> >::value) );
 
-    static_assert(std::is_same<recursive_traits<std::vector<int> >::base<int>,
-                               list_f<int> >::value,
-                  "vector base is list_f");
+    D_STATIC_ASSERT(
+        (std::is_same<recursive_traits<std::vector<int> >::base<int>,
+                      list_f<int> >::value),
+        "vector base is list_f");
 
     // project peels the front element as head, the rest as the tail hole.
     std::vector<int> v;

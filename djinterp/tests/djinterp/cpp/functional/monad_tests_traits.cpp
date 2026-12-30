@@ -14,12 +14,13 @@
 * path:      /tests/djinterp/cpp/functional/monad_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <string>       // std::string
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "./monad_tests.hpp"  // the suite's declarations
 
 
@@ -85,24 +86,24 @@ namespace
 
     // ---- variable-template `_v` aliases (C++14+) -------------------------
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    static_assert(is_monad_v<maybe_int>,
-                  "is_monad_v should hold for the test monad");
-    static_assert(!is_monad_v<not_a_monad>,
-                  "is_monad_v negative case");
-    static_assert(is_monadic_function_v<arrow_inc, maybe_int>,
-                  "is_monadic_function_v positive case");
-    static_assert(!is_monadic_function_v<plain_double, maybe_int>,
-                  "is_monadic_function_v negative case");
-    static_assert(is_bindable_v<maybe_int, arrow_inc>,
-                  "is_bindable_v positive case");
-    static_assert(!is_bindable_v<maybe_int, int>,
-                  "is_bindable_v negative case");
-    static_assert(is_mappable_v<maybe_int, plain_double>,
-                  "is_mappable_v positive case");
-    static_assert(is_monad_combinator_v<bind_combinator_t, maybe_int>,
-                  "is_monad_combinator_v positive case");
-    static_assert(!is_monad_combinator_v<not_a_monad, maybe_int>,
-                  "is_monad_combinator_v negative case");
+    D_STATIC_ASSERT(is_monad_v<maybe_int>,
+                    "is_monad_v should hold for the test monad");
+    D_STATIC_ASSERT(!is_monad_v<not_a_monad>,
+                    "is_monad_v negative case");
+    D_STATIC_ASSERT((is_monadic_function_v<arrow_inc, maybe_int>),
+                    "is_monadic_function_v positive case");
+    D_STATIC_ASSERT((!is_monadic_function_v<plain_double, maybe_int>),
+                    "is_monadic_function_v negative case");
+    D_STATIC_ASSERT((is_bindable_v<maybe_int, arrow_inc>),
+                    "is_bindable_v positive case");
+    D_STATIC_ASSERT((!is_bindable_v<maybe_int, int>),
+                    "is_bindable_v negative case");
+    D_STATIC_ASSERT((is_mappable_v<maybe_int, plain_double>),
+                    "is_mappable_v positive case");
+    D_STATIC_ASSERT((is_monad_combinator_v<bind_combinator_t, maybe_int>),
+                    "is_monad_combinator_v positive case");
+    D_STATIC_ASSERT((!is_monad_combinator_v<not_a_monad, maybe_int>),
+                    "is_monad_combinator_v negative case");
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
     // ---- concept mirrors (C++20) -----------------------------------------

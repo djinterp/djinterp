@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/functor_tests_structural.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  functor_tests_structural.cpp
 //   Section 0 - the structural detection vocabulary: functor_value_type,
@@ -16,6 +16,7 @@
 #include <string>       // std::string
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "functor_tests.hpp"  // the suite's declarations
 
 
@@ -38,33 +39,35 @@ tests_functor_value_type()
     bool ok = true;
 
     // bridged.
-    static_assert(std::is_same<functor_value_type<DTmaybe<int> >::type,
-                               int>::value,
-                  "tmaybe<int>");
-    static_assert(std::is_same<functor_value_type<DTmaybe<std::string> >::type,
-                               std::string>::value,
-                  "tmaybe<string>");
-    static_assert(std::is_same<functor_value_type<DTbox<bool> >::type,
-                               bool>::value,
-                  "tbox<bool>");
+    D_STATIC_ASSERT((std::is_same<functor_value_type<DTmaybe<int> >::type,
+                                  int>::value),
+                    "tmaybe<int>");
+    D_STATIC_ASSERT(
+        (std::is_same<functor_value_type<DTmaybe<std::string> >::type,
+                      std::string>::value),
+        "tmaybe<string>");
+    D_STATIC_ASSERT((std::is_same<functor_value_type<DTbox<bool> >::type,
+                                  bool>::value),
+                    "tbox<bool>");
 
     // the view: its inner type is what its pending function produces.
-    static_assert(std::is_same<functor_value_type<DLazyView<int, dbl> >::type,
-                               int>::value,
-                  "dbl : int -> int");
-    static_assert(std::is_same<
-        functor_value_type<DLazyView<int, is_even> >::type,
-        bool>::value,
-                  "is_even : int -> bool - the OUTPUT type");
-    static_assert(std::is_same<
-        functor_value_type<DLazyView<int, DToStr> >::type,
-        std::string>::value,
-                  "to_str : int -> string");
+    D_STATIC_ASSERT(
+        (std::is_same<functor_value_type<DLazyView<int, dbl> >::type,
+                      int>::value),
+        "dbl : int -> int");
+    D_STATIC_ASSERT(
+        (std::is_same<functor_value_type<DLazyView<int, is_even> >::type,
+                      bool>::value),
+        "is_even : int -> bool - the OUTPUT type");
+    D_STATIC_ASSERT(
+        (std::is_same<functor_value_type<DLazyView<int, DToStr> >::type,
+                      std::string>::value),
+        "to_str : int -> string");
 
     // decayed.
-    static_assert(std::is_same<functor_value_type<const DTmaybe<int>&>::type,
-                               int>::value,
-                  "decay applied");
+    D_STATIC_ASSERT((std::is_same<functor_value_type<const DTmaybe<int>&>::type,
+                                  int>::value),
+                    "decay applied");
 
     ok = ( (ok) &&
            (std::is_same<functor_value_type<DTbox<int> >::type,
@@ -84,17 +87,19 @@ tests_functor_value_type_t_alias()
 {
     bool ok = true;
 
-    static_assert(std::is_same<functor_value_type_t<DTmaybe<int> >,
-                               functor_value_type<DTmaybe<int> >::type>::value,
-                  "bridged");
-    static_assert(std::is_same<
-        functor_value_type_t<DLazyView<int, is_even> >,
-        functor_value_type<DLazyView<int, is_even> >::type>::value,
-                  "explicit");
+    D_STATIC_ASSERT(
+        (std::is_same<functor_value_type_t<DTmaybe<int> >,
+                      functor_value_type<DTmaybe<int> >::type>::value),
+        "bridged");
+    D_STATIC_ASSERT(
+        (std::is_same<functor_value_type_t<DLazyView<int, is_even> >,
+                      functor_value_type<DLazyView<int,
+                                                   is_even> >::type>::value),
+        "explicit");
 
-    static_assert(std::is_same<functor_value_type_t<DTmaybe<std::string> >,
-                               std::string>::value,
-                  "and it is the inner type");
+    D_STATIC_ASSERT((std::is_same<functor_value_type_t<DTmaybe<std::string> >,
+                                  std::string>::value),
+                    "and it is the inner type");
 
     ok = ( (ok) &&
            (std::is_same<functor_value_type_t<DTbox<int> >, int>::value) );
@@ -122,27 +127,27 @@ tests_functor_value_type_helper_sfinae()
     bool ok = true;
 
     // present for a functor, on both roads.
-    static_assert(has_type<vt_helper<DTmaybe<int> > >::value,
-                  "bridged");
-    static_assert(has_type<vt_helper<DTbox<int> > >::value,
-                  "the other monad");
-    static_assert(has_type<vt_helper<DLazyView<int, dbl> > >::value,
-                  "explicit");
+    D_STATIC_ASSERT(has_type<vt_helper<DTmaybe<int> > >::value,
+                    "bridged");
+    D_STATIC_ASSERT(has_type<vt_helper<DTbox<int> > >::value,
+                    "the other monad");
+    D_STATIC_ASSERT((has_type<vt_helper<DLazyView<int, dbl> > >::value),
+                    "explicit");
 
     // absent for a non-functor - softly.
-    static_assert(!has_type<vt_helper<DNotAFunctor> >::value,
-                  "no ::type for a non-functor");
-    static_assert(!has_type<vt_helper<int> >::value,
-                  "nor for a scalar");
+    D_STATIC_ASSERT(!has_type<vt_helper<DNotAFunctor> >::value,
+                    "no ::type for a non-functor");
+    D_STATIC_ASSERT(!has_type<vt_helper<int> >::value,
+                    "nor for a scalar");
 
     // and the failure IS soft: the primary is a complete, memberless struct.
-    static_assert(is_complete<vt_helper<DNotAFunctor> >::value,
-                  "complete, but memberless - a soft failure");
+    D_STATIC_ASSERT(is_complete<vt_helper<DNotAFunctor> >::value,
+                    "complete, but memberless - a soft failure");
 
     // the helper and the public face agree wherever the public face is usable.
-    static_assert(std::is_same<vt_helper<DTmaybe<int> >::type,
-                               functor_value_type_t<DTmaybe<int> > >::value,
-                  "the same answer");
+    D_STATIC_ASSERT((std::is_same<vt_helper<DTmaybe<int> >::type,
+                                  functor_value_type_t<DTmaybe<int> > >::value),
+                    "the same answer");
 
     ok = ( (ok) &&
            (!has_type<vt_helper<DNotAFunctor> >::value) );
@@ -266,10 +271,10 @@ tests_is_fmappable_does_not_require_the_marker()
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
     // the concept faces inherit the same split.
-    static_assert(!Functor<no_marker>,
-                  "the Functor face refuses it");
-    static_assert(fmappable_with<no_marker, dbl>,
-                  "but fmappable_with admits it");
+    D_STATIC_ASSERT(!Functor<no_marker>,
+                    "the Functor face refuses it");
+    D_STATIC_ASSERT((fmappable_with<no_marker, dbl>),
+                    "but fmappable_with admits it");
     ok = ( (ok) &&
            (which_functor(no_marker()) == 0) );
     ok = ( (ok) &&
@@ -300,14 +305,14 @@ tests_is_fmappable_v_agrees()
            ((is_fmappable_v<DTmaybe<int>, DWantsString>) ==
             (is_fmappable<DTmaybe<int>, DWantsString>::value)) );
 
-    static_assert(is_fmappable_v<DTbox<int>, dbl>,
-                  "bridged");
-    static_assert(is_fmappable_v<DLazyView<int, dbl>, DAdd1>,
-                  "explicit");
-    static_assert(!is_fmappable_v<DTmaybe<int>, DWantsString>,
-                  "incompatible function");
-    static_assert(!is_fmappable_v<DNotAFunctor, dbl>,
-                  "not a functor");
+    D_STATIC_ASSERT((is_fmappable_v<DTbox<int>, dbl>),
+                    "bridged");
+    D_STATIC_ASSERT((is_fmappable_v<DLazyView<int, dbl>, DAdd1>),
+                    "explicit");
+    D_STATIC_ASSERT((!is_fmappable_v<DTmaybe<int>, DWantsString>),
+                    "incompatible function");
+    D_STATIC_ASSERT((!is_fmappable_v<DNotAFunctor, dbl>),
+                    "not a functor");
 #endif
 
     return ok;
@@ -328,26 +333,26 @@ tests_functor_concept()
     bool ok = true;
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    static_assert(Functor<DTmaybe<int> > == is_functor<DTmaybe<int> >::value,
-                  "mirrors");
-    static_assert(Functor<DNotAFunctor> ==
-                  is_functor<DNotAFunctor>::value,
-                  "mirrors, negative");
+    D_STATIC_ASSERT(Functor<DTmaybe<int> > == is_functor<DTmaybe<int> >::value,
+                    "mirrors");
+    D_STATIC_ASSERT(Functor<DNotAFunctor> ==
+                    is_functor<DNotAFunctor>::value,
+                    "mirrors, negative");
 
-    static_assert(Functor<DTmaybe<int> >,
-                  "bridged");
-    static_assert(Functor<DTbox<int> >,
-                  "the other monad");
-    static_assert(Functor<DLazyView<int, dbl> >,
-                  "explicit");
-    static_assert(!Functor<DNotAFunctor>,
-                  "not a functor");
-    static_assert(!Functor<no_marker>,
-                  "no marker");
-    static_assert(!Functor<int>,
-                  "a scalar");
-    static_assert(!Functor<dbl>,
-                  "a mapping function is not a functor");
+    D_STATIC_ASSERT(Functor<DTmaybe<int> >,
+                    "bridged");
+    D_STATIC_ASSERT(Functor<DTbox<int> >,
+                    "the other monad");
+    D_STATIC_ASSERT((Functor<DLazyView<int, dbl> >),
+                    "explicit");
+    D_STATIC_ASSERT(!Functor<DNotAFunctor>,
+                    "not a functor");
+    D_STATIC_ASSERT(!Functor<no_marker>,
+                    "no marker");
+    D_STATIC_ASSERT(!Functor<int>,
+                    "a scalar");
+    D_STATIC_ASSERT(!Functor<dbl>,
+                    "a mapping function is not a functor");
 
     // and it gates.
     ok = ( (ok) &&
@@ -383,19 +388,19 @@ tests_fmappable_with_concept()
     bool ok = true;
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    static_assert(fmappable_with<DTmaybe<int>, dbl> ==
-                  is_fmappable<DTmaybe<int>, dbl>::value,
-                  "mirrors");
-    static_assert(fmappable_with<DTmaybe<int>, DWantsString> ==
-                  is_fmappable<DTmaybe<int>, DWantsString>::value,
-                  "mirrors, negative");
+    D_STATIC_ASSERT((fmappable_with<DTmaybe<int>, dbl> ==
+                     is_fmappable<DTmaybe<int>, dbl>::value),
+                    "mirrors");
+    D_STATIC_ASSERT((fmappable_with<DTmaybe<int>, DWantsString> ==
+                     is_fmappable<DTmaybe<int>, DWantsString>::value),
+                    "mirrors, negative");
 
-    static_assert(fmappable_with<DTbox<int>, DToStr>,
-                  "type change");
-    static_assert(fmappable_with<DLazyView<int, dbl>, DAdd1>,
-                  "the view");
-    static_assert(!fmappable_with<DTmaybe<int>, DWantsString>,
-                  "a functor, but the wrong function");
+    D_STATIC_ASSERT((fmappable_with<DTbox<int>, DToStr>),
+                    "type change");
+    D_STATIC_ASSERT((fmappable_with<DLazyView<int, dbl>, DAdd1>),
+                    "the view");
+    D_STATIC_ASSERT((!fmappable_with<DTmaybe<int>, DWantsString>),
+                    "a functor, but the wrong function");
 
     // it gates on the pair.
     ok = ( (ok) &&

@@ -20,16 +20,17 @@
 * path:      /tests/djinterp/c/functional/test_carriers.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
-#include <stdint.h>  // intmax_t
 #include <stdio.h>   // printf
 // djinterp
 #include "../../../../inc/djinterp/c/functional/maybe.h"  // D_MAYBE_DECLARE
 #include "../../../../inc/djinterp/c/functional/result.h"  // D_RESULT_DECLARE
 #include "../../../../inc/djinterp/c/functional/monoid.h"  // dj_monoid
 #include "../../../../inc/djinterp/c/functional/transducer.h"  // dj_transducer_stage
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // intmax_t
 
 
 // dj_carrier_tally

@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/cpp/functional/view_tests_source.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -34,6 +34,11 @@
 NS_DJINTERP
 NS_TESTING
 
+/*
+test_iota
+  Bounded [start, end), empty when start >= end, and the infinite form bounded
+by take.
+*/
 bool
 test_iota()
 {
@@ -61,6 +66,10 @@ test_iota()
     return verdict;
 }
 
+/*
+test_repeat
+  repeat_n (incl. zero count) and the infinite form bounded by take.
+*/
 bool
 test_repeat()
 {
@@ -88,6 +97,14 @@ test_repeat()
     return verdict;
 }
 
+/*
+test_generate
+  DGenerateView driven directly. NOTE: DGenerateView is the one view whose
+begin() is non-const (it mutates the stored function on advance), so unlike
+every other view it cannot flow through the const-by-reference
+terminal/adapter machinery; it is exercised here by direct iteration over a
+non-const instance.
+*/
 bool
 test_generate()
 {
@@ -117,6 +134,10 @@ test_generate()
     return verdict;
 }
 
+/*
+test_empty
+  The zero-element source.
+*/
 bool
 test_empty()
 {
@@ -133,6 +154,10 @@ test_empty()
     return verdict;
 }
 
+/*
+test_single
+  The one-element source.
+*/
 bool
 test_single()
 {

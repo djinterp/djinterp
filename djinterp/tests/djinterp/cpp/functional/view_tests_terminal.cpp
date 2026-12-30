@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/cpp/functional/view_tests_terminal.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -32,6 +32,10 @@
 NS_DJINTERP
 NS_TESTING
 
+/*
+test_to_vector
+  Collect into a std::vector<value_type>.
+*/
 bool
 test_to_vector()
 {
@@ -52,6 +56,10 @@ test_to_vector()
     return verdict;
 }
 
+/*
+test_to_container
+  Collect into an explicitly-typed container.
+*/
 bool
 test_to_container()
 {
@@ -73,6 +81,10 @@ test_to_container()
     return verdict;
 }
 
+/*
+test_count
+  Element count of a (possibly bounded) view.
+*/
 bool
 test_count()
 {
@@ -97,6 +109,10 @@ test_count()
     return verdict;
 }
 
+/*
+test_fold
+  Left fold with an explicit init.
+*/
 bool
 test_fold()
 {
@@ -125,6 +141,10 @@ test_fold()
     return verdict;
 }
 
+/*
+test_for_each
+  Visit every element for side effects.
+*/
 bool
 test_for_each()
 {
@@ -148,6 +168,10 @@ test_for_each()
     return verdict;
 }
 
+/*
+test_any_all_none
+  Short-circuiting predicate drains, incl. empty views.
+*/
 bool
 test_any_all_none()
 {

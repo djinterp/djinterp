@@ -6,11 +6,12 @@
 * path:      /tests/djinterp/cpp/functional/accumulator_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "accumulator_tests.hpp"  // the suite's declarations
 
 
@@ -31,115 +32,120 @@ struct DNotAcc
 typedef decltype(accumulate_sum<int>())   sum_acc_type;
 typedef decltype(mean<int>())  mean_acc_type;
 
-///////////////////////////////////////////////////////////////////////////////
-///                COMPILE-TIME ASSERTIONS                                   ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// COMPILE-TIME ASSERTIONS
+//==============================================================================
 //   The traits are a compile-time contract, so the primary verification is a
 // battery of static_asserts. The runtime predicates further below re-check
 // the same facts through ::value so the section participates in the normal
 // pass/fail tally as well.
 
 // is_accumulator: accepts an unboxed accumulator, rejects boxed + plain types.
-static_assert(is_accumulator<sum_acc_type>::value,
-              "sum() must model is_accumulator");
-static_assert(is_accumulator<mean_acc_type>::value,
-              "mean() must model is_accumulator");
-static_assert(
-    !is_accumulator<DBoxedAccumulator<int, int> >::value,
+D_STATIC_ASSERT(is_accumulator<sum_acc_type>::value,
+                "sum() must model is_accumulator");
+D_STATIC_ASSERT(is_accumulator<mean_acc_type>::value,
+                "mean() must model is_accumulator");
+D_STATIC_ASSERT(
+    (!is_accumulator<DBoxedAccumulator<int, int> >::value),
     "boxed_accumulator must NOT model is_accumulator (no state_type)");
-static_assert(!is_accumulator<DNotAcc>::value,
-              "a plain aggregate must NOT model is_accumulator");
-static_assert(!is_accumulator<int>::value,
-              "a scalar must NOT model is_accumulator");
+D_STATIC_ASSERT(!is_accumulator<DNotAcc>::value,
+                "a plain aggregate must NOT model is_accumulator");
+D_STATIC_ASSERT(!is_accumulator<int>::value,
+                "a scalar must NOT model is_accumulator");
 
 // cv / ref qualifiers are stripped before inspection.
-static_assert(is_accumulator<const sum_acc_type&>::value,
-              "is_accumulator must see through const-ref");
-static_assert(is_accumulator<sum_acc_type&&>::value,
-              "is_accumulator must see through rvalue-ref");
+D_STATIC_ASSERT(is_accumulator<const sum_acc_type&>::value,
+                "is_accumulator must see through const-ref");
+D_STATIC_ASSERT(is_accumulator<sum_acc_type&&>::value,
+                "is_accumulator must see through rvalue-ref");
 
 // is_boxed_accumulator: accepts the erased form, rejects the unboxed one.
-static_assert(is_boxed_accumulator<DBoxedAccumulator<int, int> >::value,
-              "boxed_accumulator must model is_boxed_accumulator");
-static_assert(
-    is_boxed_accumulator<DBoxedAccumulator<double, double> >::value,
+D_STATIC_ASSERT((is_boxed_accumulator<DBoxedAccumulator<int, int> >::value),
+                "boxed_accumulator must model is_boxed_accumulator");
+D_STATIC_ASSERT(
+    (is_boxed_accumulator<DBoxedAccumulator<double, double> >::value),
     "boxed_accumulator<double,double> must model is_boxed_accumulator");
-static_assert(!is_boxed_accumulator<sum_acc_type>::value,
-              "an unboxed accumulator must NOT model is_boxed_accumulator");
-static_assert(!is_boxed_accumulator<DNotAcc>::value,
-              "a plain aggregate must NOT model is_boxed_accumulator");
+D_STATIC_ASSERT(!is_boxed_accumulator<sum_acc_type>::value,
+                "an unboxed accumulator must NOT model is_boxed_accumulator");
+D_STATIC_ASSERT(!is_boxed_accumulator<DNotAcc>::value,
+                "a plain aggregate must NOT model is_boxed_accumulator");
 
 // composite building blocks.
-static_assert(has_accumulator_typedefs<sum_acc_type>::value,
-              "sum() must expose all five typedefs");
-static_assert(!has_accumulator_typedefs<DBoxedAccumulator<int, int> >::value,
-              "boxed_accumulator lacks the full typedef set");
-static_assert(has_accumulator_interface<sum_acc_type>::value,
-              "sum() must expose step + finalize");
-static_assert(has_accumulator_interface<DBoxedAccumulator<int, int> >::value,
-              "boxed_accumulator must expose step + finalize");
+D_STATIC_ASSERT(has_accumulator_typedefs<sum_acc_type>::value,
+                "sum() must expose all five typedefs");
+D_STATIC_ASSERT(
+    (!has_accumulator_typedefs<DBoxedAccumulator<int, int> >::value),
+    "boxed_accumulator lacks the full typedef set");
+D_STATIC_ASSERT(has_accumulator_interface<sum_acc_type>::value,
+                "sum() must expose step + finalize");
+D_STATIC_ASSERT(
+    (has_accumulator_interface<DBoxedAccumulator<int, int> >::value),
+    "boxed_accumulator must expose step + finalize");
 
 // individual member detectors.
-static_assert(has_state_type<sum_acc_type>::value,
-              "sum() exposes state_type");
-static_assert(!has_state_type<DBoxedAccumulator<int, int> >::value,
-              "boxed_accumulator hides state_type");
-static_assert(has_run_method<DBoxedAccumulator<int, int> >::value,
-              "boxed_accumulator exposes run()");
-static_assert(has_state_method<sum_acc_type>::value,
-              "sum() exposes state()");
-static_assert(!has_state_method<DBoxedAccumulator<int, int> >::value,
-              "boxed_accumulator hides state()");
+D_STATIC_ASSERT(has_state_type<sum_acc_type>::value,
+                "sum() exposes state_type");
+D_STATIC_ASSERT((!has_state_type<DBoxedAccumulator<int, int> >::value),
+                "boxed_accumulator hides state_type");
+D_STATIC_ASSERT((has_run_method<DBoxedAccumulator<int, int> >::value),
+                "boxed_accumulator exposes run()");
+D_STATIC_ASSERT(has_state_method<sum_acc_type>::value,
+                "sum() exposes state()");
+D_STATIC_ASSERT((!has_state_method<DBoxedAccumulator<int, int> >::value),
+                "boxed_accumulator hides state()");
 
 // type extraction yields the inner typedefs.
-static_assert(std::is_same<accumulator_state_t<sum_acc_type>, int>::value,
-              "sum() state_type is int");
-static_assert(std::is_same<accumulator_input_t<sum_acc_type>, int>::value,
-              "sum() input_type is int");
-static_assert(std::is_same<accumulator_output_t<sum_acc_type>, int>::value,
-              "sum() output_type is int");
-static_assert(std::is_same<accumulator_output_t<mean_acc_type>, double>::value,
-              "mean() output_type is double");
-static_assert(std::is_same<accumulator_state_t<DNotAcc>, nonesuch>::value,
-              "extraction on a non-accumulator yields nonesuch");
+D_STATIC_ASSERT((std::is_same<accumulator_state_t<sum_acc_type>, int>::value),
+                "sum() state_type is int");
+D_STATIC_ASSERT((std::is_same<accumulator_input_t<sum_acc_type>, int>::value),
+                "sum() input_type is int");
+D_STATIC_ASSERT((std::is_same<accumulator_output_t<sum_acc_type>, int>::value),
+                "sum() output_type is int");
+D_STATIC_ASSERT((std::is_same<accumulator_output_t<mean_acc_type>,
+                              double>::value),
+                "mean() output_type is double");
+D_STATIC_ASSERT((std::is_same<accumulator_state_t<DNotAcc>, nonesuch>::value),
+                "extraction on a non-accumulator yields nonesuch");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 // _v shorthands agree with the ::value form.
-static_assert(is_accumulator_v<sum_acc_type>,
-              "is_accumulator_v must agree with ::value");
-static_assert(!is_accumulator_v<DBoxedAccumulator<int, int> >,
-              "is_accumulator_v must reject boxed");
-static_assert(is_boxed_accumulator_v<DBoxedAccumulator<int, int> >,
-              "is_boxed_accumulator_v must agree with ::value");
-static_assert(has_accumulator_typedefs_v<sum_acc_type>,
-              "has_accumulator_typedefs_v must agree with ::value");
-static_assert(has_accumulator_interface_v<sum_acc_type>,
-              "has_accumulator_interface_v must agree with ::value");
+D_STATIC_ASSERT(is_accumulator_v<sum_acc_type>,
+                "is_accumulator_v must agree with ::value");
+D_STATIC_ASSERT((!is_accumulator_v<DBoxedAccumulator<int, int> >),
+                "is_accumulator_v must reject boxed");
+D_STATIC_ASSERT((is_boxed_accumulator_v<DBoxedAccumulator<int, int> >),
+                "is_boxed_accumulator_v must agree with ::value");
+D_STATIC_ASSERT(has_accumulator_typedefs_v<sum_acc_type>,
+                "has_accumulator_typedefs_v must agree with ::value");
+D_STATIC_ASSERT(has_accumulator_interface_v<sum_acc_type>,
+                "has_accumulator_interface_v must agree with ::value");
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
 // concepts mirror the traits.
-static_assert(accumulator_typedefs<sum_acc_type>,
-              "sum() satisfies accumulator_typedefs concept");
-static_assert(accumulator_steppable<sum_acc_type>,
-              "sum() satisfies accumulator_steppable concept");
-static_assert(accumulator_finalizable<sum_acc_type>,
-              "sum() satisfies accumulator_finalizable concept");
-static_assert(accumulator_like<sum_acc_type>,
-              "sum() satisfies accumulator_like concept");
-static_assert(accumulator_like<mean_acc_type>,
-              "mean() satisfies accumulator_like concept");
-static_assert(!accumulator_typedefs<DNotAcc>,
-              "a plain aggregate fails accumulator_typedefs concept");
-static_assert(!accumulator_like<DNotAcc>,
-              "a plain aggregate fails accumulator_like concept");
-static_assert(!accumulator_like<DBoxedAccumulator<int, int> >,
-              "boxed_accumulator fails accumulator_like (no typedefs)");
+D_STATIC_ASSERT(accumulator_typedefs<sum_acc_type>,
+                "sum() satisfies accumulator_typedefs concept");
+D_STATIC_ASSERT(accumulator_steppable<sum_acc_type>,
+                "sum() satisfies accumulator_steppable concept");
+D_STATIC_ASSERT(accumulator_finalizable<sum_acc_type>,
+                "sum() satisfies accumulator_finalizable concept");
+D_STATIC_ASSERT(accumulator_like<sum_acc_type>,
+                "sum() satisfies accumulator_like concept");
+D_STATIC_ASSERT(accumulator_like<mean_acc_type>,
+                "mean() satisfies accumulator_like concept");
+D_STATIC_ASSERT(!accumulator_typedefs<DNotAcc>,
+                "a plain aggregate fails accumulator_typedefs concept");
+D_STATIC_ASSERT(!accumulator_like<DNotAcc>,
+                "a plain aggregate fails accumulator_like concept");
+D_STATIC_ASSERT((!accumulator_like<DBoxedAccumulator<int, int> >),
+                "boxed_accumulator fails accumulator_like (no typedefs)");
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 
-///////////////////////////////////////////////////////////////////////////////
-///                RUNTIME PREDICATES                                        ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// RUNTIME PREDICATES
+//==============================================================================
 
 /*
 test_traits_is_accumulator

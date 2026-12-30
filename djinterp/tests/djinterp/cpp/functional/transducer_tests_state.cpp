@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/transducer_tests_state.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
 #include "transducer_tests.hpp"  // the suite's declarations
@@ -107,7 +107,10 @@ run_state_tests()
 
 #else  // !DJINTERP_TEST_TRANSDUCER_ENABLED
 
-// C++11 stub: the module is suppressed below C++14; report success.
+/*
+run_state_tests
+  Nothing to check without the C++ level the module needs.
+*/
 bool
 run_state_tests()
 {

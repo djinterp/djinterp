@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/functional/fn_builder_tests_transform.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -24,6 +24,10 @@
 NS_DJINTERP
 NS_TESTING
 
+/*
+test_map
+  Map (incl. type-changing) and and_then (its alias).
+*/
 bool
 test_map()
 {
@@ -61,6 +65,10 @@ test_map()
     return verdict;
 }
 
+/*
+test_filter
+  Filter and where (its alias).
+*/
 bool
 test_filter()
 {
@@ -92,6 +100,10 @@ test_filter()
     return verdict;
 }
 
+/*
+test_flat_map
+  Map each element to a container then flatten.
+*/
 bool
 test_flat_map()
 {

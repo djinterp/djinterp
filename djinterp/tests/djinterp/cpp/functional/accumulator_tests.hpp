@@ -41,7 +41,7 @@
 * path:      /tests/djinterp/cpp/functional/accumulator_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -85,11 +85,12 @@ TABLE OF CONTENTS
     // resolves against. Gated so the C++98-subset section builds - which never
     // define DTEST_SPEC_MODE - stay free of the C++11+ framework.
 #   include <djinterp/modules/test/cpp/test_defaults.hpp>  // DModuleSpec
-#endif
+#endif  // DTEST_SPEC_MODE
 
-///////////////////////////////////////////////////////////////////////////////
-///                1.   HELPERS                                              ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  HELPERS
+//==============================================================================
 
 // D_INTERNAL_ACC_CHECK
 //   macro: returns false from the enclosing test the moment a condition
@@ -106,7 +107,11 @@ TABLE OF CONTENTS
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -177,12 +182,13 @@ struct is_even
     }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                2.   PER-SECTION TEST DECLARATIONS                        ///
-///////////////////////////////////////////////////////////////////////////////
 
-// 1.  primitive
-//////////////////////////////////////////
+//==============================================================================
+// 2.  PER-SECTION TEST DECLARATIONS
+//==============================================================================
+
+// 2.1    Primitive
+//------------------------------------------------------------------------------
 bool
 test_primitive_construct_and_state();
 
@@ -213,8 +219,8 @@ test_primitive_make_accumulator();
 bool
 test_primitive_copy_independence();
 
-// 2.  reducers
-//////////////////////////////////////////
+// 2.2    Reducers
+//------------------------------------------------------------------------------
 bool
 test_reducers_sum();
 
@@ -242,8 +248,8 @@ test_reducers_max_by();
 bool
 test_reducers_empty_edges();
 
-// 3.  statistics
-//////////////////////////////////////////
+// 2.3    Statistics
+//------------------------------------------------------------------------------
 bool
 test_statistics_mean();
 
@@ -256,8 +262,8 @@ test_statistics_stddev();
 bool
 test_statistics_degenerate();
 
-// 4.  positional
-//////////////////////////////////////////
+// 2.4    Positional
+//------------------------------------------------------------------------------
 bool
 test_positional_first();
 
@@ -270,8 +276,8 @@ test_positional_nth();
 bool
 test_positional_empty_edges();
 
-// 5.  collectors
-//////////////////////////////////////////
+// 2.5    Collectors
+//------------------------------------------------------------------------------
 bool
 test_collectors_joining();
 
@@ -290,8 +296,8 @@ test_collectors_group_by();
 bool
 test_collectors_top_k();
 
-// 6.  predicates
-//////////////////////////////////////////
+// 2.6    Predicates
+//------------------------------------------------------------------------------
 bool
 test_predicates_all_match();
 
@@ -304,8 +310,8 @@ test_predicates_none_match();
 bool
 test_predicates_empty_edges();
 
-// 7.  combinators
-//////////////////////////////////////////
+// 2.7    Combinators
+//------------------------------------------------------------------------------
 bool
 test_combinators_contramap();
 
@@ -321,8 +327,8 @@ test_combinators_take();
 bool
 test_combinators_composition();
 
-// 8.  combine
-//////////////////////////////////////////
+// 2.8    Combine
+//------------------------------------------------------------------------------
 bool
 test_combine_single();
 
@@ -338,8 +344,8 @@ test_combine_run_iterator_range();
 bool
 test_combine_empty();
 
-// 9.  boxed
-//////////////////////////////////////////
+// 2.9    Boxed
+//------------------------------------------------------------------------------
 bool
 test_boxed_run_container();
 
@@ -352,8 +358,8 @@ test_boxed_run_non_vector_container();
 bool
 test_boxed_factory_deduction();
 
-// 10. traits
-//////////////////////////////////////////
+// 2.10   Traits
+//------------------------------------------------------------------------------
 bool
 test_traits_is_accumulator();
 
@@ -372,9 +378,10 @@ test_traits_value_aliases();
 bool
 test_traits_concepts();
 
-///////////////////////////////////////////////////////////////////////////////
-///                3.   SECTION RUNNERS + TOP-LEVEL AGGREGATE                ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  SECTION RUNNERS + TOP-LEVEL AGGREGATE
+//==============================================================================
 
 bool
 run_primitive_tests();
@@ -426,9 +433,10 @@ run_all_accumulator_tests()
              (run_traits_tests()) );
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                4.   SPEC PROVIDER  (DTEST_SPEC_MODE)                     ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 4.  SPEC PROVIDER (DTEST_SPEC_MODE)
+//==============================================================================
 
 #ifdef DTEST_SPEC_MODE
 

@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/monoid_tests_newtypes.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.11
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  monoid_tests_newtypes.cpp
 //   Section 1 - MONOID NEWTYPES (sum / product / all / any / min / max).
@@ -14,6 +14,7 @@
 // std
 #include <type_traits>  // std::is_constructible, std::is_convertible
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "monoid_tests.hpp"  // the suite's declarations
 
 
@@ -69,10 +70,10 @@ tests_sum_newtype()
            (!std::is_convertible<int, DSum<int> >::value) );
 
     // constexpr-constructible.
-    static_assert(DSum<int>(4).m_value == 4,
-                  "sum<int> explicit ctor is constexpr");
-    static_assert(DSum<int>().m_value  == 0,
-                  "sum<int> default is constexpr 0");
+    D_STATIC_ASSERT(DSum<int>(4).m_value == 4,
+                    "sum<int> explicit ctor is constexpr");
+    D_STATIC_ASSERT(DSum<int>().m_value  == 0,
+                    "sum<int> default is constexpr 0");
 
     return ok;
 }
@@ -127,10 +128,10 @@ tests_product_newtype()
            (!std::is_convertible<int, DProduct<int> >::value) );
 
     // constexpr.
-    static_assert(DProduct<int>(4).m_value == 4,
-                  "product explicit ctor constexpr");
-    static_assert(DProduct<int>().m_value  == 1,
-                  "product default is constexpr 1");
+    D_STATIC_ASSERT(DProduct<int>(4).m_value == 4,
+                    "product explicit ctor constexpr");
+    D_STATIC_ASSERT(DProduct<int>().m_value  == 1,
+                    "product default is constexpr 1");
 
     return ok;
 }
@@ -175,10 +176,10 @@ tests_all_newtype()
            (!std::is_convertible<bool, DAll>::value) );
 
     // constexpr.
-    static_assert(DAll().m_value       == true,
-                  "all default is constexpr true");
-    static_assert(DAll(false).m_value  == false,
-                  "all explicit ctor is constexpr");
+    D_STATIC_ASSERT(DAll().m_value       == true,
+                    "all default is constexpr true");
+    D_STATIC_ASSERT(DAll(false).m_value  == false,
+                    "all explicit ctor is constexpr");
 
     return ok;
 }
@@ -223,10 +224,10 @@ tests_any_newtype()
            (!std::is_convertible<bool, DAny>::value) );
 
     // constexpr.
-    static_assert(DAny().m_value      == false,
-                  "any default is constexpr false");
-    static_assert(DAny(true).m_value  == true,
-                  "any explicit ctor is constexpr");
+    D_STATIC_ASSERT(DAny().m_value      == false,
+                    "any default is constexpr false");
+    D_STATIC_ASSERT(DAny(true).m_value  == true,
+                    "any explicit ctor is constexpr");
 
     return ok;
 }
@@ -274,8 +275,8 @@ tests_min_newtype()
            (!std::is_convertible<int, DMin<int> >::value) );
 
     // constexpr.
-    static_assert(DMin<int>(5).m_value == 5,
-                  "min explicit ctor is constexpr");
+    D_STATIC_ASSERT(DMin<int>(5).m_value == 5,
+                    "min explicit ctor is constexpr");
 
     return ok;
 }
@@ -323,8 +324,8 @@ tests_max_newtype()
            (!std::is_convertible<int, DMax<int> >::value) );
 
     // constexpr.
-    static_assert(DMax<int>(9).m_value == 9,
-                  "max explicit ctor is constexpr");
+    D_STATIC_ASSERT(DMax<int>(9).m_value == 9,
+                    "max explicit ctor is constexpr");
 
     return ok;
 }
@@ -383,26 +384,26 @@ bool
 tests_newtype_constexpr_construction()
 {
     // every newtype is usable in a constant expression.
-    static_assert(DSum<int>(3).m_value      == 3,
-                  "sum ce");
-    static_assert(DSum<int>().m_value       == 0,
-                  "sum default ce");
-    static_assert(DProduct<int>(4).m_value  == 4,
-                  "product ce");
-    static_assert(DProduct<int>().m_value   == 1,
-                  "product default ce");
-    static_assert(DAll(false).m_value       == false,
-                  "all ce");
-    static_assert(DAll().m_value            == true,
-                  "all default ce");
-    static_assert(DAny(true).m_value        == true,
-                  "any ce");
-    static_assert(DAny().m_value            == false,
-                  "any default ce");
-    static_assert(DMin<int>(5).m_value      == 5,
-                  "min ce");
-    static_assert(DMax<int>(9).m_value      == 9,
-                  "max ce");
+    D_STATIC_ASSERT(DSum<int>(3).m_value      == 3,
+                    "sum ce");
+    D_STATIC_ASSERT(DSum<int>().m_value       == 0,
+                    "sum default ce");
+    D_STATIC_ASSERT(DProduct<int>(4).m_value  == 4,
+                    "product ce");
+    D_STATIC_ASSERT(DProduct<int>().m_value   == 1,
+                    "product default ce");
+    D_STATIC_ASSERT(DAll(false).m_value       == false,
+                    "all ce");
+    D_STATIC_ASSERT(DAll().m_value            == true,
+                    "all default ce");
+    D_STATIC_ASSERT(DAny(true).m_value        == true,
+                    "any ce");
+    D_STATIC_ASSERT(DAny().m_value            == false,
+                    "any default ce");
+    D_STATIC_ASSERT(DMin<int>(5).m_value      == 5,
+                    "min ce");
+    D_STATIC_ASSERT(DMax<int>(9).m_value      == 9,
+                    "max ce");
 
     return true;
 }

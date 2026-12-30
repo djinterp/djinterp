@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/functional/alternative_tests_aempty.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -102,10 +102,15 @@ tests_aempty_distinct_types()
              (!ed.m_engaged) );
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                BLOCK PROVIDER                                            ///
-///////////////////////////////////////////////////////////////////////////////
 
+//==============================================================================
+// BLOCK PROVIDER
+//==============================================================================
+
+/*
+alternative_aempty_block
+  This file's block of the suite: its name, what it covers and its tests.
+*/
 dt::DBlockSpec
 alternative_aempty_block()
 {

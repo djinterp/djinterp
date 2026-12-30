@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/polynomial_tests_values.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.11
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  polynomial_tests_values.cpp
 //   Section 1 - value-level poly_* vocabulary (var/unit/const/sum/product).
@@ -14,6 +14,7 @@
 // std
 #include <type_traits>  // std::is_same, std::is_constructible
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "polynomial_tests.hpp"  // the suite's declarations
 
 
@@ -240,33 +241,34 @@ bool
 tests_value_level_value_types()
 {
     // leaf carriers.
-    static_assert(std::is_same<DPolyVar<int>::value_type, int>::value,
-                  "poly_var value_type");
-    static_assert(std::is_same<DPolyUnit<int>::value_type, int>::value,
-                  "poly_unit value_type");
-    static_assert(std::is_same<DPolyConst<char, int>::value_type, int>::value,
-                  "poly_const value_type");
-    static_assert(std::is_same<DPolyConst<char, int>::constant_type,
-                               char>::value,
-                  "poly_const constant_type");
+    D_STATIC_ASSERT((std::is_same<DPolyVar<int>::value_type, int>::value),
+                    "poly_var value_type");
+    D_STATIC_ASSERT((std::is_same<DPolyUnit<int>::value_type, int>::value),
+                    "poly_unit value_type");
+    D_STATIC_ASSERT((std::is_same<DPolyConst<char, int>::value_type,
+                                  int>::value),
+                    "poly_const value_type");
+    D_STATIC_ASSERT((std::is_same<DPolyConst<char, int>::constant_type,
+                                  char>::value),
+                    "poly_const constant_type");
 
     // composites inherit the shared X from their arms / components.
-    static_assert(
-        std::is_same<DPolySum<DPolyVar<int>, DPolyUnit<int> >::value_type,
-                     int>::value,
+    D_STATIC_ASSERT(
+        (std::is_same<DPolySum<DPolyVar<int>, DPolyUnit<int> >::value_type,
+                      int>::value),
         "poly_sum value_type");
-    static_assert(
-        std::is_same<DPolyProduct<DPolyVar<int>, DPolyConst<char, int> >
-                         ::value_type,
-                     int>::value,
+    D_STATIC_ASSERT(
+        (std::is_same<DPolyProduct<DPolyVar<int>, DPolyConst<char, int> >
+                          ::value_type,
+                      int>::value),
         "poly_product value_type");
 
     // nested composite still propagates X.
-    static_assert(std::is_same<
-            DPolySum<DPolyProduct<DPolyVar<int>, DPolyUnit<int> >,
-                     DPolyConst<char, int> >::value_type,
-            int>::value,
-                  "nested composite value_type");
+    D_STATIC_ASSERT((std::is_same<DPolySum<DPolyProduct<DPolyVar<int>,
+                                                        DPolyUnit<int> >,
+                                           DPolyConst<char, int> >::value_type,
+                                  int>::value),
+                    "nested composite value_type");
 
     return true;
 }

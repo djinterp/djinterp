@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/functional/compose_tests_memoize.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // djinterp
@@ -31,6 +31,8 @@ namespace
     // fine here because the memoize section is a single translation unit.
     int g_call_count = 0;
 
+    // counted_add_one
+    //   function: one more than its argument, each call counted.
     int
     counted_add_one(
         const int& _x

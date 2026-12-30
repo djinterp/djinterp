@@ -12,13 +12,14 @@
 * path:      /tests/djinterp/cpp/functional/maybe_tests_monad_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.01
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <string>       // std::string
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "./maybe_tests.hpp"  // the suite's declarations
 
 
@@ -26,15 +27,20 @@ NS_DJINTERP
 NS_TESTING
 
 // compile-time surface of the specialization
-static_assert(monad_traits<DMaybe<int>>::is_specialized::value,
-              "monad_traits<maybe>: is_specialized is true_type");
-static_assert(std::is_same<monad_traits<DMaybe<int>>::value_type, int>::value,
-              "monad_traits<maybe>: value_type is the contained type");
-static_assert(std::is_same<
-        monad_traits<DMaybe<int>>::template rebind<std::string>,
-        DMaybe<std::string>>::value,
-              "monad_traits<maybe>: rebind<U> yields maybe<U>");
+D_STATIC_ASSERT(monad_traits<DMaybe<int>>::is_specialized::value,
+                "monad_traits<maybe>: is_specialized is true_type");
+D_STATIC_ASSERT((std::is_same<monad_traits<DMaybe<int>>::value_type,
+                              int>::value),
+                "monad_traits<maybe>: value_type is the contained type");
+D_STATIC_ASSERT(
+    (std::is_same<monad_traits<DMaybe<int>>::template rebind<std::string>,
+                  DMaybe<std::string>>::value),
+    "monad_traits<maybe>: rebind<U> yields maybe<U>");
 
+/*
+test_monad_traits
+  Unit and bind as the monad's traits give them, for a value and for none.
+*/
 bool
 test_monad_traits()
 {

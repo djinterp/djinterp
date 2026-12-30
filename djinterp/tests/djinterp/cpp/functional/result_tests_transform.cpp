@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/cpp/functional/result_tests_transform.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -34,6 +34,11 @@ NS_TESTING
 
 using ri = DResult<int, std::string>;
 
+/*
+test_map
+  Value-side map: applies on ok, propagates error on err, incl. type-changing
+map.
+*/
 bool
 test_map()
 {
@@ -65,6 +70,11 @@ test_map()
     return verdict;
 }
 
+/*
+test_map_err
+  Error-side map: applies on err, propagates value on ok, incl. type-changing
+map.
+*/
 bool
 test_map_err()
 {
@@ -96,6 +106,11 @@ test_map_err()
     return verdict;
 }
 
+/*
+test_and_then
+  Monadic bind on ok; err short-circuits without invoking; inner err
+propagates.
+*/
 bool
 test_and_then()
 {
@@ -128,6 +143,10 @@ test_and_then()
     return verdict;
 }
 
+/*
+test_or_else
+  Ok passes through; err invokes recovery (to ok or to a different err).
+*/
 bool
 test_or_else()
 {
@@ -159,6 +178,10 @@ test_or_else()
     return verdict;
 }
 
+/*
+test_match
+  Pattern-match dispatch across ok / err arms.
+*/
 bool
 test_match()
 {

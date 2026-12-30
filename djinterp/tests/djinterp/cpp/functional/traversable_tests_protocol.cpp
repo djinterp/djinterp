@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/traversable_tests_protocol.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  traversable_tests_protocol.cpp
 //   Section 1 - traversable_traits (primary, undefined) and is_traversable.
@@ -16,6 +16,7 @@
 #include <type_traits>  // std::is_same, std::true_type
 #include <vector>       // std::vector
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "traversable_tests.hpp"  // the suite's declarations
 
 
@@ -202,20 +203,20 @@ tests_traversable_traits_primary_is_undefined()
 {
     bool ok = true;
 
-    static_assert(is_complete<int>::value,
-                  "the probe is sound");
+    D_STATIC_ASSERT(is_complete<int>::value,
+                    "the probe is sound");
 
-    static_assert(!is_complete<traversable_traits<not_traversable> >::value,
-                  "no specialization -> incomplete");
-    static_assert(!is_complete<traversable_traits<int> >::value,
-                  "a scalar -> incomplete");
-    static_assert(!is_complete<traversable_traits<DTbox<int> > >::value,
-                  "an applicative that is not a traversable -> incomplete");
+    D_STATIC_ASSERT(!is_complete<traversable_traits<not_traversable> >::value,
+                    "no specialization -> incomplete");
+    D_STATIC_ASSERT(!is_complete<traversable_traits<int> >::value,
+                    "a scalar -> incomplete");
+    D_STATIC_ASSERT(!is_complete<traversable_traits<DTbox<int> > >::value,
+                    "an applicative that is not a traversable -> incomplete");
 
-    static_assert(is_complete<traversable_traits<std::vector<int> > >::value,
-                  "the vector instance");
-    static_assert(is_complete<traversable_traits<DTmaybe<int> > >::value,
-                  "the maybe instance");
+    D_STATIC_ASSERT(is_complete<traversable_traits<std::vector<int> > >::value,
+                    "the vector instance");
+    D_STATIC_ASSERT(is_complete<traversable_traits<DTmaybe<int> > >::value,
+                    "the maybe instance");
 
     ok = ( (ok) &&
            (!is_complete<traversable_traits<not_traversable> >::value) );
@@ -238,24 +239,24 @@ tests_traversable_traits_surface()
     bool ok = true;
 
     // the vector instance.
-    static_assert(std::is_same<
-        traversable_traits<std::vector<int> >::is_specialized,
-        std::true_type>::value,
-                  "vector marker");
-    static_assert(std::is_same<
-        traversable_traits<std::vector<int> >::value_type,
-        int>::value,
-                  "vector value_type");
+    D_STATIC_ASSERT(
+        (std::is_same<traversable_traits<std::vector<int> >::is_specialized,
+                      std::true_type>::value),
+        "vector marker");
+    D_STATIC_ASSERT(
+        (std::is_same<traversable_traits<std::vector<int> >::value_type,
+                      int>::value),
+        "vector value_type");
 
     // the maybe instance.
-    static_assert(std::is_same<
-        traversable_traits<DTmaybe<int> >::is_specialized,
-        std::true_type>::value,
-                  "maybe marker");
-    static_assert(std::is_same<
-        traversable_traits<DTmaybe<std::string> >::value_type,
-        std::string>::value,
-                  "maybe value_type");
+    D_STATIC_ASSERT(
+        (std::is_same<traversable_traits<DTmaybe<int> >::is_specialized,
+                      std::true_type>::value),
+        "maybe marker");
+    D_STATIC_ASSERT(
+        (std::is_same<traversable_traits<DTmaybe<std::string> >::value_type,
+                      std::string>::value),
+        "maybe value_type");
 
     // traverse, on both.
     const std::vector<int> xs{ 1, 2, 3 };
@@ -293,16 +294,16 @@ tests_is_traversable_v_agrees()
            (is_traversable_v<not_traversable> ==
             is_traversable<not_traversable>::value) );
 
-    static_assert(is_traversable_v<std::vector<int> >,
-                  "the vector instance");
-    static_assert(is_traversable_v<DTmaybe<int> >,
-                  "the maybe instance");
-    static_assert(!is_traversable_v<DTbox<int> >,
-                  "an applicative is not one");
-    static_assert(!is_traversable_v<no_marker>,
-                  "no marker");
-    static_assert(is_traversable_v<const std::vector<int>&>,
-                  "decayed");
+    D_STATIC_ASSERT(is_traversable_v<std::vector<int> >,
+                    "the vector instance");
+    D_STATIC_ASSERT(is_traversable_v<DTmaybe<int> >,
+                    "the maybe instance");
+    D_STATIC_ASSERT(!is_traversable_v<DTbox<int> >,
+                    "an applicative is not one");
+    D_STATIC_ASSERT(!is_traversable_v<no_marker>,
+                    "no marker");
+    D_STATIC_ASSERT(is_traversable_v<const std::vector<int>&>,
+                    "decayed");
 #endif
 
     return ok;

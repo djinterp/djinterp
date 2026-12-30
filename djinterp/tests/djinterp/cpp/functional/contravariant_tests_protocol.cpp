@@ -6,13 +6,14 @@
 * path:      /tests/djinterp/cpp/functional/contravariant_tests_protocol.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <cstddef>      // std::nullptr_t
 #include <string>       // std::string
 #include <type_traits>  // std::is_same, std::true_type, std::decay
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "contravariant_tests.hpp"  // the suite's declarations
 
 
@@ -288,10 +289,10 @@ tests_contravariant_detection_bool_trait_shape()
     D_CV_CHECK(std::is_same<no_trait::type, std::false_type>::value);
 
     // value is a constant expression
-    static_assert(yes_trait::value,
-                  "registered instance must be detected");
-    static_assert(!no_trait::value,
-                  "unregistered type must not be detected");
+    D_STATIC_ASSERT(yes_trait::value,
+                    "registered instance must be detected");
+    D_STATIC_ASSERT(!no_trait::value,
+                    "unregistered type must not be detected");
 
     // the conversion operator agrees with value
     D_CV_CHECK(static_cast<bool>(yes_trait()) == yes_trait::value);
@@ -451,10 +452,11 @@ tests_contravariant_variable_template_agreement()
                is_contravariant< const to_string_of<long>& >::value);
 
     // and the shorthand is a constant expression in its own right
-    static_assert(is_contravariant_v< to_string_of<long> >,
-                  "is_contravariant_v must be usable in a constant expression");
-    static_assert(!is_contravariant_v<plain_probe>,
-                  "is_contravariant_v must reject unregistered types");
+    D_STATIC_ASSERT(is_contravariant_v< to_string_of<long> >,
+                    "is_contravariant_v must be usable in a constant "
+                    "expression");
+    D_STATIC_ASSERT(!is_contravariant_v<plain_probe>,
+                    "is_contravariant_v must reject unregistered types");
 
     return true;
 }

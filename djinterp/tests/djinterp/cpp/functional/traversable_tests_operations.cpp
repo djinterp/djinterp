@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/traversable_tests_operations.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  traversable_tests_operations.cpp
 //   Section 2 - traverse (the one obligation, delegated) and sequence
@@ -18,6 +18,7 @@
 #include <utility>      // std::declval, std::move
 #include <vector>       // std::vector
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "traversable_tests.hpp"  // the suite's declarations
 
 
@@ -47,13 +48,14 @@ tests_traverse_delegates_to_the_instance()
                      to_box()).value ==
             traversable_traits<std::vector<int> >::traverse(xs,
                                                             to_box()).value) );
-    static_assert(std::is_same<
-        decltype(traverse(std::declval<const std::vector<int>&>(),
-                          to_box())),
-        decltype(traversable_traits<std::vector<int> >::traverse(
-                     std::declval<const std::vector<int>&>(),
-                     to_box()))>::value,
-                  "same type, vector");
+    D_STATIC_ASSERT(
+        (std::is_same<
+             decltype(traverse(std::declval<const std::vector<int>&>(),
+                               to_box())),
+             decltype(traversable_traits<std::vector<int> >::traverse(
+                 std::declval<const std::vector<int>&>(),
+                 to_box()))>::value),
+        "same type, vector");
 
     // the maybe instance - a different structure, a different traverse.
     ok = ( (ok) &&
@@ -62,22 +64,22 @@ tests_traverse_delegates_to_the_instance()
             traversable_traits<DTmaybe<int> >::traverse(
                 just(4),
                 to_box()).value.get()) );
-    static_assert(std::is_same<
-        decltype(traverse(std::declval<const DTmaybe<int>&>(),
-                          to_box())),
-        decltype(traversable_traits<DTmaybe<int> >::traverse(
-                     std::declval<const DTmaybe<int>&>(),
-                     to_box()))>::value,
-                  "same type, maybe");
+    D_STATIC_ASSERT((std::is_same<
+                         decltype(traverse(std::declval<const DTmaybe<int>&>(),
+                                           to_box())),
+                         decltype(traversable_traits<DTmaybe<int> >::traverse(
+                             std::declval<const DTmaybe<int>&>(),
+                             to_box()))>::value),
+                    "same type, maybe");
 
     // the two produce genuinely different shapes.
-    static_assert(!std::is_same<
-        decltype(traverse(std::declval<const std::vector<int>&>(),
-                          to_box())),
-        decltype(traverse(std::declval<const DTmaybe<int>&>(),
-                          to_box()))
-        >::value,
-                  "vector materialises; maybe preserves its shape");
+    D_STATIC_ASSERT(
+        (!std::is_same<
+             decltype(traverse(std::declval<const std::vector<int>&>(),
+                               to_box())),
+             decltype(traverse(std::declval<const DTmaybe<int>&>(),
+                               to_box()))>::value),
+        "vector materialises; maybe preserves its shape");
 
     return ok;
 }
@@ -105,10 +107,10 @@ tests_traverse_over_the_maybe_structure()
     ok = ( (ok) &&
            (r.value.get() == 40) );
 
-    static_assert(std::is_same<decltype(traverse(just(4),
-                                                 to_box())),
-                               DTbox<DTmaybe<int> > >::value,
-                  "F<T<B>>, the shape preserved");
+    D_STATIC_ASSERT((std::is_same<decltype(traverse(just(4),
+                                                    to_box())),
+                                  DTbox<DTmaybe<int> > >::value),
+                    "F<T<B>>, the shape preserved");
 
     // the inner type may change too.
     const DTbox<DTmaybe<std::string> > s = traverse(just(2),
@@ -148,11 +150,11 @@ tests_traverse_empty_recovers_the_effect_from_the_type()
            (log.empty()) );  // f NEVER called
 
     // ...yet F is still known, from the TYPE of f's result.
-    static_assert(std::is_same<
-        decltype(traverse(std::declval<const DTmaybe<int>&>(),
-                          logging_fn())),
-        DTbox<DTmaybe<int> > >::value,
-                  "F recovered from f's declared result");
+    D_STATIC_ASSERT(
+        (std::is_same<decltype(traverse(std::declval<const DTmaybe<int>&>(),
+                                        logging_fn())),
+                      DTbox<DTmaybe<int> > >::value),
+        "F recovered from f's declared result");
 
     // and the value is pure(nothing): a success carrying an empty shape.
     ok = ( (ok) &&
@@ -236,23 +238,24 @@ tests_traverse_result_type_is_deduced()
     bool ok = true;
 
     // shape preserved.
-    static_assert(std::is_same<
-        decltype(traverse(std::declval<const DTmaybe<int>&>(),
-                          to_box())),
-        DTbox<DTmaybe<int> > >::value,
-                  "F<T<B>>");
+    D_STATIC_ASSERT(
+        (std::is_same<decltype(traverse(std::declval<const DTmaybe<int>&>(),
+                                        to_box())),
+                      DTbox<DTmaybe<int> > >::value),
+        "F<T<B>>");
 
     // elements materialised.
-    static_assert(std::is_same<
-        decltype(traverse(std::declval<const std::vector<int>&>(),
-                          to_box())),
-        DTbox<std::vector<int> > >::value,
-                  "F<vector<B>>");
+    D_STATIC_ASSERT(
+        (std::is_same<decltype(traverse(std::declval<const std::vector<int>&>(),
+                                        to_box())),
+                      DTbox<std::vector<int> > >::value),
+        "F<vector<B>>");
 
     // the same effect, either way.
-    static_assert(std::is_same<
-        applicative_value_type_t<decltype(to_box()(0))>, int>::value,
-                  "f : int -> tbox<int>");
+    D_STATIC_ASSERT(
+        (std::is_same<applicative_value_type_t<decltype(to_box()(0))>,
+                      int>::value),
+        "f : int -> tbox<int>");
 
     ok = ( (ok) &&
            (traverse(just(4),
@@ -326,22 +329,22 @@ bool
 tests_traverse_constexpr()
 {
     // compile time: the shape-preserving instance.
-    static_assert(traverse(just(4),
-                           to_box()).value.get() == 40,
-                  "traverse");
-    static_assert(traverse(just(4),
-                           to_box()).value.has(),
-                  "shape preserved");
-    static_assert(!traverse(nothing<int>(),
-                            to_box()).value.has(),
-                  "the empty case folds too");
-    static_assert(!traverse(just(-1),
-                            pos_or_nothing()).has(),
-                  "a failed effect folds");
+    D_STATIC_ASSERT(traverse(just(4),
+                             to_box()).value.get() == 40,
+                    "traverse");
+    D_STATIC_ASSERT(traverse(just(4),
+                             to_box()).value.has(),
+                    "shape preserved");
+    D_STATIC_ASSERT(!traverse(nothing<int>(),
+                              to_box()).value.has(),
+                    "the empty case folds too");
+    D_STATIC_ASSERT(!traverse(just(-1),
+                              pos_or_nothing()).has(),
+                    "a failed effect folds");
 
     // sequence, likewise.
-    static_assert(traverse_sequence(just(boxed(7))).value.get() == 7,
-                  "sequence");
+    D_STATIC_ASSERT(traverse_sequence(just(boxed(7))).value.get() == 7,
+                    "sequence");
 
     // runtime: the other half of the dual domain.
     bool ok = true;
@@ -375,12 +378,13 @@ tests_sequence_is_traverse_with_identity()
            (traverse_sequence(just(boxed(7))).value.get() ==
             traverse(just(boxed(7)),
                      id).value.get()) );
-    static_assert(std::is_same<
-        decltype(
-            traverse_sequence(std::declval<const DTmaybe<DTbox<int> >&>())),
-        decltype(traverse(std::declval<const DTmaybe<DTbox<int> >&>(),
-                          internal::traversable_identity_helper()))>::value,
-                  "same type, maybe");
+    D_STATIC_ASSERT((std::is_same<
+                         decltype(traverse_sequence(
+                             std::declval<const DTmaybe<DTbox<int> >&>())),
+                         decltype(traverse(
+                             std::declval<const DTmaybe<DTbox<int> >&>(),
+                             internal::traversable_identity_helper()))>::value),
+                    "same type, maybe");
 
     // the vector.
     std::vector<DTbox<int> > vs;
@@ -390,12 +394,13 @@ tests_sequence_is_traverse_with_identity()
         ( (ok) &&
           (traverse_sequence(vs).value.size() == traverse(vs,
                                                           id).value.size()) );
-    static_assert(std::is_same<
-        decltype(
-            traverse_sequence(std::declval<const std::vector<DTbox<int> >&>())),
-        decltype(traverse(std::declval<const std::vector<DTbox<int> >&>(),
-                          internal::traversable_identity_helper()))>::value,
-                  "same type, vector");
+    D_STATIC_ASSERT((std::is_same<
+                         decltype(traverse_sequence(
+                             std::declval<const std::vector<DTbox<int> >&>())),
+                         decltype(traverse(
+                             std::declval<const std::vector<DTbox<int> >&>(),
+                             internal::traversable_identity_helper()))>::value),
+                    "same type, vector");
 
     return ok;
 }
@@ -420,12 +425,12 @@ tests_sequence_inverts_the_nesting()
            (m.value.has()) );
     ok = ( (ok) &&
            (m.value.get() == 7) );
-    static_assert(std::is_same<decltype(traverse_sequence(just(boxed(7)))),
-                               DTbox<DTmaybe<int> > >::value,
-                  "inverted");
-    static_assert(!std::is_same<decltype(traverse_sequence(just(boxed(7)))),
-                                DTmaybe<DTbox<int> > >::value,
-                  "and it really did change");
+    D_STATIC_ASSERT((std::is_same<decltype(traverse_sequence(just(boxed(7)))),
+                                  DTbox<DTmaybe<int> > >::value),
+                    "inverted");
+    D_STATIC_ASSERT((!std::is_same<decltype(traverse_sequence(just(boxed(7)))),
+                                   DTmaybe<DTbox<int> > >::value),
+                    "and it really did change");
 
     // T<F<A>> -> F<T<A>>, materialised.
     std::vector<DTbox<int> > vs;
@@ -565,12 +570,12 @@ tests_law_traverse_is_sequence_after_map()
            (lhs.value.has() == rhs.value.has()) );
     ok = ( (ok) &&
            (lhs.value.get() == rhs.value.get()) );
-    static_assert(
-        std::is_same<decltype(traverse(just(4),
-                                       to_box())),
-                     decltype(traverse_sequence(functor_map(just(4),
-                                                            to_box())))>::value,
-        "the same type");
+    D_STATIC_ASSERT((std::is_same<decltype(traverse(just(4),
+                                                    to_box())),
+                                  decltype(traverse_sequence(
+                                               functor_map(just(4),
+                                                           to_box())))>::value),
+                    "the same type");
 
     // empty: both sides inject the empty shape with pure.
     const DTbox<DTmaybe<int> > le = traverse(nothing<int>(),
@@ -594,11 +599,11 @@ tests_law_traverse_is_sequence_after_map()
                       pos_or_nothing()).has()) );
 
     // and it folds at compile time.
-    static_assert(traverse(just(4),
-                           to_box()).value.get() ==
-                  traverse_sequence(functor_map(just(4),
-                                                to_box())).value.get(),
-                  "the law, constexpr");
+    D_STATIC_ASSERT(traverse(just(4),
+                             to_box()).value.get() ==
+                    traverse_sequence(functor_map(just(4),
+                                                  to_box())).value.get(),
+                    "the law, constexpr");
 
     return ok;
 }

@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/recursion_tests_mu.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.11
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  recursion_tests_mu.cpp
 //   Section 1 - DMu<F>, the least fixed point (ctor, In, out, empty, sharing).
@@ -14,6 +14,7 @@
 // std
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "recursion_tests.hpp"  // the suite's declarations
 
 
@@ -94,14 +95,14 @@ tests_mu_layer_type
 bool
 tests_mu_layer_type()
 {
-    static_assert(
-        std::is_same<DMu<nat_f>::layer_type, nat_f<DMu<nat_f> > >::value,
+    D_STATIC_ASSERT(
+        (std::is_same<DMu<nat_f>::layer_type, nat_f<DMu<nat_f> > >::value),
         "nat_f layer_type");
-    static_assert(
-        std::is_same<DMu<list_f>::layer_type, list_f<DMu<list_f> > >::value,
+    D_STATIC_ASSERT(
+        (std::is_same<DMu<list_f>::layer_type, list_f<DMu<list_f> > >::value),
         "list_f layer_type");
-    static_assert(
-        std::is_same<DMu<tree_f>::layer_type, tree_f<DMu<tree_f> > >::value,
+    D_STATIC_ASSERT(
+        (std::is_same<DMu<tree_f>::layer_type, tree_f<DMu<tree_f> > >::value),
         "tree_f layer_type");
 
     return true;

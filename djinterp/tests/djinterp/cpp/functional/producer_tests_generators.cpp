@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/functional/producer_tests_generators.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.02
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -310,6 +310,8 @@ test_producer_generators()
         // seed (0,1); step (a,b) -> (b, a+b); take first members
         struct fib_step
         {
+            // operator()
+            //   method: the next pair of Fibonacci's numbers.
             std::pair<int, int> operator()(
                 std::pair<int, int> _p
             ) const

@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/functional/compose_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -22,6 +22,7 @@
 #include <string>       // std::string
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "compose_tests.hpp"  // the suite's declarations
 
 
@@ -115,26 +116,26 @@ namespace
 
     // ---- variable-template `_v` aliases (C++14+) -------------------------
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    static_assert(is_invocable_v<add_one, int>,
-                  "is_invocable_v should agree with is_invocable");
-    static_assert(!is_invocable_v<add_one, std::string>,
-                  "is_invocable_v negative case");
-    static_assert(is_invocable_r_v<long, add_one, int>,
-                  "is_invocable_r_v widening case");
-    static_assert(is_unary_transformer_v<to_string_fn, int>,
-                  "is_unary_transformer_v positive case");
-    static_assert(is_composable_v<length_of, to_string_fn, int>,
-                  "is_composable_v positive case");
-    static_assert(!is_composable_v<add_one, to_string_fn, int>,
-                  "is_composable_v negative case");
-    static_assert(is_composed_transformer_v<compose_t>,
-                  "is_composed_transformer_v positive case");
-    static_assert(!is_composed_transformer_v<add_one>,
-                  "is_composed_transformer_v negative case");
-    static_assert(is_memoized_v<memoize_t>,
-                  "is_memoized_v positive case");
-    static_assert(!is_memoized_v<add_one>,
-                  "is_memoized_v negative case");
+    D_STATIC_ASSERT((is_invocable_v<add_one, int>),
+                    "is_invocable_v should agree with is_invocable");
+    D_STATIC_ASSERT((!is_invocable_v<add_one, std::string>),
+                    "is_invocable_v negative case");
+    D_STATIC_ASSERT((is_invocable_r_v<long, add_one, int>),
+                    "is_invocable_r_v widening case");
+    D_STATIC_ASSERT((is_unary_transformer_v<to_string_fn, int>),
+                    "is_unary_transformer_v positive case");
+    D_STATIC_ASSERT((is_composable_v<length_of, to_string_fn, int>),
+                    "is_composable_v positive case");
+    D_STATIC_ASSERT((!is_composable_v<add_one, to_string_fn, int>),
+                    "is_composable_v negative case");
+    D_STATIC_ASSERT(is_composed_transformer_v<compose_t>,
+                    "is_composed_transformer_v positive case");
+    D_STATIC_ASSERT(!is_composed_transformer_v<add_one>,
+                    "is_composed_transformer_v negative case");
+    D_STATIC_ASSERT(is_memoized_v<memoize_t>,
+                    "is_memoized_v positive case");
+    D_STATIC_ASSERT(!is_memoized_v<add_one>,
+                    "is_memoized_v negative case");
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
     // ---- concept mirrors (C++20) -----------------------------------------

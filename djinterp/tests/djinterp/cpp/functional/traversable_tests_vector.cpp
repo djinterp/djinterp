@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/traversable_tests_vector.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  traversable_tests_vector.cpp
 //   The std::vector instance - the one concrete traversable the header ships:
@@ -18,6 +18,7 @@
 #include <type_traits>  // std::is_same, std::declval
 #include <vector>       // std::vector
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "traversable_tests.hpp"  // the suite's declarations
 
 
@@ -277,26 +278,27 @@ tests_vector_traverse_result_type()
 {
     bool ok = true;
 
-    static_assert(std::is_same<
-        decltype(traverse(std::declval<const std::vector<int>&>(),
-                          pos_or_nothing())),
-        DTmaybe<std::vector<int> > >::value,
-                  "F = tmaybe, B = int");
+    D_STATIC_ASSERT(
+        (std::is_same<decltype(traverse(std::declval<const std::vector<int>&>(),
+                                        pos_or_nothing())),
+                      DTmaybe<std::vector<int> > >::value),
+        "F = tmaybe, B = int");
 
-    static_assert(std::is_same<
-        decltype(traverse(std::declval<const std::vector<int>&>(),
-                          to_box_str())),
-        DTbox<std::vector<std::string> > >::value,
-                  "F = tbox, B = string");
+    D_STATIC_ASSERT(
+        (std::is_same<decltype(traverse(std::declval<const std::vector<int>&>(),
+                                        to_box_str())),
+                      DTbox<std::vector<std::string> > >::value),
+        "F = tbox, B = string");
 
     // and it matches the instance's own traverse.
-    static_assert(std::is_same<
-        decltype(traverse(std::declval<const std::vector<int>&>(),
-                          to_box())),
-        decltype(traversable_traits<std::vector<int> >::traverse(
-                     std::declval<const std::vector<int>&>(),
-                     to_box()))>::value,
-                  "delegates to the instance");
+    D_STATIC_ASSERT(
+        (std::is_same<
+             decltype(traverse(std::declval<const std::vector<int>&>(),
+                               to_box())),
+             decltype(traversable_traits<std::vector<int> >::traverse(
+                 std::declval<const std::vector<int>&>(),
+                 to_box()))>::value),
+        "delegates to the instance");
 
     std::vector<int> xs;
     xs.push_back(1);
@@ -345,8 +347,8 @@ tests_vector_traverse_second_effect()
            (m.get().size() == 3u) );
 
     // different effects, different result types.
-    static_assert(!std::is_same<decltype(b), decltype(m)>::value,
-                  "the effect is part of the result type");
+    D_STATIC_ASSERT((!std::is_same<decltype(b), decltype(m)>::value),
+                    "the effect is part of the result type");
 
     return ok;
 }
@@ -418,10 +420,10 @@ tests_vector_is_the_foldable_companion()
     ok = ( (ok) &&
            (is_traversable<std::vector<int> >::value) );
 
-    static_assert(std::is_same<
-        traversable_value_type_t<std::vector<int> >,
-        foldable_value_type_t<std::vector<int> > >::value,
-                  "the same element type");
+    D_STATIC_ASSERT(
+        (std::is_same<traversable_value_type_t<std::vector<int> >,
+                      foldable_value_type_t<std::vector<int> > >::value),
+        "the same element type");
 
     // the maybe structure: a functor (to rebuild the shape) and a traversable.
     ok = ( (ok) &&

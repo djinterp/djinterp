@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/profunctor_tests_instance.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  profunctor_tests_instance.cpp
 //   Section 4 - the profn<F> instance (and generic dispatch to a second one).
@@ -14,6 +14,7 @@
 // std
 #include <type_traits>  // std::is_same, std::true_type
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "profunctor_tests.hpp"  // the suite's declarations
 
 
@@ -65,14 +66,14 @@ tests_instance_returns_profn()
                    add_one{},
                    add_ten{});
 
-    static_assert(is_profn_type<decltype(d)>::value,
-                  "dimap returns a profn");
-    static_assert(is_profn_type<decltype(lmap(p,
-                                              add_one{}))>::value,
-                  "lmap returns a profn");
-    static_assert(is_profn_type<decltype(rmap(p,
-                                              add_ten{}))>::value,
-                  "rmap returns a profn");
+    D_STATIC_ASSERT(is_profn_type<decltype(d)>::value,
+                    "dimap returns a profn");
+    D_STATIC_ASSERT(is_profn_type<decltype(lmap(p,
+                                                add_one{}))>::value,
+                    "lmap returns a profn");
+    D_STATIC_ASSERT(is_profn_type<decltype(rmap(p,
+                                                add_ten{}))>::value,
+                    "rmap returns a profn");
 
     ok = ( (ok) &&
            (is_profunctor<decltype(d)>::value) );
@@ -161,22 +162,23 @@ tests_instance_is_specialized
 bool
 tests_instance_is_specialized()
 {
-    static_assert(
-        std::is_same<profunctor_traits<DProfn<doubler> >::is_specialized,
-                     std::true_type>::value,
+    D_STATIC_ASSERT(
+        (std::is_same<profunctor_traits<DProfn<doubler> >::is_specialized,
+                      std::true_type>::value),
         "doubler arrow");
-    static_assert(
-        std::is_same<profunctor_traits<DProfn<add_one> >::is_specialized,
-                     std::true_type>::value,
+    D_STATIC_ASSERT(
+        (std::is_same<profunctor_traits<DProfn<add_one> >::is_specialized,
+                      std::true_type>::value),
         "add_one arrow");
 
     auto p = make_profn([](int _x)
                         {
                             return _x;
                         });
-    static_assert(std::is_same<profunctor_traits<decltype(p)>::is_specialized,
-                               std::true_type>::value,
-                  "lambda arrow");
+    D_STATIC_ASSERT(
+        (std::is_same<profunctor_traits<decltype(p)>::is_specialized,
+                      std::true_type>::value),
+        "lambda arrow");
     (void)p;
 
     return true;

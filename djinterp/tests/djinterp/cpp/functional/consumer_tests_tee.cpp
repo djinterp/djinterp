@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/functional/consumer_tests_tee.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -33,6 +33,8 @@ namespace
     class order_sink
     {
     public:
+        // order_sink
+        //   method: keeps the shared list and the tag it appends.
         order_sink(
             std::vector<int>& _order,
             int               _tag
@@ -41,6 +43,9 @@ namespace
               m_tag(_tag)
         {}
 
+        // operator()
+        //   method: appends its own tag, so that the order of the calls can be
+        // read.
         void operator()(
             const int&
         ) const

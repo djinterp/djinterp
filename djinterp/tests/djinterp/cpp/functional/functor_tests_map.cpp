@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/functor_tests_map.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  functor_tests_map.cpp
 //   Section 2 - functor_map (fmap), the one operation, and the functor laws.
@@ -16,6 +16,7 @@
 #include <type_traits>  // std::is_same
 #include <utility>      // std::move
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "functor_tests.hpp"  // the suite's declarations
 
 
@@ -149,16 +150,17 @@ tests_functor_map_changes_inner_type()
     // through the bridge: the context is rebound.
     const auto b = functor_map(just(4),
                                is_even());
-    static_assert(std::is_same<decltype(b), const DTmaybe<bool> >::value,
-                  "tmaybe<int> -> tmaybe<bool>");
+    D_STATIC_ASSERT((std::is_same<decltype(b), const DTmaybe<bool> >::value),
+                    "tmaybe<int> -> tmaybe<bool>");
     ok = ( (ok) &&
            ( (b.m_has) &&
              (b.m_value == true) ) );
 
     const auto s = functor_map(boxed(3),
                                DToStr());
-    static_assert(std::is_same<decltype(s), const DTbox<std::string> >::value,
-                  "tbox<int> -> tbox<string>");
+    D_STATIC_ASSERT((std::is_same<decltype(s),
+                                  const DTbox<std::string> >::value),
+                    "tbox<int> -> tbox<string>");
     ok = ( (ok) &&
            (s.m_value == std::string("xxx")) );
 
@@ -166,9 +168,9 @@ tests_functor_map_changes_inner_type()
     const auto vb = functor_map(make_view(5,
                                           dbl()),
                                 is_even());
-    static_assert(std::is_same<
-        functor_value_type_t<decltype(vb)>, bool>::value,
-                  "the view's inner type is now bool");
+    D_STATIC_ASSERT((std::is_same<functor_value_type_t<decltype(vb)>,
+                                  bool>::value),
+                    "the view's inner type is now bool");
     ok = ( (ok) &&
            (vb.get() == true) );  // 10 is even
 
@@ -194,8 +196,8 @@ tests_functor_map_law_identity()
            (mi.m_has == m.m_has) );
     ok = ( (ok) &&
            (mi.m_value == m.m_value) );
-    static_assert(std::is_same<decltype(mi), const DTmaybe<int> >::value,
-                  "same context");
+    D_STATIC_ASSERT((std::is_same<decltype(mi), const DTmaybe<int> >::value),
+                    "same context");
 
     // bridged, absent.
     const auto ni = functor_map(nothing<int>(),
@@ -242,8 +244,8 @@ tests_functor_map_law_composition()
            (twice.m_value == once.m_value) );
     ok = ( (ok) &&
            (twice.m_value == 43) );
-    static_assert(std::is_same<decltype(twice), decltype(once)>::value,
-                  "and the same type");
+    D_STATIC_ASSERT((std::is_same<decltype(twice), decltype(once)>::value),
+                    "and the same type");
 
     // the order matters: add one, then double, is 44.
     ok = ( (ok) &&
@@ -294,38 +296,40 @@ tests_functor_map_result_type()
     bool ok = true;
 
     // a concrete context: F<T> -> F<U>.
-    static_assert(std::is_same<decltype(functor_map(just(1),
-                                                    is_even())),
-                               DTmaybe<bool> >::value,
-                  "tmaybe<bool>");
-    static_assert(std::is_same<decltype(functor_map(boxed(1),
-                                                    DToStr())),
-                               DTbox<std::string> >::value,
-                  "tbox<string>");
+    D_STATIC_ASSERT((std::is_same<decltype(functor_map(just(1),
+                                                       is_even())),
+                                  DTmaybe<bool> >::value),
+                    "tmaybe<bool>");
+    D_STATIC_ASSERT((std::is_same<decltype(functor_map(boxed(1),
+                                                       DToStr())),
+                                  DTbox<std::string> >::value),
+                    "tbox<string>");
 
     // a view: a composed view, whose type depends on the function supplied.
-    static_assert(std::is_same<
-        decltype(functor_map(make_view(5,
-                                       dbl()),
-                             DAdd1())),
-        DLazyView<int, composed<dbl, DAdd1> > >::value,
-                  "a composed view");
+    D_STATIC_ASSERT((std::is_same<decltype(functor_map(make_view(5,
+                                                                 dbl()),
+                                                       DAdd1())),
+                                  DLazyView<int,
+                                            composed<dbl, DAdd1> > >::value),
+                    "a composed view");
 
     // functor_map == the instance's map, in type.
-    static_assert(std::is_same<
-        decltype(functor_map(just(1),
-                             dbl())),
-        decltype(functor_traits<DTmaybe<int> >::map(just(1),
-                                                    dbl()))>::value,
-                  "delegates to the traits");
-    static_assert(std::is_same<
-        decltype(functor_map(make_view(5,
+    D_STATIC_ASSERT(
+        (std::is_same<
+             decltype(functor_map(just(1),
+                                  dbl())),
+             decltype(functor_traits<DTmaybe<int> >::map(just(1),
+                                                         dbl()))>::value),
+        "delegates to the traits");
+    D_STATIC_ASSERT((std::is_same<
+                         decltype(functor_map(make_view(5,
+                                                        dbl()),
+                                              DAdd1())),
+                         decltype(functor_traits<DLazyView<int, dbl> >::map(
+                             make_view(5,
                                        dbl()),
-                             DAdd1())),
-        decltype(functor_traits<DLazyView<int, dbl> >::map(make_view(5,
-                                                                     dbl()),
-                                                           DAdd1()))>::value,
-                  "and for the view");
+                             DAdd1()))>::value),
+                    "and for the view");
 
     ok = ( (ok) &&
            (functor_map(just(1),
@@ -405,32 +409,32 @@ bool
 tests_functor_map_constexpr()
 {
     // compile time, through the bridge.
-    static_assert(functor_map(just(21),
-                              dbl()).m_value == 42,
-                  "bridged");
-    static_assert(!functor_map(nothing<int>(),
-                               dbl()).m_has,
-                  "absent, bridged");
-    static_assert(functor_map(boxed(21),
-                              dbl()).m_value == 42,
-                  "the other monad");
-    static_assert(functor_map(just(4),
-                              is_even()).m_value == true,
-                  "type change");
+    D_STATIC_ASSERT(functor_map(just(21),
+                                dbl()).m_value == 42,
+                    "bridged");
+    D_STATIC_ASSERT(!functor_map(nothing<int>(),
+                                 dbl()).m_has,
+                    "absent, bridged");
+    D_STATIC_ASSERT(functor_map(boxed(21),
+                                dbl()).m_value == 42,
+                    "the other monad");
+    D_STATIC_ASSERT(functor_map(just(4),
+                                is_even()).m_value == true,
+                    "type change");
 
     // compile time, through the view.
-    static_assert(functor_map(make_view(5,
-                                        dbl()),
-                              DAdd1()).get() == 11,
-                  "view");
+    D_STATIC_ASSERT(functor_map(make_view(5,
+                                          dbl()),
+                                DAdd1()).get() == 11,
+                    "view");
 
     // the composition law, as one constant expression.
-    static_assert(functor_map(functor_map(just(21),
-                                          dbl()),
-                              DAdd1()).m_value ==
-                  functor_map(just(21),
-                              DDblThenAdd1()).m_value,
-                  "composition, constexpr");
+    D_STATIC_ASSERT(functor_map(functor_map(just(21),
+                                            dbl()),
+                                DAdd1()).m_value ==
+                    functor_map(just(21),
+                                DDblThenAdd1()).m_value,
+                    "composition, constexpr");
 
     // runtime: the other half of the dual domain.
     bool ok = true;
@@ -476,21 +480,21 @@ tests_functor_map_generic_over_any_functor()
     ok = ( (ok) &&
            (!bump(nothing<int>(),
                   dbl()).m_has) );
-    static_assert(std::is_same<decltype(bump(just(1),
-                                             is_even())),
-                               DTmaybe<bool> >::value,
-                  "rebound context");
-    static_assert(std::is_same<
-        decltype(bump(make_view(5,
-                                dbl()),
-                      DAdd1())),
-        DLazyView<int, composed<dbl, DAdd1> > >::value,
-                  "composed view");
+    D_STATIC_ASSERT((std::is_same<decltype(bump(just(1),
+                                                is_even())),
+                                  DTmaybe<bool> >::value),
+                    "rebound context");
+    D_STATIC_ASSERT((std::is_same<decltype(bump(make_view(5,
+                                                          dbl()),
+                                                DAdd1())),
+                                  DLazyView<int,
+                                            composed<dbl, DAdd1> > >::value),
+                    "composed view");
 
     // and it folds at compile time, like the call it wraps.
-    static_assert(bump(just(21),
-                       dbl()).m_value == 42,
-                  "constexpr");
+    D_STATIC_ASSERT(bump(just(21),
+                         dbl()).m_value == 42,
+                    "constexpr");
 
     return ok;
 }

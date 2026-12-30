@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/monoid_tests_instances.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.11
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  monoid_tests_instances.cpp
 //   Section 3 - INSTANCES (each type's combine + identity + monoid laws).
@@ -17,6 +17,7 @@
 #include <type_traits>  // std::is_same, std::true_type
 #include <vector>       // std::vector
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "monoid_tests.hpp"  // the suite's declarations
 
 
@@ -212,11 +213,11 @@ tests_sum_instance()
                          0.0)) );
 
     // constexpr algebra.
-    static_assert(mappend(DSum<int>(2),
-                          DSum<int>(3)).m_value == 5,
-                  "sum ce");
-    static_assert(mempty<DSum<int> >().m_value == 0,
-                  "sum empty ce");
+    D_STATIC_ASSERT(mappend(DSum<int>(2),
+                            DSum<int>(3)).m_value == 5,
+                    "sum ce");
+    D_STATIC_ASSERT(mempty<DSum<int> >().m_value == 0,
+                    "sum empty ce");
 
     return ok;
 }
@@ -285,11 +286,11 @@ tests_product_instance()
                          1.0)) );
 
     // constexpr algebra.
-    static_assert(mappend(DProduct<int>(3),
-                          DProduct<int>(4)).m_value == 12,
-                  "product ce");
-    static_assert(mempty<DProduct<int> >().m_value == 1,
-                  "product empty ce");
+    D_STATIC_ASSERT(mappend(DProduct<int>(3),
+                            DProduct<int>(4)).m_value == 12,
+                    "product ce");
+    D_STATIC_ASSERT(mempty<DProduct<int> >().m_value == 1,
+                    "product empty ce");
 
     return ok;
 }
@@ -350,11 +351,11 @@ tests_all_instance()
                             DAll(true))).m_value) );
 
     // constexpr.
-    static_assert(mappend(DAll(true),
-                          DAll(false)).m_value == false,
-                  "all ce");
-    static_assert(mempty<DAll>().m_value == true,
-                  "all empty ce");
+    D_STATIC_ASSERT(mappend(DAll(true),
+                            DAll(false)).m_value == false,
+                    "all ce");
+    D_STATIC_ASSERT(mempty<DAll>().m_value == true,
+                    "all empty ce");
 
     return ok;
 }
@@ -415,11 +416,11 @@ tests_any_instance()
                             DAny(false))).m_value) );
 
     // constexpr.
-    static_assert(mappend(DAny(false),
-                          DAny(true)).m_value == true,
-                  "any ce");
-    static_assert(mempty<DAny>().m_value == false,
-                  "any empty ce");
+    D_STATIC_ASSERT(mappend(DAny(false),
+                            DAny(true)).m_value == true,
+                    "any ce");
+    D_STATIC_ASSERT(mempty<DAny>().m_value == false,
+                    "any empty ce");
 
     return ok;
 }
@@ -495,12 +496,12 @@ tests_min_instance()
                          0.5)) );
 
     // constexpr.
-    static_assert(mappend(DMin<int>(3),
-                          DMin<int>(5)).m_value == 3,
-                  "min ce");
-    static_assert(mempty<DMin<int> >().m_value ==
-                  (std::numeric_limits<int>::max)(),
-                  "min empty ce");
+    D_STATIC_ASSERT(mappend(DMin<int>(3),
+                            DMin<int>(5)).m_value == 3,
+                    "min ce");
+    D_STATIC_ASSERT(mempty<DMin<int> >().m_value ==
+                    (std::numeric_limits<int>::max)(),
+                    "min empty ce");
 
     return ok;
 }
@@ -576,12 +577,12 @@ tests_max_instance()
                          1.5)) );
 
     // constexpr.
-    static_assert(mappend(DMax<int>(3),
-                          DMax<int>(5)).m_value == 5,
-                  "max ce");
-    static_assert(mempty<DMax<int> >().m_value ==
-                  (std::numeric_limits<int>::lowest)(),
-                  "max empty ce");
+    D_STATIC_ASSERT(mappend(DMax<int>(3),
+                            DMax<int>(5)).m_value == 5,
+                    "max ce");
+    D_STATIC_ASSERT(mempty<DMax<int> >().m_value ==
+                    (std::numeric_limits<int>::lowest)(),
+                    "max empty ce");
 
     return ok;
 }
@@ -599,45 +600,45 @@ bool
 tests_instance_is_specialized()
 {
     // semigroup_traits<T>::is_specialized for every instance.
-    static_assert(semigroup_traits<std::string>::is_specialized::value,
-                  "string sg specialized");
-    static_assert(semigroup_traits<std::vector<int> >::is_specialized::value,
-                  "vector sg specialized");
-    static_assert(semigroup_traits<DSum<int> >::is_specialized::value,
-                  "sum sg specialized");
-    static_assert(semigroup_traits<DProduct<int> >::is_specialized::value,
-                  "product sg specialized");
-    static_assert(semigroup_traits<DAll>::is_specialized::value,
-                  "all sg specialized");
-    static_assert(semigroup_traits<DAny>::is_specialized::value,
-                  "any sg specialized");
-    static_assert(semigroup_traits<DMin<int> >::is_specialized::value,
-                  "min sg specialized");
-    static_assert(semigroup_traits<DMax<int> >::is_specialized::value,
-                  "max sg specialized");
+    D_STATIC_ASSERT(semigroup_traits<std::string>::is_specialized::value,
+                    "string sg specialized");
+    D_STATIC_ASSERT(semigroup_traits<std::vector<int> >::is_specialized::value,
+                    "vector sg specialized");
+    D_STATIC_ASSERT(semigroup_traits<DSum<int> >::is_specialized::value,
+                    "sum sg specialized");
+    D_STATIC_ASSERT(semigroup_traits<DProduct<int> >::is_specialized::value,
+                    "product sg specialized");
+    D_STATIC_ASSERT(semigroup_traits<DAll>::is_specialized::value,
+                    "all sg specialized");
+    D_STATIC_ASSERT(semigroup_traits<DAny>::is_specialized::value,
+                    "any sg specialized");
+    D_STATIC_ASSERT(semigroup_traits<DMin<int> >::is_specialized::value,
+                    "min sg specialized");
+    D_STATIC_ASSERT(semigroup_traits<DMax<int> >::is_specialized::value,
+                    "max sg specialized");
 
     // monoid_traits<T>::is_specialized for every instance.
-    static_assert(monoid_traits<std::string>::is_specialized::value,
-                  "string mn specialized");
-    static_assert(monoid_traits<std::vector<int> >::is_specialized::value,
-                  "vector mn specialized");
-    static_assert(monoid_traits<DSum<int> >::is_specialized::value,
-                  "sum mn specialized");
-    static_assert(monoid_traits<DProduct<int> >::is_specialized::value,
-                  "product mn specialized");
-    static_assert(monoid_traits<DAll>::is_specialized::value,
-                  "all mn specialized");
-    static_assert(monoid_traits<DAny>::is_specialized::value,
-                  "any mn specialized");
-    static_assert(monoid_traits<DMin<int> >::is_specialized::value,
-                  "min mn specialized");
-    static_assert(monoid_traits<DMax<int> >::is_specialized::value,
-                  "max mn specialized");
+    D_STATIC_ASSERT(monoid_traits<std::string>::is_specialized::value,
+                    "string mn specialized");
+    D_STATIC_ASSERT(monoid_traits<std::vector<int> >::is_specialized::value,
+                    "vector mn specialized");
+    D_STATIC_ASSERT(monoid_traits<DSum<int> >::is_specialized::value,
+                    "sum mn specialized");
+    D_STATIC_ASSERT(monoid_traits<DProduct<int> >::is_specialized::value,
+                    "product mn specialized");
+    D_STATIC_ASSERT(monoid_traits<DAll>::is_specialized::value,
+                    "all mn specialized");
+    D_STATIC_ASSERT(monoid_traits<DAny>::is_specialized::value,
+                    "any mn specialized");
+    D_STATIC_ASSERT(monoid_traits<DMin<int> >::is_specialized::value,
+                    "min mn specialized");
+    D_STATIC_ASSERT(monoid_traits<DMax<int> >::is_specialized::value,
+                    "max mn specialized");
 
     // the marker is exactly std::true_type.
-    static_assert(std::is_same<monoid_traits<DSum<int> >::is_specialized,
-                               std::true_type>::value,
-                  "marker is std::true_type");
+    D_STATIC_ASSERT((std::is_same<monoid_traits<DSum<int> >::is_specialized,
+                                  std::true_type>::value),
+                    "marker is std::true_type");
 
     return true;
 }

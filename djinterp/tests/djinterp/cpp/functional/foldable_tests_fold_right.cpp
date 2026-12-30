@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/functional/foldable_tests_fold_right.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -40,19 +40,18 @@ bool
 tests_fold_right_sum()
 {
     std::vector<int> xs;
-    int              result;
 
     xs.push_back(1);
     xs.push_back(2);
     xs.push_back(3);
     xs.push_back(4);
 
-    result = ::djinterp::fold_right(xs,
-                                    0,
-                                    [](int _x, int _acc) -> int
-                                    {
-                                        return _x + _acc;
-                                    });
+    int result = ::djinterp::fold_right(xs,
+                                        0,
+                                        [](int _x, int _acc) -> int
+                                        {
+                                            return _x + _acc;
+                                        });
 
     return (result == 10);
 }
@@ -68,14 +67,13 @@ bool
 tests_fold_right_empty()
 {
     std::vector<int> xs;
-    int              result;
 
-    result = ::djinterp::fold_right(xs,
-                                    42,
-                                    [](int _x, int _acc) -> int
-                                    {
-                                        return _x + _acc;
-                                    });
+    int result = ::djinterp::fold_right(xs,
+                                        42,
+                                        [](int _x, int _acc) -> int
+                                        {
+                                            return _x + _acc;
+                                        });
 
     return (result == 42);
 }
@@ -90,16 +88,15 @@ bool
 tests_fold_right_single()
 {
     std::vector<int> xs;
-    int              result;
 
     xs.push_back(7);
 
-    result = ::djinterp::fold_right(xs,
-                                    0,
-                                    [](int _x, int _acc) -> int
-                                    {
-                                        return _x + _acc;
-                                    });
+    int result = ::djinterp::fold_right(xs,
+                                        0,
+                                        [](int _x, int _acc) -> int
+                                        {
+                                            return _x + _acc;
+                                        });
 
     return (result == 7);
 }
@@ -115,18 +112,17 @@ bool
 tests_fold_right_right_associative()
 {
     std::vector<int> xs;
-    int              result;
 
     xs.push_back(1);
     xs.push_back(2);
     xs.push_back(3);
 
-    result = ::djinterp::fold_right(xs,
-                                    0,
-                                    [](int _x, int _acc) -> int
-                                    {
-                                        return _x - _acc;
-                                    });
+    int result = ::djinterp::fold_right(xs,
+                                        0,
+                                        [](int _x, int _acc) -> int
+                                        {
+                                            return _x - _acc;
+                                        });
 
     return (result == 2);
 }
@@ -263,18 +259,17 @@ bool
 tests_fold_right_over_seq()
 {
     seq<int> s;
-    int      result;
 
     s.m_data.push_back(2);
     s.m_data.push_back(4);
     s.m_data.push_back(6);
 
-    result = ::djinterp::fold_right(s,
-                                    0,
-                                    [](int _x, int _acc) -> int
-                                    {
-                                        return _x + _acc;
-                                    });
+    int result = ::djinterp::fold_right(s,
+                                        0,
+                                        [](int _x, int _acc) -> int
+                                        {
+                                            return _x + _acc;
+                                        });
 
     return (result == 12);
 }
@@ -289,14 +284,13 @@ bool
 tests_fold_right_over_seq_empty()
 {
     seq<int> s;
-    int      result;
 
-    result = ::djinterp::fold_right(s,
-                                    5,
-                                    [](int _x, int _acc) -> int
-                                    {
-                                        return _x + _acc;
-                                    });
+    int result = ::djinterp::fold_right(s,
+                                        5,
+                                        [](int _x, int _acc) -> int
+                                        {
+                                            return _x + _acc;
+                                        });
 
     return (result == 5);
 }
@@ -312,36 +306,39 @@ bool
 tests_fold_right_matches_left_commutative()
 {
     std::vector<int> xs;
-    int              right;
-    int              left;
 
     xs.push_back(5);
     xs.push_back(5);
     xs.push_back(5);
 
-    right = ::djinterp::fold_right(xs,
-                                   0,
-                                   [](int _x, int _acc) -> int
-                                   {
-                                       return _x + _acc;
-                                   });
+    int right = ::djinterp::fold_right(xs,
+                                       0,
+                                       [](int _x, int _acc) -> int
+                                       {
+                                           return _x + _acc;
+                                       });
 
-    left = ::djinterp::fold_left(xs,
-                                 0,
-                                 [](int _acc, int _x) -> int
-                                 {
-                                     return _acc + _x;
-                                 });
+    int left = ::djinterp::fold_left(xs,
+                                     0,
+                                     [](int _acc, int _x) -> int
+                                     {
+                                         return _acc + _x;
+                                     });
 
     return ( (right == 15)  &&
              (left == 15)   &&
              (right == left) );
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                BLOCK PROVIDER                                            ///
-///////////////////////////////////////////////////////////////////////////////
 
+//==============================================================================
+// BLOCK PROVIDER
+//==============================================================================
+
+/*
+foldable_fold_right_block
+  This file's block of the suite: its name, what it covers and its tests.
+*/
 dt::DBlockSpec
 foldable_fold_right_block()
 {

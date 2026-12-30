@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/c/functional/t_functional_core.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <math.h>     // NAN
@@ -39,9 +39,9 @@
 #include "../../../../inc/djinterp/c/functional/pipeline.h"  // unit under test
 
 
-static int g_checks   = 0;
-static int g_failures = 0;
-static int g_calls    = 0;
+static int dj_internal_checks   = 0;
+static int dj_internal_failures = 0;
+static int dj_internal_calls    = 0;
 
 /**
  * @brief Records one check: counts it, and names it and its line when it fails.
@@ -58,12 +58,12 @@ d_tests_fn_expect(
     int         _line
 )
 {
-    ++g_checks;
+    ++dj_internal_checks;
 
     // report a failure with what was being checked, and where
     if (!_ok)
     {
-        ++g_failures;
+        ++dj_internal_failures;
         printf("  FAIL line %d: %s\n",
                _line,
                _what);
@@ -78,7 +78,8 @@ d_tests_fn_expect(
     d_tests_fn_expect((_cond), #_cond, __LINE__)
 
 /**
- * @brief A predicate admitting even ints; it counts its calls in g_calls.
+ * @brief A predicate admitting even ints; it counts its calls in
+ *        dj_internal_calls.
  *
  * @param[in] _element  the int.
  * @param[in] _context  unused.
@@ -92,13 +93,14 @@ d_tests_fn_even(
 )
 {
     (void)_context;
-    ++g_calls;
+    ++dj_internal_calls;
 
     return ((*(const int*)_element % 2) == 0);
 }
 
 /**
- * @brief A predicate admitting ints above 0; it counts its calls in g_calls.
+ * @brief A predicate admitting ints above 0; it counts its calls in
+ *        dj_internal_calls.
  *
  * @param[in] _element  the int.
  * @param[in] _context  unused.
@@ -112,7 +114,7 @@ d_tests_fn_positive(
 )
 {
     (void)_context;
-    ++g_calls;
+    ++dj_internal_calls;
 
     return (*(const int*)_element > 0);
 }
@@ -266,6 +268,10 @@ d_tests_fn_by_value(
                                     _context);
 }
 
+/*
+d_tests_fn_utilities
+  The comparisons, the constants, the tests for null and the identity.
+*/
 static
 void
 d_tests_fn_utilities(void)
@@ -349,6 +355,10 @@ d_tests_fn_utilities(void)
     return;
 }
 
+/*
+d_tests_fn_higher_order
+  Map, filter, fold and the like over an array.
+*/
 static
 void
 d_tests_fn_higher_order(void)
@@ -510,6 +520,11 @@ d_tests_fn_higher_order(void)
     return;
 }
 
+/*
+d_tests_fn_combinators
+  Predicates joined by and, or, xor and not, two functions composed, and a
+consumer given its first argument.
+*/
 static
 void
 d_tests_fn_combinators(void)
@@ -544,14 +559,14 @@ d_tests_fn_combinators(void)
                                               &three)) ));
 
     // and short-circuits: an odd element never reaches the second test
-    g_calls = 0;
+    dj_internal_calls = 0;
     (void)d_predicate_and_eval(both,
                                &three);
-    D_TESTS_FN_CHECK(g_calls == 1);
-    g_calls = 0;
+    D_TESTS_FN_CHECK(dj_internal_calls == 1);
+    dj_internal_calls = 0;
     (void)d_predicate_or_eval(either,
                               &two);
-    D_TESTS_FN_CHECK(g_calls == 1);
+    D_TESTS_FN_CHECK(dj_internal_calls == 1);
 
     D_TESTS_FN_CHECK(( (d_predicate_or_eval(either,
                                             &three)) &&
@@ -630,6 +645,10 @@ d_tests_fn_combinators(void)
     return;
 }
 
+/*
+d_tests_fn_builder
+  A builder's steps, run over an array.
+*/
 static
 void
 d_tests_fn_builder(void)
@@ -696,6 +715,10 @@ d_tests_fn_builder(void)
     return;
 }
 
+/*
+d_tests_fn_pipeline
+  A pipeline's steps, its input left as it was.
+*/
 static
 void
 d_tests_fn_pipeline(void)
@@ -821,8 +844,8 @@ main(void)
     d_tests_fn_pipeline();
 
     printf("t_functional_core: %d checks, %d failed\n",
-           g_checks,
-           g_failures);
+           dj_internal_checks,
+           dj_internal_failures);
 
-    return (g_failures == 0) ? 0 : 1;
+    return (dj_internal_failures == 0) ? 0 : 1;
 }

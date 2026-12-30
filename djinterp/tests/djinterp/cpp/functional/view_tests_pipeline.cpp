@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/functional/view_tests_pipeline.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -27,6 +27,10 @@
 NS_DJINTERP
 NS_TESTING
 
+/*
+test_pipeline_view_adapter
+  A view on the left of | feeds an adapter.
+*/
 bool
 test_pipeline_view_adapter()
 {
@@ -50,6 +54,11 @@ test_pipeline_view_adapter()
     return verdict;
 }
 
+/*
+test_pipeline_container_lift
+  A bare container is implicitly lifted to a DRefView before the adapter
+applies.
+*/
 bool
 test_pipeline_container_lift()
 {
@@ -72,6 +81,11 @@ test_pipeline_container_lift()
     return verdict;
 }
 
+/*
+test_pipeline_chain
+  Several adapters compose left-to-right and stay lazy until a terminal drains
+them.
+*/
 bool
 test_pipeline_chain()
 {

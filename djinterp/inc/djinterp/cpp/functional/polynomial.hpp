@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/cpp/functional/polynomial.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -167,10 +167,9 @@ struct DPolySum
     // error if the arms disagree.
     using value_type = typename Left::value_type;
 
-    static_assert(std::is_same<
-            typename Left::value_type,
-            typename Right::value_type>::value,
-                  "poly_sum: left and right arms must agree on value_type");
+    D_STATIC_ASSERT((std::is_same<typename Left::value_type,
+                                  typename Right::value_type>::value),
+                    "poly_sum: left and right arms must agree on value_type");
 
     bool   m_is_left;
     Left   m_left;
@@ -219,11 +218,10 @@ struct DPolyProduct
 {
     using value_type = typename First::value_type;
 
-    static_assert(std::is_same<
-            typename First::value_type,
-            typename Second::value_type>::value,
-                  "poly_product: first and second components must agree "
-                  "on value_type");
+    D_STATIC_ASSERT((std::is_same<typename First::value_type,
+                                  typename Second::value_type>::value),
+                    "poly_product: first and second components must agree on "
+                    "value_type");
 
     First   m_first;
     Second m_second;

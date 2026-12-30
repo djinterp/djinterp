@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/cpp/functional/result_tests_lifetime.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -29,6 +29,7 @@
 #include <type_traits>  // std::is_default_constructible
 #include <utility>      // std::move
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "./result_tests.hpp"  // the suite's declarations
 
 
@@ -44,9 +45,13 @@ using ri = DResult<int, std::string>;
 
 // the default constructor is intentionally deleted: a result is always
 // explicitly an ok or an err, never a default "empty" state.
-static_assert(!std::is_default_constructible<ri>::value,
-              "result: default construction is deleted");
+D_STATIC_ASSERT(!std::is_default_constructible<ri>::value,
+                "result: default construction is deleted");
 
+/*
+test_construction
+  Ok/err copy & move constructors, plus copy/move of each branch.
+*/
 bool
 test_construction()
 {
@@ -118,6 +123,11 @@ test_construction()
     return verdict;
 }
 
+/*
+test_assignment
+  Copy & move assignment across same-branch and branch-changing transitions,
+plus self-assignment.
+*/
 bool
 test_assignment()
 {
@@ -198,6 +208,11 @@ test_assignment()
     return verdict;
 }
 
+/*
+test_observers
+  is_ok / is_err / operator bool, value() and error() in their const / mutable
+/ rvalue overloads, value_or, unwrap (incl. the throwing path).
+*/
 bool
 test_observers()
 {
@@ -283,6 +298,11 @@ test_observers()
     return verdict;
 }
 
+/*
+test_lifetime
+  Balanced construction / destruction of the active branch (value side and
+error side) via an instance-counting payload.
+*/
 bool
 test_lifetime()
 {

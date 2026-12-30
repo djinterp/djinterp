@@ -42,7 +42,7 @@
 * path:      /tests/djinterp/cpp/functional/filter_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -83,11 +83,12 @@ TABLE OF CONTENTS
     // against. Gated so the plain sectional builds - which never define
     // DTEST_SPEC_MODE - do not pull in the framework.
 #   include <djinterp/modules/test/cpp/test_defaults.hpp>  // DModuleSpec
-#endif
+#endif  // DTEST_SPEC_MODE
 
-///////////////////////////////////////////////////////////////////////////////
-///                1.   HELPERS                                              ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  HELPERS
+//==============================================================================
 
 // D_INTERNAL_FLT_CHECK
 //   macro: returns false from the enclosing test the moment a condition
@@ -104,7 +105,11 @@ TABLE OF CONTENTS
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -233,12 +238,13 @@ ints(
                             _data + _n);
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                2.   PER-SECTION TEST DECLARATIONS                        ///
-///////////////////////////////////////////////////////////////////////////////
 
-// 3.  result
-//////////////////////////////////////////
+//==============================================================================
+// 2.  PER-SECTION TEST DECLARATIONS
+//==============================================================================
+
+// 2.1    Result
+//------------------------------------------------------------------------------
 bool
 test_result_success();
 
@@ -254,8 +260,8 @@ test_result_take_elements();
 bool
 test_result_iteration();
 
-// 1/2/4. chain + op factories
-//////////////////////////////////////////
+// 2.2    Chain + op factories
+//------------------------------------------------------------------------------
 bool
 test_chain_empty_passthrough();
 
@@ -280,8 +286,8 @@ test_chain_op_where_and_indices();
 bool
 test_chain_op_distinct_reverse();
 
-// 5.  combinators
-//////////////////////////////////////////
+// 2.3    Combinators
+//------------------------------------------------------------------------------
 bool
 test_combinators_union();
 
@@ -297,8 +303,8 @@ test_combinators_intersection_zero_chains();
 bool
 test_combinators_difference();
 
-// 6.  iterator
-//////////////////////////////////////////
+// 2.4    Iterator
+//------------------------------------------------------------------------------
 bool
 test_iterator_traversal();
 
@@ -308,8 +314,8 @@ test_iterator_reset();
 bool
 test_iterator_empty();
 
-// 7.  builder
-//////////////////////////////////////////
+// 2.5    Builder
+//------------------------------------------------------------------------------
 bool
 test_builder_take_skip();
 
@@ -343,8 +349,8 @@ test_builder_build_chain();
 bool
 test_builder_empty_input();
 
-// 8.  typed fast-path
-//////////////////////////////////////////
+// 2.6    Typed fast-path
+//------------------------------------------------------------------------------
 bool
 test_typed_identity();
 
@@ -360,8 +366,8 @@ test_typed_composed();
 bool
 test_typed_to_chain();
 
-// 9.  filterable container traits
-//////////////////////////////////////////
+// 2.7    Filterable container traits
+//------------------------------------------------------------------------------
 bool
 test_filterable_member_detection();
 
@@ -380,8 +386,8 @@ test_filterable_native_method();
 bool
 test_filterable_value_type();
 
-// 10. filter structural traits & concepts
-//////////////////////////////////////////
+// 2.8    Filter structural traits & concepts
+//------------------------------------------------------------------------------
 bool
 test_traits_is_filter_operation();
 
@@ -397,9 +403,10 @@ test_traits_value_aliases();
 bool
 test_traits_concepts();
 
-///////////////////////////////////////////////////////////////////////////////
-///                3.   SECTION RUNNERS + TOP-LEVEL AGGREGATE                ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  SECTION RUNNERS + TOP-LEVEL AGGREGATE
+//==============================================================================
 
 bool
 run_result_tests();
@@ -446,9 +453,10 @@ run_all_filter_tests()
              (run_traits_tests()) );
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                4.   SPEC PROVIDER  (DTEST_SPEC_MODE)                     ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 4.  SPEC PROVIDER (DTEST_SPEC_MODE)
+//==============================================================================
 
 #ifdef DTEST_SPEC_MODE
 

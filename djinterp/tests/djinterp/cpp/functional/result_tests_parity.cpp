@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/functional/result_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -61,6 +61,8 @@ namespace
 
     typedef DResult<int, int> cpp_result;
 
+    // c_double
+    //   function: the C face's doubling of an int.
     bool
     c_double(
         const void* _input,
@@ -74,6 +76,8 @@ namespace
         return true;
     }
 
+    // c_negate
+    //   function: the C face's negation of an int.
     bool
     c_negate(
         const void* _input,
@@ -120,6 +124,8 @@ namespace
         return;
     }
 
+    // c_cell
+    //   function: a case's cell as the C face builds it.
     void
     c_cell(
         const result_parity_case&    _case,
@@ -142,6 +148,8 @@ namespace
         return;
     }
 
+    // cpp_cell
+    //   function: a case's cell as the C++ face builds it.
     cpp_result
     cpp_cell(
         const result_parity_case& _case
@@ -196,18 +204,16 @@ test_parity_c_kernel()
     {
         const result_parity_case& c = k_result_cases[i];
 
-        struct dj_parity_result_int cell;
-        struct dj_parity_result_int out;
-        struct dj_result            in_view;
-        struct dj_result            out_view;
+        struct dj_parity_result_int cell;  // filled before it is read
+        struct dj_parity_result_int out;   // filled before it is read
         cpp_result                  r        = cpp_cell(c);
         int                         fallback = -99;
         int                         got      = 0;
 
         c_cell(c,
                cell);
-        in_view  = D_RESULT_VIEW(cell);
-        out_view = D_RESULT_VIEW(out);
+        struct dj_result in_view = D_RESULT_VIEW(cell);
+        struct dj_result out_view = D_RESULT_VIEW(out);
 
         // ok and err
         D_RESULT_CHECK(same(cell,

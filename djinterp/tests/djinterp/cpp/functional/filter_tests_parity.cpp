@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/cpp/functional/filter_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -35,6 +35,8 @@ NS_TESTING
 namespace
 {
 
+    // c_is_odd
+    //   function: the C face's test for an odd int.
     bool
     c_is_odd(
         const void* _element,
@@ -46,6 +48,8 @@ namespace
         return (*static_cast<const int*>(_element) % 2) != 0;
     }
 
+    // c_compare
+    //   function: the C face's three-way order of two ints.
     int
     c_compare(
         const void* _a,
@@ -74,9 +78,8 @@ namespace
         bool&                       _ok
     )
     {
-        static const int        none = 0;
-        std::vector<int>        out;
-        struct dj_filter_result* r;
+        static const int none = 0;
+        std::vector<int> out;
 
         if (!_op)
         {
@@ -85,7 +88,8 @@ namespace
             return out;
         }
 
-        r = d_filter_apply_operation(_op,
+        struct dj_filter_result* r =
+            d_filter_apply_operation(_op,
                                      _in.empty() ? &none : &_in[0],
                                      _in.size(),
                                      sizeof(int));

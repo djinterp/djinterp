@@ -13,13 +13,14 @@
 * path:      /tests/djinterp/cpp/functional/interpolate_tests_recursive.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <string>       // std::string
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "interpolate_tests.hpp"  // the suite's declarations
 
 
@@ -28,7 +29,10 @@ NS_TESTING
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-// a value with no placeholders passes straight through
+/*
+test_recursive_flat
+  A value with no placeholders passes straight through.
+*/
 bool
 test_recursive_flat()
 {
@@ -41,7 +45,10 @@ test_recursive_flat()
     return true;
 }
 
-// a one-level nested value is expanded
+/*
+test_recursive_nested
+  A one-level nested value is expanded.
+*/
 bool
 test_recursive_nested()
 {
@@ -53,7 +60,10 @@ test_recursive_nested()
     return true;
 }
 
-// several levels expand fully
+/*
+test_recursive_deep
+  Several levels expand fully.
+*/
 bool
 test_recursive_deep()
 {
@@ -65,7 +75,10 @@ test_recursive_deep()
     return true;
 }
 
-// a budget of 0 emits the value as-is (no expansion)
+/*
+test_recursive_depth_zero
+  A budget of 0 emits the value as-is (no expansion).
+*/
 bool
 test_recursive_depth_zero()
 {
@@ -78,7 +91,10 @@ test_recursive_depth_zero()
     return true;
 }
 
-// a budget of 1 expands exactly one level
+/*
+test_recursive_depth_one
+  A budget of 1 expands exactly one level.
+*/
 bool
 test_recursive_depth_one()
 {
@@ -91,7 +107,11 @@ test_recursive_depth_one()
     return true;
 }
 
-// a self-referential binding terminates at the budget, leaving the placeholder
+/*
+test_recursive_self_ref
+  A self-referential binding terminates at the budget, leaving the
+placeholder.
+*/
 bool
 test_recursive_self_ref()
 {
@@ -105,7 +125,10 @@ test_recursive_self_ref()
     return true;
 }
 
-// nested keys resolve independently; an unbound nested key passes through
+/*
+test_recursive_partial
+  Nested keys resolve independently; an unbound nested key passes through.
+*/
 bool
 test_recursive_partial()
 {
@@ -117,7 +140,10 @@ test_recursive_partial()
     return true;
 }
 
-// a miss of the inner resolver stays a miss
+/*
+test_recursive_miss
+  A miss of the inner resolver stays a miss.
+*/
 bool
 test_recursive_miss()
 {
@@ -129,7 +155,10 @@ test_recursive_miss()
     return true;
 }
 
-// a nested value is re-scanned with the chosen scanner (here, sigil)
+/*
+test_recursive_custom_scanner
+  A nested value is re-scanned with the chosen scanner (here, sigil).
+*/
 bool
 test_recursive_custom_scanner()
 {
@@ -142,7 +171,10 @@ test_recursive_custom_scanner()
     return true;
 }
 
-// a recursive resolver drives the engine like any other
+/*
+test_recursive_via_engine
+  A recursive resolver drives the engine like any other.
+*/
 bool
 test_recursive_via_engine()
 {
@@ -159,20 +191,29 @@ test_recursive_via_engine()
     return true;
 }
 
-// the recursive frame owns a string value
+/*
+test_recursive_value_type
+  The recursive frame owns a string value.
+*/
 bool
 test_recursive_value_type()
 {
-    static_assert(std::is_same<::djinterp::DRecursiveResolver<
-                         char, ::djinterp::DMapResolver<char>>::value_type,
-                               std::string>::value,
-                  "recursive_resolver owns a string value");
+    D_STATIC_ASSERT(
+        (std::is_same<::djinterp::DRecursiveResolver<
+                          char,
+                          ::djinterp::DMapResolver<char>>::value_type,
+                      std::string>::value),
+        "recursive_resolver owns a string value");
 
     return true;
 }
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
+/*
+recursive_block
+  This file's block of the suite: its name, what it covers and its tests.
+*/
 dt::DBlockSpec
 recursive_block()
 {

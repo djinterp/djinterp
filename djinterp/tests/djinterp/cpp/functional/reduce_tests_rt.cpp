@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/reduce_tests_rt.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  reduce_tests_rt.cpp
 //   1.  reduce_rt - the runtime driver: a left fold over an iterator range, and
@@ -17,6 +17,7 @@
 #include <type_traits>  // std::is_same, std::declval
 #include <vector>       // std::vector
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "reduce_tests.hpp"  // the suite's declarations
 // re_std
 #include "../../../../inc/re_std/cpp/vector/vector"  // re_std::vector
@@ -155,16 +156,17 @@ tests_rt_both_forms_agree()
                       xs.begin(),
                       xs.end())) );
 
-    static_assert(std::is_same<
-        decltype(reduce_rt(DDigitsRt(),
-                           0,
-                           std::declval<const std::vector<int>&>())),
-        decltype(reduce_rt(DDigitsRt(),
-                           0,
-                           std::declval<std::vector<int>::const_iterator>(),
-                           std::declval<std::vector<int>::const_iterator>()))
-        >::value,
-                  "the same result type");
+    D_STATIC_ASSERT(
+        (std::is_same<
+             decltype(reduce_rt(DDigitsRt(),
+                                0,
+                                std::declval<const std::vector<int>&>())),
+             decltype(reduce_rt(
+                 DDigitsRt(),
+                 0,
+                 std::declval<std::vector<int>::const_iterator>(),
+                 std::declval<std::vector<int>::const_iterator>()))>::value),
+        "the same result type");
 #endif
 
     return ok;
@@ -311,35 +313,35 @@ tests_rt_constexpr_over_a_constexpr_range()
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     constexpr int carr[3] = { 1, 2, 3 };
 
-    static_assert(reduce_rt(DSumWith<DRtLeaf>(),
-                            0,
-                            carr) == 6,
-                  "constexpr C array, iterable form");
-    static_assert(reduce_rt(DSumWith<DRtLeaf>(),
-                            0,
-                            carr,
-                            carr + 3) == 6,
-                  "constexpr C array, range form");
-    static_assert(reduce_rt(DDigitsRt(),
-                            0,
-                            carr) == 123,
-                  "left fold, at compile time");
-    static_assert(reduce_rt(count_all(),
-                            0,
-                            carr) == 3,
-                  "count, at compile time");
+    D_STATIC_ASSERT(reduce_rt(DSumWith<DRtLeaf>(),
+                              0,
+                              carr) == 6,
+                    "constexpr C array, iterable form");
+    D_STATIC_ASSERT(reduce_rt(DSumWith<DRtLeaf>(),
+                              0,
+                              carr,
+                              carr + 3) == 6,
+                    "constexpr C array, range form");
+    D_STATIC_ASSERT(reduce_rt(DDigitsRt(),
+                              0,
+                              carr) == 123,
+                    "left fold, at compile time");
+    D_STATIC_ASSERT(reduce_rt(count_all(),
+                              0,
+                              carr) == 3,
+                    "count, at compile time");
 
     constexpr std::array<int, 3> as = { { 4, 5, 6 } };
-    static_assert(reduce_rt(DSumWith<DRtLeaf>(),
-                            0,
-                            as) == 15,
-                  "constexpr std::array");
+    D_STATIC_ASSERT(reduce_rt(DSumWith<DRtLeaf>(),
+                              0,
+                              as) == 15,
+                    "constexpr std::array");
 
     // the seed participates at compile time too.
-    static_assert(reduce_rt(DSumWith<DRtLeaf>(),
-                            100,
-                            carr) == 106,
-                  "seeded");
+    D_STATIC_ASSERT(reduce_rt(DSumWith<DRtLeaf>(),
+                              100,
+                              carr) == 106,
+                    "seeded");
 
     // ...and the same call runs at runtime.
     bool ok = true;
@@ -376,29 +378,29 @@ tests_rt_accumulator_type_is_fixed()
     constexpr int carr[3] = { 1, 2, 3 };
 
     // the result type is the SEED's type.
-    static_assert(std::is_same<decltype(reduce_rt(DSumWith<DRtLeaf>(),
-                                                  0,
-                                                  carr)),
-                               int>::value,
-                  "int seed -> int result");
-    static_assert(std::is_same<decltype(reduce_rt(count_all(),
-                                                  0,
-                                                  carr)),
-                               int>::value,
-                  "int seed -> int result");
+    D_STATIC_ASSERT((std::is_same<decltype(reduce_rt(DSumWith<DRtLeaf>(),
+                                                     0,
+                                                     carr)),
+                                  int>::value),
+                    "int seed -> int result");
+    D_STATIC_ASSERT((std::is_same<decltype(reduce_rt(count_all(),
+                                                     0,
+                                                     carr)),
+                                  int>::value),
+                    "int seed -> int result");
 
     // widen returns a LONG at every step - and the fold still yields an int.
-    static_assert(std::is_same<decltype(widen()(0, 0)), long>::value,
-                  "the reducer really does return long");
-    static_assert(std::is_same<decltype(reduce_rt(widen(),
-                                                  0,
-                                                  carr)),
-                               int>::value,
-                  "the accumulator type is FIXED at the seed's");
-    static_assert(reduce_rt(widen(),
-                            0,
-                            carr) == 6,
-                  "and the value is right");
+    D_STATIC_ASSERT((std::is_same<decltype(widen()(0, 0)), long>::value),
+                    "the reducer really does return long");
+    D_STATIC_ASSERT((std::is_same<decltype(reduce_rt(widen(),
+                                                     0,
+                                                     carr)),
+                                  int>::value),
+                    "the accumulator type is FIXED at the seed's");
+    D_STATIC_ASSERT(reduce_rt(widen(),
+                              0,
+                              carr) == 6,
+                    "and the value is right");
 
     ok = ( (ok) &&
            (reduce_rt(widen(),
@@ -448,11 +450,11 @@ tests_rt_pulls_a_lazy_generated_source()
                       DCountIter{ 100 }) == 100) );
 
     // at compile time, too.
-    static_assert(reduce_rt(DSumWith<DRtLeaf>(),
-                            0,
-                            DCountIter{ 1 },
-                            DCountIter{ 4 }) == 6,
-                  "a lazy source folds constexpr");
+    D_STATIC_ASSERT(reduce_rt(DSumWith<DRtLeaf>(),
+                              0,
+                              DCountIter{ 1 },
+                              DCountIter{ 4 }) == 6,
+                    "a lazy source folds constexpr");
 
     // an empty generated range.
     ok = ( (ok) &&
@@ -498,8 +500,8 @@ tests_rt_finds_begin_end_by_adl()
                       range) == 3) );
 
     // it really has no members - only the free functions could have been found.
-    static_assert(std::is_same<decltype(begin(range)), const int*>::value,
-                  "found by ADL");
+    D_STATIC_ASSERT((std::is_same<decltype(begin(range)), const int*>::value),
+                    "found by ADL");
 
     // an empty ADL range returns the seed.
     const DAdlRange none{ data, 0 };

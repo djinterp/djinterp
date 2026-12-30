@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/cpp/functional/maybe_tests_lifetime.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.01
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -38,6 +38,11 @@ int tracked::live        = 0;
 int tracked::constructed = 0;
 int tracked::destroyed   = 0;
 
+/*
+test_construction
+  Empty / nothing-tag / value copy / value move / copy / move constructors,
+including moved-from state.
+*/
 bool
 test_construction()
 {
@@ -111,6 +116,11 @@ test_construction()
     return verdict;
 }
 
+/*
+test_assignment
+  Copy, move, nothing, and value assignment, plus self-assignment and empty
+<-> non-empty transitions.
+*/
 bool
 test_assignment()
 {
@@ -207,6 +217,11 @@ test_assignment()
     return verdict;
 }
 
+/*
+test_observers
+  has_value, is_nothing, operator bool, value() in its const / mutable /
+rvalue overloads, value_or, expect.
+*/
 bool
 test_observers()
 {
@@ -282,6 +297,10 @@ test_observers()
     return verdict;
 }
 
+/*
+test_modifiers
+  Reset and emplace.
+*/
 bool
 test_modifiers()
 {
@@ -322,6 +341,11 @@ test_modifiers()
     return verdict;
 }
 
+/*
+test_lifetime
+  Balanced construction / destruction of the contained value via an
+instance-counting payload type.
+*/
 bool
 test_lifetime()
 {

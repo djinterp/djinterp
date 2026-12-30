@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/structural_traits_tests_members.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  structural_traits_tests_members.cpp
 //   Section 1 - has_match_result_type and has_find_method: the pattern
@@ -17,6 +17,7 @@
 #include <string>       // std::string
 #include <type_traits>  // std::is_convertible
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "structural_traits_tests.hpp"  // the suite's declarations
 
 
@@ -147,7 +148,7 @@ tests_has_find_method_scan_protocol()
 
     std::size_t pos   = 0;
     int         match = -1;
-    int         found[8];
+    int         found[8];  // filled before it is read
     int         n     = 0;
 
     while ( (n < 8) &&
@@ -228,8 +229,8 @@ tests_has_find_method_return_conversion()
     // static_cast reaches an explicit operator bool.
     ok = ( (ok) &&
            (has_find_method<DPatExplicit, std::string, int>::value) );
-    static_assert(!std::is_convertible<DExplicitBool, bool>::value,
-                  "explicit_bool is not IMPLICITLY convertible");
+    D_STATIC_ASSERT((!std::is_convertible<DExplicitBool, bool>::value),
+                    "explicit_bool is not IMPLICITLY convertible");
 
     ok = ( (ok) &&
            (!has_find_method<DPatVoid, std::string, int>::value) );

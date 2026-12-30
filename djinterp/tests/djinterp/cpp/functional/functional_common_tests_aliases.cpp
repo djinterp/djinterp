@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/functional_common_tests_aliases.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  functional_traits_tests_aliases.cpp
 //   Section 3 - the _v variable-template shorthands (C++14+).
@@ -15,6 +15,7 @@
 #include <string>       // std::string
 #include <type_traits>  // std::integral_constant, std::is_same
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "functional_common_tests.hpp"  // the suite's declarations
 
 
@@ -46,12 +47,12 @@ tests_is_callable_v_agrees()
            (is_callable_v<generic_fn, std::string> ==
             is_callable<generic_fn, std::string>::value) );
 
-    static_assert(is_callable_v<const_fn, int>,
-                  "positive");
-    static_assert(!is_callable_v<not_callable, int>,
-                  "negative");
-    static_assert(!is_callable_v<nonconst_fn, int>,
-                  "const-lvalue edge");
+    D_STATIC_ASSERT((is_callable_v<const_fn, int>),
+                    "positive");
+    D_STATIC_ASSERT((!is_callable_v<not_callable, int>),
+                    "negative");
+    D_STATIC_ASSERT((!is_callable_v<nonconst_fn, int>),
+                    "const-lvalue edge");
 #endif
 
     return ok;
@@ -79,12 +80,12 @@ tests_is_predicate_v_agrees()
            (is_predicate_v<pred_explicit, int> ==
             is_predicate<pred_explicit, int>::value) );
 
-    static_assert(is_predicate_v<pred_int, int>,
-                  "positive");
-    static_assert(!is_predicate_v<pred_str, int>,
-                  "negative");
-    static_assert(!is_predicate_v<pred_explicit, int>,
-                  "explicit-bool edge");
+    D_STATIC_ASSERT((is_predicate_v<pred_int, int>),
+                    "positive");
+    D_STATIC_ASSERT((!is_predicate_v<pred_str, int>),
+                    "negative");
+    D_STATIC_ASSERT((!is_predicate_v<pred_explicit, int>),
+                    "explicit-bool edge");
 #endif
 
     return ok;
@@ -105,21 +106,21 @@ tests_aliases_are_constant_expressions()
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     // as a template argument.
     typedef std::integral_constant<bool, is_callable_v<const_fn, int> > c1;
-    static_assert(c1::value,
-                  "template argument");
+    D_STATIC_ASSERT(c1::value,
+                    "template argument");
 
     // as an array bound.
-    int arr[is_callable_v<const_fn, int> ? 2 : 1];
+    int arr[is_callable_v<const_fn, int> ? 2 : 1];  // filled before it is read
     ok = ( (ok) &&
            (sizeof(arr) / sizeof(arr[0]) == 2u) );
 
     // in a constexpr initialiser, and typed bool.
     D_CONSTEXPR bool b = is_predicate_v<pred_int, int>;
-    static_assert(b,
-                  "constexpr initialiser");
-    static_assert(std::is_same<decltype(is_callable_v<const_fn, int>),
-                               const bool>::value,
-                  "typed bool");
+    D_STATIC_ASSERT(b,
+                    "constexpr initialiser");
+    D_STATIC_ASSERT((std::is_same<decltype(is_callable_v<const_fn, int>),
+                                  const bool>::value),
+                    "typed bool");
 #endif
 
     return ok;
@@ -137,16 +138,16 @@ tests_is_callable_v_variadic()
     bool ok = true;
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    static_assert(is_callable_v<DNiladicFn>,
-                  "zero args");
-    static_assert(is_callable_v<const_fn, int>,
-                  "one arg");
-    static_assert(is_callable_v<DTwoArgFn, int, double>,
-                  "two args");
-    static_assert(is_callable_v<DThreeArgFn, int, int, int>,
-                  "three args");
-    static_assert(!is_callable_v<DThreeArgFn, int, int>,
-                  "wrong arity");
+    D_STATIC_ASSERT(is_callable_v<DNiladicFn>,
+                    "zero args");
+    D_STATIC_ASSERT((is_callable_v<const_fn, int>),
+                    "one arg");
+    D_STATIC_ASSERT((is_callable_v<DTwoArgFn, int, double>),
+                    "two args");
+    D_STATIC_ASSERT((is_callable_v<DThreeArgFn, int, int, int>),
+                    "three args");
+    D_STATIC_ASSERT((!is_callable_v<DThreeArgFn, int, int>),
+                    "wrong arity");
 
     ok = ( (ok) &&
            (is_callable_v<DTwoArgFn, int, double>) );

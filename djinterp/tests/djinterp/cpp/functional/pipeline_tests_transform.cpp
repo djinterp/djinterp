@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/functional/pipeline_tests_transform.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -28,6 +28,10 @@ NS_TESTING
 
 using pi = DFunctionPipeline<int>;
 
+/*
+test_map
+  Element-wise map, including a type-changing map.
+*/
 bool
 test_map()
 {
@@ -56,6 +60,10 @@ test_map()
     return verdict;
 }
 
+/*
+test_filter
+  Filter and filter_not.
+*/
 bool
 test_filter()
 {
@@ -83,6 +91,10 @@ test_filter()
     return verdict;
 }
 
+/*
+test_distinct
+  distinct() via operator== and distinct(eq) via a custom equality.
+*/
 bool
 test_distinct()
 {
@@ -106,6 +118,10 @@ test_distinct()
     return verdict;
 }
 
+/*
+test_flat_map
+  Map-to-container then flatten.
+*/
 bool
 test_flat_map()
 {

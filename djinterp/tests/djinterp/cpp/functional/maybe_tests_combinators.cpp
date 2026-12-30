@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/functional/maybe_tests_combinators.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.01
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -23,6 +23,11 @@
 NS_DJINTERP
 NS_TESTING
 
+/*
+test_combinators
+  or_else_with, unwrap_or_with, filter_with, expect_with, all driven through
+operator| against a maybe.
+*/
 bool
 test_combinators()
 {

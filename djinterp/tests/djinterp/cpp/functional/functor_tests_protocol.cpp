@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/functor_tests_protocol.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  functor_tests_protocol.cpp
 //   Section 1 - functor_traits, is_functor (+ _v), and the deliberate absence
@@ -16,6 +16,7 @@
 #include <string>       // std::string
 #include <type_traits>  // std::is_same, std::true_type
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "functor_tests.hpp"  // the suite's declarations
 
 
@@ -162,20 +163,20 @@ tests_functor_traits_primary_is_undefined()
     bool ok = true;
 
     // the probe is sound.
-    static_assert(is_complete<int>::value,
-                  "int is complete");
+    D_STATIC_ASSERT(is_complete<int>::value,
+                    "int is complete");
 
     // undefined primary -> incomplete for a non-functor.
-    static_assert(!is_complete<functor_traits<DNotAFunctor> >::value,
-                  "no specialization -> incomplete");
-    static_assert(!is_complete<functor_traits<int> >::value,
-                  "a scalar -> incomplete");
+    D_STATIC_ASSERT(!is_complete<functor_traits<DNotAFunctor> >::value,
+                    "no specialization -> incomplete");
+    D_STATIC_ASSERT(!is_complete<functor_traits<int> >::value,
+                    "a scalar -> incomplete");
 
     // populated for both kinds of functor.
-    static_assert(is_complete<functor_traits<DTmaybe<int> > >::value,
-                  "bridged");
-    static_assert(is_complete<functor_traits<DLazyView<int, dbl> > >::value,
-                  "explicit");
+    D_STATIC_ASSERT(is_complete<functor_traits<DTmaybe<int> > >::value,
+                    "bridged");
+    D_STATIC_ASSERT((is_complete<functor_traits<DLazyView<int, dbl> > >::value),
+                    "explicit");
 
     ok = ( (ok) &&
            (!is_complete<functor_traits<DNotAFunctor> >::value) );
@@ -198,22 +199,22 @@ tests_functor_traits_surface()
     bool ok = true;
 
     // bridged.
-    static_assert(std::is_same<functor_traits<DTmaybe<int> >::is_specialized,
-                               std::true_type>::value,
-                  "bridged marker");
-    static_assert(std::is_same<functor_traits<DTmaybe<int> >::value_type,
-                               int>::value,
-                  "bridged value_type");
+    D_STATIC_ASSERT((std::is_same<functor_traits<DTmaybe<int> >::is_specialized,
+                                  std::true_type>::value),
+                    "bridged marker");
+    D_STATIC_ASSERT((std::is_same<functor_traits<DTmaybe<int> >::value_type,
+                                  int>::value),
+                    "bridged value_type");
 
     // explicit.
-    static_assert(std::is_same<
-        functor_traits<DLazyView<int, dbl> >::is_specialized,
-        std::true_type>::value,
-                  "explicit marker");
-    static_assert(std::is_same<
-        functor_traits<DLazyView<int, dbl> >::value_type,
-        int>::value,
-                  "explicit value_type (dbl : int -> int)");
+    D_STATIC_ASSERT(
+        (std::is_same<functor_traits<DLazyView<int, dbl> >::is_specialized,
+                      std::true_type>::value),
+        "explicit marker");
+    D_STATIC_ASSERT(
+        (std::is_same<functor_traits<DLazyView<int, dbl> >::value_type,
+                      int>::value),
+        "explicit value_type (dbl : int -> int)");
 
     // map, on both.
     ok = ( (ok) &&
@@ -246,14 +247,14 @@ tests_is_functor_v_agrees()
            (is_functor_v<DNotAFunctor> ==
             is_functor<DNotAFunctor>::value) );
 
-    static_assert(is_functor_v<DTbox<int> >,
-                  "bridged");
-    static_assert(is_functor_v<DLazyView<int, dbl> >,
-                  "explicit");
-    static_assert(!is_functor_v<no_marker>,
-                  "no marker");
-    static_assert(is_functor_v<const DTmaybe<int>&>,
-                  "decayed");
+    D_STATIC_ASSERT(is_functor_v<DTbox<int> >,
+                    "bridged");
+    D_STATIC_ASSERT((is_functor_v<DLazyView<int, dbl> >),
+                    "explicit");
+    D_STATIC_ASSERT(!is_functor_v<no_marker>,
+                    "no marker");
+    D_STATIC_ASSERT(is_functor_v<const DTmaybe<int>&>,
+                    "decayed");
 #endif
 
     return ok;
@@ -277,26 +278,26 @@ tests_rebind_is_not_core_protocol()
     bool ok = true;
 
     // the bridge names it (it has monad_rebind to hand).
-    static_assert(has_rebind<functor_traits<DTmaybe<int> > >::value,
-                  "bridged functor has rebind");
-    static_assert(has_rebind<functor_traits<DTbox<int> > >::value,
-                  "and so does the other one");
+    D_STATIC_ASSERT(has_rebind<functor_traits<DTmaybe<int> > >::value,
+                    "bridged functor has rebind");
+    D_STATIC_ASSERT(has_rebind<functor_traits<DTbox<int> > >::value,
+                    "and so does the other one");
 
     // the view cannot - and does not.
-    static_assert(!has_rebind<functor_traits<DLazyView<int, dbl> > >::value,
-                  "a view names no rebind");
+    D_STATIC_ASSERT((!has_rebind<functor_traits<DLazyView<int, dbl> > >::value),
+                    "a view names no rebind");
 
     // yet both are functors...
-    static_assert(is_functor<DTmaybe<int> >::value,
-                  "still a functor");
-    static_assert(is_functor<DLazyView<int, dbl> >::value,
-                  "so is the view");
+    D_STATIC_ASSERT(is_functor<DTmaybe<int> >::value,
+                    "still a functor");
+    D_STATIC_ASSERT((is_functor<DLazyView<int, dbl> >::value),
+                    "so is the view");
 
     // ...and both map.
-    static_assert(is_fmappable<DTmaybe<int>, dbl>::value,
-                  "mappable");
-    static_assert(is_fmappable<DLazyView<int, dbl>, DAdd1>::value,
-                  "the view is mappable without a rebind");
+    D_STATIC_ASSERT((is_fmappable<DTmaybe<int>, dbl>::value),
+                    "mappable");
+    D_STATIC_ASSERT((is_fmappable<DLazyView<int, dbl>, DAdd1>::value),
+                    "the view is mappable without a rebind");
 
     // and the view's mapped type follows from the FUNCTION, not from a rebind.
     using mapped_1 = decltype(functor_map(make_view(5,
@@ -305,8 +306,8 @@ tests_rebind_is_not_core_protocol()
     using mapped_2 = decltype(functor_map(make_view(5,
                                                     dbl()),
                                           is_even()));
-    static_assert(!std::is_same<mapped_1, mapped_2>::value,
-                  "a different function gives a different mapped type");
+    D_STATIC_ASSERT((!std::is_same<mapped_1, mapped_2>::value),
+                    "a different function gives a different mapped type");
 
     ok = ( (ok) &&
            (functor_map(make_view(5,

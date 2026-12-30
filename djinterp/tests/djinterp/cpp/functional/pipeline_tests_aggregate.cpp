@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/functional/pipeline_tests_aggregate.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -29,6 +29,10 @@ NS_TESTING
 
 using pi = DFunctionPipeline<int>;
 
+/*
+test_fold
+  Left fold with an explicit init (incl. empty).
+*/
 bool
 test_fold()
 {
@@ -57,6 +61,10 @@ test_fold()
     return verdict;
 }
 
+/*
+test_reduce
+  Reduce over a non-empty pipeline.
+*/
 bool
 test_reduce()
 {
@@ -77,6 +85,10 @@ test_reduce()
     return verdict;
 }
 
+/*
+test_group_by
+  Group elements into a map keyed by a function.
+*/
 bool
 test_group_by()
 {
@@ -104,6 +116,10 @@ test_group_by()
     return verdict;
 }
 
+/*
+test_partition
+  Split into (passing, failing) pipelines.
+*/
 bool
 test_partition()
 {
@@ -123,6 +139,10 @@ test_partition()
     return verdict;
 }
 
+/*
+test_zip_with
+  Elementwise binary combine of two pipelines.
+*/
 bool
 test_zip_with()
 {

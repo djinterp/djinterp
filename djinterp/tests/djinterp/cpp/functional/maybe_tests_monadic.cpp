@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/cpp/functional/maybe_tests_monadic.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.01
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -29,6 +29,10 @@
 NS_DJINTERP
 NS_TESTING
 
+/*
+test_map
+  Value-preserving and type-changing map over present / absent maybes.
+*/
 bool
 test_map()
 {
@@ -59,6 +63,11 @@ test_map()
     return verdict;
 }
 
+/*
+test_and_then
+  Monadic bind: function invoked only when present; empty short-circuits to an
+empty result.
+*/
 bool
 test_and_then()
 {
@@ -89,6 +98,10 @@ test_and_then()
     return verdict;
 }
 
+/*
+test_or_else
+  Present returns *this; empty invokes the fallback.
+*/
 bool
 test_or_else()
 {
@@ -119,6 +132,10 @@ test_or_else()
     return verdict;
 }
 
+/*
+test_filter
+  Predicate pass keeps the value, fail / empty -> nothing.
+*/
 bool
 test_filter()
 {
@@ -149,6 +166,10 @@ test_filter()
     return verdict;
 }
 
+/*
+test_match
+  Pattern-match dispatch across both branches.
+*/
 bool
 test_match()
 {

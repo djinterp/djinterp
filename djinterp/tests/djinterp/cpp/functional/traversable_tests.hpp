@@ -50,7 +50,7 @@
 * path:      /tests/djinterp/cpp/functional/traversable_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -274,9 +274,10 @@ struct has_type<_Type, void_t<typename _Type::type> > : std::true_type
 template<typename _Traversable>
 using vt_helper = internal::DTraversableValueTypeHelper<void, _Traversable>;
 
-///////////////////////////////////////////////////////////////////////////////
-///             CONCEPT-FACING HELPERS  (C++20)                             ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// CONCEPT-FACING HELPERS (C++20)
+//==============================================================================
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -332,9 +333,10 @@ tests_traversable_traits_surface();
 bool
 tests_is_traversable_v_agrees();
 
-///////////////////////////////////////////////////////////////////////////////
-///             0'.   STRUCTURAL TRAITS & CONCEPTS                          ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 0'. STRUCTURAL TRAITS & CONCEPTS
+//==============================================================================
 
 bool
 tests_traversable_value_type();
@@ -363,9 +365,10 @@ tests_traversable_concept();
 bool
 tests_traversable_concept_gating();
 
-///////////////////////////////////////////////////////////////////////////////
-///             THE std::vector INSTANCE                                    ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// THE std::vector INSTANCE
+//==============================================================================
 
 bool
 tests_vector_traverse_all_succeed();
@@ -440,9 +443,10 @@ tests_law_traverse_is_sequence_after_map();
 
 NS_END  // testing
 
-///////////////////////////////////////////////////////////////////////////////
-///             FIXTURE INSTANCES  (djinterp scope)                         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// FIXTURE INSTANCES (djinterp scope)
+//==============================================================================
 
 // monad_traits<tmaybe<T>>  - makes tmaybe a monad, hence (via the bridges) an
 // applicative and a functor. Its empty state constructs NO payload.

@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/functional/monoid_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -39,6 +39,9 @@ namespace
     const double        k_monoid_doubles[] = { 1.5, -2.25, 4.0, 0.5, -1.0 };
     const bool          k_monoid_bools[]   = { true, true, false, true };
 
+    // cpp_mconcat
+    //   function: the C++ face's fold of the same elements, each in its
+    // newtype.
     template<typename Newtype,
              typename Value>
     Value
@@ -57,6 +60,9 @@ namespace
         return mconcat(wrapped).m_value;
     }
 
+    // c_mconcat
+    //   function: the C face's fold; whether it gave one is told apart from the
+    // value.
     template<typename Value>
     Value
     c_mconcat(
@@ -77,6 +83,9 @@ namespace
         return out;
     }
 
+    // c_mempty
+    //   function: the C face's identity; whether it gave one is told apart from
+    // the value.
     template<typename Value>
     Value
     c_mempty(

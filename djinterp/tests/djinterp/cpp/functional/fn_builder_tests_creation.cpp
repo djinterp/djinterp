@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/functional/fn_builder_tests_creation.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -24,6 +24,12 @@
 NS_DJINTERP
 NS_TESTING
 
+/*
+test_creation
+  create(), make_builder(), the identity seed chain, the chain_type alias, and
+reuse of a composed builder across multiple inputs (composition is built once,
+executed many).
+*/
 bool
 test_creation()
 {

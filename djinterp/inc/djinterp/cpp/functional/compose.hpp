@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/cpp/functional/compose.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -112,9 +112,11 @@ TABLE OF CONTENTS
 #endif
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-///////////////////////////////////////////////////////////////////////////////
-//   C++11+ PRIMARY IMPLEMENTATION                                            //
-///////////////////////////////////////////////////////////////////////////////
+
+
+//==============================================================================
+// C++11+ PRIMARY IMPLEMENTATION
+//==============================================================================
 
 NS_DJINTERP
 
@@ -898,12 +900,14 @@ fix(
 NS_END  // djinterp
 
 #else  // !D_ENV_LANG_IS_CPP11_OR_HIGHER
-///////////////////////////////////////////////////////////////////////////////
-//   C++98 FALLBACK IMPLEMENTATION                                            //
-//   Binary compose / pipe / compose_transformer + memoize. Variadic,       //
-//   fix(), and the predicate traits/concepts are unavailable in C++98      //
-//   and are omitted from this arm.                                         //
-///////////////////////////////////////////////////////////////////////////////
+
+
+//==============================================================================
+// C++98 FALLBACK IMPLEMENTATION
+//==============================================================================
+// Binary compose, pipe and compose_transformer, and memoize. The variadic
+// forms, fix() and the predicate traits and concepts are unavailable in C++98
+// and are omitted from this arm.
 
 NS_DJINTERP
 

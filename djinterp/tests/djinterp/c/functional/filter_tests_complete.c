@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/functional/filter_tests_complete.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.27
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <stdlib.h>  // free, malloc
@@ -486,7 +486,7 @@ d_tests_filter_elements_complete(
                       ( (d_internal_tests_filter_put(
                              repeating,
                              d_filter_at_indices(twice,
-                                                 2)))  &&
+                                                 2))) &&
                         (d_filter_chain_matches_element(repeating,
                                                         pair,
                                                         sizeof(int))) ),

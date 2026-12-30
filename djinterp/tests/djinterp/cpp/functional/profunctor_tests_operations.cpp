@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/profunctor_tests_operations.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  profunctor_tests_operations.cpp
 //   Section 3 - dimap / lmap / rmap and the profunctor laws.
@@ -15,6 +15,7 @@
 #include <string>       // std::string, std::to_string
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "profunctor_tests.hpp"  // the suite's declarations
 
 
@@ -98,8 +99,8 @@ tests_dimap_type_change()
            (changed(3.0) == 3.5) );
     ok = ( (ok) &&
            (is_profunctor<decltype(changed)>::value) );
-    static_assert(std::is_same<decltype(changed(3.0)), double>::value,
-                  "output type changed to double");
+    D_STATIC_ASSERT((std::is_same<decltype(changed(3.0)), double>::value),
+                    "output type changed to double");
 
     return ok;
 }
@@ -132,8 +133,8 @@ tests_lmap_input_only()
            (lp(42) == 2) );  // "42" -> 2
     ok = ( (ok) &&
            (lp(100) == 3) );  // "100" -> 3
-    static_assert(std::is_same<decltype(lp(1)), int>::value,
-                  "output type preserved");
+    D_STATIC_ASSERT((std::is_same<decltype(lp(1)), int>::value),
+                    "output type preserved");
 
     return ok;
 }
@@ -173,8 +174,8 @@ tests_rmap_output_only()
            (rp2(std::string("abcd")) == true) );
     ok = ( (ok) &&
            (rp2(std::string("a")) == false) );
-    static_assert(std::is_same<decltype(rp2(std::string())), bool>::value,
-                  "output type changed to bool");
+    D_STATIC_ASSERT((std::is_same<decltype(rp2(std::string())), bool>::value),
+                    "output type changed to bool");
 
     return ok;
 }
@@ -433,29 +434,29 @@ tests_operations_constexpr
 bool
 tests_operations_constexpr()
 {
-    static_assert(dimap(make_profn(doubler{}),
-                        add_one{},
-                        add_ten{})(5) == 22,
-                  "dimap constexpr");
-    static_assert(lmap(make_profn(doubler{}),
-                       add_one{})(5) == 12,
-                  "lmap constexpr");  // (5 + 1) * 2
-    static_assert(rmap(make_profn(doubler{}),
-                       add_ten{})(5) == 20,
-                  "rmap constexpr");     // (5 * 2) + 10
+    D_STATIC_ASSERT(dimap(make_profn(doubler{}),
+                          add_one{},
+                          add_ten{})(5) == 22,
+                    "dimap constexpr");
+    D_STATIC_ASSERT(lmap(make_profn(doubler{}),
+                         add_one{})(5) == 12,
+                    "lmap constexpr");  // (5 + 1) * 2
+    D_STATIC_ASSERT(rmap(make_profn(doubler{}),
+                         add_ten{})(5) == 20,
+                    "rmap constexpr");     // (5 * 2) + 10
 
     // type changes at compile time.
-    static_assert(lmap(make_profn(doubler{}),
-                       DB2i{})(true) == 20,
-                  "lmap input type change");  // doubler(b2i(true)) = 20
-    static_assert(rmap(make_profn(doubler{}),
-                       DEvenP{})(3) == true,
-                  "rmap output type change");   // doubler(3) = 6, even
+    D_STATIC_ASSERT(lmap(make_profn(doubler{}),
+                         DB2i{})(true) == 20,
+                    "lmap input type change");  // doubler(b2i(true)) = 20
+    D_STATIC_ASSERT(rmap(make_profn(doubler{}),
+                         DEvenP{})(3) == true,
+                    "rmap output type change");   // doubler(3) = 6, even
     // even(doubler(b2i(true))) = even(20)
-    static_assert(dimap(make_profn(doubler{}),
-                        DB2i{},
-                        DEvenP{})(true) == true,
-                  "dimap both type changes");
+    D_STATIC_ASSERT(dimap(make_profn(doubler{}),
+                          DB2i{},
+                          DEvenP{})(true) == true,
+                    "dimap both type changes");
 
     return true;
 }

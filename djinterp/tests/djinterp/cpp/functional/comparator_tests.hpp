@@ -45,7 +45,7 @@
 * path:      /tests/djinterp/cpp/functional/comparator_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -87,11 +87,12 @@ TABLE OF CONTENTS
     // DTEST_SPEC_MODE - free of the framework, preserving the dual-standard
     // contract above.
 #   include <djinterp/modules/test/cpp/test_defaults.hpp>  // DModuleSpec
-#endif
+#endif  // DTEST_SPEC_MODE
 
-///////////////////////////////////////////////////////////////////////////////
-///                1.   HELPERS                                              ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  HELPERS
+//==============================================================================
 
 // D_INTERNAL_CMP_CHECK
 //   macro: returns false from the enclosing test the moment a condition
@@ -108,7 +109,11 @@ TABLE OF CONTENTS
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -189,12 +194,13 @@ struct desc_int
     }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                2.   PER-SECTION TEST DECLARATIONS                        ///
-///////////////////////////////////////////////////////////////////////////////
 
-// 1.  primitive
-//////////////////////////////////////////
+//==============================================================================
+// 2.  PER-SECTION TEST DECLARATIONS
+//==============================================================================
+
+// 2.1    Primitive
+//------------------------------------------------------------------------------
 bool
 test_primitive_natural_orders();
 
@@ -219,8 +225,8 @@ test_primitive_by_function();
 bool
 test_primitive_by_function_equiv();
 
-// 2.  combinators
-//////////////////////////////////////////
+// 2.2    Combinators
+//------------------------------------------------------------------------------
 bool
 test_combinators_reversed();
 
@@ -242,8 +248,8 @@ test_combinators_lifted();
 bool
 test_combinators_lifted_reversed();
 
-// 3.  pipeline
-//////////////////////////////////////////
+// 2.3    Pipeline
+//------------------------------------------------------------------------------
 bool
 test_pipeline_then_adapter();
 
@@ -259,8 +265,8 @@ test_pipeline_combined_adapters();
 bool
 test_pipeline_raw_callable_lhs();
 
-// 4.  predicates
-//////////////////////////////////////////
+// 2.4    Predicates
+//------------------------------------------------------------------------------
 bool
 test_predicates_equal_under();
 
@@ -279,8 +285,8 @@ test_predicates_boundary();
 bool
 test_predicates_with_reversed();
 
-// 5.  traits
-//////////////////////////////////////////
+// 2.5    Traits
+//------------------------------------------------------------------------------
 bool
 test_traits_is_comparator();
 
@@ -299,9 +305,10 @@ test_traits_value_aliases();
 bool
 test_traits_concepts();
 
-///////////////////////////////////////////////////////////////////////////////
-///                3.   SECTION RUNNERS + TOP-LEVEL AGGREGATE                ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  SECTION RUNNERS + TOP-LEVEL AGGREGATE
+//==============================================================================
 
 bool
 run_primitive_tests();
@@ -333,9 +340,10 @@ run_all_comparator_tests()
              (run_traits_tests()) );
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                4.   SPEC PROVIDER  (DTEST_SPEC_MODE)                     ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 4.  SPEC PROVIDER (DTEST_SPEC_MODE)
+//==============================================================================
 
 #ifdef DTEST_SPEC_MODE
 

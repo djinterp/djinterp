@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/functional/consumer_tests_branching.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -35,6 +35,8 @@ namespace
     class counting_predicate
     {
     public:
+        // counting_predicate
+        //   method: keeps the counter that the test reads.
         explicit
         counting_predicate(
             std::size_t& _calls
@@ -42,6 +44,8 @@ namespace
             : m_calls(&_calls)
         {}
 
+        // operator()
+        //   method: whether the value is even, the call counted.
         bool operator()(
             const int& _value
         ) const

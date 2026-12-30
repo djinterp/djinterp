@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/polynomial_tests_traversable.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  polynomial_tests_traversable.cpp
 //   Section 4 - traversable_traits specialisations, traverse, and sequence.
@@ -15,6 +15,7 @@
 // std
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "polynomial_tests.hpp"  // the suite's declarations
 
 
@@ -96,15 +97,16 @@ tests_traversable_value_type
 bool
 tests_traversable_value_type()
 {
-    static_assert(std::is_same<traversable_value_type_t<DPolyVar<int> >,
-                               int>::value,
-                  "var");
-    static_assert(std::is_same<traversable_value_type_t<DPolyUnit<int> >,
-                               int>::value,
-                  "unit");
-    static_assert(std::is_same<traversable_value_type_t<DPolyConst<char,int> >,
-                               int>::value,
-                  "const");
+    D_STATIC_ASSERT((std::is_same<traversable_value_type_t<DPolyVar<int> >,
+                                  int>::value),
+                    "var");
+    D_STATIC_ASSERT((std::is_same<traversable_value_type_t<DPolyUnit<int> >,
+                                  int>::value),
+                    "unit");
+    D_STATIC_ASSERT(
+        (std::is_same<traversable_value_type_t<DPolyConst<char,int> >,
+                      int>::value),
+        "const");
 
     return true;
 }

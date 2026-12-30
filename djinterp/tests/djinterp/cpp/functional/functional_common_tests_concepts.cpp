@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/functional_common_tests_concepts.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  functional_traits_tests_concepts.cpp
 //   Section 4 - the C++20 concept faces (Callable / Predicate).
@@ -15,6 +15,7 @@
 #include <string>  // std::string
 #include <vector>  // std::vector
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "functional_common_tests.hpp"  // the suite's declarations
 
 
@@ -35,30 +36,31 @@ tests_concept_callable_mirrors_trait()
     bool ok = true;
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    static_assert(Callable<const_fn, int> == is_callable<const_fn, int>::value,
-                  "mirrors, positive");
-    static_assert(Callable<not_callable, int> ==
-                  is_callable<not_callable, int>::value,
-                  "mirrors, negative");
-    static_assert(Callable<nonconst_fn, int> ==
-                  is_callable<nonconst_fn, int>::value,
-                  "mirrors, const edge");
+    D_STATIC_ASSERT((Callable<const_fn,
+                              int> == is_callable<const_fn, int>::value),
+                    "mirrors, positive");
+    D_STATIC_ASSERT((Callable<not_callable, int> ==
+                     is_callable<not_callable, int>::value),
+                    "mirrors, negative");
+    D_STATIC_ASSERT((Callable<nonconst_fn, int> ==
+                     is_callable<nonconst_fn, int>::value),
+                    "mirrors, const edge");
 
-    static_assert(Callable<const_fn, int>,
-                  "const functor");
-    static_assert(Callable<generic_fn, std::string>,
-                  "templated operator()");
-    static_assert(Callable<DNiladicFn>,
-                  "zero args");
-    static_assert(Callable<DThreeArgFn, int, int, int>,
-                  "three args");
+    D_STATIC_ASSERT((Callable<const_fn, int>),
+                    "const functor");
+    D_STATIC_ASSERT((Callable<generic_fn, std::string>),
+                    "templated operator()");
+    D_STATIC_ASSERT(Callable<DNiladicFn>,
+                    "zero args");
+    D_STATIC_ASSERT((Callable<DThreeArgFn, int, int, int>),
+                    "three args");
 
-    static_assert(!Callable<not_callable, int>,
-                  "no operator()");
-    static_assert(!Callable<nonconst_fn, int>,
-                  "not const-callable");
-    static_assert(!Callable<DTwoArgFn, int>,
-                  "wrong arity");
+    D_STATIC_ASSERT((!Callable<not_callable, int>),
+                    "no operator()");
+    D_STATIC_ASSERT((!Callable<nonconst_fn, int>),
+                    "not const-callable");
+    D_STATIC_ASSERT((!Callable<DTwoArgFn, int>),
+                    "wrong arity");
 
     ok = ( (ok) &&
            (Callable<const_fn, int>) );
@@ -81,28 +83,28 @@ tests_concept_predicate_mirrors_trait()
     bool ok = true;
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    static_assert(Predicate<pred_bool, const int&> ==
-                  is_predicate<pred_bool, const int&>::value,
-                  "mirrors");
-    static_assert(Predicate<pred_explicit, int> ==
-                  is_predicate<pred_explicit, int>::value,
-                  "mirrors, explicit-bool edge");
+    D_STATIC_ASSERT((Predicate<pred_bool, const int&> ==
+                     is_predicate<pred_bool, const int&>::value),
+                    "mirrors");
+    D_STATIC_ASSERT((Predicate<pred_explicit, int> ==
+                     is_predicate<pred_explicit, int>::value),
+                    "mirrors, explicit-bool edge");
 
-    static_assert(Predicate<pred_bool, const int&>,
-                  "bool result");
-    static_assert(Predicate<pred_int, int>,
-                  "int result converts");
-    static_assert(Predicate<generic_pred, double>,
-                  "templated predicate");
+    D_STATIC_ASSERT((Predicate<pred_bool, const int&>),
+                    "bool result");
+    D_STATIC_ASSERT((Predicate<pred_int, int>),
+                    "int result converts");
+    D_STATIC_ASSERT((Predicate<generic_pred, double>),
+                    "templated predicate");
 
-    static_assert(!Predicate<pred_str, int>,
-                  "string result");
-    static_assert(!Predicate<void_fn, int>,
-                  "void result");
-    static_assert(!Predicate<pred_explicit, int>,
-                  "explicit operator bool");
-    static_assert(!Predicate<not_callable, int>,
-                  "not callable");
+    D_STATIC_ASSERT((!Predicate<pred_str, int>),
+                    "string result");
+    D_STATIC_ASSERT((!Predicate<void_fn, int>),
+                    "void result");
+    D_STATIC_ASSERT((!Predicate<pred_explicit, int>),
+                    "explicit operator bool");
+    D_STATIC_ASSERT((!Predicate<not_callable, int>),
+                    "not callable");
 
     ok = ( (ok) &&
            (Predicate<pred_int, int>) );
@@ -246,22 +248,22 @@ tests_concept_callable_but_not_predicate()
     bool ok = true;
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    static_assert(( Callable<pred_str, int> &&
-                    !Predicate<pred_str, int> ),
-                  "callable, not a predicate");
-    static_assert(( Callable<void_fn, int> &&
-                    !Predicate<void_fn, int> ),
-                  "void: callable, not a predicate");
-    static_assert(( Callable<pred_explicit, int> &&
-                    !Predicate<pred_explicit, int> ),
-                  "explicit bool: callable, not a predicate");
+    D_STATIC_ASSERT(( Callable<pred_str, int> &&
+                      !Predicate<pred_str, int> ),
+                    "callable, not a predicate");
+    D_STATIC_ASSERT(( Callable<void_fn, int> &&
+                      !Predicate<void_fn, int> ),
+                    "void: callable, not a predicate");
+    D_STATIC_ASSERT(( Callable<pred_explicit, int> &&
+                      !Predicate<pred_explicit, int> ),
+                    "explicit bool: callable, not a predicate");
 
-    static_assert(( Callable<pred_int, int> &&
-                    Predicate<pred_int, int> ),
-                  "a predicate is also callable");
-    static_assert(( Callable<pred_bool, const int&> &&
-                    Predicate<pred_bool, const int&> ),
-                  "and so is this one");
+    D_STATIC_ASSERT(( Callable<pred_int, int> &&
+                      Predicate<pred_int, int> ),
+                    "a predicate is also callable");
+    D_STATIC_ASSERT(( Callable<pred_bool, const int&> &&
+                      Predicate<pred_bool, const int&> ),
+                    "and so is this one");
 
     ok = ( (ok) &&
            ( (Callable<pred_str, int>) &&

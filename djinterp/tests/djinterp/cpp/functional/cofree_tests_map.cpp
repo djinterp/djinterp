@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/functional/cofree_tests_map.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -249,10 +249,15 @@ tests_map_result_type()
         ::djinterp::DCofree< opt, std::string > >::value;
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                BLOCK PROVIDER                                            ///
-///////////////////////////////////////////////////////////////////////////////
 
+//==============================================================================
+// BLOCK PROVIDER
+//==============================================================================
+
+/*
+cofree_map_block
+  This file's block of the suite: its name, what it covers and its tests.
+*/
 dt::DBlockSpec
 cofree_map_block()
 {

@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/monoid_tests_operations.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.11
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  monoid_tests_operations.cpp
 //   Section 4 - GENERIC MONOID OPERATIONS (mempty / mconcat / fold_monoid).
@@ -19,6 +19,7 @@
 #include <utility>      // std::declval
 #include <vector>       // std::vector
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "monoid_tests.hpp"  // the suite's declarations
 
 
@@ -59,19 +60,19 @@ tests_mempty()
            (mempty<std::vector<int> >().empty()) );
 
     // mempty returns the monoid type.
-    static_assert(std::is_same<decltype(mempty<DSum<int> >()),
-                               DSum<int> >::value,
-                  "mempty type");
+    D_STATIC_ASSERT((std::is_same<decltype(mempty<DSum<int> >()),
+                                  DSum<int> >::value),
+                    "mempty type");
 
     // constexpr numeric identities.
-    static_assert(mempty<DSum<int> >().m_value == 0,
-                  "sum empty ce");
-    static_assert(mempty<DProduct<int> >().m_value == 1,
-                  "product empty ce");
-    static_assert(mempty<DAll>().m_value == true,
-                  "all empty ce");
-    static_assert(mempty<DAny>().m_value == false,
-                  "any empty ce");
+    D_STATIC_ASSERT(mempty<DSum<int> >().m_value == 0,
+                    "sum empty ce");
+    D_STATIC_ASSERT(mempty<DProduct<int> >().m_value == 1,
+                    "product empty ce");
+    D_STATIC_ASSERT(mempty<DAll>().m_value == true,
+                    "all empty ce");
+    D_STATIC_ASSERT(mempty<DAny>().m_value == false,
+                    "any empty ce");
 
     return ok;
 }
@@ -227,14 +228,16 @@ tests_mconcat_return_type
 bool
 tests_mconcat_return_type()
 {
-    static_assert(std::is_same<
-            decltype(mconcat(std::declval<const std::vector<DSum<int> >&>())),
-            DSum<int> >::value,
-                  "mconcat returns the monoid type");
+    D_STATIC_ASSERT(
+        (std::is_same<
+             decltype(mconcat(std::declval<const std::vector<DSum<int> >&>())),
+             DSum<int> >::value),
+        "mconcat returns the monoid type");
 
-    static_assert(std::is_same<foldable_value_type_t<std::vector<std::string> >,
-                               std::string>::value,
-                  "foldable value type of vector<string> is string");
+    D_STATIC_ASSERT(
+        (std::is_same<foldable_value_type_t<std::vector<std::string> >,
+                      std::string>::value),
+        "foldable value type of vector<string> is string");
 
     return true;
 }

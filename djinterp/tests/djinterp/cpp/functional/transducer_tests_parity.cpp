@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/functional/transducer_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -34,6 +34,8 @@ namespace
 
     const int k_xf_input[] = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 };
 
+    // c_add_one
+    //   function: the C face's addition of one.
     bool
     c_add_one(
         const void* _input,
@@ -47,6 +49,8 @@ namespace
         return true;
     }
 
+    // c_is_even
+    //   function: the C face's test for an even int.
     bool
     c_is_even(
         const void* _element,
@@ -58,6 +62,8 @@ namespace
         return (*static_cast<const int*>(_element) % 2) == 0;
     }
 
+    // c_below_five
+    //   function: the C face's test for an int below five.
     bool
     c_below_five(
         const void* _element,
@@ -77,7 +83,7 @@ namespace
         std::size_t                 _count
     )
     {
-        int         out[32];
+        int         out[32];  // filled before it is read
         std::size_t written = 0;
 
         (void)d_transduce_into_array(_stages,
@@ -93,6 +99,8 @@ namespace
                                 out + written);
     }
 
+    // cpp_run
+    //   function: the C++ face's run of a transducer over the shared input.
     template<typename Transducer>
     std::vector<int>
     cpp_run(
@@ -140,7 +148,7 @@ test_parity_c_kernel()
 
     // each stage alone
     {
-        struct dj_transducer_stage s[1];
+        struct dj_transducer_stage s[1];  // filled before it is read
 
         s[0] = d_transducer_map(&c_add_one,
                                 NULL,
@@ -179,7 +187,7 @@ test_parity_c_kernel()
 
     // two stages: map then filter, filter then map, drop then take
     {
-        struct dj_transducer_stage s[2];
+        struct dj_transducer_stage s[2];  // filled before it is read
 
         s[0] = d_transducer_map(&c_add_one,
                                 NULL,

@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/cpp/functional/foldable_tests_predicates.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -35,9 +35,10 @@ NS_TESTING
 
 namespace dt = ::djinterp::test;
 
-///////////////////////////////////////////////////////////////////////////////
-///                fold_any                                                  ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// fold_any
+//==============================================================================
 
 /*
 tests_any_true_when_one_matches
@@ -125,9 +126,10 @@ tests_any_bool_conversion()
                                 });
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                fold_all                                                  ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// fold_all
+//==============================================================================
 
 /*
 tests_all_true_when_all_match
@@ -214,9 +216,10 @@ tests_all_bool_conversion()
                                 });
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                EDGE CASES + GENERICITY                                   ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// EDGE CASES + GENERICITY
+//==============================================================================
 
 /*
 tests_any_all_single
@@ -228,22 +231,20 @@ bool
 tests_any_all_single()
 {
     std::vector<int> xs;
-    bool             any_false;
-    bool             all_true;
 
     xs.push_back(5);
 
-    any_false = ::djinterp::fold_any(xs,
-                                     [](int _x) -> bool
-                                     {
-                                         return _x > 9;
-                                     });
+    bool any_false = ::djinterp::fold_any(xs,
+                                          [](int _x) -> bool
+                                          {
+                                              return _x > 9;
+                                          });
 
-    all_true = ::djinterp::fold_all(xs,
-                                    [](int _x) -> bool
-                                    {
-                                        return _x > 0;
-                                    });
+    bool all_true = ::djinterp::fold_all(xs,
+                                         [](int _x) -> bool
+                                         {
+                                             return _x > 0;
+                                         });
 
     return ( (!any_false) &&
              (all_true) );
@@ -260,32 +261,31 @@ bool
 tests_any_all_over_seq()
 {
     seq<int> s;
-    bool     any_ok;
-    bool     all_ok;
 
     s.m_data.push_back(3);
     s.m_data.push_back(4);
     s.m_data.push_back(5);
 
-    any_ok = ::djinterp::fold_any(s,
-                                  [](int _x) -> bool
-                                  {
-                                      return _x > 2;
-                                  });
+    bool any_ok = ::djinterp::fold_any(s,
+                                       [](int _x) -> bool
+                                       {
+                                           return _x > 2;
+                                       });
 
-    all_ok = ::djinterp::fold_all(s,
-                                  [](int _x) -> bool
-                                  {
-                                      return _x > 0;
-                                  });
+    bool all_ok = ::djinterp::fold_all(s,
+                                       [](int _x) -> bool
+                                       {
+                                           return _x > 0;
+                                       });
 
     return ( (any_ok) &&
              (all_ok) );
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                VISITATION  (loop vs predicate short-circuit)             ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// VISITATION (loop vs predicate short-circuit)
+//==============================================================================
 
 /*
 tests_any_visits_all_while_undetermined
@@ -298,17 +298,15 @@ bool
 tests_any_visits_all_while_undetermined()
 {
     std::vector<int> xs;
-    int              calls;
-    bool             result;
 
     xs.push_back(1);
     xs.push_back(2);
     xs.push_back(3);
     xs.push_back(4);
 
-    calls = 0;
+    int calls = 0;
 
-    result = ::djinterp::fold_any(
+    bool result = ::djinterp::fold_any(
         xs,
         [&calls](int _x) -> bool
         {
@@ -332,17 +330,15 @@ bool
 tests_all_visits_all_while_undetermined()
 {
     std::vector<int> xs;
-    int              calls;
-    bool             result;
 
     xs.push_back(1);
     xs.push_back(2);
     xs.push_back(3);
     xs.push_back(4);
 
-    calls = 0;
+    int calls = 0;
 
-    result = ::djinterp::fold_all(
+    bool result = ::djinterp::fold_all(
         xs,
         [&calls](int _x) -> bool
         {
@@ -367,24 +363,22 @@ bool
 tests_any_predicate_short_circuits_after_match()
 {
     std::vector<int> xs;
-    int              calls;
-    bool             result;
 
     xs.push_back(1);
     xs.push_back(2);
     xs.push_back(3);
     xs.push_back(4);
 
-    calls = 0;
+    int calls = 0;
 
-    result = ::djinterp::fold_any(
-                 xs,
-                 [&calls](int _x) -> bool
-                 {
-                     ++calls;
+    bool result = ::djinterp::fold_any(
+                      xs,
+                      [&calls](int _x) -> bool
+                      {
+                          ++calls;
 
-                     return _x == 3;   // matches at index 2 (the third element)
-                 });
+                          return _x == 3;  // matches at index 2, the third
+                      });
 
     return ( (result == true) &&
              (calls == 3) );
@@ -402,33 +396,36 @@ bool
 tests_all_predicate_short_circuits_after_failure()
 {
     std::vector<int> xs;
-    int              calls;
-    bool             result;
 
     xs.push_back(1);
     xs.push_back(2);
     xs.push_back(3);
     xs.push_back(4);
 
-    calls = 0;
+    int calls = 0;
 
-    result = ::djinterp::fold_all(
-                 xs,
-                 [&calls](int _x) -> bool
-                 {
-                     ++calls;
+    bool result =
+        ::djinterp::fold_all(xs,
+                             [&calls](int _x) -> bool
+                             {
+                                 ++calls;
 
-                     return _x != 3;   // fails at index 2 (the third element)
-                 });
+                                 return _x != 3;  // fails at index 2, the third
+                             });
 
     return ( (result == false) &&
              (calls == 3) );
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                BLOCK PROVIDER                                            ///
-///////////////////////////////////////////////////////////////////////////////
 
+//==============================================================================
+// BLOCK PROVIDER
+//==============================================================================
+
+/*
+foldable_predicate_block
+  This file's block of the suite: its name, what it covers and its tests.
+*/
 dt::DBlockSpec
 foldable_predicate_block()
 {

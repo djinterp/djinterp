@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/reduce_tests_value.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  reduce_tests_value.cpp
 //   2.  reduce_ct over a DValueList - the VALUE domain. The unified entry
@@ -16,6 +16,7 @@
 // std
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "reduce_tests.hpp"  // the suite's declarations
 
 
@@ -37,23 +38,23 @@ tests_ct_value_list_folds()
     bool ok = true;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    static_assert(reduce_ct(DSumWith<DValLeaf>(),
-                            0,
-                            DValueList<1, 2, 3>{}) == 6,
-                  "1 + 2 + 3");
-    static_assert(reduce_ct(DSumWith<DValLeaf>(),
-                            0,
-                            DValueList<1, 2, 3, 4, 5>{}) == 15,
-                  "longer");
-    static_assert(reduce_ct(DSumWith<DValLeaf>(),
-                            10,
-                            DValueList<1, 2, 3>{}) == 16,
-                  "the seed counts");
+    D_STATIC_ASSERT(reduce_ct(DSumWith<DValLeaf>(),
+                              0,
+                              DValueList<1, 2, 3>{}) == 6,
+                    "1 + 2 + 3");
+    D_STATIC_ASSERT(reduce_ct(DSumWith<DValLeaf>(),
+                              0,
+                              DValueList<1, 2, 3, 4, 5>{}) == 15,
+                    "longer");
+    D_STATIC_ASSERT(reduce_ct(DSumWith<DValLeaf>(),
+                              10,
+                              DValueList<1, 2, 3>{}) == 16,
+                    "the seed counts");
 
-    static_assert(reduce_ct(count_all(),
-                            0,
-                            DValueList<9, 9, 9, 9>{}) == 4,
-                  "counted");
+    D_STATIC_ASSERT(reduce_ct(count_all(),
+                              0,
+                              DValueList<9, 9, 9, 9>{}) == 4,
+                    "counted");
 
     ok = ( (ok) &&
            (reduce_ct(DSumWith<DValLeaf>(),
@@ -77,24 +78,22 @@ tests_ct_value_list_empty_returns_the_seed()
     bool ok = true;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    static_assert(reduce_ct(DSumWith<DValLeaf>(),
-                            42,
-                            DValueList<>{}) == 42,
-                  "the seed, unchanged");
-    static_assert(std::is_same<
-        decltype(reduce_ct(DSumWith<DValLeaf>(),
-                           42,
-                           DValueList<>{})),
-        int>::value,
-                  "and its type");
+    D_STATIC_ASSERT(reduce_ct(DSumWith<DValLeaf>(),
+                              42,
+                              DValueList<>{}) == 42,
+                    "the seed, unchanged");
+    D_STATIC_ASSERT((std::is_same<decltype(reduce_ct(DSumWith<DValLeaf>(),
+                                                     42,
+                                                     DValueList<>{})),
+                                  int>::value),
+                    "and its type");
 
     // a list-shaped accumulator comes back untouched too.
-    static_assert(std::is_same<
-        decltype(reduce_ct(DAppendVal(),
-                           DValueList<7>{},
-                           DValueList<>{})),
-        DValueList<7> >::value,
-                  "list seed");
+    D_STATIC_ASSERT((std::is_same<decltype(reduce_ct(DAppendVal(),
+                                                     DValueList<7>{},
+                                                     DValueList<>{})),
+                                  DValueList<7> >::value),
+                    "list seed");
 
     ok = ( (ok) &&
            (reduce_ct(count_all(),
@@ -121,22 +120,22 @@ tests_ct_value_list_is_a_left_fold()
     bool ok = true;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    static_assert(reduce_ct(DDigitsVal(),
-                            0,
-                            DValueList<1, 2, 3>{}) == 123,
-                  "((0*10 + 1)*10 + 2)*10 + 3");
-    static_assert(reduce_ct(DDigitsVal(),
-                            0,
-                            DValueList<1, 2, 3, 4>{}) == 1234,
-                  "four digits");
-    static_assert(reduce_ct(DDigitsVal(),
-                            1,
-                            DValueList<2, 3>{}) == 123,
-                  "seed 1, then 2, then 3");
-    static_assert(reduce_ct(DDigitsVal(),
-                            0,
-                            DValueList<1, 2, 3>{}) != 321,
-                  "not a right fold");
+    D_STATIC_ASSERT(reduce_ct(DDigitsVal(),
+                              0,
+                              DValueList<1, 2, 3>{}) == 123,
+                    "((0*10 + 1)*10 + 2)*10 + 3");
+    D_STATIC_ASSERT(reduce_ct(DDigitsVal(),
+                              0,
+                              DValueList<1, 2, 3, 4>{}) == 1234,
+                    "four digits");
+    D_STATIC_ASSERT(reduce_ct(DDigitsVal(),
+                              1,
+                              DValueList<2, 3>{}) == 123,
+                    "seed 1, then 2, then 3");
+    D_STATIC_ASSERT(reduce_ct(DDigitsVal(),
+                              0,
+                              DValueList<1, 2, 3>{}) != 321,
+                    "not a right fold");
 
     ok = ( (ok) &&
            (reduce_ct(DDigitsVal(),
@@ -164,31 +163,29 @@ tests_ct_value_list_delegates_to_fold()
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     // the same answer, with the arguments in each function's own order.
-    static_assert(reduce_ct(DDigitsVal(),
-                            0,
-                            DValueList<1, 2, 3>{}) ==
-                  fold(DValueList<1, 2, 3>{},
-                       0,
-                       DDigitsVal()),
-                  "delegates to fold");
-    static_assert(reduce_ct(DSumWith<DValLeaf>(),
-                            5,
-                            DValueList<1, 2>{}) ==
-                  fold(DValueList<1, 2>{},
-                       5,
-                       DSumWith<DValLeaf>()),
-                  "and with a seed");
+    D_STATIC_ASSERT(reduce_ct(DDigitsVal(),
+                              0,
+                              DValueList<1, 2, 3>{}) ==
+                    fold(DValueList<1, 2, 3>{},
+                         0,
+                         DDigitsVal()),
+                    "delegates to fold");
+    D_STATIC_ASSERT(reduce_ct(DSumWith<DValLeaf>(),
+                              5,
+                              DValueList<1, 2>{}) ==
+                    fold(DValueList<1, 2>{},
+                         5,
+                         DSumWith<DValLeaf>()),
+                    "and with a seed");
 
     // and the same TYPE, including where the accumulator evolves.
-    static_assert(std::is_same<
-        decltype(reduce_ct(DAppendVal(),
-                           DValueList<>{},
-                           DValueList<1, 2, 3>{})),
-        decltype(fold(DValueList<1, 2, 3>{},
-                      DValueList<>{},
-                      DAppendVal()))
-        >::value,
-                  "the same result type");
+    D_STATIC_ASSERT((std::is_same<decltype(reduce_ct(DAppendVal(),
+                                                     DValueList<>{},
+                                                     DValueList<1, 2, 3>{})),
+                                  decltype(fold(DValueList<1, 2, 3>{},
+                                                DValueList<>{},
+                                                DAppendVal()))>::value),
+                    "the same result type");
 
     ok = ( (ok) &&
            (reduce_ct(DDigitsVal(),
@@ -221,28 +218,25 @@ tests_ct_value_list_accumulator_may_evolve()
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     // the accumulator's TYPE grows at every step.
-    static_assert(std::is_same<
-        decltype(reduce_ct(DAppendVal(),
-                           DValueList<>{},
-                           DValueList<1, 2, 3>{})),
-        DValueList<1, 2, 3> >::value,
-                  "append rebuilds the list");
+    D_STATIC_ASSERT((std::is_same<decltype(reduce_ct(DAppendVal(),
+                                                     DValueList<>{},
+                                                     DValueList<1, 2, 3>{})),
+                                  DValueList<1, 2, 3> >::value),
+                    "append rebuilds the list");
 
     // prepend reverses it - so the elements really did arrive left-to-right.
-    static_assert(std::is_same<
-        decltype(reduce_ct(DPrependVal(),
-                           DValueList<>{},
-                           DValueList<1, 2, 3>{})),
-        DValueList<3, 2, 1> >::value,
-                  "prepend REVERSES");
+    D_STATIC_ASSERT((std::is_same<decltype(reduce_ct(DPrependVal(),
+                                                     DValueList<>{},
+                                                     DValueList<1, 2, 3>{})),
+                                  DValueList<3, 2, 1> >::value),
+                    "prepend REVERSES");
 
     // a seeded prefix.
-    static_assert(std::is_same<
-        decltype(reduce_ct(DAppendVal(),
-                           DValueList<0>{},
-                           DValueList<1, 2>{})),
-        DValueList<0, 1, 2> >::value,
-                  "seeded");
+    D_STATIC_ASSERT((std::is_same<decltype(reduce_ct(DAppendVal(),
+                                                     DValueList<0>{},
+                                                     DValueList<1, 2>{})),
+                                  DValueList<0, 1, 2> >::value),
+                    "seeded");
 
     ok = ( (ok) &&
            (decltype(reduce_ct(DAppendVal(),
@@ -269,19 +263,19 @@ tests_ct_value_list_heterogeneous()
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     using mixed = DValueList<1, '\x02', true>;      // 1, 2, 1
 
-    static_assert(reduce_ct(count_all(),
-                            0,
-                            mixed{}) == 3,
-                  "three elements");
-    static_assert(reduce_ct(DSumWith<DValLeaf>(),
-                            0,
-                            mixed{}) == 4,
-                  "1 + 2 + 1");
+    D_STATIC_ASSERT(reduce_ct(count_all(),
+                              0,
+                              mixed{}) == 3,
+                    "three elements");
+    D_STATIC_ASSERT(reduce_ct(DSumWith<DValLeaf>(),
+                              0,
+                              mixed{}) == 4,
+                    "1 + 2 + 1");
 
     // the carried types survive into the fold.
-    static_assert(std::is_same<decltype(value_list_at_v<1, mixed>),
-                               const char>::value,
-                  "still a char");
+    D_STATIC_ASSERT((std::is_same<decltype(value_list_at_v<1, mixed>),
+                                  const char>::value),
+                    "still a char");
 
     ok = ( (ok) &&
            (reduce_ct(count_all(),
@@ -304,24 +298,23 @@ tests_ct_value_list_single_element()
     bool ok = true;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    static_assert(reduce_ct(DSumWith<DValLeaf>(),
-                            0,
-                            DValueList<5>{}) == 5,
-                  "0 + 5");
-    static_assert(reduce_ct(DSumWith<DValLeaf>(),
-                            10,
-                            DValueList<5>{}) == 15,
-                  "10 + 5");
-    static_assert(reduce_ct(count_all(),
-                            0,
-                            DValueList<5>{}) == 1,
-                  "one step");
-    static_assert(std::is_same<
-        decltype(reduce_ct(DAppendVal(),
-                           DValueList<>{},
-                           DValueList<5>{})),
-        DValueList<5> >::value,
-                  "a singleton rebuilds to itself");
+    D_STATIC_ASSERT(reduce_ct(DSumWith<DValLeaf>(),
+                              0,
+                              DValueList<5>{}) == 5,
+                    "0 + 5");
+    D_STATIC_ASSERT(reduce_ct(DSumWith<DValLeaf>(),
+                              10,
+                              DValueList<5>{}) == 15,
+                    "10 + 5");
+    D_STATIC_ASSERT(reduce_ct(count_all(),
+                              0,
+                              DValueList<5>{}) == 1,
+                    "one step");
+    D_STATIC_ASSERT((std::is_same<decltype(reduce_ct(DAppendVal(),
+                                                     DValueList<>{},
+                                                     DValueList<5>{})),
+                                  DValueList<5> >::value),
+                    "a singleton rebuilds to itself");
 
     ok = ( (ok) &&
            (reduce_ct(count_all(),

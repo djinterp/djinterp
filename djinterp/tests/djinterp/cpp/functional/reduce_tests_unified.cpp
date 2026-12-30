@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/reduce_tests_unified.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  reduce_tests_unified.cpp
 //   4.  The step/driver split - the header's thesis, put on trial: "the same
@@ -18,6 +18,7 @@
 #include <type_traits>  // std::is_same
 #include <vector>       // std::vector
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "reduce_tests.hpp"  // the suite's declarations
 
 
@@ -45,18 +46,18 @@ tests_one_reducer_body_three_domains()
     constexpr int carr[3] = { 1, 2, 3 };
 
     // ONE reducer body - three drivers, three domains.
-    static_assert(reduce_rt(count_all(),
-                            0,
-                            carr) == 3,
-                  "runtime values");
-    static_assert(reduce_ct(count_all(),
-                            0,
-                            DValueList<1, 2, 3>{}) == 3,
-                  "NTTP value carriers");
-    static_assert(reduce_ct(count_all(),
-                            0,
-                            type_c<std::tuple<char, int, double> >) == 3,
-                  "type carriers");
+    D_STATIC_ASSERT(reduce_rt(count_all(),
+                              0,
+                              carr) == 3,
+                    "runtime values");
+    D_STATIC_ASSERT(reduce_ct(count_all(),
+                              0,
+                              DValueList<1, 2, 3>{}) == 3,
+                    "NTTP value carriers");
+    D_STATIC_ASSERT(reduce_ct(count_all(),
+                              0,
+                              type_c<std::tuple<char, int, double> >) == 3,
+                    "type carriers");
 
     // and it is genuinely the same object, not three lookalikes.
     const count_all reducer;
@@ -113,38 +114,40 @@ tests_only_the_driver_and_the_leaf_differ()
     constexpr int carr[3] = { 1, 2, 3 };
 
     // one body, three leaves.
-    static_assert(reduce_rt(DSumWith<DRtLeaf>(),
-                            0,
-                            carr) == 6,
-                  "runtime: 1 + 2 + 3");
-    static_assert(reduce_ct(DSumWith<DValLeaf>(),
-                            0,
-                            DValueList<1, 2, 3>{}) == 6,
-                  "value: the same three, as carriers");
-    static_assert(reduce_ct(DSumWith<DTypeLeaf>(),
-                            0,
-                            type_c<std::tuple<char, int, double> >) == 13,
-                  "type: 1 + 4 + 8, read off the types");
+    D_STATIC_ASSERT(reduce_rt(DSumWith<DRtLeaf>(),
+                              0,
+                              carr) == 6,
+                    "runtime: 1 + 2 + 3");
+    D_STATIC_ASSERT(reduce_ct(DSumWith<DValLeaf>(),
+                              0,
+                              DValueList<1, 2, 3>{}) == 6,
+                    "value: the same three, as carriers");
+    D_STATIC_ASSERT(reduce_ct(DSumWith<DTypeLeaf>(),
+                              0,
+                              type_c<std::tuple<char, int, double> >) == 13,
+                    "type: 1 + 4 + 8, read off the types");
 
     // the three reducers really are one template, differing only in the leaf.
-    static_assert(std::is_same<DSumWith<DRtLeaf>, DSumWith<DRtLeaf> >::value,
-                  "same template");
-    static_assert(!std::is_same<DSumWith<DRtLeaf>, DSumWith<DValLeaf> >::value,
-                  "differing only in the leaf");
+    D_STATIC_ASSERT((std::is_same<DSumWith<DRtLeaf>,
+                                  DSumWith<DRtLeaf> >::value),
+                    "same template");
+    D_STATIC_ASSERT((!std::is_same<DSumWith<DRtLeaf>,
+                                   DSumWith<DValLeaf> >::value),
+                    "differing only in the leaf");
 
     // and the traversal is left-to-right in all three domains.
-    static_assert(reduce_rt(DDigitsRt(),
-                            0,
-                            carr) == 123,
-                  "runtime, left");
-    static_assert(reduce_ct(DDigitsVal(),
-                            0,
-                            DValueList<1, 2, 3>{}) == 123,
-                  "value, left");
-    static_assert(reduce_ct(digits_type(),
-                            0,
-                            type_c<std::tuple<char, int, double> >) == 148,
-                  "type, left (1, 4, 8)");
+    D_STATIC_ASSERT(reduce_rt(DDigitsRt(),
+                              0,
+                              carr) == 123,
+                    "runtime, left");
+    D_STATIC_ASSERT(reduce_ct(DDigitsVal(),
+                              0,
+                              DValueList<1, 2, 3>{}) == 123,
+                    "value, left");
+    D_STATIC_ASSERT(reduce_ct(digits_type(),
+                              0,
+                              type_c<std::tuple<char, int, double> >) == 148,
+                    "type, left (1, 4, 8)");
 
     ok = ( (ok) &&
            (reduce_rt(DSumWith<DRtLeaf>(),
@@ -178,44 +181,43 @@ tests_the_drivers_differ_on_the_accumulator()
     constexpr int carr[3] = { 1, 2, 3 };
 
     // reduce_rt: FIXED. the reducer returns long; the fold still returns int.
-    static_assert(std::is_same<decltype(widen()(0, 0)), long>::value,
-                  "the reducer returns long");
-    static_assert(std::is_same<decltype(reduce_rt(widen(),
-                                                  0,
-                                                  carr)),
-                               int>::value,
-                  "but the fold returns int - FIXED");
+    D_STATIC_ASSERT((std::is_same<decltype(widen()(0, 0)), long>::value),
+                    "the reducer returns long");
+    D_STATIC_ASSERT((std::is_same<decltype(reduce_rt(widen(),
+                                                     0,
+                                                     carr)),
+                                  int>::value),
+                    "but the fold returns int - FIXED");
 
     // reduce_ct, value domain: EVOLVES. the accumulator is a growing
     // DValueList.
-    static_assert(std::is_same<
-        decltype(reduce_ct(DAppendVal(),
-                           DValueList<>{},
-                           DValueList<1, 2, 3>{})),
-        DValueList<1, 2, 3> >::value,
-                  "the accumulator type changed at every step");
+    D_STATIC_ASSERT((std::is_same<decltype(reduce_ct(DAppendVal(),
+                                                     DValueList<>{},
+                                                     DValueList<1, 2, 3>{})),
+                                  DValueList<1, 2, 3> >::value),
+                    "the accumulator type changed at every step");
 
     // reduce_ct, type domain: EVOLVES too.
-    static_assert(std::is_same<
-        decltype(reduce_ct(DSizesIntoList(),
-                           DValueList<>{},
-                           type_c<std::tuple<char, int> >)),
-        DValueList<sizeof(char), sizeof(int)> >::value,
-                  "and here as well");
+    D_STATIC_ASSERT(
+        (std::is_same<decltype(reduce_ct(DSizesIntoList(),
+                                         DValueList<>{},
+                                         type_c<std::tuple<char, int> >)),
+                      DValueList<sizeof(char), sizeof(int)> >::value),
+        "and here as well");
 
     // the seed and the result are the same type in reduce_rt, and different in
     // reduce_ct - which is the whole distinction, in one line each.
-    static_assert(std::is_same<int,
-                               decltype(reduce_rt(widen(),
-                                                  0,
-                                                  carr))>::value,
-                  "rt: seed type == result type");
-    static_assert(!std::is_same<
-        DValueList<>,
-        decltype(reduce_ct(DAppendVal(),
-                           DValueList<>{},
-                           DValueList<1, 2, 3>{}))>::value,
-                  "ct: seed type != result type");
+    D_STATIC_ASSERT((std::is_same<int,
+                                  decltype(reduce_rt(widen(),
+                                                     0,
+                                                     carr))>::value),
+                    "rt: seed type == result type");
+    D_STATIC_ASSERT(
+        (!std::is_same<DValueList<>,
+                       decltype(reduce_ct(DAppendVal(),
+                                          DValueList<>{},
+                                          DValueList<1, 2, 3>{}))>::value),
+        "ct: seed type != result type");
 
     ok = ( (ok) &&
            (reduce_rt(widen(),
@@ -244,41 +246,41 @@ tests_the_drivers_agree_on_the_same_data()
     constexpr int carr[3] = { 1, 2, 3 };
 
     // the same sum.
-    static_assert(reduce_rt(DSumWith<DRtLeaf>(),
-                            0,
-                            carr) ==
-                  reduce_ct(DSumWith<DValLeaf>(),
-                            0,
-                            DValueList<1, 2, 3>{}),
-                  "the same sum");
+    D_STATIC_ASSERT(reduce_rt(DSumWith<DRtLeaf>(),
+                              0,
+                              carr) ==
+                    reduce_ct(DSumWith<DValLeaf>(),
+                              0,
+                              DValueList<1, 2, 3>{}),
+                    "the same sum");
 
     // the same left fold.
-    static_assert(reduce_rt(DDigitsRt(),
-                            0,
-                            carr) ==
-                  reduce_ct(DDigitsVal(),
-                            0,
-                            DValueList<1, 2, 3>{}),
-                  "the same left fold");
+    D_STATIC_ASSERT(reduce_rt(DDigitsRt(),
+                              0,
+                              carr) ==
+                    reduce_ct(DDigitsVal(),
+                              0,
+                              DValueList<1, 2, 3>{}),
+                    "the same left fold");
 
     // the same count.
-    static_assert(reduce_rt(count_all(),
-                            0,
-                            carr) ==
-                  reduce_ct(count_all(),
-                            0,
-                            DValueList<1, 2, 3>{}),
-                  "the same count");
+    D_STATIC_ASSERT(reduce_rt(count_all(),
+                              0,
+                              carr) ==
+                    reduce_ct(count_all(),
+                              0,
+                              DValueList<1, 2, 3>{}),
+                    "the same count");
 
     // the same empty answer.
-    static_assert(reduce_rt(count_all(),
-                            0,
-                            carr,
-                            carr) ==
-                  reduce_ct(count_all(),
-                            0,
-                            DValueList<>{}),
-                  "both zero");
+    D_STATIC_ASSERT(reduce_rt(count_all(),
+                              0,
+                              carr,
+                              carr) ==
+                    reduce_ct(count_all(),
+                              0,
+                              DValueList<>{}),
+                    "both zero");
 
     ok = ( (ok) &&
            (reduce_rt(DDigitsRt(),
@@ -346,10 +348,10 @@ tests_the_drivers_are_unconstrained()
 
 #  if D_ENV_CPP_FEATURE_LANG_CONCEPTS
     // the driver demands nothing - but a caller MAY layer the Reducer face.
-    static_assert(Reducer<DSumWith<DRtLeaf>, int, int>,
-                  "the functor satisfies it");
-    static_assert(Reducer<int (*)(int, int), int, int>,
-                  "so does the function pointer");
+    D_STATIC_ASSERT((Reducer<DSumWith<DRtLeaf>, int, int>),
+                    "the functor satisfies it");
+    D_STATIC_ASSERT((Reducer<int (*)(int, int), int, int>),
+                    "so does the function pointer");
     ok = ( (ok) &&
            (reduce_rt_checked(DSumWith<DRtLeaf>(),
                               0,
@@ -397,8 +399,8 @@ tests_module_tier_gate()
            (reduce_ct(count_all(),
                       0,
                       type_c<std::tuple<int, char> >) == 2) );
-    static_assert(D_ENV_LANG_IS_CPP17_OR_HIGHER,
-                  "the gate agrees with the language level");
+    D_STATIC_ASSERT(D_ENV_LANG_IS_CPP17_OR_HIGHER,
+                    "the gate agrees with the language level");
 #else
     // below the tier: the header declared nothing. Naming reduce_rt here would
     // not compile - which is exactly the property under test, and the build

@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/profunctor_tests_arrow.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  profunctor_tests_arrow.cpp
 //   Section 1 - profn<F>, the arrow wrapper, and make_profn.
@@ -16,6 +16,7 @@
 #include <type_traits>  // std::is_same
 #include <utility>      // std::move
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "profunctor_tests.hpp"  // the suite's declarations
 
 
@@ -90,18 +91,18 @@ tests_make_profn_decay()
     doubler       d;
     const doubler cd{};
 
-    static_assert(std::is_same<decltype(make_profn(d)),
-                               DProfn<doubler> >::value,
-                  "lvalue decays");
-    static_assert(std::is_same<decltype(make_profn(cd)),
-                               DProfn<doubler> >::value,
-                  "const lvalue decays");
-    static_assert(std::is_same<decltype(make_profn(doubler{})),
-                               DProfn<doubler> >::value,
-                  "rvalue decays");
-    static_assert(std::is_same<decltype(make_profn(std::move(d))),
-                               DProfn<doubler> >::value,
-                  "xvalue decays");
+    D_STATIC_ASSERT((std::is_same<decltype(make_profn(d)),
+                                  DProfn<doubler> >::value),
+                    "lvalue decays");
+    D_STATIC_ASSERT((std::is_same<decltype(make_profn(cd)),
+                                  DProfn<doubler> >::value),
+                    "const lvalue decays");
+    D_STATIC_ASSERT((std::is_same<decltype(make_profn(doubler{})),
+                                  DProfn<doubler> >::value),
+                    "rvalue decays");
+    D_STATIC_ASSERT((std::is_same<decltype(make_profn(std::move(d))),
+                                  DProfn<doubler> >::value),
+                    "xvalue decays");
 
     return true;
 }
@@ -144,12 +145,12 @@ tests_profn_constexpr
 bool
 tests_profn_constexpr()
 {
-    static_assert(make_profn(doubler{})(21) == 42,
-                  "constexpr call");
+    D_STATIC_ASSERT(make_profn(doubler{})(21) == 42,
+                    "constexpr call");
 
     constexpr DProfn<add_one> p{ add_one{} };
-    static_assert(p(9) == 10,
-                  "constexpr member call");
+    D_STATIC_ASSERT(p(9) == 10,
+                    "constexpr member call");
 
     return true;
 }
@@ -177,12 +178,12 @@ tests_profn_return_type()
                              return static_cast<double>(_x) / 2.0;
                          });
 
-    static_assert(std::is_same<decltype(pi(1)), int>::value,
-                  "int result");
-    static_assert(std::is_same<decltype(ps(1)), std::string>::value,
-                  "string result");
-    static_assert(std::is_same<decltype(pd(1)), double>::value,
-                  "double result");
+    D_STATIC_ASSERT((std::is_same<decltype(pi(1)), int>::value),
+                    "int result");
+    D_STATIC_ASSERT((std::is_same<decltype(ps(1)), std::string>::value),
+                    "string result");
+    D_STATIC_ASSERT((std::is_same<decltype(pd(1)), double>::value),
+                    "double result");
 
     (void)pi;
     (void)ps;

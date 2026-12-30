@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/semigroup_tests_protocol.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.11
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  semigroup_tests_protocol.cpp
 //   Section 1 - semigroup_traits, is_semigroup, the Semigroup concept.
@@ -14,6 +14,7 @@
 // std
 #include <type_traits>  // std::is_same, std::true_type, std::declval
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "semigroup_tests.hpp"  // the suite's declarations
 
 
@@ -164,24 +165,26 @@ bool
 tests_semigroup_traits_members()
 {
     // concrete instance.
-    static_assert(std::is_same<semigroup_traits<DSgSum>::is_specialized,
-                               std::true_type>::value,
-                  "sg_sum marker");
-    static_assert(std::is_same<
-            decltype(semigroup_traits<DSgSum>::combine(std::declval<DSgSum>(),
-                                                       std::declval<DSgSum>())),
-            DSgSum>::value,
-                  "sg_sum combine type");
+    D_STATIC_ASSERT((std::is_same<semigroup_traits<DSgSum>::is_specialized,
+                                  std::true_type>::value),
+                    "sg_sum marker");
+    D_STATIC_ASSERT((std::is_same<
+                         decltype(semigroup_traits<DSgSum>::combine(
+                             std::declval<DSgSum>(),
+                             std::declval<DSgSum>())),
+                         DSgSum>::value),
+                    "sg_sum combine type");
 
     // family instance (resolved through the _Enable hook).
-    static_assert(std::is_same<semigroup_traits<z3>::is_specialized,
-                               std::true_type>::value,
-                  "z3 marker");
-    static_assert(std::is_same<
-            decltype(semigroup_traits<z3>::combine(std::declval<z3>(),
-                                                   std::declval<z3>())),
-            z3>::value,
-                  "z3 combine type");
+    D_STATIC_ASSERT((std::is_same<semigroup_traits<z3>::is_specialized,
+                                  std::true_type>::value),
+                    "z3 marker");
+    D_STATIC_ASSERT(
+        (std::is_same<
+             decltype(semigroup_traits<z3>::combine(std::declval<z3>(),
+                                                    std::declval<z3>())),
+             z3>::value),
+        "z3 combine type");
 
     return true;
 }
@@ -199,16 +202,16 @@ tests_semigroup_concept()
     bool ok = true;
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    static_assert(Semigroup<DSgSum>,
-                  "sg_sum is a Semigroup");
-    static_assert(Semigroup<DSgString>,
-                  "sg_string is a Semigroup");
-    static_assert(Semigroup<z3>,
-                  "z3 is a Semigroup");
-    static_assert(!Semigroup<DNotSemigroup>,
-                  "not_semigroup is not");
-    static_assert(!Semigroup<int>,
-                  "int is not");
+    D_STATIC_ASSERT(Semigroup<DSgSum>,
+                    "sg_sum is a Semigroup");
+    D_STATIC_ASSERT(Semigroup<DSgString>,
+                    "sg_string is a Semigroup");
+    D_STATIC_ASSERT(Semigroup<z3>,
+                    "z3 is a Semigroup");
+    D_STATIC_ASSERT(!Semigroup<DNotSemigroup>,
+                    "not_semigroup is not");
+    D_STATIC_ASSERT(!Semigroup<int>,
+                    "int is not");
 
     ok = ( (ok) &&
            (Semigroup<DSgSum>) );

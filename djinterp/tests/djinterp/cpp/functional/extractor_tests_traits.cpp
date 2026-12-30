@@ -6,11 +6,12 @@
 * path:      /tests/djinterp/cpp/functional/extractor_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "extractor_tests.hpp"  // the suite's declarations
 
 
@@ -42,9 +43,10 @@ typedef decltype(djinterp::try_extract(checked_age()))           try_t;
 typedef decltype(djinterp::mapped(get_age(),
                                   times_two()))       mapped_t;
 
-///////////////////////////////////////////////////////////////////////////////
-///                COMPILE-TIME ASSERTIONS                                   ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// COMPILE-TIME ASSERTIONS
+//==============================================================================
 //   The traits are a compile-time contract, so the primary verification is a
 // battery of static_asserts. The runtime predicates further below re-check
 // the same facts through ::value so the section participates in the normal
@@ -52,86 +54,89 @@ typedef decltype(djinterp::mapped(get_age(),
 
 // is_extractor: factory / combinator outputs and raw functors model it over
 // person; non-callables and scalars do not.
-static_assert(is_extractor<age_ext_t, DPerson>::value,
-              "from_member(age) is an extractor over person");
-static_assert(is_extractor<get_age, DPerson>::value,
-              "a raw key functor is an extractor over person");
-static_assert(is_extractor<filtered_t, DPerson>::value,
-              "filtered(...) is an extractor over person");
-static_assert(!is_extractor<DNotExt, DPerson>::value,
-              "a non-callable aggregate is not an extractor");
-static_assert(!is_extractor<int, DPerson>::value,
-              "a scalar is not an extractor");
+D_STATIC_ASSERT((is_extractor<age_ext_t, DPerson>::value),
+                "from_member(age) is an extractor over person");
+D_STATIC_ASSERT((is_extractor<get_age, DPerson>::value),
+                "a raw key functor is an extractor over person");
+D_STATIC_ASSERT((is_extractor<filtered_t, DPerson>::value),
+                "filtered(...) is an extractor over person");
+D_STATIC_ASSERT((!is_extractor<DNotExt, DPerson>::value),
+                "a non-callable aggregate is not an extractor");
+D_STATIC_ASSERT((!is_extractor<int, DPerson>::value),
+                "a scalar is not an extractor");
 
 // cv / ref qualifiers are stripped before inspection.
-static_assert(is_extractor<const age_ext_t&, DPerson>::value,
-              "is_extractor sees through const-ref");
+D_STATIC_ASSERT((is_extractor<const age_ext_t&, DPerson>::value),
+                "is_extractor sees through const-ref");
 
 // extractor_result_t: recovers the (decayed) extracted type.
-static_assert(std::is_same<extractor_result_t<age_ext_t, DPerson>, int>::value,
-              "age extractor yields int");
-static_assert(std::is_same<extractor_result_t<mapped_t, DPerson>, int>::value,
-              "mapped(age, times_two) yields int");
-static_assert(std::is_same<extractor_result_t<filtered_t, DPerson>,
-                           DMaybe<int> >::value,
-              "filtered(age, is_adult) yields maybe<int>");
+D_STATIC_ASSERT((std::is_same<extractor_result_t<age_ext_t, DPerson>,
+                              int>::value),
+                "age extractor yields int");
+D_STATIC_ASSERT((std::is_same<extractor_result_t<mapped_t, DPerson>,
+                              int>::value),
+                "mapped(age, times_two) yields int");
+D_STATIC_ASSERT((std::is_same<extractor_result_t<filtered_t, DPerson>,
+                              DMaybe<int> >::value),
+                "filtered(age, is_adult) yields maybe<int>");
 
 // is_maybe: recognises a maybe specialization.
-static_assert(is_maybe<DMaybe<int> >::value,
-              "maybe<int> is a maybe");
-static_assert(is_maybe<DMaybe<DPerson> >::value,
-              "maybe<person> is a maybe");
-static_assert(!is_maybe<int>::value,
-              "int is not a maybe");
-static_assert(!is_maybe<DPerson>::value,
-              "person is not a maybe");
+D_STATIC_ASSERT(is_maybe<DMaybe<int> >::value,
+                "maybe<int> is a maybe");
+D_STATIC_ASSERT(is_maybe<DMaybe<DPerson> >::value,
+                "maybe<person> is a maybe");
+D_STATIC_ASSERT(!is_maybe<int>::value,
+                "int is not a maybe");
+D_STATIC_ASSERT(!is_maybe<DPerson>::value,
+                "person is not a maybe");
 
 // is_maybe_extractor: the partial / safe extractors model it; total ones do
 // not.
-static_assert(is_maybe_extractor<filtered_t, DPerson>::value,
-              "filtered is a maybe-extractor");
-static_assert(is_maybe_extractor<guarded_t, DPerson>::value,
-              "guarded is a maybe-extractor");
-static_assert(is_maybe_extractor<try_t, DPerson>::value,
-              "try_extract is a maybe-extractor");
-static_assert(!is_maybe_extractor<age_ext_t, DPerson>::value,
-              "from_member is total, not a maybe-extractor");
-static_assert(!is_maybe_extractor<mapped_t, DPerson>::value,
-              "mapped(age, times_two) is total, not a maybe-extractor");
+D_STATIC_ASSERT((is_maybe_extractor<filtered_t, DPerson>::value),
+                "filtered is a maybe-extractor");
+D_STATIC_ASSERT((is_maybe_extractor<guarded_t, DPerson>::value),
+                "guarded is a maybe-extractor");
+D_STATIC_ASSERT((is_maybe_extractor<try_t, DPerson>::value),
+                "try_extract is a maybe-extractor");
+D_STATIC_ASSERT((!is_maybe_extractor<age_ext_t, DPerson>::value),
+                "from_member is total, not a maybe-extractor");
+D_STATIC_ASSERT((!is_maybe_extractor<mapped_t, DPerson>::value),
+                "mapped(age, times_two) is total, not a maybe-extractor");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 // _v shorthands agree with the ::value form.
-static_assert(is_extractor_v<age_ext_t, DPerson>,
-              "is_extractor_v agrees with ::value");
-static_assert(!is_extractor_v<DNotExt, DPerson>,
-              "is_extractor_v rejects a non-callable");
-static_assert(is_maybe_v<DMaybe<int> >,
-              "is_maybe_v agrees with ::value");
-static_assert(is_maybe_extractor_v<filtered_t, DPerson>,
-              "is_maybe_extractor_v agrees with ::value");
-static_assert(!is_maybe_extractor_v<age_ext_t, DPerson>,
-              "is_maybe_extractor_v rejects a total extractor");
+D_STATIC_ASSERT((is_extractor_v<age_ext_t, DPerson>),
+                "is_extractor_v agrees with ::value");
+D_STATIC_ASSERT((!is_extractor_v<DNotExt, DPerson>),
+                "is_extractor_v rejects a non-callable");
+D_STATIC_ASSERT(is_maybe_v<DMaybe<int> >,
+                "is_maybe_v agrees with ::value");
+D_STATIC_ASSERT((is_maybe_extractor_v<filtered_t, DPerson>),
+                "is_maybe_extractor_v agrees with ::value");
+D_STATIC_ASSERT((!is_maybe_extractor_v<age_ext_t, DPerson>),
+                "is_maybe_extractor_v rejects a total extractor");
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
 // concepts mirror the traits.
-static_assert(extractor_c<age_ext_t, DPerson>,
-              "from_member satisfies extractor_c");
-static_assert(extractor_c<get_age, DPerson>,
-              "a raw key functor satisfies extractor_c");
-static_assert(!extractor_c<DNotExt, DPerson>,
-              "a non-callable fails extractor_c");
-static_assert(maybe_extractor_c<filtered_t, DPerson>,
-              "filtered satisfies maybe_extractor_c");
-static_assert(maybe_extractor_c<try_t, DPerson>,
-              "try_extract satisfies maybe_extractor_c");
-static_assert(!maybe_extractor_c<age_ext_t, DPerson>,
-              "a total extractor fails maybe_extractor_c");
+D_STATIC_ASSERT((extractor_c<age_ext_t, DPerson>),
+                "from_member satisfies extractor_c");
+D_STATIC_ASSERT((extractor_c<get_age, DPerson>),
+                "a raw key functor satisfies extractor_c");
+D_STATIC_ASSERT((!extractor_c<DNotExt, DPerson>),
+                "a non-callable fails extractor_c");
+D_STATIC_ASSERT((maybe_extractor_c<filtered_t, DPerson>),
+                "filtered satisfies maybe_extractor_c");
+D_STATIC_ASSERT((maybe_extractor_c<try_t, DPerson>),
+                "try_extract satisfies maybe_extractor_c");
+D_STATIC_ASSERT((!maybe_extractor_c<age_ext_t, DPerson>),
+                "a total extractor fails maybe_extractor_c");
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 
-///////////////////////////////////////////////////////////////////////////////
-///                RUNTIME PREDICATES                                        ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// RUNTIME PREDICATES
+//==============================================================================
 
 /*
 test_traits_is_extractor

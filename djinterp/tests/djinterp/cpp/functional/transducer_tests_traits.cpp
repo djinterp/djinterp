@@ -6,11 +6,12 @@
 * path:      /tests/djinterp/cpp/functional/transducer_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "transducer_tests.hpp"  // the suite's declarations
 
 
@@ -32,14 +33,14 @@ test_traits_is_reducing_state
 bool
 test_traits_is_reducing_state()
 {
-    static_assert(is_reducing_state<DReducingState<int> >::value,
-                  "reducing_state<int> is a reducing_state");
-    static_assert(is_reducing_state<const DReducingState<double>&>::value,
-                  "cv/ref-qualified reducing_state still matches");
-    static_assert(!is_reducing_state<int>::value,
-                  "int is not a reducing_state");
-    static_assert(
-        std::is_same<reducing_state_acc_t<DReducingState<int> >, int>::value,
+    D_STATIC_ASSERT(is_reducing_state<DReducingState<int> >::value,
+                    "reducing_state<int> is a reducing_state");
+    D_STATIC_ASSERT(is_reducing_state<const DReducingState<double>&>::value,
+                    "cv/ref-qualified reducing_state still matches");
+    D_STATIC_ASSERT(!is_reducing_state<int>::value,
+                    "int is not a reducing_state");
+    D_STATIC_ASSERT(
+        (std::is_same<reducing_state_acc_t<DReducingState<int> >, int>::value),
         "accumulator type is int");
 
     D_INTERNAL_TRD_CHECK(is_reducing_state<DReducingState<int> >::value);
@@ -60,12 +61,12 @@ test_traits_is_reducer
 bool
 test_traits_is_reducer()
 {
-    static_assert(is_reducer<DIntReducer, int, int>::value,
-                  "int_reducer is a reducer over int/int");
-    static_assert(!is_reducer<DNotAReducer, int, int>::value,
-                  "a plain struct is not a reducer");
-    static_assert(!is_reducer<square, int, int>::value,
-                  "square has the wrong call shape for a reducer");
+    D_STATIC_ASSERT((is_reducer<DIntReducer, int, int>::value),
+                    "int_reducer is a reducer over int/int");
+    D_STATIC_ASSERT((!is_reducer<DNotAReducer, int, int>::value),
+                    "a plain struct is not a reducer");
+    D_STATIC_ASSERT((!is_reducer<square, int, int>::value),
+                    "square has the wrong call shape for a reducer");
 
     D_INTERNAL_TRD_CHECK((is_reducer<DIntReducer, int, int>::value));
     D_INTERNAL_TRD_CHECK((!is_reducer<DNotAReducer, int, int>::value));
@@ -88,16 +89,16 @@ test_traits_is_transducer()
     auto f    = djinterp::filter(is_even());
     auto comp = m | f;
 
-    static_assert(is_transducer<decltype(m)>::value,
-                  "map is a transducer");
-    static_assert(is_transducer<decltype(f)>::value,
-                  "filter is a transducer");
-    static_assert(is_transducer<decltype(comp)>::value,
-                  "a composed pipeline is a transducer");
-    static_assert(!is_transducer<DIntReducer>::value,
-                  "a reducer is not a transducer");
-    static_assert(!is_transducer<int>::value,
-                  "int is not a transducer");
+    D_STATIC_ASSERT(is_transducer<decltype(m)>::value,
+                    "map is a transducer");
+    D_STATIC_ASSERT(is_transducer<decltype(f)>::value,
+                    "filter is a transducer");
+    D_STATIC_ASSERT(is_transducer<decltype(comp)>::value,
+                    "a composed pipeline is a transducer");
+    D_STATIC_ASSERT(!is_transducer<DIntReducer>::value,
+                    "a reducer is not a transducer");
+    D_STATIC_ASSERT(!is_transducer<int>::value,
+                    "int is not a transducer");
 
     D_INTERNAL_TRD_CHECK(is_transducer<decltype(comp)>::value);
     D_INTERNAL_TRD_CHECK(!is_transducer<int>::value);
@@ -120,14 +121,14 @@ test_traits_transduces_reducer()
     auto f    = djinterp::filter(is_even());
     auto comp = m | f;
 
-    static_assert(transduces_reducer<decltype(m), DIntReducer>::value,
-                  "map transduces an int_reducer");
-    static_assert(transduces_reducer<decltype(f), DIntReducer>::value,
-                  "filter transduces an int_reducer");
-    static_assert(transduces_reducer<decltype(comp), DIntReducer>::value,
-                  "a composed pipeline transduces an int_reducer");
-    static_assert(!transduces_reducer<int, DIntReducer>::value,
-                  "int does not transduce a reducer");
+    D_STATIC_ASSERT((transduces_reducer<decltype(m), DIntReducer>::value),
+                    "map transduces an int_reducer");
+    D_STATIC_ASSERT((transduces_reducer<decltype(f), DIntReducer>::value),
+                    "filter transduces an int_reducer");
+    D_STATIC_ASSERT((transduces_reducer<decltype(comp), DIntReducer>::value),
+                    "a composed pipeline transduces an int_reducer");
+    D_STATIC_ASSERT((!transduces_reducer<int, DIntReducer>::value),
+                    "int does not transduce a reducer");
 
     D_INTERNAL_TRD_CHECK((transduces_reducer<decltype(comp),
                                              DIntReducer>::value));
@@ -149,8 +150,8 @@ test_traits_result_type()
     auto m = djinterp::map(square());
     using produced = transducer_result_t<decltype(m), DIntReducer>;
 
-    static_assert(!std::is_same<produced, internal::call_nonesuch>::value,
-                  "applying map to a reducer yields a real reducer type");
+    D_STATIC_ASSERT((!std::is_same<produced, internal::call_nonesuch>::value),
+                    "applying map to a reducer yields a real reducer type");
 
     D_INTERNAL_TRD_CHECK(
         (!std::is_same<produced, internal::call_nonesuch>::value));
@@ -173,16 +174,16 @@ test_traits_value_aliases()
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     auto m = djinterp::map(square());
 
-    static_assert(is_reducing_state_v<DReducingState<int> >,
-                  "is_reducing_state_v matches");
-    static_assert(!is_reducing_state_v<int>,
-                  "is_reducing_state_v false for int");
-    static_assert((is_reducer_v<DIntReducer, int, int>),
-                  "is_reducer_v matches");
-    static_assert(is_transducer_v<decltype(m)>,
-                  "is_transducer_v matches");
-    static_assert((transduces_reducer_v<decltype(m), DIntReducer>),
-                  "transduces_reducer_v matches");
+    D_STATIC_ASSERT(is_reducing_state_v<DReducingState<int> >,
+                    "is_reducing_state_v matches");
+    D_STATIC_ASSERT(!is_reducing_state_v<int>,
+                    "is_reducing_state_v false for int");
+    D_STATIC_ASSERT((is_reducer_v<DIntReducer, int, int>),
+                    "is_reducer_v matches");
+    D_STATIC_ASSERT(is_transducer_v<decltype(m)>,
+                    "is_transducer_v matches");
+    D_STATIC_ASSERT((transduces_reducer_v<decltype(m), DIntReducer>),
+                    "transduces_reducer_v matches");
 
     D_INTERNAL_TRD_CHECK(is_transducer_v<decltype(m)>);
     D_INTERNAL_TRD_CHECK((is_reducer_v<DIntReducer, int, int>));
@@ -206,16 +207,16 @@ test_traits_concepts()
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
     auto m = djinterp::map(square());
 
-    static_assert(reducing_state_c<DReducingState<int> >,
-                  "concept: reducing_state");
-    static_assert(reducer_c<DIntReducer, int, int>,
-                  "concept: reducer accepts int_reducer");
-    static_assert(!reducer_c<DNotAReducer, int, int>,
-                  "concept: reducer rejects a plain struct");
-    static_assert(transducer_c<decltype(m), DIntReducer>,
-                  "concept: transducer accepts map over int_reducer");
-    static_assert(!transducer_c<DIntReducer, DIntReducer>,
-                  "concept: a bare reducer is not a transducer");
+    D_STATIC_ASSERT(reducing_state_c<DReducingState<int> >,
+                    "concept: reducing_state");
+    D_STATIC_ASSERT((reducer_c<DIntReducer, int, int>),
+                    "concept: reducer accepts int_reducer");
+    D_STATIC_ASSERT((!reducer_c<DNotAReducer, int, int>),
+                    "concept: reducer rejects a plain struct");
+    D_STATIC_ASSERT((transducer_c<decltype(m), DIntReducer>),
+                    "concept: transducer accepts map over int_reducer");
+    D_STATIC_ASSERT((!transducer_c<DIntReducer, DIntReducer>),
+                    "concept: a bare reducer is not a transducer");
 
     D_INTERNAL_TRD_CHECK((transducer_c<decltype(m), DIntReducer>));
     D_INTERNAL_TRD_CHECK((!reducer_c<DNotAReducer, int, int>));
@@ -242,6 +243,10 @@ run_traits_tests()
 
 #else  // !DJINTERP_TEST_TRANSDUCER_ENABLED
 
+/*
+run_traits_tests
+  Nothing to check without the C++ level the module needs.
+*/
 bool
 run_traits_tests()
 {

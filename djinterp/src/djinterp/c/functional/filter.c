@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/functional/filter.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.06
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/functional/filter.h"  // corresponding header
 // djinterp
@@ -753,7 +753,10 @@ d_internal_filter_chain_add_copies(
     const size_t count  = _source->count;  // it grows where it is _chain's
     bool         added  = true;
 
-    for (size_t i = 0; ( (added) && (i < count) ); i++)
+    for (size_t i = 0;
+         ( (added) &&
+           (i < count) );
+         i++)
     {
         added = d_internal_filter_chain_add_copy(_chain,
                                                  &_source->operations[i]);
@@ -1705,7 +1708,7 @@ d_internal_filter_distinct(
  * @param[in]  _count         the number of elements in the input.
  * @param[in]  _element_size  the size in bytes of each element; not 0.
  * @param[out] _out_count     receives the result count; not NULL.
- * @return the result, as d_filter_apply_operation_internal gives it.
+ * @return the result, as d_internal_filter_apply_operation gives it.
  */
 static
 void*
@@ -1782,7 +1785,7 @@ d_internal_filter_ends(
  * @param[in]  _count         the number of elements in the input.
  * @param[in]  _element_size  the size in bytes of each element; not 0.
  * @param[out] _out_count     receives the result count; not NULL.
- * @return the result, as d_filter_apply_operation_internal gives it.
+ * @return the result, as d_internal_filter_apply_operation gives it.
  */
 static
 void*
@@ -1859,7 +1862,7 @@ d_internal_filter_window(
  */
 static
 void*
-d_filter_apply_operation_internal(
+d_internal_filter_apply_operation(
     const struct dj_filter_operation* _op,
     const void*                       _input,
     size_t                            _count,
@@ -1978,7 +1981,7 @@ d_filter_apply_operation(
 
     size_t out_count = 0;
 
-    void* output = d_filter_apply_operation_internal(_op,
+    void* output = d_internal_filter_apply_operation(_op,
                                                      _input,
                                                      _count,
                                                      _element_size,
@@ -2077,7 +2080,7 @@ d_filter_apply_chain(
     for (size_t i = 0; i < _chain->count; i++)
     {
         void* next_data =
-            d_filter_apply_operation_internal(&_chain->operations[i],
+            d_internal_filter_apply_operation(&_chain->operations[i],
                                               current_data,
                                               current_count,
                                               _element_size,
@@ -2137,7 +2140,7 @@ d_filter_apply_in_place(
     //   a list of indices may name an element more than once, and so ask for
     // more than the array holds: that fails, and leaves the array as it was
     if ( ( (result->status != D_FILTER_RESULT_SUCCESS) &&
-           (result->status != D_FILTER_RESULT_EMPTY) )  ||
+           (result->status != D_FILTER_RESULT_EMPTY) ) ||
          (result->count > _count) )
     {
         d_filter_result_free(result);
@@ -3194,9 +3197,11 @@ d_internal_filter_find_indices(
 
         // the first equal element that is not used yet; where all of them
         // are, a list of indices named one twice, and the first is it
-        for (size_t k = 0; ( (k < _count) &&
-                             ( (found == _count) ||
-                               (used[found]) ) ); k++)
+        for (size_t k = 0;
+             ( (k < _count) &&
+               ( (found == _count) ||
+                 (used[found]) ) );
+             k++)
         {
             if ( ( (found == _count) ||
                    (!used[k]) ) &&
@@ -3334,7 +3339,7 @@ d_filter_chain_is_valid(
  */
 static
 const char*
-d_filter_op_type_name(
+d_internal_filter_op_type_name(
     enum dj_filter_op_type _type
 )
 {
@@ -3381,7 +3386,7 @@ d_filter_op_type_name(
  */
 static
 void
-d_filter_predicate_to_hex_internal(
+d_internal_filter_predicate_to_hex(
     char*        _buffer,
     fn_predicate _test
 )
@@ -3452,7 +3457,7 @@ d_filter_operation_to_string(
             snprintf(buffer,
                      buf_size,
                      "%s(%zu)",
-                     d_filter_op_type_name(_op->type),
+                     d_internal_filter_op_type_name(_op->type),
                      _op->params.count);
 
             break;
@@ -3486,12 +3491,12 @@ d_filter_operation_to_string(
 
         case D_FILTER_OP_WHERE:
         case D_FILTER_OP_WHERE_NOT:
-            d_filter_predicate_to_hex_internal(test_hex,
+            d_internal_filter_predicate_to_hex(test_hex,
                                                _op->params.test);
             snprintf(buffer,
                      buf_size,
                      "%s(%s)",
-                     d_filter_op_type_name(_op->type),
+                     d_internal_filter_op_type_name(_op->type),
                      test_hex);
 
             break;
@@ -3508,7 +3513,7 @@ d_filter_operation_to_string(
             snprintf(buffer,
                      buf_size,
                      "%s",
-                     d_filter_op_type_name(_op->type));
+                     d_internal_filter_op_type_name(_op->type));
 
             break;
     }
@@ -4271,7 +4276,7 @@ d_filter_builder_from_chain(
  */
 static
 struct dj_filter_builder*
-d_filter_builder_add_op_internal(
+d_internal_filter_builder_add_op(
     struct dj_filter_builder*   _builder,
     struct dj_filter_operation* _op
 )
@@ -4306,7 +4311,7 @@ d_filter_builder_take_first(
     size_t                    _n
 )
 {
-    return d_filter_builder_add_op_internal(_builder,
+    return d_internal_filter_builder_add_op(_builder,
                                             d_filter_take_first(_n));
 }
 
@@ -4320,7 +4325,7 @@ d_filter_builder_take_last(
     size_t                    _n
 )
 {
-    return d_filter_builder_add_op_internal(_builder,
+    return d_internal_filter_builder_add_op(_builder,
                                             d_filter_take_last(_n));
 }
 
@@ -4334,7 +4339,7 @@ d_filter_builder_take_nth(
     size_t                    _n
 )
 {
-    return d_filter_builder_add_op_internal(_builder,
+    return d_internal_filter_builder_add_op(_builder,
                                             d_filter_take_nth(_n));
 }
 
@@ -4348,7 +4353,7 @@ d_filter_builder_skip_first(
     size_t                    _n
 )
 {
-    return d_filter_builder_add_op_internal(_builder,
+    return d_internal_filter_builder_add_op(_builder,
                                             d_filter_skip_first(_n));
 }
 
@@ -4362,7 +4367,7 @@ d_filter_builder_skip_last(
     size_t                    _n
 )
 {
-    return d_filter_builder_add_op_internal(_builder,
+    return d_internal_filter_builder_add_op(_builder,
                                             d_filter_skip_last(_n));
 }
 
@@ -4376,7 +4381,7 @@ d_filter_builder_where(
     fn_predicate              _test
 )
 {
-    return d_filter_builder_add_op_internal(_builder,
+    return d_internal_filter_builder_add_op(_builder,
                                             d_filter_where(_test));
 }
 
@@ -4391,7 +4396,7 @@ d_filter_builder_where_context(
     void*                     _context
 )
 {
-    return d_filter_builder_add_op_internal(_builder,
+    return d_internal_filter_builder_add_op(_builder,
                                             d_filter_where_context(_test,
                                                                    _context));
 }
@@ -4406,7 +4411,7 @@ d_filter_builder_where_not(
     fn_predicate              _test
 )
 {
-    return d_filter_builder_add_op_internal(_builder,
+    return d_internal_filter_builder_add_op(_builder,
                                             d_filter_where_not(_test));
 }
 
@@ -4421,7 +4426,7 @@ d_filter_builder_range(
     size_t                    _end
 )
 {
-    return d_filter_builder_add_op_internal(_builder,
+    return d_internal_filter_builder_add_op(_builder,
                                             d_filter_range(_start,
                                                            _end));
 }
@@ -4443,7 +4448,7 @@ d_filter_builder_slice(
     size_t                    _step
 )
 {
-    return d_filter_builder_add_op_internal(_builder,
+    return d_internal_filter_builder_add_op(_builder,
                                             d_filter_slice(_start,
                                                            _end,
                                                            _step));
@@ -4465,7 +4470,7 @@ d_filter_builder_distinct(
     fn_comparator_context     _comparator
 )
 {
-    return d_filter_builder_add_op_internal(_builder,
+    return d_internal_filter_builder_add_op(_builder,
                                             d_filter_distinct(_comparator));
 }
 
@@ -4478,7 +4483,7 @@ d_filter_builder_reverse(
     struct dj_filter_builder* _builder
 )
 {
-    return d_filter_builder_add_op_internal(_builder,
+    return d_internal_filter_builder_add_op(_builder,
                                             d_filter_reverse());
 }
 
@@ -4492,7 +4497,7 @@ d_filter_builder_at(
     size_t                    _index
 )
 {
-    return d_filter_builder_add_op_internal(_builder,
+    return d_internal_filter_builder_add_op(_builder,
                                             d_filter_at(_index));
 }
 
@@ -4507,7 +4512,7 @@ d_filter_builder_at_indices(
     size_t                    _n
 )
 {
-    return d_filter_builder_add_op_internal(_builder,
+    return d_internal_filter_builder_add_op(_builder,
                                             d_filter_at_indices(_indices,
                                                                 _n));
 }

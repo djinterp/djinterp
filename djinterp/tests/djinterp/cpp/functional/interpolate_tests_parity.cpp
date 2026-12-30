@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/functional/interpolate_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -77,7 +77,7 @@ namespace
     )
     {
         std::vector<sv>        keys;
-        struct dj_interp_piece piece;
+        struct dj_interp_piece piece;  // filled before it is read
 
         while (_scanner.next(_scanner.state,
                              &piece))
@@ -121,7 +121,7 @@ namespace
     )
     {
         std::vector<sv>        raws;
-        struct dj_interp_piece piece;
+        struct dj_interp_piece piece;  // filled before it is read
 
         while (_scanner.next(_scanner.state,
                              &piece))
@@ -167,8 +167,8 @@ namespace
         struct dj_interp_report*      _report
     )
     {
-        char                  buffer[256];
-        struct dj_interp_sink sink;
+        char                  buffer[256];  // filled before it is read
+        struct dj_interp_sink sink;         // filled before it is read
 
         d_interp_sink_init(&sink,
                            buffer,
@@ -275,10 +275,10 @@ test_parity_c_kernel()
                          "" };
     const sv percent[] = { "%name%", "%% %age", "50%" };
 
-    struct dj_interp_frame frames[2];
-    struct dj_interp_chain c_chain;
-    struct dj_interp_scanner state;
-    struct dj_interp_report  report;
+    struct dj_interp_frame frames[2];  // filled before it is read
+    struct dj_interp_chain c_chain;    // filled before it is read
+    struct dj_interp_scanner state;    // filled before it is read
+    struct dj_interp_report  report;   // filled before it is read
 
     const auto cpp_chain =
         ::djinterp::chain(::djinterp::DMapResolver<char>(first),
@@ -299,7 +299,7 @@ test_parity_c_kernel()
         const std::string expect =
             cpp_render(::djinterp::DBraceScanner<char>(t),
                        cpp_chain);
-        char buffer[256];
+        char buffer[256];  // filled before it is read
 
         D_INTERP_CHECK(c_keys(d_interp_brace_scanner(&state,
                                                      t.data(),
@@ -381,6 +381,10 @@ test_parity_c_kernel()
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
+/*
+parity_block
+  This file's block of the suite: its name, what it covers and its tests.
+*/
 dt::DBlockSpec
 parity_block()
 {

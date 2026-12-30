@@ -11,12 +11,13 @@
 * path:      /tests/djinterp/cpp/functional/interpolate_tests_brace.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "interpolate_tests.hpp"  // the suite's declarations
 
 
@@ -27,7 +28,10 @@ NS_TESTING
 
 using brace_t = ::djinterp::DBraceScanner<char>;
 
-// a format with no placeholders is a single literal run
+/*
+test_brace_plain_literal
+  A format with no placeholders is a single literal run.
+*/
 bool
 test_brace_plain_literal()
 {
@@ -40,7 +44,10 @@ test_brace_plain_literal()
     return true;
 }
 
-// a lone placeholder yields one key with name and raw slice
+/*
+test_brace_single_key
+  A lone placeholder yields one key with name and raw slice.
+*/
 bool
 test_brace_single_key()
 {
@@ -54,7 +61,10 @@ test_brace_single_key()
     return true;
 }
 
-// interior whitespace is trimmed off the key name (raw keeps it)
+/*
+test_brace_trimmed_key
+  Interior whitespace is trimmed off the key name (raw keeps it).
+*/
 bool
 test_brace_trimmed_key()
 {
@@ -68,7 +78,10 @@ test_brace_trimmed_key()
     return true;
 }
 
-// literal / key / literal alternation, in order
+/*
+test_brace_interleaved
+  Literal / key / literal alternation, in order.
+*/
 bool
 test_brace_interleaved()
 {
@@ -85,7 +98,10 @@ test_brace_interleaved()
     return true;
 }
 
-// adjacent placeholders produce two keys with no literal between
+/*
+test_brace_adjacent_keys
+  Adjacent placeholders produce two keys with no literal between.
+*/
 bool
 test_brace_adjacent_keys()
 {
@@ -100,7 +116,10 @@ test_brace_adjacent_keys()
     return true;
 }
 
-// "{{" is an escaped literal '{' (a one-char literal), flushing around it
+/*
+test_brace_escaped_open
+  "{{" is an escaped literal '{' (a one-char literal), flushing around it.
+*/
 bool
 test_brace_escaped_open()
 {
@@ -117,7 +136,10 @@ test_brace_escaped_open()
     return true;
 }
 
-// "}}" is an escaped literal '}'
+/*
+test_brace_escaped_close
+  "}}" is an escaped literal '}'.
+*/
 bool
 test_brace_escaped_close()
 {
@@ -134,7 +156,10 @@ test_brace_escaped_close()
     return true;
 }
 
-// an unmatched '{' (no closing brace) is kept literally
+/*
+test_brace_unmatched_open
+  An unmatched '{' (no closing brace) is kept literally.
+*/
 bool
 test_brace_unmatched_open()
 {
@@ -147,7 +172,10 @@ test_brace_unmatched_open()
     return true;
 }
 
-// a lone '}' (not doubled) stays literal
+/*
+test_brace_lone_close
+  A lone '}' (not doubled) stays literal.
+*/
 bool
 test_brace_lone_close()
 {
@@ -160,7 +188,10 @@ test_brace_lone_close()
     return true;
 }
 
-// "{}" is a key with an empty name (the first '}' closes)
+/*
+test_brace_empty_key
+  "{}" is a key with an empty name (the first '}' closes).
+*/
 bool
 test_brace_empty_key()
 {
@@ -174,7 +205,10 @@ test_brace_empty_key()
     return true;
 }
 
-// an all-whitespace key trims to the empty name
+/*
+test_brace_whitespace_key
+  An all-whitespace key trims to the empty name.
+*/
 bool
 test_brace_whitespace_key()
 {
@@ -187,7 +221,10 @@ test_brace_whitespace_key()
     return true;
 }
 
-// an empty source yields no pieces at all
+/*
+test_brace_empty_source
+  An empty source yields no pieces at all.
+*/
 bool
 test_brace_empty_source()
 {
@@ -198,7 +235,10 @@ test_brace_empty_source()
     return true;
 }
 
-// keys at the very start and end bracket an interior literal
+/*
+test_brace_start_and_end
+  Keys at the very start and end bracket an interior literal.
+*/
 bool
 test_brace_start_and_end()
 {
@@ -215,26 +255,32 @@ test_brace_start_and_end()
     return true;
 }
 
-// the scanner exposes the framework scanner typedefs
+/*
+test_brace_typedefs
+  The scanner exposes the framework scanner typedefs.
+*/
 bool
 test_brace_typedefs()
 {
-    static_assert(std::is_same<brace_t::input_type, char>::value,
-                  "input_type is the element type");
-    static_assert(std::is_same<brace_t::item_type,
-                               ::djinterp::DPiece<char>>::value,
-                  "item_type is a piece");
-    static_assert(std::is_same<brace_t::result_type,
-                               ::djinterp::DPiece<char>>::value,
-                  "result_type is a piece");
-    static_assert(std::is_same<brace_t::piece_type,
-                               ::djinterp::DPiece<char>>::value,
-                  "piece_type is a piece");
+    D_STATIC_ASSERT((std::is_same<brace_t::input_type, char>::value),
+                    "input_type is the element type");
+    D_STATIC_ASSERT((std::is_same<brace_t::item_type,
+                                  ::djinterp::DPiece<char>>::value),
+                    "item_type is a piece");
+    D_STATIC_ASSERT((std::is_same<brace_t::result_type,
+                                  ::djinterp::DPiece<char>>::value),
+                    "result_type is a piece");
+    D_STATIC_ASSERT((std::is_same<brace_t::piece_type,
+                                  ::djinterp::DPiece<char>>::value),
+                    "piece_type is a piece");
 
     return true;
 }
 
-// the scan is a constant expression
+/*
+test_brace_constexpr
+  The scan is a constant expression.
+*/
 bool
 test_brace_constexpr()
 {
@@ -258,8 +304,8 @@ test_brace_constexpr()
         return _ok;
     };
 
-    static_assert(_scan(),
-                  "brace_scanner scans at compile time");
+    D_STATIC_ASSERT(_scan(),
+                    "brace_scanner scans at compile time");
     D_INTERP_CHECK(_scan());
 
     return true;
@@ -267,6 +313,10 @@ test_brace_constexpr()
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
+/*
+brace_block
+  This file's block of the suite: its name, what it covers and its tests.
+*/
 dt::DBlockSpec
 brace_block()
 {

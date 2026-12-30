@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/functional/comonad_tests_duplicate.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -181,10 +181,15 @@ tests_duplicate_result_type_kv()
         ::djinterp::DKvPair<int, ::djinterp::DKvPair<int, int> > >::value;
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                BLOCK PROVIDER                                            ///
-///////////////////////////////////////////////////////////////////////////////
 
+//==============================================================================
+// BLOCK PROVIDER
+//==============================================================================
+
+/*
+comonad_duplicate_block
+  This file's block of the suite: its name, what it covers and its tests.
+*/
 dt::DBlockSpec
 comonad_duplicate_block()
 {

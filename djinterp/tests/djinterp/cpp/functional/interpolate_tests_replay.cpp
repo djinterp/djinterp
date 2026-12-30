@@ -10,13 +10,14 @@
 * path:      /tests/djinterp/cpp/functional/interpolate_tests_replay.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <type_traits>  // std::is_same
 #include <vector>       // std::vector
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "interpolate_tests.hpp"  // the suite's declarations
 
 
@@ -27,7 +28,10 @@ NS_TESTING
 
 using replay_t = ::djinterp::DReplayScanner<char>;
 
-// replaying a cache reproduces the exact scanned sequence
+/*
+test_replay_from_scan
+  Replaying a cache reproduces the exact scanned sequence.
+*/
 bool
 test_replay_from_scan()
 {
@@ -46,7 +50,10 @@ test_replay_from_scan()
     return true;
 }
 
-// a single-key cache round-trips name and raw
+/*
+test_replay_key_fidelity
+  A single-key cache round-trips name and raw.
+*/
 bool
 test_replay_key_fidelity()
 {
@@ -61,7 +68,10 @@ test_replay_key_fidelity()
     return true;
 }
 
-// an empty cache yields no pieces
+/*
+test_replay_empty
+  An empty cache yields no pieces.
+*/
 bool
 test_replay_empty()
 {
@@ -73,21 +83,28 @@ test_replay_empty()
     return true;
 }
 
-// the scanner exposes the framework scanner typedefs
+/*
+test_replay_typedefs
+  The scanner exposes the framework scanner typedefs.
+*/
 bool
 test_replay_typedefs()
 {
-    static_assert(std::is_same<replay_t::input_type, char>::value,
-                  "input_type");
-    static_assert(std::is_same<replay_t::result_type,
-                               ::djinterp::DPiece<char>>::value,
-                  "result_type");
+    D_STATIC_ASSERT((std::is_same<replay_t::input_type, char>::value),
+                    "input_type");
+    D_STATIC_ASSERT((std::is_same<replay_t::result_type,
+                                  ::djinterp::DPiece<char>>::value),
+                    "result_type");
 
     return true;
 }
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
+/*
+replay_block
+  This file's block of the suite: its name, what it covers and its tests.
+*/
 dt::DBlockSpec
 replay_block()
 {

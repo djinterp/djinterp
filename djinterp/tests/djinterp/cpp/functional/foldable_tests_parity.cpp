@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/functional/foldable_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -42,6 +42,8 @@ namespace dt = ::djinterp::test;
 namespace
 {
 
+    // c_add
+    //   function: the C face's addition of an int to the accumulator.
     void
     c_add(
         void*       _accumulator,
@@ -55,6 +57,8 @@ namespace
         return;
     }
 
+    // c_is_even
+    //   function: the C face's test for an even int.
     bool
     c_is_even(
         const void* _element,
@@ -74,6 +78,8 @@ namespace
         bool        m_any_even;
         bool        m_all_even;
 
+        // operator==
+        //   method: whether each answer of the one is the other's.
         bool operator==(
             const fold_answers& _other
         ) const
@@ -183,7 +189,7 @@ test_parity_c_kernel()
 
         for (std::size_t i = 0; i < 5; ++i)
         {
-            struct dj_array_carrier carrier;
+            struct dj_array_carrier carrier = dj_array_carrier();
             std::vector<int>        v(arrays[i],
                                       arrays[i] + counts[i]);
 
@@ -205,7 +211,7 @@ test_parity_c_kernel()
 
         for (std::size_t i = 0; i < 3; ++i)
         {
-            struct dj_parity_fold_maybe_int cell;
+            struct dj_parity_fold_maybe_int cell;  // filled before it is read
             struct dj_maybe                 view = D_MAYBE_VIEW(cell);
             const bool                      held = (i < 2);
             DMaybe<int>                     m    = held ? just(values[i])
@@ -235,7 +241,7 @@ test_parity_c_kernel()
 
         for (std::size_t i = 0; i < 3; ++i)
         {
-            struct dj_parity_fold_result_int cell;
+            struct dj_parity_fold_result_int cell;  // filled before it is read
             struct dj_result                 view    = D_RESULT_VIEW(cell);
             const bool                       success = (i < 2);
             DResult<int, int>                r       =

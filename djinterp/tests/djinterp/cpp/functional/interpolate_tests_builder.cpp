@@ -14,12 +14,13 @@
 * path:      /tests/djinterp/cpp/functional/interpolate_tests_builder.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <string>  // std::string
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "interpolate_tests.hpp"  // the suite's declarations
 
 
@@ -28,7 +29,10 @@ NS_TESTING
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-// a seeded interpolation with no bindings reproduces the template
+/*
+test_builder_identity
+  A seeded interpolation with no bindings reproduces the template.
+*/
 bool
 test_builder_identity()
 {
@@ -40,7 +44,10 @@ test_builder_identity()
     return true;
 }
 
-// a single appended resolver frame resolves its key
+/*
+test_builder_single_frame
+  A single appended resolver frame resolves its key.
+*/
 bool
 test_builder_single_frame()
 {
@@ -54,7 +61,10 @@ test_builder_single_frame()
     return true;
 }
 
-// the inline {key,value} overload is a convenience over the resolver form
+/*
+test_builder_bindings_convenience
+  The inline {key,value} overload is a convenience over the resolver form.
+*/
 bool
 test_builder_bindings_convenience()
 {
@@ -67,7 +77,10 @@ test_builder_bindings_convenience()
     return true;
 }
 
-// consecutive frames collapse into a single pass
+/*
+test_builder_chain_frames
+  Consecutive frames collapse into a single pass.
+*/
 bool
 test_builder_chain_frames()
 {
@@ -81,7 +94,10 @@ test_builder_chain_frames()
     return true;
 }
 
-// an earlier frame wins over a later one for the same key
+/*
+test_builder_frame_order
+  An earlier frame wins over a later one for the same key.
+*/
 bool
 test_builder_frame_order()
 {
@@ -95,7 +111,10 @@ test_builder_frame_order()
     return true;
 }
 
-// unknown keys pass through the whole chain
+/*
+test_builder_partial
+  Unknown keys pass through the whole chain.
+*/
 bool
 test_builder_partial()
 {
@@ -108,7 +127,10 @@ test_builder_partial()
     return true;
 }
 
-// interpolate_if with an open gate resolves the key
+/*
+test_builder_if_open
+  interpolate_if with an open gate resolves the key.
+*/
 bool
 test_builder_if_open()
 {
@@ -123,7 +145,10 @@ test_builder_if_open()
     return true;
 }
 
-// interpolate_if with a closed gate leaves the placeholder
+/*
+test_builder_if_closed
+  interpolate_if with a closed gate leaves the placeholder.
+*/
 bool
 test_builder_if_closed()
 {
@@ -138,7 +163,10 @@ test_builder_if_closed()
     return true;
 }
 
-// .recursive() wraps the chain so resolved values are themselves interpolated
+/*
+test_builder_recursive
+  .recursive() wraps the chain so resolved values are themselves interpolated.
+*/
 bool
 test_builder_recursive()
 {
@@ -152,7 +180,10 @@ test_builder_recursive()
     return true;
 }
 
-// .into() renders into a caller-supplied sink
+/*
+test_builder_into
+  .into() renders into a caller-supplied sink.
+*/
 bool
 test_builder_into()
 {
@@ -168,7 +199,10 @@ test_builder_into()
     return true;
 }
 
-// conversion to a string forces a render (the value face)
+/*
+test_builder_conversion
+  Conversion to a string forces a render (the value face).
+*/
 bool
 test_builder_conversion()
 {
@@ -180,7 +214,10 @@ test_builder_conversion()
     return true;
 }
 
-// template_view() and resolver() expose the bound state
+/*
+test_builder_accessors
+  template_view() and resolver() expose the bound state.
+*/
 bool
 test_builder_accessors()
 {
@@ -196,7 +233,10 @@ test_builder_accessors()
     return true;
 }
 
-// make_interpolation seeds with a resolver already bound
+/*
+test_builder_make_interpolation
+  make_interpolation seeds with a resolver already bound.
+*/
 bool
 test_builder_make_interpolation()
 {
@@ -210,7 +250,10 @@ test_builder_make_interpolation()
     return true;
 }
 
-// the placeholder syntax is a scanner knob on the seed
+/*
+test_builder_custom_scanner
+  The placeholder syntax is a scanner knob on the seed.
+*/
 bool
 test_builder_custom_scanner()
 {
@@ -224,19 +267,26 @@ test_builder_custom_scanner()
     return true;
 }
 
-// construction and template_view() are constant expressions
+/*
+test_builder_constexpr
+  Construction and template_view() are constant expressions.
+*/
 bool
 test_builder_constexpr()
 {
     constexpr auto _i = ::djinterp::interpolate<char>(sv("{a}"));
-    static_assert(_i.template_view() == "{a}",
-                  "interpolate() + template_view() at compile time");
+    D_STATIC_ASSERT(_i.template_view() == "{a}",
+                    "interpolate() + template_view() at compile time");
 
     return true;
 }
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
+/*
+builder_block
+  This file's block of the suite: its name, what it covers and its tests.
+*/
 dt::DBlockSpec
 builder_block()
 {

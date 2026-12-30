@@ -36,7 +36,7 @@
 *                functional_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -64,15 +64,19 @@ TABLE OF CONTENTS
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/functional/functional_common.hpp"  // the header under test
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -82,9 +86,10 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-///////////////////////////////////////////////////////////////////////////////
-///             0.    FIXTURES                                              ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 0.  FIXTURES
+//==============================================================================
 
 // - callables ------------------------------------------------------------
 
@@ -161,7 +166,9 @@ struct void_fn
     void operator()(
         int
     ) const
-    {}
+    {
+        return;
+    }
 };
 
 // ref_fn: takes and returns a reference - pins argument-category exactness and
@@ -340,9 +347,10 @@ struct DStrPred
     }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///             CONCEPT-FACING HELPERS  (C++20)                             ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// CONCEPT-FACING HELPERS (C++20)
+//==============================================================================
 //   The header's own USAGE forms, compiled: a constrained template parameter
 // (partial application of Predicate) and a requires-clause. Plus an overload
 // pair that proves the concepts actually GATE resolution rather than merely
@@ -429,9 +437,10 @@ which_callable(
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-///////////////////////////////////////////////////////////////////////////////
-///             1.    CALL TRAITS                                           ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  CALL TRAITS
+//==============================================================================
 
 bool
 tests_is_callable_positive();
@@ -475,9 +484,10 @@ tests_callable_result_agrees();
 bool
 tests_reexports_function_traits();
 
-///////////////////////////////////////////////////////////////////////////////
-///             2.    PREDICATE TRAIT                                       ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  PREDICATE TRAIT
+//==============================================================================
 
 bool
 tests_is_predicate_positive();
@@ -509,9 +519,10 @@ tests_is_predicate_reuses_invocable_r_with();
 bool
 tests_is_predicate_integral_constant();
 
-///////////////////////////////////////////////////////////////////////////////
-///             3.    CONVENIENCE ALIASES                                   ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  CONVENIENCE ALIASES
+//==============================================================================
 
 bool
 tests_is_callable_v_agrees();
@@ -528,9 +539,10 @@ tests_is_callable_v_variadic();
 bool
 tests_aliases_gating();
 
-///////////////////////////////////////////////////////////////////////////////
-///             4.    CONCEPT FACES                                         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 4.  CONCEPT FACES
+//==============================================================================
 
 bool
 tests_concept_callable_mirrors_trait();

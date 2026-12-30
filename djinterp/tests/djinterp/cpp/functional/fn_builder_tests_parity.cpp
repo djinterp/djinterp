@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/functional/fn_builder_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -33,6 +33,8 @@ NS_INTERNAL
 
     // the C kernel's callbacks: the same functions DFnBuilder runs below
 
+    // c_double
+    //   function: the C face's doubling of an int.
     bool
     c_double(
         const void* _in,
@@ -46,6 +48,8 @@ NS_INTERNAL
         return true;
     }
 
+    // c_add_ten
+    //   function: the C face's addition of ten.
     bool
     c_add_ten(
         const void* _in,
@@ -59,6 +63,8 @@ NS_INTERNAL
         return true;
     }
 
+    // c_negate
+    //   function: the C face's negation of an int.
     bool
     c_negate(
         const void* _in,
@@ -72,6 +78,8 @@ NS_INTERNAL
         return true;
     }
 
+    // c_is_even
+    //   function: the C face's test for an even int.
     bool
     c_is_even(
         const void* _element,
@@ -83,6 +91,8 @@ NS_INTERNAL
         return (*static_cast<const int*>(_element) % 2) == 0;
     }
 
+    // c_over_five
+    //   function: the C face's test for an int over five.
     bool
     c_over_five(
         const void* _element,
@@ -120,6 +130,13 @@ NS_INTERNAL
 
 NS_END  // internal
 
+/*
+test_parity_c_kernel
+  The same chains, built with DFnBuilder and with c/functional/fn_builder.h,
+over the same inputs, give the same elements in the same order. The C kernel
+runs its steps in call order (since 2026.11.11), as the C++ face always has;
+before then the two disagreed whenever a filter followed a map.
+*/
 bool
 test_parity_c_kernel()
 {
