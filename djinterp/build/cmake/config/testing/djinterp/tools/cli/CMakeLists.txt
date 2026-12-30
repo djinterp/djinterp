@@ -56,7 +56,7 @@
 # path:      /build/cmake/config/testing/djinterp/tools/cli/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-#                                                            revised: 2026.12.02
+#                                                            revised: 2026.12.29
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -305,6 +305,13 @@ target_link_libraries(djinterp_cli_testing PUBLIC
     ${_filesys}
     ${_forms}
     ${CMAKE_DL_LIBS})
+
+# float_text.c, one of the parser's sources, rounds through floor, which a
+# UNIX keeps in its math library apart from C's own; PUBLIC, so that each
+# suite linked with this one has it
+if(UNIX)
+    target_link_libraries(djinterp_cli_parser_testing PUBLIC m)
+endif()
 
 # the libraries as a program's modules link them, so that the kit's own
 # function makes the probes
