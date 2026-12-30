@@ -562,7 +562,7 @@ public:
      * is ever instantiated.
      */
     void notify_dispatch(
-        std::true_type,
+        std::true_type /* _is_void */,
         Args... _args
     ) const
     {
@@ -584,7 +584,7 @@ public:
      * @return the callable's result, or `Ret{}` when none is attached.
      */
     Ret notify_dispatch(
-        std::false_type,
+        std::false_type /* _is_void */,
         Args... _args
     ) const
     {
@@ -606,7 +606,7 @@ public:
      * @return the callable's result.
      */
     Ret m_run(
-        std::true_type,
+        std::true_type /* _copies */,
         Args... _args
     ) const
     {
@@ -624,7 +624,7 @@ public:
      * @return the callable's result.
      */
     Ret m_run(
-        std::false_type,
+        std::false_type /* _copies */,
         Args... _args
     ) const
     {
@@ -1005,7 +1005,7 @@ private:
      * @param[in] _args  the arguments, passed to the callable.
      */
     void m_run(
-        std::true_type,
+        std::true_type /* _copies */,
         DSlotId _id,
         Args... _args
     ) const
@@ -1027,7 +1027,7 @@ private:
      * @param[in] _args  the arguments, passed to the callable.
      */
     void m_run(
-        std::false_type,
+        std::false_type /* _copies */,
         DSlotId _id,
         Args... _args
     ) const
@@ -1334,9 +1334,8 @@ private:
 //==============================================================================
 // 6.  OBSERVER TRAITS
 //==============================================================================
-//   SFINAE detection.
-//   Mirrors the menu_traits pattern in menu.hpp: detail namespace holds
-// fine-grained detectors, top-level traits compose them.
+//   SFINAE detection: an inner namespace holds fine-grained detectors, and
+// the traits compose them.
 //
 //   These let generic code discover observer capabilities at compile time
 // without coupling to concrete types:

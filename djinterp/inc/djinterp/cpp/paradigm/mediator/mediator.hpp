@@ -202,7 +202,7 @@ TABLE OF CONTENTS
 // Users may define this before including mediator.hpp.
 #ifndef D_MEDIATOR_DEFAULT_MAX_COLLEAGUES
     #define D_MEDIATOR_DEFAULT_MAX_COLLEAGUES 64
-#endif
+#endif  // D_MEDIATOR_DEFAULT_MAX_COLLEAGUES
 
 NS_DJINTERP
 
@@ -1034,7 +1034,7 @@ public:
         Fn _fn
     )
     {
-        static_assert(
+        D_STATIC_ASSERT(
             (std::is_same<Event, Events>::value || ...),
             "Event type is not in this variant_event_bus's type list.");
 
@@ -1115,7 +1115,7 @@ public:
         const Event& _event
     )
     {
-        static_assert(
+        D_STATIC_ASSERT(
             (std::is_same<Event, Events>::value || ...),
             "Event type is not in this variant_event_bus's type list.");
 
@@ -1672,8 +1672,8 @@ public:
         Colleague* _c
     )
     {
-        static_assert(Index < sizeof...(Colleagues),
-                      "Colleague index out of range.");
+        D_STATIC_ASSERT(Index < sizeof...(Colleagues),
+                        "Colleague index out of range.");
         std::get<Index>(m_colleagues) = _c;
         _c->set_mediator(static_cast<Derived*>(this));
 
