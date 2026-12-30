@@ -11,7 +11,7 @@
 *     compress_common.h / .c   this kernel, compiled by both languages.
 *     compress_options.h       its options, part of the kernel.
 *     compress.h               the C face      - macros, _Generic, builders.
-*     compress.hpp / .cpp      the C++ face    - byte_blob, tags, try_*.
+*     compress.hpp / .cpp      the C++ face    - DByteBlob, tags, try_*.
 *   A header that must compile in both languages includes this file. Only
 * language-specific code reaches for a face, and a face never computes anything
 * the other language cannot: if a change to a face would move an output byte,
@@ -24,7 +24,7 @@
 *   What lives here. The boundary criterion applied to compression puts the
 * codec set, the knob set, the status set, and the four transforms (bound,
 * compress, decompress, signature) in the core. Tag types, fluent builders,
-* `byte_blob`, and the try_* templates are C++ notation and live in the C++
+* `DByteBlob`, and the try_* templates are C++ notation and live in the C++
 * face; _Generic dispatch and the option macros are C notation and live in the C
 * face.
 *
@@ -48,7 +48,7 @@
 * status in this header that a caller is expected to recover from in place.
 *
 *   The sink form. A measure pass costs a full encode for most codecs. A
-* consumer that can grow (the C++ face appending to a byte_blob, a FILE*, a
+* consumer that can grow (the C++ face appending to a DByteBlob, a FILE*, a
 * socket) therefore drives the sink form instead and pays one pass. The buffer
 * form is defined as the sink form against a bounded-array sink, so there is one
 * algorithm per codec and not two.
@@ -99,7 +99,7 @@
 * path:      /inc/djinterp/c/util/compress/compress_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.29
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -145,8 +145,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.h"           // framework root
 #include "../../../config/c/util/compress/cfg_compress.h"  // D_INTERNAL_COMPRESS_*
-#include "../sink_common.h"           // dj_pack_sink, dj_pack_text/bytes
-#include "./compress_options.h"       // dj_compress_options, dj_compress_knob
+#include "../sink_common.h"  // dj_pack_sink, dj_pack_text/bytes
+#include "./compress_options.h"  // dj_compress_options, dj_compress_knob
 #include "./compress_common_codes.h"  // its enums' values
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t

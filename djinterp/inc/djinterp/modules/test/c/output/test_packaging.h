@@ -9,7 +9,7 @@
 *   No bridge, on purpose. The C++ face keeps typed enums of its own for
 * packing, codecs and containers, as part of its option set, and switches
 * each to the facades' ids, as DTestArchiveFormat orders `tar_gz` and `gz`
-* the other way round from format_id. The C face has no such enums: it takes
+* the other way round from DFormatId. The C face has no such enums: it takes
 * the library's own values, enum dj_pack_mode, enum dj_codec_id and enum
 * dj_format_id, so there is nothing to convert and nothing to drift. DTest's
 * knobs (cfg_test_output.h) speak the same numbers, and
@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/modules/test/c/output/test_packaging.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*

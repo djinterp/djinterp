@@ -31,7 +31,7 @@
 * path:      /tests/djinterp/cpp/util/sort/merge_sort_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -275,7 +275,7 @@ merge_sort_keyed(
 }
 
 // merge_sort_keyed_ordered_ascending
-//   helper: merge_sort_ordered with sort_order::ascending.
+//   helper: merge_sort_ordered with DSortOrder::ascending.
 inline
 void
 merge_sort_keyed_ordered_ascending(
@@ -286,7 +286,7 @@ merge_sort_keyed_ordered_ascending(
     merge_sort_ordered(_first,
                        _last,
                        keyed_value_less(),
-                       sort_order::ascending);
+                       DSortOrder::ascending);
 
     return;
 }

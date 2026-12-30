@@ -28,7 +28,7 @@
 * work, over one underlying declaration.
 *
 *   The backend code is gone from compress.cpp. What remains there is three
-* adapter functions that lower a byte_blob to the kernel's sink and call in.
+* adapter functions that lower a DByteBlob to the kernel's sink and call in.
 *
 *   Three things a caller may notice:
 *     1. The status type gained members and its numeric values moved. The
@@ -59,8 +59,8 @@
 *
 *     using namespace djinterp::codecs;
 *
-*     byte_blob   packed;
-*     byte_blob   back;
+*     DByteBlob   packed;
+*     DByteBlob   back;
 *     DPackStatus s = try_compress<gzip>(data, packed);
 *
 *     if (s == status_ok)
@@ -85,7 +85,7 @@
 * path:      /inc/djinterp/cpp/util/compress/compress.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -138,11 +138,11 @@ NS_DJINTERP
 // 1.  SHARED TYPES
 //==============================================================================
 
-// byte_blob
+// DByteBlob
 //   type: binary blob container. std::string is used because it is available
 // in every C++ standard, tracks its own length (so embedded NULs are safe),
 // and exposes contiguous data() / size() access.
-typedef std::string byte_blob;
+typedef std::string DByteBlob;
 
 // DPackStatus
 //   type: result code returned by every non-throwing operation.  An ALIAS of
@@ -615,7 +615,7 @@ struct codec_traits<codecs::brotli>
 //==============================================================================
 // 5.  DISPATCH LEAVES (defined in compress.cpp)
 //==============================================================================
-//   These are now ADAPTERS, not implementations.  Each lowers a byte_blob to a
+//   These are now ADAPTERS, not implementations.  Each lowers a DByteBlob to a
 // dj_pack_sink and calls the kernel; there is no backend code left in
 // compress.cpp.  They remain non-template and out-of-line so the template
 // entry points below stay thin and the kernel is called from one place.
@@ -638,7 +638,7 @@ namespace internal
         const char*             _in,
         std::size_t             _n,
         const DCompressOptions& _opt,
-        byte_blob&              _out
+        DByteBlob&              _out
     );
 
     /**
@@ -655,7 +655,7 @@ namespace internal
         DCodecId    _id,
         const char* _in,
         std::size_t _n,
-        byte_blob&  _out
+        DByteBlob&  _out
     );
 
     /**
@@ -730,7 +730,7 @@ namespace internal
         std::size_t             _n,
         const DCompressOptions& _opt,
         const DGzipHeader&      _header,
-        byte_blob&              _out
+        DByteBlob&              _out
     );
 
     /**
@@ -747,7 +747,7 @@ namespace internal
         const char*  _in,
         std::size_t  _n,
         DGzipHeader& _header,
-        byte_blob&   _out
+        DByteBlob&   _out
     );
 }  // namespace internal
 
@@ -768,8 +768,8 @@ namespace internal
 template<typename Codec>
 DPackStatus
 try_compress(
-    const byte_blob&        _in,
-    byte_blob&              _out,
+    const DByteBlob&        _in,
+    DByteBlob&              _out,
     const DCompressOptions& _opt = DCompressOptions()
 )
 {
@@ -791,8 +791,8 @@ try_compress(
 template<typename Codec>
 DPackStatus
 try_decompress(
-    const byte_blob& _in,
-    byte_blob&       _out
+    const DByteBlob& _in,
+    DByteBlob&       _out
 )
 {
     return internal::decompress_buffer(codec_traits<Codec>::id(),
@@ -828,8 +828,8 @@ codec_is_available()
 inline
 DPackStatus
 try_compress_gzip(
-    const byte_blob&        _in,
-    byte_blob&              _out,
+    const DByteBlob&        _in,
+    DByteBlob&              _out,
     const DGzipHeader&      _header,
     const DCompressOptions& _opt = DCompressOptions()
 )
@@ -853,8 +853,8 @@ try_compress_gzip(
 inline
 DPackStatus
 try_decompress_gzip(
-    const byte_blob& _in,
-    byte_blob&       _out,
+    const DByteBlob& _in,
+    DByteBlob&       _out,
     DGzipHeader&     _header
 )
 {

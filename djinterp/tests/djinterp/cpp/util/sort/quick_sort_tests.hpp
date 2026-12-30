@@ -29,7 +29,7 @@
 * path:      /tests/djinterp/cpp/util/sort/quick_sort_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -232,8 +232,8 @@ quick_sort_keyed(
 }
 
 // quick_sort_keyed_ordered_ascending
-//   helper: quick_sort_ordered with sort_order::ascending.  Quicksort's
-// ordered entry point takes a real sort_order::value, so it needs no probe.
+//   helper: quick_sort_ordered with DSortOrder::ascending.  Quicksort's
+// ordered entry point takes a real DSortOrder::value, so it needs no probe.
 inline
 void
 quick_sort_keyed_ordered_ascending(
@@ -244,7 +244,7 @@ quick_sort_keyed_ordered_ascending(
     quick_sort_ordered(_first,
                        _last,
                        keyed_value_less(),
-                       sort_order::ascending);
+                       DSortOrder::ascending);
 
     return;
 }

@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/cpp/util/sort/heap_sort_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -176,8 +176,8 @@ heap_sort_keyed(
 }
 
 // heap_sort_keyed_ordered_ascending
-//   helper: heap_sort_ordered with sort_order::ascending.  Heap sort's
-// ordered entry point takes a real sort_order::value, so it needs no probe.
+//   helper: heap_sort_ordered with DSortOrder::ascending.  Heap sort's
+// ordered entry point takes a real DSortOrder::value, so it needs no probe.
 inline
 void
 heap_sort_keyed_ordered_ascending(
@@ -188,7 +188,7 @@ heap_sort_keyed_ordered_ascending(
     heap_sort_ordered(_first,
                       _last,
                       keyed_value_less(),
-                      sort_order::ascending);
+                      DSortOrder::ascending);
 
     return;
 }

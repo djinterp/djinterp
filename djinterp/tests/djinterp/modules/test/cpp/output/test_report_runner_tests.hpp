@@ -9,7 +9,7 @@
 *   Build prerequisite.
 *   test_report_runner.hpp does not compile at C++17 or higher unless
 * D_TEST_REPORT_ENABLE_ARCHIVE is defined.  Its DPendingDoc::bytes member and
-* its write_bytes_to_file parameter are both spelled `byte_blob`, and byte_blob
+* its write_bytes_to_file parameter are both spelled `DByteBlob`, and DByteBlob
 * is typedef'd in core/util/compress/compress.hpp, which the header reaches only
 * through the archive include guarded by that macro:
 *
@@ -20,7 +20,7 @@
 *
 *   Left undefined, the two declarations name an undeclared type and the
 * translation unit fails.  The minimal fix in the module is to spell those two
-* uses `std::string` (byte_blob's definition) or to include compress.hpp
+* uses `std::string` (DByteBlob's definition) or to include compress.hpp
 * unconditionally; per the authoring guide this suite records the prerequisite
 * rather than patching the module.  The suite's CMakeLists therefore defines
 * D_TEST_REPORT_ENABLE_ARCHIVE for the whole target - which also compiles in
@@ -61,7 +61,7 @@
 * path:      /tests/djinterp/modules/test/cpp/output/test_report_runner_tests.hpp
 * link(s):   TBA
 * author(s): DTest contributors                              created: 2026.07.22
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -492,11 +492,11 @@ void rr_set_entries(
 //   function: the entries of the ZIP container _bytes, read back through the
 // archive facade; empty when it cannot be read.
 inline
-::djinterp::entry_list rr_zip_entries(
+::djinterp::DEntryList rr_zip_entries(
     const std::string& _bytes
 )
 {
-    ::djinterp::entry_list out;
+    ::djinterp::DEntryList out;
 
     // an unreadable container lists nothing
     if (::djinterp::try_extract< ::djinterp::formats::zip >(_bytes,
@@ -570,7 +570,7 @@ std::string rr_gunzip(
     const std::string& _bytes
 )
 {
-    ::djinterp::byte_blob out;
+    ::djinterp::DByteBlob out;
 
     // not a gzip stream, or no gzip codec here
     if (::djinterp::try_decompress< ::djinterp::codecs::gzip >(_bytes,

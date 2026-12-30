@@ -41,9 +41,9 @@
 * recording doubles in test/pack_facade/ instead: each production facade
 * includes its double in place of itself when the switch is on, so the double
 * is in force wherever the facade is reached, and no unit holds both. The
-* double gives the same surface, recorded: byte_blob, status (status_ok,
+* double gives the same surface, recorded: DByteBlob, status (status_ok,
 * status_unavailable, status_invalid_argument), compress_options,
-* archive_options, entry, entry_list, the codecs:: and formats:: tags, and
+* archive_options, entry, DEntryList, the codecs:: and formats:: tags, and
 * try_compress<>, try_archive<>, codec_is_available<> and
 * format_is_writable<>.
 *
@@ -53,7 +53,7 @@
 *
 * HOW TO USE
 * ----------
-*     byte_blob    packed{};
+*     DByteBlob    packed{};
 *     const status result = pack_report(options,
 *                                       report,
 *                                       packed);
@@ -76,7 +76,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_pack.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.25
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -111,8 +111,8 @@ TABLE OF CONTENTS
 #include <string>  // std::string
 // djinterp
 #include "../../../cpp/djinterp.hpp"                // framework root
-#include "../../../cpp/util/archive/archive.hpp"    // entry_list, formats::
-#include "../../../cpp/util/compress/compress.hpp"  // byte_blob, codecs::
+#include "../../../cpp/util/archive/archive.hpp"    // DEntryList, formats::
+#include "../../../cpp/util/compress/compress.hpp"  // DByteBlob, codecs::
 #include "../../../cpp/util/archive/archive_options.hpp"  // DArchiveOptions
 #include "../../../cpp/util/compress/compress_options.hpp"  // DCompressOptions
 #include "../../../cpp/util/document/document_format.hpp"  // format_extension
@@ -150,9 +150,9 @@ NS_INTERNAL
     DPackStatus
     pack_compress_helper(
         DTestCompressor         _codec,
-        const byte_blob&        _in,
+        const DByteBlob&        _in,
         const DCompressOptions& _opt,
-        byte_blob&              _out
+        DByteBlob&              _out
     )
     {
         switch (_codec)
@@ -214,9 +214,9 @@ NS_INTERNAL
     DPackStatus
     pack_archive_helper(
         DTestArchiveFormat     _format,
-        const entry_list&      _items,
+        const DEntryList&      _items,
         const DArchiveOptions& _opt,
-        byte_blob&             _out
+        DByteBlob&             _out
     )
     {
         switch (_format)
@@ -467,8 +467,8 @@ D_NODISCARD D_INLINE
 DPackStatus
 pack_report(
     const DTestOptionSet& _opts,
-    const byte_blob&      _report,
-    byte_blob&            _out
+    const DByteBlob&      _report,
+    DByteBlob&            _out
 )
 {
     _out.clear();
@@ -499,7 +499,7 @@ pack_report(
             item.data         = _report;
             item.is_directory = false;
 
-            entry_list items{};
+            DEntryList items{};
 
             items.push_back(item);
 

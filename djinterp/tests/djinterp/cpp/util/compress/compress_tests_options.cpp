@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/util/compress/compress_tests_options.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./compress_tests.hpp"  // corresponding header
 // std
@@ -43,7 +43,7 @@ namespace
             return true;
         }
 
-        byte_blob in = test::make_text(3000);
+        DByteBlob in = test::make_text(3000);
 
         for (std::size_t i = 0; i < _n; ++i)
         {
@@ -77,12 +77,12 @@ namespace
             return true;
         }
 
-        byte_blob in = test::make_text(300);
+        DByteBlob in = test::make_text(300);
 
         for (std::size_t i = 0; i < _n; ++i)
         {
             DCompressOptions opt;
-            byte_blob        out;
+            DByteBlob        out;
 
             opt.level = _levels[i];
 
@@ -120,7 +120,7 @@ tests_compress_options_defaults()
 
     D_CP_CHECK(opt.level == D_COMPRESS_KNOB_UNSET);
 
-    byte_blob in = test::make_text(300);
+    DByteBlob in = test::make_text(300);
     D_CP_CHECK(test::roundtrips<codecs::store>(in,
                                                opt));
 
@@ -266,8 +266,8 @@ tests_compress_options_store_ignores_level
 bool
 tests_compress_options_store_ignores_level()
 {
-    byte_blob in = test::make_pattern(500);
-    byte_blob ref;
+    DByteBlob in = test::make_pattern(500);
+    DByteBlob ref;
 
     D_CP_CHECK(try_compress<codecs::store>(in,
                                            ref) == status_ok);
@@ -278,7 +278,7 @@ tests_compress_options_store_ignores_level()
     for (std::size_t i = 0; i < n; ++i)
     {
         DCompressOptions opt;
-        byte_blob      out;
+        DByteBlob      out;
 
         opt.level = levels[i];
 
@@ -291,7 +291,7 @@ tests_compress_options_store_ignores_level()
 
     {
         DCompressOptions opt;
-        byte_blob        out;
+        DByteBlob        out;
 
         opt.level = 999;
 

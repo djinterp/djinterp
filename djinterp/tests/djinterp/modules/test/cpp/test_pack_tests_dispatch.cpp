@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/test/cpp/test_pack_tests_dispatch.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // djinterp
@@ -43,7 +43,7 @@ bool tests_dispatch_compress_routing()
     dj::reset_codec_hooks();
 
     dj::DCompressOptions co; co.level = 5;
-    dj::byte_blob in = "X", out;
+    dj::DByteBlob in = "X", out;
 
     #define TP_C(_enum, _id)                                                   \
         do {                                                                   \
@@ -74,7 +74,7 @@ bool tests_dispatch_compress_opt_payload()
     dj::reset_codec_hooks();
 
     dj::DCompressOptions co; co.level = 42;
-    dj::byte_blob in = "PAYLOAD", out;
+    dj::DByteBlob in = "PAYLOAD", out;
 
     dj::DPackStatus s = dt::internal::pack_compress_helper(
         dt::DTestCompressor::gzip, in, co, out);
@@ -92,7 +92,7 @@ bool tests_dispatch_compress_default()
     dj::reset_codec_hooks();
 
     dj::DCompressOptions co;
-    dj::byte_blob in = "X", out;
+    dj::DByteBlob in = "X", out;
 
     dj::DPackStatus s = dt::internal::pack_compress_helper(
         static_cast<dt::DTestCompressor>(99), in, co, out);
@@ -111,8 +111,8 @@ bool tests_dispatch_archive_routing()
     dj::DArchiveOptions ao;
     dj::DArchiveEntry           e; e.name = "foo"; e.data = "data";
     e.is_directory = false;
-    dj::entry_list      items; items.push_back(e);
-    dj::byte_blob     out;
+    dj::DEntryList      items; items.push_back(e);
+    dj::DByteBlob     out;
 
     #define TP_A(_enum, _id)                                                   \
         do {                                                                   \
@@ -141,8 +141,8 @@ bool tests_dispatch_archive_items()
 
     dj::DArchiveOptions ao;
     dj::DArchiveEntry           e;  e.name = "the_report.html"; e.data = "bytes";
-    dj::entry_list      items; items.push_back(e);
-    dj::byte_blob     out;
+    dj::DEntryList      items; items.push_back(e);
+    dj::DByteBlob     out;
 
     dj::DPackStatus s = dt::internal::pack_archive_helper(
         dt::DTestArchiveFormat::zip, items, ao, out);
@@ -160,8 +160,8 @@ bool tests_dispatch_archive_default()
     dj::reset_format_hooks();
 
     dj::DArchiveOptions ao;
-    dj::entry_list      items;
-    dj::byte_blob     out;
+    dj::DEntryList      items;
+    dj::DByteBlob     out;
 
     dj::DPackStatus s = dt::internal::pack_archive_helper(
         static_cast<dt::DTestArchiveFormat>(99), items, ao, out);

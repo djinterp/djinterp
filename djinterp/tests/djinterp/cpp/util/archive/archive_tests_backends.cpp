@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/util/archive/archive_tests_backends.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #include "./archive_tests.hpp"  // corresponding header
@@ -41,7 +41,7 @@ tests_sevenzip_capability_consistency()
     using namespace ::djinterp::formats;
 
     bool       _ok = true;
-    entry_list items;
+    DEntryList items;
 
     items.push_back(::djinterp::test::make_text_entry("a.txt",
                                                       "alpha"));
@@ -51,7 +51,7 @@ tests_sevenzip_capability_consistency()
     // creation path
     if (format_is_writable<sevenzip>())
     {
-        byte_blob blob;
+        DByteBlob blob;
         D_AR_CHECK_STATUS(try_archive<sevenzip>(items,
                                                 blob),
                           status_ok);
@@ -59,7 +59,7 @@ tests_sevenzip_capability_consistency()
         // if we can also read, verify the round-trip
         if (format_is_readable<sevenzip>())
         {
-            entry_list out;
+            DEntryList out;
             D_AR_CHECK_STATUS(try_extract<sevenzip>(blob,
                                                     out),
                               status_ok);
@@ -69,7 +69,7 @@ tests_sevenzip_capability_consistency()
     }
     else
     {
-        byte_blob blob;
+        DByteBlob blob;
         D_AR_CHECK_STATUS(try_archive<sevenzip>(items,
                                                 blob),
                           status_unavailable);
@@ -78,8 +78,8 @@ tests_sevenzip_capability_consistency()
     // extraction path when unreadable
     if (!format_is_readable<sevenzip>())
     {
-        byte_blob dummy("this is not a 7z archive");
-        entry_list  out;
+        DByteBlob dummy("this is not a 7z archive");
+        DEntryList  out;
         D_AR_CHECK_STATUS(try_extract<sevenzip>(dummy,
                                                 out),
                           status_unavailable);
@@ -105,7 +105,7 @@ tests_rar_capability_consistency()
     using namespace ::djinterp::formats;
 
     bool       _ok = true;
-    entry_list items;
+    DEntryList items;
 
     items.push_back(::djinterp::test::make_text_entry("note.txt",
                                                       "content"));
@@ -113,14 +113,14 @@ tests_rar_capability_consistency()
     // creation path
     if (format_is_writable<rar>())
     {
-        byte_blob blob;
+        DByteBlob blob;
         D_AR_CHECK_STATUS(try_archive<rar>(items,
                                            blob),
                           status_ok);
     }
     else
     {
-        byte_blob blob;
+        DByteBlob blob;
         D_AR_CHECK_STATUS(try_archive<rar>(items,
                                            blob),
                           status_unavailable);
@@ -129,8 +129,8 @@ tests_rar_capability_consistency()
     // extraction path when unreadable
     if (!format_is_readable<rar>())
     {
-        byte_blob dummy("this is not a rar archive");
-        entry_list  out;
+        DByteBlob dummy("this is not a rar archive");
+        DEntryList  out;
         D_AR_CHECK_STATUS(try_extract<rar>(dummy,
                                            out),
                           status_unavailable);

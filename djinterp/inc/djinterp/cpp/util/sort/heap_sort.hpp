@@ -33,17 +33,17 @@
 * ----------
 *   Include heap_sort.hpp and call heap_sort on a random-access range, with a
 * comparator or without one (then std::less), or heap_sort_ordered with a
-* sort_order:
+* DSortOrder:
 *
 *     heap_sort(v.begin(), v.end());
 *     heap_sort(v.begin(), v.end(),
 *               by_key(&person::age) | then(by_member(&person::name)));
 *     heap_sort_ordered(v.begin(), v.end(), std::less<int>(),
-*                       sort_order::descending);
+*                       DSortOrder::descending);
 *
 * OPTIONS
 * -------
-*   The comparator and the sort_order, at each call.
+*   The comparator and the DSortOrder, at each call.
 *
 * CONFIGURATION
 * -------------
@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/cpp/util/sort/heap_sort.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -79,7 +79,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.hpp"      // framework root
 #include "./heap_sort_common.hpp"  // internal::heap_sift_down
-#include "./sort_common.hpp"       // sort_order,
+#include "./sort_common.hpp"       // DSortOrder,
                                    // internal::DOrderComparator
 
 
@@ -234,7 +234,7 @@ heap_sort(
 
 // 2.3    heap_sort_ordered(first, last, comp, order)
 //------------------------------------------------------------------------------
-// Wraps the comparator to honour sort_order at runtime.
+// Wraps the comparator to honour DSortOrder at runtime.
 
 /**
  * @brief Sorts the range [_first, _last) using heap sort, adapting _comparator
@@ -256,7 +256,7 @@ heap_sort_ordered(
     RandomIterator    _first,
     RandomIterator    _last,
     Comparator        _comparator,
-    sort_order::value _order
+    DSortOrder::value _order
 )
 {
     internal::DOrderComparator<Comparator> wrapped(_comparator,

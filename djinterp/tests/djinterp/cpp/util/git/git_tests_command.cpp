@@ -526,8 +526,8 @@ tests_git_read_commits()
                             sizeof(FIRST) - 1);
     const std::string second(SECOND,
                              sizeof(SECOND) - 1);
-    git::commit_log   none;
-    git::commit_log   both;
+    git::DCommitLog   none;
+    git::DCommitLog   both;
 
     D_TEST_EXPECT(git::internal::read_commits("",
                                               none));
@@ -536,8 +536,8 @@ tests_git_read_commits()
                                                both));
     D_TEST_REQUIRE(both.size() == 2u);
 
-    const git::commit& one = both.at(0);
-    const git::commit& two = both.at(1);
+    const git::DCommit& one = both.at(0);
+    const git::DCommit& two = both.at(1);
 
     D_TEST_EXPECT( (one.id == "a1")                                  &&
                    (one.parents ==
@@ -556,7 +556,7 @@ tests_git_read_commits()
 
     for (std::size_t size = 1; size < first.size(); ++size)
     {
-        git::commit_log cut;
+        git::DCommitLog cut;
 
         D_TEST_EXPECT(!git::internal::read_commits(first.substr(0,
                                                                 size),

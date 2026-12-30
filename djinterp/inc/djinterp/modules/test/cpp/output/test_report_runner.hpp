@@ -93,7 +93,7 @@
 * path:      /inc/djinterp/modules/test/cpp/output/test_report_runner.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.26
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -1424,7 +1424,7 @@ private:
          */
         bool write_item(
             const std::string&           _name,
-            const ::djinterp::byte_blob& _bytes
+            const ::djinterp::DByteBlob& _bytes
         ) override
         {
             const bool ok = m_disk.write_item(_name,
@@ -1458,7 +1458,7 @@ private:
      *         not written.
      *
      * Each document keeps its name (its last component alone) as its entry.
-     * It all happens in memory (byte_blob is std::string, and the facade
+     * It all happens in memory (DByteBlob is std::string, and the facade
      * builds the container as one), as the builder writes bytes as they are.
      * DDocumentBundle's add takes an explicit name, so this runner's naming
      * by pattern (module, index, title) survives; test_packaging.hpp's
@@ -1477,11 +1477,11 @@ private:
         // each document, under its name
         for (std::size_t i = 0; i < _docs.size(); ++i)
         {
-            const ::djinterp::byte_blob bytes = _docs[i].bytes;
+            const ::djinterp::DByteBlob bytes = _docs[i].bytes;
 
             bundle.add(m_base_name_of(_docs[i].name),
                        std::string(),
-                       [bytes]() -> ::djinterp::byte_blob
+                       [bytes]() -> ::djinterp::DByteBlob
                        {
                            return bytes;
                        });
@@ -1547,11 +1547,11 @@ private:
         // each document under its own path, which the sink writes as it is
         for (std::size_t i = 0; i < _docs.size(); ++i)
         {
-            const ::djinterp::byte_blob bytes = _docs[i].bytes;
+            const ::djinterp::DByteBlob bytes = _docs[i].bytes;
 
             bundle.add(_docs[i].name,
                        std::string(),
-                       [bytes]() -> ::djinterp::byte_blob
+                       [bytes]() -> ::djinterp::DByteBlob
                        {
                            return bytes;
                        });

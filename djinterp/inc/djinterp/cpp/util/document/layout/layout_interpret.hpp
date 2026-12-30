@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/cpp/util/document/layout/layout_interpret.hpp
 * link(s):   ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -103,14 +103,14 @@ TABLE OF CONTENTS
 #include <string>      // std::string
 #include <vector>      // std::vector
 // djinterp
-#include "../../../djinterp.hpp"                 // framework root
-#include "./layout.hpp"                          // DLayoutDoc, DLayoutAtom,
-                                                 // builders, observers
+#include "../../../djinterp.hpp"  // framework root
+#include "./layout.hpp"  // DLayoutDoc, DLayoutAtom,
+                         // builders, observers
 #include "../templates/document_attributes.hpp"  // DDocAttributes, attr_or,
                                                  // doc_attr_*
-#include "../templates/document_renderer.hpp"    // DDocumentRenderer
+#include "../templates/document_renderer.hpp"  // DDocumentRenderer
 #include "../../../../modules/parse/cpp/expression/expression.hpp"  // DExprLayer, DOperatorSignature
-#include "../../../functional/maybe.hpp"         // maybe, just, nothing
+#include "../../../functional/maybe.hpp"  // maybe, just, nothing
 #include "../../../functional/semigroup.hpp"     // mappend
 #include "../../../functional/monoid.hpp"        // mconcat
 
@@ -196,13 +196,13 @@ struct DRenderCtx
 // 3.  DESCRIPTOR & SIGNATURE
 //==============================================================================
 
-// layout_lowering
+// DLayoutLowering
 //   type: how a construct lowers to semantic renderer verbs.  Given this node's
 // parameter bag, its already-lowered child actions, the renderer, and the
 // context, it emits - deciding when to run the children (a section emits its
 // heading, THEN the children; a clearpage has none).  A plain function pointer,
 // so DLayoutDescriptor stays a literal-ish value.
-typedef void (*layout_lowering)(const DDocAttributes&            /*_bag*/,
+typedef void (*DLayoutLowering)(const DDocAttributes&            /*_bag*/,
                                 const std::vector<DRenderAction>& /*_children*/,
                                 DDocumentRenderer&                /*_renderer*/,
                                 const DRenderCtx&                 /*_ctx*/);
@@ -220,7 +220,7 @@ struct DLayoutDescriptor
     bool            in_outline;       // does it contribute a toc entry?
     bool            numbered;         // does the numbering pass number it?
     const char*     spelling;         // the construct keyword (for the grammar)
-    layout_lowering lower;            // its lowering to renderer verbs, or null
+    DLayoutLowering lower;            // its lowering to renderer verbs, or null
 
     /**
      * @brief Constructs a descriptor for a plain construct: no minimum arity,
@@ -251,7 +251,7 @@ struct DLayoutDescriptor
         bool            _in_outline,
         bool            _numbered,
         const char*     _spelling,
-        layout_lowering _lower
+        DLayoutLowering _lower
     )
         : min_arity      (_min_arity),
           starts_new_page(_starts_new_page),

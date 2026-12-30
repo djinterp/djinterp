@@ -23,7 +23,7 @@
 *
 *   Presets vs values. Page size and text color are open value types (any custom
 * extent / device color) at runtime, but the schema selects them from small
-* preset enums (pdf_page_preset / pdf_color_preset) so they are clean non-type
+* preset enums (DPdfPagePreset / DPdfColorPreset) so they are clean non-type
 * template arguments - exactly as a value enum stands in for a richer runtime
 * type in test_options. The presets lower through page_of_preset /
 * color_of_preset, which the runtime face also exposes as convenience setters.
@@ -39,7 +39,7 @@
 *
 *     DPdfOptions o;
 *
-*     o.set_page(pdf_page_preset::a4);
+*     o.set_page(DPdfPagePreset::a4);
 *     o.set_margins(54);
 *     DPdfTemplate t = make_template(o);
 *
@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/cpp/util/pdf/pdf_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.25
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -97,11 +97,11 @@ NS_DJINTERP
 // 1.  PRESETS
 //==============================================================================
 
-// pdf_page_preset
+// DPdfPagePreset
 //   enum: a named page extent for the schema and the convenience setters.  The
 // runtime field is an open DPdfPageSize (any custom extent); this names the
 // standard presets so a page choice can be a non-type template argument.
-enum class pdf_page_preset
+enum class DPdfPagePreset
 {
     letter,
     legal,
@@ -111,10 +111,10 @@ enum class pdf_page_preset
     a5
 };
 
-// pdf_color_preset
-//   enum: a named device color, the schema/​setter counterpart of the open
+// DPdfColorPreset
+//   enum: a named device color, the schema/setter counterpart of the open
 // DPdfColor runtime field.
-enum class pdf_color_preset
+enum class DPdfColorPreset
 {
     black,
     white,
@@ -133,17 +133,17 @@ enum class pdf_color_preset
 D_INLINE
 DPdfPageSize
 page_of_preset(
-    pdf_page_preset _preset
+    DPdfPagePreset _preset
 )
 {
     switch (_preset)
     {
-        case pdf_page_preset::letter:  return DPdfPageSize::letter();
-        case pdf_page_preset::legal:   return DPdfPageSize::legal();
-        case pdf_page_preset::tabloid: return DPdfPageSize::tabloid();
-        case pdf_page_preset::a3:      return DPdfPageSize::a3();
-        case pdf_page_preset::a4:      return DPdfPageSize::a4();
-        case pdf_page_preset::a5:      return DPdfPageSize::a5();
+        case DPdfPagePreset::letter:  return DPdfPageSize::letter();
+        case DPdfPagePreset::legal:   return DPdfPageSize::legal();
+        case DPdfPagePreset::tabloid: return DPdfPageSize::tabloid();
+        case DPdfPagePreset::a3:      return DPdfPageSize::a3();
+        case DPdfPagePreset::a4:      return DPdfPageSize::a4();
+        case DPdfPagePreset::a5:      return DPdfPageSize::a5();
     }
 
     return DPdfPageSize::letter();
@@ -158,17 +158,17 @@ page_of_preset(
 D_INLINE
 DPdfColor
 color_of_preset(
-    pdf_color_preset _preset
+    DPdfColorPreset _preset
 )
 {
     switch (_preset)
     {
-        case pdf_color_preset::black: return DPdfColor::black();
-        case pdf_color_preset::white: return DPdfColor::white();
-        case pdf_color_preset::red:   return DPdfColor::red();
-        case pdf_color_preset::green: return DPdfColor::green();
-        case pdf_color_preset::blue:  return DPdfColor::blue();
-        case pdf_color_preset::gray:  return DPdfColor::gray();
+        case DPdfColorPreset::black: return DPdfColor::black();
+        case DPdfColorPreset::white: return DPdfColor::white();
+        case DPdfColorPreset::red:   return DPdfColor::red();
+        case DPdfColorPreset::green: return DPdfColor::green();
+        case DPdfColorPreset::blue:  return DPdfColor::blue();
+        case DPdfColorPreset::gray:  return DPdfColor::gray();
     }
 
     return DPdfColor::black();
@@ -248,7 +248,7 @@ struct DPdfOptions
      * @return these options, for chaining.
      */
     DPdfOptions& set_page(
-        pdf_page_preset _preset
+        DPdfPagePreset _preset
     )
     {
         page = page_of_preset(_preset);
@@ -323,7 +323,7 @@ struct DPdfOptions
      * @return these options, for chaining.
      */
     DPdfOptions& set_color(
-        pdf_color_preset _preset
+        DPdfColorPreset _preset
     )
     {
         text_color = color_of_preset(_preset);

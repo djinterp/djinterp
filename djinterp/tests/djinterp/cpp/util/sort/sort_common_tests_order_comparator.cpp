@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/sort/sort_common_tests_order_comparator.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./sort_common_tests.hpp"  // corresponding header
 // std
@@ -27,9 +27,9 @@ tests_sort_common_order_comparator_ascending()
 
     ::djinterp::internal::DOrderComparator<std::less<int> > ascending(
         std::less<int>(),
-        sort_order::ascending);
+        DSortOrder::ascending);
 
-    //   sort_order::ascending is the pass-through case: the wrapped
+    //   DSortOrder::ascending is the pass-through case: the wrapped
     // comparator is consulted with the operands in the order they arrived.
     result.check(ascending(1,
                            2));
@@ -50,13 +50,13 @@ tests_sort_common_order_comparator_descending()
 
     ::djinterp::internal::DOrderComparator<std::less<int> > descending(
         std::less<int>(),
-        sort_order::descending);
+        DSortOrder::descending);
 
     ::djinterp::internal::DOrderComparator<DEvenFirst> flipped_parity(
         parity,
-        sort_order::descending);
+        DSortOrder::descending);
 
-    //   sort_order::descending SWAPS THE OPERANDS rather than negating the
+    //   DSortOrder::descending SWAPS THE OPERANDS rather than negating the
     // result.  The distinction matters: negation would report equivalent
     // elements as ordered and destroy the strict weak ordering, which in
     // turn would break every algorithm downstream.
@@ -110,13 +110,13 @@ tests_sort_common_order_comparator_none()
 
     ::djinterp::internal::DOrderComparator<std::less<int> > unspecified(
         std::less<int>(),
-        sort_order::none);
+        DSortOrder::none);
 
     ::djinterp::internal::DOrderComparator<std::less<int> > ascending(
         std::less<int>(),
-        sort_order::ascending);
+        DSortOrder::ascending);
 
-    //   The branch tests for descending ONLY, so sort_order::none falls
+    //   The branch tests for descending ONLY, so DSortOrder::none falls
     // through to the ascending path.  That is worth pinning: "none" reads
     // like "leave the order alone", but it sorts - ascending.
     result.check(unspecified(1,
@@ -147,11 +147,11 @@ tests_sort_common_order_comparator_heterogeneous()
 
     ::djinterp::internal::DOrderComparator<DCrossTypeLess> ascending(
         DCrossTypeLess(),
-        sort_order::ascending);
+        DSortOrder::ascending);
 
     ::djinterp::internal::DOrderComparator<DCrossTypeLess> descending(
         DCrossTypeLess(),
-        sort_order::descending);
+        DSortOrder::descending);
 
     //   DOrderComparator's call operator is a template over BOTH operand
     // types, so a comparator that orders across types survives the wrapping.
@@ -197,7 +197,7 @@ tests_sort_common_order_comparator_non_const()
     // land on the wrapper's copy, not on the caller's.
     const ::djinterp::internal::DOrderComparator<DTallyingLess> descending(
         tally,
-        sort_order::descending);
+        DSortOrder::descending);
 
     result.check(descending(2,
                             1));
@@ -224,11 +224,11 @@ tests_sort_common_order_comparator_copies_from_const()
     // forwarding constructor would claim it and this test would not build.
     ::djinterp::internal::DOrderComparator<DGreedyLess> descending(
         greedy,
-        sort_order::descending);
+        DSortOrder::descending);
     ::djinterp::internal::DOrderComparator<DGreedyLess> copy(descending);
     ::djinterp::internal::DOrderComparator<DGreedyLess> assigned(
         greedy,
-        sort_order::ascending);
+        DSortOrder::ascending);
 
     assigned = copy;
 
@@ -279,21 +279,21 @@ tests_sort_common_order_comparator_drives_a_sort()
         ascending_out.end(),
         ::djinterp::internal::DOrderComparator<std::less<int> >(
                                   std::less<int>(),
-                                  sort_order::ascending));
+                                  DSortOrder::ascending));
 
     insertion_sort(
         descending_out.begin(),
         descending_out.end(),
         ::djinterp::internal::DOrderComparator<std::less<int> >(
                                   std::less<int>(),
-                                  sort_order::descending));
+                                  DSortOrder::descending));
 
     insertion_sort(
         none_out.begin(),
         none_out.end(),
         ::djinterp::internal::DOrderComparator<std::less<int> >(
                                   std::less<int>(),
-                                  sort_order::none));
+                                  DSortOrder::none));
 
     result.check(ranges_equal(ascending_out,
                               expected_ascending));

@@ -10,7 +10,7 @@
 * path:      /build/cmake/config/testing/djinterp/cpp/util/sort/sort_common/sort_common_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #define DTEST_SPEC_MODE   // suite exposes its spec provider, not its fixtures
@@ -40,7 +40,7 @@ main()
     return dt::run_module(
         tt::sort_common_spec(),
         "sort_common.hpp unit tests",
-        "shared vocabulary: sort_order, internal::DOrderComparator and "
+        "shared vocabulary: DSortOrder, internal::DOrderComparator and "
         "the comparator algebra seam",
         opts);
 }

@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/util/archive/archive_options_tests_enums.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #include "./archive_options_tests.hpp"  // corresponding header
@@ -95,7 +95,7 @@ did not say" can never be mistaken for a choice.  A knob holding it is
 resolved by the kernel; a knob holding an enumerator is the caller's.
   Tests the following:
   - archive_knob_unset is D_ARCHIVE_KNOB_UNSET
-  - no zip_method, zip_encryption, tar_format or sevenzip_method enumerator
+  - no DZipMethod, DZipEncryption, DTarFormat or DSevenzipMethod enumerator
     equals it
 
 */
@@ -123,7 +123,7 @@ tests_enum_distinct_values
 two categorically different requests indistinguishable to the writers that
 act on them.
   Tests the following:
-  - the 6 zip_method, 5 zip_encryption, 4 tar_format, and 6 sevenzip_method
+  - the 6 DZipMethod, 5 DZipEncryption, 4 DTarFormat, and 6 DSevenzipMethod
     enumerators are pairwise distinct within their own enum
 
 */
@@ -211,7 +211,7 @@ tests_enum_plain_not_scoped()
     D_AO_CHECK(as_int == 8);
 
     // assignment and comparison
-    zip_method m = zip_method_store;
+    DZipMethod m = zip_method_store;
     D_AO_CHECK(m == zip_method_store);
     D_AO_CHECK(m != zip_method_deflate);
 
@@ -219,16 +219,16 @@ tests_enum_plain_not_scoped()
     D_AO_CHECK(m == zip_method_zstd);
 
     // round-trip through the underlying integer value
-    D_AO_CHECK((zip_method)as_int == zip_method_deflate);
+    D_AO_CHECK((DZipMethod)as_int == zip_method_deflate);
 
     // the same property, spot-checked on the other three enums
     const int enc = zip_encryption_aes_256;
     const int tf  = tar_format_pax;
     const int szm = sevenzip_method_copy;
 
-    D_AO_CHECK((zip_encryption)enc  == zip_encryption_aes_256);
-    D_AO_CHECK((tar_format)tf       == tar_format_pax);
-    D_AO_CHECK((sevenzip_method)szm == sevenzip_method_copy);
+    D_AO_CHECK((DZipEncryption)enc  == zip_encryption_aes_256);
+    D_AO_CHECK((DTarFormat)tf       == tar_format_pax);
+    D_AO_CHECK((DSevenzipMethod)szm == sevenzip_method_copy);
 
     // a knob is an int and takes an enumerator as it is
     DArchiveOptions o;

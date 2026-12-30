@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/sort/merge_sort_tests_entry.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./merge_sort_tests.hpp"  // corresponding header
 // std
@@ -76,7 +76,7 @@ tests_merge_sort_entry_ordered()
     verdict                  result;
     std::vector<DKeyedValue> keyed;
 
-    //   merge_sort_ordered takes sort_order::value, as all six do, so it is
+    //   merge_sort_ordered takes DSortOrder::value, as all six do, so it is
     // called directly here; the bubble, selection and insertion suites go
     // through the probe, which predates that uniformity.
     std::vector<int> ascending_out       = shape_random(64);
@@ -95,19 +95,19 @@ tests_merge_sort_entry_ordered()
     merge_sort_ordered(ascending_out.begin(),
                        ascending_out.end(),
                        std::less<int>(),
-                       sort_order::ascending);
+                       DSortOrder::ascending);
 
     merge_sort_ordered(descending_out.begin(),
                        descending_out.end(),
                        std::less<int>(),
-                       sort_order::descending);
+                       DSortOrder::descending);
 
-    //   sort_order::none is not "do nothing": DOrderComparator only special
+    //   DSortOrder::none is not "do nothing": DOrderComparator only special
     // cases descending, so none behaves exactly as ascending does.
     merge_sort_ordered(none_out.begin(),
                        none_out.end(),
                        std::less<int>(),
-                       sort_order::none);
+                       DSortOrder::none);
 
     result.check(ranges_equal(ascending_out,
                               expected_ascending));
@@ -136,7 +136,7 @@ tests_merge_sort_entry_ordered()
     merge_sort_ordered(keyed.begin(),
                        keyed.end(),
                        keyed_value_less(),
-                       sort_order::descending);
+                       DSortOrder::descending);
 
     result.check(keyed[0] == make_keyed(2,
                                         1));

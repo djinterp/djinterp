@@ -31,7 +31,7 @@
 * path:      /tests/djinterp/cpp/util/compress/compress_tests_api.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./compress_tests.hpp"  // corresponding header
 
@@ -56,9 +56,9 @@ namespace
             return true;
         }
 
-        byte_blob garbage(64u,
+        DByteBlob garbage(64u,
                           static_cast<char>(0xFF));
-        byte_blob out;
+        DByteBlob out;
         DPackStatus s = try_decompress<Codec>(garbage,
                                               out);
 
@@ -80,9 +80,9 @@ tests_compress_api_template_dispatch
 bool
 tests_compress_api_template_dispatch()
 {
-    byte_blob        in = test::make_text(400);
-    byte_blob        via_template;
-    byte_blob        via_leaf;
+    DByteBlob        in = test::make_text(400);
+    DByteBlob        via_template;
+    DByteBlob        via_leaf;
     DCompressOptions opt;
 
     // compress: template vs. explicit leaf with the mapped id
@@ -100,8 +100,8 @@ tests_compress_api_template_dispatch()
     D_CP_CHECK(via_template == via_leaf);
 
     // decompress: same equivalence
-    byte_blob dt;
-    byte_blob dl;
+    DByteBlob dt;
+    DByteBlob dl;
 
     ts = try_decompress<codecs::store>(via_template,
                                        dt);
@@ -131,7 +131,7 @@ tests_compress_api_invalid_argument_compress
 bool
 tests_compress_api_invalid_argument_compress()
 {
-    byte_blob      out;
+    DByteBlob      out;
     DCompressOptions opt;
 
     D_CP_CHECK(::djinterp::internal::compress_buffer(
@@ -170,7 +170,7 @@ tests_compress_api_invalid_argument_decompress
 bool
 tests_compress_api_invalid_argument_decompress()
 {
-    byte_blob out;
+    DByteBlob out;
 
     D_CP_CHECK(::djinterp::internal::decompress_buffer(
                                          codec_id_store,
@@ -210,8 +210,8 @@ tests_compress_api_out_of_range_invalid
 bool
 tests_compress_api_out_of_range_invalid()
 {
-    byte_blob      in = test::make_text(64);
-    byte_blob      out;
+    DByteBlob      in = test::make_text(64);
+    DByteBlob      out;
     DCompressOptions opt;
     DCodecId         bogus = static_cast<DCodecId>(9999);
 
@@ -274,9 +274,9 @@ tests_compress_api_decompress_garbage_brotli()
         return true;
     }
 
-    byte_blob garbage(16u,
+    DByteBlob garbage(16u,
                       static_cast<char>(0xFF));
-    byte_blob out;
+    DByteBlob out;
 
     D_CP_CHECK(try_decompress<codecs::brotli>(garbage,
                                               out) != status_ok);
@@ -304,8 +304,8 @@ tests_compress_api_bad_level_invalid()
         return true;
     }
 
-    byte_blob      in = test::make_text(200);
-    byte_blob      out;
+    DByteBlob      in = test::make_text(200);
+    DByteBlob      out;
     DCompressOptions opt;
 
     // above the generic 0..9 (UNSET, not a number, selects the default)
@@ -347,12 +347,12 @@ tests_compress_api_zlib_truncated()
     }
 
     // a payload large enough that its compressed form is safely multi-byte
-    byte_blob in = test::make_text(5000);
+    DByteBlob in = test::make_text(5000);
 
     // zlib framing
     {
-        byte_blob packed;
-        byte_blob out;
+        DByteBlob packed;
+        DByteBlob out;
 
         D_CP_CHECK(try_compress<codecs::zlib>(in,
                                               packed) == status_ok);
@@ -368,8 +368,8 @@ tests_compress_api_zlib_truncated()
 
     // gzip framing (has a trailer; truncation drops it)
     {
-        byte_blob packed;
-        byte_blob out;
+        DByteBlob packed;
+        DByteBlob out;
 
         D_CP_CHECK(try_compress<codecs::gzip>(in,
                                               packed) == status_ok);
@@ -381,8 +381,8 @@ tests_compress_api_zlib_truncated()
 
     // raw deflate framing
     {
-        byte_blob packed;
-        byte_blob out;
+        DByteBlob packed;
+        DByteBlob out;
 
         D_CP_CHECK(try_compress<codecs::deflate>(in,
                                                  packed) == status_ok);

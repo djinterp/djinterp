@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/cpp/util/sort/selection_sort_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -152,7 +152,7 @@ selection_sort_keyed(
     return;
 }
 
-//   selection_sort_ordered has the same bool / sort_order mismatch as
+//   selection_sort_ordered has the same bool / DSortOrder mismatch as
 // bubble_sort_ordered; the probe keeps it out of the immediate compile.
 D_TESTS_SORT_ORDERED_PROBE(selection,
                            ::djinterp::selection_sort_ordered)

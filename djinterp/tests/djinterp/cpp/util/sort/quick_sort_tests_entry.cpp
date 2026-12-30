@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/sort/quick_sort_tests_entry.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./quick_sort_tests.hpp"  // corresponding header
 // std
@@ -75,7 +75,7 @@ tests_quick_sort_entry_ordered()
 {
     verdict result;
 
-    //   quick_sort_ordered takes sort_order::value, as all six do, so it is
+    //   quick_sort_ordered takes DSortOrder::value, as all six do, so it is
     // called directly here; the bubble, selection and insertion suites go
     // through the probe, which predates that uniformity.
     std::vector<int> ascending_out       = shape_random(64);
@@ -94,19 +94,19 @@ tests_quick_sort_entry_ordered()
     quick_sort_ordered(ascending_out.begin(),
                        ascending_out.end(),
                        std::less<int>(),
-                       sort_order::ascending);
+                       DSortOrder::ascending);
 
     quick_sort_ordered(descending_out.begin(),
                        descending_out.end(),
                        std::less<int>(),
-                       sort_order::descending);
+                       DSortOrder::descending);
 
-    //   sort_order::none is not "leave it alone": DOrderComparator special
+    //   DSortOrder::none is not "leave it alone": DOrderComparator special
     // cases descending only, so none behaves exactly as ascending does.
     quick_sort_ordered(none_out.begin(),
                        none_out.end(),
                        std::less<int>(),
-                       sort_order::none);
+                       DSortOrder::none);
 
     result.check(ranges_equal(ascending_out,
                               expected_ascending));

@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/instantiations/instantiations_tests_util.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./instantiations_tests.hpp"
 // djinterp
@@ -115,7 +115,7 @@ template struct djinterp::DSpecNode<int>;
 template struct djinterp::DMarkupProfileFor<int>;
 
 // djinterp/cpp/util/git.hpp
-template class djinterp::git::result<int>;
+template class djinterp::git::DResult<int>;
 
 // djinterp/cpp/util/output/output_stream.hpp
 template class djinterp::DBufferedOutputStream<>;

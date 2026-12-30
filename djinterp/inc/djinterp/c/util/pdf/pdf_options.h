@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/c/util/pdf/pdf_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -98,7 +98,7 @@ D_EXTERN_C_BEGIN
 // 1.1    dj_pdf_color_preset
 //------------------------------------------------------------------------------
 // dj_pdf_color_preset
-//   enum: pdf_color_preset: six device colours, as pdf_color's.
+//   enum: DPdfColorPreset: six device colours, as pdf_color's.
 enum dj_pdf_color_preset
 {
     D_PDF_COLOR_PRESET_BLACK = 0,

@@ -10,22 +10,22 @@
 * into the comparator through internal::DOrderComparator, so the algorithms
 * themselves see one strict-weak-ordering predicate and never branch on the
 * direction.
-*   sort_order keeps the C enum's values, so a direction crosses the C API as
+*   DSortOrder keeps the C enum's values, so a direction crosses the C API as
 * the same integer. It is scoped inside a struct at every language level, as
-* decision 3.4 has it for C++98-floor modules: `sort_order::descending` spells
-* the same at C++98 and C++23, and the type is `sort_order::value`.
+* decision 3.4 has it for C++98-floor modules: `DSortOrder::descending` spells
+* the same at C++98 and C++23, and the type is `DSortOrder::value`.
 *   Reconstructed on 2026.09.30 from its users: the four sort headers named both
 * entities but nothing defined them, so none of the four could compile.
 *
 * HOW TO USE
 * ----------
 *   The algorithm headers include it. A caller names a direction as
-* sort_order::ascending or sort_order::descending, of type sort_order::value,
+* DSortOrder::ascending or DSortOrder::descending, of type DSortOrder::value,
 * and passes it to an algorithm's _ordered entry point.
 *
 * OPTIONS
 * -------
-*   The direction, a sort_order::value, at each call.
+*   The direction, a DSortOrder::value, at each call.
 *
 * CONFIGURATION
 * -------------
@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/cpp/util/sort/sort_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_UTIL_SORT_COMMON_HPP
@@ -48,12 +48,12 @@
 
 NS_DJINTERP
 
-// sort_order
+// DSortOrder
 //   enum: the direction a sort arranges its range in, with the values of the
 // C module's dj_sort_order. `none` is treated as ascending everywhere; it
 // exists so that a value-initialised request is usable rather than
 // meaningless.
-struct sort_order
+struct DSortOrder
 {
     enum value
     {
@@ -67,7 +67,7 @@ NS_INTERNAL
 
     // DOrderComparator
     //   class: a std::sort-convention binary predicate that applies Comparator
-    // in the direction a sort_order asks for. Descending exchanges the
+    // in the direction a DSortOrder asks for. Descending exchanges the
     // operands, which turns the strict weak ordering "left precedes right"
     // into its converse, itself a strict weak ordering; ascending and none
     // pass them through unchanged.
@@ -95,10 +95,10 @@ NS_INTERNAL
          */
         DOrderComparator(
             const Comparator& _comparator,
-            sort_order::value _order
+            DSortOrder::value _order
         )
             : m_comparator(_comparator),
-              m_descending(_order == sort_order::descending)
+              m_descending(_order == DSortOrder::descending)
         {}
 
         /**

@@ -3,8 +3,8 @@
 *
 * A git work tree, through the git command-line client.
 *   A repository stages and unstages paths, commits what is staged and walks
-* the history, each by running git and waiting for it; a result says what an
-* operation came to, a commit describes one commit, and a commit_log holds
+* the history, each by running git and waiting for it; a DResult says what an
+* operation came to, a DCommit describes one commit, and a DCommitLog holds
 * those a walk returned.
 *   Every argument reaches git as it was given, whatever characters it holds: it
 * is quoted for the shell that runs the command, sh or, on Windows, cmd.exe, and
@@ -21,7 +21,7 @@
 *   Make a repository of a work tree's path and ask it. A result converts to
 * true where the operation succeeded, and says why where it did not:
 *
-*     djinterp::git::repository tree("path/to/tree");
+*     djinterp::git::DRepository tree("path/to/tree");
 *
 *     if (!tree.stage("notes.txt"))
 *     {
@@ -59,22 +59,22 @@ TABLE OF CONTENTS
 2.  VALUE TYPES
     -----------
     1.  A commit and its parts
-         1.  object_id
-         2.  signature
-         3.  commit
+         1.  DObjectId
+         2.  DSignature
+         3.  DCommit
 3.  COMMIT LOG
     ----------
     1.  The container
-         1.  commit_log
+         1.  DCommitLog
 4.  RESULTS
     -------
     1.  What an operation came to
-         1.  status
-         2.  result
+         1.  DStatus
+         2.  DResult
 5.  REPOSITORY
     ----------
     1.  The facade
-         1.  repository
+         1.  DRepository
 */
 
 #ifndef DJINTERP_UTIL_GIT_HPP
@@ -127,16 +127,16 @@ NS_GIT
 // 2.1    A commit and its parts
 //------------------------------------------------------------------------------
 // 2.1.1
-// object_id
+// DObjectId
 //   type: a git object's name, its hash in hexadecimal: 40 digits of SHA-1 or
 // 64 of SHA-256.
-using object_id = std::string;
+using DObjectId = std::string;
 
 // 2.1.2
-// signature
+// DSignature
 //   struct: who wrote or recorded a commit, and when, in seconds from the start
 // of 1970 as git counts them; `when` is 0 where the time is not known.
-struct signature
+struct DSignature
 {
     std::string name;
     std::string email;
@@ -144,17 +144,17 @@ struct signature
 };
 
 // 2.1.3
-// commit
+// DCommit
 //   struct: what describes one commit. `message` is all of it but the newline
 // that ends it; `parents` is empty for a root commit and holds two or more for
 // a merge, the branch that was merged into first.
-struct commit
+struct DCommit
 {
-    object_id              id;
-    signature              author;
-    signature              committer;
+    DObjectId              id;
+    DSignature             author;
+    DSignature             committer;
     std::string            message;
-    std::vector<object_id> parents;
+    std::vector<DObjectId> parents;
 };
 
 
@@ -165,15 +165,15 @@ struct commit
 // 3.1    The container
 //------------------------------------------------------------------------------
 // 3.1.1
-// commit_log
+// DCommitLog
 //   class: commits in order, the newest first as a walk returns them.
-class commit_log
+class DCommitLog
 {
 private:
-    using storage_type = std::vector<commit>;
+    using storage_type = std::vector<DCommit>;
 
 public:
-    using value_type      = commit;
+    using value_type      = DCommit;
     using size_type       = std::size_t;
     using difference_type = std::ptrdiff_t;
     using reference       = value_type&;
@@ -191,7 +191,7 @@ public:
     /**
      * @brief Makes a log with no commit in it.
      */
-    commit_log();
+    DCommitLog();
 
     /**
      * @brief Makes a log of commits.
@@ -199,8 +199,8 @@ public:
      * @param[in] _commits  the commits, copied in their order.
      */
     explicit
-    commit_log(
-        const std::vector<commit>& _commits
+    DCommitLog(
+        const std::vector<DCommit>& _commits
     );
 
     /**
@@ -210,7 +210,7 @@ public:
      * @post Every iterator and reference into the log is invalid.
      */
     void push_back(
-        const commit& _commit
+        const DCommit& _commit
     );
 
     /**
@@ -276,9 +276,9 @@ private:
 // 4.1    What an operation came to
 //------------------------------------------------------------------------------
 // 4.1.1
-// status
+// DStatus
 //   enum: how an operation on a repository ended.
-enum class status
+enum class DStatus
 {
     ok,
     not_a_repository,
@@ -288,11 +288,11 @@ enum class status
 };
 
 // 4.1.2
-// result
+// DResult
 //   class: an operation's status, the value it made, and what it says of itself
-// in words. Its definitions are in git.cpp, for the values repository returns.
+// in words. Its definitions are in git.cpp, for the values DRepository returns.
 template<typename Value>
-class result
+class DResult
 {
 public:
     using value_type = Value;
@@ -303,8 +303,8 @@ public:
      * @param[in] _code    the status.
      * @param[in] _detail  what happened, in words.
      */
-    result(
-        status      _code,
+    DResult(
+        DStatus     _code,
         std::string _detail
     );
 
@@ -314,7 +314,7 @@ public:
      * @param[in] _value   what it made.
      * @param[in] _detail  what happened, in words.
      */
-    result(
+    DResult(
         value_type  _value,
         std::string _detail
     );
@@ -322,20 +322,20 @@ public:
     /**
      * @brief Whether the operation succeeded.
      *
-     * @return true where code() is status::ok.
+     * @return true where code() is DStatus::ok.
      */
     explicit
     operator bool() const;
 
     // the parts: the value is a default one where the operation failed
-    status code() const;
+    DStatus code() const;
 
     const value_type& value() const;
 
     const std::string& detail() const;
 
 private:
-    status      m_code;
+    DStatus     m_code;
     value_type  m_value;
     std::string m_detail;
 };
@@ -348,9 +348,9 @@ private:
 // 5.1    The facade
 //------------------------------------------------------------------------------
 // 5.1.1
-// repository
+// DRepository
 //   class: one git work tree, whose operations each run git in it.
-class repository
+class DRepository
 {
 public:
     /**
@@ -360,7 +360,7 @@ public:
      *                        empty for the current directory.
      */
     explicit
-    repository(
+    DRepository(
         std::string _work_tree
     );
 
@@ -376,12 +376,12 @@ public:
      * @brief Stages a path, by `git add`.
      *
      * @param[in] _path  a file or a directory, relative to the work tree.
-     * @return true, or status::not_a_repository, status::path_not_found where
+     * @return true, or DStatus::not_a_repository, DStatus::path_not_found where
      *         neither the work tree nor the index has such a path, or
-     *         status::backend_failure where git refused for another reason, as
+     *         DStatus::backend_failure where git refused for another reason, as
      *         it does a path that is ignored.
      */
-    result<bool> stage(
+    DResult<bool> stage(
         const std::string& _path
     );
 
@@ -390,12 +390,12 @@ public:
      *        file itself is left as it is.
      *
      * @param[in] _path  a file or a directory, relative to the work tree.
-     * @return true, or status::not_a_repository, status::path_not_found where
+     * @return true, or DStatus::not_a_repository, DStatus::path_not_found where
      *         neither the index nor the last commit has such a path, or
-     *         status::backend_failure where git refused for another reason, as
+     *         DStatus::backend_failure where git refused for another reason, as
      *         it does before the first commit.
      */
-    result<bool> unstage(
+    DResult<bool> unstage(
         const std::string& _path
     );
 
@@ -412,8 +412,6 @@ public:
     /**
      * @brief Commits what is staged, by `git commit`.
      *
-     * @note The type is written `struct commit`, since in the class the name
-     *       alone is this function's.
      * @note git tidies a message, blanks at a line's end and empty lines among
      *       the rest; the commit that is returned has it as git recorded it.
      *
@@ -424,24 +422,24 @@ public:
      *                      committer is git's own.
      * @return the commit as git recorded it. Where git made it and could not
      *         then show it, the id is empty and the author and the message are
-     *         those given. Or status::not_a_repository,
-     *         status::nothing_to_commit where nothing is staged, or
-     *         status::backend_failure where git refused.
+     *         those given. Or DStatus::not_a_repository,
+     *         DStatus::nothing_to_commit where nothing is staged, or
+     *         DStatus::backend_failure where git refused.
      */
-    result<struct commit> commit(
+    DResult<DCommit> commit(
         const std::string& _message,
-        const signature&   _author
+        const DSignature&  _author
     );
 
     /**
      * @brief Walks the history, the newest commit first, by `git log`.
      *
      * @param[in] _limit  the most commits to return; 0 for all of them.
-     * @return the commits, each whole; or status::not_a_repository, or
-     *         status::backend_failure where git refused, as it does before the
+     * @return the commits, each whole; or DStatus::not_a_repository, or
+     *         DStatus::backend_failure where git refused, as it does before the
      *         first commit.
      */
-    result<commit_log> log(
+    DResult<DCommitLog> log(
         std::size_t _limit = 0
     ) const;
 

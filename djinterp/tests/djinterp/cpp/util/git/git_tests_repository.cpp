@@ -30,10 +30,10 @@ NS_TESTING
  * @return the author.
  */
 static
-git::signature
+git::DSignature
 an_author()
 {
-    git::signature author = {};
+    git::DSignature author = {};
 
     author.name  = "An O'Author";
     author.email = "user@example.com";
@@ -75,7 +75,7 @@ newest(
 static
 bool
 commit_file(
-    git::repository&   _tree,
+    git::DRepository&  _tree,
     const std::string& _name,
     const std::string& _message
 )
@@ -95,15 +95,15 @@ commit_file(
  * @return them; none where git refused.
  */
 static
-std::vector<git::commit>
+std::vector<git::DCommit>
 history(
-    const git::repository& _tree
+    const git::DRepository& _tree
 )
 {
-    const git::commit_log log = _tree.log().value();
+    const git::DCommitLog log = _tree.log().value();
 
-    return std::vector<git::commit>(log.begin(),
-                                    log.end());
+    return std::vector<git::DCommit>(log.begin(),
+                                     log.end());
 }
 
 /*
@@ -119,16 +119,16 @@ tests_git_no_repository()
 
     D_TEST_REQUIRE(!path.empty());
 
-    git::repository tree(path);
+    git::DRepository tree(path);
 
-    D_TEST_EXPECT(!git::repository(path + "-not-there").is_repository());
+    D_TEST_EXPECT(!git::DRepository(path + "-not-there").is_repository());
     D_TEST_EXPECT(!tree.is_repository());
-    D_TEST_EXPECT(tree.stage("a").code() == git::status::not_a_repository);
-    D_TEST_EXPECT(tree.unstage("a").code() == git::status::not_a_repository);
+    D_TEST_EXPECT(tree.stage("a").code() == git::DStatus::not_a_repository);
+    D_TEST_EXPECT(tree.unstage("a").code() == git::DStatus::not_a_repository);
     D_TEST_EXPECT(tree.commit("a",
                               an_author()).code() ==
-                  git::status::not_a_repository);
-    D_TEST_EXPECT(tree.log().code() == git::status::not_a_repository);
+                  git::DStatus::not_a_repository);
+    D_TEST_EXPECT(tree.log().code() == git::DStatus::not_a_repository);
     D_TEST_EXPECT(tree.staged_paths().empty());
     D_TEST_EXPECT(tree.work_tree() == path);
 
@@ -151,7 +151,7 @@ tests_git_stage()
 
     D_TEST_REQUIRE(!path.empty());
 
-    git::repository          tree(path);
+    git::DRepository         tree(path);
     std::vector<std::string> names = { "plain.txt",
                                        "-n",
                                        "it's 5% & %PATH% (x) ^ $HOME `y`!",
@@ -186,11 +186,11 @@ tests_git_stage()
                                    "a.skip",
                                    "text"));
     D_TEST_EXPECT(tree.stage("not there").code() ==
-                  git::status::path_not_found);
-    D_TEST_EXPECT(tree.stage("a.skip").code() == git::status::backend_failure);
+                  git::DStatus::path_not_found);
+    D_TEST_EXPECT(tree.stage("a.skip").code() == git::DStatus::backend_failure);
     D_TEST_EXPECT(tree.stage(std::string("late.txt\0x",
                                          10)).code() ==
-                  git::status::backend_failure);
+                  git::DStatus::backend_failure);
     D_TEST_EXPECT(tree.staged_paths().size() == names.size());
 
     return true;
@@ -213,9 +213,9 @@ tests_git_staged_paths()
     D_TEST_REQUIRE(tests_git_make_subdirectory(path,
                                                "in"));
 
-    git::repository tree(path);
-    git::repository in(path + "/in");
-    std::string     output;
+    git::DRepository tree(path);
+    git::DRepository in(path + "/in");
+    std::string      output;
 
     D_TEST_REQUIRE(commit_file(tree,
                                "a",
@@ -266,15 +266,15 @@ tests_git_unstage()
 
     D_TEST_REQUIRE(!path.empty());
 
-    git::repository tree(path);
-    std::string     output;
+    git::DRepository tree(path);
+    std::string      output;
 
     D_TEST_REQUIRE(tests_git_write(path,
                                    "a b",
                                    "first"));
     D_TEST_REQUIRE(static_cast<bool>(tree.stage("a b")));
-    D_TEST_EXPECT(tree.unstage("a b").code() == git::status::backend_failure);
-    D_TEST_EXPECT(tree.unstage("c").code() == git::status::path_not_found);
+    D_TEST_EXPECT(tree.unstage("a b").code() == git::DStatus::backend_failure);
+    D_TEST_EXPECT(tree.unstage("c").code() == git::DStatus::path_not_found);
     D_TEST_REQUIRE(static_cast<bool>(tree.commit("first",
                                                  an_author())));
     D_TEST_REQUIRE(tests_git_write(path,
@@ -299,7 +299,7 @@ tests_git_unstage()
     D_TEST_REQUIRE(tests_git_write(path,
                                    "c",
                                    "text"));
-    D_TEST_EXPECT(tree.unstage("c").code() == git::status::path_not_found);
+    D_TEST_EXPECT(tree.unstage("c").code() == git::DStatus::path_not_found);
 
     return true;
 }
@@ -320,18 +320,18 @@ tests_git_commit()
 
     D_TEST_REQUIRE(!path.empty());
 
-    git::repository tree(path);
+    git::DRepository tree(path);
 
     D_TEST_EXPECT(tree.commit("nothing",
                               an_author()).code() ==
-                  git::status::nothing_to_commit);
+                  git::DStatus::nothing_to_commit);
     D_TEST_REQUIRE(tests_git_write(path,
                                    "a",
                                    "a"));
     D_TEST_REQUIRE(static_cast<bool>(tree.stage("a")));
 
-    const git::result<git::commit> made = tree.commit("A subject",
-                                                      an_author());
+    const git::DResult<git::DCommit> made = tree.commit("A subject",
+                                                        an_author());
 
     D_TEST_REQUIRE(static_cast<bool>(made));
     D_TEST_EXPECT(made.value().id.size() >= 40u);
@@ -350,15 +350,15 @@ tests_git_commit()
                     made.value().committer.when) );
     D_TEST_EXPECT(tree.commit("again",
                               an_author()).code() ==
-                  git::status::nothing_to_commit);
+                  git::DStatus::nothing_to_commit);
 
     D_TEST_REQUIRE(tests_git_write(path,
                                    "a",
                                    "b"));
     D_TEST_REQUIRE(static_cast<bool>(tree.stage("a")));
 
-    const git::result<git::commit> next = tree.commit("Another",
-                                                      an_author());
+    const git::DResult<git::DCommit> next = tree.commit("Another",
+                                                        an_author());
 
     D_TEST_REQUIRE(next.value().parents.size() == 1u);
     D_TEST_EXPECT(next.value().parents.front() == made.value().id);
@@ -381,8 +381,8 @@ tests_git_commit_time()
 
     D_TEST_REQUIRE(!path.empty());
 
-    git::repository tree(path);
-    git::signature  author = an_author();
+    git::DRepository tree(path);
+    git::DSignature  author = an_author();
 
     D_TEST_REQUIRE(tests_git_write(path,
                                    "a",
@@ -392,13 +392,13 @@ tests_git_commit_time()
     author.when = static_cast<std::time_t>(-86400);
     D_TEST_EXPECT(tree.commit("early",
                               author).code() ==
-                  git::status::backend_failure);
+                  git::DStatus::backend_failure);
     D_TEST_EXPECT(tree.staged_paths().size() == 1u);
 
     author.when = static_cast<std::time_t>(1234567890);
 
-    const git::result<git::commit> made = tree.commit("in 2009",
-                                                      author);
+    const git::DResult<git::DCommit> made = tree.commit("in 2009",
+                                                        author);
 
     D_TEST_REQUIRE(static_cast<bool>(made));
     D_TEST_EXPECT(made.value().author.when == author.when);
@@ -434,7 +434,7 @@ tests_git_commit_message()
 
     D_TEST_REQUIRE(!path.empty());
 
-    git::repository   tree(path);
+    git::DRepository  tree(path);
     const std::string awkward =
         "It's \"100%\" of %PATH% & $HOME `x` ^ | < > (y)\n"
         "\n"
@@ -485,9 +485,9 @@ tests_git_commit_refused()
 
     D_TEST_REQUIRE(!path.empty());
 
-    git::repository      tree(path);
-    const git::signature nobody = {};
-    git::signature       broken = an_author();
+    git::DRepository      tree(path);
+    const git::DSignature nobody = {};
+    git::DSignature       broken = an_author();
 
     broken.name.push_back('\0');
 
@@ -498,13 +498,13 @@ tests_git_commit_refused()
     D_TEST_EXPECT(tree.commit(std::string(300000,
                                           'x'),
                               nobody).code() ==
-                  git::status::backend_failure);
+                  git::DStatus::backend_failure);
     D_TEST_EXPECT(tree.commit("a",
                               broken).code() ==
-                  git::status::backend_failure);
+                  git::DStatus::backend_failure);
     D_TEST_EXPECT(tree.commit("",
                               an_author()).code() ==
-                  git::status::backend_failure);
+                  git::DStatus::backend_failure);
     D_TEST_EXPECT(tree.staged_paths().size() == 1u);
     D_TEST_EXPECT(newest(path,
                          "%H").empty());
@@ -527,9 +527,9 @@ tests_git_log()
 
     D_TEST_REQUIRE(!path.empty());
 
-    git::repository tree(path);
+    git::DRepository tree(path);
 
-    D_TEST_EXPECT(tree.log().code() == git::status::backend_failure);
+    D_TEST_EXPECT(tree.log().code() == git::DStatus::backend_failure);
     D_TEST_REQUIRE(commit_file(tree,
                                "a",
                                "The first\n\nMore of it."));
@@ -537,13 +537,13 @@ tests_git_log()
                                "b",
                                "The \x1F second"));
 
-    const git::result<git::commit_log> all = tree.log();
+    const git::DResult<git::DCommitLog> all = tree.log();
 
     D_TEST_REQUIRE(static_cast<bool>(all));
     D_TEST_REQUIRE(all.value().size() == 2u);
 
-    const git::commit& second = all.value().at(0);
-    const git::commit& first  = all.value().at(1);
+    const git::DCommit& second = all.value().at(0);
+    const git::DCommit& first  = all.value().at(1);
 
     D_TEST_EXPECT( (second.message == "The \x1F second") &&
                    (first.message == "The first\n\nMore of it.") );
@@ -579,8 +579,8 @@ tests_git_log_merge()
 
     D_TEST_REQUIRE(!path.empty());
 
-    git::repository tree(path);
-    std::string     output;
+    git::DRepository tree(path);
+    std::string      output;
 
     D_TEST_REQUIRE(commit_file(tree,
                                "a",
@@ -608,7 +608,7 @@ tests_git_log_merge()
                                    "--allow-empty-message", "-m", "" },
                                  output) == 0);
 
-    const std::vector<git::commit> all = history(tree);
+    const std::vector<git::DCommit> all = history(tree);
 
     D_TEST_REQUIRE(all.size() == 5u);
     D_TEST_EXPECT( (all.at(0).message.empty()) &&

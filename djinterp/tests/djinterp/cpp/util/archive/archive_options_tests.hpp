@@ -36,7 +36,7 @@
 * path:      /tests/djinterp/cpp/util/archive/archive_options_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -88,13 +88,13 @@ NS_TESTING
 // Return:
 //   the constructed entry list.
 inline
-entry_list
+DEntryList
 sample_entries()
 {
-    entry_list items;
+    DEntryList items;
 
     items.push_back(::djinterp::test::make_file_entry("a.txt",
-                                                      byte_blob(600,
+                                                      DByteBlob(600,
                                                                 'a')));
     items.push_back(::djinterp::test::make_dir_entry("d"));
 
@@ -114,7 +114,7 @@ sample_entries()
 inline
 dj_archive_options
 resolved_for(
-    format_id              _format,
+    DFormatId              _format,
     const DArchiveOptions& _opt
 )
 {

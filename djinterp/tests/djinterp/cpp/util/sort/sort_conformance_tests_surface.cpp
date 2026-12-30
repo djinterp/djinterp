@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/sort/sort_conformance_tests_surface.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./sort_conformance_tests.hpp"  // corresponding header
 // std
@@ -29,8 +29,8 @@ tests_sort_conformance_ordered_surface_is_uniform()
 
     //   A caller swapping one algorithm for another depends on the six
     // *_sort_ordered entry points having the SAME shape: (It, It, Cmp,
-    // sort_order::value).  They did not - bubble, selection and insertion
-    // once took a bool, which no sort_order converts to - and the per-module
+    // DSortOrder::value).  They did not - bubble, selection and insertion
+    // once took a bool, which no DSortOrder converts to - and the per-module
     // *_entry sections each report their own algorithm's half of this.  The
     // claim HERE is the cross-cutting one: the surface is uniform.
     result.check(conf_bubble_ordered_probe<iterator_type,
@@ -55,7 +55,7 @@ tests_sort_conformance_ordered_surface_is_uniform()
 typedef void (*ordered_entry)(std::vector<int>::iterator,
                               std::vector<int>::iterator,
                               std::less<int>,
-                              sort_order::value);
+                              DSortOrder::value);
 
 // plain_entry
 //   type: a pointer to one of the six three-argument entry points,
@@ -116,7 +116,7 @@ tests_sort_conformance_ordered_means_the_same()
                 ordered_entries[algorithm](ordered.begin(),
                                            ordered.end(),
                                            std::less<int>(),
-                                           sort_order::descending);
+                                           DSortOrder::descending);
                 plain_entries[algorithm](reversed.begin(),
                                          reversed.end(),
                                          std::greater<int>());
@@ -127,11 +127,11 @@ tests_sort_conformance_ordered_means_the_same()
                 ordered_entries[algorithm](unspecified.begin(),
                                            unspecified.end(),
                                            std::less<int>(),
-                                           sort_order::none);
+                                           DSortOrder::none);
                 ordered_entries[algorithm](ascending.begin(),
                                            ascending.end(),
                                            std::less<int>(),
-                                           sort_order::ascending);
+                                           DSortOrder::ascending);
 
                 result.check(ranges_equal(unspecified,
                                           ascending));

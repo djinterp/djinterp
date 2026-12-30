@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/cpp/util/pdf/pdf_canvas_tests_template.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #include "pdf_canvas_tests.hpp"  // the suite's entry points, DTest's C face
@@ -405,7 +405,7 @@ d_tests_pdf_t_page(
     }
 
     _cpp = djinterp::page_of_preset(
-        static_cast<djinterp::pdf_page_preset>(preset));
+        static_cast<djinterp::DPdfPagePreset>(preset));
     _c   = d_pdf_page_size(preset);
 
     return;
@@ -899,7 +899,7 @@ d_tests_pdf_t_options(
     _o.cpp = dj::DPdfOptions();
     d_pdf_options_init(&_o.c);
 
-    _o.cpp.set_page(static_cast<dj::pdf_page_preset>(page));
+    _o.cpp.set_page(static_cast<dj::DPdfPagePreset>(page));
     d_pdf_options_set_page(&_o.c, page);
 
     if ((_random.next() % 2u) == 0u)
@@ -922,7 +922,7 @@ d_tests_pdf_t_options(
 
     _o.cpp.set_font(static_cast<dj::DPdfBaseFont>(font), size);
     d_pdf_options_set_font(&_o.c, font, size);
-    _o.cpp.set_color(static_cast<dj::pdf_color_preset>(color));
+    _o.cpp.set_color(static_cast<dj::DPdfColorPreset>(color));
     d_pdf_options_set_color(&_o.c, color);
     _o.cpp.align        = static_cast<dj::DPdfTextAlign>(align);
     _o.c.align          = align;

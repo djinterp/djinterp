@@ -52,7 +52,7 @@
 * OPTIONS
 * -------
 *   The algorithm: a tag at compile time, or a DSortAlgorithm value at run time
-* (DSorter<> and sort's value forms). The comparator and the sort_order, at each
+* (DSorter<> and sort's value forms). The comparator and the DSortOrder, at each
 * call.
 *
 * CONFIGURATION
@@ -65,7 +65,7 @@
 * path:      /inc/djinterp/cpp/util/sort/sort_dispatch.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.22
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -93,7 +93,7 @@ TABLE OF CONTENTS
 #include <iterator>    // std::iterator_traits
 // djinterp
 #include "../../djinterp.hpp"    // framework root
-#include "./sort_common.hpp"     // sort_order,
+#include "./sort_common.hpp"     // DSortOrder,
                                  // internal::DOrderComparator
 #include "./bubble_sort.hpp"     // bubble_sort, bubble_sort_traits
 #include "./selection_sort.hpp"  // selection_sort, *_traits
@@ -682,7 +682,7 @@ public:
         RandomIterator    _first,
         RandomIterator    _last,
         Comparator        _comparator,
-        sort_order::value _order
+        DSortOrder::value _order
     ) const
     {
         internal::DOrderComparator<Comparator> wrapped(_comparator,
@@ -874,7 +874,7 @@ public:
         RandomIterator    _first,
         RandomIterator    _last,
         Comparator        _comparator,
-        sort_order::value _order
+        DSortOrder::value _order
     ) const
     {
         internal::DOrderComparator<Comparator> wrapped(_comparator,
@@ -971,7 +971,7 @@ NS_INTERNAL
             RandomIterator    _first,
             RandomIterator    _last,
             Comparator        _comparator,
-            sort_order::value _order
+            DSortOrder::value _order
         ) const
         {
             DSorter<DDefaultSortTag>()(_first,
@@ -1056,7 +1056,7 @@ NS_INTERNAL
             RandomIterator    _first,
             RandomIterator    _last,
             Comparator        _comparator,
-            sort_order::value _order
+            DSortOrder::value _order
         ) const
         {
             DSorter<SortTag>()(_first,
@@ -1142,7 +1142,7 @@ NS_INTERNAL
             RandomIterator    _first,
             RandomIterator    _last,
             Comparator        _comparator,
-            sort_order::value _order
+            DSortOrder::value _order
         ) const
         {
             DSorter<DDynamicAlgorithm> sorter(_algorithm);

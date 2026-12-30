@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/sort/selection_sort_tests_entry.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./selection_sort_tests.hpp"  // corresponding header
 // std
@@ -77,7 +77,7 @@ tests_selection_sort_entry_ordered()
 
     typedef std::vector<int>::iterator iterator_type;
 
-    //   selection_sort_ordered takes its direction as sort_order::value, the
+    //   selection_sort_ordered takes its direction as DSortOrder::value, the
     // shape all six *_sort_ordered entry points share.  The probe asks
     // overload resolution rather than naming the call, so a signature that
     // drifted would fail this check instead of the suite's build.
@@ -101,14 +101,14 @@ tests_selection_sort_entry_ordered()
     selection_call_ordered(ascending_out.begin(),
                            ascending_out.end(),
                            std::less<int>(),
-                           sort_order::ascending,
+                           DSortOrder::ascending,
                            selection_ordered_probe<iterator_type,
                            std::less<int> >());
 
     selection_call_ordered(descending_out.begin(),
                            descending_out.end(),
                            std::less<int>(),
-                           sort_order::descending,
+                           DSortOrder::descending,
                            selection_ordered_probe<iterator_type,
                            std::less<int> >());
 

@@ -22,9 +22,9 @@
 * write rar.
 *
 *   Re-based onto the shared kernel (2026-07-30). The public surface is
-* unchanged. `format_id`, the entry model and the container options now come
+* unchanged. `DFormatId`, the entry model and the container options now come
 * from archive_common.h, which both languages compile, instead of being declared
-* here in parallel with the C fork's copies. format_id's values are identical to
+* here in parallel with the C fork's copies. DFormatId's values are identical to
 * before (zip = 0 through rar = 5) and are now pinned explicitly in the kernel -
 * test_packaging.hpp records that DTest's own format enum orders gz and tar_gz
 * differently, so the bridge between them must stay a switch and must never
@@ -52,8 +52,8 @@
 *
 *     using namespace djinterp::formats;
 *
-*     byte_blob  blob;
-*     entry_list items;
+*     DByteBlob  blob;
+*     DEntryList items;
 *     status     s = try_archive<zip>(entries, blob);
 *
 *     if (s == status_ok)
@@ -79,7 +79,7 @@
 * path:      /inc/djinterp/cpp/util/archive/archive.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -120,11 +120,11 @@ TABLE OF CONTENTS
 #include "../../../env/util/archive/env_archive.h"    // D_ENV_ARCHIVE_*,
                                                       // for this facade's users
 #include "../../../env/util/compress/env_compress.h"  // D_ENV_COMPRESSION_*
-#include "../../../c/util/archive/archive_common.h"   // format_id,
+#include "../../../c/util/archive/archive_common.h"   // DFormatId,
                                                       // the entry model,
                                                       // transforms
 #include "./archive_options.hpp"  // DArchiveOptions (full, format-aware)
-#include "../compress/compress.hpp"                   // byte_blob, mtime,
+#include "../compress/compress.hpp"                   // DByteBlob, mtime,
                                                       // status_message
 
 
@@ -144,7 +144,7 @@ struct DArchiveEntry
     std::string  name;
 
     // data: file contents (ignored when is_directory is true).
-    byte_blob  data;
+    DByteBlob  data;
 
     // is_directory: true for a directory member with no data.
     bool         is_directory;
@@ -171,9 +171,9 @@ struct DArchiveEntry
     {}
 };
 
-// entry_list
+// DEntryList
 //   type: an ordered collection of archive entries.
-typedef std::vector<DArchiveEntry> entry_list;
+typedef std::vector<DArchiveEntry> DEntryList;
 
 
 //==============================================================================
@@ -215,19 +215,19 @@ namespace formats
     {};
 }  // namespace formats
 
-// format_id
+// DFormatId
 //   type: stable runtime identifier for an archive format.  An ALIAS of the
 // kernel's enum, not a second declaration - so a format crossing the language
 // boundary needs no translation and cannot be translated wrongly.  Values are
 // unchanged: zip = 0, tar = 1, gz = 2, tar_gz = 3, sevenzip = 4, rar = 5.
-typedef enum dj_format_id format_id;
+typedef enum dj_format_id DFormatId;
 
-D_CONSTEXPR_INLINE_VAR format_id format_id_zip      = D_FORMAT_ID_ZIP;
-D_CONSTEXPR_INLINE_VAR format_id format_id_tar      = D_FORMAT_ID_TAR;
-D_CONSTEXPR_INLINE_VAR format_id format_id_gz       = D_FORMAT_ID_GZ;
-D_CONSTEXPR_INLINE_VAR format_id format_id_tar_gz   = D_FORMAT_ID_TAR_GZ;
-D_CONSTEXPR_INLINE_VAR format_id format_id_sevenzip = D_FORMAT_ID_SEVENZIP;
-D_CONSTEXPR_INLINE_VAR format_id format_id_rar      = D_FORMAT_ID_RAR;
+D_CONSTEXPR_INLINE_VAR DFormatId format_id_zip      = D_FORMAT_ID_ZIP;
+D_CONSTEXPR_INLINE_VAR DFormatId format_id_tar      = D_FORMAT_ID_TAR;
+D_CONSTEXPR_INLINE_VAR DFormatId format_id_gz       = D_FORMAT_ID_GZ;
+D_CONSTEXPR_INLINE_VAR DFormatId format_id_tar_gz   = D_FORMAT_ID_TAR_GZ;
+D_CONSTEXPR_INLINE_VAR DFormatId format_id_sevenzip = D_FORMAT_ID_SEVENZIP;
+D_CONSTEXPR_INLINE_VAR DFormatId format_id_rar      = D_FORMAT_ID_RAR;
 
 
 //==============================================================================
@@ -262,7 +262,7 @@ struct format_traits<formats::zip>
      * @return format_id_zip.
      */
     static
-    format_id id()
+    DFormatId id()
     {
         return format_id_zip;
     }
@@ -300,7 +300,7 @@ struct format_traits<formats::tar>
      * @return format_id_tar.
      */
     static
-    format_id id()
+    DFormatId id()
     {
         return format_id_tar;
     }
@@ -338,7 +338,7 @@ struct format_traits<formats::gz>
      * @return format_id_gz.
      */
     static
-    format_id id()
+    DFormatId id()
     {
         return format_id_gz;
     }
@@ -376,7 +376,7 @@ struct format_traits<formats::tar_gz>
      * @return format_id_tar_gz.
      */
     static
-    format_id id()
+    DFormatId id()
     {
         return format_id_tar_gz;
     }
@@ -414,7 +414,7 @@ struct format_traits<formats::sevenzip>
      * @return format_id_sevenzip.
      */
     static
-    format_id id()
+    DFormatId id()
     {
         return format_id_sevenzip;
     }
@@ -452,7 +452,7 @@ struct format_traits<formats::rar>
      * @return format_id_rar.
      */
     static
-    format_id id()
+    DFormatId id()
     {
         return format_id_rar;
     }
@@ -507,11 +507,11 @@ NS_INTERNAL
      */
     DPackStatus
     archive_create(
-        format_id              _fmt,
+        DFormatId              _fmt,
         const DArchiveEntry*   _items,
         std::size_t            _count,
         const DArchiveOptions& _opt,
-        byte_blob&             _out
+        DByteBlob&             _out
     );
 
     /**
@@ -525,10 +525,10 @@ NS_INTERNAL
      */
     DPackStatus
     archive_extract(
-        format_id   _fmt,
+        DFormatId   _fmt,
         const char* _in,
         std::size_t _n,
-        entry_list& _out
+        DEntryList& _out
     );
 
     /**
@@ -539,7 +539,7 @@ NS_INTERNAL
      */
     bool
     format_can_write(
-        format_id _fmt
+        DFormatId _fmt
     );
 
     /**
@@ -550,7 +550,7 @@ NS_INTERNAL
      */
     bool
     format_can_read(
-        format_id _fmt
+        DFormatId _fmt
     );
 NS_END  // namespace internal
 
@@ -571,8 +571,8 @@ NS_END  // namespace internal
 template<typename Format>
 DPackStatus
 try_archive(
-    const entry_list&      _items,
-    byte_blob&             _out,
+    const DEntryList&      _items,
+    DByteBlob&             _out,
     const DArchiveOptions& _opt = DArchiveOptions()
 )
 {
@@ -598,8 +598,8 @@ try_archive(
 template<typename Format>
 DPackStatus
 try_extract(
-    const byte_blob& _in,
-    entry_list&      _out
+    const DByteBlob& _in,
+    DEntryList&      _out
 )
 {
     return internal::archive_extract(format_traits<Format>::id(),

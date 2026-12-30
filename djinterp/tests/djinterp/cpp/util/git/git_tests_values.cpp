@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/util/git/git_tests_values.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.28
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./git_tests.hpp"  // corresponding header
 // std
@@ -17,7 +17,7 @@
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../../../../inc/djinterp/cpp/util/git.hpp"  // commit_log, result
+#include "../../../../../inc/djinterp/cpp/util/git.hpp"  // DCommitLog, DResult
 
 
 NS_DJINTERP
@@ -30,12 +30,12 @@ NS_TESTING
  * @return the commit.
  */
 static
-git::commit
+git::DCommit
 commit_named(
     const std::string& _id
 )
 {
-    git::commit made = {};
+    git::DCommit made = {};
 
     made.id = _id;
 
@@ -53,7 +53,7 @@ tests_git_commit_log
 bool
 tests_git_commit_log()
 {
-    git::commit_log log;
+    git::DCommitLog log;
 
     D_TEST_EXPECT( (log.empty())      &&
                    (log.size() == 0)  &&
@@ -63,10 +63,10 @@ tests_git_commit_log()
     log.push_back(commit_named("two"));
     log.at(1).id += "!";
 
-    const git::commit_log& read = log;
+    const git::DCommitLog& read = log;
     std::string            walked;
 
-    for (const git::commit& each : read)
+    for (const git::DCommit& each : read)
     {
         walked += each.id + ".";
     }
@@ -79,15 +79,15 @@ tests_git_commit_log()
                    (read.at(1).id == "two!") );
     D_TEST_EXPECT( (read.cend() - read.cbegin()) == 2);
 
-    const std::vector<git::commit> three(3,
-                                         commit_named("same"));
+    const std::vector<git::DCommit> three(3,
+                                          commit_named("same"));
 
-    D_TEST_EXPECT(git::commit_log(three).size() == 3);
+    D_TEST_EXPECT(git::DCommitLog(three).size() == 3);
 
     log.clear();
 
     D_TEST_EXPECT(log.empty());
-    D_TEST_EXPECT(git::commit_log::max_size == static_cast<std::size_t>(-1));
+    D_TEST_EXPECT(git::DCommitLog::max_size == static_cast<std::size_t>(-1));
 
     return true;
 }
@@ -101,18 +101,18 @@ tests_git_result
 bool
 tests_git_result()
 {
-    const git::result<bool> done(true,
-                                 "done");
-    const git::result<bool> failed(git::status::backend_failure,
-                                   "refused");
+    const git::DResult<bool> done(true,
+                                  "done");
+    const git::DResult<bool> failed(git::DStatus::backend_failure,
+                                    "refused");
 
-    D_TEST_EXPECT( (static_cast<bool>(done))         &&
-                   (done.code() == git::status::ok)  &&
-                   (done.value())                    &&
+    D_TEST_EXPECT( (static_cast<bool>(done))          &&
+                   (done.code() == git::DStatus::ok)  &&
+                   (done.value())                     &&
                    (done.detail() == "done") );
-    D_TEST_EXPECT( (!static_cast<bool>(failed))                     &&
-                   (failed.code() == git::status::backend_failure)  &&
-                   (!failed.value())                                &&
+    D_TEST_EXPECT( (!static_cast<bool>(failed))                      &&
+                   (failed.code() == git::DStatus::backend_failure)  &&
+                   (!failed.value())                                 &&
                    (failed.detail() == "refused") );
 
     return true;

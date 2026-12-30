@@ -35,7 +35,7 @@
 * path:      /tests/djinterp/cpp/util/sort/sort_support.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -1283,7 +1283,7 @@ verify_stability_battery(
 // D_TESTS_SORT_ORDERED_PROBE
 //   macro: for the entry point FN, defines
 //     NAME_ordered_probe<It, Cmp>        - true_type iff
-//                                           FN(It, It, Cmp, sort_order::value)
+//                                           FN(It, It, Cmp, DSortOrder::value)
 //                                           is a viable call
 //     NAME_call_ordered(..., tag)        - tag-dispatched invocation
 //
@@ -1310,7 +1310,7 @@ verify_stability_battery(
         decltype(void(FN(std::declval<Iterator>(),                            \
                          std::declval<Iterator>(),                            \
                          std::declval<Compare>(),                             \
-                         std::declval< ::djinterp::sort_order::value>()))),   \
+                         std::declval< ::djinterp::DSortOrder::value>()))),   \
         Iterator,                                                             \
         Compare>                                                              \
         : std::true_type                                                      \
@@ -1331,7 +1331,7 @@ verify_stability_battery(
         Iterator                      _first,                                 \
         Iterator                      _last,                                  \
         Compare                       _compare,                               \
-        ::djinterp::sort_order::value _order,                                 \
+        ::djinterp::DSortOrder::value _order,                                 \
         std::true_type                                                        \
     )                                                                         \
     {                                                                         \
@@ -1347,7 +1347,7 @@ verify_stability_battery(
         Iterator,                                                             \
         Iterator,                                                             \
         Compare,                                                              \
-        ::djinterp::sort_order::value,                                        \
+        ::djinterp::DSortOrder::value,                                        \
         std::false_type                                                       \
     )                                                                         \
     {                                                                         \

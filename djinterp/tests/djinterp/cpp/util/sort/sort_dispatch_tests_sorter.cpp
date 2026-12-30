@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/sort/sort_dispatch_tests_sorter.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./sort_dispatch_tests.hpp"  // corresponding header
 // std
@@ -274,41 +274,41 @@ tests_sort_dispatch_sorter_ordered_overloads()
 
     //   Both DSorter forms carry a four-argument call operator that wraps the
     // comparator in an DOrderComparator.  Unlike the bubble, selection and
-    // insertion *_sort_ordered free functions, these take a real sort_order
+    // insertion *_sort_ordered free functions, these take a real DSortOrder
     // and so are callable as documented.
     std::vector<int> data = shape_random(64);
     DSorter<DMergeSortTag>()(data.begin(),
                              data.end(),
                              std::less<int>(),
-                             sort_order::ascending);
+                             DSortOrder::ascending);
     result.check(data == expected_ascending);
 
     data = shape_random(64);
     DSorter<DMergeSortTag>()(data.begin(),
                              data.end(),
                              std::less<int>(),
-                             sort_order::descending);
+                             DSortOrder::descending);
     result.check(data == expected_descending);
 
     data = shape_random(64);
     DSorter<DMergeSortTag>()(data.begin(),
                              data.end(),
                              std::less<int>(),
-                             sort_order::none);
+                             DSortOrder::none);
     result.check(data == expected_ascending);
 
     data = shape_random(64);
     dispatcher(data.begin(),
                data.end(),
                std::less<int>(),
-               sort_order::descending);
+               DSortOrder::descending);
     result.check(data == expected_descending);
 
     data = shape_random(64);
     dispatcher(data.begin(),
                data.end(),
                std::less<int>(),
-               sort_order::ascending);
+               DSortOrder::ascending);
     result.check(data == expected_ascending);
 
     //   Handing the ordered overload an already-descending comparator flips
@@ -317,7 +317,7 @@ tests_sort_dispatch_sorter_ordered_overloads()
     dispatcher(data.begin(),
                data.end(),
                std::greater<int>(),
-               sort_order::descending);
+               DSortOrder::descending);
     result.check(data == expected_ascending);
 
     return result.ok();

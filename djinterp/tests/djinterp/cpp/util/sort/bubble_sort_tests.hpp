@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/cpp/util/sort/bubble_sort_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -156,7 +156,7 @@ bubble_sort_keyed(
 }
 
 //   bubble_sort_ordered declares its fourth parameter as `bool` but passes it
-// to DOrderComparator, which takes a sort_order: the template cannot be
+// to DOrderComparator, which takes a DSortOrder: the template cannot be
 // instantiated.  The probe detects that without naming the call directly.
 D_TESTS_SORT_ORDERED_PROBE(bubble,
                            ::djinterp::bubble_sort_ordered)

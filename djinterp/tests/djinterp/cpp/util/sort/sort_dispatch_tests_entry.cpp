@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/sort/sort_dispatch_tests_entry.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./sort_dispatch_tests.hpp"  // corresponding header
 // std
@@ -56,7 +56,7 @@ tests_sort_dispatch_entry_compile_time_forms()
          data.begin(),
          data.end(),
          std::less<int>(),
-         sort_order::descending);
+         DSortOrder::descending);
     result.check(data == expected_descending);
 
     data = shape_random(64);
@@ -64,7 +64,7 @@ tests_sort_dispatch_entry_compile_time_forms()
          data.begin(),
          data.end(),
          std::less<int>(),
-         sort_order::ascending);
+         DSortOrder::ascending);
     result.check(data == expected_ascending);
 
     data = shape_random(64);
@@ -72,7 +72,7 @@ tests_sort_dispatch_entry_compile_time_forms()
          data.begin(),
          data.end(),
          std::less<int>(),
-         sort_order::none);
+         DSortOrder::none);
     result.check(data == expected_ascending);
 
     //   All six tags reach an algorithm through the free compile-time form.
@@ -164,7 +164,7 @@ tests_sort_dispatch_entry_runtime_forms()
              data.begin(),
              data.end(),
              std::less<int>(),
-             sort_order::descending);
+             DSortOrder::descending);
         result.check(data == expected_descending);
 
         data = shape_random(64);
@@ -172,7 +172,7 @@ tests_sort_dispatch_entry_runtime_forms()
              data.begin(),
              data.end(),
              std::less<int>(),
-             sort_order::ascending);
+             DSortOrder::ascending);
         result.check(data == expected_ascending);
     }
 
@@ -203,7 +203,7 @@ tests_sort_dispatch_entry_runtime_forms()
          data.begin(),
          data.end(),
          std::less<int>(),
-         sort_order::descending);
+         DSortOrder::descending);
     result.check(ranges_equal(data,
                               shape_random(64)));
 
@@ -280,12 +280,12 @@ tests_sort_dispatch_entry_default_tag()
     ::djinterp::sort(defaulted.begin(),
                      defaulted.end(),
                      std::less<int>(),
-                     sort_order::descending);
+                     DSortOrder::descending);
     sort(DDefaultSortTag(),
          named.begin(),
          named.end(),
          std::less<int>(),
-         sort_order::descending);
+         DSortOrder::descending);
 
     result.check(ranges_equal(defaulted,
                               named));

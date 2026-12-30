@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/sort/heap_sort_tests_entry.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./heap_sort_tests.hpp"  // corresponding header
 // std
@@ -78,7 +78,7 @@ tests_heap_sort_entry_ordered()
 {
     verdict result;
 
-    //   heap_sort_ordered takes a real sort_order::value, so unlike the bubble,
+    //   heap_sort_ordered takes a real DSortOrder::value, so unlike the bubble,
     // selection and insertion entry points it can simply be called.
     std::vector<int> ascending_out       = shape_random(64);
     std::vector<int> descending_out      = ascending_out;
@@ -96,19 +96,19 @@ tests_heap_sort_entry_ordered()
     heap_sort_ordered(ascending_out.begin(),
                       ascending_out.end(),
                       std::less<int>(),
-                      sort_order::ascending);
+                      DSortOrder::ascending);
 
     heap_sort_ordered(descending_out.begin(),
                       descending_out.end(),
                       std::less<int>(),
-                      sort_order::descending);
+                      DSortOrder::descending);
 
-    //   sort_order::none is not "leave it alone": DOrderComparator special
+    //   DSortOrder::none is not "leave it alone": DOrderComparator special
     // cases descending only, so none behaves exactly as ascending does.
     heap_sort_ordered(none_out.begin(),
                       none_out.end(),
                       std::less<int>(),
-                      sort_order::none);
+                      DSortOrder::none);
 
     result.check(ranges_equal(ascending_out,
                               expected_ascending));

@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/tools/install/consumer_cpp.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <iostream>  // std::cerr
@@ -27,8 +27,8 @@ main()
     int failed = 0;
 
     // cpp
-    djinterp::git::commit_log log;
-    djinterp::git::commit     commit;
+    djinterp::git::DCommitLog log;
+    djinterp::git::DCommit    commit;
 
     log.push_back(commit);
 

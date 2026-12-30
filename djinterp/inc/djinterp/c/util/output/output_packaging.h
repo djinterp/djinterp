@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/c/util/output/output_packaging.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -97,7 +97,7 @@ D_EXTERN_C_BEGIN
 //------------------------------------------------------------------------------
 // dj_pack_mode
 //   enum: what a document becomes on its way to the sink. Values are
-// pack_mode's, and D_CFG_OUTPUT_PACK's.
+// DPackMode's, and D_CFG_OUTPUT_PACK's.
 enum dj_pack_mode
 {
     D_PACK_MODE_NONE     = 0,

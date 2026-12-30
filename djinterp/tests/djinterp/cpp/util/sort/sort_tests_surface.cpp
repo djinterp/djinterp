@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/sort/sort_tests_surface.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./sort_tests.hpp"  // corresponding header
 // std
@@ -113,7 +113,7 @@ tests_sort_facade_core_symbols_visible()
     //   From sort_common.hpp, the order enum; from comparator.hpp, the
     // algebra the facade brings in with it.
     ok = ( (ok) &&
-           (sort_order::ascending != sort_order::descending) );
+           (DSortOrder::ascending != DSortOrder::descending) );
     ok = ( (ok) &&
            (natural<int>()(1, 2)) );
     ok = ( (ok) &&

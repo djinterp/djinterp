@@ -28,7 +28,7 @@
 * path:      /tests/djinterp/cpp/util/archive/archive_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -73,13 +73,13 @@ NS_TESTING
 // Return:
 //   the constructed buffer.
 inline
-byte_blob
+DByteBlob
 repeat_bytes(
     char        _c,
     std::size_t _n
 )
 {
-    return byte_blob(_n,
+    return DByteBlob(_n,
                      _c);
 }
 
@@ -92,14 +92,14 @@ repeat_bytes(
 // Return:
 //   the sample buffer (11 bytes).
 inline
-byte_blob
+DByteBlob
 binary_sample()
 {
     static const char raw[] = { 'a', '\0', 'b', '\0', '\0', 'c',
                                 (char)0xFF, (char)0x00, (char)0x80,
                                 (char)0x7F, 'z' };
 
-    return byte_blob(raw,
+    return DByteBlob(raw,
                      sizeof(raw));
 }
 

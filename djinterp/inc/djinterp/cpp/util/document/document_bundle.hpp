@@ -4,18 +4,18 @@
 * The assembly half of the document-output stack: a bundle collects the
 * documents a run produced - each a (logical name, extension, deferred
 * producer) - and write() drives them through the output_packaging vocabulary to
-* a sink. Content production (state -> byte_blob, in DBindingEnv / the format
+* a sink. Content production (state -> DByteBlob, in DBindingEnv / the format
 * skeletons / test_document) and assembly (bytes -> files / archive, here) are
 * the two composing halves of the pipeline:
 *
 *     DTest state
-*        -> [ DBindingEnv + format skeleton ]   one byte_blob per document
+*        -> [ DBindingEnv + format skeleton ]   one DByteBlob per document
 *        -> [ DDocumentBundle: collate + name ]  this layer
 *        -> [ output_packaging: none|compress|archive ]
 *        -> sink (disk or in-memory buffer)
 *
 *   Deferred producers. A bundle item holds a producer_type
-* (std::function<byte_blob()>), not a rendered buffer. Rendering is deferred to
+* (std::function<DByteBlob()>), not a rendered buffer. Rendering is deferred to
 * write() time, so a producer may close over a stack-built template /
 * DBindingEnv that has gone out of scope by the time the bytes are wanted, and
 * an item that is never written is never rendered. The carrier is std::function
@@ -56,7 +56,7 @@
 *     DOutputConfig   cfg;
 *
 *     bundle.add("report", "md", []
-*                { return byte_blob("# Report\n"); });
+*                { return DByteBlob("# Report\n"); });
 *     bool ok = write_to_disk(bundle, cfg,
 *                             [](const std::string& _name)
 *                             { return "out/" + _name; });
@@ -79,7 +79,7 @@
 * path:      /inc/djinterp/cpp/util/document/document_bundle.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.27
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -105,11 +105,11 @@ TABLE OF CONTENTS
 #include <vector>      // std::vector
 // djinterp
 #include "../../djinterp.hpp"              // framework root
-#include "../output/output_packaging.hpp"  // pack_mode, DOutputConfig,
+#include "../output/output_packaging.hpp"  // DPackMode, DOutputConfig,
                                            // sinks, ...
-#include "../compress/compress.hpp"        // byte_blob, DPackStatus,
+#include "../compress/compress.hpp"        // DByteBlob, DPackStatus,
                                            // internal leaves
-#include "../archive/archive.hpp"          // DArchiveEntry, entry_list,
+#include "../archive/archive.hpp"          // DArchiveEntry, DEntryList,
                                            // internal leaves
 
 
@@ -134,7 +134,7 @@ struct DBundleItem
     // producer_type
     //   type: the deferred render - a nullary thunk yielding the document's
     // bytes.  std::function for parity with the rest of the document stack.
-    using producer_type = std::function<byte_blob()>;
+    using producer_type = std::function<DByteBlob()>;
 
     // name: the logical name handed to the naming policy (e.g. "report").
     std::string    name;
@@ -301,9 +301,9 @@ D_NODISCARD inline
 DPackStatus
 dispatch_compress(
     DCodecId                _codec,
-    const byte_blob&        _in,
+    const DByteBlob&        _in,
     const DCompressOptions& _opt,
-    byte_blob&              _out
+    DByteBlob&              _out
 )
 {
     return internal::compress_buffer(_codec,
@@ -327,10 +327,10 @@ dispatch_compress(
 D_NODISCARD inline
 DPackStatus
 dispatch_archive(
-    format_id              _format,
-    const entry_list&      _entries,
+    DFormatId              _format,
+    const DEntryList&      _entries,
     const DArchiveOptions& _opt,
-    byte_blob&             _out
+    DByteBlob&             _out
 )
 {
     const DArchiveEntry* first =
@@ -418,10 +418,10 @@ write(
     }
 
     // archive: every document is an entry of one container
-    if (_cfg.pack == pack_mode::archive)
+    if (_cfg.pack == DPackMode::archive)
     {
-        entry_list  entries;
-        byte_blob   blob;
+        DEntryList  entries;
+        DByteBlob   blob;
         DPackStatus s = status_ok;
 
         entries.reserve(total);
@@ -464,11 +464,11 @@ write(
                                                    items[i].ext,
                                                    i,
                                                    total);
-        byte_blob   bytes = items[i].produce();   // deferred render (once)
+        DByteBlob   bytes = items[i].produce();   // deferred render (once)
 
-        if (_cfg.pack == pack_mode::compress)
+        if (_cfg.pack == DPackMode::compress)
         {
-            byte_blob   packed;
+            DByteBlob   packed;
             DPackStatus s = internal::dispatch_compress(_cfg.codec,
                                                         bytes,
                                                         _cfg.compress_opts,
@@ -481,7 +481,7 @@ write(
             }
 
             name += codec_suffix(_cfg.codec);
-            bytes = static_cast<byte_blob&&>(packed);
+            bytes = static_cast<DByteBlob&&>(packed);
         }
 
         // a sink rejection aborts the run's write
@@ -540,7 +540,7 @@ bool
 write_to_buffer(
     const DDocumentBundle& _bundle,
     const DOutputConfig&   _cfg,
-    byte_blob&             _out,
+    DByteBlob&             _out,
     const std::string&     _separator = std::string()
 )
 {

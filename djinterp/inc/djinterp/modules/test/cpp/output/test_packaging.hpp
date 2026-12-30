@@ -15,9 +15,9 @@
 * live path onto it, so the other two have nothing left to do.
 *
 *   Switches, not casts, on purpose and for good. output_packaging.hpp says it
-* outright: DTestArchiveFormat and format_id order `tar_gz` and `gz`
+* outright: DTestArchiveFormat and DFormatId order `tar_gz` and `gz`
 * differently, so a static_cast quietly makes the wrong container. The facades
-* own DCodecId and format_id, as compress.cpp and archive.cpp are C++98 and
+* own DCodecId and DFormatId, as compress.cpp and archive.cpp are C++98 and
 * dispatch on them; DTest owns its typed enums, as they are part of an option
 * set. Neither can move, so the bridge is real work, and being three explicit
 * switches is what keeps it right when either side gains a member. One enum did
@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/modules/test/cpp/output/test_packaging.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.24
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -84,7 +84,7 @@ TABLE OF CONTENTS
 #include "../../../../cpp/util/output/output_packaging.hpp"   // DOutputConfig
 #include "../../../../cpp/util/document/document_bundle.hpp"  // DDocumentBundle
 #include "../../../../cpp/util/document/document_format.hpp"  // DDocumentFormat
-#include "../../../../cpp/util/archive/archive.hpp"           // format_id
+#include "../../../../cpp/util/archive/archive.hpp"           // DFormatId
 #include "../../../../cpp/util/compress/compress.hpp"         // DCodecId
 #include "../test_options.hpp"  // DTest's packaging enums
 
@@ -112,7 +112,7 @@ NS_TEST
  * one side gains a mode.
  */
 D_NODISCARD inline
-pack_mode
+DPackMode
 to_pack_mode(
     DTestOutputPack _pack
 ) D_NOEXCEPT
@@ -121,21 +121,21 @@ to_pack_mode(
     {
         case DTestOutputPack::compress:
         {
-            return pack_mode::compress;
+            return DPackMode::compress;
         }
 
         case DTestOutputPack::archive:
         {
-            return pack_mode::archive;
+            return DPackMode::archive;
         }
 
         case DTestOutputPack::none:
         {
-            return pack_mode::none;
+            return DPackMode::none;
         }
     }
 
-    return pack_mode::none;
+    return DPackMode::none;
 }
 
 // 1.2    to_codec_id
@@ -214,13 +214,13 @@ to_codec_id(
  * @return the facade's id; zip's for one not known.
  *
  * This is the one that cannot be a cast: DTestArchiveFormat orders zip, tar,
- * tar_gz, gz and the rest, and format_id zip, tar, gz, tar_gz and the rest,
+ * tar_gz, gz and the rest, and DFormatId zip, tar, gz, tar_gz and the rest,
  * `tar_gz` and `gz` swapped. A static_cast between them compiles cleanly and
  * writes the wrong container.
  */
 D_NODISCARD
 inline
-format_id
+DFormatId
 to_format_id(
     DTestArchiveFormat _format
 ) D_NOEXCEPT
@@ -307,7 +307,7 @@ to_output_config(
 //   type: what makes one rendered document's bytes. They are made lazily, so a
 // bundle can hold every format a run might write and only those chosen are
 // ever rendered.
-using DReportDocumentProducer = std::function<byte_blob()>;
+using DReportDocumentProducer = std::function<DByteBlob()>;
 
 // DReportDocuments
 //   type: a run's documents: each format with what makes it.
@@ -415,7 +415,7 @@ emit_report_to_buffer(
     DTestOutputPack         _pack,
     DTestCompressor         _codec,
     DTestArchiveFormat      _format,
-    byte_blob&              _out
+    DByteBlob&              _out
 )
 {
     const DDocumentBundle bundle = bundle_report(_base_name,

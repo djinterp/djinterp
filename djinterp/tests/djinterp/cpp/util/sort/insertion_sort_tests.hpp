@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/cpp/util/sort/insertion_sort_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -154,7 +154,7 @@ insertion_sort_keyed(
 }
 
 //   the probe asks whether insertion_sort_ordered takes the shared
-// (It, It, Cmp, sort_order::value) shape, without naming the call.
+// (It, It, Cmp, DSortOrder::value) shape, without naming the call.
 D_TESTS_SORT_ORDERED_PROBE(insertion,
                            ::djinterp::insertion_sort_ordered)
 

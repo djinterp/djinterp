@@ -39,7 +39,7 @@
 * ----------
 *   Ask what framing a blob carries, or what its ZIP directory claims:
 *
-*     format_id f;
+*     DFormatId f;
 *
 *     if (detect_format(blob, &f))
 *     {
@@ -60,7 +60,7 @@
 * path:      /inc/djinterp/cpp/util/archive/archive_detect.hpp
 * link(s):   archive_common.c, archive_detect.c
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.04
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*

@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/sort/sort_tests_integration.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./sort_tests.hpp"  // corresponding header
 // std
@@ -294,7 +294,7 @@ tests_sort_facade_comparator_algebra_end_to_end()
         data.begin(),
         data.end(),
         ::djinterp::natural<int>() | ::djinterp::reversed(),
-        sort_order::descending);
+        DSortOrder::descending);
     ok = ( (ok) &&
            (data == ascending) );
 

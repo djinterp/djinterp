@@ -37,7 +37,7 @@
 * path:      /src/djinterp/cpp/util/archive/archive.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../../inc/djinterp/cpp/util/archive/archive.hpp"  // corresponding header
 // std
@@ -53,9 +53,9 @@ namespace internal
 {
 
 /**
- * @brief Appends a sink write's bytes to a byte_blob.
+ * @brief Appends a sink write's bytes to a DByteBlob.
  *
- * @param[in,out] _context  the byte_blob; null makes the write a no-op.
+ * @param[in,out] _context  the DByteBlob; null makes the write a no-op.
  * @param[in]     _data     the bytes.
  * @param[in]     _size     how many.
  * @return _size, or 0 when _context is null.
@@ -72,7 +72,7 @@ entry_sink_write(
     std::size_t _size
 )
 {
-    byte_blob* out = static_cast<byte_blob*>(_context);
+    DByteBlob* out = static_cast<DByteBlob*>(_context);
 
     if (out == 0)
     {
@@ -170,11 +170,11 @@ Return:
 */
 DPackStatus
 archive_create(
-    format_id              _fmt,
+    DFormatId              _fmt,
     const DArchiveEntry*   _items,
     std::size_t            _count,
     const DArchiveOptions& _opt,
-    byte_blob&             _out
+    DByteBlob&             _out
 )
 {
     std::vector<dj_archive_entry> lowered;
@@ -251,10 +251,10 @@ Return:
 */
 DPackStatus
 archive_extract(
-    format_id   _fmt,
+    DFormatId   _fmt,
     const char* _in,
     std::size_t _n,
-    entry_list& _out
+    DEntryList& _out
 )
 {
     DArchiveOptions               defaults;
@@ -321,7 +321,7 @@ Return:
 */
 bool
 format_can_write(
-    format_id _fmt
+    DFormatId _fmt
 )
 {
     return (d_format_is_writable(_fmt) != 0);
@@ -343,7 +343,7 @@ Return:
 */
 bool
 format_can_read(
-    format_id _fmt
+    DFormatId _fmt
 )
 {
     return (d_format_is_readable(_fmt) != 0);

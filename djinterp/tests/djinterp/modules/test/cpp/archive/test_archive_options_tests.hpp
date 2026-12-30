@@ -10,7 +10,7 @@
 *   This is a property of the framework, not of the module under test, and it
 * applies to every DTest runner rather than to this suite alone.  A runner
 * includes test_defaults.hpp to reach run_module; test_defaults.hpp includes
-* output/test_report_runner.hpp; and that header spells `byte_blob` in two
+* output/test_report_runner.hpp; and that header spells `DByteBlob` in two
 * places - DPendingDoc::bytes and write_bytes_to_file's parameter - which is a
 * typedef reachable only through the archive include guarded by
 * D_TEST_REPORT_ENABLE_ARCHIVE.  Without the macro the runner does not compile
@@ -51,7 +51,7 @@
 * path:      /tests/djinterp/modules/test/cpp/archive/test_archive_options_tests.hpp
 * link(s):   TBA
 * author(s): DTest contributors                              created: 2026.07.23
-*                                                            revised: 2026.11.12
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*

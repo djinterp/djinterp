@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/util/compress/compress_tests_store.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./compress_tests.hpp"  // corresponding header
 
@@ -33,7 +33,7 @@ tests_compress_store_roundtrip
 bool
 tests_compress_store_roundtrip()
 {
-    byte_blob in = test::make_text(500);
+    DByteBlob in = test::make_text(500);
 
     D_CP_CHECK(test::roundtrips<codecs::store>(in));
     D_CP_CHECK(test::facade_roundtrip_ok<codecs::store>(in));
@@ -52,8 +52,8 @@ tests_compress_store_verbatim
 bool
 tests_compress_store_verbatim()
 {
-    byte_blob in = test::make_pattern(613);
-    byte_blob out;
+    DByteBlob in = test::make_pattern(613);
+    DByteBlob out;
 
     DPackStatus s = try_compress<codecs::store>(in,
                                                 out);
@@ -76,9 +76,9 @@ tests_compress_store_empty
 bool
 tests_compress_store_empty()
 {
-    byte_blob empty;
-    byte_blob packed;
-    byte_blob restored;
+    DByteBlob empty;
+    DByteBlob packed;
+    DByteBlob restored;
 
     DPackStatus cs = try_compress<codecs::store>(empty,
                                                  packed);
@@ -104,11 +104,11 @@ tests_compress_store_embedded_nuls
 bool
 tests_compress_store_embedded_nuls()
 {
-    byte_blob in = test::make_with_nuls(300);
-    byte_blob out;
+    DByteBlob in = test::make_with_nuls(300);
+    DByteBlob out;
 
     // the payload really does contain NULs (guards the test itself)
-    D_CP_CHECK(in.find('\0') != byte_blob::npos);
+    D_CP_CHECK(in.find('\0') != DByteBlob::npos);
 
     D_CP_CHECK(try_compress<codecs::store>(in,
                                            out) == status_ok);
@@ -129,7 +129,7 @@ tests_compress_store_all_byte_values
 bool
 tests_compress_store_all_byte_values()
 {
-    byte_blob in = test::make_pattern(256 * 4);   // four full cycles
+    DByteBlob in = test::make_pattern(256 * 4);   // four full cycles
 
     D_CP_CHECK(test::roundtrips<codecs::store>(in));
 
@@ -146,8 +146,8 @@ tests_compress_store_large
 bool
 tests_compress_store_large()
 {
-    byte_blob in = test::make_incompressible(1024u * 1024u);
-    byte_blob out;
+    DByteBlob in = test::make_incompressible(1024u * 1024u);
+    DByteBlob out;
 
     D_CP_CHECK(try_compress<codecs::store>(in,
                                            out) == status_ok);
@@ -171,7 +171,7 @@ tests_compress_store_invalid_argument
 bool
 tests_compress_store_invalid_argument()
 {
-    byte_blob        out;
+    DByteBlob        out;
     DCompressOptions opt;
 
     DPackStatus cs =
@@ -205,7 +205,7 @@ tests_compress_store_null_zero_ok
 bool
 tests_compress_store_null_zero_ok()
 {
-    byte_blob      out("prefill");
+    DByteBlob      out("prefill");
     DCompressOptions opt;
 
     DPackStatus cs =

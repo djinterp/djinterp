@@ -456,7 +456,7 @@ NS_INTERNAL
      *         time_t has no room for it.
      */
     static
-    signature
+    DSignature
     read_signature(
         const std::string* _fields
     )
@@ -464,7 +464,7 @@ NS_INTERNAL
         const long long seconds = std::strtoll(_fields[2].c_str(),
                                                NULL,
                                                10);
-        signature       who     = {};
+        DSignature      who     = {};
 
         who.name  = _fields[0];
         who.email = _fields[1];
@@ -490,7 +490,7 @@ NS_INTERNAL
     bool
     read_commits(
         const std::string& _text,
-        commit_log&        _commits
+        DCommitLog&        _commits
     )
     {
         std::vector<std::string> fields;
@@ -505,8 +505,8 @@ NS_INTERNAL
         for (std::size_t at = 0; at < fields.size(); at += commit_fields)
         {
             std::istringstream parents(fields[at + 1]);
-            object_id          parent;
-            commit             record = {};
+            DObjectId          parent;
+            DCommit            record = {};
 
             record.id        = fields[at];
             record.author    = read_signature(&fields[at + 2]);
@@ -539,35 +539,35 @@ NS_END  // internal
 // 3.  COMMIT LOG
 //==============================================================================
 
-// commit_log::max_size
+// DCommitLog::max_size
 //   constant: as many commits as a size_type counts.
-const commit_log::size_type commit_log::max_size =
-    (std::numeric_limits<commit_log::size_type>::max)();
+const DCommitLog::size_type DCommitLog::max_size =
+    (std::numeric_limits<DCommitLog::size_type>::max)();
 
 /*
-commit_log::commit_log
+DCommitLog::DCommitLog
   The vector's own.
 */
-commit_log::commit_log()
+DCommitLog::DCommitLog()
     : m_commits()
 {}
 
 /*
-commit_log::commit_log
+DCommitLog::DCommitLog
   A copy of the caller's.
 */
-commit_log::commit_log(
-    const std::vector<commit>& _commits
+DCommitLog::DCommitLog(
+    const std::vector<DCommit>& _commits
 )
     : m_commits(_commits)
 {}
 
 /*
-commit_log::push_back
+DCommitLog::push_back
   The vector's own.
 */
-void commit_log::push_back(
-    const commit& _commit
+void DCommitLog::push_back(
+    const DCommit& _commit
 )
 {
     m_commits.push_back(_commit);
@@ -576,10 +576,10 @@ void commit_log::push_back(
 }
 
 /*
-commit_log::clear
+DCommitLog::clear
   The vector's own.
 */
-void commit_log::clear()
+void DCommitLog::clear()
 {
     m_commits.clear();
 
@@ -587,46 +587,46 @@ void commit_log::clear()
 }
 
 /*
-commit_log::empty
+DCommitLog::empty
   The vector's own.
 */
-bool commit_log::empty() const
+bool DCommitLog::empty() const
 {
     return m_commits.empty();
 }
 
 /*
-commit_log::size
+DCommitLog::size
   The vector's own.
 */
-commit_log::size_type commit_log::size() const
+DCommitLog::size_type DCommitLog::size() const
 {
     return m_commits.size();
 }
 
 /*
-commit_log::front
+DCommitLog::front
   The vector's own, unchecked.
 */
-commit_log::reference commit_log::front()
+DCommitLog::reference DCommitLog::front()
 {
     return m_commits.front();
 }
 
 /*
-commit_log::front
+DCommitLog::front
   The vector's own, unchecked.
 */
-commit_log::const_reference commit_log::front() const
+DCommitLog::const_reference DCommitLog::front() const
 {
     return m_commits.front();
 }
 
 /*
-commit_log::at
+DCommitLog::at
   The vector's own, which checks the position.
 */
-commit_log::reference commit_log::at(
+DCommitLog::reference DCommitLog::at(
     size_type _index
 )
 {
@@ -634,10 +634,10 @@ commit_log::reference commit_log::at(
 }
 
 /*
-commit_log::at
+DCommitLog::at
   The vector's own, which checks the position.
 */
-commit_log::const_reference commit_log::at(
+DCommitLog::const_reference DCommitLog::at(
     size_type _index
 ) const
 {
@@ -645,55 +645,55 @@ commit_log::const_reference commit_log::at(
 }
 
 /*
-commit_log::begin
+DCommitLog::begin
   The vector's own.
 */
-commit_log::iterator commit_log::begin()
+DCommitLog::iterator DCommitLog::begin()
 {
     return m_commits.begin();
 }
 
 /*
-commit_log::end
+DCommitLog::end
   The vector's own.
 */
-commit_log::iterator commit_log::end()
+DCommitLog::iterator DCommitLog::end()
 {
     return m_commits.end();
 }
 
 /*
-commit_log::begin
+DCommitLog::begin
   The vector's own.
 */
-commit_log::const_iterator commit_log::begin() const
+DCommitLog::const_iterator DCommitLog::begin() const
 {
     return m_commits.begin();
 }
 
 /*
-commit_log::end
+DCommitLog::end
   The vector's own.
 */
-commit_log::const_iterator commit_log::end() const
+DCommitLog::const_iterator DCommitLog::end() const
 {
     return m_commits.end();
 }
 
 /*
-commit_log::cbegin
+DCommitLog::cbegin
   The vector's own.
 */
-commit_log::const_iterator commit_log::cbegin() const
+DCommitLog::const_iterator DCommitLog::cbegin() const
 {
     return m_commits.cbegin();
 }
 
 /*
-commit_log::cend
+DCommitLog::cend
   The vector's own.
 */
-commit_log::const_iterator commit_log::cend() const
+DCommitLog::const_iterator DCommitLog::cend() const
 {
     return m_commits.cend();
 }
@@ -704,12 +704,12 @@ commit_log::const_iterator commit_log::cend() const
 //==============================================================================
 
 /*
-result::result
+DResult::DResult
   A default value stands where the operation made none.
 */
 template<typename Value>
-result<Value>::result(
-    status      _code,
+DResult<Value>::DResult(
+    DStatus     _code,
     std::string _detail
 )
     : m_code(_code),
@@ -718,64 +718,64 @@ result<Value>::result(
 {}
 
 /*
-result::result
+DResult::DResult
   A value is what an operation that succeeded makes, so the status is ok.
 */
 template<typename Value>
-result<Value>::result(
+DResult<Value>::DResult(
     value_type  _value,
     std::string _detail
 )
-    : m_code(status::ok),
+    : m_code(DStatus::ok),
       m_value(_value),
       m_detail(_detail)
 {}
 
 /*
-result::operator bool
+DResult::operator bool
   Of the statuses, ok alone is a success.
 */
 template<typename Value>
-result<Value>::operator bool() const
+DResult<Value>::operator bool() const
 {
-    return (m_code == status::ok);
+    return (m_code == DStatus::ok);
 }
 
 /*
-result::code
+DResult::code
   The status, as it was made.
 */
 template<typename Value>
-status result<Value>::code() const
+DStatus DResult<Value>::code() const
 {
     return m_code;
 }
 
 /*
-result::value
+DResult::value
   The value, in place.
 */
 template<typename Value>
-const typename result<Value>::value_type& result<Value>::value() const
+const typename DResult<Value>::value_type& DResult<Value>::value() const
 {
     return m_value;
 }
 
 /*
-result::detail
+DResult::detail
   The words, in place.
 */
 template<typename Value>
-const std::string& result<Value>::detail() const
+const std::string& DResult<Value>::detail() const
 {
     return m_detail;
 }
 
-// the results repository's operations return, made here since the template's
+// the results DRepository's operations return, made here since the template's
 // definitions are
-template class result<bool>;
-template class result<commit>;
-template class result<commit_log>;
+template class DResult<bool>;
+template class DResult<DCommit>;
+template class DResult<DCommitLog>;
 
 
 //==============================================================================
@@ -783,21 +783,21 @@ template class result<commit_log>;
 //==============================================================================
 
 /*
-repository::repository
+DRepository::DRepository
   The path is git's to judge, when it is first asked something.
 */
-repository::repository(
+DRepository::DRepository(
     std::string _work_tree
 )
     : m_work_tree(_work_tree)
 {}
 
 /*
-repository::is_repository
+DRepository::is_repository
   git's answer is its exit code: 128 outside a repository. What it prints says
 only whether the path is in a work tree or in the repository's own directory.
 */
-bool repository::is_repository() const
+bool DRepository::is_repository() const
 {
     std::string output;
 
@@ -806,20 +806,20 @@ bool repository::is_repository() const
 }
 
 /*
-repository::stage
+DRepository::stage
   The two dashes end git's options, so a path may begin with one. git's exit
 code is the same for a path that is not there and for one it will not take, so
 where it refused it is asked whether it sees the path at all, ignored or not.
 */
-result<bool> repository::stage(
+DResult<bool> DRepository::stage(
     const std::string& _path
 )
 {
     // git's refusal alone would not say which of the two it was
     if (!is_repository())
     {
-        return result<bool>(status::not_a_repository,
-                            "work tree is not a git repository");
+        return DResult<bool>(DStatus::not_a_repository,
+                             "work tree is not a git repository");
     }
 
     std::string output;
@@ -831,33 +831,33 @@ result<bool> repository::stage(
         if (m_finds_none({ "ls-files", "-z", "--cached", "--others", "--",
                            _path }))
         {
-            return result<bool>(status::path_not_found,
-                                "no such path in the work tree or the index");
+            return DResult<bool>(DStatus::path_not_found,
+                                 "no such path in the work tree or the index");
         }
 
-        return result<bool>(status::backend_failure,
-                            "git add failed");
+        return DResult<bool>(DStatus::backend_failure,
+                             "git add failed");
     }
 
-    return result<bool>(true,
-                        "staged");
+    return DResult<bool>(true,
+                         "staged");
 }
 
 /*
-repository::unstage
+DRepository::unstage
   The two dashes end git's options, so a path may begin with one. A path whose
 removal is staged is in the last commit and not in the index, so that where git
 refused, both are asked for it.
 */
-result<bool> repository::unstage(
+DResult<bool> DRepository::unstage(
     const std::string& _path
 )
 {
     // git's refusal alone would not say which of the two it was
     if (!is_repository())
     {
-        return result<bool>(status::not_a_repository,
-                            "work tree is not a git repository");
+        return DResult<bool>(DStatus::not_a_repository,
+                             "work tree is not a git repository");
     }
 
     std::string output;
@@ -871,26 +871,26 @@ result<bool> repository::unstage(
              (m_finds_none({ "diff", "--cached", "--name-only", "-z", "--",
                              _path })) )
         {
-            return result<bool>(status::path_not_found,
-                                "no such path in the index or the last commit");
+            return DResult<bool>(DStatus::path_not_found,
+                                 "no such path in the index or last commit");
         }
 
-        return result<bool>(status::backend_failure,
-                            "git restore --staged failed");
+        return DResult<bool>(DStatus::backend_failure,
+                             "git restore --staged failed");
     }
 
-    return result<bool>(true,
-                        "unstaged");
+    return DResult<bool>(true,
+                         "unstaged");
 }
 
 /*
-repository::staged_paths
+DRepository::staged_paths
   With -z git writes each path as it is, and a NUL after it; without, it writes
 one with a character out of the ordinary in quotes, its bytes as escapes. A user
 may have git name paths from the directory it runs in, and leave out those
 beside it (diff.relative), which is asked not to be.
 */
-std::vector<std::string> repository::staged_paths() const
+std::vector<std::string> DRepository::staged_paths() const
 {
     std::vector<std::string> paths;
     std::string              output;
@@ -908,37 +908,37 @@ std::vector<std::string> repository::staged_paths() const
 }
 
 /*
-repository::commit
+DRepository::commit
   The message is git's input rather than an argument (see the banner). That
 nothing is staged is asked beforehand, since git's exit code for it is the one
 it has for any refusal, and so is a time before 1970, which git would read as
 another. What it recorded, the committer, the times and the message as it tidied
 it, is git's to say, so the commit is read back.
 */
-result<struct commit> repository::commit(
+DResult<DCommit> DRepository::commit(
     const std::string& _message,
-    const signature&   _author
+    const DSignature&  _author
 )
 {
     // git's refusal alone would not say which of the two it was
     if (!is_repository())
     {
-        return result<struct commit>(status::not_a_repository,
-                                     "work tree is not a git repository");
+        return DResult<DCommit>(DStatus::not_a_repository,
+                                "work tree is not a git repository");
     }
 
     // an empty commit is not made
     if (staged_paths().empty())
     {
-        return result<struct commit>(status::nothing_to_commit,
-                                     "no staged changes to commit");
+        return DResult<DCommit>(DStatus::nothing_to_commit,
+                                "no staged changes to commit");
     }
 
     // no commit has such a time
     if (_author.when < 0)
     {
-        return result<struct commit>(status::backend_failure,
-                                     "git has no time before 1970");
+        return DResult<DCommit>(DStatus::backend_failure,
+                                "git has no time before 1970");
     }
 
     std::vector<std::string> args = { "commit", "-F", "-", "--author",
@@ -955,12 +955,12 @@ result<struct commit> repository::commit(
     if (m_feed(args,
                _message) != 0)
     {
-        return result<struct commit>(status::backend_failure,
-                                     "git commit failed");
+        return DResult<DCommit>(DStatus::backend_failure,
+                                "git commit failed");
     }
 
     std::string output;
-    commit_log  newest;
+    DCommitLog  newest;
 
     // it is made, whether git can show it or not
     if ( (m_run(internal::history_arguments(1),
@@ -969,72 +969,72 @@ result<struct commit> repository::commit(
                                   newest))  ||
          (newest.empty()) )
     {
-        struct commit given = {};
+        DCommit given = {};
 
         given.author  = _author;
         given.message = _message;
 
-        return result<struct commit>(given,
-                                     "committed, and could not be read back");
+        return DResult<DCommit>(given,
+                                "committed, and could not be read back");
     }
 
-    return result<struct commit>(newest.front(),
-                                 "committed");
+    return DResult<DCommit>(newest.front(),
+                            "committed");
 }
 
 /*
-repository::log
+DRepository::log
   Every field of each commit, as commit_format has git print them.
 */
-result<commit_log> repository::log(
+DResult<DCommitLog> DRepository::log(
     std::size_t _limit
 ) const
 {
     // git's refusal alone would not say which of the two it was
     if (!is_repository())
     {
-        return result<commit_log>(status::not_a_repository,
-                                  "work tree is not a git repository");
+        return DResult<DCommitLog>(DStatus::not_a_repository,
+                                   "work tree is not a git repository");
     }
 
     std::string output;
-    commit_log  history;
+    DCommitLog  history;
 
     // git refused the walk
     if (m_run(internal::history_arguments(_limit),
               output) != 0)
     {
-        return result<commit_log>(status::backend_failure,
-                                  "git log failed");
+        return DResult<DCommitLog>(DStatus::backend_failure,
+                                   "git log failed");
     }
 
     // a git that does not know the format
     if (!internal::read_commits(output,
                                 history))
     {
-        return result<commit_log>(status::backend_failure,
-                                  "git log's answer could not be read");
+        return DResult<DCommitLog>(DStatus::backend_failure,
+                                   "git log's answer could not be read");
     }
 
-    return result<commit_log>(history,
-                              "history walked");
+    return DResult<DCommitLog>(history,
+                               "history walked");
 }
 
 /*
-repository::work_tree
+DRepository::work_tree
   The path, in place.
 */
-const std::string& repository::work_tree() const
+const std::string& DRepository::work_tree() const
 {
     return m_work_tree;
 }
 
 /*
-repository::m_run
+DRepository::m_run
   git's complaints are dropped: they go to the terminal otherwise, and a result
 says what failed.
 */
-int repository::m_run(
+int DRepository::m_run(
     const std::vector<std::string>& _args,
     std::string&                    _output
 ) const
@@ -1060,10 +1060,10 @@ int repository::m_run(
 }
 
 /*
-repository::m_finds_none
+DRepository::m_finds_none
   A command that failed says nothing of the paths either.
 */
-bool repository::m_finds_none(
+bool DRepository::m_finds_none(
     const std::vector<std::string>& _args
 ) const
 {
@@ -1075,13 +1075,13 @@ bool repository::m_finds_none(
 }
 
 /*
-repository::m_feed
+DRepository::m_feed
   git may refuse before it reads its input, and on POSIX a write to a pipe that
 nothing reads any more ends the program that writes, by SIGPIPE. So sh reads
 what git left, and ends with git's own exit code. On Windows such a write fails,
 and that is all.
 */
-int repository::m_feed(
+int DRepository::m_feed(
     const std::vector<std::string>& _args,
     const std::string&              _input
 ) const

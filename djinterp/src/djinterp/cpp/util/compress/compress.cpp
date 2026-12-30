@@ -10,13 +10,13 @@
 * whichever one someone remembered. That is the whole point of the re-basing:
 * not fewer lines here, but one place where a compression result is computed.
 *
-*   What an adapter does. Exactly two things - turn a byte_blob into a
+*   What an adapter does. Exactly two things - turn a DByteBlob into a
 * dj_pack_sink, and call the kernel. Nothing here decides a default, selects a
 * backend, or knows what a codec is. If a change to this file would move an
 * output byte, the change belongs in the kernel instead.
 *
 *   One pass, not two. The kernel's buffer form measures and then produces,
-* which costs a full encode twice. This file does not use it. A byte_blob can
+* which costs a full encode twice. This file does not use it. A DByteBlob can
 * grow, so the adapters bind a sink that appends directly and the encoder runs
 * once - which is what keeps the C++ facade from being slower than a native C++
 * implementation would have been. A wrapper that costs a pass over what it wraps
@@ -33,7 +33,7 @@
 * path:      /src/djinterp/cpp/util/compress/compress.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/cpp/util/compress/compress.hpp"  // corresponding header
@@ -52,9 +52,9 @@ namespace internal
 {
 
 /**
- * @brief Appends a sink write's bytes to a byte_blob.
+ * @brief Appends a sink write's bytes to a DByteBlob.
  *
- * @param[in,out] _context  the byte_blob; null makes the write a no-op.
+ * @param[in,out] _context  the DByteBlob; null makes the write a no-op.
  * @param[in]     _data     the bytes.
  * @param[in]     _size     how many.
  * @return _size, or 0 when _context is null.
@@ -75,7 +75,7 @@ blob_sink_write(
     std::size_t _size
 )
 {
-    byte_blob* out = static_cast<byte_blob*>(_context);
+    DByteBlob* out = static_cast<DByteBlob*>(_context);
 
     if (out == 0)
     {
@@ -89,16 +89,16 @@ blob_sink_write(
 }
 
 /**
- * @brief A dj_pack_sink that appends into a byte_blob.
+ * @brief A dj_pack_sink that appends into a DByteBlob.
  *
- * @param[in,out] _out  the byte_blob; BORROWED, so it must outlive every use
+ * @param[in,out] _out  the DByteBlob; BORROWED, so it must outlive every use
  *                      of the sink.
  * @return the sink, writing through blob_sink_write.
  */
 static
 dj_pack_sink
 bind_blob_sink(
-    byte_blob* _out
+    DByteBlob* _out
 )
 {
     dj_pack_sink sink = { &blob_sink_write, _out };
@@ -130,7 +130,7 @@ compress_buffer(
     const char*             _in,
     std::size_t             _n,
     const DCompressOptions& _opt,
-    byte_blob&              _out
+    DByteBlob&              _out
 )
 {
     _out.clear();
@@ -161,7 +161,7 @@ decompress_buffer(
     DCodecId    _id,
     const char* _in,
     std::size_t _n,
-    byte_blob&  _out
+    DByteBlob&  _out
 )
 {
     _out.clear();
@@ -195,7 +195,7 @@ compress_gzip_buffer(
     std::size_t             _n,
     const DCompressOptions& _opt,
     const DGzipHeader&      _header,
-    byte_blob&              _out
+    DByteBlob&              _out
 )
 {
     struct dj_gzip_header header = D_GZIP_HEADER_NONE;
@@ -242,7 +242,7 @@ decompress_gzip_buffer(
     const char*  _in,
     std::size_t  _n,
     DGzipHeader& _header,
-    byte_blob&   _out
+    DByteBlob&   _out
 )
 {
     std::vector<char> name(256u,

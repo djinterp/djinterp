@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/util/archive/archive_tests_dispatch.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #include "./archive_tests.hpp"  // corresponding header
@@ -49,7 +49,7 @@ tests_dispatch_null_base_guard()
 
     // create: null base + non-zero count -> invalid_argument
     {
-        byte_blob            out;
+        DByteBlob            out;
         const DArchiveEntry* no_entries = 0;
 
         D_AR_CHECK_STATUS(::djinterp::internal::archive_create(format_id_zip,
@@ -62,7 +62,7 @@ tests_dispatch_null_base_guard()
 
     // create: null base + zero count -> valid empty archive
     {
-        byte_blob            out;
+        DByteBlob            out;
         const DArchiveEntry* no_entries = 0;
 
         D_AR_CHECK_STATUS(::djinterp::internal::archive_create(format_id_zip,
@@ -75,7 +75,7 @@ tests_dispatch_null_base_guard()
 
     // extract: null input + non-zero length -> invalid_argument
     {
-        entry_list out;
+        DEntryList out;
         D_AR_CHECK_STATUS(::djinterp::internal::archive_extract(format_id_zip,
                                                                 (const char*)0,
                                                                 5u,
@@ -85,7 +85,7 @@ tests_dispatch_null_base_guard()
 
     // extract: null input + zero length -> past the guard; not a ZIP
     {
-        entry_list out;
+        DEntryList out;
         D_AR_CHECK_STATUS(::djinterp::internal::archive_extract(format_id_zip,
                                                                 (const char*)0,
                                                                 0u,
@@ -113,14 +113,14 @@ tests_dispatch_unknown_format()
 {
     bool             _ok = true;
     DArchiveOptions  opt;
-    const format_id  bad = (format_id)999;
+    const DFormatId  bad = (DFormatId)999;
 
     {
         DArchiveEntry one[1];
-        byte_blob out;
+        DByteBlob out;
 
         one[0].name = "x";
-        one[0].data = byte_blob("y");
+        one[0].data = DByteBlob("y");
 
         D_AR_CHECK_STATUS(::djinterp::internal::archive_create(bad,
                                                                one,
@@ -131,8 +131,8 @@ tests_dispatch_unknown_format()
     }
 
     {
-        byte_blob blob("some bytes");
-        entry_list  out;
+        DByteBlob blob("some bytes");
+        DEntryList  out;
 
         D_AR_CHECK_STATUS(::djinterp::internal::archive_extract(bad,
                                                                 blob.data(),
@@ -161,7 +161,7 @@ tests_dispatch_capability_switches()
     using namespace ::djinterp::formats;
 
     bool            _ok = true;
-    const format_id bad = (format_id)999;
+    const DFormatId bad = (DFormatId)999;
 
     // built-in guarantees
     D_AR_CHECK(::djinterp::internal::format_can_write(format_id_zip) == true);

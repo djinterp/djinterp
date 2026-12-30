@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/util/archive/archive_tests_tar.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #include "./archive_tests.hpp"  // corresponding header
@@ -78,7 +78,7 @@ tests_tar_roundtrip_files()
     using namespace ::djinterp::formats;
 
     bool       _ok = true;
-    entry_list items;
+    DEntryList items;
 
     items.push_back(
         ::djinterp::test::make_text_entry("readme.txt",
@@ -88,10 +88,10 @@ tests_tar_roundtrip_files()
                                           binary_sample()));
     items.push_back(
         ::djinterp::test::make_file_entry("empty.dat",
-                                          byte_blob()));
+                                          DByteBlob()));
 
     // structural shape of the produced container
-    byte_blob blob;
+    DByteBlob blob;
     D_AR_CHECK_STATUS(try_archive<tar>(items,
                                        blob),
                       status_ok);
@@ -99,7 +99,7 @@ tests_tar_roundtrip_files()
     D_AR_CHECK(::djinterp::test::tar_is_terminated(blob));
 
     // round-trip payload preservation
-    entry_list out;
+    DEntryList out;
     D_AR_CHECK_STATUS(::djinterp::test::roundtrip<tar>(items,
                                                        out),
                       status_ok);
@@ -134,13 +134,13 @@ tests_tar_directories()
     using namespace ::djinterp::formats;
 
     bool       _ok = true;
-    entry_list items;
+    DEntryList items;
 
     items.push_back(::djinterp::test::make_dir_entry("docs"));
     items.push_back(::djinterp::test::make_text_entry("docs/a.txt",
                                                       "inside"));
 
-    entry_list out;
+    DEntryList out;
     D_AR_CHECK_STATUS(::djinterp::test::roundtrip<tar>(items,
                                                        out),
                       status_ok);
@@ -178,19 +178,19 @@ tests_tar_metadata()
     using namespace ::djinterp::formats;
 
     bool       _ok = true;
-    entry_list items;
+    DEntryList items;
 
     items.push_back(::djinterp::test::make_entry("custom",
-                                                 byte_blob("x"),
+                                                 DByteBlob("x"),
                                                  false,
                                                  0600u,
                                                  1000000000L));
     items.push_back(
         ::djinterp::test::make_file_entry("defmode",
-                                          byte_blob("y")));
+                                          DByteBlob("y")));
     items.push_back(::djinterp::test::make_dir_entry("defdir"));
 
-    entry_list out;
+    DEntryList out;
     D_AR_CHECK_STATUS(::djinterp::test::roundtrip<tar>(items,
                                                        out),
                       status_ok);
@@ -255,17 +255,17 @@ tests_tar_name_limits()
 
     // representable in ustar, or in pax: preserved byte for byte
     {
-        entry_list items;
+        DEntryList items;
         items.push_back(::djinterp::test::make_file_entry(name100,
-                                                          byte_blob("e")));
+                                                          DByteBlob("e")));
         items.push_back(::djinterp::test::make_file_entry(split141,
-                                                          byte_blob("s")));
+                                                          DByteBlob("s")));
         items.push_back(::djinterp::test::make_file_entry(single120,
-                                                          byte_blob("d")));
+                                                          DByteBlob("d")));
         items.push_back(::djinterp::test::make_file_entry(path300,
-                                                          byte_blob("l")));
+                                                          DByteBlob("l")));
 
-        entry_list out;
+        DEntryList out;
         D_AR_CHECK_STATUS(::djinterp::test::roundtrip<tar>(items,
                                                            out),
                           status_ok);
@@ -282,14 +282,14 @@ tests_tar_name_limits()
 
     // strict ustar: refused, not truncated
     {
-        entry_list      items;
+        DEntryList      items;
         DArchiveOptions opt;
 
         opt.tar.format = tar_format_ustar;
         items.push_back(::djinterp::test::make_file_entry(single120,
-                                                          byte_blob("d")));
+                                                          DByteBlob("d")));
 
-        byte_blob blob;
+        DByteBlob blob;
         D_AR_CHECK_STATUS(try_archive<tar>(items,
                                            blob,
                                            opt),
@@ -313,12 +313,12 @@ tests_tar_checksum()
     using namespace ::djinterp::formats;
 
     bool       _ok = true;
-    entry_list items;
+    DEntryList items;
 
     items.push_back(::djinterp::test::make_text_entry("f",
                                                       "some contents"));
 
-    byte_blob blob;
+    DByteBlob blob;
     D_AR_CHECK_STATUS(try_archive<tar>(items,
                                        blob),
                       status_ok);
@@ -364,14 +364,14 @@ tests_tar_extract_truncated()
     using namespace ::djinterp::formats;
 
     bool       _ok = true;
-    entry_list items;
+    DEntryList items;
 
     items.push_back(
         ::djinterp::test::make_file_entry("big",
                                           repeat_bytes('Z',
                                                        100)));
 
-    byte_blob full;
+    DByteBlob full;
     D_AR_CHECK_STATUS(try_archive<tar>(items,
                                        full),
                       status_ok);
@@ -379,9 +379,9 @@ tests_tar_extract_truncated()
 
     // cut inside the file data: header intact, declared size overruns
     {
-        byte_blob cut(full.data(),
+        DByteBlob cut(full.data(),
                       550u);
-        entry_list  out;
+        DEntryList  out;
         D_AR_CHECK_STATUS(try_extract<tar>(cut,
                                            out),
                           status_truncated_input);
@@ -389,9 +389,9 @@ tests_tar_extract_truncated()
 
     // cut inside the header: as truncated as a cut inside the data
     {
-        byte_blob tiny(full.data(),
+        DByteBlob tiny(full.data(),
                        300u);
-        entry_list  out;
+        DEntryList  out;
         D_AR_CHECK_STATUS(try_extract<tar>(tiny,
                                            out),
                           status_truncated_input);
@@ -399,9 +399,9 @@ tests_tar_extract_truncated()
 
     // cut inside the end marker: every member is whole, so it reads
     {
-        byte_blob  ended(full.data(),
+        DByteBlob  ended(full.data(),
                          1024u + 200u);
-        entry_list out;
+        DEntryList out;
         D_AR_CHECK_STATUS(try_extract<tar>(ended,
                                            out),
                           status_ok);
@@ -426,9 +426,9 @@ tests_tar_empty_archive()
     using namespace ::djinterp::formats;
 
     bool       _ok = true;
-    entry_list empty;
+    DEntryList empty;
 
-    byte_blob blob;
+    DByteBlob blob;
     D_AR_CHECK_STATUS(try_archive<tar>(empty,
                                        blob),
                       status_ok);
@@ -436,7 +436,7 @@ tests_tar_empty_archive()
     D_AR_CHECK(::djinterp::test::tar_is_terminated(blob));
     D_AR_CHECK(!::djinterp::test::tar_has_ustar_magic(blob));
 
-    entry_list out;
+    DEntryList out;
     D_AR_CHECK_STATUS(try_extract<tar>(blob,
                                        out),
                       status_ok);

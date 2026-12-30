@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/modules/test/cpp/archive/test_archive_tests_roundtrip.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
 #include "./test_archive_tests.hpp"  // corresponding header
@@ -27,9 +27,9 @@ tests_archive_roundtrip_reports_facade_status
 */
 bool tests_archive_roundtrip_reports_facade_status()
 {
-    const dj::entry_list items = ta_sample_entries();
-    dj::entry_list       out;
-    dj::byte_blob      blob;
+    const dj::DEntryList items = ta_sample_entries();
+    dj::DEntryList       out;
+    dj::DByteBlob      blob;
 
     // zip: whatever creation reports, the driver agrees
     const dj::DPackStatus zip_create =
@@ -44,7 +44,7 @@ bool tests_archive_roundtrip_reports_facade_status()
         const dj::DPackStatus zip_extract =
             dj::try_extract<dj::formats::zip>(blob, out);
 
-        dj::entry_list via_driver;
+        dj::DEntryList via_driver;
 
         D_TA_CHECK(dt::roundtrip<dj::formats::zip>(items, via_driver) ==
                    zip_extract);
@@ -104,15 +104,15 @@ tests_archive_roundtrip_preserves_files
 */
 bool tests_archive_roundtrip_preserves_files()
 {
-    dj::entry_list items;
+    dj::DEntryList items;
 
     items.push_back(dt::make_text_entry("a.txt", "plain text"));
     items.push_back(dt::make_file_entry("bin/blob",
-                                        dj::byte_blob("x\0y\0z", 5)));
-    items.push_back(dt::make_file_entry("empty", dj::byte_blob()));
+                                        dj::DByteBlob("x\0y\0z", 5)));
+    items.push_back(dt::make_file_entry("empty", dj::DByteBlob()));
     items.push_back(dt::make_dir_entry("bin"));
 
-    dj::entry_list        out;
+    dj::DEntryList        out;
     const dj::DPackStatus s = dt::roundtrip<dj::formats::zip>(items, out);
 
     if (s == dj::status_ok)
@@ -131,14 +131,14 @@ bool tests_archive_roundtrip_preserves_files()
         D_TA_CHECK(dt::has_entry(out, "bin/blob"));
 
         // including the NUL-bearing one, byte for byte
-        dj::byte_blob got;
+        dj::DByteBlob got;
 
         D_TA_CHECK(dt::file_data(out, "bin/blob", got));
         D_TA_CHECK(got.size() == 5u);
-        D_TA_CHECK(got == dj::byte_blob("x\0y\0z", 5));
+        D_TA_CHECK(got == dj::DByteBlob("x\0y\0z", 5));
 
         // and the empty file survived as an empty file
-        dj::byte_blob hollow("sentinel");
+        dj::DByteBlob hollow("sentinel");
 
         D_TA_CHECK(dt::file_data(out, "empty", hollow));
         D_TA_CHECK(hollow.empty());
@@ -150,7 +150,7 @@ bool tests_archive_roundtrip_preserves_files()
     }
 
     // tar carries names too, so the same guarantee applies where it works
-    dj::entry_list tar_out;
+    dj::DEntryList tar_out;
 
     if (dt::roundtrip<dj::formats::tar>(items, tar_out) == dj::status_ok)
     {
@@ -177,7 +177,7 @@ tests_archive_roundtrip_contract_all_formats
 */
 bool tests_archive_roundtrip_contract_all_formats()
 {
-    const dj::entry_list items = ta_sample_entries();
+    const dj::DEntryList items = ta_sample_entries();
 
     D_TA_CHECK(ta_format_contract_holds<dj::formats::zip>(items, "zip"));
     D_TA_CHECK(ta_format_contract_holds<dj::formats::tar>(items, "tar"));
@@ -189,7 +189,7 @@ bool tests_archive_roundtrip_contract_all_formats()
 
     // the same contract on a single-member list, which is the only shape
     // gzip accepts
-    dj::entry_list one;
+    dj::DEntryList one;
 
     one.push_back(dt::make_text_entry("only.txt", "payload"));
 
@@ -199,7 +199,7 @@ bool tests_archive_roundtrip_contract_all_formats()
 
     // the sweep is not vacuous: the built-in writers mean at least one
     // format really did take the success branch above
-    dj::byte_blob blob;
+    dj::DByteBlob blob;
 
     D_TA_CHECK(dj::try_archive<dj::formats::zip>(items, blob,
                                                  dj::DArchiveOptions()) ==
@@ -220,7 +220,7 @@ tests_archive_roundtrip_accepts_options
 */
 bool tests_archive_roundtrip_accepts_options()
 {
-    const dj::entry_list  items = ta_sample_entries();
+    const dj::DEntryList  items = ta_sample_entries();
     dj::DArchiveOptions   store_only;
     dj::DArchiveOptions   levelled;
     dj::DArchiveOptions   fresh;
@@ -228,9 +228,9 @@ bool tests_archive_roundtrip_accepts_options()
     store_only.store_only = true;
     levelled.level        = 9;
 
-    dj::entry_list a;
-    dj::entry_list b;
-    dj::entry_list c;
+    dj::DEntryList a;
+    dj::DEntryList b;
+    dj::DEntryList c;
 
     const dj::DPackStatus sa = dt::roundtrip<dj::formats::zip>(items, a, fresh);
     const dj::DPackStatus sb =
@@ -239,7 +239,7 @@ bool tests_archive_roundtrip_accepts_options()
         dt::roundtrip<dj::formats::zip>(items, c, levelled);
 
     // the defaulted argument matches an explicitly default set
-    dj::entry_list d;
+    dj::DEntryList d;
 
     D_TA_CHECK(dt::roundtrip<dj::formats::zip>(items, d) == sa);
 
@@ -270,7 +270,7 @@ bool tests_archive_roundtrip_accepts_options()
     tuned.zip.utf8_names        = false;
     tuned.comment               = "written by the test suite";
 
-    dj::entry_list t;
+    dj::DEntryList t;
 
     D_TA_CHECK(dt::roundtrip<dj::formats::zip>(items, t, tuned) ==
                dt::roundtrip<dj::formats::zip>(items, t, tuned));
@@ -281,7 +281,7 @@ bool tests_archive_roundtrip_accepts_options()
     D_TA_CHECK(tuned.codec.zstd.window_log == 20);
 
     // and a refusing format refuses whatever the options say
-    dj::entry_list r;
+    dj::DEntryList r;
 
     D_TA_CHECK(dt::roundtrip<dj::formats::rar>(items, r, tuned) ==
                dt::roundtrip<dj::formats::rar>(items, r, fresh));
@@ -300,8 +300,8 @@ tests_archive_roundtrip_handles_degenerate_lists
 */
 bool tests_archive_roundtrip_handles_degenerate_lists()
 {
-    const dj::entry_list empty;
-    dj::entry_list       out;
+    const dj::DEntryList empty;
+    dj::DEntryList       out;
 
     const dj::DPackStatus s = dt::roundtrip<dj::formats::zip>(empty, out);
 
@@ -313,7 +313,7 @@ bool tests_archive_roundtrip_handles_degenerate_lists()
         D_TA_CHECK(dt::count_files(out) == 0u);
 
         // and the container advertises no members
-        dj::byte_blob blob;
+        dj::DByteBlob blob;
 
         D_TA_CHECK(dj::try_archive<dj::formats::zip>(empty, blob,
                                                      dj::DArchiveOptions()) ==
@@ -327,7 +327,7 @@ bool tests_archive_roundtrip_handles_degenerate_lists()
     }
 
     // a directory-only list carries no payload to compare
-    dj::entry_list dirs;
+    dj::DEntryList dirs;
 
     dirs.push_back(dt::make_dir_entry("a"));
     dirs.push_back(dt::make_dir_entry("a/b"));
@@ -335,7 +335,7 @@ bool tests_archive_roundtrip_handles_degenerate_lists()
     D_TA_CHECK(dt::count_files(dirs) == 0u);
     D_TA_CHECK(dt::count_dirs(dirs) == 2u);
 
-    dj::entry_list dir_out;
+    dj::DEntryList dir_out;
 
     if (dt::roundtrip<dj::formats::zip>(dirs, dir_out) == dj::status_ok)
     {
@@ -344,13 +344,13 @@ bool tests_archive_roundtrip_handles_degenerate_lists()
     }
 
     // a single empty file is not the same as no files at all
-    dj::entry_list hollow;
+    dj::DEntryList hollow;
 
-    hollow.push_back(dt::make_file_entry("e", dj::byte_blob()));
+    hollow.push_back(dt::make_file_entry("e", dj::DByteBlob()));
 
     D_TA_CHECK(dt::count_files(hollow) == 1u);
 
-    dj::entry_list hollow_out;
+    dj::DEntryList hollow_out;
 
     if (dt::roundtrip<dj::formats::zip>(hollow, hollow_out) == dj::status_ok)
     {
@@ -374,8 +374,8 @@ tests_archive_writability_is_independent
 */
 bool tests_archive_writability_is_independent()
 {
-    const dj::entry_list items = ta_sample_entries();
-    dj::byte_blob      blob;
+    const dj::DEntryList items = ta_sample_entries();
+    dj::DByteBlob      blob;
 
     // the built-in writers work regardless of the writability query.  This
     // is the pin: should archive_create later be gated on format_can_write,
