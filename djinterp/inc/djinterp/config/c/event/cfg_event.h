@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/config/c/event/cfg_event.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.31
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -113,7 +113,7 @@ TABLE OF CONTENTS
 #if D_CFG_IS_ON(D_CFG_TESTING) &&                                             \
     D_CFG_IS_OFF(D_CFG_EVENT_TABLE_ORDERED_ITERATION)
 #   error "a testing build needs D_CFG_EVENT_TABLE_ORDERED_ITERATION: "       \
-          "bucket order differs between two tables holding the same "         \
+          "arena order differs between two tables holding the same "          \
           "bindings, so a dump taken under it cannot serve the parity oracle"
 #endif
 

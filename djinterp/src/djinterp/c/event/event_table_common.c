@@ -15,7 +15,7 @@
 * path:      /src/djinterp/c/event/event_table_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/event/event_table_common.h"  // corresponding header
 // std
@@ -1487,7 +1487,10 @@ d_event_table_key_count(
 /*
 d_event_table_for_each
   Ascending handler id, bounded by the id counter at entry: see
-d_internal_event_table_next_in_order for why the walk survives edits.
+d_internal_event_table_next_in_order for why the walk survives edits. With
+D_CFG_EVENT_TABLE_ORDERED_ITERATION at 0, one pass over the arena, under the
+same bound: a slot is read afresh when it is reached, and one that a visitor
+gave to a new letter holds an id above the bound.
 */
 size_t
 d_event_table_for_each(
@@ -1505,6 +1508,7 @@ d_event_table_for_each(
         return 0u;
     }
 
+#if (D_INTERNAL_EVENT_TABLE_ORDERED_ITERATION == 1)
     const bool          monotone = d_internal_event_table_monotone(_table);
     const dj_handler_id bound    = _table->next_id - 1u;
     dj_handler_id       last     = D_HANDLER_ID_NULL;
@@ -1533,6 +1537,28 @@ d_event_table_for_each(
             break;
         }
     }
+#else
+    const dj_handler_id bound = _table->next_id - 1u;
+
+    // visit slot by slot until the arena or the visitor runs out
+    for (uint32_t i = 0u; i < _table->used; ++i)
+    {
+        // a slot that is free, or whose letter came after the walk began
+        if ( (!d_internal_event_entry_live(&_table->entries[i])) ||
+             (_table->entries[i].id > bound) )
+        {
+            continue;
+        }
+
+        ++visited;
+
+        if (!_visitor(&_table->entries[i],
+                      _context))
+        {
+            break;
+        }
+    }
+#endif  // D_INTERNAL_EVENT_TABLE_ORDERED_ITERATION == 1
 
     return visited;
 }

@@ -25,8 +25,16 @@
 * path:      /tests/djinterp/c/event/t_event_core.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
+// D_TESTS_EVENT_TIER_DETECTED
+//   macro: 1 when the configuration is left to find dmacro.h itself.
+#ifdef D_CFG_EVENT_ITERATION_DMACRO
+    #define D_TESTS_EVENT_TIER_DETECTED 0
+#else
+    #define D_TESTS_EVENT_TIER_DETECTED 1
+#endif
+
 // std
 #include <stdbool.h>  // bool, true, false
 #include <stddef.h>   // size_t, NULL
@@ -589,6 +597,33 @@ D_EVENT_DECLARE(t_pair,
                 "t.event.core.pair",
                 int,
                 double);
+
+// t_keyed
+//   fixture: an event whose key the project gives.
+D_EVENT_DECLARE_KEYED(t_keyed,
+                      "t.event.core.keyed",
+                      0x1001u,
+                      int);
+
+    #if (D_INTERNAL_EVENT_ITERATION_DMACRO == 1)
+// t_wide
+//   fixture: an event of more values than the fallback expander takes.
+D_EVENT_DECLARE(t_wide,
+                "t.event.core.wide",
+                char,
+                char,
+                char,
+                char,
+                char,
+                char,
+                char,
+                char,
+                char,
+                char,
+                char,
+                char,
+                double);
+    #endif
 #endif
 
 // t_empty
@@ -596,6 +631,12 @@ D_EVENT_DECLARE(t_pair,
 // core's decision 15).
 D_EVENT_DECLARE_EMPTY(t_empty,
                       "t.event.core.empty");
+
+// t_empty_keyed
+//   fixture: an event with no payload, whose key the project gives.
+D_EVENT_DECLARE_EMPTY_KEYED(t_empty_keyed,
+                            "t.event.core.empty_keyed",
+                            0x1002u);
 
 /*
 d_tests_event_declare
@@ -605,6 +646,9 @@ d_tests_event_declare
   - the key is that name's FNV-1a 64, the value C++ computes too, pinned
     here
   - the arity and the payload view follow the declared domains
+  - a key given is the event's, whatever the name hashes to
+  - the knobs find dmacro.h, whichever of event's headers comes first (here
+    event_dispatcher_common.h), so an event may have more than 12 values
 */
 static
 void
@@ -629,12 +673,34 @@ d_tests_event_declare(void)
     D_TESTS_EVENT_CHECK( (view.data == (void*)&block)  &&
                          (view.size == sizeof(block))  &&
                          (view.arity == 2u) );
+
+    // the same with its key given
+    D_EVENT_PAYLOAD_TYPE(t_keyed) keyed = { 3 };
+
+    view = D_EVENT_PAYLOAD(t_keyed,
+                           &keyed);
+    D_TESTS_EVENT_CHECK(strcmp(D_EVENT_NAME(t_keyed),
+                               "t.event.core.keyed") == 0);
+    D_TESTS_EVENT_CHECK(D_EVENT_KEY(t_keyed) == (dj_event_key)0x1001u);
+    D_TESTS_EVENT_CHECK(D_EVENT_ARITY(t_keyed) == 1u);
+    D_TESTS_EVENT_CHECK( (view.data == (void*)&keyed)  &&
+                         (view.size == sizeof(keyed))  &&
+                         (view.arity == 1u) );
+    D_TESTS_EVENT_CHECK( (!D_TESTS_EVENT_TIER_DETECTED) ||
+                         (D_EVENT_ARITY_MAX > 12) );
+    #if (D_INTERNAL_EVENT_ITERATION_DMACRO == 1)
+    D_TESTS_EVENT_CHECK(D_EVENT_ARITY(t_wide) == 13u);
+    #endif
 #endif
     D_TESTS_EVENT_CHECK(strcmp(D_EVENT_NAME(t_empty),
                                "t.event.core.empty") == 0);
     D_TESTS_EVENT_CHECK(D_EVENT_KEY(t_empty) ==
                         d_event_key_of_name("t.event.core.empty"));
     D_TESTS_EVENT_CHECK(D_EVENT_ARITY(t_empty) == 0u);
+    D_TESTS_EVENT_CHECK(strcmp(D_EVENT_NAME(t_empty_keyed),
+                               "t.event.core.empty_keyed") == 0);
+    D_TESTS_EVENT_CHECK(D_EVENT_KEY(t_empty_keyed) == (dj_event_key)0x1002u);
+    D_TESTS_EVENT_CHECK(D_EVENT_ARITY(t_empty_keyed) == 0u);
 
     return;
 }
@@ -1156,18 +1222,27 @@ d_tests_event_table_fixed(void)
                                                      3u));
     }
 
-    // global iteration is ascending id, not slot order
+    // global iteration is ascending id, not slot order: the new letter took
+    // the third slot, which the arena's order would give third
     memset(&ids,
            0,
            sizeof(ids));
     D_TESTS_EVENT_CHECK(d_event_table_for_each(&table,
                                                &d_internal_event_collect,
                                                &ids) == 5u);
+#if (D_INTERNAL_EVENT_TABLE_ORDERED_ITERATION == 1)
     D_TESTS_EVENT_CHECK( (ids.ids[0] == 1u)  &&
                          (ids.ids[1] == 2u)  &&
                          (ids.ids[2] == 4u)  &&
                          (ids.ids[3] == 5u)  &&
                          (ids.ids[4] == 6u) );
+#else
+    D_TESTS_EVENT_CHECK( (ids.ids[0] == 1u)  &&
+                         (ids.ids[1] == 2u)  &&
+                         (ids.ids[2] == 6u)  &&
+                         (ids.ids[3] == 4u)  &&
+                         (ids.ids[4] == 5u) );
+#endif
 
     // a visitor returning false stops the walk after that entry
     memset(&ids,

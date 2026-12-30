@@ -413,7 +413,9 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 #else
 
     // D_INTERNAL_EVENT_ARITY_PICK
-    //   macro: positional selector for the fallback counter and expander.
+    //   macro: positional selector for the fallback counter and expander. Its
+    // callers end with a 0, so that its ellipsis has an argument for an event
+    // of one value too, as C99 asks.
     #define D_INTERNAL_EVENT_ARITY_PICK(                                       \
         _1,                                                                    \
         _2,                                                                    \
@@ -445,7 +447,8 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
                                     4,                                         \
                                     3,                                         \
                                     2,                                         \
-                                    1)
+                                    1,                                         \
+                                    0)
 
     // D_INTERNAL_EVENT_FIELDS_1
     //   macro: expands one value domain into one member. Each of the family
@@ -626,7 +629,8 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
                                     D_INTERNAL_EVENT_FIELDS_4,                 \
                                     D_INTERNAL_EVENT_FIELDS_3,                 \
                                     D_INTERNAL_EVENT_FIELDS_2,                 \
-                                    D_INTERNAL_EVENT_FIELDS_1)(__VA_ARGS__)
+                                    D_INTERNAL_EVENT_FIELDS_1,                 \
+                                    0)(__VA_ARGS__)
 
 #endif  // D_INTERNAL_EVENT_ITERATION_DMACRO
 
@@ -673,8 +677,66 @@ D_ENV_PP_VARIADIC_QUIET_END
     struct D_CONCAT(d_event_payload_,                                          \
                     _name)
 
+// D_INTERNAL_EVENT_IDENTITY
+//   macro: a declared summand's name and key, as the functions D_EVENT_NAME
+// and D_EVENT_KEY call; the key is the expression given. A source that
+// declares an event and calls neither is no fault, so neither warns.
+#define D_INTERNAL_EVENT_IDENTITY(_id, _name, _key)                            \
+    D_MAYBE_UNUSED D_STATIC_INLINE const char*                                 \
+    D_CONCAT(d_event_name_,                                                    \
+             _id)(void)                                                        \
+    {                                                                          \
+        return D_INTERNAL_EVENT_NAME_OF(_name);                                \
+    }                                                                          \
+                                                                               \
+    D_MAYBE_UNUSED D_STATIC_INLINE dj_event_key                                \
+    D_CONCAT(d_event_key_,                                                     \
+             _id)(void)                                                        \
+    {                                                                          \
+        return (_key);                                                         \
+    }
+
+// D_INTERNAL_EVENT_KEY_GIVEN
+//   macro: a key a project gives, as the key's type. A key that is not a
+// constant, or is D_EVENT_KEY_NONE's 0, fails to compile
+// (D_INTERNAL_EVENT_KEY_CHECKED).
+#define D_INTERNAL_EVENT_KEY_GIVEN(_key)  ((dj_event_key)(_key))
+
+// D_INTERNAL_EVENT_KEY_CHECKED
+//   macro: refuses, as the program compiles, a given key that names no event.
+#define D_INTERNAL_EVENT_KEY_CHECKED(_key)                                     \
+    D_STATIC_ASSERT(((dj_event_key)(_key)) != ((dj_event_key)0),               \
+                    "an event's key is not 0, D_EVENT_KEY_NONE")
+
 #if D_ENV_PP_HAS_VARIADIC_MACROS
 D_ENV_PP_VARIADIC_QUIET_BEGIN
+
+// D_INTERNAL_EVENT_BLOCK
+//   macro: a declared summand's packed block, its arity, and its payload's
+// view constructor.
+#define D_INTERNAL_EVENT_BLOCK(_id, ...)                                       \
+    D_EVENT_PAYLOAD_TYPE(_id)                                                  \
+    {                                                                          \
+        D_INTERNAL_EVENT_FIELDS(__VA_ARGS__)                                   \
+    };                                                                         \
+                                                                               \
+    enum                                                                       \
+    {                                                                          \
+        D_CONCAT(d_event_arity_,                                               \
+                 _id) =                                                        \
+            (int)D_INTERNAL_EVENT_ARITY(__VA_ARGS__)                           \
+    };                                                                         \
+                                                                               \
+    D_MAYBE_UNUSED D_STATIC_INLINE struct dj_event_payload                     \
+    D_CONCAT(d_event_view_,                                                    \
+             _id)(D_EVENT_PAYLOAD_TYPE(_id)* _block)                           \
+    {                                                                          \
+        return d_event_payload_make(                                           \
+            (void*)_block,                                                     \
+            sizeof(D_EVENT_PAYLOAD_TYPE(_id)),                                 \
+            (uint32_t)D_CONCAT(d_event_arity_,                                 \
+                               _id));                                          \
+    }
 
 // D_EVENT_DECLARE
 //   macro: declares one summand of the alphabet - its packed block, its
@@ -689,42 +751,33 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 //                             D_EVENT_KEY(on_resize),
 //                             &block);
 #define D_EVENT_DECLARE(_id, _name, ...)                                       \
-    D_EVENT_PAYLOAD_TYPE(_id)                                                  \
-    {                                                                          \
-        D_INTERNAL_EVENT_FIELDS(__VA_ARGS__)                                   \
-    };                                                                         \
+    D_INTERNAL_EVENT_BLOCK(_id,                                                \
+                           __VA_ARGS__)                                        \
                                                                                \
-    enum                                                                       \
-    {                                                                          \
-        D_CONCAT(d_event_arity_,                                               \
-                 _id) =                                                        \
-            (int)D_INTERNAL_EVENT_ARITY(__VA_ARGS__)                           \
-    };                                                                         \
+    D_INTERNAL_EVENT_IDENTITY(_id,                                             \
+                              _name,                                           \
+                              D_INTERNAL_EVENT_KEY_EXPR(_name))                \
                                                                                \
-    D_STATIC_INLINE const char*                                                \
-    D_CONCAT(d_event_name_,                                                    \
-             _id)(void)                                                        \
-    {                                                                          \
-        return D_INTERNAL_EVENT_NAME_OF(_name);                                \
-    }                                                                          \
+    typedef int D_CONCAT(d_event_declared_,                                    \
+                         _id)
+
+// D_EVENT_DECLARE_KEYED
+//   macro: D_EVENT_DECLARE with the key given in place of the name's hash, for
+// a project that keeps a list of its events' numbers: the form
+// D_CFG_EVENT_KEY_EXPLICIT stands for, in every build. _key is an integer
+// constant other than 0; the name is then only what the event is called.
+// Nothing checks that two events' keys differ, as the list is the project's.
+// Usage:
+//     D_EVENT_DECLARE_KEYED(on_resize, "ui.resize", 0x1001u, int, int);
+#define D_EVENT_DECLARE_KEYED(_id, _name, _key, ...)                           \
+    D_INTERNAL_EVENT_KEY_CHECKED(_key);                                        \
                                                                                \
-    D_STATIC_INLINE dj_event_key                                               \
-    D_CONCAT(d_event_key_,                                                     \
-             _id)(void)                                                        \
-    {                                                                          \
-        return D_INTERNAL_EVENT_KEY_EXPR(_name);                               \
-    }                                                                          \
+    D_INTERNAL_EVENT_BLOCK(_id,                                                \
+                           __VA_ARGS__)                                        \
                                                                                \
-    D_STATIC_INLINE struct dj_event_payload                                    \
-    D_CONCAT(d_event_view_,                                                    \
-             _id)(D_EVENT_PAYLOAD_TYPE(_id)* _block)                           \
-    {                                                                          \
-        return d_event_payload_make(                                           \
-            (void*)_block,                                                     \
-            sizeof(D_EVENT_PAYLOAD_TYPE(_id)),                                 \
-            (uint32_t)D_CONCAT(d_event_arity_,                                 \
-                               _id));                                          \
-    }                                                                          \
+    D_INTERNAL_EVENT_IDENTITY(_id,                                             \
+                              _name,                                           \
+                              D_INTERNAL_EVENT_KEY_GIVEN(_key))                \
                                                                                \
     typedef int D_CONCAT(d_event_declared_,                                    \
                          _id)
@@ -745,19 +798,29 @@ D_ENV_PP_VARIADIC_QUIET_END
                  _id) = 0                                                      \
     };                                                                         \
                                                                                \
-    D_STATIC_INLINE const char*                                                \
-    D_CONCAT(d_event_name_,                                                    \
-             _id)(void)                                                        \
-    {                                                                          \
-        return D_INTERNAL_EVENT_NAME_OF(_name);                                \
-    }                                                                          \
+    D_INTERNAL_EVENT_IDENTITY(_id,                                             \
+                              _name,                                           \
+                              D_INTERNAL_EVENT_KEY_EXPR(_name))                \
                                                                                \
-    D_STATIC_INLINE dj_event_key                                               \
-    D_CONCAT(d_event_key_,                                                     \
-             _id)(void)                                                        \
+    typedef int D_CONCAT(d_event_declared_,                                    \
+                         _id)
+
+// D_EVENT_DECLARE_EMPTY_KEYED
+//   macro: D_EVENT_DECLARE_EMPTY with the key given, as
+// D_EVENT_DECLARE_KEYED. Usage:
+//     D_EVENT_DECLARE_EMPTY_KEYED(on_close, "ui.close", 0x1002u);
+#define D_EVENT_DECLARE_EMPTY_KEYED(_id, _name, _key)                          \
+    D_INTERNAL_EVENT_KEY_CHECKED(_key);                                        \
+                                                                               \
+    enum                                                                       \
     {                                                                          \
-        return D_INTERNAL_EVENT_KEY_EXPR(_name);                               \
-    }                                                                          \
+        D_CONCAT(d_event_arity_,                                               \
+                 _id) = 0                                                      \
+    };                                                                         \
+                                                                               \
+    D_INTERNAL_EVENT_IDENTITY(_id,                                             \
+                              _name,                                           \
+                              D_INTERNAL_EVENT_KEY_GIVEN(_key))                \
                                                                                \
     typedef int D_CONCAT(d_event_declared_,                                    \
                          _id)

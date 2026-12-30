@@ -1115,6 +1115,9 @@ private:
 //==============================================================================
 // 4.  STRUCTURAL DETECTION HELPERS
 //==============================================================================
+// This section and the next: with D_CFG_EVENT_TRAIT_DETECTORS 1.
+
+#if (D_INTERNAL_EVENT_TRAIT_DETECTORS == 1)
 
 NS_INTERNAL
 
@@ -1623,13 +1626,17 @@ struct event_table_traits
         internal::has_table_merge<clean_t<Table>>::value;
 };
 
+#endif  // D_INTERNAL_EVENT_TRAIT_DETECTORS == 1
+
 
 //==============================================================================
 // 6.  CONCEPT CONSTRAINTS
 //==============================================================================
-// From C++20, where concepts compile.
+// From C++20, where concepts compile, with D_CFG_EVENT_USE_CONCEPTS 1 and the
+// traits of section 5.
 
-#if D_ENV_CPP_FEATURE_LANG_CONCEPTS
+#if ( (D_INTERNAL_EVENT_USE_CONCEPTS == 1) &&                                 \
+      (D_INTERNAL_EVENT_TRAIT_DETECTORS == 1) )
 
 // 6.1    The table
 //------------------------------------------------------------------------------
@@ -1724,7 +1731,7 @@ concept extended_event_table_type =
       (event_table_traits<clean_t<Type>>::has_clear_for)       &&
       (event_table_traits<clean_t<Type>>::has_merge) );
 
-#endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
+#endif  // D_INTERNAL_EVENT_USE_CONCEPTS && D_INTERNAL_EVENT_TRAIT_DETECTORS
 
 NS_END  // djinterp
 

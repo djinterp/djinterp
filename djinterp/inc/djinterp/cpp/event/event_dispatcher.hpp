@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/cpp/event/event_dispatcher.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -812,6 +812,9 @@ drive(
 //==============================================================================
 // 5.  STRUCTURAL DETECTION HELPERS
 //==============================================================================
+// This section and the next: with D_CFG_EVENT_TRAIT_DETECTORS 1.
+
+#if (D_INTERNAL_EVENT_TRAIT_DETECTORS == 1)
 
 NS_INTERNAL
 
@@ -1305,13 +1308,17 @@ struct event_dispatcher_has_queue
             clean_t<Dispatcher>, Event, void, Args...>::value;
 };
 
+#endif  // D_INTERNAL_EVENT_TRAIT_DETECTORS == 1
+
 
 //==============================================================================
 // 7.  CONCEPT CONSTRAINTS
 //==============================================================================
-// From C++20, where concepts compile.
+// From C++20, where concepts compile, with D_CFG_EVENT_USE_CONCEPTS 1 and the
+// traits of section 6.
 
-#if D_ENV_CPP_FEATURE_LANG_CONCEPTS
+#if ( (D_INTERNAL_EVENT_USE_CONCEPTS == 1) &&                                 \
+      (D_INTERNAL_EVENT_TRAIT_DETECTORS == 1) )
 
 // 7.1    The dispatcher
 //------------------------------------------------------------------------------
@@ -1430,7 +1437,7 @@ concept full_event_dispatcher_for =
       (event_dispatcher_fireable_for<Dispatcher, Event, Args...>)  &&
       (event_dispatcher_queueable_for<Dispatcher, Event, Args...>) );
 
-#endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
+#endif  // D_INTERNAL_EVENT_USE_CONCEPTS && D_INTERNAL_EVENT_TRAIT_DETECTORS
 
 NS_END  // djinterp
 

@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/cpp/event/event_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.11
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -126,6 +126,7 @@ TABLE OF CONTENTS
 #include <utility>      // std::declval, std::forward
 // djinterp
 #include "../djinterp.hpp"                          // framework root
+#include "../../c/dmacro.h"                         // first: the knobs use it
 #include "../../config/c/event/cfg_event_common.h"  // the names' knobs
 #include "../meta/type_utility.hpp"                 // clean_t
 // re_std
@@ -524,7 +525,7 @@ D_ENV_PP_VARIADIC_QUIET_END
 // The concept layer, formerly event_concepts.hpp, compiles only where C++20's
 // concepts do; below it the traits above are the portable interface.
 
-#if D_ENV_CPP_FEATURE_LANG_CONCEPTS
+#if (D_INTERNAL_EVENT_USE_CONCEPTS == 1)
 
 // 6.1    Event identity
 //------------------------------------------------------------------------------
@@ -633,7 +634,7 @@ concept variadic_event_type =
     ( (event_type<Type>) &&
       (event_traits<clean_t<Type>>::arity > 3) );
 
-#endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
+#endif  // D_INTERNAL_EVENT_USE_CONCEPTS == 1
 
 NS_END  // djinterp
 

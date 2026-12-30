@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/event/event_registry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.11
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -299,7 +299,8 @@ public:
         // static verification that the callable is a compatible handler
         D_STATIC_ASSERT((handler_traits<fn_t, clean_t<Event>>::is_compatible),
                         "Handler must be invocable with the event's payload "
-                        "value domains and return void or verdict.");
+                        "value domains and return a verdict, or void where "
+                        "D_CFG_EVENT_HANDLER_ALLOW_VOID is 1.");
 
         // type-erase the callback: wrap the callable in a shared_ptr for
         // C++11-compatible capture, then cast the void* payload back to the

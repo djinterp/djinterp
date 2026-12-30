@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/c/event/event_registry_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -86,6 +86,7 @@ TABLE OF CONTENTS
 #include <stddef.h>  // size_t, NULL, offsetof
 // djinterp
 #include "../djinterp.h"                              // framework root
+#include "../dmacro.h"  // first: the knobs look for it
 #include "../../config/c/event/cfg_event_registry.h"  // the registry's knobs
 #include "./event_common.h"                           // keys, payloads,
                                                       // verdicts

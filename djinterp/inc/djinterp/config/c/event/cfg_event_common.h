@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/config/c/event/cfg_event_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.31
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -372,8 +372,9 @@ TABLE OF CONTENTS
 //==============================================================================
 
 // D_CFG_EVENT_USE_CONCEPTS
-//   brief: 1 compiles the event subframework's concept constraints. Left unset
-// it follows env detection of C++20 concepts. Setting it to 0 on a tier that
+//   brief: 1 compiles the event subframework's concept constraints, where the
+// compiler has concepts; where it has none, 1 is 0. Left unset it follows env
+// detection of C++20 concepts. Setting it to 0 on a tier that
 // has them keeps the traits and drops the concepts, which is a legitimate
 // choice for a codebase standardising on the trait spelling - the concepts
 // are notation over the traits, and dropping notation changes nothing about
@@ -390,7 +391,7 @@ TABLE OF CONTENTS
 // D_CFG_EVENT_TRAIT_DETECTORS
 //   brief: 1 compiles the structural detection traits (event_table_traits,
 // event_dispatcher_traits) that let a caller substitute its own store or
-// facade. Defaults ON; 0 trims a large amount of template instantiation from
+// facade, and the concepts that rest on them. Defaults ON; 0 trims them from
 // a build that never substitutes either.
 #ifndef D_CFG_EVENT_TRAIT_DETECTORS
 #   ifdef D_CFG_EVENT_ALL
@@ -516,9 +517,15 @@ TABLE OF CONTENTS
     D_CFG_NORM(D_CFG_EVENT_STRICT_ARGS)
 
 // D_INTERNAL_EVENT_USE_CONCEPTS
-//   brief: 1 when the C++ faces should compile their concept constraints.
-#define D_INTERNAL_EVENT_USE_CONCEPTS                                         \
-    D_CFG_NORM(D_CFG_EVENT_USE_CONCEPTS)
+//   brief: D_CFG_EVENT_USE_CONCEPTS, normalized, and 0 where the compiler has
+// no concepts.
+#if ( defined(D_ENV_CPP_FEATURE_LANG_CONCEPTS) &&                             \
+      (D_CFG_NORM(D_ENV_CPP_FEATURE_LANG_CONCEPTS) == 1) )
+#   define D_INTERNAL_EVENT_USE_CONCEPTS                                      \
+        D_CFG_NORM(D_CFG_EVENT_USE_CONCEPTS)
+#else
+#   define D_INTERNAL_EVENT_USE_CONCEPTS 0
+#endif
 
 // D_INTERNAL_EVENT_TRAIT_DETECTORS
 //   brief: 1 when the C++ faces should compile their structural detectors.

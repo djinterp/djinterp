@@ -100,6 +100,7 @@ TABLE OF CONTENTS
 #include <stddef.h>  // size_t, NULL, offsetof
 // djinterp
 #include "../djinterp.h"                           // framework root
+#include "../dmacro.h"                             // first: knobs look for it
 #include "../../config/c/event/cfg_event_table.h"  // the table's knobs
 #include "./event_common.h"                        // keys, payloads, verdicts
 #include "./event_handler_common.h"                // dj_event_step
@@ -581,14 +582,18 @@ typedef bool (*fn_event_entry_visitor)(const struct dj_event_entry* _entry,
                                        void*                       _context);
 
 /**
- * @brief Visits every live entry in ascending handler ID order, i.e.
+ * @brief Visits every entry live when the walk starts, in ascending handler id
+ *        order, which is global bind order.
  *
- * @note In global bind order.
- * @note The ordering is not an incidental choice. Bucket order depends on the
- *       hash and the capacity, so it differs between two tables holding the
- *       same bindings and would make any dump non-comparable - and a dump that
- *       is not comparable cannot serve the parity law. Bind order is the one
- *       total order both languages agree on without coordination.
+ * @note The ordering is not an incidental choice. Where an entry lies depends
+ *       on the slots freed before it was bound, so that order differs between
+ *       two tables holding the same bindings and would make any dump
+ *       non-comparable - and a dump that is not comparable cannot serve the
+ *       parity law. Bind order is the one total order both languages agree on
+ *       without coordination. A build that needs no order can have the arena's,
+ *       which is quicker: D_CFG_EVENT_TABLE_ORDERED_ITERATION 0.
+ * @note The visitor may bind and unbind. At either order an entry bound during
+ *       the walk is not visited, and one unbound before its turn is not either.
  *
  * @param[in] _table    the table.
  * @param[in] _visitor  called with each entry.
