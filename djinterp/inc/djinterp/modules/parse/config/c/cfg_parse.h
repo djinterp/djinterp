@@ -30,6 +30,7 @@
 *           parse/c/expr/...     -> D_INTERNAL_PARSE_EXPR_HEAP /
 *                                 D_INTERNAL_PARSE_EXPR_RENDER /
 *                                 D_INTERNAL_PARSE_EXPR_SCAN /
+*                                 D_INTERNAL_PARSE_EXPR_DESCRIBE /
 *                                 D_CFG_PARSE_EXPR_MAX_DEPTH /
 *                                 D_CFG_PARSE_EXPR_MAX_ERRORS /
 *                                 D_CFG_PARSE_EXPR_ERROR_ORDER
@@ -51,7 +52,7 @@
 *           the parse sources  -> D_INTERNAL_PARSE_HEAP
 *           parse/cpp/parsers/ -> D_INTERNAL_PARSE_LIBCLANG
 * requires: cfg_common.h (helpers, and the testing preset it applies);
-*           cfg_log.h, for two knobs' defaults
+*           cfg_log.h, for two knobs' defaults; cfg_desc.h, for one's
 *
 * HOW TO USE
 * ----------
@@ -75,7 +76,7 @@
 * path:      /inc/djinterp/modules/parse/config/c/cfg_parse.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -107,6 +108,7 @@ TABLE OF CONTENTS
          10. D_CFG_PARSE_LOG_CODES
          11. D_CFG_PARSE_LIBCLANG
          12. D_CFG_PARSE_MAN
+         13. D_CFG_PARSE_EXPR_DESCRIBE
     4.  Validation
 2.  SIZING CONSTANTS
     ----------------
@@ -163,6 +165,7 @@ TABLE OF CONTENTS
          17. D_INTERNAL_PARSE_COMMONMARK_HEAP
          18. D_INTERNAL_PARSE_MDOC_HEAP
          19. D_INTERNAL_PARSE_MAN
+         20. D_INTERNAL_PARSE_EXPR_DESCRIBE
     2.  Aggregate consequences
          1.  D_INTERNAL_PARSE_HEAP
 */
@@ -176,6 +179,8 @@ TABLE OF CONTENTS
 // (1) the log's knobs, which two of parse's default to; no code
 #include "../../../../config/c/log/cfg_log.h"  // D_CFG_LOG_ENABLED,
                                                // D_CFG_LOG_CODES
+// (2) desc's knobs, one of which one of parse's defaults to; no code
+#include "../../../../config/c/desc/cfg_desc.h"  // D_CFG_DESC_ENABLED
 
 
 //==============================================================================
@@ -468,6 +473,21 @@ TABLE OF CONTENTS
 #   endif
 #endif  // D_CFG_PARSE_MAN
 
+// 1.3.13
+// D_CFG_PARSE_EXPR_DESCRIBE
+//   brief: 1 compiles expr/describe.h and describe.c, desc's descriptions of a
+// signature, its operators and roles, a term and its nodes; 0 leaves them
+// out, and nothing of the expression core names desc. A program that
+// describes none of them links none of them either way. Nothing is built
+// where desc is not. Default: desc's own D_CFG_DESC_ENABLED.
+#ifndef D_CFG_PARSE_EXPR_DESCRIBE
+#   if defined(D_CFG_PARSE_ALL)
+#       define D_CFG_PARSE_EXPR_DESCRIBE    D_CFG_PARSE_ALL
+#   else
+#       define D_CFG_PARSE_EXPR_DESCRIBE    D_CFG_DESC_ENABLED
+#   endif
+#endif  // D_CFG_PARSE_EXPR_DESCRIBE
+
 // 1.4    Validation
 //------------------------------------------------------------------------------
 #if !D_CFG_IS_BOOL(D_CFG_PARSE_DIAG_HEAP)
@@ -529,6 +549,9 @@ TABLE OF CONTENTS
 #endif
 #if !D_CFG_IS_BOOL(D_CFG_PARSE_MAN)
 #   error "D_CFG_PARSE_MAN must be 0 or 1"
+#endif
+#if !D_CFG_IS_BOOL(D_CFG_PARSE_EXPR_DESCRIBE)
+#   error "D_CFG_PARSE_EXPR_DESCRIBE must be 0 or 1"
 #endif
 
 
@@ -1003,6 +1026,18 @@ TABLE OF CONTENTS
 #   define D_INTERNAL_PARSE_MAN             1
 #else
 #   define D_INTERNAL_PARSE_MAN             0
+#endif
+
+// 3.1.20
+// D_INTERNAL_PARSE_EXPR_DESCRIBE
+//   brief: 1 when the expression core's descriptions are compiled:
+// D_CFG_PARSE_EXPR_DESCRIBE, where desc is built. Read by expr/describe.h and
+// describe.c.
+#if ( D_CFG_IS_ON(D_CFG_PARSE_EXPR_DESCRIBE) && \
+      (D_CFG_DESC_ENABLED) )
+#   define D_INTERNAL_PARSE_EXPR_DESCRIBE   1
+#else
+#   define D_INTERNAL_PARSE_EXPR_DESCRIBE   0
 #endif
 
 // 3.2    Aggregate consequences

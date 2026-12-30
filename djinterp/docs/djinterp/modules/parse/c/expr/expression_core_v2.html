@@ -1690,40 +1690,47 @@ met</td>
 <td>the default scanner compiled in (section 10)</td>
 </tr>
 <tr class="odd">
+<td><code>D_CFG_PARSE_EXPR_DESCRIBE</code></td>
+<td><code>D_CFG_PARSE_ALL</code>, else
+<code>D_CFG_DESC_ENABLED</code></td>
+<td>none</td>
+<td>desc's descriptions compiled in (section 17.4)</td>
+</tr>
+<tr class="even">
 <td><code>D_CFG_PARSE_SETTINGS</code></td>
 <td><code>D_CFG_PARSE_ALL</code>, else 1</td>
 <td>none</td>
 <td>the <code>parse</code> settings group compiled in; off, an option of
 0 is the knob</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>D_CFG_PARSE_DIAG_TEXT</code></td>
 <td><code>D_CFG_PARSE_ALL</code>, else 1</td>
 <td>none</td>
 <td>diagnostics carry their text; off, no text and no templates are
 built</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>D_CFG_PARSE_DIAG_FACTS</code></td>
 <td><code>D_CFG_PARSE_ALL</code>, else 1</td>
 <td>none</td>
 <td>diagnostics carry their facts</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>D_CFG_PARSE_LOG</code></td>
 <td><code>D_CFG_PARSE_ALL</code>, else
 <code>D_CFG_LOG_ENABLED</code></td>
 <td>none</td>
 <td>parse's log unit compiled in</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>D_CFG_PARSE_LOG_CODES</code></td>
 <td><code>D_CFG_LOG_CODES</code></td>
 <td>none</td>
 <td>the tables' names, templates and facts built into the log's
 records</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>none</td>
 <td></td>
 <td><code>flags</code></td>
@@ -1945,7 +1952,11 @@ what happens to v1</h2>
 <code>render.h</code>, <code>scan.h</code>, and <code>expr.h</code>, the
 umbrella; the sources share one header of their own,
 <code>expr_internal.h</code>, which holds the decision the parser and
-the renderer both make. <strong>Settings</strong>,
+the renderer both make. <strong>Descriptions</strong>,
+<code>describe.h</code> and <code>describe.c</code> in the same folders,
+above desc (section 17.4): no other header of the core includes them, the
+umbrella among them, so a program that describes nothing links nothing
+of them. <strong>Settings</strong>,
 <code>inc/djinterp/modules/parse/c/settings.h</code> and
 <code>src/djinterp/modules/parse/c/settings.c</code>, beside the core,
 not in it. <strong>C++ face</strong>,
@@ -2317,10 +2328,8 @@ and logging</h3>
 7.1; a note carries its error's code (done); section 11's settings are
 rows of a <code>parse</code> group in option_env's pattern (built 11-12 on
 option_env's named INT rows, delivered 11-11; the rows as
-section 11 gives them, agreed 11-10); a describer for a signature
-(identity, state, each operator's spellings, role, precedence,
-association and arity, its bytes) in December, once desc's describer
-interface is frozen. The core logs nothing and prints nothing: the log
+section 11 gives them, agreed 11-10); descriptions for desc (below,
+built 12-29). The core logs nothing and prints nothing: the log
 reaches parse's diagnostics as a subscriber, through the sink's hook.
 For the code registry in week 3, five shared syntax classes rather than
 one per code were proposed (11-10), graded rejected:
@@ -2332,6 +2341,23 @@ mismatched), <code>syntax.ambiguous</code> (non_associative) and
 <code>resource.memory</code>, failed, <code>bad_signature</code> as
 <code>argument.invalid</code>, rejected. The code names stay parse's.
 Agreement is asked for by 11-13; parse's table follows.</p>
+<p><strong>What desc is told (built 12-29).</strong>
+<code>describe.h</code> describes five types, each by
+<code>D_DESC_OF</code> and each with prose and facts:
+<code>dj_parse_expr_signature</code>, <code>dj_parse_expr_op</code>,
+<code>dj_parse_expr_role</code>, <code>dj_parse_expr_term</code> and
+<code>dj_parse_expr_node</code>. A person is told a line, "a sealed
+expression signature with 30 operators and 42 roles" or "an infix
+expression operator spelled '+', with precedence 50", and more at the
+sentence and the detailed rings. A program is given every field as a
+fact; what a value does not have (an operator that joins no chain, a leaf
+its operator) is none. A signature's facts nest its operators and its
+roles, a mixfix operator's its keywords and its list's separators, and a
+term's its nodes, an application's with its children's places, each a
+level keyed by its place from 0; a sink that does not want the contents
+layer is given none of them. A description reads fields alone and calls
+nothing of the core, and a term whose indexes have gone wrong, as a
+debugger may show one, is described and not run past.</p>
 <h2 id="18-schedule">18. Schedule</h2>
 <table>
 <thead>
@@ -2704,36 +2730,42 @@ hook interface and the sub-parse, the caller's scratch and
 <td>the renderer, through a write function or into a buffer</td>
 </tr>
 <tr class="odd">
+<td><code>inc/.../parse/c/expr/describe.h</code>,
+<code>src/.../describe.c</code></td>
+<td>desc's descriptions of a signature, an operator, a role, a term and a
+node (section 17.4)</td>
+</tr>
+<tr class="even">
 <td><code>inc/.../parse/c/expr/expr.h</code></td>
 <td>the umbrella</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>src/.../parse/c/expr/expr_internal.h</code></td>
 <td>the frame kinds and the one bracket decision the parser and the
 renderer share</td>
 </tr>
-<tr class="odd">
-<td><code>inc/.../parse/config/c/cfg_parse.h</code></td>
-<td>the seven knobs of section 11, validated</td>
-</tr>
 <tr class="even">
+<td><code>inc/.../parse/config/c/cfg_parse.h</code></td>
+<td>the knobs of section 11, validated</td>
+</tr>
+<tr class="odd">
 <td><code>inc/.../parse/c/settings.h</code>,
 <code>src/.../parse/c/settings.c</code></td>
 <td>the <code>parse</code> group of section 11 on option_env:
 three rows, register, unregister, the reader</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>inc/djinterp/modules/parse/cpp/expr/*.hpp</code></td>
 <td>the C++98 face of section 13: <code>term.hpp</code>,
 <code>signature.hpp</code>, <code>parse.hpp</code>,
 <code>fold.hpp</code>, <code>render.hpp</code>, <code>scan.hpp</code>,
 <code>expr.hpp</code>; and <code>bridge.hpp</code>, from C++11</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>inc/.../parse/c/diagnostic.h</code></td>
 <td><code>D_PARSE_DIAG_DOMAIN_EXPR</code> (4)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>tests/.../parse/c/expr/expr_tests*</code>, leaf
 <code>build/.../parse/c/expr/</code></td>
 <td>the C suite, <code>parse_expr</code>, on DTest 2.0's C face: six
@@ -2746,18 +2778,25 @@ folds and walks, <code>locate</code>, the scanner, the caller's
 scratch, the settings an option of 0 stands for, and the diagnostics'
 tables, templates and facts</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>tests/.../parse/c/syntax/syntax_tests*</code>,
 <code>tests/.../parse/c/overflow/overflow_tests*</code>, leaves beside the
 expression suite's</td>
 <td>parse's other two C suites on the same face: the syntax items (decisions 20
 to 24) and the allocation sites' refusals</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>tests/.../modules/parse/c/settings/settings_tests*</code>, its
 leaf</td>
 <td><code>parse_settings</code>: two blocks, seven tests (section
 14)</td>
+</tr>
+<tr class="odd">
+<td><code>tests/.../modules/parse/c/describe/describe_tests*</code>, its
+leaf</td>
+<td><code>parse_describe</code>: two blocks, 11 tests: each type's prose
+at each ring, its facts whole, what a sink is spared, a term gone wrong,
+and what the core itself built and read</td>
 </tr>
 <tr class="even">
 <td><code>tests/.../modules/parse/cpp/expr/expr_face_tests*</code>, leaf
