@@ -11,7 +11,7 @@
 #       tests directory); and
 #     - all_djinterp_core_option : the subtree group target, which recurses into
 #       the per-suite child directories (building each <suite>_tests) and then
-#       depends on every option exe at or below here - the ten per-suite exes
+#       depends on every option exe at or below here - the per-suite exes
 #       plus option_tests_all.
 #
 #   The section TUs stay in the shared tests/djinterp/cpp/option/ directory;
