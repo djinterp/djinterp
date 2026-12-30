@@ -315,6 +315,10 @@ d_option_result_status(
 // supported target, which is why `key` leads and the two 16-bit descriptors
 // are adjacent. The layout assertions in section 8 are the check; this
 // comment is not.
+//   The widths are fixed, and no knob sets them. The key's 64 bits align the
+// cell to eight bytes, so a narrower offset and size would leave it at 24.
+// A narrower key would take eight bytes off, and option's environment, with
+// the djin registry on it, uses all 64: a scope, a source and a variable.
 struct dj_option
 {
     uint64_t       key;           // the key's value, or its interned id

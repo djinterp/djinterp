@@ -138,9 +138,8 @@ TABLE OF CONTENTS
 #include "djinterp/config/c/util/ostream/cfg_ostream.h"   // output stream
 #include "djinterp/config/c/text/cfg_ostream_template.h"  // templates
 #include "djinterp/config/c/text/cfg_ostream_format.h"    // formatter
-// options: the C environment source, then the C++ options
+// options: the environment's
 #include "djinterp/config/c/option/cfg_option_env.h"  // environment
-#include "djinterp/config/cpp/option/cfg_option.h"    // C++ options
 // output packaging: the library's, then DTest's over it
 #include "djinterp/config/cpp/util/output/cfg_output_packaging.h"  // library
 #include "djinterp/modules/test/config/cpp/cfg_test_options.h"     // DTest
