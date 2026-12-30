@@ -30,7 +30,7 @@
 * path:      /src/djinterp/c/desc/desc_glr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./desc_internal.h"                                  // the engine
 #include "../../../../inc/djinterp/c/desc/desc_lr.h"          // the tables
@@ -3978,9 +3978,13 @@ d_desc_internal_glr_read(
     memset(&options,
            0,
            sizeof(options));
-    options.value_size = (uint32_t)sizeof(uint64_t);
-    options.reduce     = d_internal_desc_glr_reduce;
-    options.reduce_ctx = &parse;
+    options.value_size    = (uint32_t)sizeof(uint64_t);
+    options.reduce        = d_internal_desc_glr_reduce;
+    options.reduce_ctx    = &parse;
+    // every production whole, whatever the build's knob or parsegen's row
+    // asks: the readings are made again from whole families, which a
+    // binarized forest does not hold
+    options.binarize_from = D_PARSEGEN_BINARIZE_NEVER;
 
     // a parse past the budget
     if ( (d_parsegen_parse(glr->tables,
