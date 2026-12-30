@@ -19,7 +19,7 @@
 * path:      /tests/unintegrated/cpp/option/t_option_env.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <cstdio>   // std::printf
@@ -484,9 +484,9 @@ void declared()
                               (d_tcpp_setting_capped == 1)  &&
                               (d_tcpp_scopes == 1)          &&
                               (d_tcpp_scope_log == 0) );
-    D_TESTS_OPTION_ENV_CHECK( (capped.unbuilt == d_option_env_true)  &&
-                              (capped.unbuilt_count == 1u)           &&
-                              (capped.integer == 0)                  &&
+    D_TESTS_OPTION_ENV_CHECK( (capped.unbuilt == dj_option_env_true)  &&
+                              (capped.unbuilt_count == 1u)            &&
+                              (capped.integer == 0)                   &&
                               (std::strcmp(capped.knob,
                                            "D_TESTS_DJIN_CAP") == 0) );
 

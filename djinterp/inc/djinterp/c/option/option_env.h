@@ -95,7 +95,7 @@
 * path:      /inc/djinterp/c/option/option_env.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -107,7 +107,7 @@ TABLE OF CONTENTS
          1.  dj_option_env_kind
          2.  dj_option_env_name
          3.  dj_option_env_var
-         4.  d_option_env_true
+         4.  dj_option_env_true
     2.  Declaring a variable
          1.  D_OPTION_ENV_ROW
          2.  D_OPTION_ENV_BOOL
@@ -274,13 +274,13 @@ struct dj_option_env_var
 };
 
 // 1.1.4
-// d_option_env_true
+// dj_option_env_true
 //   variable: the one name "true", of value 1: the value a bool's row lists
 // as not built where the build leaves its thing out
 // (D_OPTION_ENV_BOOL_CAP_KNOB). A bool's row that lists it refuses true,
 // from every source, as POLICY_REJECTED, its reason
 // D_OPTION_ENV_REASON_UNBUILT.
-extern const struct dj_option_env_name d_option_env_true[1];
+extern const struct dj_option_env_name dj_option_env_true[1];
 
 // 1.2    Declaring a variable
 //------------------------------------------------------------------------------
@@ -670,13 +670,13 @@ extern const struct dj_option_env_name d_option_env_true[1];
 //   macro: a bool variable whose knob is its default and its ceiling: where
 // the knob is 1 it is a D_OPTION_ENV_BOOL_KNOB; where it is 0 the build
 // leaves its thing out, so false is taken and true is refused from every
-// source, as not built (d_option_env_true), rather than taken and ignored.
+// source, as not built (dj_option_env_true), rather than taken and ignored.
 #define D_OPTION_ENV_BOOL_CAP_KNOB(name, knob, help)                           \
     D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_BOOL,                                   \
                      name,                                                     \
                      NULL,                                                     \
                      0u,                                                       \
-                     d_option_env_true,                                        \
+                     dj_option_env_true,                                       \
                      ((knob) != 0) ? 0u : 1u,                                  \
                      NULL,                                                     \
                      ((knob) != 0) ? 1 : 0,                                    \

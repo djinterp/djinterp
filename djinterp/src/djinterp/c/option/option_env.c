@@ -154,9 +154,9 @@ static const char* const dj_internal_option_env_source_names[] =
 // 1.  SMALL THINGS
 //==============================================================================
 
-// d_option_env_true
+// dj_option_env_true
 //   variable: true, by name, as a capped bool's row lists it unbuilt.
-const struct dj_option_env_name d_option_env_true[1] =
+const struct dj_option_env_name dj_option_env_true[1] =
 {
     { "true", 1 }
 };

@@ -23,7 +23,7 @@
 * path:      /tests/unintegrated/c/option/t_option_env.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <locale.h>   // setlocale, LC_NUMERIC
@@ -5055,7 +5055,7 @@ d_tests_option_env_reasons(void)
 #define D_TESTS_DJIN_ODD(X, m)                                                 \
     X(m, odd,                                                                  \
       D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_BOOL, "odd", NULL, 0u,                \
-                       d_option_env_true, 1u, NULL, 1, INT64_MIN, INT64_MAX,   \
+                       dj_option_env_true, 1u, NULL, 1, INT64_MIN, INT64_MAX,  \
                        0.0, NULL, NULL, "true by default, true not built"))
 
 D_OPTION_ENV_DJIN_DECLARE(tdjin,

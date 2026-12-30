@@ -92,7 +92,7 @@ D_EXTERN_C_BEGIN
                        "key_check",                                            \
                        NULL,                                                   \
                        0u,                                                     \
-                       d_option_env_true,                                      \
+                       dj_option_env_true,                                     \
                        (D_INTERNAL_EVENT_KEY_CHECK_BUILT != 0) ? 0u : 1u,      \
                        NULL,                                                   \
                        D_INTERNAL_EVENT_KEY_CHECK_BUILT,                       \
