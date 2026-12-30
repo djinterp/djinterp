@@ -29,7 +29,7 @@
 # path:      /build/cmake/config/djinterp/tools/djinterp/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-#                                                            revised: 2026.12.27
+#                                                            revised: 2026.12.29
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -103,9 +103,10 @@ add_executable(djinterp
     "${_djinterp_sources}/modules/interp/c/djin.c"
     "${_djinterp_sources}/modules/interp/c/djin_desc.c"
     # every core djin, by path, until each is a library of its own: parse's,
-    # desc's, the environment printer's and the log's, and awk's frame, the
-    # frame alone, not the interpreter; and what they write through - the
-    # option core's describer, desc's machines, the streams
+    # parsegen's (its settings.c below, beside its other units), desc's, the
+    # environment printer's and the log's, and awk's frame, the frame alone,
+    # not the interpreter; and what they write through - the option core's
+    # describer, desc's machines, the streams
     "${_djinterp_sources}/modules/parse/c/settings.c"
     "${_djinterp_sources}/tools/dawk/dframe.c"
     "${_djinterp_sources}/c/desc/desc_machines.c"
@@ -187,6 +188,7 @@ add_executable(djinterp
     "${_djinterp_sources}/modules/parsegen/c/lr_ielr.c"
     "${_djinterp_sources}/modules/parsegen/c/lr_io.c"
     "${_djinterp_sources}/modules/parsegen/c/lr_tables.c"
+    "${_djinterp_sources}/modules/parsegen/c/settings.c"
     "${_djinterp_sources}/modules/parsegen/c/termset.c"
     "${_djinterp_sources}/modules/parsegen/c/glr.c"
     "${_djinterp_sources}/modules/parsegen/c/forest.c"
@@ -484,15 +486,17 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
     # and awk's frame after them, named by awk's djin where the program has
     # it, after desc's; parse's six rows, in their order: the expression
     # core's three and its diagnostics' three; the first three each read
-    # from every source, and a value each refuses said as the kit says one
+    # from every source, and a value each refuses said as the kit says one;
+    # and parsegen's six, in theirs: the slider, its names and its range,
+    # the four caps, and their warnings
     if(DJINTERP_PROGRAM_HAS_POPEN)
         djinterp_program_test(djinterp_list_core plain
             COMMAND list STATUS 0
-            MATCHES "^desc +[0-9][^ ]* +desc's natural language: its settings, and its word form\nawk +0[.]9[.]0 +awk programs, run by dawk\nparse +- +settings only\nenv_printer +- +settings only\nlog +- +settings only\n")
+            MATCHES "^desc +[0-9][^ ]* +desc's natural language: its settings, and its word form\nawk +0[.]9[.]0 +awk programs, run by dawk\nparse +- +settings only\nparsegen +- +settings only\nenv_printer +- +settings only\nlog +- +settings only\n")
     else()
         djinterp_program_test(djinterp_list_core plain
             COMMAND list STATUS 0
-            MATCHES "^desc +[0-9][^ ]* +desc's natural language: its settings, and its word form\nparse +- +settings only\nenv_printer +- +settings only\nlog +- +settings only\nawk +- +settings only\n")
+            MATCHES "^desc +[0-9][^ ]* +desc's natural language: its settings, and its word form\nparse +- +settings only\nparsegen +- +settings only\nenv_printer +- +settings only\nlog +- +settings only\nawk +- +settings only\n")
     endif()
     # awk's frame: its four rows and their defaults, a line break written as
     # a settings file's escape; a row set from the command line, and read
@@ -696,6 +700,26 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
                 parse.expr_max_depth
         STATUS 0
         MATCHES "^parse[.]expr_max_depth = 7  [(]command line[)]\n")
+    djinterp_program_test(djinterp_describe_parsegen plain
+        COMMAND describe parsegen STATUS 0
+        MATCHES "\nsettings\n  parsegen[.]glr_binarize_from +int +never +D_CFG_PARSEGEN_GLR_BINARIZE_FROM +the shortest production a GLR parse binarizes: 1 to 4294967295, or all, auto or never\n  parsegen[.]glr_max_stack_nodes +int +4000000 +D_PARSEGEN_PARSE_DEFAULT_NODES +the most stack nodes a GLR parse makes: 1 to 4294967295\n  parsegen[.]glr_max_forest +int +8000000 +D_PARSEGEN_PARSE_DEFAULT_FOREST +the most forest nodes and families a GLR parse makes: 1 to 4294967295\n  parsegen[.]glr_max_empty_values +int +64 +D_PARSEGEN_PARSE_DEFAULT_EMPTY_VALUES +the most values one symbol's empty derivation takes: 1 to 4294967295\n  parsegen[.]glr_max_partials +int +4000000 +D_PARSEGEN_PARSE_DEFAULT_PARTIALS +the most partial reductions one position of a binarized parse holds: 1 to 4294967295\n  parsegen[.]glr_warnings +bool +true +- +whether a GLR parse warns of a cap far from its stock value\n$")
+    djinterp_program_test(djinterp_get_parsegen plain
+        COMMAND --parsegen.glr_binarize_from=5 --no-parsegen.glr_warnings get
+                parsegen.glr_binarize_from parsegen.glr_max_forest
+                parsegen.glr_warnings
+        STATUS 0
+        MATCHES "^parsegen[.]glr_binarize_from = 5\nparsegen[.]glr_max_forest = 8000000\nparsegen[.]glr_warnings = false\n$")
+    djinterp_program_test(djinterp_parsegen_named plain
+        COMMAND --parsegen.glr_binarize_from=auto get --show-origin
+                parsegen.glr_binarize_from
+        STATUS 0
+        MATCHES "^parsegen[.]glr_binarize_from = auto  [(]command line[)]\n    default    never   [(]D_CFG_PARSEGEN_GLR_BINARIZE_FROM[)]\n$")
+    djinterp_program_test(djinterp_parsegen_range plain
+        COMMAND --parsegen.glr_max_partials=0 list STATUS 2
+        MATCHES "^djinterp: error: --parsegen[.]glr_max_partials: '0' is not a value 'parsegen[.]glr_max_partials' takes\n")
+    djinterp_program_test(djinterp_parsegen_choice plain
+        COMMAND --parsegen.glr_binarize_from=some list STATUS 2
+        MATCHES "^djinterp: error: --parsegen[.]glr_binarize_from: 'some' is not a value 'parsegen[.]glr_binarize_from' takes\n")
 
     # describe as JSON, of the shape it names first; a format it does not
     # write, and a command a djin does not have, refused
@@ -893,6 +917,15 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
         COMMAND desc form lift --category=verb STATUS 0
         INPUT_FILE "${_answers}/desc_form_lift.txt"
         MATCHES "\n# lexicon\nverb lift frame=obj[?] gloss=\"make go up\"\n# corpus\nyou lift\nyou lift it\nx you lift that it is empty\n")
+    # parsegen's rows, read by the parses the form's check makes: a cap of
+    # one forest node, from the environment, under which desc reads none of
+    # the noun's sentences, and the check says so of each
+    djinterp_program_test(djinterp_desc_form_capped plain
+        COMMAND desc form box --category=noun STATUS 0
+        INPUT_FILE "${_answers}/desc_form_box.txt"
+        MATCHES "\n# review\n.*\nfound\tdesc does not read: a box is here; desc does not read: two boxes are here; ")
+    set_property(TEST djinterp_desc_form_capped APPEND PROPERTY
+        ENVIRONMENT "DJINTERP_PARSEGEN_GLR_MAX_FOREST=1")
     djinterp_program_test(djinterp_desc_form_taken plain
         COMMAND desc form box --category=noun STATUS 0
         INPUT_FILE "${_answers}/desc_form_taken.txt"

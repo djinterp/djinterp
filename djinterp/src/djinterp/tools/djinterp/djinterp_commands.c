@@ -2,14 +2,14 @@
 * djinterp [tools]                                           djinterp_commands.c
 *
 * The djinterp program's 0.8 preview, declared in djinterp_commands.h.
-*   The program registers every core djin - parse's, desc's, the environment
-* printer's and the log's - and awk's frame (dframe.h), before it runs; where
-* it is built with dawk's interpreter (D_CFG_DJINTERP_AWK), awk's djin too,
-* which names the frame, and whose `run` runs an awk program; and the kit
-* starts the run's settings at the program's first parse, so a command's work
-* finds the registry whole: those djins and the frame, the kit's, the root's
-* variables, and every binding from the user's file, the environment and the
-* command line. `list` and `describe` are the djin records' text writers
+*   The program registers every core djin - parse's, parsegen's, desc's, the
+* environment printer's and the log's - and awk's frame (dframe.h), before it
+* runs; where it is built with dawk's interpreter (D_CFG_DJINTERP_AWK), awk's
+* djin too, which names the frame, and whose `run` runs an awk program; and the
+* kit starts the run's settings at the program's first parse, so a command's
+* work finds the registry whole: those djins and the frame, the kit's, the
+* root's variables, and every binding from the user's file, the environment and
+* the command line. `list` and `describe` are the djin records' text writers
 * (modules/interp/c/djin.h); `describe --format=json` runs their fact
 * describers (djin_desc.h) through desc's JSON machine, and `describe DJIN
 * COMMAND` describes one command. The program registers the records of the
@@ -54,7 +54,7 @@
 * path:      /src/djinterp/tools/djinterp/djinterp_commands.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./djinterp_commands.h"  // corresponding header
 // std
@@ -81,6 +81,7 @@
 #include "../../../../inc/djinterp/modules/parse/c/settings.h"  // parse's djin
 #include "../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // commands
 #include "../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h"  // options
+#include "../../../../inc/djinterp/modules/parsegen/c/settings.h"  // parsegen's djin
 #include "../../../../inc/djinterp/c/option/option_env.h"  // frames
 #include "../../../../inc/djinterp/c/option/option_env_registry.h"  // registry
 #include "../../../../inc/djinterp/c/util/sink_common.h"  // d_sink_emit
@@ -3748,11 +3749,44 @@ d_internal_djinterp_commands(
              (optioned) );
 }
 
+#if ( (D_INTERNAL_PARSEGEN_SETTINGS == 1) &&                                   \
+      defined(INT64_MAX) )
+
+/**
+ * @brief Registers parsegen's frame, the rows a GLR parse reads where its
+ *        options leave a value unset.
+ *
+ * @return the frame's place in the registry, or the registry's failure.
+ */
+static
+struct dj_option_result
+d_internal_djinterp_parsegen(void)
+{
+    return d_parsegen_register(NULL);
+}
+
+#else
+
+/**
+ * @brief In a build without parsegen's settings (D_CFG_PARSEGEN_SETTINGS 0),
+ *        nothing: a GLR parse reads its knobs, and there is no frame to list.
+ *
+ * @return a success.
+ */
+static
+struct dj_option_result
+d_internal_djinterp_parsegen(void)
+{
+    return d_option_ok(0u);
+}
+
+#endif  // D_INTERNAL_PARSEGEN_SETTINGS && INT64_MAX
+
 /**
  * @brief Registers every core djin's frame in the program's registry: parse's,
- *        desc's, the environment printer's and the log's, then awk's frame
- *        (dframe.h), so that their settings are read from the user's file,
- *        the environment and the command line, and listed.
+ *        parsegen's, desc's, the environment printer's and the log's, then
+ *        awk's frame (dframe.h), so that their settings are read from the
+ *        user's file, the environment and the command line, and listed.
  *
  * @return `true` if each was registered, or was there already, which is kept.
  *
@@ -3766,9 +3800,10 @@ static
 bool
 d_internal_djinterp_core(void)
 {
-    const struct dj_option_result made[5] =
+    const struct dj_option_result made[6] =
     {
         d_parse_register(NULL),
+        d_internal_djinterp_parsegen(),
         d_desc_register(NULL),
         d_env_printer_register(NULL),
         d_log_register(NULL),

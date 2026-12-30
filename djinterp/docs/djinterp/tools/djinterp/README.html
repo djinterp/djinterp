@@ -196,9 +196,10 @@ djinterp [-c LINE | -i | SCRIPT]      a script of the language: LINE, or the
                                       file SCRIPT, - for standard input&#39;s
                                       text, or standard input</code></pre>
 <p>The program registers every core djin before it runs: parse's,
-desc's, the environment printer's and the log's, then awk's frame,
-<code>awk</code>, with its four rows, <code>fs</code>, <code>ofs</code>,
-<code>rs</code> and <code>ors</code> (<code>tools/dawk/dframe.h</code>).
+parsegen's, desc's, the environment printer's and the log's, then awk's
+frame, <code>awk</code>, with its four rows, <code>fs</code>,
+<code>ofs</code>, <code>rs</code> and <code>ors</code>
+(<code>tools/dawk/dframe.h</code>).
 desc's djin and awk's have commands of their own, and <code>list</code>
 names them first, by their records; a frame that no djin names is listed
 after them as "settings only", the kit's own, <code>cli</code>, among
@@ -207,6 +208,7 @@ them.</p>
 desc         1.0.0-dev  desc&#39;s natural language: its settings, and its word form
 awk          0.9.0      awk programs, run by dawk
 parse        -          settings only
+parsegen     -          settings only
 env_printer  -          settings only
 log          -          settings only
 cli          -          settings only

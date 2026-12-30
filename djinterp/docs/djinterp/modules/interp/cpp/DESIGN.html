@@ -1010,10 +1010,11 @@ sections 5 and 7 (<code>settings</code>, <code>cli</code>,
 <code>djinterp-NAME(1)</code>, would otherwise share.</p>
 <p>With no djin of the program's own yet, <code>list</code> names the
 registry's frames as "settings only": every core djin's, parse's,
-desc's, the environment printer's and the log's, which
-<code>djinterp</code> registers before it runs with awk's frame,
-<code>awk</code>, and the kit's <code>cli</code>. bitwisedom's djin is
-bitwisedom's to register, and djinterp does not.</p>
+desc's, the environment printer's and the log's, and since 12-29
+parsegen's, which <code>djinterp</code> registers before it runs with
+awk's frame, <code>awk</code>, and the kit's <code>cli</code>.
+bitwisedom's djin is bitwisedom's to register, and djinterp does
+not.</p>
 <ul>
 <li><strong><code>describe DJIN</code></strong> writes a djin's
 description, and <strong><code>describe DJIN COMMAND</code></strong> one
@@ -1527,6 +1528,15 @@ setting from the command line for the session, as 6.4 has it for the
 prompt, and writing no file. Its leaf has 22 runs of scripts.</td>
 </tr>
 <tr class="odd">
+<td>Tue 12-29</td>
+<td><code>djinterp</code> registers parsegen's djin after parse's,
+where the build compiles its settings
+(<code>D_CFG_PARSEGEN_SETTINGS</code>): <code>glr_binarize_from</code>,
+the four caps and <code>glr_warnings</code>, which a GLR parse reads
+where its options leave a value unset, as desc's leave the caps. Its
+leaf has 6 runs of it.</td>
+</tr>
+<tr class="even">
 <td>After 12-22</td>
 <td>What 6.4 and 6.5 leave for 0.9: a binding's origin, its file and
 line or its variable, in <code>get --show-origin</code>; and loadable
