@@ -1,9 +1,11 @@
 /*******************************************************************************
 * djinterp [utility]                                       git_tests_command.cpp
 *
-* The tests of git's command line, and what the other tests run git with.
+* The tests of git's command line and of what git prints, and what the other
+* tests run git with.
 *   This unit includes git.cpp whole, for the file-local functions that write
-* the line, and so is the suite's one copy of the module. Each quoting is
+* the one and read the other, and so is the suite's one copy of the module. Each
+* quoting is
 * checked by its text on every platform, and the one this platform's shell takes
 * by what git says it was given: `git rev-parse --sq-quote` prints its arguments
 * back.
@@ -13,12 +15,13 @@
 * path:      /tests/djinterp/cpp/util/git/git_tests_command.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.28
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./git_tests.hpp"  // corresponding header
 // std
 #include <cstddef>  // std::size_t
 #include <cstdio>   // std::snprintf
+#include <ctime>    // std::time_t
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
@@ -212,6 +215,21 @@ tests_git_make_directory()
 
     return (d_dir_create(path.c_str(),
                          0700u) == 0) ? path : "";
+}
+
+/*
+tests_git_make_subdirectory
+  By c/filesys, as the directory itself.
+*/
+bool
+tests_git_make_subdirectory(
+    const std::string& _directory,
+    const std::string& _name
+)
+{
+    return (d_dir_create(entry_path(_directory,
+                                    _name).c_str(),
+                         0700u) == 0);
 }
 
 /*
@@ -452,6 +470,98 @@ tests_git_long_output()
     D_TEST_EXPECT(tests_git_run(directory,
                                 { "rev-parse", "--git-dir" },
                                 output) == 128);
+
+    return true;
+}
+
+/*
+tests_git_read_fields
+  Tests the following:
+  - no output is no field, and two NULs one after the other hold an empty one
+  - a field holds a line's end, a quote and a backslash as it holds any byte
+  - one without its NUL is not whole; those before it are read
+*/
+bool
+tests_git_read_fields()
+{
+    static const char PRINTED[] = "a b\0" "\0" "\"\\\n\xE9\0";
+
+    const std::string        output(PRINTED,
+                                    sizeof(PRINTED) - 1);
+    std::vector<std::string> fields(1,
+                                    "stale");
+
+    D_TEST_EXPECT(git::internal::read_fields("",
+                                             fields));
+    D_TEST_EXPECT(fields.empty());
+    D_TEST_EXPECT(git::internal::read_fields(output,
+                                             fields));
+    D_TEST_EXPECT(fields ==
+                  std::vector<std::string>({ "a b", "", "\"\\\n\xE9" }));
+    D_TEST_EXPECT(!git::internal::read_fields(output + "c",
+                                              fields));
+    D_TEST_EXPECT(fields.size() == 3u);
+
+    return true;
+}
+
+/*
+tests_git_read_commits
+  Tests the following:
+  - no output is no commit
+  - two commits, each field its own; a message keeps every line's end but one
+  - a time git does not know is 0
+  - an output cut short anywhere is not read as commits
+*/
+bool
+tests_git_read_commits()
+{
+    static const char FIRST[]  =
+        "a1\0" "b2 c3 d4\0" "An O'Author\0" "a@b\0" "1234567890\0"
+        "Another\0" "\0" "\0" "one\n\ntwo\n\n\0";
+    static const char SECOND[] =
+        "e5\0" "\0" "\0" "\0" "0\0" "\0" "\0" "5\0" "\0";
+
+    const std::string first(FIRST,
+                            sizeof(FIRST) - 1);
+    const std::string second(SECOND,
+                             sizeof(SECOND) - 1);
+    git::commit_log   none;
+    git::commit_log   both;
+
+    D_TEST_EXPECT(git::internal::read_commits("",
+                                              none));
+    D_TEST_EXPECT(none.empty());
+    D_TEST_REQUIRE(git::internal::read_commits(first + second,
+                                               both));
+    D_TEST_REQUIRE(both.size() == 2u);
+
+    const git::commit& one = both.at(0);
+    const git::commit& two = both.at(1);
+
+    D_TEST_EXPECT( (one.id == "a1")                                  &&
+                   (one.parents ==
+                    std::vector<std::string>({ "b2", "c3", "d4" }))  &&
+                   (one.author.name == "An O'Author")                &&
+                   (one.author.email == "a@b")                       &&
+                   (one.author.when == static_cast<std::time_t>(1234567890)) );
+    D_TEST_EXPECT( (one.committer.name == "Another")  &&
+                   (one.committer.email.empty())      &&
+                   (one.committer.when == 0)          &&
+                   (one.message == "one\n\ntwo\n") );
+    D_TEST_EXPECT( (two.id == "e5")           &&
+                   (two.parents.empty())      &&
+                   (two.committer.when == 5)  &&
+                   (two.message.empty()) );
+
+    for (std::size_t size = 1; size < first.size(); ++size)
+    {
+        git::commit_log cut;
+
+        D_TEST_EXPECT(!git::internal::read_commits(first.substr(0,
+                                                                size),
+                                                   cut));
+    }
 
     return true;
 }

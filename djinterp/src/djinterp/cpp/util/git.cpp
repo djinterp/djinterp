@@ -16,7 +16,7 @@
 * path:      /src/djinterp/cpp/util/git.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../inc/djinterp/cpp/util/git.hpp"  // corresponding header
 // djinterp
@@ -26,10 +26,12 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>  // std::size_t
+#include <cstddef>  // std::size_t, NULL
+#include <cstdlib>  // std::strtoll
+#include <ctime>    // std::time_t
 #include <limits>   // std::numeric_limits
-#include <sstream>  // std::istringstream, std::ostringstream
-#include <string>   // std::string, std::getline
+#include <sstream>  // std::istringstream
+#include <string>   // std::string, std::to_string
 #include <vector>   // std::vector
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
@@ -363,7 +365,178 @@ NS_END  // internal
 
 
 //==============================================================================
-// 2.  COMMIT LOG
+// 2.  WHAT GIT PRINTS
+//==============================================================================
+
+NS_INTERNAL
+
+    // commit_format
+    //   constant: what `git log` is to print of a commit: its id, its parents,
+    // its author's name, address and time, its committer's, and its message.
+    // Each ends with a NUL, which git keeps out of all of them; the last one's
+    // is from the -z that goes with it.
+    static const char* const commit_format =
+        "--format=tformat:%H%x00%P%x00%an%x00%ae%x00%at%x00%cn%x00%ce%x00%ct"
+        "%x00%B";
+
+    // commit_fields
+    //   constant: how many of them there are.
+    static D_CONSTEXPR_VAR std::size_t commit_fields = 9;
+
+    /**
+     * @brief The arguments that have git print commits for read_commits.
+     *
+     * @param[in] _limit  the most commits to print; 0 for all of them.
+     * @return git's arguments, its sub-command first.
+     *
+     * A signature's check would stand among the fields, where a user has asked
+     * for it with every log (log.showSignature).
+     */
+    static
+    std::vector<std::string>
+    history_arguments(
+        std::size_t _limit
+    )
+    {
+        std::vector<std::string> args = { "log", "-z", "--no-show-signature",
+                                          commit_format };
+
+        // a bound, where the caller set one
+        if (_limit > 0)
+        {
+            args.push_back("-n" + std::to_string(_limit));
+        }
+
+        return args;
+    }
+
+    /**
+     * @brief Takes apart what git printed with a NUL after each field.
+     *
+     * @param[in]  _text    what git printed.
+     * @param[out] _fields  receives the fields, whatever other bytes they hold.
+     * @return true, or false where the last was cut short.
+     */
+    static
+    bool
+    read_fields(
+        const std::string&        _text,
+        std::vector<std::string>& _fields
+    )
+    {
+        std::size_t at = 0;
+
+        _fields.clear();
+
+        while (at < _text.size())
+        {
+            const std::size_t end = _text.find('\0',
+                                               at);
+
+            // no NUL after it
+            if (end == std::string::npos)
+            {
+                return false;
+            }
+
+            _fields.push_back(_text.substr(at,
+                                           end - at));
+            at = end + 1;
+        }
+
+        return true;
+    }
+
+    /**
+     * @brief Reads a name, an address and a time.
+     *
+     * @param[in] _fields  the three fields, the time in seconds from 1970's
+     *                     start.
+     * @return the signature; its time is 0 where git knows none, and where a
+     *         time_t has no room for it.
+     */
+    static
+    signature
+    read_signature(
+        const std::string* _fields
+    )
+    {
+        const long long seconds = std::strtoll(_fields[2].c_str(),
+                                               NULL,
+                                               10);
+        signature       who     = {};
+
+        who.name  = _fields[0];
+        who.email = _fields[1];
+        who.when  = static_cast<std::time_t>(seconds);
+
+        // a time_t of 32 bits ends in 2038
+        if (static_cast<long long>(who.when) != seconds)
+        {
+            who.when = 0;
+        }
+
+        return who;
+    }
+
+    /**
+     * @brief Reads the commits that git printed by commit_format.
+     *
+     * @param[in]  _text     what git printed.
+     * @param[out] _commits  receives them, after those it holds.
+     * @return true, or false where the text is not whole commits.
+     */
+    static
+    bool
+    read_commits(
+        const std::string& _text,
+        commit_log&        _commits
+    )
+    {
+        std::vector<std::string> fields;
+
+        if ( (!read_fields(_text,
+                           fields)) ||
+             ((fields.size() % commit_fields) != 0) )
+        {
+            return false;
+        }
+
+        for (std::size_t at = 0; at < fields.size(); at += commit_fields)
+        {
+            std::istringstream parents(fields[at + 1]);
+            object_id          parent;
+            commit             record = {};
+
+            record.id        = fields[at];
+            record.author    = read_signature(&fields[at + 2]);
+            record.committer = read_signature(&fields[at + 5]);
+            record.message   = fields[at + 8];
+
+            // a space between two ids
+            while (parents >> parent)
+            {
+                record.parents.push_back(parent);
+            }
+
+            // the newline git ends a message with
+            if ( (!record.message.empty()) &&
+                 (record.message.back() == '\n') )
+            {
+                record.message.pop_back();
+            }
+
+            _commits.push_back(record);
+        }
+
+        return true;
+    }
+
+NS_END  // internal
+
+
+//==============================================================================
+// 3.  COMMIT LOG
 //==============================================================================
 
 // commit_log::max_size
@@ -527,7 +700,7 @@ commit_log::const_iterator commit_log::cend() const
 
 
 //==============================================================================
-// 3.  RESULTS
+// 4.  RESULTS
 //==============================================================================
 
 /*
@@ -606,7 +779,7 @@ template class result<commit_log>;
 
 
 //==============================================================================
-// 4.  REPOSITORY
+// 5.  REPOSITORY
 //==============================================================================
 
 /*
@@ -634,7 +807,9 @@ bool repository::is_repository() const
 
 /*
 repository::stage
-  The two dashes end git's options, so a path may begin with one.
+  The two dashes end git's options, so a path may begin with one. git's exit
+code is the same for a path that is not there and for one it will not take, so
+where it refused it is asked whether it sees the path at all, ignored or not.
 */
 result<bool> repository::stage(
     const std::string& _path
@@ -653,6 +828,13 @@ result<bool> repository::stage(
     if (m_run({ "add", "--", _path },
               output) != 0)
     {
+        if (m_finds_none({ "ls-files", "-z", "--cached", "--others", "--",
+                           _path }))
+        {
+            return result<bool>(status::path_not_found,
+                                "no such path in the work tree or the index");
+        }
+
         return result<bool>(status::backend_failure,
                             "git add failed");
     }
@@ -663,7 +845,9 @@ result<bool> repository::stage(
 
 /*
 repository::unstage
-  The two dashes end git's options, so a path may begin with one.
+  The two dashes end git's options, so a path may begin with one. A path whose
+removal is staged is in the last commit and not in the index, so that where git
+refused, both are asked for it.
 */
 result<bool> repository::unstage(
     const std::string& _path
@@ -682,6 +866,15 @@ result<bool> repository::unstage(
     if (m_run({ "restore", "--staged", "--", _path },
               output) != 0)
     {
+        if ( (m_finds_none({ "ls-files", "-z", "--cached", "--",
+                             _path })) &&
+             (m_finds_none({ "diff", "--cached", "--name-only", "-z", "--",
+                             _path })) )
+        {
+            return result<bool>(status::path_not_found,
+                                "no such path in the index or the last commit");
+        }
+
         return result<bool>(status::backend_failure,
                             "git restore --staged failed");
     }
@@ -692,33 +885,23 @@ result<bool> repository::unstage(
 
 /*
 repository::staged_paths
-  git writes a path a line, and one with a character out of the ordinary in
-double quotes, its bytes as escapes (core.quotePath): the caller has them as
-they come.
+  With -z git writes each path as it is, and a NUL after it; without, it writes
+one with a character out of the ordinary in quotes, its bytes as escapes. A user
+may have git name paths from the directory it runs in, and leave out those
+beside it (diff.relative), which is asked not to be.
 */
 std::vector<std::string> repository::staged_paths() const
 {
     std::vector<std::string> paths;
     std::string              output;
 
-    // git had nothing to say
-    if (m_run({ "diff", "--cached", "--name-only" },
-              output) != 0)
+    // a git that failed has nothing to say
+    if (m_run({ "-c", "diff.relative=false", "diff", "--cached", "--name-only",
+                "-z" },
+              output) == 0)
     {
-        return paths;
-    }
-
-    std::istringstream lines(output);
-    std::string        line;
-
-    // a path a line
-    while (std::getline(lines,
-                        line))
-    {
-        if (!line.empty())
-        {
-            paths.push_back(line);
-        }
+        (void)internal::read_fields(output,
+                                    paths);
     }
 
     return paths;
@@ -728,7 +911,9 @@ std::vector<std::string> repository::staged_paths() const
 repository::commit
   The message is git's input rather than an argument (see the banner). That
 nothing is staged is asked beforehand, since git's exit code for it is the one
-it has for any refusal.
+it has for any refusal, and so is a time before 1970, which git would read as
+another. What it recorded, the committer, the times and the message as it tidied
+it, is git's to say, so the commit is read back.
 */
 result<struct commit> repository::commit(
     const std::string& _message,
@@ -749,42 +934,57 @@ result<struct commit> repository::commit(
                                      "no staged changes to commit");
     }
 
-    const std::string author = _author.name + " <" + _author.email + ">";
+    // no commit has such a time
+    if (_author.when < 0)
+    {
+        return result<struct commit>(status::backend_failure,
+                                     "git has no time before 1970");
+    }
+
+    std::vector<std::string> args = { "commit", "-F", "-", "--author",
+                                      _author.name + " <" + _author.email +
+                                          ">" };
+
+    // the seconds and a zone, which git reads as they are after an @
+    if (_author.when > 0)
+    {
+        args.push_back("--date=@" + std::to_string(_author.when) + " +0000");
+    }
 
     // git refused the commit
-    if (m_feed({ "commit", "--author", author, "-F", "-" },
+    if (m_feed(args,
                _message) != 0)
     {
         return result<struct commit>(status::backend_failure,
                                      "git commit failed");
     }
 
-    struct commit record = {};
+    std::string output;
+    commit_log  newest;
 
-    // the hash, on a line of its own; git having failed, there is none
-    (void)m_run({ "rev-parse", "HEAD" },
-                record.id);
-
-    // the line's end
-    if ( (!record.id.empty()) &&
-         (record.id.back() == '\n') )
+    // it is made, whether git can show it or not
+    if ( (m_run(internal::history_arguments(1),
+                output) != 0)               ||
+         (!internal::read_commits(output,
+                                  newest))  ||
+         (newest.empty()) )
     {
-        record.id.pop_back();
+        struct commit given = {};
+
+        given.author  = _author;
+        given.message = _message;
+
+        return result<struct commit>(given,
+                                     "committed, and could not be read back");
     }
 
-    record.author    = _author;
-    record.committer = _author;
-    record.message   = _message;
-
-    return result<struct commit>(record,
+    return result<struct commit>(newest.front(),
                                  "committed");
 }
 
 /*
 repository::log
-  A commit a line, its fields apart by the unit separator, 0x1F, which git
-writes for %x1f: a name, an address and a first line hold no line's end, and
-the first line, last, may hold the separator.
+  Every field of each commit, as commit_format has git print them.
 */
 result<commit_log> repository::log(
     std::size_t _limit
@@ -797,53 +997,23 @@ result<commit_log> repository::log(
                                   "work tree is not a git repository");
     }
 
-    std::vector<std::string> args;
-
-    args.push_back("log");
-    args.push_back("--pretty=format:%H%x1f%an%x1f%ae%x1f%s");
-
-    // a bound, where the caller set one
-    if (_limit > 0)
-    {
-        std::ostringstream bound;
-
-        bound << "-n" << _limit;
-        args.push_back(bound.str());
-    }
-
     std::string output;
+    commit_log  history;
 
     // git refused the walk
-    if (m_run(args,
+    if (m_run(internal::history_arguments(_limit),
               output) != 0)
     {
         return result<commit_log>(status::backend_failure,
                                   "git log failed");
     }
 
-    std::istringstream lines(output);
-    std::string        line;
-    commit_log         history;
-
-    // a commit a line
-    while (std::getline(lines,
-                        line))
+    // a git that does not know the format
+    if (!internal::read_commits(output,
+                                history))
     {
-        std::istringstream fields(line);
-        struct commit      record = {};
-
-        std::getline(fields,
-                     record.id,
-                     '\x1f');
-        std::getline(fields,
-                     record.author.name,
-                     '\x1f');
-        std::getline(fields,
-                     record.author.email,
-                     '\x1f');
-        std::getline(fields,
-                     record.message);
-        history.push_back(record);
+        return result<commit_log>(status::backend_failure,
+                                  "git log's answer could not be read");
     }
 
     return result<commit_log>(history,
@@ -887,6 +1057,21 @@ int repository::m_run(
 
     return internal::read_command(command,
                                   _output);
+}
+
+/*
+repository::m_finds_none
+  A command that failed says nothing of the paths either.
+*/
+bool repository::m_finds_none(
+    const std::vector<std::string>& _args
+) const
+{
+    std::string output;
+
+    return ( (m_run(_args,
+                    output) == 0) &&
+             (output.empty()) );
 }
 
 /*

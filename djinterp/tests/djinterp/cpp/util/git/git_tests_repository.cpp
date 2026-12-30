@@ -9,11 +9,12 @@
 * path:      /tests/djinterp/cpp/util/git/git_tests_repository.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.28
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./git_tests.hpp"  // corresponding header
 // std
 #include <algorithm>  // std::sort
+#include <ctime>      // std::time_t
 #include <string>     // std::string
 #include <vector>     // std::vector
 // djinterp
@@ -87,6 +88,24 @@ commit_file(
                                              an_author()))) );
 }
 
+/**
+ * @brief The commits of a log, the newest first.
+ *
+ * @param[in] _tree  the repository.
+ * @return them; none where git refused.
+ */
+static
+std::vector<git::commit>
+history(
+    const git::repository& _tree
+)
+{
+    const git::commit_log log = _tree.log().value();
+
+    return std::vector<git::commit>(log.begin(),
+                                    log.end());
+}
+
 /*
 tests_git_no_repository
   Tests the following:
@@ -119,11 +138,11 @@ tests_git_no_repository()
 /*
 tests_git_stage
   Tests the following:
-  - a plain name, one that begins as an option does, and one that holds what a
-    shell reads for itself are staged and listed
-  - a name that is not ASCII is staged, and listed as git writes it
-  - a path that is not there is refused, and one no command line can hold,
-    whose beginning is there
+  - a plain name, one that begins as an option does, one that holds what a
+    shell reads for itself and one that is not ASCII are staged, and listed as
+    they are
+  - a path that is not there is said to be so; one that git ignores is refused,
+    and one no command line can hold, whose beginning is there
 */
 bool
 tests_git_stage()
@@ -151,7 +170,6 @@ tests_git_stage()
 
     std::vector<std::string> staged = tree.staged_paths();
 
-    names.back() = "\"caf\\303\\251.txt\"";
     std::sort(names.begin(),
               names.end());
     std::sort(staged.begin(),
@@ -161,8 +179,15 @@ tests_git_stage()
     D_TEST_REQUIRE(tests_git_write(path,
                                    "late.txt",
                                    "text"));
+    D_TEST_REQUIRE(tests_git_write(path,
+                                   ".gitignore",
+                                   "*.skip\n"));
+    D_TEST_REQUIRE(tests_git_write(path,
+                                   "a.skip",
+                                   "text"));
     D_TEST_EXPECT(tree.stage("not there").code() ==
-                  git::status::backend_failure);
+                  git::status::path_not_found);
+    D_TEST_EXPECT(tree.stage("a.skip").code() == git::status::backend_failure);
     D_TEST_EXPECT(tree.stage(std::string("late.txt\0x",
                                          10)).code() ==
                   git::status::backend_failure);
@@ -172,10 +197,67 @@ tests_git_stage()
 }
 
 /*
+tests_git_staged_paths
+  Tests the following:
+  - a repository made of a directory in the work tree lists what is staged
+    beside it as well, each path from the top, whatever the user's diff.relative
+    says
+  - each path listed is one the repository takes back
+*/
+bool
+tests_git_staged_paths()
+{
+    const std::string path = tests_git_make_repository();
+
+    D_TEST_REQUIRE(!path.empty());
+    D_TEST_REQUIRE(tests_git_make_subdirectory(path,
+                                               "in"));
+
+    git::repository tree(path);
+    git::repository in(path + "/in");
+    std::string     output;
+
+    D_TEST_REQUIRE(commit_file(tree,
+                               "a",
+                               "first"));
+    D_TEST_REQUIRE(tests_git_write(path,
+                                   "\xE2\x82\xAC 1",
+                                   "text"));
+    D_TEST_REQUIRE(tests_git_write(path + "/in",
+                                   "caf\xC3\xA9",
+                                   "text"));
+    D_TEST_REQUIRE(tests_git_run(path,
+                                 { "config", "diff.relative", "true" },
+                                 output) == 0);
+    D_TEST_REQUIRE(tests_git_run(path,
+                                 { "add", "-A" },
+                                 output) == 0);
+
+    const std::vector<std::string> staged = in.staged_paths();
+
+    D_TEST_REQUIRE(staged.size() == 2u);
+    D_TEST_EXPECT(staged.at(0) == "in/caf\xC3\xA9");
+    D_TEST_EXPECT(staged.at(1) == "\xE2\x82\xAC 1");
+    D_TEST_EXPECT(tree.staged_paths() == staged);
+
+    for (const std::string& each : staged)
+    {
+        D_TEST_EXPECT(static_cast<bool>(tree.unstage(each)));
+    }
+
+    D_TEST_EXPECT(tree.staged_paths().empty());
+
+    return true;
+}
+
+/*
 tests_git_unstage
   Tests the following:
   - before the first commit git has nothing to restore from, and refuses
   - after it, a path staged is staged no more, and its file is as it was
+  - so is a removal, whose path the index no longer has
+  - a path that neither the index nor the last commit has is said to be missing,
+    before that commit as well, though its file is there
 */
 bool
 tests_git_unstage()
@@ -192,6 +274,7 @@ tests_git_unstage()
                                    "first"));
     D_TEST_REQUIRE(static_cast<bool>(tree.stage("a b")));
     D_TEST_EXPECT(tree.unstage("a b").code() == git::status::backend_failure);
+    D_TEST_EXPECT(tree.unstage("c").code() == git::status::path_not_found);
     D_TEST_REQUIRE(static_cast<bool>(tree.commit("first",
                                                  an_author())));
     D_TEST_REQUIRE(tests_git_write(path,
@@ -206,6 +289,18 @@ tests_git_unstage()
                                 output) == 0);
     D_TEST_EXPECT(output == "a b\n");
 
+    D_TEST_REQUIRE(tests_git_run(path,
+                                 { "rm", "-q", "--cached", "a b" },
+                                 output) == 0);
+    D_TEST_EXPECT(tree.staged_paths().size() == 1u);
+    D_TEST_EXPECT(static_cast<bool>(tree.unstage("a b")));
+    D_TEST_EXPECT(tree.staged_paths().empty());
+
+    D_TEST_REQUIRE(tests_git_write(path,
+                                   "c",
+                                   "text"));
+    D_TEST_EXPECT(tree.unstage("c").code() == git::status::path_not_found);
+
     return true;
 }
 
@@ -214,8 +309,9 @@ tests_git_commit
   Tests the following:
   - with nothing staged there is nothing to commit, before the first commit and
     after it
-  - a commit has the id git gave it, its author and its message; git has them
-    too, and a committer of its own
+  - a commit has the id git gave it, its author, the committer git has of its
+    own, and its message; it has no parent, and the next one has it
+  - an author without a time wrote it when it was committed
 */
 bool
 tests_git_commit()
@@ -243,12 +339,82 @@ tests_git_commit()
                          "%H|%an|%ae|%cn|%s") ==
                   made.value().id +
                       "|An O'Author|user@example.com|A Committer|A subject\n");
-    D_TEST_EXPECT( (made.value().author.name == "An O'Author")  &&
-                   (made.value().message == "A subject")        &&
+    D_TEST_EXPECT( (made.value().author.name == "An O'Author")           &&
+                   (made.value().author.email == "user@example.com")     &&
+                   (made.value().committer.name == "A Committer")        &&
+                   (made.value().committer.email == "user@example.com")  &&
+                   (made.value().message == "A subject")                 &&
                    (made.value().parents.empty()) );
+    D_TEST_EXPECT( (made.value().committer.when > 1700000000) &&
+                   (made.value().author.when ==
+                    made.value().committer.when) );
     D_TEST_EXPECT(tree.commit("again",
                               an_author()).code() ==
                   git::status::nothing_to_commit);
+
+    D_TEST_REQUIRE(tests_git_write(path,
+                                   "a",
+                                   "b"));
+    D_TEST_REQUIRE(static_cast<bool>(tree.stage("a")));
+
+    const git::result<git::commit> next = tree.commit("Another",
+                                                      an_author());
+
+    D_TEST_REQUIRE(next.value().parents.size() == 1u);
+    D_TEST_EXPECT(next.value().parents.front() == made.value().id);
+
+    return true;
+}
+
+/*
+tests_git_commit_time
+  Tests the following:
+  - the author's time is recorded, in UTC, and returned; the committer's is the
+    time git ran at
+  - so is one too small to be told from a year or a day without its mark
+  - a time before 1970 is refused, and what was staged is staged still
+*/
+bool
+tests_git_commit_time()
+{
+    const std::string path = tests_git_make_repository();
+
+    D_TEST_REQUIRE(!path.empty());
+
+    git::repository tree(path);
+    git::signature  author = an_author();
+
+    D_TEST_REQUIRE(tests_git_write(path,
+                                   "a",
+                                   "a"));
+    D_TEST_REQUIRE(static_cast<bool>(tree.stage("a")));
+
+    author.when = static_cast<std::time_t>(-86400);
+    D_TEST_EXPECT(tree.commit("early",
+                              author).code() ==
+                  git::status::backend_failure);
+    D_TEST_EXPECT(tree.staged_paths().size() == 1u);
+
+    author.when = static_cast<std::time_t>(1234567890);
+
+    const git::result<git::commit> made = tree.commit("in 2009",
+                                                      author);
+
+    D_TEST_REQUIRE(static_cast<bool>(made));
+    D_TEST_EXPECT(made.value().author.when == author.when);
+    D_TEST_EXPECT(made.value().committer.when > 1700000000);
+    D_TEST_EXPECT(newest(path,
+                         "%ai") == "2009-02-13 23:31:30 +0000\n");
+
+    author.when = static_cast<std::time_t>(7);
+    D_TEST_REQUIRE(tests_git_write(path,
+                                   "a",
+                                   "b"));
+    D_TEST_REQUIRE(static_cast<bool>(tree.stage("a")));
+    D_TEST_EXPECT(tree.commit("in 1970",
+                              author).value().author.when == author.when);
+    D_TEST_EXPECT(newest(path,
+                         "%ai") == "1970-01-01 00:00:07 +0000\n");
 
     return true;
 }
@@ -259,6 +425,7 @@ tests_git_commit_message
   - a message of many lines, which holds what a shell and a C runtime read for
     themselves, reaches git whole
   - so does one longer than either platform's command line
+  - one that git tidies is returned as git has it
 */
 bool
 tests_git_commit_message()
@@ -291,6 +458,14 @@ tests_git_commit_message()
                                lines));
     D_TEST_EXPECT(newest(path,
                          "%B") == lines + "\n");
+
+    D_TEST_REQUIRE(tests_git_write(path,
+                                   "a",
+                                   "again"));
+    D_TEST_REQUIRE(static_cast<bool>(tree.stage("a")));
+    D_TEST_EXPECT(tree.commit("\nA subject  \n\n\n\nand more\t\n\n",
+                              an_author()).value().message ==
+                  "A subject\n\nand more");
 
     return true;
 }
@@ -341,8 +516,8 @@ tests_git_commit_refused()
 tests_git_log
   Tests the following:
   - before the first commit git refuses the walk
-  - after it, the newest first, each with its id, its author and its message's
-    first line, and nothing else
+  - after it, the newest first, each with its id, its parent, who wrote and who
+    recorded it and when, and the whole of its message
   - as many as were asked for, and all of them for 0
 */
 bool
@@ -371,17 +546,81 @@ tests_git_log()
     const git::commit& first  = all.value().at(1);
 
     D_TEST_EXPECT( (second.message == "The \x1F second") &&
-                   (first.message == "The first") );
+                   (first.message == "The first\n\nMore of it.") );
     D_TEST_EXPECT(second.id + "\n" == newest(path,
                                              "%H"));
+    D_TEST_EXPECT(first.parents.empty());
+    D_TEST_EXPECT(second.parents == std::vector<std::string>(1,
+                                                             first.id));
     D_TEST_EXPECT( (first.author.name == "An O'Author")        &&
                    (first.author.email == "user@example.com")  &&
-                   (first.author.when == 0)                    &&
-                   (first.committer.name.empty())              &&
-                   (first.parents.empty()) );
+                   (first.committer.name == "A Committer")     &&
+                   (first.committer.email == "user@example.com") );
+    D_TEST_EXPECT( (first.committer.when > 1700000000)          &&
+                   (first.author.when == first.committer.when)  &&
+                   (second.committer.when >= first.committer.when) );
     D_TEST_EXPECT(tree.log(1).value().size() == 1u);
     D_TEST_EXPECT(tree.log(1).value().front().id == second.id);
     D_TEST_EXPECT(tree.log(5).value().size() == 2u);
+
+    return true;
+}
+
+/*
+tests_git_log_merge
+  Tests the following:
+  - a merge has both its parents, the branch it was made on first
+  - a commit with an empty message, which another client may make, is whole
+*/
+bool
+tests_git_log_merge()
+{
+    const std::string path = tests_git_make_repository();
+
+    D_TEST_REQUIRE(!path.empty());
+
+    git::repository tree(path);
+    std::string     output;
+
+    D_TEST_REQUIRE(commit_file(tree,
+                               "a",
+                               "root"));
+    D_TEST_REQUIRE(tests_git_run(path,
+                                 { "checkout", "-q", "-b", "side" },
+                                 output) == 0);
+    D_TEST_REQUIRE(commit_file(tree,
+                               "b",
+                               "beside"));
+    D_TEST_REQUIRE(tests_git_run(path,
+                                 { "checkout", "-q", "-" },
+                                 output) == 0);
+    D_TEST_REQUIRE(commit_file(tree,
+                               "c",
+                               "ahead"));
+
+    const std::string ahead = history(tree).front().id;
+
+    D_TEST_REQUIRE(tests_git_run(path,
+                                 { "merge", "-q", "-m", "joined", "side" },
+                                 output) == 0);
+    D_TEST_REQUIRE(tests_git_run(path,
+                                 { "commit", "-q", "--allow-empty",
+                                   "--allow-empty-message", "-m", "" },
+                                 output) == 0);
+
+    const std::vector<git::commit> all = history(tree);
+
+    D_TEST_REQUIRE(all.size() == 5u);
+    D_TEST_EXPECT( (all.at(0).message.empty()) &&
+                   (all.at(0).parents == std::vector<std::string>(
+                                             1,
+                                             all.at(1).id)) );
+    D_TEST_REQUIRE(all.at(1).parents.size() == 2u);
+    D_TEST_EXPECT( (all.at(1).message == "joined")     &&
+                   (all.at(1).parents.at(0) == ahead)  &&
+                   (all.at(1).parents.at(1) != ahead) );
+    D_TEST_EXPECT( (all.at(4).message == "root") &&
+                   (all.at(4).parents.empty()) );
 
     return true;
 }

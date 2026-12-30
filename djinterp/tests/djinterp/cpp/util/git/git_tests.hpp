@@ -3,18 +3,19 @@
 *
 * The suite of cpp/util/git.hpp, in DTest's C face
 * (modules/test/c/test_suite.h), so that it runs from C++14, that face's floor.
-*   Three blocks: the command line, whose two quotings are checked on every
-* platform, and against git itself through the shell this one has; the values,
-* a log and a result; and the repository, in a work tree of the test's own whose
-* name holds what either shell reads for itself. A test that runs git is
-* unsupported where there is none (the probe git).
+*   Four blocks: the command line, whose two quotings are checked on every
+* platform, and against git itself through the shell this one has; what git
+* prints, and how it is read; the values, a log and a result; and the
+* repository, in a work tree of the test's own whose name holds what either
+* shell reads for itself. A test that runs git is unsupported where there is
+* none (the probe git).
 *
 *
 * requires:  C++14 <--> C++26
 * path:      /tests/djinterp/cpp/util/git/git_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.28
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -26,8 +27,9 @@ TABLE OF CONTENTS
 2.  TESTS
     -----
     1.  The command line (git_tests_command.cpp)
-    2.  The values (git_tests_values.cpp)
-    3.  The repository (git_tests_repository.cpp)
+    2.  What git prints (git_tests_command.cpp)
+    3.  The values (git_tests_values.cpp)
+    4.  The repository (git_tests_repository.cpp)
 3.  SPEC
     ----
     1.  The provider
@@ -96,6 +98,19 @@ std::string
 tests_git_make_directory();
 
 /**
+ * @brief Makes a directory in a directory.
+ *
+ * @param[in] _directory  the directory.
+ * @param[in] _name       the new one's name.
+ * @return true when it was made.
+ */
+bool
+tests_git_make_subdirectory(
+    const std::string& _directory,
+    const std::string& _name
+);
+
+/**
  * @brief Makes a repository as tests_git_make_directory makes a directory, with
  *        settings of its own for all that the tests stand on.
  *
@@ -129,7 +144,15 @@ tests_git_shell_round_trip();
 bool
 tests_git_long_output();
 
-// 2.2    The values (git_tests_values.cpp)
+// 2.2    What git prints (git_tests_command.cpp)
+//------------------------------------------------------------------------------
+bool
+tests_git_read_fields();
+
+bool
+tests_git_read_commits();
+
+// 2.3    The values (git_tests_values.cpp)
 //------------------------------------------------------------------------------
 bool
 tests_git_commit_log();
@@ -137,7 +160,7 @@ tests_git_commit_log();
 bool
 tests_git_result();
 
-// 2.3    The repository (git_tests_repository.cpp)
+// 2.4    The repository (git_tests_repository.cpp)
 //------------------------------------------------------------------------------
 bool
 tests_git_no_repository();
@@ -146,10 +169,16 @@ bool
 tests_git_stage();
 
 bool
+tests_git_staged_paths();
+
+bool
 tests_git_unstage();
 
 bool
 tests_git_commit();
+
+bool
+tests_git_commit_time();
 
 bool
 tests_git_commit_message();
@@ -159,6 +188,9 @@ tests_git_commit_refused();
 
 bool
 tests_git_log();
+
+bool
+tests_git_log_merge();
 
 
 //==============================================================================
@@ -194,6 +226,13 @@ tests_git_spec()
                          "an output of many reads, and git's exit code",
                          "requires:git")
     };
+    static const struct dj_test_case_spec ANSWERS[] =
+    {
+        D_TEST_CASE(tests_git_read_fields,
+                    "fields of any bytes, a NUL after each"),
+        D_TEST_CASE(tests_git_read_commits,
+                    "commits, field by field, and what is none")
+    };
     static const struct dj_test_case_spec VALUES[] =
     {
         D_TEST_CASE(tests_git_commit_log,
@@ -209,11 +248,17 @@ tests_git_spec()
         D_TEST_CASE_TAGS(tests_git_stage,
                          "paths of any characters are staged",
                          "requires:git"),
+        D_TEST_CASE_TAGS(tests_git_staged_paths,
+                         "what is staged is listed as it is, from the top",
+                         "requires:git"),
         D_TEST_CASE_TAGS(tests_git_unstage,
                          "a path is taken out of the index",
                          "requires:git"),
         D_TEST_CASE_TAGS(tests_git_commit,
                          "what is staged is committed",
+                         "requires:git"),
+        D_TEST_CASE_TAGS(tests_git_commit_time,
+                         "a commit's author wrote it when he says",
                          "requires:git"),
         D_TEST_CASE_TAGS(tests_git_commit_message,
                          "a message of any characters, lines and length",
@@ -223,6 +268,9 @@ tests_git_spec()
                          "requires:git"),
         D_TEST_CASE_TAGS(tests_git_log,
                          "the history, the newest first",
+                         "requires:git"),
+        D_TEST_CASE_TAGS(tests_git_log_merge,
+                         "a merge and its parents",
                          "requires:git")
     };
     static const struct dj_test_block_spec BLOCKS[] =
@@ -231,6 +279,10 @@ tests_git_spec()
           "git's command line, quoted for the shell that runs it",
           COMMAND,
           D_ARRAY_COUNT(COMMAND) },
+        { "answers",
+          "what git prints, and how it is read",
+          ANSWERS,
+          D_ARRAY_COUNT(ANSWERS) },
         { "values",
           "a commit log and a result",
           VALUES,

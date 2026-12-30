@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/util/git.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -134,8 +134,8 @@ using object_id = std::string;
 
 // 2.1.2
 // signature
-//   struct: who wrote or recorded a commit, and when; `when` is 0 where the
-// time is not known.
+//   struct: who wrote or recorded a commit, and when, in seconds from the start
+// of 1970 as git counts them; `when` is 0 where the time is not known.
 struct signature
 {
     std::string name;
@@ -145,8 +145,9 @@ struct signature
 
 // 2.1.3
 // commit
-//   struct: what describes one commit. `parents` is empty for a root commit and
-// holds two or more for a merge.
+//   struct: what describes one commit. `message` is all of it but the newline
+// that ends it; `parents` is empty for a root commit and holds two or more for
+// a merge, the branch that was merged into first.
 struct commit
 {
     object_id              id;
@@ -375,8 +376,10 @@ public:
      * @brief Stages a path, by `git add`.
      *
      * @param[in] _path  a file or a directory, relative to the work tree.
-     * @return true, or status::not_a_repository, or status::backend_failure
-     *         where git refused.
+     * @return true, or status::not_a_repository, status::path_not_found where
+     *         neither the work tree nor the index has such a path, or
+     *         status::backend_failure where git refused for another reason, as
+     *         it does a path that is ignored.
      */
     result<bool> stage(
         const std::string& _path
@@ -387,8 +390,10 @@ public:
      *        file itself is left as it is.
      *
      * @param[in] _path  a file or a directory, relative to the work tree.
-     * @return true, or status::not_a_repository, or status::backend_failure
-     *         where git refused, as it does before the first commit.
+     * @return true, or status::not_a_repository, status::path_not_found where
+     *         neither the index nor the last commit has such a path, or
+     *         status::backend_failure where git refused for another reason, as
+     *         it does before the first commit.
      */
     result<bool> unstage(
         const std::string& _path
@@ -398,8 +403,9 @@ public:
      * @brief Lists the paths that are staged, by
      *        `git diff --cached --name-only`.
      *
-     * @return the paths, as git writes them; none where nothing is staged, and
-     *         where git could not say.
+     * @return the paths, byte for byte as the index has them and relative to
+     *         the top of the work tree; none where nothing is staged, and where
+     *         git could not say.
      */
     std::vector<std::string> staged_paths() const;
 
@@ -408,14 +414,19 @@ public:
      *
      * @note The type is written `struct commit`, since in the class the name
      *       alone is this function's.
-     * @note git records the time it runs at; `_author.when` is not passed on.
+     * @note git tidies a message, blanks at a line's end and empty lines among
+     *       the rest; the commit that is returned has it as git recorded it.
      *
      * @param[in] _message  the message, of any length and any number of lines.
-     * @param[in] _author   who wrote it; the committer is git's own.
-     * @return the commit, its id empty where git made it and could not then
-     *         name it; or status::not_a_repository, status::nothing_to_commit
-     *         where nothing is staged, or status::backend_failure where git
-     *         refused.
+     * @param[in] _author   who wrote it, and when: 0 for the time git runs at,
+     *                      and otherwise recorded as a time in UTC, a time_t
+     *                      having no zone. git has no time before 1970. The
+     *                      committer is git's own.
+     * @return the commit as git recorded it. Where git made it and could not
+     *         then show it, the id is empty and the author and the message are
+     *         those given. Or status::not_a_repository,
+     *         status::nothing_to_commit where nothing is staged, or
+     *         status::backend_failure where git refused.
      */
     result<struct commit> commit(
         const std::string& _message,
@@ -426,10 +437,9 @@ public:
      * @brief Walks the history, the newest commit first, by `git log`.
      *
      * @param[in] _limit  the most commits to return; 0 for all of them.
-     * @return the commits, each with its id, its author's name and address and
-     *         its message's first line, and nothing else filled; or
-     *         status::not_a_repository, or status::backend_failure where git
-     *         refused, as it does before the first commit.
+     * @return the commits, each whole; or status::not_a_repository, or
+     *         status::backend_failure where git refused, as it does before the
+     *         first commit.
      */
     result<commit_log> log(
         std::size_t _limit = 0
@@ -450,6 +460,18 @@ private:
     int m_run(
         const std::vector<std::string>& _args,
         std::string&                    _output
+    ) const;
+
+    /**
+     * @brief Whether git looked for paths and found none.
+     *
+     * @param[in] _args  the arguments of a command that prints each path it
+     *                   finds, and nothing else.
+     * @return true where git ran it and printed nothing; false where it named a
+     *         path, or could not say.
+     */
+    bool m_finds_none(
+        const std::vector<std::string>& _args
     ) const;
 
     /**
