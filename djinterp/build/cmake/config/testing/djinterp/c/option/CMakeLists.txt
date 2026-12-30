@@ -22,9 +22,9 @@
 #       model.
 #     - c_option_env_registry_tests: t_option_env_registry.c, the djin
 #       registry.
-#     - c_option_env_threads_tests: t_option_env_threads.c, readers and a
-#       writer on one frame, with D_CFG_OPTION_THREADSAFE at 1 and c/sync's
-#       library.
+#     - c_option_env_threads_tests: t_option_env_threads.c, readers and two
+#       writers on one frame, with D_CFG_OPTION_THREADSAFE at 1 and c/sync's
+#       library, which brings the platform's threads.
 #     - c_option_env_host_reader_tests: t_option_env_host_reader.c, imports
 #       through the build's reader alone, with D_CFG_OPTION_ENV_GETENV_C at
 #       0 and D_CFG_OPTION_ENV_GETENV naming the test's, as a wasm module
@@ -35,7 +35,7 @@
 #
 # path:      /build/cmake/config/testing/djinterp/c/option/CMakeLists.txt
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.14
-#                                                            revised: 2026.12.25
+#                                                            revised: 2026.12.28
 # =============================================================================
 
 set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/c/option")
@@ -102,8 +102,6 @@ djinterp_add_test_executable(c_option_env_registry_tests
         "${_c}/option/option_set_common.c"
         "${_c}/option/option_common.c")
 
-find_package(Threads REQUIRED)
-
 djinterp_add_test_executable(c_option_env_threads_tests
     SOURCES
         "${_unintegrated}/t_option_env_threads.c"
@@ -115,8 +113,6 @@ djinterp_add_test_executable(c_option_env_threads_tests
         "${_c}/util/ostream/ostream_console.c"
     DEFINES   D_CFG_OPTION_THREADSAFE=1
     LIBRARIES djinterp_c_sync)
-
-target_link_libraries(c_option_env_threads_tests PRIVATE Threads::Threads)
 
 djinterp_add_test_executable(c_option_env_host_reader_tests
     SOURCES
