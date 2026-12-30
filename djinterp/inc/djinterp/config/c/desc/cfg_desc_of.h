@@ -10,11 +10,12 @@
 * (desc.form, desc.format).
 *   targets:  c/desc/of/desc_of.h, c/desc/of/mem_desc.h,
 *             c/desc/of/filesys_desc.h, c/desc/of/test_desc.h,
-*             c/desc/of/db_desc.h,
+*             c/desc/of/db_desc.h, c/desc/of/db_vendor_desc.h,
 *             cpp/desc/of/desc_of.hpp and each module's .hpp ->
 *                 D_CFG_DESC_OF, D_CFG_DESC_OF_MEMORY,
 *                 D_CFG_DESC_OF_FILESYS, D_CFG_DESC_OF_TEST,
-*                 D_CFG_DESC_OF_DB
+*                 D_CFG_DESC_OF_DB, D_CFG_DESC_OF_DB_VENDORS,
+*                 D_CFG_DESC_OF_DB_SECRETS
 *   requires: cfg_common.h, cfg_desc.h
 *
 * HOW TO USE
@@ -29,8 +30,9 @@
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_DESC_OF, D_CFG_DESC_OF_MEMORY, D_CFG_DESC_OF_FILESYS,
-* D_CFG_DESC_OF_TEST and D_CFG_DESC_OF_DB, below.
+*   The D_CFG_DESC_OF family, below: D_CFG_DESC_OF itself, one knob for
+* each module's describers, and D_CFG_DESC_OF_DB_SECRETS, how much of a
+* secret db's vendors' describers show.
 *
 *
 * requires:  C99   <--> C23, or
@@ -53,6 +55,8 @@ TABLE OF CONTENTS
          2.  D_CFG_DESC_OF_FILESYS
          3.  D_CFG_DESC_OF_TEST
          4.  D_CFG_DESC_OF_DB
+         5.  D_CFG_DESC_OF_DB_VENDORS
+         6.  D_CFG_DESC_OF_DB_SECRETS
 2.  VALIDATION
     ----------
     1.  Ranges
@@ -63,6 +67,7 @@ TABLE OF CONTENTS
          2.  D_INTERNAL_DESC_OF_FILESYS
          3.  D_INTERNAL_DESC_OF_TEST
          4.  D_INTERNAL_DESC_OF_DB
+         5.  D_INTERNAL_DESC_OF_DB_VENDORS
 */
 
 #ifndef DJINTERP_CONFIG_C_DESC_CFG_DESC_OF_H
@@ -132,6 +137,42 @@ TABLE OF CONTENTS
     #define D_CFG_DESC_OF_DB 1
 #endif  // D_CFG_DESC_OF_DB
 
+// 1.2.5
+// D_CFG_DESC_OF_DB_VENDORS
+//   configuration: 0 leaves the describers of db's vendors' types out (the
+// connection options of PostgreSQL, MariaDB and MongoDB, MariaDB's and
+// MongoDB's settings, and MongoDB's write counts), and builds db's common
+// ones alone. Their vendors' option headers are all they need, and no
+// client library. Nothing is built where db's are not (D_CFG_DESC_OF_DB 0).
+// 1 by default.
+#ifndef D_CFG_DESC_OF_DB_VENDORS
+    #define D_CFG_DESC_OF_DB_VENDORS 1
+#endif  // D_CFG_DESC_OF_DB_VENDORS
+
+// 1.2.6
+// D_CFG_DESC_OF_DB_SECRETS
+//   configuration: how much of a secret the vendors' describers show, in
+// prose and in facts alike (ruled 2026.12.22). A describer's facts often go
+// to a log, so the default shows none.
+//     0  present or absent only: a password, a key's passphrase, a
+//        connection string, auth-mechanism properties, a connection-string
+//        option's value and MariaDB's init command each show only whether
+//        it is set. The default.
+//     1  passwords and passphrases are set or unset, and a connection
+//        string shows with its password masked, without its options where
+//        one of them is a password, and not at all where it isn't a valid
+//        one and may hold a password elsewhere; the init command, the
+//        properties and the options' values show in full, but an option's
+//        that is a password.
+//     2  everything, meant for a build made to debug with, not for a
+//        release.
+//   At every setting, MariaDB's NATIVE argument, which need not be text,
+// shows only whether it is given. Hosts, ports, users, databases, files,
+// timeouts and switches are not secrets, and show at every setting.
+#ifndef D_CFG_DESC_OF_DB_SECRETS
+    #define D_CFG_DESC_OF_DB_SECRETS 0
+#endif  // D_CFG_DESC_OF_DB_SECRETS
+
 
 //==============================================================================
 // 2.  VALIDATION
@@ -143,8 +184,13 @@ TABLE OF CONTENTS
       (D_CFG_DESC_OF_MEMORY < 0) || (D_CFG_DESC_OF_MEMORY > 1)    ||        \
       (D_CFG_DESC_OF_FILESYS < 0) || (D_CFG_DESC_OF_FILESYS > 1)  ||        \
       (D_CFG_DESC_OF_TEST < 0) || (D_CFG_DESC_OF_TEST > 1)        ||        \
-      (D_CFG_DESC_OF_DB < 0) || (D_CFG_DESC_OF_DB > 1) )
+      (D_CFG_DESC_OF_DB < 0) || (D_CFG_DESC_OF_DB > 1)            ||        \
+      (D_CFG_DESC_OF_DB_VENDORS < 0) || (D_CFG_DESC_OF_DB_VENDORS > 1) )
     #error "D_CFG_DESC_OF and each D_CFG_DESC_OF_<MODULE> are 0 or 1"
+#endif
+#if ( (D_CFG_DESC_OF_DB_SECRETS < 0) ||                                        \
+      (D_CFG_DESC_OF_DB_SECRETS > 2) )
+    #error "D_CFG_DESC_OF_DB_SECRETS is 0, 1 or 2"
 #endif
 
 
@@ -197,6 +243,17 @@ TABLE OF CONTENTS
     #define D_INTERNAL_DESC_OF_DB 1
 #else
     #define D_INTERNAL_DESC_OF_DB 0
+#endif
+
+// 3.1.5
+// D_INTERNAL_DESC_OF_DB_VENDORS
+//   constant: 1 when the describers of db's vendors' types are built: db's
+// are, and the vendors' knob keeps them; else 0.
+#if ( (D_INTERNAL_DESC_OF_DB) &&                                               \
+      (D_CFG_DESC_OF_DB_VENDORS) )
+    #define D_INTERNAL_DESC_OF_DB_VENDORS 1
+#else
+    #define D_INTERNAL_DESC_OF_DB_VENDORS 0
 #endif
 
 

@@ -4,8 +4,9 @@
 *   The suite of c/desc's core, in DTest's C face: the sink a describer emits
 * facts into, what it wants, how it stops and how it nests, the machine it
 * writes to, and both describer forms; then the units engine, the machines,
-* and the describers of memory's, filesys's, DTest's and db's types. The
-* runner in its CMake leaf makes the suite and runs each section.
+* and the describers of memory's, filesys's, DTest's and db's types, db's
+* vendors' among them. The runner in its CMake leaf makes the suite and runs
+* each section.
 *
 *
 * requires:  C17
@@ -113,6 +114,20 @@ d_tests_desc_of_test(
  */
 void
 d_tests_desc_of_db(
+    struct dj_test_suite* _suite
+);
+
+/**
+ * @brief Adds desc's describers of db's vendors' types to a suite, in the
+ *        block of desc/of/db_vendor_desc.h; its secrets as the build's
+ *        D_CFG_DESC_OF_DB_SECRETS shows them.
+ *
+ * @note Call it after d_tests_desc_of_db.
+ *
+ * @param[in,out] _suite  the suite.
+ */
+void
+d_tests_desc_of_db_vendor(
     struct dj_test_suite* _suite
 );
 

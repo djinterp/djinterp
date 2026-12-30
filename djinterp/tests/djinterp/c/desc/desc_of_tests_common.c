@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/desc/desc_of_tests_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./desc_of_tests.h"  // corresponding header
 
@@ -180,7 +180,8 @@ d_tests_of_flag(
 /*
 d_tests_of_text
   1 when the kept fact of a key, at depth 0, is the text _value; a null
-_value asks for none.
+_value asks for none. A text value is its size's bytes, which need not
+end in a terminator, so the bytes are compared, then _value's end.
 */
 int
 d_tests_of_text(
@@ -192,6 +193,7 @@ d_tests_of_text(
     const struct dj_desc_fact* fact = d_tests_of_find(_keep,
                                                       _key,
                                                       0u);
+    size_t                     index;
 
     // no such fact
     if (fact == NULL)
@@ -205,10 +207,24 @@ d_tests_of_text(
         return (fact->value.kind == (int32_t)D_OSTREAM_VALUE_NONE) ? 1 : 0;
     }
 
-    return ( (fact->value.kind == (int32_t)D_OSTREAM_VALUE_TEXT)  &&
-             (fact->value.text != NULL)                           &&
-             (strcmp(fact->value.text,
-                     _value) == 0) );
+    // not text
+    if ( (fact->value.kind != (int32_t)D_OSTREAM_VALUE_TEXT) ||
+         (fact->value.text == NULL) )
+    {
+        return 0;
+    }
+
+    // each of the value's bytes, against _value's
+    for (index = 0u; index < fact->value.size; ++index)
+    {
+        if ( (_value[index] == '\0') ||
+             (_value[index] != fact->value.text[index]) )
+        {
+            return 0;
+        }
+    }
+
+    return (_value[index] == '\0') ? 1 : 0;
 }
 
 /*
