@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/text/ostream_template_tests_json.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./ostream_template_tests.h"  // corresponding header
 // std
@@ -348,6 +348,8 @@ d_tests_template_json_utf8
     go on
   - valid sequences of two, three and four bytes, U+10FFFF included, stay
   - XML replaces the same way; a width counts each U+FFFD as one character
+  - U+FFFE and U+FFFF are JSON's characters and not XML's, where U+FFFD stands
+    for each; those before them are both's
   - raw text and CSV pass every byte through
 */
 void
@@ -400,6 +402,17 @@ d_tests_template_json_utf8(void)
                                d_ostream_value_text("\xFF"),
                                "!json:>4",
                                " \"" D_TESTS_TEMPLATE_FFFD "\""));
+
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
+                               d_ostream_value_text("\xEF\xBF\xBE\xEF\xBF\xBF"
+                                                    "\xEF\xBF\xBC\xEF\xBE\xBF"),
+                               "!xml",
+                               D_TESTS_TEMPLATE_FFFD D_TESTS_TEMPLATE_FFFD
+                               "\xEF\xBF\xBC\xEF\xBE\xBF"));
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
+                               d_ostream_value_text("\xEF\xBF\xBE"),
+                               "!json",
+                               "\"\xEF\xBF\xBE\""));
 
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_text("x\xFFy"),
                                                "!raw",

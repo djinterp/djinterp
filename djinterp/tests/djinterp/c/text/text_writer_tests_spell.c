@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/text/text_writer_tests_spell.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./text_writer_tests.h"  // corresponding header
 
@@ -116,6 +116,8 @@ d_tests_text_writer_xml
   - what XML cannot hold is U+FFFD: a control character but for a tab and the
     ends of a line, a byte that is no letter, the start of one cut off, and the
     two last numbers of the first plane
+  - a tab and the ends of a line go by their numbers, without which they would
+    be read back as spaces in an attribute, and a carriage return as a newline
 */
 bool
 d_tests_text_writer_xml(void)
@@ -144,8 +146,8 @@ d_tests_text_writer_xml(void)
     D_TEST_EXPECT(d_internal_text_writer_spells(&d_text_writer_put_xml,
                                                 "a\x01\tb\r\n\x1F",
                                                 7u,
-                                                "a\xEF\xBF\xBD\tb\r\n"
-                                                "\xEF\xBF\xBD"));
+                                                "a\xEF\xBF\xBD&#9;b"
+                                                "&#13;&#10;\xEF\xBF\xBD"));
     D_TEST_EXPECT(d_internal_text_writer_spells(&d_text_writer_put_xml,
                                                 "Caf\xE9 & \xE2\x82",
                                                 9u,

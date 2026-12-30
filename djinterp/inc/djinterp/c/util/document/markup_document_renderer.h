@@ -13,7 +13,10 @@
 * document (text, cells, attribute values) is escaped first. XML's escape
 * writes &amp; &lt; &gt; &quot; and &apos;; HTML's the same with &#39; for the
 * apostrophe, which HTML 4 lacks a name for; the third writes values as they
-* are, for a caller whose values are already markup.
+* are, for a caller whose values are already markup. XML's writes U+FFFD too for
+* what XML has no character for or is not UTF-8, and by their numbers what a
+* parser would change: a carriage return, and in an attribute's value a tab and
+* a newline.
 *   ONE RENDERER, TWO DIALECTS. XML and HTML differ in their elements and in
 * how they spell presentation, not in their structure, so the difference is a
 * profile, struct dj_doc_markup_profile: the element for each block (an empty
@@ -58,7 +61,7 @@
 * path:      /inc/djinterp/c/util/document/markup_document_renderer.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*

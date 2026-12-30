@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/cpp/text/printer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.18
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -105,6 +105,7 @@ TABLE OF CONTENTS
 #include "./printer_options.hpp"             // DPrintOptions
 #include "./writer.hpp"                      // the sinks: DStringSink,
                                              // DStreamSink, DOutputStreamSink
+#include "./xml/xml_escape.hpp"              // xml_escape_append
 #include "./xml/xml.hpp"                     // node protocol traits,
                                              // DXmlNodeKind
 #include "../util/output/output_stream.hpp"  // DOutputStream: DFilePrinter
@@ -372,8 +373,9 @@ enum class DElementForm
 struct DXmlPrintPolicy
 {
     /**
-     * @brief Escapes the three characters significant in XML character data: &,
-     *        < and >.
+     * @brief Writes text so that XML can hold it in an element: &, < and > as
+     *        their entities, a carriage return as &#13;, and U+FFFD for what
+     *        XML has no character for or is not UTF-8.
      *
      * @param[in] _in  the text.
      * @return the escaped text.
@@ -385,24 +387,18 @@ struct DXmlPrintPolicy
     {
         DXmlString out;
         out.reserve(_in.size());
-
-        for (char c : _in)
-        {
-            switch (c)
-            {
-                case '&':  out += "&amp;"; break;
-                case '<':  out += "&lt;";  break;
-                case '>':  out += "&gt;";  break;
-                default:   out += c;       break;
-            }
-        }
+        xml::internal::xml_escape_append(out,
+                                         _in,
+                                         xml::internal::xml_escape_text);
 
         return out;
     }
 
     /**
-     * @brief Escapes character data and the double quote, for a value inside a
-     *        double-quoted attribute.
+     * @brief Writes text as escape_text does, for a value inside a
+     *        double-quoted attribute: the double quote as its entity too, and a
+     *        tab and a newline as &#9; and &#10;, which a parser would read as
+     *        spaces.
      *
      * @param[in] _in  the text.
      * @return the escaped text.
@@ -414,18 +410,9 @@ struct DXmlPrintPolicy
     {
         DXmlString out;
         out.reserve(_in.size());
-
-        for (char c : _in)
-        {
-            switch (c)
-            {
-                case '&':  out += "&amp;";  break;
-                case '<':  out += "&lt;";   break;
-                case '>':  out += "&gt;";   break;
-                case '"':  out += "&quot;"; break;
-                default:   out += c;        break;
-            }
-        }
+        xml::internal::xml_escape_append(out,
+                                         _in,
+                                         xml::internal::xml_escape_value);
 
         return out;
     }

@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/text/xml_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./xml_tests.hpp"  // corresponding header
 
@@ -102,6 +102,47 @@ d_tests_xml_dialect_block(
 }
 
 /*
+d_tests_xml_escape_block
+  The block for xml_escape.hpp, C++11 and up.
+
+*/
+static
+void
+d_tests_xml_escape_block(
+    dj_test_suite* _suite
+)
+{
+    static const char* const BELOW = "below C++11, xml_escape.hpp's floor";
+
+    (void)d_test_suite_block(_suite,
+                             "xml/xml_escape.hpp");
+
+    d_tests_text_run(_suite,
+                     "marks",
+                     "markup's characters as entities, where each is one",
+                     D_TESTS_TEXT_AT_CPP11(d_tests_xml_escape_marks),
+                     BELOW);
+    d_tests_text_run(
+        _suite,
+        "space",
+        "a carriage return by its number, and in a value a tab and a newline",
+        D_TESTS_TEXT_AT_CPP11(d_tests_xml_escape_space),
+        BELOW);
+    d_tests_text_run(_suite,
+                     "missing",
+                     "U+FFFD for each character that XML does not have",
+                     D_TESTS_TEXT_AT_CPP11(d_tests_xml_escape_missing),
+                     BELOW);
+    d_tests_text_run(_suite,
+                     "utf8",
+                     "U+FFFD for bytes that are not UTF-8, one for each run",
+                     D_TESTS_TEXT_AT_CPP11(d_tests_xml_escape_utf8),
+                     BELOW);
+
+    return;
+}
+
+/*
 d_tests_xml_tree_block
   The block for xml_template.hpp, C++20 and up.
 
@@ -145,6 +186,13 @@ d_tests_xml_tree_block(
         BELOW);
     d_tests_text_run(
         _suite,
+        "held",
+        "text and values written so that XML can hold them, by the document's "
+        "encoding",
+        D_TESTS_TEXT_AT_CPP20(d_tests_xml_tree_held),
+        BELOW);
+    d_tests_text_run(
+        _suite,
         "path",
         "find_child_by_path: segments, extra slashes, the empty path, and "
         "misses",
@@ -176,10 +224,11 @@ d_tests_xml_all(
                               "xml");
     (void)d_test_suite_describe(_suite,
                                 "text's XML headers: vocabulary and traits, "
-                                "dialects, and the tree");
+                                "dialects, escapes, and the tree");
 
     d_tests_xml_vocabulary_block(_suite);
     d_tests_xml_dialect_block(_suite);
+    d_tests_xml_escape_block(_suite);
     d_tests_xml_tree_block(_suite);
 
     d_tests_text_bind(NULL);

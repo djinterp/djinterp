@@ -510,6 +510,12 @@ is the value's choice (<code>"!json!refuse"</code>), else its stream's
 <code>D_CFG_OSTREAM_TEMPLATE_UTF8</code>: a log can replace on its
 stream and still refuse one field that must be exact. XML's conversion
 does the same; raw text, CSV and Markdown pass every byte.</li>
+<li><strong>XML gets back what it is given, where it can hold it.</strong>
+A tab, a newline and a carriage return are written
+<code>&amp;#9;</code>, <code>&amp;#10;</code> and
+<code>&amp;#13;</code>, since a reader changes them where they stand as
+they are. The other controls, U+FFFE and U+FFFF have no character in
+XML, and U+FFFD stands for each, refused or replaced.</li>
 <li><strong>Padding is outside the value.</strong> A width pads around
 it with the fill, so the output stays JSON only when the fill is
 whitespace.</li>

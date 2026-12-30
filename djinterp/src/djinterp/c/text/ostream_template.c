@@ -955,12 +955,14 @@ d_internal_template_replacement(
                 case '>':  text = "&gt;";   break;
                 case '"':  text = "&quot;"; break;
                 case '\'': text = "&#39;";  break;
+                // read back as they are by their numbers alone: a line's end
+                // becomes a newline, and in an attribute each is a space
+                case '\t': text = "&#9;";   break;
+                case '\n': text = "&#10;";  break;
+                case '\r': text = "&#13;";  break;
                 default:
                     // XML 1.0 has no other controls: U+FFFD stands in
-                    if ( (_c < 0x20u)  &&
-                         (_c != '\t')  &&
-                         (_c != '\n')  &&
-                         (_c != '\r') )
+                    if (_c < 0x20u)
                     {
                         text = "\xEF\xBF\xBD";
                     }
@@ -1140,6 +1142,57 @@ d_internal_template_csv_quoted(
 }
 
 /**
+ * @brief What a sequence past ASCII becomes in JSON or XML.
+ *
+ * @param[in]  _convert  the conversion.
+ * @param[in]  _text     the text, which begins with a byte past ASCII.
+ * @param[in]  _size     its length.
+ * @param[out] _step     receives how many of its bytes the answer is for.
+ * @param[out] _length   receives the replacement's length.
+ * @return U+FFFD for a run that is not UTF-8, and for U+FFFE and U+FFFF in XML,
+ *         which has no such characters; null for a sequence that stays.
+ */
+static
+const char*
+d_internal_template_sequence(
+    int32_t     _convert,
+    const char* _text,
+    size_t      _size,
+    size_t*     _step,
+    size_t*     _length
+)
+{
+    const unsigned char* const bytes = (const unsigned char*)_text;
+    size_t                     bad   = 0u;
+
+    *_step = d_internal_template_utf8_length(bytes,
+                                             _size,
+                                             &bad);
+
+    // a run that is not UTF-8
+    if (*_step == 0u)
+    {
+        *_step   = bad;
+        *_length = 3u;
+
+        return "\xEF\xBF\xBD";
+    }
+
+    // U+FFFE and U+FFFF, which are JSON's characters too
+    if ( (_convert == D_OSTREAM_CONVERT_XML)  &&
+         (bytes[0] == 0xEFu)                  &&
+         (bytes[1] == 0xBFu)                  &&
+         (bytes[2] >= 0xBEu) )
+    {
+        *_length = 3u;
+
+        return "\xEF\xBF\xBD";
+    }
+
+    return NULL;
+}
+
+/**
  * @brief Writes or counts text under a conversion: runs that stay as they
  *        are go at once, and each byte that changes goes as its replacement.
  *
@@ -1193,23 +1246,15 @@ d_internal_template_convert_text(
         size_t              length      = 0u;
         const char*         replacement = NULL;
 
-        // JSON and XML: a valid sequence stays; an invalid run is U+FFFD
+        // JSON and XML: a sequence they can hold stays, or is U+FFFD
         if ( (utf8 != 0) &&
              (c >= 0x80u) )
         {
-            size_t bad = 0u;
-
-            step =
-                d_internal_template_utf8_length((const unsigned char*)_text + i,
-                                                _size - i,
-                                                &bad);
-
-            if (step == 0u)
-            {
-                step        = bad;
-                replacement = "\xEF\xBF\xBD";
-                length      = 3u;
-            }
+            replacement = d_internal_template_sequence(_convert,
+                                                       _text + i,
+                                                       _size - i,
+                                                       &step,
+                                                       &length);
         }
         else
         {

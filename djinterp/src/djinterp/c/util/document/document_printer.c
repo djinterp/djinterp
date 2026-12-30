@@ -10,16 +10,18 @@
 * path:      /src/djinterp/c/util/document/document_printer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/c/util/document/document_printer.h"  // corresponding header
 // std
-#include <stddef.h>  // size_t, NULL
-#include <stdio.h>   // FILE, fwrite
-#include <string.h>  // strcmp, strlen
+#include <stdbool.h>  // bool
+#include <stddef.h>   // size_t, NULL
+#include <stdio.h>    // FILE, fwrite
+#include <string.h>   // strcmp, strlen
 // djinterp
 #include "../../../../../inc/djinterp/c/filesys/file_open.h"  // d_file_open_stream
+#include "../../text/xml_internal.h"  // d_internal_xml_letter
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 
@@ -82,14 +84,64 @@ d_internal_doc_print_file_write(
 }
 
 /**
- * @brief Writes text escaped as both policies escape it: `&`, `<` and `>`,
- *        and `"` too in an attribute's value; runs of other characters are
- *        written whole.
+ * @brief Gives what a character is written as under either policy; it cannot
+ *        fail.
  *
- * @param[in] _text       the text.
- * @param[in] _length     its length.
- * @param[in] _attribute  whether it is an attribute's value.
- * @param[in] _sink       the sink.
+ * @param[in]  _text   the text; its first character is the one asked about.
+ * @param[in]  _left   its length, at least 1.
+ * @param[in]  _value  whether it is an attribute's value.
+ * @param[in]  _xml    whether the policy is XML's.
+ * @param[out] _taken  receives how many of its bytes that is.
+ *
+ * @return an entity, a reference or U+FFFD, or NULL for a character written as
+ *         it is.
+ */
+static const char*
+d_internal_doc_print_entity(
+    const char* _text,
+    size_t      _left,
+    bool        _value,
+    bool        _xml,
+    size_t*     _taken
+)
+{
+    *_taken = 1u;
+
+    switch (_text[0])
+    {
+        case '&':
+            return "&amp;";
+
+        case '<':
+            return "&lt;";
+
+        case '>':
+            return "&gt;";
+
+        case '"':
+            return (_value) ? "&quot;" : NULL;
+
+        default:
+            break;
+    }
+
+    // HTML reads the rest as it is written
+    return (_xml) ? d_internal_xml_letter(_text,
+                                          _left,
+                                          _value,
+                                          _taken)
+                  : NULL;
+}
+
+/**
+ * @brief Writes text escaped; runs of characters that are written as they are
+ *        go whole.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  its length.
+ * @param[in] _value   whether it is an attribute's value.
+ * @param[in] _xml     whether the policy is XML's.
+ * @param[in] _sink    the sink.
  *
  * @return 1, or 0 when a write failed.
  */
@@ -97,38 +149,22 @@ static int32_t
 d_internal_doc_print_escape(
     const char*                     _text,
     size_t                          _length,
-    int32_t                         _attribute,
+    bool                            _value,
+    bool                            _xml,
     const struct dj_doc_print_sink* _sink
 )
 {
-    const char* entity = NULL;
-    size_t      start  = 0u;
-    size_t      i      = 0u;
+    size_t start = 0u;
+    size_t taken = 1u;
+    size_t i     = 0u;
 
-    for (i = 0u; i < _length; ++i)
+    for (i = 0u; i < _length; i += taken)
     {
-        switch (_text[i])
-        {
-            case '&':
-                entity = "&amp;";
-                break;
-
-            case '<':
-                entity = "&lt;";
-                break;
-
-            case '>':
-                entity = "&gt;";
-                break;
-
-            case '"':
-                entity = _attribute ? "&quot;" : NULL;
-                break;
-
-            default:
-                entity = NULL;
-                break;
-        }
+        const char* const entity = d_internal_doc_print_entity(_text + i,
+                                                               _length - i,
+                                                               _value,
+                                                               _xml,
+                                                               &taken);
 
         if (entity == NULL)
         {
@@ -149,7 +185,7 @@ d_internal_doc_print_escape(
             return 0;
         }
 
-        start = i + 1u;
+        start = i + taken;
     }
 
     return _sink->write(_sink->context,
@@ -158,7 +194,7 @@ d_internal_doc_print_escape(
 }
 
 /**
- * @brief escape_text, as both built-in policies have it.
+ * @brief DXmlPrintPolicy's escape_text.
  *
  * @param[in] _context  unread.
  * @param[in] _text     the text.
@@ -168,7 +204,7 @@ d_internal_doc_print_escape(
  * @return as d_internal_doc_print_escape.
  */
 static int32_t
-d_internal_doc_print_text(
+d_internal_doc_print_xml_text(
     const void*                     _context,
     const char*                     _text,
     size_t                          _length,
@@ -179,12 +215,13 @@ d_internal_doc_print_text(
 
     return d_internal_doc_print_escape(_text,
                                        _length,
-                                       0,
+                                       false,
+                                       true,
                                        _sink);
 }
 
 /**
- * @brief escape_attribute, as both built-in policies have it.
+ * @brief DXmlPrintPolicy's escape_attribute.
  *
  * @param[in] _context  unread.
  * @param[in] _value    the value.
@@ -194,7 +231,7 @@ d_internal_doc_print_text(
  * @return as d_internal_doc_print_escape.
  */
 static int32_t
-d_internal_doc_print_attribute(
+d_internal_doc_print_xml_attribute(
     const void*                     _context,
     const char*                     _value,
     size_t                          _length,
@@ -205,7 +242,62 @@ d_internal_doc_print_attribute(
 
     return d_internal_doc_print_escape(_value,
                                        _length,
-                                       1,
+                                       true,
+                                       true,
+                                       _sink);
+}
+
+/**
+ * @brief DHtmlPrintPolicy's escape_text.
+ *
+ * @param[in] _context  unread.
+ * @param[in] _text     the text.
+ * @param[in] _length   its length.
+ * @param[in] _sink     the sink.
+ *
+ * @return as d_internal_doc_print_escape.
+ */
+static int32_t
+d_internal_doc_print_html_text(
+    const void*                     _context,
+    const char*                     _text,
+    size_t                          _length,
+    const struct dj_doc_print_sink* _sink
+)
+{
+    (void)_context;
+
+    return d_internal_doc_print_escape(_text,
+                                       _length,
+                                       false,
+                                       false,
+                                       _sink);
+}
+
+/**
+ * @brief DHtmlPrintPolicy's escape_attribute.
+ *
+ * @param[in] _context  unread.
+ * @param[in] _value    the value.
+ * @param[in] _length   its length.
+ * @param[in] _sink     the sink.
+ *
+ * @return as d_internal_doc_print_escape.
+ */
+static int32_t
+d_internal_doc_print_html_attribute(
+    const void*                     _context,
+    const char*                     _value,
+    size_t                          _length,
+    const struct dj_doc_print_sink* _sink
+)
+{
+    (void)_context;
+
+    return d_internal_doc_print_escape(_value,
+                                       _length,
+                                       true,
+                                       false,
                                        _sink);
 }
 
@@ -260,8 +352,8 @@ d_internal_doc_print_html_form(
 //   constant: the XML policy.
 static const struct dj_doc_print_policy dj_internal_doc_print_xml =
 {
-    d_internal_doc_print_text,
-    d_internal_doc_print_attribute,
+    d_internal_doc_print_xml_text,
+    d_internal_doc_print_xml_attribute,
     d_internal_doc_print_xml_form,
     NULL
 };
@@ -270,8 +362,8 @@ static const struct dj_doc_print_policy dj_internal_doc_print_xml =
 //   constant: the HTML policy.
 static const struct dj_doc_print_policy dj_internal_doc_print_html =
 {
-    d_internal_doc_print_text,
-    d_internal_doc_print_attribute,
+    d_internal_doc_print_html_text,
+    d_internal_doc_print_html_attribute,
     d_internal_doc_print_html_form,
     NULL
 };

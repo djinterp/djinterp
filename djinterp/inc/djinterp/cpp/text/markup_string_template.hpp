@@ -31,7 +31,8 @@
 *     };
 *
 *   Three policies are provided here:
-*     - `DXmlEscapePolicy`   - canonical XML entity references
+*     - `DXmlEscapePolicy`   - canonical XML entity references, and U+FFFD
+*                              for what XML cannot hold
 *     - `DHtmlEscapePolicy`  - HTML-compatible entity references
 *     - `DNullEscapePolicy` - no escaping (raw substitution)
 *
@@ -80,7 +81,7 @@
 * path:      /inc/djinterp/cpp/text/markup_string_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.09
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -120,7 +121,8 @@ TABLE OF CONTENTS
 #include <utility>  // std::move
 #include <vector>   // std::vector
 // djinterp
-#include "../djinterp.hpp"  // framework root
+#include "../djinterp.hpp"       // framework root
+#include "./xml/xml_escape.hpp"  // xml_escape_append
 // re_std
 #include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
 
@@ -284,11 +286,16 @@ struct DMarkupEscapePolicyTag
 //   struct: escape policy producing the five XML-canonical
 // entity references:
 //   &amp; &lt; &gt; &quot; &apos;
+// and, for what XML cannot hold or a parser would change, what
+// xml/xml_escape.hpp says.
 struct DXmlEscapePolicy : DMarkupEscapePolicyTag
 {
     /**
-     * @brief Writes text with the five XML entity references in place: &amp;,
-     *        &lt;, &gt;, &quot; and &apos;.
+     * @brief Writes text that may stand anywhere in a document, in an element
+     *        or in an attribute's value between quotes of either kind: the five
+     *        entity references in place, a tab and a line's ends as &#9;,
+     *        &#10; and &#13;, and U+FFFD for what XML has no character for or
+     *        is not UTF-8.
      *
      * @param[in,out] _out  the stream.
      * @param[in]     _in   the text.
@@ -299,20 +306,11 @@ struct DXmlEscapePolicy : DMarkupEscapePolicyTag
         const std::string& _in
     )
     {
-        const std::size_t   n = _in.size();
-        for (std::size_t i = 0; i < n; ++i)
-        {
-            const char c = _in[i];
-            switch (c)
-            {
-                case '&':   _out << "&amp;";   break;
-                case '<':   _out << "&lt;";    break;
-                case '>':   _out << "&gt;";    break;
-                case '"':   _out << "&quot;";  break;
-                case '\'':  _out << "&apos;";  break;
-                default:    _out << c;         break;
-            }
-        }
+        std::string text;
+        xml::internal::xml_escape_append(text,
+                                         _in,
+                                         xml::internal::xml_escape_anywhere);
+        _out << text;
 
         return;
     }
@@ -320,7 +318,7 @@ struct DXmlEscapePolicy : DMarkupEscapePolicyTag
 
 // DHtmlEscapePolicy
 //   struct: escape policy producing HTML-compatible entity
-// references. Matches `DXmlEscapePolicy` exactly except that
+// references. The five are `DXmlEscapePolicy`'s except that
 // the apostrophe becomes `&#39;` (a numeric character
 // reference) rather than `&apos;`, since `&apos;` is undefined
 // in HTML4 / pre-HTML5 documents.

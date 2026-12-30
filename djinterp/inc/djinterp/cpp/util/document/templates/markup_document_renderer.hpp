@@ -15,8 +15,10 @@
 * through the escape policy first. That is the same contract the emit layer's
 * escaping_sink held, lifted to the renderer so a caller can no longer get it
 * wrong by picking the plain sink for a markup layout. The policies themselves
-* are DMarkupStringTemplate's (DXmlEscapePolicy / DHtmlEscapePolicy), reused
-* whole - this header adds no escaping of its own.
+* are DMarkupStringTemplate's (DXmlEscapePolicy / DHtmlEscapePolicy), and this
+* header adds one thing alone: DXmlEscapePolicy, which cannot tell an element's
+* text from an attribute's value, writes the tabs and newlines of both by their
+* numbers, and an element's stand here as they are.
 *
 *   One class, two dialects. XML and HTML differ in their element vocabulary and
 * in how presentation is spelled (a class + inline CSS versus plain attributes),
@@ -73,7 +75,7 @@
 * path:      /inc/djinterp/cpp/util/document/templates/markup_document_renderer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -101,6 +103,7 @@ TABLE OF CONTENTS
 
 // std
 #include <cstddef>  // std::size_t
+#include <ostream>  // std::ostream
 #include <sstream>  // std::ostringstream
 #include <string>   // std::string, std::to_string
 #include <utility>  // std::move
@@ -113,6 +116,7 @@ TABLE OF CONTENTS
                                                      // D_OVERRIDE
 #include "../../../text/markup_string_template.hpp"  // DXmlEscapePolicy,
                                                      // DHtmlEscapePolicy
+#include "../../../text/xml/xml_escape.hpp"          // xml_escape_append
 #include "../../output/output_stream.hpp"            // DOutputStream: write_to
 
 
@@ -353,6 +357,67 @@ struct DMarkupProfileFor<DHtmlEscapePolicy>
 //==============================================================================
 // 3.  THE RENDERER (DMarkupDocumentRenderer)
 //==============================================================================
+
+NS_INTERNAL
+
+    // DMarkupTextEscape
+    //   struct: how an escape policy writes an element's text: as it writes any
+    // other, by its one escape.
+    template<typename Policy>
+    struct DMarkupTextEscape
+    {
+        /**
+         * @brief Writes an element's text, escaped.
+         *
+         * @param[in,out] _out   the stream.
+         * @param[in]     _text  the text.
+         */
+        static
+        void write(
+            std::ostream&      _out,
+            const std::string& _text
+        )
+        {
+            Policy::escape(_out,
+                           _text);
+
+            return;
+        }
+    };
+
+    // DMarkupTextEscape specialization (DXmlEscapePolicy)
+    //   struct: XML's text, whose tabs and newlines a parser gives back as they
+    // stand: only a value needs their numbers, which the policy's escape writes
+    // since it may be either.
+    template<>
+    struct DMarkupTextEscape<DXmlEscapePolicy>
+    {
+        /**
+         * @brief Writes an element's text, escaped.
+         *
+         * @param[in,out] _out   the stream.
+         * @param[in]     _text  the text.
+         */
+        static
+        void write(
+            std::ostream&      _out,
+            const std::string& _text
+        )
+        {
+            std::string text;
+
+            xml::internal::xml_escape_append(
+                text,
+                _text,
+                xml::internal::xml_escape_quote |
+                    xml::internal::xml_escape_apostrophe);
+            _out << text;
+
+            return;
+        }
+    };
+
+NS_END  // internal
 
 // DMarkupDocumentRenderer
 //   class: the streaming XML / HTML realisation of DDocumentRenderer.  It
@@ -1042,8 +1107,9 @@ private:
     // emission helpers
 
     /**
-     * @brief Runs text through the escape policy: one ostringstream a value, on
-     *        the cold assembly path, as the emit layer's sink cost.
+     * @brief Runs an element's text through the escape policy: one
+     *        ostringstream a value, on the cold assembly path, as the emit
+     *        layer's sink cost.
      *
      * @param[in] _text  the text.
      * @return the escaped text.
@@ -1055,8 +1121,27 @@ private:
     {
         std::ostringstream oss;
 
+        internal::DMarkupTextEscape<Policy>::write(oss,
+                                                   _text);
+
+        return oss.str();
+    }
+
+    /**
+     * @brief Runs an attribute's value through the escape policy.
+     *
+     * @param[in] _value  the value.
+     * @return the escaped value.
+     */
+    D_NODISCARD
+    std::string m_escaped_value(
+        const std::string& _value
+    ) const
+    {
+        std::ostringstream oss;
+
         Policy::escape(oss,
-                       _text);
+                       _value);
 
         return oss.str();
     }
@@ -1475,9 +1560,9 @@ private:
         _out += " ";
         _out += _key;
         _out += "=\"";
-        _out += m_escaped(attr_or(_attrs,
-                                  _key,
-                                  std::string()));
+        _out += m_escaped_value(attr_or(_attrs,
+                                        _key,
+                                        std::string()));
         _out += "\"";
 
         return;
@@ -1669,7 +1754,7 @@ private:
         // no declaration, no attribute
         if (!css.empty())
         {
-            out += " style=\"" + m_escaped(css) + "\"";
+            out += " style=\"" + m_escaped_value(css) + "\"";
         }
 
         return out;
@@ -1698,7 +1783,8 @@ private:
         // a hint not set, or set to nothing, has no attribute
         if (!value.empty())
         {
-            _out += std::string(" ") + _name + "=\"" + m_escaped(value) + "\"";
+            _out += std::string(" ") + _name + "=\"" +
+                    m_escaped_value(value) + "\"";
         }
 
         return;

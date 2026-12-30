@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/c/text/text_writer.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -245,7 +245,9 @@ d_text_writer_put_spelled(
  * @brief Writes a text made safe inside an XML element, or an attribute between
  *        double quotes. U+FFFD stands for what is not UTF-8, and for the
  *        control characters, which XML cannot hold: one of them would end the
- *        reading of all of it.
+ *        reading of all of it. The tab, the newline and the carriage return,
+ *        which it can, are written by their numbers, so that what reads it
+ *        back has the text as it was.
  *
  * @param[in,out] _out   the writer.
  * @param[in]     _text  the text.
