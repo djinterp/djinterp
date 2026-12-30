@@ -52,13 +52,15 @@
 *   Every enumerating function takes a destination and its capacity:
 *
 *     `_out == NULL`   ->  the count is returned, nothing written
-*     short buffer     ->  D_OPTION_STATUS_BUFFER_TOO_SMALL, and the count
-*     enough room      ->  the keys are written, and the count
+*     enough room      ->  the keys are written, and the count is returned
+*     short buffer     ->  D_OPTION_STATUS_BUFFER_TOO_SMALL, and the buffer
+*                          holds the first `_capacity` of the keys
 *
-*   The required size travels with the failure, so one retry always suffices
-* and a measure pass can never disagree with a produce pass - they are the
-* same pass. This is the discipline the compress core settled, for the same
-* reason.
+*   A result holds a count or a status and never both, so a failure does not
+* carry the count: a call with a null `_out` gives it, and one retry then
+* suffices. A measure pass can never disagree with a produce pass - they are
+* the same walk. This is the discipline the compress core settled, for the
+* same reason.
 *
 *   One deliberate divergence from that precedent. `compress_common.h` spells
 * the protocol `(_out, _out_capacity, _out_size)` - status returned, count
@@ -70,8 +72,8 @@
 * `result` did not exist in C at the time; the status enum was the documented
 * stand-in and the migration was recorded as owed. `result` exists now, so this
 * module takes the dependency the roadmap asked for rather than inheriting a
-* workaround along with the discipline. The discipline - a failure carrying
-* its own remedy - is unchanged.
+* workaround along with the discipline. What the out-parameter gave beside a
+* failure, the size it needed, is the measuring call's to give.
 *
 * HOW TO USE
 * ----------
@@ -160,8 +162,9 @@ D_EXTERN_C_BEGIN
  * @param[in]  _delta     the delta set.
  * @param[out] _out       the keys; null to measure.
  * @param[in]  _capacity  its room, in keys.
- * @return the count; BUFFER_TOO_SMALL for a buffer too short, the count still
- *         reported; INVALID_ARGUMENT for a null set.
+ * @return the count; BUFFER_TOO_SMALL for a buffer too short, which holds the
+ *         first `_capacity` of them - a call with a null `_out` measures;
+ *         INVALID_ARGUMENT for a null set.
  */
 struct dj_option_result
 d_option_set_added_keys(
@@ -180,8 +183,9 @@ d_option_set_added_keys(
  * @param[in]  _delta     the delta set.
  * @param[out] _out       the keys; null to measure.
  * @param[in]  _capacity  its room, in keys.
- * @return the count; BUFFER_TOO_SMALL for a buffer too short, the count still
- *         reported; INVALID_ARGUMENT for a null set.
+ * @return the count; BUFFER_TOO_SMALL for a buffer too short, which holds the
+ *         first `_capacity` of them - a call with a null `_out` measures;
+ *         INVALID_ARGUMENT for a null set.
  */
 struct dj_option_result
 d_option_set_removed_keys(
@@ -200,8 +204,9 @@ d_option_set_removed_keys(
  * @param[in]  _set       the set.
  * @param[out] _out       the keys; null to measure.
  * @param[in]  _capacity  its room, in keys.
- * @return the count; BUFFER_TOO_SMALL for a buffer too short, the count still
- *         reported; INVALID_ARGUMENT for a null set.
+ * @return the count; BUFFER_TOO_SMALL for a buffer too short, which holds the
+ *         first `_capacity` of them - a call with a null `_out` measures;
+ *         INVALID_ARGUMENT for a null set.
  */
 struct dj_option_result
 d_option_set_keys(
@@ -233,8 +238,9 @@ d_option_set_keys(
  * @param[in]  _project   the projection; null for pi = id.
  * @param[in]  _compare   the value comparator; null to compare bytes.
  * @param[in]  _context   passed to the callbacks.
- * @return the count; BUFFER_TOO_SMALL for a buffer too short, the count still
- *         reported; INVALID_ARGUMENT for a null set.
+ * @return the count; BUFFER_TOO_SMALL for a buffer too short, which holds the
+ *         first `_capacity` of them - a call with a null `_out` measures;
+ *         INVALID_ARGUMENT for a null set.
  */
 struct dj_option_result
 d_option_set_changed_keys(
@@ -265,8 +271,9 @@ d_option_set_changed_keys(
  * @param[in]  _project   the projection; null for pi = id.
  * @param[in]  _compare   the value comparator; null to compare bytes.
  * @param[in]  _context   passed to the callbacks.
- * @return the count; BUFFER_TOO_SMALL for a buffer too short, the count still
- *         reported; INVALID_ARGUMENT for a null set.
+ * @return the count; BUFFER_TOO_SMALL for a buffer too short, which holds the
+ *         first `_capacity` of them - a call with a null `_out` measures;
+ *         INVALID_ARGUMENT for a null set.
  */
 struct dj_option_result
 d_option_set_unchanged_keys(
@@ -301,8 +308,9 @@ d_option_set_unchanged_keys(
  * @param[in]  _project   the projection; null for pi = id.
  * @param[in]  _compare   the value comparator; null to compare bytes.
  * @param[in]  _context   passed to the callbacks.
- * @return the count; BUFFER_TOO_SMALL for a buffer too short, the count still
- *         reported; INVALID_ARGUMENT for a null set.
+ * @return the count; BUFFER_TOO_SMALL for a buffer too short, which holds the
+ *         first `_capacity` of them - a call with a null `_out` measures;
+ *         INVALID_ARGUMENT for a null set.
  */
 struct dj_option_result
 d_option_set_diff_keys(
@@ -349,8 +357,9 @@ typedef bool (*fn_option_exempt)(uint64_t               _key,
  * @param[in]  _compare   the value comparator; null to compare bytes.
  * @param[in]  _exempt    the keys to leave out; null for none.
  * @param[in]  _context   passed to the callbacks.
- * @return the count; BUFFER_TOO_SMALL for a buffer too short, the count still
- *         reported; INVALID_ARGUMENT for a null set.
+ * @return the count; BUFFER_TOO_SMALL for a buffer too short, which holds the
+ *         first `_capacity` of them - a call with a null `_out` measures;
+ *         INVALID_ARGUMENT for a null set.
  */
 struct dj_option_result
 d_option_set_diff_keys_exempt(
@@ -455,8 +464,9 @@ struct dj_option_diff_entry
  * @param[in]  _project   the projection; null for pi = id.
  * @param[in]  _compare   the value comparator; null to compare bytes.
  * @param[in]  _context   passed to the callbacks.
- * @return the count; BUFFER_TOO_SMALL for a buffer too short, the count still
- *         reported; INVALID_ARGUMENT for a null set.
+ * @return the count; BUFFER_TOO_SMALL for a buffer too short, which holds the
+ *         first `_capacity` of them - a call with a null `_out` measures;
+ *         INVALID_ARGUMENT for a null set.
  */
 struct dj_option_result
 d_option_set_diff(

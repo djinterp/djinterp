@@ -1,7 +1,7 @@
 # =============================================================================
 # djinterp [test]  -  build/cmake/config/testing/djinterp/c/option/CMakeLists.txt
 #
-#   Test leaf for c/option's suites, nine CTest tests:
+#   Test leaf for c/option's suites, ten CTest tests:
 #     - c_option_conformance_tests: each claim of body-options.tex's table,
 #       its stated non-properties among them, a named check, in DTest's C
 #       face (modules/test/c/test_suite.h) with its runner in this
@@ -12,6 +12,8 @@
 #       DTest's C face, with its runner here and the same units.
 #     - c_option_set_contracts_tests: the set's contracts, each function of
 #       option_set_common.h held to its header, likewise.
+#     - c_option_diff_contracts_tests: the difference's contracts, each
+#       function of option_diff_common.h held to its header, likewise.
 #     - c_option_set_tests: t_option_set.c, option_set.h's pristine mark
 #       and by-value status.
 #     - c_option_set_compact_tests: t_option_set_compact.c, removal and
@@ -68,6 +70,16 @@ djinterp_add_test_executable(c_option_set_contracts_tests
         "${_tests_dir}/option_set_contracts_tests.c"
         "${_c}/option/option_common.c"
         "${_c}/option/option_set_common.c"
+        "${_dtest}"
+    INCLUDES  "${_tests_dir}")
+
+djinterp_add_test_executable(c_option_diff_contracts_tests
+    SOURCES
+        "${CMAKE_CURRENT_SOURCE_DIR}/option_diff_contracts_tests_runner.c"
+        "${_tests_dir}/option_diff_contracts_tests.c"
+        "${_c}/option/option_common.c"
+        "${_c}/option/option_set_common.c"
+        "${_c}/option/option_diff_common.c"
         "${_dtest}"
     INCLUDES  "${_tests_dir}")
 

@@ -6,20 +6,17 @@
 * count, and the per-key verdict record.
 *   Values are compared by d_option_eq, the relation d_option_set_agrees
 * uses, so `changed` is empty exactly when the sets agree.
-*   The two-call protocol, as the carrier allows it. option_diff_common.h asks
-* a short buffer to fail with D_OPTION_STATUS_BUFFER_TOO_SMALL and the count,
-* but `struct dj_option_result` holds a status or a count, never both. So:
-* `_out == NULL` returns the count; a short buffer returns BUFFER_TOO_SMALL
-* alone, leaving the buffer's contents unspecified; and the count for a retry
-* comes from a NULL-buffer call. This is option (a) of the question put to
-* the owner on 2026.09.30; widening the carrier is option (b).
+*   The two-call protocol, as the header has it: `_out == NULL` returns the
+* count; a short buffer returns BUFFER_TOO_SMALL and holds the first keys that
+* fit, since the walk writes while there is room and counts regardless; and
+* the count for a retry comes from a NULL-buffer call.
 *
 *
 * requires:  C99 <--> C23
 * path:      /src/djinterp/c/option/option_diff_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_diff_common.h"  // corresponding header
 // std
