@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/db/cpp/sqlite/sqlite.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/db/cpp/sqlite/sqlite.hpp"  // corresponding header
 
@@ -398,6 +398,10 @@ template class DStreamingResultSet<sqlite::DSqliteLayer>;
 
 NS_SQLITE
 
+/*
+DSqliteConnection::DSqliteConnection
+  A configuration of defaults, and no connection yet.
+*/
 DSqliteConnection::DSqliteConnection()
     : base_type(),
       m_sqlite_config(),
@@ -405,6 +409,11 @@ DSqliteConnection::DSqliteConnection()
       m_main_deserialized(false)
 {}
 
+/*
+DSqliteConnection::DSqliteConnection
+  The SQLite configuration's path is the generic one's database, and the rest
+its defaults.
+*/
 DSqliteConnection::DSqliteConnection(
     const DConnectionConfig& _config
 )
@@ -414,6 +423,10 @@ DSqliteConnection::DSqliteConnection(
       m_main_deserialized(false)
 {}
 
+/*
+DSqliteConnection::DSqliteConnection
+  The generic configuration's database is the SQLite one's path.
+*/
 DSqliteConnection::DSqliteConnection(
     const DSqliteConnectConfig& _config
 )
@@ -425,6 +438,10 @@ DSqliteConnection::DSqliteConnection(
     this->m_config.m_database = _config.m_file_path;
 }
 
+/*
+DSqliteConnection::DSqliteConnection
+  The path is the configuration's, in both of its places.
+*/
 DSqliteConnection::DSqliteConnection(
     const std::string& _file_path
 )
@@ -465,6 +482,11 @@ DSqliteConnection::open(
     return this->connect();
 }
 
+/*
+DSqliteConnection::open
+  The flags are kept, for this open and the next, and the path goes to the
+overload that takes it alone.
+*/
 DResult<void>
 DSqliteConnection::open(
     const std::string& _file_path,
@@ -476,6 +498,10 @@ DSqliteConnection::open(
     return open(_file_path);
 }
 
+/*
+DSqliteConnection::close
+  The base's disconnect, which closes the face through disconnect_impl.
+*/
 void
 DSqliteConnection::close() noexcept
 {
@@ -484,6 +510,11 @@ DSqliteConnection::close() noexcept
     return;
 }
 
+/*
+DSqliteConnection::set_journal_mode
+  The face's set_journal_mode, under run_guarded; a failure of it is a query
+failure.
+*/
 DResult<void>
 DSqliteConnection::set_journal_mode(
     const std::string& _mode
@@ -519,6 +550,11 @@ DSqliteConnection::set_journal_mode(
     return set;
 }
 
+/*
+DSqliteConnection::get_journal_mode
+  The face's get_journal_mode, under ask_guarded; a failure of it is a query
+failure.
+*/
 DResult<std::string>
 DSqliteConnection::get_journal_mode() const
 {
@@ -542,6 +578,11 @@ DSqliteConnection::get_journal_mode() const
         });
 }
 
+/*
+DSqliteConnection::checkpoint
+  The face's checkpoint, under run_guarded; a failure of it is a query
+failure.
+*/
 DResult<void>
 DSqliteConnection::checkpoint(
     int _mode
@@ -568,12 +609,21 @@ DSqliteConnection::checkpoint(
                });
 }
 
+/*
+DSqliteConnection::enable_wal
+  set_journal_mode, with WAL.
+*/
 DResult<void>
 DSqliteConnection::enable_wal()
 {
     return set_journal_mode("WAL");
 }
 
+/*
+DSqliteConnection::set_pragma
+  The face's set_pragma, under run_guarded, once no text given holds a NUL,
+which would end it short; a failure of it is a query failure.
+*/
 DResult<void>
 DSqliteConnection::set_pragma(
     const std::string& _pragma,
@@ -608,6 +658,11 @@ DSqliteConnection::set_pragma(
                });
 }
 
+/*
+DSqliteConnection::get_pragma
+  The face's get_pragma, under ask_guarded, once no text given holds a NUL,
+which would end it short; a failure of it is a query failure.
+*/
 DResult<std::string>
 DSqliteConnection::get_pragma(
     const std::string& _pragma
@@ -640,6 +695,11 @@ DSqliteConnection::get_pragma(
                });
 }
 
+/*
+DSqliteConnection::set_foreign_keys
+  The face's set_foreign_keys, under run_guarded; a failure of it is a query
+failure.
+*/
 DResult<void>
 DSqliteConnection::set_foreign_keys(
     bool _enabled
@@ -662,6 +722,11 @@ DSqliteConnection::set_foreign_keys(
     return set;
 }
 
+/*
+DSqliteConnection::set_busy_timeout
+  The face's set_busy_timeout, under run_guarded; a failure of it is a query
+failure.
+*/
 DResult<void>
 DSqliteConnection::set_busy_timeout(
     int _timeout_ms
@@ -684,6 +749,11 @@ DSqliteConnection::set_busy_timeout(
     return set;
 }
 
+/*
+DSqliteConnection::attach_database
+  The face's attach_database, under run_guarded, once no text given holds a
+NUL, which would end it short; a failure of it is a query failure.
+*/
 DResult<void>
 DSqliteConnection::attach_database(
     const std::string& _file_path,
@@ -717,6 +787,11 @@ DSqliteConnection::attach_database(
                });
 }
 
+/*
+DSqliteConnection::detach_database
+  The face's detach_database, under run_guarded, once no text given holds a
+NUL, which would end it short; a failure of it is a query failure.
+*/
 DResult<void>
 DSqliteConnection::detach_database(
     const std::string& _name
@@ -741,6 +816,11 @@ DSqliteConnection::detach_database(
                });
 }
 
+/*
+DSqliteConnection::has_table
+  The face's has_table_s, under ask_guarded, once no text given holds a NUL,
+which would end it short; a failure of it is a query failure.
+*/
 DResult<bool>
 DSqliteConnection::has_table(
     const std::string& _table_name
@@ -773,6 +853,11 @@ DSqliteConnection::has_table(
                });
 }
 
+/*
+DSqliteConnection::list_tables
+  The face's list_tables, under ask_guarded; a failure of it is a query
+failure.
+*/
 DResult<std::vector<std::string>>
 DSqliteConnection::list_tables() const
 {
@@ -796,6 +881,10 @@ DSqliteConnection::list_tables() const
                });
 }
 
+/*
+DSqliteConnection::begin_deferred
+  m_begin, deferred.
+*/
 DResult<void>
 DSqliteConnection::begin_deferred()
 {
@@ -803,6 +892,10 @@ DSqliteConnection::begin_deferred()
                    "begin_deferred");
 }
 
+/*
+DSqliteConnection::begin_immediate
+  m_begin, immediate.
+*/
 DResult<void>
 DSqliteConnection::begin_immediate()
 {
@@ -810,6 +903,10 @@ DSqliteConnection::begin_immediate()
                    "begin_immediate");
 }
 
+/*
+DSqliteConnection::begin_exclusive
+  m_begin, exclusive.
+*/
 DResult<void>
 DSqliteConnection::begin_exclusive()
 {
@@ -817,6 +914,11 @@ DSqliteConnection::begin_exclusive()
                    "begin_exclusive");
 }
 
+/*
+DSqliteConnection::backup_to
+  The face's backup_to_file, under run_guarded, once no text given holds a
+NUL, which would end it short; a failure of it is a query failure.
+*/
 DResult<void>
 DSqliteConnection::backup_to(
     const std::string& _dest_path
@@ -842,6 +944,11 @@ DSqliteConnection::backup_to(
                });
 }
 
+/*
+DSqliteConnection::backup_from
+  The face's restore_from_file, under run_guarded, once no text given holds a
+NUL, which would end it short; a failure of it is a query failure.
+*/
 DResult<void>
 DSqliteConnection::backup_from(
     const std::string& _source_path
@@ -1008,6 +1115,11 @@ DSqliteConnection::load_extension(
                });
 }
 
+/*
+DSqliteConnection::enable_load_extension
+  The face's enable_load_extension, under run_guarded; a failure of it is a
+query failure.
+*/
 DResult<void>
 DSqliteConnection::enable_load_extension(
     bool _enabled
@@ -1037,6 +1149,10 @@ DSqliteConnection::get_sqlite_config() const
     return config;
 }
 
+/*
+DSqliteConnection::set_sqlite_config
+  Kept for the next connection made; the one that is open does not change.
+*/
 void
 DSqliteConnection::set_sqlite_config(
     const DSqliteConnectConfig& _config
@@ -1048,6 +1164,11 @@ DSqliteConnection::set_sqlite_config(
     return;
 }
 
+/*
+DSqliteConnection::is_in_memory
+  By the bytes in the file's place, by the name, by the flag, or by a URI that
+says so.
+*/
 bool
 DSqliteConnection::is_in_memory() const noexcept
 {
@@ -1099,12 +1220,20 @@ DSqliteConnection::is_in_memory() const noexcept
     return false;
 }
 
+/*
+DSqliteConnection::get_face
+  The face itself, for what it can do and this class does not.
+*/
 face::DSqlite&
 DSqliteConnection::get_face() noexcept
 {
     return m_db;
 }
 
+/*
+DSqliteConnection::get_face
+  The face itself, for what it can do and this class does not.
+*/
 const face::DSqlite&
 DSqliteConnection::get_face() const noexcept
 {
@@ -1176,6 +1305,10 @@ DSqliteConnection::connect_impl()
     return DResult<void>();
 }
 
+/*
+DSqliteConnection::disconnect_impl
+  The face's close, whose status no caller could use here.
+*/
 void
 DSqliteConnection::disconnect_impl() noexcept
 {
@@ -1184,18 +1317,30 @@ DSqliteConnection::disconnect_impl() noexcept
     return;
 }
 
+/*
+DSqliteConnection::is_connected_impl
+  The face's is_open.
+*/
 bool
 DSqliteConnection::is_connected_impl() const noexcept
 {
     return m_db.is_open();
 }
 
+/*
+DSqliteConnection::ping_impl
+  The face's is_open.
+*/
 bool
 DSqliteConnection::ping_impl() const noexcept
 {
     return m_db.is_open();
 }
 
+/*
+DSqliteConnection::execute_query_impl
+  The rows, once the query ran.
+*/
 DResult<face::DRows>
 DSqliteConnection::execute_query_impl(
     const std::string& _query
@@ -1216,6 +1361,10 @@ DSqliteConnection::execute_query_impl(
     return found;
 }
 
+/*
+DSqliteConnection::execute_update_impl
+  What the statement changed, once it ran.
+*/
 DResult<re_std::int64_t>
 DSqliteConnection::execute_update_impl(
     const std::string& _query
@@ -1236,6 +1385,10 @@ DSqliteConnection::execute_update_impl(
     return changes;
 }
 
+/*
+DSqliteConnection::prepare_impl
+  The statement, once SQLite prepared it.
+*/
 DResult<face::DSqliteStatement>
 DSqliteConnection::prepare_impl(
     const std::string& _query
@@ -1256,6 +1409,10 @@ DSqliteConnection::prepare_impl(
     return prepared;
 }
 
+/*
+DSqliteConnection::get_server_version_impl
+  SQLite is its own server, so its version is the library's.
+*/
 std::string
 DSqliteConnection::get_server_version_impl() const
 {
@@ -1265,12 +1422,20 @@ DSqliteConnection::get_server_version_impl() const
                      : "";
 }
 
+/*
+DSqliteConnection::get_last_insert_id_impl
+  The face's last_insert_id.
+*/
 re_std::int64_t
 DSqliteConnection::get_last_insert_id_impl() const noexcept
 {
     return m_db.last_insert_id();
 }
 
+/*
+DSqliteConnection::begin_transaction_impl
+  The face's begin_transaction; a failure of it is a transaction failure.
+*/
 DResult<void>
 DSqliteConnection::begin_transaction_impl()
 {
@@ -1281,7 +1446,7 @@ DSqliteConnection::begin_transaction_impl()
 }
 
 /*
-DSqliteConnection::begin_transaction_impl (DIsolationLevel)
+DSqliteConnection::begin_transaction_impl
   SQLite runs every transaction serializable, which every level asked for is
 satisfied by, so the level changes nothing; read_uncommitted, which SQLite
 has only for a shared cache, is set_isolation_level's, for the session.
@@ -1296,6 +1461,10 @@ DSqliteConnection::begin_transaction_impl(
     return begin_transaction_impl();
 }
 
+/*
+DSqliteConnection::commit_impl
+  The face's commit; a failure of it is a transaction failure.
+*/
 DResult<void>
 DSqliteConnection::commit_impl()
 {
@@ -1304,6 +1473,10 @@ DSqliteConnection::commit_impl()
                    "commit");
 }
 
+/*
+DSqliteConnection::rollback_impl
+  The face's rollback; a failure of it is a transaction failure.
+*/
 DResult<void>
 DSqliteConnection::rollback_impl()
 {
@@ -1312,12 +1485,21 @@ DSqliteConnection::rollback_impl()
                    "rollback");
 }
 
+/*
+DSqliteConnection::in_transaction_impl
+  The face's in_transaction.
+*/
 bool
 DSqliteConnection::in_transaction_impl() const noexcept
 {
     return m_db.in_transaction();
 }
 
+/*
+DSqliteConnection::get_isolation_level_impl
+  The level is the read_uncommitted PRAGMA's: SQLite has no other than it and
+serializable.
+*/
 DResult<DIsolationLevel>
 DSqliteConnection::get_isolation_level_impl() const
 {
@@ -1338,6 +1520,10 @@ DSqliteConnection::get_isolation_level_impl() const
                             : DIsolationLevel::serializable;
 }
 
+/*
+DSqliteConnection::set_isolation_level_impl
+  The face's set_pragma; a failure of it is a transaction failure.
+*/
 DResult<void>
 DSqliteConnection::set_isolation_level_impl(
     DIsolationLevel _level
@@ -1352,6 +1538,10 @@ DSqliteConnection::set_isolation_level_impl(
                    "set_isolation_level");
 }
 
+/*
+DSqliteConnection::create_savepoint_impl
+  The face's create_savepoint; a failure of it is a transaction failure.
+*/
 DResult<void>
 DSqliteConnection::create_savepoint_impl(
     const std::string& _name
@@ -1362,6 +1552,10 @@ DSqliteConnection::create_savepoint_impl(
                    "create_savepoint");
 }
 
+/*
+DSqliteConnection::release_savepoint_impl
+  The face's release_savepoint; a failure of it is a transaction failure.
+*/
 DResult<void>
 DSqliteConnection::release_savepoint_impl(
     const std::string& _name
@@ -1372,6 +1566,10 @@ DSqliteConnection::release_savepoint_impl(
                    "release_savepoint");
 }
 
+/*
+DSqliteConnection::rollback_to_savepoint_impl
+  The face's rollback_to_savepoint; a failure of it is a transaction failure.
+*/
 DResult<void>
 DSqliteConnection::rollback_to_savepoint_impl(
     const std::string& _name
@@ -1382,12 +1580,21 @@ DSqliteConnection::rollback_to_savepoint_impl(
                    "rollback_to_savepoint");
 }
 
+/*
+DSqliteConnection::native_handle_impl
+  The face's handle.
+*/
 struct ::sqlite3*
 DSqliteConnection::native_handle_impl() const noexcept
 {
     return m_db.handle();
 }
 
+/*
+DSqliteConnection::m_begin
+  The face's begin_transaction, under run_guarded; a failure of it is a
+transaction failure.
+*/
 DResult<void>
 DSqliteConnection::m_begin(
     enum dj_sqlite_transaction_mode _mode,
@@ -1411,6 +1618,11 @@ DSqliteConnection::m_begin(
     return begun;
 }
 
+/*
+DSqliteConnection::m_check
+  Only a result that is not 0 is a failure; its words are the connection's, by
+DSqliteLayer::fail.
+*/
 DResult<void>
 DSqliteConnection::m_check(
     int          _result,

@@ -17,7 +17,7 @@
 * path:      /src/djinterp/modules/db/cpp/mysql/mysql.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/db/cpp/mysql/mysql.hpp"  // corresponding header
 
@@ -112,6 +112,10 @@ layer_ssl_mode(
 template class DMysqlCommonConnection<DMysqlConnection,
                                        DDatabaseType::mysql>;
 
+/*
+DMysqlConnection::DMysqlConnection
+  The base's common part, once the base has it, is the copy's too.
+*/
 DMysqlConnection::DMysqlConnection()
     : base_type(),
       m_oracle_config()
@@ -119,6 +123,10 @@ DMysqlConnection::DMysqlConnection()
     m_oracle_config.m_common = this->m_mysql_config;
 }
 
+/*
+DMysqlConnection::DMysqlConnection
+  The base's common part, once the base has it, is the copy's too.
+*/
 DMysqlConnection::DMysqlConnection(
     const DConnectionConfig& _config
 )
@@ -128,6 +136,10 @@ DMysqlConnection::DMysqlConnection(
     m_oracle_config.m_common = this->m_mysql_config;
 }
 
+/*
+DMysqlConnection::DMysqlConnection
+  The base's common part, once the base has it, is the copy's too.
+*/
 DMysqlConnection::DMysqlConnection(
     const DMysqlConnectConfig& _config
 )
@@ -137,6 +149,10 @@ DMysqlConnection::DMysqlConnection(
     m_oracle_config.m_common = this->m_mysql_config;
 }
 
+/*
+DMysqlConnection::DMysqlConnection
+  The base's common part, once the base has it, is the copy's too.
+*/
 DMysqlConnection::DMysqlConnection(
     const DOracleMysqlConnectConfig& _config
 )
@@ -161,6 +177,11 @@ DMysqlConnection::get_oracle_config() const
     return config;
 }
 
+/*
+DMysqlConnection::set_oracle_config
+  The common part goes to the base first, which may change it, and is read
+back into the copy kept here.
+*/
 void
 DMysqlConnection::set_oracle_config(
     const DOracleMysqlConnectConfig& _config
@@ -250,6 +271,11 @@ DMysqlConnection::set_query_attribute(
         });
 }
 
+/*
+DMysqlConnection::clear_query_attributes
+  The face's clear_query_attributes, under run_guarded; a failure of it is a
+query failure.
+*/
 DResult<void>
 DMysqlConnection::clear_query_attributes()
 {
@@ -366,6 +392,10 @@ DMysqlConnection::add_settings_impl(
     return DResult<void>();
 }
 
+/*
+DMysqlConnection::on_connected_impl
+  MySQL's server wants nothing more of a connection just made.
+*/
 DResult<void>
 DMysqlConnection::on_connected_impl(
     face::DMariadb& _db

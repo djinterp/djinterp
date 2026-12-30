@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/modules/db/cpp/database_async.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.24
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -695,8 +695,8 @@ DAsyncOperation<Result>::on(
     Loop& _loop
 )
 {
-    static_assert(concepts::db_event_loop<Loop>,
-                  "a loop has watch(const dj_db_pending&, DDbWakeup)");
+    D_STATIC_ASSERT(concepts::db_event_loop<Loop>,
+                    "a loop has watch(const dj_db_pending&, DDbWakeup)");
 
     return DAsyncAwaitable<Result, Loop>(*this,
                                          _loop);

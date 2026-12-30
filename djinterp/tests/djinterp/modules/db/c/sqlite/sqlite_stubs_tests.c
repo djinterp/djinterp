@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/modules/db/c/sqlite/sqlite_stubs_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./sqlite_stubs_tests.h"  // corresponding header
 // std
@@ -35,11 +35,11 @@
 // HARNESS
 //==============================================================================
 
-// g_suite, g_block
+// dj_internal_suite, dj_internal_block
 //   state: the suite every check and note goes to, set by the entry point,
 // and the block open last, so the tests of one header share its block.
-static struct dj_test_suite* g_suite = NULL;
-static const char*           g_block = NULL;
+static struct dj_test_suite* dj_internal_suite = NULL;
+static const char*           dj_internal_block = NULL;
 
 /*
 d_tests_sqlite_stubs_expect
@@ -54,7 +54,7 @@ d_tests_sqlite_stubs_expect(
     int         _line
 )
 {
-    (void)d_test_suite_check(g_suite,
+    (void)d_test_suite_check(dj_internal_suite,
                              _ok,
                              _what,
                              __FILE__,
@@ -75,16 +75,16 @@ d_tests_sqlite_stubs_start(
 )
 {
     // a test of another header opens that header's block
-    if ( (!g_block) ||
-         (strcmp(g_block,
+    if ( (!dj_internal_block) ||
+         (strcmp(dj_internal_block,
                  _block) != 0) )
     {
-        (void)d_test_suite_block(g_suite,
+        (void)d_test_suite_block(dj_internal_suite,
                                  _block);
-        g_block = _block;
+        dj_internal_block = _block;
     }
 
-    (void)d_test_suite_test(g_suite,
+    (void)d_test_suite_test(dj_internal_suite,
                             _test);
 
     return;
@@ -804,14 +804,15 @@ d_tests_sqlite_stubs_maintenance(void)
     return;
 }
 
-// g_kind_calls, g_kind_code, g_kind_sqlstate, g_kind_user
+// dj_internal_kind_calls, dj_internal_kind_code, dj_internal_kind_sqlstate,
+// dj_internal_kind_user
 //   state: what the test's sorting function was last given, and how often;
 // the SQLSTATE copied, since the one it is given lasts only the call.
-static int         g_kind_calls    = 0;
-static int32_t     g_kind_code     = 0;
-static const char* g_kind_sqlstate = NULL;
-static char        g_kind_state[6] = { 0 };
-static void*       g_kind_user     = NULL;
+static int         dj_internal_kind_calls    = 0;
+static int32_t     dj_internal_kind_code     = 0;
+static const char* dj_internal_kind_sqlstate = NULL;
+static char        dj_internal_kind_state[6] = { 0 };
+static void*       dj_internal_kind_user     = NULL;
 
 /*
 d_tests_sqlite_stubs_kind_fn
@@ -826,26 +827,26 @@ d_tests_sqlite_stubs_kind_fn(
     void*       _user
 )
 {
-    ++g_kind_calls;
-    g_kind_code     = _code;
-    g_kind_sqlstate = NULL;
+    ++dj_internal_kind_calls;
+    dj_internal_kind_code     = _code;
+    dj_internal_kind_sqlstate = NULL;
 
     // the SQLSTATE lasts only the call: keep a copy
     if (_sqlstate)
     {
         const size_t length = strlen(_sqlstate);
-        const size_t kept   = (length < sizeof(g_kind_state))
+        const size_t kept   = (length < sizeof(dj_internal_kind_state))
                               ? length
-                              : (sizeof(g_kind_state) - 1u);
+                              : (sizeof(dj_internal_kind_state) - 1u);
 
-        memcpy(g_kind_state,
+        memcpy(dj_internal_kind_state,
                _sqlstate,
                kept);
-        g_kind_state[kept] = '\0';
-        g_kind_sqlstate = g_kind_state;
+        dj_internal_kind_state[kept] = '\0';
+        dj_internal_kind_sqlstate = dj_internal_kind_state;
     }
 
-    g_kind_user     = _user;
+    dj_internal_kind_user     = _user;
 
     return D_DB_VENDOR_KIND_DATA;
 }
@@ -919,21 +920,21 @@ d_tests_sqlite_stubs_kinds(void)
                               NULL) == D_DB_VENDOR_KIND_CONSTRAINT);
 
     // a program's function, and the default again
-    g_kind_calls = 0;
+    dj_internal_kind_calls = 0;
     d_sqlite_kind_set(d_tests_sqlite_stubs_kind_fn,
                       &marker);
     D_TESTS_SQLITE_STUBS_CHECK(d_sqlite_kind(19) == D_DB_VENDOR_KIND_DATA);
-    D_TESTS_SQLITE_STUBS_CHECK( (g_kind_calls == 1)        &&
-                                (g_kind_code == 19)        &&
-                                (g_kind_sqlstate == NULL)  &&
-                                (g_kind_user == &marker) );
+    D_TESTS_SQLITE_STUBS_CHECK( (dj_internal_kind_calls == 1)        &&
+                                (dj_internal_kind_code == 19)        &&
+                                (dj_internal_kind_sqlstate == NULL)  &&
+                                (dj_internal_kind_user == &marker) );
     D_TESTS_SQLITE_STUBS_CHECK(d_sqlite_kind(0) == D_DB_VENDOR_KIND_NONE);
-    D_TESTS_SQLITE_STUBS_CHECK(g_kind_calls == 1);
+    D_TESTS_SQLITE_STUBS_CHECK(dj_internal_kind_calls == 1);
     d_sqlite_kind_set(NULL,
                       &marker);
     D_TESTS_SQLITE_STUBS_CHECK(
         d_sqlite_kind(19) == D_DB_VENDOR_KIND_CONSTRAINT);
-    D_TESTS_SQLITE_STUBS_CHECK(g_kind_calls == 1);
+    D_TESTS_SQLITE_STUBS_CHECK(dj_internal_kind_calls == 1);
 
     return;
 }
@@ -953,8 +954,8 @@ d_tests_sqlite_stubs(
     struct dj_test_suite* _suite
 )
 {
-    g_suite = _suite;
-    g_block = NULL;
+    dj_internal_suite = _suite;
+    dj_internal_block = NULL;
 
     (void)d_test_suite_module(_suite,
                               "sqlite_stubs");
@@ -973,7 +974,7 @@ d_tests_sqlite_stubs(
     d_tests_sqlite_stubs_maintenance();
     d_tests_sqlite_stubs_kinds();
 
-    g_suite = NULL;
+    dj_internal_suite = NULL;
 
     return;
 }

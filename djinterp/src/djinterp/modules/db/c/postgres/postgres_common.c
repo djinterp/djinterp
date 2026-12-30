@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/db/c/postgres/postgres_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // D_INTERNAL_POSTGRES_SOURCE
 //   macro: this file is one of the PostgreSQL layer's own sources, for which
@@ -780,12 +780,12 @@ d_postgres_result_is_own(
 
 // 3.4    Kinds
 //------------------------------------------------------------------------------
-// g_postgres_kind, g_postgres_kind_user
+// dj_internal_postgres_kind, dj_internal_postgres_kind_user
 //   state: the function the program set to sort PostgreSQL's results, and
 // what it gave with it; none, to use the default. The process's: set before
 // the first connection, and read on any thread.
-static dj_db_kind_fn g_postgres_kind      = NULL;
-static void*         g_postgres_kind_user = NULL;
+static dj_db_kind_fn dj_internal_postgres_kind      = NULL;
+static void*         dj_internal_postgres_kind_user = NULL;
 
 /*
 d_postgres_kind_set
@@ -797,8 +797,8 @@ d_postgres_kind_set(
     void*         _user
 )
 {
-    g_postgres_kind      = _fn;
-    g_postgres_kind_user = (_fn) ? _user : NULL;
+    dj_internal_postgres_kind      = _fn;
+    dj_internal_postgres_kind_user = (_fn) ? _user : NULL;
 
     return;
 }
@@ -829,10 +829,10 @@ d_postgres_kind(
         sqlstate = spelled;
     }
 
-    return (g_postgres_kind)
-               ? g_postgres_kind(_result,
-                                 sqlstate,
-                                 g_postgres_kind_user)
+    return (dj_internal_postgres_kind)
+               ? dj_internal_postgres_kind(_result,
+                                           sqlstate,
+                                           dj_internal_postgres_kind_user)
                : d_postgres_kind_default(_result,
                                          sqlstate,
                                          NULL);

@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/db/c/db_log_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./db_log_tests.h"  // corresponding header
 // std
@@ -32,11 +32,11 @@
 
 // D_TESTS_DB_LOG_CHECK
 //   macro: records one check against the open test.
-#define D_TESTS_DB_LOG_CHECK(_cond)  D_TEST_CHECK(g_suite, _cond)
+#define D_TESTS_DB_LOG_CHECK(_cond)  D_TEST_CHECK(dj_internal_suite, _cond)
 
-// g_suite
+// dj_internal_suite
 //   state: the suite every check goes to, set by the section.
-static struct dj_test_suite* g_suite = NULL;
+static struct dj_test_suite* dj_internal_suite = NULL;
 
 // dj_tests_db_log_row
 //   struct: what a row must be: its enumerator, its code, its class and
@@ -96,7 +96,7 @@ d_tests_db_log_templates(
 )
 {
     const struct dj_msg_code*       bad = NULL;
-    struct dj_ostream_template_error error;
+    struct dj_ostream_template_error error;  // filled before it is read
 
     D_TESTS_DB_LOG_CHECK(d_log_module_check(_module,
                                             &bad,
@@ -141,9 +141,9 @@ d_tests_db_log_own(void)
           D_MSG_CLASS_IO_WOULD_BLOCK, D_MSG_GRADE_SOFT }
     };
 
-    (void)d_test_suite_block(g_suite,
+    (void)d_test_suite_block(dj_internal_suite,
                              "db_log");
-    (void)d_test_suite_test(g_suite,
+    (void)d_test_suite_test(dj_internal_suite,
                             "db's own");
 
     D_TESTS_DB_LOG_CHECK(strcmp(dj_log_module_db.name,
@@ -193,7 +193,7 @@ d_tests_db_log_vendor(void)
           D_MSG_CLASS_ACCESS_DENIED, D_MSG_GRADE_FAILED }
     };
 
-    (void)d_test_suite_test(g_suite,
+    (void)d_test_suite_test(dj_internal_suite,
                             "the kinds");
 
     D_TESTS_DB_LOG_CHECK(strcmp(dj_log_module_db_vendor.name,
@@ -222,7 +222,7 @@ d_tests_db_log_add(void)
 {
     const char* const message = "duplicate key value";
 
-    (void)d_test_suite_test(g_suite,
+    (void)d_test_suite_test(dj_internal_suite,
                             "registering");
 
     D_TESTS_DB_LOG_CHECK(d_db_log_add() == 0);
@@ -244,7 +244,7 @@ d_tests_db_log_add(void)
                         9u,
                         (int32_t)D_DB_VENDOR_KIND_NONE) == NULL);
 
-    (void)d_test_suite_test(g_suite,
+    (void)d_test_suite_test(dj_internal_suite,
                             "the vendor's message");
 
 #if (D_INTERNAL_DB_LOG_VENDOR_MESSAGE == 1)
@@ -270,7 +270,7 @@ d_tests_db_log_names(void)
 {
     const char* name = NULL;
 
-    (void)d_test_suite_test(g_suite,
+    (void)d_test_suite_test(dj_internal_suite,
                             "the kinds' names");
 
     name = d_log_fact_otel_name(&dj_log_module_db_vendor,
@@ -314,7 +314,7 @@ d_tests_db_log_status_is(
     const char* _want
 )
 {
-    char         text[D_DB_LOG_STATUS_CODE_SIZE];
+    char         text[D_DB_LOG_STATUS_CODE_SIZE];  // filled before it is read
     const size_t length = d_db_log_status_code(_system,
                                                _code,
                                                _sqlstate,
@@ -343,9 +343,9 @@ static
 void
 d_tests_db_log_status_code(void)
 {
-    char text[8];
+    char text[8];  // filled before it is read
 
-    (void)d_test_suite_test(g_suite,
+    (void)d_test_suite_test(dj_internal_suite,
                             "the status code");
 
     D_TESTS_DB_LOG_CHECK(d_tests_db_log_status_is("postgresql",
@@ -433,7 +433,7 @@ d_tests_db_log_settings(void)
 {
     struct dj_option_env* const djin = d_db_djin();
 
-    (void)d_test_suite_test(g_suite,
+    (void)d_test_suite_test(dj_internal_suite,
                             "db's djin");
 
     D_TESTS_DB_LOG_CHECK(djin != NULL);
@@ -484,13 +484,12 @@ d_tests_db_log_register(void)
 {
     static struct dj_option_env_registry registry;
     static const char* const  message = "UNIQUE constraint failed: t.c";
-    struct dj_option_result   result;
 
-    (void)d_test_suite_test(g_suite,
+    (void)d_test_suite_test(dj_internal_suite,
                             "db's djin in a registry");
 
-    result = d_option_env_registry_init(&registry,
-                                        "tests");
+    struct dj_option_result result = d_option_env_registry_init(&registry,
+                                                                "tests");
     D_TESTS_DB_LOG_CHECK(result.is_ok);
     result = d_db_register(&registry);
     D_TESTS_DB_LOG_CHECK(result.is_ok);
@@ -573,7 +572,7 @@ d_tests_db_log(
     struct dj_test_suite* _suite
 )
 {
-    g_suite = _suite;
+    dj_internal_suite = _suite;
 
     (void)d_test_suite_module(_suite,
                               "db_log");
@@ -588,7 +587,7 @@ d_tests_db_log(
     d_tests_db_log_settings();
     d_tests_db_log_register();
 
-    g_suite = NULL;
+    dj_internal_suite = NULL;
 
     return;
 }

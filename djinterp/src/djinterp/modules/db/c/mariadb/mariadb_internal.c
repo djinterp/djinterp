@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/db/c/mariadb/mariadb_internal.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // D_INTERNAL_MARIADB_SOURCE
 //   macro: this file is one of the MariaDB layer's own sources, for which
@@ -1942,6 +1942,21 @@ d_internal_mariadb_drive(
 }
 
 /*
+d_internal_mariadb_run_answered
+  Stages 1 and 5 of d_internal_mariadb_run_async: 0 where the client's call
+gave 0, or the error it left.
+*/
+static
+int
+d_internal_mariadb_run_answered(
+    const struct dj_mariadb* _db
+)
+{
+    return (_db->async->ret == 0) ? 0
+                                  : d_internal_mariadb_refused_by(_db->native);
+}
+
+/*
 d_internal_mariadb_run_stored
   Stage 3 of d_internal_mariadb_run_async: the rows stored, freed; 0, or the
 failure to store them.
@@ -2023,9 +2038,7 @@ d_internal_mariadb_run_async(
 
             case 1:
                 d_internal_mariadb_attributes_sent(_db);
-                result =
-                    (async->ret == 0) ? 0
-                                      : d_internal_mariadb_refused_by(native);
+                result = d_internal_mariadb_run_answered(_db);
 
                 break;
 
@@ -2072,9 +2085,7 @@ d_internal_mariadb_run_async(
                     continue;
                 }
 
-                result =
-                    (async->ret == 0) ? 0
-                                      : d_internal_mariadb_refused_by(native);
+                result = d_internal_mariadb_run_answered(_db);
 
                 break;
         }

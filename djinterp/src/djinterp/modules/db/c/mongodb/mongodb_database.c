@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/db/c/mongodb/mongodb_database.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // D_INTERNAL_MONGODB_SOURCE
 //   macro: this file is one of the MongoDB layer's own sources, for which
@@ -44,9 +44,9 @@
 //   constant: the most bytes MongoDB takes in a database's name.
 static const size_t MAX_DATABASE_NAME = 63u;
 
-// FORBIDDEN_IN_DATABASE_NAMES
+// dj_internal_mongodb_forbidden
 //   constant: the characters MongoDB forbids in a database's name.
-static const char FORBIDDEN_IN_DATABASE_NAMES[] = "/\\. \"$";
+static const char dj_internal_mongodb_forbidden[] = "/\\. \"$";
 
 /**
  * @brief Refuses an operation that cannot run in a transaction, while one
@@ -330,7 +330,7 @@ d_mongodb_use_database(
          ( (!*_name)                            ||
            (strlen(_name) > MAX_DATABASE_NAME)  ||
            (_name[strcspn(_name,
-                          FORBIDDEN_IN_DATABASE_NAMES)] != '\0') ) )
+                          dj_internal_mongodb_forbidden)] != '\0') ) )
     {
         return d_internal_mongodb_answer(_db,
                                          D_MONGODB_ERROR_INVALID_NAMESPACE,

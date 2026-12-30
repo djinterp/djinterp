@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/db/cpp/mysql/mysql_common.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/db/cpp/mysql/mysql_common.hpp"  // corresponding header
 
@@ -143,6 +143,10 @@ DMariadbLayer::describe(
     return message;
 }
 
+/*
+DMariadbLayer::fail_as
+  A lost connection is the connection's failure, whatever was running.
+*/
 DFailure
 DMariadbLayer::fail_as(
     DFailureKind _kind,

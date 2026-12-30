@@ -26,7 +26,7 @@
 * path:      /src/djinterp/modules/db/c/postgres/postgres_connection.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // D_INTERNAL_POSTGRES_SOURCE
 //   macro: this file is one of the PostgreSQL layer's own sources, for which
@@ -390,6 +390,38 @@ d_internal_postgres_is_conninfo(
 }
 
 /*
+d_internal_postgres_refuse_keyword
+  libpq's own words for a keyword it does not know, where they are wanted; a
+want of memory for them leaves none.
+*/
+static
+void
+d_internal_postgres_refuse_keyword(
+    const char* _keyword,
+    char**      _message
+)
+{
+    const size_t length = strlen(_keyword) + 32u;
+
+    if (!_message)
+    {
+        return;
+    }
+
+    *_message = (char*)malloc(length);
+
+    if (*_message)
+    {
+        (void)snprintf(*_message,
+                       length,
+                       "invalid connection option \"%s\"",
+                       _keyword);
+    }
+
+    return;
+}
+
+/*
 d_internal_postgres_check_keywords
   Every keyword must be one libpq knows. libpq's keywords are lower-case
 letters, digits and underscores, so anything else is refused here, in
@@ -429,20 +461,8 @@ d_internal_postgres_check_keywords(
 
         if (*letter != '\0')
         {
-            if (_message)
-            {
-                const size_t length = strlen(_keywords[i]) + 32u;
-
-                *_message = (char*)malloc(length);
-
-                if (*_message)
-                {
-                    (void)snprintf(*_message,
-                                   length,
-                                   "invalid connection option \"%s\"",
-                                   _keywords[i]);
-                }
-            }
+            d_internal_postgres_refuse_keyword(_keywords[i],
+                                               _message);
 
             return D_DB_INVALID_ARGUMENT;
         }

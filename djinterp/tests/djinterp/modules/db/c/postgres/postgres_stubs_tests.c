@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/modules/db/c/postgres/postgres_stubs_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./postgres_stubs_tests.h"  // corresponding header
 // std
@@ -36,16 +36,16 @@
 // HARNESS
 //==============================================================================
 
-// g_suite, g_block
+// dj_internal_suite, dj_internal_block
 //   state: the suite every check and note goes to, set by the entry point,
 // and the block open last, so the tests of one header share its block.
-static struct dj_test_suite* g_suite = NULL;
-static const char*           g_block = NULL;
+static struct dj_test_suite* dj_internal_suite = NULL;
+static const char*           dj_internal_block = NULL;
 
-// g_marker
+// dj_internal_marker
 //   object: whose address stands in for a connection, which a build without
 // libpq can never make; the stubs never look behind it.
-static int g_marker = 0;
+static int dj_internal_marker = 0;
 
 /*
 d_tests_postgres_stubs_expect
@@ -60,7 +60,7 @@ d_tests_postgres_stubs_expect(
     int         _line
 )
 {
-    (void)d_test_suite_check(g_suite,
+    (void)d_test_suite_check(dj_internal_suite,
                              _ok,
                              _what,
                              __FILE__,
@@ -81,16 +81,16 @@ d_tests_postgres_stubs_start(
 )
 {
     // a test of another header opens that header's block
-    if ( (!g_block) ||
-         (strcmp(g_block,
+    if ( (!dj_internal_block) ||
+         (strcmp(dj_internal_block,
                  _block) != 0) )
     {
-        (void)d_test_suite_block(g_suite,
+        (void)d_test_suite_block(dj_internal_suite,
                                  _block);
-        g_block = _block;
+        dj_internal_block = _block;
     }
 
-    (void)d_test_suite_test(g_suite,
+    (void)d_test_suite_test(dj_internal_suite,
                             _test);
 
     return;
@@ -128,7 +128,8 @@ static
 void
 d_tests_postgres_stubs_common(void)
 {
-    struct pg_conn* const db          = (struct pg_conn*)(void*)&g_marker;
+    struct pg_conn* const db          =
+        (struct pg_conn*)(void*)&dj_internal_marker;
     char                  sqlstate[6] = "";
 
     d_tests_postgres_stubs_start("postgres_common",
@@ -197,9 +198,10 @@ static
 void
 d_tests_postgres_stubs_connection(void)
 {
-    struct pg_conn* const     marker  = (struct pg_conn*)(void*)&g_marker;
+    struct pg_conn* const     marker  =
+        (struct pg_conn*)(void*)&dj_internal_marker;
     struct pg_conn*           db      = marker;
-    char*                     reason  = (char*)(void*)&g_marker;
+    char*                     reason  = (char*)(void*)&dj_internal_marker;
     struct dj_postgres_options options =
     {
         "localhost", "user", NULL, NULL, 0u, NULL
@@ -216,14 +218,14 @@ d_tests_postgres_stubs_connection(void)
     D_TESTS_POSTGRES_STUBS_CHECK( (db == NULL) &&
                                   (reason == NULL) );
     db     = marker;
-    reason = (char*)(void*)&g_marker;
+    reason = (char*)(void*)&dj_internal_marker;
     D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_connect_string("host=x",
                                                                  &db,
                                                                  &reason));
     D_TESTS_POSTGRES_STUBS_CHECK( (db == NULL) &&
                                   (reason == NULL) );
     db     = marker;
-    reason = (char*)(void*)&g_marker;
+    reason = (char*)(void*)&dj_internal_marker;
     D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_connect_with("host=x",
                                                                keywords,
                                                                values,
@@ -274,13 +276,14 @@ static
 void
 d_tests_postgres_stubs_nonblocking(void)
 {
-    struct pg_conn* const        marker  = (struct pg_conn*)(void*)&g_marker;
+    struct pg_conn* const        marker  =
+        (struct pg_conn*)(void*)&dj_internal_marker;
     struct pg_cancel_conn* const request =
-        (struct pg_cancel_conn*)(void*)&g_marker;
+        (struct pg_cancel_conn*)(void*)&dj_internal_marker;
     struct pg_conn*              db      = marker;
     struct pg_cancel_conn*       cancel  = request;
-    char*                        reason  = (char*)(void*)&g_marker;
-    struct dj_db_pending          pending;
+    char*                        reason  = (char*)(void*)&dj_internal_marker;
+    struct dj_db_pending          pending;  // filled before it is read
     const char* const            keywords[1] = { "application_name" };
     const char* const            values[1]   = { "d_tests" };
 
@@ -330,7 +333,7 @@ d_tests_postgres_stubs_nonblocking(void)
                                                                      0u,
                                                                      &pending));
     D_TESTS_POSTGRES_STUBS_CHECK(d_tests_postgres_stubs_pending(&pending));
-    reason = (char*)(void*)&g_marker;
+    reason = (char*)(void*)&dj_internal_marker;
     D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_cancel(marker,
                                                          &reason));
     D_TESTS_POSTGRES_STUBS_CHECK(reason == NULL);
@@ -362,15 +365,15 @@ void
 d_tests_postgres_stubs_sent_and_statements(void)
 {
     struct pg_conn* const              marker    =
-        (struct pg_conn*)(void*)&g_marker;
+        (struct pg_conn*)(void*)&dj_internal_marker;
     struct dj_postgres_statement* const fake      =
-        (struct dj_postgres_statement*)(void*)&g_marker;
+        (struct dj_postgres_statement*)(void*)&dj_internal_marker;
     struct dj_postgres_statement*       statement = fake;
     struct dj_db_rows                   rows      = { 0u, 0u, NULL, NULL };
-    struct dj_db_pending                pending;
+    struct dj_db_pending                pending;  // filled before it is read
     int64_t                            changes   = 7;
 
-    (void)d_test_suite_note(g_suite,
+    (void)d_test_suite_note(dj_internal_suite,
                             "postgres_protocol, postgres_statement: without "
                             "blocking");
 
@@ -447,10 +450,10 @@ static
 void
 d_tests_postgres_stubs_query(void)
 {
-    struct pg_conn* const db    = (struct pg_conn*)(void*)&g_marker;
+    struct pg_conn* const db    = (struct pg_conn*)(void*)&dj_internal_marker;
     int64_t               i     = 7;
     double                d     = 7.0;
-    char*                 text  = (char*)(void*)&g_marker;
+    char*                 text  = (char*)(void*)&dj_internal_marker;
     bool                  b     = true;
     struct dj_db_rows      rows  = { 7u, 7u, NULL, NULL };
 
@@ -506,7 +509,7 @@ d_tests_postgres_stubs_query(void)
     D_TESTS_POSTGRES_STUBS_CHECK( (i == 7)    &&
                                   (d == 7.0)  &&
                                   (b)         &&
-                                  (text == (char*)(void*)&g_marker) );
+                                  (text == (char*)(void*)&dj_internal_marker) );
     D_TESTS_POSTGRES_STUBS_CHECK( (rows.column_count == 7u) &&
                                   (rows.row_count == 7u) );
     D_TESTS_POSTGRES_STUBS_CHECK(d_postgres_quote_identifier("a") == NULL);
@@ -532,9 +535,9 @@ void
 d_tests_postgres_stubs_statement(void)
 {
     struct pg_conn* const        db        =
-        (struct pg_conn*)(void*)&g_marker;
+        (struct pg_conn*)(void*)&dj_internal_marker;
     struct dj_postgres_statement* statement =
-        (struct dj_postgres_statement*)(void*)&g_marker;
+        (struct dj_postgres_statement*)(void*)&dj_internal_marker;
     int64_t                      changes   = 7;
     struct dj_db_rows             rows      = { 7u, 7u, NULL, NULL };
 
@@ -545,7 +548,7 @@ d_tests_postgres_stubs_statement(void)
                                                           &statement,
                                                           "SELECT 1"));
     D_TESTS_POSTGRES_STUBS_CHECK(statement == NULL);
-    statement = (struct dj_postgres_statement*)(void*)&g_marker;
+    statement = (struct dj_postgres_statement*)(void*)&dj_internal_marker;
     D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_preparef(db,
                                                            &statement,
                                                            "SELECT %d",
@@ -555,7 +558,7 @@ d_tests_postgres_stubs_statement(void)
                                                           NULL,
                                                           "SELECT 1"));
 
-    statement = (struct dj_postgres_statement*)(void*)&g_marker;
+    statement = (struct dj_postgres_statement*)(void*)&dj_internal_marker;
     D_TESTS_POSTGRES_STUBS_CHECK(d_postgres_finalize(NULL) == 0);
     D_TESTS_POSTGRES_STUBS_UNSUPPORTED(d_postgres_close_prepared(db,
                                                                  "p"));
@@ -609,7 +612,7 @@ static
 void
 d_tests_postgres_stubs_database(void)
 {
-    struct pg_conn* const db     = (struct pg_conn*)(void*)&g_marker;
+    struct pg_conn* const db     = (struct pg_conn*)(void*)&dj_internal_marker;
     struct dj_db_name_list names  = { 7u, NULL };
     bool                  exists = true;
     char*                 name   = NULL;
@@ -682,7 +685,8 @@ static
 void
 d_tests_postgres_stubs_tables(void)
 {
-    struct pg_conn* const    db      = (struct pg_conn*)(void*)&g_marker;
+    struct pg_conn* const    db      =
+        (struct pg_conn*)(void*)&dj_internal_marker;
     struct dj_db_name_list    names   = { 7u, NULL };
     struct dj_db_column_list  columns = { 7u, NULL };
     bool                     exists  = true;
@@ -782,7 +786,7 @@ static
 void
 d_tests_postgres_stubs_objects(void)
 {
-    struct pg_conn* const db     = (struct pg_conn*)(void*)&g_marker;
+    struct pg_conn* const db     = (struct pg_conn*)(void*)&dj_internal_marker;
     struct dj_db_name_list names  = { 7u, NULL };
     bool                  exists = true;
     int64_t               value  = 7;
@@ -894,7 +898,7 @@ static
 void
 d_tests_postgres_stubs_transaction(void)
 {
-    struct pg_conn* const db = (struct pg_conn*)(void*)&g_marker;
+    struct pg_conn* const db = (struct pg_conn*)(void*)&dj_internal_marker;
 
     d_tests_postgres_stubs_start("postgres_transaction",
                                  "postgres_transaction");
@@ -931,7 +935,8 @@ static
 void
 d_tests_postgres_stubs_settings(void)
 {
-    struct pg_conn* const     db    = (struct pg_conn*)(void*)&g_marker;
+    struct pg_conn* const     db    =
+        (struct pg_conn*)(void*)&dj_internal_marker;
     char*                     text  = NULL;
     unsigned                  ms    = 7u;
     enum dj_postgres_isolation level = D_POSTGRES_ISOLATION_SERIALIZABLE;
@@ -988,7 +993,7 @@ static
 void
 d_tests_postgres_stubs_maintenance(void)
 {
-    struct pg_conn* const db    = (struct pg_conn*)(void*)&g_marker;
+    struct pg_conn* const db    = (struct pg_conn*)(void*)&dj_internal_marker;
     int64_t               bytes = 7;
 
     d_tests_postgres_stubs_start("postgres_maintenance",
@@ -1030,9 +1035,9 @@ static
 void
 d_tests_postgres_stubs_protocol(void)
 {
-    struct pg_conn* const db      = (struct pg_conn*)(void*)&g_marker;
-    char*                 channel = (char*)(void*)&g_marker;
-    char*                 payload = (char*)(void*)&g_marker;
+    struct pg_conn* const db      = (struct pg_conn*)(void*)&dj_internal_marker;
+    char*                 channel = (char*)(void*)&dj_internal_marker;
+    char*                 payload = (char*)(void*)&dj_internal_marker;
     int                   pid     = 7;
     int64_t               changes = 7;
     unsigned int          oid     = 7u;
@@ -1083,23 +1088,25 @@ d_tests_postgres_stubs_protocol(void)
     D_TESTS_POSTGRES_STUBS_CHECK(d_postgres_pipeline_status(db) ==
                                  D_POSTGRES_PIPELINE_OFF);
     D_TESTS_POSTGRES_STUBS_CHECK(!d_postgres_is_busy(db));
-    D_TESTS_POSTGRES_STUBS_CHECK( (channel == (char*)(void*)&g_marker)  &&
-                                  (payload == (char*)(void*)&g_marker)  &&
-                                  (pid == 7)                            &&
-                                  (changes == 7)                        &&
-                                  (rows.column_count == 7u) );
+    D_TESTS_POSTGRES_STUBS_CHECK(
+        ( (channel == (char*)(void*)&dj_internal_marker)  &&
+          (payload == (char*)(void*)&dj_internal_marker)  &&
+          (pid == 7)                                      &&
+          (changes == 7)                                  &&
+          (rows.column_count == 7u) ));
 
     return;
 }
 
-// g_kind_calls, g_kind_code, g_kind_sqlstate, g_kind_user
+// dj_internal_kind_calls, dj_internal_kind_code, dj_internal_kind_sqlstate,
+// dj_internal_kind_user
 //   state: what the test's sorting function was last given, and how often;
 // the SQLSTATE copied, since the one it is given lasts only the call.
-static int         g_kind_calls    = 0;
-static int32_t     g_kind_code     = 0;
-static const char* g_kind_sqlstate = NULL;
-static char        g_kind_state[6] = { 0 };
-static void*       g_kind_user     = NULL;
+static int         dj_internal_kind_calls    = 0;
+static int32_t     dj_internal_kind_code     = 0;
+static const char* dj_internal_kind_sqlstate = NULL;
+static char        dj_internal_kind_state[6] = { 0 };
+static void*       dj_internal_kind_user     = NULL;
 
 /*
 d_tests_postgres_stubs_kind_fn
@@ -1114,26 +1121,26 @@ d_tests_postgres_stubs_kind_fn(
     void*       _user
 )
 {
-    ++g_kind_calls;
-    g_kind_code     = _code;
-    g_kind_sqlstate = NULL;
+    ++dj_internal_kind_calls;
+    dj_internal_kind_code     = _code;
+    dj_internal_kind_sqlstate = NULL;
 
     // the SQLSTATE lasts only the call: keep a copy
     if (_sqlstate)
     {
         const size_t length = strlen(_sqlstate);
-        const size_t kept   = (length < sizeof(g_kind_state))
+        const size_t kept   = (length < sizeof(dj_internal_kind_state))
                               ? length
-                              : (sizeof(g_kind_state) - 1u);
+                              : (sizeof(dj_internal_kind_state) - 1u);
 
-        memcpy(g_kind_state,
+        memcpy(dj_internal_kind_state,
                _sqlstate,
                kept);
-        g_kind_state[kept] = '\0';
-        g_kind_sqlstate = g_kind_state;
+        dj_internal_kind_state[kept] = '\0';
+        dj_internal_kind_sqlstate = dj_internal_kind_state;
     }
 
-    g_kind_user     = _user;
+    dj_internal_kind_user     = _user;
 
     return D_DB_VENDOR_KIND_DATA;
 }
@@ -1319,19 +1326,19 @@ d_tests_postgres_stubs_kinds(void)
                                 NULL) == D_DB_VENDOR_KIND_INTERNAL);
 
     // a program's function, and the default again
-    g_kind_calls = 0;
+    dj_internal_kind_calls = 0;
     d_postgres_kind_set(d_tests_postgres_stubs_kind_fn,
                         &marker);
     D_TESTS_POSTGRES_STUBS_CHECK(
         d_postgres_kind(duplicate) == D_DB_VENDOR_KIND_DATA);
-    D_TESTS_POSTGRES_STUBS_CHECK( (g_kind_calls == 1)         &&
-                                  (g_kind_code == duplicate)  &&
-                                  (g_kind_sqlstate != NULL)   &&
-                                  (strcmp(g_kind_sqlstate,
-                                          "23505") == 0)      &&
-                                  (g_kind_user == &marker) );
+    D_TESTS_POSTGRES_STUBS_CHECK( (dj_internal_kind_calls == 1)         &&
+                                  (dj_internal_kind_code == duplicate)  &&
+                                  (dj_internal_kind_sqlstate != NULL)   &&
+                                  (strcmp(dj_internal_kind_sqlstate,
+                                          "23505") == 0)                &&
+                                  (dj_internal_kind_user == &marker) );
     D_TESTS_POSTGRES_STUBS_CHECK(d_postgres_kind(0) == D_DB_VENDOR_KIND_NONE);
-    D_TESTS_POSTGRES_STUBS_CHECK(g_kind_calls == 1);
+    D_TESTS_POSTGRES_STUBS_CHECK(dj_internal_kind_calls == 1);
     d_postgres_kind_set(NULL,
                         NULL);
     D_TESTS_POSTGRES_STUBS_CHECK(
@@ -1355,8 +1362,8 @@ d_tests_postgres_stubs(
     struct dj_test_suite* _suite
 )
 {
-    g_suite = _suite;
-    g_block = NULL;
+    dj_internal_suite = _suite;
+    dj_internal_block = NULL;
 
     (void)d_test_suite_module(_suite,
                               "postgres_stubs");
@@ -1378,7 +1385,7 @@ d_tests_postgres_stubs(
     d_tests_postgres_stubs_protocol();
     d_tests_postgres_stubs_kinds();
 
-    g_suite = NULL;
+    dj_internal_suite = NULL;
 
     return;
 }

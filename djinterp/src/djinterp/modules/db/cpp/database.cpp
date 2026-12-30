@@ -17,7 +17,7 @@
 * path:      /src/djinterp/modules/db/cpp/database.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/db/cpp/database.hpp"  // corresponding header
 
@@ -246,6 +246,27 @@ text_value(
 }
 
 /**
+ * @brief Reads text as a boolean, as the C layers read one.
+ *
+ * @param[in]  _text   the text.
+ * @param[out] _value  receives the boolean; written only on success.
+ * @return `true` for a boolean's text, and nothing else; a NUL inside, which
+ *         would end the C reader's text early, is never one.
+ */
+bool
+read_boolean(
+    const std::string& _text,
+    bool&              _value
+) noexcept
+{
+    const struct dj_db_value described = text_value(_text);
+
+    return ( (_text.find('\0') == std::string::npos) &&
+             (d_db_value_bool(&described,
+                              &_value) == 0) );
+}
+
+/**
  * @brief Reads text as a 64-bit integer, as the C layers read one.
  *
  * @param[in]  _text   the text.
@@ -265,6 +286,34 @@ read_int64(
     return ( (_text.find('\0') == std::string::npos) &&
              (d_db_value_int64(&described,
                                &_value) == 0) );
+}
+
+/**
+ * @brief Reads text as a 32-bit integer, as the C layers read a 64-bit one.
+ *
+ * @param[in]  _text   the text.
+ * @param[out] _value  receives the integer; written only on success.
+ * @return `true` as read_int64, for an integer that int32_t holds.
+ */
+bool
+read_int32(
+    const std::string& _text,
+    re_std::int32_t&   _value
+) noexcept
+{
+    re_std::int64_t read = 0;
+
+    if ( (!read_int64(_text,
+                      read))                                     ||
+         (read < (std::numeric_limits<re_std::int32_t>::min)())  ||
+         (read > (std::numeric_limits<re_std::int32_t>::max)()) )
+    {
+        return false;
+    }
+
+    _value = static_cast<re_std::int32_t>(read);
+
+    return true;
 }
 
 /**
@@ -599,7 +648,8 @@ struct DTimeReader
     const std::string& text;
     std::size_t        at;
 
-    // number - exactly `_count` digits, as an unsigned number, or false
+    // number
+    //   method: exactly `_count` digits, as an unsigned number, or false.
     bool number(
         std::size_t _count,
         unsigned&   _value
@@ -630,7 +680,8 @@ struct DTimeReader
         return true;
     }
 
-    // skip - one given character, or false
+    // skip
+    //   method: one given character, or false.
     bool skip(
         char _c
     ) noexcept
@@ -647,7 +698,8 @@ struct DTimeReader
         return true;
     }
 
-    // done - whether every character was read
+    // done
+    //   method: whether every character was read.
     bool done() const noexcept
     {
         return (at == text.size());
@@ -2006,6 +2058,32 @@ append_keyword(
 }
 
 /**
+ * @brief Appends one `key=value` pair to a keyword string, where there is a
+ *        value.
+ *
+ * @param[in,out] _out    the string.
+ * @param[in]     _key    the key.
+ * @param[in]     _value  the value, or none, which appends nothing.
+ * @pre As append_keyword.
+ */
+void
+append_optional(
+    std::string&                      _out,
+    const std::string&                _key,
+    const std::optional<std::string>& _value
+)
+{
+    if (_value)
+    {
+        append_keyword(_out,
+                       _key,
+                       *_value);
+    }
+
+    return;
+}
+
+/**
  * @brief The C layers' type for a field type, where the two share one.
  *
  * @param[in]  _type  the field type.
@@ -2134,6 +2212,11 @@ internal::broken_precondition(
 
 // 3.1    Connections
 //------------------------------------------------------------------------------
+/*
+DConnectionConfig::DConnectionConfig
+  A server on this machine at its vendor's own port, given half a minute to
+answer; no limit on reading or writing, no TLS, and packets of up to 16 MiB.
+*/
 DConnectionConfig::DConnectionConfig()
     : m_host("localhost"),
       m_port(0),
@@ -2146,6 +2229,12 @@ DConnectionConfig::DConnectionConfig()
       m_max_packet_size(16u * 1024u * 1024u)
 {}
 
+/*
+DPoolConfig::DPoolConfig
+  A pool of one to ten connections, a connection waited for half a minute,
+idle for ten minutes and replaced after an hour; none is tried on its way out
+or back.
+*/
 DPoolConfig::DPoolConfig()
     : m_min_connections(1),
       m_max_connections(10),
@@ -2260,19 +2349,13 @@ build_connection_string(
     }
 
     // the session's settings, the character set by libpq's name for it
-    if (_config.m_charset)
-    {
-        append_keyword(text,
-                       "client_encoding",
-                       *_config.m_charset);
-    }
+    append_optional(text,
+                    "client_encoding",
+                    _config.m_charset);
 
-    if (_config.m_schema)
-    {
-        append_keyword(text,
-                       "schema",
-                       *_config.m_schema);
-    }
+    append_optional(text,
+                    "schema",
+                    _config.m_schema);
 
     // TLS: a mode only when it is asked for, then the files
     if (_config.m_enable_ssl)
@@ -2283,26 +2366,17 @@ build_connection_string(
                                             : "require");
     }
 
-    if (_config.m_ssl_cert)
-    {
-        append_keyword(text,
-                       "sslcert",
-                       *_config.m_ssl_cert);
-    }
+    append_optional(text,
+                    "sslcert",
+                    _config.m_ssl_cert);
 
-    if (_config.m_ssl_key)
-    {
-        append_keyword(text,
-                       "sslkey",
-                       *_config.m_ssl_key);
-    }
+    append_optional(text,
+                    "sslkey",
+                    _config.m_ssl_key);
 
-    if (_config.m_ssl_ca)
-    {
-        append_keyword(text,
-                       "sslrootcert",
-                       *_config.m_ssl_ca);
-    }
+    append_optional(text,
+                    "sslrootcert",
+                    _config.m_ssl_ca);
 
     // a timeout of its own, in whole seconds, rounded up
     if (_config.m_connect_timeout != defaults.m_connect_timeout)
@@ -2330,6 +2404,10 @@ build_connection_string(
 
 // 6.2    Quoting and escaping
 //------------------------------------------------------------------------------
+/*
+escape_string
+  A NUL is refused first, since no SQL string literal can hold one.
+*/
 DResult<std::string>
 escape_string(
     const std::string& _input
@@ -2427,6 +2505,10 @@ quote_identifier(
 
 // 6.3    Values as text
 //------------------------------------------------------------------------------
+/*
+value_to_string
+  Each alternative is written in the form string_to_value reads back.
+*/
 std::string
 value_to_string(
     const DValue& _value
@@ -2486,13 +2568,18 @@ value_to_string(
         _value);
 }
 
+/*
+string_to_value
+  Each type is read as its documentation says, through the C layers' own
+reading of a text (text_value), so that a value reads the same from a row as
+from a string.
+*/
 DResult<DValue>
 string_to_value(
     const std::string& _str,
     DFieldType         _type
 )
 {
-    // each type read as its documentation says
     switch (_type)
     {
         case DFieldType::null:
@@ -2500,12 +2587,10 @@ string_to_value(
 
         case DFieldType::boolean:
         {
-            const struct dj_db_value described = text_value(_str);
-            bool                    read      = false;
+            bool read = false;
 
-            if ( (_str.find('\0') != std::string::npos) ||
-                 (d_db_value_bool(&described,
-                                  &read) != 0) )
+            if (!read_boolean(_str,
+                              read))
             {
                 return refuse_value(_str,
                                     "a boolean");
@@ -2516,18 +2601,16 @@ string_to_value(
 
         case DFieldType::integer:
         {
-            re_std::int64_t read = 0;
+            re_std::int32_t read = 0;
 
-            if ( (!read_int64(_str,
-                              read))                                     ||
-                 (read < (std::numeric_limits<re_std::int32_t>::min)())  ||
-                 (read > (std::numeric_limits<re_std::int32_t>::max)()) )
+            if (!read_int32(_str,
+                            read))
             {
                 return refuse_value(_str,
                                     "a 32-bit integer");
             }
 
-            return static_cast<re_std::int32_t>(read);
+            return read;
         }
 
         case DFieldType::big_integer:
@@ -2601,6 +2684,11 @@ string_to_value(
 
 // 6.4    Names
 //------------------------------------------------------------------------------
+/*
+get_type_name
+  The names vendor_traits gives, and those of the reserved vendors, which have
+no traits yet.
+*/
 std::string
 get_type_name(
     DDatabaseType _type
@@ -2630,6 +2718,11 @@ get_type_name(
     }
 }
 
+/*
+get_field_type_name
+  The C layers name what the two vocabularies share, through to_layer_type;
+the switch holds only what DFieldType alone has.
+*/
 std::string
 get_field_type_name(
     DFieldType _type

@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/db/cpp/neo4j/neo4j_face_tests_calls.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./neo4j_face_tests.hpp"  // corresponding header
 // std
@@ -529,7 +529,8 @@ d_tests_neo4j_calls_transactions(void)
     {
         D_NEO4J_ACCESS_READ, 700l, NULL, 0u, 0l
     };
-    struct dj_tests_neo4j_server              server;  // filled before it is
+    // filled before it is read
+    struct dj_tests_neo4j_server              server;
                                                        // read
     struct dj_neo4j* const                    raw = d_tests_neo4j_open(&server,
                                                                        508u,

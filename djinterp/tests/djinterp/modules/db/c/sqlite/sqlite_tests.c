@@ -29,7 +29,7 @@
 * path:      /tests/djinterp/modules/db/c/sqlite/sqlite_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./sqlite_tests.h"  // corresponding header
 // std
@@ -56,15 +56,15 @@
 // HARNESS
 //==============================================================================
 
-// g_suite, g_block
+// dj_internal_suite, dj_internal_block
 //   state: the suite every check and note goes to, set by the entry point,
 // and the block open last, so the tests of one header share its block.
-static struct dj_test_suite* g_suite = NULL;
-static const char*           g_block = NULL;
+static struct dj_test_suite* dj_internal_suite = NULL;
+static const char*           dj_internal_block = NULL;
 
-// g_directory
+// dj_internal_directory
 //   setting: where the tests make their files.
-static const char* g_directory = ".";
+static const char* dj_internal_directory = ".";
 
 /*
 d_tests_sqlite_expect
@@ -79,7 +79,7 @@ d_tests_sqlite_expect(
     int         _line
 )
 {
-    (void)d_test_suite_check(g_suite,
+    (void)d_test_suite_check(dj_internal_suite,
                              _ok,
                              _what,
                              __FILE__,
@@ -100,16 +100,16 @@ d_tests_sqlite_start(
 )
 {
     // a test of another header opens that header's block
-    if ( (!g_block) ||
-         (strcmp(g_block,
+    if ( (!dj_internal_block) ||
+         (strcmp(dj_internal_block,
                  _block) != 0) )
     {
-        (void)d_test_suite_block(g_suite,
+        (void)d_test_suite_block(dj_internal_suite,
                                  _block);
-        g_block = _block;
+        dj_internal_block = _block;
     }
 
-    (void)d_test_suite_test(g_suite,
+    (void)d_test_suite_test(dj_internal_suite,
                             _test);
 
     return;
@@ -134,11 +134,11 @@ struct dj_tests_sqlite_feature_probe
     const char*           sql;      // SQL that needs it
 };
 
-// d_tests_sqlite_probes
+// dj_internal_probes
 //   table: SQL for every feature that SQL can show; the others are checked
 // against their releases.
 static const struct dj_tests_sqlite_feature_probe
-d_tests_sqlite_probes[] =
+dj_internal_probes[] =
 {
     { D_SQLITE_FEATURE_PARTIAL_INDEX,
       "CREATE TABLE p(a); CREATE INDEX pi ON p(a) WHERE a > 0" },
@@ -175,12 +175,12 @@ d_tests_sqlite_probes[] =
       "CREATE VIRTUAL TABLE rt USING rtree(id, x0, x1)" }
 };
 
-// d_tests_sqlite_every_type
+// dj_internal_every_type
 //   table: a column of every dj_db_type, between them carrying every column
 // flag, DEFAULTs, a size and a scale; the last is the only one with type_sql,
 // which a STRICT table would refuse, so the STRICT test leaves it out.
 static const struct dj_db_column
-d_tests_sqlite_every_type[] =
+dj_internal_every_type[] =
 {
     { "c_id",   D_DB_TYPE_BIG_INTEGER,
       D_DB_COLUMN_PRIMARY_KEY | D_DB_COLUMN_AUTO_INCREMENT,
@@ -202,21 +202,21 @@ d_tests_sqlite_every_type[] =
       "VARCHAR(20)", 0u }
 };
 
-// d_tests_sqlite_composite
+// dj_internal_composite
 //   table: three columns, the first two a composite primary key.
 static const struct dj_db_column
-d_tests_sqlite_composite[] =
+dj_internal_composite[] =
 {
     { "a", D_DB_TYPE_STRING,  D_DB_COLUMN_PRIMARY_KEY, NULL, 0u, 0u, NULL, 0u },
     { "b", D_DB_TYPE_INTEGER, D_DB_COLUMN_PRIMARY_KEY, NULL, 0u, 0u, NULL, 0u },
     { "c", D_DB_TYPE_JSON,    0u,                      NULL, 0u, 0u, NULL, 0u }
 };
 
-// d_tests_sqlite_ordered
+// dj_internal_ordered
 //   table: a composite key whose places order it b, a: otherwise than the
 // table.
 static const struct dj_db_column
-d_tests_sqlite_ordered[] =
+dj_internal_ordered[] =
 {
     { "a", D_DB_TYPE_INTEGER, D_DB_COLUMN_PRIMARY_KEY, NULL, 0u, 0u, NULL, 2u },
     { "b", D_DB_TYPE_INTEGER, D_DB_COLUMN_PRIMARY_KEY, NULL, 0u, 0u, NULL, 1u },
@@ -254,7 +254,7 @@ d_tests_sqlite_path(
     (void)snprintf(_buffer,
                    _size,
                    "%s/%s",
-                   g_directory,
+                   dj_internal_directory,
                    _name);
 
     return _buffer;
@@ -884,7 +884,7 @@ d_tests_sqlite_integer_conversions(void)
         if (d_db_value_int64(&value,
                              &out) != D_DB_MISMATCH)
         {
-            (void)d_test_suite_note(g_suite,
+            (void)d_test_suite_note(dj_internal_suite,
                                     "text \"%s\" read as an integer",
                                     refused[i]);
         }
@@ -1033,7 +1033,7 @@ d_tests_sqlite_real_conversions(void)
         if (d_db_value_double(&value,
                               &out) != D_DB_MISMATCH)
         {
-            (void)d_test_suite_note(g_suite,
+            (void)d_test_suite_note(dj_internal_suite,
                                     "text \"%s\" read as a number",
                                     refused[i]);
         }
@@ -1307,7 +1307,7 @@ d_tests_sqlite_versions(void)
 
     d_tests_sqlite_start("sqlite_common",
                          "versions");
-    (void)d_test_suite_note(g_suite,
+    (void)d_test_suite_note(dj_internal_suite,
                             "SQLite %s, compiled against %d",
                             d_sqlite_library_version(),
                             d_sqlite_header_version_number());
@@ -1374,8 +1374,8 @@ static
 void
 d_tests_sqlite_features(void)
 {
-    const size_t count = sizeof(d_tests_sqlite_probes) /
-                         sizeof(d_tests_sqlite_probes[0]);
+    const size_t count = sizeof(dj_internal_probes) /
+                         sizeof(dj_internal_probes[0]);
 
     d_tests_sqlite_start("sqlite_common",
                          "features");
@@ -1383,14 +1383,14 @@ d_tests_sqlite_features(void)
     for (size_t i = 0u; i < count; ++i)
     {
         const struct dj_tests_sqlite_feature_probe* const probe =
-            &d_tests_sqlite_probes[i];
+            &dj_internal_probes[i];
         const bool claimed = d_sqlite_supports(probe->feature);
         const bool works   = d_tests_sqlite_probe(probe->sql);
 
         // say which feature disagreed, beyond the line
         if (claimed != works)
         {
-            (void)d_test_suite_note(g_suite,
+            (void)d_test_suite_note(dj_internal_suite,
                                     "feature %d: supports says %d, SQL says %d "
                                     "(%s)",
                                     (int)probe->feature,
@@ -1944,7 +1944,7 @@ d_tests_sqlite_extensions(void)
                        &extension);
     d_tests_sqlite_start("sqlite_connection",
                          "extensions");
-    (void)d_test_suite_note(g_suite,
+    (void)d_test_suite_note(dj_internal_suite,
                             "%s",
                             ( (extension) &&
                               (extension[0] != '\0') )
@@ -2843,7 +2843,7 @@ d_tests_sqlite_rows_types(void)
         // say which declared type was misread, beyond the line
         if (!typed)
         {
-            (void)d_test_suite_note(g_suite,
+            (void)d_test_suite_note(dj_internal_suite,
                                     "declared \"%s\" read as %s",
                                     expected[i].declared,
                                     (rows.column_count == 1u)
@@ -4928,8 +4928,8 @@ d_tests_sqlite_described_types(void)
         "INTEGER", "", "INTEGER", "INTEGER", "REAL", "NUMERIC", "TEXT",
         "BLOB", "TEXT", "TEXT", "TEXT", "VARCHAR(20)"
     };
-    const size_t count = sizeof(d_tests_sqlite_every_type) /
-                         sizeof(d_tests_sqlite_every_type[0]);
+    const size_t count = sizeof(dj_internal_every_type) /
+                         sizeof(dj_internal_every_type[0]);
 
     d_tests_sqlite_start("sqlite_schema",
                          "described tables, types");
@@ -4940,7 +4940,7 @@ d_tests_sqlite_described_types(void)
     D_TESTS_SQLITE_CHECK(d_sqlite_create_table(db,
                                                NULL,
                                                "typed",
-                                               d_tests_sqlite_every_type,
+                                               dj_internal_every_type,
                                                count,
                                                0u) == SQLITE_OK);
     D_TESTS_SQLITE_CHECK(d_sqlite_list_columns(db,
@@ -4955,7 +4955,7 @@ d_tests_sqlite_described_types(void)
          ++i)
     {
         D_TESTS_SQLITE_CHECK(strcmp(columns.columns[i].name,
-                                    d_tests_sqlite_every_type[i].name) == 0);
+                                    dj_internal_every_type[i].name) == 0);
         D_TESTS_SQLITE_CHECK(strcmp(columns.columns[i].type,
                                     types[i]) == 0);
     }
@@ -4977,8 +4977,8 @@ static
 void
 d_tests_sqlite_described_constraints(void)
 {
-    const size_t count = sizeof(d_tests_sqlite_every_type) /
-                         sizeof(d_tests_sqlite_every_type[0]);
+    const size_t count = sizeof(dj_internal_every_type) /
+                         sizeof(dj_internal_every_type[0]);
 
     d_tests_sqlite_start("sqlite_schema",
                          "described tables, constraints");
@@ -4989,7 +4989,7 @@ d_tests_sqlite_described_constraints(void)
     D_TESTS_SQLITE_CHECK(d_sqlite_create_table(db,
                                                NULL,
                                                "typed",
-                                               d_tests_sqlite_every_type,
+                                               dj_internal_every_type,
                                                count,
                                                0u) == SQLITE_OK);
     D_TESTS_SQLITE_CHECK(d_sqlite_list_columns(db,
@@ -5055,7 +5055,7 @@ d_tests_sqlite_described_keys(void)
     D_TESTS_SQLITE_CHECK(d_sqlite_create_table(db,
                                                "aux",
                                                "pairs",
-                                               d_tests_sqlite_composite,
+                                               dj_internal_composite,
                                                3u,
                                                0u) == SQLITE_OK);
     D_TESTS_SQLITE_CHECK(d_sqlite_list_columns(db,
@@ -5070,14 +5070,14 @@ d_tests_sqlite_described_keys(void)
     D_TESTS_SQLITE_CHECK(d_sqlite_create_table(db,
                                                "aux",
                                                "pairs",
-                                               d_tests_sqlite_composite,
+                                               dj_internal_composite,
                                                3u,
                                                0u) == SQLITE_ERROR);
     D_TESTS_SQLITE_CHECK(
         d_sqlite_create_table(db,
                               "aux",
                               "pairs",
-                              d_tests_sqlite_composite,
+                              dj_internal_composite,
                               3u,
                               D_DB_IF_NOT_EXISTS) == SQLITE_OK);
     D_TESTS_SQLITE_CHECK(!d_sqlite_has_table(db,
@@ -5087,15 +5087,15 @@ d_tests_sqlite_described_keys(void)
     // a key in the order its places give, not the table's
     struct dj_db_column bad[3] =
     {
-        d_tests_sqlite_ordered[0],
-        d_tests_sqlite_ordered[1],
-        d_tests_sqlite_ordered[2]
+        dj_internal_ordered[0],
+        dj_internal_ordered[1],
+        dj_internal_ordered[2]
     };
 
     D_TESTS_SQLITE_CHECK(d_sqlite_create_table(db,
                                                "aux",
                                                "ordered",
-                                               d_tests_sqlite_ordered,
+                                               dj_internal_ordered,
                                                3u,
                                                0u) ==
                          SQLITE_OK);
@@ -5194,7 +5194,7 @@ d_tests_sqlite_described_refusals(void)
     };
     struct dj_db_column half[2] =
     {
-        d_tests_sqlite_composite[0], d_tests_sqlite_composite[1]
+        dj_internal_composite[0], dj_internal_composite[1]
     };
 
     d_tests_sqlite_start("sqlite_schema",
@@ -5240,7 +5240,7 @@ d_tests_sqlite_described_refusals(void)
     D_TESTS_SQLITE_CHECK(d_sqlite_create_table(db,
                                                NULL,
                                                "x",
-                                               d_tests_sqlite_composite,
+                                               dj_internal_composite,
                                                0u,
                                                0u) == SQLITE_MISUSE);
     D_TESTS_SQLITE_CHECK(d_sqlite_create_table(db,
@@ -5252,7 +5252,7 @@ d_tests_sqlite_described_refusals(void)
     D_TESTS_SQLITE_CHECK(d_sqlite_create_table(db,
                                                NULL,
                                                "x",
-                                               d_tests_sqlite_composite,
+                                               dj_internal_composite,
                                                3u,
                                                0x8000u) == SQLITE_MISUSE);
     D_TESTS_SQLITE_CHECK(!d_sqlite_has_table(db,
@@ -5294,7 +5294,7 @@ d_tests_sqlite_described_options(void)
     D_TESTS_SQLITE_CHECK(d_sqlite_create_table(db,
                                                NULL,
                                                "strict_t",
-                                               d_tests_sqlite_every_type,
+                                               dj_internal_every_type,
                                                count,
                                                D_SQLITE_STRICT) ==
                          ((strict) ? SQLITE_OK : D_DB_UNSUPPORTED));
@@ -6729,10 +6729,10 @@ d_tests_sqlite_maintenance_arguments(void)
 //   type: a test, which reports through D_TESTS_SQLITE_CHECK.
 typedef void (*dj_tests_sqlite_test)(void);
 
-// d_tests_sqlite_all
+// dj_internal_all
 //   table: every test, in the order of the headers.
 static const dj_tests_sqlite_test
-d_tests_sqlite_all[] =
+dj_internal_all[] =
 {
     d_tests_sqlite_db_common,
     d_tests_sqlite_integer_conversions,
@@ -6812,19 +6812,19 @@ d_tests_sqlite(
     struct dj_test_suite* _suite
 )
 {
-    const size_t count     = sizeof(d_tests_sqlite_all) /
-                             sizeof(d_tests_sqlite_all[0]);
+    const size_t count     = sizeof(dj_internal_all) /
+                             sizeof(dj_internal_all[0]);
     char*        directory = NULL;
 
-    g_suite = _suite;
-    g_block = NULL;
+    dj_internal_suite = _suite;
+    dj_internal_block = NULL;
 
     // the directory for the files the tests make, copied for the run
     if ( (d_getenv_dup("DJINTERP_TEST_SQLITE_DIRECTORY",
                        &directory) == 0) &&
          (directory[0] != '\0') )
     {
-        g_directory = directory;
+        dj_internal_directory = directory;
     }
 
     (void)d_test_suite_module(_suite,
@@ -6837,12 +6837,12 @@ d_tests_sqlite(
 
     for (size_t i = 0u; i < count; ++i)
     {
-        d_tests_sqlite_all[i]();
+        dj_internal_all[i]();
     }
 
-    g_directory = ".";
+    dj_internal_directory = ".";
     free(directory);
-    g_suite = NULL;
+    dj_internal_suite = NULL;
 
     return;
 }

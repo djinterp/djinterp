@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/modules/db/cpp/database_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.18
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -3393,10 +3393,10 @@ protected:
                 }
                 else
                 {
-                    static_assert(!std::is_same_v<arg_t, arg_t>,
-                                  "DDatabaseTable binds the alternatives of "
-                                  "djinterp::value; this value_type holds "
-                                  "another");
+                    D_STATIC_ASSERT((!std::is_same_v<arg_t, arg_t>),
+                                    "DDatabaseTable binds the alternatives of "
+                                    "djinterp::value; this value_type holds "
+                                    "another");
                 }
             },
             _v);

@@ -25,7 +25,7 @@
 * path:      /src/djinterp/modules/db/c/mongodb/mongodb_connection.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // D_INTERNAL_MONGODB_SOURCE
 //   macro: this file is one of the MongoDB layer's own sources, for which
@@ -71,10 +71,11 @@ struct dj_internal_mongodb_wire_release
     unsigned long version;  // its release, MAJOR*10000 + MINOR*100
 };
 
-// WIRE_RELEASES
+// dj_internal_mongodb_releases
 //   table: the releases from the floor on, in order; the wire versions
 // between 4.4's and 5.0's were development releases'.
-static const struct dj_internal_mongodb_wire_release WIRE_RELEASES[] =
+static const struct dj_internal_mongodb_wire_release
+dj_internal_mongodb_releases[] =
 {
     {  8, 40200ul }, {  9, 40400ul }, { 13, 50000ul }, { 14, 50100ul },
     { 15, 50200ul }, { 16, 50300ul }, { 17, 60000ul }, { 18, 60100ul },
@@ -1070,17 +1071,17 @@ d_internal_mongodb_wire_version(
     int _wire
 )
 {
+    const size_t  count   = sizeof(dj_internal_mongodb_releases) /
+                            sizeof(dj_internal_mongodb_releases[0]);
     unsigned long version = 0ul;
     size_t        index   = 0u;
 
     // the last release at or below it
-    for (index = 0u;
-         index < (sizeof(WIRE_RELEASES) / sizeof(WIRE_RELEASES[0]));
-         ++index)
+    for (index = 0u; index < count; ++index)
     {
-        if (WIRE_RELEASES[index].wire <= _wire)
+        if (dj_internal_mongodb_releases[index].wire <= _wire)
         {
-            version = WIRE_RELEASES[index].version;
+            version = dj_internal_mongodb_releases[index].version;
         }
     }
 
@@ -1807,9 +1808,9 @@ d_mongodb_last_insert_id(
 // cannot fail. An answer a function promises even on failure is still
 // written.
 
-// NO_DRIVER
+// dj_internal_mongodb_no_driver
 //   constant: the reason a stub gives.
-static const char NO_DRIVER[] =
+static const char dj_internal_mongodb_no_driver[] =
     "this build of the MongoDB layer has no driver";
 
 /**
@@ -1828,13 +1829,13 @@ d_internal_mongodb_no_driver(
     // a copy, if one is wanted and memory allows
     if (_message)
     {
-        char* const copy = (char*)malloc(sizeof(NO_DRIVER));
+        char* const copy = (char*)malloc(sizeof(dj_internal_mongodb_no_driver));
 
         if (copy)
         {
             memcpy(copy,
-                   NO_DRIVER,
-                   sizeof(NO_DRIVER));
+                   dj_internal_mongodb_no_driver,
+                   sizeof(dj_internal_mongodb_no_driver));
         }
 
         *_message = copy;

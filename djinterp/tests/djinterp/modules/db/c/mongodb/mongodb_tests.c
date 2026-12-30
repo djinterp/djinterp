@@ -40,7 +40,7 @@
 * path:      /tests/djinterp/modules/db/c/mongodb/mongodb_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // WIN32_LEAN_AND_MEAN, NOMINMAX
 //   knobs (Windows'): <windows.h>, which mongoc.h includes through
@@ -83,48 +83,49 @@
 // HARNESS
 //==============================================================================
 
-// g_suite, g_block
+// dj_internal_suite, dj_internal_block
 //   state: the suite every check and note goes to, set by the entry point,
 // and the block open last, so the tests of one header share its block.
-static struct dj_test_suite* g_suite = NULL;
-static const char*           g_block = NULL;
+static struct dj_test_suite* dj_internal_suite = NULL;
+static const char*           dj_internal_block = NULL;
 
 // D_TESTS_MONGODB_DEFAULT_URI
 //   constant: the deployment's connection string when the environment names
 // none.
 #define D_TESTS_MONGODB_DEFAULT_URI "mongodb://127.0.0.1:27017/"
 
-// g_uri, g_standalone
+// dj_internal_uri, dj_internal_standalone
 //   settings: the deployment's connection string, and a standalone server's,
 // or NULL, from the environment.
-static const char* g_uri        = D_TESTS_MONGODB_DEFAULT_URI;
-static const char* g_standalone = NULL;
+static const char* dj_internal_uri        = D_TESTS_MONGODB_DEFAULT_URI;
+static const char* dj_internal_standalone = NULL;
 
 // dj_tests_mongodb_copies
-//   struct: the environment's values that g_uri and g_standalone point into,
-// each one d_getenv_dup's copy, freed when the suite ends.
+//   struct: the environment's values that dj_internal_uri and
+// dj_internal_standalone point into, each one d_getenv_dup's copy, freed when
+// the suite ends.
 struct dj_tests_mongodb_copies
 {
     char* uri;
     char* standalone;
 };
 
-// g_copies
+// dj_internal_copies
 //   storage: the copies the settings point into while the suite runs.
-static struct dj_tests_mongodb_copies g_copies =
+static struct dj_tests_mongodb_copies dj_internal_copies =
 {
     NULL, NULL
 };
 
-// g_run
+// dj_internal_run
 //   setting: the prefix of every database the run makes: "dtm" and an
 // ObjectId of the harness's, whose random part no other process shares.
-static char g_run[32] = "";
+static char dj_internal_run[32] = "";
 
-// g_unreached
+// dj_internal_unreached
 //   state: why the latest connection d_tests_mongodb_connect tried could not
 // be made, for the run's last line when the deployment is not there.
-static char g_unreached[256] = "";
+static char dj_internal_unreached[256] = "";
 
 /*
 d_tests_mongodb_expect
@@ -139,7 +140,7 @@ d_tests_mongodb_expect(
     int         _line
 )
 {
-    (void)d_test_suite_check(g_suite,
+    (void)d_test_suite_check(dj_internal_suite,
                              _ok,
                              _what,
                              __FILE__,
@@ -160,16 +161,16 @@ d_tests_mongodb_start(
 )
 {
     // a test of another header opens that header's block
-    if ( (!g_block) ||
-         (strcmp(g_block,
+    if ( (!dj_internal_block) ||
+         (strcmp(dj_internal_block,
                  _block) != 0) )
     {
-        (void)d_test_suite_block(g_suite,
+        (void)d_test_suite_block(dj_internal_suite,
                                  _block);
-        g_block = _block;
+        dj_internal_block = _block;
     }
 
-    (void)d_test_suite_test(g_suite,
+    (void)d_test_suite_test(dj_internal_suite,
                             _test);
 
     return;
@@ -203,7 +204,7 @@ d_tests_mongodb_expect_result(
     // the result, its domain and code, and what the handle says
     if (_result != _expected)
     {
-        (void)d_test_suite_note(g_suite,
+        (void)d_test_suite_note(dj_internal_suite,
                                 "got %d (domain %u, code %u), expected %d: "
                                 "%s [%s]",
                                 _result,
@@ -274,13 +275,13 @@ static
 void
 d_tests_mongodb_release(void)
 {
-    g_uri        = D_TESTS_MONGODB_DEFAULT_URI;
-    g_standalone = NULL;
+    dj_internal_uri        = D_TESTS_MONGODB_DEFAULT_URI;
+    dj_internal_standalone = NULL;
 
-    free(g_copies.uri);
-    free(g_copies.standalone);
-    g_copies.uri        = NULL;
-    g_copies.standalone = NULL;
+    free(dj_internal_copies.uri);
+    free(dj_internal_copies.standalone);
+    dj_internal_copies.uri        = NULL;
+    dj_internal_copies.standalone = NULL;
 
     return;
 }
@@ -310,11 +311,11 @@ d_tests_mongodb_connect(
                                &db,
                                &reason) != 0)
     {
-        (void)d_test_suite_note(g_suite,
+        (void)d_test_suite_note(dj_internal_suite,
                                 "cannot connect: %s",
                                 (reason) ? reason : "no reason");
-        snprintf(g_unreached,
-                 sizeof(g_unreached),
+        snprintf(dj_internal_unreached,
+                 sizeof(dj_internal_unreached),
                  "%s",
                  (reason) ? reason : "no reason");
     }
@@ -337,12 +338,12 @@ d_tests_mongodb_begin(
     size_t      _size
 )
 {
-    struct dj_mongodb* const db = d_tests_mongodb_connect(g_uri);
+    struct dj_mongodb* const db = d_tests_mongodb_connect(dj_internal_uri);
 
     snprintf(_name,
              _size,
              "%s_%s",
-             g_run,
+             dj_internal_run,
              _word);
 
     // the database, empty and current
@@ -430,7 +431,7 @@ d_tests_mongodb_contains(
     // what was there instead
     if (!found)
     {
-        (void)d_test_suite_note(g_suite,
+        (void)d_test_suite_note(dj_internal_suite,
                                 "%.300s\n    does not hold %s",
                                 (_text) ? _text : "(null)",
                                 _part);
@@ -460,7 +461,7 @@ d_tests_mongodb_rows_hold(
         }
     }
 
-    (void)d_test_suite_note(g_suite,
+    (void)d_test_suite_note(dj_internal_suite,
                             "no row of %lu holds %s",
                             (unsigned long)_rows->row_count,
                             _part);
@@ -559,11 +560,11 @@ d_tests_mongodb_skip(
     const char* _why
 )
 {
-    (void)d_test_suite_note(g_suite,
+    (void)d_test_suite_note(dj_internal_suite,
                             "skipped: %s (%s)",
                             _what,
                             _why);
-    (void)d_test_suite_skip(g_suite,
+    (void)d_test_suite_skip(dj_internal_suite,
                             _why);
 
     return;
@@ -685,7 +686,7 @@ d_tests_mongodb_results(void)
     D_TESTS_MONGODB_CHECK(d_mongodb_result_domain(result) <
                           (unsigned)D_MONGODB_DOMAIN_BSON);
 
-    db = d_tests_mongodb_connect(g_uri);
+    db = d_tests_mongodb_connect(dj_internal_uri);
 
     if (db)
     {
@@ -780,9 +781,9 @@ static
 void
 d_tests_mongodb_server(void)
 {
-    struct dj_mongodb* const db = d_tests_mongodb_connect(g_uri);
+    struct dj_mongodb* const db = d_tests_mongodb_connect(dj_internal_uri);
     char*                   reply = NULL;
-    char                    quoted[80];
+    char                    quoted[80];  // filled before it is read
 
     d_tests_mongodb_start("server",
                           "server");
@@ -800,7 +801,7 @@ d_tests_mongodb_server(void)
     const unsigned      minor  = (unsigned)((number / 100ul) % 100ul);
     const unsigned      patch  = (unsigned)(number % 100ul);
 
-    (void)d_test_suite_note(g_suite,
+    (void)d_test_suite_note(dj_internal_suite,
                             "server %s (%lu), wire %d, driver %s",
                             d_mongodb_server_version(db),
                             number,
@@ -890,7 +891,7 @@ d_tests_mongodb_try(
     if ( (_claimed) &&
          (_result != 0) )
     {
-        (void)d_test_suite_note(g_suite,
+        (void)d_test_suite_note(dj_internal_suite,
                                 "%s: %d, %s",
                                 _what,
                                 _result,
@@ -920,14 +921,14 @@ static
 void
 d_tests_mongodb_features(void)
 {
-    char                           name[64];
+    char                           name[64];  // filled before it is read
     struct dj_mongodb* const        db     =
         d_tests_mongodb_begin("features",
                               name,
                               sizeof(name));
     struct dj_mongodb_change_stream* stream = NULL;
     struct dj_mongodb*              api    = NULL;
-    struct dj_db_rows               rows;
+    struct dj_db_rows               rows;  // filled before it is read
     bool                           claim  = false;
     int                            result = 0;
     struct dj_mongodb_setting       declare[] =
@@ -1013,7 +1014,7 @@ d_tests_mongodb_features(void)
     // the stable API
     claim       = d_mongodb_supports(db,
                                      D_MONGODB_FEATURE_STABLE_API);
-    options.uri = g_uri;
+    options.uri = dj_internal_uri;
     result      = d_mongodb_connect_with(&options,
                                          declare,
                                          1u,
@@ -1028,7 +1029,7 @@ d_tests_mongodb_features(void)
     // the server's word, where it disagrees with the layer's
     if ((result == 323) != claim)
     {
-        (void)d_test_suite_note(g_suite,
+        (void)d_test_suite_note(dj_internal_suite,
                                 "stable API: %d, %s",
                                 result,
                                 (api) ? d_mongodb_error_message(api) : "");
@@ -1132,7 +1133,7 @@ static
 void
 d_tests_mongodb_errors(void)
 {
-    char                    name[64];
+    char                    name[64];  // filled before it is read
     struct dj_mongodb* const db    = d_tests_mongodb_begin("errors",
                                                            name,
                                                            sizeof(name));
@@ -1283,7 +1284,7 @@ static
 void
 d_tests_mongodb_connect_fields(void)
 {
-    mongoc_uri_t* const uri = mongoc_uri_new(g_uri);
+    mongoc_uri_t* const uri = mongoc_uri_new(dj_internal_uri);
 
     d_tests_mongodb_start("connect",
                           "fields");
@@ -1392,7 +1393,7 @@ d_tests_mongodb_connect_failures(void)
                                                  &db),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MONGODB_CHECK(db == NULL);
-    options.uri  = g_uri;
+    options.uri  = dj_internal_uri;
     options.host = "localhost";
     D_TESTS_MONGODB_RESULT(NULL,
                            d_mongodb_connect_with(&options,
@@ -1437,7 +1438,7 @@ d_tests_mongodb_connect_failures(void)
     d_db_free(message);
 
     // a wrong password
-    options.uri      = g_uri;
+    options.uri      = dj_internal_uri;
     options.user     = "dtm_no_such_user";
     options.password = "wrong";
     message          = NULL;
@@ -1475,7 +1476,7 @@ d_tests_mongodb_connect_failures(void)
     d_db_free(message);
 
     // success leaves no message
-    options.uri = g_uri;
+    options.uri = dj_internal_uri;
     message     = (char*)&message;
     D_TESTS_MONGODB_OK(NULL,
                        d_mongodb_connect_with(&options,
@@ -1516,7 +1517,7 @@ d_tests_mongodb_connect_settings(void)
     struct dj_mongodb*        db      = NULL;
     char*                    concern = NULL;
     struct dj_mongodb_options options = { NULL, NULL, NULL, NULL,
-                                         0u,   NULL, NULL, g_uri };
+                                         0u,   NULL, NULL, dj_internal_uri };
     struct dj_mongodb_setting several[] =
     {
         { D_MONGODB_SETTING_SERVER_SELECTION_TIMEOUT, 7000ul, NULL, NULL },
@@ -1532,7 +1533,7 @@ d_tests_mongodb_connect_settings(void)
         { D_MONGODB_SETTING_AUTH_MECHANISM, 0ul, "SCRAM-SHA-256", NULL }
     };
     size_t                   count   = sizeof(several) / sizeof(several[0]);
-    mongoc_uri_t* const      named   = mongoc_uri_new(g_uri);
+    mongoc_uri_t* const      named   = mongoc_uri_new(dj_internal_uri);
 
     // a mechanism without a user, the driver refuses
     if ( (!named) ||
@@ -1658,7 +1659,7 @@ d_tests_mongodb_connect_settings(void)
                                                               &db,
                                                               NULL)));
 
-        mongoc_uri_t* const parsed = mongoc_uri_new(g_uri);
+        mongoc_uri_t* const parsed = mongoc_uri_new(dj_internal_uri);
 
         if ( (parsed) &&
              (mongoc_uri_get_replica_set(parsed) != NULL) )
@@ -1675,7 +1676,7 @@ d_tests_mongodb_connect_settings(void)
     }
 
     // a strict declared API, which keeps buildInfo out
-    db = d_tests_mongodb_connect(g_uri);
+    db = d_tests_mongodb_connect(dj_internal_uri);
 
     if ( (db) &&
          (d_mongodb_supports(db,
@@ -1723,8 +1724,8 @@ static
 void
 d_tests_mongodb_adopt_error_api(void)
 {
-    mongoc_client_t*      client = mongoc_client_new(g_uri);
-    mongoc_uri_t* const   uri    = mongoc_uri_new(g_uri);
+    mongoc_client_t*      client = mongoc_client_new(dj_internal_uri);
+    mongoc_uri_t* const   uri    = mongoc_uri_new(dj_internal_uri);
     mongoc_client_pool_t* pool   = mongoc_client_pool_new(uri);
     struct dj_mongodb*     db     = NULL;
     struct dj_mongodb*     other  = NULL;
@@ -1756,7 +1757,7 @@ d_tests_mongodb_adopt_error_api(void)
                        d_mongodb_close(db));
 
     // set to the first by its maker
-    client = mongoc_client_new(g_uri);
+    client = mongoc_client_new(dj_internal_uri);
     D_TESTS_MONGODB_CHECK(
         mongoc_client_set_error_api(client,
                                     MONGOC_ERROR_API_VERSION_LEGACY));
@@ -1820,7 +1821,7 @@ static
 void
 d_tests_mongodb_adopt(void)
 {
-    mongoc_client_t* client = mongoc_client_new(g_uri);
+    mongoc_client_t* client = mongoc_client_new(dj_internal_uri);
     struct dj_mongodb* db    = NULL;
     bson_t            ping;
     bson_t            reply;
@@ -1843,7 +1844,7 @@ d_tests_mongodb_adopt(void)
                        d_mongodb_close(db));
 
     // not owned: the client outlives the handle
-    client = mongoc_client_new(g_uri);
+    client = mongoc_client_new(dj_internal_uri);
     D_TESTS_MONGODB_OK(NULL,
                        d_mongodb_adopt(client,
                                        false,
@@ -1910,7 +1911,7 @@ static
 void
 d_tests_mongodb_latest_write(void)
 {
-    char                          name[64];
+    char                          name[64];  // filled before it is read
     struct dj_mongodb* const       db     = d_tests_mongodb_begin("latest",
                                                                   name,
                                                                   sizeof(name));
@@ -1918,7 +1919,7 @@ d_tests_mongodb_latest_write(void)
     char*                         given  = NULL;
     struct dj_mongodb_write_counts counts = { 0, 0, 0, 0, 0 };
 
-    (void)d_test_suite_note(g_suite,
+    (void)d_test_suite_note(dj_internal_suite,
                             "latest write");
 
     if (!db)
@@ -2045,13 +2046,13 @@ static
 void
 d_tests_mongodb_commands(void)
 {
-    char                    name[64];
+    char                    name[64];  // filled before it is read
     struct dj_mongodb* const db      = d_tests_mongodb_begin("commands",
                                                              name,
                                                              sizeof(name));
     int64_t                 changes = -1;
     char*                   reply   = NULL;
-    struct dj_db_rows        rows;
+    struct dj_db_rows        rows;  // filled before it is read
 
     d_tests_mongodb_start("commands",
                           "commands");
@@ -2312,11 +2313,11 @@ static
 void
 d_tests_mongodb_json(void)
 {
-    char                    name[64];
+    char                    name[64];  // filled before it is read
     struct dj_mongodb* const db   = d_tests_mongodb_begin("json",
                                                           name,
                                                           sizeof(name));
-    struct dj_db_rows        rows;
+    struct dj_db_rows        rows;  // filled before it is read
 
     d_tests_mongodb_start("json",
                           "json");
@@ -2410,7 +2411,7 @@ d_tests_mongodb_json(void)
             if (d_mongodb_result_domain(result) !=
                 (unsigned)(D_MONGODB_DOMAIN_BSON + BSON_ERROR_JSON))
             {
-                (void)d_test_suite_note(g_suite,
+                (void)d_test_suite_note(dj_internal_suite,
                                         "%s: %d, %s",
                                         NOT_JSON[i],
                                         result,
@@ -2434,7 +2435,7 @@ d_tests_mongodb_json(void)
     // as deep as libbson reads, and no deeper
     for (size_t levels = 98u; levels <= 99u; ++levels)
     {
-        char   deep[1024];
+        char   deep[1024];  // filled before it is read
         size_t length = 0u;
 
         for (size_t level = 0u; level < levels; ++level)
@@ -2505,15 +2506,15 @@ static
 void
 d_tests_mongodb_query_rows(void)
 {
-    char                    name[64];
+    char                    name[64];  // filled before it is read
     struct dj_mongodb* const db   = d_tests_mongodb_begin("rows",
                                                           name,
                                                           sizeof(name));
-    struct dj_db_rows        rows;
-    char                    many[16384];
+    struct dj_db_rows        rows;        // filled before it is read
+    char                    many[16384];  // filled before it is read
     int                     used = 0;
 
-    (void)d_test_suite_note(g_suite,
+    (void)d_test_suite_note(dj_internal_suite,
                             "query rows");
 
     if (!db)
@@ -2633,13 +2634,13 @@ static
 void
 d_tests_mongodb_insert(void)
 {
-    char                    name[64];
+    char                    name[64];  // filled before it is read
     struct dj_mongodb* const db       = d_tests_mongodb_begin("insert",
                                                               name,
                                                               sizeof(name));
     char*                   id       = NULL;
     int64_t                 inserted = -1;
-    struct dj_db_rows        rows;
+    struct dj_db_rows        rows;  // filled before it is read
 
     d_tests_mongodb_start("insert",
                           "insert");
@@ -2830,11 +2831,11 @@ static
 void
 d_tests_mongodb_find(void)
 {
-    char                    name[64];
+    char                    name[64];  // filled before it is read
     struct dj_mongodb* const db   = d_tests_mongodb_begin("find",
                                                           name,
                                                           sizeof(name));
-    struct dj_db_rows        rows;
+    struct dj_db_rows        rows;  // filled before it is read
 
     d_tests_mongodb_start("find",
                           "find");
@@ -3012,12 +3013,12 @@ static
 void
 d_tests_mongodb_find_keyed(void)
 {
-    char                    name[64];
+    char                    name[64];  // filled before it is read
     struct dj_mongodb* const db   = d_tests_mongodb_begin("keyed",
                                                           name,
                                                           sizeof(name));
-    struct dj_db_rows        rows;
-    struct dj_db_rows        again;
+    struct dj_db_rows        rows;   // filled before it is read
+    struct dj_db_rows        again;  // filled before it is read
     char*                   id   = NULL;
 
     d_tests_mongodb_start("find_keyed",
@@ -3245,12 +3246,12 @@ static
 void
 d_tests_mongodb_update(void)
 {
-    char                          name[64];
+    char                          name[64];  // filled before it is read
     struct dj_mongodb* const       db     = d_tests_mongodb_begin("update",
                                                                   name,
                                                                   sizeof(name));
     struct dj_mongodb_write_counts counts = { 0, 0, 0, 0, 0 };
-    struct dj_db_rows              rows;
+    struct dj_db_rows              rows;  // filled before it is read
 
     d_tests_mongodb_start("update",
                           "update");
@@ -3439,14 +3440,14 @@ static
 void
 d_tests_mongodb_delete_count(void)
 {
-    char                    name[64];
+    char                    name[64];  // filled before it is read
     struct dj_mongodb* const db    = d_tests_mongodb_begin("delete",
                                                            name,
                                                            sizeof(name));
     int64_t                 count = -1;
-    struct dj_db_rows        rows;
+    struct dj_db_rows        rows;  // filled before it is read
 
-    (void)d_test_suite_note(g_suite,
+    (void)d_test_suite_note(dj_internal_suite,
                             "delete and count");
 
     if (!db)
@@ -3649,11 +3650,11 @@ static
 void
 d_tests_mongodb_aggregate(void)
 {
-    char                    name[64];
+    char                    name[64];  // filled before it is read
     struct dj_mongodb* const db   = d_tests_mongodb_begin("aggregate",
                                                           name,
                                                           sizeof(name));
-    struct dj_db_rows        rows;
+    struct dj_db_rows        rows;  // filled before it is read
 
     d_tests_mongodb_start("aggregate",
                           "aggregate");
@@ -3777,14 +3778,14 @@ static
 void
 d_tests_mongodb_find_and_modify(void)
 {
-    char                    name[64];
+    char                    name[64];  // filled before it is read
     struct dj_mongodb* const db   = d_tests_mongodb_begin("fam",
                                                           name,
                                                           sizeof(name));
-    struct dj_db_rows        rows;
+    struct dj_db_rows        rows;  // filled before it is read
     char*                   id   = NULL;
 
-    (void)d_test_suite_note(g_suite,
+    (void)d_test_suite_note(dj_internal_suite,
                             "find and modify");
 
     if (!db)
@@ -4004,8 +4005,8 @@ static
 void
 d_tests_mongodb_bulk(void)
 {
-    char                          name[64];
-    char                          writes[1024];
+    char                          name[64];      // filled before it is read
+    char                          writes[1024];  // filled before it is read
     struct dj_mongodb* const       db     = d_tests_mongodb_begin("bulk",
                                                                   name,
                                                                   sizeof(name));
@@ -4397,13 +4398,13 @@ static
 void
 d_tests_mongodb_cursors(void)
 {
-    char                     name[64];
+    char                     name[64];  // filled before it is read
     struct dj_mongodb* const  db     = d_tests_mongodb_begin("cursors",
                                                              name,
                                                              sizeof(name));
     struct dj_mongodb_cursor* cursor = NULL;
-    struct dj_db_rows         rows;
-    char                     many[8192];
+    struct dj_db_rows         rows;       // filled before it is read
+    char                     many[8192];  // filled before it is read
     int                      used   = 0;
     size_t                   seen   = 0u;
 
@@ -4463,7 +4464,7 @@ d_tests_mongodb_cursors(void)
         // the first of each page, in order
         if (rows.row_count > 0u)
         {
-            char first[48];
+            char first[48];  // filled before it is read
 
             snprintf(first,
                      sizeof(first),
@@ -4717,7 +4718,7 @@ d_tests_mongodb_wait_events(
 )
 {
     size_t           got = 0u;
-    struct dj_db_rows rows;
+    struct dj_db_rows rows;  // filled before it is read
 
     // a few waits, each of the options' maxAwaitTimeMS
     for (int wait = 0;
@@ -4763,19 +4764,19 @@ static
 void
 d_tests_mongodb_change_streams(void)
 {
-    char                            name[64];
+    char                            name[64];  // filled before it is read
     char                            last[1024]   = "";
     char                            resume[1024] = "";
-    char                            options[1280];
+    char                            options[1280];  // filled before it is read
     struct dj_mongodb* const         db           =
         d_tests_mongodb_begin("streams",
                               name,
                               sizeof(name));
     struct dj_mongodb_change_stream* stream       = NULL;
     char*                           token        = NULL;
-    struct dj_db_rows                rows;
+    struct dj_db_rows                rows;  // filled before it is read
 
-    (void)d_test_suite_note(g_suite,
+    (void)d_test_suite_note(dj_internal_suite,
                             "change streams");
 
     if (!db)
@@ -5008,14 +5009,14 @@ static
 void
 d_tests_mongodb_databases(void)
 {
-    char                    name[64];
-    char                    other[96];
+    char                    name[64];   // filled before it is read
+    char                    other[96];  // filled before it is read
     struct dj_mongodb* const db      = d_tests_mongodb_begin("databases",
                                                              name,
                                                              sizeof(name));
     bool                    exists  = true;
     char*                   current = NULL;
-    struct dj_db_name_list   names;
+    struct dj_db_name_list   names;  // filled before it is read
 
     d_tests_mongodb_start("databases",
                           "databases");
@@ -5197,14 +5198,14 @@ static
 void
 d_tests_mongodb_collections(void)
 {
-    char                    name[64];
-    char                    other[96];
+    char                    name[64];   // filled before it is read
+    char                    other[96];  // filled before it is read
     struct dj_mongodb* const db     = d_tests_mongodb_begin("collections",
                                                             name,
                                                             sizeof(name));
     bool                    exists = true;
     char*                   info   = NULL;
-    struct dj_db_name_list   names;
+    struct dj_db_name_list   names;  // filled before it is read
 
     d_tests_mongodb_start("collections",
                           "collections");
@@ -5509,12 +5510,12 @@ static
 void
 d_tests_mongodb_views(void)
 {
-    char                    name[64];
+    char                    name[64];  // filled before it is read
     struct dj_mongodb* const db   = d_tests_mongodb_begin("views",
                                                           name,
                                                           sizeof(name));
-    struct dj_db_name_list   names;
-    struct dj_db_rows        rows;
+    struct dj_db_name_list   names;  // filled before it is read
+    struct dj_db_rows        rows;   // filled before it is read
 
     d_tests_mongodb_start("views",
                           "views");
@@ -5723,13 +5724,13 @@ static
 void
 d_tests_mongodb_indexes(void)
 {
-    char                    name[64];
+    char                    name[64];  // filled before it is read
     struct dj_mongodb* const db     = d_tests_mongodb_begin("indexes",
                                                             name,
                                                             sizeof(name));
     bool                    exists = true;
-    struct dj_db_name_list   names;
-    struct dj_db_rows        rows;
+    struct dj_db_name_list   names;  // filled before it is read
+    struct dj_db_rows        rows;   // filled before it is read
 
     d_tests_mongodb_start("indexes",
                           "indexes");
@@ -6002,7 +6003,7 @@ static
 void
 d_tests_mongodb_transactions(void)
 {
-    char                    name[64];
+    char                    name[64];  // filled before it is read
     struct dj_mongodb* const db      = d_tests_mongodb_begin("transactions",
                                                              name,
                                                              sizeof(name));
@@ -6042,7 +6043,7 @@ d_tests_mongodb_transactions(void)
                                                    "c",
                                                    NULL,
                                                    0u));
-    watcher = d_tests_mongodb_connect(g_uri);
+    watcher = d_tests_mongodb_connect(dj_internal_uri);
     D_TESTS_MONGODB_OK(watcher,
                        d_mongodb_use_database(watcher,
                                               name));
@@ -6201,12 +6202,12 @@ static
 void
 d_tests_mongodb_settings(void)
 {
-    char                    name[64];
+    char                    name[64];  // filled before it is read
     struct dj_mongodb* const db   = d_tests_mongodb_begin("settings",
                                                           name,
                                                           sizeof(name));
     char*                   text = NULL;
-    struct dj_db_rows        rows;
+    struct dj_db_rows        rows;  // filled before it is read
 
     d_tests_mongodb_start("settings",
                           "settings");
@@ -6434,13 +6435,13 @@ static
 void
 d_tests_mongodb_document_format(void)
 {
-    char                    name[64];
+    char                    name[64];  // filled before it is read
     struct dj_mongodb* const db   = d_tests_mongodb_begin("format",
                                                           name,
                                                           sizeof(name));
-    struct dj_db_rows        rows;
+    struct dj_db_rows        rows;  // filled before it is read
 
-    (void)d_test_suite_note(g_suite,
+    (void)d_test_suite_note(dj_internal_suite,
                             "document format");
 
     if (!db)
@@ -6573,11 +6574,11 @@ static
 void
 d_tests_mongodb_time_limit(void)
 {
-    char                    name[64];
+    char                    name[64];  // filled before it is read
     struct dj_mongodb* const db    = d_tests_mongodb_begin("time",
                                                            name,
                                                            sizeof(name));
-    struct dj_db_rows        rows;
+    struct dj_db_rows        rows;  // filled before it is read
     int64_t                 count = 0;
     static const char       SLOW[] = "{\"$where\": \"sleep(100) || true\"}";
     // a count aggregates, where $where is not allowed; $function is, from
@@ -6588,7 +6589,7 @@ d_tests_mongodb_time_limit(void)
     const bool              counts = (d_mongodb_server_version_number(db) >=
                                       40400ul);
 
-    (void)d_test_suite_note(g_suite,
+    (void)d_test_suite_note(dj_internal_suite,
                             "time limit");
 
     if (!db)
@@ -6731,7 +6732,7 @@ d_tests_mongodb_same_file(
 {
     FILE* const   file = d_file_open_stream(_path,
                                             "rb");
-    unsigned char piece[4096];
+    unsigned char piece[4096];  // filled before it is read
     size_t        done = 0u;
     bool          same = (file != NULL);
 
@@ -6784,9 +6785,9 @@ static
 void
 d_tests_mongodb_gridfs(void)
 {
-    char                    name[64];
-    char                    from[96];
-    char                    into[96];
+    char                    name[64];  // filled before it is read
+    char                    from[96];  // filled before it is read
+    char                    into[96];  // filled before it is read
     struct dj_mongodb* const db     = d_tests_mongodb_begin("gridfs",
                                                             name,
                                                             sizeof(name));
@@ -6796,7 +6797,7 @@ d_tests_mongodb_gridfs(void)
     char*                   found  = NULL;
     void*                   data   = NULL;
     size_t                  size   = 0u;
-    struct dj_db_rows        rows;
+    struct dj_db_rows        rows;  // filled before it is read
 
     d_tests_mongodb_start("gridfs",
                           "gridfs");
@@ -7120,8 +7121,8 @@ static
 void
 d_tests_mongodb_maintenance(void)
 {
-    char                    name[64];
-    char                    other[96];
+    char                    name[64];   // filled before it is read
+    char                    other[96];  // filled before it is read
     struct dj_mongodb* const db     = d_tests_mongodb_begin("maintenance",
                                                             name,
                                                             sizeof(name));
@@ -7296,7 +7297,7 @@ d_tests_mongodb_standalone(void)
                           "standalone");
 
     // a standalone server, where one is named
-    if (!g_standalone)
+    if (!dj_internal_standalone)
     {
         d_tests_mongodb_skip("standalone",
                              "DJINTERP_TEST_MONGODB_STANDALONE_URI unset");
@@ -7304,7 +7305,7 @@ d_tests_mongodb_standalone(void)
         return;
     }
 
-    db = d_tests_mongodb_connect(g_standalone);
+    db = d_tests_mongodb_connect(dj_internal_standalone);
 
     if (!db)
     {
@@ -7333,12 +7334,12 @@ d_tests_mongodb_standalone(void)
     D_TESTS_MONGODB_CHECK(stream == NULL);
 
     // a compaction
-    char name[64];
+    char name[64];  // filled before it is read
 
     snprintf(name,
              sizeof(name),
              "%s_alone",
-             g_run);
+             dj_internal_run);
     D_TESTS_MONGODB_OK(db,
                        d_mongodb_use_database(db,
                                               name));
@@ -7367,9 +7368,9 @@ d_tests_mongodb_standalone(void)
 // RUN
 //==============================================================================
 
-// d_tests_mongodb_all
+// dj_internal_all
 //   table: every test, in the headers' order.
-static void (* const d_tests_mongodb_all[])(void) =
+static void (* const dj_internal_all[])(void) =
 {
     d_tests_mongodb_results,
     d_tests_mongodb_library,
@@ -7418,28 +7419,29 @@ d_tests_mongodb(
     struct dj_test_suite* _suite
 )
 {
-    const size_t       count = sizeof(d_tests_mongodb_all) /
-                               sizeof(d_tests_mongodb_all[0]);
-    char               oid[25];
+    const size_t       count = sizeof(dj_internal_all) /
+                               sizeof(dj_internal_all[0]);
+    char               oid[25];  // filled before it is read
     bson_oid_t         run;
     struct dj_mongodb* setup = NULL;
 
-    g_suite = _suite;
-    g_block = NULL;
+    dj_internal_suite = _suite;
+    dj_internal_block = NULL;
 
     (void)d_test_suite_module(_suite,
                               "mongodb");
     (void)d_test_suite_describe(_suite,
                                 "modules/db/c/mongodb against a MongoDB "
                                 "deployment");
-    g_uri        = d_tests_mongodb_setting("DJINTERP_TEST_MONGODB_URI",
-                                           &g_copies.uri,
-                                           D_TESTS_MONGODB_DEFAULT_URI);
-    g_standalone =
+    dj_internal_uri        =
+        d_tests_mongodb_setting("DJINTERP_TEST_MONGODB_URI",
+                                &dj_internal_copies.uri,
+                                D_TESTS_MONGODB_DEFAULT_URI);
+    dj_internal_standalone =
         d_tests_mongodb_setting("DJINTERP_TEST_MONGODB_STANDALONE_URI",
-                                &g_copies.standalone,
+                                &dj_internal_copies.standalone,
                                 NULL);
-    setup        = d_tests_mongodb_connect(g_uri);
+    setup        = d_tests_mongodb_connect(dj_internal_uri);
 
     // a deployment to test against: none named, or the one named, which
     // cannot be connected to, and why
@@ -7449,12 +7451,12 @@ d_tests_mongodb(
     if (!D_TEST_CHECK(_suite,
                       setup != NULL))
     {
-        if (g_copies.uri)
+        if (dj_internal_copies.uri)
         {
             (void)d_test_suite_note(_suite,
                                     "no deployment: cannot connect to "
                                     "DJINTERP_TEST_MONGODB_URI's: %s",
-                                    g_unreached);
+                                    dj_internal_unreached);
         }
         else
         {
@@ -7464,7 +7466,7 @@ d_tests_mongodb(
         }
 
         d_tests_mongodb_release();
-        g_suite = NULL;
+        dj_internal_suite = NULL;
 
         return;
     }
@@ -7474,18 +7476,18 @@ d_tests_mongodb(
                   NULL);
     bson_oid_to_string(&run,
                        oid);
-    snprintf(g_run,
-             sizeof(g_run),
+    snprintf(dj_internal_run,
+             sizeof(dj_internal_run),
              "dtm%s",
              oid);
 
     for (size_t i = 0u; i < count; ++i)
     {
-        d_tests_mongodb_all[i]();
+        dj_internal_all[i]();
     }
 
     d_tests_mongodb_release();
-    g_suite = NULL;
+    dj_internal_suite = NULL;
 
     return;
 }

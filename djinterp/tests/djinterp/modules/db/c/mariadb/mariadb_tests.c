@@ -35,7 +35,7 @@
 * path:      /tests/djinterp/modules/db/c/mariadb/mariadb_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // _WIN32_WINNT
 //   knob (Windows'): Vista's API at least, for WSAPoll, where nothing asked
@@ -99,22 +99,22 @@
 // HARNESS
 //==============================================================================
 
-// g_suite, g_block
+// dj_internal_suite, dj_internal_block
 //   state: the suite every check and note goes to, set by the entry point,
 // and the block open last, so the tests of one header share its block.
-static struct dj_test_suite* g_suite = NULL;
-static const char*           g_block = NULL;
+static struct dj_test_suite* dj_internal_suite = NULL;
+static const char*           dj_internal_block = NULL;
 
-// g_options
+// dj_internal_options
 //   setting: where the server is, from the environment.
-static struct dj_mariadb_options g_options =
+static struct dj_mariadb_options dj_internal_options =
 {
     "127.0.0.1", "root", NULL, NULL, 3306u, NULL
 };
 
 // dj_tests_mariadb_copies
-//   struct: the environment's values that g_options points into, each one
-// d_getenv_dup's copy, freed when the suite ends.
+//   struct: the environment's values that dj_internal_options points into,
+// each one d_getenv_dup's copy, freed when the suite ends.
 struct dj_tests_mariadb_copies
 {
     char* host;
@@ -124,29 +124,29 @@ struct dj_tests_mariadb_copies
     char* port;
 };
 
-// g_copies
-//   storage: the copies g_options points into while the suite runs.
-static struct dj_tests_mariadb_copies g_copies =
+// dj_internal_copies
+//   storage: the copies dj_internal_options points into while the suite runs.
+static struct dj_tests_mariadb_copies dj_internal_copies =
 {
     NULL, NULL, NULL, NULL, NULL
 };
 
-// g_run
+// dj_internal_run
 //   setting: the prefix of every database the run makes, d_tests_mariadb_
 // and the setup connection's id, which no other connection has at once.
-static char g_run[40] = "";
+static char dj_internal_run[40] = "";
 
-// g_plain
+// dj_internal_plain
 //   setting: no TLS, which the connections the tests of calls that do not
 // block make are given where the client cannot carry TLS so
-// (d_tests_mariadb_without_blocking); g_plain_count is 1 while they run so,
-// and 0 otherwise.
-static const struct dj_mariadb_setting g_plain =
+// (d_tests_mariadb_without_blocking); dj_internal_plain_count is 1 while they
+// run so, and 0 otherwise.
+static const struct dj_mariadb_setting dj_internal_plain =
 {
     D_MARIADB_SETTING_SSL_MODE, (unsigned long)D_MARIADB_SSL_DISABLED, NULL,
     NULL
 };
-static size_t                         g_plain_count = 0u;
+static size_t                         dj_internal_plain_count = 0u;
 
 #if defined(_WIN32)
 
@@ -209,7 +209,7 @@ d_tests_mariadb_expect(
     int         _line
 )
 {
-    (void)d_test_suite_check(g_suite,
+    (void)d_test_suite_check(dj_internal_suite,
                              _ok,
                              _what,
                              __FILE__,
@@ -230,16 +230,16 @@ d_tests_mariadb_start(
 )
 {
     // a test of another header opens that header's block
-    if ( (!g_block) ||
-         (strcmp(g_block,
+    if ( (!dj_internal_block) ||
+         (strcmp(dj_internal_block,
                  _block) != 0) )
     {
-        (void)d_test_suite_block(g_suite,
+        (void)d_test_suite_block(dj_internal_suite,
                                  _block);
-        g_block = _block;
+        dj_internal_block = _block;
     }
 
-    (void)d_test_suite_test(g_suite,
+    (void)d_test_suite_test(dj_internal_suite,
                             _test);
 
     return;
@@ -273,7 +273,7 @@ d_tests_mariadb_expect_result(
     // the result, and what the connection says of it
     if (_result != _expected)
     {
-        (void)d_test_suite_note(g_suite,
+        (void)d_test_suite_note(dj_internal_suite,
                                 "got %d, expected %d: %s",
                                 _result,
                                 _expected,
@@ -315,14 +315,14 @@ struct dj_tests_mariadb_feature_probe
     const char*            sql;      // SQL that needs it, as a script
 };
 
-// d_tests_mariadb_probes
+// dj_internal_probes
 //   table: SQL for the features whose syntax the server either takes or
 // refuses - Galera's by its variable, which a server built with it has --;
 // the features a server parses and ignores are probed by what they do, in
 // d_tests_mariadb_features. What a plugin or privileges decide - roles, the
 // X Plugin, Group Replication - is the release's alone.
 static const struct dj_tests_mariadb_feature_probe
-d_tests_mariadb_probes[] =
+dj_internal_probes[] =
 {
     { D_MARIADB_FEATURE_CTE,
       "WITH x AS (SELECT 1 AS a) SELECT a FROM x" },
@@ -357,11 +357,11 @@ d_tests_mariadb_probes[] =
       "SELECT @@wsrep_on" }
 };
 
-// d_tests_mariadb_every_type
+// dj_internal_every_type
 //   table: one column of every dj_db_type NONE excepted, which the servers
 // refuse, the first the key.
 static const struct dj_db_column
-d_tests_mariadb_every_type[] =
+dj_internal_every_type[] =
 {
     { "id",       D_DB_TYPE_BIG_INTEGER,
       D_DB_COLUMN_PRIMARY_KEY | D_DB_COLUMN_AUTO_INCREMENT,
@@ -391,12 +391,12 @@ d_tests_mariadb_every_type[] =
       0u }
 };
 
-// d_tests_mariadb_every_type_sql
-//   table: each column of d_tests_mariadb_every_type as the servers report
+// dj_internal_every_type_sql
+//   table: each column of dj_internal_every_type as the servers report
 // its type: MariaDB, MySQL before 8.0.19 (which wrote integers' display
 // widths), and MySQL since.
 static const char* const
-d_tests_mariadb_every_type_sql[][3] =
+dj_internal_every_type_sql[][3] =
 {
     { "bigint(20)",    "bigint(20)",    "bigint"        },
     { "tinyint(1)",    "tinyint(1)",    "tinyint(1)"    },
@@ -419,10 +419,10 @@ d_tests_mariadb_every_type_sql[][3] =
     { "smallint(6)",   "smallint(6)",   "smallint"      }
 };
 
-// d_tests_mariadb_composite
+// dj_internal_composite
 //   table: a two-column key, the second column listed first.
 static const struct dj_db_column
-d_tests_mariadb_composite[] =
+dj_internal_composite[] =
 {
     { "region", D_DB_TYPE_STRING,  D_DB_COLUMN_PRIMARY_KEY, NULL, 8u, 0u,
       NULL, 0u },
@@ -432,24 +432,24 @@ d_tests_mariadb_composite[] =
       NULL, 0u }
 };
 
-// d_tests_mariadb_ordered
+// dj_internal_ordered
 //   table: a composite key whose places order it b, a: otherwise than the
 // table.
 static const struct dj_db_column
-d_tests_mariadb_ordered[] =
+dj_internal_ordered[] =
 {
     { "a", D_DB_TYPE_INTEGER, D_DB_COLUMN_PRIMARY_KEY, NULL, 0u, 0u, NULL, 2u },
     { "b", D_DB_TYPE_INTEGER, D_DB_COLUMN_PRIMARY_KEY, NULL, 0u, 0u, NULL, 1u },
     { "c", D_DB_TYPE_INTEGER, 0u,                      NULL, 0u, 0u, NULL, 0u }
 };
 
-// d_tests_mariadb_refused
+// dj_internal_refused
 //   table: column sets the layer refuses before the server sees them, each
 // with its length: NONE without type_sql, a type outside the enumeration, an
 // unknown flag, an empty name, AUTO_INCREMENT off the key, and on a
 // composite key.
 static const struct dj_db_column
-d_tests_mariadb_refused[][2] =
+dj_internal_refused[][2] =
 {
     { { "a", D_DB_TYPE_NONE,     0u,    NULL, 0u, 0u, NULL, 0u } },
     { { "a", (enum dj_db_type)99, 0u,    NULL, 0u, 0u, NULL, 0u } },
@@ -464,9 +464,9 @@ d_tests_mariadb_refused[][2] =
         NULL, 0u } }
 };
 
-// d_tests_mariadb_defaults_sql
+// dj_internal_defaults_sql
 //   setting: a table whose columns have every kind of default, to read back.
-static const char* const d_tests_mariadb_defaults_sql =
+static const char* const dj_internal_defaults_sql =
     "id INT PRIMARY KEY, a VARCHAR(10) DEFAULT 'abc', b INT DEFAULT 5, "
     "c DATETIME DEFAULT CURRENT_TIMESTAMP, d VARBINARY(4) DEFAULT 'xy', "
     "e DECIMAL(5,2) DEFAULT 1.50, f VARCHAR(10) DEFAULT NULL, "
@@ -476,12 +476,12 @@ static const char* const d_tests_mariadb_defaults_sql =
     "o BINARY(2) DEFAULT 0x0102, q CHAR(3) DEFAULT '', "
     "r FLOAT DEFAULT -0.5, s VARCHAR(20) DEFAULT 'back\\\\slash'";
 
-// d_tests_mariadb_default_reads
-//   table: a column of d_tests_mariadb_defaults_sql, a query its default
+// dj_internal_default_reads
+//   table: a column of dj_internal_defaults_sql, a query its default
 // fills in for %s, and what the query must read: the default's own value,
 // or, for bits and bytes, their number.
 static const char* const
-d_tests_mariadb_default_reads[][3] =
+dj_internal_default_reads[][3] =
 {
     { "a", "SELECT %s",       "abc"        },
     { "b", "SELECT %s",       "5"          },
@@ -527,31 +527,31 @@ d_tests_mariadb_setting(
 
 /*
 d_tests_mariadb_configure
-  g_options from the environment.
+  dj_internal_options from the environment.
 */
 static
 void
 d_tests_mariadb_configure(void)
 {
-    g_options.host        =
+    dj_internal_options.host        =
         d_tests_mariadb_setting("DJINTERP_TEST_MARIADB_HOST",
-                                &g_copies.host,
+                                &dj_internal_copies.host,
                                 "127.0.0.1");
-    g_options.user        =
+    dj_internal_options.user        =
         d_tests_mariadb_setting("DJINTERP_TEST_MARIADB_USER",
-                                &g_copies.user,
+                                &dj_internal_copies.user,
                                 "root");
-    g_options.password    =
+    dj_internal_options.password    =
         d_tests_mariadb_setting("DJINTERP_TEST_MARIADB_PASSWORD",
-                                &g_copies.password,
+                                &dj_internal_copies.password,
                                 NULL);
-    g_options.unix_socket =
+    dj_internal_options.unix_socket =
         d_tests_mariadb_setting("DJINTERP_TEST_MARIADB_SOCKET",
-                                &g_copies.unix_socket,
+                                &dj_internal_copies.unix_socket,
                                 NULL);
-    g_options.port        =
+    dj_internal_options.port        =
         (unsigned)strtoul(d_tests_mariadb_setting("DJINTERP_TEST_MARIADB_PORT",
-                                                  &g_copies.port,
+                                                  &dj_internal_copies.port,
                                                   "3306"),
                           NULL,
                           10);
@@ -561,26 +561,27 @@ d_tests_mariadb_configure(void)
 
 /*
 d_tests_mariadb_release
-  g_options back to its defaults, and the copies it pointed into freed.
+  dj_internal_options back to its defaults, and the copies it pointed into
+freed.
 */
 static
 void
 d_tests_mariadb_release(void)
 {
-    g_options.host        = "127.0.0.1";
-    g_options.user        = "root";
-    g_options.password    = NULL;
-    g_options.unix_socket = NULL;
-    g_options.port        = 3306u;
+    dj_internal_options.host        = "127.0.0.1";
+    dj_internal_options.user        = "root";
+    dj_internal_options.password    = NULL;
+    dj_internal_options.unix_socket = NULL;
+    dj_internal_options.port        = 3306u;
 
-    free(g_copies.host);
-    free(g_copies.user);
-    free(g_copies.password);
-    free(g_copies.unix_socket);
-    free(g_copies.port);
-    memset(&g_copies,
+    free(dj_internal_copies.host);
+    free(dj_internal_copies.user);
+    free(dj_internal_copies.password);
+    free(dj_internal_copies.unix_socket);
+    free(dj_internal_copies.port);
+    memset(&dj_internal_copies,
            0,
-           sizeof(g_copies));
+           sizeof(dj_internal_copies));
 
     return;
 }
@@ -588,7 +589,7 @@ d_tests_mariadb_release(void)
 /*
 d_tests_mariadb_connect
   A connection as the run's settings say, with a database current or none;
-without TLS while g_plain_count says so.
+without TLS while dj_internal_plain_count says so.
 */
 static
 struct dj_mariadb*
@@ -597,18 +598,18 @@ d_tests_mariadb_connect(
 )
 {
     struct dj_mariadb*        db      = NULL;
-    struct dj_mariadb_options options = g_options;
+    struct dj_mariadb_options options = dj_internal_options;
 
     options.database = _database;
 
     // a connection, or a reason
     if (d_mariadb_connect_with(&options,
-                               &g_plain,
-                               g_plain_count,
+                               &dj_internal_plain,
+                               dj_internal_plain_count,
                                &db,
                                NULL) != 0)
     {
-        (void)d_test_suite_note(g_suite,
+        (void)d_test_suite_note(dj_internal_suite,
                                 "cannot connect to %s:%u as %s",
                                 options.host,
                                 options.port,
@@ -667,7 +668,7 @@ d_tests_mariadb_schema_name(
     snprintf(_out,
              _size,
              "%s_%s",
-             g_run,
+             dj_internal_run,
              _word);
 
     return;
@@ -787,7 +788,7 @@ d_tests_mariadb_text_is(
     // say what came instead
     if (!same)
     {
-        (void)d_test_suite_note(g_suite,
+        (void)d_test_suite_note(dj_internal_suite,
                                 "%s: got %s, expected %s",
                                 _sql,
                                 (result != 0) ? "a failure"
@@ -1247,7 +1248,7 @@ d_tests_mariadb_tracked(
                                            entries.names[i]);
         }
 
-        (void)d_test_suite_note(g_suite,
+        (void)d_test_suite_note(dj_internal_suite,
                                 "%s (expected %lu)",
                                 text,
                                 (unsigned long)_count);
@@ -1332,7 +1333,7 @@ d_tests_mariadb_client(void)
 {
     d_tests_mariadb_start("mariadb_common",
                           "client");
-    (void)d_test_suite_note(g_suite,
+    (void)d_test_suite_note(dj_internal_suite,
                             "%s, %s",
                             d_mariadb_client_version(),
                             (d_mariadb_client_is_mariadb()) ? "MariaDB's"
@@ -1366,7 +1367,7 @@ d_tests_mariadb_versions(void)
 
     d_tests_mariadb_start("mariadb_common",
                           "versions");
-    (void)d_test_suite_note(g_suite,
+    (void)d_test_suite_note(dj_internal_suite,
                             "%s",
                             (db) ? d_mariadb_server_version(db) : "no server");
 
@@ -1545,8 +1546,8 @@ static
 void
 d_tests_mariadb_features(void)
 {
-    const size_t            count = sizeof(d_tests_mariadb_probes) /
-                                    sizeof(d_tests_mariadb_probes[0]);
+    const size_t            count = sizeof(dj_internal_probes) /
+                                    sizeof(dj_internal_probes[0]);
     struct dj_mariadb* const db    = d_tests_mariadb_connect(NULL);
 
     d_tests_mariadb_start("mariadb_common",
@@ -1558,7 +1559,7 @@ d_tests_mariadb_features(void)
          ++i)
     {
         const struct dj_tests_mariadb_feature_probe* const probe =
-            &d_tests_mariadb_probes[i];
+            &dj_internal_probes[i];
         const bool claimed = d_mariadb_supports(db,
                                                 probe->feature);
         const bool works   = d_tests_mariadb_works(probe->sql);
@@ -1571,7 +1572,7 @@ d_tests_mariadb_features(void)
         if ( (claimed != works) &&
              (!unbuilt) )
         {
-            (void)d_test_suite_note(g_suite,
+            (void)d_test_suite_note(dj_internal_suite,
                                     "feature %d: supports says %d, SQL says %d "
                                     "(%s)",
                                     (int)probe->feature,
@@ -1582,7 +1583,7 @@ d_tests_mariadb_features(void)
 
         if (unbuilt)
         {
-            (void)d_test_suite_note(g_suite,
+            (void)d_test_suite_note(dj_internal_suite,
                                     "Galera: in the release, left out of this "
                                     "Windows build");
         }
@@ -1785,7 +1786,7 @@ void
 d_tests_mariadb_connecting(void)
 {
     struct dj_mariadb*        db      = NULL;
-    struct dj_mariadb_options options = g_options;
+    struct dj_mariadb_options options = dj_internal_options;
     char*                    charset = NULL;
     int                      result  = 0;
 
@@ -1793,7 +1794,7 @@ d_tests_mariadb_connecting(void)
                           "connecting");
 
     D_TESTS_MARIADB_OK(NULL,
-                       d_mariadb_connect(&g_options,
+                       d_mariadb_connect(&dj_internal_options,
                                          &db));
     D_TESTS_MARIADB_CHECK(db != NULL);
     D_TESTS_MARIADB_OK(db,
@@ -1820,7 +1821,7 @@ d_tests_mariadb_connecting(void)
     D_TESTS_MARIADB_CHECK(db == NULL);
 
     // no server there: nothing listens on port 1
-    options             = g_options;
+    options             = dj_internal_options;
     options.host        = "127.0.0.1";
     options.port        = 1u;
     options.unix_socket = NULL;
@@ -1831,7 +1832,7 @@ d_tests_mariadb_connecting(void)
     D_TESTS_MARIADB_CHECK(db == NULL);
 
     // an unknown database
-    options          = g_options;
+    options          = dj_internal_options;
     options.database = "d_tests_mariadb_no_such_database";
     D_TESTS_MARIADB_RESULT(NULL,
                            d_mariadb_connect(&options,
@@ -1839,7 +1840,7 @@ d_tests_mariadb_connecting(void)
                            1049);
     D_TESTS_MARIADB_CHECK(db == NULL);
     D_TESTS_MARIADB_RESULT(NULL,
-                           d_mariadb_connect(&g_options,
+                           d_mariadb_connect(&dj_internal_options,
                                              NULL),
                            D_DB_INVALID_ARGUMENT);
 
@@ -1891,9 +1892,9 @@ d_tests_mariadb_connecting_with(void)
     d_mariadb_close(probe);
 
     // no settings at all, and no reason, since nothing failed
-    message = (char*)&g_options;
+    message = (char*)&dj_internal_options;
     D_TESTS_MARIADB_OK(NULL,
-                       d_mariadb_connect_with(&g_options,
+                       d_mariadb_connect_with(&dj_internal_options,
                                               NULL,
                                               0u,
                                               &db,
@@ -1925,7 +1926,7 @@ d_tests_mariadb_connecting_with(void)
 
         D_TESTS_MARIADB_OK(
             NULL,
-            d_mariadb_connect_with(&g_options,
+            d_mariadb_connect_with(&dj_internal_options,
                                    settings,
                                    sizeof(settings) / sizeof(settings[0]),
                                    &db,
@@ -1971,7 +1972,7 @@ d_tests_mariadb_connecting_with(void)
         for (size_t i = 0u; i < (sizeof(latin1) / sizeof(latin1[0])); ++i)
         {
             D_TESTS_MARIADB_OK(NULL,
-                               d_mariadb_connect_with(&g_options,
+                               d_mariadb_connect_with(&dj_internal_options,
                                                       &latin1[i],
                                                       1u,
                                                       &db,
@@ -2008,9 +2009,9 @@ d_tests_mariadb_connecting_with(void)
             "SELECT * FROM mysql.d_tests_no_such_table", NULL
         };
 
-        db = (struct dj_mariadb*)&g_options;
+        db = (struct dj_mariadb*)&dj_internal_options;
         D_TESTS_MARIADB_RESULT(NULL,
-                               d_mariadb_connect_with(&g_options,
+                               d_mariadb_connect_with(&dj_internal_options,
                                                       &failing,
                                                       1u,
                                                       &db,
@@ -2028,10 +2029,10 @@ d_tests_mariadb_connecting_with(void)
 
     // a password the server refuses, in its own words
     {
-        struct dj_mariadb_options refused = g_options;
+        struct dj_mariadb_options refused = dj_internal_options;
 
         refused.password = "d_tests_not_the_password";
-        db               = (struct dj_mariadb*)&g_options;
+        db               = (struct dj_mariadb*)&dj_internal_options;
         result           = d_mariadb_connect_with(&refused,
                                                   NULL,
                                                   0u,
@@ -2055,7 +2056,7 @@ d_tests_mariadb_connecting_with(void)
         };
         char                     schema[96] = "";
         struct dj_mariadb*        setup      = NULL;
-        struct dj_mariadb_options options    = g_options;
+        struct dj_mariadb_options options    = dj_internal_options;
 
         setup            = d_tests_mariadb_begin("found",
                                                  schema,
@@ -2092,8 +2093,8 @@ d_tests_mariadb_connecting_with(void)
             D_MARIADB_SETTING_SSL_MODE, mode, NULL, NULL
         };
 
-        db     = (struct dj_mariadb*)&g_options;
-        result = d_mariadb_connect_with(&g_options,
+        db     = (struct dj_mariadb*)&dj_internal_options;
+        result = d_mariadb_connect_with(&dj_internal_options,
                                         &setting,
                                         1u,
                                         &db,
@@ -2186,9 +2187,9 @@ d_tests_mariadb_connecting_with(void)
 
         for (size_t i = 0u; i < (sizeof(wrong) / sizeof(wrong[0])); ++i)
         {
-            db = (struct dj_mariadb*)&g_options;
+            db = (struct dj_mariadb*)&dj_internal_options;
             D_TESTS_MARIADB_RESULT(NULL,
-                                   d_mariadb_connect_with(&g_options,
+                                   d_mariadb_connect_with(&dj_internal_options,
                                                           &wrong[i],
                                                           1u,
                                                           &db,
@@ -2214,7 +2215,7 @@ d_tests_mariadb_connecting_with(void)
         };
 
         D_TESTS_MARIADB_RESULT(NULL,
-                               d_mariadb_connect_with(&g_options,
+                               d_mariadb_connect_with(&dj_internal_options,
                                                       &forever,
                                                       1u,
                                                       &db,
@@ -2224,7 +2225,7 @@ d_tests_mariadb_connecting_with(void)
 #endif  // ULONG_MAX > UINT_MAX
 
     D_TESTS_MARIADB_RESULT(NULL,
-                           d_mariadb_connect_with(&g_options,
+                           d_mariadb_connect_with(&dj_internal_options,
                                                   NULL,
                                                   1u,
                                                   &db,
@@ -2233,9 +2234,9 @@ d_tests_mariadb_connecting_with(void)
     D_TESTS_MARIADB_CHECK(db == NULL);
 
     // no handle to write to: the reason is cleared all the same
-    message = (char*)&g_options;
+    message = (char*)&dj_internal_options;
     D_TESTS_MARIADB_RESULT(NULL,
-                           d_mariadb_connect_with(&g_options,
+                           d_mariadb_connect_with(&dj_internal_options,
                                                   NULL,
                                                   0u,
                                                   NULL,
@@ -2297,7 +2298,7 @@ d_tests_mariadb_client_options(void)
         };
 
         D_TESTS_MARIADB_OK(NULL,
-                           d_mariadb_connect_with(&g_options,
+                           d_mariadb_connect_with(&dj_internal_options,
                                                   &capped,
                                                   1u,
                                                   &db,
@@ -2354,7 +2355,7 @@ d_tests_mariadb_client_options(void)
         d_mariadb_close(db);
 
         D_TESTS_MARIADB_OK(NULL,
-                           d_mariadb_connect_with(&g_options,
+                           d_mariadb_connect_with(&dj_internal_options,
                                                   &own,
                                                   1u,
                                                   &db,
@@ -2381,7 +2382,7 @@ d_tests_mariadb_client_options(void)
 
         D_TESTS_MARIADB_OK(
             NULL,
-            d_mariadb_connect_with(&g_options,
+            d_mariadb_connect_with(&dj_internal_options,
                                    settings,
                                    sizeof(settings) / sizeof(settings[0]),
                                    &db,
@@ -2406,7 +2407,7 @@ d_tests_mariadb_client_options(void)
             { D_MARIADB_SETTING_TLS_VERSION, 0ul, "TLSv9", NULL }
         };
 
-        result = d_mariadb_connect_with(&g_options,
+        result = d_mariadb_connect_with(&dj_internal_options,
                                         settings,
                                         2u,
                                         &db,
@@ -2429,7 +2430,7 @@ d_tests_mariadb_client_options(void)
         if (!maria)
         {
             D_TESTS_MARIADB_RESULT(NULL,
-                                   d_mariadb_connect_with(&g_options,
+                                   d_mariadb_connect_with(&dj_internal_options,
                                                           unreadable,
                                                           2u,
                                                           &db,
@@ -2450,7 +2451,7 @@ d_tests_mariadb_client_options(void)
               "TLS_AES_128_GCM_SHA256", NULL }
         };
 
-        result = d_mariadb_connect_with(&g_options,
+        result = d_mariadb_connect_with(&dj_internal_options,
                                         settings,
                                         3u,
                                         &db,
@@ -2493,7 +2494,7 @@ d_tests_mariadb_client_options(void)
         for (size_t i = 0u; i < (sizeof(wrong) / sizeof(wrong[0])); ++i)
         {
             D_TESTS_MARIADB_RESULT(NULL,
-                                   d_mariadb_connect_with(&g_options,
+                                   d_mariadb_connect_with(&dj_internal_options,
                                                           &wrong[i],
                                                           1u,
                                                           &db,
@@ -2532,7 +2533,7 @@ d_tests_mariadb_options_read_back(void)
                           "options read back");
 
     D_TESTS_MARIADB_RESULT(NULL,
-                           d_mariadb_connect_with(&g_options,
+                           d_mariadb_connect_with(&dj_internal_options,
                                                   settings,
                                                   1u,
                                                   &db,
@@ -2611,7 +2612,7 @@ d_tests_mariadb_server_public_key(void)
                                                 (mysql_get_client_version() >=
                                                  80003ul) );
     char                           key[2048] = "";
-    struct dj_mariadb_options       options  = g_options;
+    struct dj_mariadb_options       options  = dj_internal_options;
     struct dj_mariadb*              rsa      = NULL;
     const struct dj_mariadb_setting plain[]  =
     {
@@ -2647,7 +2648,7 @@ d_tests_mariadb_server_public_key(void)
                             "WHERE PLUGIN_NAME = 'caching_sha2_password' "
                             "AND PLUGIN_STATUS = 'ACTIVE'") != 1)
     {
-        (void)d_test_suite_skip(g_suite,
+        (void)d_test_suite_skip(dj_internal_suite,
                                 "the server has no caching_sha2_password");
         d_mariadb_close(db);
 
@@ -2771,12 +2772,12 @@ d_tests_mariadb_adopting(void)
 
     D_TESTS_MARIADB_CHECK( (native) &&
                            (mysql_real_connect(native,
-                                               g_options.host,
-                                               g_options.user,
-                                               g_options.password,
+                                               dj_internal_options.host,
+                                               dj_internal_options.user,
+                                               dj_internal_options.password,
                                                NULL,
-                                               g_options.port,
-                                               g_options.unix_socket,
+                                               dj_internal_options.port,
+                                               dj_internal_options.unix_socket,
                                                0ul) != NULL) );
     D_TESTS_MARIADB_OK(NULL,
                        d_mariadb_adopt(native,
@@ -2800,7 +2801,7 @@ d_tests_mariadb_adopting(void)
                        d_mariadb_close(db));
 
     // NULL arguments
-    db = (struct dj_mariadb*)&g_options;
+    db = (struct dj_mariadb*)&dj_internal_options;
     D_TESTS_MARIADB_RESULT(NULL,
                            d_mariadb_adopt(NULL,
                                            true,
@@ -2808,7 +2809,7 @@ d_tests_mariadb_adopting(void)
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MARIADB_CHECK(db == NULL);
     D_TESTS_MARIADB_RESULT(NULL,
-                           d_mariadb_adopt(&g_options,
+                           d_mariadb_adopt(&dj_internal_options,
                                            true,
                                            NULL),
                            D_DB_INVALID_ARGUMENT);
@@ -2857,8 +2858,8 @@ d_tests_mariadb_changing_user(void)
                                          "SELECT 1"));
     D_TESTS_MARIADB_OK(db,
                        d_mariadb_change_user(db,
-                                             g_options.user,
-                                             g_options.password,
+                                             dj_internal_options.user,
+                                             dj_internal_options.password,
                                              schema));
     D_TESTS_MARIADB_CHECK(d_tests_mariadb_text_is(db,
                                                   "SELECT DATABASE()",
@@ -2881,8 +2882,8 @@ d_tests_mariadb_changing_user(void)
     // into no database at all
     D_TESTS_MARIADB_OK(db,
                        d_mariadb_change_user(db,
-                                             g_options.user,
-                                             g_options.password,
+                                             dj_internal_options.user,
+                                             dj_internal_options.password,
                                              NULL));
     D_TESTS_MARIADB_CHECK(d_tests_mariadb_text_is(db,
                                                   "SELECT DATABASE()",
@@ -2891,7 +2892,7 @@ d_tests_mariadb_changing_user(void)
     // a wrong password
     D_TESTS_MARIADB_RESULT(db,
                            d_mariadb_change_user(db,
-                                                 g_options.user,
+                                                 dj_internal_options.user,
                                                  "certainly not the password",
                                                  NULL),
                            1045);
@@ -3034,7 +3035,7 @@ d_tests_mariadb_resetting(void)
         // the connect's init commands, run again in their order
         {
             struct dj_mariadb*              init        = NULL;
-            struct dj_mariadb_options       options     = g_options;
+            struct dj_mariadb_options       options     = dj_internal_options;
             const struct dj_mariadb_setting settings[2] =
             {
                 { D_MARIADB_SETTING_INIT_COMMAND, 0ul,
@@ -3132,12 +3133,12 @@ d_tests_mariadb_liveness(void)
                                (strstr(status,
                                        "Threads: ") != NULL) );
         d_db_free(status);
-        status = (char*)&g_options;
+        status = (char*)&dj_internal_options;
         D_TESTS_MARIADB_RESULT(NULL,
                                d_mariadb_server_status(NULL,
                                                        &status),
                                D_DB_INVALID_ARGUMENT);
-        D_TESTS_MARIADB_CHECK(status == (char*)&g_options);
+        D_TESTS_MARIADB_CHECK(status == (char*)&dj_internal_options);
         D_TESTS_MARIADB_RESULT(db,
                                d_mariadb_server_status(db,
                                                        NULL),
@@ -3152,11 +3153,11 @@ d_tests_mariadb_liveness(void)
     D_TESTS_MARIADB_CHECK(d_mariadb_ping(db) > 0);
 
     {
-        char* status = (char*)&g_options;
+        char* status = (char*)&dj_internal_options;
 
         D_TESTS_MARIADB_CHECK(d_mariadb_server_status(db,
                                                       &status) > 0);
-        D_TESTS_MARIADB_CHECK(status == (char*)&g_options);
+        D_TESTS_MARIADB_CHECK(status == (char*)&dj_internal_options);
     }
 
     D_TESTS_MARIADB_RESULT(NULL,
@@ -3529,7 +3530,7 @@ d_tests_mariadb_doubles(void)
     }
     else
     {
-        (void)d_test_suite_note(g_suite,
+        (void)d_test_suite_note(dj_internal_suite,
                                 "(no locale with a comma for its point; "
                                 "skipped)");
     }
@@ -4000,7 +4001,7 @@ d_tests_mariadb_rows_types(void)
         // say which column was misread, beyond the line
         if (!typed)
         {
-            (void)d_test_suite_note(g_suite,
+            (void)d_test_suite_note(dj_internal_suite,
                                     "%s read as %s (%s)",
                                     expected[i].declared,
                                     (rows.column_count == 1u)
@@ -4396,7 +4397,7 @@ d_tests_mariadb_query_attributes(void)
         // say why the values cannot be read back, where they cannot
         if (!readable)
         {
-            (void)d_test_suite_note(g_suite,
+            (void)d_test_suite_note(dj_internal_suite,
                                     "the server has no query_attributes "
                                     "component: the values go unread");
         }
@@ -4611,7 +4612,7 @@ d_tests_mariadb_preparing(void)
                        d_mariadb_finalize(statement));
 
     // refusals: the message reads, then the next statement clears it
-    statement = (struct dj_mariadb_statement*)&g_options;
+    statement = (struct dj_mariadb_statement*)&dj_internal_options;
     D_TESTS_MARIADB_RESULT(db,
                            d_mariadb_prepare(db,
                                              &statement,
@@ -5274,7 +5275,7 @@ d_tests_mariadb_cursors(void)
                            d_mariadb_set_charset(db,
                                                  "utf8mb4"),
                            2014);
-    insert = (struct dj_mariadb_statement*)&g_options;
+    insert = (struct dj_mariadb_statement*)&dj_internal_options;
     D_TESTS_MARIADB_RESULT(db,
                            d_mariadb_prepare(db,
                                              &insert,
@@ -5664,12 +5665,12 @@ d_tests_mariadb_cursor_closing(void)
     // a connection the program keeps
     D_TESTS_MARIADB_CHECK( (native) &&
                            (mysql_real_connect(native,
-                                               g_options.host,
-                                               g_options.user,
-                                               g_options.password,
+                                               dj_internal_options.host,
+                                               dj_internal_options.user,
+                                               dj_internal_options.password,
                                                NULL,
-                                               g_options.port,
-                                               g_options.unix_socket,
+                                               dj_internal_options.port,
+                                               dj_internal_options.unix_socket,
                                                0ul) != NULL) );
     D_TESTS_MARIADB_OK(NULL,
                        d_mariadb_adopt(native,
@@ -5744,7 +5745,7 @@ d_tests_mariadb_statement_arguments(void)
     d_tests_mariadb_start("mariadb_statement",
                           "arguments");
 
-    statement = (struct dj_mariadb_statement*)&g_options;
+    statement = (struct dj_mariadb_statement*)&dj_internal_options;
     D_TESTS_MARIADB_RESULT(db,
                            d_mariadb_prepare(NULL,
                                              &statement,
@@ -5761,7 +5762,7 @@ d_tests_mariadb_statement_arguments(void)
                                              &statement,
                                              NULL),
                            D_DB_INVALID_ARGUMENT);
-    statement = (struct dj_mariadb_statement*)&g_options;
+    statement = (struct dj_mariadb_statement*)&dj_internal_options;
     D_TESTS_MARIADB_RESULT(db,
                            d_mariadb_preparef(NULL,
                                               &statement,
@@ -6651,7 +6652,7 @@ d_tests_mariadb_creation_arguments(void)
                            d_mariadb_create_table(db,
                                                   NULL,
                                                   "t",
-                                                  d_tests_mariadb_composite,
+                                                  dj_internal_composite,
                                                   0u,
                                                   0u),
                            D_DB_INVALID_ARGUMENT);
@@ -6667,7 +6668,7 @@ d_tests_mariadb_creation_arguments(void)
                            d_mariadb_create_table(db,
                                                   NULL,
                                                   "t",
-                                                  d_tests_mariadb_composite,
+                                                  dj_internal_composite,
                                                   3u,
                                                   D_DB_IF_EXISTS),
                            D_DB_INVALID_ARGUMENT);
@@ -6698,7 +6699,7 @@ d_tests_mariadb_creation_arguments(void)
 
 /*
 d_tests_mariadb_type_expected
-  The type a server reports for a column of d_tests_mariadb_every_type.
+  The type a server reports for a column of dj_internal_every_type.
 */
 static
 const char*
@@ -6708,18 +6709,18 @@ d_tests_mariadb_type_expected(
 )
 {
     return (d_tests_mariadb_is_mariadb(_db))
-               ? d_tests_mariadb_every_type_sql[_column][0]
+               ? dj_internal_every_type_sql[_column][0]
            : (d_tests_mariadb_mysql_at_least(_db,
                                              8u,
                                              0u,
                                              19u))
-               ? d_tests_mariadb_every_type_sql[_column][2]
-               : d_tests_mariadb_every_type_sql[_column][1];
+               ? dj_internal_every_type_sql[_column][2]
+               : dj_internal_every_type_sql[_column][1];
 }
 
 /*
 d_tests_mariadb_make_every
-  A database of the test's own holding d_tests_mariadb_every_type's table,
+  A database of the test's own holding dj_internal_every_type's table,
 "every", and a connection with it current.
 */
 static
@@ -6739,9 +6740,9 @@ d_tests_mariadb_make_every(
         d_mariadb_create_table(db,
                                NULL,
                                "every",
-                               d_tests_mariadb_every_type,
-                               sizeof(d_tests_mariadb_every_type) /
-                                   sizeof(d_tests_mariadb_every_type[0]),
+                               dj_internal_every_type,
+                               sizeof(dj_internal_every_type) /
+                                   sizeof(dj_internal_every_type[0]),
                                0u));
 
     return db;
@@ -6758,8 +6759,8 @@ static
 void
 d_tests_mariadb_described_types(void)
 {
-    const size_t            count      = sizeof(d_tests_mariadb_every_type) /
-                                         sizeof(d_tests_mariadb_every_type[0]);
+    const size_t            count      = sizeof(dj_internal_every_type) /
+                                         sizeof(dj_internal_every_type[0]);
     char                    schema[96] = "";
     struct dj_mariadb*       db         =
         d_tests_mariadb_make_every("types",
@@ -6787,12 +6788,12 @@ d_tests_mariadb_described_types(void)
 
         // the column, in order, with its type
         D_TESTS_MARIADB_CHECK(strcmp(columns.columns[i].name,
-                                     d_tests_mariadb_every_type[i].name) == 0);
+                                     dj_internal_every_type[i].name) == 0);
 
         if (strcmp(columns.columns[i].type,
                    expected) != 0)
         {
-            (void)d_test_suite_note(g_suite,
+            (void)d_test_suite_note(dj_internal_suite,
                                     "column %s: %s, expected %s",
                                     columns.columns[i].name,
                                     columns.columns[i].type,
@@ -6916,7 +6917,7 @@ d_tests_mariadb_described_keys(void)
                        d_mariadb_create_table(db,
                                               NULL,
                                               "composite",
-                                              d_tests_mariadb_composite,
+                                              dj_internal_composite,
                                               3u,
                                               0u));
     D_TESTS_MARIADB_OK(db,
@@ -6954,16 +6955,16 @@ d_tests_mariadb_described_keys(void)
     // a key in the order its places give, not the table's
     struct dj_db_column bad[3] =
     {
-        d_tests_mariadb_ordered[0],
-        d_tests_mariadb_ordered[1],
-        d_tests_mariadb_ordered[2]
+        dj_internal_ordered[0],
+        dj_internal_ordered[1],
+        dj_internal_ordered[2]
     };
 
     D_TESTS_MARIADB_OK(db,
                        d_mariadb_create_table(db,
                                               NULL,
                                               "ordered",
-                                              d_tests_mariadb_ordered,
+                                              dj_internal_ordered,
                                               3u,
                                               0u));
     D_TESTS_MARIADB_OK(db,
@@ -7038,7 +7039,7 @@ d_tests_mariadb_described_keys(void)
 d_tests_mariadb_described_refusals
   Column descriptions the layer refuses, before the server sees them.
   Tests the following:
-  - each set of d_tests_mariadb_refused is D_DB_INVALID_ARGUMENT, and makes
+  - each set of dj_internal_refused is D_DB_INVALID_ARGUMENT, and makes
     nothing
   - NONE with the server's own type is no refusal
 */
@@ -7046,13 +7047,13 @@ static
 void
 d_tests_mariadb_described_refusals(void)
 {
-    const size_t       count      = sizeof(d_tests_mariadb_refused) /
-                                    sizeof(d_tests_mariadb_refused[0]);
+    const size_t       count      = sizeof(dj_internal_refused) /
+                                    sizeof(dj_internal_refused[0]);
     char               schema[96] = "";
     struct dj_mariadb*  db         = d_tests_mariadb_begin("refusals",
                                                            schema,
                                                            sizeof(schema));
-    struct dj_db_column own        = d_tests_mariadb_refused[0][0];
+    struct dj_db_column own        = dj_internal_refused[0][0];
 
     d_tests_mariadb_start("mariadb_schema",
                           "described refusals");
@@ -7064,8 +7065,8 @@ d_tests_mariadb_described_refusals(void)
             d_mariadb_create_table(db,
                                    NULL,
                                    "t",
-                                   d_tests_mariadb_refused[i],
-                                   (d_tests_mariadb_refused[i][1].name) ? 2u
+                                   dj_internal_refused[i],
+                                   (dj_internal_refused[i][1].name) ? 2u
                                                                         : 1u,
                                    0u),
             D_DB_INVALID_ARGUMENT);
@@ -7120,7 +7121,7 @@ d_tests_mariadb_read_default(
     // what the default was, and what it read
     if (!same)
     {
-        (void)d_test_suite_note(g_suite,
+        (void)d_test_suite_note(dj_internal_suite,
                                 "default of %s: %s reads %s, expected %s",
                                 _read[0],
                                 ( (column) &&
@@ -7149,8 +7150,8 @@ void
 d_tests_mariadb_defaults(void)
 {
     const size_t            count      =
-        sizeof(d_tests_mariadb_default_reads) /
-        sizeof(d_tests_mariadb_default_reads[0]);
+        sizeof(dj_internal_default_reads) /
+        sizeof(dj_internal_default_reads[0]);
     char                    schema[96] = "";
     struct dj_mariadb*       db         = d_tests_mariadb_begin("defaults",
                                                                 schema,
@@ -7164,7 +7165,7 @@ d_tests_mariadb_defaults(void)
                        d_mariadb_create_table_sql(db,
                                                   NULL,
                                                   "d",
-                                                  d_tests_mariadb_defaults_sql,
+                                                  dj_internal_defaults_sql,
                                                   0u));
     D_TESTS_MARIADB_OK(db,
                        d_mariadb_list_columns(db,
@@ -7177,7 +7178,7 @@ d_tests_mariadb_defaults(void)
         D_TESTS_MARIADB_CHECK(
             d_tests_mariadb_read_default(db,
                                          &columns,
-                                         d_tests_mariadb_default_reads[i]));
+                                         dj_internal_default_reads[i]));
     }
 
     d_db_column_list_free(&columns);
@@ -7213,7 +7214,7 @@ d_tests_mariadb_default_kinds(void)
                        d_mariadb_create_table_sql(db,
                                                   NULL,
                                                   "d",
-                                                  d_tests_mariadb_defaults_sql,
+                                                  dj_internal_defaults_sql,
                                                   0u));
     D_TESTS_MARIADB_OK(db,
                        d_mariadb_list_columns(db,
@@ -7398,7 +7399,7 @@ d_tests_mariadb_column_additions(void)
                            d_mariadb_add_column(db,
                                                 NULL,
                                                 "t",
-                                                &d_tests_mariadb_refused[4][0]),
+                                                &dj_internal_refused[4][0]),
                            D_DB_INVALID_ARGUMENT);
 
     d_tests_mariadb_end(db,
@@ -7622,13 +7623,12 @@ d_tests_mariadb_column_redefinitions(void)
                                                    "gone",
                                                    &wide),
                            1146);
-    D_TESTS_MARIADB_RESULT(
-        db,
-        d_mariadb_modify_column(db,
-                                NULL,
-                                "t",
-                                &d_tests_mariadb_refused[4][0]),
-        D_DB_INVALID_ARGUMENT);
+    D_TESTS_MARIADB_RESULT(db,
+                           d_mariadb_modify_column(db,
+                                                   NULL,
+                                                   "t",
+                                                   &dj_internal_refused[4][0]),
+                           D_DB_INVALID_ARGUMENT);
 
     d_tests_mariadb_end(db,
                         schema);
@@ -9777,7 +9777,7 @@ d_tests_mariadb_wait(
                                          ? INT_MAX
                                          : (int)_pending->timeout_ms )
                                  : -1;
-    struct pollfd  fd;
+    struct pollfd  fd;  // filled before it is read
 
     // no socket to wait on
     if (_pending->socket == D_DB_SOCKET_NONE)
@@ -9918,7 +9918,7 @@ d_tests_mariadb_next(
     int64_t*           _changes
 )
 {
-    struct dj_db_pending pending;
+    struct dj_db_pending pending;  // filled before it is read
 
     return d_tests_mariadb_drive_next(d_mariadb_next_result_start(_db,
                                                                   &pending,
@@ -9941,7 +9941,7 @@ d_tests_mariadb_send(
     const char*        _sql
 )
 {
-    struct dj_db_pending pending;
+    struct dj_db_pending pending;  // filled before it is read
 
     return d_tests_mariadb_drive_send(d_mariadb_send_query_start(_db,
                                                                  _sql,
@@ -9993,7 +9993,7 @@ d_tests_mariadb_unpended(
 
 /*
 d_tests_mariadb_plain_first
-  A test's one setting, behind g_plain while the run's connections go
+  A test's one setting, behind dj_internal_plain while the run's connections go
 without TLS: `_two` filled, the first to pass answered, how many in
 `_count` - called before the connect, which must not read the count in the
 same expression.
@@ -10006,17 +10006,17 @@ d_tests_mariadb_plain_first(
     size_t*                          _count
 )
 {
-    _two[0] = g_plain;
+    _two[0] = dj_internal_plain;
     _two[1] = *_one;
-    *_count = 1u + g_plain_count;
+    *_count = 1u + dj_internal_plain_count;
 
-    return &_two[1u - g_plain_count];
+    return &_two[1u - dj_internal_plain_count];
 }
 
 /*
 d_tests_mariadb_connect_nonblocking
   d_mariadb_connect_start, _connect_with_start and _connect_continue, each
-connection without TLS while g_plain_count says so.
+connection without TLS while dj_internal_plain_count says so.
   Tests the following:
   - with a client that can, a start is D_DB_WAIT, the handle in hand, the
     socket to wait on - or 0, where every answer came at once; driven
@@ -10037,13 +10037,13 @@ d_tests_mariadb_connect_nonblocking(void)
 {
     struct dj_mariadb*              db       = NULL;
     char*                          reason   = NULL;
-    struct dj_db_pending            pending;
-    struct dj_mariadb_options       options  = g_options;
+    struct dj_db_pending            pending;  // filled before it is read
+    struct dj_mariadb_options       options  = dj_internal_options;
     const struct dj_mariadb_setting init[1]  =
     {
         { D_MARIADB_SETTING_INIT_COMMAND, 0ul, "SET @d_tests_nb = 7", NULL }
     };
-    struct dj_mariadb_setting       two[2];
+    struct dj_mariadb_setting       two[2];  // filled before it is read
     size_t                         count    = 0u;
     const struct dj_mariadb_setting* given   = NULL;
     int64_t                        number   = 0;
@@ -10059,7 +10059,7 @@ d_tests_mariadb_connect_nonblocking(void)
     if (!d_tests_mariadb_async(false))
     {
         D_TESTS_MARIADB_RESULT(NULL,
-                               d_mariadb_connect_start(&g_options,
+                               d_mariadb_connect_start(&dj_internal_options,
                                                        &db,
                                                        &pending),
                                D_DB_UNSUPPORTED);
@@ -10069,9 +10069,9 @@ d_tests_mariadb_connect_nonblocking(void)
         return;
     }
 
-    const int started = d_mariadb_connect_with_start(&g_options,
-                                                     &g_plain,
-                                                     g_plain_count,
+    const int started = d_mariadb_connect_with_start(&dj_internal_options,
+                                                     &dj_internal_plain,
+                                                     dj_internal_plain_count,
                                                      &db,
                                                      &pending,
                                                      NULL);
@@ -10121,17 +10121,17 @@ d_tests_mariadb_connect_nonblocking(void)
     given = d_tests_mariadb_plain_first(two,
                                         init,
                                         &count);
-    D_TESTS_MARIADB_OK(
-        NULL,
-        d_tests_mariadb_drive_connect(d_mariadb_connect_with_start(&g_options,
-                                                                   given,
-                                                                   count,
-                                                                   &db,
-                                                                   &pending,
-                                                                   NULL),
-                                      &db,
-                                      &pending,
-                                      NULL));
+    D_TESTS_MARIADB_OK(NULL,
+                       d_tests_mariadb_drive_connect(
+                           d_mariadb_connect_with_start(&dj_internal_options,
+                                                        given,
+                                                        count,
+                                                        &db,
+                                                        &pending,
+                                                        NULL),
+                           &db,
+                           &pending,
+                           NULL));
     D_TESTS_MARIADB_CHECK( (db)  &&
                            (d_mariadb_query_int64(db,
                                                   &number,
@@ -10153,12 +10153,13 @@ d_tests_mariadb_connect_nonblocking(void)
                                             &count);
         D_TESTS_MARIADB_OK(NULL,
                            d_tests_mariadb_drive_connect(
-                               d_mariadb_connect_with_start(&g_options,
-                                                            given,
-                                                            count,
-                                                            &db,
-                                                            &pending,
-                                                            NULL),
+                               d_mariadb_connect_with_start(
+                                   &dj_internal_options,
+                                   given,
+                                   count,
+                                   &db,
+                                   &pending,
+                                   NULL),
                                &db,
                                &pending,
                                NULL));
@@ -10175,12 +10176,13 @@ d_tests_mariadb_connect_nonblocking(void)
     options.password = "certainly not the password";
     D_TESTS_MARIADB_RESULT(NULL,
                            d_tests_mariadb_drive_connect(
-                               d_mariadb_connect_with_start(&options,
-                                                            &g_plain,
-                                                            g_plain_count,
-                                                            &db,
-                                                            &pending,
-                                                            &reason),
+                               d_mariadb_connect_with_start(
+                                   &options,
+                                   &dj_internal_plain,
+                                   dj_internal_plain_count,
+                                   &db,
+                                   &pending,
+                                   &reason),
                                &db,
                                &pending,
                                &reason),
@@ -10194,20 +10196,21 @@ d_tests_mariadb_connect_nonblocking(void)
     reason = NULL;
 
     // abandoned while being made, or made at once
-    D_TESTS_MARIADB_CHECK( (d_mariadb_connect_with_start(&g_options,
-                                                         &g_plain,
-                                                         g_plain_count,
-                                                         &db,
-                                                         &pending,
-                                                         NULL) <= 0) &&
-                           (d_mariadb_close(db) == 0) );
+    D_TESTS_MARIADB_CHECK(
+        ( (d_mariadb_connect_with_start(&dj_internal_options,
+                                        &dj_internal_plain,
+                                        dj_internal_plain_count,
+                                        &db,
+                                        &pending,
+                                        NULL) <= 0) &&
+          (d_mariadb_close(db) == 0) ));
     db = NULL;
 
 #if !defined(_WIN32)
     // a server that never answers, within the connect timeout: MariaDB's
     // client keeps it, and the layer keeps libmysqlclient's
     {
-        struct sockaddr_in             address;
+        struct sockaddr_in             address;  // filled before it is read
         socklen_t                      length  = (socklen_t)sizeof(address);
         const int                      mute    = socket(AF_INET,
                                                         SOCK_STREAM,
@@ -10239,7 +10242,7 @@ d_tests_mariadb_connect_nonblocking(void)
             given            = d_tests_mariadb_plain_first(two,
                                                            brief,
                                                            &count);
-            options          = g_options;
+            options          = dj_internal_options;
             options.host     = "127.0.0.1";
             options.port     = (unsigned)ntohs(address.sin_port);
             D_TESTS_MARIADB_RESULT(NULL,
@@ -10271,17 +10274,17 @@ d_tests_mariadb_connect_nonblocking(void)
 
     // arguments
     D_TESTS_MARIADB_RESULT(NULL,
-                           d_mariadb_connect_start(&g_options,
+                           d_mariadb_connect_start(&dj_internal_options,
                                                    NULL,
                                                    &pending),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MARIADB_RESULT(NULL,
-                           d_mariadb_connect_start(&g_options,
+                           d_mariadb_connect_start(&dj_internal_options,
                                                    &db,
                                                    NULL),
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_MARIADB_RESULT(NULL,
-                           d_mariadb_connect_with_start(&g_options,
+                           d_mariadb_connect_with_start(&dj_internal_options,
                                                         NULL,
                                                         1u,
                                                         &db,
@@ -10329,8 +10332,8 @@ d_tests_mariadb_sent_nonblocking(void)
     struct dj_mariadb*   db         = d_tests_mariadb_begin("sentnb",
                                                             schema,
                                                             sizeof(schema));
-    struct dj_db_rows    rows;
-    struct dj_db_pending pending;
+    struct dj_db_rows    rows;     // filled before it is read
+    struct dj_db_pending pending;  // filled before it is read
     int64_t             changes    = -1;
     const size_t        large      = (size_t)4u * 1024u * 1024u;
     char* const         sql        = (char*)malloc(large + 64u);
@@ -10675,7 +10678,7 @@ d_tests_mariadb_prepare_nb(
     const char*                   _sql
 )
 {
-    struct dj_db_pending pending;
+    struct dj_db_pending pending;  // filled before it is read
     const int           started = d_mariadb_prepare_start(_db,
                                                           _statement,
                                                           _sql,
@@ -10705,7 +10708,7 @@ d_tests_mariadb_update_nb(
     int64_t*                     _changes
 )
 {
-    struct dj_db_pending pending;
+    struct dj_db_pending pending;  // filled before it is read
     int                 result = d_mariadb_execute_start(_statement,
                                                          &pending);
 
@@ -10735,7 +10738,7 @@ d_tests_mariadb_query_nb(
     struct dj_db_rows*           _rows
 )
 {
-    struct dj_db_pending pending;
+    struct dj_db_pending pending;  // filled before it is read
     int                 result = d_mariadb_execute_start(_statement,
                                                          &pending);
 
@@ -10764,7 +10767,7 @@ d_tests_mariadb_open_nb(
     struct dj_mariadb_statement* _statement
 )
 {
-    struct dj_db_pending pending;
+    struct dj_db_pending pending;  // filled before it is read
     int                 result = d_mariadb_open_cursor_start(_statement,
                                                              &pending);
 
@@ -10793,7 +10796,7 @@ d_tests_mariadb_page_nb(
     struct dj_db_rows*           _rows
 )
 {
-    struct dj_db_pending pending;
+    struct dj_db_pending pending;  // filled before it is read
     int                 result = d_mariadb_fetch_rows_start(_statement,
                                                             _max,
                                                             &pending,
@@ -10849,9 +10852,9 @@ d_tests_mariadb_statements_nonblocking(void)
                               sizeof(schema));
     struct dj_mariadb_statement* statement  = NULL;
     struct dj_mariadb_statement* other      = NULL;
-    struct dj_db_pending         pending;
-    struct dj_db_rows            rows;
-    struct dj_db_rows            all;
+    struct dj_db_pending         pending;  // filled before it is read
+    struct dj_db_rows            rows;     // filled before it is read
+    struct dj_db_rows            all;      // filled before it is read
     int64_t                     changes    = -1;
 
     d_tests_mariadb_start("mariadb_statement",
@@ -11350,12 +11353,12 @@ d_tests_mariadb_session_nonblocking(void)
                               schema,
                               sizeof(schema));
     struct dj_mariadb*              db         = NULL;
-    struct dj_db_pending            pending;
+    struct dj_db_pending            pending;  // filled before it is read
     const struct dj_mariadb_setting init[1]    =
     {
         { D_MARIADB_SETTING_INIT_COMMAND, 0ul, "SET @d_tests_init = 5", NULL }
     };
-    struct dj_mariadb_setting       two[2];
+    struct dj_mariadb_setting       two[2];  // filled before it is read
     size_t                         count      = 0u;
     int64_t                        number     = 0;
     char*                          current    = NULL;
@@ -11369,7 +11372,7 @@ d_tests_mariadb_session_nonblocking(void)
                                     &count);
 
     D_TESTS_MARIADB_OK(NULL,
-                       d_mariadb_connect_with(&g_options,
+                       d_mariadb_connect_with(&dj_internal_options,
                                               given,
                                               count,
                                               &db,
@@ -11397,13 +11400,14 @@ d_tests_mariadb_session_nonblocking(void)
                                d_mariadb_reset_connection_start(db,
                                                                 &pending),
                                D_DB_UNSUPPORTED);
-        D_TESTS_MARIADB_RESULT(db,
-                               d_mariadb_change_user_start(db,
-                                                           g_options.user,
-                                                           g_options.password,
-                                                           NULL,
-                                                           &pending),
-                               D_DB_UNSUPPORTED);
+        D_TESTS_MARIADB_RESULT(
+            db,
+            d_mariadb_change_user_start(db,
+                                        dj_internal_options.user,
+                                        dj_internal_options.password,
+                                        NULL,
+                                        &pending),
+            D_DB_UNSUPPORTED);
         D_TESTS_MARIADB_CHECK(d_tests_mariadb_unpended(&pending));
         D_TESTS_MARIADB_OK(db,
                            d_mariadb_ping(db));
@@ -11456,16 +11460,17 @@ d_tests_mariadb_session_nonblocking(void)
                            (number == 0) );
 
     // a change of user, to the same user, the test's database named
-    D_TESTS_MARIADB_OK(
-        db,
-        d_tests_mariadb_drive_on(d_mariadb_change_user_start(db,
-                                                             g_options.user,
-                                                             g_options.password,
-                                                             schema,
-                                                             &pending),
-                                 db,
-                                 &pending,
-                                 d_mariadb_change_user_continue));
+    D_TESTS_MARIADB_OK(db,
+                       d_tests_mariadb_drive_on(
+                           d_mariadb_change_user_start(
+                               db,
+                               dj_internal_options.user,
+                               dj_internal_options.password,
+                               schema,
+                               &pending),
+                           db,
+                           &pending,
+                           d_mariadb_change_user_continue));
     D_TESTS_MARIADB_CHECK(d_tests_mariadb_unpended(&pending));
     D_TESTS_MARIADB_OK(db,
                        d_mariadb_query_text(db,
@@ -11577,7 +11582,7 @@ d_tests_mariadb_stopped(
     struct dj_db_pending* _pending
 )
 {
-    struct dj_db_rows rows;
+    struct dj_db_rows rows;  // filled before it is read
 
     D_TESTS_MARIADB_OK(_db,
                        d_tests_mariadb_drive_send(_sent,
@@ -11696,8 +11701,8 @@ d_tests_mariadb_tls_refusals(
     struct dj_mariadb_statement* started   = NULL;
     struct dj_mariadb*           canceller = NULL;
     char*                       reason    = NULL;
-    struct dj_db_pending         pending;
-    struct dj_db_rows            rows;
+    struct dj_db_pending         pending;  // filled before it is read
+    struct dj_db_rows            rows;     // filled before it is read
 
     memset(&rows,
            0,
@@ -11710,13 +11715,14 @@ d_tests_mariadb_tls_refusals(
                            d_mariadb_reset_connection_start(_db,
                                                             &pending),
                            D_DB_UNSUPPORTED);
-    D_TESTS_MARIADB_RESULT(_db,
-                           d_mariadb_change_user_start(_db,
-                                                       g_options.user,
-                                                       g_options.password,
-                                                       NULL,
-                                                       &pending),
-                           D_DB_UNSUPPORTED);
+    D_TESTS_MARIADB_RESULT(
+        _db,
+        d_mariadb_change_user_start(_db,
+                                    dj_internal_options.user,
+                                    dj_internal_options.password,
+                                    NULL,
+                                    &pending),
+        D_DB_UNSUPPORTED);
     D_TESTS_MARIADB_RESULT(_db,
                            d_mariadb_send_query_start(_db,
                                                       "SELECT 1",
@@ -11813,12 +11819,12 @@ d_tests_mariadb_tls_nonblocking(void)
     struct dj_mariadb*   plain     = NULL;
     struct dj_mariadb*   canceller = NULL;
     char*               reason    = NULL;
-    struct dj_db_pending pending;
-    struct dj_db_rows    rows;
+    struct dj_db_pending pending;  // filled before it is read
+    struct dj_db_rows    rows;     // filled before it is read
 
     d_tests_mariadb_start("mariadb_common",
                           "calls that do not block, over TLS");
-    (void)d_test_suite_note(g_suite,
+    (void)d_test_suite_note(dj_internal_suite,
                             "%s",
                             (can) ? "carried" : "refused");
 
@@ -11845,7 +11851,7 @@ d_tests_mariadb_tls_nonblocking(void)
         return;
     }
 
-    (void)d_test_suite_note(g_suite,
+    (void)d_test_suite_note(dj_internal_suite,
                             "%s",
                             (d_tests_mariadb_tls_under(db))
                                 ? "under TLS"
@@ -11874,7 +11880,7 @@ d_tests_mariadb_tls_nonblocking(void)
 
     // refused: a connect's start that would ask for TLS
     D_TESTS_MARIADB_RESULT(NULL,
-                           d_mariadb_connect_with_start(&g_options,
+                           d_mariadb_connect_with_start(&dj_internal_options,
                                                         NULL,
                                                         0u,
                                                         &plain,
@@ -11889,24 +11895,24 @@ d_tests_mariadb_tls_nonblocking(void)
     d_db_free(reason);
     reason = NULL;
     D_TESTS_MARIADB_RESULT(NULL,
-                           d_mariadb_connect_start(&g_options,
+                           d_mariadb_connect_start(&dj_internal_options,
                                                    &plain,
                                                    &pending),
                            D_DB_UNSUPPORTED);
     D_TESTS_MARIADB_CHECK(plain == NULL);
 
     // without TLS: made, sent and read, and cancelled, without blocking
-    D_TESTS_MARIADB_OK(
-        NULL,
-        d_tests_mariadb_drive_connect(d_mariadb_connect_with_start(&g_options,
-                                                                   &g_plain,
-                                                                   1u,
-                                                                   &plain,
-                                                                   &pending,
-                                                                   NULL),
-                                      &plain,
-                                      &pending,
-                                      NULL));
+    D_TESTS_MARIADB_OK(NULL,
+                       d_tests_mariadb_drive_connect(
+                           d_mariadb_connect_with_start(&dj_internal_options,
+                                                        &dj_internal_plain,
+                                                        1u,
+                                                        &plain,
+                                                        &pending,
+                                                        NULL),
+                           &plain,
+                           &pending,
+                           NULL));
 
     if (plain)
     {
@@ -11979,7 +11985,7 @@ d_tests_mariadb_cancels(void)
     struct dj_mariadb*   watcher   = d_tests_mariadb_connect(NULL);
     struct dj_mariadb*   canceller = NULL;
     char*               reason    = NULL;
-    struct dj_db_pending pending;
+    struct dj_db_pending pending;  // filled before it is read
 
     d_tests_mariadb_start("mariadb_connection",
                           "cancelling");
@@ -12021,7 +12027,7 @@ d_tests_mariadb_cancels(void)
                                       "SELECT 1"));
 
     // without blocking
-    struct dj_db_pending sending;
+    struct dj_db_pending sending;  // filled before it is read
 
     began = time(NULL);
     D_TESTS_MARIADB_CHECK(d_tests_mariadb_sleeping(db,
@@ -12120,14 +12126,14 @@ void
 d_tests_mariadb_without_blocking(void)
 {
     d_tests_mariadb_tls_nonblocking();
-    g_plain_count = ( (d_tests_mariadb_async(false)) &&
-                      (!d_mariadb_client_nonblocking_tls()) )
+    dj_internal_plain_count = ( (d_tests_mariadb_async(false)) &&
+                                (!d_mariadb_client_nonblocking_tls()) )
                         ? 1u
                         : 0u;
 
-    if (g_plain_count != 0u)
+    if (dj_internal_plain_count != 0u)
     {
-        (void)d_test_suite_note(g_suite,
+        (void)d_test_suite_note(dj_internal_suite,
                                 "(the tests that follow connect without TLS)");
     }
 
@@ -12136,7 +12142,7 @@ d_tests_mariadb_without_blocking(void)
     d_tests_mariadb_statements_nonblocking();
     d_tests_mariadb_session_nonblocking();
     d_tests_mariadb_cancels();
-    g_plain_count = 0u;
+    dj_internal_plain_count = 0u;
 
     return;
 }
@@ -12146,9 +12152,9 @@ d_tests_mariadb_without_blocking(void)
 // RUNNER
 //==============================================================================
 
-// d_tests_mariadb_all
+// dj_internal_all
 //   table: every test, in the headers' order.
-static void (* const d_tests_mariadb_all[])(void) =
+static void (* const dj_internal_all[])(void) =
 {
     d_tests_mariadb_db_common,
     d_tests_mariadb_client,
@@ -12241,12 +12247,12 @@ d_tests_mariadb(
     struct dj_test_suite* _suite
 )
 {
-    const size_t       count = sizeof(d_tests_mariadb_all) /
-                               sizeof(d_tests_mariadb_all[0]);
+    const size_t       count = sizeof(dj_internal_all) /
+                               sizeof(dj_internal_all[0]);
     struct dj_mariadb* setup = NULL;
 
-    g_suite = _suite;
-    g_block = NULL;
+    dj_internal_suite = _suite;
+    dj_internal_block = NULL;
 
     (void)d_test_suite_module(_suite,
                               "mariadb");
@@ -12267,13 +12273,13 @@ d_tests_mariadb(
                                 "no server: set DJINTERP_TEST_MARIADB_HOST, "
                                 "_PORT, _USER, _PASSWORD or _SOCKET");
         d_tests_mariadb_release();
-        g_suite = NULL;
+        dj_internal_suite = NULL;
 
         return;
     }
 
-    snprintf(g_run,
-             sizeof(g_run),
+    snprintf(dj_internal_run,
+             sizeof(dj_internal_run),
              "d_tests_mariadb_%lu",
              d_mariadb_connection_id(setup));
     (void)d_test_suite_note(_suite,
@@ -12284,11 +12290,11 @@ d_tests_mariadb(
 
     for (size_t i = 0u; i < count; ++i)
     {
-        d_tests_mariadb_all[i]();
+        dj_internal_all[i]();
     }
 
     d_tests_mariadb_release();
-    g_suite = NULL;
+    dj_internal_suite = NULL;
 
     return;
 }

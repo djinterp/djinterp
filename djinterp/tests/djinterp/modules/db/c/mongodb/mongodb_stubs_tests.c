@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/modules/db/c/mongodb/mongodb_stubs_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./mongodb_stubs_tests.h"  // corresponding header
 // std
@@ -37,22 +37,22 @@
 // HARNESS
 //==============================================================================
 
-// g_suite, g_block
+// dj_internal_suite, dj_internal_block
 //   state: the suite every check and note goes to, set by the entry point,
 // and the block open last, so the tests of one header share its block.
-static struct dj_test_suite* g_suite = NULL;
-static const char*           g_block = NULL;
+static struct dj_test_suite* dj_internal_suite = NULL;
+static const char*           dj_internal_block = NULL;
 
-// g_marker
+// dj_internal_marker
 //   object: whose address stands in for a handle, a cursor and a stream,
 // which a build without the driver can never make; the stubs never look
 // behind it.
-static int g_marker = 0;
+static int dj_internal_marker = 0;
 
 // D_TESTS_MONGODB_STUBS_TEXT
 //   macro: the marker's address as text, where a function would write text;
 // a stub leaves it as it was.
-#define D_TESTS_MONGODB_STUBS_TEXT ((char*)(void*)&g_marker)
+#define D_TESTS_MONGODB_STUBS_TEXT ((char*)(void*)&dj_internal_marker)
 
 /*
 d_tests_mongodb_stubs_expect
@@ -67,7 +67,7 @@ d_tests_mongodb_stubs_expect(
     int         _line
 )
 {
-    (void)d_test_suite_check(g_suite,
+    (void)d_test_suite_check(dj_internal_suite,
                              _ok,
                              _what,
                              __FILE__,
@@ -88,16 +88,16 @@ d_tests_mongodb_stubs_start(
 )
 {
     // a test of another header opens that header's block
-    if ( (!g_block) ||
-         (strcmp(g_block,
+    if ( (!dj_internal_block) ||
+         (strcmp(dj_internal_block,
                  _block) != 0) )
     {
-        (void)d_test_suite_block(g_suite,
+        (void)d_test_suite_block(dj_internal_suite,
                                  _block);
-        g_block = _block;
+        dj_internal_block = _block;
     }
 
-    (void)d_test_suite_test(g_suite,
+    (void)d_test_suite_test(dj_internal_suite,
                             _test);
 
     return;
@@ -125,7 +125,7 @@ static
 struct dj_mongodb*
 d_tests_mongodb_stubs_handle(void)
 {
-    return (struct dj_mongodb*)(void*)&g_marker;
+    return (struct dj_mongodb*)(void*)&dj_internal_marker;
 }
 
 /*
@@ -139,6 +139,7 @@ d_tests_mongodb_stubs_untouched(
     size_t      _size
 )
 {
+    // filled before it is read
     unsigned char pattern[sizeof(struct dj_db_rows)];
 
     memset(pattern,
@@ -360,7 +361,7 @@ d_tests_mongodb_stubs_connection(void)
                                                              NULL,
                                                              NULL));
     db = marker;
-    D_TESTS_MONGODB_STUBS_UNSUPPORTED(d_mongodb_adopt(&g_marker,
+    D_TESTS_MONGODB_STUBS_UNSUPPORTED(d_mongodb_adopt(&dj_internal_marker,
                                                       false,
                                                       &db));
     D_TESTS_MONGODB_STUBS_CHECK(db == NULL);
@@ -388,7 +389,7 @@ d_tests_mongodb_stubs_query(void)
     struct dj_mongodb* const db      = d_tests_mongodb_stubs_handle();
     int64_t                 changes = 7;
     char*                   reply   = D_TESTS_MONGODB_STUBS_TEXT;
-    struct dj_db_rows        rows;
+    struct dj_db_rows        rows;  // filled before it is read
 
     d_tests_mongodb_stubs_start("query",
                                 "query");
@@ -459,7 +460,7 @@ d_tests_mongodb_stubs_document(void)
     int64_t                       inserted = 7;
     int64_t                       count    = 7;
     struct dj_mongodb_write_counts counts   = { 7, 7, 7, 7, 7 };
-    struct dj_db_rows              rows;
+    struct dj_db_rows              rows;  // filled before it is read
 
     d_tests_mongodb_stubs_start("document",
                                 "document");
@@ -659,13 +660,13 @@ d_tests_mongodb_stubs_cursor(void)
     struct dj_mongodb* const               db      =
         d_tests_mongodb_stubs_handle();
     struct dj_mongodb_cursor* const        marker  =
-        (struct dj_mongodb_cursor*)(void*)&g_marker;
+        (struct dj_mongodb_cursor*)(void*)&dj_internal_marker;
     struct dj_mongodb_change_stream* const flowing =
-        (struct dj_mongodb_change_stream*)(void*)&g_marker;
+        (struct dj_mongodb_change_stream*)(void*)&dj_internal_marker;
     struct dj_mongodb_cursor*              cursor  = marker;
     struct dj_mongodb_change_stream*       stream  = flowing;
     char*                                 token   = D_TESTS_MONGODB_STUBS_TEXT;
-    struct dj_db_rows                      rows;
+    struct dj_db_rows                      rows;  // filled before it is read
 
     d_tests_mongodb_stubs_start("cursor",
                                 "cursor");
@@ -754,7 +755,7 @@ d_tests_mongodb_stubs_database(void)
     struct dj_mongodb* const db     = d_tests_mongodb_stubs_handle();
     bool                    exists = true;
     char*                   name   = D_TESTS_MONGODB_STUBS_TEXT;
-    struct dj_db_name_list   names;
+    struct dj_db_name_list   names;  // filled before it is read
 
     d_tests_mongodb_stubs_start("database",
                                 "database");
@@ -799,8 +800,8 @@ d_tests_mongodb_stubs_schema(void)
     struct dj_mongodb* const db     = d_tests_mongodb_stubs_handle();
     bool                    exists = true;
     char*                   info   = D_TESTS_MONGODB_STUBS_TEXT;
-    struct dj_db_name_list   names;
-    struct dj_db_rows        rows;
+    struct dj_db_name_list   names;  // filled before it is read
+    struct dj_db_rows        rows;   // filled before it is read
 
     d_tests_mongodb_stubs_start("schema",
                                 "schema");
@@ -1000,9 +1001,9 @@ d_tests_mongodb_stubs_gridfs(void)
 {
     struct dj_mongodb* const db   = d_tests_mongodb_stubs_handle();
     char*                   id   = D_TESTS_MONGODB_STUBS_TEXT;
-    void*                   data = &g_marker;
+    void*                   data = &dj_internal_marker;
     size_t                  size = 7u;
-    struct dj_db_rows        rows;
+    struct dj_db_rows        rows;  // filled before it is read
 
     d_tests_mongodb_stubs_start("gridfs",
                                 "gridfs");
@@ -1037,7 +1038,7 @@ d_tests_mongodb_stubs_gridfs(void)
                                                                 "1",
                                                                 &data,
                                                                 &size));
-    D_TESTS_MONGODB_STUBS_CHECK( (data == &g_marker) &&
+    D_TESTS_MONGODB_STUBS_CHECK( (data == &dj_internal_marker) &&
                                  (size == 7u) );
     D_TESTS_MONGODB_STUBS_UNSUPPORTED(d_mongodb_gridfs_download_file(db,
                                                                      NULL,
@@ -1118,8 +1119,8 @@ d_tests_mongodb_stubs(
     struct dj_test_suite* _suite
 )
 {
-    g_suite = _suite;
-    g_block = NULL;
+    dj_internal_suite = _suite;
+    dj_internal_block = NULL;
 
     (void)d_test_suite_module(_suite,
                               "mongodb_stubs");
@@ -1141,7 +1142,7 @@ d_tests_mongodb_stubs(
     d_tests_mongodb_stubs_gridfs();
     d_tests_mongodb_stubs_maintenance();
 
-    g_suite = NULL;
+    dj_internal_suite = NULL;
 
     return;
 }

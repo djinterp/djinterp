@@ -38,7 +38,7 @@
 * path:      /src/djinterp/modules/db/c/mariadb/mariadb_statement.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // D_INTERNAL_MARIADB_SOURCE
 //   macro: this file is one of the MariaDB layer's own sources, for which
@@ -3007,6 +3007,34 @@ d_mariadb_open_cursor(
     return result;
 }
 
+/**
+ * @brief Ends a run that reached the end of its rows: every result after them
+ *        read, and what the reply's end says of the session's changes
+ *        recorded.
+ *
+ * @param[in,out] _statement  the statement whose run holds its connection.
+ * @return as d_internal_mariadb_run_end.
+ * @post The connection holds no run.
+ */
+static
+int
+d_internal_mariadb_rows_ended(
+    struct dj_mariadb_statement* _statement
+)
+{
+    struct dj_mariadb* const db     = _statement->db;
+    const int                result = d_internal_mariadb_run_end(_statement,
+                                                                 true);
+
+    d_internal_mariadb_replied(
+        db,
+        ( (result == 0) &&
+          ( (mysql_stmt_field_count(_statement->native) == 0u) ||
+            (d_internal_mariadb_rows_end_ok(db)) ) ));
+
+    return result;
+}
+
 /*
 d_mariadb_fetch_rows
   Each fetch describes the columns again, so that each page stands alone. A
@@ -3094,14 +3122,7 @@ d_mariadb_fetch_rows(
     // the run's end: every result after its rows, and the reply's end
     if (ended)
     {
-        result = d_internal_mariadb_run_end(_statement,
-                                            true);
-
-        d_internal_mariadb_replied(
-            db,
-            ( (result == 0) &&
-              ( (mysql_stmt_field_count(native) == 0u) ||
-                (d_internal_mariadb_rows_end_ok(db)) ) ));
+        result = d_internal_mariadb_rows_ended(_statement);
 
         if (result != 0)
         {

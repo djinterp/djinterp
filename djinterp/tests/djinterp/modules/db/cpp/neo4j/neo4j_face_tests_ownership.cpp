@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/db/cpp/neo4j/neo4j_face_tests_ownership.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./neo4j_face_tests.hpp"  // corresponding header
 // std
@@ -357,7 +357,8 @@ d_tests_neo4j_transaction_guard(void)
     {
         D_NEO4J_ACCESS_READ, 500l, NULL, 0u, 0l
     };
-    struct dj_tests_neo4j_server              server;  // filled before it is
+    // filled before it is read
+    struct dj_tests_neo4j_server              server;
                                                        // read
     face::DNeo4j                              db(d_tests_neo4j_open(&server,
                                                                     508u,

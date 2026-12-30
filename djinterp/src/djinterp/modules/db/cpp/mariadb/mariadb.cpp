@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/db/cpp/mariadb/mariadb.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.25
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/db/cpp/mariadb/mariadb.hpp"  // corresponding header
 
@@ -43,6 +43,10 @@ template class mysql::DMysqlCommonConnection<
 
 NS_MARIADB
 
+/*
+DMariadbConnection::DMariadbConnection
+  The base's common part, once the base has it, is the copy's too.
+*/
 DMariadbConnection::DMariadbConnection()
     : base_type(),
       m_mariadb_config()
@@ -50,6 +54,10 @@ DMariadbConnection::DMariadbConnection()
     m_mariadb_config.m_mysql_config = this->m_mysql_config;
 }
 
+/*
+DMariadbConnection::DMariadbConnection
+  The base's common part, once the base has it, is the copy's too.
+*/
 DMariadbConnection::DMariadbConnection(
     const DConnectionConfig& _config
 )
@@ -59,6 +67,10 @@ DMariadbConnection::DMariadbConnection(
     m_mariadb_config.m_mysql_config = this->m_mysql_config;
 }
 
+/*
+DMariadbConnection::DMariadbConnection
+  The base's common part, once the base has it, is the copy's too.
+*/
 DMariadbConnection::DMariadbConnection(
     const mysql::DMysqlConnectConfig& _config
 )
@@ -68,6 +80,10 @@ DMariadbConnection::DMariadbConnection(
     m_mariadb_config.m_mysql_config = this->m_mysql_config;
 }
 
+/*
+DMariadbConnection::DMariadbConnection
+  The base's common part, once the base has it, is the copy's too.
+*/
 DMariadbConnection::DMariadbConnection(
     const DMariadbConnectConfig& _config
 )
@@ -92,6 +108,11 @@ DMariadbConnection::get_mariadb_config() const
     return config;
 }
 
+/*
+DMariadbConnection::set_mariadb_config
+  The common part goes to the base first, which may change it, and is read
+back into the copy kept here.
+*/
 void
 DMariadbConnection::set_mariadb_config(
     const DMariadbConnectConfig& _config

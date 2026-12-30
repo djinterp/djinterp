@@ -16,7 +16,7 @@
 * path:      /src/djinterp/modules/db/c/postgres/postgres_internal.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // D_INTERNAL_POSTGRES_SOURCE
 //   macro: this file is one of the PostgreSQL layer's own sources, for which
@@ -1890,6 +1890,49 @@ d_internal_postgres_oid_name(
 }
 
 /**
+ * @brief Reads a real number as PostgreSQL writes one.
+ *
+ * @param[in]  _text   the text.
+ * @param[out] _value  receives the number; written only on success.
+ * @return `true` for NaN, Infinity and -Infinity, which db_internal's reader
+ *         refuses, and for every number it reads.
+ */
+static
+bool
+d_internal_postgres_parse_real(
+    const char* _text,
+    double*     _value
+)
+{
+    if (strcmp(_text,
+               "NaN") == 0)
+    {
+        *_value = NAN;
+
+        return true;
+    }
+
+    if (strcmp(_text,
+               "Infinity") == 0)
+    {
+        *_value = INFINITY;
+
+        return true;
+    }
+
+    if (strcmp(_text,
+               "-Infinity") == 0)
+    {
+        *_value = -INFINITY;
+
+        return true;
+    }
+
+    return d_internal_db_parse_real(_text,
+                                    _value);
+}
+
+/**
  * @brief Adds one value, as the server sent it in text, to rows under
  *        construction, read by its column's type.
  *
@@ -1956,30 +1999,9 @@ d_internal_postgres_rows_value(
         {
             double real = 0.0;
 
-            // PostgreSQL's spellings of NaN and the infinities first
-            if (strcmp(_text,
-                       "NaN") == 0)
-            {
-                return d_internal_db_rows_real(_rows,
-                                               NAN);
-            }
-
-            if (strcmp(_text,
-                       "Infinity") == 0)
-            {
-                return d_internal_db_rows_real(_rows,
-                                               INFINITY);
-            }
-
-            if (strcmp(_text,
-                       "-Infinity") == 0)
-            {
-                return d_internal_db_rows_real(_rows,
-                                               -INFINITY);
-            }
-
-            if (d_internal_db_parse_real(_text,
-                                         &real))
+            // the number, or the text below when it is none
+            if (d_internal_postgres_parse_real(_text,
+                                               &real))
             {
                 return d_internal_db_rows_real(_rows,
                                                real);

@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/db/cpp/neo4j/neo4j.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/db/cpp/neo4j/neo4j.hpp"  // corresponding header
 
@@ -114,8 +114,10 @@ refuse_nuls(
                        _rest...);
 }
 
-// exists_flag, missing_flag, entity_flag, kind_flag - the layer's flags for
-// what core/db says with a bool or an enum
+/*
+exists_flag
+  function: the layer's flag for core/db's `_if_not_exists`.
+*/
 unsigned
 exists_flag(
     bool _if_not_exists
@@ -125,6 +127,10 @@ exists_flag(
                             : 0u;
 }
 
+/*
+missing_flag
+  function: the layer's flag for core/db's `_if_exists`.
+*/
 unsigned
 missing_flag(
     bool _if_exists
@@ -134,6 +140,11 @@ missing_flag(
                         : 0u;
 }
 
+/*
+entity_flag
+  function: the layer's flag for what an index or a constraint is of, nodes or
+relationships.
+*/
 unsigned
 entity_flag(
     DNeo4jEntity _of
@@ -143,6 +154,10 @@ entity_flag(
                                                : 0u;
 }
 
+/*
+kind_flag
+  function: the layer's flag for a kind of index.
+*/
 unsigned
 kind_flag(
     DNeo4jIndexKind _kind
@@ -241,9 +256,11 @@ past_comment(
                          : 2u);
 }
 
-// is_space, is_name - what Cypher's scanner takes for white space between a
-// dollar sign and its name, and for a letter, a digit or an underscore of one:
-// a byte past ASCII is a letter's
+/*
+is_space
+  function: what Cypher's scanner takes for white space between a dollar sign
+and its name.
+*/
 bool
 is_space(
     char _c
@@ -255,6 +272,11 @@ is_space(
              (_c == '\r') );
 }
 
+/*
+is_name
+  function: what Cypher's scanner takes for a letter, a digit or an underscore
+of a name; every byte past ASCII is taken for a letter's.
+*/
 bool
 is_name(
     char _c
@@ -522,8 +544,8 @@ refuse_names(
 class connect_settings
 {
 public:
-    // number, text - a setting of each kind; a text that is empty is none, and
-    // one with a NUL in it the refusal
+    // number
+    //   method: a setting that is a number.
     void number(
         enum dj_neo4j_setting_name _name,
         unsigned long              _number
@@ -534,6 +556,9 @@ public:
         return;
     }
 
+    // text
+    //   method: a setting that is a text; one that is empty is none, and one
+    // with a NUL in it is the refusal.
     void text(
         enum dj_neo4j_setting_name _name,
         const std::string&         _text
@@ -558,19 +583,23 @@ public:
         return;
     }
 
-    // data, size - the settings, for the layer
+    // data
+    //   method: the settings, for the layer; NULL where there are none.
     const struct ::dj_neo4j_setting* data() const noexcept
     {
         return (m_settings.empty()) ? nullptr
                                     : m_settings.data();
     }
 
+    // size
+    //   method: how many settings there are.
     std::size_t size() const noexcept
     {
         return m_settings.size();
     }
 
-    // refusal - the first text refused, or nothing
+    // refusal
+    //   method: the first text refused, or nothing.
     const std::optional<DFailure>& refusal() const noexcept
     {
         return m_refusal;
@@ -735,7 +764,10 @@ refuse_config(
     return DResult<void>();
 }
 
-// optional_c_str - a text as the layer's options have it: NULL for ""
+/*
+optional_c_str
+  function: a text as the layer's options have it: NULL for "".
+*/
 const char*
 optional_c_str(
     const std::string& _text
@@ -884,6 +916,11 @@ value_of(
                           : DValue();
 }
 
+/*
+parameters_of
+  function: a map's values as the layer's parameters, which point into the
+map: it must outlive them.
+*/
 std::vector<face::DNeo4jParameter>
 parameters_of(
     const DParameterMap& _parameters
@@ -909,10 +946,18 @@ parameters_of(
 
 // 3.1    Statements
 //------------------------------------------------------------------------------
+/*
+DNeo4jStatement::DNeo4jStatement
+  No connection, and so no statement to run.
+*/
 DNeo4jStatement::DNeo4jStatement() noexcept
     : m_db(nullptr)
 {}
 
+/*
+DNeo4jStatement::DNeo4jStatement
+  The parameters are found in the text here, once, each unbound.
+*/
 DNeo4jStatement::DNeo4jStatement(
     struct ::dj_neo4j* _db,
     std::string        _cypher
@@ -923,6 +968,10 @@ DNeo4jStatement::DNeo4jStatement(
       m_values(m_names.size())
 {}
 
+/*
+DNeo4jStatement::DNeo4jStatement
+  The source is left with no connection, and so runs nothing.
+*/
 DNeo4jStatement::DNeo4jStatement(
     DNeo4jStatement&& _other
 ) noexcept
@@ -935,6 +984,11 @@ DNeo4jStatement::DNeo4jStatement(
       m_cursor(std::move(_other.m_cursor))
 {}
 
+/*
+DNeo4jStatement::operator=
+  As the move constructor, but for a statement assigned to itself, which stays
+as it is.
+*/
 DNeo4jStatement&
 DNeo4jStatement::operator=(
     DNeo4jStatement&& _other
@@ -954,6 +1008,10 @@ DNeo4jStatement::operator=(
     return *this;
 }
 
+/*
+DNeo4jStatement::bind_null
+  By bind_neo4j, an argument of no value being Cypher's null.
+*/
 int
 DNeo4jStatement::bind_null(
     std::size_t _index
@@ -963,6 +1021,10 @@ DNeo4jStatement::bind_null(
                       face::DNeo4jValueArg());
 }
 
+/*
+DNeo4jStatement::bind_bool
+  By bind_neo4j.
+*/
 int
 DNeo4jStatement::bind_bool(
     std::size_t _index,
@@ -973,6 +1035,10 @@ DNeo4jStatement::bind_bool(
                       face::DNeo4jValueArg(_value));
 }
 
+/*
+DNeo4jStatement::bind_int64
+  By bind_neo4j.
+*/
 int
 DNeo4jStatement::bind_int64(
     std::size_t     _index,
@@ -983,6 +1049,10 @@ DNeo4jStatement::bind_int64(
                       face::DNeo4jValueArg(_value));
 }
 
+/*
+DNeo4jStatement::bind_double
+  By bind_neo4j.
+*/
 int
 DNeo4jStatement::bind_double(
     std::size_t _index,
@@ -993,6 +1063,10 @@ DNeo4jStatement::bind_double(
                       face::DNeo4jValueArg(_value));
 }
 
+/*
+DNeo4jStatement::bind_text
+  By bind_neo4j; a NULL text is Cypher's null.
+*/
 int
 DNeo4jStatement::bind_text(
     std::size_t      _index,
@@ -1003,6 +1077,11 @@ DNeo4jStatement::bind_text(
                       face::DNeo4jValueArg(_text.c_str()));
 }
 
+/*
+DNeo4jStatement::bind_blob
+  Bytes by the layer's own maker of a value, since a pointer and a size are no
+one argument.
+*/
 int
 DNeo4jStatement::bind_blob(
     std::size_t _index,
@@ -1015,6 +1094,10 @@ DNeo4jStatement::bind_blob(
                                           _size));
 }
 
+/*
+DNeo4jStatement::bind_time_point
+  As the DValue it is, so that a time reads the same bound as passed in a map.
+*/
 int
 DNeo4jStatement::bind_time_point(
     std::size_t                           _index,
@@ -1042,12 +1125,21 @@ DNeo4jStatement::bind_neo4j(
                          : m_values[_index - 1u].copy(_value);
 }
 
+/*
+DNeo4jStatement::parameter_count
+  A name that stands twice in the text is one parameter.
+*/
 std::size_t
 DNeo4jStatement::parameter_count() const noexcept
 {
     return m_names.size();
 }
 
+/*
+DNeo4jStatement::parameter_index
+  The first place of the name, counted from 1; a name no parameter has is
+D_DB_NOT_FOUND.
+*/
 int
 DNeo4jStatement::parameter_index(
     face::DStringArg _name,
@@ -1073,6 +1165,10 @@ DNeo4jStatement::parameter_index(
     return 0;
 }
 
+/*
+DNeo4jStatement::clear_bindings
+  Each value goes back to unbound; the names stay, since the text does.
+*/
 int
 DNeo4jStatement::clear_bindings()
 {
@@ -1084,6 +1180,10 @@ DNeo4jStatement::clear_bindings()
     return 0;
 }
 
+/*
+DNeo4jStatement::execute_query
+  Every record at once, into the caller's rows.
+*/
 int
 DNeo4jStatement::execute_query(
     face::DRows& _rows
@@ -1098,6 +1198,11 @@ DNeo4jStatement::execute_query(
                                      given.count());
 }
 
+/*
+DNeo4jStatement::execute_update
+  The layer's exec gives a status alone; what it changed is read from the
+summary (changes_of).
+*/
 int
 DNeo4jStatement::execute_update(
     re_std::int64_t& _changes
@@ -1115,6 +1220,10 @@ DNeo4jStatement::execute_update(
                                       _changes);
 }
 
+/*
+DNeo4jStatement::open_cursor
+  The records stay at the server, and come as fetch_rows asks for them.
+*/
 int
 DNeo4jStatement::open_cursor()
 {
@@ -1127,6 +1236,10 @@ DNeo4jStatement::open_cursor()
                                 given.count());
 }
 
+/*
+DNeo4jStatement::fetch_rows
+  At most `_max` records of the cursor's; none where it is at its end.
+*/
 int
 DNeo4jStatement::fetch_rows(
     std::size_t  _max,
@@ -1137,18 +1250,31 @@ DNeo4jStatement::fetch_rows(
                           _rows);
 }
 
+/*
+DNeo4jStatement::close_cursor
+  The cursor's own status.
+*/
 int
 DNeo4jStatement::close_cursor() noexcept
 {
     return m_cursor.close();
 }
 
+/*
+DNeo4jStatement::is_prepared
+  A statement is ready as soon as it has a connection.
+*/
 bool
 DNeo4jStatement::is_prepared() const noexcept
 {
     return (m_db != nullptr);
 }
 
+/*
+DNeo4jStatement::finalize
+  Nothing at the server to end but the cursor, whose status no caller could
+use here; the statement then has no connection.
+*/
 int
 DNeo4jStatement::finalize() noexcept
 {
@@ -1160,18 +1286,30 @@ DNeo4jStatement::finalize() noexcept
     return 0;
 }
 
+/*
+DNeo4jStatement::text
+  As it was given, its parameters named.
+*/
 const std::string&
 DNeo4jStatement::text() const noexcept
 {
     return m_cypher;
 }
 
+/*
+DNeo4jStatement::handle
+  A statement is no object of the server's, so its handle is its connection's.
+*/
 struct ::dj_neo4j*
 DNeo4jStatement::handle() const noexcept
 {
     return m_db;
 }
 
+/*
+DNeo4jStatement::statement_connection
+  The connection the statement runs on, by the name core/db asks for it.
+*/
 struct ::dj_neo4j*
 DNeo4jStatement::statement_connection() const noexcept
 {
@@ -1200,6 +1338,11 @@ DNeo4jStatement::m_bound()
                                      m_entries.size());
 }
 
+/*
+DNeo4jStatement::m_place
+  Places count from 1, as core/db's do; a statement with no connection has
+none.
+*/
 int
 DNeo4jStatement::m_place(
     std::size_t _index
@@ -1217,6 +1360,10 @@ DNeo4jStatement::m_place(
 
 // 3.2    The layer
 //------------------------------------------------------------------------------
+/*
+DNeo4jLayer::connection_lost
+  The layer's own reading of its results.
+*/
 bool
 DNeo4jLayer::connection_lost(
     int _result
@@ -1257,6 +1404,10 @@ DNeo4jLayer::describe(
            ")";
 }
 
+/*
+DNeo4jLayer::fail_as
+  A lost connection is the connection's failure, whatever was running.
+*/
 DFailure
 DNeo4jLayer::fail_as(
     DFailureKind _kind,
@@ -1270,6 +1421,10 @@ DNeo4jLayer::fail_as(
                      std::move(_message) };
 }
 
+/*
+DNeo4jLayer::fail
+  The words are the connection's (describe).
+*/
 DFailure
 DNeo4jLayer::fail(
     handle_type  _db,
@@ -1292,6 +1447,10 @@ NS_END  // neo4j
 template class DPreparedStatement<neo4j::DNeo4jLayer>;
 template class DStreamingResultSet<neo4j::DNeo4jLayer>;
 
+/*
+DNeo4jConnection::DNeo4jConnection
+  A configuration of defaults, and no connection yet.
+*/
 NS_NEO4J
 
 
@@ -1305,6 +1464,10 @@ DNeo4jConnection::DNeo4jConnection()
     : base_type(DNeo4jConnectConfig().m_base)
 {}
 
+/*
+DNeo4jConnection::DNeo4jConnection
+  The Neo4j configuration is the generic one, and defaults for the rest.
+*/
 DNeo4jConnection::DNeo4jConnection(
     const DConnectionConfig& _config
 )
@@ -1312,6 +1475,10 @@ DNeo4jConnection::DNeo4jConnection(
       m_neo4j_config(_config)
 {}
 
+/*
+DNeo4jConnection::DNeo4jConnection
+  The generic configuration is the Neo4j one's base.
+*/
 DNeo4jConnection::DNeo4jConnection(
     const DNeo4jConnectConfig& _config
 )
@@ -1319,6 +1486,10 @@ DNeo4jConnection::DNeo4jConnection(
       m_neo4j_config(_config)
 {}
 
+/*
+DNeo4jConnection::DNeo4jConnection
+  The generic configuration is what the URI says.
+*/
 DNeo4jConnection::DNeo4jConnection(
     const std::string& _uri
 )
@@ -1355,6 +1526,9 @@ DNeo4jConnection::adopt(
     {
         std::optional<DAdoption>& m_adopting;
 
+        // ~forgetter
+        //   What was being adopted is let go on every way out, a thrown
+        // exception's among them.
         ~forgetter()
         {
             m_adopting.reset();
@@ -1370,6 +1544,11 @@ DNeo4jConnection::adopt(
 }
 
 // statements
+/*
+DNeo4jConnection::execute_query
+  The face's query_rows_params, under run_guarded, once no text given holds a
+NUL, which would end it short; a failure of it is a query failure.
+*/
 DResult<DBufferedResultSet>
 DNeo4jConnection::execute_query(
     const std::string&   _cypher,
@@ -1411,6 +1590,11 @@ DNeo4jConnection::execute_query(
         });
 }
 
+/*
+DNeo4jConnection::execute_update
+  The face's exec_params, under run_guarded, once no text given holds a NUL,
+which would end it short; a failure of it is a query failure.
+*/
 DResult<re_std::int64_t>
 DNeo4jConnection::execute_update(
     const std::string&   _cypher,
@@ -1461,6 +1645,10 @@ DNeo4jConnection::execute_update(
                });
 }
 
+/*
+DNeo4jConnection::get_summary
+  The face's summary, under ask_layer.
+*/
 DResult<DNeo4jSummary>
 DNeo4jConnection::get_summary() const
 {
@@ -1499,6 +1687,11 @@ DNeo4jConnection::get_summary() const
 }
 
 // transactions
+/*
+DNeo4jConnection::begin_transaction
+  The face's begin_with, under run_layer; a failure of it is a transaction
+failure.
+*/
 DResult<void>
 DNeo4jConnection::begin_transaction(
     DNeo4jAccess              _access,
@@ -1532,6 +1725,10 @@ DNeo4jConnection::begin_transaction(
     return begun;
 }
 
+/*
+DNeo4jConnection::in_failed_transaction
+  The face's in_failed_transaction.
+*/
 bool
 DNeo4jConnection::in_failed_transaction() const noexcept
 {
@@ -1539,6 +1736,11 @@ DNeo4jConnection::in_failed_transaction() const noexcept
 }
 
 // databases
+/*
+DNeo4jConnection::has_database
+  The face's has_database_s, under ask_layer, once no text given holds a NUL,
+which would end it short.
+*/
 DResult<bool>
 DNeo4jConnection::has_database(
     const std::string& _name
@@ -1573,6 +1775,10 @@ DNeo4jConnection::has_database(
     return exists;
 }
 
+/*
+DNeo4jConnection::list_databases
+  The face's list_databases, under ask_layer.
+*/
 DResult<std::vector<std::string>>
 DNeo4jConnection::list_databases() const
 {
@@ -1595,6 +1801,11 @@ DNeo4jConnection::list_databases() const
     return names;
 }
 
+/*
+DNeo4jConnection::create_database
+  The face's create_database, under run_layer, once no text given holds a NUL,
+which would end it short.
+*/
 DResult<void>
 DNeo4jConnection::create_database(
     const std::string& _name,
@@ -1622,6 +1833,11 @@ DNeo4jConnection::create_database(
                });
 }
 
+/*
+DNeo4jConnection::drop_database
+  The face's drop_database, under run_layer, once no text given holds a NUL,
+which would end it short.
+*/
 DResult<void>
 DNeo4jConnection::drop_database(
     const std::string& _name,
@@ -1687,6 +1903,10 @@ DNeo4jConnection::use_database(
     return used;
 }
 
+/*
+DNeo4jConnection::get_current_database
+  The face's current_database, under ask_layer.
+*/
 DResult<std::string>
 DNeo4jConnection::get_current_database() const
 {
@@ -1709,6 +1929,11 @@ DNeo4jConnection::get_current_database() const
 }
 
 // labels, types and properties
+/*
+DNeo4jConnection::has_label
+  The face's has_label_s, under ask_layer, once no text given holds a NUL,
+which would end it short.
+*/
 DResult<bool>
 DNeo4jConnection::has_label(
     const std::string& _label
@@ -1743,6 +1968,10 @@ DNeo4jConnection::has_label(
     return exists;
 }
 
+/*
+DNeo4jConnection::list_labels
+  The face's list_labels, under ask_layer.
+*/
 DResult<std::vector<std::string>>
 DNeo4jConnection::list_labels() const
 {
@@ -1765,6 +1994,11 @@ DNeo4jConnection::list_labels() const
     return names;
 }
 
+/*
+DNeo4jConnection::count_nodes
+  The face's count_nodes, under ask_layer, once no text given holds a NUL,
+which would end it short.
+*/
 DResult<re_std::int64_t>
 DNeo4jConnection::count_nodes(
     const std::string& _label
@@ -1800,6 +2034,11 @@ DNeo4jConnection::count_nodes(
     return count;
 }
 
+/*
+DNeo4jConnection::delete_nodes
+  The face's delete_nodes, under run_layer, once no text given holds a NUL,
+which would end it short.
+*/
 DResult<re_std::int64_t>
 DNeo4jConnection::delete_nodes(
     const std::string& _label
@@ -1835,6 +2074,11 @@ DNeo4jConnection::delete_nodes(
     return deleted;
 }
 
+/*
+DNeo4jConnection::has_relationship_type
+  The face's has_relationship_type_s, under ask_layer, once no text given
+holds a NUL, which would end it short.
+*/
 DResult<bool>
 DNeo4jConnection::has_relationship_type(
     const std::string& _type
@@ -1870,6 +2114,10 @@ DNeo4jConnection::has_relationship_type(
     return exists;
 }
 
+/*
+DNeo4jConnection::list_relationship_types
+  The face's list_relationship_types, under ask_layer.
+*/
 DResult<std::vector<std::string>>
 DNeo4jConnection::list_relationship_types() const
 {
@@ -1892,6 +2140,11 @@ DNeo4jConnection::list_relationship_types() const
     return names;
 }
 
+/*
+DNeo4jConnection::count_relationships
+  The face's count_relationships, under ask_layer, once no text given holds a
+NUL, which would end it short.
+*/
 DResult<re_std::int64_t>
 DNeo4jConnection::count_relationships(
     const std::string& _type
@@ -1927,6 +2180,11 @@ DNeo4jConnection::count_relationships(
     return count;
 }
 
+/*
+DNeo4jConnection::delete_relationships
+  The face's delete_relationships, under run_layer, once no text given holds a
+NUL, which would end it short.
+*/
 DResult<re_std::int64_t>
 DNeo4jConnection::delete_relationships(
     const std::string& _type
@@ -1962,6 +2220,11 @@ DNeo4jConnection::delete_relationships(
     return deleted;
 }
 
+/*
+DNeo4jConnection::has_property
+  The face's has_property_s, under ask_layer, once no text given holds a NUL,
+which would end it short.
+*/
 DResult<bool>
 DNeo4jConnection::has_property(
     const std::string& _label,
@@ -2003,6 +2266,11 @@ DNeo4jConnection::has_property(
     return exists;
 }
 
+/*
+DNeo4jConnection::list_properties
+  The face's list_properties, under ask_layer, once no text given holds a NUL,
+which would end it short.
+*/
 DResult<std::vector<std::string>>
 DNeo4jConnection::list_properties(
     const std::string& _label,
@@ -2041,6 +2309,11 @@ DNeo4jConnection::list_properties(
 }
 
 // constraints and indexes
+/*
+DNeo4jConnection::has_constraint
+  The face's has_constraint_s, under ask_layer, once no text given holds a
+NUL, which would end it short.
+*/
 DResult<bool>
 DNeo4jConnection::has_constraint(
     const std::string& _name
@@ -2076,6 +2349,11 @@ DNeo4jConnection::has_constraint(
     return exists;
 }
 
+/*
+DNeo4jConnection::create_constraint
+  The face's create_constraint, under run_layer, once no text given holds a
+NUL, which would end it short.
+*/
 DResult<void>
 DNeo4jConnection::create_constraint(
     const std::string& _name,
@@ -2114,6 +2392,11 @@ DNeo4jConnection::create_constraint(
                            });
 }
 
+/*
+DNeo4jConnection::drop_constraint
+  The face's drop_constraint, under run_layer, once no text given holds a NUL,
+which would end it short.
+*/
 DResult<void>
 DNeo4jConnection::drop_constraint(
     const std::string& _name,
@@ -2141,6 +2424,11 @@ DNeo4jConnection::drop_constraint(
                });
 }
 
+/*
+DNeo4jConnection::list_constraints
+  The face's list_constraints, under ask_layer, once no text given holds a
+NUL, which would end it short.
+*/
 DResult<std::vector<std::string>>
 DNeo4jConnection::list_constraints(
     const std::string& _label,
@@ -2178,6 +2466,11 @@ DNeo4jConnection::list_constraints(
     return names;
 }
 
+/*
+DNeo4jConnection::describe_constraints
+  The face's describe_constraints, under ask_layer, once no text given holds a
+NUL, which would end it short.
+*/
 DResult<DBufferedResultSet>
 DNeo4jConnection::describe_constraints(
     const std::string& _label,
@@ -2215,6 +2508,11 @@ DNeo4jConnection::describe_constraints(
     return DBufferedResultSet(std::move(rows));
 }
 
+/*
+DNeo4jConnection::has_index
+  The face's has_index_s, under ask_layer, once no text given holds a NUL,
+which would end it short.
+*/
 DResult<bool>
 DNeo4jConnection::has_index(
     const std::string& _name
@@ -2249,6 +2547,11 @@ DNeo4jConnection::has_index(
     return exists;
 }
 
+/*
+DNeo4jConnection::create_index
+  The face's create_index, under run_layer, once no text given holds a NUL,
+which would end it short.
+*/
 DResult<void>
 DNeo4jConnection::create_index(
     const std::string& _name,
@@ -2293,6 +2596,11 @@ DNeo4jConnection::create_index(
                            });
 }
 
+/*
+DNeo4jConnection::drop_index
+  The face's drop_index, under run_layer, once no text given holds a NUL,
+which would end it short.
+*/
 DResult<void>
 DNeo4jConnection::drop_index(
     const std::string& _name,
@@ -2319,6 +2627,11 @@ DNeo4jConnection::drop_index(
                            });
 }
 
+/*
+DNeo4jConnection::await_indexes
+  The face's await_indexes, under run_layer, once no text given holds a NUL,
+which would end it short; a failure of it is a query failure.
+*/
 DResult<void>
 DNeo4jConnection::await_indexes(
     const std::string&   _name,
@@ -2357,6 +2670,11 @@ DNeo4jConnection::await_indexes(
                            });
 }
 
+/*
+DNeo4jConnection::list_indexes
+  The face's list_indexes, under ask_layer, once no text given holds a NUL,
+which would end it short.
+*/
 DResult<std::vector<std::string>>
 DNeo4jConnection::list_indexes(
     const std::string& _label,
@@ -2394,6 +2712,11 @@ DNeo4jConnection::list_indexes(
     return names;
 }
 
+/*
+DNeo4jConnection::describe_indexes
+  The face's describe_indexes, under ask_layer, once no text given holds a
+NUL, which would end it short.
+*/
 DResult<DBufferedResultSet>
 DNeo4jConnection::describe_indexes(
     const std::string& _label,
@@ -2432,6 +2755,10 @@ DNeo4jConnection::describe_indexes(
 }
 
 // settings and upkeep
+/*
+DNeo4jConnection::set_access
+  The face's set_access, under run_layer.
+*/
 DResult<void>
 DNeo4jConnection::set_access(
     DNeo4jAccess _access
@@ -2447,6 +2774,10 @@ DNeo4jConnection::set_access(
         });
 }
 
+/*
+DNeo4jConnection::get_access
+  The face's get_access, as a DNeo4jAccess, whose enumerators are the layer's.
+*/
 DNeo4jAccess
 DNeo4jConnection::get_access() const noexcept
 {
@@ -2473,12 +2804,20 @@ DNeo4jConnection::set_transaction_timeout(
                            });
 }
 
+/*
+DNeo4jConnection::get_transaction_timeout
+  The layer counts milliseconds; 0 is the server's own limit.
+*/
 std::chrono::milliseconds
 DNeo4jConnection::get_transaction_timeout() const noexcept
 {
     return std::chrono::milliseconds(m_db.get_transaction_timeout());
 }
 
+/*
+DNeo4jConnection::set_fetch_size
+  The face's set_fetch_size, under run_layer.
+*/
 DResult<void>
 DNeo4jConnection::set_fetch_size(
     re_std::int64_t _records
@@ -2493,12 +2832,21 @@ DNeo4jConnection::set_fetch_size(
                            });
 }
 
+/*
+DNeo4jConnection::get_fetch_size
+  The face's get_fetch_size.
+*/
 re_std::int64_t
 DNeo4jConnection::get_fetch_size() const noexcept
 {
     return m_db.get_fetch_size();
 }
 
+/*
+DNeo4jConnection::get_server_setting
+  The face's get_server_setting, under ask_layer, once no text given holds a
+NUL, which would end it short.
+*/
 DResult<std::string>
 DNeo4jConnection::get_server_setting(
     const std::string& _name
@@ -2534,6 +2882,11 @@ DNeo4jConnection::get_server_setting(
     return value;
 }
 
+/*
+DNeo4jConnection::set_server_setting
+  The face's set_server_setting, under run_layer, once no text given holds a
+NUL, which would end it short.
+*/
 DResult<void>
 DNeo4jConnection::set_server_setting(
     const std::string& _name,
@@ -2563,6 +2916,11 @@ DNeo4jConnection::set_server_setting(
                });
 }
 
+/*
+DNeo4jConnection::analyze
+  The face's analyze, under run_layer, once no text given holds a NUL, which
+would end it short.
+*/
 DResult<void>
 DNeo4jConnection::analyze(
     const std::string& _index
@@ -2587,6 +2945,10 @@ DNeo4jConnection::analyze(
                            });
 }
 
+/*
+DNeo4jConnection::clear_query_caches
+  The face's clear_query_caches, under run_layer.
+*/
 DResult<void>
 DNeo4jConnection::clear_query_caches()
 {
@@ -2599,6 +2961,10 @@ DNeo4jConnection::clear_query_caches()
                            });
 }
 
+/*
+DNeo4jConnection::checkpoint
+  The face's checkpoint, under run_layer.
+*/
 DResult<void>
 DNeo4jConnection::checkpoint()
 {
@@ -2612,12 +2978,21 @@ DNeo4jConnection::checkpoint()
 }
 
 // bookmarks
+/*
+DNeo4jConnection::get_bookmark
+  The face's bookmark.
+*/
 std::string
 DNeo4jConnection::get_bookmark() const
 {
     return m_db.bookmark();
 }
 
+/*
+DNeo4jConnection::set_bookmarks
+  The face's set_bookmarks, under run_layer, once no text given holds a NUL,
+which would end it short.
+*/
 DResult<void>
 DNeo4jConnection::set_bookmarks(
     const std::vector<std::string>& _bookmarks
@@ -2653,12 +3028,20 @@ DNeo4jConnection::set_bookmarks(
 }
 
 // the server
+/*
+DNeo4jConnection::server_version_number
+  The face's server_version_number.
+*/
 unsigned long
 DNeo4jConnection::server_version_number() const noexcept
 {
     return m_db.server_version_number();
 }
 
+/*
+DNeo4jConnection::server_at_least
+  The face's server_at_least.
+*/
 bool
 DNeo4jConnection::server_at_least(
     unsigned _major,
@@ -2671,24 +3054,40 @@ DNeo4jConnection::server_at_least(
                                 _patch);
 }
 
+/*
+DNeo4jConnection::get_server_agent
+  The face's server_agent.
+*/
 std::string
 DNeo4jConnection::get_server_agent() const
 {
     return m_db.server_agent();
 }
 
+/*
+DNeo4jConnection::get_bolt_version
+  The face's bolt_version.
+*/
 unsigned
 DNeo4jConnection::get_bolt_version() const noexcept
 {
     return m_db.bolt_version();
 }
 
+/*
+DNeo4jConnection::get_connection_id
+  The face's connection_id.
+*/
 std::string
 DNeo4jConnection::get_connection_id() const
 {
     return m_db.connection_id();
 }
 
+/*
+DNeo4jConnection::supports
+  The face's supports.
+*/
 bool
 DNeo4jConnection::supports(
     enum dj_neo4j_feature _feature
@@ -2698,12 +3097,20 @@ DNeo4jConnection::supports(
 }
 
 // the latest failure
+/*
+DNeo4jConnection::get_error_name
+  The face's error_name.
+*/
 std::string
 DNeo4jConnection::get_error_name() const
 {
     return m_db.error_name();
 }
 
+/*
+DNeo4jConnection::get_error_gql_status
+  The face's error_gql_status.
+*/
 std::string
 DNeo4jConnection::get_error_gql_status() const
 {
@@ -2726,6 +3133,10 @@ DNeo4jConnection::get_neo4j_config() const
     return config;
 }
 
+/*
+DNeo4jConnection::set_neo4j_config
+  Kept for the next connection made; the one that is open does not change.
+*/
 void
 DNeo4jConnection::set_neo4j_config(
     const DNeo4jConnectConfig& _config
@@ -2737,12 +3148,20 @@ DNeo4jConnection::set_neo4j_config(
     return;
 }
 
+/*
+DNeo4jConnection::get_face
+  The face itself, for what it can do and this class does not.
+*/
 face::DNeo4j&
 DNeo4jConnection::get_face() noexcept
 {
     return m_db;
 }
 
+/*
+DNeo4jConnection::get_face
+  The face itself, for what it can do and this class does not.
+*/
 const face::DNeo4j&
 DNeo4jConnection::get_face() const noexcept
 {
@@ -2836,6 +3255,10 @@ DNeo4jConnection::connect_impl()
     return DResult<void>();
 }
 
+/*
+DNeo4jConnection::disconnect_impl
+  The face's close, whose status no caller could use here.
+*/
 void
 DNeo4jConnection::disconnect_impl() noexcept
 {
@@ -2844,6 +3267,10 @@ DNeo4jConnection::disconnect_impl() noexcept
     return;
 }
 
+/*
+DNeo4jConnection::is_connected_impl
+  The face's is_open.
+*/
 bool
 DNeo4jConnection::is_connected_impl() const noexcept
 {
@@ -2860,6 +3287,10 @@ DNeo4jConnection::ping_impl() const noexcept
     return (const_cast<face::DNeo4j&>(m_db).ping() == 0);
 }
 
+/*
+DNeo4jConnection::execute_query_impl
+  The records, once the statement ran.
+*/
 DResult<face::DRows>
 DNeo4jConnection::execute_query_impl(
     const std::string& _cypher
@@ -2880,6 +3311,11 @@ DNeo4jConnection::execute_query_impl(
     return rows;
 }
 
+/*
+DNeo4jConnection::execute_update_impl
+  The layer's exec gives a status alone; what it changed is read from the
+summary (changes_of).
+*/
 DResult<re_std::int64_t>
 DNeo4jConnection::execute_update_impl(
     const std::string& _cypher
@@ -2905,6 +3341,11 @@ DNeo4jConnection::execute_update_impl(
     return changes;
 }
 
+/*
+DNeo4jConnection::prepare_impl
+  Neo4j plans a statement as it runs it, so this one is kept here, on the
+program's side, and nothing is sent.
+*/
 DResult<DNeo4jStatement>
 DNeo4jConnection::prepare_impl(
     const std::string& _cypher
@@ -2914,6 +3355,10 @@ DNeo4jConnection::prepare_impl(
                            _cypher);
 }
 
+/*
+DNeo4jConnection::get_server_version_impl
+  The face's server_version.
+*/
 std::string
 DNeo4jConnection::get_server_version_impl() const
 {
@@ -2934,6 +3379,10 @@ DNeo4jConnection::get_last_insert_id_impl() const
                           "statement returns it, RETURN elementId(n)");
 }
 
+/*
+DNeo4jConnection::begin_transaction_impl
+  The face's begin; a failure of it is a transaction failure.
+*/
 DResult<void>
 DNeo4jConnection::begin_transaction_impl()
 {
@@ -2942,6 +3391,10 @@ DNeo4jConnection::begin_transaction_impl()
                    "begin_transaction");
 }
 
+/*
+DNeo4jConnection::commit_impl
+  The face's commit; a failure of it is a transaction failure.
+*/
 DResult<void>
 DNeo4jConnection::commit_impl()
 {
@@ -2950,6 +3403,10 @@ DNeo4jConnection::commit_impl()
                    "commit");
 }
 
+/*
+DNeo4jConnection::rollback_impl
+  The face's rollback; a failure of it is a transaction failure.
+*/
 DResult<void>
 DNeo4jConnection::rollback_impl()
 {
@@ -2958,12 +3415,20 @@ DNeo4jConnection::rollback_impl()
                    "rollback");
 }
 
+/*
+DNeo4jConnection::in_transaction_impl
+  The face's in_transaction.
+*/
 bool
 DNeo4jConnection::in_transaction_impl() const noexcept
 {
     return m_db.in_transaction();
 }
 
+/*
+DNeo4jConnection::native_handle_impl
+  The face's handle.
+*/
 struct ::dj_neo4j*
 DNeo4jConnection::native_handle_impl() const noexcept
 {
@@ -2971,6 +3436,11 @@ DNeo4jConnection::native_handle_impl() const noexcept
 }
 
 // private
+/*
+DNeo4jConnection::m_check
+  Only a result that is not 0 is a failure; its words are the connection's, by
+DNeo4jLayer::fail.
+*/
 DResult<void>
 DNeo4jConnection::m_check(
     int          _result,

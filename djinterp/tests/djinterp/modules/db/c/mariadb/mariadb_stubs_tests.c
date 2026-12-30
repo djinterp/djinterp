@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/modules/db/c/mariadb/mariadb_stubs_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./mariadb_stubs_tests.h"  // corresponding header
 // std
@@ -35,16 +35,16 @@
 // HARNESS
 //==============================================================================
 
-// g_suite, g_block
+// dj_internal_suite, dj_internal_block
 //   state: the suite every check and note goes to, set by the entry point,
 // and the block open last, so the tests of one header share its block.
-static struct dj_test_suite* g_suite = NULL;
-static const char*           g_block = NULL;
+static struct dj_test_suite* dj_internal_suite = NULL;
+static const char*           dj_internal_block = NULL;
 
-// g_marker
+// dj_internal_marker
 //   object: whose address stands in for a handle, which a build without a
 // client can never make; the stubs never look behind it.
-static int g_marker = 0;
+static int dj_internal_marker = 0;
 
 /*
 d_tests_mariadb_stubs_expect
@@ -59,7 +59,7 @@ d_tests_mariadb_stubs_expect(
     int         _line
 )
 {
-    (void)d_test_suite_check(g_suite,
+    (void)d_test_suite_check(dj_internal_suite,
                              _ok,
                              _what,
                              __FILE__,
@@ -80,16 +80,16 @@ d_tests_mariadb_stubs_start(
 )
 {
     // a test of another header opens that header's block
-    if ( (!g_block) ||
-         (strcmp(g_block,
+    if ( (!dj_internal_block) ||
+         (strcmp(dj_internal_block,
                  _block) != 0) )
     {
-        (void)d_test_suite_block(g_suite,
+        (void)d_test_suite_block(dj_internal_suite,
                                  _block);
-        g_block = _block;
+        dj_internal_block = _block;
     }
 
-    (void)d_test_suite_test(g_suite,
+    (void)d_test_suite_test(dj_internal_suite,
                             _test);
 
     return;
@@ -128,7 +128,8 @@ static
 void
 d_tests_mariadb_stubs_common(void)
 {
-    struct dj_mariadb* const db = (struct dj_mariadb*)(void*)&g_marker;
+    struct dj_mariadb* const db =
+        (struct dj_mariadb*)(void*)&dj_internal_marker;
 
     d_tests_mariadb_stubs_start("mariadb_common",
                                 "mariadb_common");
@@ -194,13 +195,14 @@ static
 void
 d_tests_mariadb_stubs_connection(void)
 {
-    struct dj_mariadb* const db      = (struct dj_mariadb*)(void*)&g_marker;
+    struct dj_mariadb* const db      =
+        (struct dj_mariadb*)(void*)&dj_internal_marker;
     struct dj_mariadb*       made    = db;
     const struct dj_mariadb_options options = { "localhost", NULL, NULL, NULL,
                                                0u, NULL };
     const struct dj_mariadb_setting setting = { D_MARIADB_SETTING_COMPRESS, 1ul,
                                                NULL, NULL };
-    char*                          status  = (char*)(void*)&g_marker;
+    char*                          status  = (char*)(void*)&dj_internal_marker;
     unsigned int                   number  = 0u;
 
     d_tests_mariadb_stubs_start("mariadb_connection",
@@ -223,14 +225,14 @@ d_tests_mariadb_stubs_connection(void)
                                                              &status));
     D_TESTS_MARIADB_STUBS_CHECK(made == NULL);
     D_TESTS_MARIADB_STUBS_CHECK(status == NULL);
-    status = (char*)(void*)&g_marker;
+    status = (char*)(void*)&dj_internal_marker;
     D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_connect_with(NULL,
                                                              NULL,
                                                              1u,
                                                              NULL,
                                                              NULL));
     made = db;
-    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_adopt(&g_marker,
+    D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_adopt(&dj_internal_marker,
                                                       true,
                                                       &made));
     D_TESTS_MARIADB_STUBS_CHECK(made == NULL);
@@ -246,7 +248,7 @@ d_tests_mariadb_stubs_connection(void)
     D_TESTS_MARIADB_STUBS_CHECK(d_mariadb_connection_id(db) == 0ul);
     D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_server_status(db,
                                                               &status));
-    D_TESTS_MARIADB_STUBS_CHECK(status == (char*)(void*)&g_marker);
+    D_TESTS_MARIADB_STUBS_CHECK(status == (char*)(void*)&dj_internal_marker);
     D_TESTS_MARIADB_STUBS_CHECK(d_mariadb_last_insert_id(db) == 0u);
     D_TESTS_MARIADB_STUBS_CHECK(d_mariadb_changes(db) == 0);
     D_TESTS_MARIADB_STUBS_CHECK(d_mariadb_warning_count(db) == 0u);
@@ -291,10 +293,10 @@ void
 d_tests_mariadb_stubs_nonblocking(void)
 {
     struct dj_mariadb* const        marker   =
-        (struct dj_mariadb*)(void*)&g_marker;
+        (struct dj_mariadb*)(void*)&dj_internal_marker;
     struct dj_mariadb*              db       = marker;
-    char*                          reason   = (char*)(void*)&g_marker;
-    struct dj_db_pending            pending;
+    char*                          reason   = (char*)(void*)&dj_internal_marker;
+    struct dj_db_pending            pending;  // filled before it is read
     struct dj_db_rows               rows     = { 7u, 7u, NULL, NULL };
     int64_t                        changes  = 7;
     const struct dj_mariadb_setting brief[1] =
@@ -302,7 +304,7 @@ d_tests_mariadb_stubs_nonblocking(void)
         { D_MARIADB_SETTING_CONNECT_TIMEOUT, 2ul, NULL, NULL }
     };
 
-    (void)d_test_suite_note(g_suite,
+    (void)d_test_suite_note(dj_internal_suite,
                             "mariadb_connection, _query, _statement: without "
                             "blocking");
 
@@ -328,7 +330,7 @@ d_tests_mariadb_stubs_nonblocking(void)
                                  (reason == NULL)  &&
                                  (d_tests_mariadb_stubs_pending(&pending)) );
     db     = marker;
-    reason = (char*)(void*)&g_marker;
+    reason = (char*)(void*)&dj_internal_marker;
     memset(&pending,
            0x5a,
            sizeof(pending));
@@ -405,7 +407,7 @@ d_tests_mariadb_stubs_nonblocking(void)
     // statements
     {
         struct dj_mariadb_statement* const statement =
-            (struct dj_mariadb_statement*)(void*)&g_marker;
+            (struct dj_mariadb_statement*)(void*)&dj_internal_marker;
         struct dj_mariadb_statement*       made      = statement;
 
         memset(&pending,
@@ -467,12 +469,12 @@ d_tests_mariadb_stubs_nonblocking(void)
     }
 
     // cancelling
-    reason = (char*)(void*)&g_marker;
+    reason = (char*)(void*)&dj_internal_marker;
     D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_cancel(marker,
                                                        &reason));
     D_TESTS_MARIADB_STUBS_CHECK(reason == NULL);
     db     = marker;
-    reason = (char*)(void*)&g_marker;
+    reason = (char*)(void*)&dj_internal_marker;
     memset(&pending,
            0x5a,
            sizeof(pending));
@@ -484,7 +486,7 @@ d_tests_mariadb_stubs_nonblocking(void)
                                  (reason == NULL)  &&
                                  (d_tests_mariadb_stubs_pending(&pending)) );
     db     = marker;
-    reason = (char*)(void*)&g_marker;
+    reason = (char*)(void*)&dj_internal_marker;
     memset(&pending,
            0x5a,
            sizeof(pending));
@@ -512,10 +514,11 @@ static
 void
 d_tests_mariadb_stubs_query(void)
 {
-    struct dj_mariadb* const db     = (struct dj_mariadb*)(void*)&g_marker;
+    struct dj_mariadb* const db     =
+        (struct dj_mariadb*)(void*)&dj_internal_marker;
     int64_t                 number = 7;
     double                  real   = 7.0;
-    char*                   text   = (char*)(void*)&g_marker;
+    char*                   text   = (char*)(void*)&dj_internal_marker;
     struct dj_db_rows        rows   = { 7u, 7u, NULL, NULL };
 
     d_tests_mariadb_stubs_start("mariadb_query",
@@ -551,7 +554,7 @@ d_tests_mariadb_stubs_query(void)
                                                             "x"));
     D_TESTS_MARIADB_STUBS_CHECK(number == 7);
     D_TESTS_MARIADB_STUBS_CHECK(real == 7.0);
-    D_TESTS_MARIADB_STUBS_CHECK(text == (char*)(void*)&g_marker);
+    D_TESTS_MARIADB_STUBS_CHECK(text == (char*)(void*)&dj_internal_marker);
     D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_exec_changes(db,
                                                              &number,
                                                              "SELECT 1"));
@@ -595,9 +598,9 @@ void
 d_tests_mariadb_stubs_statement(void)
 {
     struct dj_mariadb* const     db        =
-        (struct dj_mariadb*)(void*)&g_marker;
+        (struct dj_mariadb*)(void*)&dj_internal_marker;
     struct dj_mariadb_statement* statement =
-        (struct dj_mariadb_statement*)(void*)&g_marker;
+        (struct dj_mariadb_statement*)(void*)&dj_internal_marker;
     int64_t                     changes   = 7;
     struct dj_db_rows            rows      = { 7u, 7u, NULL, NULL };
 
@@ -608,7 +611,7 @@ d_tests_mariadb_stubs_statement(void)
                                                         &statement,
                                                         "SELECT 1"));
     D_TESTS_MARIADB_STUBS_CHECK(statement == NULL);
-    statement = (struct dj_mariadb_statement*)(void*)&g_marker;
+    statement = (struct dj_mariadb_statement*)(void*)&dj_internal_marker;
     D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_preparef(db,
                                                          &statement,
                                                          "SELECT %d",
@@ -618,7 +621,7 @@ d_tests_mariadb_stubs_statement(void)
                                                         NULL,
                                                         "SELECT 1"));
 
-    statement = (struct dj_mariadb_statement*)(void*)&g_marker;
+    statement = (struct dj_mariadb_statement*)(void*)&dj_internal_marker;
     D_TESTS_MARIADB_STUBS_CHECK(d_mariadb_finalize(NULL) == 0);
     D_TESTS_MARIADB_STUBS_CHECK(d_mariadb_parameter_count(statement) == 0u);
     D_TESTS_MARIADB_STUBS_CHECK(d_mariadb_statement_connection(statement) ==
@@ -669,9 +672,10 @@ static
 void
 d_tests_mariadb_stubs_database(void)
 {
-    struct dj_mariadb* const db      = (struct dj_mariadb*)(void*)&g_marker;
+    struct dj_mariadb* const db      =
+        (struct dj_mariadb*)(void*)&dj_internal_marker;
     struct dj_db_name_list   names   = { 3u, NULL };
-    char*                   current = (char*)(void*)&g_marker;
+    char*                   current = (char*)(void*)&dj_internal_marker;
     bool                    exists  = true;
 
     d_tests_mariadb_stubs_start("mariadb_database",
@@ -699,7 +703,7 @@ d_tests_mariadb_stubs_database(void)
                                                              "x"));
     D_TESTS_MARIADB_STUBS_UNSUPPORTED(d_mariadb_current_database(db,
                                                                  &current));
-    D_TESTS_MARIADB_STUBS_CHECK(current == (char*)(void*)&g_marker);
+    D_TESTS_MARIADB_STUBS_CHECK(current == (char*)(void*)&dj_internal_marker);
 
     return;
 }
@@ -715,7 +719,8 @@ static
 void
 d_tests_mariadb_stubs_tables(void)
 {
-    struct dj_mariadb* const  db      = (struct dj_mariadb*)(void*)&g_marker;
+    struct dj_mariadb* const  db      =
+        (struct dj_mariadb*)(void*)&dj_internal_marker;
     const struct dj_db_column column  = { "a", D_DB_TYPE_INTEGER, 0u, NULL, 0u,
                                          0u, NULL, 0u };
     struct dj_db_name_list    names   = { 3u, NULL };
@@ -818,7 +823,8 @@ static
 void
 d_tests_mariadb_stubs_objects(void)
 {
-    struct dj_mariadb* const db     = (struct dj_mariadb*)(void*)&g_marker;
+    struct dj_mariadb* const db     =
+        (struct dj_mariadb*)(void*)&dj_internal_marker;
     struct dj_db_name_list   names  = { 3u, NULL };
     bool                    exists = true;
 
@@ -911,7 +917,8 @@ static
 void
 d_tests_mariadb_stubs_transaction(void)
 {
-    struct dj_mariadb* const db = (struct dj_mariadb*)(void*)&g_marker;
+    struct dj_mariadb* const db =
+        (struct dj_mariadb*)(void*)&dj_internal_marker;
 
     d_tests_mariadb_stubs_start("mariadb_transaction",
                                 "mariadb_transaction");
@@ -944,11 +951,12 @@ static
 void
 d_tests_mariadb_stubs_settings(void)
 {
-    struct dj_mariadb* const  db      = (struct dj_mariadb*)(void*)&g_marker;
+    struct dj_mariadb* const  db      =
+        (struct dj_mariadb*)(void*)&dj_internal_marker;
     bool                     enabled = true;
     enum dj_mariadb_isolation level   = D_MARIADB_ISOLATION_SERIALIZABLE;
     unsigned                 seconds = 7u;
-    char*                    text    = (char*)(void*)&g_marker;
+    char*                    text    = (char*)(void*)&dj_internal_marker;
     struct dj_db_name_list    entries = { 7u, NULL };
 
     d_tests_mariadb_stubs_start("mariadb_settings",
@@ -996,7 +1004,7 @@ d_tests_mariadb_stubs_settings(void)
     D_TESTS_MARIADB_STUBS_CHECK(enabled);
     D_TESTS_MARIADB_STUBS_CHECK(level == D_MARIADB_ISOLATION_SERIALIZABLE);
     D_TESTS_MARIADB_STUBS_CHECK(seconds == 7u);
-    D_TESTS_MARIADB_STUBS_CHECK(text == (char*)(void*)&g_marker);
+    D_TESTS_MARIADB_STUBS_CHECK(text == (char*)(void*)&dj_internal_marker);
     D_TESTS_MARIADB_STUBS_CHECK( (entries.count == 7u) &&
                                  (entries.names == NULL) );
 
@@ -1013,7 +1021,8 @@ static
 void
 d_tests_mariadb_stubs_maintenance(void)
 {
-    struct dj_mariadb* const db       = (struct dj_mariadb*)(void*)&g_marker;
+    struct dj_mariadb* const db       =
+        (struct dj_mariadb*)(void*)&dj_internal_marker;
     bool                    ok       = true;
     uint64_t                checksum = 7u;
 
@@ -1040,14 +1049,15 @@ d_tests_mariadb_stubs_maintenance(void)
     return;
 }
 
-// g_kind_calls, g_kind_code, g_kind_sqlstate, g_kind_user
+// dj_internal_kind_calls, dj_internal_kind_code, dj_internal_kind_sqlstate,
+// dj_internal_kind_user
 //   state: what the test's sorting function was last given, and how often;
 // the SQLSTATE copied, since the one it is given lasts only the call.
-static int         g_kind_calls    = 0;
-static int32_t     g_kind_code     = 0;
-static const char* g_kind_sqlstate = NULL;
-static char        g_kind_state[6] = { 0 };
-static void*       g_kind_user     = NULL;
+static int         dj_internal_kind_calls    = 0;
+static int32_t     dj_internal_kind_code     = 0;
+static const char* dj_internal_kind_sqlstate = NULL;
+static char        dj_internal_kind_state[6] = { 0 };
+static void*       dj_internal_kind_user     = NULL;
 
 /*
 d_tests_mariadb_stubs_kind_fn
@@ -1062,26 +1072,26 @@ d_tests_mariadb_stubs_kind_fn(
     void*       _user
 )
 {
-    ++g_kind_calls;
-    g_kind_code     = _code;
-    g_kind_sqlstate = NULL;
+    ++dj_internal_kind_calls;
+    dj_internal_kind_code     = _code;
+    dj_internal_kind_sqlstate = NULL;
 
     // the SQLSTATE lasts only the call: keep a copy
     if (_sqlstate)
     {
         const size_t length = strlen(_sqlstate);
-        const size_t kept   = (length < sizeof(g_kind_state))
+        const size_t kept   = (length < sizeof(dj_internal_kind_state))
                               ? length
-                              : (sizeof(g_kind_state) - 1u);
+                              : (sizeof(dj_internal_kind_state) - 1u);
 
-        memcpy(g_kind_state,
+        memcpy(dj_internal_kind_state,
                _sqlstate,
                kept);
-        g_kind_state[kept] = '\0';
-        g_kind_sqlstate = g_kind_state;
+        dj_internal_kind_state[kept] = '\0';
+        dj_internal_kind_sqlstate = dj_internal_kind_state;
     }
 
-    g_kind_user     = _user;
+    dj_internal_kind_user     = _user;
 
     return D_DB_VENDOR_KIND_DATA;
 }
@@ -1188,18 +1198,18 @@ d_tests_mariadb_stubs_kinds(void)
                                 D_DB_VENDOR_KIND_DENIED);
 
     // a program's function, and the default again
-    g_kind_calls = 0;
+    dj_internal_kind_calls = 0;
     d_mariadb_kind_set(d_tests_mariadb_stubs_kind_fn,
                        &marker);
     D_TESTS_MARIADB_STUBS_CHECK(d_mariadb_kind(NULL,
                                                1062) == D_DB_VENDOR_KIND_DATA);
-    D_TESTS_MARIADB_STUBS_CHECK( (g_kind_calls == 1)        &&
-                                 (g_kind_code == 1062)      &&
-                                 (g_kind_sqlstate == NULL)  &&
-                                 (g_kind_user == &marker) );
+    D_TESTS_MARIADB_STUBS_CHECK( (dj_internal_kind_calls == 1)        &&
+                                 (dj_internal_kind_code == 1062)      &&
+                                 (dj_internal_kind_sqlstate == NULL)  &&
+                                 (dj_internal_kind_user == &marker) );
     D_TESTS_MARIADB_STUBS_CHECK(d_mariadb_kind(NULL,
                                                0) == D_DB_VENDOR_KIND_NONE);
-    D_TESTS_MARIADB_STUBS_CHECK(g_kind_calls == 1);
+    D_TESTS_MARIADB_STUBS_CHECK(dj_internal_kind_calls == 1);
     d_mariadb_kind_set(NULL,
                        NULL);
     D_TESTS_MARIADB_STUBS_CHECK(
@@ -1219,8 +1229,8 @@ d_tests_mariadb_stubs(
     struct dj_test_suite* _suite
 )
 {
-    g_suite = _suite;
-    g_block = NULL;
+    dj_internal_suite = _suite;
+    dj_internal_block = NULL;
 
     (void)d_test_suite_module(_suite,
                               "mariadb_stubs");
@@ -1240,7 +1250,7 @@ d_tests_mariadb_stubs(
     d_tests_mariadb_stubs_maintenance();
     d_tests_mariadb_stubs_kinds();
 
-    g_suite = NULL;
+    dj_internal_suite = NULL;
 
     return;
 }

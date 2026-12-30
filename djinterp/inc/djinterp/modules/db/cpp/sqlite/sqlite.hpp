@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/modules/db/cpp/sqlite/sqlite.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.25
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -788,7 +788,7 @@ struct sqlite_client_capabilities
         D_ENV_SQLITE_THREADSAFE;
     #else
         0;
-    #endif
+    #endif  // D_ENV_SQLITE_THREADSAFE
 
     // compile-time omittable features
     static constexpr bool has_foreign_keys =

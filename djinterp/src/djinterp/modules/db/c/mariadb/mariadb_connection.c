@@ -21,7 +21,7 @@
 * path:      /src/djinterp/modules/db/c/mariadb/mariadb_connection.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // D_INTERNAL_MARIADB_SOURCE
 //   macro: this file is one of the MariaDB layer's own sources, for which
@@ -888,6 +888,47 @@ d_internal_mariadb_set(
 }
 
 /*
+d_internal_mariadb_set_up
+  A connection not yet made, configured as the layer has every one, then each
+setting in its order. The layer's TLS mode is PREFERRED, which a setting may
+change: Connector/C would otherwise use none before 3.4, and insist on it from
+3.4. The flags and `_tls` are d_internal_mariadb_set's.
+*/
+static
+int
+d_internal_mariadb_set_up(
+    MYSQL*                           _native,
+    const struct dj_mariadb_setting* _settings,
+    size_t                           _count,
+    unsigned long*                   _flags,
+    bool*                            _tls
+)
+{
+    int result = d_internal_mariadb_configure(_native);
+
+    if (result == 0)
+    {
+        result =
+            d_internal_mariadb_ssl_mode(_native,
+                                        (unsigned long)D_MARIADB_SSL_PREFERRED);
+    }
+
+    // the settings, in their order, over the defaults
+    for (size_t i = 0u;
+         ( (result == 0) &&
+           (i < _count) );
+         ++i)
+    {
+        result = d_internal_mariadb_set(_native,
+                                        &_settings[i],
+                                        _flags,
+                                        _tls);
+    }
+
+    return result;
+}
+
+/*
 d_internal_mariadb_loses_charset
   libmysqlclient from 8.0 names utf8mb4_0900_ai_ci in its handshake, which
 MariaDB and MySQL before 8.0 do not have: such a server keeps its own
@@ -1209,28 +1250,11 @@ d_mariadb_connect_with(
         return D_INTERNAL_MARIADB_OUT_OF_MEMORY;
     }
 
-    int result = d_internal_mariadb_configure(native);
-
-    // the layer's TLS mode, PREFERRED, which a setting may change: Connector/C
-    // would otherwise use none before 3.4, and insist on it from 3.4
-    if (result == 0)
-    {
-        result =
-            d_internal_mariadb_ssl_mode(native,
-                                        (unsigned long)D_MARIADB_SSL_PREFERRED);
-    }
-
-    // the settings, in their order, over the defaults
-    for (size_t i = 0u;
-         ( (result == 0) &&
-           (i < _count) );
-         ++i)
-    {
-        result = d_internal_mariadb_set(native,
-                                        &_settings[i],
-                                        &flags,
-                                        &tls);
-    }
+    int result = d_internal_mariadb_set_up(native,
+                                           _settings,
+                                           _count,
+                                           &flags,
+                                           &tls);
 
     // the connection, then the layer's handle around it
     if ( (result == 0) &&
@@ -1970,25 +1994,11 @@ d_internal_mariadb_connect_setup(
         return D_INTERNAL_MARIADB_OUT_OF_MEMORY;
     }
 
-    int result = d_internal_mariadb_configure(native);
-
-    if (result == 0)
-    {
-        result =
-            d_internal_mariadb_ssl_mode(native,
-                                        (unsigned long)D_MARIADB_SSL_PREFERRED);
-    }
-
-    for (size_t i = 0u;
-         ( (result == 0) &&
-           (i < _count) );
-         ++i)
-    {
-        result = d_internal_mariadb_set(native,
-                                        &_settings[i],
-                                        &flags,
-                                        &tls);
-    }
+    int result = d_internal_mariadb_set_up(native,
+                                           _settings,
+                                           _count,
+                                           &flags,
+                                           &tls);
 
     struct dj_mariadb* const made = (result == 0)
                                        ? d_internal_mariadb_wrap(native,
@@ -2407,6 +2417,29 @@ d_internal_mariadb_reset_end(
 }
 
 /*
+d_internal_mariadb_reset_run
+  A statement's run, stage 5 after DO 0 or 7 after an init command; once it is
+done, the next init command's stage, 6.
+*/
+static
+int
+d_internal_mariadb_reset_run(
+    struct dj_mariadb*    _db,
+    struct dj_db_pending* _pending
+)
+{
+    const int result = d_internal_mariadb_run_async(_db,
+                                                    _pending);
+
+    if (result == 0)
+    {
+        _db->async->stage = 6;
+    }
+
+    return result;
+}
+
+/*
 d_internal_mariadb_reset_advance
   0, the multi-statement mode off where a failed script left it on (stages
 0 and 1); 2, the reset begun; 3, its answer; 4, DO 0 run, where the client
@@ -2437,14 +2470,9 @@ d_internal_mariadb_reset_advance(
                                                      0,
                                                      _pending);
 
-                if (result == 0)
-                {
-                    async->stage = 2;
+                async->stage = (result == 0) ? 2 : async->stage;
 
-                    continue;
-                }
-
-                return result;
+                break;
 
             case 2:
                 step = D_INTERNAL_MARIADB_STEP_RESET;
@@ -2454,12 +2482,7 @@ d_internal_mariadb_reset_advance(
             case 3:
                 result = d_internal_mariadb_reset_answer(_db);
 
-                if (result == 0)
-                {
-                    continue;
-                }
-
-                return result;
+                break;
 
             case 4:
                 run = "DO 0";
@@ -2468,11 +2491,6 @@ d_internal_mariadb_reset_advance(
 
             case 6:
                 run = d_internal_mariadb_init_command(_db);
-
-                if (!run)
-                {
-                    continue;
-                }
 
                 break;
 
@@ -2492,28 +2510,29 @@ d_internal_mariadb_reset_advance(
 
             default:
                 // a statement's run: 5 after DO 0, 7 after an init command
-                result = d_internal_mariadb_run_async(_db,
+                result = d_internal_mariadb_reset_run(_db,
                                                       _pending);
 
-                if (result == 0)
-                {
-                    async->stage = (async->stage == 5) ? 6 : async->stage - 1;
-
-                    continue;
-                }
-
-                return result;
+                break;
         }
 
         // a statement to run, as its own stage
-        if (run)
+        if ( (run) &&
+             (!d_internal_mariadb_reset_text(async,
+                                             run)) )
         {
-            if (!d_internal_mariadb_reset_text(async,
-                                               run))
-            {
-                return D_INTERNAL_MARIADB_OUT_OF_MEMORY;
-            }
+            return D_INTERNAL_MARIADB_OUT_OF_MEMORY;
+        }
 
+        // waiting, or a failure
+        if (result != 0)
+        {
+            return result;
+        }
+
+        // nothing to begin: on to the stage just set
+        if (step == D_INTERNAL_MARIADB_STEP_NONE)
+        {
             continue;
         }
 

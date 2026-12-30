@@ -28,7 +28,7 @@
 * path:      /tests/djinterp/modules/db/c/postgres/postgres_sizes_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // the unit first, whole: it defines D_INTERNAL_POSTGRES_SOURCE before any
 // include, as the layer's own sources must
@@ -71,7 +71,7 @@ d_tests_postgres_sizes_refused(
     const struct dj_tests_postgres_sizes_case* _case
 )
 {
-    struct dj_internal_postgres_plan plan;
+    struct dj_internal_postgres_plan plan;  // filled before it is read
     char*                            reason = NULL;
     PQconninfoOption*                parsed = NULL;
     int                              result = 0;
@@ -141,7 +141,7 @@ d_tests_postgres_sizes_fits(
 {
     const char* const                keywords[1] = { "application_name" };
     const char* const                values[1]   = { "d_tests" };
-    struct dj_internal_postgres_plan plan;
+    struct dj_internal_postgres_plan plan;  // filled before it is read
     int                              result      = 0;
 
     (void)d_test_suite_test(_suite,

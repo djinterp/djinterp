@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/db/c/sqlite/sqlite_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // D_INTERNAL_SQLITE_SOURCE
 //   macro: this file is one of the SQLite layer's own sources, for which
@@ -516,12 +516,12 @@ d_sqlite_error_message(
 
 // 2.4    Kinds
 //------------------------------------------------------------------------------
-// g_sqlite_kind, g_sqlite_kind_user
+// dj_internal_sqlite_kind, dj_internal_sqlite_kind_user
 //   state: the function the program set to sort SQLite's results, and what
 // it gave with it; none, to use the default. The process's: set before the
 // first connection, and read on any thread.
-static dj_db_kind_fn g_sqlite_kind      = NULL;
-static void*         g_sqlite_kind_user = NULL;
+static dj_db_kind_fn dj_internal_sqlite_kind      = NULL;
+static void*         dj_internal_sqlite_kind_user = NULL;
 
 /*
 d_sqlite_kind_set
@@ -533,8 +533,8 @@ d_sqlite_kind_set(
     void*         _user
 )
 {
-    g_sqlite_kind      = _fn;
-    g_sqlite_kind_user = (_fn) ? _user : NULL;
+    dj_internal_sqlite_kind      = _fn;
+    dj_internal_sqlite_kind_user = (_fn) ? _user : NULL;
 
     return;
 }
@@ -561,12 +561,13 @@ d_sqlite_kind(
         return D_DB_VENDOR_KIND_NONE;
     }
 
-    return (g_sqlite_kind) ? g_sqlite_kind(_result,
-                                           NULL,
-                                           g_sqlite_kind_user)
-                           : d_sqlite_kind_default(_result,
-                                                   NULL,
-                                                   NULL);
+    return (dj_internal_sqlite_kind)
+               ? dj_internal_sqlite_kind(_result,
+                                         NULL,
+                                         dj_internal_sqlite_kind_user)
+               : d_sqlite_kind_default(_result,
+                                       NULL,
+                                       NULL);
 }
 
 /*

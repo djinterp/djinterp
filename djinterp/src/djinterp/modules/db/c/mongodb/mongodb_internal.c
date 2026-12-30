@@ -27,7 +27,7 @@
 * path:      /src/djinterp/modules/db/c/mongodb/mongodb_internal.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // D_INTERNAL_MONGODB_SOURCE
 //   macro: this file is one of the MongoDB layer's own sources, for which
@@ -110,10 +110,10 @@ struct dj_internal_mongodb_code_name
     const char* name;  // its name, as the server's codeName writes it
 };
 
-// CODE_NAMES
+// dj_internal_mongodb_codes
 //   table: the codes mongodb_common.h names, with the server's names for
 // them.
-static const struct dj_internal_mongodb_code_name CODE_NAMES[] =
+static const struct dj_internal_mongodb_code_name dj_internal_mongodb_codes[] =
 {
     { D_MONGODB_ERROR_BAD_VALUE,                     "BadValue" },
     { D_MONGODB_ERROR_FAILED_TO_PARSE,               "FailedToParse" },
@@ -136,11 +136,11 @@ static const struct dj_internal_mongodb_code_name CODE_NAMES[] =
     { D_MONGODB_ERROR_TRANSACTION_CURSOR,            "Location50740" }
 };
 
-// VALUE_PREFIX, VALUE_SUFFIX
+// dj_internal_mongodb_value_open, dj_internal_mongodb_value_close
 //   constants: what libbson's writers put around a value they write as the
 // one field "v" of a document.
-static const char VALUE_PREFIX[] = "{ \"v\" : ";
-static const char VALUE_SUFFIX[] = " }";
+static const char dj_internal_mongodb_value_open[] = "{ \"v\" : ";
+static const char dj_internal_mongodb_value_close[] = " }";
 
 // dj_internal_mongodb_log_once
 //   once flag: the driver and the log's lock, initialized once.
@@ -329,16 +329,16 @@ d_internal_mongodb_code_name(
     int _code
 )
 {
-    size_t index = 0u;
+    const size_t count = sizeof(dj_internal_mongodb_codes) /
+                         sizeof(dj_internal_mongodb_codes[0]);
+    size_t       index = 0u;
 
     // the code's entry, where it has one
-    for (index = 0u;
-         index < (sizeof(CODE_NAMES) / sizeof(CODE_NAMES[0]));
-         ++index)
+    for (index = 0u; index < count; ++index)
     {
-        if (CODE_NAMES[index].code == _code)
+        if (dj_internal_mongodb_codes[index].code == _code)
         {
-            return CODE_NAMES[index].name;
+            return dj_internal_mongodb_codes[index].name;
         }
     }
 
@@ -1855,8 +1855,8 @@ d_internal_mongodb_value_json(
     enum dj_mongodb_document_format _format
 )
 {
-    const size_t prefix = sizeof(VALUE_PREFIX) - 1u;
-    const size_t suffix = sizeof(VALUE_SUFFIX) - 1u;
+    const size_t prefix = sizeof(dj_internal_mongodb_value_open) - 1u;
+    const size_t suffix = sizeof(dj_internal_mongodb_value_close) - 1u;
     bson_t       holder;
 
     bson_init(&holder);
@@ -1877,10 +1877,10 @@ d_internal_mongodb_value_json(
     if ( (!text)                       ||
          (length < (prefix + suffix))  ||
          (memcmp(text,
-                 VALUE_PREFIX,
+                 dj_internal_mongodb_value_open,
                  prefix) != 0)         ||
          (memcmp(text + length - suffix,
-                 VALUE_SUFFIX,
+                 dj_internal_mongodb_value_close,
                  suffix) != 0) )
     {
         bson_free(text);

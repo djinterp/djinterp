@@ -22,7 +22,7 @@
 * path:      /src/djinterp/modules/db/cpp/mongodb/mongodb.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/db/cpp/mongodb/mongodb.hpp"  // corresponding header
 
@@ -74,10 +74,13 @@ optional_arg(
                            : face::DStringArg(_text);
 }
 
-// refuse_nuls - the first of an operation's texts that holds a NUL, refused
-// as internal::refuse_nul refuses it: a query failure,
-// D_DB_INVALID_ARGUMENT; nothing when none does. Each text comes with what
-// the message calls it
+/*
+refuse_nuls
+  function: the first of an operation's texts that holds a NUL, refused as
+internal::refuse_nul refuses it: a query failure, D_DB_INVALID_ARGUMENT;
+nothing where none does. Each text comes with what the message calls it; this
+one, with no text left, ends the list.
+*/
 DResult<void>
 refuse_nuls(
     const char* _operation
@@ -88,6 +91,10 @@ refuse_nuls(
     return DResult<void>();
 }
 
+/*
+refuse_nuls
+  function: the first text is judged, and the rest where it holds no NUL.
+*/
 template<typename... Rest>
 DResult<void>
 refuse_nuls(
@@ -188,7 +195,8 @@ public:
         const connect_settings& _other
     ) = delete;
 
-    // number - a setting that reads a number: milliseconds, a switch
+    // number
+    //   method: a setting that reads a number: milliseconds, a switch.
     void number(
         enum dj_mongodb_setting_name _name,
         unsigned long                _number
@@ -254,19 +262,24 @@ public:
         return;
     }
 
+    // data
+    //   method: the settings, for the layer; NULL where there are none.
     const struct dj_mongodb_setting* data() const noexcept
     {
         return (m_settings.empty()) ? nullptr
                                     : m_settings.data();
     }
 
+    // size
+    //   method: how many settings there are.
     std::size_t size() const noexcept
     {
         return m_settings.size();
     }
 
-    // refusal - the first text refused, a connection failure,
-    // D_DB_INVALID_ARGUMENT; nothing while none is
+    // refusal
+    //   method: the first text refused, a connection failure,
+    // D_DB_INVALID_ARGUMENT; nothing while none is.
     DResult<void> refusal() const
     {
         // the first refused, which stands
@@ -279,8 +292,9 @@ public:
     }
 
 private:
-    // m_keep - a copy of the text, alive while the settings are; NULL, and
-    // the refusal kept, where it holds a NUL
+    // m_keep
+    //   method: a copy of the text, alive while the settings are; NULL, and the
+    // refusal kept, where it holds a NUL.
     const char* m_keep(
         const std::string& _text
     )
@@ -331,8 +345,10 @@ auth_mechanism_name(
     }
 }
 
-// read_concern_name, read_preference_name
-//   function: a level, or a mode, as MongoDB spells it.
+/*
+read_concern_name
+  function: a level, as MongoDB spells it.
+*/
 const char*
 read_concern_name(
     DMongoReadConcern _level
@@ -349,6 +365,10 @@ read_concern_name(
     }
 }
 
+/*
+read_preference_name
+  function: a mode, as MongoDB spells it.
+*/
 const char*
 read_preference_name(
     DMongoReadPreference _mode
@@ -782,8 +802,11 @@ check_read(
                                               _result));
 }
 
-// refuse_closed - the query failure, D_DB_INVALID_ARGUMENT, of a read of a
-// closed cursor or stream
+/*
+refuse_closed
+  function: the query failure, D_DB_INVALID_ARGUMENT, of a read of a closed
+cursor or stream.
+*/
 re_std::unexpected<DFailure>
 refuse_closed(
     const char* _operation,
@@ -832,6 +855,10 @@ DMongodbLayer::describe(
                      _result) + ")";
 }
 
+/*
+DMongodbLayer::fail_as
+  A lost connection is the connection's failure, whatever was running.
+*/
 DFailure
 DMongodbLayer::fail_as(
     DFailureKind _kind,
@@ -846,6 +873,10 @@ DMongodbLayer::fail_as(
                      std::move(_message) };
 }
 
+/*
+DMongodbLayer::fail
+  The words are the connection's (describe).
+*/
 DFailure
 DMongodbLayer::fail(
     handle_type  _db,
@@ -863,7 +894,6 @@ DMongodbLayer::fail(
 
 // 6.3    Cursors and change streams
 //------------------------------------------------------------------------------
-
 /*
 DMongoCursor::DMongoCursor
   A cursor the session cannot enroll goes as it came: the member's
@@ -882,12 +912,21 @@ DMongoCursor::DMongoCursor(
                       &DMongoCursor::m_closed);
 }
 
+/*
+DMongoCursor::~DMongoCursor
+  As close.
+*/
 DMongoCursor::
 ~DMongoCursor()
 {
     close();
 }
 
+/*
+DMongoCursor::fetch
+  A cursor the program or the connection closed is a query failure; a failed
+read is judged by check_read, which marks a lost connection.
+*/
 DResult<DBufferedResultSet>
 DMongoCursor::fetch(
     std::size_t _max
@@ -916,18 +955,30 @@ DMongoCursor::fetch(
     return DBufferedResultSet(std::move(page));
 }
 
+/*
+DMongoCursor::is_open
+  Closed by the program, or by the connection as it closed.
+*/
 bool
 DMongoCursor::is_open() const noexcept
 {
     return m_cursor.is_open();
 }
 
+/*
+DMongoCursor::is_done
+  Past its last document; a tailable cursor may still be given more.
+*/
 bool
 DMongoCursor::is_done() const noexcept
 {
     return m_cursor.is_done();
 }
 
+/*
+DMongoCursor::close
+  A cursor still open is still the session's, until now.
+*/
 void
 DMongoCursor::close() noexcept
 {
@@ -955,6 +1006,11 @@ DMongoCursor::m_closed(
     return;
 }
 
+/*
+DMongoChangeStream::DMongoChangeStream
+  The stream is enrolled with the session, which closes it if the connection
+goes first.
+*/
 DMongoChangeStream::DMongoChangeStream(
     std::shared_ptr<internal::session> _session,
     struct ::dj_mongodb*                _db,
@@ -968,12 +1024,21 @@ DMongoChangeStream::DMongoChangeStream(
                       &DMongoChangeStream::m_closed);
 }
 
+/*
+DMongoChangeStream::~DMongoChangeStream
+  As close.
+*/
 DMongoChangeStream::
 ~DMongoChangeStream()
 {
     close();
 }
 
+/*
+DMongoChangeStream::fetch
+  A stream the program or the connection closed is a query failure; a failed
+read is judged by check_read, which marks a lost connection.
+*/
 DResult<DBufferedResultSet>
 DMongoChangeStream::fetch(
     std::size_t _max
@@ -1038,12 +1103,20 @@ DMongoChangeStream::resume_token() const
     return std::optional<std::string>(std::move(token));
 }
 
+/*
+DMongoChangeStream::is_open
+  Closed by the program, or by the connection as it closed.
+*/
 bool
 DMongoChangeStream::is_open() const noexcept
 {
     return m_stream.is_open();
 }
 
+/*
+DMongoChangeStream::close
+  A stream still open is still the session's, until now.
+*/
 void
 DMongoChangeStream::close() noexcept
 {
@@ -1057,6 +1130,11 @@ DMongoChangeStream::close() noexcept
     return;
 }
 
+/*
+DMongoChangeStream::m_closed
+  What the session calls when the connection closes first: the driver's stream
+goes, and nothing is withdrawn, since the session is letting go of it.
+*/
 void
 DMongoChangeStream::m_closed(
     void* _stream
@@ -1069,6 +1147,10 @@ DMongoChangeStream::m_closed(
 
 // 6.4    The class
 //------------------------------------------------------------------------------
+/*
+DMongoConnection::DMongoConnection
+  A configuration of defaults, and no connection yet.
+*/
 DMongoConnection::DMongoConnection()
     : base_type(DMongoConnectConfig().m_base),
       m_mongo_config(),
@@ -1076,6 +1158,10 @@ DMongoConnection::DMongoConnection()
       m_adopting()
 {}
 
+/*
+DMongoConnection::DMongoConnection
+  The MongoDB configuration is the generic one, and defaults for the rest.
+*/
 DMongoConnection::DMongoConnection(
     const DConnectionConfig& _config
 )
@@ -1085,6 +1171,10 @@ DMongoConnection::DMongoConnection(
       m_adopting()
 {}
 
+/*
+DMongoConnection::DMongoConnection
+  The generic configuration is the MongoDB one's base.
+*/
 DMongoConnection::DMongoConnection(
     const DMongoConnectConfig& _config
 )
@@ -1094,6 +1184,10 @@ DMongoConnection::DMongoConnection(
       m_adopting()
 {}
 
+/*
+DMongoConnection::DMongoConnection
+  The generic configuration is what the connection string says.
+*/
 DMongoConnection::DMongoConnection(
     const std::string& _uri
 )
@@ -1134,6 +1228,9 @@ DMongoConnection::adopt(
     {
         std::optional<DAdoption>& m_adopting;
 
+        // ~forgetter
+        //   What was being adopted is let go on every way out, a thrown
+        // exception's among them.
         ~forgetter()
         {
             m_adopting.reset();
@@ -1148,6 +1245,11 @@ DMongoConnection::adopt(
     return this->connect();
 }
 
+/*
+DMongoConnection::run_command
+  The face's command, under run_guarded, once no text given holds a NUL, which
+would end it short; a failure of it is a query failure.
+*/
 DResult<std::string>
 DMongoConnection::run_command(
     const std::string& _command,
@@ -1189,6 +1291,11 @@ DMongoConnection::run_command(
 }
 
 // 6.4.1.1  Documents
+/*
+DMongoConnection::insert_one
+  The face's insert_one, under run_guarded, once no text given holds a NUL,
+which would end it short; a failure of it is a query failure.
+*/
 DResult<std::string>
 DMongoConnection::insert_one(
     const std::string& _collection,
@@ -1282,6 +1389,11 @@ DMongoConnection::insert_many(
         });
 }
 
+/*
+DMongoConnection::find
+  The face's find, under run_guarded, once no text given holds a NUL, which
+would end it short; a failure of it is a query failure.
+*/
 DResult<DBufferedResultSet>
 DMongoConnection::find(
     const std::string& _collection,
@@ -1382,6 +1494,11 @@ DMongoConnection::find_one(
                });
 }
 
+/*
+DMongoConnection::find_keyed
+  The face's find_keyed, under run_guarded, once no text given holds a NUL,
+which would end it short; a failure of it is a query failure.
+*/
 DResult<DBufferedResultSet>
 DMongoConnection::find_keyed(
     const std::string& _collection,
@@ -1426,6 +1543,11 @@ DMongoConnection::find_keyed(
         });
 }
 
+/*
+DMongoConnection::update_one
+  The face's update_one, under run_guarded, once no text given holds a NUL,
+which would end it short; a failure of it is a query failure.
+*/
 DResult<DMongoWriteResult>
 DMongoConnection::update_one(
     const std::string& _collection,
@@ -1476,6 +1598,11 @@ DMongoConnection::update_one(
         });
 }
 
+/*
+DMongoConnection::update_many
+  The face's update_many, under run_guarded, once no text given holds a NUL,
+which would end it short; a failure of it is a query failure.
+*/
 DResult<DMongoWriteResult>
 DMongoConnection::update_many(
     const std::string& _collection,
@@ -1527,6 +1654,11 @@ DMongoConnection::update_many(
                });
 }
 
+/*
+DMongoConnection::replace_one
+  The face's replace_one, under run_guarded, once no text given holds a NUL,
+which would end it short; a failure of it is a query failure.
+*/
 DResult<DMongoWriteResult>
 DMongoConnection::replace_one(
     const std::string& _collection,
@@ -1578,6 +1710,11 @@ DMongoConnection::replace_one(
                });
 }
 
+/*
+DMongoConnection::delete_one
+  The face's delete_one, under run_guarded, once no text given holds a NUL,
+which would end it short; a failure of it is a query failure.
+*/
 DResult<re_std::int64_t>
 DMongoConnection::delete_one(
     const std::string& _collection,
@@ -1623,6 +1760,11 @@ DMongoConnection::delete_one(
         });
 }
 
+/*
+DMongoConnection::delete_many
+  The face's delete_many, under run_guarded, once no text given holds a NUL,
+which would end it short; a failure of it is a query failure.
+*/
 DResult<re_std::int64_t>
 DMongoConnection::delete_many(
     const std::string& _collection,
@@ -1669,6 +1811,11 @@ DMongoConnection::delete_many(
         });
 }
 
+/*
+DMongoConnection::count_documents
+  The face's count_documents, under ask_guarded, once no text given holds a
+NUL, which would end it short; a failure of it is a query failure.
+*/
 DResult<re_std::int64_t>
 DMongoConnection::count_documents(
     const std::string& _collection,
@@ -1713,6 +1860,11 @@ DMongoConnection::count_documents(
         });
 }
 
+/*
+DMongoConnection::estimated_document_count
+  The face's estimated_document_count, under ask_guarded, once no text given
+holds a NUL, which would end it short; a failure of it is a query failure.
+*/
 DResult<re_std::int64_t>
 DMongoConnection::estimated_document_count(
     const std::string& _collection,
@@ -1753,6 +1905,11 @@ DMongoConnection::estimated_document_count(
         });
 }
 
+/*
+DMongoConnection::distinct
+  The face's distinct, under run_guarded, once no text given holds a NUL,
+which would end it short; a failure of it is a query failure.
+*/
 DResult<DBufferedResultSet>
 DMongoConnection::distinct(
     const std::string& _collection,
@@ -1898,6 +2055,11 @@ DMongoConnection::find_one_and_update(
         });
 }
 
+/*
+DMongoConnection::find_one_and_replace
+  The face's find_one_and_replace, under run_guarded, once no text given holds
+a NUL, which would end it short.
+*/
 DResult<std::optional<std::string>>
 DMongoConnection::find_one_and_replace(
     const std::string& _collection,
@@ -1941,6 +2103,11 @@ DMongoConnection::find_one_and_replace(
         });
 }
 
+/*
+DMongoConnection::find_one_and_delete
+  The face's find_one_and_delete, under run_guarded, once no text given holds
+a NUL, which would end it short.
+*/
 DResult<std::optional<std::string>>
 DMongoConnection::find_one_and_delete(
     const std::string& _collection,
@@ -2036,6 +2203,11 @@ DMongoConnection::bulk_write(
         });
 }
 
+/*
+DMongoConnection::client_bulk_write
+  The face's client_bulk_write, under run_guarded, once no text given holds a
+NUL, which would end it short; a failure of it is a query failure.
+*/
 DResult<DMongoWriteResult>
 DMongoConnection::client_bulk_write(
     const std::string& _operations,
@@ -2083,6 +2255,11 @@ DMongoConnection::client_bulk_write(
 }
 
 // 6.4.1.2  Cursors and change streams
+/*
+DMongoConnection::find_cursor
+  The face's find_cursor, under run_guarded, once no text given holds a NUL,
+which would end it short; a failure of it is a query failure.
+*/
 DResult<std::unique_ptr<DMongoCursor>>
 DMongoConnection::find_cursor(
     const std::string& _collection,
@@ -2128,6 +2305,11 @@ DMongoConnection::find_cursor(
                });
 }
 
+/*
+DMongoConnection::aggregate_cursor
+  The face's aggregate_cursor, under run_guarded, once no text given holds a
+NUL, which would end it short; a failure of it is a query failure.
+*/
 DResult<std::unique_ptr<DMongoCursor>>
 DMongoConnection::aggregate_cursor(
     const std::string& _collection,
@@ -2173,6 +2355,11 @@ DMongoConnection::aggregate_cursor(
                });
 }
 
+/*
+DMongoConnection::command_cursor
+  The face's command_cursor, under run_guarded, once no text given holds a
+NUL, which would end it short; a failure of it is a query failure.
+*/
 DResult<std::unique_ptr<DMongoCursor>>
 DMongoConnection::command_cursor(
     const std::string& _command
@@ -2208,6 +2395,11 @@ DMongoConnection::command_cursor(
         });
 }
 
+/*
+DMongoConnection::watch_collection
+  The face's watch_collection, under run_guarded, once no text given holds a
+NUL, which would end it short; a failure of it is a query failure.
+*/
 DResult<std::unique_ptr<DMongoChangeStream>>
 DMongoConnection::watch_collection(
     const std::string& _collection,
@@ -2253,6 +2445,11 @@ DMongoConnection::watch_collection(
                });
 }
 
+/*
+DMongoConnection::watch_database
+  The face's watch_database, under run_guarded, once no text given holds a
+NUL, which would end it short; a failure of it is a query failure.
+*/
 DResult<std::unique_ptr<DMongoChangeStream>>
 DMongoConnection::watch_database(
     const std::string& _pipeline,
@@ -2294,6 +2491,11 @@ DMongoConnection::watch_database(
                });
 }
 
+/*
+DMongoConnection::watch_deployment
+  The face's watch_deployment, under run_guarded, once no text given holds a
+NUL, which would end it short; a failure of it is a query failure.
+*/
 DResult<std::unique_ptr<DMongoChangeStream>>
 DMongoConnection::watch_deployment(
     const std::string& _pipeline,
@@ -2335,6 +2537,11 @@ DMongoConnection::watch_deployment(
 }
 
 // 6.4.1.3  Databases, collections, views and indexes
+/*
+DMongoConnection::has_database
+  The face's has_database_s, under ask_guarded, once no text given holds a
+NUL, which would end it short; a failure of it is a query failure.
+*/
 DResult<bool>
 DMongoConnection::has_database(
     const std::string& _name
@@ -2369,6 +2576,11 @@ DMongoConnection::has_database(
                });
 }
 
+/*
+DMongoConnection::drop_database
+  The face's drop_database, under run_guarded, once no text given holds a NUL,
+which would end it short; a failure of it is a query failure.
+*/
 DResult<void>
 DMongoConnection::drop_database(
     const std::string& _name,
@@ -2396,6 +2608,11 @@ DMongoConnection::drop_database(
         });
 }
 
+/*
+DMongoConnection::list_databases
+  The face's list_databases, under ask_guarded; a failure of it is a query
+failure.
+*/
 DResult<std::vector<std::string>>
 DMongoConnection::list_databases() const
 {
@@ -2454,6 +2671,11 @@ DMongoConnection::use_database(
     return used;
 }
 
+/*
+DMongoConnection::has_collection
+  The face's has_collection_s, under ask_guarded, once no text given holds a
+NUL, which would end it short; a failure of it is a query failure.
+*/
 DResult<bool>
 DMongoConnection::has_collection(
     const std::string& _name
@@ -2490,6 +2712,11 @@ DMongoConnection::has_collection(
                });
 }
 
+/*
+DMongoConnection::create_collection
+  The face's create_collection, under run_guarded, once no text given holds a
+NUL, which would end it short; a failure of it is a query failure.
+*/
 DResult<void>
 DMongoConnection::create_collection(
     const std::string& _name,
@@ -2522,6 +2749,11 @@ DMongoConnection::create_collection(
         });
 }
 
+/*
+DMongoConnection::drop_collection
+  The face's drop_collection, under run_guarded, once no text given holds a
+NUL, which would end it short; a failure of it is a query failure.
+*/
 DResult<void>
 DMongoConnection::drop_collection(
     const std::string& _name,
@@ -2550,6 +2782,11 @@ DMongoConnection::drop_collection(
         });
 }
 
+/*
+DMongoConnection::rename_collection
+  The face's rename_collection, under run_guarded, once no text given holds a
+NUL, which would end it short; a failure of it is a query failure.
+*/
 DResult<void>
 DMongoConnection::rename_collection(
     const std::string& _from,
@@ -2585,6 +2822,11 @@ DMongoConnection::rename_collection(
                });
 }
 
+/*
+DMongoConnection::list_collections
+  The face's list_collections, under ask_guarded; a failure of it is a query
+failure.
+*/
 DResult<std::vector<std::string>>
 DMongoConnection::list_collections() const
 {
@@ -2608,6 +2850,11 @@ DMongoConnection::list_collections() const
                });
 }
 
+/*
+DMongoConnection::get_collection_info
+  The face's collection_info, under ask_guarded, once no text given holds a
+NUL, which would end it short; a failure of it is a query failure.
+*/
 DResult<std::string>
 DMongoConnection::get_collection_info(
     const std::string& _name
@@ -2644,6 +2891,11 @@ DMongoConnection::get_collection_info(
                });
 }
 
+/*
+DMongoConnection::has_view
+  The face's has_view_s, under ask_guarded, once no text given holds a NUL,
+which would end it short; a failure of it is a query failure.
+*/
 DResult<bool>
 DMongoConnection::has_view(
     const std::string& _name
@@ -2679,6 +2931,11 @@ DMongoConnection::has_view(
         });
 }
 
+/*
+DMongoConnection::create_view
+  The face's create_view, under run_guarded, once no text given holds a NUL,
+which would end it short; a failure of it is a query failure.
+*/
 DResult<void>
 DMongoConnection::create_view(
     const std::string& _name,
@@ -2720,6 +2977,11 @@ DMongoConnection::create_view(
         });
 }
 
+/*
+DMongoConnection::drop_view
+  The face's drop_view, under run_guarded, once no text given holds a NUL,
+which would end it short; a failure of it is a query failure.
+*/
 DResult<void>
 DMongoConnection::drop_view(
     const std::string& _name,
@@ -2747,6 +3009,11 @@ DMongoConnection::drop_view(
         });
 }
 
+/*
+DMongoConnection::list_views
+  The face's list_views, under ask_guarded; a failure of it is a query
+failure.
+*/
 DResult<std::vector<std::string>>
 DMongoConnection::list_views() const
 {
@@ -2769,6 +3036,11 @@ DMongoConnection::list_views() const
         });
 }
 
+/*
+DMongoConnection::has_index
+  The face's has_index_s, under ask_guarded, once no text given holds a NUL,
+which would end it short; a failure of it is a query failure.
+*/
 DResult<bool>
 DMongoConnection::has_index(
     const std::string& _collection,
@@ -2808,6 +3080,11 @@ DMongoConnection::has_index(
         });
 }
 
+/*
+DMongoConnection::create_index
+  The face's create_index, under run_guarded, once no text given holds a NUL,
+which would end it short; a failure of it is a query failure.
+*/
 DResult<void>
 DMongoConnection::create_index(
     const std::string& _collection,
@@ -2852,6 +3129,11 @@ DMongoConnection::create_index(
                });
 }
 
+/*
+DMongoConnection::drop_index
+  The face's drop_index, under run_guarded, once no text given holds a NUL,
+which would end it short; a failure of it is a query failure.
+*/
 DResult<void>
 DMongoConnection::drop_index(
     const std::string& _collection,
@@ -2883,6 +3165,11 @@ DMongoConnection::drop_index(
         });
 }
 
+/*
+DMongoConnection::list_indexes
+  The face's list_indexes, under ask_guarded, once no text given holds a NUL,
+which would end it short; a failure of it is a query failure.
+*/
 DResult<std::vector<std::string>>
 DMongoConnection::list_indexes(
     const std::string& _collection
@@ -2918,6 +3205,11 @@ DMongoConnection::list_indexes(
         });
 }
 
+/*
+DMongoConnection::describe_indexes
+  The face's describe_indexes, under ask_guarded, once no text given holds a
+NUL, which would end it short; a failure of it is a query failure.
+*/
 DResult<DBufferedResultSet>
 DMongoConnection::describe_indexes(
     const std::string& _collection
@@ -2955,6 +3247,12 @@ DMongoConnection::describe_indexes(
 }
 
 // 6.4.1.4  Transactions
+/*
+DMongoConnection::begin_transaction
+  The face's begin_transaction_with, under run_guarded, once no text given
+holds a NUL, which would end it short; a failure of it is a transaction
+failure.
+*/
 DResult<void>
 DMongoConnection::begin_transaction(
     const std::string& _options
@@ -2979,6 +3277,10 @@ DMongoConnection::begin_transaction(
         });
 }
 
+/*
+DMongoConnection::in_failed_transaction
+  The face's in_failed_transaction.
+*/
 bool
 DMongoConnection::in_failed_transaction() const noexcept
 {
@@ -2986,6 +3288,11 @@ DMongoConnection::in_failed_transaction() const noexcept
 }
 
 // 6.4.1.5  GridFS
+/*
+DMongoConnection::gridfs_upload
+  The face's gridfs_upload, under run_guarded, once no text given holds a NUL,
+which would end it short; a failure of it is a query failure.
+*/
 DResult<std::string>
 DMongoConnection::gridfs_upload(
     const std::string&                  _filename,
@@ -3035,6 +3342,11 @@ DMongoConnection::gridfs_upload(
         });
 }
 
+/*
+DMongoConnection::gridfs_upload_file
+  The face's gridfs_upload_file, under run_guarded, once no text given holds a
+NUL, which would end it short; a failure of it is a query failure.
+*/
 DResult<std::string>
 DMongoConnection::gridfs_upload_file(
     const std::string& _filename,
@@ -3139,6 +3451,11 @@ DMongoConnection::gridfs_download(
                });
 }
 
+/*
+DMongoConnection::gridfs_download_file
+  The face's gridfs_download_file, under run_guarded, once no text given holds
+a NUL, which would end it short; a failure of it is a query failure.
+*/
 DResult<void>
 DMongoConnection::gridfs_download_file(
     const std::string& _id,
@@ -3172,6 +3489,11 @@ DMongoConnection::gridfs_download_file(
         });
 }
 
+/*
+DMongoConnection::gridfs_delete
+  The face's gridfs_delete, under run_guarded, once no text given holds a NUL,
+which would end it short; a failure of it is a query failure.
+*/
 DResult<void>
 DMongoConnection::gridfs_delete(
     const std::string& _id,
@@ -3201,6 +3523,11 @@ DMongoConnection::gridfs_delete(
                });
 }
 
+/*
+DMongoConnection::gridfs_find_id
+  The face's gridfs_find_id, under run_guarded, once no text given holds a
+NUL, which would end it short; a failure of it is a query failure.
+*/
 DResult<std::optional<std::string>>
 DMongoConnection::gridfs_find_id(
     const std::string& _filename,
@@ -3248,6 +3575,11 @@ DMongoConnection::gridfs_find_id(
         });
 }
 
+/*
+DMongoConnection::gridfs_find
+  The face's gridfs_find, under run_guarded, once no text given holds a NUL,
+which would end it short; a failure of it is a query failure.
+*/
 DResult<DBufferedResultSet>
 DMongoConnection::gridfs_find(
     const std::string& _filter,
@@ -3294,6 +3626,11 @@ DMongoConnection::gridfs_find(
 }
 
 // 6.4.1.6  Upkeep
+/*
+DMongoConnection::get_collection_size
+  The face's collection_size, under ask_guarded, once no text given holds a
+NUL, which would end it short; a failure of it is a query failure.
+*/
 DResult<re_std::int64_t>
 DMongoConnection::get_collection_size(
     const std::string& _collection
@@ -3330,6 +3667,11 @@ DMongoConnection::get_collection_size(
                });
 }
 
+/*
+DMongoConnection::get_database_size
+  The face's database_size, under ask_guarded; a failure of it is a query
+failure.
+*/
 DResult<re_std::int64_t>
 DMongoConnection::get_database_size() const
 {
@@ -3352,6 +3694,11 @@ DMongoConnection::get_database_size() const
         });
 }
 
+/*
+DMongoConnection::compact
+  The face's compact, under run_guarded, once no text given holds a NUL, which
+would end it short; a failure of it is a query failure.
+*/
 DResult<void>
 DMongoConnection::compact(
     const std::string& _collection
@@ -3377,6 +3724,11 @@ DMongoConnection::compact(
                });
 }
 
+/*
+DMongoConnection::validate
+  The face's validate, under ask_guarded, once no text given holds a NUL,
+which would end it short; a failure of it is a query failure.
+*/
 DResult<DMongoValidation>
 DMongoConnection::validate(
     const std::string& _collection,
@@ -3447,6 +3799,10 @@ DMongoConnection::set_read_concern(
                });
 }
 
+/*
+DMongoConnection::set_read_concern
+  The level as MongoDB's document for it, through the overload that takes one.
+*/
 DResult<void>
 DMongoConnection::set_read_concern(
     DMongoReadConcern _level
@@ -3456,6 +3812,11 @@ DMongoConnection::set_read_concern(
                             read_concern_name(_level) + "\"}");
 }
 
+/*
+DMongoConnection::get_read_concern
+  The face's get_read_concern, under ask_guarded; a failure of it is a query
+failure.
+*/
 DResult<std::string>
 DMongoConnection::get_read_concern() const
 {
@@ -3477,6 +3838,11 @@ DMongoConnection::get_read_concern() const
                });
 }
 
+/*
+DMongoConnection::set_write_concern
+  The face's set_write_concern, under run_guarded, once no text given holds a
+NUL, which would end it short; a failure of it is a query failure.
+*/
 DResult<void>
 DMongoConnection::set_write_concern(
     const std::string& _concern
@@ -3501,6 +3867,11 @@ DMongoConnection::set_write_concern(
         });
 }
 
+/*
+DMongoConnection::set_write_concern
+  The concern as MongoDB's document for it, through the overload that takes
+one.
+*/
 DResult<void>
 DMongoConnection::set_write_concern(
     DMongoWriteConcern _concern
@@ -3511,6 +3882,11 @@ DMongoConnection::set_write_concern(
                                  : std::string("{\"w\": 1}"));
 }
 
+/*
+DMongoConnection::get_write_concern
+  The face's get_write_concern, under ask_guarded; a failure of it is a query
+failure.
+*/
 DResult<std::string>
 DMongoConnection::get_write_concern() const
 {
@@ -3532,6 +3908,11 @@ DMongoConnection::get_write_concern() const
                });
 }
 
+/*
+DMongoConnection::set_read_preference
+  The face's set_read_preference, under run_guarded, once no text given holds
+a NUL, which would end it short; a failure of it is a query failure.
+*/
 DResult<void>
 DMongoConnection::set_read_preference(
     const std::string& _preference
@@ -3556,6 +3937,10 @@ DMongoConnection::set_read_preference(
         });
 }
 
+/*
+DMongoConnection::set_read_preference
+  The mode as MongoDB's document for it, through the overload that takes one.
+*/
 DResult<void>
 DMongoConnection::set_read_preference(
     DMongoReadPreference _mode
@@ -3565,6 +3950,11 @@ DMongoConnection::set_read_preference(
                                read_preference_name(_mode) + "\"}");
 }
 
+/*
+DMongoConnection::get_read_preference
+  The face's get_read_preference, under ask_guarded; a failure of it is a
+query failure.
+*/
 DResult<std::string>
 DMongoConnection::get_read_preference() const
 {
@@ -3586,6 +3976,11 @@ DMongoConnection::get_read_preference() const
         });
 }
 
+/*
+DMongoConnection::set_document_format
+  The face's set_document_format, under run_guarded; a failure of it is a
+query failure.
+*/
 DResult<void>
 DMongoConnection::set_document_format(
     DMongoDocumentFormat _format
@@ -3603,12 +3998,22 @@ DMongoConnection::set_document_format(
                });
 }
 
+/*
+DMongoConnection::get_document_format
+  The face's get_document_format, as a DMongoDocumentFormat, whose enumerators
+are the layer's.
+*/
 DMongoDocumentFormat
 DMongoConnection::get_document_format() const noexcept
 {
     return static_cast<DMongoDocumentFormat>(m_db.get_document_format());
 }
 
+/*
+DMongoConnection::set_max_time_ms
+  The face's set_max_time_ms, under run_guarded; a failure of it is a query
+failure.
+*/
 DResult<void>
 DMongoConnection::set_max_time_ms(
     re_std::int64_t _milliseconds
@@ -3623,6 +4028,10 @@ DMongoConnection::set_max_time_ms(
                });
 }
 
+/*
+DMongoConnection::get_max_time_ms
+  The face's get_max_time_ms.
+*/
 re_std::int64_t
 DMongoConnection::get_max_time_ms() const noexcept
 {
@@ -3630,12 +4039,20 @@ DMongoConnection::get_max_time_ms() const noexcept
 }
 
 // 6.4.1.8  The server, the driver and errors
+/*
+DMongoConnection::server_version_number
+  The face's server_version_number.
+*/
 unsigned long
 DMongoConnection::server_version_number() const noexcept
 {
     return m_db.server_version_number();
 }
 
+/*
+DMongoConnection::server_at_least
+  The face's server_at_least.
+*/
 bool
 DMongoConnection::server_at_least(
     unsigned _major,
@@ -3648,18 +4065,31 @@ DMongoConnection::server_at_least(
                                 _patch);
 }
 
+/*
+DMongoConnection::server_wire_version
+  The face's server_wire_version.
+*/
 int
 DMongoConnection::server_wire_version() const noexcept
 {
     return m_db.server_wire_version();
 }
 
+/*
+DMongoConnection::get_server_topology
+  The face's server_topology, as a DMongoTopology, whose enumerators are the
+layer's.
+*/
 DMongoTopology
 DMongoConnection::get_server_topology() const noexcept
 {
     return static_cast<DMongoTopology>(m_db.server_topology());
 }
 
+/*
+DMongoConnection::get_replica_set_name
+  A server that is in no replica set has no name, and reads as empty.
+*/
 std::string
 DMongoConnection::get_replica_set_name() const
 {
@@ -3669,84 +4099,141 @@ DMongoConnection::get_replica_set_name() const
                   : "";
 }
 
+/*
+DMongoConnection::supports_transactions
+  m_supports of D_MONGODB_FEATURE_TRANSACTIONS.
+*/
 bool
 DMongoConnection::supports_transactions() const noexcept
 {
     return m_supports(D_MONGODB_FEATURE_TRANSACTIONS);
 }
 
+/*
+DMongoConnection::supports_change_streams
+  m_supports of D_MONGODB_FEATURE_CHANGE_STREAMS.
+*/
 bool
 DMongoConnection::supports_change_streams() const noexcept
 {
     return m_supports(D_MONGODB_FEATURE_CHANGE_STREAMS);
 }
 
+/*
+DMongoConnection::supports_time_series
+  m_supports of D_MONGODB_FEATURE_TIME_SERIES.
+*/
 bool
 DMongoConnection::supports_time_series() const noexcept
 {
     return m_supports(D_MONGODB_FEATURE_TIME_SERIES);
 }
 
+/*
+DMongoConnection::supports_clustered_collections
+  m_supports of D_MONGODB_FEATURE_CLUSTERED.
+*/
 bool
 DMongoConnection::supports_clustered_collections() const noexcept
 {
     return m_supports(D_MONGODB_FEATURE_CLUSTERED);
 }
 
+/*
+DMongoConnection::supports_stable_api
+  m_supports of D_MONGODB_FEATURE_STABLE_API.
+*/
 bool
 DMongoConnection::supports_stable_api() const noexcept
 {
     return m_supports(D_MONGODB_FEATURE_STABLE_API);
 }
 
+/*
+DMongoConnection::supports_snapshot_reads
+  m_supports of D_MONGODB_FEATURE_SNAPSHOT_READS.
+*/
 bool
 DMongoConnection::supports_snapshot_reads() const noexcept
 {
     return m_supports(D_MONGODB_FEATURE_SNAPSHOT_READS);
 }
 
+/*
+DMongoConnection::supports_pre_post_images
+  m_supports of D_MONGODB_FEATURE_PRE_POST_IMAGES.
+*/
 bool
 DMongoConnection::supports_pre_post_images() const noexcept
 {
     return m_supports(D_MONGODB_FEATURE_PRE_POST_IMAGES);
 }
 
+/*
+DMongoConnection::supports_bulk_write
+  m_supports of D_MONGODB_FEATURE_BULK_WRITE.
+*/
 bool
 DMongoConnection::supports_bulk_write() const noexcept
 {
     return m_supports(D_MONGODB_FEATURE_BULK_WRITE);
 }
 
+/*
+DMongoConnection::supports_hidden_indexes
+  m_supports of D_MONGODB_FEATURE_HIDDEN_INDEXES.
+*/
 bool
 DMongoConnection::supports_hidden_indexes() const noexcept
 {
     return m_supports(D_MONGODB_FEATURE_HIDDEN_INDEXES);
 }
 
+/*
+DMongoConnection::supports_wildcard_indexes
+  m_supports of D_MONGODB_FEATURE_WILDCARD_INDEXES.
+*/
 bool
 DMongoConnection::supports_wildcard_indexes() const noexcept
 {
     return m_supports(D_MONGODB_FEATURE_WILDCARD_INDEXES);
 }
 
+/*
+DMongoConnection::get_client_version
+  The face's client_version, which needs no connection.
+*/
 std::string
 DMongoConnection::get_client_version()
 {
     return face::DMongodb::client_version();
 }
 
+/*
+DMongoConnection::get_client_version_number
+  The face's client_version_number, which needs no connection.
+*/
 unsigned long
 DMongoConnection::get_client_version_number() noexcept
 {
     return face::DMongodb::client_version_number();
 }
 
+/*
+DMongoConnection::get_bson_version
+  The face's bson_version, which needs no connection.
+*/
 std::string
 DMongoConnection::get_bson_version()
 {
     return face::DMongodb::bson_version();
 }
 
+/*
+DMongoConnection::set_log_level
+  The driver's setting, not a connection's, so no handle holds the failure's
+words.
+*/
 DResult<void>
 DMongoConnection::set_log_level(
     int _level
@@ -3766,12 +4253,20 @@ DMongoConnection::set_log_level(
     return DResult<void>();
 }
 
+/*
+DMongoConnection::get_log_level
+  The face's get_log_level, which needs no connection.
+*/
 int
 DMongoConnection::get_log_level() noexcept
 {
     return face::DMongodb::get_log_level();
 }
 
+/*
+DMongoConnection::get_error_name
+  A failure without a name, or none, reads as empty.
+*/
 std::string
 DMongoConnection::get_error_name() const
 {
@@ -3781,6 +4276,11 @@ DMongoConnection::get_error_name() const
                   : "";
 }
 
+/*
+DMongoConnection::has_error_label
+  The label is refused when it holds a NUL, since the layer reads it as a C
+string.
+*/
 DResult<bool>
 DMongoConnection::has_error_label(
     const std::string& _label
@@ -3829,6 +4329,11 @@ DMongoConnection::get_error_reply() const
     return std::optional<std::string>(std::move(reply));
 }
 
+/*
+DMongoConnection::get_last_inserted_id
+  The face's last_insert_id, under ask_guarded; a failure of it is a query
+failure.
+*/
 DResult<std::optional<std::string>>
 DMongoConnection::get_last_inserted_id() const
 {
@@ -3857,6 +4362,10 @@ DMongoConnection::get_last_inserted_id() const
                });
 }
 
+/*
+DMongoConnection::get_native_client
+  The face's native.
+*/
 void*
 DMongoConnection::get_native_client() const noexcept
 {
@@ -3879,6 +4388,10 @@ DMongoConnection::get_mongo_config() const
     return config;
 }
 
+/*
+DMongoConnection::set_mongo_config
+  Kept for the next connection made; the one that is open does not change.
+*/
 void
 DMongoConnection::set_mongo_config(
     const DMongoConnectConfig& _config
@@ -3890,12 +4403,20 @@ DMongoConnection::set_mongo_config(
     return;
 }
 
+/*
+DMongoConnection::get_face
+  The face itself, for what it can do and this class does not.
+*/
 face::DMongodb&
 DMongoConnection::get_face() noexcept
 {
     return m_db;
 }
 
+/*
+DMongoConnection::get_face
+  The face itself, for what it can do and this class does not.
+*/
 const face::DMongodb&
 DMongoConnection::get_face() const noexcept
 {
@@ -3956,6 +4477,10 @@ DMongoConnection::connect_impl()
     return DResult<void>();
 }
 
+/*
+DMongoConnection::disconnect_impl
+  The face's close, whose status no caller could use here.
+*/
 void
 DMongoConnection::disconnect_impl() noexcept
 {
@@ -3964,6 +4489,10 @@ DMongoConnection::disconnect_impl() noexcept
     return;
 }
 
+/*
+DMongoConnection::is_connected_impl
+  The face's is_open.
+*/
 bool
 DMongoConnection::is_connected_impl() const noexcept
 {
@@ -3981,6 +4510,10 @@ DMongoConnection::ping_impl() const noexcept
     return (const_cast<face::DMongodb&>(m_db).ping() == 0);
 }
 
+/*
+DMongoConnection::execute_query_impl
+  The documents, once the command ran.
+*/
 DResult<face::DRows>
 DMongoConnection::execute_query_impl(
     const std::string& _command
@@ -4002,6 +4535,10 @@ DMongoConnection::execute_query_impl(
     return found;
 }
 
+/*
+DMongoConnection::execute_update_impl
+  What the command wrote, once it ran.
+*/
 DResult<re_std::int64_t>
 DMongoConnection::execute_update_impl(
     const std::string& _command
@@ -4023,6 +4560,10 @@ DMongoConnection::execute_update_impl(
     return changes;
 }
 
+/*
+DMongoConnection::get_server_version_impl
+  A server that was never asked has no version, and reads as empty.
+*/
 std::string
 DMongoConnection::get_server_version_impl() const
 {
@@ -4074,6 +4615,10 @@ DMongoConnection::get_last_insert_id_impl() const
     return number;
 }
 
+/*
+DMongoConnection::begin_transaction_impl
+  The face's begin_transaction; a failure of it is a transaction failure.
+*/
 DResult<void>
 DMongoConnection::begin_transaction_impl()
 {
@@ -4082,6 +4627,10 @@ DMongoConnection::begin_transaction_impl()
                    "begin_transaction");
 }
 
+/*
+DMongoConnection::commit_impl
+  The face's commit; a failure of it is a transaction failure.
+*/
 DResult<void>
 DMongoConnection::commit_impl()
 {
@@ -4090,6 +4639,10 @@ DMongoConnection::commit_impl()
                    "commit");
 }
 
+/*
+DMongoConnection::rollback_impl
+  The face's rollback; a failure of it is a transaction failure.
+*/
 DResult<void>
 DMongoConnection::rollback_impl()
 {
@@ -4098,12 +4651,20 @@ DMongoConnection::rollback_impl()
                    "rollback");
 }
 
+/*
+DMongoConnection::in_transaction_impl
+  The face's in_transaction.
+*/
 bool
 DMongoConnection::in_transaction_impl() const noexcept
 {
     return m_db.in_transaction();
 }
 
+/*
+DMongoConnection::native_handle_impl
+  The face's handle.
+*/
 struct ::dj_mongodb*
 DMongoConnection::native_handle_impl() const noexcept
 {
@@ -4111,6 +4672,11 @@ DMongoConnection::native_handle_impl() const noexcept
 }
 
 // private
+/*
+DMongoConnection::m_check
+  Only a result that is not 0 is a failure; its words are the connection's, by
+DMongodbLayer::fail.
+*/
 DResult<void>
 DMongoConnection::m_check(
     int          _result,
@@ -4130,6 +4696,10 @@ DMongoConnection::m_check(
     return DResult<void>();
 }
 
+/*
+DMongoConnection::m_wrote
+  What the latest write changed, kept for the readers of the count.
+*/
 void
 DMongoConnection::m_wrote() noexcept
 {
@@ -4138,6 +4708,10 @@ DMongoConnection::m_wrote() noexcept
     return;
 }
 
+/*
+DMongoConnection::m_supports
+  The face's supports.
+*/
 bool
 DMongoConnection::m_supports(
     dj_mongodb_feature _feature
@@ -4209,6 +4783,11 @@ DMongoConnection::m_modified(
     return m_document(_found);
 }
 
+/*
+DMongoConnection::m_cursor
+  A cursor the driver opened is made the session's as it is wrapped, so that
+closing the connection closes it.
+*/
 std::unique_ptr<DMongoCursor>
 DMongoConnection::m_cursor(
     face::DMongodbCursor&& _opened
@@ -4219,6 +4798,11 @@ DMongoConnection::m_cursor(
                                                           std::move(_opened)));
 }
 
+/*
+DMongoConnection::m_stream
+  A stream the driver opened is made the session's as it is wrapped, so that
+closing the connection closes it.
+*/
 std::unique_ptr<DMongoChangeStream>
 DMongoConnection::m_stream(
     face::DMongodbChangeStream&& _opened

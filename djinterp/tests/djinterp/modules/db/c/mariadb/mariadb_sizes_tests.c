@@ -27,7 +27,7 @@
 * path:      /tests/djinterp/modules/db/c/mariadb/mariadb_sizes_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // the unit first, whole: it defines D_INTERNAL_MARIADB_SOURCE before any
 // include, as the layer's own sources must
@@ -55,7 +55,7 @@ d_tests_mariadb_sizes_attributes(
 {
 #if (D_INTERNAL_MARIADB_QUERY_ATTRIBUTES == 1)
     const size_t      count = (SIZE_MAX / sizeof(char*)) + 1u;
-    struct dj_mariadb db;
+    struct dj_mariadb db;  // filled before it is read
     int               result = 0;
 
     (void)d_test_suite_test(_suite,

@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/modules/db/cpp/database_table_render.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -197,10 +197,10 @@ inline constexpr bool is_database_table_v = is_database_table<Type>::value;
 template<typename Table>
 class DRelationalTableView
 {
-    static_assert(is_database_table_v<Table>,
-                  "DRelationalTableView views a DDatabaseTable, or a table "
-                  "deriving from one; a document, key-value or wide-column "
-                  "store is not a relational table");
+    D_STATIC_ASSERT(is_database_table_v<Table>,
+                    "DRelationalTableView views a DDatabaseTable, or a table "
+                    "deriving from one; a document, key-value or wide-column "
+                    "store is not a relational table");
 
 public:
     using table_type  = Table;
@@ -422,9 +422,9 @@ NS_INTERNAL
     {
         using bound_type = typename Table::connection_type;
 
-        static_assert(std::is_convertible_v<const Connection*,
-                                            const bound_type*>,
-                      "the connection is not of the kind the table binds to");
+        D_STATIC_ASSERT((std::is_convertible_v<const Connection*,
+                                               const bound_type*>),
+                        "the connection is not of the kind the table binds to");
 
         const bound_type* store = std::addressof(_connection);
 
@@ -470,9 +470,9 @@ store_table(
 
     if constexpr (is_database_table_v<table_type>)
     {
-        static_assert(!std::is_const_v<table_type>,
-                      "store_table commits a DDatabaseTable, which changes it: "
-                      "pass it non-const");
+        D_STATIC_ASSERT(!std::is_const_v<table_type>,
+                        "store_table commits a DDatabaseTable, which changes "
+                        "it: pass it non-const");
 
         DResult<void> ours = internal::refuse_other_store(_connection,
                                                           _table,
@@ -488,12 +488,12 @@ store_table(
     }
     else
     {
-        static_assert(is_database_table_v<table_type>,
-                      "store_table renders a container other than a "
-                      "DDatabaseTable through the container serial layer's "
-                      "encoder, enc_T, which is not available; give "
-                      "store_table a DDatabaseTable bound to the "
-                      "connection");
+        D_STATIC_ASSERT(is_database_table_v<table_type>,
+                        "store_table renders a container other than a "
+                        "DDatabaseTable through the container serial layer's "
+                        "encoder, enc_T, which is not available; give "
+                        "store_table a DDatabaseTable bound to the "
+                        "connection");
 
         return DResult<void>();
     }
@@ -517,9 +517,9 @@ load_table(
 {
     if constexpr (is_database_table_v<RenderableTable>)
     {
-        static_assert(!std::is_const_v<RenderableTable>,
-                      "load_table refreshes a DDatabaseTable, which changes "
-                      "it: pass it non-const");
+        D_STATIC_ASSERT(!std::is_const_v<RenderableTable>,
+                        "load_table refreshes a DDatabaseTable, which changes "
+                        "it: pass it non-const");
 
         DResult<void> ours = internal::refuse_other_store(_connection,
                                                           _table,
@@ -535,12 +535,12 @@ load_table(
     }
     else
     {
-        static_assert(is_database_table_v<RenderableTable>,
-                      "load_table fills a container other than a "
-                      "DDatabaseTable through the container serial layer's "
-                      "decoder, the adjoint of enc_T, which is not "
-                      "available; give load_table a DDatabaseTable bound to "
-                      "the connection");
+        D_STATIC_ASSERT(is_database_table_v<RenderableTable>,
+                        "load_table fills a container other than a "
+                        "DDatabaseTable through the container serial layer's "
+                        "decoder, the adjoint of enc_T, which is not "
+                        "available; give load_table a DDatabaseTable bound to "
+                        "the connection");
 
         return DResult<void>();
     }

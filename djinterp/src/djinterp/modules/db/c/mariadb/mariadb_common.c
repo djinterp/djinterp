@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/db/c/mariadb/mariadb_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // D_INTERNAL_MARIADB_SOURCE
 //   macro: this file is one of the MariaDB layer's own sources, for which
@@ -648,12 +648,12 @@ d_mariadb_sqlstate(
 
 // 4.3    Kinds
 //------------------------------------------------------------------------------
-// g_mariadb_kind, g_mariadb_kind_user
+// dj_internal_mariadb_kind, dj_internal_mariadb_kind_user
 //   state: the function the program set to sort MariaDB's and MySQL's
 // results, and what it gave with it; none, to use the default. The
 // process's: set before the first connection, and read on any thread.
-static dj_db_kind_fn g_mariadb_kind      = NULL;
-static void*         g_mariadb_kind_user = NULL;
+static dj_db_kind_fn dj_internal_mariadb_kind      = NULL;
+static void*         dj_internal_mariadb_kind_user = NULL;
 
 /*
 d_mariadb_kind_set
@@ -665,8 +665,8 @@ d_mariadb_kind_set(
     void*         _user
 )
 {
-    g_mariadb_kind      = _fn;
-    g_mariadb_kind_user = (_fn) ? _user : NULL;
+    dj_internal_mariadb_kind      = _fn;
+    dj_internal_mariadb_kind_user = (_fn) ? _user : NULL;
 
     return;
 }
@@ -704,10 +704,10 @@ d_mariadb_kind(
         }
     }
 
-    return (g_mariadb_kind)
-               ? g_mariadb_kind(_result,
-                                sqlstate,
-                                g_mariadb_kind_user)
+    return (dj_internal_mariadb_kind)
+               ? dj_internal_mariadb_kind(_result,
+                                          sqlstate,
+                                          dj_internal_mariadb_kind_user)
                : d_mariadb_kind_default(_result,
                                         sqlstate,
                                         NULL);

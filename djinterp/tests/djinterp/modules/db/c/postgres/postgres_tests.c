@@ -36,7 +36,7 @@
 * path:      /tests/djinterp/modules/db/c/postgres/postgres_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // _WIN32_WINNT
 //   knob (Windows'): Vista's API at least, for WSAPoll, where nothing asked
@@ -101,22 +101,22 @@
 // HARNESS
 //==============================================================================
 
-// g_suite, g_block
+// dj_internal_suite, dj_internal_block
 //   state: the suite every check and note goes to, set by the entry point,
 // and the block open last, so the tests of one header share its block.
-static struct dj_test_suite* g_suite = NULL;
-static const char*           g_block = NULL;
+static struct dj_test_suite* dj_internal_suite = NULL;
+static const char*           dj_internal_block = NULL;
 
-// g_options
+// dj_internal_options
 //   setting: where the server is, from the environment.
-static struct dj_postgres_options g_options =
+static struct dj_postgres_options dj_internal_options =
 {
     "127.0.0.1", "postgres", NULL, "postgres", 5432u, NULL
 };
 
 // dj_tests_postgres_copies
-//   struct: the environment's values that g_options points into, each one
-// d_getenv_dup's copy, freed when the suite ends.
+//   struct: the environment's values that dj_internal_options points into,
+// each one d_getenv_dup's copy, freed when the suite ends.
 struct dj_tests_postgres_copies
 {
     char* host;
@@ -126,18 +126,18 @@ struct dj_tests_postgres_copies
     char* port;
 };
 
-// g_copies
-//   storage: the copies g_options points into while the suite runs.
-static struct dj_tests_postgres_copies g_copies =
+// dj_internal_copies
+//   storage: the copies dj_internal_options points into while the suite runs.
+static struct dj_tests_postgres_copies dj_internal_copies =
 {
     NULL, NULL, NULL, NULL, NULL
 };
 
-// g_run
+// dj_internal_run
 //   setting: the prefix of every schema and database the run makes,
 // d_tests_postgres_ and the setup connection's backend process id, which no
 // other session has at once.
-static char g_run[48] = "";
+static char dj_internal_run[48] = "";
 
 #if defined(_WIN32)
 
@@ -200,7 +200,7 @@ d_tests_postgres_expect(
     int         _line
 )
 {
-    (void)d_test_suite_check(g_suite,
+    (void)d_test_suite_check(dj_internal_suite,
                              _ok,
                              _what,
                              __FILE__,
@@ -221,16 +221,16 @@ d_tests_postgres_start(
 )
 {
     // a test of another header opens that header's block
-    if ( (!g_block) ||
-         (strcmp(g_block,
+    if ( (!dj_internal_block) ||
+         (strcmp(dj_internal_block,
                  _block) != 0) )
     {
-        (void)d_test_suite_block(g_suite,
+        (void)d_test_suite_block(dj_internal_suite,
                                  _block);
-        g_block = _block;
+        dj_internal_block = _block;
     }
 
-    (void)d_test_suite_test(g_suite,
+    (void)d_test_suite_test(dj_internal_suite,
                             _test);
 
     return;
@@ -271,7 +271,7 @@ d_tests_postgres_expect_result(
                                          got);
         (void)d_postgres_result_sqlstate(_expected,
                                          want);
-        (void)d_test_suite_note(g_suite,
+        (void)d_test_suite_note(dj_internal_suite,
                                 "got %d (%s), expected %d (%s): %s",
                                 _result,
                                 got,
@@ -314,10 +314,10 @@ struct dj_tests_postgres_condition
     const char* sqlstate;  // its five characters
 };
 
-// d_tests_postgres_conditions
+// dj_internal_conditions
 //   table: every condition of enum dj_postgres_sqlstate, spelled out.
 static const struct dj_tests_postgres_condition
-d_tests_postgres_conditions[] =
+dj_internal_conditions[] =
 {
     { D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION,           "08000" },
     { D_POSTGRES_SQLSTATE_CANNOT_CONNECT,                 "08001" },
@@ -363,12 +363,12 @@ struct dj_tests_postgres_feature_probe
     const char*             sql;      // SQL that needs it
 };
 
-// d_tests_postgres_probes
+// dj_internal_probes
 //   table: SQL for every feature that can be tried inside a transaction;
 // REINDEX CONCURRENTLY and DROP DATABASE ... WITH (FORCE), which cannot, are
 // tried in d_tests_postgres_feature_statements.
 static const struct dj_tests_postgres_feature_probe
-d_tests_postgres_probes[] =
+dj_internal_probes[] =
 {
     { D_POSTGRES_FEATURE_PROCEDURES,
       "CREATE PROCEDURE p_proc() LANGUAGE sql AS 'SELECT 1'" },
@@ -410,11 +410,11 @@ d_tests_postgres_probes[] =
       "SELECT jsonb_path_query('[1]'::jsonb, '$[*]')" }
 };
 
-// d_tests_postgres_every_type
+// dj_internal_every_type
 //   table: one column of every dj_db_type NONE excepted, which the server
 // refuses, the first the key.
 static const struct dj_db_column
-d_tests_postgres_every_type[] =
+dj_internal_every_type[] =
 {
     { "id",       D_DB_TYPE_BIG_INTEGER,
       D_DB_COLUMN_PRIMARY_KEY | D_DB_COLUMN_AUTO_INCREMENT,
@@ -444,11 +444,11 @@ d_tests_postgres_every_type[] =
       0u }
 };
 
-// d_tests_postgres_every_type_sql
-//   table: each column of d_tests_postgres_every_type as format_type writes
+// dj_internal_every_type_sql
+//   table: each column of dj_internal_every_type as format_type writes
 // its type, the same on every supported server.
 static const char* const
-d_tests_postgres_every_type_sql[] =
+dj_internal_every_type_sql[] =
 {
     "bigint",                      "boolean",
     "integer",                     "double precision",
@@ -462,10 +462,10 @@ d_tests_postgres_every_type_sql[] =
     "smallint"
 };
 
-// d_tests_postgres_composite
+// dj_internal_composite
 //   table: a two-column key, the second column listed first.
 static const struct dj_db_column
-d_tests_postgres_composite[] =
+dj_internal_composite[] =
 {
     { "label",  D_DB_TYPE_STRING,  0u,                      NULL, 0u, 0u,
       NULL, 0u },
@@ -475,24 +475,24 @@ d_tests_postgres_composite[] =
       NULL, 0u }
 };
 
-// d_tests_postgres_ordered
+// dj_internal_ordered
 //   table: a composite key whose places order it b, a: otherwise than the
 // table.
 static const struct dj_db_column
-d_tests_postgres_ordered[] =
+dj_internal_ordered[] =
 {
     { "a", D_DB_TYPE_INTEGER, D_DB_COLUMN_PRIMARY_KEY, NULL, 0u, 0u, NULL, 2u },
     { "b", D_DB_TYPE_INTEGER, D_DB_COLUMN_PRIMARY_KEY, NULL, 0u, 0u, NULL, 1u },
     { "c", D_DB_TYPE_INTEGER, 0u,                      NULL, 0u, 0u, NULL, 0u }
 };
 
-// d_tests_postgres_refused
+// dj_internal_refused
 //   table: column sets the layer refuses before the server sees them, each
 // with its length: NONE without type_sql, a type outside the enumeration, an
 // unknown flag, an empty name, a numeric scale without a size,
 // AUTO_INCREMENT off the key, and on a composite key.
 static const struct dj_db_column
-d_tests_postgres_refused[][2] =
+dj_internal_refused[][2] =
 {
     { { "a", D_DB_TYPE_NONE,     0u,    NULL, 0u, 0u, NULL, 0u } },
     { { "a", (enum dj_db_type)99, 0u,    NULL, 0u, 0u, NULL, 0u } },
@@ -508,16 +508,16 @@ d_tests_postgres_refused[][2] =
         NULL, 0u } }
 };
 
-// d_tests_postgres_refused_counts
-//   table: how many columns each set of d_tests_postgres_refused holds.
-static const size_t d_tests_postgres_refused_counts[] =
+// dj_internal_refused_counts
+//   table: how many columns each set of dj_internal_refused holds.
+static const size_t dj_internal_refused_counts[] =
 {
     1u, 1u, 1u, 1u, 1u, 1u, 2u
 };
 
-// d_tests_postgres_defaults_sql
+// dj_internal_defaults_sql
 //   setting: a table whose columns have every kind of default, to read back.
-static const char* const d_tests_postgres_defaults_sql =
+static const char* const dj_internal_defaults_sql =
     "id integer PRIMARY KEY, a varchar(10) DEFAULT 'abc', b integer DEFAULT 5, "
     "c timestamptz DEFAULT now(), d bytea DEFAULT '\\x7879', "
     "e numeric(5,2) DEFAULT 1.50, f varchar(10) DEFAULT NULL, "
@@ -527,11 +527,11 @@ static const char* const d_tests_postgres_defaults_sql =
     "s varchar(20) DEFAULT 'back\\slash', "
     "t bigint GENERATED BY DEFAULT AS IDENTITY";
 
-// d_tests_postgres_default_reads
-//   table: a column of d_tests_postgres_defaults_sql, a query its default
+// dj_internal_default_reads
+//   table: a column of dj_internal_defaults_sql, a query its default
 // fills in for %s, and what the query must read.
 static const char* const
-d_tests_postgres_default_reads[][3] =
+dj_internal_default_reads[][3] =
 {
     { "a", "SELECT %s",                     "abc"        },
     { "b", "SELECT %s",                     "5"          },
@@ -591,29 +591,31 @@ d_tests_postgres_is_set(
 
 /*
 d_tests_postgres_configure
-  g_options from the environment.
+  dj_internal_options from the environment.
 */
 static
 void
 d_tests_postgres_configure(void)
 {
-    g_options.host     = d_tests_postgres_setting("DJINTERP_TEST_POSTGRES_HOST",
-                                                  &g_copies.host,
-                                                  "127.0.0.1");
-    g_options.user     = d_tests_postgres_setting("DJINTERP_TEST_POSTGRES_USER",
-                                                  &g_copies.user,
-                                                  "postgres");
-    g_options.password =
-        d_tests_postgres_setting("DJINTERP_TEST_POSTGRES_PASSWORD",
-                                 &g_copies.password,
-                                 NULL);
-    g_options.database =
-        d_tests_postgres_setting("DJINTERP_TEST_POSTGRES_DATABASE",
-                                 &g_copies.database,
+    dj_internal_options.host     =
+        d_tests_postgres_setting("DJINTERP_TEST_POSTGRES_HOST",
+                                 &dj_internal_copies.host,
+                                 "127.0.0.1");
+    dj_internal_options.user     =
+        d_tests_postgres_setting("DJINTERP_TEST_POSTGRES_USER",
+                                 &dj_internal_copies.user,
                                  "postgres");
-    g_options.port     = (unsigned)strtoul(
+    dj_internal_options.password =
+        d_tests_postgres_setting("DJINTERP_TEST_POSTGRES_PASSWORD",
+                                 &dj_internal_copies.password,
+                                 NULL);
+    dj_internal_options.database =
+        d_tests_postgres_setting("DJINTERP_TEST_POSTGRES_DATABASE",
+                                 &dj_internal_copies.database,
+                                 "postgres");
+    dj_internal_options.port     = (unsigned)strtoul(
         d_tests_postgres_setting("DJINTERP_TEST_POSTGRES_PORT",
-                                 &g_copies.port,
+                                 &dj_internal_copies.port,
                                  "5432"),
         NULL,
         10);
@@ -623,26 +625,27 @@ d_tests_postgres_configure(void)
 
 /*
 d_tests_postgres_release
-  g_options back to its defaults, and the copies it pointed into freed.
+  dj_internal_options back to its defaults, and the copies it pointed into
+freed.
 */
 static
 void
 d_tests_postgres_release(void)
 {
-    g_options.host     = "127.0.0.1";
-    g_options.user     = "postgres";
-    g_options.password = NULL;
-    g_options.database = "postgres";
-    g_options.port     = 5432u;
+    dj_internal_options.host     = "127.0.0.1";
+    dj_internal_options.user     = "postgres";
+    dj_internal_options.password = NULL;
+    dj_internal_options.database = "postgres";
+    dj_internal_options.port     = 5432u;
 
-    free(g_copies.host);
-    free(g_copies.user);
-    free(g_copies.password);
-    free(g_copies.database);
-    free(g_copies.port);
-    memset(&g_copies,
+    free(dj_internal_copies.host);
+    free(dj_internal_copies.user);
+    free(dj_internal_copies.password);
+    free(dj_internal_copies.database);
+    free(dj_internal_copies.port);
+    memset(&dj_internal_copies,
            0,
-           sizeof(g_copies));
+           sizeof(dj_internal_copies));
 
     return;
 }
@@ -659,7 +662,7 @@ d_tests_postgres_connect(
 {
     struct pg_conn*           db      = NULL;
     char*                     reason  = NULL;
-    struct dj_postgres_options options = g_options;
+    struct dj_postgres_options options = dj_internal_options;
 
     if (_database)
     {
@@ -671,7 +674,7 @@ d_tests_postgres_connect(
                            &db,
                            &reason) != 0)
     {
-        (void)d_test_suite_note(g_suite,
+        (void)d_test_suite_note(dj_internal_suite,
                                 "cannot connect to %s:%u as %s: %s",
                                 options.host,
                                 options.port,
@@ -700,7 +703,7 @@ d_tests_postgres_schema_name(
     snprintf(_out,
              _size,
              "%s_%s",
-             g_run,
+             dj_internal_run,
              _word);
 
     return;
@@ -837,7 +840,7 @@ d_tests_postgres_text_is(
     // say what came instead
     if (!same)
     {
-        (void)d_test_suite_note(g_suite,
+        (void)d_test_suite_note(dj_internal_suite,
                                 "%s: got %s, expected %s",
                                 _sql,
                                 (result != 0) ? "a failure"
@@ -1152,8 +1155,8 @@ static
 void
 d_tests_postgres_sqlstates(void)
 {
-    const size_t count      = sizeof(d_tests_postgres_conditions) /
-                              sizeof(d_tests_postgres_conditions[0]);
+    const size_t count      = sizeof(dj_internal_conditions) /
+                              sizeof(dj_internal_conditions[0]);
     char         spelled[6] = "";
 
     d_tests_postgres_start("postgres_common",
@@ -1162,7 +1165,7 @@ d_tests_postgres_sqlstates(void)
     for (size_t i = 0u; i < count; ++i)
     {
         const struct dj_tests_postgres_condition* const condition =
-            &d_tests_postgres_conditions[i];
+            &dj_internal_conditions[i];
 
         D_TESTS_POSTGRES_CHECK(
             d_postgres_result_from_sqlstate(condition->sqlstate) ==
@@ -1286,7 +1289,7 @@ d_tests_postgres_client(void)
 
     d_tests_postgres_start("postgres_common",
                            "client");
-    (void)d_test_suite_note(g_suite,
+    (void)d_test_suite_note(dj_internal_suite,
                             "libpq %d",
                             d_postgres_client_version_number());
 
@@ -1350,7 +1353,7 @@ d_tests_postgres_versions(void)
 
     d_tests_postgres_start("postgres_common",
                            "versions");
-    (void)d_test_suite_note(g_suite,
+    (void)d_test_suite_note(dj_internal_suite,
                             "%s",
                             (db) ? d_postgres_server_version(db) : "no server");
 
@@ -1423,8 +1426,8 @@ d_tests_postgres_features(void)
     struct pg_conn* db         = d_tests_postgres_begin("features",
                                                         schema,
                                                         sizeof(schema));
-    const size_t    count      = sizeof(d_tests_postgres_probes) /
-                                 sizeof(d_tests_postgres_probes[0]);
+    const size_t    count      = sizeof(dj_internal_probes) /
+                                 sizeof(dj_internal_probes[0]);
 
     d_tests_postgres_start("postgres_common",
                            "features");
@@ -1440,7 +1443,7 @@ d_tests_postgres_features(void)
     for (size_t i = 0u; i < count; ++i)
     {
         const struct dj_tests_postgres_feature_probe* const probe =
-            &d_tests_postgres_probes[i];
+            &dj_internal_probes[i];
         const bool works    = d_tests_postgres_works(db,
                                                      probe->sql);
         const bool supports = d_postgres_supports(db,
@@ -1450,7 +1453,7 @@ d_tests_postgres_features(void)
 
         if (works != supports)
         {
-            (void)d_test_suite_note(g_suite,
+            (void)d_test_suite_note(dj_internal_suite,
                                     "feature %d: supports says %d, the server "
                                     "%d",
                                     (int)probe->feature,
@@ -1821,8 +1824,11 @@ d_tests_postgres_float_digits(void)
     char            port[16]   = "";
     const char*     keywords[] = { "host", "port", "user", "password",
                                    "dbname", "options" };
-    const char*     values[]   = { g_options.host, port, g_options.user,
-                                   g_options.password, g_options.database,
+    const char*     values[]   = { dj_internal_options.host,
+                                   port,
+                                   dj_internal_options.user,
+                                   dj_internal_options.password,
+                                   dj_internal_options.database,
                                    "-c application_name=d_tests_digits" };
 
     d_tests_postgres_start("postgres_connection",
@@ -1839,7 +1845,7 @@ d_tests_postgres_float_digits(void)
     (void)snprintf(port,
                    sizeof(port),
                    "%u",
-                   g_options.port);
+                   dj_internal_options.port);
     D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(db,
                                                     "SHOW extra_float_digits",
                                                     "3"));
@@ -1895,7 +1901,7 @@ d_tests_postgres_connecting(void)
                            "connecting");
 
     D_TESTS_POSTGRES_OK(db,
-                        d_postgres_connect(&g_options,
+                        d_postgres_connect(&dj_internal_options,
                                            &db,
                                            &reason));
     D_TESTS_POSTGRES_CHECK(db != NULL);
@@ -1908,11 +1914,11 @@ d_tests_postgres_connecting(void)
 
         D_TESTS_POSTGRES_CHECK(PQstatus(native) == CONNECTION_OK);
         D_TESTS_POSTGRES_CHECK(strcmp(PQdb(native),
-                                      g_options.database) == 0);
+                                      dj_internal_options.database) == 0);
     }
 
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_connect(&g_options,
+                            d_postgres_connect(&dj_internal_options,
                                                NULL,
                                                &reason),
                             D_DB_INVALID_ARGUMENT);
@@ -1937,7 +1943,7 @@ d_tests_postgres_connect_failures(void)
 {
     struct pg_conn*           db      = NULL;
     char*                     reason  = NULL;
-    struct dj_postgres_options options = g_options;
+    struct dj_postgres_options options = dj_internal_options;
 
     d_tests_postgres_start("postgres_connection",
                            "failures");
@@ -1955,7 +1961,7 @@ d_tests_postgres_connect_failures(void)
     d_db_free(reason);
     reason = NULL;
 
-    options      = g_options;
+    options      = dj_internal_options;
     options.host = "127.0.0.1";
     options.port = 1u;
     D_TESTS_POSTGRES_RESULT(db,
@@ -2087,13 +2093,13 @@ d_tests_postgres_conninfo(
     snprintf(_out,
              _size,
              "host='%s' port=%u user='%s' dbname='%s'%s%s%s %s",
-             g_options.host,
-             g_options.port,
-             g_options.user,
-             g_options.database,
-             (g_options.password) ? " password='" : "",
-             (g_options.password) ? g_options.password : "",
-             (g_options.password) ? "'" : "",
+             dj_internal_options.host,
+             dj_internal_options.port,
+             dj_internal_options.user,
+             dj_internal_options.database,
+             (dj_internal_options.password) ? " password='" : "",
+             (dj_internal_options.password) ? dj_internal_options.password : "",
+             (dj_internal_options.password) ? "'" : "",
              _more);
 
     return;
@@ -2134,19 +2140,19 @@ d_tests_postgres_connect_strings(void)
     snprintf(text,
              sizeof(text),
              "postgresql://%s%s%s@%s:%u/%s",
-             g_options.user,
-             (g_options.password) ? ":" : "",
-             (g_options.password) ? g_options.password : "",
-             g_options.host,
-             g_options.port,
-             g_options.database);
+             dj_internal_options.user,
+             (dj_internal_options.password) ? ":" : "",
+             (dj_internal_options.password) ? dj_internal_options.password : "",
+             dj_internal_options.host,
+             dj_internal_options.port,
+             dj_internal_options.database);
     D_TESTS_POSTGRES_OK(db,
                         d_postgres_connect_string(text,
                                                   &db,
                                                   &reason));
     D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(db,
                                                     "SELECT current_user",
-                                                    g_options.user));
+                                                    dj_internal_options.user));
     d_postgres_close(db);
     db = NULL;
 
@@ -2220,22 +2226,22 @@ d_tests_postgres_connect_with(void)
     snprintf(port,
              sizeof(port),
              "%u",
-             g_options.port);
+             dj_internal_options.port);
     keywords[0]   = "host";
-    values[0]     = g_options.host;
+    values[0]     = dj_internal_options.host;
     keywords[1]   = "port";
     values[1]     = port;
     keywords[2]   = "user";
-    values[2]     = g_options.user;
+    values[2]     = dj_internal_options.user;
     keywords[3]   = "password";
-    values[3]     = g_options.password;
+    values[3]     = dj_internal_options.password;
     keywords[4]   = "dbname";
-    values[4]     = g_options.database;
+    values[4]     = dj_internal_options.database;
     keywords[5]   = "application_name";
     values[5]     = "d_tests_keywords";
     keywords[6]   = "client_encoding";
     values[6]     = "LATIN1";
-    name_value[0] = g_options.database;
+    name_value[0] = dj_internal_options.database;
 
     // keywords alone, the defaults where they name nothing
     D_TESTS_POSTGRES_OK(db,
@@ -2285,12 +2291,12 @@ d_tests_postgres_connect_with(void)
     snprintf(text,
              sizeof(text),
              "postgresql://%s%s%s@%s:%u/%s?application_name=d_tests_uri",
-             g_options.user,
-             (g_options.password) ? ":" : "",
-             (g_options.password) ? g_options.password : "",
-             g_options.host,
-             g_options.port,
-             g_options.database);
+             dj_internal_options.user,
+             (dj_internal_options.password) ? ":" : "",
+             (dj_internal_options.password) ? dj_internal_options.password : "",
+             dj_internal_options.host,
+             dj_internal_options.port,
+             dj_internal_options.database);
     values[1] = "1";
     D_TESTS_POSTGRES_OK(db,
                         d_postgres_connect_with(text,
@@ -2310,12 +2316,12 @@ d_tests_postgres_connect_with(void)
     snprintf(text,
              sizeof(text),
              "host='%s' port=%u user='%s'%s%s%s",
-             g_options.host,
-             g_options.port,
-             g_options.user,
-             (g_options.password) ? " password='" : "",
-             (g_options.password) ? g_options.password : "",
-             (g_options.password) ? "'" : "");
+             dj_internal_options.host,
+             dj_internal_options.port,
+             dj_internal_options.user,
+             (dj_internal_options.password) ? " password='" : "",
+             (dj_internal_options.password) ? dj_internal_options.password : "",
+             (dj_internal_options.password) ? "'" : "");
     D_TESTS_POSTGRES_OK(db,
                         d_postgres_connect_with(text,
                                                 name_word,
@@ -2323,9 +2329,10 @@ d_tests_postgres_connect_with(void)
                                                 1u,
                                                 &db,
                                                 &reason));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(db,
-                                                    "SELECT current_database()",
-                                                    g_options.database));
+    D_TESTS_POSTGRES_CHECK(
+        d_tests_postgres_text_is(db,
+                                 "SELECT current_database()",
+                                 dj_internal_options.database));
     d_postgres_close(db);
     db = NULL;
 
@@ -2333,15 +2340,16 @@ d_tests_postgres_connect_with(void)
     values[5] = "";
     values[6] = NULL;
     D_TESTS_POSTGRES_OK(db,
-                        d_postgres_connect_with(g_options.database,
+                        d_postgres_connect_with(dj_internal_options.database,
                                                 keywords,
                                                 values,
                                                 7u,
                                                 &db,
                                                 &reason));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(db,
-                                                    "SELECT current_database()",
-                                                    g_options.database));
+    D_TESTS_POSTGRES_CHECK(
+        d_tests_postgres_text_is(db,
+                                 "SELECT current_database()",
+                                 dj_internal_options.database));
     D_TESTS_POSTGRES_CHECK( (d_tests_postgres_is_set("PGAPPNAME")) ||
                             (d_tests_postgres_text_is(db,
                                                       "SHOW application_name",
@@ -2621,7 +2629,7 @@ d_tests_postgres_wait(
                                          ? INT_MAX
                                          : (int)_pending->timeout_ms )
                                  : -1;
-    struct pollfd  fd;
+    struct pollfd  fd;  // filled before it is read
 
     memset(&fd,
            0,
@@ -2760,18 +2768,18 @@ d_tests_postgres_connect_nonblocking(void)
 {
     struct pg_conn*           db         = NULL;
     char*                     reason     = NULL;
-    struct dj_db_pending       pending;
-    struct dj_postgres_options options    = g_options;
+    struct dj_db_pending       pending;  // filled before it is read
+    struct dj_postgres_options options    = dj_internal_options;
     char                      port[16]   = "";
     char                      text[512]  = "";
     int                       waits      = 0;
     const char*               keywords[] = { "host", "port", "user",
                                              "password", "dbname",
                                              "options" };
-    const char*               values[]   = { g_options.host, port,
-                                             g_options.user,
-                                             g_options.password,
-                                             g_options.database,
+    const char*               values[]   = { dj_internal_options.host, port,
+                                             dj_internal_options.user,
+                                             dj_internal_options.password,
+                                             dj_internal_options.database,
                                              "-c application_name=d_nb" };
 
     d_tests_postgres_start("postgres_connection",
@@ -2783,11 +2791,11 @@ d_tests_postgres_connect_nonblocking(void)
     (void)snprintf(port,
                    sizeof(port),
                    "%u",
-                   g_options.port);
+                   dj_internal_options.port);
 
     // the start: a connection being made, waiting to write, a deadline
     D_TESTS_POSTGRES_RESULT(NULL,
-                            d_postgres_connect_start(&g_options,
+                            d_postgres_connect_start(&dj_internal_options,
                                                      &db,
                                                      &pending,
                                                      &reason),
@@ -2848,12 +2856,13 @@ d_tests_postgres_connect_nonblocking(void)
     (void)snprintf(text,
                    sizeof(text),
                    "host=%s port=%u user=%s dbname=%s%s%s",
-                   g_options.host,
-                   g_options.port,
-                   g_options.user,
-                   g_options.database,
-                   (g_options.password) ? " password=" : "",
-                   (g_options.password) ? g_options.password : "");
+                   dj_internal_options.host,
+                   dj_internal_options.port,
+                   dj_internal_options.user,
+                   dj_internal_options.database,
+                   (dj_internal_options.password) ? " password=" : "",
+                   (dj_internal_options.password) ? dj_internal_options.password
+                                                  : "");
     D_TESTS_POSTGRES_OK(
         NULL,
         d_tests_postgres_drive_connect(d_postgres_connect_string_start(text,
@@ -2934,7 +2943,7 @@ d_tests_postgres_connect_nonblocking(void)
 
     // abandoned while being made
     D_TESTS_POSTGRES_RESULT(NULL,
-                            d_postgres_connect_start(&g_options,
+                            d_postgres_connect_start(&dj_internal_options,
                                                      &db,
                                                      &pending,
                                                      NULL),
@@ -2944,13 +2953,13 @@ d_tests_postgres_connect_nonblocking(void)
 
     // arguments
     D_TESTS_POSTGRES_RESULT(NULL,
-                            d_postgres_connect_start(&g_options,
+                            d_postgres_connect_start(&dj_internal_options,
                                                      NULL,
                                                      &pending,
                                                      NULL),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_RESULT(NULL,
-                            d_postgres_connect_start(&g_options,
+                            d_postgres_connect_start(&dj_internal_options,
                                                      &db,
                                                      NULL,
                                                      &reason),
@@ -3018,11 +3027,11 @@ static
 void
 d_tests_postgres_connect_timeouts(void)
 {
-    struct sockaddr_in  address;
+    struct sockaddr_in  address;  // filled before it is read
     socklen_t           length     = (socklen_t)sizeof(address);
     struct pg_conn*     db         = NULL;
     char*               reason     = NULL;
-    struct dj_db_pending pending;
+    struct dj_db_pending pending;  // filled before it is read
     char                port[16]   = "";
     const char*         keywords[] = { "host", "port", "connect_timeout",
                                        "sslmode" };
@@ -3177,13 +3186,15 @@ void
 d_tests_postgres_reconnects(void)
 {
     struct pg_conn*     db         = NULL;
-    struct dj_db_pending pending;
+    struct dj_db_pending pending;  // filled before it is read
     char                port[16]   = "";
     const char*         keywords[] = { "host", "port", "user", "password",
                                        "dbname", "options" };
-    const char*         values[]   = { g_options.host, port, g_options.user,
-                                       g_options.password,
-                                       g_options.database,
+    const char*         values[]   = { dj_internal_options.host,
+                                       port,
+                                       dj_internal_options.user,
+                                       dj_internal_options.password,
+                                       dj_internal_options.database,
                                        "-c application_name=d_reset" };
 
     d_tests_postgres_start("postgres_connection",
@@ -3192,7 +3203,7 @@ d_tests_postgres_reconnects(void)
     (void)snprintf(port,
                    sizeof(port),
                    "%u",
-                   g_options.port);
+                   dj_internal_options.port);
     D_TESTS_POSTGRES_OK(NULL,
                         d_postgres_connect_with(NULL,
                                                 keywords,
@@ -3341,7 +3352,7 @@ d_tests_postgres_canceled(
     struct pg_conn* _db
 )
 {
-    struct dj_db_rows rows;
+    struct dj_db_rows rows;  // filled before it is read
 
     D_TESTS_POSTGRES_RESULT(_db,
                             d_postgres_next_result(_db,
@@ -3381,7 +3392,7 @@ d_tests_postgres_cancels(void)
     struct pg_conn*        watcher = d_tests_postgres_connect(NULL);
     struct pg_cancel_conn* cancel  = NULL;
     char*                  reason  = NULL;
-    struct dj_db_pending    pending;
+    struct dj_db_pending    pending;  // filled before it is read
 
     d_tests_postgres_start("postgres_connection",
                            "cancelling");
@@ -3416,7 +3427,7 @@ d_tests_postgres_cancels(void)
     {
         int result = D_DB_WAIT;
 
-        (void)d_test_suite_note(g_suite,
+        (void)d_test_suite_note(dj_internal_suite,
                                 "without blocking, libpq 17's");
 
         D_TESTS_POSTGRES_CHECK(d_tests_postgres_sleeping(db,
@@ -4443,7 +4454,7 @@ d_tests_postgres_rows_types(void)
         // say which type was misread, beyond the line
         if (!typed)
         {
-            (void)d_test_suite_note(g_suite,
+            (void)d_test_suite_note(dj_internal_suite,
                                     "%s read as %s (%s)",
                                     expected[i].declared,
                                     (rows.column_count == 1u)
@@ -5027,7 +5038,7 @@ d_tests_postgres_preparing(void)
                         d_postgres_finalize(statement));
 
     // refusals
-    statement = (struct dj_postgres_statement*)&g_options;
+    statement = (struct dj_postgres_statement*)&dj_internal_options;
     D_TESTS_POSTGRES_RESULT(db,
                             d_postgres_prepare(db,
                                                &statement,
@@ -5671,7 +5682,7 @@ d_tests_postgres_statement_arguments(void)
     d_tests_postgres_start("postgres_statement",
                            "arguments");
 
-    statement = (struct dj_postgres_statement*)&g_options;
+    statement = (struct dj_postgres_statement*)&dj_internal_options;
     D_TESTS_POSTGRES_RESULT(db,
                             d_postgres_prepare(NULL,
                                                &statement,
@@ -5688,7 +5699,7 @@ d_tests_postgres_statement_arguments(void)
                                                &statement,
                                                NULL),
                             D_DB_INVALID_ARGUMENT);
-    statement = (struct dj_postgres_statement*)&g_options;
+    statement = (struct dj_postgres_statement*)&dj_internal_options;
     D_TESTS_POSTGRES_RESULT(db,
                             d_postgres_preparef(NULL,
                                                 &statement,
@@ -6091,7 +6102,7 @@ d_tests_postgres_cursors(void)
                             d_postgres_send_query(db,
                                                   "SELECT 1"),
                             busy);
-    insert = (struct dj_postgres_statement*)&g_options;
+    insert = (struct dj_postgres_statement*)&dj_internal_options;
     D_TESTS_POSTGRES_RESULT(db,
                             d_postgres_prepare(db,
                                                &insert,
@@ -6733,8 +6744,9 @@ d_tests_postgres_databases(void)
                                                      name));
     D_TESTS_POSTGRES_CHECK(d_tests_postgres_has_name(&names,
                                                      "template1"));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_has_name(&names,
-                                                     g_options.database));
+    D_TESTS_POSTGRES_CHECK(
+        d_tests_postgres_has_name(&names,
+                                  dj_internal_options.database));
     D_TESTS_POSTGRES_CHECK(d_tests_postgres_sorted(&names));
     d_db_name_list_free(&names);
     D_TESTS_POSTGRES_OK(db,
@@ -6753,7 +6765,7 @@ d_tests_postgres_databases(void)
                                                  name,
                                                  D_DB_IF_EXISTS));
     D_TESTS_POSTGRES_CHECK(strcmp(d_postgres_current_database(db),
-                                  g_options.database) == 0);
+                                  dj_internal_options.database) == 0);
     D_TESTS_POSTGRES_CHECK(d_postgres_current_database(NULL) == NULL);
 
     d_postgres_close(db);
@@ -6814,11 +6826,12 @@ d_tests_postgres_database_transactions(void)
                         d_postgres_rollback(db));
     D_TESTS_POSTGRES_CHECK(!d_postgres_has_database(db,
                                                     name));
-    D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_drop_database(db,
-                                                     g_options.database,
-                                                     0u),
-                            D_POSTGRES_SQLSTATE_OBJECT_IN_USE);
+    D_TESTS_POSTGRES_RESULT(
+        db,
+        d_postgres_drop_database(db,
+                                 dj_internal_options.database,
+                                 0u),
+        D_POSTGRES_SQLSTATE_OBJECT_IN_USE);
 
     d_postgres_close(db);
 
@@ -7274,7 +7287,7 @@ d_tests_postgres_extensions(void)
     }
     else
     {
-        (void)d_test_suite_note(g_suite,
+        (void)d_test_suite_note(dj_internal_suite,
                                 "(citext is not available: its checks are "
                                 "skipped)");
     }
@@ -7311,7 +7324,7 @@ d_tests_postgres_extension_cascade(void)
     if (!d_tests_postgres_extension_available(db,
                                               "earthdistance"))
     {
-        (void)d_test_suite_skip(g_suite,
+        (void)d_test_suite_skip(dj_internal_suite,
                                 "earthdistance is not available");
         d_postgres_close(db);
 
@@ -8138,7 +8151,7 @@ d_tests_postgres_creation_arguments(void)
                             d_postgres_create_table(db,
                                                     NULL,
                                                     "t",
-                                                    d_tests_postgres_composite,
+                                                    dj_internal_composite,
                                                     0u,
                                                     0u),
                             D_DB_INVALID_ARGUMENT);
@@ -8154,7 +8167,7 @@ d_tests_postgres_creation_arguments(void)
                             d_postgres_create_table(db,
                                                     NULL,
                                                     "t",
-                                                    d_tests_postgres_composite,
+                                                    dj_internal_composite,
                                                     3u,
                                                     D_POSTGRES_CASCADE),
                             D_DB_INVALID_ARGUMENT);
@@ -8162,7 +8175,7 @@ d_tests_postgres_creation_arguments(void)
                             d_postgres_create_table(NULL,
                                                     NULL,
                                                     "t",
-                                                    d_tests_postgres_composite,
+                                                    dj_internal_composite,
                                                     3u,
                                                     0u),
                             D_DB_INVALID_ARGUMENT);
@@ -8170,7 +8183,7 @@ d_tests_postgres_creation_arguments(void)
                             d_postgres_create_table(db,
                                                     NULL,
                                                     "",
-                                                    d_tests_postgres_composite,
+                                                    dj_internal_composite,
                                                     3u,
                                                     0u),
                             D_DB_INVALID_ARGUMENT);
@@ -8205,8 +8218,8 @@ d_tests_postgres_described_types(void)
                                                                 schema,
                                                                 sizeof(schema));
     struct dj_db_column_list columns    = { 0u, NULL };
-    const size_t            count      = sizeof(d_tests_postgres_every_type) /
-                                         sizeof(d_tests_postgres_every_type[0]);
+    const size_t            count      = sizeof(dj_internal_every_type) /
+                                         sizeof(dj_internal_every_type[0]);
 
     d_tests_postgres_start("postgres_schema",
                            "described types");
@@ -8223,7 +8236,7 @@ d_tests_postgres_described_types(void)
                         d_postgres_create_table(db,
                                                 NULL,
                                                 "every",
-                                                d_tests_postgres_every_type,
+                                                dj_internal_every_type,
                                                 count,
                                                 0u));
     D_TESTS_POSTGRES_OK(db,
@@ -8240,19 +8253,19 @@ d_tests_postgres_described_types(void)
     {
         const bool same =
             ( (strcmp(columns.columns[i].name,
-                      d_tests_postgres_every_type[i].name) == 0) &&
+                      dj_internal_every_type[i].name) == 0) &&
               (strcmp(columns.columns[i].type,
-                      d_tests_postgres_every_type_sql[i]) == 0) );
+                      dj_internal_every_type_sql[i]) == 0) );
 
         D_TESTS_POSTGRES_CHECK(same);
 
         if (!same)
         {
-            (void)d_test_suite_note(g_suite,
+            (void)d_test_suite_note(dj_internal_suite,
                                     "column %s: %s, expected %s",
                                     columns.columns[i].name,
                                     columns.columns[i].type,
-                                    d_tests_postgres_every_type_sql[i]);
+                                    dj_internal_every_type_sql[i]);
         }
     }
 
@@ -8266,7 +8279,7 @@ d_tests_postgres_described_types(void)
 
 /*
 d_tests_postgres_check_attributes
-  The described attributes of d_tests_postgres_every_type's id, flag and
+  The described attributes of dj_internal_every_type's id, flag and
 name: an identity key with no default, a default as given, and NOT NULL.
 */
 static
@@ -8320,8 +8333,8 @@ d_tests_postgres_described_attributes(void)
                                                                 sizeof(schema));
     struct dj_db_column_list columns    = { 0u, NULL };
     struct dj_db_name_list   names      = { 0u, NULL };
-    const size_t            count      = sizeof(d_tests_postgres_every_type) /
-                                         sizeof(d_tests_postgres_every_type[0]);
+    const size_t            count      = sizeof(dj_internal_every_type) /
+                                         sizeof(dj_internal_every_type[0]);
 
     d_tests_postgres_start("postgres_schema",
                            "described attributes");
@@ -8338,7 +8351,7 @@ d_tests_postgres_described_attributes(void)
                         d_postgres_create_table(db,
                                                 NULL,
                                                 "every",
-                                                d_tests_postgres_every_type,
+                                                dj_internal_every_type,
                                                 count,
                                                 0u));
     D_TESTS_POSTGRES_OK(db,
@@ -8407,7 +8420,7 @@ d_tests_postgres_described_keys(void)
                         d_postgres_create_table(db,
                                                 NULL,
                                                 "c",
-                                                d_tests_postgres_composite,
+                                                dj_internal_composite,
                                                 3u,
                                                 0u));
     D_TESTS_POSTGRES_OK(db,
@@ -8442,16 +8455,16 @@ d_tests_postgres_described_keys(void)
     // a key in the order its places give, not the table's
     struct dj_db_column bad[3] =
     {
-        d_tests_postgres_ordered[0],
-        d_tests_postgres_ordered[1],
-        d_tests_postgres_ordered[2]
+        dj_internal_ordered[0],
+        dj_internal_ordered[1],
+        dj_internal_ordered[2]
     };
 
     D_TESTS_POSTGRES_OK(db,
                         d_postgres_create_table(db,
                                                 NULL,
                                                 "ordered",
-                                                d_tests_postgres_ordered,
+                                                dj_internal_ordered,
                                                 3u,
                                                 0u));
     D_TESTS_POSTGRES_OK(db,
@@ -8526,7 +8539,7 @@ d_tests_postgres_described_keys(void)
 d_tests_postgres_described_refusals
   Column sets the layer refuses.
   Tests the following:
-  - each of d_tests_postgres_refused is D_DB_INVALID_ARGUMENT, through
+  - each of dj_internal_refused is D_DB_INVALID_ARGUMENT, through
     create_table and, for a single column, add_column, and no table is made
 */
 static
@@ -8537,8 +8550,8 @@ d_tests_postgres_described_refusals(void)
     struct pg_conn* db         = d_tests_postgres_begin("drefuse",
                                                         schema,
                                                         sizeof(schema));
-    const size_t    count      = sizeof(d_tests_postgres_refused) /
-                                 sizeof(d_tests_postgres_refused[0]);
+    const size_t    count      = sizeof(dj_internal_refused) /
+                                 sizeof(dj_internal_refused[0]);
 
     d_tests_postgres_start("postgres_schema",
                            "described refusals");
@@ -8562,19 +8575,19 @@ d_tests_postgres_described_refusals(void)
             d_postgres_create_table(db,
                                     NULL,
                                     "r",
-                                    d_tests_postgres_refused[i],
-                                    d_tests_postgres_refused_counts[i],
+                                    dj_internal_refused[i],
+                                    dj_internal_refused_counts[i],
                                     0u),
             D_DB_INVALID_ARGUMENT);
 
-        if (d_tests_postgres_refused_counts[i] == 1u)
+        if (dj_internal_refused_counts[i] == 1u)
         {
             D_TESTS_POSTGRES_RESULT(
                 db,
                 d_postgres_add_column(db,
                                       NULL,
                                       "base",
-                                      &d_tests_postgres_refused[i][0]),
+                                      &dj_internal_refused[i][0]),
                 D_DB_INVALID_ARGUMENT);
         }
     }
@@ -8595,7 +8608,7 @@ d_tests_postgres_described_refusals(void)
 
 /*
 d_tests_postgres_check_defaults
-  The defaults d_tests_postgres_defaults_sql's columns report: a string as
+  The defaults dj_internal_defaults_sql's columns report: a string as
 the server keeps it, a function call, and none for no default, a default of
 NULL, and an identity column, the last two NOT NULL.
 */
@@ -8672,13 +8685,12 @@ d_tests_postgres_defaults(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(
-        db,
-        d_postgres_create_table_sql(db,
-                                    NULL,
-                                    "d",
-                                    d_tests_postgres_defaults_sql,
-                                    0u));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_table_sql(db,
+                                                    NULL,
+                                                    "d",
+                                                    dj_internal_defaults_sql,
+                                                    0u));
     D_TESTS_POSTGRES_OK(db,
                         d_postgres_list_columns(db,
                                                 NULL,
@@ -8725,7 +8737,7 @@ d_tests_postgres_defaults(void)
 d_tests_postgres_default_values
   What a reported default means.
   Tests the following:
-  - each default of d_tests_postgres_defaults_sql, run as SQL, reads as the
+  - each default of dj_internal_defaults_sql, run as SQL, reads as the
     value it was declared with: quotes, backslashes, bytes and all
 */
 static
@@ -8738,8 +8750,8 @@ d_tests_postgres_default_values(void)
                                                                 sizeof(schema));
     struct dj_db_column_list columns    = { 0u, NULL };
     const size_t            count      =
-        sizeof(d_tests_postgres_default_reads) /
-        sizeof(d_tests_postgres_default_reads[0]);
+        sizeof(dj_internal_default_reads) /
+        sizeof(dj_internal_default_reads[0]);
     char                    sql[256]   = "";
 
     d_tests_postgres_start("postgres_schema",
@@ -8753,13 +8765,12 @@ d_tests_postgres_default_values(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(
-        db,
-        d_postgres_create_table_sql(db,
-                                    NULL,
-                                    "d",
-                                    d_tests_postgres_defaults_sql,
-                                    0u));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_table_sql(db,
+                                                    NULL,
+                                                    "d",
+                                                    dj_internal_defaults_sql,
+                                                    0u));
     D_TESTS_POSTGRES_OK(db,
                         d_postgres_list_columns(db,
                                                 NULL,
@@ -8769,7 +8780,7 @@ d_tests_postgres_default_values(void)
     for (size_t i = 0u; i < count; ++i)
     {
         const char* const* const       read   =
-            d_tests_postgres_default_reads[i];
+            dj_internal_default_reads[i];
         const struct dj_db_column_info* column =
             d_tests_postgres_find_column(&columns,
                                          read[0]);
@@ -11616,7 +11627,7 @@ d_tests_postgres_sizes(void)
                                                  &current));
     D_TESTS_POSTGRES_OK(db,
                         d_postgres_database_size(db,
-                                                 g_options.database,
+                                                 dj_internal_options.database,
                                                  &by_name));
     D_TESTS_POSTGRES_CHECK( (current > 0) &&
                             (current == by_name) );
@@ -13090,8 +13101,8 @@ d_tests_postgres_sent_without_blocking(void)
     struct pg_conn*     db         = d_tests_postgres_begin("sentnb",
                                                             schema,
                                                             sizeof(schema));
-    struct dj_db_rows    rows;
-    struct dj_db_pending pending;
+    struct dj_db_rows    rows;     // filled before it is read
+    struct dj_db_pending pending;  // filled before it is read
     int64_t             changes    = -1;
     int64_t             number     = 0;
     int                 waits      = 0;
@@ -13262,7 +13273,7 @@ d_tests_postgres_sent_without_blocking(void)
                                     db,
                                     &pending,
                                     &waits));
-    (void)d_test_suite_note(g_suite,
+    (void)d_test_suite_note(dj_internal_suite,
                             "16 MiB written in %d wait(s)",
                             waits);
     D_TESTS_POSTGRES_CHECK(PQisnonblocking(db) == 0);
@@ -13715,9 +13726,9 @@ d_tests_postgres_statements_without_blocking(void)
     struct dj_postgres_statement* insert     = NULL;
     struct dj_postgres_statement* series     = NULL;
     struct dj_postgres_statement* broken     = NULL;
-    struct dj_db_rows             rows;
-    struct dj_db_pending          pending;
-    struct dj_db_pending          refused;
+    struct dj_db_rows             rows;     // filled before it is read
+    struct dj_db_pending          pending;  // filled before it is read
+    struct dj_db_pending          refused;  // filled before it is read
     int64_t                      changes    = -1;
     const int                    busy       =
         D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION;
@@ -13934,7 +13945,7 @@ d_tests_postgres_statements_without_blocking(void)
                        "SELECT count(*) FROM pg_catalog.pg_prepared_statements "
                        "WHERE name = '%s' AND statement LIKE '%%stale%%'",
                        (name) ? name : "x");
-        (void)d_test_suite_note(g_suite,
+        (void)d_test_suite_note(dj_internal_suite,
                                 "a stale name %s",
                                 (d_tests_postgres_int(db,
                                                       sql) == 0)
@@ -14147,9 +14158,9 @@ d_tests_postgres_statements_without_blocking(void)
     return;
 }
 
-// d_tests_postgres_all
+// dj_internal_all
 //   table: every test, in the headers' order.
-static void (* const d_tests_postgres_all[])(void) =
+static void (* const dj_internal_all[])(void) =
 {
     d_tests_postgres_db_common,
     d_tests_postgres_sqlstates,
@@ -14271,12 +14282,12 @@ d_tests_postgres(
     struct dj_test_suite* _suite
 )
 {
-    const size_t    count = sizeof(d_tests_postgres_all) /
-                            sizeof(d_tests_postgres_all[0]);
+    const size_t    count = sizeof(dj_internal_all) /
+                            sizeof(dj_internal_all[0]);
     struct pg_conn* setup = NULL;
 
-    g_suite = _suite;
-    g_block = NULL;
+    dj_internal_suite = _suite;
+    dj_internal_block = NULL;
 
     (void)d_test_suite_module(_suite,
                               "postgres");
@@ -14297,13 +14308,13 @@ d_tests_postgres(
                                 "no server: set DJINTERP_TEST_POSTGRES_HOST, "
                                 "_PORT, _USER, _PASSWORD or _DATABASE");
         d_tests_postgres_release();
-        g_suite = NULL;
+        dj_internal_suite = NULL;
 
         return;
     }
 
-    snprintf(g_run,
-             sizeof(g_run),
+    snprintf(dj_internal_run,
+             sizeof(dj_internal_run),
              "d_tests_postgres_%d",
              d_postgres_backend_pid(setup));
     (void)d_test_suite_note(_suite,
@@ -14314,11 +14325,11 @@ d_tests_postgres(
 
     for (size_t i = 0u; i < count; ++i)
     {
-        d_tests_postgres_all[i]();
+        dj_internal_all[i]();
     }
 
     d_tests_postgres_release();
-    g_suite = NULL;
+    dj_internal_suite = NULL;
 
     return;
 }

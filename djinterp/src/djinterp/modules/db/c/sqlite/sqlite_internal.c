@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/db/c/sqlite/sqlite_internal.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // D_INTERNAL_SQLITE_SOURCE
 //   macro: this file is one of the SQLite layer's own sources, for which
@@ -1216,6 +1216,55 @@ d_internal_sqlite_run(
     return (step == SQLITE_DONE) ? SQLITE_OK : step;
 }
 
+/**
+ * @brief The type SQLite's affinity rules give a declared type, asked in
+ *        SQLite's order.
+ *
+ * @param[in] _declared  the declared type.
+ * @return a big integer, a string, bytes, a floating-point number or, where
+ *         no rule holds, a decimal.
+ */
+static
+enum dj_db_type
+d_internal_sqlite_affinity_type(
+    const char* _declared
+)
+{
+    if (d_internal_sqlite_names_word(_declared,
+                                     "INT"))
+    {
+        return D_DB_TYPE_BIG_INTEGER;
+    }
+
+    if ( (d_internal_sqlite_names_word(_declared,
+                                       "CHAR"))  ||
+         (d_internal_sqlite_names_word(_declared,
+                                       "CLOB"))  ||
+         (d_internal_sqlite_names_word(_declared,
+                                       "TEXT")) )
+    {
+        return D_DB_TYPE_STRING;
+    }
+
+    if (d_internal_sqlite_names_word(_declared,
+                                     "BLOB"))
+    {
+        return D_DB_TYPE_BINARY;
+    }
+
+    if ( (d_internal_sqlite_names_word(_declared,
+                                       "REAL"))  ||
+         (d_internal_sqlite_names_word(_declared,
+                                       "FLOA"))  ||
+         (d_internal_sqlite_names_word(_declared,
+                                       "DOUB")) )
+    {
+        return D_DB_TYPE_FLOATING_POINT;
+    }
+
+    return D_DB_TYPE_DECIMAL;
+}
+
 /*
 d_internal_sqlite_declared_type
   The common names are matched whole, what precedes any parenthesis, ignoring
@@ -1301,40 +1350,7 @@ d_internal_sqlite_declared_type(
         }
     }
 
-    // SQLite's affinity rules, in its order
-    if (d_internal_sqlite_names_word(_declared,
-                                     "INT"))
-    {
-        return D_DB_TYPE_BIG_INTEGER;
-    }
-
-    if ( (d_internal_sqlite_names_word(_declared,
-                                       "CHAR"))  ||
-         (d_internal_sqlite_names_word(_declared,
-                                       "CLOB"))  ||
-         (d_internal_sqlite_names_word(_declared,
-                                       "TEXT")) )
-    {
-        return D_DB_TYPE_STRING;
-    }
-
-    if (d_internal_sqlite_names_word(_declared,
-                                     "BLOB"))
-    {
-        return D_DB_TYPE_BINARY;
-    }
-
-    if ( (d_internal_sqlite_names_word(_declared,
-                                       "REAL"))  ||
-         (d_internal_sqlite_names_word(_declared,
-                                       "FLOA"))  ||
-         (d_internal_sqlite_names_word(_declared,
-                                       "DOUB")) )
-    {
-        return D_DB_TYPE_FLOATING_POINT;
-    }
-
-    return D_DB_TYPE_DECIMAL;
+    return d_internal_sqlite_affinity_type(_declared);
 }
 
 #else

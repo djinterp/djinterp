@@ -76,7 +76,7 @@
 * path:      /inc/djinterp/modules/db/cpp/db_face.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -407,9 +407,9 @@ namespace internal
     void
     check_varargs() noexcept
     {
-        static_assert(vararg_safe<Types...>::value,
-                      "an f form takes numbers, enums and pointers; "
-                      "pass a std::string as its c_str()");
+        D_STATIC_ASSERT(vararg_safe<Types...>::value,
+                        "an f form takes numbers, enums and pointers; "
+                        "pass a std::string as its c_str()");
 
         return;
     }
@@ -1390,9 +1390,9 @@ public:
     {
         // what `...` cannot carry, refused first, in the words the forms
         // below C++20 use
-        static_assert(internal::vararg_safe<Args...>::value,
-                      "an f form takes numbers, enums and pointers; "
-                      "pass a std::string as its c_str()");
+        D_STATIC_ASSERT(internal::vararg_safe<Args...>::value,
+                        "an f form takes numbers, enums and pointers; "
+                        "pass a std::string as its c_str()");
 
         Dialect::template check<Args...>(m_text);
     }
@@ -2344,9 +2344,9 @@ template<typename Database>
 class D_INTERNAL_DB_FACE_NODISCARD_GUARD DTransaction
 {
 #if D_INTERNAL_DB_FACE_CONCEPTS
-    static_assert(transactional<Database>,
-                  "face::DTransaction guards a face: a class with the "
-                  "members face::transactional names");
+    D_STATIC_ASSERT(transactional<Database>,
+                    "face::DTransaction guards a face: a class with the "
+                    "members face::transactional names");
 #endif  // D_INTERNAL_DB_FACE_CONCEPTS
 
 public:
@@ -2477,9 +2477,9 @@ template<typename Database>
 class D_INTERNAL_DB_FACE_NODISCARD_GUARD DSavepoint
 {
 #if D_INTERNAL_DB_FACE_CONCEPTS
-    static_assert(connection<Database>,
-                  "face::DSavepoint guards a face: a class with the "
-                  "members face::connection names");
+    D_STATIC_ASSERT(connection<Database>,
+                    "face::DSavepoint guards a face: a class with the "
+                    "members face::connection names");
 #endif  // D_INTERNAL_DB_FACE_CONCEPTS
 
 public:
@@ -2625,19 +2625,27 @@ private:
       (D_ENV_CPP_FEATURE_LANG_DEDUCTION_GUIDES) )
 
 template<typename Database>
-DTransaction(Database&) -> DTransaction<Database>;
+DTransaction(
+    Database& _database
+) -> DTransaction<Database>;
 
 template<typename Database>
-DTransaction(Database&,
-             typename Database::transaction_mode) -> DTransaction<Database>;
+DTransaction(
+    Database&                           _database,
+    typename Database::transaction_mode _mode
+) -> DTransaction<Database>;
 
 template<typename Database>
-DSavepoint(Database&,
-           const char*) -> DSavepoint<Database>;
+DSavepoint(
+    Database&   _database,
+    const char* _name
+) -> DSavepoint<Database>;
 
 template<typename Database>
-DSavepoint(Database&,
-           DStringArg) -> DSavepoint<Database>;
+DSavepoint(
+    Database&  _database,
+    DStringArg _name
+) -> DSavepoint<Database>;
 
 #endif  // C++17 deduction guides
 

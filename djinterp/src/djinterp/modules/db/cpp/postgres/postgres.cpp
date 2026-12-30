@@ -17,7 +17,7 @@
 * path:      /src/djinterp/modules/db/cpp/postgres/postgres.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/db/cpp/postgres/postgres.hpp"  // corresponding header
 
@@ -123,23 +123,30 @@ public:
         return;
     }
 
+    // keywords
+    //   method: the keywords, for libpq.
     const char* const* keywords() const noexcept
     {
         return m_keywords.data();
     }
 
+    // values
+    //   method: the values, each at its keyword's place, for libpq.
     const char* const* values() const noexcept
     {
         return m_values.data();
     }
 
+    // size
+    //   method: how many keywords there are.
     std::size_t size() const noexcept
     {
         return m_keywords.size();
     }
 
-    // refusal - the first keyword or value refused, a connection failure,
-    // D_DB_INVALID_ARGUMENT; nothing while none is
+    // refusal
+    //   method: the first keyword or value refused, a connection failure,
+    // D_DB_INVALID_ARGUMENT; nothing while none is.
     DResult<void> refusal() const
     {
         // the first refused, which stands
@@ -696,6 +703,10 @@ DPostgresLayer::describe(
     return message;
 }
 
+/*
+DPostgresLayer::fail_as
+  A lost connection is the connection's failure, whatever was running.
+*/
 DFailure
 DPostgresLayer::fail_as(
     DFailureKind _kind,
@@ -710,6 +721,10 @@ DPostgresLayer::fail_as(
                      std::move(_message) };
 }
 
+/*
+DPostgresLayer::fail
+  The words are the connection's (describe).
+*/
 DFailure
 DPostgresLayer::fail(
     handle_type  _db,
@@ -763,6 +778,10 @@ template class DStreamingResultSet<postgres::DPostgresLayer>;
 
 NS_POSTGRES
 
+/*
+DPgConnection::DPgConnection
+  A configuration of defaults, and no connection yet.
+*/
 DPgConnection::DPgConnection()
     : base_type(DPgConnectConfig().m_base),
       m_pg_config(),
@@ -771,6 +790,10 @@ DPgConnection::DPgConnection()
       m_opening_stage(0)
 {}
 
+/*
+DPgConnection::DPgConnection
+  The PostgreSQL configuration is the generic one, and defaults for the rest.
+*/
 DPgConnection::DPgConnection(
     const DConnectionConfig& _config
 )
@@ -781,6 +804,10 @@ DPgConnection::DPgConnection(
       m_opening_stage(0)
 {}
 
+/*
+DPgConnection::DPgConnection
+  The generic configuration is the PostgreSQL one's base.
+*/
 DPgConnection::DPgConnection(
     const DPgConnectConfig& _config
 )
@@ -791,6 +818,10 @@ DPgConnection::DPgConnection(
       m_opening_stage(0)
 {}
 
+/*
+DPgConnection::DPgConnection
+  The string alone says where: no default port stands in for its own.
+*/
 DPgConnection::DPgConnection(
     const std::string& _conn_string
 )
@@ -815,6 +846,11 @@ DPgConnection::
     this->close_session_noexcept();
 }
 
+/*
+DPgConnection::send_query
+  The face's send_query, under run_guarded, once no text given holds a NUL,
+which would end it short; a failure of it is a query failure.
+*/
 DResult<void>
 DPgConnection::send_query(
     const std::string& _query
@@ -837,6 +873,11 @@ DPgConnection::send_query(
                              });
 }
 
+/*
+DPgConnection::get_result
+  The face's next_result, under run_guarded; a failure of it is a query
+failure.
+*/
 DResult<std::unique_ptr<DBufferedResultSet>>
 DPgConnection::get_result()
 {
@@ -869,12 +910,21 @@ DPgConnection::get_result()
         });
 }
 
+/*
+DPgConnection::is_busy
+  The face's is_busy.
+*/
 bool
 DPgConnection::is_busy() const noexcept
 {
     return m_db.is_busy();
 }
 
+/*
+DPgConnection::set_chunked_rows_mode
+  The face's set_chunked_rows, under run_guarded; a failure of it is a query
+failure.
+*/
 DResult<void>
 DPgConnection::set_chunked_rows_mode(
     int _chunk_size
@@ -889,6 +939,11 @@ DPgConnection::set_chunked_rows_mode(
                });
 }
 
+/*
+DPgConnection::enter_pipeline
+  The face's enter_pipeline, under run_guarded; a failure of it is a query
+failure.
+*/
 DResult<void>
 DPgConnection::enter_pipeline()
 {
@@ -900,6 +955,11 @@ DPgConnection::enter_pipeline()
                              });
 }
 
+/*
+DPgConnection::exit_pipeline
+  The face's exit_pipeline, under run_guarded; a failure of it is a query
+failure.
+*/
 DResult<void>
 DPgConnection::exit_pipeline()
 {
@@ -911,6 +971,11 @@ DPgConnection::exit_pipeline()
                              });
 }
 
+/*
+DPgConnection::pipeline_sync
+  The face's pipeline_sync, under run_guarded; a failure of it is a query
+failure.
+*/
 DResult<void>
 DPgConnection::pipeline_sync()
 {
@@ -922,6 +987,11 @@ DPgConnection::pipeline_sync()
                              });
 }
 
+/*
+DPgConnection::pipeline_flush
+  The face's pipeline_flush, under run_guarded; a failure of it is a query
+failure.
+*/
 DResult<void>
 DPgConnection::pipeline_flush()
 {
@@ -960,6 +1030,11 @@ DPgConnection::get_pipeline_status() const noexcept
     }
 }
 
+/*
+DPgConnection::close_prepared
+  The face's close_prepared, under run_guarded, once no text given holds a
+NUL, which would end it short; a failure of it is a query failure.
+*/
 DResult<void>
 DPgConnection::close_prepared(
     const std::string& _stmt_name
@@ -983,6 +1058,11 @@ DPgConnection::close_prepared(
                              });
 }
 
+/*
+DPgConnection::lo_import
+  The face's lo_import, under run_guarded, once no text given holds a NUL,
+which would end it short; a failure of it is a query failure.
+*/
 DResult<unsigned int>
 DPgConnection::lo_import(
     const std::string& _path
@@ -1017,6 +1097,11 @@ DPgConnection::lo_import(
                });
 }
 
+/*
+DPgConnection::lo_export
+  The face's lo_export, under run_guarded, once no text given holds a NUL,
+which would end it short; a failure of it is a query failure.
+*/
 DResult<void>
 DPgConnection::lo_export(
     unsigned int       _oid,
@@ -1042,6 +1127,11 @@ DPgConnection::lo_export(
                              });
 }
 
+/*
+DPgConnection::consume_input
+  The face's consume_input, under run_guarded; a failure of it is a connection
+failure.
+*/
 DResult<void>
 DPgConnection::consume_input()
 {
@@ -1053,6 +1143,11 @@ DPgConnection::consume_input()
                              });
 }
 
+/*
+DPgConnection::exec_params
+  Each value goes as the layer's C string; the first text that holds a NUL is
+refused.
+*/
 DResult<DBufferedResultSet>
 DPgConnection::exec_params(
     const std::string&              _query,
@@ -1088,6 +1183,11 @@ DPgConnection::exec_params(
                          values);
 }
 
+/*
+DPgConnection::exec_params
+  Each value goes as the layer's C string, a value that is none as NULL; the
+first text that holds a NUL is refused.
+*/
 DResult<DBufferedResultSet>
 DPgConnection::exec_params(
     const std::string&                             _query,
@@ -1131,6 +1231,11 @@ DPgConnection::exec_params(
                          values);
 }
 
+/*
+DPgConnection::copy_in_start
+  The face's copy_in_start, under run_guarded, once no text given holds a NUL,
+which would end it short; a failure of it is a query failure.
+*/
 DResult<void>
 DPgConnection::copy_in_start(
     const std::string& _copy_sql
@@ -1153,6 +1258,11 @@ DPgConnection::copy_in_start(
                              });
 }
 
+/*
+DPgConnection::copy_data
+  The face's copy_in_data, under run_guarded; a failure of it is a query
+failure.
+*/
 DResult<void>
 DPgConnection::copy_data(
     const char* _data,
@@ -1168,6 +1278,11 @@ DPgConnection::copy_data(
                              });
 }
 
+/*
+DPgConnection::copy_end
+  The face's copy_in_end, under run_guarded; a failure of it is a query
+failure.
+*/
 DResult<re_std::int64_t>
 DPgConnection::copy_end()
 {
@@ -1250,6 +1365,11 @@ DPgConnection::copy_abort(
                });
 }
 
+/*
+DPgConnection::listen
+  The face's listen, under run_guarded, once no text given holds a NUL, which
+would end it short; a failure of it is a query failure.
+*/
 DResult<void>
 DPgConnection::listen(
     const std::string& _channel
@@ -1273,6 +1393,11 @@ DPgConnection::listen(
                              });
 }
 
+/*
+DPgConnection::unlisten
+  The face's unlisten, under run_guarded, once no text given holds a NUL,
+which would end it short; a failure of it is a query failure.
+*/
 DResult<void>
 DPgConnection::unlisten(
     const std::string& _channel
@@ -1304,6 +1429,10 @@ DPgConnection::unlisten(
                              });
 }
 
+/*
+DPgConnection::unlisten_all
+  The face's unlisten, under run_guarded; a failure of it is a query failure.
+*/
 DResult<void>
 DPgConnection::unlisten_all()
 {
@@ -1316,6 +1445,11 @@ DPgConnection::unlisten_all()
                });
 }
 
+/*
+DPgConnection::notify
+  The face's notify, under run_guarded, once no text given holds a NUL, which
+would end it short; a failure of it is a query failure.
+*/
 DResult<void>
 DPgConnection::notify(
     const std::string& _channel,
@@ -1348,6 +1482,11 @@ DPgConnection::notify(
                              });
 }
 
+/*
+DPgConnection::get_notification
+  The face's next_notification, under run_guarded; a failure of it is a query
+failure.
+*/
 DResult<std::optional<DPgNotification>>
 DPgConnection::get_notification()
 {
@@ -1379,6 +1518,11 @@ DPgConnection::get_notification()
                });
 }
 
+/*
+DPgConnection::escape_literal
+  The face's quote_literal, under ask_guarded, once no text given holds a NUL,
+which would end it short; a failure of it is a query failure.
+*/
 DResult<std::string>
 DPgConnection::escape_literal(
     const std::string& _input
@@ -1425,6 +1569,11 @@ DPgConnection::escape_literal(
         });
 }
 
+/*
+DPgConnection::escape_identifier
+  libpq's own quoting, which needs no connection; a name that holds a NUL is
+refused, since libpq reads it as a C string.
+*/
 DResult<std::string>
 DPgConnection::escape_identifier(
     const std::string& _input
@@ -1456,6 +1605,10 @@ DPgConnection::escape_identifier(
     return quoted.str();
 }
 
+/*
+DPgConnection::get_backend_pid
+  The face's backend_pid.
+*/
 int
 DPgConnection::get_backend_pid() const noexcept
 {
@@ -1491,6 +1644,11 @@ DPgConnection::get_transaction_status() const noexcept
     }
 }
 
+/*
+DPgConnection::get_parameter_status
+  A name that holds a NUL is no parameter's, and one the server did not report
+reads as empty.
+*/
 std::string
 DPgConnection::get_parameter_status(
     const std::string& _name
@@ -1508,6 +1666,11 @@ DPgConnection::get_parameter_status(
                       : std::string();
 }
 
+/*
+DPgConnection::has_table
+  The face's has_table_s, under ask_guarded, once no text given holds a NUL,
+which would end it short; a failure of it is a query failure.
+*/
 DResult<bool>
 DPgConnection::has_table(
     const std::string& _table_name
@@ -1543,6 +1706,11 @@ DPgConnection::has_table(
         });
 }
 
+/*
+DPgConnection::list_tables
+  The face's list_tables, under ask_guarded; a failure of it is a query
+failure.
+*/
 DResult<std::vector<std::string>>
 DPgConnection::list_tables() const
 {
@@ -1581,6 +1749,10 @@ DPgConnection::get_pg_config() const
     return config;
 }
 
+/*
+DPgConnection::set_pg_config
+  Kept for the next connection made; the one that is open does not change.
+*/
 void
 DPgConnection::set_pg_config(
     const DPgConnectConfig& _config
@@ -1592,12 +1764,20 @@ DPgConnection::set_pg_config(
     return;
 }
 
+/*
+DPgConnection::get_face
+  The face itself, for what it can do and this class does not.
+*/
 face::DPostgres&
 DPgConnection::get_face() noexcept
 {
     return m_db;
 }
 
+/*
+DPgConnection::get_face
+  The face itself, for what it can do and this class does not.
+*/
 const face::DPostgres&
 DPgConnection::get_face() const noexcept
 {
@@ -1774,6 +1954,11 @@ DPgConnection::connect_finish_impl()
     return DResult<void>();
 }
 
+/*
+DPgConnection::connect_abandon_impl
+  The connection being made is closed, whose status no caller could use here,
+and its steps start over.
+*/
 void
 DPgConnection::connect_abandon_impl() noexcept
 {
@@ -1875,6 +2060,9 @@ DPgConnection::m_setup_step(
         int&             m_stage;
         bool             m_armed;
 
+        // ~closer
+        //   method: closes the connection being made and starts its steps over,
+        // unless it was disarmed, so that a failure leaves nothing half made.
         ~closer()
         {
             // a failure leaves nothing half made
@@ -2065,6 +2253,10 @@ DPgConnection::m_finish_connect(
     return DResult<void>();
 }
 
+/*
+DPgConnection::disconnect_impl
+  The face's close, whose status no caller could use here.
+*/
 void
 DPgConnection::disconnect_impl() noexcept
 {
@@ -2073,6 +2265,10 @@ DPgConnection::disconnect_impl() noexcept
     return;
 }
 
+/*
+DPgConnection::is_connected_impl
+  The face's is_open.
+*/
 bool
 DPgConnection::is_connected_impl() const noexcept
 {
@@ -2100,6 +2296,10 @@ DPgConnection::ping_impl() const noexcept
     return (db.ping() == 0);
 }
 
+/*
+DPgConnection::execute_query_impl
+  The rows, once the query ran.
+*/
 DResult<face::DRows>
 DPgConnection::execute_query_impl(
     const std::string& _query
@@ -2120,6 +2320,10 @@ DPgConnection::execute_query_impl(
     return found;
 }
 
+/*
+DPgConnection::execute_update_impl
+  What the statement changed, once it ran.
+*/
 DResult<re_std::int64_t>
 DPgConnection::execute_update_impl(
     const std::string& _query
@@ -2140,6 +2344,10 @@ DPgConnection::execute_update_impl(
     return changes;
 }
 
+/*
+DPgConnection::prepare_impl
+  The statement, once the server prepared it.
+*/
 DResult<face::DPostgresStatement>
 DPgConnection::prepare_impl(
     const std::string& _query
@@ -2160,6 +2368,10 @@ DPgConnection::prepare_impl(
     return prepared;
 }
 
+/*
+DPgConnection::get_server_version_impl
+  A server that was never asked has no version, and reads as empty.
+*/
 std::string
 DPgConnection::get_server_version_impl() const
 {
@@ -2201,6 +2413,10 @@ DPgConnection::get_last_insert_id_impl() const
     return last;
 }
 
+/*
+DPgConnection::begin_transaction_impl
+  The face's begin_transaction; a failure of it is a transaction failure.
+*/
 DResult<void>
 DPgConnection::begin_transaction_impl()
 {
@@ -2209,6 +2425,10 @@ DPgConnection::begin_transaction_impl()
                    "begin_transaction");
 }
 
+/*
+DPgConnection::begin_transaction_impl
+  The face's begin_transaction; a failure of it is a transaction failure.
+*/
 DResult<void>
 DPgConnection::begin_transaction_impl(
     DIsolationLevel _isolation
@@ -2219,6 +2439,10 @@ DPgConnection::begin_transaction_impl(
                    "begin_transaction");
 }
 
+/*
+DPgConnection::commit_impl
+  The face's commit; a failure of it is a transaction failure.
+*/
 DResult<void>
 DPgConnection::commit_impl()
 {
@@ -2227,6 +2451,10 @@ DPgConnection::commit_impl()
                    "commit");
 }
 
+/*
+DPgConnection::rollback_impl
+  The face's rollback; a failure of it is a transaction failure.
+*/
 DResult<void>
 DPgConnection::rollback_impl()
 {
@@ -2235,12 +2463,20 @@ DPgConnection::rollback_impl()
                    "rollback");
 }
 
+/*
+DPgConnection::in_transaction_impl
+  The face's in_transaction.
+*/
 bool
 DPgConnection::in_transaction_impl() const noexcept
 {
     return m_db.in_transaction();
 }
 
+/*
+DPgConnection::get_isolation_level_impl
+  The level the server says, in core/db's words for it.
+*/
 DResult<DIsolationLevel>
 DPgConnection::get_isolation_level_impl() const
 {
@@ -2281,6 +2517,10 @@ DPgConnection::set_isolation_level_impl(
                    "set_isolation_level");
 }
 
+/*
+DPgConnection::create_savepoint_impl
+  The face's create_savepoint; a failure of it is a transaction failure.
+*/
 DResult<void>
 DPgConnection::create_savepoint_impl(
     const std::string& _name
@@ -2291,6 +2531,10 @@ DPgConnection::create_savepoint_impl(
                    "create_savepoint");
 }
 
+/*
+DPgConnection::release_savepoint_impl
+  The face's release_savepoint; a failure of it is a transaction failure.
+*/
 DResult<void>
 DPgConnection::release_savepoint_impl(
     const std::string& _name
@@ -2301,6 +2545,10 @@ DPgConnection::release_savepoint_impl(
                    "release_savepoint");
 }
 
+/*
+DPgConnection::rollback_to_savepoint_impl
+  The face's rollback_to_savepoint; a failure of it is a transaction failure.
+*/
 DResult<void>
 DPgConnection::rollback_to_savepoint_impl(
     const std::string& _name
@@ -2311,12 +2559,21 @@ DPgConnection::rollback_to_savepoint_impl(
                    "rollback_to_savepoint");
 }
 
+/*
+DPgConnection::native_handle_impl
+  The face's handle.
+*/
 struct ::pg_conn*
 DPgConnection::native_handle_impl() const noexcept
 {
     return m_db.handle();
 }
 
+/*
+DPgConnection::m_check
+  Only a result that is not 0 is a failure; its words are the connection's, by
+DPostgresLayer::fail.
+*/
 DResult<void>
 DPgConnection::m_check(
     int          _result,
@@ -2336,6 +2593,10 @@ DPgConnection::m_check(
     return DResult<void>();
 }
 
+/*
+DPgConnection::m_supports
+  A connection that is not open supports nothing.
+*/
 bool
 DPgConnection::m_supports(
     dj_postgres_feature _feature
@@ -2345,6 +2606,10 @@ DPgConnection::m_supports(
              (m_db.supports(_feature)) );
 }
 
+/*
+DPgConnection::m_server_at_least
+  A connection that is not open is at no version.
+*/
 bool
 DPgConnection::m_server_at_least(
     unsigned _major,
@@ -2356,6 +2621,11 @@ DPgConnection::m_server_at_least(
                                    _minor)) );
 }
 
+/*
+DPgConnection::m_exec_params
+  The face's query_rows_params, under run_guarded; a failure of it is a query
+failure.
+*/
 DResult<DBufferedResultSet>
 DPgConnection::m_exec_params(
     const std::string&              _query,

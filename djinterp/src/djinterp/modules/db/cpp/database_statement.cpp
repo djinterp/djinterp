@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/db/cpp/database_statement.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/db/cpp/database_statement.hpp"  // corresponding header
 
@@ -145,6 +145,8 @@ refuse_conversion(
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
+    // session::session
+    //   Nothing enrolled, nothing changed, not lost, and held by no stream.
     session::session() noexcept
         : m_entries(),
           m_changes(0),
@@ -153,6 +155,8 @@ NS_INTERNAL
           m_busy_code(0)
     {}
 
+    // session::enroll
+    //   Entries keep the order they came in, and are closed in it.
     void
     session::enroll(
         void*  _statement,
@@ -164,6 +168,9 @@ NS_INTERNAL
         return;
     }
 
+    // session::withdraw
+    //   The one entry for the statement, where it is still enrolled; one
+    // already closed by the session has none.
     void
     session::withdraw(
         void* _statement
@@ -206,6 +213,8 @@ NS_INTERNAL
         return;
     }
 
+    // session::record
+    //   The latest count stands in for the one before it.
     void
     session::record(
         re_std::int64_t _changes
@@ -216,12 +225,16 @@ NS_INTERNAL
         return;
     }
 
+    // session::changes
+    //   What the last record gave.
     re_std::int64_t
     session::changes() const noexcept
     {
         return m_changes;
     }
 
+    // session::mark_lost
+    //   A lost connection stays lost until a new one is made (renew).
     void
     session::mark_lost() noexcept
     {
@@ -230,12 +243,17 @@ NS_INTERNAL
         return;
     }
 
+    // session::lost
+    //   Set once, by mark_lost, until renew.
     bool
     session::lost() const noexcept
     {
         return m_lost;
     }
 
+    // session::renew
+    //   A new connection starts with nothing changed, not lost, and held by no
+    // stream; what is enrolled stays, for the caller to close.
     void
     session::renew() noexcept
     {
@@ -246,6 +264,8 @@ NS_INTERNAL
         return;
     }
 
+    // session::hold
+    //   The stream, and the code that a call made meanwhile fails with.
     void
     session::hold(
         const void* _stream,
@@ -258,6 +278,9 @@ NS_INTERNAL
         return;
     }
 
+    // session::release
+    //   Only the stream that holds the connection lets it go, so one that ends
+    // late does not free it for another.
     void
     session::release(
         const void* _stream
@@ -272,12 +295,16 @@ NS_INTERNAL
         return;
     }
 
+    // session::holder
+    //   Compared by address only: the stream itself is never read through it.
     const void*
     session::holder() const noexcept
     {
         return m_holder;
     }
 
+    // session::busy_code
+    //   What hold was given for the stream that holds the connection.
     int
     session::busy_code() const noexcept
     {
@@ -293,12 +320,20 @@ NS_END  // internal
 
 // 3.1    Buffered result sets
 //------------------------------------------------------------------------------
+/*
+DBufferedResultSet::DBufferedResultSet
+  No rows, and the cursor before the first.
+*/
 DBufferedResultSet::DBufferedResultSet() noexcept
     : DResultSet<DBufferedResultSet>(),
       m_rows(),
       m_cursor(-1)
 {}
 
+/*
+DBufferedResultSet::DBufferedResultSet
+  The rows are taken, not copied, and the cursor stands before the first.
+*/
 DBufferedResultSet::DBufferedResultSet(
     face::DRows&& _rows
 ) noexcept
@@ -308,7 +343,7 @@ DBufferedResultSet::DBufferedResultSet(
 {}
 
 /*
-DBufferedResultSet::DBufferedResultSet (move)
+DBufferedResultSet::DBufferedResultSet
   The cursor moves with the rows, and the object moved from is left empty,
 its cursor before the first row, as a new one is.
 */
@@ -322,6 +357,11 @@ DBufferedResultSet::DBufferedResultSet(
     _other.m_cursor = -1;
 }
 
+/*
+DBufferedResultSet::operator=
+  As the move constructor, but for a result set assigned to itself, which
+keeps its rows.
+*/
 DBufferedResultSet&
 DBufferedResultSet::operator=(
     DBufferedResultSet&& _other
@@ -357,6 +397,10 @@ DBufferedResultSet::next() noexcept
     return (m_cursor < count);
 }
 
+/*
+DBufferedResultSet::previous
+  One row back, but never before the place before the first.
+*/
 bool
 DBufferedResultSet::previous() noexcept
 {
@@ -369,6 +413,11 @@ DBufferedResultSet::previous() noexcept
     return (m_cursor >= 0);
 }
 
+/*
+DBufferedResultSet::first
+  With no row the cursor goes to -1, its place before the first, and the
+answer is false.
+*/
 bool
 DBufferedResultSet::first() noexcept
 {
@@ -378,6 +427,11 @@ DBufferedResultSet::first() noexcept
     return (m_cursor == 0);
 }
 
+/*
+DBufferedResultSet::last
+  With no row the cursor goes to -1, its place before the first, and the
+answer is false.
+*/
 bool
 DBufferedResultSet::last() noexcept
 {
@@ -418,12 +472,21 @@ DBufferedResultSet::absolute(
              (m_cursor < count) );
 }
 
+/*
+DBufferedResultSet::column_count
+  The rows' own count, which holds without a row.
+*/
 std::size_t
 DBufferedResultSet::column_count() const noexcept
 {
     return m_rows.column_count();
 }
 
+/*
+DBufferedResultSet::column_name
+  A column the rows do not have breaks a precondition; a name the layer left
+out reads as empty.
+*/
 std::string
 DBufferedResultSet::column_name(
     std::size_t _index
@@ -444,6 +507,11 @@ DBufferedResultSet::column_name(
                   : "";
 }
 
+/*
+DBufferedResultSet::column_type
+  A column the rows do not have breaks a precondition; no row need be current,
+since a column's type is the rows'.
+*/
 DFieldType
 DBufferedResultSet::column_type(
     std::size_t _index
@@ -461,6 +529,11 @@ DBufferedResultSet::column_type(
     return to_field_type(m_rows.column(_index).type);
 }
 
+/*
+DBufferedResultSet::column_index
+  A name no column has is a failure here, D_DB_NOT_FOUND, where the readers by
+name break a precondition (m_index).
+*/
 DResult<std::size_t>
 DBufferedResultSet::column_index(
     const std::string& _name
@@ -481,12 +554,20 @@ DBufferedResultSet::column_index(
     return index;
 }
 
+/*
+DBufferedResultSet::row_count
+  The rows' count, signed as the cursor is, so that the two compare.
+*/
 re_std::int64_t
 DBufferedResultSet::row_count() const noexcept
 {
     return static_cast<re_std::int64_t>(m_rows.row_count());
 }
 
+/*
+DBufferedResultSet::current_row
+  The cursor as it stands: -1 before the first row.
+*/
 re_std::int64_t
 DBufferedResultSet::current_row() const noexcept
 {
@@ -553,6 +634,10 @@ DBufferedResultSet::get_value(
     }
 }
 
+/*
+DBufferedResultSet::is_null
+  The layer's own mark of NULL, not an empty text's.
+*/
 bool
 DBufferedResultSet::is_null(
     std::size_t _index
@@ -562,6 +647,10 @@ DBufferedResultSet::is_null(
                     "is_null").type == D_DB_VALUE_NULL);
 }
 
+/*
+DBufferedResultSet::get_bool
+  NULL is no boolean, and a value that is not one does not convert.
+*/
 DResult<std::optional<bool>>
 DBufferedResultSet::get_bool(
     std::size_t _index
@@ -589,6 +678,11 @@ DBufferedResultSet::get_bool(
     return read;
 }
 
+/*
+DBufferedResultSet::get_int
+  Read as 64 bits, as the layer has it, and then held to the 32 the caller
+asks for: one past them does not convert.
+*/
 DResult<std::optional<re_std::int32_t>>
 DBufferedResultSet::get_int(
     std::size_t _index
@@ -618,6 +712,10 @@ DBufferedResultSet::get_int(
     return static_cast<re_std::int32_t>(read);
 }
 
+/*
+DBufferedResultSet::get_long
+  NULL is no integer, and a value that is not one does not convert.
+*/
 DResult<std::optional<re_std::int64_t>>
 DBufferedResultSet::get_long(
     std::size_t _index
@@ -645,6 +743,10 @@ DBufferedResultSet::get_long(
     return read;
 }
 
+/*
+DBufferedResultSet::get_double
+  NULL is no number, and a value that is not one does not convert.
+*/
 DResult<std::optional<double>>
 DBufferedResultSet::get_double(
     std::size_t _index
@@ -708,6 +810,11 @@ DBufferedResultSet::get_string(
     }
 }
 
+/*
+DBufferedResultSet::get_binary
+  Bytes come as they are and text as its bytes; a number is neither, and does
+not convert.
+*/
 DResult<std::optional<std::vector<re_std::uint8_t>>>
 DBufferedResultSet::get_binary(
     std::size_t _index
@@ -750,6 +857,10 @@ DBufferedResultSet::get_binary(
     }
 }
 
+/*
+DBufferedResultSet::get_value
+  By index, once the name is found (m_index).
+*/
 DValue
 DBufferedResultSet::get_value(
     const std::string& _name
@@ -759,6 +870,10 @@ DBufferedResultSet::get_value(
                              "get_value"));
 }
 
+/*
+DBufferedResultSet::is_null
+  By index, once the name is found (m_index).
+*/
 bool
 DBufferedResultSet::is_null(
     const std::string& _name
@@ -768,6 +883,10 @@ DBufferedResultSet::is_null(
                            "is_null"));
 }
 
+/*
+DBufferedResultSet::get_bool
+  By index, once the name is found (m_index).
+*/
 DResult<std::optional<bool>>
 DBufferedResultSet::get_bool(
     const std::string& _name
@@ -777,6 +896,10 @@ DBufferedResultSet::get_bool(
                             "get_bool"));
 }
 
+/*
+DBufferedResultSet::get_int
+  By index, once the name is found (m_index).
+*/
 DResult<std::optional<re_std::int32_t>>
 DBufferedResultSet::get_int(
     const std::string& _name
@@ -786,6 +909,10 @@ DBufferedResultSet::get_int(
                            "get_int"));
 }
 
+/*
+DBufferedResultSet::get_long
+  By index, once the name is found (m_index).
+*/
 DResult<std::optional<re_std::int64_t>>
 DBufferedResultSet::get_long(
     const std::string& _name
@@ -795,6 +922,10 @@ DBufferedResultSet::get_long(
                             "get_long"));
 }
 
+/*
+DBufferedResultSet::get_double
+  By index, once the name is found (m_index).
+*/
 DResult<std::optional<double>>
 DBufferedResultSet::get_double(
     const std::string& _name
@@ -804,6 +935,10 @@ DBufferedResultSet::get_double(
                               "get_double"));
 }
 
+/*
+DBufferedResultSet::get_string
+  By index, once the name is found (m_index).
+*/
 DResult<std::optional<std::string>>
 DBufferedResultSet::get_string(
     const std::string& _name
@@ -813,6 +948,10 @@ DBufferedResultSet::get_string(
                               "get_string"));
 }
 
+/*
+DBufferedResultSet::get_binary
+  By index, once the name is found (m_index).
+*/
 DResult<std::optional<std::vector<re_std::uint8_t>>>
 DBufferedResultSet::get_binary(
     const std::string& _name
@@ -822,6 +961,11 @@ DBufferedResultSet::get_binary(
                               "get_binary"));
 }
 
+/*
+DBufferedResultSet::get_current_row
+  Each column by its name; of two columns that share one, the first is kept,
+by emplace.
+*/
 DRow
 DBufferedResultSet::get_current_row() const
 {
@@ -839,6 +983,11 @@ DBufferedResultSet::get_current_row() const
     return current;
 }
 
+/*
+DBufferedResultSet::get_all_rows
+  From the row after the cursor on, so a second call finds none; the cursor
+ends past the last.
+*/
 DResult<DResultRows>
 DBufferedResultSet::get_all_rows()
 {
@@ -853,6 +1002,10 @@ DBufferedResultSet::get_all_rows()
     return all;
 }
 
+/*
+DBufferedResultSet::close
+  The rows are given up at once, and the cursor goes back before the first.
+*/
 void
 DBufferedResultSet::close() noexcept
 {
@@ -862,12 +1015,21 @@ DBufferedResultSet::close() noexcept
     return;
 }
 
+/*
+DBufferedResultSet::rows
+  The rows as the layer gave them, whatever row the cursor is on.
+*/
 const face::DRows&
 DBufferedResultSet::rows() const noexcept
 {
     return m_rows;
 }
 
+/*
+DBufferedResultSet::m_require_row
+  A cursor on no row, before the first or past the last, breaks a
+precondition, reported under the caller's name.
+*/
 void
 DBufferedResultSet::m_require_row(
     const char* _caller
@@ -886,6 +1048,11 @@ DBufferedResultSet::m_require_row(
     return;
 }
 
+/*
+DBufferedResultSet::m_value
+  The row first (m_require_row), then the column: either one missing breaks a
+precondition, reported under the caller's name.
+*/
 const struct dj_db_value&
 DBufferedResultSet::m_value(
     std::size_t _index,
@@ -907,6 +1074,11 @@ DBufferedResultSet::m_value(
                          _index);
 }
 
+/*
+DBufferedResultSet::m_index
+  A name no column has breaks a precondition, reported under the caller's
+name.
+*/
 std::size_t
 DBufferedResultSet::m_index(
     const std::string& _name,
