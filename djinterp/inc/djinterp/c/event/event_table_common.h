@@ -18,8 +18,8 @@
 * rebinding a key to replace its handler must now unbind first.
 *
 *   Storage model: entries live in one flat arena and chain by 32-bit index, not
-* by pointer, so a table is relocatable, memcpy-able, and fwrite-able
-* (AGENT_README.md section 8). Two forms are provided:
+* by pointer, so a table is relocatable, memcpy-able, and fwrite-able. Two
+* forms are provided:
 *     fixed     - caller supplies the arena and bucket arrays; no allocation,
 *                  so the whole module is usable before the C container
 *                  substrate exists.
@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/c/event/event_table_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -732,8 +732,8 @@ d_event_table_reserve(
 #endif  // D_INTERNAL_EVENT_TABLE_ALLOC
 
 /**
- * @brief The table's total byte footprint including owned storage - the
- *        runtime `sizeof` that goals section 4 requires of every type.
+ * @brief The table's total byte footprint including owned storage: its
+ *        `sizeof` as the program runs.
  *
  * @param[in] _table  the table.
  * @return the bytes, owned storage included.

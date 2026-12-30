@@ -19,19 +19,16 @@
 *   payload    A_e              - struct dj_event_payload (bytes + arity)
 *   occurrence (e, a)           - struct dj_event_occurrence
 *   verdict    P = {pass,consume} - enum dj_verdict; consume is the left zero
-*                                    of handler sequencing (event_handler_
-*                                    common.h)
+*                                    of handler sequencing, whose header is
+*                                    event_handler_common.h
 *
-* Open (AGENT_README.md section 9, questions 1 and 3) - do not treat as
-* settled:
-*   The C++ face derived kappa from the address of a per-type static
-* (event_table.hpp internal::type_key). That value is session-local: it differs
-* between runs, between translation units, and between languages, so any output
-* that names a key breaks the parity law for environmental reasons. This header
-* offers a deterministic content-derived alternative (d_event_key_of_name, an
-* FNV-1a-64 over the declared event name) so that C and C++ can agree, but the
-* choice between session-local handles and content-derived hashes is listed as
-* an open question and belongs in the note, not here.
+*   A key here is the hash of the event's name (d_event_key_of_name, FNV-1a-64
+* over the declared name; ruled 2026.11.12), so it is the same in every run,
+* every translation unit and both languages. The C++ table keys its own
+* handlers by the address of a per-type static instead (event_table.hpp's
+* internal::type_key), which differs from run to run and means nothing outside
+* the program: output that names an event's key takes it from the name, in C++
+* too.
 *
 *   Portable across: C99, C11, C17, C23  /  C++11, C++14, C++17, C++20, C++23,
 * C++26
@@ -58,7 +55,7 @@
 * path:      /inc/djinterp/c/event/event_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -92,6 +89,9 @@ TABLE OF CONTENTS
 #include "../dmacro.h"                              // D_FOR_EACH_INDEXED
 #include "../../config/c/event/cfg_event_common.h"  // the knobs, resolved
 #include "../util/dhash.h"                          // d_hash_*
+#ifdef __cplusplus
+    #include "../djinterp_cpp.h"  // C++'s D_CONSTEXPR_INLINE
+#endif  // __cplusplus
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t, uint64_t
 
@@ -134,8 +134,7 @@ typedef uint64_t dj_handler_id;
 // D_EVENT_INDEX_NONE
 //   constant: the null entry index in the table's chains. Chains link by
 // index rather than by pointer so that a table is relocatable, memcpy-able,
-// and fwrite-able (AGENT_README.md section 8, the offsets-not-pointers
-// decision).
+// and fwrite-able.
 #define D_EVENT_INDEX_NONE          ((uint32_t)0xFFFFFFFFu)
 
 
@@ -172,7 +171,7 @@ enum dj_verdict
  *
  * The function form exists for use as a value; the macro, for a hot loop.
  */
-D_STATIC_INLINE
+D_CONSTEXPR_INLINE
 bool
 d_verdict_consumed(
     int32_t _verdict
@@ -197,8 +196,7 @@ d_verdict_consumed(
 //   INVARIANT: the block pointed to by `data` must be a standard-layout
 // aggregate whose representation both languages agree on. std::tuple is NOT
 // an admissible block: libstdc++ stores its elements in reverse declaration
-// order, so a C++ payload lowered as a tuple cannot be read by C. See
-// AGENT_README.md section 5, "things that are defects, not tradeoffs".
+// order, so a C++ payload lowered as a tuple cannot be read by C.
 struct dj_event_payload
 {
     void*    data;   // borrowed pointer to the packed payload block
@@ -232,7 +230,7 @@ struct dj_event_occurrence
  * @param[in] _arity  the value domains the block carries.
  * @return the view, its flags 0.
  */
-D_STATIC_INLINE
+D_CONSTEXPR_CPP14_INLINE
 struct dj_event_payload
 d_event_payload_make(
     void*    _data,
@@ -240,12 +238,8 @@ d_event_payload_make(
     uint32_t _arity
 )
 {
-    struct dj_event_payload payload;  // filled below before it is read
-
-    payload.data  = _data;
-    payload.size  = _size;
-    payload.arity = _arity;
-    payload.flags = 0u;
+    // its flags are reserved: 0
+    const struct dj_event_payload payload = { _data, _size, _arity, 0u };
 
     return payload;
 }
@@ -257,17 +251,14 @@ d_event_payload_make(
  * @param[in] _payload  the payload view.
  * @return the occurrence.
  */
-D_STATIC_INLINE
+D_CONSTEXPR_CPP14_INLINE
 struct dj_event_occurrence
 d_event_occurrence_make(
     dj_event_key            _key,
     struct dj_event_payload _payload
 )
 {
-    struct dj_event_occurrence occurrence;  // filled below before it is read
-
-    occurrence.key     = _key;
-    occurrence.payload = _payload;
+    const struct dj_event_occurrence occurrence = { _key, _payload };
 
     return occurrence;
 }
@@ -278,8 +269,8 @@ d_event_occurrence_make(
 //==============================================================================
 // A content-derived key: FNV-1a-64 over the declared event name. Deterministic
 // across runs, translation units, languages, and byte orders, which the
-// address-of-static form is not. Collision-bearing, which is the acknowledged
-// cost of question 3 in AGENT_README.md section 9.
+// address-of-static form is not. Collision-bearing, which is its acknowledged
+// cost: D_CFG_EVENT_KEY_CHECK says when a key is checked for one.
 
 // D_EVENT_FNV1A64_OFFSET
 //   alias: dhash.h's D_HASH_FNV1A64_BASIS, the FNV-1a 64-bit basis, under the
@@ -300,7 +291,7 @@ d_event_occurrence_make(
  * A name that hashes to zero is remapped to 1, so the reserved value stays
  * reserved.
  */
-D_STATIC_INLINE
+D_INLINE
 dj_event_key
 d_event_key_of_name(
     const char* _name
@@ -330,7 +321,7 @@ d_event_key_of_name(
  * iteration order platform dependent, and iteration order is observable in a
  * statistics dump.
  */
-D_STATIC_INLINE
+D_INLINE
 size_t
 d_event_key_hash(
     dj_event_key _key,
@@ -659,9 +650,7 @@ D_ENV_PP_VARIADIC_QUIET_END
 // byte orders, at the cost of admitting collisions. Under the explicit policy
 // D_EVENT_DECLARE still compiles and still derives from the name, but the
 // house form becomes D_EVENT_DECLARE_KEYED and the project supplies its own
-// ids. Neither policy removes a macro; framework_goals.md section 13 lists
-// this as OPEN, and an open question is answered with a knob, not a fait
-// accompli in a header.
+// ids. Neither policy removes a macro.
 #if (D_INTERNAL_EVENT_KEY_FROM_NAME == 1)
     #define D_INTERNAL_EVENT_KEY_EXPR(_name)                                   \
         d_event_key_of_name(D_INTERNAL_EVENT_NAME_OF(_name))
@@ -685,6 +674,8 @@ D_ENV_PP_VARIADIC_QUIET_END
                     _name)
 
 #if D_ENV_PP_HAS_VARIADIC_MACROS
+D_ENV_PP_VARIADIC_QUIET_BEGIN
+
 // D_EVENT_DECLARE
 //   macro: declares one summand of the alphabet - its packed block, its
 // arity, its name, its key, and a view constructor. _id is the C handle the
@@ -694,8 +685,9 @@ D_ENV_PP_VARIADIC_QUIET_END
 // Usage:
 //     D_EVENT_DECLARE(on_resize, "ui.resize", int, int);
 //     D_EVENT_PAYLOAD_TYPE(on_resize) block = { 800, 600 };
-//     D_EVENT_FIRE(&dispatcher, on_resize, &block);
-D_ENV_PP_VARIADIC_QUIET_BEGIN
+//     d_event_dispatcher_fire(&dispatcher,
+//                             D_EVENT_KEY(on_resize),
+//                             &block);
 #define D_EVENT_DECLARE(_id, _name, ...)                                       \
     D_EVENT_PAYLOAD_TYPE(_id)                                                  \
     {                                                                          \
@@ -838,9 +830,9 @@ D_ENV_PP_VARIADIC_QUIET_END
 // 7.  STATUS CODES
 //==============================================================================
 // A formal failure and a mechanical failure are different things and are
-// reported differently (AGENT_README.md section 10). D_EVENT_ERR_CAPACITY is
-// mechanical: the arena is full. D_EVENT_ERR_KEY is formal: the key names no
-// summand of the alphabet in force.
+// reported differently. D_EVENT_ERR_CAPACITY is mechanical: the arena is
+// full. D_EVENT_ERR_KEY is formal: the key names no summand of the alphabet in
+// force.
 
 // dj_event_status
 //   enum: outcome of a table or queue operation. Pinned values; stored as

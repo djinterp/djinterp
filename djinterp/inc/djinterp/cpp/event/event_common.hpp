@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/cpp/event/event_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -212,7 +212,7 @@ NS_END  // internal
 //   enum: the two-point verdict set P = {pass, consume} returned by every
 // handler step. `pass` lets dispatch continue to the next handler in the
 // effective word; `consume` cuts off the remainder for the current
-// occurrence. In the handler monoid (handler.hpp) `consume` is the left
+// occurrence. In the handler monoid (event_handler.hpp) `consume` is the left
 // zero and the unit `skip` always yields `pass`.
 enum class DVerdict
 {
@@ -441,11 +441,14 @@ struct event_traits
 // 5.1    Named events
 //------------------------------------------------------------------------------
 // 5.1.1
+D_ENV_PP_VARIADIC_QUIET_BEGIN
+
 // D_EVENT
 //   macro: declares an event tag type, its name and its payload's value
 // domains. The name is the event's identity (the event core's decision 15):
-// a string literal, the same one the C declaration gives, hashed into the
-// event's key by d_event_key_of_name, so C and C++ agree. The tag's spelling
+// a string literal, the same one the C declaration gives, so that
+// d_event_key_of_name gives one key for it in both languages; the C++ table
+// keys its handlers by the tag itself (event_table.hpp). The tag's spelling
 // plays no part, so a renamed type keeps its event. Names are dotted
 // lower-case words by convention ("ui.resize"), one key space with message
 // codes (log.h). A name that is not a string literal fails to compile.
@@ -456,7 +459,6 @@ struct event_traits
 //       using payload_type = std::tuple<int, int>;
 //       static const char* name() { return "ui.resize"; }
 //   };
-D_ENV_PP_VARIADIC_QUIET_BEGIN
 #define D_EVENT(_type, _name, ...)                                             \
     struct _type                                                               \
     {                                                                          \
@@ -495,10 +497,11 @@ D_ENV_PP_VARIADIC_QUIET_END
 
 #if D_CFG_EVENT_NAME_FROM_TYPE
     // 5.2.1
+    D_ENV_PP_VARIADIC_QUIET_BEGIN
+
     // D_EVENT_BY_TYPE
     //   macro: D_EVENT, the event named by its type's spelling:
     //   D_EVENT_BY_TYPE(DOnResize, int, int)  names it "DOnResize".
-    D_ENV_PP_VARIADIC_QUIET_BEGIN
     #define D_EVENT_BY_TYPE(_type, ...)                                        \
         D_EVENT(_type,                                                         \
                 #_type,                                                        \

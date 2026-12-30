@@ -13,7 +13,7 @@
 * one subframework can live at that subframework's config root, because the
 * root is on every child's include path by construction.
 *
-*   A note on parity (framework_goals.md section 2): every knob here is read by
+*   A note on parity: every knob here is read by
 * both languages, because both compile this same header. A knob therefore
 * cannot make C and C++ disagree - it can only move both together. Config
 * that lived in one face would be a parity hazard; config that lives here is
@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/config/c/event/cfg_event_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.31
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -190,12 +190,9 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  ERASURE POLICY, THE KAPPA QUESTION
 //==============================================================================
-//   framework_goals.md section 13 lists "serialization identity stability" as
-// an OPEN decision: whether interned handles are session-local (bytes on the
-// wire, re-interned on load) or content-derived (stable but collision-
-// bearing). The event subframework cannot proceed without an answer, but it
-// is not the event subframework's answer to give. So the answer is a knob,
-// with the content-derived form as the shipped default and the alternative
+//   An event's key may be derived from what the event is called, which is the
+// same everywhere but can collide, or be given by a project that keeps a list
+// of its own. The first is the default (ruled 2026.11.12), and the second is
 // reachable without editing a header.
 
 // D_CFG_EVENT_KEY_NAME_HASH
@@ -285,8 +282,8 @@ TABLE OF CONTENTS
 // D_CONCAT(D_INTERNAL_INC_, x) and that table arrives from a variant header
 // selected by D_DMACRO_VARIANT and gated by D_CFG_DMACRO_INCLUDE_*. So the
 // macro can be defined and still not expand. Presence of the macro is a
-// version fact; presence of its table is the feature (goals section 5,
-// "detect features, not versions").
+// version fact; presence of its table is the feature, and it is features that
+// are detected, not versions.
 //
 //   Both tiers generate the same members in the same order, so the payload
 // block has one layout either way. Only the ceiling moves - which is the
@@ -314,8 +311,8 @@ TABLE OF CONTENTS
 
 // D_CFG_EVENT_ASSERT_LAYOUT
 //   brief: 1 emits the sizeof/offsetof assertions that make layout drift a
-// compile error rather than a wire-format bug. Defaults ON because goals
-// section 4 requires layout be asserted rather than assumed; 0 exists for a
+// compile error rather than a wire-format bug. Defaults ON, since a layout
+// two languages share is asserted rather than assumed; 0 exists for a
 // tier whose D_STATIC_ASSERT fallback is itself unavailable, not as a
 // convenience.
 #ifndef D_CFG_EVENT_ASSERT_LAYOUT
@@ -354,9 +351,8 @@ TABLE OF CONTENTS
 // D_CFG_EVENT_VALIDATE_PAYLOAD
 //   brief: 1 checks a payload view's size and arity against the declaration
 // before the payload is enqueued or dispatched. This is the run-time tier of
-// an invariant the C++ face checks with static_assert - goals section 2,
-// "same invariant, three enforcement tiers". Follows D_CFG_TESTING, so a test
-// build gets the check and a release build does not pay for it.
+// an invariant the C++ face checks with static_assert. Follows D_CFG_TESTING,
+// so a test build gets the check and a release build does not pay for it.
 //   NOTHING READS IT YET. A queue or a dispatch sees a key and a payload view,
 // not the declaration the view was made from, so the core has no declared
 // size and arity to check against until a key-to-declaration record exists.
@@ -381,7 +377,7 @@ TABLE OF CONTENTS
 // has them keeps the traits and drops the concepts, which is a legitimate
 // choice for a codebase standardising on the trait spelling - the concepts
 // are notation over the traits, and dropping notation changes nothing about
-// what is computed (goals section 2).
+// what is computed.
 #ifndef D_CFG_EVENT_USE_CONCEPTS
 #   if defined(D_ENV_CPP_FEATURE_LANG_CONCEPTS) &&                            \
        (D_ENV_CPP_FEATURE_LANG_CONCEPTS == 1)

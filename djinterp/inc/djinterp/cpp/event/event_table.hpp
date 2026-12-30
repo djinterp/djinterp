@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/cpp/event/event_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.11
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -251,8 +251,8 @@ NS_END  // internal
 //------------------------------------------------------------------------------
 // 2.1.1
 // DEventTableStats
-//   struct: snapshot of table metrics. Mirrors the C dj_event_hash_stats
-// interface adapted for the std::unordered_map backing store.
+//   struct: snapshot of table metrics: C's dj_event_table_stats, as the
+// std::unordered_map under this table counts them.
 struct DEventTableStats
 {
     std::size_t m_total_buckets;
@@ -1101,10 +1101,10 @@ public:
     }
 
     DEventTableWatch(
-        const DEventTableWatch&
+        const DEventTableWatch& _other
     ) = delete;
     DEventTableWatch& operator=(
-        const DEventTableWatch&
+        const DEventTableWatch& _other
     ) = delete;
 
 private:

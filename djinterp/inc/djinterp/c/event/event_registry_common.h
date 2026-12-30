@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/c/event/event_registry_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -148,7 +148,7 @@ struct dj_drive_result
  * @param[in] _result  the dispatch's result.
  * @return true when one did.
  */
-D_STATIC_INLINE
+D_CONSTEXPR_INLINE
 bool
 d_dispatch_result_consumed(
     const struct dj_dispatch_result* _result
@@ -167,15 +167,12 @@ d_dispatch_result_consumed(
  * This is what dispatch returns for a key with no handlers, and it is not an
  * error: an alphabet summand with no subscribers is a well-formed state.
  */
-D_STATIC_INLINE
+D_CONSTEXPR_CPP14_INLINE
 struct dj_dispatch_result
 d_dispatch_result_empty(void)
 {
-    struct dj_dispatch_result result;  // filled below before it is read
-
-    result.invoked  = 0u;
-    result.outcome  = (int32_t)D_VERDICT_PASS;
-    result.reserved = 0;
+    const struct dj_dispatch_result result =
+        { 0u, (int32_t)D_VERDICT_PASS, 0 };
 
     return result;
 }
@@ -254,7 +251,7 @@ d_event_registry_dispose(
  * @param[in] _registry  the registry.
  * @return the table.
  */
-D_STATIC_INLINE
+D_CONSTEXPR_INLINE
 struct dj_event_table*
 d_event_registry_table(
     struct dj_event_registry* _registry
@@ -269,7 +266,7 @@ d_event_registry_table(
  * @param[in] _registry  the registry.
  * @return the table.
  */
-D_STATIC_INLINE
+D_CONSTEXPR_INLINE
 const struct dj_event_table*
 d_event_registry_table_const(
     const struct dj_event_registry* _registry
@@ -522,7 +519,7 @@ d_event_word_dispose(
  * @param[in] _word  the word.
  * @return the number.
  */
-D_STATIC_INLINE
+D_CONSTEXPR_INLINE
 size_t
 d_event_word_size(
     const struct dj_event_word* _word

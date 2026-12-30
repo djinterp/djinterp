@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/c/msg/msg_code.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -280,7 +280,8 @@ struct dj_msg_module
  * @param[in] _class  the class, enum dj_msg_class.
  * @return the name, static text; "?" for a class that is none.
  */
-D_STATIC_INLINE const char*
+D_INLINE
+const char*
 d_msg_class_name(
     uint32_t _class
 )
@@ -302,7 +303,8 @@ d_msg_class_name(
  * @param[in] _grade  the grade, enum dj_msg_grade.
  * @return the name, static text; "?" for a grade that is none.
  */
-D_STATIC_INLINE const char*
+D_INLINE
+const char*
 d_msg_grade_name(
     uint32_t _grade
 )

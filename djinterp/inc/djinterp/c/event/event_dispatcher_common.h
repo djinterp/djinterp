@@ -62,7 +62,7 @@
 * path:      /inc/djinterp/c/event/event_dispatcher_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -159,7 +159,7 @@ D_EXTERN_C_BEGIN
 // dj_event_slot
 //   struct: one pending occurrence. The payload lives in the queue's byte
 // arena and is named by an OFFSET, not a pointer, so the whole queue is
-// relocatable and writable to disk as-is (AGENT_README.md section 8).
+// relocatable and writable to disk as-is.
 struct dj_event_slot
 {
     dj_event_key key;
@@ -333,7 +333,7 @@ d_event_queue_process(
 );
 
 /**
- * @brief D_event_queue_process with `_max` of 0.
+ * @brief d_event_queue_process with a `_max` of 0: all pending at entry.
  *
  * @param[in,out] _queue       the queue.
  * @param[in,out] _registry    the registry.
@@ -358,7 +358,7 @@ d_event_queue_process_all(
  * @param[in] _queue  the queue.
  * @return the number.
  */
-D_STATIC_INLINE
+D_CONSTEXPR_INLINE
 size_t
 d_event_queue_pending(
     const struct dj_event_queue* _queue
@@ -373,7 +373,7 @@ d_event_queue_pending(
  * @param[in] _queue  the queue.
  * @return true when none is.
  */
-D_STATIC_INLINE
+D_CONSTEXPR_INLINE
 bool
 d_event_queue_is_empty(
     const struct dj_event_queue* _queue
@@ -440,10 +440,10 @@ d_event_queue_footprint(
 // note, and the facade needed a different word.
 //   LAYOUT NOTE: the queue member is present only when deferral is compiled
 // in. This is the one knob in the subframework that changes a shared struct,
-// and goals section 4 sanctions it - "representation is a policy, not a
-// type". Both languages read the same knob, so C and C++ never disagree; two
-// differently-configured BUILDS do, which is what D_INTERNAL_EVENT_LAYOUT_ID
-// in cfg_event.h exists to stamp and detect.
+// since a representation is a policy and not a type. Both languages read the
+// same knob, so C and C++ never disagree; two differently-configured BUILDS
+// do, which is what D_INTERNAL_EVENT_LAYOUT_ID in cfg_event.h exists to stamp
+// and detect.
 struct dj_event_dispatcher
 {
     struct dj_event_registry registry;

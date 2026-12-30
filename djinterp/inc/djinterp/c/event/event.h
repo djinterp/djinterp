@@ -1,11 +1,11 @@
 /*******************************************************************************
 * djinterp [event]                                                       event.h
 *
-*   The event subframework umbrella: one include for the whole module. Follows
-* the shared-core convention set by c/meta/type_info.h - the umbrella pulls in
-* the language-neutral `_common` headers and then dispatches to the face for the
-* language actually compiling it. Nothing in this file declares a type or a
-* function.
+*   The event subframework umbrella: one include for the whole of C's module.
+* Follows the shared-core convention set by c/meta/type_info.h - the umbrella
+* pulls in the language-neutral `_common` headers, which are all that C has;
+* C++ adds a face of its own, which its callers include. Nothing in this file
+* declares a type or a function.
 *
 *   Layering:
 *
@@ -17,15 +17,15 @@
 *     +-- event_registry_common.h  tier 0: dispatch, run, the fused word
 *     +-- event_dispatcher_common.h tier 0: the queue and the facade
 *     |
-*     +-- event_c.h                tier 1a: C ergonomics (C builds)
-*     `-- event.hpp                tier 1b: the C++ face (C++ builds)
+*     `-- event.hpp                tier 1: the C++ face, which a C++ caller
+*                                  includes itself
 *
 *   Tier 0 is one declaration of every layout, compiled by both languages and
-* asserted in both, and tier 1a adds macros to it and nothing else. Tier 1b does
-* not stand on it yet: event.hpp's handlers, table, registry and dispatcher are
-* C++'s own, with their own verdict type and handler keys, and call nothing
-* here. So the module is two implementations of one formal object, and what one
-* does is put in the other by hand, with a test of each.
+* asserted in both. Tier 1 does not stand on it yet: event.hpp's handlers,
+* table, registry and dispatcher are C++'s own, with their own verdict type and
+* handler keys, and call nothing here. So the module is two implementations of
+* one formal object, and what one does is put in the other by hand, with a test
+* that runs the two side by side.
 *
 *   What moved, and why it matters: the pre-core C and C++ event modules
 * implemented different formal objects, not one object in two notations. C bound
@@ -34,8 +34,6 @@
 * and a staging operation. No amount of wrapping reconciles those, so the core
 * is the C++ object - the one the note defines - lowered into C, and the C side
 * gains the word, the verdict, the merge, and the fused path it did not have.
-*
-*   event_c.h section VI carries the symbol-by-symbol migration map.
 *
 *   Portable across: C99, C11, C17, C23  /  C++11, C++14, C++17, C++20, C++23,
 * C++26
@@ -61,7 +59,7 @@
 * path:      /inc/djinterp/c/event/event.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_C_EVENT_H
