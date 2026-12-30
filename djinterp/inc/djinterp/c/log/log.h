@@ -330,6 +330,10 @@ d_log_level_add(
  *        so log.<module>.level may be set for it. Register before reading
  *        settings, and before the program starts its threads.
  *
+ * @note Which builds check the keys is D_CFG_EVENT_KEY_CHECK's to say, and a
+ *       run may leave the check out: event.key_check, a setting of event's
+ *       own djin, read here (event/event_options.h).
+ *
  * @param[in] _module  the module's table; borrowed.
  * @return 0 when registered, or already; -1 for a null or bad table (a
  *         names table with a key or name empty or given twice among them),
@@ -377,9 +381,10 @@ d_log_code_find(
 );
 
 /**
- * @brief A code's event key: FNV-1a 64 over its full name, "net.connect_
- *        timeout", or "net:207" where names are not built (the log's decision
- *        21 (c)).
+ * @brief A code's event key: d_event_key_of_name of its full name,
+ *        "net.connect_timeout", or of "net:207" where names are not built
+ *        (the log's decision 21 (c)): FNV-1a 64, or the hash
+ *        D_CFG_EVENT_KEY_HASH names.
  *
  * @param[in] _code  the code.
  * @return the key; 0 for a null code.

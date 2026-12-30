@@ -287,12 +287,28 @@ name as it registers.</p>
 <td>0 never, 1 in debug builds, 2 always
 (<code>cfg_event_common.h</code>)</td>
 </tr>
+<tr class="even">
+<td><code>D_CFG_EVENT_KEY_HASH</code></td>
+<td><code>d_hash_fnv1a64_text</code></td>
+<td>the function that hashes a name: a program's own has the default's
+type, and takes a text in pieces as it takes it whole</td>
+</tr>
+<tr class="odd">
+<td><code>D_CFG_EVENT_KEY_BASIS</code></td>
+<td>FNV-1a 64's</td>
+<td>the digest a hash starts from</td>
+</tr>
 </tbody>
 </table>
 <p><code>d_log_code_key</code> gives a code's key;
 <code>d_log_module_add</code> refuses a table whose key collides with a
 registered one's, where the check is built, and a table with a number
-twice, always.</p>
+twice, always. Where the check is built, a run may leave it out:
+<code>event.key_check</code>, a setting of event's own djin
+(<code>event_options.h</code>), true by default. A module's codes register
+before a program usually reads its settings, so one whose environment or
+command line is to decide registers event's djin, and reads the settings,
+first.</p>
 <p>Events and codes share one key space. An event's name is declared
 beside its type, the same string in C and C++ (the event core's decision
 15: <code>D_EVENT(DOnResize, "ui.resize", int, int)</code>,
@@ -301,11 +317,10 @@ hashed the same way. A record is an occurrence of its code's event, so a
 name means one thing, with one payload, whichever declared it: the
 manifest lists events' names as well as codes', and CI's collision check
 covers both (decision 64). The debug check sees only registered codes,
-since events are not registered. A program's own hash
-(<code>D_CFG_EVENT_KEY_HASH</code>) and the option
-<code>event.key_check</code> come with the event system's djin, in week
-3. CI's check of the tree's own names is not optional: it is the tree's
-guarantee.</p>
+since events are not registered. CI's check of the tree's own names is not
+optional: it is the tree's guarantee, under the default hash. A build that
+names another hash checks its own names by building once with
+<code>D_CFG_EVENT_KEY_CHECK</code> at 2.</p>
 <h2 id="levels-decision-22">Levels (decision 22)</h2>
 <p>Every level is a name and a severity on OpenTelemetry's scale of 1 to
 24, so a threshold is one comparison, and any level maps onto

@@ -26,6 +26,9 @@
 #include <time.h>    // clock_gettime, timespec_get, time
 // djinterp
 #include "../../../../inc/djinterp/c/event/event_common.h"         // keys
+#if D_CFG_LOG_OPTIONS
+    #include "../../../../inc/djinterp/c/event/event_options.h"    // key_check
+#endif
 #include "../../../../inc/djinterp/c/log/log_codes.h"              // below
 #include "../../../../inc/djinterp/c/log/log_options.h"            // the djin
 #include "../../../../inc/djinterp/c/log/codes/archive_codes.h"    // archive
@@ -35,7 +38,6 @@
 #include "../../../../inc/djinterp/c/util/ostream/ostream_console.h"  // stderr
 #include "../../../../inc/djinterp/c/util/ostream/ostream_file.h"  // files
 #include "../../../../inc/djinterp/config/c/text/cfg_ostream_template.h"  // UTF-8
-#include "../../../../inc/djinterp/c/util/dhash.h"                 // d_hash_fnv1a64_text
 #if D_CFG_LOG_THREADSAFE
     #include "../../../../inc/djinterp/c/sync/dmutex.h"            // the lock
 #endif
@@ -371,10 +373,10 @@ d_log_level_add(
 
 /*
 d_log_code_key
-  FNV-1a 64 over "module.name", or "module:number" where names are not built,
-fed a part at a time, as d_event_key_of_name over the whole text would be. A
-number is written backwards into a small buffer, its sign first, so no text is
-built.
+  The event core's hash of "module.name", or "module:number" where names are
+not built, fed a part at a time, as d_event_key_of_name over the whole text
+would be. A number is written backwards into a small buffer, its sign first,
+so no text is built.
 */
 uint64_t
 d_log_code_key(
@@ -384,7 +386,7 @@ d_log_code_key(
     char        digits[13] = { 0 };
     const char* parts[3] = { 0 };
     size_t      at = 0u;
-    uint64_t    hash = D_HASH_FNV1A64_BASIS;
+    uint64_t    hash = D_CFG_EVENT_KEY_BASIS;
     uint32_t    number = 0u;
 
     if ( (_code == NULL) ||
@@ -422,18 +424,17 @@ d_log_code_key(
         parts[2] = digits + at;
     }
 
-    // an FNV-1a hash of the module, the separator and the name or number
+    // the module, the separator and the name or number, in turn
     for (size_t part = 0u; part < 3u; ++part)
     {
-        hash = d_hash_fnv1a64_text(hash,
-                                   parts[part]);
+        hash = D_CFG_EVENT_KEY_HASH(hash,
+                                    parts[part]);
     }
 
     return (hash != 0u) ? hash : 1u;
 }
 
-#if (D_CFG_EVENT_KEY_CHECK == 2) ||                                            \
-    ( (D_CFG_EVENT_KEY_CHECK == 1) && !defined(NDEBUG) )
+#if D_INTERNAL_EVENT_KEY_CHECK_BUILT
 
 /**
  * @brief Whether a code of one module has the key a code of another has.
@@ -466,7 +467,8 @@ d_internal_log_keys_meet(
 }
 
 /**
- * @brief Whether the module's keys meet a key of a module registered.
+ * @brief Whether the module's keys meet a key of a module registered, where
+ *        this run compares them (event.key_check).
  *
  * @param[in] _module  the module being added.
  * @return 1 when two keys meet, 0 otherwise.
@@ -477,6 +479,14 @@ d_internal_log_keys_collide(
     const struct dj_msg_module* _module
 )
 {
+#if D_INTERNAL_LOG_OPTIONS
+    // a run may leave the comparison out
+    if (!d_event_key_check())
+    {
+        return 0;
+    }
+#endif
+
     // each registered module's keys against the new one's
     for (size_t m = 0u; m < dj_internal_log.module_count; ++m)
     {
@@ -511,7 +521,7 @@ d_internal_log_keys_collide(
     return 0;
 }
 
-#endif  // D_CFG_EVENT_KEY_CHECK
+#endif  // D_INTERNAL_EVENT_KEY_CHECK_BUILT
 
 /**
  * @brief Whether a module's codes collide: two numbers alike in it, or a key
@@ -520,8 +530,8 @@ d_internal_log_keys_collide(
  * @param[in] _module  the module.
  * @return 1 when they collide, 0 otherwise.
  *
- * The keys are compared only where D_CFG_EVENT_KEY_CHECK asks: 1 in debug
- * builds, 2 always.
+ * The keys are compared only where D_CFG_EVENT_KEY_CHECK asks, 1 in debug
+ * builds and 2 always, and the run's setting event.key_check lets them be.
  */
 static
 int

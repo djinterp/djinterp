@@ -23,12 +23,12 @@
 *                                    event_handler_common.h
 *
 *   A key here is the hash of the event's name (d_event_key_of_name, FNV-1a-64
-* over the declared name; ruled 2026.11.12), so it is the same in every run,
-* every translation unit and both languages. The C++ table keys its own
-* handlers by the address of a per-type static instead (event_table.hpp's
-* internal::type_key), which differs from run to run and means nothing outside
-* the program: output that names an event's key takes it from the name, in C++
-* too.
+* over the declared name, or the hash a build names; ruled 2026.11.12), so it
+* is the same in every run, every translation unit and both languages. The C++
+* table keys its own handlers by the address of a per-type static instead
+* (event_table.hpp's internal::type_key), which differs from run to run and
+* means nothing outside the program: output that names an event's key takes it
+* from the name, in C++ too.
 *
 *   Portable across: C99, C11, C17, C23  /  C++11, C++14, C++17, C++20, C++23,
 * C++26
@@ -45,9 +45,9 @@
 *
 * CONFIGURATION
 * -------------
-*   The knobs of cfg_event_common.h it reads - the key policy, the namespace,
-* the arity ceiling, layout assertions and strict arguments - each described
-* where it is defined.
+*   The knobs of cfg_event_common.h it reads - the key policy, the key's hash
+* and where it starts, the namespace, the arity ceiling, layout assertions and
+* strict arguments - each described where it is defined.
 *
 *
 * requires:  C99   <--> C23, or
@@ -267,10 +267,11 @@ d_event_occurrence_make(
 //==============================================================================
 // 4.  THE ERASURE KAPPA
 //==============================================================================
-// A content-derived key: FNV-1a-64 over the declared event name. Deterministic
-// across runs, translation units, languages, and byte orders, which the
-// address-of-static form is not. Collision-bearing, which is its acknowledged
-// cost: D_CFG_EVENT_KEY_CHECK says when a key is checked for one.
+// A content-derived key: a hash of the declared event name, FNV-1a-64 or the
+// one D_CFG_EVENT_KEY_HASH names. Deterministic across runs, translation
+// units, languages, and byte orders, which the address-of-static form is not.
+// Collision-bearing, which is its acknowledged cost: D_CFG_EVENT_KEY_CHECK
+// says when a key is checked for one.
 
 // D_EVENT_FNV1A64_OFFSET
 //   alias: dhash.h's D_HASH_FNV1A64_BASIS, the FNV-1a 64-bit basis, under the
@@ -282,8 +283,26 @@ d_event_occurrence_make(
 // name programs outside the framework already use.
 #define D_EVENT_FNV1A64_PRIME  D_HASH_FNV1A64_PRIME
 
+#if !defined(D_INTERNAL_EVENT_KEY_HASH_STOCK)
 /**
- * @brief Kappa for a named event summand: FNV-1a-64 over the name's bytes.
+ * @brief The program's own hash, by the name D_CFG_EVENT_KEY_HASH gives it:
+ *        folds a text's bytes into a digest, in order, and takes a text in
+ *        pieces as it takes it whole. The program defines it.
+ *
+ * @param[in] _digest  the digest so far; D_CFG_EVENT_KEY_BASIS to begin.
+ * @param[in] _text    the text; null folds as the empty one.
+ * @return the digest with the text's bytes folded in.
+ */
+uint64_t
+D_CFG_EVENT_KEY_HASH(
+    uint64_t    _digest,
+    const char* _text
+);
+#endif  // D_INTERNAL_EVENT_KEY_HASH_STOCK
+
+/**
+ * @brief Kappa for a named event summand: the name's hash, FNV-1a-64 unless
+ *        D_CFG_EVENT_KEY_HASH names another.
  *
  * @param[in] _name  the event's name.
  * @return the key; never D_EVENT_KEY_NONE.
@@ -303,8 +322,8 @@ d_event_key_of_name(
         return D_EVENT_KEY_NONE;
     }
 
-    const uint64_t hash = d_hash_fnv1a64_text(D_HASH_FNV1A64_BASIS,
-                                              _name);
+    const uint64_t hash = D_CFG_EVENT_KEY_HASH(D_CFG_EVENT_KEY_BASIS,
+                                               _name);
 
     return (dj_event_key)((hash == 0u) ? 1u : hash);
 }
@@ -649,12 +668,12 @@ D_ENV_PP_VARIADIC_QUIET_END
 //   macro: how D_EVENT_DECLARE derives kappa, as selected by
 // D_CFG_EVENT_KEY_POLICY and resolved into D_INTERNAL_EVENT_KEY_FROM_NAME by
 // cfg_event_common.h.
-//   Under the name-hash policy (the default) the key is FNV-1a-64 over the
-// declared name - identical in C and C++, across translation units, runs, and
-// byte orders, at the cost of admitting collisions. Under the explicit policy
-// D_EVENT_DECLARE still compiles and still derives from the name, but the
-// house form becomes D_EVENT_DECLARE_KEYED and the project supplies its own
-// ids. Neither policy removes a macro.
+//   Under the name-hash policy (the default) the key is d_event_key_of_name of
+// the declared name - identical in C and C++, across translation units, runs,
+// and byte orders, at the cost of admitting collisions. Under the explicit
+// policy D_EVENT_DECLARE still compiles and still derives from the name, but
+// the house form becomes D_EVENT_DECLARE_KEYED and the project supplies its
+// own ids. Neither policy removes a macro.
 #if (D_INTERNAL_EVENT_KEY_FROM_NAME == 1)
     #define D_INTERNAL_EVENT_KEY_EXPR(_name)                                   \
         d_event_key_of_name(D_INTERNAL_EVENT_NAME_OF(_name))

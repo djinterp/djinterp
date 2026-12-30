@@ -94,6 +94,37 @@ d_internal_event_expect(
 #define D_TESTS_EVENT_U64(_hi, _lo)                                            \
     ( ((uint64_t)(_hi) << 32) | (uint64_t)(_lo) )
 
+#if !defined(D_INTERNAL_EVENT_KEY_HASH_STOCK)
+/*
+D_CFG_EVENT_KEY_HASH
+  The hash a build of this harness names for its keys: Bernstein's, by 33,
+in 64 bits, but for the text "zero", whose digest is 0. event_common.h
+declares it.
+*/
+uint64_t
+D_CFG_EVENT_KEY_HASH(
+    uint64_t    _digest,
+    const char* _text
+)
+{
+    // the one digest that is no key
+    if ( (_text != NULL) &&
+         (strcmp(_text,
+                 "zero") == 0) )
+    {
+        return 0u;
+    }
+
+    // every byte, in order
+    for (size_t at = 0u; ( (_text != NULL) && (_text[at] != '\0') ); ++at)
+    {
+        _digest = (_digest * 33u) + (uint64_t)(unsigned char)_text[at];
+    }
+
+    return _digest;
+}
+#endif  // D_INTERNAL_EVENT_KEY_HASH_STOCK
+
 ///////////////////////////////////////////////////////////////////////////////
 ///        SIDE-EFFECT LOG AND HANDLERS                                     ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -644,7 +675,8 @@ d_tests_event_declare
   Tests the following:
   - the name is the one declared, not the handle
   - the key is that name's FNV-1a 64, the value C++ computes too, pinned
-    here
+    here; or the program's own hash of it, from the basis the build gives,
+    where the build names one, and a key of 0 is made 1
   - the arity and the payload view follow the declared domains
   - a key given is the event's, whatever the name hashes to
   - the knobs find dmacro.h, whichever of event's headers comes first (here
@@ -666,9 +698,16 @@ d_tests_event_declare(void)
                                "t.event.core.pair") == 0);
     D_TESTS_EVENT_CHECK(D_EVENT_KEY(t_pair) ==
                         d_event_key_of_name("t.event.core.pair"));
+#if defined(D_INTERNAL_EVENT_KEY_HASH_STOCK)
     D_TESTS_EVENT_CHECK(D_EVENT_KEY(t_pair) ==
                         D_TESTS_EVENT_U64(0xb44c3f29UL,
                                           0xd73bd510UL));
+#else
+    // ((5381 * 33) + 'a') * 33 + 'b', and a text whose digest wraps to 0
+    D_TESTS_EVENT_CHECK(d_event_key_of_name("ab") == (dj_event_key)5863208u);
+    D_TESTS_EVENT_CHECK(d_event_key_of_name("zero") == (dj_event_key)1u);
+    D_TESTS_EVENT_CHECK(d_event_key_of_name(NULL) == D_EVENT_KEY_NONE);
+#endif
     D_TESTS_EVENT_CHECK(D_EVENT_ARITY(t_pair) == 2u);
     D_TESTS_EVENT_CHECK( (view.data == (void*)&block)  &&
                          (view.size == sizeof(block))  &&

@@ -24,7 +24,10 @@
 *             D_INTERNAL_EVENT_ARITY_MAX, D_INTERNAL_EVENT_ASSERT_LAYOUT,
 *             D_INTERNAL_EVENT_ASSERT_SIZES, D_INTERNAL_EVENT_USE_CONCEPTS,
 *             D_INTERNAL_EVENT_KEY_FROM_NAME, D_INTERNAL_EVENT_VALIDATE;
-*             c/log/log.h -> D_CFG_EVENT_KEY_CHECK;
+*             c/event/event_common.h, src/djinterp/c/log/log.c ->
+*             D_CFG_EVENT_KEY_HASH, D_CFG_EVENT_KEY_BASIS;
+*             c/event/event_options.h, src/djinterp/c/log/log.c ->
+*             D_INTERNAL_EVENT_KEY_CHECK_BUILT;
 *             both faces -> D_CFG_EVENT_NAME_FROM_TYPE, D_EVENT_NAMESPACE
 *   requires: cfg_common.h (helpers, D_CFG_TESTING)
 *
@@ -36,7 +39,8 @@
 *
 * OPTIONS
 * -------
-*   None: nothing in this header is chosen at run time.
+*   event.key_check, for a run: whether a key is compared as it registers,
+* within what D_CFG_EVENT_KEY_CHECK built (c/event/event_options.h).
 *
 * CONFIGURATION
 * -------------
@@ -220,11 +224,40 @@ TABLE OF CONTENTS
            "name would read as 0"
 #endif
 
+// D_CFG_EVENT_KEY_HASH
+//   brief: the function that hashes a name into its key (the log's decision
+// 21): d_hash_fnv1a64_text by default (dhash.h). A program's own has its
+// type, uint64_t(uint64_t, const char*), and C linkage; event_common.h
+// declares it, and the program defines it. It folds a text's bytes into the
+// digest it is given and returns the digest, a null text as an empty one,
+// and takes a text in pieces as it takes it whole, h(h(d, "a"), "b") being
+// h(d, "ab"): the log hashes a code's module and name in turn, and its keys
+// are to be d_event_key_of_name's.
+//   The library hashes too, so it is built with the program's. CI checks the
+// tree's own names under the default alone: a build with another hash sets
+// D_CFG_EVENT_KEY_CHECK to 2, at least once.
+#ifndef D_CFG_EVENT_KEY_HASH
+#   define D_CFG_EVENT_KEY_HASH     d_hash_fnv1a64_text
+
+    // D_INTERNAL_EVENT_KEY_HASH_STOCK
+    //   brief: defined where the build names no hash of its own, so that
+    // event_common.h declares none.
+#   define D_INTERNAL_EVENT_KEY_HASH_STOCK 1
+#endif  // D_CFG_EVENT_KEY_HASH
+
+// D_CFG_EVENT_KEY_BASIS
+//   brief: the digest a name's hash starts from, a 64-bit constant: FNV-1a
+// 64's basis by default. A hash of another kind has its own.
+#ifndef D_CFG_EVENT_KEY_BASIS
+#   define D_CFG_EVENT_KEY_BASIS    D_HASH_FNV1A64_BASIS
+#endif  // D_CFG_EVENT_KEY_BASIS
+
 // D_CFG_EVENT_KEY_CHECK
 //   brief: when a name-hash key is checked for a collision as it registers
 // (the log's decision 21 (c)): 0 never, 1 in debug builds (NDEBUG not
 // defined), 2 always. The log checks its codes' keys so; CI checks the
-// tree's own names whatever this says. 1 by default.
+// tree's own names whatever this says. Where the check is built, the run's
+// setting event.key_check may leave it out (event_options.h). 1 by default.
 #ifndef D_CFG_EVENT_KEY_CHECK
 #   define D_CFG_EVENT_KEY_CHECK    1
 #endif  // D_CFG_EVENT_KEY_CHECK
@@ -503,6 +536,18 @@ TABLE OF CONTENTS
 #   define D_INTERNAL_EVENT_KEY_FROM_NAME 1
 #else
 #   define D_INTERNAL_EVENT_KEY_FROM_NAME 0
+#endif
+
+// D_INTERNAL_EVENT_KEY_CHECK_BUILT
+//   brief: 1 when this build compares keys as they register:
+// D_CFG_EVENT_KEY_CHECK at 2, or at 1 in a debug build. Read by
+// event_options.h, whose setting it bounds, and by the log.
+#if ( (D_CFG_EVENT_KEY_CHECK == 2) ||                                         \
+      ( (D_CFG_EVENT_KEY_CHECK == 1) &&                                       \
+        !defined(NDEBUG) ) )
+#   define D_INTERNAL_EVENT_KEY_CHECK_BUILT 1
+#else
+#   define D_INTERNAL_EVENT_KEY_CHECK_BUILT 0
 #endif
 
 // D_INTERNAL_EVENT_VALIDATE

@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/c/log/log_contracts_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./log_contracts_tests.h"  // corresponding header
 
@@ -30,10 +30,11 @@
 #include <stdio.h>    // printf
 #include <string.h>   // memset, strcmp, strstr
 // djinterp
-#include "../../../../inc/djinterp/c/log/log.h"                // under test
+#include "../../../../inc/djinterp/c/log/log.h"  // under test
+#include "../../../../inc/djinterp/c/event/event_common.h"          // the keys
+#include "../../../../inc/djinterp/c/event/event_options.h"         // key_check
 #include "../../../../inc/djinterp/c/option/option_env_registry.h"  // djins
-#include "../../../../inc/djinterp/c/util/dhash.h"             // the keys
-#include "../../../../inc/djinterp/c/util/ostream/ostream.h"   // streams
+#include "../../../../inc/djinterp/c/util/ostream/ostream.h"        // streams
 
 
 //==============================================================================
@@ -81,6 +82,28 @@ D_LOG_CODES_DEFINE_NAMED(tlc_empty,
                          "t.lc_empty",
                          D_TESTS_LC_CODES,
                          D_TESTS_LC_EMPTY_NAMES)
+
+#if D_CFG_LOG_CODES
+// dj_internal_lc_twin
+//   variable: a module of another name, one of whose codes has the full name,
+// and so the key, of the first one's: "t" and "lc.said".
+extern const struct dj_msg_module dj_internal_lc_twin;
+
+static const struct dj_msg_code dj_internal_lc_twin_code =
+{
+    &dj_internal_lc_twin, "lc.said", "said again", NULL, 9, 0u, 0u
+};
+
+static const struct dj_msg_code* const dj_internal_lc_twin_codes[] =
+{
+    &dj_internal_lc_twin_code
+};
+
+const struct dj_msg_module dj_internal_lc_twin =
+{
+    "t", dj_internal_lc_twin_codes, 1u, NULL, 0u
+};
+#endif
 
 // D_TESTS_LC_SAID
 //   constant: how a text record names the code said: by name where names
@@ -314,8 +337,31 @@ d_internal_lc_utf8(
     return true;
 }
 
+#if !defined(D_INTERNAL_EVENT_KEY_HASH_STOCK)
+/*
+D_CFG_EVENT_KEY_HASH
+  The hash a build of this suite names for its keys: Bernstein's, by 33, in
+64 bits. event_common.h declares it.
+*/
+uint64_t
+D_CFG_EVENT_KEY_HASH(
+    uint64_t    _digest,
+    const char* _text
+)
+{
+    // every byte, in order
+    for (size_t at = 0u; ( (_text != NULL) && (_text[at] != '\0') ); ++at)
+    {
+        _digest = (_digest * 33u) + (uint64_t)(unsigned char)_text[at];
+    }
+
+    return _digest;
+}
+#endif  // D_INTERNAL_EVENT_KEY_HASH_STOCK
+
 /**
- * @brief A code's key as the header defines it: FNV-1a 64 over a text.
+ * @brief A code's key as the header defines it: the build's hash, FNV-1a 64
+ *        unless it names another, over the whole text.
  *
  * @param[in] _full  the full name, "t.lc.said" or "t.lc:5".
  * @return the key.
@@ -326,8 +372,8 @@ d_internal_lc_key_of(
     const char* _full
 )
 {
-    return d_hash_fnv1a64_text(D_HASH_FNV1A64_BASIS,
-                               _full);
+    return D_CFG_EVENT_KEY_HASH(D_CFG_EVENT_KEY_BASIS,
+                                _full);
 }
 
 
@@ -396,7 +442,8 @@ d_tests_lc_levels(
 d_tests_lc_keys
   Codes' event keys.
   Tests the following:
-  - a named code's key is FNV-1a 64 over "module.name"
+  - a named code's key is the build's hash over "module.name", taken in
+    pieces as it is whole, and d_event_key_of_name's of it
   - a code without a name is keyed by its number, in decimal, after a ':':
     a negative number keeps its sign, the most negative among them
   - 0 for a null code, and for a code with no module
@@ -418,8 +465,10 @@ d_tests_lc_keys(
 
 #if D_CFG_LOG_CODES
     D_TEST_CHECK(_suite,
-                 d_log_code_key(&dj_log_code_tlc_said) ==
-                 d_internal_lc_key_of("t.lc.said"));
+                 ( (d_log_code_key(&dj_log_code_tlc_said) ==
+                    d_internal_lc_key_of("t.lc.said")) &&
+                   (d_log_code_key(&dj_log_code_tlc_said) ==
+                    d_event_key_of_name("t.lc.said")) ));
 #endif
     D_TEST_CHECK(_suite,
                  d_log_code_key(&unnamed) == d_internal_lc_key_of("t.lc:207"));
@@ -502,7 +551,7 @@ d_tests_lc_modules(
     D_TEST_CHECK(_suite,
                  ( (d_log_fact_otel_name(&dj_log_module_tlc,
                                          "hostname",
-                                         4u) != NULL)                      &&
+                                         4u) != NULL) &&
                    (strcmp(d_log_fact_otel_name(&dj_log_module_tlc,
                                                 "hostname",
                                                 4u),
@@ -528,7 +577,7 @@ d_tests_lc_modules(
                  ( (d_log_module_check(&dj_log_module_tlc,
                                        &bad,
                                        &error) ==
-                    (int32_t)D_OSTREAM_TEMPLATE_OK)  &&
+                    (int32_t)D_OSTREAM_TEMPLATE_OK) &&
                    (bad == NULL) ));
     D_TEST_CHECK(_suite,
                  d_log_module_check(&dj_log_module_tlc,
@@ -1000,6 +1049,73 @@ d_tests_lc_register(
 }
 
 /*
+d_tests_lc_key_check
+  Keys compared as a module registers, and a run that leaves that out.
+  Tests the following:
+  - where the build compares keys, a module whose code has a key another's
+    has is refused, whether or not event's djin is registered
+  - with event.key_check false, in the program's registry, it registers
+  - where the build compares none, it registers, and event.key_check cannot
+    be true
+  Codes without names, where they are not built, have no such twin.
+*/
+static
+void
+d_tests_lc_key_check(
+    struct dj_test_suite* _suite
+)
+{
+    (void)d_test_suite_test(_suite,
+                            "keys compared");
+    (void)d_test_suite_describe(_suite,
+                                "as the build and event.key_check have it");
+    (void)d_log_module_add(&dj_log_module_tlc);
+
+#if !D_CFG_LOG_CODES
+    (void)d_test_suite_skip(_suite,
+                            "names are not built");
+#else
+#if D_INTERNAL_EVENT_KEY_CHECK_BUILT
+    D_TEST_CHECK(_suite,
+                 d_log_module_add(&dj_internal_lc_twin) == -1);
+#endif
+
+#if D_CFG_LOG_OPTIONS
+    {
+        struct dj_option_result result = d_event_register(NULL);
+
+        D_TEST_CHECK(_suite,
+                     result.is_ok);
+#if D_INTERNAL_EVENT_KEY_CHECK_BUILT
+        D_TEST_CHECK(_suite,
+                     d_log_module_add(&dj_internal_lc_twin) == -1);
+        result = d_option_env_put(d_event_djin(),
+                                  "key_check=false");
+        D_TEST_CHECK(_suite,
+                     result.is_ok);
+#else
+        result = d_option_env_put(d_event_djin(),
+                                  "key_check=true");
+        D_TEST_CHECK(_suite,
+                     !result.is_ok);
+#endif
+        D_TEST_CHECK(_suite,
+                     d_log_module_add(&dj_internal_lc_twin) == 0);
+        result = d_option_env_registry_remove(d_option_env_registry(),
+                                              d_event_djin());
+        D_TEST_CHECK(_suite,
+                     result.is_ok);
+    }
+#elif !D_INTERNAL_EVENT_KEY_CHECK_BUILT
+    D_TEST_CHECK(_suite,
+                 d_log_module_add(&dj_internal_lc_twin) == 0);
+#endif
+#endif  // D_CFG_LOG_CODES
+
+    return;
+}
+
+/*
 d_tests_log_contracts
   The section: log's module, the contracts' block, each part of the two
 headers a test.
@@ -1023,6 +1139,8 @@ d_tests_log_contracts(
     d_tests_lc_otlp(_suite);
     d_tests_lc_otlp_wide(_suite);
     d_tests_lc_register(_suite);
+    // last: the twin stays registered
+    d_tests_lc_key_check(_suite);
 
     return;
 }
