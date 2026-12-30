@@ -2,18 +2,21 @@
 * djinterp [desc]                                               db_vendor_desc.h
 *
 *   desc's describers of db's vendors' types (desc's decisions 34, 82 and
-* 118): the connection options of PostgreSQL, MariaDB and MongoDB (struct
-* dj_postgres_options, dj_mariadb_options and dj_mongodb_options), a
-* MariaDB and a MongoDB setting (dj_mariadb_setting and dj_mongodb_setting),
-* and what a MongoDB write counted (dj_mongodb_write_counts), each a struct
-* dj_desc_type, so d_desc_units_say writes it in prose and d_desc_facts as
-* facts. They are desc's, beside db's common ones (db_desc.h), in
-* djinterp_c_desc_of.
+* 118): the connection options of PostgreSQL, MariaDB, MongoDB and Neo4j
+* (struct dj_postgres_options, dj_mariadb_options, dj_mongodb_options and
+* dj_neo4j_options), a setting of each of the last three (dj_mariadb_setting,
+* dj_mongodb_setting and dj_neo4j_setting), how a Neo4j transaction is begun
+* (dj_neo4j_transaction_options), what a MongoDB write counted
+* (dj_mongodb_write_counts), what a Neo4j statement changed
+* (dj_neo4j_counters) and what its server said of it (dj_neo4j_summary), each
+* a struct dj_desc_type, so d_desc_units_say writes it in prose and
+* d_desc_facts as facts. They are desc's, beside db's common ones (db_desc.h),
+* in djinterp_c_desc_of.
 *   Each describer reads the record's fields and calls none of db's
-* functions: the library needs the vendors' option and document headers, and
-* no client library. A setting's fields are read as its name reads them: a
-* number as seconds, milliseconds, bytes, a switch, flags or a mode; a text
-* as a file, a name, SQL or an option's name.
+* functions: the library needs the vendors' option, document and query
+* headers, and no client library. A setting's fields are read as its name
+* reads them: a number as seconds, milliseconds, bytes, records, a switch,
+* flags or a mode; a text as a file, a name, SQL or an option's name.
 *   Some fields can hold secrets: a password, a key's passphrase, a
 * connection string, auth-mechanism properties, a connection-string option's
 * value, MariaDB's init command. D_CFG_DESC_OF_DB_SECRETS says how much of
@@ -21,7 +24,8 @@
 * is set. A connection string shown masked, at 1, is written from slices of
 * the caller's string, so nothing is copied and nothing kept. MariaDB's
 * NATIVE argument, which need not be text, shows only whether it is given,
-* at every setting. None of these types holds a lock or a field another
+* at every setting, and so does what a Neo4j transaction's or summary's
+* metadata holds. None of these types holds a lock or a field another
 * thread writes. The fields each describer reads are recorded beside it
 * (section 2), and the layout rows check the records against the types
 * (desc_of.h).
@@ -43,8 +47,9 @@
 * CONFIGURATION
 * -------------
 *   D_CFG_DESC_OF, D_CFG_DESC_OF_DB, D_CFG_DESC_OF_DB_VENDORS and
-* D_CFG_DESC_OF_DB_SECRETS (cfg_desc_of.h); desc's knobs. The write counts
-* need MongoDB's 64-bit floor, as its document header does.
+* D_CFG_DESC_OF_DB_SECRETS (cfg_desc_of.h); desc's knobs. The write counts,
+* and Neo4j's counters and summary, need a 64-bit integer type, as MongoDB's
+* document header and Neo4j's query header do.
 *
 *
 * requires:  C99   <--> C23, or
@@ -64,11 +69,17 @@ TABLE OF CONTENTS
          1.  dj_desc_type_dj_postgres_options
          2.  dj_desc_type_dj_mariadb_options
          3.  dj_desc_type_dj_mongodb_options
+         4.  dj_desc_type_dj_neo4j_options
     2.  Settings
          1.  dj_desc_type_dj_mariadb_setting
          2.  dj_desc_type_dj_mongodb_setting
-    3.  Counts
+         3.  dj_desc_type_dj_neo4j_setting
+    3.  Transactions
+         1.  dj_desc_type_dj_neo4j_transaction_options
+    4.  What a statement did
          1.  dj_desc_type_dj_mongodb_write_counts
+         2.  dj_desc_type_dj_neo4j_counters
+         3.  dj_desc_type_dj_neo4j_summary
 2.  RECORDS
     -------
 3.  LAYOUT
@@ -86,6 +97,9 @@ TABLE OF CONTENTS
 #include "../../../modules/db/c/mariadb/mariadb_connection_options.h"  // options
 #include "../../../modules/db/c/mongodb/mongodb_connection_options.h"  // options
 #include "../../../modules/db/c/mongodb/mongodb_document.h"  // write counts
+#include "../../../modules/db/c/neo4j/neo4j_connection_options.h"  // options
+#include "../../../modules/db/c/neo4j/neo4j_query.h"  // counters, summary
+#include "../../../modules/db/c/neo4j/neo4j_transaction_options.h"  // options
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int64_t
 
@@ -95,8 +109,9 @@ D_EXTERN_C_BEGIN
 #if D_INTERNAL_DESC_OF_DB_VENDORS
 
 // D_DB_VENDOR_DESC_COUNTS_BUILT
-//   constant: 1 when MongoDB's document header builds its counts, and with
-// them their describer; else 0.
+//   constant: 1 when MongoDB's document header builds its counts, and Neo4j's
+// query header its counters and summary, and with them their describers;
+// else 0.
 #if defined(INT64_MAX)
     #define D_DB_VENDOR_DESC_COUNTS_BUILT 1
 #else
@@ -134,6 +149,14 @@ extern const struct dj_desc_type dj_desc_type_dj_mariadb_options;
 // build masks secrets (1); uri and password where it shows them (2).
 extern const struct dj_desc_type dj_desc_type_dj_mongodb_options;
 
+// 1.1.4
+// dj_desc_type_dj_neo4j_options
+//   constant: the same for Neo4j: "a Neo4j connection with user neo4j, a
+// password and a connection string", its connection string in the sentence.
+// Its facts: host, user, password_set, password, database and port, and the
+// connection string's, as MongoDB's options have them.
+extern const struct dj_desc_type dj_desc_type_dj_neo4j_options;
+
 // 1.2    Settings
 //------------------------------------------------------------------------------
 // 1.2.1
@@ -150,15 +173,46 @@ extern const struct dj_desc_type dj_desc_type_dj_mariadb_setting;
 // facts as a MariaDB setting's, without mode.
 extern const struct dj_desc_type dj_desc_type_dj_mongodb_setting;
 
-#if D_DB_VENDOR_DESC_COUNTS_BUILT
-// 1.3    Counts
+// 1.2.3
+// dj_desc_type_dj_neo4j_setting
+//   constant: one Neo4j setting: "a Neo4j fetch size setting of 200 records",
+// "a Neo4j TLS setting set to verify". Its facts as a MariaDB setting's; mode
+// is the TLS mode's or the access's word.
+extern const struct dj_desc_type dj_desc_type_dj_neo4j_setting;
+
+// 1.3    Transactions
 //------------------------------------------------------------------------------
 // 1.3.1
+// dj_desc_type_dj_neo4j_transaction_options
+//   constant: how a Neo4j transaction is begun: "a Neo4j transaction that
+// only reads, with a timeout of 5000 ms", its retries in the sentence. Its
+// facts: access, timeout_ms, metadata_count, retries and retry_ms.
+extern const struct dj_desc_type dj_desc_type_dj_neo4j_transaction_options;
+
+#if D_DB_VENDOR_DESC_COUNTS_BUILT
+// 1.4    What a statement did
+//------------------------------------------------------------------------------
+// 1.4.1
 // dj_desc_type_dj_mongodb_write_counts
 //   constant: what a MongoDB write did: "a MongoDB write with 3 matched, 1
 // modified and 1 upserted", "a MongoDB write that changed nothing". Its
 // facts: inserted, matched, modified, deleted and upserted.
 extern const struct dj_desc_type dj_desc_type_dj_mongodb_write_counts;
+
+// 1.4.2
+// dj_desc_type_dj_neo4j_counters
+//   constant: what a Neo4j statement changed: "a Neo4j statement with 2 nodes
+// created and 1 property set", "a Neo4j statement that changed nothing". Its
+// facts: changed, whether anything was; then each count, by its field's name.
+extern const struct dj_desc_type dj_desc_type_dj_neo4j_counters;
+
+// 1.4.3
+// dj_desc_type_dj_neo4j_summary
+//   constant: what Neo4j said of a statement: "a Neo4j write statement with 2
+// nodes created", the database it ran in and how long it took in the
+// sentence. Its facts: query_type; the counters' counts; database,
+// available_ms, consumed_ms and metadata_set.
+extern const struct dj_desc_type dj_desc_type_dj_neo4j_summary;
 #endif  // D_DB_VENDOR_DESC_COUNTS_BUILT
 
 
@@ -166,7 +220,8 @@ extern const struct dj_desc_type dj_desc_type_dj_mongodb_write_counts;
 // 2.  RECORDS
 //==============================================================================
 // each described type as its describer knows it, as db's common ones are
-// (db_desc.h): the type's fields, in its order. Every field of each is read.
+// (db_desc.h): the type's fields, in its order. Every field of each is read
+// but the one marked.
 
 // dj_db_vendor_desc_postgres_options_record
 //   struct: struct dj_postgres_options as its describer knows it.
@@ -206,6 +261,18 @@ struct dj_db_vendor_desc_mongodb_options_record
     const char* uri;
 };
 
+// dj_db_vendor_desc_neo4j_options_record
+//   struct: struct dj_neo4j_options as its describer knows it.
+struct dj_db_vendor_desc_neo4j_options_record
+{
+    const char* host;
+    const char* user;
+    const char* password;
+    const char* database;
+    unsigned    port;
+    const char* uri;
+};
+
 // dj_db_vendor_desc_mariadb_setting_record
 //   struct: struct dj_mariadb_setting as its describer knows it.
 struct dj_db_vendor_desc_mariadb_setting_record
@@ -226,6 +293,26 @@ struct dj_db_vendor_desc_mongodb_setting_record
     const void*                  value;
 };
 
+// dj_db_vendor_desc_neo4j_setting_record
+//   struct: struct dj_neo4j_setting as its describer knows it.
+struct dj_db_vendor_desc_neo4j_setting_record
+{
+    enum dj_neo4j_setting_name name;
+    unsigned long              number;
+    const char*                text;
+};
+
+// dj_db_vendor_desc_neo4j_transaction_record
+//   struct: struct dj_neo4j_transaction_options as its describer knows it.
+struct dj_db_vendor_desc_neo4j_transaction_record
+{
+    enum dj_neo4j_access         access;
+    long                         timeout_ms;
+    const struct dj_neo4j_entry* metadata;        // not read
+    size_t                       metadata_count;
+    long                         retry_ms;
+};
+
 #if D_DB_VENDOR_DESC_COUNTS_BUILT
 // dj_db_vendor_desc_write_counts_record
 //   struct: struct dj_mongodb_write_counts as its describer knows it.
@@ -236,6 +323,36 @@ struct dj_db_vendor_desc_write_counts_record
     int64_t modified;
     int64_t deleted;
     int64_t upserted;
+};
+
+// dj_db_vendor_desc_neo4j_counters_record
+//   struct: struct dj_neo4j_counters as its describer knows it.
+struct dj_db_vendor_desc_neo4j_counters_record
+{
+    int64_t nodes_created;
+    int64_t nodes_deleted;
+    int64_t relationships_created;
+    int64_t relationships_deleted;
+    int64_t properties_set;
+    int64_t labels_added;
+    int64_t labels_removed;
+    int64_t indexes_added;
+    int64_t indexes_removed;
+    int64_t constraints_added;
+    int64_t constraints_removed;
+    int64_t system_updates;
+};
+
+// dj_db_vendor_desc_neo4j_summary_record
+//   struct: struct dj_neo4j_summary as its describer knows it.
+struct dj_db_vendor_desc_neo4j_summary_record
+{
+    enum dj_neo4j_query_type                       type;
+    struct dj_db_vendor_desc_neo4j_counters_record counters;
+    const char*                                    database;
+    int64_t                                        available_ms;
+    int64_t                                        consumed_ms;
+    const struct dj_neo4j_value*                   metadata;
 };
 #endif  // D_DB_VENDOR_DESC_COUNTS_BUILT
 
@@ -277,8 +394,8 @@ struct dj_db_vendor_desc_write_counts_record
                            field_)
 
 // D_DB_VENDOR_DESC_SETTING_ROWS
-//   macro: the layout rows of a vendor's setting, by the type's tag and its
-// record's.
+//   macro: the layout rows of a vendor's setting that has a value, by the
+// type's tag and its record's.
 // A macro, so that it can stand in a static table's initialiser.
 #define D_DB_VENDOR_DESC_SETTING_ROWS(type_, record_)                          \
     D_DESC_OF_LAYOUT_SIZE(type_,                                               \
@@ -287,6 +404,21 @@ struct dj_db_vendor_desc_write_counts_record
     D_DESC_OF_LAYOUT_FIELD(type_, record_, number),                            \
     D_DESC_OF_LAYOUT_FIELD(type_, record_, text),                              \
     D_DESC_OF_LAYOUT_FIELD(type_, record_, value)
+
+// D_DB_VENDOR_DESC_NEO4J_ROW
+//   macro: a layout row of one of Neo4j's types, by what its record's tag
+// ends in.
+// A macro, so that it can stand in a static table's initialiser.
+#define D_DB_VENDOR_DESC_NEO4J_ROW(type_, record_, field_)                     \
+    D_DESC_OF_LAYOUT_FIELD(type_,                                              \
+                           dj_db_vendor_desc_neo4j_##record_##_record,         \
+                           field_)
+
+// D_DB_VENDOR_DESC_COUNTER_ROW
+//   macro: the layout row of one of Neo4j's counters.
+// A macro, so that it can stand in a static table's initialiser.
+#define D_DB_VENDOR_DESC_COUNTER_ROW(field_)                                   \
+    D_DB_VENDOR_DESC_NEO4J_ROW(dj_neo4j_counters, counters, field_)
 
 /**
  * @brief The vendors' layout rows as the caller is built: each described
@@ -325,7 +457,26 @@ d_desc_of_db_vendor_layout_here(
             dj_db_vendor_desc_mariadb_setting_record),
         D_DB_VENDOR_DESC_SETTING_ROWS(
             dj_mongodb_setting,
-            dj_db_vendor_desc_mongodb_setting_record)
+            dj_db_vendor_desc_mongodb_setting_record),
+        D_DB_VENDOR_DESC_OPTIONS_ROWS(
+            dj_neo4j_options,
+            dj_db_vendor_desc_neo4j_options_record),
+        D_DB_VENDOR_DESC_NEO4J_ROW(dj_neo4j_options, options, uri),
+        D_DESC_OF_LAYOUT_SIZE(dj_neo4j_setting,
+                              dj_db_vendor_desc_neo4j_setting_record),
+        D_DB_VENDOR_DESC_NEO4J_ROW(dj_neo4j_setting, setting, name),
+        D_DB_VENDOR_DESC_NEO4J_ROW(dj_neo4j_setting, setting, number),
+        D_DB_VENDOR_DESC_NEO4J_ROW(dj_neo4j_setting, setting, text),
+        D_DESC_OF_LAYOUT_SIZE(dj_neo4j_transaction_options,
+                              dj_db_vendor_desc_neo4j_transaction_record),
+        D_DB_VENDOR_DESC_NEO4J_ROW(dj_neo4j_transaction_options, transaction,
+                                   access),
+        D_DB_VENDOR_DESC_NEO4J_ROW(dj_neo4j_transaction_options, transaction,
+                                   timeout_ms),
+        D_DB_VENDOR_DESC_NEO4J_ROW(dj_neo4j_transaction_options, transaction,
+                                   metadata_count),
+        D_DB_VENDOR_DESC_NEO4J_ROW(dj_neo4j_transaction_options, transaction,
+                                   retry_ms)
 #if D_DB_VENDOR_DESC_COUNTS_BUILT
         ,
         D_DESC_OF_LAYOUT_SIZE(dj_mongodb_write_counts,
@@ -334,7 +485,29 @@ d_desc_of_db_vendor_layout_here(
         D_DB_VENDOR_DESC_WRITE_ROW(matched),
         D_DB_VENDOR_DESC_WRITE_ROW(modified),
         D_DB_VENDOR_DESC_WRITE_ROW(deleted),
-        D_DB_VENDOR_DESC_WRITE_ROW(upserted)
+        D_DB_VENDOR_DESC_WRITE_ROW(upserted),
+        D_DESC_OF_LAYOUT_SIZE(dj_neo4j_counters,
+                              dj_db_vendor_desc_neo4j_counters_record),
+        D_DB_VENDOR_DESC_COUNTER_ROW(nodes_created),
+        D_DB_VENDOR_DESC_COUNTER_ROW(nodes_deleted),
+        D_DB_VENDOR_DESC_COUNTER_ROW(relationships_created),
+        D_DB_VENDOR_DESC_COUNTER_ROW(relationships_deleted),
+        D_DB_VENDOR_DESC_COUNTER_ROW(properties_set),
+        D_DB_VENDOR_DESC_COUNTER_ROW(labels_added),
+        D_DB_VENDOR_DESC_COUNTER_ROW(labels_removed),
+        D_DB_VENDOR_DESC_COUNTER_ROW(indexes_added),
+        D_DB_VENDOR_DESC_COUNTER_ROW(indexes_removed),
+        D_DB_VENDOR_DESC_COUNTER_ROW(constraints_added),
+        D_DB_VENDOR_DESC_COUNTER_ROW(constraints_removed),
+        D_DB_VENDOR_DESC_COUNTER_ROW(system_updates),
+        D_DESC_OF_LAYOUT_SIZE(dj_neo4j_summary,
+                              dj_db_vendor_desc_neo4j_summary_record),
+        D_DB_VENDOR_DESC_NEO4J_ROW(dj_neo4j_summary, summary, type),
+        D_DB_VENDOR_DESC_NEO4J_ROW(dj_neo4j_summary, summary, counters),
+        D_DB_VENDOR_DESC_NEO4J_ROW(dj_neo4j_summary, summary, database),
+        D_DB_VENDOR_DESC_NEO4J_ROW(dj_neo4j_summary, summary, available_ms),
+        D_DB_VENDOR_DESC_NEO4J_ROW(dj_neo4j_summary, summary, consumed_ms),
+        D_DB_VENDOR_DESC_NEO4J_ROW(dj_neo4j_summary, summary, metadata)
 #endif  // D_DB_VENDOR_DESC_COUNTS_BUILT
     };
 
@@ -360,6 +533,8 @@ d_desc_of_db_vendor_layout_here(
 #undef D_DB_VENDOR_DESC_OPTION_ROW
 #undef D_DB_VENDOR_DESC_WRITE_ROW
 #undef D_DB_VENDOR_DESC_SETTING_ROWS
+#undef D_DB_VENDOR_DESC_NEO4J_ROW
+#undef D_DB_VENDOR_DESC_COUNTER_ROW
 
 /**
  * @brief The vendors' layout rows as the library was built.

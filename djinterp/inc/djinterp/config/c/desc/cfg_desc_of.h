@@ -149,11 +149,11 @@ TABLE OF CONTENTS
 // 1.2.5
 // D_CFG_DESC_OF_DB_VENDORS
 //   configuration: 0 leaves the describers of db's vendors' types out (the
-// connection options of PostgreSQL, MariaDB and MongoDB, MariaDB's and
-// MongoDB's settings, and MongoDB's write counts), and builds db's common
-// ones alone. Their vendors' option headers are all they need, and no
-// client library. Nothing is built where db's are not (D_CFG_DESC_OF_DB 0).
-// 1 by default.
+// connection options of PostgreSQL, MariaDB, MongoDB and Neo4j, the last
+// three's settings, a Neo4j transaction's options, MongoDB's write counts,
+// and Neo4j's counters and summary), and builds db's common ones alone.
+// Their vendors' headers are all they need, and no client library. Nothing
+// is built where db's are not (D_CFG_DESC_OF_DB 0). 1 by default.
 #ifndef D_CFG_DESC_OF_DB_VENDORS
     #define D_CFG_DESC_OF_DB_VENDORS 1
 #endif  // D_CFG_DESC_OF_DB_VENDORS
@@ -176,8 +176,10 @@ TABLE OF CONTENTS
 //     2  everything, meant for a build made to debug with, not for a
 //        release.
 //   At every setting, MariaDB's NATIVE argument, which need not be text,
-// shows only whether it is given. Hosts, ports, users, databases, files,
-// timeouts and switches are not secrets, and show at every setting.
+// shows only whether it is given, and the metadata of a Neo4j transaction
+// or summary only that there is some. Neo4j's token is a password. Hosts,
+// ports, users, databases, files, bookmarks, timeouts and switches are not
+// secrets, and show at every setting.
 #ifndef D_CFG_DESC_OF_DB_SECRETS
     #define D_CFG_DESC_OF_DB_SECRETS 0
 #endif  // D_CFG_DESC_OF_DB_SECRETS

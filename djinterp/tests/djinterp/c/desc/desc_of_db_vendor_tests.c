@@ -4,8 +4,9 @@
 *   The suite of desc's describers of db's vendors' types
 * (desc/of/db_vendor_desc.h), in DTest's C face: each type against its
 * describer's record of it; then the connection options of PostgreSQL,
-* MariaDB and MongoDB, MariaDB's and MongoDB's settings, and MongoDB's write
-* counts, each in facts and in each ring; and every secret, which shows only
+* MariaDB, MongoDB and Neo4j, the last three's settings, a Neo4j
+* transaction's options, MongoDB's write counts, and Neo4j's counters and
+* summary, each in facts and in each ring; and every secret, which shows only
 * as far as D_CFG_DESC_OF_DB_SECRETS lets it, in prose and in facts. The
 * suite passes at each of its settings.
 *
@@ -22,11 +23,11 @@
 #include <stdbool.h>  // bool
 #include <stddef.h>   // NULL, size_t
 #include <stdio.h>    // snprintf
-#include <string.h>   // strstr
-// re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
+#include <string.h>   // memcpy, memset, strstr
 // djinterp
 #include "../../../../inc/djinterp/c/desc/of/db_vendor_desc.h"  // describers
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, int64_t
 
 
 //==============================================================================
@@ -438,6 +439,7 @@ d_tests_desc_of_db_vendor_hidden(
     };
     struct dj_mongodb_options options   = { NULL, NULL, NULL, NULL, 0u, NULL,
                                             NULL, NULL };
+    struct dj_neo4j_options   neo4j     = { NULL, NULL, NULL, NULL, 0u, NULL };
     struct dj_mongodb_setting setting   = { D_MONGODB_SETTING_URI_OPTION, 0ul,
                                             "tlsCertificateKeyFilePassword",
                                             "s3cret" };
@@ -447,13 +449,26 @@ d_tests_desc_of_db_vendor_hidden(
     (void)d_test_suite_test(_suite,
                             "secrets elsewhere in a connection string");
 
-    // each string's facts and prose, as the build allows
-    for (size_t row = 0u; row < (sizeof(strings) / sizeof(strings[0])); ++row)
+    // each string's facts and prose, MongoDB's then Neo4j's, as the build
+    // allows
+    for (size_t turn = 0u;
+         turn < (2u * (sizeof(strings) / sizeof(strings[0])));
+         ++turn)
     {
+        const size_t               row    = turn / 2u;
+        const bool                 second = ( (turn % 2u) == 1u );
+        const struct dj_desc_type* type   =
+            (second) ? D_DESC_OF(dj_neo4j_options)
+                     : D_DESC_OF(dj_mongodb_options);
+        const void*                object =
+            (second) ? (const void*)&neo4j
+                     : (const void*)&options;
+
         options.uri = strings[row][0];
+        neo4j.uri   = strings[row][0];
         D_TESTS_FACT(_suite,
-                     ( (d_tests_of_facts(D_DESC_OF(dj_mongodb_options),
-                                         &options,
+                     ( (d_tests_of_facts(type,
+                                         object,
                                          &keep) == 0) &&
                        (d_tests_of_flag(&keep,
                                         "uri_set",
@@ -469,29 +484,24 @@ d_tests_desc_of_db_vendor_hidden(
                                      strings[row][0]));
 #endif
 #if D_TESTS_OF_FULL_BUILD
-        (void)d_tests_of_say(D_DESC_OF(dj_mongodb_options),
-                             &options,
+        (void)d_tests_of_say(type,
+                             object,
                              D_DESC_RING_DETAILED,
                              text,
                              sizeof(text));
-#if (D_TESTS_VENDOR_SECRETS == 0)
-        D_TESTS_OF_SAYS(_suite,
-                        "withheld",
-                        text,
-                        D_TESTS_OF_A "MongoDB connection with a connection "
-                        "string");
-#elif (D_TESTS_VENDOR_SECRETS == 1)
+#if (D_TESTS_VENDOR_SECRETS < 2)
         {
             char wanted[320] = { 0 };
 
             (void)snprintf(wanted,
                            sizeof(wanted),
-                           "%s%s",
-                           D_TESTS_OF_A "MongoDB connection with a "
-                           "connection string",
-                           strings[row][1]);
+                           "%s%s connection with a connection string%s",
+                           D_TESTS_OF_A,
+                           (second) ? "Neo4j" : "MongoDB",
+                           (D_TESTS_VENDOR_SECRETS == 1) ? strings[row][1]
+                                                         : "");
             D_TESTS_OF_SAYS(_suite,
-                            "masked",
+                            "withheld or masked",
                             text,
                             wanted);
         }
@@ -544,6 +554,143 @@ d_tests_desc_of_db_vendor_hidden(
 #endif
     (void)text;
     (void)strings;
+
+    return;
+}
+
+/*
+d_tests_desc_of_db_vendor_neo4j_options
+  Neo4j's connection options and its connection string.
+  Tests the following:
+  - the fields every vendor's options share, and a connection string given,
+    in each ring; a token is a password
+  - the string not at all by default; with its password masked at 1, its
+    user, its scheme with +s, and its hosts, database and routing context as
+    facts; in full at 2
+  - no connection string, and none of its parts
+*/
+static
+void
+d_tests_desc_of_db_vendor_neo4j_options(
+    struct dj_test_suite* _suite
+)
+{
+    struct dj_neo4j_options options   = { "db.example", "neo4j", "t0ken",
+                                          "orders", 7688u, NULL };
+    struct dj_tests_of_keep keep      = { 0 };
+    char                    text[320] = { 0 };
+
+    (void)d_test_suite_test(_suite,
+                            "Neo4j's options and connection string");
+    D_TESTS_FACT(_suite,
+                 ( (d_tests_of_facts(D_DESC_OF(dj_neo4j_options),
+                                     &options,
+                                     &keep) == 0)                        &&
+                   (d_tests_of_text(&keep, "host", "db.example"))        &&
+                   (d_tests_of_text(&keep, "user", "neo4j"))             &&
+                   (d_tests_of_flag(&keep, "password_set", 1u))          &&
+                   (d_tests_of_text(&keep, "database", "orders"))        &&
+                   (d_tests_of_is(&keep, "port", 0u, 7688u))             &&
+                   (d_tests_of_flag(&keep, "uri_set", 0u))               &&
+                   (d_tests_of_flag(&keep, "uri_password", 0u))          &&
+                   (d_tests_of_flag(&keep, "uri_options_password", 0u))  &&
+                   (d_tests_of_text(&keep, "uri_scheme", NULL))          &&
+                   (d_tests_of_text(&keep, "uri", NULL)) ));
+#if (D_TESTS_VENDOR_SECRETS < 2)
+    D_TESTS_FACT(_suite,
+                 d_internal_tests_vendor_keeps_none(&keep,
+                                                    "t0ken"));
+#else
+    D_TESTS_FACT(_suite,
+                 d_tests_of_text(&keep,
+                                 "password",
+                                 "t0ken"));
+#endif
+#if D_TESTS_OF_FULL_BUILD
+    (void)d_tests_of_say(D_DESC_OF(dj_neo4j_options),
+                         &options,
+                         D_DESC_RING_NAME,
+                         text,
+                         sizeof(text));
+    D_TESTS_OF_SAYS(_suite,
+                    "the name",
+                    text,
+                    "Neo4j connection");
+    (void)d_tests_of_say(D_DESC_OF(dj_neo4j_options),
+                         &options,
+                         D_DESC_RING_SENTENCE,
+                         text,
+                         sizeof(text));
+    D_TESTS_OF_SAYS(_suite,
+                    "a host",
+                    text,
+                    D_TESTS_OF_A "Neo4j connection to db.example, with user "
+                    "neo4j and a password. Its database is orders. Its port "
+                    "is 7688.");
+#endif
+
+    options.host     = NULL;
+    options.user     = NULL;
+    options.password = NULL;
+    options.database = NULL;
+    options.port     = 0u;
+    options.uri      = "neo4j+s://app:s3cret@db.example/orders?region=eu";
+    D_TESTS_FACT(_suite,
+                 ( (d_tests_of_facts(D_DESC_OF(dj_neo4j_options),
+                                     &options,
+                                     &keep) == 0)           &&
+                   (d_tests_of_flag(&keep, "uri_set", 1u))  &&
+                   (d_tests_of_flag(&keep, "uri_password", 1u)) ));
+#if (D_TESTS_VENDOR_SECRETS == 0)
+    D_TESTS_FACT(_suite,
+                 ( (d_tests_of_text(&keep, "uri", NULL))         &&
+                   (d_tests_of_text(&keep, "uri_scheme", NULL))  &&
+                   (d_tests_of_text(&keep, "uri_rest", NULL))    &&
+                   (d_internal_tests_vendor_keeps_none(&keep,
+                                                       "s3cret")) ));
+#elif (D_TESTS_VENDOR_SECRETS == 1)
+    D_TESTS_FACT(_suite,
+                 ( (d_tests_of_text(&keep, "uri", NULL))              &&
+                   (d_tests_of_text(&keep, "uri_user", "app"))        &&
+                   (d_tests_of_text(&keep, "uri_scheme", "neo4j+s"))  &&
+                   (d_tests_of_text(&keep, "uri_rest",
+                                    "db.example/orders?region=eu"))   &&
+                   (d_internal_tests_vendor_keeps_none(&keep,
+                                                       "s3cret")) ));
+#else
+    D_TESTS_FACT(_suite,
+                 d_tests_of_text(&keep,
+                                 "uri",
+                                 options.uri));
+#endif
+#if D_TESTS_OF_FULL_BUILD
+    (void)d_tests_of_say(D_DESC_OF(dj_neo4j_options),
+                         &options,
+                         D_DESC_RING_SENTENCE,
+                         text,
+                         sizeof(text));
+#if (D_TESTS_VENDOR_SECRETS == 0)
+    D_TESTS_OF_SAYS(_suite,
+                    "withheld",
+                    text,
+                    D_TESTS_OF_A "Neo4j connection with a connection string");
+#elif (D_TESTS_VENDOR_SECRETS == 1)
+    D_TESTS_OF_SAYS(_suite,
+                    "masked",
+                    text,
+                    D_TESTS_OF_A "Neo4j connection with a connection string. "
+                    "Its connection string is "
+                    "neo4j+s://app:****@db.example/orders?region=eu.");
+#else
+    D_TESTS_OF_SAYS(_suite,
+                    "shown",
+                    text,
+                    D_TESTS_OF_A "Neo4j connection with a connection string. "
+                    "Its connection string is "
+                    "neo4j+s://app:s3cret@db.example/orders?region=eu.");
+#endif
+#endif  // D_TESTS_OF_FULL_BUILD
+    (void)text;
 
     return;
 }
@@ -1022,7 +1169,499 @@ d_tests_desc_of_db_vendor_shapes(
     return;
 }
 
+/*
+d_tests_desc_of_db_vendor_neo4j_setting
+  Neo4j's settings.
+  Tests the following:
+  - each name, in its enumerator's order, by its key and in its words, its
+    number or its text read as the name reads it; a fetch size of 0 is every
+    record at once
+  - a mode past its last is unknown, and so is a name past the last
+  - the fields a name does not read are left out
+*/
+static
+void
+d_tests_desc_of_db_vendor_neo4j_setting(
+    struct dj_test_suite* _suite
+)
+{
+    // each setting, its key, and its line
+    static const struct
+    {
+        struct dj_neo4j_setting setting;
+        const char*             key;
+        const char*             line;
+    } rows[] =
+    {
+        { { D_NEO4J_SETTING_CONNECT_TIMEOUT, 5000ul, "x" }, "connect_timeout",
+          "connect timeout setting of 5000 ms" },
+        { { D_NEO4J_SETTING_IO_TIMEOUT, 250ul, NULL }, "io_timeout",
+          "I/O timeout setting of 250 ms" },
+        { { D_NEO4J_SETTING_USER_AGENT, 1ul, "shop/2" }, "user_agent",
+          "user agent setting set to shop/2" },
+        { { D_NEO4J_SETTING_FETCH_SIZE, 1ul, NULL }, "fetch_size",
+          "fetch size setting of 1 record" },
+        { { D_NEO4J_SETTING_TLS, 1ul, NULL }, "tls",
+          "TLS setting set to verify" },
+        { { D_NEO4J_SETTING_TLS_CA_FILE, 0ul, "/ca.pem" }, "tls_ca_file",
+          "TLS CA file setting naming /ca.pem" },
+        { { D_NEO4J_SETTING_TLS_CERTIFICATE_FILE, 0ul, "/c.pem" },
+          "tls_certificate_file",
+          "TLS certificate file setting naming /c.pem" },
+        { { D_NEO4J_SETTING_TLS_KEY_FILE, 0ul, "/k.pem" }, "tls_key_file",
+          "TLS key file setting naming /k.pem" },
+        { { D_NEO4J_SETTING_AUTH_SCHEME, 0ul, "bearer" }, "auth_scheme",
+          "auth scheme setting set to bearer" },
+        { { D_NEO4J_SETTING_AUTH_REALM, 0ul, "native" }, "auth_realm",
+          "auth realm setting set to native" },
+        { { D_NEO4J_SETTING_ACCESS, 1ul, NULL }, "access",
+          "access setting set to read" },
+        { { D_NEO4J_SETTING_IMPERSONATE, 0ul, "ann" }, "impersonate",
+          "impersonated user setting set to ann" },
+        { { D_NEO4J_SETTING_BOOKMARK, 0ul, "FB:kc" }, "bookmark",
+          "bookmark setting set to FB:kc" },
+        { { D_NEO4J_SETTING_NOTIFICATIONS, 0ul, "OFF" }, "notifications",
+          "notifications setting set to OFF" }
+    };
+    struct dj_neo4j_setting setting   = { D_NEO4J_SETTING_FETCH_SIZE, 0ul,
+                                          NULL };
+    struct dj_tests_of_keep keep      = { 0 };
+    char                    text[256] = { 0 };
+
+    (void)d_test_suite_test(_suite,
+                            "Neo4j's settings");
+
+    // each name, by its enumerator
+    for (size_t row = 0u; row < (sizeof(rows) / sizeof(rows[0])); ++row)
+    {
+        D_TESTS_FACT(_suite,
+                     ( (d_tests_of_facts(D_DESC_OF(dj_neo4j_setting),
+                                         &rows[row].setting,
+                                         &keep) == 0)           &&
+                       ((size_t)rows[row].setting.name == row)  &&
+                       (d_tests_of_text(&keep,
+                                        "setting",
+                                        rows[row].key)) ));
+#if D_TESTS_OF_FULL_BUILD
+        {
+            char wanted[128] = { 0 };
+
+            (void)snprintf(wanted,
+                           sizeof(wanted),
+                           "%sNeo4j %s",
+                           D_TESTS_OF_A,
+                           rows[row].line);
+            (void)d_tests_of_say(D_DESC_OF(dj_neo4j_setting),
+                                 &rows[row].setting,
+                                 D_DESC_RING_SENTENCE,
+                                 text,
+                                 sizeof(text));
+            D_TESTS_OF_SAYS(_suite,
+                            rows[row].key,
+                            text,
+                            wanted);
+        }
+#endif
+    }
+
+    // a number's name reads no text, a text's no number
+    (void)d_tests_of_facts(D_DESC_OF(dj_neo4j_setting),
+                           &rows[0].setting,
+                           &keep);
+    D_TESTS_FACT(_suite,
+                 ( (d_tests_of_is(&keep, "number", 0u, 5000u))  &&
+                   (d_tests_of_text(&keep, "text", NULL))       &&
+                   (d_tests_of_text(&keep, "mode", NULL)) ));
+    (void)d_tests_of_facts(D_DESC_OF(dj_neo4j_setting),
+                           &rows[2].setting,
+                           &keep);
+    D_TESTS_FACT(_suite,
+                 ( (d_tests_of_text(&keep, "text", "shop/2")) &&
+                   (d_tests_of_text(&keep, "number", NULL)) ));
+
+    // every record at once, then a mode and a name past the last
+#if D_TESTS_OF_FULL_BUILD
+    (void)d_tests_of_say(D_DESC_OF(dj_neo4j_setting),
+                         &setting,
+                         D_DESC_RING_LINE,
+                         text,
+                         sizeof(text));
+    D_TESTS_OF_SAYS(_suite,
+                    "every record",
+                    text,
+                    D_TESTS_OF_A "Neo4j fetch size setting of every record at "
+                    "once");
+#else
+    (void)text;
+#endif
+    setting.name   = D_NEO4J_SETTING_TLS;
+    setting.number = 3ul;
+    D_TESTS_FACT(_suite,
+                 ( (d_tests_of_facts(D_DESC_OF(dj_neo4j_setting),
+                                     &setting,
+                                     &keep) == 0) &&
+                   (d_tests_of_text(&keep, "mode", "unknown")) ));
+    setting.name = (enum dj_neo4j_setting_name)
+                       ((int)D_NEO4J_SETTING_NOTIFICATIONS + 1);
+    D_TESTS_FACT(_suite,
+                 ( (d_tests_of_facts(D_DESC_OF(dj_neo4j_setting),
+                                     &setting,
+                                     &keep) == 0) &&
+                   (d_tests_of_text(&keep, "setting", "unknown")) ));
+
+    return;
+}
+
+/*
+d_tests_desc_of_db_vendor_neo4j_transaction
+  How a Neo4j transaction is begun.
+  Tests the following:
+  - all zero is a transaction that may write, with nothing more to say
+  - one that only reads, its time limit and its metadata's count are the
+    line; how long it is tried again, or that it never is, the sentence
+*/
+static
+void
+d_tests_desc_of_db_vendor_neo4j_transaction(
+    struct dj_test_suite* _suite
+)
+{
+    struct dj_neo4j_transaction_options options   = { D_NEO4J_ACCESS_WRITE,
+                                                      0l, NULL, 0u, 0l };
+    struct dj_tests_of_keep             keep      = { 0 };
+    char                                text[256] = { 0 };
+
+    (void)d_test_suite_test(_suite,
+                            "a Neo4j transaction's options");
+    D_TESTS_FACT(_suite,
+                 ( (d_tests_of_facts(D_DESC_OF(dj_neo4j_transaction_options),
+                                     &options,
+                                     &keep) == 0)                    &&
+                   (d_tests_of_text(&keep, "access", "write"))       &&
+                   (d_tests_of_text(&keep, "timeout_ms", NULL))      &&
+                   (d_tests_of_is(&keep, "metadata_count", 0u, 0u))  &&
+                   (d_tests_of_flag(&keep, "retries", 1u))           &&
+                   (d_tests_of_text(&keep, "retry_ms", NULL)) ));
+#if D_TESTS_OF_FULL_BUILD
+    (void)d_tests_of_say(D_DESC_OF(dj_neo4j_transaction_options),
+                         &options,
+                         D_DESC_RING_DETAILED,
+                         text,
+                         sizeof(text));
+    D_TESTS_OF_SAYS(_suite,
+                    "all zero",
+                    text,
+                    D_TESTS_OF_A "Neo4j transaction");
+#endif
+
+    options.access         = D_NEO4J_ACCESS_READ;
+    options.timeout_ms     = 5000l;
+    options.metadata_count = 1u;
+    options.retry_ms       = 60000l;
+    D_TESTS_FACT(_suite,
+                 ( (d_tests_of_facts(D_DESC_OF(dj_neo4j_transaction_options),
+                                     &options,
+                                     &keep) == 0)                   &&
+                   (d_tests_of_text(&keep, "access", "read"))       &&
+                   (d_tests_of_is(&keep, "timeout_ms", 0u, 5000u))  &&
+                   (d_tests_of_is(&keep, "retry_ms", 0u, 60000u)) ));
+#if D_TESTS_OF_FULL_BUILD
+    (void)d_tests_of_say(D_DESC_OF(dj_neo4j_transaction_options),
+                         &options,
+                         D_DESC_RING_SENTENCE,
+                         text,
+                         sizeof(text));
+    D_TESTS_OF_SAYS(_suite,
+                    "reading",
+                    text,
+                    D_TESTS_OF_A "Neo4j transaction that only reads, with a "
+                    "timeout of 5000 ms and 1 metadata entry. It is tried "
+                    "again for up to 60000 ms.");
+#endif
+
+    options.access         = D_NEO4J_ACCESS_WRITE;
+    options.timeout_ms     = 0l;
+    options.metadata_count = 2u;
+    options.retry_ms       = -1l;
+    D_TESTS_FACT(_suite,
+                 ( (d_tests_of_facts(D_DESC_OF(dj_neo4j_transaction_options),
+                                     &options,
+                                     &keep) == 0)           &&
+                   (d_tests_of_flag(&keep, "retries", 0u))  &&
+                   (d_tests_of_text(&keep, "retry_ms", NULL)) ));
+#if D_TESTS_OF_FULL_BUILD
+    (void)d_tests_of_say(D_DESC_OF(dj_neo4j_transaction_options),
+                         &options,
+                         D_DESC_RING_SENTENCE,
+                         text,
+                         sizeof(text));
+    D_TESTS_OF_SAYS(_suite,
+                    "never again",
+                    text,
+                    D_TESTS_OF_A "Neo4j transaction with 2 metadata entries. "
+                    "It is never tried again.");
+#else
+    (void)text;
+#endif
+
+    return;
+}
+
 #if D_DB_VENDOR_DESC_COUNTS_BUILT
+/*
+d_tests_desc_of_db_vendor_neo4j_counters
+  What a Neo4j statement changed.
+  Tests the following:
+  - each count alone, one and many, as its own fact and in its own words
+  - all of them, in the type's order; none is a statement that changed
+    nothing
+*/
+static
+void
+d_tests_desc_of_db_vendor_neo4j_counters(
+    struct dj_test_suite* _suite
+)
+{
+    // each count's fact, and its words for 1 and for 2
+    static const char* const counts[12][3] =
+    {
+        { "nodes_created", "1 node created", "2 nodes created" },
+        { "nodes_deleted", "1 node deleted", "2 nodes deleted" },
+        { "relationships_created", "1 relationship created",
+          "2 relationships created" },
+        { "relationships_deleted", "1 relationship deleted",
+          "2 relationships deleted" },
+        { "properties_set", "1 property set", "2 properties set" },
+        { "labels_added", "1 label added", "2 labels added" },
+        { "labels_removed", "1 label removed", "2 labels removed" },
+        { "indexes_added", "1 index added", "2 indexes added" },
+        { "indexes_removed", "1 index removed", "2 indexes removed" },
+        { "constraints_added", "1 constraint added",
+          "2 constraints added" },
+        { "constraints_removed", "1 constraint removed",
+          "2 constraints removed" },
+        { "system_updates", "1 system update", "2 system updates" }
+    };
+    struct dj_neo4j_counters counters  = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                                           0 };
+    struct dj_tests_of_keep  keep      = { 0 };
+    char                     text[512] = { 0 };
+
+    (void)d_test_suite_test(_suite,
+                            "Neo4j's counters");
+
+    // each count alone, 1 and then 2
+    for (size_t turn = 0u; turn < 24u; ++turn)
+    {
+        const size_t place = turn / 2u;
+        int64_t      count = (int64_t)(turn % 2u) + 1;
+
+        memset(&counters,
+               0,
+               sizeof(counters));
+        // the counters are twelve int64_t and nothing else
+        memcpy((unsigned char*)&counters + (place * sizeof(count)),
+               &count,
+               sizeof(count));
+        D_TESTS_FACT(_suite,
+                     ( (d_tests_of_facts(D_DESC_OF(dj_neo4j_counters),
+                                         &counters,
+                                         &keep) == 0)           &&
+                       (d_tests_of_flag(&keep, "changed", 1u))  &&
+                       (d_tests_of_is(&keep,
+                                      counts[place][0],
+                                      0u,
+                                      (unsigned long long)count)) ));
+#if D_TESTS_OF_FULL_BUILD
+        {
+            char wanted[128] = { 0 };
+
+            (void)snprintf(wanted,
+                           sizeof(wanted),
+                           "%sNeo4j statement with %s",
+                           D_TESTS_OF_A,
+                           counts[place][count]);
+            (void)d_tests_of_say(D_DESC_OF(dj_neo4j_counters),
+                                 &counters,
+                                 D_DESC_RING_DETAILED,
+                                 text,
+                                 sizeof(text));
+            D_TESTS_OF_SAYS(_suite,
+                            counts[place][0],
+                            text,
+                            wanted);
+        }
+#endif
+    }
+
+    // several, in the type's order; then none
+    memset(&counters,
+           0,
+           sizeof(counters));
+    counters.nodes_created  = 3;
+    counters.properties_set = 1;
+    counters.labels_added   = 3;
+#if D_TESTS_OF_FULL_BUILD
+    (void)d_tests_of_say(D_DESC_OF(dj_neo4j_counters),
+                         &counters,
+                         D_DESC_RING_LINE,
+                         text,
+                         sizeof(text));
+    D_TESTS_OF_SAYS(_suite,
+                    "several",
+                    text,
+                    D_TESTS_OF_A "Neo4j statement with 3 nodes created, 1 "
+                    "property set and 3 labels added");
+#endif
+    memset(&counters,
+           0,
+           sizeof(counters));
+    D_TESTS_FACT(_suite,
+                 ( (d_tests_of_facts(D_DESC_OF(dj_neo4j_counters),
+                                     &counters,
+                                     &keep) == 0)           &&
+                   (d_tests_of_flag(&keep, "changed", 0u))  &&
+                   (d_tests_of_is(&keep, "nodes_created", 0u, 0u)) ));
+#if D_TESTS_OF_FULL_BUILD
+    (void)d_tests_of_say(D_DESC_OF(dj_neo4j_counters),
+                         &counters,
+                         D_DESC_RING_LINE,
+                         text,
+                         sizeof(text));
+    D_TESTS_OF_SAYS(_suite,
+                    "nothing",
+                    text,
+                    D_TESTS_OF_A "Neo4j statement that changed nothing");
+#else
+    (void)text;
+    (void)counts;
+#endif
+
+    return;
+}
+
+/*
+d_tests_desc_of_db_vendor_neo4j_summary
+  What Neo4j said of a statement.
+  Tests the following:
+  - each kind of statement, by its fact and its noun; one past the last is
+    unknown
+  - a write's counts are its line, and that it changed nothing is; a read is
+    not said to have changed nothing
+  - the database and the times are the sentence; a time of -1 and an empty
+    database are left out
+*/
+static
+void
+d_tests_desc_of_db_vendor_neo4j_summary(
+    struct dj_test_suite* _suite
+)
+{
+    // each kind's fact and noun, enum dj_neo4j_query_type's order
+    static const char* const kinds[6][2] =
+    {
+        { "unknown", "Neo4j statement" },
+        { "read", "Neo4j read statement" },
+        { "write", "Neo4j write statement" },
+        { "read_write", "Neo4j read-write statement" },
+        { "schema", "Neo4j schema statement" },
+        { "unknown", "Neo4j statement" }
+    };
+    struct dj_neo4j_summary summary   = { 0 };
+    struct dj_tests_of_keep keep      = { 0 };
+    char                    text[256] = { 0 };
+
+    (void)d_test_suite_test(_suite,
+                            "Neo4j's summary of a statement");
+    summary.database     = "";
+    summary.available_ms = -1;
+    summary.consumed_ms  = -1;
+
+    // each kind, and one past the last
+    for (int kind = 0; kind < 6; ++kind)
+    {
+        summary.type = (enum dj_neo4j_query_type)kind;
+        D_TESTS_FACT(_suite,
+                     ( (d_tests_of_facts(D_DESC_OF(dj_neo4j_summary),
+                                         &summary,
+                                         &keep) == 0) &&
+                       (d_tests_of_text(&keep,
+                                        "query_type",
+                                        kinds[kind][0])) ));
+#if D_TESTS_OF_FULL_BUILD
+        {
+            char wanted[128] = { 0 };
+
+            (void)snprintf(wanted,
+                           sizeof(wanted),
+                           "%s%s%s",
+                           D_TESTS_OF_A,
+                           kinds[kind][1],
+                           (kind == (int)D_NEO4J_QUERY_READ)
+                               ? ""
+                               : " that changed nothing");
+            (void)d_tests_of_say(D_DESC_OF(dj_neo4j_summary),
+                                 &summary,
+                                 D_DESC_RING_DETAILED,
+                                 text,
+                                 sizeof(text));
+            D_TESTS_OF_SAYS(_suite,
+                            "a kind",
+                            text,
+                            wanted);
+        }
+#endif
+    }
+
+    D_TESTS_FACT(_suite,
+                 ( (d_tests_of_text(&keep, "database", NULL))      &&
+                   (d_tests_of_text(&keep, "available_ms", NULL))  &&
+                   (d_tests_of_text(&keep, "consumed_ms", NULL))   &&
+                   (d_tests_of_flag(&keep, "metadata_set", 0u)) ));
+
+    summary.type                   = D_NEO4J_QUERY_WRITE;
+    summary.counters.nodes_created = 2;
+    summary.database               = "orders";
+    summary.available_ms           = 0;
+    summary.consumed_ms            = 14;
+    D_TESTS_FACT(_suite,
+                 ( (d_tests_of_facts(D_DESC_OF(dj_neo4j_summary),
+                                     &summary,
+                                     &keep) == 0)                   &&
+                   (d_tests_of_text(&keep, "query_type", "write"))  &&
+                   (d_tests_of_is(&keep, "nodes_created", 0u, 2u))  &&
+                   (d_tests_of_text(&keep, "database", "orders"))   &&
+                   (d_tests_of_is(&keep, "available_ms", 0u, 0u))   &&
+                   (d_tests_of_is(&keep, "consumed_ms", 0u, 14u)) ));
+#if D_TESTS_OF_FULL_BUILD
+    (void)d_tests_of_say(D_DESC_OF(dj_neo4j_summary),
+                         &summary,
+                         D_DESC_RING_SENTENCE,
+                         text,
+                         sizeof(text));
+    D_TESTS_OF_SAYS(_suite,
+                    "a write",
+                    text,
+                    D_TESTS_OF_A "Neo4j write statement with 2 nodes created. "
+                    "It ran in orders. Its first record took 0 ms. Its last "
+                    "took 14 ms.");
+    (void)d_tests_of_say(D_DESC_OF(dj_neo4j_summary),
+                         &summary,
+                         D_DESC_RING_NAME,
+                         text,
+                         sizeof(text));
+    D_TESTS_OF_SAYS(_suite,
+                    "the name",
+                    text,
+                    "Neo4j write statement");
+#else
+    (void)text;
+    (void)kinds;
+#endif
+
+    return;
+}
+
 /*
 d_tests_desc_of_db_vendor_write_counts
   MongoDB's write counts.
@@ -1116,10 +1755,15 @@ d_tests_desc_of_db_vendor_declare(
           (d_desc_declare(D_DESC_OF(dj_mariadb_options)) == 0)   &&
           (d_desc_declare(D_DESC_OF(dj_mongodb_options)) == 0)   &&
           (d_desc_declare(D_DESC_OF(dj_mariadb_setting)) == 0)   &&
-          (d_desc_declare(D_DESC_OF(dj_mongodb_setting)) == 0) );
+          (d_desc_declare(D_DESC_OF(dj_mongodb_setting)) == 0)   &&
+          (d_desc_declare(D_DESC_OF(dj_neo4j_options)) == 0)     &&
+          (d_desc_declare(D_DESC_OF(dj_neo4j_setting)) == 0)     &&
+          (d_desc_declare(D_DESC_OF(dj_neo4j_transaction_options)) == 0) );
 #if D_DB_VENDOR_DESC_COUNTS_BUILT
-    declared = ( (declared) &&
-                 (d_desc_declare(D_DESC_OF(dj_mongodb_write_counts)) == 0) );
+    declared = ( (declared)                                                 &&
+                 (d_desc_declare(D_DESC_OF(dj_mongodb_write_counts)) == 0)  &&
+                 (d_desc_declare(D_DESC_OF(dj_neo4j_counters)) == 0)        &&
+                 (d_desc_declare(D_DESC_OF(dj_neo4j_summary)) == 0) );
 #endif
 
     (void)d_test_suite_test(_suite,
@@ -1149,12 +1793,17 @@ d_tests_desc_of_db_vendor(
 #if D_INTERNAL_DESC_OF_DB_VENDORS
     d_tests_desc_of_db_vendor_sql_options(_suite);
     d_tests_desc_of_db_vendor_mongodb_options(_suite);
+    d_tests_desc_of_db_vendor_neo4j_options(_suite);
     d_tests_desc_of_db_vendor_hidden(_suite);
     d_tests_desc_of_db_vendor_mariadb_setting(_suite);
     d_tests_desc_of_db_vendor_mongodb_setting(_suite);
+    d_tests_desc_of_db_vendor_neo4j_setting(_suite);
     d_tests_desc_of_db_vendor_shapes(_suite);
+    d_tests_desc_of_db_vendor_neo4j_transaction(_suite);
 #if D_DB_VENDOR_DESC_COUNTS_BUILT
     d_tests_desc_of_db_vendor_write_counts(_suite);
+    d_tests_desc_of_db_vendor_neo4j_counters(_suite);
+    d_tests_desc_of_db_vendor_neo4j_summary(_suite);
 #endif
     d_tests_desc_of_db_vendor_declare(_suite);
 #endif

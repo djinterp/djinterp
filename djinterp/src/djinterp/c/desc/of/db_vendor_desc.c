@@ -2,8 +2,9 @@
 * djinterp [desc]                                               db_vendor_desc.c
 *
 *   desc's describers of db's vendors' types: the connection options of
-* PostgreSQL, MariaDB and MongoDB, a MariaDB and a MongoDB setting, and
-* MongoDB's write counts. For each, its units and its field list; and the
+* PostgreSQL, MariaDB, MongoDB and Neo4j, a setting of each of the last three,
+* MongoDB's write counts, and Neo4j's counters, its summary of a statement and
+* a transaction's options. For each, its units and its field list; and the
 * layout rows as this library was built. A describer reads fields only, so
 * this unit calls none of db's functions; what it shows of a secret is
 * D_CFG_DESC_OF_DB_SECRETS's to say.
@@ -109,6 +110,27 @@ d_internal_db_vendor_desc_length(
     }
 
     return length;
+}
+
+/**
+ * @brief A slice of a string, none where it is empty.
+ *
+ * @param[in] _text  the slice's first character; null for none.
+ * @param[in] _size  its length.
+ * @return the slice; none for an empty one.
+ */
+static
+struct dj_ostream_value
+d_internal_db_vendor_desc_slice(
+    const char* _text,
+    size_t      _size
+)
+{
+    return ( (_text != NULL) &&
+             (_size != 0u) )
+               ? d_ostream_value_text_n(_text,
+                                        _size)
+               : d_ostream_value_none();
 }
 
 /**
@@ -300,11 +322,12 @@ d_internal_db_vendor_desc_options_read(
     }
 }
 
-// D_DB_VENDOR_DESC_OPTIONS_FROM
-//   macro: a vendor's options as the shared view, its own field named.
+// D_DB_VENDOR_DESC_OPTIONS_SHARED
+//   macro: a vendor's options as the shared view, for one with no field of
+// its own.
 // A macro, so that it reads any vendor's options, whose fields share their
 // names.
-#define D_DB_VENDOR_DESC_OPTIONS_FROM(out_, in_, own_)                         \
+#define D_DB_VENDOR_DESC_OPTIONS_SHARED(out_, in_)                             \
     do                                                                         \
     {                                                                          \
         (out_)->host     = (in_)->host;                                        \
@@ -312,7 +335,18 @@ d_internal_db_vendor_desc_options_read(
         (out_)->password = (in_)->password;                                    \
         (out_)->database = (in_)->database;                                    \
         (out_)->port     = (in_)->port;                                        \
-        (out_)->own      = (in_)->own_;                                        \
+        (out_)->own      = NULL;                                               \
+    } while (0)
+
+// D_DB_VENDOR_DESC_OPTIONS_FROM
+//   macro: a vendor's options as the shared view, its own field named.
+// A macro, so that it reads any vendor's options, whose fields share their
+// names.
+#define D_DB_VENDOR_DESC_OPTIONS_FROM(out_, in_, own_)                         \
+    do                                                                         \
+    {                                                                          \
+        D_DB_VENDOR_DESC_OPTIONS_SHARED((out_), (in_));                        \
+        (out_)->own = (in_)->own_;                                             \
     } while (0)
 
 #if ( (D_CFG_DESC_ENABLED) &&                                                  \
@@ -323,6 +357,8 @@ static const struct dj_desc_op dj_internal_db_vendor_desc_ops_mariadb[] =
     { D_DESC_T("MariaDB connection"), D_DESC_END };
 static const struct dj_desc_op dj_internal_db_vendor_desc_ops_mongodb[] =
     { D_DESC_T("MongoDB connection"), D_DESC_END };
+static const struct dj_desc_op dj_internal_db_vendor_desc_ops_neo4j[] =
+    { D_DESC_T("Neo4j connection"), D_DESC_END };
 #if D_DESC_BUILT(LINE, IDENTITY)
 static const struct dj_desc_op dj_internal_db_vendor_desc_ops_to[] =
     { D_DESC_T("to "), D_DESC_F(D_DB_VENDOR_DESC_OPT_HOST), D_DESC_END };
@@ -640,83 +676,52 @@ const struct dj_desc_type dj_desc_type_dj_mariadb_options =
 
 
 //==============================================================================
-// 3.  MONGODB'S OPTIONS AND ITS CONNECTION STRING
+// 3.  CONNECTION STRINGS
 //==============================================================================
 
-// D_DB_VENDOR_DESC_MONGO_REPLICA_SET
-//   constant: MongoDB's options' replica set, field 7.
-#define D_DB_VENDOR_DESC_MONGO_REPLICA_SET  7u
+// dj_db_vendor_desc_uri_part
+//   enum: what a describer reads of a connection string, in the order of its
+// rows in a vendor's field list; the last two are past those rows, for the
+// prose alone.
+enum dj_db_vendor_desc_uri_part
+{
+    D_DB_VENDOR_URI_SET = 0,   // whether there is one
+    D_DB_VENDOR_URI_PASSWORD,  // whether its userinfo has a password
+    D_DB_VENDOR_URI_USER,      // its user; where the build masks or shows
+                               // secrets (1, 2)
+    D_DB_VENDOR_URI_SCHEME,    // its scheme; where the build masks or shows
+                               // secrets
+    D_DB_VENDOR_URI_REST,      // past its userinfo, its hosts and what
+                               // follows; where the build masks or shows
+                               // secrets. Masked, it ends before its options
+                               // where one of them is a password
+    D_DB_VENDOR_URI_TEXT,      // all of it; where the build shows secrets
+                               // (2), or where it masks them (1) and the
+                               // string has no password
+    D_DB_VENDOR_URI_OPTIONS,   // whether one of its options is a password
+    D_DB_VENDOR_URI_HEAD,      // up to its password's colon
+    D_DB_VENDOR_URI_SHOWN      // all of it, or masked, up to its options where
+                               // one of them is a password
+};
 
-// D_DB_VENDOR_DESC_MONGO_URI_SET
-//   constant: whether the options give a connection string, field 8.
-#define D_DB_VENDOR_DESC_MONGO_URI_SET  8u
+// D_DB_VENDOR_DESC_URI_IF_GIVEN
+//   constant: the options' plan bit for a connection string, at the line.
+#define D_DB_VENDOR_DESC_URI_IF_GIVEN  (1u << 8)
 
-// D_DB_VENDOR_DESC_MONGO_URI_PASSWORD
-//   constant: whether the connection string carries a password, field 9.
-#define D_DB_VENDOR_DESC_MONGO_URI_PASSWORD  9u
+// D_DB_VENDOR_DESC_URI_IF_MASKED
+//   constant: the options' plan bit for a connection string written with its
+// password masked, at the sentence.
+#define D_DB_VENDOR_DESC_URI_IF_MASKED  (1u << 9)
 
-// D_DB_VENDOR_DESC_MONGO_URI_USER
-//   constant: the connection string's user, field 10; where the build masks
-// or shows secrets (1, 2).
-#define D_DB_VENDOR_DESC_MONGO_URI_USER  10u
+// D_DB_VENDOR_DESC_URI_IF_PLAIN
+//   constant: the options' plan bit for a connection string written as it
+// is, at the sentence.
+#define D_DB_VENDOR_DESC_URI_IF_PLAIN  (1u << 10)
 
-// D_DB_VENDOR_DESC_MONGO_URI_SCHEME
-//   constant: the connection string's scheme, field 11; where the build
-// masks or shows secrets.
-#define D_DB_VENDOR_DESC_MONGO_URI_SCHEME  11u
-
-// D_DB_VENDOR_DESC_MONGO_URI_REST
-//   constant: the connection string past its userinfo, its hosts and what
-// follows, field 12; where the build masks or shows secrets. Masked, it ends
-// before its options where one of them is a password.
-#define D_DB_VENDOR_DESC_MONGO_URI_REST  12u
-
-// D_DB_VENDOR_DESC_MONGO_URI
-//   constant: the whole connection string, field 13; where the build shows
-// secrets (2), or where it masks them (1) and the string carries no
-// password.
-#define D_DB_VENDOR_DESC_MONGO_URI  13u
-
-// D_DB_VENDOR_DESC_MONGO_URI_OPTIONS
-//   constant: whether one of the connection string's options is a password,
-// field 14.
-#define D_DB_VENDOR_DESC_MONGO_URI_OPTIONS  14u
-
-// D_DB_VENDOR_DESC_MONGO_URI_HEAD
-//   constant: the connection string up to its password's colon, which the
-// masked sentence reads; past the field list, so no fact.
-#define D_DB_VENDOR_DESC_MONGO_URI_HEAD  15u
-
-// D_DB_VENDOR_DESC_MONGO_URI_SHOWN
-//   constant: as much of the connection string as the plain sentence reads:
-// all of it, or masked, up to its options where one of them is a password;
-// past the field list, so no fact.
-#define D_DB_VENDOR_DESC_MONGO_URI_SHOWN  16u
-
-// D_DB_VENDOR_DESC_MONGO_IF_URI
-//   constant: MongoDB's options' plan bit for a connection string, at the
-// line.
-#define D_DB_VENDOR_DESC_MONGO_IF_URI  (1u << 8)
-
-// D_DB_VENDOR_DESC_MONGO_IF_REPLICA_SET
-//   constant: MongoDB's options' plan bit for a replica set, at the
-// sentence.
-#define D_DB_VENDOR_DESC_MONGO_IF_REPLICA_SET  (1u << 9)
-
-// D_DB_VENDOR_DESC_MONGO_IF_URI_MASKED
-//   constant: MongoDB's options' plan bit for a connection string written
-// with its password masked, at the sentence.
-#define D_DB_VENDOR_DESC_MONGO_IF_URI_MASKED  (1u << 10)
-
-// D_DB_VENDOR_DESC_MONGO_IF_URI_PLAIN
-//   constant: MongoDB's options' plan bit for a connection string written as
-// it is, at the sentence.
-#define D_DB_VENDOR_DESC_MONGO_IF_URI_PLAIN  (1u << 11)
-
-// D_DB_VENDOR_DESC_MONGO_IF_URI_OPTIONS
-//   constant: MongoDB's options' plan bit for a connection string's options
-// left out, one of them a password, at the sentence.
-#define D_DB_VENDOR_DESC_MONGO_IF_URI_OPTIONS  (1u << 12)
+// D_DB_VENDOR_DESC_URI_IF_OPTIONS
+//   constant: the options' plan bit for a connection string's options left
+// out, one of them a password, at the sentence.
+#define D_DB_VENDOR_DESC_URI_IF_OPTIONS  (1u << 11)
 
 // dj_db_vendor_desc_uri
 //   struct: a connection string's parts, each a slice of it: nothing is
@@ -973,9 +978,263 @@ d_internal_db_vendor_desc_uri_split(
 }
 
 /**
- * @brief MongoDB's options' plan: as any vendor's, with a connection string
- *        at the line and the replica set and the string itself, as the
- *        build allows, at the sentence.
+ * @brief A connection string's part of its options' plan: that there is one,
+ *        at the line; its text, as the build allows, at the sentence.
+ *
+ * @param[in] _text  the string; may be null.
+ * @param[in] _ring  the ring in force.
+ * @return the plan's bits.
+ */
+static
+uint32_t
+d_internal_db_vendor_desc_uri_plan(
+    const char* _text,
+    uint32_t    _ring
+)
+{
+    struct dj_db_vendor_desc_uri uri  = { 0 };
+    uint32_t                     bits = 0u;
+
+    // no string, or a ring that says nothing of it
+    if ( (!d_internal_db_vendor_desc_has(_text)) ||
+         (_ring < D_DESC_RING_LINE) )
+    {
+        return 0u;
+    }
+
+    bits = D_DB_VENDOR_DESC_URI_IF_GIVEN;
+    d_internal_db_vendor_desc_uri_split(_text,
+                                        &uri);
+
+    // masked, a string that may hold a password no part marks is left out
+    if ( (_ring >= D_DESC_RING_SENTENCE) &&
+         ( (D_DB_VENDOR_DESC_SECRETS == 2) ||
+           ( (D_DB_VENDOR_DESC_SECRETS == 1) &&
+             (!uri.unsure) ) ) )
+    {
+        bits |= ( (uri.password) &&
+                  (D_DB_VENDOR_DESC_SECRETS == 1) )
+                    ? D_DB_VENDOR_DESC_URI_IF_MASKED
+                    : D_DB_VENDOR_DESC_URI_IF_PLAIN;
+        bits |= ( (uri.options) &&
+                  (D_DB_VENDOR_DESC_SECRETS == 1) )
+                    ? D_DB_VENDOR_DESC_URI_IF_OPTIONS
+                    : 0u;
+    }
+
+    return bits;
+}
+
+/**
+ * @brief Reads one of a connection string's parts, as the build allows.
+ *
+ * @param[in] _text  the string; may be null.
+ * @param[in] _part  the part, an enum dj_db_vendor_desc_uri_part.
+ * @return the part's value; none for one the string does not have, or the
+ *         build withholds.
+ */
+static
+struct dj_ostream_value
+d_internal_db_vendor_desc_uri_read(
+    const char* _text,
+    uint32_t    _part
+)
+{
+    struct dj_db_vendor_desc_uri uri = { 0 };
+
+    d_internal_db_vendor_desc_uri_split(_text,
+                                        &uri);
+
+    // told at every setting
+    if (_part == (uint32_t)D_DB_VENDOR_URI_SET)
+    {
+        return d_internal_db_vendor_desc_set(_text);
+    }
+
+    if (_part == (uint32_t)D_DB_VENDOR_URI_PASSWORD)
+    {
+        return d_ostream_value_bool((uri.password) ? 1 : 0);
+    }
+
+    if (_part == (uint32_t)D_DB_VENDOR_URI_OPTIONS)
+    {
+        return d_ostream_value_bool((uri.options) ? 1 : 0);
+    }
+
+    // the rest: not at 0, nor masked where a password may be anywhere in it
+    if ( (D_DB_VENDOR_DESC_SECRETS == 0) ||
+         ( (D_DB_VENDOR_DESC_SECRETS == 1) &&
+           (uri.unsure) ) )
+    {
+        return d_ostream_value_none();
+    }
+
+    // a slice of the string, by its part
+    switch (_part)
+    {
+        case D_DB_VENDOR_URI_USER:
+            return d_internal_db_vendor_desc_slice(uri.user,
+                                                   uri.user_size);
+        case D_DB_VENDOR_URI_SCHEME:
+            return d_internal_db_vendor_desc_slice(uri.scheme,
+                                                   uri.scheme_size);
+        case D_DB_VENDOR_URI_REST:
+            return d_internal_db_vendor_desc_slice(uri.rest,
+                                                   uri.rest_size);
+        case D_DB_VENDOR_URI_HEAD:
+            return d_internal_db_vendor_desc_slice(uri.head,
+                                                   uri.head_size);
+        case D_DB_VENDOR_URI_SHOWN:
+            return ( (D_DB_VENDOR_DESC_SECRETS == 2) ||
+                     (!uri.password) )
+                       ? d_internal_db_vendor_desc_slice(_text,
+                                                         uri.shown_size)
+                       : d_ostream_value_none();
+        case D_DB_VENDOR_URI_TEXT:
+            return ( (D_DB_VENDOR_DESC_SECRETS == 2) ||
+                     ( (!uri.password) &&
+                       (!uri.options) ) )
+                       ? d_internal_db_vendor_desc_text(_text)
+                       : d_ostream_value_none();
+        default:
+            return d_ostream_value_none();
+    }
+}
+
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_UNITS) )
+#if D_DESC_BUILT(LINE, IDENTITY)
+static const struct dj_desc_op dj_internal_db_vendor_desc_ops_uri_given[] =
+    { D_DESC_T("a connection string"), D_DESC_END };
+#endif
+#if ( (D_DB_VENDOR_DESC_SECRETS >= 1) &&                                       \
+      (D_DESC_BUILT(SENTENCE, POLICY)) )
+static const struct dj_desc_op dj_internal_db_vendor_desc_ops_uri_options[] =
+    { D_DESC_T("Its connection string's options are left out: one is a "
+               "password."), D_DESC_END };
+#endif
+
+// D_DB_VENDOR_DESC_URI_MASKED_OPS
+//   macro: the sentence that gives a connection string with its password
+// masked, by the string's first field in the vendor's list.
+// A macro, so that it can stand in a static table's initialiser.
+#define D_DB_VENDOR_DESC_URI_MASKED_OPS(first_)                                \
+    { D_DESC_T("Its connection string is "),                                   \
+      D_DESC_F((first_) + (unsigned)D_DB_VENDOR_URI_HEAD),                     \
+      D_DESC_T(":****@"),                                                      \
+      D_DESC_F((first_) + (unsigned)D_DB_VENDOR_URI_REST),                     \
+      D_DESC_T("."), D_DESC_END }
+
+// D_DB_VENDOR_DESC_URI_PLAIN_OPS
+//   macro: the sentence that gives a connection string as it is, by the
+// string's first field in the vendor's list.
+// A macro, so that it can stand in a static table's initialiser.
+#define D_DB_VENDOR_DESC_URI_PLAIN_OPS(first_)                                 \
+    { D_DESC_T("Its connection string is "),                                   \
+      D_DESC_F((first_) + (unsigned)D_DB_VENDOR_URI_SHOWN), D_DESC_T("."),     \
+      D_DESC_END }
+
+// D_DB_VENDOR_DESC_URI_LINE_UNITS
+//   macro: the unit, at the line, for a connection string given.
+// A macro, so that it can stand in each vendor's static unit table.
+#if D_DESC_BUILT(LINE, IDENTITY)
+    #define D_DB_VENDOR_DESC_URI_LINE_UNITS                                    \
+        D_DESC_UNIT(D_DESC_RING_LINE,                                          \
+                    D_DESC_LAYER_IDENTITY,                                     \
+                    D_DESC_SLOT_WITH,                                          \
+                    D_DB_VENDOR_DESC_URI_IF_GIVEN,                             \
+                    0u,                                                        \
+                    dj_internal_db_vendor_desc_ops_uri_given),
+#else
+    #define D_DB_VENDOR_DESC_URI_LINE_UNITS
+#endif
+
+// D_DB_VENDOR_DESC_URI_TEXT_UNITS
+//   macro: the units, at the sentence, for a connection string's text, by
+// the vendor's two sentences of it.
+// A macro, so that it can stand in each vendor's static unit table.
+#if ( (D_DB_VENDOR_DESC_SECRETS >= 1) &&                                       \
+      (D_DESC_BUILT(SENTENCE, IDENTITY)) )
+    #define D_DB_VENDOR_DESC_URI_TEXT_UNITS(masked_, plain_)                   \
+        D_DESC_UNIT(D_DESC_RING_SENTENCE,                                      \
+                    D_DESC_LAYER_IDENTITY,                                     \
+                    D_DESC_SLOT_REMARK,                                        \
+                    D_DB_VENDOR_DESC_URI_IF_MASKED,                            \
+                    0u,                                                        \
+                    (masked_)),                                                \
+        D_DESC_UNIT(D_DESC_RING_SENTENCE,                                      \
+                    D_DESC_LAYER_IDENTITY,                                     \
+                    D_DESC_SLOT_REMARK,                                        \
+                    D_DB_VENDOR_DESC_URI_IF_PLAIN,                             \
+                    0u,                                                        \
+                    (plain_)),
+#else
+    #define D_DB_VENDOR_DESC_URI_TEXT_UNITS(masked_, plain_)
+#endif
+
+// D_DB_VENDOR_DESC_URI_OPTIONS_UNITS
+//   macro: the unit, at the sentence, for a connection string's options left
+// out.
+// A macro, so that it can stand in each vendor's static unit table.
+#if ( (D_DB_VENDOR_DESC_SECRETS >= 1) &&                                       \
+      (D_DESC_BUILT(SENTENCE, POLICY)) )
+    #define D_DB_VENDOR_DESC_URI_OPTIONS_UNITS                                 \
+        D_DESC_UNIT(D_DESC_RING_SENTENCE,                                      \
+                    D_DESC_LAYER_POLICY,                                       \
+                    D_DESC_SLOT_REMARK,                                        \
+                    D_DB_VENDOR_DESC_URI_IF_OPTIONS,                           \
+                    0u,                                                        \
+                    dj_internal_db_vendor_desc_ops_uri_options),
+#else
+    #define D_DB_VENDOR_DESC_URI_OPTIONS_UNITS
+#endif
+#endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
+
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_FACTS) )
+// D_DB_VENDOR_DESC_URI_FIELDS
+//   macro: the field list's rows for a connection string, in enum
+// dj_db_vendor_desc_uri_part's order.
+// A macro, so that it can stand in each vendor's static field list.
+#define D_DB_VENDOR_DESC_URI_FIELDS                                            \
+    D_DB_VENDOR_DESC_SEEN("uri_set", "has a connection string",                \
+                          D_DESC_LAYER_IDENTITY, 1u),                          \
+    D_DB_VENDOR_DESC_SEEN("uri_password", "connection string has a password",  \
+                          D_DESC_LAYER_POLICY, 2u),                            \
+    D_DB_VENDOR_DESC_SEEN("uri_user", "connection string's user",              \
+                          D_DESC_LAYER_IDENTITY, 2u),                          \
+    D_DB_VENDOR_DESC_SEEN("uri_scheme", "connection string's scheme",          \
+                          D_DESC_LAYER_IDENTITY, 2u),                          \
+    D_DB_VENDOR_DESC_SEEN("uri_rest", "connection string's hosts",             \
+                          D_DESC_LAYER_IDENTITY, 2u),                          \
+    D_DB_VENDOR_DESC_SEEN("uri", "connection string",                          \
+                          D_DESC_LAYER_IDENTITY, 2u),                          \
+    D_DB_VENDOR_DESC_SEEN("uri_options_password",                              \
+                          "connection string's options have a password",       \
+                          D_DESC_LAYER_POLICY, 2u)
+#endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
+
+
+//==============================================================================
+// 4.  MONGODB'S OPTIONS
+//==============================================================================
+
+// D_DB_VENDOR_DESC_MONGO_REPLICA_SET
+//   constant: MongoDB's options' replica set, field 7.
+#define D_DB_VENDOR_DESC_MONGO_REPLICA_SET  7u
+
+// D_DB_VENDOR_DESC_MONGO_URI
+//   constant: MongoDB's options' connection string's first field, field 8.
+#define D_DB_VENDOR_DESC_MONGO_URI  8u
+
+// D_DB_VENDOR_DESC_MONGO_IF_REPLICA_SET
+//   constant: MongoDB's options' plan bit for a replica set, at the
+// sentence.
+#define D_DB_VENDOR_DESC_MONGO_IF_REPLICA_SET  (1u << 12)
+
+/**
+ * @brief MongoDB's options' plan: as any vendor's, with a connection string,
+ *        and the replica set at the sentence.
  *
  * @param[in] _object  the options described, a struct dj_mongodb_options.
  * @param[in] _ring    the ring in force.
@@ -991,48 +1250,19 @@ d_internal_db_vendor_desc_mongodb_plan(
     const struct dj_mongodb_options* in =
         (const struct dj_mongodb_options*)_object;
     struct dj_db_vendor_desc_options options = { 0 };
-    struct dj_db_vendor_desc_uri     uri     = { 0 };
     uint32_t                         bits    = 0u;
 
     D_DB_VENDOR_DESC_OPTIONS_FROM(&options,
                                   in,
                                   auth_source);
-    bits = d_internal_db_vendor_desc_options_plan(&options,
-                                                  _ring);
-
-    // at the line: a connection string
-    if ( (_ring >= D_DESC_RING_LINE) &&
-         (d_internal_db_vendor_desc_has(in->uri)) )
-    {
-        bits |= D_DB_VENDOR_DESC_MONGO_IF_URI;
-    }
-
-    // at the sentence: the replica set, and the string as the build allows
-    if (_ring >= D_DESC_RING_SENTENCE)
-    {
-        bits |= d_internal_db_vendor_desc_has(in->replica_set)
-                    ? D_DB_VENDOR_DESC_MONGO_IF_REPLICA_SET
-                    : 0u;
-
-        d_internal_db_vendor_desc_uri_split(in->uri,
-                                            &uri);
-
-        // masked, a string that may hold a password no part marks is left out
-        if ( (d_internal_db_vendor_desc_has(in->uri)) &&
-             ( (D_DB_VENDOR_DESC_SECRETS == 2) ||
-               ( (D_DB_VENDOR_DESC_SECRETS == 1) &&
-                 (!uri.unsure) ) ) )
-        {
-            bits |= ( (uri.password) &&
-                      (D_DB_VENDOR_DESC_SECRETS == 1) )
-                        ? D_DB_VENDOR_DESC_MONGO_IF_URI_MASKED
-                        : D_DB_VENDOR_DESC_MONGO_IF_URI_PLAIN;
-            bits |= ( (uri.options) &&
-                      (D_DB_VENDOR_DESC_SECRETS == 1) )
-                        ? D_DB_VENDOR_DESC_MONGO_IF_URI_OPTIONS
-                        : 0u;
-        }
-    }
+    bits  = d_internal_db_vendor_desc_options_plan(&options,
+                                                   _ring);
+    bits |= d_internal_db_vendor_desc_uri_plan(in->uri,
+                                               _ring);
+    bits |= ( (_ring >= D_DESC_RING_SENTENCE) &&
+              (d_internal_db_vendor_desc_has(in->replica_set)) )
+                ? D_DB_VENDOR_DESC_MONGO_IF_REPLICA_SET
+                : 0u;
 
     return bits;
 }
@@ -1055,86 +1285,31 @@ d_internal_db_vendor_desc_mongodb_read(
     const struct dj_mongodb_options* in =
         (const struct dj_mongodb_options*)_object;
     struct dj_db_vendor_desc_options options = { 0 };
-    struct dj_db_vendor_desc_uri     uri     = { 0 };
+
+    // the connection string's parts
+    if (_field >= D_DB_VENDOR_DESC_MONGO_URI)
+    {
+        return d_internal_db_vendor_desc_uri_read(
+                   in->uri,
+                   _field - D_DB_VENDOR_DESC_MONGO_URI);
+    }
+
+    if (_field == D_DB_VENDOR_DESC_MONGO_REPLICA_SET)
+    {
+        return d_internal_db_vendor_desc_text(in->replica_set);
+    }
 
     // the fields every vendor's options share, and the auth source
-    if (_field <= D_DB_VENDOR_DESC_OPT_OWN)
-    {
-        D_DB_VENDOR_DESC_OPTIONS_FROM(&options,
-                                      in,
-                                      auth_source);
+    D_DB_VENDOR_DESC_OPTIONS_FROM(&options,
+                                  in,
+                                  auth_source);
 
-        return d_internal_db_vendor_desc_options_read(&options,
-                                                      _field);
-    }
-
-    d_internal_db_vendor_desc_uri_split(in->uri,
-                                        &uri);
-
-#if (D_DB_VENDOR_DESC_SECRETS == 1)
-    // masked, no part of a string that may hold a password none marks
-    if ( (uri.unsure) &&
-         (_field >= D_DB_VENDOR_DESC_MONGO_URI_USER) )
-    {
-        return d_ostream_value_none();
-    }
-#endif
-
-    // the field, by its number
-    switch (_field)
-    {
-        case D_DB_VENDOR_DESC_MONGO_REPLICA_SET:
-            return d_internal_db_vendor_desc_text(in->replica_set);
-        case D_DB_VENDOR_DESC_MONGO_URI_SET:
-            return d_internal_db_vendor_desc_set(in->uri);
-        case D_DB_VENDOR_DESC_MONGO_URI_PASSWORD:
-            return d_ostream_value_bool((uri.password) ? 1 : 0);
-        case D_DB_VENDOR_DESC_MONGO_URI_OPTIONS:
-            return d_ostream_value_bool((uri.options) ? 1 : 0);
-#if (D_DB_VENDOR_DESC_SECRETS >= 1)
-        case D_DB_VENDOR_DESC_MONGO_URI_USER:
-            return (uri.user_size != 0u)
-                       ? d_ostream_value_text_n(uri.user,
-                                                uri.user_size)
-                       : d_ostream_value_none();
-        case D_DB_VENDOR_DESC_MONGO_URI_SCHEME:
-            return (uri.scheme != NULL)
-                       ? d_ostream_value_text_n(uri.scheme,
-                                                uri.scheme_size)
-                       : d_ostream_value_none();
-        case D_DB_VENDOR_DESC_MONGO_URI_REST:
-            return (uri.rest_size != 0u)
-                       ? d_ostream_value_text_n(uri.rest,
-                                                uri.rest_size)
-                       : d_ostream_value_none();
-        case D_DB_VENDOR_DESC_MONGO_URI:
-            return ( (D_DB_VENDOR_DESC_SECRETS == 2) ||
-                     ( (!uri.password) &&
-                       (!uri.options) ) )
-                       ? d_internal_db_vendor_desc_text(in->uri)
-                       : d_ostream_value_none();
-        case D_DB_VENDOR_DESC_MONGO_URI_HEAD:
-            return (uri.head_size != 0u)
-                       ? d_ostream_value_text_n(uri.head,
-                                                uri.head_size)
-                       : d_ostream_value_none();
-        case D_DB_VENDOR_DESC_MONGO_URI_SHOWN:
-            return (uri.shown_size != 0u)
-                       ? d_ostream_value_text_n(in->uri,
-                                                uri.shown_size)
-                       : d_ostream_value_none();
-#endif  // D_DB_VENDOR_DESC_SECRETS >= 1
-        default:
-            return d_ostream_value_none();
-    }
+    return d_internal_db_vendor_desc_options_read(&options,
+                                                  _field);
 }
 
 #if ( (D_CFG_DESC_ENABLED) &&                                                  \
       (D_CFG_DESC_UNITS) )
-#if D_DESC_BUILT(LINE, IDENTITY)
-static const struct dj_desc_op dj_internal_db_vendor_desc_ops_uri_given[] =
-    { D_DESC_T("a connection string"), D_DESC_END };
-#endif
 #if D_DESC_BUILT(SENTENCE, IDENTITY)
 static const struct dj_desc_op dj_internal_db_vendor_desc_ops_replica_set[] =
     { D_DESC_T("Its replica set is "),
@@ -1143,18 +1318,10 @@ static const struct dj_desc_op dj_internal_db_vendor_desc_ops_replica_set[] =
 #endif
 #if ( (D_DB_VENDOR_DESC_SECRETS >= 1) &&                                       \
       (D_DESC_BUILT(SENTENCE, IDENTITY)) )
-static const struct dj_desc_op dj_internal_db_vendor_desc_ops_uri_masked[] =
-    { D_DESC_T("Its connection string is "),
-      D_DESC_F(D_DB_VENDOR_DESC_MONGO_URI_HEAD), D_DESC_T(":****@"),
-      D_DESC_F(D_DB_VENDOR_DESC_MONGO_URI_REST), D_DESC_T("."),
-      D_DESC_END };
-static const struct dj_desc_op dj_internal_db_vendor_desc_ops_uri_plain[] =
-    { D_DESC_T("Its connection string is "),
-      D_DESC_F(D_DB_VENDOR_DESC_MONGO_URI_SHOWN), D_DESC_T("."),
-      D_DESC_END };
-static const struct dj_desc_op dj_internal_db_vendor_desc_ops_uri_options[] =
-    { D_DESC_T("Its connection string's options are left out: one is a "
-               "password."), D_DESC_END };
+static const struct dj_desc_op dj_internal_db_vendor_desc_ops_mongo_masked[] =
+    D_DB_VENDOR_DESC_URI_MASKED_OPS(D_DB_VENDOR_DESC_MONGO_URI);
+static const struct dj_desc_op dj_internal_db_vendor_desc_ops_mongo_plain[] =
+    D_DB_VENDOR_DESC_URI_PLAIN_OPS(D_DB_VENDOR_DESC_MONGO_URI);
 #endif
 
 static const struct dj_desc_unit dj_internal_db_vendor_desc_mongodb_units[] =
@@ -1162,14 +1329,7 @@ static const struct dj_desc_unit dj_internal_db_vendor_desc_mongodb_units[] =
     D_DB_VENDOR_DESC_NOUN_UNIT(dj_internal_db_vendor_desc_ops_mongodb),
     D_DB_VENDOR_DESC_LINE_IDENTITY_UNITS
     D_DB_VENDOR_DESC_LINE_POLICY_UNITS
-#if D_DESC_BUILT(LINE, IDENTITY)
-    D_DESC_UNIT(D_DESC_RING_LINE,
-                D_DESC_LAYER_IDENTITY,
-                D_DESC_SLOT_WITH,
-                D_DB_VENDOR_DESC_MONGO_IF_URI,
-                0u,
-                dj_internal_db_vendor_desc_ops_uri_given),
-#endif
+    D_DB_VENDOR_DESC_URI_LINE_UNITS
     D_DB_VENDOR_DESC_SENTENCE_UNITS
 #if D_DESC_BUILT(SENTENCE, POLICY)
     D_DESC_UNIT(D_DESC_RING_SENTENCE,
@@ -1187,27 +1347,9 @@ static const struct dj_desc_unit dj_internal_db_vendor_desc_mongodb_units[] =
                 0u,
                 dj_internal_db_vendor_desc_ops_replica_set),
 #endif
-#if ( (D_DB_VENDOR_DESC_SECRETS >= 1) &&                                       \
-      (D_DESC_BUILT(SENTENCE, IDENTITY)) )
-    D_DESC_UNIT(D_DESC_RING_SENTENCE,
-                D_DESC_LAYER_IDENTITY,
-                D_DESC_SLOT_REMARK,
-                D_DB_VENDOR_DESC_MONGO_IF_URI_MASKED,
-                0u,
-                dj_internal_db_vendor_desc_ops_uri_masked),
-    D_DESC_UNIT(D_DESC_RING_SENTENCE,
-                D_DESC_LAYER_IDENTITY,
-                D_DESC_SLOT_REMARK,
-                D_DB_VENDOR_DESC_MONGO_IF_URI_PLAIN,
-                0u,
-                dj_internal_db_vendor_desc_ops_uri_plain),
-    D_DESC_UNIT(D_DESC_RING_SENTENCE,
-                D_DESC_LAYER_POLICY,
-                D_DESC_SLOT_REMARK,
-                D_DB_VENDOR_DESC_MONGO_IF_URI_OPTIONS,
-                0u,
-                dj_internal_db_vendor_desc_ops_uri_options),
-#endif
+    D_DB_VENDOR_DESC_URI_TEXT_UNITS(dj_internal_db_vendor_desc_ops_mongo_masked,
+                                    dj_internal_db_vendor_desc_ops_mongo_plain)
+    D_DB_VENDOR_DESC_URI_OPTIONS_UNITS
     D_DB_VENDOR_DESC_SECRET_UNITS
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
@@ -1221,21 +1363,7 @@ static const struct dj_desc_field dj_internal_db_vendor_desc_mongodb_fields[] =
                           D_DESC_LAYER_POLICY, 1u),
     D_DB_VENDOR_DESC_SEEN("replica_set", "replica set",
                           D_DESC_LAYER_IDENTITY, 1u),
-    D_DB_VENDOR_DESC_SEEN("uri_set", "has a connection string",
-                          D_DESC_LAYER_IDENTITY, 1u),
-    D_DB_VENDOR_DESC_SEEN("uri_password", "connection string has a password",
-                          D_DESC_LAYER_POLICY, 2u),
-    D_DB_VENDOR_DESC_SEEN("uri_user", "connection string's user",
-                          D_DESC_LAYER_IDENTITY, 2u),
-    D_DB_VENDOR_DESC_SEEN("uri_scheme", "connection string's scheme",
-                          D_DESC_LAYER_IDENTITY, 2u),
-    D_DB_VENDOR_DESC_SEEN("uri_rest", "connection string's hosts",
-                          D_DESC_LAYER_IDENTITY, 2u),
-    D_DB_VENDOR_DESC_SEEN("uri", "connection string",
-                          D_DESC_LAYER_IDENTITY, 2u),
-    D_DB_VENDOR_DESC_SEEN("uri_options_password",
-                          "connection string's options have a password",
-                          D_DESC_LAYER_POLICY, 2u)
+    D_DB_VENDOR_DESC_URI_FIELDS
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
 
@@ -1252,7 +1380,122 @@ const struct dj_desc_type dj_desc_type_dj_mongodb_options =
 
 
 //==============================================================================
-// 4.  SETTINGS
+// 5.  NEO4J'S OPTIONS
+//==============================================================================
+
+// D_DB_VENDOR_DESC_NEO4J_URI
+//   constant: Neo4j's options' connection string's first field, field 6: its
+// options have no field of their own before it.
+#define D_DB_VENDOR_DESC_NEO4J_URI  6u
+
+/**
+ * @brief Neo4j's options' plan: as any vendor's, with a connection string.
+ *
+ * @param[in] _object  the options described, a struct dj_neo4j_options.
+ * @param[in] _ring    the ring in force.
+ * @return the plan's bits.
+ */
+static
+uint32_t
+d_internal_db_vendor_desc_neo4j_plan(
+    const void* _object,
+    uint32_t    _ring
+)
+{
+    const struct dj_neo4j_options*   in      =
+        (const struct dj_neo4j_options*)_object;
+    struct dj_db_vendor_desc_options options = { 0 };
+
+    D_DB_VENDOR_DESC_OPTIONS_SHARED(&options,
+                                    in);
+
+    return d_internal_db_vendor_desc_options_plan(&options,
+                                                  _ring) |
+           d_internal_db_vendor_desc_uri_plan(in->uri,
+                                              _ring);
+}
+
+/**
+ * @brief Reads one of Neo4j's options' fields: as any vendor's, with the
+ *        connection string's parts as the build allows.
+ *
+ * @param[in] _object  the options described, a struct dj_neo4j_options.
+ * @param[in] _field   the field's index in the field list.
+ * @return the field's value.
+ */
+static
+struct dj_ostream_value
+d_internal_db_vendor_desc_neo4j_read(
+    const void* _object,
+    uint32_t    _field
+)
+{
+    const struct dj_neo4j_options*   in      =
+        (const struct dj_neo4j_options*)_object;
+    struct dj_db_vendor_desc_options options = { 0 };
+
+    // the connection string's parts
+    if (_field >= D_DB_VENDOR_DESC_NEO4J_URI)
+    {
+        return d_internal_db_vendor_desc_uri_read(
+                   in->uri,
+                   _field - D_DB_VENDOR_DESC_NEO4J_URI);
+    }
+
+    D_DB_VENDOR_DESC_OPTIONS_SHARED(&options,
+                                    in);
+
+    return d_internal_db_vendor_desc_options_read(&options,
+                                                  _field);
+}
+
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_UNITS) )
+#if ( (D_DB_VENDOR_DESC_SECRETS >= 1) &&                                       \
+      (D_DESC_BUILT(SENTENCE, IDENTITY)) )
+static const struct dj_desc_op dj_internal_db_vendor_desc_ops_neo4j_masked[] =
+    D_DB_VENDOR_DESC_URI_MASKED_OPS(D_DB_VENDOR_DESC_NEO4J_URI);
+static const struct dj_desc_op dj_internal_db_vendor_desc_ops_neo4j_plain[] =
+    D_DB_VENDOR_DESC_URI_PLAIN_OPS(D_DB_VENDOR_DESC_NEO4J_URI);
+#endif
+
+static const struct dj_desc_unit dj_internal_db_vendor_desc_neo4j_units[] =
+{
+    D_DB_VENDOR_DESC_NOUN_UNIT(dj_internal_db_vendor_desc_ops_neo4j),
+    D_DB_VENDOR_DESC_LINE_IDENTITY_UNITS
+    D_DB_VENDOR_DESC_LINE_POLICY_UNITS
+    D_DB_VENDOR_DESC_URI_LINE_UNITS
+    D_DB_VENDOR_DESC_SENTENCE_UNITS
+    D_DB_VENDOR_DESC_URI_TEXT_UNITS(dj_internal_db_vendor_desc_ops_neo4j_masked,
+                                    dj_internal_db_vendor_desc_ops_neo4j_plain)
+    D_DB_VENDOR_DESC_URI_OPTIONS_UNITS
+    D_DB_VENDOR_DESC_SECRET_UNITS
+};
+#endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
+
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_FACTS) )
+static const struct dj_desc_field dj_internal_db_vendor_desc_neo4j_fields[] =
+{
+    D_DB_VENDOR_DESC_OPTIONS_FIELDS,
+    D_DB_VENDOR_DESC_URI_FIELDS
+};
+#endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
+
+const struct dj_desc_type dj_desc_type_dj_neo4j_options =
+{
+    "neo4j_options",
+    "Neo4j connection options",
+    D_DESC_UNITS_TABLE(dj_internal_db_vendor_desc_neo4j_units),
+    D_DESC_FIELDS_TABLE(dj_internal_db_vendor_desc_neo4j_fields),
+    d_internal_db_vendor_desc_neo4j_plan,
+    d_internal_db_vendor_desc_neo4j_read,
+    NULL
+};
+
+
+//==============================================================================
+// 6.  SETTINGS
 //==============================================================================
 
 // dj_db_vendor_desc_shape
@@ -1265,6 +1508,9 @@ enum dj_db_vendor_desc_shape
     D_DB_VENDOR_SHAPE_SWITCH,    // number: nonzero on
     D_DB_VENDOR_SHAPE_FLAGS,     // number: flags
     D_DB_VENDOR_SHAPE_MODE,      // number: MariaDB's SSL mode
+    D_DB_VENDOR_SHAPE_TLS,       // number: Neo4j's TLS mode
+    D_DB_VENDOR_SHAPE_ACCESS,    // number: Neo4j's access
+    D_DB_VENDOR_SHAPE_RECORDS,   // number: records at a time, 0 all of them
     D_DB_VENDOR_SHAPE_BYTES,     // number: bytes
     D_DB_VENDOR_SHAPE_FILE,      // text: a file
     D_DB_VENDOR_SHAPE_NAME,      // text: a name, a version, a list
@@ -1309,7 +1555,8 @@ enum dj_db_vendor_desc_shape
 #define D_DB_VENDOR_DESC_SET_VALUE_SET  5u
 
 // D_DB_VENDOR_DESC_SET_MODE
-//   constant: MariaDB's SSL mode, by its word, field 6 of MariaDB's list.
+//   constant: MariaDB's SSL mode, and Neo4j's TLS mode or access, by its
+// word, field 6 of MariaDB's list and of Neo4j's.
 #define D_DB_VENDOR_DESC_SET_MODE  6u
 
 // D_DB_VENDOR_DESC_SET_WORDS
@@ -1342,7 +1589,7 @@ enum dj_db_vendor_desc_shape
 #define D_DB_VENDOR_DESC_SET_IF_FLAGS  (1u << 5)
 
 // D_DB_VENDOR_DESC_SET_IF_MODE
-//   constant: a setting's plan bit for MariaDB's SSL mode, at the line.
+//   constant: a setting's plan bit for a mode, by its word, at the line.
 #define D_DB_VENDOR_DESC_SET_IF_MODE  (1u << 6)
 
 // D_DB_VENDOR_DESC_SET_IF_NAMING
@@ -1396,6 +1643,14 @@ enum dj_db_vendor_desc_shape
 // D_DB_VENDOR_DESC_SET_IF_API_FLAGS
 //   constant: a setting's plan bit for API flags, at the sentence.
 #define D_DB_VENDOR_DESC_SET_IF_API_FLAGS  (1u << 18)
+
+// D_DB_VENDOR_DESC_SET_IF_RECORDS
+//   constant: a setting's plan bit for records at a time, at the line.
+#define D_DB_VENDOR_DESC_SET_IF_RECORDS  (1u << 19)
+
+// D_DB_VENDOR_DESC_SET_IF_EVERY
+//   constant: a setting's plan bit for every record at once, at the line.
+#define D_DB_VENDOR_DESC_SET_IF_EVERY  (1u << 20)
 
 // dj_db_vendor_desc_setting
 //   struct: a setting, whichever vendor's, as its name reads it.
@@ -1476,11 +1731,76 @@ static const struct dj_db_vendor_desc_name dj_internal_db_vendor_desc_mongo[] =
     { "uri_option", "connection-string option", D_DB_VENDOR_SHAPE_OPTION }
 };
 
+// Neo4j's setting names, enum dj_neo4j_setting_name's order
+static const struct dj_db_vendor_desc_name dj_internal_db_vendor_desc_neo[] =
+{
+    { "connect_timeout", "connect timeout", D_DB_VENDOR_SHAPE_MS },
+    { "io_timeout", "I/O timeout", D_DB_VENDOR_SHAPE_MS },
+    { "user_agent", "user agent", D_DB_VENDOR_SHAPE_NAME },
+    { "fetch_size", "fetch size", D_DB_VENDOR_SHAPE_RECORDS },
+    { "tls", "TLS", D_DB_VENDOR_SHAPE_TLS },
+    { "tls_ca_file", "TLS CA file", D_DB_VENDOR_SHAPE_FILE },
+    { "tls_certificate_file", "TLS certificate file",
+      D_DB_VENDOR_SHAPE_FILE },
+    { "tls_key_file", "TLS key file", D_DB_VENDOR_SHAPE_FILE },
+    { "auth_scheme", "auth scheme", D_DB_VENDOR_SHAPE_NAME },
+    { "auth_realm", "auth realm", D_DB_VENDOR_SHAPE_NAME },
+    { "access", "access", D_DB_VENDOR_SHAPE_ACCESS },
+    { "impersonate", "impersonated user", D_DB_VENDOR_SHAPE_NAME },
+    { "bookmark", "bookmark", D_DB_VENDOR_SHAPE_NAME },
+    { "notifications", "notifications", D_DB_VENDOR_SHAPE_NAME }
+};
+
 // MariaDB's SSL modes' words, enum dj_mariadb_ssl_mode's order
 static const char* const dj_internal_db_vendor_desc_modes[] =
 {
     "preferred", "disabled", "required", "verify_ca", "verify_identity"
 };
+
+// Neo4j's TLS modes' words, enum dj_neo4j_tls's order
+static const char* const dj_internal_db_vendor_desc_tls[] =
+{
+    "off", "verify", "any_certificate"
+};
+
+// Neo4j's accesses' words, enum dj_neo4j_access's order
+static const char* const dj_internal_db_vendor_desc_accesses[] =
+{
+    "write", "read"
+};
+
+/**
+ * @brief A mode's word, for a setting whose number is one.
+ *
+ * @param[in] _shape   the setting's shape.
+ * @param[in] _number  the mode, as a number.
+ * @return the word; "unknown" for a number that is none of its modes; null
+ *         for a shape that is no mode's.
+ */
+static
+const char*
+d_internal_db_vendor_desc_mode_word(
+    enum dj_db_vendor_desc_shape _shape,
+    unsigned long                _number
+)
+{
+    // each mode's words, and how many it has
+    switch (_shape)
+    {
+        case D_DB_VENDOR_SHAPE_MODE:
+            return (_number < 5ul) ? dj_internal_db_vendor_desc_modes[_number]
+                                   : "unknown";
+        case D_DB_VENDOR_SHAPE_TLS:
+            return (_number < 3ul) ? dj_internal_db_vendor_desc_tls[_number]
+                                   : "unknown";
+        case D_DB_VENDOR_SHAPE_ACCESS:
+            return (_number < 2ul)
+                       ? dj_internal_db_vendor_desc_accesses[_number]
+                       : "unknown";
+        default:
+            return NULL;
+    }
+}
 
 /**
  * @brief A setting as its name reads it, from a vendor's table of names.
@@ -1722,7 +2042,13 @@ d_internal_db_vendor_desc_setting_plan(
             bits |= D_DB_VENDOR_DESC_SET_IF_FLAGS;
             break;
         case D_DB_VENDOR_SHAPE_MODE:
+        case D_DB_VENDOR_SHAPE_TLS:
+        case D_DB_VENDOR_SHAPE_ACCESS:
             bits |= D_DB_VENDOR_DESC_SET_IF_MODE;
+            break;
+        case D_DB_VENDOR_SHAPE_RECORDS:
+            bits |= (_setting->number != 0ul) ? D_DB_VENDOR_DESC_SET_IF_RECORDS
+                                              : D_DB_VENDOR_DESC_SET_IF_EVERY;
             break;
         case D_DB_VENDOR_SHAPE_FILE:
         case D_DB_VENDOR_SHAPE_ATTR:
@@ -1820,13 +2146,9 @@ d_internal_db_vendor_desc_setting_read(
                                                                         : 0)
                        : d_ostream_value_none();
         case D_DB_VENDOR_DESC_SET_MODE:
-            return (_setting->shape == D_DB_VENDOR_SHAPE_MODE)
-                       ? d_ostream_value_text(
-                             (_setting->number < 5ul)
-                                 ? dj_internal_db_vendor_desc_modes[
-                                       _setting->number]
-                                 : "unknown")
-                       : d_ostream_value_none();
+            return d_internal_db_vendor_desc_text(
+                       d_internal_db_vendor_desc_mode_word(_setting->shape,
+                                                           _setting->number));
         case D_DB_VENDOR_DESC_SET_WORDS:
             return d_ostream_value_text(_setting->words);
         default:
@@ -1836,8 +2158,8 @@ d_internal_db_vendor_desc_setting_read(
 
 // D_DB_VENDOR_DESC_SETTING_FROM
 //   macro: a vendor's setting as the shared view, by its table of names.
-// A macro, so that it reads either vendor's setting, whose fields share
-// their names.
+// A macro, so that it reads either vendor's setting that has a value, whose
+// fields share their names.
 #define D_DB_VENDOR_DESC_SETTING_FROM(out_, in_, names_)                       \
     d_internal_db_vendor_desc_setting_from((out_),                             \
                                            (names_),                           \
@@ -1948,6 +2270,83 @@ d_internal_db_vendor_desc_mongo_read(
                                                   _field);
 }
 
+/**
+ * @brief Neo4j's setting as the shared view; it has no value.
+ *
+ * @param[in]  _object  the setting described, a struct dj_neo4j_setting.
+ * @param[out] _out     the setting as its name reads it.
+ */
+static
+void
+d_internal_db_vendor_desc_neo_from(
+    const void*                       _object,
+    struct dj_db_vendor_desc_setting* _out
+)
+{
+    const struct dj_neo4j_setting* in =
+        (const struct dj_neo4j_setting*)_object;
+
+    d_internal_db_vendor_desc_setting_from(
+        _out,
+        dj_internal_db_vendor_desc_neo,
+        sizeof(dj_internal_db_vendor_desc_neo) /
+            sizeof(dj_internal_db_vendor_desc_neo[0]),
+        (unsigned)in->name,
+        in->number,
+        in->text,
+        NULL);
+
+    return;
+}
+
+/**
+ * @brief Neo4j's setting's plan, as any vendor's.
+ *
+ * @param[in] _object  the setting described, a struct dj_neo4j_setting.
+ * @param[in] _ring    the ring in force.
+ * @return the plan's bits.
+ */
+static
+uint32_t
+d_internal_db_vendor_desc_neo_plan(
+    const void* _object,
+    uint32_t    _ring
+)
+{
+    struct dj_db_vendor_desc_setting setting = { D_DB_VENDOR_SHAPE_NONE, NULL,
+                                                 NULL, 0ul, NULL, NULL };
+
+    d_internal_db_vendor_desc_neo_from(_object,
+                                       &setting);
+
+    return d_internal_db_vendor_desc_setting_plan(&setting,
+                                                  _ring);
+}
+
+/**
+ * @brief Reads one of Neo4j's setting's fields, as any vendor's.
+ *
+ * @param[in] _object  the setting described, a struct dj_neo4j_setting.
+ * @param[in] _field   the field's index.
+ * @return the field's value.
+ */
+static
+struct dj_ostream_value
+d_internal_db_vendor_desc_neo_read(
+    const void* _object,
+    uint32_t    _field
+)
+{
+    struct dj_db_vendor_desc_setting setting = { D_DB_VENDOR_SHAPE_NONE, NULL,
+                                                 NULL, 0ul, NULL, NULL };
+
+    d_internal_db_vendor_desc_neo_from(_object,
+                                       &setting);
+
+    return d_internal_db_vendor_desc_setting_read(&setting,
+                                                  _field);
+}
+
 #if ( (D_CFG_DESC_ENABLED) &&                                                  \
       (D_CFG_DESC_UNITS) )
 static const struct dj_desc_op dj_internal_db_vendor_desc_ops_maria_noun[] =
@@ -1955,6 +2354,9 @@ static const struct dj_desc_op dj_internal_db_vendor_desc_ops_maria_noun[] =
       D_DESC_T(" setting"), D_DESC_END };
 static const struct dj_desc_op dj_internal_db_vendor_desc_ops_mongo_noun[] =
     { D_DESC_T("MongoDB "), D_DESC_F(D_DB_VENDOR_DESC_SET_WORDS),
+      D_DESC_T(" setting"), D_DESC_END };
+static const struct dj_desc_op dj_internal_db_vendor_desc_ops_neo_noun[] =
+    { D_DESC_T("Neo4j "), D_DESC_F(D_DB_VENDOR_DESC_SET_WORDS),
       D_DESC_T(" setting"), D_DESC_END };
 #if D_DESC_BUILT(LINE, STATE)
 static const struct dj_desc_op dj_internal_db_vendor_desc_ops_seconds[] =
@@ -1966,6 +2368,11 @@ static const struct dj_desc_op dj_internal_db_vendor_desc_ops_ms[] =
 static const struct dj_desc_op dj_internal_db_vendor_desc_ops_bytes[] =
     { D_DESC_T("of "), D_DESC_F(D_DB_VENDOR_DESC_SET_NUMBER),
       D_DESC_T(" byte"), D_DESC_PL, D_DESC_END };
+static const struct dj_desc_op dj_internal_db_vendor_desc_ops_records[] =
+    { D_DESC_T("of "), D_DESC_F(D_DB_VENDOR_DESC_SET_NUMBER),
+      D_DESC_T(" record"), D_DESC_PL, D_DESC_END };
+static const struct dj_desc_op dj_internal_db_vendor_desc_ops_every[] =
+    { D_DESC_T("of every record at once"), D_DESC_END };
 static const struct dj_desc_op dj_internal_db_vendor_desc_ops_on[] =
     { D_DESC_T("turned on"), D_DESC_END };
 static const struct dj_desc_op dj_internal_db_vendor_desc_ops_off[] =
@@ -2097,6 +2504,24 @@ static const struct dj_desc_op dj_internal_db_vendor_desc_ops_api_flags[] =
     #define D_DB_VENDOR_DESC_SETTING_LINE_UNITS
 #endif
 
+// D_DB_VENDOR_DESC_RECORDS_UNITS
+//   macro: the units, at the line, for a fetch size, which Neo4j's settings
+// alone have.
+// A macro, so that it can stand in a static table's initialiser.
+#if D_DESC_BUILT(LINE, STATE)
+    #define D_DB_VENDOR_DESC_RECORDS_UNITS                                     \
+        D_DB_VENDOR_DESC_SET_UNIT(D_DESC_RING_LINE,                            \
+                                  D_DESC_SLOT_COMPLEMENT,                      \
+                                  D_DB_VENDOR_DESC_SET_IF_RECORDS,             \
+                                  dj_internal_db_vendor_desc_ops_records),     \
+        D_DB_VENDOR_DESC_SET_UNIT(D_DESC_RING_LINE,                            \
+                                  D_DESC_SLOT_COMPLEMENT,                      \
+                                  D_DB_VENDOR_DESC_SET_IF_EVERY,               \
+                                  dj_internal_db_vendor_desc_ops_every),
+#else
+    #define D_DB_VENDOR_DESC_RECORDS_UNITS
+#endif
+
 // D_DB_VENDOR_DESC_SETTING_SENTENCE_UNITS
 //   macro: the units every vendor's setting shares at the sentence: a
 // value shown, and the API's flags.
@@ -2128,6 +2553,13 @@ static const struct dj_desc_unit dj_internal_db_vendor_desc_mongo_units[] =
     D_DB_VENDOR_DESC_SETTING_LINE_UNITS
     D_DB_VENDOR_DESC_SETTING_SENTENCE_UNITS
 };
+
+static const struct dj_desc_unit dj_internal_db_vendor_desc_neo_units[] =
+{
+    D_DB_VENDOR_DESC_NOUN_UNIT(dj_internal_db_vendor_desc_ops_neo_noun),
+    D_DB_VENDOR_DESC_SETTING_LINE_UNITS
+    D_DB_VENDOR_DESC_RECORDS_UNITS
+};
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
 
 #if ( (D_CFG_DESC_ENABLED) &&                                                  \
@@ -2154,6 +2586,12 @@ static const struct dj_desc_field dj_internal_db_vendor_desc_mongo_fields[] =
 {
     D_DB_VENDOR_DESC_SETTING_FIELDS
 };
+
+static const struct dj_desc_field dj_internal_db_vendor_desc_neo_fields[] =
+{
+    D_DB_VENDOR_DESC_SETTING_FIELDS,
+    D_DB_VENDOR_DESC_SEEN("mode", "mode", D_DESC_LAYER_POLICY, 1u)
+};
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
 
 const struct dj_desc_type dj_desc_type_dj_mariadb_setting =
@@ -2178,11 +2616,257 @@ const struct dj_desc_type dj_desc_type_dj_mongodb_setting =
     NULL
 };
 
+const struct dj_desc_type dj_desc_type_dj_neo4j_setting =
+{
+    "neo4j_setting",
+    "Neo4j setting",
+    D_DESC_UNITS_TABLE(dj_internal_db_vendor_desc_neo_units),
+    D_DESC_FIELDS_TABLE(dj_internal_db_vendor_desc_neo_fields),
+    d_internal_db_vendor_desc_neo_plan,
+    d_internal_db_vendor_desc_neo_read,
+    NULL
+};
+
+
+//==============================================================================
+// 7.  NEO4J'S TRANSACTION OPTIONS
+//==============================================================================
+
+// D_DB_VENDOR_DESC_TX_ACCESS
+//   constant: what a transaction is for, by its word, field 0 of its options'
+// field list.
+#define D_DB_VENDOR_DESC_TX_ACCESS  0u
+
+// D_DB_VENDOR_DESC_TX_TIMEOUT
+//   constant: a transaction's longest time, in milliseconds, field 1; none
+// for 0, the server's own limit.
+#define D_DB_VENDOR_DESC_TX_TIMEOUT  1u
+
+// D_DB_VENDOR_DESC_TX_METADATA
+//   constant: how many entries of metadata a transaction has, field 2.
+#define D_DB_VENDOR_DESC_TX_METADATA  2u
+
+// D_DB_VENDOR_DESC_TX_RETRIES
+//   constant: whether a transaction that fails for a while is tried again,
+// field 3.
+#define D_DB_VENDOR_DESC_TX_RETRIES  3u
+
+// D_DB_VENDOR_DESC_TX_RETRY_MS
+//   constant: how long to go on trying, in milliseconds, field 4; none for
+// 0, the layer's default, and for a transaction never tried again.
+#define D_DB_VENDOR_DESC_TX_RETRY_MS  4u
+
+// D_DB_VENDOR_DESC_TX_IF_READ
+//   constant: a transaction's options' plan bit for one that only reads, at
+// the line.
+#define D_DB_VENDOR_DESC_TX_IF_READ  (1u << 0)
+
+// D_DB_VENDOR_DESC_TX_IF_TIMEOUT
+//   constant: a transaction's options' plan bit for a time limit, at the
+// line.
+#define D_DB_VENDOR_DESC_TX_IF_TIMEOUT  (1u << 1)
+
+// D_DB_VENDOR_DESC_TX_IF_METADATA
+//   constant: a transaction's options' plan bit for metadata, at the line.
+#define D_DB_VENDOR_DESC_TX_IF_METADATA  (1u << 2)
+
+// D_DB_VENDOR_DESC_TX_IF_RETRY
+//   constant: a transaction's options' plan bit for how long to go on
+// trying, at the sentence.
+#define D_DB_VENDOR_DESC_TX_IF_RETRY  (1u << 3)
+
+// D_DB_VENDOR_DESC_TX_IF_ONCE
+//   constant: a transaction's options' plan bit for one never tried again,
+// at the sentence.
+#define D_DB_VENDOR_DESC_TX_IF_ONCE  (1u << 4)
+
+/**
+ * @brief A transaction's options' plan: that it only reads, its time limit
+ *        and its metadata at the line; its retries at the sentence.
+ *
+ * @param[in] _object  the options described, a struct
+ *                     dj_neo4j_transaction_options.
+ * @param[in] _ring    the ring in force.
+ * @return the plan's bits.
+ */
+static
+uint32_t
+d_internal_db_vendor_desc_tx_plan(
+    const void* _object,
+    uint32_t    _ring
+)
+{
+    const struct dj_neo4j_transaction_options* options =
+        (const struct dj_neo4j_transaction_options*)_object;
+    uint32_t                                   bits    = 0u;
+
+    // at the line: what for, how long, and what the server says of it
+    if (_ring >= D_DESC_RING_LINE)
+    {
+        bits |= (options->access == D_NEO4J_ACCESS_READ)
+                    ? D_DB_VENDOR_DESC_TX_IF_READ
+                    : 0u;
+        bits |= (options->timeout_ms != 0l) ? D_DB_VENDOR_DESC_TX_IF_TIMEOUT
+                                            : 0u;
+        bits |= (options->metadata_count != 0u)
+                    ? D_DB_VENDOR_DESC_TX_IF_METADATA
+                    : 0u;
+    }
+
+    // at the sentence: whether it is tried again
+    if (_ring >= D_DESC_RING_SENTENCE)
+    {
+        bits |= (options->retry_ms > 0l)   ? D_DB_VENDOR_DESC_TX_IF_RETRY
+                : (options->retry_ms < 0l) ? D_DB_VENDOR_DESC_TX_IF_ONCE
+                                           : 0u;
+    }
+
+    return bits;
+}
+
+/**
+ * @brief Reads one of a transaction's options' fields; of its metadata, only
+ *        how much there is.
+ *
+ * @param[in] _object  the options described, a struct
+ *                     dj_neo4j_transaction_options.
+ * @param[in] _field   the field's index in the field list.
+ * @return the field's value; none for a default the server or the layer
+ *         sets.
+ */
+static
+struct dj_ostream_value
+d_internal_db_vendor_desc_tx_read(
+    const void* _object,
+    uint32_t    _field
+)
+{
+    const struct dj_neo4j_transaction_options* options =
+        (const struct dj_neo4j_transaction_options*)_object;
+
+    // the field, by its number
+    switch (_field)
+    {
+        case D_DB_VENDOR_DESC_TX_ACCESS:
+            return d_internal_db_vendor_desc_text(
+                       d_internal_db_vendor_desc_mode_word(
+                           D_DB_VENDOR_SHAPE_ACCESS,
+                           (unsigned long)options->access));
+        case D_DB_VENDOR_DESC_TX_TIMEOUT:
+            return (options->timeout_ms != 0l)
+                       ? d_ostream_value_long(options->timeout_ms)
+                       : d_ostream_value_none();
+        case D_DB_VENDOR_DESC_TX_METADATA:
+            return d_ostream_value_size(options->metadata_count);
+        case D_DB_VENDOR_DESC_TX_RETRIES:
+            return d_ostream_value_bool((options->retry_ms >= 0l) ? 1 : 0);
+        case D_DB_VENDOR_DESC_TX_RETRY_MS:
+            return (options->retry_ms > 0l)
+                       ? d_ostream_value_long(options->retry_ms)
+                       : d_ostream_value_none();
+        default:
+            return d_ostream_value_none();
+    }
+}
+
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_UNITS) )
+static const struct dj_desc_op dj_internal_db_vendor_desc_ops_tx[] =
+    { D_DESC_T("Neo4j transaction"), D_DESC_END };
+#if D_DESC_BUILT(LINE, POLICY)
+static const struct dj_desc_op dj_internal_db_vendor_desc_ops_tx_read[] =
+    { D_DESC_T("that only reads"), D_DESC_END };
+static const struct dj_desc_op dj_internal_db_vendor_desc_ops_tx_timeout[] =
+    { D_DESC_T("a timeout of "), D_DESC_F(D_DB_VENDOR_DESC_TX_TIMEOUT),
+      D_DESC_T(" ms"), D_DESC_END };
+#endif
+#if D_DESC_BUILT(LINE, STATE)
+static const struct dj_desc_op dj_internal_db_vendor_desc_ops_tx_metadata[] =
+    { D_DESC_F(D_DB_VENDOR_DESC_TX_METADATA), D_DESC_T(" metadata "),
+      D_DESC_WORDS("entry", "entries"), D_DESC_END };
+#endif
+#if D_DESC_BUILT(SENTENCE, POLICY)
+static const struct dj_desc_op dj_internal_db_vendor_desc_ops_tx_retry[] =
+    { D_DESC_T("It is tried again for up to "),
+      D_DESC_F(D_DB_VENDOR_DESC_TX_RETRY_MS), D_DESC_T(" ms."), D_DESC_END };
+static const struct dj_desc_op dj_internal_db_vendor_desc_ops_tx_once[] =
+    { D_DESC_T("It is never tried again."), D_DESC_END };
+#endif
+
+static const struct dj_desc_unit dj_internal_db_vendor_desc_tx_units[] =
+{
+    D_DB_VENDOR_DESC_NOUN_UNIT(dj_internal_db_vendor_desc_ops_tx),
+#if D_DESC_BUILT(LINE, POLICY)
+    D_DESC_UNIT(D_DESC_RING_LINE,
+                D_DESC_LAYER_POLICY,
+                D_DESC_SLOT_COMPLEMENT,
+                D_DB_VENDOR_DESC_TX_IF_READ,
+                0u,
+                dj_internal_db_vendor_desc_ops_tx_read),
+    D_DESC_UNIT(D_DESC_RING_LINE,
+                D_DESC_LAYER_POLICY,
+                D_DESC_SLOT_WITH,
+                D_DB_VENDOR_DESC_TX_IF_TIMEOUT,
+                0u,
+                dj_internal_db_vendor_desc_ops_tx_timeout),
+#endif
+#if D_DESC_BUILT(LINE, STATE)
+    D_DESC_UNIT(D_DESC_RING_LINE,
+                D_DESC_LAYER_STATE,
+                D_DESC_SLOT_WITH,
+                D_DB_VENDOR_DESC_TX_IF_METADATA,
+                0u,
+                dj_internal_db_vendor_desc_ops_tx_metadata),
+#endif
+#if D_DESC_BUILT(SENTENCE, POLICY)
+    D_DESC_UNIT(D_DESC_RING_SENTENCE,
+                D_DESC_LAYER_POLICY,
+                D_DESC_SLOT_REMARK,
+                D_DB_VENDOR_DESC_TX_IF_RETRY,
+                0u,
+                dj_internal_db_vendor_desc_ops_tx_retry),
+    D_DESC_UNIT(D_DESC_RING_SENTENCE,
+                D_DESC_LAYER_POLICY,
+                D_DESC_SLOT_REMARK,
+                D_DB_VENDOR_DESC_TX_IF_ONCE,
+                0u,
+                dj_internal_db_vendor_desc_ops_tx_once),
+#endif
+};
+#endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
+
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_FACTS) )
+static const struct dj_desc_field dj_internal_db_vendor_desc_tx_fields[] =
+{
+    D_DB_VENDOR_DESC_SEEN("access", "access", D_DESC_LAYER_POLICY, 0u),
+    D_DB_VENDOR_DESC_SEEN("timeout_ms", "timeout (ms)", D_DESC_LAYER_POLICY,
+                          0u),
+    D_DB_VENDOR_DESC_SEEN("metadata_count", "metadata entries",
+                          D_DESC_LAYER_STATE, 1u),
+    D_DB_VENDOR_DESC_SEEN("retries", "is tried again", D_DESC_LAYER_POLICY,
+                          1u),
+    D_DB_VENDOR_DESC_SEEN("retry_ms", "tried again for (ms)",
+                          D_DESC_LAYER_POLICY, 1u)
+};
+#endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
+
+const struct dj_desc_type dj_desc_type_dj_neo4j_transaction_options =
+{
+    "neo4j_transaction_options",
+    "Neo4j transaction options",
+    D_DESC_UNITS_TABLE(dj_internal_db_vendor_desc_tx_units),
+    D_DESC_FIELDS_TABLE(dj_internal_db_vendor_desc_tx_fields),
+    d_internal_db_vendor_desc_tx_plan,
+    d_internal_db_vendor_desc_tx_read,
+    NULL
+};
+
 #if D_DB_VENDOR_DESC_COUNTS_BUILT
 
 
 //==============================================================================
-// 5.  MONGODB'S WRITE COUNTS
+// 8.  MONGODB'S WRITE COUNTS
 //==============================================================================
 
 // D_DB_VENDOR_DESC_COUNT_INSERTED
@@ -2366,13 +3050,496 @@ const struct dj_desc_type dj_desc_type_dj_mongodb_write_counts =
     NULL
 };
 
+
+//==============================================================================
+// 9.  NEO4J'S COUNTERS AND SUMMARY
+//==============================================================================
+
+// D_DB_VENDOR_DESC_NEO_FIRST
+//   constant: field 0 of the counters' list, whether the statement changed
+// anything, and of the summary's, what the statement was, as "query_type":
+// "type" is the key desc gives a described object's own. The counts are
+// fields 1 to 12 of both, struct dj_neo4j_counters's order, so the two share
+// their prose; a count's plan bit is 1 << its field.
+#define D_DB_VENDOR_DESC_NEO_FIRST  0u
+
+// D_DB_VENDOR_DESC_NEO_COUNTS
+//   constant: how many counts there are.
+#define D_DB_VENDOR_DESC_NEO_COUNTS  12u
+
+// D_DB_VENDOR_DESC_SUM_DATABASE
+//   constant: the database a statement ran in, field 13 of the summary's.
+#define D_DB_VENDOR_DESC_SUM_DATABASE  13u
+
+// D_DB_VENDOR_DESC_SUM_AVAILABLE
+//   constant: the milliseconds until a statement's first record, field 14;
+// none where the server did not say.
+#define D_DB_VENDOR_DESC_SUM_AVAILABLE  14u
+
+// D_DB_VENDOR_DESC_SUM_CONSUMED
+//   constant: the milliseconds until its last, field 15; none where the
+// server did not say.
+#define D_DB_VENDOR_DESC_SUM_CONSUMED  15u
+
+// D_DB_VENDOR_DESC_SUM_METADATA
+//   constant: whether the summary holds everything the server said, field
+// 16.
+#define D_DB_VENDOR_DESC_SUM_METADATA  16u
+
+// D_DB_VENDOR_DESC_SUM_NOUN
+//   constant: what the statement was, as the noun reads it; past the field
+// list, so no fact.
+#define D_DB_VENDOR_DESC_SUM_NOUN  17u
+
+// D_DB_VENDOR_DESC_NEO_IF_NOTHING
+//   constant: the counters' and the summary's plan bit for a statement that
+// changed nothing, at the line.
+#define D_DB_VENDOR_DESC_NEO_IF_NOTHING  (1u << 0)
+
+// D_DB_VENDOR_DESC_SUM_IF_DATABASE
+//   constant: the summary's plan bit for the database, at the sentence.
+#define D_DB_VENDOR_DESC_SUM_IF_DATABASE  (1u << 13)
+
+// D_DB_VENDOR_DESC_SUM_IF_AVAILABLE
+//   constant: the summary's plan bit for the time to the first record, at
+// the sentence.
+#define D_DB_VENDOR_DESC_SUM_IF_AVAILABLE  (1u << 14)
+
+// D_DB_VENDOR_DESC_SUM_IF_CONSUMED
+//   constant: the summary's plan bit for the time to the last record, at the
+// sentence.
+#define D_DB_VENDOR_DESC_SUM_IF_CONSUMED  (1u << 15)
+
+// Neo4j's query types' words, enum dj_neo4j_query_type's order: as a fact,
+// and as the noun
+static const char* const dj_internal_db_vendor_desc_queries[][2] =
+{
+    { "unknown", "statement" },
+    { "read", "read statement" },
+    { "write", "write statement" },
+    { "read_write", "read-write statement" },
+    { "schema", "schema statement" }
+};
+
+/**
+ * @brief One of the counters, by its place in struct dj_neo4j_counters.
+ *
+ * @param[in] _counters  the counters.
+ * @param[in] _place     the place, from 0.
+ * @return the count; 0 for a place past the last.
+ */
+static
+int64_t
+d_internal_db_vendor_desc_neo_count(
+    const struct dj_neo4j_counters* _counters,
+    uint32_t                        _place
+)
+{
+    // the count, by its place
+    switch (_place)
+    {
+        case 0u:
+            return _counters->nodes_created;
+        case 1u:
+            return _counters->nodes_deleted;
+        case 2u:
+            return _counters->relationships_created;
+        case 3u:
+            return _counters->relationships_deleted;
+        case 4u:
+            return _counters->properties_set;
+        case 5u:
+            return _counters->labels_added;
+        case 6u:
+            return _counters->labels_removed;
+        case 7u:
+            return _counters->indexes_added;
+        case 8u:
+            return _counters->indexes_removed;
+        case 9u:
+            return _counters->constraints_added;
+        case 10u:
+            return _counters->constraints_removed;
+        case 11u:
+            return _counters->system_updates;
+        default:
+            return 0;
+    }
+}
+
+/**
+ * @brief The counters' plan: each count above 0 at the line, or that there
+ *        are none.
+ *
+ * @param[in] _object  the counters described, a struct dj_neo4j_counters.
+ * @param[in] _ring    the ring in force.
+ * @return the plan's bits.
+ */
+static
+uint32_t
+d_internal_db_vendor_desc_counters_plan(
+    const void* _object,
+    uint32_t    _ring
+)
+{
+    uint32_t bits = 0u;
+
+    // below the line, the noun alone
+    if (_ring < D_DESC_RING_LINE)
+    {
+        return 0u;
+    }
+
+    // each count, on the bit of its field
+    for (uint32_t place = 0u; place < D_DB_VENDOR_DESC_NEO_COUNTS; ++place)
+    {
+        bits |= (d_internal_db_vendor_desc_neo_count(
+                     (const struct dj_neo4j_counters*)_object,
+                     place) > 0)
+                    ? ((uint32_t)1u << (place + 1u))
+                    : 0u;
+    }
+
+    return (bits != 0u) ? bits : D_DB_VENDOR_DESC_NEO_IF_NOTHING;
+}
+
+/**
+ * @brief Reads one of the counters, or whether the statement changed
+ *        anything.
+ *
+ * @param[in] _object  the counters described, a struct dj_neo4j_counters.
+ * @param[in] _field   the field's index in the field list.
+ * @return the field's value; none for a field the record does not have.
+ */
+static
+struct dj_ostream_value
+d_internal_db_vendor_desc_counters_read(
+    const void* _object,
+    uint32_t    _field
+)
+{
+    // whether anything changed
+    if (_field == D_DB_VENDOR_DESC_NEO_FIRST)
+    {
+        return d_ostream_value_bool(
+                   (d_internal_db_vendor_desc_counters_plan(
+                        _object,
+                        D_DESC_RING_LINE) != D_DB_VENDOR_DESC_NEO_IF_NOTHING)
+                       ? 1
+                       : 0);
+    }
+
+    return (_field <= D_DB_VENDOR_DESC_NEO_COUNTS)
+               ? d_ostream_value_int64(
+                     d_internal_db_vendor_desc_neo_count(
+                         (const struct dj_neo4j_counters*)_object,
+                         _field - 1u))
+               : d_ostream_value_none();
+}
+
+/**
+ * @brief The summary's plan: its counters' at the line, that it changed
+ *        nothing left unsaid of a statement that only read; the database and
+ *        the times at the sentence.
+ *
+ * @param[in] _object  the summary described, a struct dj_neo4j_summary.
+ * @param[in] _ring    the ring in force.
+ * @return the plan's bits.
+ */
+static
+uint32_t
+d_internal_db_vendor_desc_summary_plan(
+    const void* _object,
+    uint32_t    _ring
+)
+{
+    const struct dj_neo4j_summary* summary =
+        (const struct dj_neo4j_summary*)_object;
+    uint32_t                       bits    =
+        d_internal_db_vendor_desc_counters_plan(&summary->counters,
+                                                _ring);
+
+    // a statement that only read changes nothing by its kind
+    if (summary->type == D_NEO4J_QUERY_READ)
+    {
+        bits &= ~D_DB_VENDOR_DESC_NEO_IF_NOTHING;
+    }
+
+    // at the sentence: where it ran, and how long it took
+    if (_ring >= D_DESC_RING_SENTENCE)
+    {
+        bits |= d_internal_db_vendor_desc_has(summary->database)
+                    ? D_DB_VENDOR_DESC_SUM_IF_DATABASE
+                    : 0u;
+        bits |= (summary->available_ms >= 0) ? D_DB_VENDOR_DESC_SUM_IF_AVAILABLE
+                                             : 0u;
+        bits |= (summary->consumed_ms >= 0) ? D_DB_VENDOR_DESC_SUM_IF_CONSUMED
+                                            : 0u;
+    }
+
+    return bits;
+}
+
+/**
+ * @brief Reads one of the summary's fields: a time the server did not say as
+ *        none; of its metadata, only whether there is any.
+ *
+ * @param[in] _object  the summary described, a struct dj_neo4j_summary.
+ * @param[in] _field   the field's index in the field list.
+ * @return the field's value; none for a field the record does not have.
+ */
+static
+struct dj_ostream_value
+d_internal_db_vendor_desc_summary_read(
+    const void* _object,
+    uint32_t    _field
+)
+{
+    const struct dj_neo4j_summary* summary =
+        (const struct dj_neo4j_summary*)_object;
+    const uint32_t                 type    =
+        ((unsigned)summary->type < 5u) ? (uint32_t)summary->type
+                                       : 0u;
+
+    // the field, by its number; the counts are the counters' own
+    switch (_field)
+    {
+        case D_DB_VENDOR_DESC_NEO_FIRST:
+            return d_ostream_value_text(
+                       dj_internal_db_vendor_desc_queries[type][0]);
+        case D_DB_VENDOR_DESC_SUM_NOUN:
+            return d_ostream_value_text(
+                       dj_internal_db_vendor_desc_queries[type][1]);
+        case D_DB_VENDOR_DESC_SUM_DATABASE:
+            return d_internal_db_vendor_desc_text(summary->database);
+        case D_DB_VENDOR_DESC_SUM_AVAILABLE:
+            return (summary->available_ms >= 0)
+                       ? d_ostream_value_int64(summary->available_ms)
+                       : d_ostream_value_none();
+        case D_DB_VENDOR_DESC_SUM_CONSUMED:
+            return (summary->consumed_ms >= 0)
+                       ? d_ostream_value_int64(summary->consumed_ms)
+                       : d_ostream_value_none();
+        case D_DB_VENDOR_DESC_SUM_METADATA:
+            return d_ostream_value_bool((summary->metadata != NULL) ? 1 : 0);
+        default:
+            return d_internal_db_vendor_desc_counters_read(&summary->counters,
+                                                           _field);
+    }
+}
+
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_UNITS) )
+static const struct dj_desc_op dj_internal_db_vendor_desc_ops_statement[] =
+    { D_DESC_T("Neo4j statement"), D_DESC_END };
+static const struct dj_desc_op dj_internal_db_vendor_desc_ops_summary[] =
+    { D_DESC_T("Neo4j "), D_DESC_F(D_DB_VENDOR_DESC_SUM_NOUN), D_DESC_END };
+
+#if D_DESC_BUILT(LINE, STATE)
+// D_DB_VENDOR_DESC_NEO_COUNT_OPS
+//   macro: a count's words: its number, what was counted, one or many, and
+// what happened to it.
+// A macro, so that it can stand in a static table's initialiser.
+#define D_DB_VENDOR_DESC_NEO_COUNT_OPS(field_, one_, many_, done_)             \
+    { D_DESC_F(field_), D_DESC_T(" "), D_DESC_WORDS((one_), (many_)),          \
+      D_DESC_T(done_), D_DESC_END }
+
+// the counts' words, by their place
+static const struct dj_desc_op
+dj_internal_db_vendor_desc_ops_neo_counts[D_DB_VENDOR_DESC_NEO_COUNTS][5] =
+{
+    D_DB_VENDOR_DESC_NEO_COUNT_OPS(1u, "node", "nodes", " created"),
+    D_DB_VENDOR_DESC_NEO_COUNT_OPS(2u, "node", "nodes", " deleted"),
+    D_DB_VENDOR_DESC_NEO_COUNT_OPS(3u, "relationship", "relationships",
+                                   " created"),
+    D_DB_VENDOR_DESC_NEO_COUNT_OPS(4u, "relationship", "relationships",
+                                   " deleted"),
+    D_DB_VENDOR_DESC_NEO_COUNT_OPS(5u, "property", "properties", " set"),
+    D_DB_VENDOR_DESC_NEO_COUNT_OPS(6u, "label", "labels", " added"),
+    D_DB_VENDOR_DESC_NEO_COUNT_OPS(7u, "label", "labels", " removed"),
+    D_DB_VENDOR_DESC_NEO_COUNT_OPS(8u, "index", "indexes", " added"),
+    D_DB_VENDOR_DESC_NEO_COUNT_OPS(9u, "index", "indexes", " removed"),
+    D_DB_VENDOR_DESC_NEO_COUNT_OPS(10u, "constraint", "constraints",
+                                   " added"),
+    D_DB_VENDOR_DESC_NEO_COUNT_OPS(11u, "constraint", "constraints",
+                                   " removed"),
+    D_DB_VENDOR_DESC_NEO_COUNT_OPS(12u, "system update", "system updates",
+                                   "")
+};
+#endif
+#if D_DESC_BUILT(SENTENCE, IDENTITY)
+static const struct dj_desc_op dj_internal_db_vendor_desc_ops_ran_in[] =
+    { D_DESC_T("It ran in "), D_DESC_F(D_DB_VENDOR_DESC_SUM_DATABASE),
+      D_DESC_T("."), D_DESC_END };
+#endif
+#if D_DESC_BUILT(SENTENCE, STATE)
+static const struct dj_desc_op dj_internal_db_vendor_desc_ops_available[] =
+    { D_DESC_T("Its first record took "),
+      D_DESC_F(D_DB_VENDOR_DESC_SUM_AVAILABLE), D_DESC_T(" ms."),
+      D_DESC_END };
+static const struct dj_desc_op dj_internal_db_vendor_desc_ops_consumed[] =
+    { D_DESC_T("Its last took "), D_DESC_F(D_DB_VENDOR_DESC_SUM_CONSUMED),
+      D_DESC_T(" ms."), D_DESC_END };
+#endif
+
+// D_DB_VENDOR_DESC_NEO_COUNT_UNIT
+//   macro: a count's unit, on the plan bit of its field, by its place.
+// A macro, so that it can stand in a static table's initialiser.
+#define D_DB_VENDOR_DESC_NEO_COUNT_UNIT(place_)                                \
+    D_DESC_UNIT(D_DESC_RING_LINE,                                              \
+                D_DESC_LAYER_STATE,                                            \
+                D_DESC_SLOT_WITH,                                              \
+                1u << ((place_) + 1u),                                         \
+                0u,                                                            \
+                dj_internal_db_vendor_desc_ops_neo_counts[(place_)])
+
+// D_DB_VENDOR_DESC_NEO_COUNTS_UNITS
+//   macro: the units, at the line, for the counts, or for a statement that
+// changed nothing.
+// A macro, so that it can stand in the counters' and the summary's static
+// unit tables.
+#if D_DESC_BUILT(LINE, STATE)
+    #define D_DB_VENDOR_DESC_NEO_COUNTS_UNITS                                  \
+        D_DESC_UNIT(D_DESC_RING_LINE,                                          \
+                    D_DESC_LAYER_STATE,                                        \
+                    D_DESC_SLOT_COMPLEMENT,                                    \
+                    D_DB_VENDOR_DESC_NEO_IF_NOTHING,                           \
+                    0u,                                                        \
+                    dj_internal_db_vendor_desc_ops_nothing),                   \
+        D_DB_VENDOR_DESC_NEO_COUNT_UNIT(0u),                                   \
+        D_DB_VENDOR_DESC_NEO_COUNT_UNIT(1u),                                   \
+        D_DB_VENDOR_DESC_NEO_COUNT_UNIT(2u),                                   \
+        D_DB_VENDOR_DESC_NEO_COUNT_UNIT(3u),                                   \
+        D_DB_VENDOR_DESC_NEO_COUNT_UNIT(4u),                                   \
+        D_DB_VENDOR_DESC_NEO_COUNT_UNIT(5u),                                   \
+        D_DB_VENDOR_DESC_NEO_COUNT_UNIT(6u),                                   \
+        D_DB_VENDOR_DESC_NEO_COUNT_UNIT(7u),                                   \
+        D_DB_VENDOR_DESC_NEO_COUNT_UNIT(8u),                                   \
+        D_DB_VENDOR_DESC_NEO_COUNT_UNIT(9u),                                   \
+        D_DB_VENDOR_DESC_NEO_COUNT_UNIT(10u),                                  \
+        D_DB_VENDOR_DESC_NEO_COUNT_UNIT(11u),
+#else
+    #define D_DB_VENDOR_DESC_NEO_COUNTS_UNITS
+#endif
+
+static const struct dj_desc_unit dj_internal_db_vendor_desc_counters_units[] =
+{
+    D_DB_VENDOR_DESC_NOUN_UNIT(dj_internal_db_vendor_desc_ops_statement),
+    D_DB_VENDOR_DESC_NEO_COUNTS_UNITS
+};
+
+static const struct dj_desc_unit dj_internal_db_vendor_desc_summary_units[] =
+{
+    D_DB_VENDOR_DESC_NOUN_UNIT(dj_internal_db_vendor_desc_ops_summary),
+    D_DB_VENDOR_DESC_NEO_COUNTS_UNITS
+#if D_DESC_BUILT(SENTENCE, IDENTITY)
+    D_DESC_UNIT(D_DESC_RING_SENTENCE,
+                D_DESC_LAYER_IDENTITY,
+                D_DESC_SLOT_REMARK,
+                D_DB_VENDOR_DESC_SUM_IF_DATABASE,
+                0u,
+                dj_internal_db_vendor_desc_ops_ran_in),
+#endif
+#if D_DESC_BUILT(SENTENCE, STATE)
+    D_DESC_UNIT(D_DESC_RING_SENTENCE,
+                D_DESC_LAYER_STATE,
+                D_DESC_SLOT_REMARK,
+                D_DB_VENDOR_DESC_SUM_IF_AVAILABLE,
+                0u,
+                dj_internal_db_vendor_desc_ops_available),
+    D_DESC_UNIT(D_DESC_RING_SENTENCE,
+                D_DESC_LAYER_STATE,
+                D_DESC_SLOT_REMARK,
+                D_DB_VENDOR_DESC_SUM_IF_CONSUMED,
+                0u,
+                dj_internal_db_vendor_desc_ops_consumed),
+#endif
+};
+#endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
+
+#if ( (D_CFG_DESC_ENABLED) &&                                                  \
+      (D_CFG_DESC_FACTS) )
+// D_DB_VENDOR_DESC_NEO_COUNTS_FIELDS
+//   macro: the field list's rows for the counts, fields 1 to 12.
+// A macro, so that it can stand in the counters' and the summary's static
+// field lists.
+#define D_DB_VENDOR_DESC_NEO_COUNTS_FIELDS                                     \
+    D_DB_VENDOR_DESC_SEEN("nodes_created", "nodes created",                    \
+                          D_DESC_LAYER_STATE, 0u),                             \
+    D_DB_VENDOR_DESC_SEEN("nodes_deleted", "nodes deleted",                    \
+                          D_DESC_LAYER_STATE, 0u),                             \
+    D_DB_VENDOR_DESC_SEEN("relationships_created", "relationships created",    \
+                          D_DESC_LAYER_STATE, 0u),                             \
+    D_DB_VENDOR_DESC_SEEN("relationships_deleted", "relationships deleted",    \
+                          D_DESC_LAYER_STATE, 0u),                             \
+    D_DB_VENDOR_DESC_SEEN("properties_set", "properties set",                  \
+                          D_DESC_LAYER_STATE, 0u),                             \
+    D_DB_VENDOR_DESC_SEEN("labels_added", "labels added",                      \
+                          D_DESC_LAYER_STATE, 1u),                             \
+    D_DB_VENDOR_DESC_SEEN("labels_removed", "labels removed",                  \
+                          D_DESC_LAYER_STATE, 1u),                             \
+    D_DB_VENDOR_DESC_SEEN("indexes_added", "indexes added",                    \
+                          D_DESC_LAYER_STATE, 1u),                             \
+    D_DB_VENDOR_DESC_SEEN("indexes_removed", "indexes removed",                \
+                          D_DESC_LAYER_STATE, 1u),                             \
+    D_DB_VENDOR_DESC_SEEN("constraints_added", "constraints added",            \
+                          D_DESC_LAYER_STATE, 1u),                             \
+    D_DB_VENDOR_DESC_SEEN("constraints_removed", "constraints removed",        \
+                          D_DESC_LAYER_STATE, 1u),                             \
+    D_DB_VENDOR_DESC_SEEN("system_updates", "system updates",                  \
+                          D_DESC_LAYER_STATE, 1u)
+
+static const struct dj_desc_field dj_internal_db_vendor_desc_counters_fields[] =
+{
+    D_DB_VENDOR_DESC_SEEN("changed", "changed anything", D_DESC_LAYER_STATE,
+                          0u),
+    D_DB_VENDOR_DESC_NEO_COUNTS_FIELDS
+};
+
+static const struct dj_desc_field dj_internal_db_vendor_desc_summary_fields[] =
+{
+    D_DB_VENDOR_DESC_SEEN("query_type", "query type", D_DESC_LAYER_IDENTITY,
+                          0u),
+    D_DB_VENDOR_DESC_NEO_COUNTS_FIELDS,
+    D_DB_VENDOR_DESC_SEEN("database", "database", D_DESC_LAYER_IDENTITY, 0u),
+    D_DB_VENDOR_DESC_SEEN("available_ms", "time to its first record (ms)",
+                          D_DESC_LAYER_STATE, 0u),
+    D_DB_VENDOR_DESC_SEEN("consumed_ms", "time to its last record (ms)",
+                          D_DESC_LAYER_STATE, 0u),
+    D_DB_VENDOR_DESC_SEEN("metadata_set", "has the server's metadata",
+                          D_DESC_LAYER_STATE, 2u)
+};
+#endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
+
+const struct dj_desc_type dj_desc_type_dj_neo4j_counters =
+{
+    "neo4j_counters",
+    "Neo4j counters",
+    D_DESC_UNITS_TABLE(dj_internal_db_vendor_desc_counters_units),
+    D_DESC_FIELDS_TABLE(dj_internal_db_vendor_desc_counters_fields),
+    d_internal_db_vendor_desc_counters_plan,
+    d_internal_db_vendor_desc_counters_read,
+    NULL
+};
+
+const struct dj_desc_type dj_desc_type_dj_neo4j_summary =
+{
+    "neo4j_summary",
+    "Neo4j statement",
+    D_DESC_UNITS_TABLE(dj_internal_db_vendor_desc_summary_units),
+    D_DESC_FIELDS_TABLE(dj_internal_db_vendor_desc_summary_fields),
+    d_internal_db_vendor_desc_summary_plan,
+    d_internal_db_vendor_desc_summary_read,
+    NULL
+};
+
 #endif  // D_DB_VENDOR_DESC_COUNTS_BUILT
 
 #endif  // D_INTERNAL_DESC_OF_DB_VENDORS
 
 
 //==============================================================================
-// 6.  LAYOUT
+// 10. LAYOUT
 //==============================================================================
 
 /*

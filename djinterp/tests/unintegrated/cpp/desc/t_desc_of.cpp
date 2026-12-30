@@ -434,7 +434,7 @@ d_tests_db_vendor
   Tests the following:
   - each type's units are its C description, and its name its noun
   - describe() writes what d_desc_units_say writes, in every ring
-  - a PostgreSQL connection's line
+  - a PostgreSQL connection's line, and a Neo4j statement's
   - a password shows through the face only where the build shows secrets
     (D_CFG_DESC_OF_DB_SECRETS 2)
   - the describers' units lay the types out as this program does
@@ -465,6 +465,12 @@ d_tests_db_vendor()
                   D_DESC_OF(dj_mariadb_setting));
     D_TESTS_CHECK(std::strcmp(type_name<dj_mongodb_options>::text(),
                               "MongoDB connection options") == 0);
+    D_TESTS_CHECK(&units<dj_neo4j_setting>::type() ==
+                  D_DESC_OF(dj_neo4j_setting));
+    D_TESTS_CHECK(&units<dj_neo4j_transaction_options>::type() ==
+                  D_DESC_OF(dj_neo4j_transaction_options));
+    D_TESTS_CHECK(std::strcmp(type_name<dj_neo4j_options>::text(),
+                              "Neo4j connection options") == 0);
     // each ring
     for (uint32_t ring = D_DESC_RING_NAME;
          ring <= D_DESC_RING_DETAILED;
@@ -491,6 +497,22 @@ d_tests_db_vendor()
                            D_DESC_LAYERS_ALL) ==
                   "a PostgreSQL connection to db.example, with user app and "
                   "a password");
+#if D_DB_VENDOR_DESC_COUNTS_BUILT
+    {
+        struct dj_neo4j_summary summary = {};
+
+        summary.type                   = D_NEO4J_QUERY_WRITE;
+        summary.counters.nodes_created = 1;
+        D_TESTS_CHECK(describe(summary,
+                               D_DESC_RING_LINE,
+                               D_DESC_LAYERS_ALL) ==
+                      "a Neo4j write statement with 1 node created");
+        D_TESTS_CHECK(describe(summary.counters,
+                               D_DESC_RING_LINE,
+                               D_DESC_LAYERS_ALL) ==
+                      "a Neo4j statement with 1 node created");
+    }
+#endif
 #endif
     detail = describe(options,
                       D_DESC_RING_DETAILED,

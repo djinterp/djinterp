@@ -3,8 +3,9 @@
 *
 *   The C++ face of desc's describers of db's vendors' types
 * (desc/of/db_vendor_desc.h): units<T> and type_name<T> for the connection
-* options of PostgreSQL, MariaDB and MongoDB, a MariaDB and a MongoDB setting,
-* and MongoDB's write counts, so describe(options) is the options'
+* options of PostgreSQL, MariaDB, MongoDB and Neo4j, a setting of each of the
+* last three, a Neo4j transaction's options, MongoDB's write counts, and
+* Neo4j's counters and summary, so describe(options) is the options'
 * description. What it shows of a secret is the C describers' to say
 * (D_CFG_DESC_OF_DB_SECRETS). Built where the C describers are
 * (D_CFG_DESC_OF_DB_VENDORS); from C++98.
@@ -40,11 +41,17 @@ TABLE OF CONTENTS
          1.  units<dj_postgres_options>
          2.  units<dj_mariadb_options>
          3.  units<dj_mongodb_options>
+         4.  units<dj_neo4j_options>
     2.  Settings
          1.  units<dj_mariadb_setting>
          2.  units<dj_mongodb_setting>
-    3.  Results
+         3.  units<dj_neo4j_setting>
+    3.  Transactions
+         1.  units<dj_neo4j_transaction_options>
+    4.  Results
          1.  units<dj_mongodb_write_counts>
+         2.  units<dj_neo4j_counters>
+         3.  units<dj_neo4j_summary>
 */
 
 #ifndef DJINTERP_DESC_OF_DB_VENDOR_DESC_HPP
@@ -85,6 +92,12 @@ D_DESC_OF_UNITS(dj_mariadb_options);
 // description.
 D_DESC_OF_UNITS(dj_mongodb_options);
 
+// 1.1.4
+// units<dj_neo4j_options>
+//   trait: Neo4j's connection options' units and name, from their C
+// description.
+D_DESC_OF_UNITS(dj_neo4j_options);
+
 // 1.2    Settings
 //------------------------------------------------------------------------------
 // 1.2.1
@@ -97,17 +110,40 @@ D_DESC_OF_UNITS(dj_mariadb_setting);
 //   trait: a MongoDB setting's units and name, from its C description.
 D_DESC_OF_UNITS(dj_mongodb_setting);
 
-// 1.3    Results
+// 1.2.3
+// units<dj_neo4j_setting>
+//   trait: a Neo4j setting's units and name, from its C description.
+D_DESC_OF_UNITS(dj_neo4j_setting);
+
+// 1.3    Transactions
 //------------------------------------------------------------------------------
-//   Built where the C describer of them is (D_DB_VENDOR_DESC_COUNTS_BUILT).
+// 1.3.1
+// units<dj_neo4j_transaction_options>
+//   trait: a Neo4j transaction's options' units and name, from their C
+// description.
+D_DESC_OF_UNITS(dj_neo4j_transaction_options);
+
+// 1.4    Results
+//------------------------------------------------------------------------------
+//   Built where the C describers of them are (D_DB_VENDOR_DESC_COUNTS_BUILT).
 
 #if D_DB_VENDOR_DESC_COUNTS_BUILT
 
-// 1.3.1
+// 1.4.1
 // units<dj_mongodb_write_counts>
 //   trait: MongoDB's write counts' units and name, from their C
 // description.
 D_DESC_OF_UNITS(dj_mongodb_write_counts);
+
+// 1.4.2
+// units<dj_neo4j_counters>
+//   trait: Neo4j's counters' units and name, from their C description.
+D_DESC_OF_UNITS(dj_neo4j_counters);
+
+// 1.4.3
+// units<dj_neo4j_summary>
+//   trait: Neo4j's summary's units and name, from its C description.
+D_DESC_OF_UNITS(dj_neo4j_summary);
 
 #endif  // D_DB_VENDOR_DESC_COUNTS_BUILT
 
