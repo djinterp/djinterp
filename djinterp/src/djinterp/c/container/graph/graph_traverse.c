@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/container/graph/graph_traverse.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/graph/graph_traverse.h"  // corresponding header
 // std
@@ -61,7 +61,7 @@ struct dj_graph_search
 {
     const struct dj_graph*         graph;
     const struct dj_graph_visitor* visitor;
-    uint32_t                       walk;     // as d_graph_internal_walk_of
+    uint32_t                       walk;     // as d_internal_graph_walk_of
                                              // gives it
     unsigned char*                 colour;   // each vertex's: white, gray,
                                              // black
@@ -86,7 +86,7 @@ struct dj_graph_search
  */
 static
 dj_container_status_t
-d_graph_internal_walk_for(
+d_internal_graph_walk_for(
     const struct dj_graph*  _graph,
     enum dj_graph_direction _direction,
     uint32_t*               _walk
@@ -113,7 +113,7 @@ d_graph_internal_walk_for(
             return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
-    *_walk = d_graph_internal_walk_of(_graph,
+    *_walk = d_internal_graph_walk_of(_graph,
                                       walk);
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
@@ -135,7 +135,7 @@ d_graph_internal_walk_for(
  */
 static
 dj_container_status_t
-d_graph_internal_search_open(
+d_internal_graph_search_open(
     struct dj_graph_search*        _search,
     const struct dj_graph*         _graph,
     const struct dj_graph_visitor* _visitor,
@@ -159,7 +159,7 @@ d_graph_internal_search_open(
     _search->stopped = false;
 
     const dj_container_status_t status =
-        d_graph_internal_walk_for(_graph,
+        d_internal_graph_walk_for(_graph,
                                   _direction,
                                   &_search->walk);
 
@@ -216,7 +216,7 @@ d_graph_internal_search_open(
  */
 static
 void
-d_graph_internal_search_close(
+d_internal_graph_search_close(
     struct dj_graph_search* _search
 )
 {
@@ -240,7 +240,7 @@ d_graph_internal_search_close(
  */
 static
 bool
-d_graph_internal_discover(
+d_internal_graph_discover(
     struct dj_graph_search* _search,
     uint32_t                _vertex,
     uint32_t                _depth
@@ -255,7 +255,7 @@ d_graph_internal_discover(
 
     _search->stopped =
         !_search->visitor->discover(_search->graph,
-                                    d_graph_internal_vertex_id(_search->graph,
+                                    d_internal_graph_vertex_id(_search->graph,
                                                                _vertex),
                                     (size_t)_depth,
                                     _search->visitor->context);
@@ -274,7 +274,7 @@ d_graph_internal_discover(
  */
 static
 bool
-d_graph_internal_finish(
+d_internal_graph_finish(
     struct dj_graph_search* _search,
     uint32_t                _vertex,
     uint32_t                _depth
@@ -289,7 +289,7 @@ d_graph_internal_finish(
 
     _search->stopped =
         !_search->visitor->finish(_search->graph,
-                                  d_graph_internal_vertex_id(_search->graph,
+                                  d_internal_graph_vertex_id(_search->graph,
                                                              _vertex),
                                   (size_t)_depth,
                                   _search->visitor->context);
@@ -310,7 +310,7 @@ d_graph_internal_finish(
  */
 static
 bool
-d_graph_internal_meet(
+d_internal_graph_meet(
     struct dj_graph_search* _search,
     uint32_t                _edge,
     uint32_t                _from,
@@ -327,11 +327,11 @@ d_graph_internal_meet(
 
     _search->stopped =
         !_search->visitor->edge(_search->graph,
-                                d_graph_internal_edge_id(_search->graph,
+                                d_internal_graph_edge_id(_search->graph,
                                                          _edge),
-                                d_graph_internal_vertex_id(_search->graph,
+                                d_internal_graph_vertex_id(_search->graph,
                                                            _from),
-                                d_graph_internal_vertex_id(_search->graph,
+                                d_internal_graph_vertex_id(_search->graph,
                                                            _to),
                                 _kind,
                                 _search->visitor->context);
@@ -352,7 +352,7 @@ d_graph_internal_meet(
  */
 static
 void
-d_graph_internal_bfs_from(
+d_internal_graph_bfs_from(
     struct dj_graph_search* _search,
     uint32_t                _root
 )
@@ -366,7 +366,7 @@ d_graph_internal_bfs_from(
     _search->queue[0]      = _root;
 
     // the root is discovered before anything else is met
-    if (!d_graph_internal_discover(_search,
+    if (!d_internal_graph_discover(_search,
                                    _root,
                                    0u))
     {
@@ -378,7 +378,7 @@ d_graph_internal_bfs_from(
     {
         const uint32_t vertex = _search->queue[head];
         struct dj_graph_cursor cursor =
-            d_graph_internal_cursor_begin(_search->graph,
+            d_internal_graph_cursor_begin(_search->graph,
                                           vertex,
                                           _search->walk);
 
@@ -387,12 +387,12 @@ d_graph_internal_bfs_from(
         // each edge it has
         for (;
              cursor.edge != D_INTERNAL_GRAPH_NIL;
-             d_graph_internal_cursor_next(_search->graph,
+             d_internal_graph_cursor_next(_search->graph,
                                           vertex,
                                           _search->walk,
                                           &cursor))
         {
-            const uint32_t other = d_graph_internal_other(_search->graph,
+            const uint32_t other = d_internal_graph_other(_search->graph,
                                                           cursor.edge,
                                                           vertex);
 
@@ -406,7 +406,7 @@ d_graph_internal_bfs_from(
             // a vertex reached before: a non-tree edge
             if (_search->colour[other] != D_INTERNAL_GRAPH_WHITE)
             {
-                if (!d_graph_internal_meet(_search,
+                if (!d_internal_graph_meet(_search,
                                            cursor.edge,
                                            vertex,
                                            other,
@@ -424,12 +424,12 @@ d_graph_internal_bfs_from(
             tail                  += 1u;
 
             // a new vertex: its tree edge, then its discovery
-            if ( (!d_graph_internal_meet(_search,
+            if ( (!d_internal_graph_meet(_search,
                                          cursor.edge,
                                          vertex,
                                          other,
                                          D_GRAPH_EDGE_TREE)) ||
-                 (!d_graph_internal_discover(_search,
+                 (!d_internal_graph_discover(_search,
                                              other,
                                              _search->depth[other])) )
             {
@@ -440,7 +440,7 @@ d_graph_internal_bfs_from(
         _search->colour[vertex] = D_INTERNAL_GRAPH_BLACK;
 
         // every edge it has was met
-        if (!d_graph_internal_finish(_search,
+        if (!d_internal_graph_finish(_search,
                                      vertex,
                                      _search->depth[vertex]))
         {
@@ -464,7 +464,7 @@ d_graph_internal_bfs_from(
  */
 static
 bool
-d_graph_internal_dfs_push(
+d_internal_graph_dfs_push(
     struct dj_graph_search* _search,
     uint32_t*               _top,
     uint32_t                _vertex,
@@ -480,12 +480,12 @@ d_graph_internal_dfs_push(
     frame->vertex            = _vertex;
     frame->arrival           = _arrival;
     frame->depth             = _depth;
-    frame->cursor            = d_graph_internal_cursor_begin(_search->graph,
+    frame->cursor            = d_internal_graph_cursor_begin(_search->graph,
                                                              _vertex,
                                                              _search->walk);
     *_top                   += 1u;
 
-    return d_graph_internal_discover(_search,
+    return d_internal_graph_discover(_search,
                                      _vertex,
                                      _depth);
 }
@@ -505,7 +505,7 @@ d_graph_internal_dfs_push(
  */
 static
 void
-d_graph_internal_dfs_from(
+d_internal_graph_dfs_from(
     struct dj_graph_search* _search,
     uint32_t                _root
 )
@@ -514,7 +514,7 @@ d_graph_internal_dfs_from(
     uint32_t   top  = 0u;
 
     // the root is discovered before anything else is met
-    if (!d_graph_internal_dfs_push(_search,
+    if (!d_internal_graph_dfs_push(_search,
                                    &top,
                                    _root,
                                    D_INTERNAL_GRAPH_NIL,
@@ -534,7 +534,7 @@ d_graph_internal_dfs_from(
             _search->colour[frame->vertex] = D_INTERNAL_GRAPH_BLACK;
             top                           -= 1u;
 
-            if (!d_graph_internal_finish(_search,
+            if (!d_internal_graph_finish(_search,
                                          frame->vertex,
                                          frame->depth))
             {
@@ -547,7 +547,7 @@ d_graph_internal_dfs_from(
         const uint32_t edge   = frame->cursor.edge;
         const uint32_t vertex = frame->vertex;
 
-        d_graph_internal_cursor_next(_search->graph,
+        d_internal_graph_cursor_next(_search->graph,
                                      vertex,
                                      _search->walk,
                                      &frame->cursor);
@@ -559,7 +559,7 @@ d_graph_internal_dfs_from(
             continue;
         }
 
-        const uint32_t      other  = d_graph_internal_other(_search->graph,
+        const uint32_t      other  = d_internal_graph_other(_search->graph,
                                                             edge,
                                                             vertex);
         const unsigned char colour = _search->colour[other];
@@ -567,12 +567,12 @@ d_graph_internal_dfs_from(
         // a new vertex: its tree edge, then its descent
         if (colour == D_INTERNAL_GRAPH_WHITE)
         {
-            if ( (!d_graph_internal_meet(_search,
+            if ( (!d_internal_graph_meet(_search,
                                          edge,
                                          vertex,
                                          other,
                                          D_GRAPH_EDGE_TREE)) ||
-                 (!d_graph_internal_dfs_push(_search,
+                 (!d_internal_graph_dfs_push(_search,
                                              &top,
                                              other,
                                              edge,
@@ -599,7 +599,7 @@ d_graph_internal_dfs_from(
                        : D_GRAPH_EDGE_CROSS);
 
         // an ancestor, a finished descendant, or another branch
-        if (!d_graph_internal_meet(_search,
+        if (!d_internal_graph_meet(_search,
                                    edge,
                                    vertex,
                                    other,
@@ -626,7 +626,7 @@ d_graph_internal_dfs_from(
  */
 static
 uint32_t
-d_graph_internal_reach(
+d_internal_graph_reach(
     struct dj_graph_search* _search,
     uint32_t                _from,
     uint32_t                _sought,
@@ -646,7 +646,7 @@ d_graph_internal_reach(
     {
         const uint32_t vertex = _search->queue[head];
         struct dj_graph_cursor cursor =
-            d_graph_internal_cursor_begin(_search->graph,
+            d_internal_graph_cursor_begin(_search->graph,
                                           vertex,
                                           _search->walk);
 
@@ -655,12 +655,12 @@ d_graph_internal_reach(
         // each edge it has
         for (;
              cursor.edge != D_INTERNAL_GRAPH_NIL;
-             d_graph_internal_cursor_next(_search->graph,
+             d_internal_graph_cursor_next(_search->graph,
                                           vertex,
                                           _search->walk,
                                           &cursor))
         {
-            const uint32_t other = d_graph_internal_other(_search->graph,
+            const uint32_t other = d_internal_graph_other(_search->graph,
                                                           cursor.edge,
                                                           vertex);
 
@@ -696,7 +696,7 @@ d_graph_internal_reach(
  */
 static
 dj_container_status_t
-d_graph_internal_search_args(
+d_internal_graph_search_args(
     const struct dj_graph*         _graph,
     const struct dj_graph_visitor* _visitor,
     enum dj_graph_direction        _direction
@@ -711,7 +711,7 @@ d_graph_internal_search_args(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    return d_graph_internal_walk_for(_graph,
+    return d_internal_graph_walk_for(_graph,
                                      _direction,
                                      &walk);
 }
@@ -733,7 +733,7 @@ d_graph_bfs(
     const struct dj_graph_visitor* _visitor
 )
 {
-    dj_container_status_t status = d_graph_internal_search_args(_graph,
+    dj_container_status_t status = d_internal_graph_search_args(_graph,
                                                                 _visitor,
                                                                 _direction);
 
@@ -744,7 +744,7 @@ d_graph_bfs(
     }
 
     // a search starts at a live vertex
-    if (!d_graph_internal_live(&_graph->vertices,
+    if (!d_internal_graph_live(&_graph->vertices,
                                _source.index,
                                _source.generation))
     {
@@ -753,7 +753,7 @@ d_graph_bfs(
 
     struct dj_graph_search search = { 0 };
 
-    status = d_graph_internal_search_open(&search,
+    status = d_internal_graph_search_open(&search,
                                           _graph,
                                           _visitor,
                                           _direction,
@@ -765,9 +765,9 @@ d_graph_bfs(
         return status;
     }
 
-    d_graph_internal_bfs_from(&search,
+    d_internal_graph_bfs_from(&search,
                               _source.index);
-    d_graph_internal_search_close(&search);
+    d_internal_graph_search_close(&search);
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
@@ -784,7 +784,7 @@ d_graph_bfs_all(
     const struct dj_graph_visitor* _visitor
 )
 {
-    dj_container_status_t status = d_graph_internal_search_args(_graph,
+    dj_container_status_t status = d_internal_graph_search_args(_graph,
                                                                 _visitor,
                                                                 _direction);
 
@@ -796,7 +796,7 @@ d_graph_bfs_all(
 
     struct dj_graph_search search = { 0 };
 
-    status = d_graph_internal_search_open(&search,
+    status = d_internal_graph_search_open(&search,
                                           _graph,
                                           _visitor,
                                           _direction,
@@ -816,15 +816,15 @@ d_graph_bfs_all(
     {
         if (search.colour[index] == D_INTERNAL_GRAPH_WHITE)
         {
-            d_graph_internal_bfs_from(&search,
+            d_internal_graph_bfs_from(&search,
                                       index);
         }
 
-        index = d_graph_internal_slot(&_graph->vertices,
+        index = d_internal_graph_slot(&_graph->vertices,
                                       index)->next;
     }
 
-    d_graph_internal_search_close(&search);
+    d_internal_graph_search_close(&search);
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
@@ -841,7 +841,7 @@ d_graph_dfs(
     const struct dj_graph_visitor* _visitor
 )
 {
-    dj_container_status_t status = d_graph_internal_search_args(_graph,
+    dj_container_status_t status = d_internal_graph_search_args(_graph,
                                                                 _visitor,
                                                                 _direction);
 
@@ -852,7 +852,7 @@ d_graph_dfs(
     }
 
     // a search starts at a live vertex
-    if (!d_graph_internal_live(&_graph->vertices,
+    if (!d_internal_graph_live(&_graph->vertices,
                                _source.index,
                                _source.generation))
     {
@@ -861,7 +861,7 @@ d_graph_dfs(
 
     struct dj_graph_search search = { 0 };
 
-    status = d_graph_internal_search_open(&search,
+    status = d_internal_graph_search_open(&search,
                                           _graph,
                                           _visitor,
                                           _direction,
@@ -873,9 +873,9 @@ d_graph_dfs(
         return status;
     }
 
-    d_graph_internal_dfs_from(&search,
+    d_internal_graph_dfs_from(&search,
                               _source.index);
-    d_graph_internal_search_close(&search);
+    d_internal_graph_search_close(&search);
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
@@ -892,7 +892,7 @@ d_graph_dfs_all(
     const struct dj_graph_visitor* _visitor
 )
 {
-    dj_container_status_t status = d_graph_internal_search_args(_graph,
+    dj_container_status_t status = d_internal_graph_search_args(_graph,
                                                                 _visitor,
                                                                 _direction);
 
@@ -904,7 +904,7 @@ d_graph_dfs_all(
 
     struct dj_graph_search search = { 0 };
 
-    status = d_graph_internal_search_open(&search,
+    status = d_internal_graph_search_open(&search,
                                           _graph,
                                           _visitor,
                                           _direction,
@@ -924,15 +924,15 @@ d_graph_dfs_all(
     {
         if (search.colour[index] == D_INTERNAL_GRAPH_WHITE)
         {
-            d_graph_internal_dfs_from(&search,
+            d_internal_graph_dfs_from(&search,
                                       index);
         }
 
-        index = d_graph_internal_slot(&_graph->vertices,
+        index = d_internal_graph_slot(&_graph->vertices,
                                       index)->next;
     }
 
-    d_graph_internal_search_close(&search);
+    d_internal_graph_search_close(&search);
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
@@ -961,10 +961,10 @@ d_graph_is_reachable(
     }
 
     // both ends must be live vertices
-    if ( (!d_graph_internal_live(&_graph->vertices,
+    if ( (!d_internal_graph_live(&_graph->vertices,
                                  _from.index,
                                  _from.generation)) ||
-         (!d_graph_internal_live(&_graph->vertices,
+         (!d_internal_graph_live(&_graph->vertices,
                                  _to.index,
                                  _to.generation)) )
     {
@@ -973,7 +973,7 @@ d_graph_is_reachable(
 
     struct dj_graph_search      search = { 0 };
     const dj_container_status_t status =
-        d_graph_internal_search_open(&search,
+        d_internal_graph_search_open(&search,
                                      _graph,
                                      NULL,
                                      _direction,
@@ -987,11 +987,11 @@ d_graph_is_reachable(
 
     bool found = false;
 
-    (void)d_graph_internal_reach(&search,
+    (void)d_internal_graph_reach(&search,
                                  _from.index,
                                  _to.index,
                                  &found);
-    d_graph_internal_search_close(&search);
+    d_internal_graph_search_close(&search);
 
     return d_container_status_of(found ? D_CONTAINER_STATUS_OK
                                        : D_CONTAINER_STATUS_NO);
@@ -1029,7 +1029,7 @@ d_graph_reachable(
     }
 
     // the search starts at a live vertex
-    if (!d_graph_internal_live(&_graph->vertices,
+    if (!d_internal_graph_live(&_graph->vertices,
                                _from.index,
                                _from.generation))
     {
@@ -1037,7 +1037,7 @@ d_graph_reachable(
     }
 
     struct dj_graph_search search = { 0 };
-    dj_container_status_t  status = d_graph_internal_search_open(&search,
+    dj_container_status_t  status = d_internal_graph_search_open(&search,
                                                                  _graph,
                                                                  NULL,
                                                                  _direction,
@@ -1050,7 +1050,7 @@ d_graph_reachable(
     }
 
     bool           found   = false;
-    const uint32_t reached = d_graph_internal_reach(&search,
+    const uint32_t reached = d_internal_graph_reach(&search,
                                                     _from.index,
                                                     D_INTERNAL_GRAPH_NIL,
                                                     &found);
@@ -1064,14 +1064,14 @@ d_graph_reachable(
     {
         for (uint32_t index = 0u; index < reached; ++index)
         {
-            _out[index] = d_graph_internal_vertex_id(_graph,
+            _out[index] = d_internal_graph_vertex_id(_graph,
                                                      search.queue[index]);
         }
 
         *_count = (size_t)reached;
     }
 
-    d_graph_internal_search_close(&search);
+    d_internal_graph_search_close(&search);
 
     return status;
 }

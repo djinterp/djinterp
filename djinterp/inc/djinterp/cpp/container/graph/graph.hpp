@@ -93,7 +93,7 @@
 * path:      /inc/djinterp/cpp/container/graph/graph.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -3126,8 +3126,8 @@ public:
      *         and DGraphFlag::undirected (two edges joining the same two
      *         vertices are a cycle there).
      */
-    D_NODISCARD
-    static unsigned int normalize_flags(
+    D_NODISCARD static
+    unsigned int normalize_flags(
         unsigned int _flags
     ) D_NOEXCEPT
     {
@@ -3158,8 +3158,8 @@ public:
      *
      * @return `true` if Options fixes it.
      */
-    D_NODISCARD
-    static bool fixes_kind() D_NOEXCEPT
+    D_NODISCARD static
+    bool fixes_kind() D_NOEXCEPT
     {
         return kind_helper::fixed;
     }
@@ -3329,8 +3329,8 @@ public:
      *
      * @return the count: at most 2^32 - 2, for 32-bit indices.
      */
-    D_NODISCARD
-    static size_type max_vertex_count() D_NOEXCEPT
+    D_NODISCARD static
+    size_type max_vertex_count() D_NOEXCEPT
     {
         return bound_helper::vertices;
     }
@@ -3341,8 +3341,8 @@ public:
      *
      * @return the count: 2^32 - 2, for 32-bit indices.
      */
-    D_NODISCARD
-    static size_type max_edge_count() D_NOEXCEPT
+    D_NODISCARD static
+    size_type max_edge_count() D_NOEXCEPT
     {
         return bound_helper::limit;
     }
@@ -3353,8 +3353,8 @@ public:
      *
      * @return the count; 0 for no bound.
      */
-    D_NODISCARD
-    static size_type max_parallel_edges() D_NOEXCEPT
+    D_NODISCARD static
+    size_type max_parallel_edges() D_NOEXCEPT
     {
         return bound_helper::parallel;
     }
@@ -3364,8 +3364,8 @@ public:
      *
      * @return the count; 0 for no bound.
      */
-    D_NODISCARD
-    static size_type max_depth() D_NOEXCEPT
+    D_NODISCARD static
+    size_type max_depth() D_NOEXCEPT
     {
         return bound_helper::depth;
     }
@@ -5978,7 +5978,7 @@ private:
      * @param[out] _first       receives the first edge found, or nil.
      * @return the edges found: at most 1 where _first_only is set.
      *
-     * As the C graph's d_graph_internal_between: a directed graph walks the
+     * As the C graph's d_internal_graph_between: a directed graph walks the
      * shorter of the source's out-list and the target's in-list; an undirected
      * one walks both lists of the endpoint with fewer edges.
      */

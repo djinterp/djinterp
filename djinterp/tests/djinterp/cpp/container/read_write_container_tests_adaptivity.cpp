@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/read_write_container_tests_adaptivity.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <array>        // std::array
@@ -16,6 +16,7 @@
 #include <type_traits>  // std::is_same
 #include <vector>       // std::vector
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "read_write_container_tests.hpp"  // the suite's declarations
 #include "../../../../inc/djinterp/cpp/container/write_only_container.hpp"  // DWriteOnlyContainer
 #include "../../../../inc/djinterp/cpp/container/read_only_container.hpp"  // DReadOnlyContainer
@@ -323,18 +324,18 @@ tests_read_write_const_surface_is_constexpr()
     constexpr std::array<int, 3> raw = { { 4, 5, 6 } };
     constexpr handle             h(raw);
 
-    static_assert(h.size() == 3u,
-                  "size in a constant expression");
-    static_assert(!h.empty(),
-                  "empty in a constant expression");
-    static_assert(h[0] == 4,
-                  "subscript in a constant expression");
-    static_assert(h[2] == 6,
-                  "subscript in a constant expression");
-    static_assert(h.front() == 4,
-                  "front in a constant expression");
-    static_assert(h.back() == 6,
-                  "back in a constant expression");
+    D_STATIC_ASSERT(h.size() == 3u,
+                    "size in a constant expression");
+    D_STATIC_ASSERT(!h.empty(),
+                    "empty in a constant expression");
+    D_STATIC_ASSERT(h[0] == 4,
+                    "subscript in a constant expression");
+    D_STATIC_ASSERT(h[2] == 6,
+                    "subscript in a constant expression");
+    D_STATIC_ASSERT(h.front() == 4,
+                    "front in a constant expression");
+    D_STATIC_ASSERT(h.back() == 6,
+                    "back in a constant expression");
 
     // the same values at run time
     D_RW_CHECK(h.size() == 3u);
@@ -345,8 +346,8 @@ tests_read_write_const_surface_is_constexpr()
     // the default constructor is constexpr too
     constexpr handle d;
 
-    static_assert(d.size() == 3u,
-                  "default ctor is constexpr");
+    D_STATIC_ASSERT(d.size() == 3u,
+                    "default ctor is constexpr");
     D_RW_CHECK(d.size() == 3u);
 
     // a constexpr handle is const, so it offers only the const surface -

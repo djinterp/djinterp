@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/constexpr_container_traits_tests_robustness.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <array>        // std::array
@@ -22,9 +22,10 @@
 NS_DJINTERP
 NS_TESTING
 
-///////////////////////////////////////////////////////////////////////////////
-///                PROBES                                                    ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// PROBES
+//==============================================================================
 //   The four members the standard's UnaryTypeTrait contract obliges a bool
 // trait to carry.  Probed rather than named: naming a member that is not there
 // is a hard error, not a false.
@@ -49,9 +50,10 @@ D_TEST_EXPR_PROBE(DPToBool,
 D_TEST_EXPR_PROBE(DPCall,
                   std::declval<const Type&>()())
 
-///////////////////////////////////////////////////////////////////////////////
-///                BUILD-TIME PINS                                           ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// BUILD-TIME PINS
+//==============================================================================
 //   Properties of the PROBES, not of any one answer.  If a signal stops being
 // SFINAE-friendly, or starts caring about cv-ref, every other check in this
 // suite becomes meaningless - so there is nothing worth reporting and the build
@@ -95,6 +97,9 @@ tests_cvref_signals()
 {
     bool ok = true;
 
+    // D_CCT_CVREF
+    //   macro: TRAIT gives one answer across the cv-ref forms of a type; the
+    // first form that disagrees is printed.
     #define D_CCT_CVREF(TRAIT, ...)                                           \
         do                                                                    \
         {                                                                     \
@@ -178,7 +183,9 @@ tests_cvref_verdicts()
     D_CCT_CHECK((trait_across_cvref<is_constexpr_container,
                                     std::vector<int>>().none()));
 
-    // the lifetime traits are VALUE traits, so they are checked by hand
+    // D_CCT_LIFE_CVREF
+    //   macro: the lifetime traits, value traits and so checked by hand, give
+    // EXPECTED for each cv-ref form of a type.
     #define D_CCT_LIFE_CVREF(EXPECTED, ...)                                   \
         D_CCT_CHECK(container_lifetime_of<__VA_ARGS__>::value == EXPECTED);      \
         D_CCT_CHECK(container_lifetime_of<const __VA_ARGS__>::value ==           \

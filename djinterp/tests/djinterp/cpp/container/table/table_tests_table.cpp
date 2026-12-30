@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_table.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <cstddef>      // std::size_t
@@ -505,18 +505,18 @@ tests_table_equality_and_swap
 bool
 tests_table_equality_and_swap()
 {
-    auto a_rows = tb_int_table::from_rows({ { 1, 2 }, { 3, 4 } });
-    D_TBL_CHECK(tbl_ok(a_rows));
-    tb_int_table& a = *a_rows;
-    auto b_rows = tb_int_table::from_rows({ { 1, 2 }, { 3, 4 } });
-    D_TBL_CHECK(tbl_ok(b_rows));
-    tb_int_table& b = *b_rows;
-    auto c_rows = tb_int_table::from_rows({ { 1, 2 }, { 3, 5 } });
-    D_TBL_CHECK(tbl_ok(c_rows));
-    tb_int_table& c = *c_rows;
-    auto d_rows = tb_int_table::from_rows({ { 1, 2, 3, 4 } });
-    D_TBL_CHECK(tbl_ok(d_rows));
-    tb_int_table& d = *d_rows;
+    auto rows_a = tb_int_table::from_rows({ { 1, 2 }, { 3, 4 } });
+    D_TBL_CHECK(tbl_ok(rows_a));
+    tb_int_table& a = *rows_a;
+    auto rows_b = tb_int_table::from_rows({ { 1, 2 }, { 3, 4 } });
+    D_TBL_CHECK(tbl_ok(rows_b));
+    tb_int_table& b = *rows_b;
+    auto rows_c = tb_int_table::from_rows({ { 1, 2 }, { 3, 5 } });
+    D_TBL_CHECK(tbl_ok(rows_c));
+    tb_int_table& c = *rows_c;
+    auto rows_d = tb_int_table::from_rows({ { 1, 2, 3, 4 } });
+    D_TBL_CHECK(tbl_ok(rows_d));
+    tb_int_table& d = *rows_d;
 
     D_TBL_CHECK(a == b);
     D_TBL_CHECK(!(a != b));

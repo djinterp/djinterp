@@ -54,7 +54,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_memory_traits_tests.hpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.07.16
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTING_CONTAINER_MEMORY_TRAITS_TESTS_
@@ -69,10 +69,10 @@
 #ifndef DTEST_SPEC_MODE
 #include <djinterp/cpp/container/traits/container_memory_traits.hpp>  // the header under test
 #include <djinterp/modules/test/cpp/test_defaults.hpp>  // DModuleSpec
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
@@ -95,7 +95,11 @@
 #endif  // !DTEST_SPEC_MODE
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -139,7 +143,7 @@ struct pool_strategy
     static constexpr bool pointer_stable               = true;
 
     void* allocate(
-        std::size_t
+        std::size_t /*_n*/
     )
     {
         return nullptr;
@@ -152,7 +156,7 @@ struct arena_strategy
     static constexpr int  strategy_storage_kind = 0;
 
     void* allocate(
-        std::size_t
+        std::size_t /*_n*/
     )
     {
         return nullptr;
@@ -169,7 +173,7 @@ struct heap_strategy
     static constexpr bool supports_individual_release = true;
 
     void* allocate(
-        std::size_t
+        std::size_t /*_n*/
     )
     {
         return nullptr;
@@ -237,9 +241,11 @@ struct reserve_only
     using value_type = int;
 
     void reserve(
-        std::size_t
+        std::size_t /*_n*/
     )
-    {}
+    {
+        return;
+    }
 };
 
 // step 3 (inline aggregate via a static extent, no allocator) -> none

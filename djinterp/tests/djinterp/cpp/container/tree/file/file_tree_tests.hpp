@@ -32,7 +32,7 @@
 * path:      /tests/djinterp/cpp/container/tree/file/file_tree_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_FILE_TREE_TESTS_
@@ -49,11 +49,15 @@
 #else
 #include <filesystem>  // the scanned directory
 #include <fstream>     // its files
-#endif
+#endif  // DTEST_SPEC_MODE
 
 
 // the name ::djinterp::test exists in both faces for the dt alias below
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING

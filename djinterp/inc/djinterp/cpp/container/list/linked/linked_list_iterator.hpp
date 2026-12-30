@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/cpp/container/list/linked/linked_list_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -157,7 +157,7 @@ NS_INTERNAL
     inline auto
     ll_payload_ref(
         Node&          _n,
-        std::true_type /* has .value */
+        std::true_type /*_has_value*/
     ) noexcept -> decltype(_n.value)&
     {
         return _n.value;
@@ -167,7 +167,7 @@ NS_INTERNAL
     inline auto
     ll_payload_ref(
         Node&           _n,
-        std::false_type /* uses .data() */
+        std::false_type /*_has_value*/
     ) noexcept -> decltype(_n.data())&
     {
         return _n.data();
@@ -269,11 +269,11 @@ class DLinkedListIterator
     // could construct DLinkedListIterator<SinglyNode, false, true> and have
     // ++ silently no-op via the catch-all step helper. Failing fast at
     // instantiation is preferable.
-    static_assert(( !IsReverse                          ||
-                    is_doubly_linked_node<Node>::value  ||
-                    is_xor_linked_node<Node>::value ),
-                  "reverse_linked_list_iterator requires a "
-                  "bidirectional node shape (doubly- or xor-linked).");
+    D_STATIC_ASSERT(( !IsReverse                          ||
+                      is_doubly_linked_node<Node>::value  ||
+                      is_xor_linked_node<Node>::value ),
+                    "reverse_linked_list_iterator requires a "
+                    "bidirectional node shape (doubly- or xor-linked).");
 
 public:
 
@@ -475,8 +475,8 @@ private:
     // 2.8    Step helpers - singly
     //--------------------------------------------------------------------------
     void m_step_advance(
-        std::false_type /* not reverse */,
-        std::integral_constant<ll_shape, shape_singly>
+        std::false_type                                /*_reverse*/,
+        std::integral_constant<ll_shape, shape_singly> /*_shape*/
     ) noexcept
     {
         if (m_current != nullptr)
@@ -503,8 +503,8 @@ private:
     // 2.9    Step helpers - doubly
     //--------------------------------------------------------------------------
     void m_step_advance(
-        std::false_type /* not reverse */,
-        std::integral_constant<ll_shape, shape_doubly>
+        std::false_type                                /*_reverse*/,
+        std::integral_constant<ll_shape, shape_doubly> /*_shape*/
     ) noexcept
     {
         if (m_current != nullptr)
@@ -528,8 +528,8 @@ private:
     }
 
     void m_step_advance(
-        std::true_type /* reverse */,
-        std::integral_constant<ll_shape, shape_doubly>
+        std::true_type                                 /*_reverse*/,
+        std::integral_constant<ll_shape, shape_doubly> /*_shape*/
     ) noexcept
     {
         if (m_current != nullptr)
@@ -555,8 +555,8 @@ private:
     // a retreat from the end (a null current) goes back to the node the
     // iterator last left, which the list's end() names as its m_prev
     void m_step_retreat(
-        std::false_type /* not reverse */,
-        std::integral_constant<ll_shape, shape_doubly>
+        std::false_type                                /*_reverse*/,
+        std::integral_constant<ll_shape, shape_doubly> /*_shape*/
     ) noexcept
     {
         if (m_current != nullptr)
@@ -572,8 +572,8 @@ private:
     }
 
     void m_step_retreat(
-        std::true_type /* reverse */,
-        std::integral_constant<ll_shape, shape_doubly>
+        std::true_type                                 /*_reverse*/,
+        std::integral_constant<ll_shape, shape_doubly> /*_shape*/
     ) noexcept
     {
         if (m_current != nullptr)
@@ -591,8 +591,8 @@ private:
     // 2.10   Step helpers - xor-linked
     //--------------------------------------------------------------------------
     void m_step_advance(
-        std::false_type /* not reverse */,
-        std::integral_constant<ll_shape, shape_xor>
+        std::false_type                             /*_reverse*/,
+        std::integral_constant<ll_shape, shape_xor> /*_shape*/
     ) noexcept
     {
         node_pointer nxt = internal::advance_xor(m_current,
@@ -614,8 +614,8 @@ private:
     }
 
     void m_step_advance(
-        std::true_type /* reverse */,
-        std::integral_constant<ll_shape, shape_xor>
+        std::true_type                              /*_reverse*/,
+        std::integral_constant<ll_shape, shape_xor> /*_shape*/
     ) noexcept
     {
         // For reverse iteration on an XOR list m_prev is the node behind
@@ -645,8 +645,8 @@ private:
     // the last node, which the list's end() names as its m_prev; in a ring
     // the node being left is then the origin, the first.
     void m_step_retreat(
-        std::false_type /* not reverse */,
-        std::integral_constant<ll_shape, shape_xor>
+        std::false_type                             /*_reverse*/,
+        std::integral_constant<ll_shape, shape_xor> /*_shape*/
     ) noexcept
     {
         m_step_back_xor();
@@ -655,8 +655,8 @@ private:
     }
 
     void m_step_retreat(
-        std::true_type /* reverse */,
-        std::integral_constant<ll_shape, shape_xor>
+        std::true_type                              /*_reverse*/,
+        std::integral_constant<ll_shape, shape_xor> /*_shape*/
     ) noexcept
     {
         m_step_back_xor();
@@ -679,8 +679,8 @@ private:
     // 2.11   Step helpers - skip list (forward at level 0)
     //--------------------------------------------------------------------------
     void m_step_advance(
-        std::false_type /* not reverse */,
-        std::integral_constant<ll_shape, shape_skip>
+        std::false_type                              /*_reverse*/,
+        std::integral_constant<ll_shape, shape_skip> /*_shape*/
     ) noexcept
     {
         if (m_current != nullptr)
@@ -709,8 +709,8 @@ private:
 
     template<ll_shape S>
     void m_step_advance(
-        std::true_type /* reverse */,
-        std::integral_constant<ll_shape, S>
+        std::true_type                      /*_reverse*/,
+        std::integral_constant<ll_shape, S> /*_shape*/
     ) noexcept
     {
         // Reverse on a forward-only shape is a no-op at runtime; the

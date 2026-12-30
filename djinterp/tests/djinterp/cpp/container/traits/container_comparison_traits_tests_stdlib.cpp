@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_comparison_traits_tests_stdlib.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
 #include "container_comparison_traits_tests.hpp"  // the suite's declarations
@@ -266,6 +266,9 @@ tests_stdlib_refinement()
 {
     bool ok = true;
 
+    // D_CCM_STD_REFLEXIVE
+    //   macro: a standard container refines itself and is realization_equal to
+    // itself.
     #define D_CCM_STD_REFLEXIVE(...)                                          \
         D_CCM_REL(DOrderRelation::equivalent,                                 \
                   (refinement_of<__VA_ARGS__, __VA_ARGS__>::value));                        \

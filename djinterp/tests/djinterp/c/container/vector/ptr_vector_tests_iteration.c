@@ -9,20 +9,20 @@
 * link(s):   TBA
 *                djinterp-c-container-ptr-vector-tests-sa/main.c
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.29
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
 #include "./ptr_vector_tests.h"  // d_tests_ptr_vector_foreach
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
-static int g_iter_test_values[] = {1, 2, 3, 4, 5};
-static int g_apply_sum = 0;
-static int g_apply_count = 0;
+static int dj_internal_values[] = {1, 2, 3, 4, 5};
+static int dj_internal_apply_sum = 0;
+static int dj_internal_apply_count = 0;
 
 /**
- * @brief Adds an int element to g_apply_sum, and counts the call in
- *        g_apply_count.
+ * @brief Adds an int element to dj_internal_apply_sum, and counts the call in
+ *        dj_internal_apply_count.
  *
  * @param[in,out] _element  the element, an int; NULL adds nothing.
  */
@@ -34,10 +34,10 @@ apply_sum_fn(
 {
     if (_element)
     {
-        g_apply_sum += *(int*)_element;
+        dj_internal_apply_sum += *(int*)_element;
     }
 
-    g_apply_count++;
+    dj_internal_apply_count++;
 
     return;
 }
@@ -84,15 +84,15 @@ d_tests_ptr_vector_foreach(
     bool result = true;
 
     // reset globals
-    g_apply_sum = 0;
-    g_apply_count = 0;
+    dj_internal_apply_sum = 0;
+    dj_internal_apply_count = 0;
 
     // test 1: NULL checks - foreach returns void
     d_ptr_vector_foreach(NULL,
                          apply_sum_fn);
     result &= D_TEST_CHECK_MSG(_suite,
                                "foreach_null_vector",
-                               g_apply_count == 0,
+                               dj_internal_apply_count == 0,
                                "Foreach NULL vector should not call function");
 
     struct dj_ptr_vector* vec = NULL;
@@ -100,9 +100,9 @@ d_tests_ptr_vector_foreach(
     // test 2: foreach with NULL function
     (void)d_ptr_vector_new_from_args(3,
                                      &vec,
-                                     &g_iter_test_values[0],
-                                     &g_iter_test_values[1],
-                                     &g_iter_test_values[2]);
+                                     &dj_internal_values[0],
+                                     &dj_internal_values[1],
+                                     &dj_internal_values[2]);
     if (vec)
     {
         d_ptr_vector_foreach(vec,
@@ -119,20 +119,20 @@ d_tests_ptr_vector_foreach(
     // test 3: foreach applies to all elements
     (void)d_ptr_vector_new_from_args(3,
                                      &vec,
-                                     &g_iter_test_values[0],
-                                     &g_iter_test_values[1],
-                                     &g_iter_test_values[2]);
+                                     &dj_internal_values[0],
+                                     &dj_internal_values[1],
+                                     &dj_internal_values[2]);
     if (vec)
     {
-        g_apply_sum = 0;
-        g_apply_count = 0;
+        dj_internal_apply_sum = 0;
+        dj_internal_apply_count = 0;
         d_ptr_vector_foreach(vec,
                              apply_sum_fn);
         result &= D_TEST_CHECK_MSG(
                       _suite,
                       "foreach_success",
-                      ( (g_apply_count == 3) &&
-                        (g_apply_sum == 6) ),
+                      ( (dj_internal_apply_count == 3) &&
+                        (dj_internal_apply_sum == 6) ),
                       "Foreach should apply function to all elements (sum=6)");
 
         d_ptr_vector_free(vec);
@@ -143,13 +143,13 @@ d_tests_ptr_vector_foreach(
                            &vec);
     if (vec)
     {
-        g_apply_count = 0;
+        dj_internal_apply_count = 0;
         d_ptr_vector_foreach(vec,
                              apply_sum_fn);
         result &= D_TEST_CHECK_MSG(
                       _suite,
                       "foreach_empty",
-                      g_apply_count == 0,
+                      dj_internal_apply_count == 0,
                       "Foreach on empty vector should not call function");
 
         d_ptr_vector_free(vec);

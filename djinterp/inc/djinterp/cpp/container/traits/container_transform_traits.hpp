@@ -73,7 +73,7 @@
 * path:      /inc/djinterp/cpp/container/traits/container_transform_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.02
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -346,7 +346,8 @@ D_TYPE_TRAIT_VALUE_BOOL(transform_preserves_order)
 //   trait: mapping rewrites values but adds and drops no position, so the size
 // is unchanged - unconditionally true.
 template<typename Type>
-struct transform_preserves_size : std::true_type {};
+struct transform_preserves_size : std::true_type
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES
     template<typename Type>

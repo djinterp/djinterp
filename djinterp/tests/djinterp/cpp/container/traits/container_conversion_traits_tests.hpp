@@ -30,7 +30,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_conversion_traits_tests.hpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.07.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_CONVERSION_TRAITS_TESTS_
@@ -55,10 +55,10 @@
 #ifndef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/cpp/container/traits/container_conversion_traits.hpp"  // the header under test
 #include "../../../../../inc/djinterp/modules/test/cpp/test_traits.hpp"  // the type-testing kit
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
@@ -89,7 +89,11 @@
 #endif  // !DTEST_SPEC_MODE
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -160,7 +164,8 @@ struct DSortedVec
     std::size_t m_size;
 
     // non-trivial -> runtime lifetime
-    ~DSortedVec() noexcept {}
+    ~DSortedVec() noexcept
+    {}
 
     std::size_t size() const noexcept
     {
@@ -267,7 +272,8 @@ struct cvt_seq
     Elem        m_buf[8] = {};
     std::size_t m_size   = 0;
 
-    ~cvt_seq() noexcept {}
+    ~cvt_seq() noexcept
+    {}
 
     std::size_t size() const noexcept
     {
@@ -412,7 +418,8 @@ struct lever_iterability
                        _last);
     }
 
-    ~lever_iterability() noexcept {}
+    ~lever_iterability() noexcept
+    {}
 
     std::size_t size() const noexcept
     {
@@ -455,7 +462,8 @@ struct lever_layout
                   _last)
     {}
 
-    ~lever_layout() noexcept {}
+    ~lever_layout() noexcept
+    {}
 
     std::size_t size() const noexcept
     {
@@ -569,7 +577,8 @@ struct no_path
 
     std::list<int> m_items;
 
-    ~no_path() noexcept {}
+    ~no_path() noexcept
+    {}
 
     std::size_t size() const noexcept
     {
@@ -594,14 +603,16 @@ struct nc_runtime
 {
     int m_value = 0;
 
-    ~nc_runtime() noexcept {}
+    ~nc_runtime() noexcept
+    {}
 };
 
 struct nc_runtime2
 {
     int m_value = 0;
 
-    ~nc_runtime2() noexcept {}
+    ~nc_runtime2() noexcept
+    {}
 };
 
 struct nc_compile

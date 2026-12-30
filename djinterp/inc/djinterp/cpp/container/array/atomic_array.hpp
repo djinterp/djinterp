@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/cpp/container/array/atomic_array.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.26
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -105,11 +105,11 @@ private:
         options_type,
         0>;
 
-    static_assert(!std::is_same<typename axes_resolver::element_type,
-                                void>::value,
-                  "djinterp::atomic_array: an `array_type_key` option (or "
-                  "`array_opt_type<T>`) must be present in the options pack "
-                  "to identify the element type.");
+    D_STATIC_ASSERT((!std::is_same<typename axes_resolver::element_type,
+                                   void>::value),
+                    "djinterp::atomic_array: an `array_type_key` option (or "
+                    "`array_opt_type<T>`) must be present in the options pack "
+                    "to identify the element type.");
 
 public:
 
@@ -126,9 +126,9 @@ public:
     using iterator          = atomic_value_type*;
     using const_iterator    = const atomic_value_type*;
 
-    static_assert(std::is_trivially_copyable<value_type>::value,
-                  "atomic_array element type must be trivially copyable "
-                  "(std::atomic<T> requirement)");
+    D_STATIC_ASSERT((std::is_trivially_copyable<value_type>::value),
+                    "atomic_array element type must be trivially copyable "
+                    "(std::atomic<T> requirement)");
 
     // 1.2    Strategy tag and trait constants
     //--------------------------------------------------------------------------
@@ -446,24 +446,24 @@ namespace atomic_array_verify
     using aa = DAtomicArray<DArrayOptType<int>, DArrayOptExtent<16>>;
 
     // structural axes - must hold
-    static_assert(is_contiguous_array_v<aa>,
-                  "atomic_array must be contiguous");
+    D_STATIC_ASSERT(is_contiguous_array_v<aa>,
+                    "atomic_array must be contiguous");
 
-    static_assert(is_iterable_array_v<aa>,
-                  "atomic_array<...,iterable> must be iterable");
+    D_STATIC_ASSERT(is_iterable_array_v<aa>,
+                    "atomic_array<...,iterable> must be iterable");
 
-    static_assert(has_static_extent_v<aa>,
-                  "atomic_array always has static extent");
+    D_STATIC_ASSERT(has_static_extent_v<aa>,
+                    "atomic_array always has static extent");
 
     // strategy
-    static_assert(is_atomic_container_v<aa>,
-                  "atomic_array failed to register as atomic");
+    D_STATIC_ASSERT(is_atomic_container_v<aa>,
+                    "atomic_array failed to register as atomic");
 
-    static_assert(!is_locked_container_v<aa>,
-                  "atomic_array misclassified as locked");
+    D_STATIC_ASSERT(!is_locked_container_v<aa>,
+                    "atomic_array misclassified as locked");
 
-    static_assert(!is_cow_container_v<aa>,
-                  "atomic_array misclassified as cow");
+    D_STATIC_ASSERT(!is_cow_container_v<aa>,
+                    "atomic_array misclassified as cow");
 
 }  // atomic_array_verify
 

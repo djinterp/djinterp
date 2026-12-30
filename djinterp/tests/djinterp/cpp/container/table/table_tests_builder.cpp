@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_builder.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <tuple>        // std::tuple
@@ -38,19 +38,61 @@ namespace
 
 // cell value tags standing in for the sketch's a1, b1, foo1, ...
 struct a1
-{}; struct b1{}; struct c1{}; struct d1{};
+{};
+
+struct b1
+{};
+
+struct c1
+{};
+
+struct d1
+{};
 
 struct a2
-{}; struct b2{}; struct c2{};
+{};
+
+struct b2
+{};
+
+struct c2
+{};
 
 struct w1
-{}; struct x1{}; struct y1{}; struct z1{};
+{};
+
+struct x1
+{};
+
+struct y1
+{};
+
+struct z1
+{};
 
 struct w2
-{}; struct x2{}; struct y2{}; struct z2{};
+{};
+
+struct x2
+{};
+
+struct y2
+{};
+
+struct z2
+{};
 
 struct t1
-{}; struct t2{}; struct t3{}; struct t4{};
+{};
+
+struct t2
+{};
+
+struct t3
+{};
+
+struct t4
+{};
 
 //    DTableBuilder<DColumns<..4..>, DColumns<..3..>, DColumns<..5..>>
 using empty4d = DTableBuilder< DColumns<t1, t2, t3, t4>,

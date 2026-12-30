@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/container/vector/ptr_vector_tests_search.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.29
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // djinterp
@@ -16,7 +16,7 @@
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
-static int g_search_test_values[] = {10, 20, 30, 20, 50, 20};
+static int dj_internal_values[] = {10, 20, 30, 20, 50, 20};
 
 /**
  * @brief Orders two ints, as a comparator; a missing operand sorts first.
@@ -92,12 +92,12 @@ d_tests_ptr_vector_find(
     // test 2: find existing value
     (void)d_ptr_vector_new_from_args(6,
                                      &vec,
-                                     &g_search_test_values[0],
-                                     &g_search_test_values[1],
-                                     &g_search_test_values[2],
-                                     &g_search_test_values[3],
-                                     &g_search_test_values[4],
-                                     &g_search_test_values[5]);
+                                     &dj_internal_values[0],
+                                     &dj_internal_values[1],
+                                     &dj_internal_values[2],
+                                     &dj_internal_values[3],
+                                     &dj_internal_values[4],
+                                     &dj_internal_values[5]);
     if (vec)
     {
         search_val = 20;
@@ -164,12 +164,12 @@ d_tests_ptr_vector_find_last(
     // test 2: find last occurrence
     (void)d_ptr_vector_new_from_args(6,
                                      &vec,
-                                     &g_search_test_values[0],
-                                     &g_search_test_values[1],
-                                     &g_search_test_values[2],
-                                     &g_search_test_values[3],
-                                     &g_search_test_values[4],
-                                     &g_search_test_values[5]);
+                                     &dj_internal_values[0],
+                                     &dj_internal_values[1],
+                                     &dj_internal_values[2],
+                                     &dj_internal_values[3],
+                                     &dj_internal_values[4],
+                                     &dj_internal_values[5]);
     if (vec)
     {
         search_val = 20;
@@ -222,29 +222,29 @@ d_tests_ptr_vector_find_ptr(
 
     // test 1: NULL vector should return -1
     result &= D_TEST_CHECK_MSG(
-        _suite,
-        "find_ptr_null_vector",
-        d_container_code(d_ptr_vector_find_ptr(NULL,
-                                               &g_search_test_values[0],
-                                               &at)) ==
-        D_CONTAINER_STATUS_NULL_ARGUMENT,
-        "NULL vector should return -1");
+                  _suite,
+                  "find_ptr_null_vector",
+                  d_container_code(d_ptr_vector_find_ptr(NULL,
+                                                         &dj_internal_values[0],
+                                                         &at)) ==
+                  D_CONTAINER_STATUS_NULL_ARGUMENT,
+                  "NULL vector should return -1");
 
     struct dj_ptr_vector* vec = NULL;
 
     // test 2: find by pointer identity
     (void)d_ptr_vector_new_from_args(3,
                                      &vec,
-                                     &g_search_test_values[0],
-                                     &g_search_test_values[1],
-                                     &g_search_test_values[2]);
+                                     &dj_internal_values[0],
+                                     &dj_internal_values[1],
+                                     &dj_internal_values[2]);
     if (vec)
     {
         result &= D_TEST_CHECK_MSG(
             _suite,
             "find_ptr_found",
             ( (d_container_yes(d_ptr_vector_find_ptr(vec,
-                                                     &g_search_test_values[1],
+                                                     &dj_internal_values[1],
                                                      &at))) &&
               (at == 1) ),
             "Find by ptr should return correct index");
@@ -297,9 +297,9 @@ d_tests_ptr_vector_contains(
     // test 2: contains tests
     (void)d_ptr_vector_new_from_args(3,
                                      &vec,
-                                     &g_search_test_values[0],
-                                     &g_search_test_values[1],
-                                     &g_search_test_values[2]);
+                                     &dj_internal_values[0],
+                                     &dj_internal_values[1],
+                                     &dj_internal_values[2]);
     if (vec)
     {
         search_val = 20;
@@ -349,17 +349,17 @@ d_tests_ptr_vector_contains_ptr(
     // test 1: contains by pointer identity
     (void)d_ptr_vector_new_from_args(3,
                                      &vec,
-                                     &g_search_test_values[0],
-                                     &g_search_test_values[1],
-                                     &g_search_test_values[2]);
+                                     &dj_internal_values[0],
+                                     &dj_internal_values[1],
+                                     &dj_internal_values[2]);
     if (vec)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "contains_ptr_found",
-                                   d_container_yes(d_ptr_vector_contains_ptr(
-                                       vec,
-                                       &g_search_test_values[0])),
-                                   "Contains ptr should return true");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "contains_ptr_found",
+            d_container_yes(d_ptr_vector_contains_ptr(vec,
+                                                      &dj_internal_values[0])),
+            "Contains ptr should return true");
 
         result &= D_TEST_CHECK_MSG(
                       _suite,
@@ -407,12 +407,12 @@ d_tests_ptr_vector_count_value(
     // test 2: count occurrences
     (void)d_ptr_vector_new_from_args(6,
                                      &vec,
-                                     &g_search_test_values[0],
-                                     &g_search_test_values[1],
-                                     &g_search_test_values[2],
-                                     &g_search_test_values[3],
-                                     &g_search_test_values[4],
-                                     &g_search_test_values[5]);
+                                     &dj_internal_values[0],
+                                     &dj_internal_values[1],
+                                     &dj_internal_values[2],
+                                     &dj_internal_values[3],
+                                     &dj_internal_values[4],
+                                     &dj_internal_values[5]);
     if (vec)
     {
         search_val = 20;

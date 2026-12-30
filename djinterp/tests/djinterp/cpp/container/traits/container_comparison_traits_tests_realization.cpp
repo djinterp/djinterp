@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_comparison_traits_tests_realization.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
 #include "container_comparison_traits_tests.hpp"  // the suite's declarations
@@ -91,6 +91,9 @@ tests_lifetime_is_total()
 {
     bool ok = true;
 
+    // D_CCM_NOT_IC
+    //   macro: lifetime_relation never calls LEFT and RIGHT incomparable,
+    // either way.
     #define D_CCM_NOT_IC(LEFT, RIGHT)                                         \
         D_CCM_CHECK((lifetime_relation<LEFT, RIGHT>::value) !=                \
                     DOrderRelation::incomparable);                            \
@@ -158,7 +161,9 @@ tests_iterability_bottom()
     D_CCM_REL(DOrderRelation::equivalent,
               (DIterabilityRelation<int, void>::value));
 
-    // the bottom is below all four iterable kinds
+    // D_CCM_ABOVE_BOTTOM
+    //   macro: ITERABLE stands above DNotIterable, the bottom, on the
+    // iterability axis.
     #define D_CCM_ABOVE_BOTTOM(ITERABLE)                                      \
         D_CCM_REL(DOrderRelation::greater,                                    \
                   (DIterabilityRelation<ITERABLE, DNotIterable>::value));     \
@@ -207,6 +212,9 @@ tests_iterability_lattice()
 {
     bool ok = true;
 
+    // D_CCM_ITER
+    //   macro: LEFT's iterability stands to RIGHT's as EXPECTED, and RIGHT's to
+    // LEFT's as its dual.
     #define D_CCM_ITER(EXPECTED, LEFT, RIGHT)                                 \
         D_CCM_REL((EXPECTED), (DIterabilityRelation<LEFT, RIGHT>::value));    \
         D_CCM_REL(ccm_dual(EXPECTED),                                         \
@@ -365,7 +373,8 @@ tests_storage_relation()
               // both unknown
               (storage_relation<DRuntimeSeq, DConstSeq>::value));
 
-    // different siting: INCOMPARABLE, both ways, always
+    // D_CCM_STOR_IC
+    //   macro: storage in different places is incomparable, both ways.
     #define D_CCM_STOR_IC(LEFT, RIGHT)                                        \
         D_CCM_REL(DOrderRelation::incomparable,                               \
                   (storage_relation<LEFT, RIGHT>::value));                    \
@@ -392,7 +401,8 @@ tests_storage_relation()
     D_CCM_REL(DOrderRelation::incomparable,
               (storage_relation<DHybridSeq, static_seq>::value));
 
-    // the axis NEVER orders
+    // D_CCM_NEVER_ORDERED
+    //   macro: the storage axis never orders LEFT and RIGHT.
     #define D_CCM_NEVER_ORDERED(LEFT, RIGHT)                                  \
         D_CCM_CHECK((storage_relation<LEFT, RIGHT>::value) !=                 \
                     DOrderRelation::greater);                                 \

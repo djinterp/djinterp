@@ -17,7 +17,7 @@
 * path:      /src/djinterp/c/container/stack/min_stack_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/stack/min_stack_desc.h"  // corresponding header
 // std
@@ -505,7 +505,7 @@ d_internal_min_stack_load(
            (i < D_DESC_ADDRESSES * D_INTERNAL_MIN_STACK_SAYS) );
          ++i)
     {
-        struct dj_desc_style style;
+        struct dj_desc_style style;  // filled before it is read
 
         d_desc_style_init(&style);
         style.address = (uint8_t)(i / D_INTERNAL_MIN_STACK_SAYS);
@@ -1338,7 +1338,7 @@ d_internal_min_stack_own_name(
     const struct dj_desc_term*      _word
 )
 {
-    struct dj_desc_analysis ways[2];
+    struct dj_desc_analysis ways[2];  // filled before it is read
     char                    said[D_INTERNAL_MIN_STACK_NAME] = { 0 };
 
     const size_t size = d_desc_source(_s->session,
@@ -1421,7 +1421,7 @@ d_internal_min_stack_is_it(
  * @brief Whether a noun phrase is the stack's, by its possessive: its (poss
  *        it), or the stack's, todo's (poss THE-STACK) (DS91 A).
  *
- * @param[in] _session  the session.
+ * @param[in] _s        the stack in words.
  * @param[in] _term     the noun phrase, or `NULL`.
  * @return 1 when its determiner is the stack's possessive, else 0.
  */
@@ -1452,7 +1452,7 @@ d_internal_min_stack_owned(
 /**
  * @brief The stack's top: top, the top, the top of the stack.
  *
- * @param[in] _session  the session.
+ * @param[in] _s        the stack in words.
  * @param[in] _term     the term.
  * @return 1 when it names the top, else 0.
  */
@@ -1644,7 +1644,7 @@ d_internal_min_stack_as_said(
  *        or its top ("on top", "on top of the stack": DS98 A); an adverb, and
  *        how many times (DS118 A), are passed by.
  *
- * @param[in] _session  the session.
+ * @param[in] _s        the stack in words.
  * @param[in] _clause   the push's clause.
  * @param[in] _from     its item to begin at, past its object.
  * @return 1 when it goes onto the stack, else 0.
@@ -4135,7 +4135,7 @@ d_internal_min_stack_asked(
  *        (comp (adj empty)) or (comp (adj empty non)) of the stack, and
  *        nothing more said of it.
  *
- * @param[in] _session  the session.
+ * @param[in] _s        the stack in words.
  * @param[in] _subj     the clause's subject, or `NULL`.
  * @param[in] _comp     its complement, or `NULL`.
  * @return 1 when it does, else 0.
@@ -4871,7 +4871,7 @@ d_internal_min_stack_compare(
  * @brief Whether a question asks how the top stands to a number or a sum:
  *        (comp (rel OP X)), or (comp (rel between X Y)), of the top.
  *
- * @param[in] _session  the session.
+ * @param[in] _s        the stack in words.
  * @param[in] _subj     the clause's subject, or `NULL`.
  * @param[in] _comp     its complement, or `NULL`.
  * @return 1 when it does, else 0.
@@ -6062,6 +6062,7 @@ d_internal_min_stack_plain(
     const struct dj_desc_term* _term
 )
 {
+    // filled before it is read
     const struct dj_desc_term* items[D_INTERNAL_MIN_STACK_PLAIN_ITEMS];
     const struct dj_desc_term* named = NULL;
     size_t                     count = 0u;
@@ -6489,6 +6490,41 @@ d_internal_min_stack_yes(
 }
 
 /**
+ * @brief The place of a question's subject or complement that is one of
+ *        several.
+ *
+ * @param[in] _session  the session of the stack in words.
+ * @param[in] _clause   the question's clause.
+ * @return its place among the clause's items; 0 when neither is.
+ */
+static
+size_t
+d_internal_min_stack_or_place(
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _clause
+)
+{
+    for (size_t i = 2u; i < _clause->count; ++i)
+    {
+        if ( ( (d_desc_term_is(_session,
+                               _clause->items[i],
+                               "subj")) ||
+               (d_desc_term_is(_session,
+                               _clause->items[i],
+                               "comp")) ) &&
+             (d_desc_term_is(_session,
+                             d_desc_term_item(_clause->items[i],
+                                              1),
+                             "or")) )
+        {
+            return i;
+        }
+    }
+
+    return 0u;
+}
+
+/**
  * @brief A question that asks of one of several (DS114 A): "is the top 5 or
  *        6?", "is 5 or 6 on the stack?", its subject or its complement (or 5
  *        6); asked of each in turn, yes where one holds, said as that one's
@@ -6510,28 +6546,13 @@ d_internal_min_stack_question_or(
 )
 {
     struct dj_desc*            session = _s->session;
+    // filled before it is read
     const struct dj_desc_term* items[D_INTERNAL_MIN_STACK_PLAIN_ITEMS];
-    struct dj_desc_reply       each;   // filled before it is read
-    struct dj_desc_reply       noes;   // filled before it is read
-    size_t                     at = 0u;
-
+    struct dj_desc_reply       each;  // filled before it is read
+    struct dj_desc_reply       noes;  // filled before it is read
     // its subject or complement of one of several
-    for (size_t i = 2;
-         ( (at == 0u) &&
-           (i < _clause->count) );
-         ++i)
-    {
-        at = ( ( (d_desc_term_is(session,
-                                 _clause->items[i],
-                                 "subj")) ||
-                 (d_desc_term_is(session,
-                                 _clause->items[i],
-                                 "comp")) ) &&
-               (d_desc_term_is(session,
-                               d_desc_term_item(_clause->items[i],
-                                                1),
-                               "or")) ) ? i : 0u;
-    }
+    const size_t               at = d_internal_min_stack_or_place(session,
+                                                                  _clause);
 
     // none, or one too long to ask of each: as any question is answered
     if ( (at == 0u) ||

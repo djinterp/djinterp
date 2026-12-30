@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/cpp/container/table/table_parser.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -529,6 +529,26 @@ NS_INTERNAL
         return _level;
     }
 
+    // separator_row
+    //   function: the first separator line's place, or the count of the lines
+    // where a grid has none.
+    inline
+    std::size_t
+    separator_row(
+        const std::vector<DGridLine>& _lines
+    )
+    {
+        std::size_t _at = 0;
+
+        while ( (_at < _lines.size()) &&
+                (!_lines[_at].m_is_separator) )
+        {
+            ++_at;
+        }
+
+        return _at;
+    }
+
 NS_END  // internal
 
 // parse_table
@@ -585,19 +605,8 @@ parse_table(
     }
 
     // the separator splits the header block from the body
-    std::size_t _sep = _lines.size();
-
-    for (std::size_t _i = 0; _i < _lines.size(); ++_i)
-    {
-        if (_lines[_i].m_is_separator)
-        {
-            _sep = _i;
-
-            break;
-        }
-    }
-
-    const bool _has_headers = (_sep < _lines.size());
+    const std::size_t _sep         = internal::separator_row(_lines);
+    const bool        _has_headers = (_sep < _lines.size());
 
     // the body is everything after the separator, or the whole grid without one
     std::vector<const DGridLine*> _body;

@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/cpp/container/tree/tree_floor_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_TREE_FLOOR_TESTS_
@@ -37,11 +37,15 @@
 #else
 #include <array>   // the edge fixture's edges()
 #include <vector>  // the container fixture's children()
-#endif
+#endif  // DTEST_SPEC_MODE
 
 
 // the name ::djinterp::test exists in both faces for the dt alias below
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING

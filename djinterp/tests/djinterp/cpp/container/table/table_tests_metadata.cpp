@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_metadata.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <cstddef>      // std::size_t
@@ -34,11 +34,15 @@ struct tb_shape
     std::size_t m_r;
     std::size_t m_c;
 
+    // row_count
+    //   method: how many rows there are.
     std::size_t row_count() const
     {
         return m_r;
     }
 
+    // column_count
+    //   method: how many columns there are.
     std::size_t column_count() const
     {
         return m_c;

@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/container/tree/file/file_tree_tests_common.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
 #include "file_tree_tests.hpp"  // D_FT_CHECK, the declarations
@@ -41,6 +41,8 @@ namespace
         DFileNodeId m_util;
         DFileNodeId m_readme;
 
+        // DFtBuilt
+        //   method: a small project's tree, each node's id kept.
         DFtBuilt()
             : m_tree(),
               m_root(m_tree.scan("proj")),

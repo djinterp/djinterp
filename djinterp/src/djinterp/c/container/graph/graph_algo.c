@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/container/graph/graph_algo.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/graph/graph_algo.h"  // corresponding header
 // std
@@ -78,7 +78,7 @@ struct dj_graph_tarjan_frame
  */
 static
 dj_container_status_t
-d_graph_internal_partition_new(
+d_internal_graph_partition_new(
     const struct dj_graph*      _graph,
     struct dj_graph_partition** _out
 )
@@ -126,12 +126,12 @@ d_graph_internal_partition_new(
     while (index != D_INTERNAL_GRAPH_NIL)
     {
         partition->generation[index] =
-            d_graph_internal_slot(&_graph->vertices,
+            d_internal_graph_slot(&_graph->vertices,
                                   index)->generation;
         partition->order[at]         = index;
         at                          += 1u;
         index                        =
-            d_graph_internal_slot(&_graph->vertices,
+            d_internal_graph_slot(&_graph->vertices,
                                   index)->next;
     }
 
@@ -149,7 +149,7 @@ d_graph_internal_partition_new(
  */
 static
 dj_container_status_t
-d_graph_internal_partition_sizes(
+d_internal_graph_partition_sizes(
     struct dj_graph_partition* _partition
 )
 {
@@ -187,7 +187,7 @@ d_graph_internal_partition_sizes(
  */
 static
 bool
-d_graph_internal_cycle_edge(
+d_internal_graph_cycle_edge(
     const struct dj_graph*    _graph,
     struct dj_graph_edge_id   _edge,
     struct dj_graph_vertex_id _from,
@@ -234,7 +234,7 @@ d_graph_internal_cycle_edge(
  */
 static
 dj_container_status_t
-d_graph_internal_cycle_search(
+d_internal_graph_cycle_search(
     const struct dj_graph*        _graph,
     struct dj_graph_cycle_search* _search
 )
@@ -263,7 +263,7 @@ d_graph_internal_cycle_search(
 
     const struct dj_graph_visitor visitor = { NULL,
                                               NULL,
-                                              d_graph_internal_cycle_edge,
+                                              d_internal_graph_cycle_edge,
                                               _search };
 
     return d_graph_dfs_all(_graph,
@@ -294,7 +294,7 @@ d_graph_internal_cycle_search(
  */
 static
 uint32_t
-d_graph_internal_kahn(
+d_internal_graph_kahn(
     const struct dj_graph* _graph,
     uint32_t*              _waiting,
     uint32_t*              _placed
@@ -306,7 +306,7 @@ d_graph_internal_kahn(
     // each vertex waits on its in-edges; one with none is free at once
     while (index != D_INTERNAL_GRAPH_NIL)
     {
-        _waiting[index] = d_graph_internal_vertex(_graph,
+        _waiting[index] = d_internal_graph_vertex(_graph,
                                                   index)->in_count;
 
         if (_waiting[index] == 0u)
@@ -315,7 +315,7 @@ d_graph_internal_kahn(
             tail         += 1u;
         }
 
-        index = d_graph_internal_slot(&_graph->vertices,
+        index = d_internal_graph_slot(&_graph->vertices,
                                       index)->next;
     }
 
@@ -323,13 +323,13 @@ d_graph_internal_kahn(
     for (uint32_t head = 0u; head < tail; ++head)
     {
         const uint32_t vertex = _placed[head];
-        uint32_t       edge   = d_graph_internal_vertex(_graph,
+        uint32_t       edge   = d_internal_graph_vertex(_graph,
                                                         vertex)->out_first;
 
         while (edge != D_INTERNAL_GRAPH_NIL)
         {
             const struct dj_graph_edge_slot* slot =
-                d_graph_internal_edge(_graph,
+                d_internal_graph_edge(_graph,
                                       edge);
 
             _waiting[slot->target] -= 1u;
@@ -350,7 +350,7 @@ d_graph_internal_kahn(
 
 /*
 d_graph_topological_sort
-  Kahn's algorithm, in d_graph_internal_kahn, places the vertices into a
+  Kahn's algorithm, in d_internal_graph_kahn, places the vertices into a
 scratch order; fewer placed than there are vertices means the rest wait on
 each other, a cycle. Only a complete order is copied out, so a refused sort
 writes nothing.
@@ -406,7 +406,7 @@ d_graph_topological_sort(
         return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
-    const uint32_t tail     = d_graph_internal_kahn(_graph,
+    const uint32_t tail     = d_internal_graph_kahn(_graph,
                                                     waiting,
                                                     placed);
     const bool     complete = (tail == _graph->vertices.count);
@@ -416,7 +416,7 @@ d_graph_topological_sort(
     {
         for (uint32_t at = 0u; at < tail; ++at)
         {
-            _out[at] = d_graph_internal_vertex_id(_graph,
+            _out[at] = d_internal_graph_vertex_id(_graph,
                                                   placed[at]);
         }
 
@@ -454,7 +454,7 @@ d_graph_is_acyclic(
                                             D_INTERNAL_GRAPH_NIL,
                                             D_INTERNAL_GRAPH_NIL };
     const dj_container_status_t  status =
-        d_graph_internal_cycle_search(_graph,
+        d_internal_graph_cycle_search(_graph,
                                       &search);
 
     free(search.parent);
@@ -505,7 +505,7 @@ d_graph_find_cycle(
                                             D_INTERNAL_GRAPH_NIL,
                                             D_INTERNAL_GRAPH_NIL };
     dj_container_status_t        status =
-        d_graph_internal_cycle_search(_graph,
+        d_internal_graph_cycle_search(_graph,
                                       &search);
 
     // a search that could not run, or one that found no cycle
@@ -525,7 +525,7 @@ d_graph_find_cycle(
     // the tree edges from the vertex up to the ancestor, counted
     while (vertex != search.to)
     {
-        vertex  = d_graph_internal_other(_graph,
+        vertex  = d_internal_graph_other(_graph,
                                          search.parent[vertex],
                                          vertex);
         length += 1u;
@@ -541,7 +541,7 @@ d_graph_find_cycle(
 
     size_t at = length - 1u;
 
-    _out[at] = d_graph_internal_edge_id(_graph,
+    _out[at] = d_internal_graph_edge_id(_graph,
                                         search.back);
     vertex   = search.from;
 
@@ -549,9 +549,9 @@ d_graph_find_cycle(
     while (vertex != search.to)
     {
         at       -= 1u;
-        _out[at]  = d_graph_internal_edge_id(_graph,
+        _out[at]  = d_internal_graph_edge_id(_graph,
                                              search.parent[vertex]);
-        vertex    = d_graph_internal_other(_graph,
+        vertex    = d_internal_graph_other(_graph,
                                            search.parent[vertex],
                                            vertex);
     }
@@ -580,7 +580,7 @@ d_graph_find_cycle(
  */
 static
 bool
-d_graph_internal_component_discover(
+d_internal_graph_component_discover(
     const struct dj_graph*    _graph,
     struct dj_graph_vertex_id _vertex,
     size_t                    _depth,
@@ -630,7 +630,7 @@ d_graph_connected_components(
 
     struct dj_graph_partition* partition = NULL;
     dj_container_status_t      status    =
-        d_graph_internal_partition_new(_graph,
+        d_internal_graph_partition_new(_graph,
                                        &partition);
 
     // nothing to fill without a partition
@@ -641,7 +641,7 @@ d_graph_connected_components(
 
     const struct dj_graph_visitor visitor =
     {
-        d_graph_internal_component_discover,
+        d_internal_graph_component_discover,
         NULL,
         NULL,
         partition
@@ -654,7 +654,7 @@ d_graph_connected_components(
     // the sizes, once every vertex has its component
     if (d_container_ok(status))
     {
-        status = d_graph_internal_partition_sizes(partition);
+        status = d_internal_graph_partition_sizes(partition);
     }
 
     if (d_container_failed(status))
@@ -690,7 +690,7 @@ d_graph_connected_components(
  */
 static
 void
-d_graph_internal_tarjan_from(
+d_internal_graph_tarjan_from(
     const struct dj_graph*        _graph,
     uint32_t                      _root,
     struct dj_graph_partition*    _partition,
@@ -702,7 +702,7 @@ d_graph_internal_tarjan_from(
     uint32_t*                     _clock
 )
 {
-    const uint32_t walk = d_graph_internal_walk_of(_graph,
+    const uint32_t walk = d_internal_graph_walk_of(_graph,
                                                    D_INTERNAL_GRAPH_WALK_OUT);
     uint32_t       top  = 1u;
 
@@ -712,7 +712,7 @@ d_graph_internal_tarjan_from(
     _stack[*_height]     = _root;
     *_height            += 1u;
     _frames[0].vertex    = _root;
-    _frames[0].cursor    = d_graph_internal_cursor_begin(_graph,
+    _frames[0].cursor    = d_internal_graph_cursor_begin(_graph,
                                                          _root,
                                                          walk);
 
@@ -725,11 +725,11 @@ d_graph_internal_tarjan_from(
         // an edge still to follow from this level
         if (frame->cursor.edge != D_INTERNAL_GRAPH_NIL)
         {
-            const uint32_t other = d_graph_internal_other(_graph,
+            const uint32_t other = d_internal_graph_other(_graph,
                                                           frame->cursor.edge,
                                                           vertex);
 
-            d_graph_internal_cursor_next(_graph,
+            d_internal_graph_cursor_next(_graph,
                                          vertex,
                                          walk,
                                          &frame->cursor);
@@ -743,7 +743,7 @@ d_graph_internal_tarjan_from(
                 _stack[*_height]    = other;
                 *_height           += 1u;
                 _frames[top].vertex = other;
-                _frames[top].cursor = d_graph_internal_cursor_begin(_graph,
+                _frames[top].cursor = d_internal_graph_cursor_begin(_graph,
                                                                     other,
                                                                     walk);
                 top                += 1u;
@@ -817,7 +817,7 @@ d_graph_strong_components(
 
     struct dj_graph_partition* partition = NULL;
     dj_container_status_t      status    =
-        d_graph_internal_partition_new(_graph,
+        d_internal_graph_partition_new(_graph,
                                        &partition);
 
     // nothing to fill without a partition
@@ -860,7 +860,7 @@ d_graph_strong_components(
         {
             if (number[partition->order[at]] == D_INTERNAL_GRAPH_NIL)
             {
-                d_graph_internal_tarjan_from(_graph,
+                d_internal_graph_tarjan_from(_graph,
                                              partition->order[at],
                                              partition,
                                              number,
@@ -881,7 +881,7 @@ d_graph_strong_components(
                 (uint32_t)(partition->count - 1u) - partition->component[slot];
         }
 
-        status = d_graph_internal_partition_sizes(partition);
+        status = d_internal_graph_partition_sizes(partition);
     }
 
     free(number);

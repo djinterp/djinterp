@@ -52,7 +52,7 @@
 * path:      /tests/djinterp/cpp/container/sync/concurrency_strategy_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CONCURRENCY_STRATEGY_TRAITS_TESTS_
@@ -82,15 +82,19 @@
 #include "../../../../../inc/djinterp/cpp/sync/cow.hpp"  // DCowState
 #include "../../../../../inc/djinterp/cpp/sync/rcu.hpp"  // DRcuProtected
 #include "../../../../../inc/djinterp/cpp/sync/hazard_pointer.hpp"  // DHazardDomain
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec + run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 // ensure the ::djinterp::test namespace name exists for the unconditional dt
 // alias below, even in the normal face where test_defaults.hpp is not pulled
 // in (re-opening an existing namespace is a no-op in the spec face).
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -235,7 +239,7 @@ struct st_atomic_value
 struct DStAtomicLoadat
 {
     int load(
-        std::size_t
+        std::size_t /*_n*/
     ) const;
 };
 

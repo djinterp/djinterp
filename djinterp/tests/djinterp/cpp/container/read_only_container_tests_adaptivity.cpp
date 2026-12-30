@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/read_only_container_tests_adaptivity.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <array>   // std::array
@@ -15,6 +15,7 @@
 #include <string>  // std::string
 #include <vector>  // std::vector
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "read_only_container_tests.hpp"  // the suite's declarations
 
 
@@ -213,18 +214,18 @@ tests_read_only_is_usable_in_constant_expressions()
     constexpr std::array<int, 3> raw = { { 4, 5, 6 } };
     constexpr handle             h(raw);
 
-    static_assert(h.size() == 3u,
-                  "size in a constant expression");
-    static_assert(!h.empty(),
-                  "empty in a constant expression");
-    static_assert(h[0] == 4,
-                  "subscript in a constant expression");
-    static_assert(h[2] == 6,
-                  "subscript in a constant expression");
-    static_assert(h.front() == 4,
-                  "front in a constant expression");
-    static_assert(h.back() == 6,
-                  "back in a constant expression");
+    D_STATIC_ASSERT(h.size() == 3u,
+                    "size in a constant expression");
+    D_STATIC_ASSERT(!h.empty(),
+                    "empty in a constant expression");
+    D_STATIC_ASSERT(h[0] == 4,
+                    "subscript in a constant expression");
+    D_STATIC_ASSERT(h[2] == 6,
+                    "subscript in a constant expression");
+    D_STATIC_ASSERT(h.front() == 4,
+                    "front in a constant expression");
+    D_STATIC_ASSERT(h.back() == 6,
+                    "back in a constant expression");
 
     // the same values at run time
     D_RO_CHECK(h.size() == 3u);
@@ -236,8 +237,8 @@ tests_read_only_is_usable_in_constant_expressions()
     // a default-constructed handle is a constant expression too
     constexpr handle d;
 
-    static_assert(d.size() == 3u,
-                  "default ctor is constexpr");
+    D_STATIC_ASSERT(d.size() == 3u,
+                    "default ctor is constexpr");
     D_RO_CHECK(d.size() == 3u);
 
     return true;

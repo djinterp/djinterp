@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/cpp/container/list/linked/linked_list.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -480,9 +480,9 @@ private:
     static constexpr DLinkedListOption k_link_resolved =
         linked_list_option_resolve(LinkFlags);
 
-    static_assert(linked_list_option_axis_valid(LinkFlags),
-                  "linked_list_option: at most one flag per axis "
-                  "(direction / ends / sentinel).");
+    D_STATIC_ASSERT(linked_list_option_axis_valid(LinkFlags),
+                    "linked_list_option: at most one flag per axis "
+                    "(direction / ends / sentinel).");
 
     // direction axis
     static constexpr bool k_is_singly =
@@ -659,8 +659,8 @@ public:
           m_tail(nullptr),
           m_count(0u)
     {
-        static_assert(!k_is_intrusive,
-                      "an intrusive list holds the nodes its user links");
+        D_STATIC_ASSERT(!k_is_intrusive,
+                        "an intrusive list holds the nodes its user links");
 
         m_init_store();
         m_init_sentinels();
@@ -692,8 +692,8 @@ public:
           m_tail(nullptr),
           m_count(0u)
     {
-        static_assert(!k_is_intrusive,
-                      "an intrusive list holds the nodes its user links");
+        D_STATIC_ASSERT(!k_is_intrusive,
+                        "an intrusive list holds the nodes its user links");
 
         m_init_store();
         m_init_sentinels();
@@ -720,8 +720,8 @@ public:
           m_tail(nullptr),
           m_count(0u)
     {
-        static_assert(!k_is_intrusive,
-                      "an intrusive list holds the nodes its user links");
+        D_STATIC_ASSERT(!k_is_intrusive,
+                        "an intrusive list holds the nodes its user links");
 
         m_init_store();
         m_init_sentinels();
@@ -748,8 +748,8 @@ public:
           m_tail(nullptr),
           m_count(0u)
     {
-        static_assert(!k_is_intrusive,
-                      "an intrusive list holds the nodes its user links");
+        D_STATIC_ASSERT(!k_is_intrusive,
+                        "an intrusive list holds the nodes its user links");
 
         m_init_store();
         m_init_sentinels();
@@ -795,8 +795,8 @@ public:
         const DLinkedList& _other
     )
     {
-        static_assert(!k_is_intrusive,
-                      "an intrusive list holds the nodes its user links");
+        D_STATIC_ASSERT(!k_is_intrusive,
+                        "an intrusive list holds the nodes its user links");
 
         // a self-assignment keeps the list as it is
         if (this == &_other)
@@ -838,8 +838,8 @@ public:
         std::initializer_list<Value> _init
     )
     {
-        static_assert(!k_is_intrusive,
-                      "an intrusive list holds the nodes its user links");
+        D_STATIC_ASSERT(!k_is_intrusive,
+                        "an intrusive list holds the nodes its user links");
 
         m_destroy_all();
 
@@ -1626,17 +1626,17 @@ private:
         ( k_fixed &&
           (!k_is_intrusive) );
 
-    static_assert(( (!k_fixed) ||
-                    (Capacity > 0u) ),
-                  "a fixed-size linked list needs a Capacity above 0");
+    D_STATIC_ASSERT(( (!k_fixed) ||
+                      (Capacity > 0u) ),
+                    "a fixed-size linked list needs a Capacity above 0");
 
-    static_assert(( (!k_is_circular) ||
-                    ( (!k_has_head_sent) &&
-                      (!k_has_tail_sent) ) ),
-                  "a circular linked list has no end for a sentinel to mark");
+    D_STATIC_ASSERT(( (!k_is_circular) ||
+                      ( (!k_has_head_sent) &&
+                        (!k_has_tail_sent) ) ),
+                    "a circular linked list has no end for a sentinel to mark");
 
-    static_assert(!k_is_hierarchical,
-                  "the hierarchical (skip-list) structure has no node yet");
+    D_STATIC_ASSERT(!k_is_hierarchical,
+                    "the hierarchical (skip-list) structure has no node yet");
 
     using node_alloc_type =
         typename std::allocator_traits<Allocator>::
@@ -1923,8 +1923,8 @@ private:
         FwdValue&& _v
     )
     {
-        static_assert(!k_is_intrusive,
-                      "an intrusive list holds the nodes its user links");
+        D_STATIC_ASSERT(!k_is_intrusive,
+                        "an intrusive list holds the nodes its user links");
 
         node_type* const storage = m_allocate_node();
         DNodeGuard       guard   = { this, storage };
@@ -3022,8 +3022,8 @@ using DImmutableDoublyLinkedList = DLinkedList<
 template<typename    First,
          typename... Rest>
 DLinkedList(
-    First,
-    Rest...
+    First   _first,
+    Rest... _rest
 ) ->
     DLinkedList<First,
                 DLinkedListOption::doubly | DLinkedListOption::head_and_tail,

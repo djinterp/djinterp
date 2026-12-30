@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/cpp/container/map/enum_map.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -160,9 +160,9 @@ class DEnumMap
           Backing,
           Compare>
 {
-    static_assert(std::is_enum_v<Enum>,
-                  "Template parameter `Enum` must be an "
-                  "enumeration type.");
+    D_STATIC_ASSERT(std::is_enum_v<Enum>,
+                    "Template parameter `Enum` must be an "
+                    "enumeration type.");
 
 private:
     using self_type = DEnumMap;
@@ -402,15 +402,15 @@ private:
 template<typename Enum,
          typename Value>
 DEnumMap(
-    std::initializer_list< std::pair<const Enum, Value>>
+    std::initializer_list< std::pair<const Enum, Value>> _pairs
 )
     -> DEnumMap<Enum, Value>;
 
 // from iterator pair
 template<typename InputIt>
 DEnumMap(
-    InputIt,
-    InputIt
+    InputIt _first,
+    InputIt _last
 )
     -> DEnumMap<
         std::remove_const_t<

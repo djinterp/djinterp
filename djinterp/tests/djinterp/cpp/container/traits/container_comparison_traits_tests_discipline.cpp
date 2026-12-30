@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_comparison_traits_tests_discipline.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
 #include "container_comparison_traits_tests.hpp"  // the suite's declarations
@@ -118,6 +118,9 @@ tests_discipline_ordered()
 {
     bool ok = true;
 
+    // D_CCM_DISC
+    //   macro: LEFT's discipline stands to RIGHT's as EXPECTED, and RIGHT's to
+    // LEFT's as its dual.
     #define D_CCM_DISC(EXPECTED, LEFT, RIGHT)                                 \
         D_CCM_REL((EXPECTED), (discipline_relation<LEFT, RIGHT>::value));     \
         D_CCM_REL(ccm_dual(EXPECTED), (discipline_relation<RIGHT, LEFT>::value))
@@ -189,6 +192,8 @@ tests_discipline_incomparable()
 {
     bool ok = true;
 
+    // D_CCM_DISC_IC
+    //   macro: LEFT's discipline and RIGHT's are incomparable, both ways.
     #define D_CCM_DISC_IC(LEFT, RIGHT)                                        \
         D_CCM_REL(DOrderRelation::incomparable,                               \
                   (discipline_relation<LEFT, RIGHT>::value));                 \

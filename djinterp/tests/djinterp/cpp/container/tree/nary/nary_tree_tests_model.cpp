@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/container/tree/nary/nary_tree_tests_model.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -41,6 +41,8 @@ namespace
         std::string                          value;
         std::vector<std::unique_ptr<DPlain>> children;
 
+        // DPlain
+        //   method: a leaf with a value.
         explicit
         DPlain(
             const std::string& _value
@@ -54,6 +56,8 @@ namespace
 
     // walks: the plain tree's, by the definitions of each order
 
+    // pre_order
+    //   function: a node, then what is below it.
     void
     pre_order(
         const DPlain& _node,
@@ -71,6 +75,8 @@ namespace
         return;
     }
 
+    // post_order
+    //   function: what is below a node, then the node.
     void
     post_order(
         const DPlain& _node,
@@ -88,6 +94,8 @@ namespace
         return;
     }
 
+    // leaf_order
+    //   function: the nodes with nothing below them, from the left.
     void
     leaf_order(
         const DPlain& _node,
@@ -108,6 +116,8 @@ namespace
         return;
     }
 
+    // level_order
+    //   function: row by row, from the root down.
     void
     level_order(
         const DPlain& _root,
@@ -137,6 +147,8 @@ namespace
         return;
     }
 
+    // height_of
+    //   function: the edges from a node to its deepest leaf.
     std::size_t
     height_of(
         const DPlain& _node
@@ -238,6 +250,9 @@ namespace
         std::size_t at;  // its index among its parent's children
     };
 
+    // gather
+    //   function: each node of the tree with its fellow in the model, its
+    // parent and its place.
     void
     gather(
         node_type*          _node,
@@ -316,6 +331,8 @@ namespace
         return;
     }
 
+    // copy_of
+    //   function: the node and all that is below it, again.
     plain_ptr
     copy_of(
         const DPlain& _node
@@ -331,6 +348,8 @@ namespace
         return out;
     }
 
+    // rename
+    //   function: marks the node and all that is below it.
     void
     rename(
         DPlain& _node

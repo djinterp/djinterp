@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_conversion_traits_tests_view.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
@@ -310,8 +310,9 @@ tests_view_conjunct_topology()
                std_vec_vec,
                std_vector);
 
-    // the clause is VACUOUS at rung 4: whenever the tier is not `structural`,
-    // the topology is unchanged, so !changes_topology holds by construction
+    // D_CVT_TOPO_VACUOUS
+    //   macro: the clause on topology is vacuous at rung 4: wherever the tier
+    // is not structural, the topology is unchanged.
     #define D_CVT_TOPO_VACUOUS(FROM, TO)                                      \
         D_CVT_CHECK(((conversion_tier_of<FROM, TO>::value ==                  \
                       DConversionTier::structural)) ||                        \
@@ -472,8 +473,9 @@ tests_view_conjunct_lifetime()
 {
     bool ok = true;
 
-    // *** the coupling, for ITERABLE types: lifetime != equivalent implies
-    // iterability != equivalent, so conjunct 5 is never the sole failure there
+    // D_CVT_LIFETIME_IMPLIES_ITER
+    //   macro: for iterable types, a lifetime that is not equivalent implies an
+    // iterability that is not, so conjunct 5 is never the only failure.
     #define D_CVT_LIFETIME_IMPLIES_ITER(FROM, TO)                             \
         D_CVT_CHECK(((lifetime_relation<FROM, TO>::value) ==                  \
                      DOrderRelation::equivalent) ||                           \

@@ -69,7 +69,7 @@
 * path:      /inc/djinterp/cpp/container/array/rcu_array.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.26
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -359,28 +359,28 @@ namespace rcu_array_verify
     using base = DArray<DArrayOptType<int>, DArrayOptExtent<16>>;
     using rcu  = DRcuArray<DArrayOptType<int>, DArrayOptExtent<16>>;
 
-    static_assert(is_contiguous_array_v<rcu> ==
-                  is_contiguous_array_v<base>,
-                  "rcu_array drifted on contiguity");
+    D_STATIC_ASSERT(is_contiguous_array_v<rcu> ==
+                    is_contiguous_array_v<base>,
+                    "rcu_array drifted on contiguity");
 
-    static_assert(is_iterable_array_v<rcu> ==
-                  is_iterable_array_v<base>,
-                  "rcu_array drifted on iterability");
+    D_STATIC_ASSERT(is_iterable_array_v<rcu> ==
+                    is_iterable_array_v<base>,
+                    "rcu_array drifted on iterability");
 
-    static_assert(has_static_extent_v<rcu> ==
-                  has_static_extent_v<base>,
-                  "rcu_array drifted on extent class");
+    D_STATIC_ASSERT(has_static_extent_v<rcu> ==
+                    has_static_extent_v<base>,
+                    "rcu_array drifted on extent class");
 
-    static_assert(array_lifetime_of<rcu>::value ==
-                  array_lifetime_of<base>::value,
-                  "rcu_array drifted on lifetime");
+    D_STATIC_ASSERT(array_lifetime_of<rcu>::value ==
+                    array_lifetime_of<base>::value,
+                    "rcu_array drifted on lifetime");
 
     // axis 8: rcu_array registers as an RCU container; DArray<> does not
-    static_assert(is_rcu_container_v<rcu>,
-                  "rcu_array failed to register as rcu");
+    D_STATIC_ASSERT(is_rcu_container_v<rcu>,
+                    "rcu_array failed to register as rcu");
 
-    static_assert(!is_rcu_container_v<base>,
-                  "plain array misclassified as rcu");
+    D_STATIC_ASSERT(!is_rcu_container_v<base>,
+                    "plain array misclassified as rcu");
 
 }  // rcu_array_verify
 

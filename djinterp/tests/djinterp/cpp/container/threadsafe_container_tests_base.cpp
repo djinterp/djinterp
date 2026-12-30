@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/container/threadsafe_container_tests_base.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -144,6 +144,7 @@ tests_base_policy_queries_locking()
     D_TC_CHECK(DTcVec<DTcShared>::safety_level() ==
                DThreadSafetyLevel::shared);
 #endif
+
     return true;
 }
 
@@ -174,6 +175,7 @@ tests_base_monograph_queries()
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     D_TC_CHECK(DTcVec<DTcShared>::permits_concurrent_readers());
 #endif
+
     return true;
 }
 

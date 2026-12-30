@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/cpp/container/buffer/buffer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.29
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -182,9 +182,9 @@ struct DLinearGrowthPolicy
     static constexpr bool        can_grow   = true;
     static constexpr std::size_t increment  = Increment;
 
-    static_assert(Increment > 0,
-                  "linear_growth_policy: Increment must be "
-                  "greater than zero.");
+    D_STATIC_ASSERT(Increment > 0,
+                    "linear_growth_policy: Increment must be "
+                    "greater than zero.");
 
     // compute
     //   returns the smallest capacity >= _required that is a multiple of
@@ -257,10 +257,10 @@ struct DPageGrowthPolicy
     static constexpr bool        can_grow  = true;
     static constexpr std::size_t page_size = PageSize;
 
-    static_assert(( (PageSize > 0) &&
-                    ((PageSize & (PageSize - 1)) == 0) ),
-                  "page_growth_policy: PageSize must be a "
-                  "positive power of two.");
+    D_STATIC_ASSERT(( (PageSize > 0) &&
+                      ((PageSize & (PageSize - 1)) == 0) ),
+                    "page_growth_policy: PageSize must be a "
+                    "positive power of two.");
 
     // compute
     //   returns the smallest page-aligned capacity >= _required, or _required

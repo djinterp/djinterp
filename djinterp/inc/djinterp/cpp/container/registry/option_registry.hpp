@@ -69,7 +69,7 @@
 * path:      /inc/djinterp/cpp/container/registry/option_registry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -213,9 +213,9 @@ apply_option(
     bool         _insert_if_absent = true
 )
 {
-    static_assert(is_registry_v<Reg>,
-                  "apply: first argument must be a registry.");
-    static_assert(
+    D_STATIC_ASSERT(is_registry_v<Reg>,
+                    "apply: first argument must be a registry.");
+    D_STATIC_ASSERT(
         Reg::value_disjoint,
         "apply_option(key, value): the registry must have a distinct value "
         "column (a kv or projected-key registry).  For a whole-record "
@@ -270,8 +270,8 @@ apply_key(
     bool       _insert_if_absent = true
 )
 {
-    static_assert(is_registry_v<Reg>,
-                  "apply_key: first argument must be a registry.");
+    D_STATIC_ASSERT(is_registry_v<Reg>,
+                    "apply_key: first argument must be a registry.");
 
     using key_type    = typename Reg::key_type;
     using record_type = typename Reg::record_type;
@@ -449,8 +449,8 @@ apply_all(
     bool                          _insert_if_absent = true
 )
 {
-    static_assert(is_registry_v<Reg>,
-                  "apply_all: first argument must be a registry.");
+    D_STATIC_ASSERT(is_registry_v<Reg>,
+                    "apply_all: first argument must be a registry.");
 
     internal::apply_set_impl(
         _reg,
@@ -473,8 +473,8 @@ apply_all(
     const Items&... _items
 )
 {
-    static_assert(is_registry_v<Reg>,
-                  "apply_all: first argument must be a registry.");
+    D_STATIC_ASSERT(is_registry_v<Reg>,
+                    "apply_all: first argument must be a registry.");
 
     ( (void)apply_option(_reg,
                          _items), ... );
@@ -506,9 +506,9 @@ place_at(
     const Value& _value
 )
 {
-    static_assert(is_registry_v<Reg>,
-                  "place_at: first argument must be a registry.");
-    static_assert(
+    D_STATIC_ASSERT(is_registry_v<Reg>,
+                    "place_at: first argument must be a registry.");
+    D_STATIC_ASSERT(
         !Reg::value_disjoint,
         "place_at<J>: intended for a whole-record registry (value projection = "
         "whole_record), where a value shares the record's tuple with the key.  "

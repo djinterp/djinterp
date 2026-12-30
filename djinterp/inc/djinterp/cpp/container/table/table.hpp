@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/cpp/container/table/table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.04
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -1354,40 +1354,40 @@ namespace table_axis_conformance
     using DTableProbe = DTable<int>;
 
     // Iterability: iterable, and non-const (fully mutable -> settable cursor).
-    static_assert(is_iterable_container_v<DTableProbe>,
-                  "table must classify as iterable.");
-    static_assert(iteration_mode_of<DTableProbe>::value
-                      == DIterationMode::non_const,
-                  "table iteration must be non-const (fully mutable).");
+    D_STATIC_ASSERT(is_iterable_container_v<DTableProbe>,
+                    "table must classify as iterable.");
+    D_STATIC_ASSERT(iteration_mode_of<DTableProbe>::value
+                        == DIterationMode::non_const,
+                    "table iteration must be non-const (fully mutable).");
 
     // Boundedness: no fixed cap (capacity() is spare room, reserve() grows) ->
     // unbounded.
-    static_assert(is_unbounded_container_v<DTableProbe>,
-                  "table must classify as unbounded.");
-    static_assert(!is_bounded_container_v<DTableProbe>,
-                  "table must not classify as bounded.");
+    D_STATIC_ASSERT(is_unbounded_container_v<DTableProbe>,
+                    "table must classify as unbounded.");
+    D_STATIC_ASSERT(!is_bounded_container_v<DTableProbe>,
+                    "table must not classify as bounded.");
 
     // Multiplicity: comparator-less, position-keyed -> sequence (m = infinity).
-    static_assert(multiplicity_kind_of<DTableProbe>::value
-                      == DMultiplicityKind::sequence,
-                  "table must classify as a sequence (m = infinity).");
+    D_STATIC_ASSERT(multiplicity_kind_of<DTableProbe>::value
+                        == DMultiplicityKind::sequence,
+                    "table must classify as a sequence (m = infinity).");
 
     // Sortedness / Ordering: ordered, and order-dependent (not sorted in
     // itself).
-    static_assert(is_ordered_container_v<DTableProbe>,
-                  "table must classify as ordered.");
-    static_assert(sortedness_of<DTableProbe>::value
-                      == DSortedness::order_dependent,
-                  "table must classify as order-dependent (unsorted).");
+    D_STATIC_ASSERT(is_ordered_container_v<DTableProbe>,
+                    "table must classify as ordered.");
+    D_STATIC_ASSERT(sortedness_of<DTableProbe>::value
+                        == DSortedness::order_dependent,
+                    "table must classify as order-dependent (unsorted).");
 
     // Structure: uniformly nested (rank-2) -> hierarchical.
-    static_assert(is_hierarchical_container_v<DTableProbe>,
-                  "table must classify as hierarchical (uniformly nested).");
-    static_assert(!is_flat_container_v<DTableProbe>,
-                  "table must not classify as flat.");
-    static_assert(structure_kind_of<DTableProbe>::value
-                      == DStructureKind::hierarchical,
-                  "table structure_kind must be hierarchical.");
+    D_STATIC_ASSERT(is_hierarchical_container_v<DTableProbe>,
+                    "table must classify as hierarchical (uniformly nested).");
+    D_STATIC_ASSERT(!is_flat_container_v<DTableProbe>,
+                    "table must not classify as flat.");
+    D_STATIC_ASSERT(structure_kind_of<DTableProbe>::value
+                        == DStructureKind::hierarchical,
+                    "table structure_kind must be hierarchical.");
 
     // Filterability and Transformability (composite, detection-only): at the
     // CELL level a filter/transform SOURCE - it grows by rows, not cells, so

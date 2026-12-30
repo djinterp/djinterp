@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_keyed.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <cstddef>      // std::size_t
@@ -42,6 +42,8 @@ struct tb_person
 //   type: a projection functor onto tb_person::name.
 struct tb_by_name
 {
+    // operator()
+    //   method: a person's name, which is the key.
     const std::string& operator()(
         const tb_person& _p
     ) const
@@ -70,6 +72,10 @@ tb_ids(
     return out;
 }
 
+/*
+tb_names
+  The names of a table's rows, in their order.
+*/
 template<typename Table>
 std::vector<std::string>
 tb_names(

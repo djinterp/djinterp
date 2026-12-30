@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/cpp/container/parity/graph_parity_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -82,6 +82,8 @@ namespace
         unsigned generation;
     };
 
+    // put
+    //   function: appends a handle's two numbers.
     void
     put(
         record&        _out,
@@ -99,7 +101,11 @@ namespace
     class DSide
     {
     public:
-        virtual ~DSide() {}
+        // ~DSide
+        //   method: nothing of its own.
+        virtual
+        ~DSide()
+        {}
 
         // the changes; each gives a status, C's
         virtual int add_vertex(
@@ -204,6 +210,8 @@ namespace
 
     // ---- C
 
+    // c_vertex
+    //   function: a handle as the C face's vertex id.
     dj_graph_vertex_id
     c_vertex(
         DHandle _handle
@@ -217,6 +225,8 @@ namespace
         return out;
     }
 
+    // c_edge
+    //   function: a handle as the C face's edge id.
     dj_graph_edge_id
     c_edge(
         DHandle _handle
@@ -230,6 +240,8 @@ namespace
         return out;
     }
 
+    // from_c
+    //   function: an id of the C face's as a handle.
     template<typename Id>
     DHandle
     from_c(
@@ -251,8 +263,9 @@ namespace
         record* out;
         int     left;
 
-        bool
-        more()
+        // more
+        //   method: whether the search goes on: one step fewer is left.
+        bool more()
         {
             return (--left != 0);
         }
@@ -329,6 +342,8 @@ namespace
     class DCSide : public DSide
     {
     public:
+        // DCSide
+        //   method: a graph of the C face with the flags given.
         explicit
         DCSide(
             unsigned _flags
@@ -345,13 +360,16 @@ namespace
                         &m_graph);
         }
 
+        // ~DCSide
+        //   method: gives the graph back.
         ~DCSide()
         {
             d_graph_free(m_graph);
         }
 
-        int
-        add_vertex(
+        // add_vertex
+        //   method: adds a vertex; its handle, and the status.
+        int add_vertex(
             int      _value,
             DHandle& _out
         ) override
@@ -366,8 +384,9 @@ namespace
             return status;
         }
 
-        int
-        remove_vertex(
+        // remove_vertex
+        //   method: removes a vertex with its edges; the status.
+        int remove_vertex(
             DHandle _vertex
         ) override
         {
@@ -375,8 +394,9 @@ namespace
                                                           c_vertex(_vertex)));
         }
 
-        int
-        add_edge(
+        // add_edge
+        //   method: adds an edge; its handle, and the status.
+        int add_edge(
             DHandle  _from,
             DHandle  _to,
             double   _weight,
@@ -396,8 +416,9 @@ namespace
             return status;
         }
 
-        int
-        remove_edge(
+        // remove_edge
+        //   method: removes an edge; the status.
+        int remove_edge(
             DHandle _edge
         ) override
         {
@@ -405,8 +426,9 @@ namespace
                                                         c_edge(_edge)));
         }
 
-        int
-        reconnect(
+        // reconnect
+        //   method: moves an edge's ends; the status.
+        int reconnect(
             DHandle _edge,
             DHandle _from,
             DHandle _to
@@ -418,8 +440,9 @@ namespace
                                                            c_vertex(_to)));
         }
 
-        int
-        reverse(
+        // reverse
+        //   method: turns an edge round; the status.
+        int reverse(
             DHandle _edge
         ) override
         {
@@ -427,8 +450,9 @@ namespace
                                                          c_edge(_edge)));
         }
 
-        void
-        set_vertex(
+        // set_vertex
+        //   method: writes a vertex's payload, where the vertex is there.
+        void set_vertex(
             DHandle _vertex,
             int     _value
         ) override
@@ -440,8 +464,9 @@ namespace
             return;
         }
 
-        void
-        set_edge(
+        // set_edge
+        //   method: writes an edge's payload, where the edge is there.
+        void set_edge(
             DHandle _edge,
             double  _weight
         ) override
@@ -453,16 +478,18 @@ namespace
             return;
         }
 
-        void
-        clear() override
+        // clear
+        //   method: empties the graph.
+        void clear() override
         {
             d_graph_clear(m_graph);
 
             return;
         }
 
-        void
-        copy() override
+        // copy
+        //   method: puts a copy of the graph in its place.
+        void copy() override
         {
             struct dj_graph* other = D_NULLPTR;
 
@@ -477,8 +504,10 @@ namespace
             return;
         }
 
-        void
-        holds(
+        // holds
+        //   method: records every vertex and edge, in the order they are
+        // walked.
+        void holds(
             record& _out
         ) const override
         {
@@ -560,8 +589,9 @@ namespace
             return;
         }
 
-        void
-        about(
+        // about
+        //   method: records what the graph says of a vertex.
+        void about(
             DHandle _vertex,
             record& _out
         ) const override
@@ -617,8 +647,10 @@ namespace
             return;
         }
 
-        void
-        about_edge(
+        // about_edge
+        //   method: records what the graph says of an edge and of its other
+        // end.
+        void about_edge(
             DHandle _edge,
             DHandle _vertex,
             record& _out
@@ -645,8 +677,9 @@ namespace
             return;
         }
 
-        void
-        between(
+        // between
+        //   method: records the edges from one vertex to another.
+        void between(
             DHandle _from,
             DHandle _to,
             record& _out
@@ -678,8 +711,9 @@ namespace
             return;
         }
 
-        void
-        search(
+        // search
+        //   method: records a search's visits, in their order.
+        void search(
             DHandle _from,
             int     _direction,
             bool    _breadth,
@@ -725,8 +759,10 @@ namespace
             return;
         }
 
-        void
-        reach(
+        // reach
+        //   method: records whether one vertex is reached from another, and
+        // how.
+        void reach(
             DHandle _from,
             DHandle _to,
             int     _direction,
@@ -757,8 +793,9 @@ namespace
             return;
         }
 
-        void
-        order(
+        // order
+        //   method: records a topological order, or the cycle that forbids one.
+        void order(
             record& _out
         ) const override
         {
@@ -789,8 +826,9 @@ namespace
             return;
         }
 
-        void
-        components(
+        // components
+        //   method: records the parts the graph falls into.
+        void components(
             bool    _strong,
             record& _out
         ) const override
@@ -850,8 +888,10 @@ namespace
             return;
         }
 
-        void
-        paths(
+        // paths
+        //   method: records the shortest paths from a vertex, by the method
+        // given.
+        void paths(
             DHandle _from,
             int     _direction,
             int     _method,
@@ -965,15 +1005,17 @@ namespace
 
     private:
         DCSide(
-            const DCSide&
-        );
-        DCSide& operator=(
-            const DCSide&
+            const DCSide& _other
         );
 
+        DCSide& operator=(
+            const DCSide& _other
+        );
+
+        // put_all
+        //   method: appends how many ids there are, and each one.
         template<typename Id>
-        static void
-        put_all(
+        static void put_all(
             const std::vector<Id>& _ids,
             size_t                 _count,
             record&                _out
@@ -995,6 +1037,8 @@ namespace
 
     // ---- C++
 
+    // cpp_vertex
+    //   function: a handle as the C++ face's vertex id.
     DGraphVertexId
     cpp_vertex(
         DHandle _handle
@@ -1004,6 +1048,8 @@ namespace
                               _handle.generation);
     }
 
+    // cpp_edge
+    //   function: a handle as the C++ face's edge id.
     DGraphEdgeId
     cpp_edge(
         DHandle _handle
@@ -1013,6 +1059,8 @@ namespace
                             _handle.generation);
     }
 
+    // from_cpp
+    //   function: an id of the C++ face's as a handle.
     template<typename Tag>
     DHandle
     from_cpp(
@@ -1033,8 +1081,9 @@ namespace
     {
         DLog log;
 
-        bool
-        discover(
+        // discover
+        //   method: records the vertex as it is discovered.
+        bool discover(
             const cpp_graph& _graph,
             DGraphVertexId   _vertex,
             std::size_t      _depth
@@ -1049,8 +1098,9 @@ namespace
             return log.more();
         }
 
-        bool
-        finish(
+        // finish
+        //   method: records the vertex as it is finished.
+        bool finish(
             const cpp_graph& _graph,
             DGraphVertexId   _vertex,
             std::size_t      _depth
@@ -1065,8 +1115,9 @@ namespace
             return log.more();
         }
 
-        bool
-        edge(
+        // edge
+        //   method: records the edge, its ends and its kind.
+        bool edge(
             const cpp_graph&      _graph,
             DGraphEdgeId          _edge,
             DGraphVertexId        _from,
@@ -1093,6 +1144,8 @@ namespace
     class DCppSide : public DSide
     {
     public:
+        // DCppSide
+        //   method: a graph of the C++ face with the flags given.
         explicit
         DCppSide(
             unsigned _flags
@@ -1100,8 +1153,9 @@ namespace
             : m_graph(_flags)
         {}
 
-        int
-        add_vertex(
+        // add_vertex
+        //   method: adds a vertex; its handle, and the status.
+        int add_vertex(
             int      _value,
             DHandle& _out
         ) override
@@ -1110,8 +1164,9 @@ namespace
                          _out);
         }
 
-        int
-        remove_vertex(
+        // remove_vertex
+        //   method: removes a vertex with its edges; the status.
+        int remove_vertex(
             DHandle _vertex
         ) override
         {
@@ -1120,8 +1175,9 @@ namespace
                        : D_CONTAINER_STATUS_NO;
         }
 
-        int
-        add_edge(
+        // add_edge
+        //   method: adds an edge; its handle, and the status.
+        int add_edge(
             DHandle  _from,
             DHandle  _to,
             double   _weight,
@@ -1134,8 +1190,9 @@ namespace
                          _out);
         }
 
-        int
-        remove_edge(
+        // remove_edge
+        //   method: removes an edge; the status.
+        int remove_edge(
             DHandle _edge
         ) override
         {
@@ -1144,8 +1201,9 @@ namespace
                        : D_CONTAINER_STATUS_NO;
         }
 
-        int
-        reconnect(
+        // reconnect
+        //   method: moves an edge's ends; the status.
+        int reconnect(
             DHandle _edge,
             DHandle _from,
             DHandle _to
@@ -1156,16 +1214,18 @@ namespace
                                                cpp_vertex(_to)));
         }
 
-        int
-        reverse(
+        // reverse
+        //   method: turns an edge round; the status.
+        int reverse(
             DHandle _edge
         ) override
         {
             return done(m_graph.reverse_edge(cpp_edge(_edge)));
         }
 
-        void
-        set_vertex(
+        // set_vertex
+        //   method: writes a vertex's payload, where the vertex is there.
+        void set_vertex(
             DHandle _vertex,
             int     _value
         ) override
@@ -1180,8 +1240,9 @@ namespace
             return;
         }
 
-        void
-        set_edge(
+        // set_edge
+        //   method: writes an edge's payload, where the edge is there.
+        void set_edge(
             DHandle _edge,
             double  _weight
         ) override
@@ -1196,16 +1257,18 @@ namespace
             return;
         }
 
-        void
-        clear() override
+        // clear
+        //   method: empties the graph.
+        void clear() override
         {
             m_graph.clear();
 
             return;
         }
 
-        void
-        copy() override
+        // copy
+        //   method: puts a copy of the graph in its place.
+        void copy() override
         {
             cpp_graph other(m_graph);
 
@@ -1214,8 +1277,10 @@ namespace
             return;
         }
 
-        void
-        holds(
+        // holds
+        //   method: records every vertex and edge, in the order they are
+        // walked.
+        void holds(
             record& _out
         ) const override
         {
@@ -1266,8 +1331,9 @@ namespace
             return;
         }
 
-        void
-        about(
+        // about
+        //   method: records what the graph says of a vertex.
+        void about(
             DHandle _vertex,
             record& _out
         ) const override
@@ -1302,8 +1368,10 @@ namespace
             return;
         }
 
-        void
-        about_edge(
+        // about_edge
+        //   method: records what the graph says of an edge and of its other
+        // end.
+        void about_edge(
             DHandle _edge,
             DHandle _vertex,
             record& _out
@@ -1324,8 +1392,9 @@ namespace
             return;
         }
 
-        void
-        between(
+        // between
+        //   method: records the edges from one vertex to another.
+        void between(
             DHandle _from,
             DHandle _to,
             record& _out
@@ -1350,8 +1419,9 @@ namespace
             return;
         }
 
-        void
-        search(
+        // search
+        //   method: records a search's visits, in their order.
+        void search(
             DHandle _from,
             int     _direction,
             bool    _breadth,
@@ -1390,8 +1460,10 @@ namespace
             return;
         }
 
-        void
-        reach(
+        // reach
+        //   method: records whether one vertex is reached from another, and
+        // how.
+        void reach(
             DHandle _from,
             DHandle _to,
             int     _direction,
@@ -1424,8 +1496,9 @@ namespace
             return;
         }
 
-        void
-        order(
+        // order
+        //   method: records a topological order, or the cycle that forbids one.
+        void order(
             record& _out
         ) const override
         {
@@ -1448,8 +1521,9 @@ namespace
             return;
         }
 
-        void
-        components(
+        // components
+        //   method: records the parts the graph falls into.
+        void components(
             bool    _strong,
             record& _out
         ) const override
@@ -1482,8 +1556,10 @@ namespace
             return;
         }
 
-        void
-        paths(
+        // paths
+        //   method: records the shortest paths from a vertex, by the method
+        // given.
+        void paths(
             DHandle _from,
             int     _direction,
             int     _method,
@@ -1531,9 +1607,10 @@ namespace
         }
 
     private:
+        // given
+        //   method: a result's handle and its status, as the C face gives them.
         template<typename Result>
-        static int
-        given(
+        static int given(
             const Result& _result,
             DHandle&      _out
         )
@@ -1551,9 +1628,10 @@ namespace
             return D_CONTAINER_STATUS_OK;
         }
 
+        // done
+        //   method: a result's status, as the C face gives it.
         template<typename Result>
-        static int
-        done(
+        static int done(
             const Result& _result
         )
         {
@@ -1561,9 +1639,10 @@ namespace
                                        : refused(_result.error());
         }
 
+        // put_all
+        //   method: appends how many ids there are, and each one.
         template<typename Id>
-        static void
-        put_all(
+        static void put_all(
             const std::vector<Id>& _ids,
             record&                _out
         )
@@ -1579,9 +1658,10 @@ namespace
             return;
         }
 
+        // told
+        //   method: records the paths found, or why there are none.
         template<typename Paths>
-        void
-        told(
+        void told(
             const Paths& _paths,
             record&      _out
         ) const
@@ -1873,6 +1953,7 @@ namespace
                     {
                         edges.push_back(x);
                     }
+
                     break;
                 case 15: case 16:
                     what = "removing an edge";
@@ -1917,6 +1998,7 @@ namespace
                         c.clear();
                         cpp.clear();
                     }
+
                     break;
             }
 
@@ -2007,7 +2089,7 @@ tests_graph_parity_refused()
 {
     for (unsigned flags = 0u; flags <= D_GRAPH_FLAG_MASK; ++flags)
     {
-        struct dj_graph_options options;
+        struct dj_graph_options options;  // filled before it is read
         struct dj_graph*        graph = D_NULLPTR;
         const cpp_graph         cpp(flags);
 
@@ -2097,6 +2179,11 @@ tests_graph_parity_negative()
 NS_END  // testing
 NS_END  // djinterp
 
+/*
+main
+  Runs the suite's cases over the command line's options; its status is the
+harness's.
+*/
 int
 main(
     int   _argc,

@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/container/registry/registry_tests_destructor.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
 #include "./registry_tests.h"  // d_tests_registry_free, dj_test_row
@@ -17,10 +17,10 @@
 // 1.  HELPER: ROW_FREE COUNTER FOR OWNS_ROWS TESTING
 //==============================================================================
 
-static int g_row_free_count = 0;
+static int dj_internal_row_free_count = 0;
 
 /**
- * @brief Counts a row's release in g_row_free_count, freeing nothing.
+ * @brief Counts a row's release in dj_internal_row_free_count, freeing nothing.
  *
  * @param[in,out] _row  the row, unused.
  */
@@ -31,7 +31,7 @@ test_row_free(
 )
 {
     (void)_row;
-    g_row_free_count++;
+    dj_internal_row_free_count++;
 
     return;
 }
@@ -150,13 +150,13 @@ d_tests_registry_free(
         d_registry_add(reg,
                        &row);
 
-        g_row_free_count = 0;
+        dj_internal_row_free_count = 0;
         d_registry_free(reg);
 
         result &= D_TEST_CHECK_MSG(
                       _suite,
                       "free_owns_rows",
-                      g_row_free_count == 3,
+                      dj_internal_row_free_count == 3,
                       "row_free should be called 3 times with OWNS_ROWS");
     }
 

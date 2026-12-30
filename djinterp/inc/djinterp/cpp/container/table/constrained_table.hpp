@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/container/table/constrained_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.05
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -553,13 +553,13 @@ namespace table_axis_conformance
 {
     using DConstrainedTableProbe = DConstrainedTable<int, 4>;
 
-    static_assert(is_iterable_container_v<DConstrainedTableProbe>,
-                  "constrained_table must classify as iterable.");
-    static_assert(is_bounded_container_v<DConstrainedTableProbe>,
-                  "constrained_table must classify as bounded (capacity "
-                  "overlay).");
-    static_assert(!is_unbounded_container_v<DConstrainedTableProbe>,
-                  "constrained_table must not classify as unbounded.");
+    D_STATIC_ASSERT(is_iterable_container_v<DConstrainedTableProbe>,
+                    "constrained_table must classify as iterable.");
+    D_STATIC_ASSERT(is_bounded_container_v<DConstrainedTableProbe>,
+                    "constrained_table must classify as bounded (capacity "
+                    "overlay).");
+    D_STATIC_ASSERT(!is_unbounded_container_v<DConstrainedTableProbe>,
+                    "constrained_table must not classify as unbounded.");
 }
 
 NS_END  // djinterp

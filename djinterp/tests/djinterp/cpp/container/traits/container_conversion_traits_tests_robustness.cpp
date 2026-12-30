@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_conversion_traits_tests_robustness.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <type_traits>  // std::declval
@@ -21,9 +21,10 @@
 NS_DJINTERP
 NS_TESTING
 
-///////////////////////////////////////////////////////////////////////////////
-///                PROBES + BINDERS                                          ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// PROBES + BINDERS
+//==============================================================================
 //   Every trait here is BINARY, and the toolkit's quantifiers and cv-ref matrix
 // take a ONE-parameter template-template argument.  So each battery binds one
 // operand and varies the other - which is the right shape anyway: cv-ref
@@ -73,9 +74,10 @@ struct no_path_from_view_from
           !has_constructive_path<view_from, _Type>::value>
 {};
 
-///////////////////////////////////////////////////////////////////////////////
-///                BUILD-TIME PINS                                           ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// BUILD-TIME PINS
+//==============================================================================
 //   Properties of the TRAITS, not of any one answer.  If a trait stops cleaning
 // its operands, or starts diagnosing where it should report, every other check
 // in this suite becomes meaningless.
@@ -128,7 +130,9 @@ tests_cvref()
     D_CVT_CHECK((trait_across_cvref<views_view_to, view_from>().all()));
     D_CVT_CHECK((trait_across_cvref<views_view_to, lever_layout>().none()));
 
-    // the TIER, over every cv-ref form of the LEFT operand
+    // D_CVT_CVREF_LEFT
+    //   macro: the tier is EXPECTED for each of the eight cv-ref forms of the
+    // left operand.
     #define D_CVT_CVREF_LEFT(EXPECTED, FROM, TO)                              \
         D_CVT_TIER((EXPECTED), FROM, TO);                                     \
         D_CVT_TIER((EXPECTED), const FROM, TO);                               \
@@ -157,7 +161,8 @@ tests_cvref()
 
     #undef D_CVT_CVREF_LEFT
 
-    // ...and of the RIGHT operand
+    // D_CVT_CVREF_RIGHT
+    //   macro: the same for the eight cv-ref forms of the right operand.
     #define D_CVT_CVREF_RIGHT(EXPECTED, FROM, TO)                             \
         D_CVT_TIER((EXPECTED), FROM, TO);                                     \
         D_CVT_TIER((EXPECTED), FROM, const TO);                               \

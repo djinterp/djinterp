@@ -11,12 +11,13 @@
 * path:      /tests/djinterp/cpp/container/buffer/buffer_tests_enums.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <type_traits>  // std::is_convertible
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "buffer_tests.hpp"  // the suite's declarations
 
 
@@ -76,8 +77,9 @@ tests_buffer_growth_strategy()
 
     // --- scoped enum: not implicitly convertible from int ---
 
-    static_assert(!std::is_convertible<int, strategy>::value,
-                  "buffer_growth_strategy must be a scoped enum (enum class).");
+    D_STATIC_ASSERT((!std::is_convertible<int, strategy>::value),
+                    "buffer_growth_strategy must be a scoped enum (enum "
+                    "class).");
 
     record_assertion(ok,
                      !std::is_convertible<int, strategy>::value,
@@ -147,8 +149,8 @@ tests_buffer_cursor_model()
 
     // --- scoped enum: not implicitly convertible from int ---
 
-    static_assert(!std::is_convertible<int, model>::value,
-                  "buffer_cursor_model must be a scoped enum (enum class).");
+    D_STATIC_ASSERT((!std::is_convertible<int, model>::value),
+                    "buffer_cursor_model must be a scoped enum (enum class).");
 
     record_assertion(ok,
                      !std::is_convertible<int, model>::value,

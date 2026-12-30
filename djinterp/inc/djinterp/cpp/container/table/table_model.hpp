@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/cpp/container/table/table_model.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -131,11 +131,12 @@ template<typename Shape,
          typename AxisOpts  = void>
 struct DTableModel
 {
-    static_assert(is_table_shape<Shape>::value,
-                  "table_model: Shape must be a table_shape.");
+    D_STATIC_ASSERT((is_table_shape<Shape>::value),
+                    "table_model: Shape must be a table_shape.");
 
-    static_assert(is_layout<Layout>::value,
-                  "table_model: Layout must be a layout<> (the cover Gamma).");
+    D_STATIC_ASSERT((is_layout<Layout>::value),
+                    "table_model: Layout must be a layout<> (the cover "
+                    "Gamma).");
 
     // --- the three layers ---
 
@@ -188,7 +189,7 @@ struct DTableModel
     static D_CONSTEXPR bool conforms =
         layout_valid<Layout, height, width>::value;
 
-    static_assert(
+    D_STATIC_ASSERT(
         conforms,
         "table_model: the layout is not a valid cover of the shape - a merge "
         "runs past the extents, or two merges overlap.");
@@ -626,7 +627,7 @@ NS_INTERNAL
     apply_header_widths(
         const Stack&              _stack,
         std::vector<std::size_t>& _w,
-        std::true_type
+        std::true_type            /*_tag*/
     )
     {
         // 1. unit-span labels must fit their own column
@@ -700,7 +701,7 @@ NS_INTERNAL
     apply_header_widths(
         const Stack&              /*_stack*/,
         std::vector<std::size_t>& /*_w*/,
-        std::false_type
+        std::false_type           /*_tag*/
     )
     {
         return;
@@ -940,7 +941,7 @@ NS_INTERNAL
         const Stack&                    _stack,
         const std::vector<std::size_t>& _w,
         const DRenderOptions&           _opts,
-        std::true_type
+        std::true_type                  /*_tag*/
     )
     {
         std::string _out;
@@ -974,7 +975,7 @@ NS_INTERNAL
         const Stack&                    /*_stack*/,
         const std::vector<std::size_t>& /*_w*/,
         const DRenderOptions&           /*_opts*/,
-        std::false_type
+        std::false_type                 /*_tag*/
     )
     {
         return std::string();

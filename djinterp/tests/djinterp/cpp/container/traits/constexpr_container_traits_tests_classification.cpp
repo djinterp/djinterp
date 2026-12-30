@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/constexpr_container_traits_tests_classification.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <array>   // std::array
@@ -125,6 +125,9 @@ tests_is_constexpr_is_the_compile_time_bit()
 {
     bool ok = true;
 
+    // D_CCT_IS_BIT
+    //   macro: is_constexpr_container is the compile-time bit of
+    // container_lifetime_of.
     #define D_CCT_IS_BIT(...)                                                 \
         D_CCT_CHECK(is_constexpr_container<__VA_ARGS__>::value ==             \
                     is_compile_time(                                          \
@@ -207,6 +210,9 @@ tests_classification_exhaustive()
 {
     bool ok = true;
 
+    // D_CCT_XOR
+    //   macro: exactly one of is_constexpr_container and
+    // is_not_constexpr_container holds.
     #define D_CCT_XOR(...)                                                    \
         D_CCT_CHECK(is_constexpr_container<__VA_ARGS__>::value !=             \
                     is_not_constexpr_container<__VA_ARGS__>::value)

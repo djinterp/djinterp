@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/cpp/container/array/array.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -360,10 +360,11 @@ private:
         typename contract_base::options_type,
         0>;
 
-    static_assert(!std::is_same<typename resolver::element_type, void>::value,
-                  "djinterp::array: an `array_type_key` option (or "
-                  "`array_opt_type<T>`) must be present in the options pack "
-                  "to identify the element type.");
+    D_STATIC_ASSERT((!std::is_same<typename resolver::element_type,
+                                   void>::value),
+                    "djinterp::array: an `array_type_key` option (or "
+                    "`array_opt_type<T>`) must be present in the options pack "
+                    "to identify the element type.");
 
 public:
     // type aliases (resolved positional axes)
@@ -834,11 +835,12 @@ array_equal(
     const DArray<OptsB...>& _b
 ) D_NOEXCEPT
 {
-    static_assert(std::is_same<typename DArray<OptsA...>::value_type,
-                               typename DArray<OptsB...>::value_type>::value,
-                  "array_equal: element types must match");
-    static_assert(DArray<OptsA...>::extent == DArray<OptsB...>::extent,
-                  "array_equal: extents must match");
+    D_STATIC_ASSERT(
+        (std::is_same<typename DArray<OptsA...>::value_type,
+                      typename DArray<OptsB...>::value_type>::value),
+        "array_equal: element types must match");
+    D_STATIC_ASSERT(DArray<OptsA...>::extent == DArray<OptsB...>::extent,
+                    "array_equal: extents must match");
 
     return constexpr_equal(_a.data(),
                            _a.data() + DArray<OptsA...>::extent,
@@ -865,11 +867,12 @@ array_copy(
     DArray<OptsDst...>&       _dst
 )
 {
-    static_assert(std::is_same<typename DArray<OptsSrc...>::value_type,
-                               typename DArray<OptsDst...>::value_type>::value,
-                  "array_copy: element types must match");
-    static_assert(DArray<OptsSrc...>::extent == DArray<OptsDst...>::extent,
-                  "array_copy: extents must match");
+    D_STATIC_ASSERT(
+        (std::is_same<typename DArray<OptsSrc...>::value_type,
+                      typename DArray<OptsDst...>::value_type>::value),
+        "array_copy: element types must match");
+    D_STATIC_ASSERT(DArray<OptsSrc...>::extent == DArray<OptsDst...>::extent,
+                    "array_copy: extents must match");
 
     for (std::size_t i = 0; i < DArray<OptsSrc...>::extent; ++i)
     {
@@ -901,11 +904,12 @@ array_swap(
     DArray<OptsB...>& _b
 )
 {
-    static_assert(std::is_same<typename DArray<OptsA...>::value_type,
-                               typename DArray<OptsB...>::value_type>::value,
-                  "array_swap: element types must match");
-    static_assert(DArray<OptsA...>::extent == DArray<OptsB...>::extent,
-                  "array_swap: extents must match");
+    D_STATIC_ASSERT(
+        (std::is_same<typename DArray<OptsA...>::value_type,
+                      typename DArray<OptsB...>::value_type>::value),
+        "array_swap: element types must match");
+    D_STATIC_ASSERT(DArray<OptsA...>::extent == DArray<OptsB...>::extent,
+                    "array_swap: extents must match");
 
     using value_type = typename DArray<OptsA...>::value_type;
 

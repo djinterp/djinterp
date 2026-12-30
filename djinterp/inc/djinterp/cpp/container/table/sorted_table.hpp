@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/container/table/sorted_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.05
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -683,14 +683,14 @@ namespace table_axis_conformance
 {
     using DSortedTableProbe = DSortedTable<int>;
 
-    static_assert(is_iterable_container_v<DSortedTableProbe>,
-                  "sorted_table must classify as iterable.");
-    static_assert(is_ordered_container_v<DSortedTableProbe>,
-                  "sorted_table must classify as ordered.");
-    static_assert(sortedness_of<DSortedTableProbe>::value ==
-                      DSortedness::sorted,
-                  "sorted_table must classify as SORTED (the varsigma "
-                  "overlay).");
+    D_STATIC_ASSERT(is_iterable_container_v<DSortedTableProbe>,
+                    "sorted_table must classify as iterable.");
+    D_STATIC_ASSERT(is_ordered_container_v<DSortedTableProbe>,
+                    "sorted_table must classify as ordered.");
+    D_STATIC_ASSERT(sortedness_of<DSortedTableProbe>::value ==
+                        DSortedness::sorted,
+                    "sorted_table must classify as SORTED (the varsigma "
+                    "overlay).");
 }
 
 NS_END  // djinterp

@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/cpp/container/buffer/buffer_tests_buffer_base_read.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -83,7 +83,7 @@ tests_buffer_base_read()
         b.write(src,
                 16);
 
-        char        out[16];
+        char        out[16];  // filled before it is read
         std::size_t n = b.read(out,
                                0);
 
@@ -204,7 +204,7 @@ tests_buffer_base_read()
         mock_buffer<DExponentialGrowthPolicy,
                     DDualCursorPolicy> b(64);
 
-        char        out[16];
+        char        out[16];  // filled before it is read
         std::size_t n = b.read(out,
                                16);
 
@@ -221,7 +221,7 @@ tests_buffer_base_read()
         b.write(src,
                 4);
 
-        char        out[16];
+        char        out[16];  // filled before it is read
         b.read(out,
                4);
 
@@ -374,7 +374,7 @@ tests_buffer_base_readable_and_read_position()
                      "read_position(): == 4 after consuming 4");
 
     // read another 3 via destructive read
-    char out[8];
+    char out[8];  // filled before it is read
     b.read(out,
            3);
 
@@ -692,7 +692,7 @@ tests_buffer_base_compact()
 
         // read back: first 6 = 'A's (the shifted tail of the
         // original fill), next 10 = 'Z's.
-        char out[16];
+        char out[16];  // filled before it is read
         std::size_t r = b.read(out,
                                16);
 

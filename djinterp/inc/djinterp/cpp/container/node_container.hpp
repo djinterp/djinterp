@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/cpp/container/node_container.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.11
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -331,10 +331,10 @@ struct DUniqueOwningPolicy
         const std::unique_ptr<N>& /* _src */
     )
     {
-        static_assert(sizeof(N) == 0,
-                      "unique_owning_policy does not support cloning. "
-                      "Provide a deep_copy function on the derived type, "
-                      "or use shared_owning_policy.");
+        D_STATIC_ASSERT(sizeof(N) == 0,
+                        "unique_owning_policy does not support cloning. "
+                        "Provide a deep_copy function on the derived type, "
+                        "or use shared_owning_policy.");
 
         return std::unique_ptr<N>(nullptr);
     }

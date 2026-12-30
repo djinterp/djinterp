@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/cpp/container/traits/container_memory_strategy.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.29
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -221,15 +221,15 @@ struct DStaticExtentStrategy
 // The resolver's step 3 relies on the strategy layer's traits reading this
 // tag as pointer-stable static storage, in its tag form (Count 0) too; the
 // assumption is stated here, where the tag is defined.
-static_assert(has_storage_kind<DStaticExtentStrategy<int, 0> >::value,
-              "static_extent_strategy must declare strategy_storage_kind, "
-              "the member the strategy layer's traits read");
-static_assert((strategy_storage_kind_of<
-                    DStaticExtentStrategy<int, 0> >::value ==
-               DStorageKind::static_storage),
-              "static_extent_strategy must describe static storage");
-static_assert(is_stable_strategy<DStaticExtentStrategy<int, 0> >::value,
-              "static_extent_strategy must describe pointer-stable storage");
+D_STATIC_ASSERT((has_storage_kind<DStaticExtentStrategy<int, 0> >::value),
+                "static_extent_strategy must declare strategy_storage_kind, "
+                "the member the strategy layer's traits read");
+D_STATIC_ASSERT(
+    (strategy_storage_kind_of<DStaticExtentStrategy<int, 0> >::value ==
+     DStorageKind::static_storage),
+    "static_extent_strategy must describe static storage");
+D_STATIC_ASSERT((is_stable_strategy<DStaticExtentStrategy<int, 0> >::value),
+                "static_extent_strategy must describe pointer-stable storage");
 
 
 //==============================================================================

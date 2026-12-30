@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/cpp/container/array/threadsafe_array.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.26
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -504,10 +504,10 @@ public:
         {
             using result_type = decltype(_fn(std::declval<array_type&>()));
 
-            static_assert(!std::is_reference<result_type>::value,
-                          "DThreadsafeArray::apply: under the seqlock _fn "
-                          "writes a copy; return a value, not a reference "
-                          "into it.");
+            D_STATIC_ASSERT(!std::is_reference<result_type>::value,
+                            "DThreadsafeArray::apply: under the seqlock _fn "
+                            "writes a copy; return a value, not a reference "
+                            "into it.");
 
             array_type copy(m_data);
 
@@ -577,10 +577,10 @@ public:
             using result_type =
                 decltype(_fn(std::declval<const array_type&>()));
 
-            static_assert(!std::is_reference<result_type>::value,
-                          "DThreadsafeArray::optimistic: under the seqlock "
-                          "_fn reads a copy; return a value, not a reference "
-                          "into it.");
+            D_STATIC_ASSERT(!std::is_reference<result_type>::value,
+                            "DThreadsafeArray::optimistic: under the seqlock "
+                            "_fn reads a copy; return a value, not a reference "
+                            "into it.");
 
             array_type copy{};
 
@@ -747,28 +747,28 @@ NS_INTERNAL
                                      DArrayOptExtent<16>>;
 
     // axes 1-7: must match
-    static_assert(is_contiguous_array_v<DTsTest> ==
-                  is_contiguous_array_v<DTsBase>,
-                  "threadsafe_array drifted on contiguity");
+    D_STATIC_ASSERT(is_contiguous_array_v<DTsTest> ==
+                    is_contiguous_array_v<DTsBase>,
+                    "threadsafe_array drifted on contiguity");
 
-    static_assert(is_iterable_array_v<DTsTest> ==
-                  is_iterable_array_v<DTsBase>,
-                  "threadsafe_array drifted on iterability");
+    D_STATIC_ASSERT(is_iterable_array_v<DTsTest> ==
+                    is_iterable_array_v<DTsBase>,
+                    "threadsafe_array drifted on iterability");
 
-    static_assert(has_static_extent_v<DTsTest> ==
-                  has_static_extent_v<DTsBase>,
-                  "threadsafe_array drifted on extent class");
+    D_STATIC_ASSERT(has_static_extent_v<DTsTest> ==
+                    has_static_extent_v<DTsBase>,
+                    "threadsafe_array drifted on extent class");
 
-    static_assert(array_lifetime_of<DTsTest>::value ==
-                  array_lifetime_of<DTsBase>::value,
-                  "threadsafe_array drifted on lifetime");
+    D_STATIC_ASSERT(array_lifetime_of<DTsTest>::value ==
+                    array_lifetime_of<DTsBase>::value,
+                    "threadsafe_array drifted on lifetime");
 
     // axis 8: must differ
-    static_assert(is_locked_container_v<DTsTest>,
-                  "threadsafe_array failed to register as locked");
+    D_STATIC_ASSERT(is_locked_container_v<DTsTest>,
+                    "threadsafe_array failed to register as locked");
 
-    static_assert(!is_locked_container_v<DTsBase>,
-                  "plain array misclassified as locked");
+    D_STATIC_ASSERT(!is_locked_container_v<DTsBase>,
+                    "plain array misclassified as locked");
 
 NS_END  // internal
 NS_END  // djinterp

@@ -61,26 +61,25 @@
 *                                   container_comparison_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.13
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
 1.  CHECK MACROS
-      ------------
-
+    ------------
 2.  FIXTURES
-      --------
-      i.    the origin
-      ii.   content rungs
-      iii.  discipline levers
-      iv.   lifetime lever
-      v.    iterability lattice
-      vi.   storage levers
-
+    --------
+    1.  the origin
+    2.  content rungs
+    3.  discipline levers
+    4.  lifetime lever
+    5.  iterability lattice
+    6.  storage levers
+    7.  spellings
 3.  TEST DECLARATIONS
-      -----------------
+    -----------------
 */
 
 #ifndef DJINTERP_TESTING_CONTAINER_COMPARISON_TRAITS_TESTS_
@@ -104,15 +103,19 @@ TABLE OF CONTENTS
 #ifndef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/cpp/container/traits/container_comparison_traits.hpp"  // the header under test
 #include "djinterp/modules/test/cpp/test_traits.hpp"  // the trait-testing toolkit
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -137,9 +140,10 @@ using ::djinterp::test::trait_is_well_formed;
 
 namespace fixtures = ::djinterp::test::fixtures;
 
-///////////////////////////////////////////////////////////////////////////////
-///                1.   CHECK MACROS                                         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  CHECK MACROS
+//==============================================================================
 
 // ccm_report_failure
 //   function: prints one failed check, naming the assertion, its file and its
@@ -269,13 +273,13 @@ ccm_dual(
                   (::djinterp::refinement_of<RIGHT, LEFT>::value));           \
     } while (false)
 
-///////////////////////////////////////////////////////////////////////////////
-///                2.   FIXTURES                                             ///
-///////////////////////////////////////////////////////////////////////////////
 
-// i.   the origin
-//////////////////////////////////////////
+//==============================================================================
+// 2.  FIXTURES
+//==============================================================================
 
+// 2.1    The origin
+//------------------------------------------------------------------------------
 // DRuntimeSeq
 //   struct: the origin of the fixture lattice, and the point every other
 // fixture is one lever away from.  A plain sequence:
@@ -305,8 +309,8 @@ struct DRuntimeSeq
     std::size_t size() const;
 };
 
-// ii.  content rungs
-//////////////////////////////////////////
+// 2.2    Content rungs
+//------------------------------------------------------------------------------
 //   native_content_level_of reads the structure verdict first and the
 // multiplicity kind second: a nested container compares STRUCTURALLY whatever
 // its multiplicity, and only a flat one falls through to its mu.  So there are
@@ -401,8 +405,8 @@ struct DHierarchicalUnique
     static constexpr std::size_t multiplicity = unique_multiplicity;
 };
 
-// iii. discipline levers
-//////////////////////////////////////////
+// 2.3    Discipline levers
+//------------------------------------------------------------------------------
 //   overlay_subsumes is a conjunction over five components: the multiplicity
 // rank and four flag-restrictions.  `a` subsumes `b` iff a's multiplicity is at
 // least as tight AND a bears every flag b requires.  So there are two ways to
@@ -451,9 +455,8 @@ struct DKeyedSeq
     std::size_t size() const;
 };
 
-// iv.  lifetime lever
-//////////////////////////////////////////
-
+// 2.4    Lifetime lever
+//------------------------------------------------------------------------------
 // DCompileSeq
 //   struct: the constexpr-container opt-in tag, and nothing else.  Its lifetime
 // is compile-time; its overlay, its iterability MODE and its storage are
@@ -469,8 +472,8 @@ struct DCompileSeq : DRuntimeSeq
     using is_constexpr_container = std::true_type;
 };
 
-// v.   iterability lattice
-//////////////////////////////////////////
+// 2.5    Iterability lattice
+//------------------------------------------------------------------------------
 //   Five elements: not-iterable at the bottom, then the product of
 // compile-reachable x non-const-reachable.  The two MIXED kinds - compile/const
 // and runtime/non-const - are incomparable, which is the whole reason the axis
@@ -519,8 +522,8 @@ struct DCompileConstSeq : DConstSeq
     using is_constexpr_container = std::true_type;
 };
 
-// vi.  storage levers
-//////////////////////////////////////////
+// 2.6    Storage levers
+//------------------------------------------------------------------------------
 //   An EQUIVALENCE axis: content is invariant under siting, so the verdict is
 // only `equivalent` or `incomparable` and never an ordering.  storage_of is
 // opt-in only, which has a consequence worth knowing: nothing in the standard
@@ -553,8 +556,8 @@ struct DHybridSeq : DRuntimeSeq
         DStorageDuration::hybrid_storage;
 };
 
-// vii. spellings
-//////////////////////////////////////////
+// 2.7    Spellings
+//------------------------------------------------------------------------------
 //   Every trait here is BINARY, so every check macro takes two type arguments -
 // and a macro argument containing a top-level comma is TWO arguments.  Only
 // parentheses protect a comma; a template argument list does not.  So
@@ -580,9 +583,10 @@ using arr_type   = int[3];
 using lref_type  = int&;
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-///////////////////////////////////////////////////////////////////////////////
-///                3.   TEST DECLARATIONS                                    ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  TEST DECLARATIONS
+//==============================================================================
 
 // 1.  comparison relations
 bool

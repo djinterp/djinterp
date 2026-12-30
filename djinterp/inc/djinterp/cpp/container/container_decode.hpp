@@ -67,7 +67,7 @@
 * path:      /inc/djinterp/cpp/container/container_decode.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -263,9 +263,9 @@ NS_INTERNAL
     template<typename Container>
     void
     maybe_reserve(
-        Container&  _container,
-        std::size_t _hint,
-        std::true_type
+        Container&     _container,
+        std::size_t    _hint,
+        std::true_type /*_tag*/
     )
     {
         _container.reserve(_hint);
@@ -277,8 +277,8 @@ NS_INTERNAL
     void
     maybe_reserve(
         Container&,
-        std::size_t,
-        std::false_type
+        std::size_t     /*_n*/,
+        std::false_type /*_tag*/
     )
     {
         return;

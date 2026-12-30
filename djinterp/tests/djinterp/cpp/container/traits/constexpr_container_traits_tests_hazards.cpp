@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/constexpr_container_traits_tests_hazards.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <array>        // std::array
@@ -163,6 +163,8 @@ tests_hazard_destructor()
     {
         std::array<std::string, 3> payload;
 
+        // size
+        //   method: there to be found, though the fixture has no tuple_size.
         constexpr std::size_t size() const
         {
             return 3;

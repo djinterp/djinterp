@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/cpp/container/tree/radix/text_radix_tree.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.29
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -115,6 +115,7 @@ TABLE OF CONTENTS
 #include <type_traits>  // std::enable_if, std::false_type
 #include <vector>       // std::vector
 // djinterp
+#include "../../../djinterp.hpp"           // framework root
 #include "../../../meta/hierarchical.hpp"  // the structure_category tag
 #include "./radix_tree_common.hpp"         // DContainerOption, DRadixTerminal
 #include "../../container_failure.hpp"     // internal::container_fail
@@ -613,12 +614,13 @@ private:
         radix_tree_option_resolve(Flags,
                                   Capacity);
 
-    static_assert(container_option_axis_valid(Flags),
-                  "container_option: at most one flag per axis.");
+    D_STATIC_ASSERT(container_option_axis_valid(Flags),
+                    "container_option: at most one flag per axis.");
 
-    static_assert(!container_option_has(k_resolved,
-                                        DContainerOption::compile_time),
-                  "compile_time mutability is handled by text_radix_tree_ct.");
+    D_STATIC_ASSERT(!container_option_has(k_resolved,
+                                          DContainerOption::compile_time),
+                    "compile_time mutability is handled by "
+                    "text_radix_tree_ct.");
 
     static D_CONSTEXPR bool k_writable =
         container_option_has(k_resolved,
@@ -1398,14 +1400,14 @@ private:
     }
 
     node_type* m_root_ptr_impl(
-        std::true_type /*fixed*/
+        std::true_type /*_fixed*/
     ) const D_NOEXCEPT
     {
         return const_cast<node_type*>(&m_store.m_nodes[0]);
     }
 
     node_type* m_root_ptr_impl(
-        std::false_type /*dynamic*/
+        std::false_type /*_fixed*/
     ) const D_NOEXCEPT
     {
         return m_store.m_root;
@@ -1420,7 +1422,7 @@ private:
     }
 
     void m_init_root_impl(
-        std::true_type /*fixed*/
+        std::true_type /*_fixed*/
     )
     {
         for (std::size_t i = 0u;
@@ -1442,7 +1444,7 @@ private:
     }
 
     void m_init_root_impl(
-        std::false_type /*dynamic*/
+        std::false_type /*_fixed*/
     )
     {
         m_store.m_root  = new node_type();
@@ -1467,7 +1469,7 @@ private:
     node_type* m_allocate_node_impl(
         re_std::string_view _edge,
         bool                _is_terminal,
-        std::true_type      /*fixed*/
+        std::true_type      /*_fixed*/
     )
     {
         for (std::size_t i = 1u; i < Capacity; ++i)   // 0 is the root
@@ -1496,7 +1498,7 @@ private:
     node_type* m_allocate_node_impl(
         re_std::string_view _edge,
         bool                _is_terminal,
-        std::false_type     /*dynamic*/
+        std::false_type     /*_fixed*/
     )
     {
         node_type* n = new node_type(_edge,
@@ -1520,7 +1522,7 @@ private:
 
     void m_free_node_impl(
         node_type*     _node,
-        std::true_type /*fixed*/
+        std::true_type /*_fixed*/
     ) D_NOEXCEPT
     {
         std::size_t i = static_cast<std::size_t>(_node - &m_store.m_nodes[0]);
@@ -1544,7 +1546,7 @@ private:
 
     void m_free_node_impl(
         node_type*      _node,
-        std::false_type /*dynamic*/
+        std::false_type /*_fixed*/
     ) D_NOEXCEPT
     {
         delete _node;
@@ -1605,14 +1607,14 @@ private:
     }
 
     void m_destroy_root_impl(
-        std::true_type
+        std::true_type /*_tag*/
     ) D_NOEXCEPT
     {
         return;
     }
 
     void m_destroy_root_impl(
-        std::false_type
+        std::false_type /*_tag*/
     ) D_NOEXCEPT
     {
         delete m_store.m_root;
@@ -1695,9 +1697,10 @@ private:
         node_type*      _src,
         node_type*      _dst,
         DTextRadixTree& /*_other*/,
-        std::true_type  /*fixed: in-object storage, cannot steal*/
+        std::true_type  /*_fixed*/
     )
     {
+        // storage inside the node cannot be taken, only copied
         m_copy_children(_src,
                         _dst);
 
@@ -1708,7 +1711,7 @@ private:
         node_type*      _src,
         node_type*      _dst,
         DTextRadixTree& _other,
-        std::false_type /*dynamic: steal the pointers*/
+        std::false_type /*_fixed*/
     )
     {
         _dst->children.adopt(_src->children);   // steal the whole map

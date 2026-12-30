@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_attributes.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -1503,8 +1503,8 @@ struct disabled_attr_backend_selected
 template<DOperatingSystem OS>
 struct attr_populator
 {
-    static_assert(
-        disabled_attr_backend_selected<OS>::value,
+    D_STATIC_ASSERT(
+        (disabled_attr_backend_selected<OS>::value),
         "file_attributes: the requested operating_system backend is not "
         "enabled for this build. It is foreign to the current target and "
         "hidden by default. Opt in before including file_attributes.hpp by "

@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/cpp/container/array/array_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.24
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -83,6 +83,9 @@ TABLE OF CONTENTS
 // 1.  CONSTEXPR FEATURE GATE (mutators)
 //==============================================================================
 
+// D_INTERNAL_AIT_CONSTEXPR
+//   macro (internal): D_CONSTEXPR where a constexpr member may change its
+// object, from C++14, and empty below.
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
     #define D_INTERNAL_AIT_CONSTEXPR D_CONSTEXPR
 #else

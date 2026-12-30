@@ -9,12 +9,13 @@
 * path:      /tests/djinterp/cpp/container/array/array_tests_algorithms.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <string>  // std::string
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "array_tests.hpp"  // suite header (normal face)
 
 
@@ -320,8 +321,8 @@ tests_algorithms_constexpr
 bool
 tests_algorithms_constexpr()
 {
-    static_assert(ay_constexpr_algorithms() == 103,
-                  "the array algorithms are usable in constant expressions");
+    D_STATIC_ASSERT(ay_constexpr_algorithms() == 103,
+                    "the array algorithms are usable in constant expressions");
 
     D_AY_CHECK(ay_constexpr_algorithms() == 103);
 

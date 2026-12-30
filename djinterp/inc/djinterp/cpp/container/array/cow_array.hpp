@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/cpp/container/array/cow_array.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.26
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -298,27 +298,27 @@ NS_INTERNAL
     using DCowBase = DArray<DArrayOptType<int>, DArrayOptExtent<16>>;
     using DCowTest = DCowArray<DArrayOptType<int>, DArrayOptExtent<16>>;
 
-    static_assert(
+    D_STATIC_ASSERT(
         is_contiguous_array_v<DCowTest> == is_contiguous_array_v<DCowBase>,
         "cow_array drifted on contiguity");
 
-    static_assert(
+    D_STATIC_ASSERT(
         is_iterable_array_v<DCowTest> == is_iterable_array_v<DCowBase>,
         "cow_array drifted on iterability");
 
-    static_assert(
+    D_STATIC_ASSERT(
         has_static_extent_v<DCowTest> == has_static_extent_v<DCowBase>,
         "cow_array drifted on extent class");
 
-    static_assert(( array_lifetime_of<DCowTest>::value ==
-                    array_lifetime_of<DCowBase>::value ),
-                  "cow_array drifted on lifetime");
+    D_STATIC_ASSERT(( array_lifetime_of<DCowTest>::value ==
+                      array_lifetime_of<DCowBase>::value ),
+                    "cow_array drifted on lifetime");
 
-    static_assert(is_cow_container_v<DCowTest>,
-                  "cow_array failed to register as cow");
+    D_STATIC_ASSERT(is_cow_container_v<DCowTest>,
+                    "cow_array failed to register as cow");
 
-    static_assert(!is_cow_container_v<DCowBase>,
-                  "plain array misclassified as cow");
+    D_STATIC_ASSERT(!is_cow_container_v<DCowBase>,
+                    "plain array misclassified as cow");
 #endif  // C++14
 
 NS_END  // internal

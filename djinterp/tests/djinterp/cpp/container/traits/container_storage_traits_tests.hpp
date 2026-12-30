@@ -36,7 +36,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_storage_traits_tests.hpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.07.16
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_STORAGE_TRAITS_TESTS_
@@ -51,10 +51,10 @@
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/cpp/container/traits/container_storage_traits.hpp"  // the header under test
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
@@ -86,7 +86,11 @@
 #endif  // !DTEST_SPEC_MODE
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -131,9 +135,11 @@ struct reserve_only
     using value_type = int;
 
     void reserve(
-        std::size_t
+        std::size_t /*_n*/
     )
-    {}
+    {
+        return;
+    }
 };
 
 // DHybridShape -> hybrid, SYNTHESISED from BOTH shape signals (extent +
@@ -143,9 +149,11 @@ struct DHybridShape
     static constexpr std::size_t extent = 4;
 
     void reserve(
-        std::size_t
+        std::size_t /*_n*/
     )
-    {}
+    {
+        return;
+    }
 };
 
 // DOptinDynamicOverride -> dynamic: the opt-in overrides a static shape signal

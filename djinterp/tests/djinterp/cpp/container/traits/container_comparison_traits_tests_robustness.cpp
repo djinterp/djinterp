@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_comparison_traits_tests_robustness.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <type_traits>  // std::declval
@@ -18,9 +18,10 @@
 NS_DJINTERP
 NS_TESTING
 
-///////////////////////////////////////////////////////////////////////////////
-///                PROBES + BINDERS                                          ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// PROBES + BINDERS
+//==============================================================================
 //   The traits in this header are BINARY, and the toolkit's quantifiers and
 // cv-ref matrix take a ONE-parameter template-template argument.  So each
 // battery binds one operand and varies the other - which is not a limitation
@@ -76,9 +77,10 @@ struct content_is_none
           native_content_level_of<_Type>::value == DContentLevel::none>
 {};
 
-///////////////////////////////////////////////////////////////////////////////
-///                BUILD-TIME PINS                                           ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// BUILD-TIME PINS
+//==============================================================================
 //   Properties of the PROBES, not of any one answer.  If a trait stops cleaning
 // its operands, or starts diagnosing where it should report, every other check
 // in this suite becomes meaningless.
@@ -138,7 +140,9 @@ tests_cvref_axes()
     D_CCM_CHECK((trait_across_cvref<refines_runtime_seq,
                                     DRuntimeSeq>().none()));
 
-    // each axis, by hand, over all eight cv-ref forms of the LEFT operand
+    // D_CCM_CVREF_LEFT
+    //   macro: an axis TRAIT gives EXPECTED for each of the eight cv-ref forms
+    // of its left operand.
     #define D_CCM_CVREF_LEFT(TRAIT, EXPECTED, TYPE, OTHER)                    \
         D_CCM_REL((EXPECTED), (TRAIT<TYPE, OTHER>::value));                   \
         D_CCM_REL((EXPECTED), (TRAIT<const TYPE, OTHER>::value));             \
@@ -172,7 +176,8 @@ tests_cvref_axes()
 
     #undef D_CCM_CVREF_LEFT
 
-    // and over the RIGHT operand
+    // D_CCM_CVREF_RIGHT
+    //   macro: the same for the eight cv-ref forms of its right operand.
     #define D_CCM_CVREF_RIGHT(TRAIT, EXPECTED, OTHER, TYPE)                   \
         D_CCM_REL((EXPECTED), (TRAIT<OTHER, TYPE>::value));                   \
         D_CCM_REL((EXPECTED), (TRAIT<OTHER, const TYPE>::value));             \
@@ -217,6 +222,9 @@ tests_cvref_profile()
 {
     bool ok = true;
 
+    // D_CCM_PROFILE_CVREF
+    //   macro: the pair's DComparisonProfile does not change with the cv-ref
+    // forms of its operands.
     #define D_CCM_PROFILE_CVREF(LEFT, RIGHT)                                  \
         D_CCM_CHECK((DComparisonProfile<const LEFT&, RIGHT&&>::refinement) == \
                     (DComparisonProfile<LEFT, RIGHT>::refinement));           \

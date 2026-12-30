@@ -47,7 +47,7 @@
 * path:      /tests/djinterp/cpp/container/threadsafe_container_tests.hpp
 * link(s):   TBA
 * author(s): djinterp test generator                         created: 2026.10.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_THREADSAFE_CONTAINER_TESTS_
@@ -67,15 +67,19 @@
 #include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // uintN_t, intN_t
 #ifndef DTEST_SPEC_MODE
 #include <djinterp/cpp/container/threadsafe_container.hpp>  // under test
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include <djinterp/modules/test/cpp/test_defaults.hpp>  // DModuleSpec
-#endif
+#endif  // DTEST_SPEC_MODE
 
 // ensure the ::djinterp::test namespace name exists for the unconditional dt
 // alias below, even in the normal face where test_defaults.hpp is not pulled
 // in (re-opening an existing namespace is a no-op in the spec face).
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING

@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/container/array/array.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.30
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/array/array.h"  // corresponding header
 // djinterp
@@ -2395,7 +2395,7 @@ d_array_shift_right_circular(
  */
 static
 bool
-d_array_internal_position(
+d_internal_array_position(
     dj_index _position,
     size_t   _length,
     size_t*  _out
@@ -2449,7 +2449,7 @@ d_array_slice(
 
     size_t start_index = 0;
 
-    if (!d_array_internal_position(_index,
+    if (!d_internal_array_position(_index,
                                    _length,
                                    &start_index))
     {
@@ -2531,10 +2531,10 @@ d_array_slice_range(
     size_t start_index = 0;
     size_t end_index   = 0;
 
-    if ( (!d_array_internal_position(_start,
+    if ( (!d_internal_array_position(_start,
                                      _length,
                                      &start_index))  ||
-         (!d_array_internal_position(_end,
+         (!d_internal_array_position(_end,
                                      _length,
                                      &end_index))    ||
          (start_index > end_index) )

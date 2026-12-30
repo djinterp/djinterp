@@ -10,15 +10,16 @@
 * path:      /tests/djinterp/cpp/container/map/enum_map_tests_erase.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same, std::is_copy_assignable
 #include <utility>      // std::pair
 #include <vector>       // std::vector
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "enum_map_tests.hpp"  // D_EM_CHECK, the declarations
-#include <djinterp/cpp/container/map/enum_map.hpp>  // under test
+#include <djinterp/cpp/container/map/enum_map.hpp>       // under test
 
 
 NS_DJINTERP
@@ -60,18 +61,18 @@ tests_enum_map_stored_type()
 {
     using stored = dm::DEnumStored<em_colour, int>;
 
-    static_assert(std::is_same<stored, std::pair<em_colour, int>>::value,
-                  "DEnumStored is std::pair<E, V>");
-    static_assert(std::is_same<em_map::backing_container_type,
-                               std::vector<stored>>::value,
-                  "the default backing is a vector of DEnumStored");
-    static_assert(std::is_copy_assignable<stored>::value,
-                  "the stored type can be copy-assigned");
-    static_assert(std::is_move_assignable<stored>::value,
-                  "the stored type can be move-assigned");
-    static_assert(std::is_same<em_map::value_type,
-                               std::pair<const em_colour, int>>::value,
-                  "value_type stays DEnumEntry");
+    D_STATIC_ASSERT((std::is_same<stored, std::pair<em_colour, int>>::value),
+                    "DEnumStored is std::pair<E, V>");
+    D_STATIC_ASSERT((std::is_same<em_map::backing_container_type,
+                                  std::vector<stored>>::value),
+                    "the default backing is a vector of DEnumStored");
+    D_STATIC_ASSERT(std::is_copy_assignable<stored>::value,
+                    "the stored type can be copy-assigned");
+    D_STATIC_ASSERT(std::is_move_assignable<stored>::value,
+                    "the stored type can be move-assigned");
+    D_STATIC_ASSERT((std::is_same<em_map::value_type,
+                                  std::pair<const em_colour, int>>::value),
+                    "value_type stays DEnumEntry");
 
     D_EM_CHECK((std::is_same<em_map::reference, stored&>::value));
     D_EM_CHECK((std::is_same<em_map::const_reference, const stored&>::value));

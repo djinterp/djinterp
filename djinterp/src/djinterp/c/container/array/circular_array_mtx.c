@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/container/array/circular_array_mtx.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/array/circular_array_mtx.h"  // corresponding header
 // djinterp
@@ -37,7 +37,7 @@
  */
 D_STATIC
 dj_container_status_t
-d_circular_array_mtx_internal_wrap(
+d_internal_circular_array_mtx_wrap(
     struct dj_circular_array*      _buffer,
     struct dj_circular_array_mtx** _out
 )
@@ -118,7 +118,7 @@ d_circular_array_mtx_new(
         return status;
     }
 
-    return d_circular_array_mtx_internal_wrap(buffer,
+    return d_internal_circular_array_mtx_wrap(buffer,
                                               _out);
 }
 
@@ -178,7 +178,7 @@ d_circular_array_mtx_new_from_arr(
         return status;
     }
 
-    return d_circular_array_mtx_internal_wrap(buffer,
+    return d_internal_circular_array_mtx_wrap(buffer,
                                               _out);
 }
 
@@ -197,7 +197,7 @@ d_circular_array_mtx_new_from_arr(
  */
 static
 void
-d_circular_array_mtx_internal_read_args(
+d_internal_circular_array_mtx_read_args(
     char*    _dest,
     size_t   _count,
     size_t   _element_size,
@@ -293,7 +293,7 @@ d_circular_array_mtx_new_from_args(
             return status;
         }
 
-        return d_circular_array_mtx_internal_wrap(buffer,
+        return d_internal_circular_array_mtx_wrap(buffer,
                                                   _out);
     }
 
@@ -321,7 +321,7 @@ d_circular_array_mtx_new_from_args(
     va_start(args,
              _out);
 
-    d_circular_array_mtx_internal_read_args((char*)temp_arr,
+    d_internal_circular_array_mtx_read_args((char*)temp_arr,
                                             elements_to_copy,
                                             _element_size,
                                             &args);
@@ -342,7 +342,7 @@ d_circular_array_mtx_new_from_args(
         return status;
     }
 
-    return d_circular_array_mtx_internal_wrap(buffer,
+    return d_internal_circular_array_mtx_wrap(buffer,
                                               _out);
 }
 
@@ -385,7 +385,7 @@ d_circular_array_mtx_new_copy(
         return status;
     }
 
-    return d_circular_array_mtx_internal_wrap(buffer,
+    return d_internal_circular_array_mtx_wrap(buffer,
                                               _out);
 }
 
@@ -431,7 +431,7 @@ d_circular_array_mtx_new_copy_resized(
         return status;
     }
 
-    return d_circular_array_mtx_internal_wrap(buffer,
+    return d_internal_circular_array_mtx_wrap(buffer,
                                               _out);
 }
 
@@ -466,7 +466,7 @@ d_circular_array_mtx_new_fill(
         return status;
     }
 
-    return d_circular_array_mtx_internal_wrap(buffer,
+    return d_internal_circular_array_mtx_wrap(buffer,
                                               _out);
 }
 

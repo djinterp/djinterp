@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/container/parity/file_tree_model_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -60,8 +60,7 @@ namespace
 
         // child
         //   the place of the child so called, or how many there are
-        std::size_t
-        child(
+        std::size_t child(
             const std::string& _name
         ) const
         {
@@ -76,8 +75,9 @@ namespace
             return i;
         }
 
-        std::unique_ptr<DNode>
-        copy() const
+        // copy
+        //   method: the node and all that is below it, again.
+        std::unique_ptr<DNode> copy() const
         {
             std::unique_ptr<DNode> out(new DNode{ name, type, target, {} });
 
@@ -89,8 +89,9 @@ namespace
             return out;
         }
 
-        std::size_t
-        size() const
+        // size
+        //   method: the nodes from this one down.
+        std::size_t size() const
         {
             std::size_t total = 1;
 
@@ -184,6 +185,8 @@ namespace
     // kind.
     using walked = std::vector<std::string>;
 
+    // described
+    //   function: a node on one line: its depth, name, type and target.
     std::string
     described(
         std::size_t        _depth,
@@ -196,6 +199,8 @@ namespace
                std::to_string(_type) + " " + _target;
     }
 
+    // visit
+    //   function: appends the line of the node it is shown.
     void
     visit(
         struct dj_file_tree_node* _node,
@@ -208,6 +213,8 @@ namespace
             d_string_cstr(_node->name),
             static_cast<int>(_node->type),
             (_node->link_target) ? d_string_cstr(_node->link_target) : ""));
+
+        return;
     }
 
     // walk
@@ -242,6 +249,8 @@ namespace
         {
             _out.push_back(mine);
         }
+
+        return;
     }
 
     // levels
@@ -574,6 +583,7 @@ namespace
                                                static_cast<std::ptrdiff_t>(
                                                    parent->child(path.back())));
                     }
+
                     break;
                 }
                 case 10: case 11: case 12:
@@ -619,6 +629,7 @@ namespace
                         moved->name = other.back();
                         parent->children.push_back(std::move(moved));
                     }
+
                     break;
                 }
                 default:
@@ -714,6 +725,8 @@ namespace
                 by_name(_node->children[i]);
             }
         }
+
+        return;
     }
 
     // on_disk
@@ -984,6 +997,11 @@ tests_file_tree_model_disk()
 NS_END  // testing
 NS_END  // djinterp
 
+/*
+main
+  Runs the suite's cases over the command line's options; its status is the
+harness's.
+*/
 int
 main(
     int   _argc,

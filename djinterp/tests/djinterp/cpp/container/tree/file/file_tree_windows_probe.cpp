@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/container/tree/file/file_tree_windows_probe.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
 #include <djinterp/cpp/container/tree/file/file_tree.hpp>        // the scanners
@@ -23,6 +23,11 @@
     #error "file_tree_windows_probe.cpp is compiled for Windows only"
 #endif
 
+/*
+main
+  A tree for each of the systems the file names, made and let go: what counts
+is that it compiles.
+*/
 int
 main()
 {

@@ -79,7 +79,7 @@
 * path:      /tests/djinterp/cpp/container/array/array_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -118,14 +118,18 @@ TABLE OF CONTENTS
 #include <djinterp/cpp/container/array/rcu_array.hpp>         // under test
 #include <djinterp/cpp/container/array/threadsafe_array.hpp>  // under test
 #include <djinterp/cpp/meta/type_traits.hpp>                  // is_detected
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include <djinterp/modules/test/cpp/test_defaults.hpp>  // DModuleSpec (spec)
-#endif
+#endif  // DTEST_SPEC_MODE
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING

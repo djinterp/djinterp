@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/container/parity/text_buffer_parity_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -100,16 +100,19 @@ namespace
         std::mt19937 random;
         bool         zeros;
 
-        std::size_t
-        below(
+        // below
+        //   method: a random number from 0 up to, not including, the count.
+        std::size_t below(
             std::size_t _count
         )
         {
             return static_cast<std::size_t>(random() % _count);
         }
 
-        char
-        letter()
+        // letter
+        //   method: a random letter of a small alphabet, white space and a byte
+        // past ASCII in it, and a NUL now and then where they are asked for.
+        char letter()
         {
             static const char LETTERS[] = "aabbcAB \t\n\xe9";
 
@@ -124,8 +127,7 @@ namespace
 
         // bytes
         //   what a call that is given a length may be given
-        std::string
-        bytes(
+        std::string bytes(
             std::size_t _most
         )
         {
@@ -141,8 +143,7 @@ namespace
 
         // word
         //   what a call that reads to a zero may be given
-        std::string
-        word(
+        std::string word(
             std::size_t _most
         )
         {
@@ -159,8 +160,7 @@ namespace
 
         // index
         //   an index into a text so long, now and then outside it
-        dj_index
-        index(
+        dj_index index(
             std::size_t _size
         )
         {
@@ -301,7 +301,7 @@ namespace
             return "C++'s substr";
         }
 
-        char              copied[8];
+        char              copied[8];  // filled before it is read
         const std::size_t room  = 1u + _random.below(sizeof(copied));
         const std::size_t most  = _random.below(10u);
         const std::size_t count = std::min(std::min(most,
@@ -1184,6 +1184,7 @@ tests_text_buffer_parity_chunks()
                                      d_text_buffer_append_buffer_obj(c,
                                                                      c));
                     }
+
                     break;
                 case 10:
                 {
@@ -1224,6 +1225,7 @@ tests_text_buffer_parity_chunks()
                         text.clear();
                         d_text_buffer_clear(c);
                     }
+
                     break;
                 default:
                     switch (random.below(6u))
@@ -1330,6 +1332,11 @@ tests_text_buffer_parity_sizes()
 NS_END  // testing
 NS_END  // djinterp
 
+/*
+main
+  Runs the suite's cases over the command line's options; its status is the
+harness's.
+*/
 int
 main(
     int   _argc,

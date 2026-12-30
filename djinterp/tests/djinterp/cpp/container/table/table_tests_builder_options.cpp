@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_builder_options.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
@@ -31,7 +31,16 @@ namespace
 
 // djinterp
 struct A
-{}; struct B{}; struct C{}; struct D{};
+{};
+
+struct B
+{};
+
+struct C
+{};
+
+struct D
+{};
 
 // options declared INLINE among the declarators
 using t = DTableBuilder< DColumns<int,int,int>,

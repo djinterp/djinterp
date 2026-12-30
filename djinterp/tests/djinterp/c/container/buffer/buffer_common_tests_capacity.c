@@ -6,13 +6,13 @@
 * path:      /tests/djinterp/c/container/buffer/buffer_common_tests_capacity.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <string.h>  // strstr
 // djinterp
 #include "./buffer_common_tests.h"  // d_tests_buffer_common_alloc
-#include "../../../../../inc/djinterp/c/dstdlib.h"                  // d_getenv_copy
+#include "../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_copy
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
@@ -148,7 +148,7 @@ d_tests_buffer_common_out_of_memory(
 
 #if D_TESTS_BUFFER_COMMON_UNDER_ASAN
     {
-        char options[1024];  // filled next
+        char options[1024];  // filled before it is read
 
         if ( (d_getenv_copy("ASAN_OPTIONS",
                             options,
@@ -167,26 +167,25 @@ d_tests_buffer_common_out_of_memory(
 #endif  // D_TESTS_BUFFER_COMMON_UNDER_ASAN
 
     // test 1: the allocation itself
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "no_memory_alloc",
-                  ( (d_container_code(d_buffer_common_alloc(1,
-                                                            huge,
-                                                            &got)) ==
-                     D_CONTAINER_STATUS_NO_MEMORY)  &&
-                    (got == NULL) ),
-                  "An allocation that fails should say NO_MEMORY");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "no_memory_alloc",
+                         ( (d_container_code(d_buffer_common_alloc(1,
+                                                                   huge,
+                                                                   &got)) ==
+                            D_CONTAINER_STATUS_NO_MEMORY) &&
+                           (got == NULL) ),
+                         "An allocation that fails should say NO_MEMORY");
 
     // test 2: a buffer of a size
     result &= D_TEST_CHECK_MSG(
                   _suite,
                   "no_memory_init_sized",
-                  ( (d_container_code(d_buffer_common_init_sized(
-                                          &got,
-                                          &count,
-                                          &capacity,
-                                          1,
-                                          huge)) ==
+                  ( (d_container_code(d_buffer_common_init_sized(&got,
+                                                                 &count,
+                                                                 &capacity,
+                                                                 1,
+                                                                 huge)) ==
                      D_CONTAINER_STATUS_NO_MEMORY)  &&
                     (got == NULL)                   &&
                     (capacity == 0) ),
@@ -196,13 +195,12 @@ d_tests_buffer_common_out_of_memory(
     result &= D_TEST_CHECK_MSG(
                   _suite,
                   "no_memory_init_fill",
-                  ( (d_container_code(d_buffer_common_init_fill(
-                                          &got,
-                                          &count,
-                                          &capacity,
-                                          1,
-                                          huge,
-                                          &one)) ==
+                  ( (d_container_code(d_buffer_common_init_fill(&got,
+                                                                &count,
+                                                                &capacity,
+                                                                1,
+                                                                huge,
+                                                                &one)) ==
                      D_CONTAINER_STATUS_NO_MEMORY)  &&
                     (got == NULL)                   &&
                     (count == 0) ),
@@ -212,14 +210,13 @@ d_tests_buffer_common_out_of_memory(
     result &= D_TEST_CHECK_MSG(
                   _suite,
                   "no_memory_init_from_data",
-                  ( (d_container_code(d_buffer_common_init_from_data(
-                                          &got,
-                                          &count,
-                                          &capacity,
-                                          1,
-                                          &one,
-                                          1,
-                                          huge)) ==
+                  ( (d_container_code(d_buffer_common_init_from_data(&got,
+                                                                     &count,
+                                                                     &capacity,
+                                                                     1,
+                                                                     &one,
+                                                                     1,
+                                                                     huge)) ==
                      D_CONTAINER_STATUS_NO_MEMORY)  &&
                     (got == NULL)                   &&
                     (count == 0) ),
@@ -232,7 +229,7 @@ d_tests_buffer_common_out_of_memory(
                   ( (d_container_code(d_buffer_common_chunk_new(1,
                                                                 huge,
                                                                 &chunk)) ==
-                     D_CONTAINER_STATUS_NO_MEMORY)  &&
+                     D_CONTAINER_STATUS_NO_MEMORY) &&
                     (chunk == NULL) ),
                   "A chunk without memory should be NULL");
 

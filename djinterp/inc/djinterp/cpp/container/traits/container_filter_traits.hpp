@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/cpp/container/traits/container_filter_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -342,7 +342,8 @@ D_TYPE_TRAIT_VALUE_BOOL(filter_preserves_uniqueness)
 //   trait: the result is no larger than the source, so a capacity ceiling
 // always survives selection - unconditionally true.
 template<typename Type>
-struct filter_preserves_capacity_ceiling : std::true_type {};
+struct filter_preserves_capacity_ceiling : std::true_type
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES
     template<typename Type>

@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/cpp/container/table/table_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -347,7 +347,7 @@ NS_INTERNAL
         DTableStrictness       _fit,
         const DTemplateSyntax& _syntax,
         std::string&           _key_out,
-        std::true_type
+        std::true_type         /*_tag*/
     )
     {
         for (std::size_t _l = 0; _l < _stack.size(); ++_l)
@@ -418,7 +418,7 @@ NS_INTERNAL
         DTableStrictness       /*_fit*/,
         const DTemplateSyntax& /*_syntax*/,
         std::string&           /*_key_out*/,
-        std::false_type
+        std::false_type        /*_tag*/
     )
     {
         return true;

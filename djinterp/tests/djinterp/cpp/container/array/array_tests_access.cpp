@@ -10,13 +10,14 @@
 * path:      /tests/djinterp/cpp/container/array/array_tests_access.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <type_traits>  // std::is_same
 #include <utility>      // std::declval
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "array_tests.hpp"  // suite header (normal face)
 
 
@@ -115,10 +116,10 @@ tests_access_size_queries()
     D_AY_CHECK( (n.size() == 4) &&
                 (!n.empty()) );
 
-    static_assert(mi4().size() == 4,
-                  "size() is a constant expression");
-    static_assert(mi0().empty(),
-                  "empty() is a constant expression");
+    D_STATIC_ASSERT(mi4().size() == 4,
+                    "size() is a constant expression");
+    D_STATIC_ASSERT(mi0().empty(),
+                    "empty() is a constant expression");
 
     return true;
 }

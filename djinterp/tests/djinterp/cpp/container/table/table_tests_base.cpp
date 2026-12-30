@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_base.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <cstddef>      // std::size_t, std::ptrdiff_t
@@ -40,6 +40,8 @@ struct tb_grid
     std::size_t m_r;
     std::size_t m_c;
 
+    // tb_grid
+    //   method: two rows of three.
     tb_grid(
         int _a,
         int _b,
@@ -53,16 +55,22 @@ struct tb_grid
           m_c(3)
     {}
 
+    // data
+    //   method: the first cell.
     const int* data() const noexcept
     {
         return m_cells;
     }
 
+    // rows
+    //   method: how many rows there are.
     std::size_t rows() const noexcept
     {
         return m_r;
     }
 
+    // cols
+    //   method: how many columns there are.
     std::size_t cols() const noexcept
     {
         return m_c;
@@ -76,16 +84,22 @@ struct tb_shape_only
 {
     int m_vals[6];
 
+    // row_count
+    //   method: how many rows there are.
     std::size_t row_count() const
     {
         return 2;
     }
 
+    // column_count
+    //   method: how many columns there are.
     std::size_t column_count() const
     {
         return 3;
     }
 
+    // data
+    //   method: the first cell.
     const int* data() const
     {
         return m_vals;

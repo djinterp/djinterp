@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/write_only_container_tests_metadata.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <array>        // std::array
@@ -16,6 +16,7 @@
 #include <type_traits>  // std::is_same, std::is_integral
 #include <vector>       // std::vector
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "write_only_container_tests.hpp"  // the suite's declarations
 
 
@@ -248,10 +249,10 @@ tests_write_only_metadata_is_constexpr()
     constexpr std::array<int, 3> raw = { { 4, 5, 6 } };
     constexpr sink               s(raw);
 
-    static_assert(s.size() == 3u,
-                  "size in a constant expression");
-    static_assert(!s.empty(),
-                  "empty in a constant expression");
+    D_STATIC_ASSERT(s.size() == 3u,
+                    "size in a constant expression");
+    D_STATIC_ASSERT(!s.empty(),
+                    "empty in a constant expression");
 
     D_WO_CHECK(s.size() == 3u);
     D_WO_CHECK(!s.empty());
@@ -259,8 +260,8 @@ tests_write_only_metadata_is_constexpr()
     // a default-constructed sink is a constant expression too
     constexpr sink d;
 
-    static_assert(d.size() == 3u,
-                  "default ctor is constexpr");
+    D_STATIC_ASSERT(d.size() == 3u,
+                    "default ctor is constexpr");
     D_WO_CHECK(d.size() == 3u);
 
     // an empty fixed-size container really does report empty
@@ -268,10 +269,10 @@ tests_write_only_metadata_is_constexpr()
 
     constexpr empty_sink e;
 
-    static_assert(e.size() == 0u,
-                  "zero-length array reports zero");
-    static_assert(e.empty(),
-                  "zero-length array reports empty");
+    D_STATIC_ASSERT(e.size() == 0u,
+                    "zero-length array reports zero");
+    D_STATIC_ASSERT(e.empty(),
+                    "zero-length array reports empty");
     D_WO_CHECK(e.empty());
 
     return true;

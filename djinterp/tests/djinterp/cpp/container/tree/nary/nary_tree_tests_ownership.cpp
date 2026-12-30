@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/container/tree/nary/nary_tree_tests_ownership.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -37,6 +37,9 @@ namespace
 
         int value;
 
+        // DCounted
+        //   method: counts itself among those alive, or throws where it is told
+        // to.
         DCounted(
             int _value
         )
@@ -45,6 +48,9 @@ namespace
             m_begin();
         }
 
+        // DCounted
+        //   method: a copy counts itself among those alive, or throws where it
+        // is told to.
         DCounted(
             const DCounted& _other
         )
@@ -57,11 +63,15 @@ namespace
             const DCounted& _other
         ) = default;
 
+        // ~DCounted
+        //   method: counts itself out.
         ~DCounted()
         {
             --s_alive;
         }
 
+        // m_begin
+        //   method: throws where it is told to, before anything is counted.
         static void m_begin()
         {
             if (s_throws)

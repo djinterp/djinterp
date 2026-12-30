@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/cpp/container/traits/element_relation_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -415,7 +415,8 @@ NS_INTERNAL
     // container relational probes, for the total-order rung.
     template<typename Type,
              typename = void>
-    struct container_less_equal_helper : std::false_type {};
+    struct container_less_equal_helper : std::false_type
+    {};
     template<typename Type>
     struct container_less_equal_helper<Type,
         D_VOID_T<decltype(std::declval<const Type&>()

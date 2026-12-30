@@ -40,7 +40,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_filter_traits_tests.hpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.07.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_FILTER_TRAITS_TESTS_
@@ -58,10 +58,10 @@
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/cpp/container/traits/container_filter_traits.hpp"  // the header under test
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
@@ -94,7 +94,11 @@
 #endif  // !DTEST_SPEC_MODE
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -159,7 +163,8 @@ struct DNativeFilterable
     int         m_buf[4];
     std::size_t m_size = 0;
 
-    ~DNativeFilterable() noexcept {}
+    ~DNativeFilterable() noexcept
+    {}
 
     std::size_t size() const noexcept
     {
@@ -189,13 +194,17 @@ struct DNativeFilterable
     void push_back(
         const int&
     )
-    {}                     // build capability
+    {  // build capability
+        return;
+    }
 
     // native primitive (exact shape)
     void filter(
         bool (*)(const int&)
     ) const
-    {}
+    {
+        return;
+    }
 };
 
 // DNativeWrongSig
@@ -210,7 +219,8 @@ struct DNativeWrongSig
     int         m_buf[4];
     std::size_t m_size = 0;
 
-    ~DNativeWrongSig() noexcept {}
+    ~DNativeWrongSig() noexcept
+    {}
 
     std::size_t size() const noexcept
     {
@@ -246,13 +256,17 @@ struct DNativeWrongSig
     void push_back(
         const int&
     )
-    {}
+    {
+        return;
+    }
 
     // WRONG signature: not detected as native
     void filter(
         int
     ) const
-    {}
+    {
+        return;
+    }
 };
 
 // DSortedSeq
@@ -270,7 +284,8 @@ struct DSortedSeq
     int         m_buf[4];
     std::size_t m_size = 0;
 
-    ~DSortedSeq() noexcept {}
+    ~DSortedSeq() noexcept
+    {}
 
     std::size_t size() const noexcept
     {
@@ -305,7 +320,9 @@ struct DSortedSeq
     void push_back(
         const int&
     )
-    {}
+    {
+        return;
+    }
 };
 
 // value_only

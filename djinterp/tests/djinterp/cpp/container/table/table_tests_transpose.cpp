@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_transpose.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
@@ -36,13 +36,31 @@ namespace
 // djinterp
 
 struct a1
-{}; struct b1{}; struct c1{};
+{};
+
+struct b1
+{};
+
+struct c1
+{};
 
 struct a2
-{}; struct b2{}; struct c2{};
+{};
+
+struct b2
+{};
+
+struct c2
+{};
 
 struct T1
-{}; struct T2{}; struct T3{};
+{};
+
+struct T2
+{};
+
+struct T3
+{};
 
 // a spanning cell's box turns with the table
 // a bare cell is orientation-free

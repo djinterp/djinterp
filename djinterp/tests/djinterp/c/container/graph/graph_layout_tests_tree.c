@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/container/graph/graph_layout_tests_tree.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./graph_layout_tests.h"  // corresponding header
 
@@ -140,8 +140,8 @@ d_tests_layout_tree_alike(void)
     static const uint32_t          rest[6][2] =
         { { 0u, 1u }, { 0u, 2u }, { 0u, 9u }, { 9u, 8u }, { 9u, 10u },
           { 9u, 11u } };
-    struct dj_graph_layout_node    nodes[17];  // filled before they are read
-    struct dj_graph_layout_link    links[16];  // filled before they are read
+    struct dj_graph_layout_node    nodes[17];  // filled before it is read
+    struct dj_graph_layout_link    links[16];  // filled before it is read
     struct dj_graph_layout_options options;    // filled before it is read
     struct dj_graph_layout*        layout = NULL;
     uint32_t                       count  = 0u;

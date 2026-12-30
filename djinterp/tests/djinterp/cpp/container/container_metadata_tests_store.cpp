@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/container/container_metadata_tests_store.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "container_metadata_tests.hpp"  // corresponding header
 // std
@@ -121,7 +121,6 @@ tests_container_metadata_lookup()
 {
     DCmStrings meta = { { "title", "Q3" } };
     const DCmStrings& view = meta;
-    bool threw;
 
     D_CM_CHECK(view.find("title") != nullptr);
     D_CM_CHECK(*view.find("title") == "Q3");
@@ -131,7 +130,7 @@ tests_container_metadata_lookup()
     *meta.find("title") = "Q4";
     D_CM_CHECK(view.at("title") == "Q4");
 
-    threw = false;
+    bool threw = false;
 
     try
     {

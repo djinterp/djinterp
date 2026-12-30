@@ -11,13 +11,14 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_parser.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <cstddef>      // std::size_t
 #include <string>       // std::string
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"    // framework root
 #include "table_tests.hpp"  // D_TBL_CHECK, the declarations
 #include <djinterp/cpp/container/table/table_parser.hpp>   // table_parser.hpp
 #include <djinterp/cpp/container/table/table_builder.hpp>  // table_builder.hpp
@@ -35,7 +36,19 @@ namespace
 // std
 // djinterp
 struct tagA
-{}; struct tagB{}; struct tagD{}; struct tagE{}; struct tagF{};
+{};
+
+struct tagB
+{};
+
+struct tagD
+{};
+
+struct tagE
+{};
+
+struct tagF
+{};
 
 }  // namespace
 
@@ -231,8 +244,8 @@ tests_table_parser()
         D_TBL_CHECK(tm.cols() == bm::width);
         D_TBL_CHECK(tm.rows() == bm::height);
         // ... and on the cover: the merge sits at (0,1) spanning 2, in both
-        static_assert(bm::owner_of<0,2>::anchor_col == 1,
-                      "type side");
+        D_STATIC_ASSERT((bm::owner_of<0,2>::anchor_col == 1),
+                        "type side");
         // text side
         D_TBL_CHECK(tm.layout().owner_of(0,
                                          2).anchor_col() == 1);

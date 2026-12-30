@@ -34,7 +34,7 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_apple.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -68,12 +68,14 @@ TABLE OF CONTENTS
 #include <cstring>   // std::memset, std::strlen
 #include <string>    // std::string
 
+
+// D_FS_HAVE_GETATTRLISTBULK
+//   constant: 1 where the target has getattrlistbulk, macOS from 10.10, else 0.
 #if defined(__APPLE__)
     // apple
     #include <sys/attr.h>   // getattrlistbulk, attrlist, ATTR_CMN_NAME
     #include <sys/vnode.h>  // VDIR, VREG
     #include <unistd.h>     // close
-    // getattrlistbulk is available on macOS 10.10+.
     #if defined(__MAC_OS_X_VERSION_MIN_REQUIRED) && \
         (__MAC_OS_X_VERSION_MIN_REQUIRED >= 101000)
         #define D_FS_HAVE_GETATTRLISTBULK 1
@@ -258,6 +260,7 @@ struct DAppleScanner
                           _dir_path,
                           _parent);
 #endif
+
         return;
     }
 };

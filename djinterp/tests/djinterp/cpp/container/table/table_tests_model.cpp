@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_model.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <cstddef>      // std::size_t
@@ -20,6 +20,7 @@
 #include <type_traits>  // std::is_same
 #include <vector>       // std::vector
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"    // framework root
 #include "table_tests.hpp"  // D_TBL_CHECK, the declarations
 #include <djinterp/cpp/container/table/table_model.hpp>    // table_model.hpp
 #include <djinterp/cpp/container/table/table_builder.hpp>  // table_builder.hpp
@@ -307,10 +308,10 @@ tests_table_model_runtime()
     // -----------------------------------------------------------------------
     // 6.  detection + an ordinary (Gamma_0) table renders plainly
     // -----------------------------------------------------------------------
-    static_assert(is_table_model_value<DTableModelValue<>>::value,
-                  "detect value model");
-    static_assert(!is_table_model_value<int>::value,
-                  "not a model");
+    D_STATIC_ASSERT(is_table_model_value<DTableModelValue<>>::value,
+                    "detect value model");
+    D_STATIC_ASSERT(!is_table_model_value<int>::value,
+                    "not a model");
     {
         DTableModelValue<> p(1,
                              2);

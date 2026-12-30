@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/container/list/linked_list_tests_construction.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <memory>   // std::allocator
@@ -36,6 +36,8 @@ struct ll_counted
 
     int m_value;
 
+    // ll_counted
+    //   method: counts itself among those alive.
     explicit
     ll_counted(
         int _value
@@ -45,6 +47,8 @@ struct ll_counted
         s_alive += 1;
     }
 
+    // ll_counted
+    //   method: a copy counts itself among those alive.
     ll_counted(
         const ll_counted& _other
     ) noexcept
@@ -53,6 +57,8 @@ struct ll_counted
         s_alive += 1;
     }
 
+    // ~ll_counted
+    //   method: counts itself out.
     ~ll_counted()
     {
         s_alive -= 1;

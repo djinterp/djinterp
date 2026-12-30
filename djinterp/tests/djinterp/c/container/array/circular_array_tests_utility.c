@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/container/array/circular_array_tests_utility.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.25
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
 #include "./circular_array_tests.h"  // d_tests_circular_array_to_linear_array
@@ -39,12 +39,12 @@ int_comparator_util(
 }
 
 // counter for tracking deep_free calls
-static size_t g_deep_free_call_count = 0;
+static size_t dj_internal_deep_free_call_count = 0;
 
 // helper free function that tracks calls
 /**
  * @brief Frees the block an element points to, counting the call in
- *        g_deep_free_call_count.
+ *        dj_internal_deep_free_call_count.
  *
  * @param[in,out] _ptr  the element, a pointer to the block; NULL, or a NULL
  *                      block, does nothing.
@@ -62,7 +62,7 @@ tracking_free(
 
         if (actual_ptr)
         {
-            g_deep_free_call_count++;
+            dj_internal_deep_free_call_count++;
             free(actual_ptr);
         }
     }
@@ -701,14 +701,14 @@ d_tests_circular_array_free_deep(
                                       &heap_values[i]);
             }
 
-            g_deep_free_call_count = 0;
+            dj_internal_deep_free_call_count = 0;
             d_circular_array_free_deep(arr,
                                        tracking_free);
 
             result &= D_TEST_CHECK_MSG(
                           _suite,
                           "free_deep_all_elements",
-                          g_deep_free_call_count == 3,
+                          dj_internal_deep_free_call_count == 3,
                           "Free deep should call free for all 3 elements");
         }
         else
@@ -743,14 +743,14 @@ d_tests_circular_array_free_deep(
 
     if (arr)
     {
-        g_deep_free_call_count = 0;
+        dj_internal_deep_free_call_count = 0;
         d_circular_array_free_deep(arr,
                                    tracking_free);
 
         result &=
             D_TEST_CHECK_MSG(_suite,
                              "free_deep_empty",
-                             g_deep_free_call_count == 0,
+                             dj_internal_deep_free_call_count == 0,
                              "Free deep on empty should call free 0 times");
     }
 

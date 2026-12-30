@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/cpp/container/node/node_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -240,7 +240,7 @@ public:
     //--------------------------------------------------------------------------
     D_CONSTEXPR
     DDynamicNode(
-        std::allocator_arg_t,
+        std::allocator_arg_t  /*_arg*/,
         const allocator_type& _alloc
     )
         : m_data{},
@@ -249,7 +249,7 @@ public:
 
     D_CONSTEXPR
     DDynamicNode(
-        std::allocator_arg_t,
+        std::allocator_arg_t  /*_arg*/,
         const allocator_type& _alloc,
         const value_type&     _val
     )
@@ -359,8 +359,8 @@ public:
     D_CONSTEXPR
     auto& get_edge_group()
     {
-        static_assert(Index < edge_groups,
-                      "Edge index out of bounds.");
+        D_STATIC_ASSERT(Index < edge_groups,
+                        "Edge index out of bounds.");
 
         return std::get<Index>(m_edges);
     }
@@ -369,8 +369,8 @@ public:
     D_CONSTEXPR
     const auto& get_edge_group() const
     {
-        static_assert(Index < edge_groups,
-                      "Edge index out of bounds.");
+        D_STATIC_ASSERT(Index < edge_groups,
+                        "Edge index out of bounds.");
 
         return std::get<Index>(m_edges);
     }

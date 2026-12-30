@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/cpp/container/buffer/buffer_tests_buffer_base_lifecycle.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -632,7 +632,7 @@ tests_buffer_base_move_construction()
                          "move-ctor: dual destination has capacity == 64");
 
         // payload survives - read back the unconsumed tail
-        char        out[16];
+        char        out[16];  // filled before it is read
         std::size_t n = b.read(out,
                                16);
 
@@ -807,7 +807,7 @@ tests_buffer_base_move_assignment()
                          "move-assign: destination receives capacity == 64");
 
         // payload survives
-        char        out[16];
+        char        out[16];  // filled before it is read
         std::size_t n = b.read(out,
                                16);
 

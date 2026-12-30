@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/container/vector/ptr_vector_tests_capacity.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.29
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // djinterp
@@ -16,7 +16,7 @@
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
-static int g_cap_test_values[] = {10, 20, 30, 40, 50, 60, 70, 80, 90, 100};
+static int dj_internal_values[] = {10, 20, 30, 40, 50, 60, 70, 80, 90, 100};
 
 /*
 d_tests_ptr_vector_reserve
@@ -71,11 +71,11 @@ d_tests_ptr_vector_reserve(
     if (vec)
     {
         d_ptr_vector_push_back(vec,
-                               &g_cap_test_values[0]);
+                               &dj_internal_values[0]);
         d_ptr_vector_push_back(vec,
-                               &g_cap_test_values[1]);
+                               &dj_internal_values[1]);
         d_ptr_vector_push_back(vec,
-                               &g_cap_test_values[2]);
+                               &dj_internal_values[2]);
 
         result &= D_TEST_CHECK_MSG(
                       _suite,
@@ -84,7 +84,7 @@ d_tests_ptr_vector_reserve(
                                                              50)))  &&
                         (vec->capacity >= 50)                       &&
                         (vec->count == 3)                           &&
-                        (vec->elements[0] == &g_cap_test_values[0]) ),
+                        (vec->elements[0] == &dj_internal_values[0]) ),
                       "Reserve larger should grow capacity, preserve data");
 
         d_ptr_vector_free(vec);
@@ -143,11 +143,11 @@ d_tests_ptr_vector_shrink_to_fit(
     if (vec)
     {
         d_ptr_vector_push_back(vec,
-                               &g_cap_test_values[0]);
+                               &dj_internal_values[0]);
         d_ptr_vector_push_back(vec,
-                               &g_cap_test_values[1]);
+                               &dj_internal_values[1]);
         d_ptr_vector_push_back(vec,
-                               &g_cap_test_values[2]);
+                               &dj_internal_values[2]);
 
         result &= D_TEST_CHECK_MSG(
                       _suite,
@@ -155,7 +155,7 @@ d_tests_ptr_vector_shrink_to_fit(
                       ( (d_container_ok(d_ptr_vector_shrink_to_fit(vec)))  &&
                         (vec->capacity == 3)                               &&
                         (vec->count == 3)                                  &&
-                        (vec->elements[0] == &g_cap_test_values[0]) ),
+                        (vec->elements[0] == &dj_internal_values[0]) ),
                       "Shrink should reduce capacity to count, preserve data");
 
         d_ptr_vector_free(vec);
@@ -232,9 +232,9 @@ d_tests_ptr_vector_ensure_capacity(
     if (vec)
     {
         d_ptr_vector_push_back(vec,
-                               &g_cap_test_values[0]);
+                               &dj_internal_values[0]);
         d_ptr_vector_push_back(vec,
-                               &g_cap_test_values[1]);
+                               &dj_internal_values[1]);
 
         result &= D_TEST_CHECK_MSG(
                       _suite,
@@ -243,7 +243,7 @@ d_tests_ptr_vector_ensure_capacity(
                                                                      100)))  &&
                         (vec->capacity >= 100)                               &&
                         (vec->count == 2)                                    &&
-                        (vec->elements[0] == &g_cap_test_values[0]) ),
+                        (vec->elements[0] == &dj_internal_values[0]) ),
                       "Ensure should grow capacity, preserve data");
 
         d_ptr_vector_free(vec);
@@ -299,11 +299,11 @@ d_tests_ptr_vector_available(
     if (vec)
     {
         d_ptr_vector_push_back(vec,
-                               &g_cap_test_values[0]);
+                               &dj_internal_values[0]);
         d_ptr_vector_push_back(vec,
-                               &g_cap_test_values[1]);
+                               &dj_internal_values[1]);
         d_ptr_vector_push_back(vec,
-                               &g_cap_test_values[2]);
+                               &dj_internal_values[2]);
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "available_after_push",
@@ -319,11 +319,11 @@ d_tests_ptr_vector_available(
     if (vec)
     {
         d_ptr_vector_push_back(vec,
-                               &g_cap_test_values[0]);
+                               &dj_internal_values[0]);
         d_ptr_vector_push_back(vec,
-                               &g_cap_test_values[1]);
+                               &dj_internal_values[1]);
         d_ptr_vector_push_back(vec,
-                               &g_cap_test_values[2]);
+                               &dj_internal_values[2]);
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "available_when_full",

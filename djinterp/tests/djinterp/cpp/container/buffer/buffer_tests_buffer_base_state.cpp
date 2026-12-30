@@ -20,13 +20,14 @@
 * path:      /tests/djinterp/cpp/container/buffer/buffer_tests_buffer_base_state.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <cstddef>      // std::size_t
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "buffer_tests.hpp"  // the suite's declarations
 
 
@@ -56,16 +57,16 @@ tests_buffer_base_aliases()
         using buf = mock_buffer<DFixedGrowthPolicy,
                                 DWriteOnlyCursorPolicy>;
 
-        static_assert(std::is_same<typename buf::growth_policy,
-                                   DFixedGrowthPolicy>::value,
-                      "growth_policy alias mismatch (fixed + write_only).");
-        static_assert(std::is_same<typename buf::cursor_policy,
-                                   DWriteOnlyCursorPolicy>::value,
-                      "cursor_policy alias mismatch (fixed + write_only).");
-        static_assert(std::is_same<
-                typename buf::cursor_state,
-                DWriteOnlyCursorPolicy::cursor_state>::value,
-                      "cursor_state alias mismatch (fixed + write_only).");
+        D_STATIC_ASSERT((std::is_same<typename buf::growth_policy,
+                                      DFixedGrowthPolicy>::value),
+                        "growth_policy alias mismatch (fixed + write_only).");
+        D_STATIC_ASSERT((std::is_same<typename buf::cursor_policy,
+                                      DWriteOnlyCursorPolicy>::value),
+                        "cursor_policy alias mismatch (fixed + write_only).");
+        D_STATIC_ASSERT(
+            (std::is_same<typename buf::cursor_state,
+                          DWriteOnlyCursorPolicy::cursor_state>::value),
+            "cursor_state alias mismatch (fixed + write_only).");
 
         record_assertion(ok,
                          ( std::is_same<typename buf::growth_policy,
@@ -80,15 +81,15 @@ tests_buffer_base_aliases()
         using buf = mock_buffer<DFixedGrowthPolicy,
                                 DDualCursorPolicy>;
 
-        static_assert(std::is_same<typename buf::growth_policy,
-                                   DFixedGrowthPolicy>::value,
-                      "growth_policy alias mismatch (fixed + dual).");
-        static_assert(std::is_same<typename buf::cursor_policy,
-                                   DDualCursorPolicy>::value,
-                      "cursor_policy alias mismatch (fixed + dual).");
-        static_assert(std::is_same<typename buf::cursor_state,
-                                   DDualCursorPolicy::cursor_state>::value,
-                      "cursor_state alias mismatch (fixed + dual).");
+        D_STATIC_ASSERT((std::is_same<typename buf::growth_policy,
+                                      DFixedGrowthPolicy>::value),
+                        "growth_policy alias mismatch (fixed + dual).");
+        D_STATIC_ASSERT((std::is_same<typename buf::cursor_policy,
+                                      DDualCursorPolicy>::value),
+                        "cursor_policy alias mismatch (fixed + dual).");
+        D_STATIC_ASSERT((std::is_same<typename buf::cursor_state,
+                                      DDualCursorPolicy::cursor_state>::value),
+                        "cursor_state alias mismatch (fixed + dual).");
 
         record_assertion(ok,
                          ( std::is_same<typename buf::growth_policy,
@@ -103,12 +104,12 @@ tests_buffer_base_aliases()
         using buf = mock_buffer<DExponentialGrowthPolicy,
                                 DWriteOnlyCursorPolicy>;
 
-        static_assert(std::is_same<typename buf::growth_policy,
-                                   DExponentialGrowthPolicy>::value,
-                      "growth_policy alias mismatch (exp + write_only).");
-        static_assert(std::is_same<typename buf::cursor_policy,
-                                   DWriteOnlyCursorPolicy>::value,
-                      "cursor_policy alias mismatch (exp + write_only).");
+        D_STATIC_ASSERT((std::is_same<typename buf::growth_policy,
+                                      DExponentialGrowthPolicy>::value),
+                        "growth_policy alias mismatch (exp + write_only).");
+        D_STATIC_ASSERT((std::is_same<typename buf::cursor_policy,
+                                      DWriteOnlyCursorPolicy>::value),
+                        "cursor_policy alias mismatch (exp + write_only).");
 
         record_assertion(ok,
                          std::is_same<typename buf::growth_policy,
@@ -121,12 +122,12 @@ tests_buffer_base_aliases()
         using buf = mock_buffer<DExponentialGrowthPolicy,
                                 DDualCursorPolicy>;
 
-        static_assert(std::is_same<typename buf::cursor_policy,
-                                   DDualCursorPolicy>::value,
-                      "cursor_policy alias mismatch (exp + dual).");
-        static_assert(std::is_same<typename buf::cursor_state,
-                                   DDualCursorPolicy::cursor_state>::value,
-                      "cursor_state alias mismatch (exp + dual).");
+        D_STATIC_ASSERT((std::is_same<typename buf::cursor_policy,
+                                      DDualCursorPolicy>::value),
+                        "cursor_policy alias mismatch (exp + dual).");
+        D_STATIC_ASSERT((std::is_same<typename buf::cursor_state,
+                                      DDualCursorPolicy::cursor_state>::value),
+                        "cursor_state alias mismatch (exp + dual).");
 
         record_assertion(ok,
                          std::is_same<typename buf::cursor_policy,
@@ -141,12 +142,12 @@ tests_buffer_base_aliases()
         using buf_p = mock_buffer<DPageGrowthPolicy<>,
                                   DWriteOnlyCursorPolicy>;
 
-        static_assert(std::is_same<typename buf_l::growth_policy,
-                                   DLinearGrowthPolicy<>>::value,
-                      "growth_policy alias mismatch (linear).");
-        static_assert(std::is_same<typename buf_p::growth_policy,
-                                   DPageGrowthPolicy<>>::value,
-                      "growth_policy alias mismatch (page).");
+        D_STATIC_ASSERT((std::is_same<typename buf_l::growth_policy,
+                                      DLinearGrowthPolicy<>>::value),
+                        "growth_policy alias mismatch (linear).");
+        D_STATIC_ASSERT((std::is_same<typename buf_p::growth_policy,
+                                      DPageGrowthPolicy<>>::value),
+                        "growth_policy alias mismatch (page).");
 
         record_assertion(ok,
                          std::is_same<typename buf_l::growth_policy,
@@ -185,14 +186,14 @@ tests_buffer_base_constants()
         using buf = mock_buffer<DFixedGrowthPolicy,
                                 DWriteOnlyCursorPolicy>;
 
-        static_assert(buf::growth_strategy == DBufferGrowthStrategy::none,
-                      "fixed: growth_strategy must be ::none.");
-        static_assert(buf::cursor_model == DBufferCursorModel::write_only,
-                      "write_only: cursor_model must be ::write_only.");
-        static_assert(buf::can_grow == false,
-                      "fixed: can_grow must be false.");
-        static_assert(buf::has_read_cursor == false,
-                      "write_only: has_read_cursor must be false.");
+        D_STATIC_ASSERT(buf::growth_strategy == DBufferGrowthStrategy::none,
+                        "fixed: growth_strategy must be ::none.");
+        D_STATIC_ASSERT(buf::cursor_model == DBufferCursorModel::write_only,
+                        "write_only: cursor_model must be ::write_only.");
+        D_STATIC_ASSERT(buf::can_grow == false,
+                        "fixed: can_grow must be false.");
+        D_STATIC_ASSERT(buf::has_read_cursor == false,
+                        "write_only: has_read_cursor must be false.");
 
         record_assertion(ok,
                          buf::growth_strategy == DBufferGrowthStrategy::none,
@@ -216,15 +217,15 @@ tests_buffer_base_constants()
         using buf = mock_buffer<DExponentialGrowthPolicy,
                                 DDualCursorPolicy>;
 
-        static_assert(
+        D_STATIC_ASSERT(
             buf::growth_strategy == DBufferGrowthStrategy::exponential,
             "exponential: growth_strategy must be ::exponential.");
-        static_assert(buf::cursor_model == DBufferCursorModel::dual,
-                      "dual: cursor_model must be ::dual.");
-        static_assert(buf::can_grow == true,
-                      "exponential: can_grow must be true.");
-        static_assert(buf::has_read_cursor == true,
-                      "dual: has_read_cursor must be true.");
+        D_STATIC_ASSERT(buf::cursor_model == DBufferCursorModel::dual,
+                        "dual: cursor_model must be ::dual.");
+        D_STATIC_ASSERT(buf::can_grow == true,
+                        "exponential: can_grow must be true.");
+        D_STATIC_ASSERT(buf::has_read_cursor == true,
+                        "dual: has_read_cursor must be true.");
 
         record_assertion(
             ok,

@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -80,6 +80,7 @@ TABLE OF CONTENTS
 #endif  // __cplusplus
 
 // djinterp
+#include "../../../djinterp.hpp"   // framework root
 #include "./file_tree_common.hpp"  // also pulls in cfg_filesys.h
 
 // backend inclusion
@@ -142,8 +143,8 @@ struct disabled_backend_selected
 template<DOperatingSystem OS>
 struct os_scanner
 {
-    static_assert(
-        disabled_backend_selected<OS>::value,
+    D_STATIC_ASSERT(
+        (disabled_backend_selected<OS>::value),
         "file_tree: the requested operating_system backend is not enabled "
         "for this build. It is foreign to the current target and hidden by "
         "default. Opt in before including file_tree.hpp by defining the "

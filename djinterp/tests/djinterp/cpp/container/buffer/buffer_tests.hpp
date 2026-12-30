@@ -20,43 +20,32 @@
 * path:      /tests/djinterp/cpp/container/buffer/buffer_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  growth strategy enum               (buffer_tests_enums.cpp)
-      -----------------------------------------------------------
-
-2.  cursor model enum                  (buffer_tests_enums.cpp)
-      -----------------------------------------------------------
-
-3.  growth policies                    (buffer_tests_growth_policies.cpp)
-      ---------------------------------------------------------------------
-
-4.  cursor policies                    (buffer_tests_cursor_policies.cpp)
-      ---------------------------------------------------------------------
-
+1.  growth strategy enum  (buffer_tests_enums.cpp)
+    ----------------------------------------------
+2.  cursor model enum  (buffer_tests_enums.cpp)
+    -------------------------------------------
+3.  growth policies  (buffer_tests_growth_policies.cpp)
+    ---------------------------------------------------
+4.  cursor policies  (buffer_tests_cursor_policies.cpp)
+    ---------------------------------------------------
 5.  DBufferBase
-      -----------
-
-      - aliases / constants / predicates (buffer_tests_buffer_base_state.cpp)
-
-      - write operations                 (buffer_tests_buffer_base_write.cpp)
-
-      - read operations  (dual cursor)   (buffer_tests_buffer_base_read.cpp)
-
-      - lifecycle / move / reserve       (buffer_tests_buffer_base_lifecycle.cpp)
-
-6.  growth policy selection            (buffer_tests_policy_selection.cpp)
-      ----------------------------------------------------------------------
-
-7.  cursor policy selection            (buffer_tests_policy_selection.cpp)
-      ----------------------------------------------------------------------
-
-8.  default policy aliases             (buffer_tests_defaults.cpp)
-      --------------------------------------------------------------
+    -----------
+    1.  aliases, constants, predicates  (buffer_tests_buffer_base_state.cpp)
+    2.  write operations  (buffer_tests_buffer_base_write.cpp)
+    3.  read operations, dual cursor  (buffer_tests_buffer_base_read.cpp)
+    4.  lifecycle, move, reserve  (buffer_tests_buffer_base_lifecycle.cpp)
+6.  growth policy selection  (buffer_tests_policy_selection.cpp)
+    ------------------------------------------------------------
+7.  cursor policy selection  (buffer_tests_policy_selection.cpp)
+    ------------------------------------------------------------
+8.  default policy aliases  (buffer_tests_defaults.cpp)
+    ---------------------------------------------------
 */
 
 #ifndef DJINTERP_TEST_CONTAINER_BUFFER_
@@ -71,15 +60,19 @@ TABLE OF CONTENTS
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/cpp/container/buffer/buffer.hpp"  // the header under test
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING

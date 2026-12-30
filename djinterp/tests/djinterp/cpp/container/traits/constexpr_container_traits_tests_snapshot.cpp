@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/constexpr_container_traits_tests_snapshot.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <array>        // std::array
@@ -96,6 +96,9 @@ tests_class_agrees_with_traits()
 {
     bool ok = true;
 
+    // D_CCT_SNAPSHOT_AGREES
+    //   macro: each member of a type's DConstexprContainerClass is the answer
+    // of the trait it stands for.
     #define D_CCT_SNAPSHOT_AGREES(...)                                        \
         D_CCT_CHECK(DConstexprContainerClass<__VA_ARGS__>::has_tag ==        \
                     has_constexpr_container_tag<__VA_ARGS__>::value);         \

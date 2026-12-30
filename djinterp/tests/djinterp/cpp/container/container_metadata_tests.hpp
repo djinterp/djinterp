@@ -31,7 +31,7 @@
 * path:      /tests/djinterp/cpp/container/container_metadata_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -63,15 +63,19 @@ TABLE OF CONTENTS
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/container/container_metadata.hpp"  // under test
 #include "../../../../inc/djinterp/cpp/util/metadata/metadata_traits.hpp"  // the protocol
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING

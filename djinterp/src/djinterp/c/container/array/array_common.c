@@ -13,7 +13,7 @@
 * path:      /src/djinterp/c/container/array/array_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.10.13
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/array/array_common.h"  // corresponding header
 // std
@@ -1296,12 +1296,8 @@ d_array_common_insert_elements(
         return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
-    if (!_elements)
-    {
-        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
-    }
-
-    if (!_count)
+    if ( (!_elements) ||
+         (!_count) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }

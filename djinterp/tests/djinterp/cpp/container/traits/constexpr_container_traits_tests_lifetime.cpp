@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/constexpr_container_traits_tests_lifetime.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <array>        // std::array
@@ -144,6 +144,8 @@ tests_size_lifetime_is_binary()
 {
     bool ok = true;
 
+    // D_CCT_BINARY
+    //   macro: DSizeLifetime is both or runtime, never a third value.
     #define D_CCT_BINARY(...)                                                 \
         D_CCT_CHECK((DSizeLifetime<__VA_ARGS__>::value == DLifetime::both) ||  \
                     (DSizeLifetime<__VA_ARGS__>::value == DLifetime::runtime))
@@ -245,7 +247,9 @@ tests_container_lifetime_meet()
     D_CCT_LIFE(DLifetime::both,
                DSizeLifetime<life_none_sized>::value);
 
-    // the verdict IS the meet - recomputed from the two operands
+    // D_CCT_IS_MEET
+    //   macro: container_lifetime_of is the meet of its two operands, computed
+    // again from them.
     #define D_CCT_IS_MEET(...)                                                \
         D_CCT_CHECK(container_lifetime_of<__VA_ARGS__>::value ==                 \
                     lifetime_meet(DSizeLifetime<__VA_ARGS__>::value,          \

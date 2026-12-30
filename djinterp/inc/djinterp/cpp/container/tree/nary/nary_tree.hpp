@@ -127,7 +127,7 @@
 * path:      /inc/djinterp/cpp/container/tree/nary/nary_tree.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.22
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -493,12 +493,12 @@ public:
 
     // a tree cannot be configured flat. The structure axis is the one axis
     // this container does not merely default - it FIXES.
-    static_assert(container_axis_value_v<options_type,
-                                         DContainerAxis::structure,
-                                         DContainerStructure::hierarchical>
-                      == DContainerStructure::hierarchical,
-                  "nary_tree is hierarchical by construction: "
-                  "container_opt_structure<flat> cannot be honoured.");
+    D_STATIC_ASSERT((container_axis_value_v<options_type,
+                                            DContainerAxis::structure,
+                                            DContainerStructure::hierarchical>
+                         == DContainerStructure::hierarchical),
+                    "nary_tree is hierarchical by construction: "
+                    "container_opt_structure<flat> cannot be honoured.");
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 

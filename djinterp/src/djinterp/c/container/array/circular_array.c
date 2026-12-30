@@ -8,7 +8,7 @@
 * path:      /src/djinterp/c/container/array/circular_array.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/array/circular_array.h"  // corresponding header
 // djinterp
@@ -32,7 +32,7 @@
  */
 D_STATIC_INLINE
 size_t
-d_circular_array_internal_get_physical_index(
+d_internal_circular_array_get_physical_index(
     const struct dj_circular_array* _circular_array,
     size_t                          _logical_index
 )
@@ -352,7 +352,7 @@ d_circular_array_new_copy(
 
     for (size_t i = 0; i < _other->count; i++)
     {
-        size_t src_index = d_circular_array_internal_get_physical_index(_other,
+        size_t src_index = d_internal_circular_array_get_physical_index(_other,
                                                                         i);
 
         d_memcpy(dest_data + (i * _other->element_size),
@@ -421,7 +421,7 @@ d_circular_array_new_copy_resized(
 
     for (size_t i = 0; i < _other->count; i++)
     {
-        size_t src_index = d_circular_array_internal_get_physical_index(_other,
+        size_t src_index = d_internal_circular_array_get_physical_index(_other,
                                                                         i);
 
         d_memcpy(dest_data + (i * _other->element_size),
@@ -540,7 +540,7 @@ d_circular_array_get(
     }
 
     size_t physical_index =
-        d_circular_array_internal_get_physical_index(_circular_array,
+        d_internal_circular_array_get_physical_index(_circular_array,
                                                      logical_index);
 
     *_out = (char*)_circular_array->elements +
@@ -582,7 +582,7 @@ d_circular_array_set(
     }
 
     size_t physical_index =
-        d_circular_array_internal_get_physical_index(_circular_array,
+        d_internal_circular_array_get_physical_index(_circular_array,
                                                      logical_index);
     char* dest = (char*)_circular_array->elements +
                  (physical_index * _circular_array->element_size);
@@ -1464,9 +1464,9 @@ d_circular_array_reverse(
     for (size_t i = 0; i < _circular_array->count / 2; i++)
     {
         size_t left_idx =
-            d_circular_array_internal_get_physical_index(_circular_array,
+            d_internal_circular_array_get_physical_index(_circular_array,
                                                          i);
-        size_t right_idx = d_circular_array_internal_get_physical_index(
+        size_t right_idx = d_internal_circular_array_get_physical_index(
                                _circular_array,
                                _circular_array->count - 1 - i);
 
@@ -1532,10 +1532,10 @@ d_circular_array_swap(
     }
 
     size_t physical_a =
-        d_circular_array_internal_get_physical_index(_circular_array,
+        d_internal_circular_array_get_physical_index(_circular_array,
                                                      logical_a);
     size_t physical_b =
-        d_circular_array_internal_get_physical_index(_circular_array,
+        d_internal_circular_array_get_physical_index(_circular_array,
                                                      logical_b);
 
     char* ptr_a = (char*)_circular_array->elements +
@@ -1740,7 +1740,7 @@ d_circular_array_find(
     for (size_t i = 0; i < _circular_array->count; i++)
     {
         size_t physical_idx =
-            d_circular_array_internal_get_physical_index(_circular_array,
+            d_internal_circular_array_get_physical_index(_circular_array,
                                                          i);
         const char* elem_ptr = (const char*)_circular_array->elements +
                                (physical_idx * _circular_array->element_size);
@@ -1795,7 +1795,7 @@ d_circular_array_find_last(
     for (size_t i = _circular_array->count; i > 0; i--)
     {
         size_t physical_idx =
-            d_circular_array_internal_get_physical_index(_circular_array,
+            d_internal_circular_array_get_physical_index(_circular_array,
                                                          i - 1);
         const char* elem_ptr = (const char*)_circular_array->elements +
                                (physical_idx * _circular_array->element_size);
@@ -1835,7 +1835,7 @@ d_circular_array_count_value(
     for (size_t i = 0; i < _circular_array->count; i++)
     {
         size_t physical_idx =
-            d_circular_array_internal_get_physical_index(_circular_array,
+            d_internal_circular_array_get_physical_index(_circular_array,
                                                          i);
         const char* elem_ptr = (const char*)_circular_array->elements +
                                (physical_idx * _circular_array->element_size);
@@ -1908,7 +1908,7 @@ d_circular_array_to_linear_array(
     for (size_t i = 0; i < _circular_array->count; i++)
     {
         size_t physical_idx =
-            d_circular_array_internal_get_physical_index(_circular_array,
+            d_internal_circular_array_get_physical_index(_circular_array,
                                                          i);
 
         d_memcpy(dest + (i * _circular_array->element_size),
@@ -1954,7 +1954,7 @@ d_circular_array_copy_to(
     for (size_t i = 0; i < _circular_array->count; i++)
     {
         size_t physical_idx =
-            d_circular_array_internal_get_physical_index(_circular_array,
+            d_internal_circular_array_get_physical_index(_circular_array,
                                                          i);
 
         d_memcpy(dest + (i * _circular_array->element_size),
@@ -1989,7 +1989,7 @@ d_circular_array_foreach(
     for (size_t i = 0; i < _circular_array->count; i++)
     {
         size_t physical_idx =
-            d_circular_array_internal_get_physical_index(_circular_array,
+            d_internal_circular_array_get_physical_index(_circular_array,
                                                          i);
         void* elem_ptr = (char*)_circular_array->elements +
                          (physical_idx * _circular_array->element_size);
@@ -2019,7 +2019,7 @@ d_circular_array_foreach_reverse(
     for (size_t i = _circular_array->count; i > 0; i--)
     {
         size_t physical_idx =
-            d_circular_array_internal_get_physical_index(_circular_array,
+            d_internal_circular_array_get_physical_index(_circular_array,
                                                          i - 1);
         void* elem_ptr = (char*)_circular_array->elements +
                          (physical_idx * _circular_array->element_size);
@@ -2115,7 +2115,7 @@ d_circular_array_linearize(
     for (size_t i = 0; i < _circular_array->count; i++)
     {
         size_t physical_idx =
-            d_circular_array_internal_get_physical_index(_circular_array,
+            d_internal_circular_array_get_physical_index(_circular_array,
                                                          i);
 
         d_memcpy(dest + (i * _circular_array->element_size),
@@ -2186,7 +2186,7 @@ d_circular_array_free_deep(
             for (size_t i = 0; i < _circular_array->count; i++)
             {
                 size_t physical_idx =
-                    d_circular_array_internal_get_physical_index(
+                    d_internal_circular_array_get_physical_index(
                         _circular_array,
                         i);
                 void* elem_ptr = (char*)_circular_array->elements +

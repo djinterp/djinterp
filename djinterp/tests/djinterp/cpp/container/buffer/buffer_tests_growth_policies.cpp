@@ -13,12 +13,13 @@
 * path:      /tests/djinterp/cpp/container/buffer/buffer_tests_growth_policies.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <cstddef>  // std::size_t
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "buffer_tests.hpp"  // the suite's declarations
 
 
@@ -46,10 +47,10 @@ tests_fixed_growth_policy()
 
     // --- constants ---
 
-    static_assert(policy::strategy == DBufferGrowthStrategy::none,
-                  "fixed_growth_policy::strategy must be ::none.");
-    static_assert(policy::can_grow == false,
-                  "fixed_growth_policy::can_grow must be false.");
+    D_STATIC_ASSERT(policy::strategy == DBufferGrowthStrategy::none,
+                    "fixed_growth_policy::strategy must be ::none.");
+    D_STATIC_ASSERT(policy::can_grow == false,
+                    "fixed_growth_policy::can_grow must be false.");
 
     record_assertion(
         ok,
@@ -93,9 +94,9 @@ tests_fixed_growth_policy()
     constexpr std::size_t k_cx = policy::compute(64,
                                                  1024);
 
-    static_assert(k_cx == 64,
-                  "fixed_growth_policy::compute must be constexpr-evaluable "
-                  "and return current unchanged.");
+    D_STATIC_ASSERT(k_cx == 64,
+                    "fixed_growth_policy::compute must be constexpr-evaluable "
+                    "and return current unchanged.");
 
     record_assertion(ok,
                      k_cx == 64,
@@ -132,16 +133,16 @@ tests_linear_growth_policy()
 
     // --- constants ---
 
-    static_assert(default_policy::strategy == DBufferGrowthStrategy::linear,
-                  "linear_growth_policy::strategy must be ::linear.");
-    static_assert(default_policy::can_grow == true,
-                  "linear_growth_policy::can_grow must be true.");
-    static_assert(default_policy::increment == 4096,
-                  "linear_growth_policy<>::increment default must be 4096.");
-    static_assert(small_policy::increment == 16,
-                  "linear_growth_policy<16>::increment must be 16.");
-    static_assert(one_policy::increment == 1,
-                  "linear_growth_policy<1>::increment must be 1.");
+    D_STATIC_ASSERT(default_policy::strategy == DBufferGrowthStrategy::linear,
+                    "linear_growth_policy::strategy must be ::linear.");
+    D_STATIC_ASSERT(default_policy::can_grow == true,
+                    "linear_growth_policy::can_grow must be true.");
+    D_STATIC_ASSERT(default_policy::increment == 4096,
+                    "linear_growth_policy<>::increment default must be 4096.");
+    D_STATIC_ASSERT(small_policy::increment == 16,
+                    "linear_growth_policy<16>::increment must be 16.");
+    D_STATIC_ASSERT(one_policy::increment == 1,
+                    "linear_growth_policy<1>::increment must be 1.");
 
     record_assertion(ok,
                      default_policy::strategy == DBufferGrowthStrategy::linear,
@@ -219,8 +220,8 @@ tests_linear_growth_policy()
     constexpr std::size_t k_cx = small_policy::compute(0,
                                                        50);
 
-    static_assert(k_cx == 64,
-                  "linear<16>::compute(0, 50) should be 64 at compile time.");
+    D_STATIC_ASSERT(k_cx == 64,
+                    "linear<16>::compute(0, 50) should be 64 at compile time.");
 
     record_assertion(ok,
                      k_cx == 64,
@@ -255,12 +256,13 @@ tests_exponential_growth_policy()
 
     // --- constants ---
 
-    static_assert(policy::strategy == DBufferGrowthStrategy::exponential,
-                  "exponential_growth_policy::strategy must be ::exponential.");
-    static_assert(policy::can_grow == true,
-                  "exponential_growth_policy::can_grow must be true.");
-    static_assert(policy::min_capacity == 64,
-                  "exponential_growth_policy::min_capacity must be 64.");
+    D_STATIC_ASSERT(policy::strategy == DBufferGrowthStrategy::exponential,
+                    "exponential_growth_policy::strategy must be "
+                    "::exponential.");
+    D_STATIC_ASSERT(policy::can_grow == true,
+                    "exponential_growth_policy::can_grow must be true.");
+    D_STATIC_ASSERT(policy::min_capacity == 64,
+                    "exponential_growth_policy::min_capacity must be 64.");
 
     record_assertion(ok,
                      policy::strategy == DBufferGrowthStrategy::exponential,
@@ -341,7 +343,7 @@ tests_exponential_growth_policy()
     constexpr std::size_t k_cx = policy::compute(0,
                                                  200);
 
-    static_assert(
+    D_STATIC_ASSERT(
         k_cx == 256,
         "exponential::compute(0, 200) should be 256 at compile time.");
 
@@ -382,15 +384,15 @@ tests_page_growth_policy()
 
     // --- constants ---
 
-    static_assert(
+    D_STATIC_ASSERT(
         default_policy::strategy == DBufferGrowthStrategy::page_aligned,
         "page_growth_policy::strategy must be ::page_aligned.");
-    static_assert(default_policy::can_grow == true,
-                  "page_growth_policy::can_grow must be true.");
-    static_assert(default_policy::page_size == 4096,
-                  "page_growth_policy<>::page_size default must be 4096.");
-    static_assert(small_policy::page_size == 16,
-                  "page_growth_policy<16>::page_size must be 16.");
+    D_STATIC_ASSERT(default_policy::can_grow == true,
+                    "page_growth_policy::can_grow must be true.");
+    D_STATIC_ASSERT(default_policy::page_size == 4096,
+                    "page_growth_policy<>::page_size default must be 4096.");
+    D_STATIC_ASSERT(small_policy::page_size == 16,
+                    "page_growth_policy<16>::page_size must be 16.");
 
     record_assertion(
         ok,
@@ -512,8 +514,8 @@ tests_page_growth_policy()
     constexpr std::size_t k_cx = small_policy::compute(0,
                                                        17);
 
-    static_assert(k_cx == 32,
-                  "page<16>::compute(0, 17) should be 32 at compile time.");
+    D_STATIC_ASSERT(k_cx == 32,
+                    "page<16>::compute(0, 17) should be 32 at compile time.");
 
     record_assertion(ok,
                      k_cx == 32,

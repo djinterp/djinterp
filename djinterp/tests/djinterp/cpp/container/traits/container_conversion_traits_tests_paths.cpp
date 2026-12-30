@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_conversion_traits_tests_paths.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
 #include "container_conversion_traits_tests.hpp"  // the suite's declarations
@@ -236,7 +236,9 @@ tests_path_has_constructive_path()
     D_CVT_CHECK((!has_constructive_path<std_array, std_array>::value));
     D_CVT_CHECK((has_constructive_path<std_vector, std_vector>::value));
 
-    // it is exactly the disjunction, restated
+    // D_CVT_IS_DISJUNCTION
+    //   macro: has_constructive_path is the disjunction of its two paths,
+    // restated.
     #define D_CVT_IS_DISJUNCTION(FROM, TO)                                    \
         D_CVT_CHECK((has_constructive_path<FROM, TO>::value) ==               \
                     ((is_range_constructible<FROM, TO>::value) ||             \

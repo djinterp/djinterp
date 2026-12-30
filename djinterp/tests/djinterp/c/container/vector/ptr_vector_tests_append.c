@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/container/vector/ptr_vector_tests_append.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.29
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // djinterp
@@ -16,7 +16,7 @@
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
-static int g_append_test_values[] = {10, 20, 30, 40, 50, 60, 70, 80, 90, 100};
+static int dj_internal_values[] = {10, 20, 30, 40, 50, 60, 70, 80, 90, 100};
 
 /*
 d_tests_ptr_vector_append
@@ -40,9 +40,9 @@ d_tests_ptr_vector_append(
 
     bool result = true;
 
-    source[0] = &g_append_test_values[3];
-    source[1] = &g_append_test_values[4];
-    source[2] = &g_append_test_values[5];
+    source[0] = &dj_internal_values[3];
+    source[1] = &dj_internal_values[4];
+    source[2] = &dj_internal_values[5];
 
     // test 1: NULL vector should fail
     result &= D_TEST_CHECK_MSG(_suite,
@@ -75,8 +75,8 @@ d_tests_ptr_vector_append(
     // test 3: zero count should succeed (no-op)
     (void)d_ptr_vector_new_from_args(2,
                                      &vec,
-                                     &g_append_test_values[0],
-                                     &g_append_test_values[1]);
+                                     &dj_internal_values[0],
+                                     &dj_internal_values[1]);
     if (vec)
     {
         result &= D_TEST_CHECK_MSG(
@@ -104,7 +104,7 @@ d_tests_ptr_vector_append(
                                                   3)))  &&
               (vec->count == 3)                         &&
               (vec->elements[0] ==
-               &g_append_test_values[3]) ),
+               &dj_internal_values[3]) ),
             "Append to empty vector should succeed");
 
         d_ptr_vector_free(vec);
@@ -113,8 +113,8 @@ d_tests_ptr_vector_append(
     // test 5: append to non-empty vector
     (void)d_ptr_vector_new_from_args(2,
                                      &vec,
-                                     &g_append_test_values[0],
-                                     &g_append_test_values[1]);
+                                     &dj_internal_values[0],
+                                     &dj_internal_values[1]);
     if (vec)
     {
         result &= D_TEST_CHECK_MSG(
@@ -122,10 +122,10 @@ d_tests_ptr_vector_append(
             "append_nonempty",
             ( (d_container_ok(d_ptr_vector_append(vec,
                                                   (const void**)source,
-                                                  3)))        &&
-              (vec->count == 5)                               &&
-              (vec->elements[0] == &g_append_test_values[0])  &&
-              (vec->elements[2] == &g_append_test_values[3]) ),
+                                                  3)))      &&
+              (vec->count == 5)                             &&
+              (vec->elements[0] == &dj_internal_values[0])  &&
+              (vec->elements[2] == &dj_internal_values[3]) ),
             "Original preserved, new elements appended");
 
         d_ptr_vector_free(vec);
@@ -157,8 +157,8 @@ d_tests_ptr_vector_append_vector(
     // test 1: NULL destination should fail
     (void)d_ptr_vector_new_from_args(2,
                                      &src,
-                                     &g_append_test_values[0],
-                                     &g_append_test_values[1]);
+                                     &dj_internal_values[0],
+                                     &dj_internal_values[1]);
     if (src)
     {
         result &= D_TEST_CHECK_MSG(
@@ -193,12 +193,12 @@ d_tests_ptr_vector_append_vector(
     // test 3: successful vector-to-vector append
     (void)d_ptr_vector_new_from_args(2,
                                      &dest,
-                                     &g_append_test_values[0],
-                                     &g_append_test_values[1]);
+                                     &dj_internal_values[0],
+                                     &dj_internal_values[1]);
     (void)d_ptr_vector_new_from_args(2,
                                      &src,
-                                     &g_append_test_values[2],
-                                     &g_append_test_values[3]);
+                                     &dj_internal_values[2],
+                                     &dj_internal_values[3]);
     if ( (dest) &&
          (src) )
     {
@@ -208,7 +208,7 @@ d_tests_ptr_vector_append_vector(
                       ( (d_container_ok(d_ptr_vector_append_vector(dest,
                                                                    src)))  &&
                         (dest->count == 4)                                 &&
-                        (dest->elements[2] == &g_append_test_values[2])    &&
+                        (dest->elements[2] == &dj_internal_values[2])      &&
                         (src->count == 2) ),
                       "Append vector should succeed, src unchanged");
 
@@ -250,9 +250,9 @@ d_tests_ptr_vector_prepend(
 
     bool result = true;
 
-    source[0] = &g_append_test_values[0];
-    source[1] = &g_append_test_values[1];
-    source[2] = &g_append_test_values[2];
+    source[0] = &dj_internal_values[0];
+    source[1] = &dj_internal_values[1];
+    source[2] = &dj_internal_values[2];
 
     // test 1: NULL vector should fail
     result &= D_TEST_CHECK_MSG(_suite,
@@ -268,8 +268,8 @@ d_tests_ptr_vector_prepend(
     // test 2: prepend to non-empty vector (shifts existing)
     (void)d_ptr_vector_new_from_args(2,
                                      &vec,
-                                     &g_append_test_values[5],
-                                     &g_append_test_values[6]);
+                                     &dj_internal_values[5],
+                                     &dj_internal_values[6]);
     if (vec)
     {
         result &= D_TEST_CHECK_MSG(
@@ -277,10 +277,10 @@ d_tests_ptr_vector_prepend(
             "prepend_nonempty",
             ( (d_container_ok(d_ptr_vector_prepend(vec,
                                                    (const void**)source,
-                                                   3)))       &&
-              (vec->count == 5)                               &&
-              (vec->elements[0] == &g_append_test_values[0])  &&
-              (vec->elements[3] == &g_append_test_values[5]) ),
+                                                   3)))     &&
+              (vec->count == 5)                             &&
+              (vec->elements[0] == &dj_internal_values[0])  &&
+              (vec->elements[3] == &dj_internal_values[5]) ),
             "New elements prepended, original shifted");
 
         d_ptr_vector_free(vec);
@@ -311,8 +311,8 @@ d_tests_ptr_vector_prepend_vector(
     // test 1: NULL destination should fail
     (void)d_ptr_vector_new_from_args(2,
                                      &src,
-                                     &g_append_test_values[0],
-                                     &g_append_test_values[1]);
+                                     &dj_internal_values[0],
+                                     &dj_internal_values[1]);
     if (src)
     {
         result &= D_TEST_CHECK_MSG(
@@ -331,12 +331,12 @@ d_tests_ptr_vector_prepend_vector(
     // test 2: successful vector-to-vector prepend
     (void)d_ptr_vector_new_from_args(2,
                                      &dest,
-                                     &g_append_test_values[2],
-                                     &g_append_test_values[3]);
+                                     &dj_internal_values[2],
+                                     &dj_internal_values[3]);
     (void)d_ptr_vector_new_from_args(2,
                                      &src,
-                                     &g_append_test_values[0],
-                                     &g_append_test_values[1]);
+                                     &dj_internal_values[0],
+                                     &dj_internal_values[1]);
     if ( (dest) &&
          (src) )
     {
@@ -346,8 +346,8 @@ d_tests_ptr_vector_prepend_vector(
                       ( (d_container_ok(d_ptr_vector_prepend_vector(dest,
                                                                     src)))  &&
                         (dest->count == 4)                                  &&
-                        (dest->elements[0] == &g_append_test_values[0])     &&
-                        (dest->elements[2] == &g_append_test_values[2]) ),
+                        (dest->elements[0] == &dj_internal_values[0])       &&
+                        (dest->elements[2] == &dj_internal_values[2]) ),
                       "Source prepended, destination shifted");
 
         d_ptr_vector_free(src);

@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/container/tree/tree_floor_tests_path.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
 #include "tree_floor_tests.hpp"  // D_TF_CHECK, the declarations
@@ -29,6 +29,8 @@ namespace
     // component, here a view of its payload, a name.
     struct name_of
     {
+        // operator()
+        //   method: a node's name as a component, not copied.
         DComponentView operator()(
             const DNodeArena<std::string>& _arena,
             DNodeId                        _id
@@ -51,6 +53,8 @@ namespace
         DNodeId                 m_util;
         DNodeId                 m_docs;
 
+        // DTfArena
+        //   method: a small project's nodes, each id kept.
         DTfArena()
             : m_arena(),
               m_root(m_arena.allocate(std::string("root"))),

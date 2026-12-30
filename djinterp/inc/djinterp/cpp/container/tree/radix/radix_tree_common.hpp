@@ -110,7 +110,7 @@
 * path:      /inc/djinterp/cpp/container/tree/radix/radix_tree_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.29
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -165,16 +165,13 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uintptr_t
 #include "../../../../../re_std/cpp/type_traits/bool_constant.hpp"  // re_std::bool_constant
-// re_std::string_view - basic_string_view<char>, back-ported to C++98. This
-// used to be std::string_view, which is C++17, and the TEXT half of this
-// module was gated away below that. THE GATE IS GONE: re_std back-ports the
-// view, so text keys now work everywhere binary keys do, and nothing here has
-// a C++17 floor any more.
 #include "../../../../../re_std/cpp/string_view/string_view_typedefs.hpp"  // string_view
 
 // D_RADIX_HAVE_TEXT_KEYS
 //   retained, and now always 1, so a downstream #if on it still compiles.
-// There is nothing left for it to gate.
+// There is nothing left for it to gate: the text half of this module needed
+// C++17 while it read std::string_view, and re_std::string_view, a
+// basic_string_view<char> back-ported to C++98, works wherever binary keys do.
 #define D_RADIX_HAVE_TEXT_KEYS 1
 
 NS_DJINTERP
@@ -308,7 +305,7 @@ NS_INTERNAL
     D_CONSTEXPR_INLINE key_bits_t<Key>
     key_bits_impl(
         Key            _key,
-        std::true_type /*pointer*/
+        std::true_type /*_pointer*/
     ) D_NOEXCEPT
     {
         return static_cast<key_bits_t<Key>>(
@@ -319,7 +316,7 @@ NS_INTERNAL
     D_CONSTEXPR_INLINE key_bits_t<Key>
     key_bits_impl(
         Key             _key,
-        std::false_type /*integral*/
+        std::false_type /*_pointer*/
     ) D_NOEXCEPT
     {
         return static_cast<key_bits_t<Key>>(_key);
@@ -760,7 +757,10 @@ D_STATIC_CONSTEXPR DContainerOption container_option_storage_mask =
         static_cast<unsigned>(DContainerOption::fixed_size) |
         static_cast<unsigned>(DContainerOption::dynamic_size));
 
-// the old macro spellings, retained.
+// D_CONTAINER_OPTION_MUTABILITY_MASK
+// D_CONTAINER_OPTION_ORDERING_MASK
+// D_CONTAINER_OPTION_STORAGE_MASK
+//   constants: the three masks above by their old macro spellings, retained.
 #define D_CONTAINER_OPTION_MUTABILITY_MASK \
     (::djinterp::container_option_mutability_mask)
 #define D_CONTAINER_OPTION_ORDERING_MASK \
@@ -1181,6 +1181,9 @@ D_STATIC_CONSTEXPR std::size_t radix_alpha_size = 256u;
 // structure, alphabet of two.
 D_STATIC_CONSTEXPR std::size_t radix_binary_branches = 2u;
 
+// D_RADIX_ALPHA_SIZE
+// D_RADIX_BINARY_BRANCHES
+//   constants: the two counts above by their old macro spellings, retained.
 #define D_RADIX_ALPHA_SIZE        (::djinterp::radix_alpha_size)
 #define D_RADIX_BINARY_BRANCHES   (::djinterp::radix_binary_branches)
 

@@ -16,13 +16,14 @@
 * path:      /tests/djinterp/cpp/container/buffer/buffer_tests_cursor_policies.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <cstddef>  // std::size_t
 #include <cstring>  // std::memset, std::memcpy, std::memcmp
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "buffer_tests.hpp"  // the suite's declarations
 
 
@@ -54,10 +55,10 @@ tests_write_only_cursor_policy()
 
     // --- constants ---
 
-    static_assert(policy::model == DBufferCursorModel::write_only,
-                  "write_only::model must be ::write_only.");
-    static_assert(policy::has_read_cursor == false,
-                  "write_only::has_read_cursor must be false.");
+    D_STATIC_ASSERT(policy::model == DBufferCursorModel::write_only,
+                    "write_only::model must be ::write_only.");
+    D_STATIC_ASSERT(policy::has_read_cursor == false,
+                    "write_only::has_read_cursor must be false.");
 
     record_assertion(ok,
                      policy::model == DBufferCursorModel::write_only,
@@ -181,10 +182,10 @@ tests_dual_cursor_policy()
 
     // --- constants ---
 
-    static_assert(policy::model == DBufferCursorModel::dual,
-                  "dual::model must be ::dual.");
-    static_assert(policy::has_read_cursor == true,
-                  "dual::has_read_cursor must be true.");
+    D_STATIC_ASSERT(policy::model == DBufferCursorModel::dual,
+                    "dual::model must be ::dual.");
+    D_STATIC_ASSERT(policy::has_read_cursor == true,
+                    "dual::has_read_cursor must be true.");
 
     record_assertion(ok,
                      policy::model == DBufferCursorModel::dual,
@@ -302,7 +303,7 @@ tests_dual_cursor_policy()
 
     // --- compact() shape 1: empty buffer (no data, no consumption) ---
     {
-        char  data[16];
+        char  data[16];  // filled before it is read
         state e = policy::init();
 
         std::memset(data,
@@ -329,7 +330,7 @@ tests_dual_cursor_policy()
 
     // --- compact() shape 2: fully consumed (read_pos == write_pos > 0) ---
     {
-        char  data[16];
+        char  data[16];  // filled before it is read
         state f = { 8, 8 };
 
         std::memcpy(data,
@@ -359,7 +360,7 @@ tests_dual_cursor_policy()
 
     // --- compact() shape 3: partial consumption (memmove path) ---
     {
-        char  data[16];
+        char  data[16];  // filled before it is read
         state p = { 8, 3 };  // wrote 8 bytes; consumed first 3
 
         std::memcpy(data,
@@ -393,7 +394,7 @@ tests_dual_cursor_policy()
     // --- compact() shape 4: no consumption (read_pos == 0, but data present)
     // ---
     {
-        char  data[16];
+        char  data[16];  // filled before it is read
         state u = { 6, 0 };  // wrote 6 bytes; nothing consumed
 
         std::memcpy(data,

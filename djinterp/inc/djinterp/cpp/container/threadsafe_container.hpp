@@ -65,7 +65,7 @@
 * path:      /inc/djinterp/cpp/container/threadsafe_container.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.29
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -1064,9 +1064,9 @@ template<typename Container,
          typename Policy>
 class DPublishRef
 {
-    static_assert(is_seqlock_container<Container>::value,
-                  "DPublishRef: the seqlock doesn't cover this container; "
-                  "use DLockedRef.");
+    D_STATIC_ASSERT((is_seqlock_container<Container>::value),
+                    "DPublishRef: the seqlock doesn't cover this container; "
+                    "use DLockedRef.");
 
 public:
     using container_type = Container;
@@ -1256,6 +1256,7 @@ private:
     #else
         // no-op on other architectures
     #endif
+
         return;
     }
 

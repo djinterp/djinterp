@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/container/parity/circular_array_mtx_parity_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -59,12 +59,16 @@ namespace
     // element and nothing else.
     std::vector<int> seen;
 
+    // see
+    //   function: keeps the element it is shown.
     void
     see(
         void* _element
     )
     {
         seen.push_back(*static_cast<int*>(_element));
+
+        return;
     }
 
     // numbers
@@ -104,6 +108,8 @@ namespace
         d_circular_array_free(_rings.plain);
         _rings.locked = D_NULLPTR;
         _rings.plain  = D_NULLPTR;
+
+        return;
     }
 
     // alike
@@ -460,6 +466,7 @@ namespace
                         a = d_container_code(d_circular_array_mtx_clear(x));
                         b = d_container_code(d_circular_array_clear(y));
                     }
+
                     break;
                 case 19:
                 {
@@ -559,6 +566,8 @@ namespace
     // address over, and here each is a pointer to what it owns.
     int freed = 0;
 
+    // count_free
+    //   function: frees what the element points to, and counts it.
     void
     count_free(
         void* _element
@@ -566,6 +575,8 @@ namespace
     {
         ++freed;
         std::free(*static_cast<void**>(_element));
+
+        return;
     }
 }
 
@@ -908,6 +919,11 @@ tests_circular_array_mtx_parity_threads()
 NS_END  // testing
 NS_END  // djinterp
 
+/*
+main
+  Runs the suite's cases over the command line's options; its status is the
+harness's.
+*/
 int
 main(
     int   _argc,

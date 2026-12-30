@@ -13,7 +13,7 @@
 * path:      /src/djinterp/c/container/array/array_filter.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.19
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/array/array_filter.h"  // corresponding header
 
@@ -57,7 +57,7 @@
  */
 static
 struct dj_contiguous_filter_result
-d_cf_result_error(
+d_internal_cf_result_error(
     enum dj_filter_result_type _status,
     size_t                     _element_size
 )
@@ -82,7 +82,7 @@ d_cf_result_error(
  */
 static
 struct dj_contiguous_filter_result
-d_cf_result_empty(
+d_internal_cf_result_empty(
     size_t _element_size
 )
 {
@@ -110,7 +110,7 @@ d_cf_result_empty(
  */
 static
 struct dj_contiguous_filter_result
-d_cf_copy_range(
+d_internal_cf_copy_range(
     const void* _elements,
     size_t      _element_size,
     size_t      _start,
@@ -182,22 +182,22 @@ d_contiguous_filter_take_first(
 
     if (!_elements)
     {
-        return d_cf_result_error(D_FILTER_RESULT_INVALID,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_INVALID,
+                                          _element_size);
     }
 
     if ( (_count == 0) ||
          (_n == 0) )
     {
-        return d_cf_result_empty(_element_size);
+        return d_internal_cf_result_empty(_element_size);
     }
 
     size_t actual = (_n < _count) ? _n : _count;
 
-    return d_cf_copy_range(_elements,
-                           _element_size,
-                           0,
-                           actual);
+    return d_internal_cf_copy_range(_elements,
+                                    _element_size,
+                                    0,
+                                    actual);
 }
 
 /*
@@ -214,23 +214,23 @@ d_contiguous_filter_take_last(
 {
     if (!_elements)
     {
-        return d_cf_result_error(D_FILTER_RESULT_INVALID,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_INVALID,
+                                          _element_size);
     }
 
     if ( (_count == 0) ||
          (_n == 0) )
     {
-        return d_cf_result_empty(_element_size);
+        return d_internal_cf_result_empty(_element_size);
     }
 
     size_t actual = (_n < _count) ? _n : _count;
     size_t start  = _count - actual;
 
-    return d_cf_copy_range(_elements,
-                           _element_size,
-                           start,
-                           actual);
+    return d_internal_cf_copy_range(_elements,
+                                    _element_size,
+                                    start,
+                                    actual);
 }
 
 /*
@@ -247,19 +247,19 @@ d_contiguous_filter_take_nth(
 {
     if (!_elements)
     {
-        return d_cf_result_error(D_FILTER_RESULT_INVALID,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_INVALID,
+                                          _element_size);
     }
 
     if (_n == 0)
     {
-        return d_cf_result_error(D_FILTER_RESULT_INVALID,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_INVALID,
+                                          _element_size);
     }
 
     if (_count == 0)
     {
-        return d_cf_result_empty(_element_size);
+        return d_internal_cf_result_empty(_element_size);
     }
 
     // the elements at 0, _n, 2 * _n, ...: counted and walked by their
@@ -278,8 +278,8 @@ d_contiguous_filter_take_nth(
 
     if (!res.data)
     {
-        return d_cf_result_error(D_FILTER_RESULT_NO_MEMORY,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_NO_MEMORY,
+                                          _element_size);
     }
 
     for (size_t dst = 0; dst < out_count; ++dst)
@@ -351,20 +351,20 @@ d_contiguous_filter_skip_first(
 {
     if (!_elements)
     {
-        return d_cf_result_error(D_FILTER_RESULT_INVALID,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_INVALID,
+                                          _element_size);
     }
 
     if ( (_count == 0) ||
          (_n >= _count) )
     {
-        return d_cf_result_empty(_element_size);
+        return d_internal_cf_result_empty(_element_size);
     }
 
-    return d_cf_copy_range(_elements,
-                           _element_size,
-                           _n,
-                           _count - _n);
+    return d_internal_cf_copy_range(_elements,
+                                    _element_size,
+                                    _n,
+                                    _count - _n);
 }
 
 /*
@@ -381,20 +381,20 @@ d_contiguous_filter_skip_last(
 {
     if (!_elements)
     {
-        return d_cf_result_error(D_FILTER_RESULT_INVALID,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_INVALID,
+                                          _element_size);
     }
 
     if ( (_count == 0) ||
          (_n >= _count) )
     {
-        return d_cf_result_empty(_element_size);
+        return d_internal_cf_result_empty(_element_size);
     }
 
-    return d_cf_copy_range(_elements,
-                           _element_size,
-                           0,
-                           _count - _n);
+    return d_internal_cf_copy_range(_elements,
+                                    _element_size,
+                                    0,
+                                    _count - _n);
 }
 
 /*
@@ -449,13 +449,13 @@ d_contiguous_filter_range(
 
     if (!_elements)
     {
-        return d_cf_result_error(D_FILTER_RESULT_INVALID,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_INVALID,
+                                          _element_size);
     }
 
     if (_count == 0)
     {
-        return d_cf_result_empty(_element_size);
+        return d_internal_cf_result_empty(_element_size);
     }
 
     // clamp end to count
@@ -464,13 +464,13 @@ d_contiguous_filter_range(
     // inverted or empty range
     if (_start >= clamped_end)
     {
-        return d_cf_result_empty(_element_size);
+        return d_internal_cf_result_empty(_element_size);
     }
 
-    return d_cf_copy_range(_elements,
-                           _element_size,
-                           _start,
-                           clamped_end - _start);
+    return d_internal_cf_copy_range(_elements,
+                                    _element_size,
+                                    _start,
+                                    clamped_end - _start);
 }
 
 /*
@@ -490,35 +490,35 @@ d_contiguous_filter_slice(
 {
     if (!_elements)
     {
-        return d_cf_result_error(D_FILTER_RESULT_INVALID,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_INVALID,
+                                          _element_size);
     }
 
     if (_step == 0)
     {
-        return d_cf_result_error(D_FILTER_RESULT_INVALID,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_INVALID,
+                                          _element_size);
     }
 
     if (_count == 0)
     {
-        return d_cf_result_empty(_element_size);
+        return d_internal_cf_result_empty(_element_size);
     }
 
     size_t clamped_end = (_end < _count) ? _end : _count;
 
     if (_start >= clamped_end)
     {
-        return d_cf_result_empty(_element_size);
+        return d_internal_cf_result_empty(_element_size);
     }
 
     // step == 1 is a contiguous copy
     if (_step == 1)
     {
-        return d_cf_copy_range(_elements,
-                               _element_size,
-                               _start,
-                               clamped_end - _start);
+        return d_internal_cf_copy_range(_elements,
+                                        _element_size,
+                                        _start,
+                                        clamped_end - _start);
     }
 
     //   the elements at _start, _start + _step, ... before clamped_end:
@@ -539,8 +539,8 @@ d_contiguous_filter_slice(
 
     if (!res.data)
     {
-        return d_cf_result_error(D_FILTER_RESULT_NO_MEMORY,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_NO_MEMORY,
+                                          _element_size);
     }
 
     for (size_t dst = 0; dst < out_count; ++dst)
@@ -582,19 +582,19 @@ d_contiguous_filter_where(
 
     if (!_elements)
     {
-        return d_cf_result_error(D_FILTER_RESULT_INVALID,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_INVALID,
+                                          _element_size);
     }
 
     if (!_test)
     {
-        return d_cf_result_error(D_FILTER_RESULT_INVALID,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_INVALID,
+                                          _element_size);
     }
 
     if (_count == 0)
     {
-        return d_cf_result_empty(_element_size);
+        return d_internal_cf_result_empty(_element_size);
     }
 
     // pass 1: count matches
@@ -613,7 +613,7 @@ d_contiguous_filter_where(
 
     if (match_count == 0)
     {
-        return d_cf_result_empty(_element_size);
+        return d_internal_cf_result_empty(_element_size);
     }
 
     // pass 2: copy matching elements
@@ -629,8 +629,8 @@ d_contiguous_filter_where(
 
     if (!res.data)
     {
-        return d_cf_result_error(D_FILTER_RESULT_NO_MEMORY,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_NO_MEMORY,
+                                          _element_size);
     }
 
     size_t dst = 0;
@@ -678,19 +678,19 @@ d_contiguous_filter_where_not(
 
     if (!_elements)
     {
-        return d_cf_result_error(D_FILTER_RESULT_INVALID,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_INVALID,
+                                          _element_size);
     }
 
     if (!_test)
     {
-        return d_cf_result_error(D_FILTER_RESULT_INVALID,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_INVALID,
+                                          _element_size);
     }
 
     if (_count == 0)
     {
-        return d_cf_result_empty(_element_size);
+        return d_internal_cf_result_empty(_element_size);
     }
 
     // pass 1: count non-matches
@@ -709,7 +709,7 @@ d_contiguous_filter_where_not(
 
     if (match_count == 0)
     {
-        return d_cf_result_empty(_element_size);
+        return d_internal_cf_result_empty(_element_size);
     }
 
     // pass 2: copy
@@ -725,8 +725,8 @@ d_contiguous_filter_where_not(
 
     if (!res.data)
     {
-        return d_cf_result_error(D_FILTER_RESULT_NO_MEMORY,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_NO_MEMORY,
+                                          _element_size);
     }
 
     size_t dst = 0;
@@ -778,19 +778,19 @@ d_contiguous_filter_at_indices(
 
     if (!_elements)
     {
-        return d_cf_result_error(D_FILTER_RESULT_INVALID,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_INVALID,
+                                          _element_size);
     }
 
     if (!_indices)
     {
-        return d_cf_result_error(D_FILTER_RESULT_INVALID,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_INVALID,
+                                          _element_size);
     }
 
     if (_index_count == 0)
     {
-        return d_cf_result_empty(_element_size);
+        return d_internal_cf_result_empty(_element_size);
     }
 
     // pass 1: count valid (in-bounds) indices
@@ -806,7 +806,7 @@ d_contiguous_filter_at_indices(
 
     if (valid_count == 0)
     {
-        return d_cf_result_empty(_element_size);
+        return d_internal_cf_result_empty(_element_size);
     }
 
     size_t                             bytes = 0;
@@ -821,8 +821,8 @@ d_contiguous_filter_at_indices(
 
     if (!res.data)
     {
-        return d_cf_result_error(D_FILTER_RESULT_NO_MEMORY,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_NO_MEMORY,
+                                          _element_size);
     }
 
     // pass 2: copy
@@ -869,19 +869,19 @@ d_contiguous_filter_distinct(
 {
     if (!_elements)
     {
-        return d_cf_result_error(D_FILTER_RESULT_INVALID,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_INVALID,
+                                          _element_size);
     }
 
     if (!_comparator)
     {
-        return d_cf_result_error(D_FILTER_RESULT_INVALID,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_INVALID,
+                                          _element_size);
     }
 
     if (_count == 0)
     {
-        return d_cf_result_empty(_element_size);
+        return d_internal_cf_result_empty(_element_size);
     }
 
     // worst case: all unique -> allocate for _count elements
@@ -897,8 +897,8 @@ d_contiguous_filter_distinct(
 
     if (!res.data)
     {
-        return d_cf_result_error(D_FILTER_RESULT_NO_MEMORY,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_NO_MEMORY,
+                                          _element_size);
     }
 
     // always include the first element
@@ -962,13 +962,13 @@ d_contiguous_filter_reverse(
 {
     if (!_elements)
     {
-        return d_cf_result_error(D_FILTER_RESULT_INVALID,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_INVALID,
+                                          _element_size);
     }
 
     if (_count == 0)
     {
-        return d_cf_result_empty(_element_size);
+        return d_internal_cf_result_empty(_element_size);
     }
 
     size_t                             bytes = 0;
@@ -983,8 +983,8 @@ d_contiguous_filter_reverse(
 
     if (!res.data)
     {
-        return d_cf_result_error(D_FILTER_RESULT_NO_MEMORY,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_NO_MEMORY,
+                                          _element_size);
     }
 
     for (size_t i = 0; i < _count; ++i)
@@ -1241,7 +1241,7 @@ d_contiguous_filter_in_place_distinct(
 /**
  * @brief Internal: applies a dj_filter_operation that selects elements by a
  *        range, a test, a list of indices, distinctness or order; the second
- *        half of d_cf_apply_single_op's dispatch.
+ *        half of d_internal_cf_apply_single_op's dispatch.
  *
  * @param[in] _elements      source array.
  * @param[in] _count         number of elements.
@@ -1253,7 +1253,7 @@ d_contiguous_filter_in_place_distinct(
  */
 static
 struct dj_contiguous_filter_result
-d_cf_apply_select_op(
+d_internal_cf_apply_select_op(
     const void*                       _elements,
     size_t                            _count,
     size_t                            _element_size,
@@ -1310,7 +1310,7 @@ d_cf_apply_select_op(
                                                  _element_size,
                                                  &_op->params.start,
                                                  1)
-                : d_cf_result_empty(_element_size);
+                : d_internal_cf_result_empty(_element_size);
 
         case D_FILTER_OP_DISTINCT:
             return d_contiguous_filter_distinct(_elements,
@@ -1326,10 +1326,10 @@ d_cf_apply_select_op(
         case D_FILTER_OP_NONE:
         default:
             // identity: copy everything
-            return d_cf_copy_range(_elements,
-                                   _element_size,
-                                   0,
-                                   _count);
+            return d_internal_cf_copy_range(_elements,
+                                            _element_size,
+                                            0,
+                                            _count);
     }
 }
 
@@ -1346,7 +1346,7 @@ d_cf_apply_select_op(
  */
 static
 struct dj_contiguous_filter_result
-d_cf_apply_single_op(
+d_internal_cf_apply_single_op(
     const void*                       _elements,
     size_t                            _count,
     size_t                            _element_size,
@@ -1355,8 +1355,8 @@ d_cf_apply_single_op(
 {
     if (!_op)
     {
-        return d_cf_result_error(D_FILTER_RESULT_INVALID,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_INVALID,
+                                          _element_size);
     }
 
     // the operations that keep elements by position; the rest select
@@ -1413,10 +1413,10 @@ d_cf_apply_single_op(
                                             _element_size);
 
         default:
-            return d_cf_apply_select_op(_elements,
-                                        _count,
-                                        _element_size,
-                                        _op);
+            return d_internal_cf_apply_select_op(_elements,
+                                                 _count,
+                                                 _element_size,
+                                                 _op);
     }
 }
 
@@ -1435,23 +1435,23 @@ d_contiguous_filter_apply_chain(
 {
     if (!_chain)
     {
-        return d_cf_result_error(D_FILTER_RESULT_INVALID,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_INVALID,
+                                          _element_size);
     }
 
     if (!_elements)
     {
-        return d_cf_result_error(D_FILTER_RESULT_INVALID,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_INVALID,
+                                          _element_size);
     }
 
     // empty chain -> copy everything
     if (_chain->count == 0)
     {
-        return d_cf_copy_range(_elements,
-                               _element_size,
-                               0,
-                               _count);
+        return d_internal_cf_copy_range(_elements,
+                                        _element_size,
+                                        0,
+                                        _count);
     }
 
     // first operation: input is the original array (not owned by us)
@@ -1463,10 +1463,10 @@ d_contiguous_filter_apply_chain(
     for (size_t i = 0; i < _chain->count; ++i)
     {
         struct dj_contiguous_filter_result next =
-            d_cf_apply_single_op(input_data,
-                                 input_count,
-                                 _element_size,
-                                 &_chain->operations[i]);
+            d_internal_cf_apply_single_op(input_data,
+                                          input_count,
+                                          _element_size,
+                                          &_chain->operations[i]);
 
         // free the intermediate buffer (but not the original input)
         if (owns_current)
@@ -1548,7 +1548,7 @@ d_internal_cf_union_bytes(
  */
 static
 bool
-d_cf_results_ok(
+d_internal_cf_results_ok(
     const struct dj_contiguous_filter_result* _results,
     size_t                                    _n
 )
@@ -1573,7 +1573,7 @@ d_cf_results_ok(
  */
 static
 void
-d_cf_results_release(
+d_internal_cf_results_release(
     struct dj_contiguous_filter_result* _results,
     size_t                              _n
 )
@@ -1599,7 +1599,7 @@ d_cf_results_release(
  */
 static
 bool
-d_cf_contains(
+d_internal_cf_contains(
     const struct dj_contiguous_filter_result* _result,
     const void*                               _wanted,
     size_t                                    _element_size,
@@ -1635,7 +1635,7 @@ d_cf_contains(
  */
 static
 bool
-d_cf_in_all(
+d_internal_cf_in_all(
     const struct dj_contiguous_filter_result* _results,
     size_t                                    _n,
     size_t                                    _j,
@@ -1649,10 +1649,10 @@ d_cf_in_all(
 
     for (size_t i = 1; i < _n; ++i)
     {
-        if (!d_cf_contains(&_results[i],
-                           wanted,
-                           _element_size,
-                           _comparator))
+        if (!d_internal_cf_contains(&_results[i],
+                                    wanted,
+                                    _element_size,
+                                    _comparator))
         {
             return false;
         }
@@ -1716,13 +1716,13 @@ d_contiguous_filter_apply_union(
     if ( (!_combo) ||
          (!_elements) )
     {
-        return d_cf_result_error(D_FILTER_RESULT_INVALID,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_INVALID,
+                                          _element_size);
     }
 
     if (_combo->count == 0)
     {
-        return d_cf_result_empty(_element_size);
+        return d_internal_cf_result_empty(_element_size);
     }
 
     // apply each chain independently
@@ -1733,8 +1733,8 @@ d_contiguous_filter_apply_union(
 
     if (!chain_results)
     {
-        return d_cf_result_error(D_FILTER_RESULT_NO_MEMORY,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_NO_MEMORY,
+                                          _element_size);
     }
 
     for (size_t i = 0; i < _combo->count; ++i)
@@ -1747,14 +1747,14 @@ d_contiguous_filter_apply_union(
 
     // a chain that failed leaves the union unknown: the failure is the
     // result, as in d_filter_apply_union
-    if (!d_cf_results_ok(chain_results,
-                         _combo->count))
+    if (!d_internal_cf_results_ok(chain_results,
+                                  _combo->count))
     {
-        d_cf_results_release(chain_results,
-                             _combo->count);
+        d_internal_cf_results_release(chain_results,
+                                      _combo->count);
 
-        return d_cf_result_error(D_FILTER_RESULT_ERROR,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_ERROR,
+                                          _element_size);
     }
 
     size_t bytes = 0;
@@ -1776,11 +1776,11 @@ d_contiguous_filter_apply_union(
          ( (total > 0) ||
            (wraps) ) )
     {
-        d_cf_results_release(chain_results,
-                             _combo->count);
+        d_internal_cf_results_release(chain_results,
+                                      _combo->count);
 
-        return d_cf_result_error(D_FILTER_RESULT_NO_MEMORY,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_NO_MEMORY,
+                                          _element_size);
     }
 
     const size_t pos = d_internal_cf_union_concat(merged.data,
@@ -1788,8 +1788,8 @@ d_contiguous_filter_apply_union(
                                                   _combo->count,
                                                   _element_size);
 
-    d_cf_results_release(chain_results,
-                         _combo->count);
+    d_internal_cf_results_release(chain_results,
+                                  _combo->count);
 
     merged.count          = pos;
     merged.element_size   = _element_size;
@@ -1828,13 +1828,13 @@ d_contiguous_filter_apply_intersection(
          (!_elements)  ||
          (!_comparator) )
     {
-        return d_cf_result_error(D_FILTER_RESULT_INVALID,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_INVALID,
+                                          _element_size);
     }
 
     if (_combo->count == 0)
     {
-        return d_cf_result_empty(_element_size);
+        return d_internal_cf_result_empty(_element_size);
     }
 
     // apply each chain
@@ -1845,8 +1845,8 @@ d_contiguous_filter_apply_intersection(
 
     if (!chain_results)
     {
-        return d_cf_result_error(D_FILTER_RESULT_NO_MEMORY,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_NO_MEMORY,
+                                          _element_size);
     }
 
     for (size_t i = 0; i < _combo->count; ++i)
@@ -1859,14 +1859,14 @@ d_contiguous_filter_apply_intersection(
 
     // a chain that failed leaves the intersection unknown: the failure is
     // the result, as in d_filter_apply_intersection
-    if (!d_cf_results_ok(chain_results,
-                         _combo->count))
+    if (!d_internal_cf_results_ok(chain_results,
+                                  _combo->count))
     {
-        d_cf_results_release(chain_results,
-                             _combo->count);
+        d_internal_cf_results_release(chain_results,
+                                      _combo->count);
 
-        return d_cf_result_error(D_FILTER_RESULT_ERROR,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_ERROR,
+                                          _element_size);
     }
 
     // intersect: iterate over first chain's results, keep elements
@@ -1884,22 +1884,22 @@ d_contiguous_filter_apply_intersection(
     if ( (!result.data) &&
          (chain_results[0].count > 0) )
     {
-        d_cf_results_release(chain_results,
-                             _combo->count);
+        d_internal_cf_results_release(chain_results,
+                                      _combo->count);
 
-        return d_cf_result_error(D_FILTER_RESULT_NO_MEMORY,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_NO_MEMORY,
+                                          _element_size);
     }
 
     size_t out_count = 0;
 
     for (size_t j = 0; j < chain_results[0].count; ++j)
     {
-        if (d_cf_in_all(chain_results,
-                        _combo->count,
-                        j,
-                        _element_size,
-                        _comparator))
+        if (d_internal_cf_in_all(chain_results,
+                                 _combo->count,
+                                 j,
+                                 _element_size,
+                                 _comparator))
         {
             d_memcpy(D_ARRAY_FILTER_ELEM_MUT(result.data,
                                              out_count,
@@ -1912,8 +1912,8 @@ d_contiguous_filter_apply_intersection(
         }
     }
 
-    d_cf_results_release(chain_results,
-                         _combo->count);
+    d_internal_cf_results_release(chain_results,
+                                  _combo->count);
 
     result.count          = out_count;
     result.element_size   = _element_size;
@@ -1942,8 +1942,8 @@ d_contiguous_filter_apply_difference(
          (!_elements)  ||
          (!_comparator) )
     {
-        return d_cf_result_error(D_FILTER_RESULT_INVALID,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_INVALID,
+                                          _element_size);
     }
 
     struct dj_contiguous_filter_result result_a =
@@ -1959,16 +1959,16 @@ d_contiguous_filter_apply_difference(
 
     // a chain that failed leaves A minus B unknown: the failure is the
     // result, as in d_filter_apply_difference
-    if ( (!d_cf_results_ok(&result_a,
-                           1)) ||
-         (!d_cf_results_ok(&result_b,
-                           1)) )
+    if ( (!d_internal_cf_results_ok(&result_a,
+                                    1)) ||
+         (!d_internal_cf_results_ok(&result_b,
+                                    1)) )
     {
         d_contiguous_filter_result_free(&result_a);
         d_contiguous_filter_result_free(&result_b);
 
-        return d_cf_result_error(D_FILTER_RESULT_ERROR,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_ERROR,
+                                          _element_size);
     }
 
     // if A is empty, result is empty
@@ -2002,8 +2002,8 @@ d_contiguous_filter_apply_difference(
         d_contiguous_filter_result_free(&result_a);
         d_contiguous_filter_result_free(&result_b);
 
-        return d_cf_result_error(D_FILTER_RESULT_NO_MEMORY,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_NO_MEMORY,
+                                          _element_size);
     }
 
     size_t out_count = 0;
@@ -2014,10 +2014,10 @@ d_contiguous_filter_apply_difference(
                                                   i,
                                                   _element_size);
 
-        if (!d_cf_contains(&result_b,
-                           element,
-                           _element_size,
-                           _comparator))
+        if (!d_internal_cf_contains(&result_b,
+                                    element,
+                                    _element_size,
+                                    _comparator))
         {
             d_memcpy(D_ARRAY_FILTER_ELEM_MUT(result.data,
                                              out_count,
@@ -2467,16 +2467,16 @@ d_contiguous_filter_apply_builder(
 {
     if (!_builder)
     {
-        return d_cf_result_error(D_FILTER_RESULT_INVALID,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_INVALID,
+                                          _element_size);
     }
 
     if (!_elements)
     {
         d_filter_builder_free(_builder);
 
-        return d_cf_result_error(D_FILTER_RESULT_INVALID,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_INVALID,
+                                          _element_size);
     }
 
     //   take the chain out, then free the builder: d_filter_builder_build
@@ -2487,8 +2487,8 @@ d_contiguous_filter_apply_builder(
 
     if (!chain)
     {
-        return d_cf_result_error(D_FILTER_RESULT_ERROR,
-                                 _element_size);
+        return d_internal_cf_result_error(D_FILTER_RESULT_ERROR,
+                                          _element_size);
     }
 
     struct dj_contiguous_filter_result result =

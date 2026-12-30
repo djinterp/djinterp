@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/container/vector/ptr_vector_tests_destructor.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.29
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // djinterp
@@ -16,10 +16,10 @@
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
-static int g_free_count = 0;
+static int dj_internal_free_count = 0;
 
 /**
- * @brief Frees a block, counting the call in g_free_count.
+ * @brief Frees a block, counting the call in dj_internal_free_count.
  *
  * @param[in,out] _ptr  the block; NULL does nothing.
  */
@@ -31,7 +31,7 @@ mock_free_fn(
 {
     if (_ptr)
     {
-        g_free_count++;
+        dj_internal_free_count++;
         free(_ptr);
     }
 
@@ -125,7 +125,7 @@ d_tests_ptr_vector_free_deep(
                                "Free deep NULL vector should not crash");
 
     // test 2: free deep with allocated elements
-    g_free_count = 0;
+    dj_internal_free_count = 0;
 
     struct dj_ptr_vector* vec = NULL;
 
@@ -154,12 +154,12 @@ d_tests_ptr_vector_free_deep(
         result &= D_TEST_CHECK_MSG(
                       _suite,
                       "free_deep_elements",
-                      g_free_count == 3,
+                      dj_internal_free_count == 3,
                       "Free deep should call free function for each element");
     }
 
     // test 3: free deep with NULL elements
-    g_free_count = 0;
+    dj_internal_free_count = 0;
     (void)d_ptr_vector_new(10,
                            &vec);
     if (vec)
@@ -172,7 +172,7 @@ d_tests_ptr_vector_free_deep(
                                mock_free_fn);
         result &= D_TEST_CHECK_MSG(_suite,
                                    "free_deep_null_elements",
-                                   g_free_count == 0,
+                                   dj_internal_free_count == 0,
                                    "Free deep should skip NULL elements");
     }
 
@@ -222,7 +222,7 @@ d_tests_ptr_vector_clear_deep(
                                "Clear deep NULL vector should not crash");
 
     // test 2: clear deep with allocated elements
-    g_free_count = 0;
+    dj_internal_free_count = 0;
 
     struct dj_ptr_vector* vec = NULL;
 
@@ -248,7 +248,7 @@ d_tests_ptr_vector_clear_deep(
         result &=
             D_TEST_CHECK_MSG(_suite,
                              "clear_deep_elements",
-                             ( (g_free_count == 2) &&
+                             ( (dj_internal_free_count == 2) &&
                                (vec->count == 0) ),
                              "Clear deep should free elements and reset count");
 

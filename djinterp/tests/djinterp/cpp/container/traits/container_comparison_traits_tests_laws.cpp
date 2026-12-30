@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_comparison_traits_tests_laws.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
 #include "container_comparison_traits_tests.hpp"  // the suite's declarations
@@ -15,9 +15,10 @@
 NS_DJINTERP
 NS_TESTING
 
-///////////////////////////////////////////////////////////////////////////////
-///                BUILD-TIME PINS                                           ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// BUILD-TIME PINS
+//==============================================================================
 //   The laws whose regression should stop the line.  Every other check in this
 // suite is a statement about a particular PAIR of types; these are statements
 // about the ORDER, and if the order is broken then every pairwise verdict is
@@ -66,6 +67,8 @@ tests_law_reflexivity()
 {
     bool ok = true;
 
+    // D_CCM_REFLEXIVE
+    //   macro: every axis calls a type equivalent to itself.
     #define D_CCM_REFLEXIVE(...)                                              \
         D_CCM_REL(DOrderRelation::equivalent,                                 \
                   (discipline_relation<__VA_ARGS__, __VA_ARGS__>::value));                  \
@@ -135,6 +138,8 @@ tests_law_direction()
 {
     bool ok = true;
 
+    // D_CCM_DUAL_AXES
+    //   macro: on every axis, swapping the operands gives the dual relation.
     #define D_CCM_DUAL_AXES(LEFT, RIGHT)                                      \
         D_CCM_CHECK((discipline_relation<RIGHT, LEFT>::value) ==              \
                     ccm_dual(discipline_relation<LEFT, RIGHT>::value));       \
@@ -431,7 +436,9 @@ tests_axis_coupling()
 {
     bool ok = true;
 
-    // the same bit, read twice
+    // D_CCM_SAME_BIT
+    //   macro: the compile-time bit of TYPE's lifetime is the bit that
+    // iterability reads.
     #define D_CCM_SAME_BIT(TYPE)                                              \
         D_CCM_CHECK(is_compile_time(container_lifetime_of<TYPE>::value) ==       \
                     (::djinterp::internal::is_compile_stage_helper<TYPE>      \
@@ -448,6 +455,9 @@ tests_axis_coupling()
     // lifetime `greater` + iterability `less` is IMPOSSIBLE.  Stated over every
     // pair the suite has: whenever lifetime orders one way, iterability never
     // orders the other
+    // D_CCM_NO_STAGE_CONFLICT
+    //   macro: where lifetime orders LEFT and RIGHT one way, iterability never
+    // orders them the other.
     #define D_CCM_NO_STAGE_CONFLICT(LEFT, RIGHT)                              \
         D_CCM_CHECK(!((lifetime_relation<LEFT, RIGHT>::value ==               \
                        DOrderRelation::greater) &&                            \

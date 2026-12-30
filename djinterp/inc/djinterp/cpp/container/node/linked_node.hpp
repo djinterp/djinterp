@@ -70,7 +70,7 @@
 * path:      /inc/djinterp/cpp/container/node/linked_node.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.22
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -219,8 +219,8 @@ public:
     D_CONSTEXPR_CPP14
     link_type& get_node()
     {
-        static_assert(Index < NumLinks,
-                      "Link index out of range.");
+        D_STATIC_ASSERT(Index < NumLinks,
+                        "Link index out of range.");
 
         return m_edges[Index];
     }
@@ -229,8 +229,8 @@ public:
     D_CONSTEXPR
     const link_type& get_node() const
     {
-        static_assert(Index < NumLinks,
-                      "Link index out of range.");
+        D_STATIC_ASSERT(Index < NumLinks,
+                        "Link index out of range.");
 
         return m_edges[Index];
     }

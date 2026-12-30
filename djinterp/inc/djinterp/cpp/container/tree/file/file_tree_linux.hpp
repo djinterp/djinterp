@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_linux.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -64,7 +64,9 @@ TABLE OF CONTENTS
 #include <cstring>     // std::strlen
 #include <string>      // std::string
 
-// statx availability probe.
+
+// D_FS_HAVE_STATX
+//   constant: 1 where the C library declares statx and its flags, else 0.
 #if defined(__linux__) && defined(STATX_TYPE) && defined(AT_STATX_SYNC_AS_STAT)
     #define D_FS_HAVE_STATX 1
 #else

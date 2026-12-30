@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/container/tree/nary/nary_tree_tests_shape.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -34,6 +34,9 @@ namespace
         tree_type  tree;
         node_type* nodes[8];
 
+        // DSample
+        //   method: the tree the file's tests share, each node kept under its
+        // number.
         DSample()
             : tree(),
               nodes()

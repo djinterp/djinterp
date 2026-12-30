@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_layout.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
@@ -73,13 +73,10 @@ using outside_split = DSplit<wide,
 using half_split = DSplit<block, DRegion<2,0,1,2>, DRegion<3,0,1,2>>;
 
 // constexpr DRegionValue works at compile time too
-constexpr
-DRegionValue rv(
-    0,
-    1,
-    1,
-    3
-);
+constexpr DRegionValue rv(0,
+                          1,
+                          1,
+                          3);
 
 }  // namespace
 

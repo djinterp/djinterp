@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/container/array/ptr_array_tests_destructor.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.25
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
 #include "./ptr_array_tests.h"  // d_tests_ptr_array_free
@@ -18,11 +18,11 @@
 //==============================================================================
 
 // counter for tracking deep_free calls
-static size_t g_deep_free_call_count = 0;
+static size_t dj_internal_deep_free_call_count = 0;
 
 // helper free function that tracks calls
 /**
- * @brief Frees a block, counting the call in g_deep_free_call_count.
+ * @brief Frees a block, counting the call in dj_internal_deep_free_call_count.
  *
  * @param[in,out] _ptr  the block; NULL does nothing.
  */
@@ -34,7 +34,7 @@ tracking_free(
 {
     if (_ptr)
     {
-        g_deep_free_call_count++;
+        dj_internal_deep_free_call_count++;
         free(_ptr);
     }
 
@@ -199,7 +199,7 @@ d_tests_ptr_array_deep_free(
         if (arr)
         {
             // reset counter
-            g_deep_free_call_count = 0;
+            dj_internal_deep_free_call_count = 0;
 
             // use tracking free function
             d_ptr_array_deep_free(arr,
@@ -214,7 +214,7 @@ d_tests_ptr_array_deep_free(
             // test 4: verify all elements were freed
             result &= D_TEST_CHECK_MSG(_suite,
                                        "deep_free_all_elements",
-                                       g_deep_free_call_count == 3,
+                                       dj_internal_deep_free_call_count == 3,
                                        "All 3 elements should have been freed");
         }
         else
@@ -263,13 +263,13 @@ d_tests_ptr_array_deep_free(
 
         if (arr)
         {
-            g_deep_free_call_count = 0;
+            dj_internal_deep_free_call_count = 0;
             d_ptr_array_deep_free(arr,
                                   tracking_free);
 
             result &= D_TEST_CHECK_MSG(_suite,
                                        "deep_free_skip_null",
-                                       g_deep_free_call_count == 2,
+                                       dj_internal_deep_free_call_count == 2,
                                        "Should free 2 elements (skip NULL)");
         }
         else

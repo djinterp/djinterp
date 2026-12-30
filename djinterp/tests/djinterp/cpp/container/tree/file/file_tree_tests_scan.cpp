@@ -11,16 +11,18 @@
 * path:      /tests/djinterp/cpp/container/tree/file/file_tree_tests_scan.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
 #include <djinterp/env/env.h>  // D_ENV_OS_ID, before the knobs it decides
+// D_CFG_FILESYS_ALLOW_POSIX_FAMILY
+//   macro: lets the scanners of the POSIX family be compiled here, but on
+// Windows.
 #if !D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
     #define D_CFG_FILESYS_ALLOW_POSIX_FAMILY 1
 #endif
 #include "file_tree_tests.hpp"  // D_FT_CHECK, DFtScratch, the declarations
 #include <djinterp/cpp/container/tree/file/file_tree.hpp>  // under test
-
 // std
 #include <cstddef>  // std::size_t
 #include <set>      // std::set

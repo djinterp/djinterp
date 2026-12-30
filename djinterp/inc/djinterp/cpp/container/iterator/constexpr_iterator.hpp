@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/cpp/container/iterator/constexpr_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -88,6 +88,9 @@ TABLE OF CONTENTS
 // On C++11 we still expose a constexpr-constructible iterator,
 // but mutators are not constexpr.
 
+// D_INTERNAL_CXIT_CONSTEXPR
+//   macro (internal): the qualifier of a mutator: D_CONSTEXPR from C++14, empty
+// at C++11.
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
     #define D_INTERNAL_CXIT_CONSTEXPR D_CONSTEXPR
 #else

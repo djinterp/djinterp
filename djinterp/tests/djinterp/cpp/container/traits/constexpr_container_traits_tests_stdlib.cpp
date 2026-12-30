@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/constexpr_container_traits_tests_stdlib.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <array>        // std::array
@@ -182,6 +182,9 @@ tests_stdlib_node_containers()
 {
     bool ok = true;
 
+    // D_CCT_NO_SIGNAL
+    //   macro: a type gives none of the five signals, and so its lifetime is
+    // runtime.
     #define D_CCT_NO_SIGNAL(...)                                              \
         D_CCT_CHECK(!has_constexpr_container_tag<__VA_ARGS__>::value);        \
         D_CCT_CHECK(!has_constexpr_extent<__VA_ARGS__>::value);               \

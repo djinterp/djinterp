@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/read_only_container_tests_traits.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <array>        // std::array
@@ -16,6 +16,7 @@
 #include <type_traits>  // std::is_same, std::is_reference, std::is_pointer
 #include <vector>       // std::vector
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"         // framework root
 #include "read_only_container_tests.hpp"  // the suite's declarations
 #include "../../../../inc/djinterp/cpp/meta/read_only.hpp"   // DReadOnly
 #include "../../../../inc/djinterp/cpp/meta/read_write.hpp"  // DReadWrite
@@ -149,10 +150,10 @@ tests_read_only_capability_tag_semantics()
     D_RO_CHECK(!cap::can_write);
 
     // the values really are constant expressions
-    static_assert(cap::can_read,
-                  "read_only must be readable");
-    static_assert(!cap::can_write,
-                  "read_only must not be writable");
+    D_STATIC_ASSERT(cap::can_read,
+                    "read_only must be readable");
+    D_STATIC_ASSERT(!cap::can_write,
+                    "read_only must not be writable");
 
     // it names itself
     D_RO_CHECK(std::string(cap::name()) == "read_only");

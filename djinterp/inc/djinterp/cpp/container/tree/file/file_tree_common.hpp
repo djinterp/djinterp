@@ -114,7 +114,7 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -460,8 +460,8 @@ public:
     // its storage would turn every link, every DFileNodeId you are holding
     // and the root itself into dangling pointers, and would usually appear to
     // work while it did.
-    static_assert(
-        std::is_base_of<DRawPool, pool_type>::value,
+    D_STATIC_ASSERT(
+        (std::is_base_of<DRawPool, pool_type>::value),
         "file_tree stores every node link and every DFileNodeId as a raw "
         "pointer into the pool, so the pool must never move a slot. Use a "
         "djinterp pool (memory/pool.hpp): it grows by taking another block and "
@@ -542,12 +542,12 @@ public:
                                DContainerAxis::iterability,
                                DContainerIterability::iterable>;
 
-    static_assert(container_axis_value_v<options_type,
-                                         DContainerAxis::structure,
-                                         DContainerStructure::hierarchical>
-                      == DContainerStructure::hierarchical,
-                  "file_tree is hierarchical by construction: "
-                  "container_opt_structure<flat> cannot be honoured.");
+    D_STATIC_ASSERT((container_axis_value_v<options_type,
+                                            DContainerAxis::structure,
+                                            DContainerStructure::hierarchical>
+                         == DContainerStructure::hierarchical),
+                    "file_tree is hierarchical by construction: "
+                    "container_opt_structure<flat> cannot be honoured.");
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 

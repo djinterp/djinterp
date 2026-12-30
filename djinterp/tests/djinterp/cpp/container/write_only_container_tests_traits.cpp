@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/write_only_container_tests_traits.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <array>        // std::array
@@ -16,6 +16,7 @@
 #include <type_traits>  // std::is_same, std::is_reference, std::is_pointer
 #include <vector>       // std::vector
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "write_only_container_tests.hpp"  // the suite's declarations
 #include "../../../../inc/djinterp/cpp/container/read_write_container.hpp"  // DReadWriteContainer
 #include "../../../../inc/djinterp/cpp/container/read_only_container.hpp"  // DReadOnlyContainer
@@ -161,10 +162,10 @@ tests_write_only_capability_tag_semantics()
     D_WO_CHECK(!cap::can_read);
     D_WO_CHECK(cap::can_write);
 
-    static_assert(!cap::can_read,
-                  "write_only must not be readable");
-    static_assert(cap::can_write,
-                  "write_only must be writable");
+    D_STATIC_ASSERT(!cap::can_read,
+                    "write_only must not be readable");
+    D_STATIC_ASSERT(cap::can_write,
+                    "write_only must be writable");
 
     D_WO_CHECK(std::string(cap::name()) == "write_only");
 

@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/container/table/static_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.04
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -514,41 +514,42 @@ namespace table_axis_conformance
     using DStaticTableProbe = DStaticTable<int, 2, 3>;
 
     // Iterability: iterable, and const-only (immutable -> no settable cursor).
-    static_assert(is_iterable_container_v<DStaticTableProbe>,
-                  "static_table must classify as iterable.");
-    static_assert(iteration_mode_of<DStaticTableProbe>::value
-                      == DIterationMode::const_only,
-                  "static_table iteration must be const-only (immutable).");
+    D_STATIC_ASSERT(is_iterable_container_v<DStaticTableProbe>,
+                    "static_table must classify as iterable.");
+    D_STATIC_ASSERT(iteration_mode_of<DStaticTableProbe>::value
+                        == DIterationMode::const_only,
+                    "static_table iteration must be const-only (immutable).");
 
     // Boundedness: fixed capacity kappa = R*C < infinity.
-    static_assert(is_bounded_container_v<DStaticTableProbe>,
-                  "static_table must classify as bounded.");
-    static_assert(!is_unbounded_container_v<DStaticTableProbe>,
-                  "static_table must not classify as unbounded.");
+    D_STATIC_ASSERT(is_bounded_container_v<DStaticTableProbe>,
+                    "static_table must classify as bounded.");
+    D_STATIC_ASSERT(!is_unbounded_container_v<DStaticTableProbe>,
+                    "static_table must not classify as unbounded.");
 
     // Multiplicity: comparator-less, position-keyed -> sequence (m = infinity).
-    static_assert(multiplicity_kind_of<DStaticTableProbe>::value
-                      == DMultiplicityKind::sequence,
-                  "static_table must classify as a sequence (m = infinity).");
+    D_STATIC_ASSERT(multiplicity_kind_of<DStaticTableProbe>::value
+                        == DMultiplicityKind::sequence,
+                    "static_table must classify as a sequence (m = infinity).");
 
     // Sortedness / Ordering: ordered, and order-dependent (not sorted in
     // itself).
-    static_assert(is_ordered_container_v<DStaticTableProbe>,
-                  "static_table must classify as ordered.");
-    static_assert(sortedness_of<DStaticTableProbe>::value
-                      == DSortedness::order_dependent,
-                  "static_table must classify as order-dependent (unsorted).");
+    D_STATIC_ASSERT(is_ordered_container_v<DStaticTableProbe>,
+                    "static_table must classify as ordered.");
+    D_STATIC_ASSERT(sortedness_of<DStaticTableProbe>::value
+                        == DSortedness::order_dependent,
+                    "static_table must classify as order-dependent "
+                    "(unsorted).");
 
     // Structure: uniformly nested (rank-2), so hierarchical - the opt-in tag
     // overrides the flat-storage depth heuristic.
-    static_assert(is_hierarchical_container_v<DStaticTableProbe>,
-                  "static_table must classify as hierarchical (uniformly "
-                  "nested).");
-    static_assert(!is_flat_container_v<DStaticTableProbe>,
-                  "static_table must not classify as flat.");
-    static_assert(structure_kind_of<DStaticTableProbe>::value
-                      == DStructureKind::hierarchical,
-                  "static_table structure_kind must be hierarchical.");
+    D_STATIC_ASSERT(is_hierarchical_container_v<DStaticTableProbe>,
+                    "static_table must classify as hierarchical (uniformly "
+                    "nested).");
+    D_STATIC_ASSERT(!is_flat_container_v<DStaticTableProbe>,
+                    "static_table must not classify as flat.");
+    D_STATIC_ASSERT(structure_kind_of<DStaticTableProbe>::value
+                        == DStructureKind::hierarchical,
+                    "static_table structure_kind must be hierarchical.");
 
     // Filterability and Transformability (composite, detection-only): a
     // filter/transform SOURCE. Readable and mappable/testable, but its fixed
@@ -578,9 +579,9 @@ make_static_table(
     Rest&&... _rest
 )
 {
-    static_assert(((1 + sizeof...(Rest)) == (Rows * Cols)),
-                  "make_static_table: the number of cell values must equal "
-                  "Rows * Cols.");
+    D_STATIC_ASSERT(((1 + sizeof...(Rest)) == (Rows * Cols)),
+                    "make_static_table: the number of cell values must equal "
+                    "Rows * Cols.");
 
     return DStaticTable<clean_t<First>, Rows, Cols>(
                static_cast<First&&>(_first),

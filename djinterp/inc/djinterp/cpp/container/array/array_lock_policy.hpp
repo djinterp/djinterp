@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/cpp/container/array/array_lock_policy.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.05
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -97,12 +97,12 @@ NS_INTERNAL
              bool     Require = (D_CFG_CONTAINER_REQUIRE_LOCK_POLICY != 0)>
     struct resolve_lock_policy
     {
-        static_assert(( (!Require) ||
-                        (has_lock_policy_option<Set>::value) ),
-                      "D_CFG_CONTAINER_REQUIRE_LOCK_POLICY is 1: name the "
-                      "array's lock policy with "
-                      "DContainerOptLockPolicy<Policy> (DNullLockPolicy for "
-                      "none).");
+        D_STATIC_ASSERT(( (!Require) ||
+                          (has_lock_policy_option<Set>::value) ),
+                        "D_CFG_CONTAINER_REQUIRE_LOCK_POLICY is 1: name the "
+                        "array's lock policy with "
+                        "DContainerOptLockPolicy<Policy> (DNullLockPolicy for "
+                        "none).");
 
         using type = container_axis_type_t<
             Set,

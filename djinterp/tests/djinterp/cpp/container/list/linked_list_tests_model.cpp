@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/container/list/linked_list_tests_model.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <algorithm>   // std::rotate
@@ -58,11 +58,16 @@ namespace
         static inline int alive    = 0;
         static inline int copies   = -1;  // copies left before one throws
 
+        // DElement
+        //   method: a zero with no tag.
         DElement()
             : DElement(0,
                        0)
         {}
 
+        // DElement
+        //   method: holds a copy of its value outside itself, so that a lost or
+        // doubled element shows.
         DElement(
             int _value,
             int _tag
@@ -74,6 +79,8 @@ namespace
             ++alive;
         }
 
+        // DElement
+        //   method: throws when the copies allowed have run out.
         DElement(
             const DElement& _other
         )
@@ -90,6 +97,8 @@ namespace
             ++alive;
         }
 
+        // DElement
+        //   method: leaves the source with a value no element has.
         DElement(
             DElement&& _other
         ) noexcept
@@ -101,6 +110,8 @@ namespace
             ++alive;
         }
 
+        // operator=
+        //   method: copies what the other holds outside itself too.
         DElement& operator=(
             const DElement& _other
         )
@@ -112,6 +123,8 @@ namespace
             return *this;
         }
 
+        // operator=
+        //   method: takes what the other holds outside itself.
         DElement& operator=(
             DElement&& _other
         ) noexcept
@@ -123,11 +136,15 @@ namespace
             return *this;
         }
 
+        // ~DElement
+        //   method: counts itself out.
         ~DElement()
         {
             --alive;
         }
 
+        // operator==
+        //   method: by value alone, the tag left out.
         bool operator==(
             const DElement& _other
         ) const
@@ -135,6 +152,9 @@ namespace
             return (value == _other.value);
         }
 
+        // operator<
+        //   method: by value alone, so that a sort's stability shows in the
+        // tags.
         bool operator<(
             const DElement& _other
         ) const
@@ -142,6 +162,8 @@ namespace
             return (value < _other.value);
         }
 
+        // operator>
+        //   method: by value alone, the tag left out.
         bool operator>(
             const DElement& _other
         ) const
@@ -149,6 +171,8 @@ namespace
             return (value > _other.value);
         }
 
+        // same
+        //   method: the same element, tag included, and whole.
         bool same(
             const DElement& _other
         ) const
@@ -173,7 +197,8 @@ namespace
                                          List::is_xor );
         static constexpr bool k_tail = has_tail_pointer<List>::value;
 
-        // m_run - the edits from one seed; true when the two never differed.
+        // m_run
+        //   method: the edits from one seed; true when the two never differed.
         bool m_run(
             unsigned _seed,
             int      _steps
@@ -240,6 +265,8 @@ namespace
     private:
         static constexpr int k_edits = 33;
 
+        // m_below
+        //   method: a random int from 0 up to, not including, the limit.
         int m_below(
             int _limit
         )
@@ -247,12 +274,16 @@ namespace
             return static_cast<int>(m_random() % static_cast<unsigned>(_limit));
         }
 
+        // m_make
+        //   method: an element of a random value, with a tag no other has.
         DElement m_make()
         {
             return DElement(m_below(9),
                             ++m_tag);
         }
 
+        // m_expect
+        //   method: keeps the first thing that did not hold.
         void m_expect(
             bool        _held,
             const char* _what
@@ -267,6 +298,9 @@ namespace
             return;
         }
 
+        // m_has_room
+        //   method: whether so many more elements fit; always, in a list that
+        // grows.
         bool m_has_room(
             const List& _list,
             std::size_t _count
@@ -276,7 +310,8 @@ namespace
                      (_list.size() + _count <= _list.capacity()) );
         }
 
-        // m_grow - runs an edit that adds one element. It must fail, changing
+        // m_grow
+        //   method: runs an edit that adds one element. It must fail, changing
         // nothing, when a fixed list is full.
         template<typename Edit,
                  typename Model>
@@ -312,7 +347,8 @@ namespace
             return;
         }
 
-        // m_edit - one random edit of a list and its model.
+        // m_edit
+        //   method: one random edit of a list and its model.
         void m_edit(
             int         _edit,
             List&       _a,
@@ -675,7 +711,8 @@ namespace
             return;
         }
 
-        // m_replace - every way to give a list other elements.
+        // m_replace
+        //   method: every way to give a list other elements.
         void m_replace(
             List&       _a,
             List&       _b,
@@ -759,7 +796,8 @@ namespace
             return;
         }
 
-        // m_shift - a shift, filled with one of the list's own elements.
+        // m_shift
+        //   method: a shift, filled with one of the list's own elements.
         void m_shift(
             List&       _a,
             model_type& _ma
@@ -813,8 +851,8 @@ namespace
             return;
         }
 
-        // m_throw_in_sort - a comparison that throws part of the way loses no
-        // element.
+        // m_throw_in_sort
+        //   method: a comparison that throws part of the way loses no element.
         void m_throw_in_sort(
             List&       _a,
             model_type& _ma
@@ -850,8 +888,9 @@ namespace
             return;
         }
 
-        // m_throw_in_copy - a copy that throws leaves the list it goes into as
-        // it was, and a constructor nothing at all.
+        // m_throw_in_copy
+        //   method: a copy that throws leaves the list it goes into as it was,
+        // and a constructor nothing at all.
         void m_throw_in_copy(
             List&       _a,
             const List& _b,
@@ -903,8 +942,9 @@ namespace
             return;
         }
 
-        // m_walk_from - an iterator an edit returned must be at _at, and good
-        // to the end of the list and back.
+        // m_walk_from
+        //   method: an iterator an edit returned must be at _at, and good to
+        // the end of the list and back.
         template<typename Iterator>
         void m_walk_from(
             List&    _list,
@@ -946,8 +986,9 @@ namespace
             return;
         }
 
-        // m_compare - a list against its model, forward, backward, by its
-        // ends and by its links.
+        // m_compare
+        //   method: a list against its model, forward, backward, by its ends
+        // and by its links.
         void m_compare(
             const List&       _list,
             const model_type& _model
@@ -1037,7 +1078,8 @@ namespace
             return;
         }
 
-        // m_links - what the first and last nodes are linked to.
+        // m_links
+        //   method: what the first and last nodes are linked to.
         void m_links(
             const List& _list
         )

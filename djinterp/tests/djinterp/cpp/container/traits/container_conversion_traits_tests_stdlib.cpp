@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_conversion_traits_tests_stdlib.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
 #include "container_conversion_traits_tests.hpp"  // the suite's declarations
@@ -64,7 +64,9 @@ tests_stdlib_identity()
                std_fwd_list,
                std_fwd_list);
 
-    // and each is lossless, and not lossy, and not structural
+    // D_CVT_IDENTITY
+    //   macro: a type converts to itself as a view, lossless, not lossy and
+    // with nothing restructured.
     #define D_CVT_IDENTITY(TYPE)                                              \
         D_CVT_CHECK((is_view_conversion<TYPE, TYPE>::value));                 \
         D_CVT_CHECK((is_lossless_conversion<TYPE, TYPE>::value));             \

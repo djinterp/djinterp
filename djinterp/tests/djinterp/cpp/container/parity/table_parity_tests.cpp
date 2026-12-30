@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/container/parity/table_parity_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -50,8 +50,9 @@ namespace
     {
         std::mt19937 source;
 
-        std::size_t
-        below(
+        // below
+        //   method: a random number from 0 up to, not including, the count.
+        std::size_t below(
             std::size_t _count
         )
         {
@@ -60,8 +61,7 @@ namespace
 
         // some
         //   so many cells
-        cells
-        some(
+        cells some(
             std::size_t _count
         )
         {
@@ -85,6 +85,9 @@ namespace
         int blocks;
     };
 
+    // pool_reallocate
+    //   function: a block, while the pool has a grant left; what is out is
+    // counted.
     void*
     pool_reallocate(
         void*       _context,
@@ -109,6 +112,8 @@ namespace
                             _new_size);
     }
 
+    // pool_release
+    //   function: frees a block, and counts it back.
     void
     pool_release(
         void*       _context,
@@ -119,6 +124,8 @@ namespace
         static_cast<void>(_size);
         static_cast<pool*>(_context)->blocks -= (_block) ? 1 : 0;
         std::free(_block);
+
+        return;
     }
 
     // c_cells
@@ -360,7 +367,7 @@ namespace
                 {
                     // C++'s has no such call: its rows are ranges
                     const std::size_t other   = random.below(rows + 1u);
-                    int               scratch[8];
+                    int               scratch[8];  // filled before it is read
 
                     call = "swap_rows";
                     a    = d_table_swap_rows(&c,
@@ -381,6 +388,7 @@ namespace
                                          cpp.data() + ((row + 1u) * cols),
                                          cpp.data() + (other * cols));
                     }
+
                     break;
                 }
                 case 12:
@@ -398,6 +406,7 @@ namespace
                     {
                         cpp.data()[(row * cols) + col] = value;
                     }
+
                     break;
                 case 13:
                     call = "reserve_rows";
@@ -420,6 +429,7 @@ namespace
                         b = status_of(cpp.resize(0u,
                                                  cols));
                     }
+
                     break;
             }
 
@@ -468,7 +478,7 @@ namespace
         pool                  from   = { -1, 0 };
         struct dj_table_alloc giving = { pool_reallocate, pool_release, &from };
         const struct dj_table_alloc none = d_table_alloc_none();
-        int                   buffer[12];
+        int                   buffer[12];  // filled before it is read
         const std::size_t     start  = random.below(3u);
         struct dj_table       c      = (_bounded)
             ? d_table_over2(buffer,
@@ -592,6 +602,8 @@ namespace
         struct dj_table_domain             domain;
     };
 
+    // make_shape
+    //   function: a shape of the C face with the extents given.
     shape
     make_shape(
         const std::vector<std::size_t>& _extents
@@ -1046,7 +1058,7 @@ namespace
 
         for (std::size_t i = 0; i < inside.positions.size(); ++i)
         {
-            struct dj_table_index fibre[27];
+            struct dj_table_index fibre[27];  // filled before it is read
             const std::size_t     size =
                 d_table_index_fibre(inside.positions[i],
                                     factors.data(),
@@ -1442,6 +1454,11 @@ tests_table_parity_refused()
 NS_END  // testing
 NS_END  // djinterp
 
+/*
+main
+  Runs the suite's cases over the command line's options; its status is the
+harness's.
+*/
 int
 main(
     int   _argc,

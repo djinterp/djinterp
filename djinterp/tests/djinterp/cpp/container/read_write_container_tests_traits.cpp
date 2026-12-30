@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/read_write_container_tests_traits.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <array>        // std::array
@@ -16,6 +16,7 @@
 #include <type_traits>  // std::is_same, std::is_reference, std::is_pointer
 #include <vector>       // std::vector
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "read_write_container_tests.hpp"  // the suite's declarations
 #include "../../../../inc/djinterp/cpp/container/write_only_container.hpp"  // DWriteOnlyContainer
 #include "../../../../inc/djinterp/cpp/container/read_only_container.hpp"  // DReadOnlyContainer
@@ -157,10 +158,10 @@ tests_read_write_capability_tag_semantics()
     D_RW_CHECK(cap::can_read);
     D_RW_CHECK(cap::can_write);
 
-    static_assert(cap::can_read,
-                  "read_write must be readable");
-    static_assert(cap::can_write,
-                  "read_write must be writable");
+    D_STATIC_ASSERT(cap::can_read,
+                    "read_write must be readable");
+    D_STATIC_ASSERT(cap::can_write,
+                    "read_write must be writable");
 
     D_RW_CHECK(std::string(cap::name()) == "read_write");
 

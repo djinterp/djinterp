@@ -10,8 +10,17 @@
 * path:      /tests/djinterp/cpp/container/traits/node_probes_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
+/*
+TABLE OF CONTENTS
+=================
+1.  THE PROBE TYPES
+    ---------------
+2.  THE ANSWERS
+    -----------
+*/
+
 #ifndef DJINTERP_TESTS_NODE_PROBES_TESTS_HPP
 #define DJINTERP_TESTS_NODE_PROBES_TESTS_HPP 1
 
@@ -20,6 +29,7 @@
 #include <string>       // std::string
 #include <type_traits>  // std::integral_constant, std::is_base_of
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "node_probes.hpp"  // via INCLUDES (traits dir)
 
 
@@ -31,7 +41,7 @@ namespace np
 
 
 //==============================================================================
-// 1.  The probe types
+// 1.  THE PROBE TYPES
 //==============================================================================
 //   For each method a probe asks about, the same 35 shapes: the method
 // const, mutable, ref-qualified, static, deleted, private, protected,
@@ -1608,7 +1618,10 @@ namespace fx_node_type
 
     struct enum_t
     {
-        enum node_type { a };
+        enum node_type
+        {
+            a
+        };
     };
 
     struct void_t
@@ -1649,7 +1662,7 @@ namespace fx_node_type
 
 
 //==============================================================================
-// 2.  The answers
+// 2.  THE ANSWERS
 //==============================================================================
 //   A block of rows sets D_NP_PROBE (the probe), D_NP_FAMILY (the shapes
 // it is asked of) and D_NP_ARGS (the argument types after Type, with a
@@ -1658,8 +1671,10 @@ namespace fx_node_type
 // (std::true_type or std::false_type); and, where the language has variable
 // templates, that its _v companion agrees.
 
+// D_NP_CAT_
 // D_NP_CAT
-//   macro: pastes its arguments after expanding them.
+//   macros: the second pastes its arguments after expanding them, by the first,
+// which pastes them as they stand.
 #define D_NP_CAT_(A, B)  A##B
 #define D_NP_CAT(A, B)   D_NP_CAT_(A, B)
 
@@ -1668,11 +1683,15 @@ namespace fx_node_type
 #define D_NP_PROBE_OF(TYPE)                                                  \
     ::djinterp::D_NP_PROBE<TYPE D_NP_ARGS>
 
+// D_NP_ANSWER_V
+//   macro: the probe's _v companion agrees with it for TYPE; nothing where the
+// language has no variable templates.
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     #define D_NP_ANSWER_V(TYPE)                                              \
-        static_assert(::djinterp::D_NP_CAT(D_NP_PROBE, _v)<TYPE D_NP_ARGS> ==  \
-                          D_NP_PROBE_OF(TYPE)::value,                       \
-                      "the _v companion agrees with the probe");
+        D_STATIC_ASSERT(                                                     \
+            ::djinterp::D_NP_CAT(D_NP_PROBE, _v)<TYPE D_NP_ARGS> ==          \
+                D_NP_PROBE_OF(TYPE)::value,                                  \
+            "the _v companion agrees with the probe");
 #else
     #define D_NP_ANSWER_V(TYPE)  /* no variable templates */
 #endif
@@ -1680,12 +1699,12 @@ namespace fx_node_type
 // D_NP_ANSWER
 //   macro: the probe's answer for TYPE is EXPECTED (1 or 0).
 #define D_NP_ANSWER(TYPE, EXPECTED)                                          \
-    static_assert(D_NP_PROBE_OF(TYPE)::value == ((EXPECTED) != 0),           \
-                  "the probe answers as it did before it moved");           \
-    static_assert(std::is_base_of<                                           \
-                      std::integral_constant<bool, ((EXPECTED) != 0)>,       \
-                      D_NP_PROBE_OF(TYPE) >::value,                          \
-                  "the probe is an integral_constant of its answer");       \
+    D_STATIC_ASSERT(D_NP_PROBE_OF(TYPE)::value == ((EXPECTED) != 0),         \
+                    "the probe answers as it did before it moved");          \
+    D_STATIC_ASSERT((std::is_base_of<                                        \
+                         std::integral_constant<bool, ((EXPECTED) != 0)>,    \
+                         D_NP_PROBE_OF(TYPE) >::value),                      \
+                    "the probe is an integral_constant of its answer");      \
     D_NP_ANSWER_V(TYPE)                                                      \
     ++count;
 

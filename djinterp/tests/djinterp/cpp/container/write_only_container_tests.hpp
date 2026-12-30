@@ -53,7 +53,7 @@
 *                write_only_container_tests.hpp
 * link(s):   TBA
 * author(s): DTest contributors                              created: 2026.07.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -83,14 +83,18 @@ TABLE OF CONTENTS
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/container/write_only_container.hpp"  // the header under test
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec
-#endif
+#endif  // DTEST_SPEC_MODE
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -101,7 +105,7 @@ NS_TESTING
 // djinterp::test is not in scope.
 #ifdef DTEST_SPEC_MODE
 namespace dt = ::djinterp::test;
-#endif
+#endif  // DTEST_SPEC_MODE
 
 // write_only_check
 //   function: reports a failed assertion and returns the condition, so the
@@ -171,6 +175,9 @@ struct wo_void_help
     typedef typename wo_void_impl<_T...>::type type;
 };
 
+// D_WO_VOID
+//   macro: wo_void_help's void for a list of types, dependent as a detector
+// needs it.
 #define D_WO_VOID(...)                                                    \
     typename ::djinterp::testing::wo_void_help<__VA_ARGS__>::type
 

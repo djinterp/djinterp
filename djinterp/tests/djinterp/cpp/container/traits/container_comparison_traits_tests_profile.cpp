@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_comparison_traits_tests_profile.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <type_traits>  // std::integral_constant, std::is_empty, std::is_same
@@ -98,6 +98,9 @@ tests_profile_agrees_with_axes()
 {
     bool ok = true;
 
+    // D_CCM_PROFILE_AGREES
+    //   macro: each member of the pair's DComparisonProfile is the answer of
+    // the trait it stands for.
     #define D_CCM_PROFILE_AGREES(LEFT, RIGHT)                                 \
         D_CCM_CHECK(                                                          \
             (DComparisonProfile<LEFT, RIGHT>::content_left) ==                \
@@ -419,7 +422,8 @@ tests_realization_equal()
     D_CCM_CHECK((!realization_equal<static_seq, DRuntimeSeq>::value));
     D_CCM_CHECK((!realization_equal<DSortedSeq, DCapacitySeq>::value));
 
-    // it IS `refinement == equivalent`
+    // D_CCM_EQ_IS_REF
+    //   macro: realization_equal is refinement_of == equivalent.
     #define D_CCM_EQ_IS_REF(LEFT, RIGHT)                                      \
         D_CCM_CHECK((realization_equal<LEFT, RIGHT>::value) ==                \
                     ((refinement_of<LEFT, RIGHT>::value) ==                   \
@@ -473,7 +477,9 @@ tests_realization_comparable()
     D_CCM_CHECK((!realization_comparable<static_seq, dynamic_seq>::value));
     D_CCM_CHECK((!realization_comparable<DNotAContainer, DRuntimeSeq>::value));
 
-    // it IS `refinement != incomparable`
+    // D_CCM_CMP_IS_REF
+    //   macro: realization_comparable is refinement_of != incomparable, and
+    // what is equal is comparable.
     #define D_CCM_CMP_IS_REF(LEFT, RIGHT)                                     \
         D_CCM_CHECK((realization_comparable<LEFT, RIGHT>::value) ==           \
                     ((refinement_of<LEFT, RIGHT>::value) !=                   \

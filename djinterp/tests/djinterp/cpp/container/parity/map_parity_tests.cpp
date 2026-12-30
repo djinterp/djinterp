@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/container/parity/map_parity_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -120,9 +120,10 @@ namespace
     {
         bool case_sensitive;
 
+        // lowered
+        //   method: the text with its ASCII capitals made small.
         static
-        std::string
-        lowered(
+        std::string lowered(
             std::string _text
         )
         {
@@ -138,8 +139,9 @@ namespace
             return _text;
         }
 
-        bool
-        operator()(
+        // operator()
+        //   method: the order the C face is given, case counted or not.
+        bool operator()(
             const std::string& _a,
             const std::string& _b
         ) const
@@ -164,7 +166,7 @@ namespace
         {
             for (int i = 0; i < 24; ++i)
             {
-                char text[16];
+                char text[16];  // filled before it is read
 
                 std::snprintf(text,
                               sizeof(text),
@@ -183,12 +185,12 @@ namespace
     // not, what differs is printed.
     bool
     same_records(
-        const struct dj_registry*                      _c,
-        const records&                                 _cpp,
+        const struct dj_registry*                        _c,
+        const records&                                   _cpp,
         const std::map<std::string, std::string, DLess>& _aliases,
-        const char*                                    _after,
-        unsigned                                       _seed,
-        unsigned                                       _step
+        const char*                                      _after,
+        unsigned                                         _seed,
+        unsigned                                         _step
     )
     {
         const char* what = D_NULLPTR;
@@ -368,6 +370,7 @@ namespace
                         cpp.insert(name,
                                    value);
                     }
+
                     break;
                 case 5:
                     after    = "set";
@@ -383,6 +386,7 @@ namespace
                         cpp.set(canonical(name),
                                 value);
                     }
+
                     break;
                 case 6: case 7:
                     // a name that isn't there is told of first, frozen or not
@@ -401,6 +405,7 @@ namespace
                         cpp.erase(key);
                         forget(key);
                     }
+
                     break;
                 case 8: case 9: case 10:
                 {
@@ -423,6 +428,7 @@ namespace
                     {
                         aliases[name] = canonical(other);
                     }
+
                     break;
                 }
                 case 11:
@@ -442,6 +448,7 @@ namespace
                     {
                         aliases.erase(name);
                     }
+
                     break;
                 case 12:
                 {
@@ -498,6 +505,7 @@ namespace
                                     static_cast<unsigned long>(good));
                         ok = false;
                     }
+
                     break;
                 }
                 case 13:
@@ -526,6 +534,7 @@ namespace
                         d_registry_freeze(c);
                         frozen = true;
                     }
+
                     break;
                 default:
                     if ((random() % 8u) == 0u)
@@ -555,6 +564,7 @@ namespace
                         d_registry_sort_lookup(c);
                         d_registry_shrink_to_fit(c);
                     }
+
                     break;
             }
 
@@ -694,6 +704,7 @@ namespace
                         d_min_enum_map_clear(c);
                         cpp.clear();
                     }
+
                     break;
             }
 
@@ -809,6 +820,11 @@ tests_map_parity_registry()
 NS_END  // testing
 NS_END  // djinterp
 
+/*
+main
+  Runs the suite's cases over the command line's options; its status is the
+harness's.
+*/
 int
 main(
     int   _argc,

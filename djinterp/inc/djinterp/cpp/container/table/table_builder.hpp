@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/cpp/container/table/table_builder.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -1110,7 +1110,7 @@ public:
     static D_CONSTEXPR bool widths_conform =
         model_::template widths_conform<cell_count_strictness>::value;
 
-    static_assert(
+    D_STATIC_ASSERT(
         widths_conform,
         "table_builder: a row does not fit the declared columns.  Its cells' "
         "spans must sum to the table's width (a merged / split cell counts for "
@@ -1123,7 +1123,7 @@ public:
     static D_CONSTEXPR bool layout_conforms =
         layout_valid<layout_type, height, width>::value;
 
-    static_assert(
+    D_STATIC_ASSERT(
         layout_conforms,
         "table_builder: the declared merged / split cells do not form a valid "
         "cover - a spanning cell runs past the table's extents, or two of them "

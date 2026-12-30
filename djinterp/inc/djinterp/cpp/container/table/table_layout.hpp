@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/cpp/container/table/table_layout.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -122,9 +122,9 @@ template<std::size_t Row0,
          std::size_t Cols>
 struct DRegion
 {
-    static_assert(( (Rows > 0) &&
-                    (Cols > 0) ),
-                  "region: a layout cell's span must be non-empty.");
+    D_STATIC_ASSERT(( (Rows > 0) &&
+                      (Cols > 0) ),
+                    "region: a layout cell's span must be non-empty.");
 
     static D_CONSTEXPR std::size_t row0 = Row0;
     static D_CONSTEXPR std::size_t col0 = Col0;
@@ -417,9 +417,9 @@ template<typename    Parent,
          typename... Pieces>
 struct DSplit
 {
-    static_assert((sizeof...(Pieces) >= 2),
-                  "split: a refinement partitions a cell into two or more "
-                  "pieces.");
+    D_STATIC_ASSERT((sizeof...(Pieces) >= 2),
+                    "split: a refinement partitions a cell into two or more "
+                    "pieces.");
 
     using parent = Parent;
 

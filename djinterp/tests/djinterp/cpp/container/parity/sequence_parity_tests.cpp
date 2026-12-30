@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/container/parity/sequence_parity_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -62,6 +62,8 @@ namespace
         int part[3];
     };
 
+    // operator==
+    //   function: whether all three parts are equal.
     bool
     operator==(
         const DTriple& _a,
@@ -73,6 +75,8 @@ namespace
                  (_a.part[2] == _b.part[2]) );
     }
 
+    // operator<
+    //   function: by the first part.
     bool
     operator<(
         const DTriple& _a,
@@ -93,6 +97,8 @@ namespace
         return static_cast<Type>(_number);
     }
 
+    // make<DTriple>
+    //   function: a triple, its three parts told from the number.
     template<>
     DTriple
     make<DTriple>(
@@ -126,8 +132,9 @@ namespace
     {
         std::mt19937 source;
 
-        std::size_t
-        below(
+        // below
+        //   method: a random number from 0 up to, not including, the count.
+        std::size_t below(
             std::size_t _count
         )
         {
@@ -136,8 +143,7 @@ namespace
 
         // index
         //   an index into a sequence so long, now and then outside it
-        dj_index
-        index(
+        dj_index index(
             std::size_t _size
         )
         {
@@ -148,8 +154,7 @@ namespace
         // elements
         //   a few of them
         template<typename Type>
-        std::vector<Type>
-        elements(
+        std::vector<Type> elements(
             std::size_t _most
         )
         {
@@ -367,6 +372,7 @@ namespace
                         cpp.insert(at(start),
                                    added);
                     }
+
                     break;
                 case 7: case 8:
                     call     = "insert_elements";
@@ -386,6 +392,7 @@ namespace
                                    all.begin(),
                                    all.end());
                     }
+
                     break;
                 case 9:
                     call   = "append_elements";
@@ -449,6 +456,7 @@ namespace
                         ok = (out == ((back) ? cpp.back() : cpp.front()));
                         cpp.erase((back) ? (cpp.end() - 1) : cpp.begin());
                     }
+
                     break;
                 }
                 case 14: case 15:
@@ -461,6 +469,7 @@ namespace
                     {
                         cpp.erase(at(start));
                     }
+
                     break;
                 case 16:
                     call     = "erase_through";
@@ -475,6 +484,7 @@ namespace
                         cpp.erase(at(start),
                                   at(end + 1u));
                     }
+
                     break;
                 case 17:
                     call     = "set";
@@ -487,6 +497,7 @@ namespace
                     {
                         cpp[start] = added;
                     }
+
                     break;
                 case 18:
                     call     = "swap";
@@ -500,6 +511,7 @@ namespace
                         std::swap(cpp[start],
                                   cpp[end]);
                     }
+
                     break;
                 case 19:
                 {
@@ -522,6 +534,7 @@ namespace
                         cpp.resize(wanted,
                                    added);
                     }
+
                     break;
                 }
                 case 20:
@@ -756,6 +769,7 @@ namespace
                         cpp.insert(at(start),
                                    value);
                     }
+
                     break;
                 case 4: case 5:
                     call     = "insert_range";
@@ -775,6 +789,7 @@ namespace
                                    all.begin(),
                                    all.end());
                     }
+
                     break;
                 case 6:
                     call   = "append";
@@ -830,6 +845,7 @@ namespace
                         ok = (out == ((back) ? cpp.back() : cpp.front()));
                         cpp.erase((back) ? (cpp.end() - 1) : cpp.begin());
                     }
+
                     break;
                 }
                 case 11: case 12:
@@ -847,6 +863,7 @@ namespace
                         ok = (out == cpp[start]);
                         cpp.erase(at(start));
                     }
+
                     break;
                 }
                 case 13:
@@ -862,6 +879,7 @@ namespace
                         cpp.erase(at(start),
                                   at(end + 1u));
                     }
+
                     break;
                 case 14:
                     call     = "swap";
@@ -875,6 +893,7 @@ namespace
                         std::swap(cpp[start],
                                   cpp[end]);
                     }
+
                     break;
                 case 15:
                 {
@@ -1108,6 +1127,7 @@ namespace
                         cpp.insert(at(start),
                                    added);
                     }
+
                     break;
                 case 6: case 7:
                     if (all.empty())
@@ -1130,6 +1150,7 @@ namespace
                                    all.begin(),
                                    all.end());
                     }
+
                     break;
                 case 8:
                 {
@@ -1153,6 +1174,7 @@ namespace
                                    whole.begin(),
                                    whole.end());
                     }
+
                     break;
                 }
                 case 9:
@@ -1209,6 +1231,7 @@ namespace
                                 was[(left) ? i : (i - much)];
                         }
                     }
+
                     break;
                 }
                 case 14:
@@ -1236,6 +1259,7 @@ namespace
                                        static_cast<dj_index>(size) + from),
                                    make<Type>(0u));
                     }
+
                     break;
                 case 16:
                 {
@@ -1277,6 +1301,7 @@ namespace
                         d_array_free(c);
                         c = part;
                     }
+
                     break;
                 }
                 default:
@@ -1314,6 +1339,7 @@ namespace
                         d_array_free(c);
                         c = part;
                     }
+
                     break;
                 }
             }
@@ -1457,6 +1483,7 @@ namespace
                         cpp.insert(at(start),
                                    value);
                     }
+
                     break;
                 case 3:
                     call   = "append_elements";
@@ -1496,6 +1523,7 @@ namespace
                                    all.begin(),
                                    all.end());
                     }
+
                     break;
                 case 6:
                 {
@@ -1529,6 +1557,7 @@ namespace
                                    whole.begin(),
                                    whole.end());
                     }
+
                     break;
                 }
                 case 7:
@@ -1553,6 +1582,7 @@ namespace
                                        static_cast<dj_index>(size) + from),
                                    D_NULLPTR);
                     }
+
                     break;
                 case 9:
                 {
@@ -1595,6 +1625,7 @@ namespace
                         d_ptr_array_free(c);
                         c = part;
                     }
+
                     break;
                 }
                 default:
@@ -1710,6 +1741,7 @@ namespace
                     {
                         cpp.push_back(value);
                     }
+
                     break;
                 case 2:
                     call     = "push_front";
@@ -1722,6 +1754,7 @@ namespace
                     {
                         cpp.push_front(value);
                     }
+
                     break;
                 case 3:
                     call     = "push_all";
@@ -1737,6 +1770,7 @@ namespace
                                    some.begin(),
                                    some.end());
                     }
+
                     break;
                 case 4:
                     call     = "push_all_front";
@@ -1752,6 +1786,7 @@ namespace
                                    some.begin(),
                                    some.end());
                     }
+
                     break;
                 case 5:
                     // the oldest is dropped
@@ -1766,6 +1801,7 @@ namespace
                     {
                         cpp.pop_front();
                     }
+
                     break;
                 case 6:
                     // the newest is dropped
@@ -1780,6 +1816,7 @@ namespace
                     {
                         cpp.pop_back();
                     }
+
                     break;
                 case 7:
                     call     = "push_all_overwrite";
@@ -1839,6 +1876,7 @@ namespace
                             cpp.pop_front();
                         }
                     }
+
                     break;
                 }
                 case 10:
@@ -1852,6 +1890,7 @@ namespace
                     {
                         cpp[start] = value;
                     }
+
                     break;
                 case 11:
                     call     = "swap";
@@ -1865,6 +1904,7 @@ namespace
                         std::swap(cpp[start],
                                   cpp[end]);
                     }
+
                     break;
                 case 12:
                 {
@@ -1891,6 +1931,7 @@ namespace
                                         static_cast<std::ptrdiff_t>(by),
                                     cpp.end());
                     }
+
                     break;
                 }
                 case 13:
@@ -1940,6 +1981,7 @@ namespace
                         cpp.assign(room,
                                    value);
                     }
+
                     break;
             }
 
@@ -2102,6 +2144,9 @@ namespace
         return ok;
     }
 
+    // args_are
+    //   function: two elements passed as themselves, so that what is passed is
+    // what is held.
     template<typename _Type>
     bool
     args_are(
@@ -2133,7 +2178,7 @@ tests_sequence_parity_buffer_common()
 
     DRandom          random = { std::mt19937(7u) };
     std::vector<int> cpp;
-    int              c[ROOM];
+    int              c[ROOM];  // filled before it is read
     std::size_t      count  = 0;
 
     for (unsigned step = 0; step < 20000u; ++step)
@@ -2173,6 +2218,7 @@ tests_sequence_parity_buffer_common()
                                all.begin(),
                                all.end());
                 }
+
                 break;
             case 1:
                 call   = "prepend_data";
@@ -2190,6 +2236,7 @@ tests_sequence_parity_buffer_common()
                                all.begin(),
                                all.end());
                 }
+
                 break;
             case 2:
                 call     = "insert_data";
@@ -2209,6 +2256,7 @@ tests_sequence_parity_buffer_common()
                                all.begin(),
                                all.end());
                 }
+
                 break;
             case 3:
             {
@@ -2229,6 +2277,7 @@ tests_sequence_parity_buffer_common()
                     cpp.insert(cpp.begin() + place,
                                one);
                 }
+
                 break;
             }
             default:
@@ -2244,6 +2293,7 @@ tests_sequence_parity_buffer_common()
                 {
                     cpp.erase(cpp.begin() + place);
                 }
+
                 break;
         }
 
@@ -2403,6 +2453,11 @@ tests_sequence_parity_args()
 NS_END  // testing
 NS_END  // djinterp
 
+/*
+main
+  Runs the suite's cases over the command line's options; its status is the
+harness's.
+*/
 int
 main(
     int   _argc,
