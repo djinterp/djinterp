@@ -842,8 +842,8 @@ machine facts are written by: 0 text, 1 JSON | |
 report, 1 line |</p>
 <p>A choice a knob leaves out is refused by name in its option
 (<code>POLICY_REJECTED</code>), as option_env refuses a value ruled but
-not built. With the name registry in week 3 comes
-<code>D_CFG_DESC_REGISTRY</code> (decision 33).</p>
+not built. Which other modules' types have describers, and which types are
+found by name, are knobs of <code>cfg_desc_of.h</code>, below.</p>
 <h2 id="options-descs-djin-desc_optionsh">Options: desc's djin
 (<code>desc_options.h</code>)</h2>
 <p>desc is a djin, <code>desc</code>, so a settings file,
@@ -920,10 +920,46 @@ digits.</p>
 found (decision 33 (c))</h2>
 <p>At compile time by default: <code>D_DESC_OF(name)</code> in C,
 <code>units&lt;T&gt;</code> in C++. No start-up cost, and a missing
-description fails to compile. A program that wants describing by name -
-a debugger, the kit's interpreter - opts into a name registry in week 3:
-<code>D_CFG_DESC_REGISTRY</code> 0 none, 1 the types a program registers
-(the default), 2 every described type.</p>
+description fails to compile.</p>
+<p>A program that has only a type's name as it runs - an interpreter, a
+debugger, a tool that takes one on its command line - opts into the name
+registry (<code>desc/of/desc_registry.h</code>, and a
+<code>.hpp</code>), which is in the describers' library:</p>
+<pre><code>D_DESC_REGISTER(route);          /* the program's own type */
+type = d_desc_registry_find(d_desc_registry(), "route");
+d_desc_write_named(&amp;os, "route", &amp;object, D_DESC_CHOICE_OPTION);</code></pre>
+<p><code>D_CFG_DESC_REGISTRY</code> says which types the program's
+registry finds: 0 none, and a <code>D_DESC_REGISTER</code> compiles to
+nothing; 1 the types the program registers (the default); 2 every type the
+library describes too. Those are a constant table,
+<code>dj_desc_of_registry</code>, in a unit of its own, so nothing
+registers as a program starts, and a program that finds only its own types
+links none of the library's describers. A build at 1 can ask for them all
+as well, by making the table its registry's parent:
+<code>d_desc_registry_set_parent(d_desc_registry(),
+&amp;dj_desc_of_registry)</code>.</p>
+<ul>
+<li>Two names find a type: its name in C, by which it is registered
+(<code>dj_arena</code>), and the one its options go by
+(<code>arena</code>, as in <code>desc.arena.ring</code>). Where two types
+of one registry have the same name of the second kind, it finds neither:
+an object described as another type is read past its end.</li>
+<li>A registry is a table in name order, and may have a parent, where what
+it does not hold is looked for. So a program's own describer can stand in
+the place of the library's, and a script's registry can sit over the
+program's. A caller makes one over an array of its own
+(<code>d_desc_registry_init</code>), or over a constant table.</li>
+<li>A name goes in, comes out - a plug-in's, as it is unloaded - and is
+listed with the rest in order (<code>d_desc_registry_next</code>);
+<code>d_desc_registry_suggest</code> says what a name that finds nothing
+may have meant.</li>
+<li>A debugger calls <code>d_desc_show("dj_arena", &amp;arena)</code>,
+which describes the object on the standard error stream
+(<code>D_CFG_DESC_REGISTRY_SHOW</code>).</li>
+<li>No run-time option says whether a name is found: a program decides it
+by what it registers. An object described by name is described as desc's
+options say for its type.</li>
+</ul>
 <h2 id="cost">Cost</h2>
 <ul>
 <li>A program that never describes anything pays nothing: a type's
@@ -942,9 +978,9 @@ as a line for people and as JSON for machines
 (<code>docs/djinterp/c/log/log_design.html</code>).</li>
 <li><strong>Help</strong>: <code>--help</code> is built from schema rows
 and descriptions, so it cannot disagree with the code.</li>
-<li><strong>Debugging</strong>: desc can be called from a debugger now;
-later the same descriptions can generate natvis files and gdb
-pretty-printers.</li>
+<li><strong>Debugging</strong>: desc can be called from a debugger, by a
+type's name (<code>d_desc_show</code>); later the same descriptions can
+generate natvis files and gdb pretty-printers.</li>
 </ul>
 <h2 id="order-of-adoption-decision-34-a">Order of adoption (decision 34
 (a))</h2>
@@ -1013,6 +1049,20 @@ test's spec; a module spec's contents are its blocks, a level each keyed
 by its name, and a block's are its tests' names. A suite is opaque and
 is not described. With fifteen types described,
 <code>D_CFG_DESC_SCOPES</code> is 64 by default, where it was 16.</p>
+<p>db's and net's describers (Monday 12-28), in the same form. db's: a
+column to create and a column of a table, a column list and a name list, a
+call's wait, and a value, a field and the rows a query returned; and its
+vendors' (<code>D_CFG_DESC_OF_DB_VENDORS</code>): the connection options
+of PostgreSQL, MariaDB, MongoDB and Neo4j, the last three's settings, a
+Neo4j transaction's options, MongoDB's write counts, and Neo4j's counters
+and summary. net's: an endpoint, an I/O result, a parsed URL and a pipe's
+byte ring; and its protocols' options
+(<code>D_CFG_DESC_OF_NET_OPTIONS</code>): SMTP's, IMAP's, FTP's and
+curl's. A describer never shows a secret unless the build says it may:
+<code>D_CFG_DESC_OF_DB_SECRETS</code> and
+<code>D_CFG_DESC_OF_NET_SECRETS</code> are 0, whether each is set, by
+default; 1 masks a password and shows the rest; 2 shows everything, for a
+build made to debug with.</p>
 <h2 id="when-each-part-lands">When each part lands</h2>
 <ul>
 <li><strong>Friday 11-13</strong>: desc.h's core with its machines; the
@@ -1047,8 +1097,14 @@ which fails the stream (the log's decision 52). A describer's words,
 written in pieces, are refused the same way, where a piece refused had
 been left out. DTest's options say where a run writes: an output, an
 ostream or the stream, by DTest's order.</li>
-<li><strong>Still to come</strong>: the name registry (decision 33); the
-next describers in decision 34's order (db, net), in
+<li><strong>Monday 12-28</strong>: db's and its vendors' describers,
+net's and its protocols' options', with their C++ units; and the name
+registry, with a suite of its own at each of its settings
+(<code>c_desc_registry_tests</code> and its two kin), a check in desc's
+suite that every described type is in the library's table, and a C++
+harness, <code>tests/unintegrated/cpp/desc/t_desc_registry.cpp</code>, from
+C++98.</li>
+<li><strong>Still to come</strong>: the containers' describers, in
 <code>djinterp_c_desc_of</code>; the declaring macros per family, with
 the containers' module (decision 31).</li>
 </ul>

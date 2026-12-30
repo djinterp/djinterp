@@ -20,7 +20,7 @@
 # DTest's C face, which the sections use so that they build at every C++
 # level from C++98. The C suite's target is
 # c_desc_session_tests; this one keeps the plain name.
-#   And three standalone programs from tests/unintegrated, each exiting 0
+#   And four standalone programs from tests/unintegrated, each exiting 0
 # only when every check passes, with desc's units, option_env's and the
 # template stream:
 #     - cpp_desc_units_tests: t_desc_units.cpp, desc_units.hpp's face.
@@ -29,6 +29,8 @@
 #       db's, db's vendors' and net's describers and net's protocols'
 #       options', with net's common and URL units, which it parses its URL
 #       with.
+#     - cpp_desc_registry_tests: t_desc_registry.cpp, desc_registry.hpp's
+#       face, with the name registry and desc's machines, and no describer.
 #
 #
 # path:      /build/cmake/config/testing/djinterp/cpp/desc/CMakeLists.txt
@@ -152,4 +154,11 @@ djinterp_add_test_executable(cpp_desc_of_tests
         "${_desc}/of/net_options_desc.c"
         "${DJINTERP_SRC_ROOT}/djinterp/modules/net/c/net_common.c"
         "${DJINTERP_SRC_ROOT}/djinterp/modules/net/c/net_url.c"
+        ${_units})
+
+djinterp_add_test_executable(cpp_desc_registry_tests
+    SOURCES
+        "${_unintegrated}/t_desc_registry.cpp"
+        "${_desc}/of/desc_registry.c"
+        "${_desc}/desc_machines.c"
         ${_units})

@@ -8,6 +8,8 @@
 * their text out of the library; no run-time option says whether a
 * describer exists, and a run chooses only how a description is written
 * (desc.form, desc.format).
+*   The library holds the name registry too (desc_registry.h), which finds a
+* describer by its type's name; its knobs say how much of it is built.
 *   targets:  c/desc/of/desc_of.h, c/desc/of/mem_desc.h,
 *             c/desc/of/filesys_desc.h, c/desc/of/test_desc.h,
 *             c/desc/of/db_desc.h, c/desc/of/db_vendor_desc.h,
@@ -18,6 +20,9 @@
 *                 D_CFG_DESC_OF_DB, D_CFG_DESC_OF_DB_VENDORS,
 *                 D_CFG_DESC_OF_DB_SECRETS, D_CFG_DESC_OF_NET,
 *                 D_CFG_DESC_OF_NET_OPTIONS, D_CFG_DESC_OF_NET_SECRETS
+*             c/desc/of/desc_registry.h, cpp/desc/of/desc_registry.hpp ->
+*                 D_CFG_DESC_REGISTRY, D_CFG_DESC_REGISTRY_TYPES,
+*                 D_CFG_DESC_REGISTRY_SHOW
 *   requires: cfg_common.h, cfg_desc.h
 *
 * HOW TO USE
@@ -28,7 +33,7 @@
 * OPTIONS
 * -------
 *   None: nothing in this header is chosen at run time. Whether a describer
-* exists is never chosen at run time.
+* exists, or is found by name, is never chosen at run time.
 *
 * CONFIGURATION
 * -------------
@@ -36,7 +41,8 @@
 * each module's describers, one for db's vendors' and one for net's
 * protocols' options, and for db and net a knob each for how much of a
 * secret their describers show (D_CFG_DESC_OF_DB_SECRETS,
-* D_CFG_DESC_OF_NET_SECRETS).
+* D_CFG_DESC_OF_NET_SECRETS); and D_CFG_DESC_REGISTRY, with the program's
+* registry's room and the call a debugger makes.
 *
 *
 * requires:  C99   <--> C23, or
@@ -64,6 +70,10 @@ TABLE OF CONTENTS
          7.  D_CFG_DESC_OF_NET
          8.  D_CFG_DESC_OF_NET_OPTIONS
          9.  D_CFG_DESC_OF_NET_SECRETS
+    3.  The name registry
+         1.  D_CFG_DESC_REGISTRY
+         2.  D_CFG_DESC_REGISTRY_TYPES
+         3.  D_CFG_DESC_REGISTRY_SHOW
 2.  VALIDATION
     ----------
     1.  Ranges
@@ -77,6 +87,7 @@ TABLE OF CONTENTS
          5.  D_INTERNAL_DESC_OF_DB_VENDORS
          6.  D_INTERNAL_DESC_OF_NET
          7.  D_INTERNAL_DESC_OF_NET_OPTIONS
+         8.  D_INTERNAL_DESC_REGISTRY
 */
 
 #ifndef DJINTERP_CONFIG_C_DESC_CFG_DESC_OF_H
@@ -96,9 +107,9 @@ TABLE OF CONTENTS
 // 1.1.1
 // D_CFG_DESC_OF
 //   configuration: 1 builds desc's describers of other modules' types, the
-// library djinterp_c_desc_of; 0 builds it empty, every module's describers
-// with it. Nothing is built where desc is not (D_CFG_DESC_ENABLED 0). 1 by
-// default.
+// library djinterp_c_desc_of; 0 leaves every module's describers out of it,
+// and the name registry alone in it. Nothing is built where desc is not
+// (D_CFG_DESC_ENABLED 0). 1 by default.
 #ifndef D_CFG_DESC_OF
     #define D_CFG_DESC_OF 1
 #endif  // D_CFG_DESC_OF
@@ -227,6 +238,44 @@ TABLE OF CONTENTS
     #define D_CFG_DESC_OF_NET_SECRETS 0
 #endif  // D_CFG_DESC_OF_NET_SECRETS
 
+// 1.3    The name registry
+//------------------------------------------------------------------------------
+// 1.3.1
+// D_CFG_DESC_REGISTRY
+//   configuration: which types the program's registry finds by name
+// (desc_registry.h; ruled 2026.11.12). A type is described without it, by
+// D_DESC_OF in C and units<T> in C++, and a program that never finds one by
+// name links none of it.
+//     0  none: a program's D_DESC_REGISTER lines compile to nothing, and no
+//        name is found.
+//     1  the types the program registers. The default.
+//     2  every type this library describes, with no call, and those the
+//        program registers. They are a constant table, so nothing registers
+//        as the program starts; a program that uses the registry then links
+//        every describer built.
+#ifndef D_CFG_DESC_REGISTRY
+    #define D_CFG_DESC_REGISTRY 1
+#endif  // D_CFG_DESC_REGISTRY
+
+// 1.3.2
+// D_CFG_DESC_REGISTRY_TYPES
+//   configuration: how many types the program can register in its own
+// registry, two pointers each. The library's own, at D_CFG_DESC_REGISTRY 2,
+// take none of it. 64 by default, as many as D_CFG_DESC_SCOPES.
+#ifndef D_CFG_DESC_REGISTRY_TYPES
+    #define D_CFG_DESC_REGISTRY_TYPES 64
+#endif  // D_CFG_DESC_REGISTRY_TYPES
+
+// 1.3.3
+// D_CFG_DESC_REGISTRY_SHOW
+//   configuration: 1 builds d_desc_show, which describes an object on the
+// standard error stream by its type's name, for a debugger to call; it is
+// linked with the registry, whether or not the program calls it. 0 leaves
+// it out. 1 by default.
+#ifndef D_CFG_DESC_REGISTRY_SHOW
+    #define D_CFG_DESC_REGISTRY_SHOW 1
+#endif  // D_CFG_DESC_REGISTRY_SHOW
+
 
 //==============================================================================
 // 2.  VALIDATION
@@ -251,6 +300,18 @@ TABLE OF CONTENTS
 #if ( (D_CFG_DESC_OF_NET_SECRETS < 0) ||                                       \
       (D_CFG_DESC_OF_NET_SECRETS > 2) )
     #error "D_CFG_DESC_OF_NET_SECRETS is 0, 1 or 2"
+#endif
+#if ( (D_CFG_DESC_REGISTRY < 0) ||                                             \
+      (D_CFG_DESC_REGISTRY > 2) )
+    #error "D_CFG_DESC_REGISTRY is 0 none, 1 those registered, 2 every type"
+#endif
+#if ( (D_CFG_DESC_REGISTRY_TYPES < 1) ||                                       \
+      (D_CFG_DESC_REGISTRY_TYPES > 0xFFFF) )
+    #error "D_CFG_DESC_REGISTRY_TYPES is 1 to 65535"
+#endif
+#if ( (D_CFG_DESC_REGISTRY_SHOW < 0) ||                                        \
+      (D_CFG_DESC_REGISTRY_SHOW > 1) )
+    #error "D_CFG_DESC_REGISTRY_SHOW is 0 or 1"
 #endif
 
 
@@ -336,6 +397,16 @@ TABLE OF CONTENTS
     #define D_INTERNAL_DESC_OF_NET_OPTIONS 1
 #else
     #define D_INTERNAL_DESC_OF_NET_OPTIONS 0
+#endif
+
+// 3.1.8
+// D_INTERNAL_DESC_REGISTRY
+//   constant: how much of the name registry is built: D_CFG_DESC_REGISTRY
+// where desc is; else 0.
+#if D_CFG_DESC_ENABLED
+    #define D_INTERNAL_DESC_REGISTRY D_CFG_DESC_REGISTRY
+#else
+    #define D_INTERNAL_DESC_REGISTRY 0
 #endif
 
 

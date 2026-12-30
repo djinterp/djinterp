@@ -22,6 +22,14 @@
 #       suite and units built with D_CFG_DESC_OF_DB_SECRETS and
 #       D_CFG_DESC_OF_NET_SECRETS at 1 and at 2, where the vendors' and
 #       net's describers show more of their secrets.
+#     - c_desc_registry_tests: desc's name registry, over types of the
+#       suite's own, with its runner in this directory. It links no
+#       describer, which a program that finds only the types it registers
+#       must not need; c_desc_registry_none_tests is the same built without
+#       the registry (D_CFG_DESC_REGISTRY 0), and
+#       c_desc_registry_every_tests built to find every described type (2),
+#       which links every describer. The library's own table is held to its
+#       describers in c_desc_tests.
 #     - c_desc_core_contracts_tests: desc_facts.h's, desc_machines.h's and
 #       desc_units.h's functions, each held to its header, with its runner
 #       in this directory and the units c_desc_tests links but the
@@ -76,6 +84,7 @@ set(_desc_suite
         "${_tests_dir}/desc_of_db_vendor_tests.c"
         "${_tests_dir}/desc_of_net_tests.c"
         "${_tests_dir}/desc_of_net_options_tests.c"
+        "${_tests_dir}/desc_of_registry_tests.c"
         "${_desc}/desc_units.c"
         "${_desc}/desc_options.c"
         "${_desc}/desc_machines.c"
@@ -92,6 +101,8 @@ set(_desc_suite
         "${_desc}/of/db_vendor_desc.c"
         "${_desc}/of/net_desc.c"
         "${_desc}/of/net_options_desc.c"
+        "${_desc}/of/desc_registry.c"
+        "${_desc}/of/desc_of_registry.c"
         "${DJINTERP_SRC_ROOT}/djinterp/modules/db/c/db_common.c"
         "${DJINTERP_SRC_ROOT}/djinterp/modules/db/c/db_internal.c"
         "${DJINTERP_SRC_ROOT}/djinterp/modules/net/c/net_common.c"
@@ -116,6 +127,46 @@ djinterp_add_test_executable(c_desc_secrets_shown_tests
     INCLUDES  "${_tests_dir}"
     DEFINES   D_CFG_DESC_OF_DB_SECRETS=2
               D_CFG_DESC_OF_NET_SECRETS=2)
+
+# the name registry, with no describer to link; without it, where it finds
+# nothing; and with every type found, where it links them all
+set(_registry_suite
+        "${CMAKE_CURRENT_SOURCE_DIR}/desc_registry_tests_runner.c"
+        "${_tests_dir}/desc_registry_tests.c"
+        "${_desc}/of/desc_registry.c"
+        "${_desc}/desc_units.c"
+        "${_desc}/desc_options.c"
+        "${_desc}/desc_machines.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/c/text/ostream_template.c"
+        "${_option}/option_env_desc.c"
+        "${_option}/option_env.c"
+        "${_option}/option_env_registry.c"
+        "${_option}/option_set_common.c"
+        "${_option}/option_common.c"
+        "${_dtest}")
+
+djinterp_add_test_executable(c_desc_registry_tests
+    SOURCES   ${_registry_suite}
+    INCLUDES  "${_tests_dir}")
+
+djinterp_add_test_executable(c_desc_registry_none_tests
+    SOURCES   ${_registry_suite}
+    INCLUDES  "${_tests_dir}"
+    DEFINES   D_CFG_DESC_REGISTRY=0)
+
+djinterp_add_test_executable(c_desc_registry_every_tests
+    SOURCES
+        ${_registry_suite}
+        "${_desc}/of/desc_of_registry.c"
+        "${_desc}/of/mem_desc.c"
+        "${_desc}/of/filesys_desc.c"
+        "${_desc}/of/test_desc.c"
+        "${_desc}/of/db_desc.c"
+        "${_desc}/of/db_vendor_desc.c"
+        "${_desc}/of/net_desc.c"
+        "${_desc}/of/net_options_desc.c"
+    INCLUDES  "${_tests_dir}"
+    DEFINES   D_CFG_DESC_REGISTRY=2)
 
 # the core's contracts: its three headers, each function held to its words
 djinterp_add_test_executable(c_desc_core_contracts_tests

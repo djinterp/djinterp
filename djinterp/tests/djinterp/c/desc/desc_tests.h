@@ -159,5 +159,19 @@ d_tests_desc_of_net_options(
     struct dj_test_suite* _suite
 );
 
+/**
+ * @brief Adds the fixed registry of every type desc describes in its library
+ *        to a suite, in the block of desc_of_registry: its rows, held to the
+ *        describers' layout rows, and the names they are found by.
+ *
+ * @note Call it after d_tests_desc_of_net_options.
+ *
+ * @param[in,out] _suite  the suite.
+ */
+void
+d_tests_desc_of_registry(
+    struct dj_test_suite* _suite
+);
+
 
 #endif  // DJINTERP_TESTS_C_DESC_TESTS_H
