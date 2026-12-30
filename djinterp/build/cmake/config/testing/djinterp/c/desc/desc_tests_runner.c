@@ -1,19 +1,19 @@
 /*******************************************************************************
 * djinterp [desc]                                            desc_tests_runner.c
 *
-* The runner for c/desc's suite: options, then its six sections,
+* The runner for c/desc's suite: options, then its seven sections,
 * d_tests_desc over desc_facts.h's core, d_tests_desc_units over the units
 * engine, d_tests_desc_machines over the machines, and d_tests_desc_of_mem,
-* d_tests_desc_of_filesys and d_tests_desc_of_test over the describers of
-* memory's, filesys's and DTest's types, each building desc's module call
-* by call (test_suite.h 3.2).
+* d_tests_desc_of_filesys, d_tests_desc_of_test and d_tests_desc_of_db over
+* the describers of memory's, filesys's, DTest's and db's types, each
+* building desc's module call by call (test_suite.h 3.2).
 *
 *
 * requires:  C17
 * path:      /build/cmake/config/testing/djinterp/c/desc/desc_tests_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <stddef.h>  // NULL
@@ -64,6 +64,7 @@ main(
     d_tests_desc_of_mem(suite);
     d_tests_desc_of_filesys(suite);
     d_tests_desc_of_test(suite);
+    d_tests_desc_of_db(suite);
 
     rc = d_test_suite_run(suite,
                           NULL);

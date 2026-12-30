@@ -10,9 +10,11 @@
 * (desc.form, desc.format).
 *   targets:  c/desc/of/desc_of.h, c/desc/of/mem_desc.h,
 *             c/desc/of/filesys_desc.h, c/desc/of/test_desc.h,
+*             c/desc/of/db_desc.h,
 *             cpp/desc/of/desc_of.hpp and each module's .hpp ->
 *                 D_CFG_DESC_OF, D_CFG_DESC_OF_MEMORY,
-*                 D_CFG_DESC_OF_FILESYS, D_CFG_DESC_OF_TEST
+*                 D_CFG_DESC_OF_FILESYS, D_CFG_DESC_OF_TEST,
+*                 D_CFG_DESC_OF_DB
 *   requires: cfg_common.h, cfg_desc.h
 *
 * HOW TO USE
@@ -27,8 +29,8 @@
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_DESC_OF, D_CFG_DESC_OF_MEMORY, D_CFG_DESC_OF_FILESYS and
-* D_CFG_DESC_OF_TEST, below.
+*   D_CFG_DESC_OF, D_CFG_DESC_OF_MEMORY, D_CFG_DESC_OF_FILESYS,
+* D_CFG_DESC_OF_TEST and D_CFG_DESC_OF_DB, below.
 *
 *
 * requires:  C99   <--> C23, or
@@ -36,7 +38,7 @@
 * path:      /inc/djinterp/config/c/desc/cfg_desc_of.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -50,6 +52,7 @@ TABLE OF CONTENTS
          1.  D_CFG_DESC_OF_MEMORY
          2.  D_CFG_DESC_OF_FILESYS
          3.  D_CFG_DESC_OF_TEST
+         4.  D_CFG_DESC_OF_DB
 2.  VALIDATION
     ----------
     1.  Ranges
@@ -59,6 +62,7 @@ TABLE OF CONTENTS
          1.  D_INTERNAL_DESC_OF_MEMORY
          2.  D_INTERNAL_DESC_OF_FILESYS
          3.  D_INTERNAL_DESC_OF_TEST
+         4.  D_INTERNAL_DESC_OF_DB
 */
 
 #ifndef DJINTERP_CONFIG_C_DESC_CFG_DESC_OF_H
@@ -117,6 +121,17 @@ TABLE OF CONTENTS
     #define D_CFG_DESC_OF_TEST 1
 #endif  // D_CFG_DESC_OF_TEST
 
+// 1.2.4
+// D_CFG_DESC_OF_DB
+//   configuration: 0 leaves db's describers out of the library (a column to
+// create, a column of a table, a column list, a name list, a call's wait,
+// and a value, a field and the rows a query returned). db's common header
+// is all they need: they call none of db's functions, and no vendor's
+// client library. 1 by default.
+#ifndef D_CFG_DESC_OF_DB
+    #define D_CFG_DESC_OF_DB 1
+#endif  // D_CFG_DESC_OF_DB
+
 
 //==============================================================================
 // 2.  VALIDATION
@@ -127,7 +142,8 @@ TABLE OF CONTENTS
 #if ( (D_CFG_DESC_OF < 0) || (D_CFG_DESC_OF > 1)                  ||        \
       (D_CFG_DESC_OF_MEMORY < 0) || (D_CFG_DESC_OF_MEMORY > 1)    ||        \
       (D_CFG_DESC_OF_FILESYS < 0) || (D_CFG_DESC_OF_FILESYS > 1)  ||        \
-      (D_CFG_DESC_OF_TEST < 0) || (D_CFG_DESC_OF_TEST > 1) )
+      (D_CFG_DESC_OF_TEST < 0) || (D_CFG_DESC_OF_TEST > 1)        ||        \
+      (D_CFG_DESC_OF_DB < 0) || (D_CFG_DESC_OF_DB > 1) )
     #error "D_CFG_DESC_OF and each D_CFG_DESC_OF_<MODULE> are 0 or 1"
 #endif
 
@@ -170,6 +186,17 @@ TABLE OF CONTENTS
     #define D_INTERNAL_DESC_OF_TEST 1
 #else
     #define D_INTERNAL_DESC_OF_TEST 0
+#endif
+
+// 3.1.4
+// D_INTERNAL_DESC_OF_DB
+//   constant: 1 when db's describers are built; else 0.
+#if ( (D_CFG_DESC_ENABLED)  &&                                                 \
+      (D_CFG_DESC_OF)       &&                                                 \
+      (D_CFG_DESC_OF_DB) )
+    #define D_INTERNAL_DESC_OF_DB 1
+#else
+    #define D_INTERNAL_DESC_OF_DB 0
 #endif
 
 

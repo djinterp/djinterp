@@ -6,10 +6,11 @@
 # directory:
 #     - c_desc_tests: desc_facts.h's core, which is header-only; the units
 #       engine, its derived facts, its djin and its macro layer; desc's
-#       machines; and the describers of memory's, filesys's and DTest's
-#       types. They link desc's three units, option_env's, and the
+#       machines; and the describers of memory's, filesys's, DTest's and
+#       db's types. They link desc's three units, option_env's, and the
 #       stream's template unit (the runtime has the stream itself), beside
-#       DTest's C face; and the describers' units. Memory's units, arena
+#       DTest's C face; and the describers' units, with db's common units,
+#       which the suite reads db's own type names from. Memory's units, arena
 #       and pool among them, are the runtime's, whose layout knobs are the
 #       whole build's (ruled 2026.11.26), so the describers and the
 #       runtime lay memory's types out alike; the suite checks that they
@@ -47,7 +48,7 @@
 #
 # path:      /build/cmake/config/testing/djinterp/c/desc/CMakeLists.txt
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-#                                                            revised: 2026.12.23
+#                                                            revised: 2026.12.28
 # =============================================================================
 
 set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/c/desc")
@@ -65,6 +66,7 @@ djinterp_add_test_executable(c_desc_tests
         "${_tests_dir}/desc_of_mem_tests.c"
         "${_tests_dir}/desc_of_filesys_tests.c"
         "${_tests_dir}/desc_of_test_tests.c"
+        "${_tests_dir}/desc_of_db_tests.c"
         "${_desc}/desc_units.c"
         "${_desc}/desc_options.c"
         "${_desc}/desc_machines.c"
@@ -77,6 +79,9 @@ djinterp_add_test_executable(c_desc_tests
         "${_desc}/of/mem_desc.c"
         "${_desc}/of/filesys_desc.c"
         "${_desc}/of/test_desc.c"
+        "${_desc}/of/db_desc.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/db/c/db_common.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/db/c/db_internal.c"
         "${_dtest}"
     INCLUDES  "${_tests_dir}")
 

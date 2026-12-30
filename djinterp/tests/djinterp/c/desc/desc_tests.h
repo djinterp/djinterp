@@ -4,15 +4,15 @@
 *   The suite of c/desc's core, in DTest's C face: the sink a describer emits
 * facts into, what it wants, how it stops and how it nests, the machine it
 * writes to, and both describer forms; then the units engine, the machines,
-* and the describers of memory's, filesys's and DTest's types. The runner
-* in its CMake leaf makes the suite and runs each section.
+* and the describers of memory's, filesys's, DTest's and db's types. The
+* runner in its CMake leaf makes the suite and runs each section.
 *
 *
 * requires:  C17
 * path:      /tests/djinterp/c/desc/desc_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_DESC_TESTS_H
@@ -100,6 +100,19 @@ d_tests_desc_of_filesys(
  */
 void
 d_tests_desc_of_test(
+    struct dj_test_suite* _suite
+);
+
+/**
+ * @brief Adds desc's describers of db's common types to a suite, in the block
+ *        of desc/of/db_desc.h.
+ *
+ * @note Call it after d_tests_desc_of_test.
+ *
+ * @param[in,out] _suite  the suite.
+ */
+void
+d_tests_desc_of_db(
     struct dj_test_suite* _suite
 );
 
