@@ -966,14 +966,14 @@ d_internal_db_desc_column_list_contents(
     {
         column = &list->columns[index];
 
-        // no level for the column
+        // no level for the column: the sink's limit, or it has stopped
         if (d_desc_enter(_sink,
                          d_internal_db_desc_has(column->name)
                              ? column->name
                              : "column",
                          NULL) == 0)
         {
-            stopped = 1;
+            stopped = (_sink->stopped != 0u) ? 1 : 0;
 
             break;
         }
@@ -1985,14 +1985,14 @@ d_internal_db_desc_rows_contents(
     {
         field = &rows->columns[index];
 
-        // no level for the column
+        // no level for the column: the sink's limit, or it has stopped
         if (d_desc_enter(_sink,
                          d_internal_db_desc_has(field->name)
                              ? field->name
                              : "column",
                          NULL) == 0)
         {
-            stopped = 1;
+            stopped = (_sink->stopped != 0u) ? 1 : 0;
 
             break;
         }

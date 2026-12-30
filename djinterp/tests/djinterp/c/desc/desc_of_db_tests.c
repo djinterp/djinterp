@@ -417,6 +417,8 @@ d_tests_desc_of_db_lists
   - a column list's facts nest its columns, a level each, with a table
     column's facts; a name list's its names, a fact each
   - in JSON both are arrays, so every name is there to read
+  - where the sink allows one level, the columns' facts are left out, and
+    the describer does not say that the sink stopped
 */
 static
 void
@@ -453,6 +455,17 @@ d_tests_desc_of_db_lists(
                                                 "id"))  &&
                    (d_internal_tests_db_count(&keep,
                                               "not_null") == 2u) ));
+    D_TESTS_FACT(_suite,
+                 ( (d_tests_of_facts_within(D_DESC_OF(dj_db_column_list),
+                                            &list,
+                                            1u,
+                                            &keep) == 0)  &&
+                   (d_tests_of_is(&keep,
+                                  "count",
+                                  0u,
+                                  2u))                    &&
+                   (d_internal_tests_db_count(&keep,
+                                              "not_null") == 0u) ));
     D_TESTS_FACT(_suite,
                  ( (d_tests_of_facts(D_DESC_OF(dj_db_name_list),
                                      &named,
@@ -776,7 +789,8 @@ d_tests_desc_of_db_rows
   - a field's name is its line; its type and the vendor's name for it its
     sentence; an empty vendor name is none
   - the rows' counts are their line, or that they are empty; their facts
-    nest their columns, a level each, with a field's facts
+    nest their columns, a level each, with a field's facts, left out where
+    the sink allows one level, which is no stop
 */
 static
 void
@@ -826,6 +840,12 @@ d_tests_desc_of_db_rows(
                                                 "type_name",
                                                 2u,
                                                 "int8")) ));
+    D_TESTS_FACT(_suite,
+                 ( (d_tests_of_facts_within(D_DESC_OF(dj_db_rows),
+                                            &rows,
+                                            1u,
+                                            &keep) == 0) &&
+                   (keep.enters == 1u) ));
 
 #if D_TESTS_OF_FULL_BUILD
     (void)d_tests_of_say(D_DESC_OF(dj_db_field),

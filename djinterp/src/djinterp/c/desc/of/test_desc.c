@@ -1515,12 +1515,12 @@ d_internal_test_desc_module_contents(
     {
         block = &spec->blocks[index];
 
-        // no level for the block
+        // no level for the block: the sink's limit, or it has stopped
         if (d_desc_enter(_sink,
                          (block->name != NULL) ? block->name : "block",
                          block->descriptor) == 0)
         {
-            stopped = 1;
+            stopped = (_sink->stopped != 0u) ? 1 : 0;
 
             break;
         }

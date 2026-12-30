@@ -98,6 +98,24 @@ d_tests_of_facts(
     struct dj_tests_of_keep*   _keep
 )
 {
+    return d_tests_of_facts_within(_type,
+                                   _object,
+                                   0u,
+                                   _keep);
+}
+
+/*
+d_tests_of_facts_within
+  An object's facts into a fresh keeper, from no deeper than _levels.
+*/
+int
+d_tests_of_facts_within(
+    const struct dj_desc_type* _type,
+    const void*                _object,
+    uint32_t                   _levels,
+    struct dj_tests_of_keep*   _keep
+)
+{
     struct dj_desc_sink sink = { 0 };
 
     memset(_keep,
@@ -106,6 +124,7 @@ d_tests_of_facts(
     d_desc_sink_init(&sink,
                      &dj_internal_tests_of_keeping,
                      _keep);
+    sink.max_depth = (_levels != 0u) ? _levels : sink.max_depth;
 
     return d_desc_facts(_type,
                         _object,

@@ -143,6 +143,24 @@ d_tests_of_facts(
 );
 
 /**
+ * @brief As d_tests_of_facts, to a sink that lets a describer enter so many
+ *        levels and no more.
+ *
+ * @param[in]  _type    the type's description.
+ * @param[in]  _object  the object.
+ * @param[in]  _levels  the levels; 0 for the sink's default.
+ * @param[out] _keep    the keeper, emptied first.
+ * @return what d_desc_facts says.
+ */
+int
+d_tests_of_facts_within(
+    const struct dj_desc_type* _type,
+    const void*                _object,
+    uint32_t                   _levels,
+    struct dj_tests_of_keep*   _keep
+);
+
+/**
  * @brief The first kept fact of a key at a depth.
  *
  * @param[in] _keep   the keeper.

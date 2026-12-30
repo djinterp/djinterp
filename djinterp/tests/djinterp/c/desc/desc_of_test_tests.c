@@ -684,6 +684,8 @@ d_tests_desc_of_test_specs
   - a module's facts count its blocks and, across them, its tests; its
     contents are each block, keyed by its name, with the block's tests'
     names a level further down
+  - where the sink allows one level, the blocks' facts are left out, and
+    the describer does not say that the sink stopped
   - a module's, a block's and a test's prose; a test without its
     function is unbound
 */
@@ -726,6 +728,12 @@ d_tests_desc_of_test_specs(
                    (strcmp(fact->value.text,
                            "d_tests_one") == 0)  &&
                    (keep.enters == 3u) ));
+    D_TESTS_FACT(_suite,
+                 ( (d_tests_of_facts_within(D_DESC_OF(dj_test_module_spec),
+                                            &dj_internal_tests_of_module,
+                                            1u,
+                                            &keep) == 0) &&
+                   (keep.enters == 1u) ));
 #if D_TESTS_OF_FULL_BUILD
     {
         // the blocks and their tests, each an array
