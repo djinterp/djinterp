@@ -11,12 +11,13 @@
 * path:      /tests/djinterp/cpp/paradigm/momento/memento_tests_concepts.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <vector>  // std::vector
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "memento_tests.hpp"  // the suite's declarations
 
 
@@ -44,12 +45,12 @@ tests_memento_source_concept()
         ) = delete;
     };
 
-    static_assert(memento_source<sr_state>,
-                  "protocol source");
-    static_assert(memento_source<plain_state>,
-                  "copyable source");
-    static_assert(!memento_source<noncopy_noproto>,
-                  "neither");
+    D_STATIC_ASSERT(memento_source<sr_state>,
+                    "protocol source");
+    D_STATIC_ASSERT(memento_source<plain_state>,
+                    "copyable source");
+    D_STATIC_ASSERT(!memento_source<noncopy_noproto>,
+                    "neither");
 
     return ( (memento_source<sr_state>)     &&
              (memento_source<plain_state>)  &&
@@ -70,10 +71,10 @@ bool
 tests_memento_target_concept()
 {
 #if D_MEMENTO_HAS_CONCEPTS
-    static_assert(memento_target<int>,
-                  "assignable target");
-    static_assert(memento_target<sr_state>,
-                  "restorable target");
+    D_STATIC_ASSERT(memento_target<int>,
+                    "assignable target");
+    D_STATIC_ASSERT(memento_target<sr_state>,
+                    "restorable target");
 
     return ( memento_target<int> &&
              memento_target<sr_state> );
@@ -93,10 +94,10 @@ bool
 tests_snapshot_strategy_concept()
 {
 #if D_MEMENTO_HAS_CONCEPTS
-    static_assert(snapshot_strategy<DDeepCopySnapshot, int>,
-                  "deep-copy");
-    static_assert(snapshot_strategy<DCloneSnapshot, clonable_state>,
-                  "clone");
+    D_STATIC_ASSERT((snapshot_strategy<DDeepCopySnapshot, int>),
+                    "deep-copy");
+    D_STATIC_ASSERT((snapshot_strategy<DCloneSnapshot, clonable_state>),
+                    "clone");
 
     return ( snapshot_strategy<DDeepCopySnapshot, int> &&
              snapshot_strategy<DCloneSnapshot, clonable_state> );
@@ -117,10 +118,10 @@ tests_history_policy_concept()
 #if D_MEMENTO_HAS_CONCEPTS
     using container = std::vector<DMemento<int> >;
 
-    static_assert(history_policy<DUnlimitedHistory, container, int>,
-                  "unlimited");
-    static_assert(history_policy<DBoundedHistory<4>, container, int>,
-                  "bounded");
+    D_STATIC_ASSERT((history_policy<DUnlimitedHistory, container, int>),
+                    "unlimited");
+    D_STATIC_ASSERT((history_policy<DBoundedHistory<4>, container, int>),
+                    "bounded");
 
     return ( history_policy<DUnlimitedHistory, container, int> &&
              history_policy<DBoundedHistory<4>, container, int> );

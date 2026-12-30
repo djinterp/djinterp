@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests_signal_hub.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test] : mediator_tests_signal_hub.cpp
 //   The named-channel multicast signal hub (section 6): connect (and the
@@ -24,6 +24,7 @@
 #include <string>       // std::string, std::string_view
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "mediator_tests.hpp"  // the suite's declarations
 
 
@@ -39,8 +40,8 @@ tests_signal_id_type
 bool
 tests_signal_id_type()
 {
-    static_assert(std::is_same<DSignalId, std::string>::value,
-                  "signal_id is std::string");
+    D_STATIC_ASSERT((std::is_same<DSignalId, std::string>::value),
+                    "signal_id is std::string");
 
     return std::is_same<DSignalId, std::string>::value;
 }

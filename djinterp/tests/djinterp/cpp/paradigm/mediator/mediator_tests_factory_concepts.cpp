@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests_factory_concepts.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test] : mediator_tests_factory_concepts.cpp
 //   Two dialect-gated layers.  The convenience factories (section 9, C++14+):
@@ -22,6 +22,7 @@
 #include <type_traits>  // std::is_same
 #include <vector>       // std::vector
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "mediator_tests.hpp"  // the suite's declarations
 
 
@@ -40,33 +41,49 @@ namespace
 
     struct probe_colleague
     {
+        // set_mediator
+        //   method: there to be found by the concept.
         void set_mediator(
             probe_med*
         )
-        {}
+        {
+            return;
+        }
 
+        // on_event
+        //   method: there to be found by the concept.
         void on_event(
             const re_std::any&
         )
-        {}
+        {
+            return;
+        }
     };
 
     // ping_handler / int_handler : callables used to drive
     // mediator_handler_for both true and false.
     struct ping_handler
     {
+        // operator()
+        //   method: takes a ping, and does nothing.
         void operator()(
             const ping&
         ) const
-        {}
+        {
+            return;
+        }
     };
 
     struct int_handler
     {
+        // operator()
+        //   method: takes an int, and does nothing.
         void operator()(
             int
         ) const
-        {}
+        {
+            return;
+        }
     };
 }
 #endif
@@ -84,8 +101,8 @@ tests_make_event_bus()
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
     auto bus = make_event_bus();
 
-    static_assert(std::is_same<decltype(bus), DEventBus>::value,
-                  "make_event_bus returns event_bus");
+    D_STATIC_ASSERT((std::is_same<decltype(bus), DEventBus>::value),
+                    "make_event_bus returns event_bus");
 
     int seen = 0;
     bus.subscribe<ping>([&](const ping& _e)
@@ -113,8 +130,8 @@ tests_make_signal_hub()
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
     auto hub = make_signal_hub();
 
-    static_assert(std::is_same<decltype(hub), DSignalHub>::value,
-                  "make_signal_hub returns signal_hub");
+    D_STATIC_ASSERT((std::is_same<decltype(hub), DSignalHub>::value),
+                    "make_signal_hub returns signal_hub");
 
     int seen = 0;
     hub.connect(DSignalId("chan"),
@@ -231,12 +248,12 @@ bool
 tests_mediator_for()
 {
 #if D_MEDIATOR_HAS_CONCEPTS
-    static_assert(mediator_for<DEventBus>,
-                  "event_bus mediates");
-    static_assert(!mediator_for<int>,
-                  "int does not");
-    static_assert(!mediator_for<DConcreteMediator>,
-                  "receive() != notify()");
+    D_STATIC_ASSERT(mediator_for<DEventBus>,
+                    "event_bus mediates");
+    D_STATIC_ASSERT(!mediator_for<int>,
+                    "int does not");
+    D_STATIC_ASSERT(!mediator_for<DConcreteMediator>,
+                    "receive() != notify()");
 
     bool ok = true;
 
@@ -264,10 +281,10 @@ bool
 tests_colleague_of()
 {
 #if D_MEDIATOR_HAS_CONCEPTS
-    static_assert(colleague_of<probe_colleague, probe_med>,
-                  "matching pair");
-    static_assert(!colleague_of<int, probe_med>,
-                  "int is not one");
+    D_STATIC_ASSERT((colleague_of<probe_colleague, probe_med>),
+                    "matching pair");
+    D_STATIC_ASSERT((!colleague_of<int, probe_med>),
+                    "int is not one");
 
     bool ok = true;
 
@@ -294,12 +311,12 @@ bool
 tests_handler_for()
 {
 #if D_MEDIATOR_HAS_CONCEPTS
-    static_assert(mediator_handler_for<ping_handler, ping>,
-                  "ping handler for ping");
-    static_assert(!mediator_handler_for<int_handler, ping>,
-                  "int handler not for ping");
-    static_assert(!mediator_handler_for<ping_handler, pong>,
-                  "ping handler not for pong");
+    D_STATIC_ASSERT((mediator_handler_for<ping_handler, ping>),
+                    "ping handler for ping");
+    D_STATIC_ASSERT((!mediator_handler_for<int_handler, ping>),
+                    "int handler not for ping");
+    D_STATIC_ASSERT((!mediator_handler_for<ping_handler, pong>),
+                    "ping handler not for pong");
 
     bool ok = true;
 

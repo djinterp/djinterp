@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/cpp/paradigm/momento/memento.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.09
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -186,7 +186,7 @@ TABLE OF CONTENTS
 // history policies. Users may define this before including memento.hpp.
 #ifndef D_MEMENTO_DEFAULT_HISTORY_CAPACITY
     #define D_MEMENTO_DEFAULT_HISTORY_CAPACITY 64
-#endif
+#endif  // D_MEMENTO_DEFAULT_HISTORY_CAPACITY
 
 NS_DJINTERP
 
@@ -199,7 +199,6 @@ NS_INTERNAL
 
     // 2.1    Individual method detection
     //--------------------------------------------------------------------------
-
     // has_save_state_method
     //   trait: detects Type::save_state() returning a snapshot object.
     template<typename Type,
@@ -314,7 +313,6 @@ NS_END  // internal
 
 // 2.2    Public trait accessors
 //------------------------------------------------------------------------------
-
 // is_memento_capable
 //   trait: true if Type has both save_state() and restore_state().
 template<typename Type>

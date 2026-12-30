@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test] : publisher_tests_traits.cpp
 //   The conformance traits (section 8) and the C++20 concepts (section 9).
@@ -31,6 +31,7 @@
 // std
 #include <string>  // std::string
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "publisher_tests.hpp"  // the suite's declarations
 
 
@@ -46,10 +47,10 @@ tests_trait_has_subscribe
 bool
 tests_trait_has_subscribe()
 {
-    static_assert(pubsub_has_subscribe<string_bus>::value,
-                  "bus subscribes");
-    static_assert(!pubsub_has_subscribe<int>::value,
-                  "int does not");
+    D_STATIC_ASSERT(pubsub_has_subscribe<string_bus>::value,
+                    "bus subscribes");
+    D_STATIC_ASSERT(!pubsub_has_subscribe<int>::value,
+                    "int does not");
 
     return ( (pubsub_has_subscribe<string_bus>::value) &&
              (!pubsub_has_subscribe<int>::value) );
@@ -64,10 +65,10 @@ tests_trait_has_publish
 bool
 tests_trait_has_publish()
 {
-    static_assert(pubsub_has_publish<string_bus>::value,
-                  "bus publishes");
-    static_assert(!pubsub_has_publish<int>::value,
-                  "int does not");
+    D_STATIC_ASSERT(pubsub_has_publish<string_bus>::value,
+                    "bus publishes");
+    D_STATIC_ASSERT(!pubsub_has_publish<int>::value,
+                    "int does not");
 
     return ( (pubsub_has_publish<string_bus>::value) &&
              (!pubsub_has_publish<int>::value) );
@@ -82,10 +83,10 @@ tests_trait_has_unsubscribe
 bool
 tests_trait_has_unsubscribe()
 {
-    static_assert(pubsub_has_unsubscribe<string_bus>::value,
-                  "bus unsubscribes");
-    static_assert(!pubsub_has_unsubscribe<int>::value,
-                  "int does not");
+    D_STATIC_ASSERT(pubsub_has_unsubscribe<string_bus>::value,
+                    "bus unsubscribes");
+    D_STATIC_ASSERT(!pubsub_has_unsubscribe<int>::value,
+                    "int does not");
 
     return ( (pubsub_has_unsubscribe<string_bus>::value) &&
              (!pubsub_has_unsubscribe<int>::value) );
@@ -103,10 +104,10 @@ tests_trait_is_broker
 bool
 tests_trait_is_broker()
 {
-    static_assert(is_broker<string_bus>::value,
-                  "bus is a broker");
-    static_assert(!is_broker<int>::value,
-                  "int is not");
+    D_STATIC_ASSERT(is_broker<string_bus>::value,
+                    "bus is a broker");
+    D_STATIC_ASSERT(!is_broker<int>::value,
+                    "int is not");
 
     bool ok = true;
 
@@ -160,14 +161,14 @@ tests_trait_is_subscription
 bool
 tests_trait_is_subscription()
 {
-    static_assert(is_subscription<DSubscription>::value,
-                  "handle");
-    static_assert(is_subscription<DScopedSubscription>::value,
-                  "RAII guard");
-    static_assert(!is_subscription<DScopedSubscriptions>::value,
-                  "the group is not");
-    static_assert(!is_subscription<int>::value,
-                  "int is not");
+    D_STATIC_ASSERT(is_subscription<DSubscription>::value,
+                    "handle");
+    D_STATIC_ASSERT(is_subscription<DScopedSubscription>::value,
+                    "RAII guard");
+    D_STATIC_ASSERT(!is_subscription<DScopedSubscriptions>::value,
+                    "the group is not");
+    D_STATIC_ASSERT(!is_subscription<int>::value,
+                    "int is not");
 
     bool ok = true;
 
@@ -225,10 +226,10 @@ tests_concept_broker_type()
 {
 #if ( defined(D_ENV_CPP_FEATURE_LANG_CONCEPTS) &&                             \
       (D_ENV_CPP_FEATURE_LANG_CONCEPTS == 1) )
-    static_assert(broker_type<string_bus>,
-                  "bus conforms");
-    static_assert(!broker_type<int>,
-                  "int does not");
+    D_STATIC_ASSERT(broker_type<string_bus>,
+                    "bus conforms");
+    D_STATIC_ASSERT(!broker_type<int>,
+                    "int does not");
 
     return ( (broker_type<string_bus>) &&
              (!broker_type<int>) );
@@ -253,12 +254,12 @@ tests_concept_handler_for()
     auto lam = [](const std::string&, const int&)
     {};
 
-    static_assert(publisher_handler_for<recorder, std::string, int>,
-                  "functor");
-    static_assert(publisher_handler_for<decltype(lam), std::string, int>,
-                  "lambda");
-    static_assert(!publisher_handler_for<int, std::string, int>,
-                  "int is not");
+    D_STATIC_ASSERT((publisher_handler_for<recorder, std::string, int>),
+                    "functor");
+    D_STATIC_ASSERT((publisher_handler_for<decltype(lam), std::string, int>),
+                    "lambda");
+    D_STATIC_ASSERT((!publisher_handler_for<int, std::string, int>),
+                    "int is not");
 
     return ( (publisher_handler_for<recorder, std::string, int>)       &&
              (publisher_handler_for<decltype(lam), std::string, int>)  &&

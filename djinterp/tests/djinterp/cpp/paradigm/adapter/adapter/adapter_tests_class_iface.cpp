@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/paradigm/adapter/adapter/adapter_tests_class_iface.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.10
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -23,6 +23,7 @@
 #include <type_traits>  // std::is_same
 #include <utility>      // std::move
 // djinterp
+#include "../../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "adapter_tests.hpp"  // the suite's declarations
 
 
@@ -51,11 +52,15 @@ namespace
         int m_w;
         int m_h;
 
+        // legacy_rect
+        //   method: an empty rectangle.
         legacy_rect()
             : m_w(0),
               m_h(0)
         {}
 
+        // legacy_rect
+        //   method: a rectangle of the sides given.
         legacy_rect(
             int _w,
             int _h
@@ -64,6 +69,8 @@ namespace
               m_h(_h)
         {}
 
+        // compute_area
+        //   method: the area, by the name the old interface has for it.
         int compute_area() const
         {
             return m_w * m_h;
@@ -91,17 +98,22 @@ namespace
 
         rect_adapter() = default;
 
+        // area
+        //   method: the new interface's area, asked of the old.
         int area() const override
         {
             return this->adaptee_ref().compute_area();   // const adaptee_ref()
         }
 
-        // raw : expose adaptee_ref() (both overloads) for direct testing.
+        // raw
+        //   method: expose adaptee_ref() (both overloads) for direct testing.
         adaptee_type& raw()
         {
             return this->adaptee_ref();
         }
 
+        // raw
+        //   method: the const overload, exposed too.
         const adaptee_type& raw() const
         {
             return this->adaptee_ref();
@@ -119,6 +131,8 @@ namespace
         using base = DInterfaceAdapter<stack_deque, std::stack<int>>;
         using base::base;
 
+        // push_back
+        //   method: a stack's push, by a sequence's name.
         void push_back(
             int _v
         )
@@ -128,6 +142,8 @@ namespace
             return;
         }
 
+        // pop_back
+        //   method: a stack's pop, by a sequence's name.
         void pop_back()
         {
             this->adaptee().pop();
@@ -135,11 +151,15 @@ namespace
             return;
         }
 
+        // back
+        //   method: a stack's top, by a sequence's name.
         int& back()
         {
             return this->adaptee().top();
         }
 
+        // count
+        //   method: a stack's size, by another name.
         std::size_t count()
         {
             return this->adaptee().size();
@@ -152,6 +172,8 @@ namespace
     {
         int m_n;
 
+        // counter_box
+        //   method: a count of zero.
         counter_box()
             : m_n(0)
         {}
@@ -167,6 +189,8 @@ namespace
         using base = DInterfaceAdapter<boxed_counter, counter_box, DByPointer>;
         using base::base;
 
+        // bump
+        //   method: adds one to the count.
         void bump()
         {
             this->adaptee().m_n++;                 // non-const adaptee()
@@ -174,6 +198,8 @@ namespace
             return;
         }
 
+        // value
+        //   method: the count.
         int value() const
         {
             return this->adaptee().m_n;            // const adaptee()
@@ -188,10 +214,14 @@ namespace
     {
         int m_total;
 
+        // accumulator
+        //   method: a total of zero.
         accumulator()
             : m_total(0)
         {}
 
+        // add
+        //   method: adds to the total, and gives it.
         int add(
             int _n
         )
@@ -206,6 +236,8 @@ namespace
     //   type: an argument transform for DForwardWithTransform.
     struct doubler
     {
+        // operator()
+        //   method: twice its argument.
         int operator()(
             int _x
         ) const
@@ -303,10 +335,12 @@ tests_class_adapter_constructors()
     ok = ( (ok) &&
            (a3.area() == 16) );
 
-    static_assert(std::is_same<rect_adapter::target_type, shape_iface>::value,
-                  "target_type");
-    static_assert(std::is_same<rect_adapter::adaptee_type, legacy_rect>::value,
-                  "adaptee_type");
+    D_STATIC_ASSERT((std::is_same<rect_adapter::target_type,
+                                  shape_iface>::value),
+                    "target_type");
+    D_STATIC_ASSERT((std::is_same<rect_adapter::adaptee_type,
+                                  legacy_rect>::value),
+                    "adaptee_type");
 
     return ok;
 }
@@ -374,11 +408,12 @@ tests_interface_adapter_by_value()
     ok = ( (ok) &&
            (sd2.back() == 8) );
 
-    static_assert(std::is_same<stack_deque::adaptee_type,
-                               std::stack<int>>::value,
-                  "adaptee_type");
-    static_assert(std::is_same<stack_deque::ownership_policy, DByValue>::value,
-                  "default ownership is by_value");
+    D_STATIC_ASSERT((std::is_same<stack_deque::adaptee_type,
+                                  std::stack<int>>::value),
+                    "adaptee_type");
+    D_STATIC_ASSERT((std::is_same<stack_deque::ownership_policy,
+                                  DByValue>::value),
+                    "default ownership is by_value");
 
     return ok;
 }

@@ -24,7 +24,7 @@
 *                      element is not a runtime outcome - the call does not
 *                      compile.
 *
-*     variant   (V)    compile time, via std::visit over a closed alternative
+*     variant   (5)   compile time, via std::visit over a closed alternative
 *                      set.  Exhaustiveness is checked by the compiler.
 *
 *   The two runtime forms are the interesting pair, because they are so easily
@@ -35,47 +35,27 @@
 * opposite required outcomes, and a header that got either one backwards would
 * still pass a naive "does dispatch work" test.
 *
-*   BUILD PREREQUISITE.  The shipped header does not compile, and this suite
-* does not build against it.  Five defects, all fixed in the accompanying patch:
-*
-*     A.  variant_visit_with_index_impl declares `static constexpr dispatch_fn
-*         table[]` inside a D_CONSTEXPR_INLINE function.  A variable of static
-*         storage duration is not permitted in a constexpr function before
-*         C++23, so the ENTIRE HEADER fails to compile at C++17 and C++20 - the
-*         two dialects the variant visitor exists for - with nothing
-*         instantiated.
-*
-*     B.  internal::visitor_of_base's recursive case writes
-*         `using visitor_of_base<R, Tail...>::visit;`, but the terminal
-*         visitor_of_base<R> declares no visit() at all, so the
-*         using-declaration names nothing.  DConcreteVisitor is a hard error for
-*         ANY element count. The chain also declared its own visit() overloads
-*         and never inherited visitor_of_impl, leaving D_VISITABLE's cast with
-*         no subobject to find.
-*
-*     C.  DAcyclicVisitable's second template parameter,
-*         `_ReturnType _DefaultReturn = _ReturnType()`, is a NON-TYPE parameter
-*         of type _ReturnType.  void is not a permitted type for one, so
-*         DAcyclicVisitable<void> - both the default AND the spelling the
-*         header's own usage example gives - is ill-formed.  The parameter was
-*         never referenced.
-*
-*     D.  D_VISITABLE static_casts DVisitorBase<R>& to visitor_of_impl<R,This>&.
-*         Those are SIBLING bases within the concrete visitor, not base and
-*         derived, so the cast is between unrelated types and is ill-formed.
-*         A cross-cast requires dynamic_cast.
-*
-*     E.  std::derived_from is used with no <concepts> include, and (after D)
-*         std::bad_cast with no <typeinfo>.  Both happen to resolve through
-*         transitive includes on libstdc++; neither is guaranteed to.
-*
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/paradigm/visitor/visitor_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+2.  CLASSIC VISITOR: a closed shape hierarchy over a std::string sink
+    -----------------------------------------------------------------
+    1.  the void-return case
+3.  ACYCLIC VISITOR: an open element set
+    ------------------------------------
+4.  STATIC VISITOR: CRTP, no vtable
+    -------------------------------
+5.  VARIANT VISITOR (C++17+)
+    ------------------------
+*/
 
 #ifndef DJINTERP_VISITOR_TESTS_
 #define DJINTERP_VISITOR_TESTS_ 1
@@ -92,27 +72,33 @@
 
 #ifdef DTEST_SPEC_MODE
     #include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec
-#endif
+#endif  // DTEST_SPEC_MODE
 
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
 
-///////////////////////////////////////////////////////////////////////////////
-///                        SHARED FIXTURES                                   ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// SHARED FIXTURES
+//==============================================================================
 
 //   Fixtures used by more than one section live here.  Section-local ones stay
 // in anonymous namespaces in the section that owns them, so a fixture's blast
 // radius is visible from where it is declared.
 
-// ---------------------------------------------------------------------------
-// 2.  classic visitor - a CLOSED shape hierarchy over a std::string sink
-// ---------------------------------------------------------------------------
+
+//==============================================================================
+// 2.  CLASSIC VISITOR: a closed shape hierarchy over a std::string sink
+//==============================================================================
 
 // forward declarations
 class classic_circle;
@@ -263,10 +249,8 @@ public:
     }
 };
 
-// ---------------------------------------------------------------------------
-// 2.  classic visitor - the void-return case
-// ---------------------------------------------------------------------------
-
+// 2.1    the void-return case
+//------------------------------------------------------------------------------
 // forward declarations
 class dot;
 
@@ -316,9 +300,10 @@ public:
     }
 };
 
-// ---------------------------------------------------------------------------
-// 3.  acyclic visitor - an OPEN element set
-// ---------------------------------------------------------------------------
+
+//==============================================================================
+// 3.  ACYCLIC VISITOR: an open element set
+//==============================================================================
 
 // forward declarations
 class acyclic_circle;
@@ -443,9 +428,10 @@ public:
     }
 };
 
-// ---------------------------------------------------------------------------
-// 4.  static visitor - CRTP, no vtable
-// ---------------------------------------------------------------------------
+
+//==============================================================================
+// 4.  STATIC VISITOR: CRTP, no vtable
+//==============================================================================
 
 // static_circle / static_rect / static_tri
 //   fixture: elements that accept static visitors.  static_tri is handled by no
@@ -561,9 +547,10 @@ public:
     }
 };
 
-// ---------------------------------------------------------------------------
-// 5.  variant visitor (C++17+)
-// ---------------------------------------------------------------------------
+
+//==============================================================================
+// 5.  VARIANT VISITOR (C++17+)
+//==============================================================================
 
 #if D_VISITOR_HAS_VARIANT
 
@@ -579,9 +566,10 @@ using number = std::variant<int, double>;
 
 #endif  // D_VISITOR_HAS_VARIANT
 
-///////////////////////////////////////////////////////////////////////////////
-///                        TEST DECLARATIONS                                 ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// TEST DECLARATIONS
+//==============================================================================
 
 // - 1. configuration & feature gates ---------------------------------------
 bool
@@ -811,9 +799,10 @@ tests_constrained_accept_dispatches();
 bool
 tests_constrained_accept_is_gated_by_the_concept();
 
-///////////////////////////////////////////////////////////////////////////////
-///                        MODULE SPECIFICATION                              ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// MODULE SPECIFICATION
+//==============================================================================
 
 #ifdef DTEST_SPEC_MODE
 

@@ -11,12 +11,13 @@
 * path:      /tests/djinterp/cpp/paradigm/momento/memento_tests_history.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <vector>  // std::vector
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "memento_tests.hpp"  // the suite's declarations
 
 
@@ -94,11 +95,11 @@ tests_bounded_history_max_size
 bool
 tests_bounded_history_max_size()
 {
-    static_assert(DBoundedHistory<8>::max_size == 8,
-                  "explicit cap");
-    static_assert(DBoundedHistory<>::max_size ==
-                      D_MEMENTO_DEFAULT_HISTORY_CAPACITY,
-                  "default cap");
+    D_STATIC_ASSERT(DBoundedHistory<8>::max_size == 8,
+                    "explicit cap");
+    D_STATIC_ASSERT(DBoundedHistory<>::max_size ==
+                        D_MEMENTO_DEFAULT_HISTORY_CAPACITY,
+                    "default cap");
 
     return ( (DBoundedHistory<8>::max_size == 8) &&
              (DBoundedHistory<>::max_size == 64) );

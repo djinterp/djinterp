@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests_subscription.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test] : publisher_tests_subscription.cpp
 //   The subscription handles (section 3). The crux here is the revocation
@@ -30,6 +30,7 @@
 #include <utility>      // std::move
 #include <vector>       // std::vector
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "publisher_tests.hpp"  // the suite's declarations
 
 
@@ -525,16 +526,16 @@ tests_scoped_subscription_move_only
 bool
 tests_scoped_subscription_move_only()
 {
-    static_assert(std::is_move_constructible<DScopedSubscription>::value,
-                  "movable");
-    static_assert(std::is_move_assignable<DScopedSubscription>::value,
-                  "move-assignable");
-    static_assert(!std::is_copy_constructible<DScopedSubscription>::value,
-                  "not copyable");
-    static_assert(!std::is_copy_assignable<DScopedSubscription>::value,
-                  "not copy-assignable");
-    static_assert(std::is_copy_constructible<DSubscription>::value,
-                  "subscription copies");
+    D_STATIC_ASSERT(std::is_move_constructible<DScopedSubscription>::value,
+                    "movable");
+    D_STATIC_ASSERT(std::is_move_assignable<DScopedSubscription>::value,
+                    "move-assignable");
+    D_STATIC_ASSERT(!std::is_copy_constructible<DScopedSubscription>::value,
+                    "not copyable");
+    D_STATIC_ASSERT(!std::is_copy_assignable<DScopedSubscription>::value,
+                    "not copy-assignable");
+    D_STATIC_ASSERT(std::is_copy_constructible<DSubscription>::value,
+                    "subscription copies");
 
     bool ok = true;
 

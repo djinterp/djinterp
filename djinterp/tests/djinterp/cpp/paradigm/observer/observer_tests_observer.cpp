@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/paradigm/observer/observer_tests_observer.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -30,6 +30,8 @@ namespace
     // fn_ptr-compatible fixture for the callable-override test.
     int g_obs_sum = 0;
 
+    // obs_bump
+    //   function: adds its argument to the sum.
     void
     obs_bump(
         int _x

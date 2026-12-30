@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests_variant_bus.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test] : mediator_tests_variant_bus.cpp
 //   The closed-set DVariantEventBus (section 5, C++17+).  DVariantEventBus
@@ -33,6 +33,8 @@ namespace
         int* m_pings;
         int* m_pongs;
 
+        // operator()
+        //   method: counts the ping.
         void operator()(
             const ping&
         ) const
@@ -42,6 +44,8 @@ namespace
             return;
         }
 
+        // operator()
+        //   method: counts the pong.
         void operator()(
             const pong&
         ) const

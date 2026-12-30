@@ -24,12 +24,13 @@
 * path:      /tests/djinterp/cpp/paradigm/template/template_tests_parse_outcome.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <type_traits>  // std::is_same, std::is_convertible
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "template_tests.hpp"  // the suite's declarations
 
 
@@ -50,8 +51,8 @@ tests_parse_success_construction()
     auto outcome = parse_success<err_type>(42,
                                            carrier("rest"));
 
-    static_assert(std::is_same<decltype(outcome), DIntOutcome>::value,
-                  "the result and source types are decayed, E is explicit");
+    D_STATIC_ASSERT((std::is_same<decltype(outcome), DIntOutcome>::value),
+                    "the result and source types are decayed, E is explicit");
 
     bool ok = true;
 
@@ -78,8 +79,8 @@ tests_parse_failure_construction()
 {
     auto outcome = parse_failure<int, carrier>(err_type("boom"));
 
-    static_assert(std::is_same<decltype(outcome), DIntOutcome>::value,
-                  "rho and tau are explicit, E is decayed");
+    D_STATIC_ASSERT((std::is_same<decltype(outcome), DIntOutcome>::value),
+                    "rho and tau are explicit, E is decayed");
 
     bool ok = true;
 
@@ -173,10 +174,10 @@ tests_parse_outcome_operator_bool_is_explicit
 bool
 tests_parse_outcome_operator_bool_is_explicit()
 {
-    static_assert(!std::is_convertible<DIntOutcome, bool>::value,
-                  "operator bool is explicit");
-    static_assert(std::is_constructible<bool, DIntOutcome>::value,
-                  "but the explicit conversion is available");
+    D_STATIC_ASSERT((!std::is_convertible<DIntOutcome, bool>::value),
+                    "operator bool is explicit");
+    D_STATIC_ASSERT((std::is_constructible<bool, DIntOutcome>::value),
+                    "but the explicit conversion is available");
 
     return ( (!std::is_convertible<DIntOutcome, bool>::value) &&
              (std::is_constructible<bool, DIntOutcome>::value) );
@@ -194,13 +195,13 @@ tests_parse_outcome_value_and_remaining
 bool
 tests_parse_outcome_value_and_remaining()
 {
-    static_assert(
-        std::is_same<decltype(std::declval<const DIntOutcome&>().value()),
-                     const int&>::value,
+    D_STATIC_ASSERT(
+        (std::is_same<decltype(std::declval<const DIntOutcome&>().value()),
+                      const int&>::value),
         "value() yields a const reference to rho");
-    static_assert(
-        std::is_same<decltype(std::declval<const DIntOutcome&>().remaining()),
-                     const carrier&>::value,
+    D_STATIC_ASSERT(
+        (std::is_same<decltype(std::declval<const DIntOutcome&>().remaining()),
+                      const carrier&>::value),
         "remaining() yields a const reference to tau");
 
     auto outcome = DDigitP()(carrier("7abc"));
@@ -227,9 +228,9 @@ tests_parse_outcome_error
 bool
 tests_parse_outcome_error()
 {
-    static_assert(
-        std::is_same<decltype(std::declval<const DIntOutcome&>().error()),
-                     const err_type&>::value,
+    D_STATIC_ASSERT(
+        (std::is_same<decltype(std::declval<const DIntOutcome&>().error()),
+                      const err_type&>::value),
         "error() yields a const reference to E");
 
     auto outcome = DDigitP()(carrier("abc"));
@@ -292,21 +293,21 @@ tests_parse_outcome_typedefs
 bool
 tests_parse_outcome_typedefs()
 {
-    static_assert(std::is_same<DIntOutcome::result_type, int>::value,
-                  "result_type is rho");
-    static_assert(std::is_same<DIntOutcome::source_type, carrier>::value,
-                  "source_type is tau");
-    static_assert(std::is_same<DIntOutcome::error_type, err_type>::value,
-                  "error_type is E");
+    D_STATIC_ASSERT((std::is_same<DIntOutcome::result_type, int>::value),
+                    "result_type is rho");
+    D_STATIC_ASSERT((std::is_same<DIntOutcome::source_type, carrier>::value),
+                    "source_type is tau");
+    D_STATIC_ASSERT((std::is_same<DIntOutcome::error_type, err_type>::value),
+                    "error_type is E");
 
-    static_assert(std::is_same<DCharOutcome::result_type, char>::value,
-                  "a second sink may differ in rho...");
-    static_assert(std::is_same<DCharOutcome::source_type,
-                               DIntOutcome::source_type>::value,
-                  "...while sharing tau...");
-    static_assert(std::is_same<DCharOutcome::error_type,
-                               DIntOutcome::error_type>::value,
-                  "...and E");
+    D_STATIC_ASSERT((std::is_same<DCharOutcome::result_type, char>::value),
+                    "a second sink may differ in rho...");
+    D_STATIC_ASSERT((std::is_same<DCharOutcome::source_type,
+                                  DIntOutcome::source_type>::value),
+                    "...while sharing tau...");
+    D_STATIC_ASSERT((std::is_same<DCharOutcome::error_type,
+                                  DIntOutcome::error_type>::value),
+                    "...and E");
 
     return true;
 }
@@ -328,15 +329,15 @@ tests_parse_success_error_type_is_explicit()
     auto with_int_error    = parse_success<int>(1,
                                                 carrier("x"));
 
-    static_assert(std::is_same<decltype(with_string_error)::error_type,
-                               err_type>::value,
-                  "E is whatever was named");
-    static_assert(
-        std::is_same<decltype(with_int_error)::error_type, int>::value,
+    D_STATIC_ASSERT((std::is_same<decltype(with_string_error)::error_type,
+                                  err_type>::value),
+                    "E is whatever was named");
+    D_STATIC_ASSERT(
+        (std::is_same<decltype(with_int_error)::error_type, int>::value),
         "and naming a different E gives a different sink");
-    static_assert(!std::is_same<decltype(with_string_error),
-                                decltype(with_int_error)>::value,
-                  "so the two sinks are distinct types");
+    D_STATIC_ASSERT((!std::is_same<decltype(with_string_error),
+                                   decltype(with_int_error)>::value),
+                    "so the two sinks are distinct types");
 
     return ( (with_string_error.is_ok()) &&
              (with_int_error.is_ok()) );
@@ -356,12 +357,13 @@ tests_parse_failure_result_and_source_are_explicit()
     auto as_int  = parse_failure<int, carrier>(err_type("e"));
     auto as_char = parse_failure<char, carrier>(err_type("e"));
 
-    static_assert(std::is_same<decltype(as_int), DIntOutcome>::value,
-                  "rho and tau are named");
-    static_assert(std::is_same<decltype(as_char), DCharOutcome>::value,
-                  "naming a different rho gives a different sink");
-    static_assert(std::is_same<decltype(as_int)::error_type, err_type>::value,
-                  "E is deduced from the error argument (and decayed)");
+    D_STATIC_ASSERT((std::is_same<decltype(as_int), DIntOutcome>::value),
+                    "rho and tau are named");
+    D_STATIC_ASSERT((std::is_same<decltype(as_char), DCharOutcome>::value),
+                    "naming a different rho gives a different sink");
+    D_STATIC_ASSERT((std::is_same<decltype(as_int)::error_type,
+                                  err_type>::value),
+                    "E is deduced from the error argument (and decayed)");
 
     return ( (as_int.is_err()) &&
              (as_char.is_err()) );
@@ -377,16 +379,16 @@ tests_is_parse_outcome
 bool
 tests_is_parse_outcome()
 {
-    static_assert(is_parse_outcome<DIntOutcome>::value,
-                  "a parse_outcome is recognized");
-    static_assert(is_parse_outcome<DCharOutcome>::value,
-                  "for any specialization");
-    static_assert(!is_parse_outcome<int>::value,
-                  "an unrelated type is not");
-    static_assert(!is_parse_outcome<carrier>::value,
-                  "nor is the carrier");
-    static_assert(!is_parse_outcome<concat>::value,
-                  "nor is a transformation");
+    D_STATIC_ASSERT(is_parse_outcome<DIntOutcome>::value,
+                    "a parse_outcome is recognized");
+    D_STATIC_ASSERT(is_parse_outcome<DCharOutcome>::value,
+                    "for any specialization");
+    D_STATIC_ASSERT(!is_parse_outcome<int>::value,
+                    "an unrelated type is not");
+    D_STATIC_ASSERT(!is_parse_outcome<carrier>::value,
+                    "nor is the carrier");
+    D_STATIC_ASSERT(!is_parse_outcome<concat>::value,
+                    "nor is a transformation");
 
     return ( (is_parse_outcome<DIntOutcome>::value) &&
              (!is_parse_outcome<int>::value) );
@@ -403,11 +405,11 @@ bool
 tests_is_parse_outcome_v_agrees_with_trait()
 {
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    static_assert(is_parse_outcome_v<DIntOutcome> ==
-                  is_parse_outcome<DIntOutcome>::value,
-                  "_v tracks the trait (positive)");
-    static_assert(is_parse_outcome_v<int> == is_parse_outcome<int>::value,
-                  "_v tracks the trait (negative)");
+    D_STATIC_ASSERT(is_parse_outcome_v<DIntOutcome> ==
+                    is_parse_outcome<DIntOutcome>::value,
+                    "_v tracks the trait (positive)");
+    D_STATIC_ASSERT(is_parse_outcome_v<int> == is_parse_outcome<int>::value,
+                    "_v tracks the trait (negative)");
 
     return ( (is_parse_outcome_v<DIntOutcome>) &&
              (!is_parse_outcome_v<int>) );
@@ -430,16 +432,16 @@ tests_parser_system_pins_the_sink()
 {
     using sys_t = DParserSystem<DDigitGrammar, carrier, int, err_type>;
 
-    static_assert(std::is_same<sys_t,
-                               DTemplateSystem<DDigitGrammar, carrier,
-                                               DIntOutcome>>::value,
-                  "parser_system IS a template_system with sigma pinned");
-    static_assert(std::is_same<sys_t::sink_type, DIntOutcome>::value,
-                  "sigma is the parser sink (rho x tau) + E");
-    static_assert(std::is_same<sys_t::carrier_type, carrier>::value,
-                  "the carrier is unchanged");
-    static_assert(
-        std::is_same<sys_t::transformation_type, DDigitGrammar>::value,
+    D_STATIC_ASSERT((std::is_same<sys_t,
+                                  DTemplateSystem<DDigitGrammar, carrier,
+                                                  DIntOutcome>>::value),
+                    "parser_system IS a template_system with sigma pinned");
+    D_STATIC_ASSERT((std::is_same<sys_t::sink_type, DIntOutcome>::value),
+                    "sigma is the parser sink (rho x tau) + E");
+    D_STATIC_ASSERT((std::is_same<sys_t::carrier_type, carrier>::value),
+                    "the carrier is unchanged");
+    D_STATIC_ASSERT(
+        (std::is_same<sys_t::transformation_type, DDigitGrammar>::value),
         "and so is F");
 
     return true;
@@ -478,8 +480,8 @@ tests_parser_system_apply_and_instantiate()
     // P_t is an instantiated parser - a source-transformer
     auto parser = sys.instantiate(grammar);
 
-    static_assert(is_source_transformer<decltype(parser), carrier>::value,
-                  "an instantiated parser is a source-transformer");
+    D_STATIC_ASSERT((is_source_transformer<decltype(parser), carrier>::value),
+                    "an instantiated parser is a source-transformer");
 
     auto via_identity = evaluate(parser,
                                  input);
@@ -521,26 +523,26 @@ tests_parse_outcome_is_constexpr()
                                                9);  // rho=5, tau=9, E=int
     D_CONSTEXPR auto bad  = parse_failure<int, int>(-1);
 
-    static_assert(good.is_ok(),
-                  "a success folds");
-    static_assert(good.value() == 5,
-                  "and its result is readable");
-    static_assert(good.remaining() == 9,
-                  "and its leftover is readable");
+    D_STATIC_ASSERT(good.is_ok(),
+                    "a success folds");
+    D_STATIC_ASSERT(good.value() == 5,
+                    "and its result is readable");
+    D_STATIC_ASSERT(good.remaining() == 9,
+                    "and its leftover is readable");
 
-    static_assert(bad.is_err(),
-                  "a failure folds");
-    static_assert(bad.error() == -1,
-                  "and its error is readable");
-    static_assert(bad.value() == 0,
-                  "with the inactive arm value-initialized");
-    static_assert(bad.remaining() == 0,
-                  "in both components");
+    D_STATIC_ASSERT(bad.is_err(),
+                    "a failure folds");
+    D_STATIC_ASSERT(bad.error() == -1,
+                    "and its error is readable");
+    D_STATIC_ASSERT(bad.value() == 0,
+                    "with the inactive arm value-initialized");
+    D_STATIC_ASSERT(bad.remaining() == 0,
+                    "in both components");
 
-    static_assert(static_cast<bool>(good),
-                  "operator bool folds (true)");
-    static_assert(!static_cast<bool>(bad),
-                  "operator bool folds (false)");
+    D_STATIC_ASSERT(static_cast<bool>(good),
+                    "operator bool folds (true)");
+    D_STATIC_ASSERT(!static_cast<bool>(bad),
+                    "operator bool folds (false)");
 
     return ( (good.is_ok()) &&
              (bad.is_err()) );

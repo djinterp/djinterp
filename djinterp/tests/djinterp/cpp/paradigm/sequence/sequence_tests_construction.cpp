@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/cpp/paradigm/sequence/sequence_tests_construction.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -31,6 +31,7 @@
 #include <utility>      // std::move
 #include <vector>       // std::vector
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "sequence_tests.hpp"  // the suite's declarations
 
 
@@ -201,10 +202,10 @@ tests_ctor_variadic_is_explicit
 bool
 tests_ctor_variadic_is_explicit()
 {
-    static_assert(!std::is_convertible<int, DIntSequence>::value,
-                  "the variadic ctor is explicit");
-    static_assert(std::is_constructible<DIntSequence, int>::value,
-                  "but it still constructs explicitly");
+    D_STATIC_ASSERT((!std::is_convertible<int, DIntSequence>::value),
+                    "the variadic ctor is explicit");
+    D_STATIC_ASSERT((std::is_constructible<DIntSequence, int>::value),
+                    "but it still constructs explicitly");
 
     return ( (!std::is_convertible<int, DIntSequence>::value) &&
              (std::is_constructible<DIntSequence, int>::value) );
@@ -221,12 +222,12 @@ tests_ctor_variadic_sfinae_mixed_types
 bool
 tests_ctor_variadic_sfinae_mixed_types()
 {
-    static_assert(!std::is_constructible<DStringSequence,
-                                         std::string, int>::value,
-                  "mixed argument types are rejected");
-    static_assert(std::is_constructible<DStringSequence,
-                                        std::string, std::string>::value,
-                  "a uniform list is accepted");
+    D_STATIC_ASSERT((!std::is_constructible<DStringSequence,
+                                            std::string, int>::value),
+                    "mixed argument types are rejected");
+    D_STATIC_ASSERT((std::is_constructible<DStringSequence,
+                                           std::string, std::string>::value),
+                    "a uniform list is accepted");
 
     return (!std::is_constructible<DStringSequence, std::string, int>::value &&
             std::is_constructible<DStringSequence, std::string, std::string>::

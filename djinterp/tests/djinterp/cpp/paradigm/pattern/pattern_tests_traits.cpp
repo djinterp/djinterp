@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/paradigm/pattern/pattern_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test] : pattern_tests_traits.cpp
 //   The pattern traits (section 5) and the C++20 concept (section 7): the
@@ -18,6 +18,7 @@
 // std
 #include <string>  // std::string
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "pattern_tests.hpp"  // the suite's declarations
 
 
@@ -34,6 +35,8 @@ namespace
         using key_type   = std::string;
         using value_type = int;
 
+        // do_match
+        //   method: there to be found by the trait.
         bool do_match(
             const int&
         ) const
@@ -41,6 +44,8 @@ namespace
             return true;
         }
 
+        // do_extract
+        //   method: there to be found by the trait.
         DPatternMatchResult<std::string, int> do_extract(
             const int&
         ) const
@@ -48,6 +53,8 @@ namespace
             return DPatternMatchResult<std::string, int>(DPatternStatusNoMatch);
         }
 
+        // do_render
+        //   method: there to be found by the trait.
         int do_render(
             const DPatternCaptureMap<std::string, int>&
         ) const
@@ -55,6 +62,8 @@ namespace
             return 0;
         }
 
+        // do_rewrite
+        //   method: there to be found by the trait.
         int do_rewrite(
             const int& _in,
             const std::string&,
@@ -71,6 +80,8 @@ namespace
         using key_type   = std::string;
         using value_type = int;
 
+        // do_match
+        //   method: there to be found by the trait.
         bool do_match(
             const int&
         ) const
@@ -96,6 +107,8 @@ namespace
         struct opaque
         {};
 
+        // do_match
+        //   method: a type that is no verdict, which the trait must refuse.
         opaque do_match(
             const int&
         ) const
@@ -114,10 +127,10 @@ tests_trait_has_input_type
 bool
 tests_trait_has_input_type()
 {
-    static_assert(pattern_has_input_type<DTagPattern>::value,
-                  "present");
-    static_assert(!pattern_has_input_type<no_input_type>::value,
-                  "absent");
+    D_STATIC_ASSERT(pattern_has_input_type<DTagPattern>::value,
+                    "present");
+    D_STATIC_ASSERT(!pattern_has_input_type<no_input_type>::value,
+                    "absent");
 
     return ( (pattern_has_input_type<DTagPattern>::value) &&
              (!pattern_has_input_type<no_input_type>::value) );
@@ -221,10 +234,10 @@ tests_trait_is_pattern_conforming
 bool
 tests_trait_is_pattern_conforming()
 {
-    static_assert(is_pattern<DTagPattern>::value,
-                  "derived conforms");
-    static_assert(is_pattern<DPlainConforming>::value,
-                  "plain conforms");
+    D_STATIC_ASSERT(is_pattern<DTagPattern>::value,
+                    "derived conforms");
+    D_STATIC_ASSERT(is_pattern<DPlainConforming>::value,
+                    "plain conforms");
 
     return ( is_pattern<DTagPattern>::value &&
              is_pattern<DPlainConforming>::value );
@@ -287,10 +300,10 @@ bool
 tests_trait_pattern_type_concept()
 {
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    static_assert(pattern_type<DTagPattern>,
-                  "conforms");
-    static_assert(!pattern_type<int>,
-                  "does not");
+    D_STATIC_ASSERT(pattern_type<DTagPattern>,
+                    "conforms");
+    D_STATIC_ASSERT(!pattern_type<int>,
+                    "does not");
 
     return ( (pattern_type<DTagPattern>) &&
              (!pattern_type<int>) );

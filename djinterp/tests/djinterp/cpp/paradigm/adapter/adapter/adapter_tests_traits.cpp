@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/paradigm/adapter/adapter/adapter_tests_traits.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.10
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -21,6 +21,7 @@
 #include <string>  // std::string
 #include <vector>  // std::vector
 // djinterp
+#include "../../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "adapter_tests.hpp"  // the suite's declarations
 
 
@@ -52,6 +53,8 @@ namespace
     //   type: exposes a const size() only.
     struct probe_sized
     {
+        // size
+        //   method: there to be found by the probe.
         std::size_t size() const
         {
             return 3;
@@ -64,11 +67,15 @@ namespace
     {
         int m[3];
 
+        // begin
+        //   method: there to be found by the probe.
         int* begin()
         {
             return m;
         }
 
+        // end
+        //   method: there to be found by the probe.
         int* end()
         {
             return m + 3;
@@ -79,8 +86,10 @@ namespace
     //   type: exposes operator[](size_t) only.
     struct probe_indexable
     {
+        // operator[]
+        //   method: there to be found by the probe.
         int operator[](
-            std::size_t
+            std::size_t /*_n*/
         )
         {
             return 0;
@@ -93,10 +102,13 @@ namespace
     {
         using value_type = int;
 
+        // push_back
+        //   method: there to be found by the probe.
         void push_back(
             value_type
         )
         {
+            return;
         }
     };
 
@@ -106,10 +118,13 @@ namespace
     {
         using value_type = int;
 
+        // insert
+        //   method: there to be found by the probe.
         void insert(
             value_type
         )
         {
+            return;
         }
     };
 
@@ -119,6 +134,8 @@ namespace
     //   type: maps an int& to a long.
     struct int_to_long
     {
+        // operator()
+        //   method: there to be called: from an int to a long.
         long operator()(
             int&
         ) const
@@ -138,10 +155,10 @@ tests_has_value_type
 bool
 tests_has_value_type()
 {
-    static_assert(di::has_value_type<probe_value>::value,
-                  "value_type present");
-    static_assert(!di::has_value_type<probe_none>::value,
-                  "value_type absent");
+    D_STATIC_ASSERT(di::has_value_type<probe_value>::value,
+                    "value_type present");
+    D_STATIC_ASSERT(!di::has_value_type<probe_none>::value,
+                    "value_type absent");
 
     bool ok = true;
 
@@ -167,10 +184,10 @@ tests_has_size_method
 bool
 tests_has_size_method()
 {
-    static_assert(di::has_size_method<probe_sized>::value,
-                  "size() present");
-    static_assert(!di::has_size_method<probe_none>::value,
-                  "size() absent");
+    D_STATIC_ASSERT(di::has_size_method<probe_sized>::value,
+                    "size() present");
+    D_STATIC_ASSERT(!di::has_size_method<probe_none>::value,
+                    "size() absent");
 
     bool ok = true;
 
@@ -196,10 +213,10 @@ tests_has_begin_end
 bool
 tests_has_begin_end()
 {
-    static_assert(di::has_begin_end<probe_iterable>::value,
-                  "begin/end present");
-    static_assert(!di::has_begin_end<probe_sized>::value,
-                  "begin/end absent");
+    D_STATIC_ASSERT(di::has_begin_end<probe_iterable>::value,
+                    "begin/end present");
+    D_STATIC_ASSERT(!di::has_begin_end<probe_sized>::value,
+                    "begin/end absent");
 
     bool ok = true;
 
@@ -225,10 +242,10 @@ tests_has_push_back
 bool
 tests_has_push_back()
 {
-    static_assert(di::has_push_back<probe_pushable>::value,
-                  "push_back present");
-    static_assert(!di::has_push_back<probe_value>::value,
-                  "push_back absent");
+    D_STATIC_ASSERT(di::has_push_back<probe_pushable>::value,
+                    "push_back present");
+    D_STATIC_ASSERT(!di::has_push_back<probe_value>::value,
+                    "push_back absent");
 
     bool ok = true;
 
@@ -254,10 +271,10 @@ tests_has_insert
 bool
 tests_has_insert()
 {
-    static_assert(di::has_insert<probe_insertable>::value,
-                  "insert present");
-    static_assert(!di::has_insert<probe_value>::value,
-                  "insert absent");
+    D_STATIC_ASSERT(di::has_insert<probe_insertable>::value,
+                    "insert present");
+    D_STATIC_ASSERT(!di::has_insert<probe_value>::value,
+                    "insert absent");
 
     bool ok = true;
 
@@ -283,10 +300,10 @@ tests_has_subscript_operator
 bool
 tests_has_subscript_operator()
 {
-    static_assert(di::has_subscript_operator<probe_indexable>::value,
-                  "subscript present");
-    static_assert(!di::has_subscript_operator<probe_none>::value,
-                  "subscript absent");
+    D_STATIC_ASSERT(di::has_subscript_operator<probe_indexable>::value,
+                    "subscript present");
+    D_STATIC_ASSERT(!di::has_subscript_operator<probe_none>::value,
+                    "subscript absent");
 
     bool ok = true;
 
@@ -313,12 +330,13 @@ tests_value_types_compatible
 bool
 tests_value_types_compatible()
 {
-    static_assert(di::value_types_compatible<std::vector<int>,
-                                             std::vector<long>>::value,
-                  "int -> long compatible");
-    static_assert(!di::value_types_compatible<std::vector<int>,
-                                              std::vector<std::string>>::value,
-                  "int -> string incompatible");
+    D_STATIC_ASSERT((di::value_types_compatible<std::vector<int>,
+                                                std::vector<long>>::value),
+                    "int -> long compatible");
+    D_STATIC_ASSERT(
+        (!di::value_types_compatible<std::vector<int>,
+                                     std::vector<std::string>>::value),
+        "int -> string incompatible");
 
     bool ok = true;
 
@@ -352,10 +370,10 @@ tests_is_invocable_mapping
 bool
 tests_is_invocable_mapping()
 {
-    static_assert(di::is_invocable_mapping<int_to_long, int, long>::value,
-                  "int& -> long, convertible to long");
-    static_assert(
-        !di::is_invocable_mapping<int_to_long, std::string, long>::value,
+    D_STATIC_ASSERT((di::is_invocable_mapping<int_to_long, int, long>::value),
+                    "int& -> long, convertible to long");
+    D_STATIC_ASSERT(
+        (!di::is_invocable_mapping<int_to_long, std::string, long>::value),
         "not callable with string&");
 
     bool ok = true;
@@ -385,12 +403,13 @@ tests_are_value_type_compatible
 bool
 tests_are_value_type_compatible()
 {
-    static_assert(are_value_type_compatible<std::vector<int>,
-                                            std::vector<long>>::value,
-                  "int -> long");
-    static_assert(are_value_type_compatible<std::vector<int>&,
-                                            const std::vector<long>&>::value,
-                  "clean_t strips ref/const");
+    D_STATIC_ASSERT((are_value_type_compatible<std::vector<int>,
+                                               std::vector<long>>::value),
+                    "int -> long");
+    D_STATIC_ASSERT(
+        (are_value_type_compatible<std::vector<int>&,
+                                   const std::vector<long>&>::value),
+        "clean_t strips ref/const");
 
     bool ok = true;
 
@@ -431,12 +450,12 @@ tests_is_structurally_adaptable
 bool
 tests_is_structurally_adaptable()
 {
-    static_assert(is_structurally_adaptable<std::vector<int>,
-                                            std::vector<long>>::value,
-                  "both iterable");
-    static_assert(!is_structurally_adaptable<probe_sized,
-                                             probe_iterable>::value,
-                  "no shared surface");
+    D_STATIC_ASSERT((is_structurally_adaptable<std::vector<int>,
+                                               std::vector<long>>::value),
+                    "both iterable");
+    D_STATIC_ASSERT((!is_structurally_adaptable<probe_sized,
+                                                probe_iterable>::value),
+                    "no shared surface");
 
     bool ok = true;
 
@@ -476,10 +495,12 @@ tests_is_invocable_adapter
 bool
 tests_is_invocable_adapter()
 {
-    static_assert(is_invocable_adapter<int_to_long, int, long>::value,
-                  "invocable mapping");
-    static_assert(!is_invocable_adapter<int_to_long, std::string, long>::value,
-                  "not invocable");
+    D_STATIC_ASSERT((is_invocable_adapter<int_to_long, int, long>::value),
+                    "invocable mapping");
+    D_STATIC_ASSERT((!is_invocable_adapter<int_to_long,
+                                           std::string,
+                                           long>::value),
+                    "not invocable");
 
     bool ok = true;
 

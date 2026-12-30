@@ -12,13 +12,14 @@
 * path:      /tests/djinterp/cpp/paradigm/momento/memento_tests_snapshot.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <type_traits>  // std::is_same
 #include <vector>       // std::vector
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "memento_tests.hpp"  // the suite's declarations
 
 
@@ -35,10 +36,9 @@ tests_deep_copy_snapshot
 bool
 tests_deep_copy_snapshot()
 {
-    static_assert(std::is_same<
-                      DDeepCopySnapshot::snapshot_type_for<int>,
-                      int>::value,
-                  "snapshot is the state type");
+    D_STATIC_ASSERT((std::is_same<DDeepCopySnapshot::snapshot_type_for<int>,
+                                  int>::value),
+                    "snapshot is the state type");
 
     int s = 5;
     int snap = DDeepCopySnapshot::capture(s);
@@ -192,6 +192,8 @@ tests_external_snapshot()
 {
     struct doubler
     {
+        // operator()
+        //   method: twice its argument.
         int operator()(
             const int& _s
         ) const
@@ -201,6 +203,8 @@ tests_external_snapshot()
     };
     struct halver
     {
+        // operator()
+        //   method: puts back half of what was kept.
         void operator()(
             int&       _s,
             const int& _snap

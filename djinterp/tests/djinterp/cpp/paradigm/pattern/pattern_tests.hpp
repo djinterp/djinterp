@@ -35,7 +35,7 @@
 * path:      /tests/djinterp/cpp/paradigm/pattern/pattern_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_PATTERN_TESTS_
@@ -51,14 +51,19 @@
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
 
-///////////////////////////////////////////////////////////////////////////////
-///                SHARED CONCRETE-PATTERN FIXTURE                          ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// SHARED CONCRETE-PATTERN FIXTURE
+//==============================================================================
 
 // DTagPattern
 //   type: a fully configurable conforming pattern over int input with
@@ -142,9 +147,10 @@ struct DTagPattern
     }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                TEST DECLARATIONS                                         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// TEST DECLARATIONS
+//==============================================================================
 
 // - section: status codes + capture map (pattern_tests_capture.cpp)
 bool
@@ -313,9 +319,10 @@ tests_combinator_nesting();
 bool
 tests_combinator_factory_decay();
 
-///////////////////////////////////////////////////////////////////////////////
-///                SPEC-PROVIDER FACE  (DTEST_SPEC_MODE)                     ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// SPEC-PROVIDER FACE (DTEST_SPEC_MODE)
+//==============================================================================
 
 #ifdef DTEST_SPEC_MODE
 

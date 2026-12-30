@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/cpp/paradigm/template/template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.13
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -929,9 +929,9 @@ public:
      */
     D_CONSTEXPR
     DParseOutcome(
-        internal::DParseSuccessTag,
-        const Result& _value,
-        const Source& _remaining
+        internal::DParseSuccessTag /*_tag*/,
+        const Result&              _value,
+        const Source&              _remaining
     )
         : m_value(_value),
           m_remaining(_remaining),
@@ -947,8 +947,8 @@ public:
      */
     D_CONSTEXPR
     DParseOutcome(
-        internal::DParseFailureTag,
-        const Error& _error
+        internal::DParseFailureTag /*_tag*/,
+        const Error&               _error
     )
         : m_value(),
           m_remaining(),

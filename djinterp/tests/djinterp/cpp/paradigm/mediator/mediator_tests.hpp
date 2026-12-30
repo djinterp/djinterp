@@ -30,7 +30,7 @@
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.09
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_MEDIATOR_TESTS_
@@ -45,9 +45,9 @@
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module (full-from-inc)
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                BUG NOTES (mediator.hpp, as shipped)                     ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// BUG NOTES (mediator.hpp, as shipped)
+//==============================================================================
 //
 //   Both defects below are accepted by MSVC's permissive front-end but are
 //   hard errors on GCC/Clang, and each one stops the whole header from
@@ -90,14 +90,19 @@
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
 
-///////////////////////////////////////////////////////////////////////////////
-///                SHARED EVENT PAYLOAD TYPES                                ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// SHARED EVENT PAYLOAD TYPES
+//==============================================================================
 //   Trivial value types used as events across several sections.  Section-local
 // colleague / mediator / handler fixtures are defined (in anonymous namespaces)
 // in the owning TU.
@@ -121,9 +126,10 @@ struct tick
     int m_t;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                TEST DECLARATIONS                                         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// TEST DECLARATIONS
+//==============================================================================
 
 // - section: configuration & mediator traits (mediator_tests_traits.cpp)
 bool
@@ -348,9 +354,10 @@ tests_constrained_subscribe();
 bool
 tests_constrained_connect();
 
-///////////////////////////////////////////////////////////////////////////////
-///                SPEC-PROVIDER FACE  (DTEST_SPEC_MODE)                     ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// SPEC-PROVIDER FACE (DTEST_SPEC_MODE)
+//==============================================================================
 
 #ifdef DTEST_SPEC_MODE
 

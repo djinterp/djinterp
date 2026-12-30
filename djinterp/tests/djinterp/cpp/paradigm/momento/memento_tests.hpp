@@ -40,7 +40,7 @@
 * path:      /tests/djinterp/cpp/paradigm/momento/memento_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_MEMENTO_TESTS_
@@ -55,14 +55,19 @@
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
 
-///////////////////////////////////////////////////////////////////////////////
-///                SHARED STATE FIXTURES                                    ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// SHARED STATE FIXTURES
+//==============================================================================
 //   Small state types spanning the capabilities the module detects and the
 // snapshot strategies consume. Class definitions only (no static data), so the
 // header is safe to include from every section TU.
@@ -309,9 +314,10 @@ struct full_state
     }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                TEST DECLARATIONS                                         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// TEST DECLARATIONS
+//==============================================================================
 
 // - section: configuration & capability traits (memento_tests_traits.cpp)
 bool
@@ -565,9 +571,10 @@ tests_history_policy_concept();
 bool
 tests_constrained_checkpoint();
 
-///////////////////////////////////////////////////////////////////////////////
-///                SPEC-PROVIDER FACE  (DTEST_SPEC_MODE)                     ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// SPEC-PROVIDER FACE (DTEST_SPEC_MODE)
+//==============================================================================
 
 #ifdef DTEST_SPEC_MODE
 

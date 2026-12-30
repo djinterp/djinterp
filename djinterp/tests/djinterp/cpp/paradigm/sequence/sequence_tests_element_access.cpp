@@ -11,12 +11,13 @@
 * path:      /tests/djinterp/cpp/paradigm/sequence/sequence_tests_element_access.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "sequence_tests.hpp"  // the suite's declarations
 
 
@@ -58,9 +59,9 @@ tests_index_operator_const()
     DIntSequence        mutable_seq{ 10, 20, 30 };
     const DIntSequence& s = mutable_seq;
 
-    static_assert(std::is_same<decltype(s[0]),
-                               DIntSequence::const_reference>::value,
-                  "const access yields a const reference");
+    D_STATIC_ASSERT((std::is_same<decltype(s[0]),
+                                  DIntSequence::const_reference>::value),
+                    "const access yields a const reference");
 
     bool ok = true;
 
@@ -125,9 +126,9 @@ tests_front_const()
     DIntSequence        mutable_seq{ 7, 8, 9 };
     const DIntSequence& s = mutable_seq;
 
-    static_assert(std::is_same<decltype(s.front()),
-                               DIntSequence::const_reference>::value,
-                  "const front yields a const reference");
+    D_STATIC_ASSERT((std::is_same<decltype(s.front()),
+                                  DIntSequence::const_reference>::value),
+                    "const front yields a const reference");
 
     return (s.front() == 7);
 }
@@ -182,9 +183,9 @@ tests_back_const()
     DIntSequence        mutable_seq{ 7, 8, 9 };
     const DIntSequence& s = mutable_seq;
 
-    static_assert(std::is_same<decltype(s.back()),
-                               DIntSequence::const_reference>::value,
-                  "const back yields a const reference");
+    D_STATIC_ASSERT((std::is_same<decltype(s.back()),
+                                  DIntSequence::const_reference>::value),
+                    "const back yields a const reference");
 
     return (s.back() == 9);
 }
@@ -219,9 +220,9 @@ tests_data_const()
     DIntSequence        mutable_seq{ 1, 2, 3 };
     const DIntSequence& s = mutable_seq;
 
-    static_assert(std::is_same<decltype(s.data()),
-                               DIntSequence::const_pointer>::value,
-                  "const data yields a const pointer");
+    D_STATIC_ASSERT((std::is_same<decltype(s.data()),
+                                  DIntSequence::const_pointer>::value),
+                    "const data yields a const pointer");
 
     const int* p = s.data();
 
@@ -249,9 +250,9 @@ tests_data_mutable()
 {
     DIntSequence s{ 1, 2, 3 };
 
-    static_assert(std::is_same<decltype(s.data()),
-                               DIntSequence::pointer>::value,
-                  "mutable data yields a mutable pointer");
+    D_STATIC_ASSERT((std::is_same<decltype(s.data()),
+                                  DIntSequence::pointer>::value),
+                    "mutable data yields a mutable pointer");
 
     s.data()[1] = 99;
 

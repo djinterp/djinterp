@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/cpp/paradigm/template/template_tests_algebra.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -31,6 +31,7 @@
 #include <string>       // std::string
 #include <type_traits>  // std::is_same, std::is_convertible
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "template_tests.hpp"  // the suite's declarations
 
 
@@ -106,12 +107,12 @@ tests_evaluate_propagates_noexcept()
 
     const int a = 1;
 
-    static_assert(noexcept(evaluate(safe,
-                                    a)),
-                  "a noexcept transformer makes evaluate noexcept");
-    static_assert(!noexcept(evaluate(risky,
-                                     a)),
-                  "a throwing transformer does not");
+    D_STATIC_ASSERT(noexcept(evaluate(safe,
+                                      a)),
+                    "a noexcept transformer makes evaluate noexcept");
+    D_STATIC_ASSERT(!noexcept(evaluate(risky,
+                                       a)),
+                    "a throwing transformer does not");
 
     return ( (noexcept(evaluate(safe,
                                 a))) &&
@@ -145,8 +146,8 @@ tests_instantiate_binds_the_template()
            (shout_t(carrier("world")) == "shout:world") );
 
     // the transformer really is an F_t: the module's own trait says so
-    static_assert(is_source_transformer<decltype(greet_t), carrier>::value,
-                  "instantiate yields a source-transformer");
+    D_STATIC_ASSERT((is_source_transformer<decltype(greet_t), carrier>::value),
+                    "instantiate yields a source-transformer");
 
     return ok;
 }
@@ -170,12 +171,13 @@ tests_instantiate_decays_its_arguments()
     auto from_rvalues  = instantiate(concat(),
                                      carrier("greet"));
 
-    static_assert(std::is_same<decltype(from_lvalues),
-                               decltype(from_rvalues)>::value,
-                  "lvalue and rvalue arguments decay to the same transformer");
-    static_assert(
-        std::is_same<decltype(from_lvalues),
-                     internal::DTransformerHelper<concat, carrier>>::value,
+    D_STATIC_ASSERT((std::is_same<decltype(from_lvalues),
+                                  decltype(from_rvalues)>::value),
+                    "lvalue and rvalue arguments decay to the same "
+                    "transformer");
+    D_STATIC_ASSERT(
+        (std::is_same<decltype(from_lvalues),
+                      internal::DTransformerHelper<concat, carrier>>::value),
         "and that type is transformer_helper<clean_t<F>, clean_t<tau>>");
 
     // the temporaries are long gone; the transformer still holds its own copies
@@ -202,12 +204,12 @@ tests_transformer_typedefs()
     using same_sink = internal::DTransformerHelper<concat, carrier>;
     using diff_sink = internal::DTransformerHelper<total_len, carrier>;
 
-    static_assert(std::is_same<same_sink::carrier_type, carrier>::value,
-                  "carrier_type is tau");
-    static_assert(std::is_same<same_sink::sink_type, std::string>::value,
-                  "sink_type is the deduced sigma");
-    static_assert(std::is_same<diff_sink::sink_type, std::size_t>::value,
-                  "and it follows F, not tau");
+    D_STATIC_ASSERT((std::is_same<same_sink::carrier_type, carrier>::value),
+                    "carrier_type is tau");
+    D_STATIC_ASSERT((std::is_same<same_sink::sink_type, std::string>::value),
+                    "sink_type is the deduced sigma");
+    D_STATIC_ASSERT((std::is_same<diff_sink::sink_type, std::size_t>::value),
+                    "and it follows F, not tau");
 
     return true;
 }
@@ -329,9 +331,10 @@ tests_template_system_instantiate()
 
     auto greet_t = sys.instantiate(carrier("greet"));
 
-    static_assert(
-        std::is_same<decltype(greet_t),
-                     DTemplateSystem<concat, carrier>::transformer_type>::value,
+    D_STATIC_ASSERT(
+        (std::is_same<decltype(greet_t),
+                      DTemplateSystem<concat,
+                                      carrier>::transformer_type>::value),
         "instantiate returns the advertised transformer_type");
 
     return (greet_t(carrier("world")) == "greet:world");
@@ -393,9 +396,9 @@ tests_template_system_transformation_accessor()
 {
     DTemplateSystem<concat, carrier> sys{ concat() };
 
-    static_assert(std::is_same<decltype(sys.transformation()),
-                               const concat&>::value,
-                  "transformation() yields a const reference to F");
+    D_STATIC_ASSERT((std::is_same<decltype(sys.transformation()),
+                                  const concat&>::value),
+                    "transformation() yields a const reference to F");
 
     const carrier t = "greet";
     const carrier a = "world";
@@ -416,15 +419,15 @@ tests_template_system_typedefs()
 {
     using sys_t = DTemplateSystem<concat, carrier>;
 
-    static_assert(std::is_same<sys_t::carrier_type, carrier>::value,
-                  "carrier_type is tau");
-    static_assert(std::is_same<sys_t::sink_type, std::string>::value,
-                  "sink_type is the deduced sigma");
-    static_assert(std::is_same<sys_t::transformation_type, concat>::value,
-                  "transformation_type is F");
-    static_assert(
-        std::is_same<sys_t::transformer_type,
-                     internal::DTransformerHelper<concat, carrier>>::value,
+    D_STATIC_ASSERT((std::is_same<sys_t::carrier_type, carrier>::value),
+                    "carrier_type is tau");
+    D_STATIC_ASSERT((std::is_same<sys_t::sink_type, std::string>::value),
+                    "sink_type is the deduced sigma");
+    D_STATIC_ASSERT((std::is_same<sys_t::transformation_type, concat>::value),
+                    "transformation_type is F");
+    D_STATIC_ASSERT(
+        (std::is_same<sys_t::transformer_type,
+                      internal::DTransformerHelper<concat, carrier>>::value),
         "transformer_type is the F_t instantiate returns");
 
     return true;
@@ -442,10 +445,10 @@ tests_template_system_ctor_is_explicit()
 {
     using sys_t = DTemplateSystem<concat, carrier>;
 
-    static_assert(!std::is_convertible<concat, sys_t>::value,
-                  "the ctor is explicit");
-    static_assert(std::is_constructible<sys_t, const concat&>::value,
-                  "but it does construct explicitly");
+    D_STATIC_ASSERT((!std::is_convertible<concat, sys_t>::value),
+                    "the ctor is explicit");
+    D_STATIC_ASSERT((std::is_constructible<sys_t, const concat&>::value),
+                    "but it does construct explicitly");
 
     return ( (!std::is_convertible<concat, sys_t>::value) &&
              (std::is_constructible<sys_t, const concat&>::value) );
@@ -462,11 +465,12 @@ tests_template_system_sink_differs_from_carrier()
 {
     DTemplateSystem<total_len, carrier> sys{ total_len() };
 
-    static_assert(std::is_same<decltype(sys)::sink_type, std::size_t>::value,
-                  "sigma follows F");
-    static_assert(!std::is_same<decltype(sys)::sink_type,
-                                decltype(sys)::carrier_type>::value,
-                  "and need not be tau");
+    D_STATIC_ASSERT((std::is_same<decltype(sys)::sink_type,
+                                  std::size_t>::value),
+                    "sigma follows F");
+    D_STATIC_ASSERT((!std::is_same<decltype(sys)::sink_type,
+                                   decltype(sys)::carrier_type>::value),
+                    "and need not be tau");
 
     return (sys.apply(carrier("greet"),
                       carrier("world")) == 10u);
@@ -486,11 +490,11 @@ tests_template_system_is_itself_a_transformation()
 {
     using sys_t = DTemplateSystem<concat, carrier>;
 
-    static_assert(is_transformation<sys_t, carrier>::value,
-                  "a system is itself a transformation");
-    static_assert(std::is_same<transformation_sink_t<sys_t, carrier>,
-                               std::string>::value,
-                  "with the same sink");
+    D_STATIC_ASSERT((is_transformation<sys_t, carrier>::value),
+                    "a system is itself a transformation");
+    D_STATIC_ASSERT((std::is_same<transformation_sink_t<sys_t, carrier>,
+                                  std::string>::value),
+                    "with the same sink");
 
     // and it really does compose: a system over a system
     sys_t inner{ concat() };
@@ -517,15 +521,15 @@ tests_make_template_system()
 {
     auto sys = make_template_system<carrier>(concat());
 
-    static_assert(std::is_same<decltype(sys),
-                               DTemplateSystem<concat, carrier>>::value,
-                  "F is decayed, tau is explicit, sigma is deduced");
+    D_STATIC_ASSERT((std::is_same<decltype(sys),
+                                  DTemplateSystem<concat, carrier>>::value),
+                    "F is decayed, tau is explicit, sigma is deduced");
 
     concat F;
     auto from_lvalue = make_template_system<carrier>(F);
 
-    static_assert(std::is_same<decltype(from_lvalue), decltype(sys)>::value,
-                  "an lvalue F decays to the same system type");
+    D_STATIC_ASSERT((std::is_same<decltype(from_lvalue), decltype(sys)>::value),
+                    "an lvalue F decays to the same system type");
 
     const carrier t = "greet";
     const carrier a = "world";
@@ -556,26 +560,26 @@ tests_algebra_is_constexpr()
     D_CONSTEXPR int  sink        = evaluate(transformer,
                                             7);
 
-    static_assert(sink == 42,
-                  "instantiate + evaluate fold");
-    static_assert(evaluate(instantiate(DMul(),
-                                       6),
-                           7) == DMul()(6, 7),
-                  "the factorization identity holds at compile time");
+    D_STATIC_ASSERT(sink == 42,
+                    "instantiate + evaluate fold");
+    D_STATIC_ASSERT(evaluate(instantiate(DMul(),
+                                         6),
+                             7) == DMul()(6, 7),
+                    "the factorization identity holds at compile time");
 
     D_CONSTEXPR auto sys = make_template_system<int>(DMul());
 
-    static_assert(sys.apply(6,
-                            7) == 42,
-                  "apply folds");
-    static_assert(sys(6,
-                      7) == 42,
-                  "operator() folds");
-    static_assert(evaluate(sys.instantiate(6),
-                           7) == 42,
-                  "the system identity holds at compile time");
-    static_assert(sys.transformation()(6, 7) == 42,
-                  "transformation() folds");
+    D_STATIC_ASSERT(sys.apply(6,
+                              7) == 42,
+                    "apply folds");
+    D_STATIC_ASSERT(sys(6,
+                        7) == 42,
+                    "operator() folds");
+    D_STATIC_ASSERT(evaluate(sys.instantiate(6),
+                             7) == 42,
+                    "the system identity holds at compile time");
+    D_STATIC_ASSERT(sys.transformation()(6, 7) == 42,
+                    "transformation() folds");
 
     return (sink == 42);
 }

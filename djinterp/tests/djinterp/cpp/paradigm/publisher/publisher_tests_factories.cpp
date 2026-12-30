@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests_factories.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test] : publisher_tests_factories.cpp
 //   The factories (section 10): make_bus builds a default synchronous bus for a
@@ -25,6 +25,7 @@
 #include <type_traits>  // std::is_same
 #include <vector>       // std::vector
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "publisher_tests.hpp"  // the suite's declarations
 
 
@@ -39,6 +40,8 @@ namespace
     {
         int* m_total;
 
+        // tally
+        //   method: keeps the total it adds to, or none.
         explicit
         tally(
             int* _total = nullptr
@@ -46,6 +49,8 @@ namespace
             : m_total(_total)
         {}
 
+        // operator()
+        //   method: adds the payload to the total, where there is one.
         void operator()(
             const std::string& /*_topic*/,
             const int&         _payload
@@ -73,8 +78,8 @@ tests_make_bus()
 {
     auto b = make_bus<std::string, int>();
 
-    static_assert(std::is_same<decltype(b), string_bus>::value,
-                  "make_bus yields the default bus type");
+    D_STATIC_ASSERT((std::is_same<decltype(b), string_bus>::value),
+                    "make_bus yields the default bus type");
 
     std::vector<delivery> log;
 
@@ -111,8 +116,8 @@ tests_make_bus_custom_handler()
 {
     auto b = make_bus<std::string, int, tally>();
 
-    static_assert(std::is_same<decltype(b)::handler_type, tally>::value,
-                  "the explicit handler type is honoured");
+    D_STATIC_ASSERT((std::is_same<decltype(b)::handler_type, tally>::value),
+                    "the explicit handler type is honoured");
 
     int total = 0;
 
@@ -141,9 +146,9 @@ tests_make_message()
     auto m = make_message(std::string("t"),
                           3);
 
-    static_assert(std::is_same<decltype(m),
-                               DPubsubMessage<std::string, int> >::value,
-                  "make_message deduces its topic and payload types");
+    D_STATIC_ASSERT((std::is_same<decltype(m),
+                                  DPubsubMessage<std::string, int> >::value),
+                    "make_message deduces its topic and payload types");
 
     bool ok = true;
 

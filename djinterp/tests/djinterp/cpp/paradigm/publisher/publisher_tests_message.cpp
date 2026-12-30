@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests_message.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test] : publisher_tests_message.cpp
 //   The message envelope (section 4): DPubsubMessage pairs a topic with its
@@ -29,6 +29,7 @@
 #include <type_traits>  // std::is_same
 #include <utility>      // std::move
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "publisher_tests.hpp"  // the suite's declarations
 
 
@@ -128,14 +129,15 @@ tests_message_typedefs
 bool
 tests_message_typedefs()
 {
-    static_assert(std::is_same<message::topic_type, std::string>::value,
-                  "topic_type");
-    static_assert(std::is_same<message::payload_type, int>::value,
-                  "payload_type");
-    static_assert(std::is_same<decltype(message().m_topic), std::string>::value,
-                  "topic member");
-    static_assert(std::is_same<decltype(message().m_payload), int>::value,
-                  "payload member");
+    D_STATIC_ASSERT((std::is_same<message::topic_type, std::string>::value),
+                    "topic_type");
+    D_STATIC_ASSERT((std::is_same<message::payload_type, int>::value),
+                    "payload_type");
+    D_STATIC_ASSERT((std::is_same<decltype(message().m_topic),
+                                  std::string>::value),
+                    "topic member");
+    D_STATIC_ASSERT((std::is_same<decltype(message().m_payload), int>::value),
+                    "payload member");
 
     return ( std::is_same<message::topic_type, std::string>::value &&
              std::is_same<message::payload_type, int>::value );

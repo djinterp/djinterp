@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests_static.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.10
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -36,6 +36,8 @@ namespace
     {
         std::vector<int> m_got;
 
+        // on_event
+        //   method: keeps the number it was sent.
         void on_event(
             const ping& _e
         )
@@ -45,6 +47,8 @@ namespace
             return;
         }
 
+        // press
+        //   method: sends a ping through the mediator.
         void press(
             int _n
         )
@@ -60,6 +64,8 @@ namespace
     {
         std::vector<int> m_got;
 
+        // on_event
+        //   method: keeps the number it was sent.
         void on_event(
             const ping& _e
         )
@@ -69,6 +75,8 @@ namespace
             return;
         }
 
+        // nudge
+        //   method: sends a ping through the mediator.
         void nudge(
             int _n
         )
@@ -85,6 +93,8 @@ namespace
     class ui_mediator : public DStaticMediator<ui_mediator, button, label>
     {
     public:
+        // route
+        //   method: sends the event to every colleague but its sender.
         template<typename _Sender,
                  typename _Event>
         void route(

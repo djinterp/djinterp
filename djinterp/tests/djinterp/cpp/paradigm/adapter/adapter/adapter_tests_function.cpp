@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/paradigm/adapter/adapter/adapter_tests_function.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.10
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -20,6 +20,7 @@
 #include <tuple>        // std::tuple, std::make_tuple
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "adapter_tests.hpp"  // the suite's declarations
 
 
@@ -31,6 +32,8 @@ namespace
     // add3 : sums three ints (the inner callable for the transform tests).
     struct add3
     {
+        // operator()
+        //   method: the sum of three.
         int operator()(
             int _a,
             int _b,
@@ -44,6 +47,8 @@ namespace
     // inc : increments an int (the per-argument transform).
     struct inc
     {
+        // operator()
+        //   method: one more than its argument.
         int operator()(
             int _x
         ) const
@@ -55,6 +60,8 @@ namespace
     // cstr_len : length of a C string (DResultAdapter inner callable).
     struct cstr_len
     {
+        // operator()
+        //   method: a C string's length.
         std::size_t operator()(
             const char* _s
         ) const
@@ -74,6 +81,8 @@ namespace
     // size_to_int : narrows a size_t to int (result transform).
     struct size_to_int
     {
+        // operator()
+        //   method: a size as an int.
         int operator()(
             std::size_t _n
         ) const
@@ -85,6 +94,8 @@ namespace
     // times2 / plus10 : per-position argument transforms for DArgumentAdapter.
     struct DTimes2
     {
+        // operator()
+        //   method: twice its argument.
         int operator()(
             int _x
         ) const
@@ -95,6 +106,8 @@ namespace
 
     struct plus10
     {
+        // operator()
+        //   method: ten more than its argument.
         int operator()(
             int _x
         ) const
@@ -106,6 +119,8 @@ namespace
     // combine2 : folds two ints so per-position transforms are distinguishable.
     struct combine2
     {
+        // operator()
+        //   method: both arguments in one number, so that their order shows.
         int operator()(
             int _a,
             int _b
@@ -118,6 +133,8 @@ namespace
     // square / plus1 : the two stages for DComposeAdapter.
     struct square
     {
+        // operator()
+        //   method: its argument squared.
         int operator()(
             int _x
         ) const
@@ -128,6 +145,8 @@ namespace
 
     struct plus1
     {
+        // operator()
+        //   method: one more than its argument.
         int operator()(
             int _x
         ) const
@@ -150,10 +169,10 @@ tests_function_adapter_transform()
     DFunctionAdapter<add3, inc> fa(add3{},
                                    inc{});
 
-    static_assert(std::is_same<decltype(fa)::function_type, add3>::value,
-                  "function_type");
-    static_assert(std::is_same<decltype(fa)::transform_type, inc>::value,
-                  "transform_type");
+    D_STATIC_ASSERT((std::is_same<decltype(fa)::function_type, add3>::value),
+                    "function_type");
+    D_STATIC_ASSERT((std::is_same<decltype(fa)::transform_type, inc>::value),
+                    "transform_type");
 
     bool ok = true;
 
@@ -204,8 +223,8 @@ tests_function_adapter_passthrough()
 {
     DFunctionAdapter<add3> fp(add3{});
 
-    static_assert(std::is_same<decltype(fp)::function_type, add3>::value,
-                  "function_type");
+    D_STATIC_ASSERT((std::is_same<decltype(fp)::function_type, add3>::value),
+                    "function_type");
 
     bool ok = true;
 
@@ -255,10 +274,11 @@ tests_result_adapter()
     DResultAdapter<cstr_len, size_to_int> ra(cstr_len{},
                                              size_to_int{});
 
-    static_assert(std::is_same<decltype(ra)::function_type, cstr_len>::value,
-                  "function_type");
-    static_assert(
-        std::is_same<decltype(ra)::transform_type, size_to_int>::value,
+    D_STATIC_ASSERT((std::is_same<decltype(ra)::function_type,
+                                  cstr_len>::value),
+                    "function_type");
+    D_STATIC_ASSERT(
+        (std::is_same<decltype(ra)::transform_type, size_to_int>::value),
         "transform_type");
 
     bool ok = true;

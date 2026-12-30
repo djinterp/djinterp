@@ -13,11 +13,12 @@
 * path:      /tests/djinterp/cpp/paradigm/observer/observer_tests_traits.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "observer_tests.hpp"  // the suite's declarations
 
 
@@ -44,10 +45,10 @@ tests_trait_has_connect
 bool
 tests_trait_has_connect()
 {
-    static_assert(ot::has_connect_v<del_t>,
-                  "delegate connects");
-    static_assert(!ot::has_connect_v<non_t>,
-                  "int does not");
+    D_STATIC_ASSERT(ot::has_connect_v<del_t>,
+                    "delegate connects");
+    D_STATIC_ASSERT(!ot::has_connect_v<non_t>,
+                    "int does not");
 
     return ( (ot::has_connect_v<del_t>)  &&
              (ot::has_connect_v<evt_t>)  &&
@@ -245,10 +246,10 @@ tests_trait_is_observable
 bool
 tests_trait_is_observable()
 {
-    static_assert(ot::is_observable<del_t>::value,
-                  "delegate observable");
-    static_assert(!ot::is_observable<non_t>::value,
-                  "int not observable");
+    D_STATIC_ASSERT(ot::is_observable<del_t>::value,
+                    "delegate observable");
+    D_STATIC_ASSERT(!ot::is_observable<non_t>::value,
+                    "int not observable");
 
     bool ok = true;
 
@@ -389,10 +390,10 @@ tests_trait_observable_arity
 bool
 tests_trait_observable_arity()
 {
-    static_assert(ot::observable_arity_v<del_t> == 1,
-                  "delegate arity");
-    static_assert(ot::observable_arity_v<evt_t> == 2,
-                  "event arity");
+    D_STATIC_ASSERT(ot::observable_arity_v<del_t> == 1,
+                    "delegate arity");
+    D_STATIC_ASSERT(ot::observable_arity_v<evt_t> == 2,
+                    "event arity");
 
     bool ok = true;
 

@@ -35,7 +35,7 @@
 * path:      /tests/djinterp/cpp/paradigm/template/template_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_TEMPLATE_TESTS_
@@ -52,14 +52,19 @@
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
 
-///////////////////////////////////////////////////////////////////////////////
-///                SHARED FIXTURES                                          ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// SHARED FIXTURES
+//==============================================================================
 //   Two carriers.  std::string is the readable one and carries most of the
 // suite; int is the constexpr one, since std::string is not usable in a
 // constant expression before C++20 and the whole module is D_CONSTEXPR.
@@ -451,9 +456,10 @@ struct DFoldContinuation
     }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                TEST DECLARATIONS                                         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// TEST DECLARATIONS
+//==============================================================================
 
 // - section 1: transformation traits (template_tests_traits.cpp)
 bool
@@ -710,9 +716,10 @@ tests_concepts_agree_with_their_traits();
 bool
 tests_concept_constrains_a_template();
 
-///////////////////////////////////////////////////////////////////////////////
-///                SPEC-PROVIDER FACE  (DTEST_SPEC_MODE)                     ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// SPEC-PROVIDER FACE (DTEST_SPEC_MODE)
+//==============================================================================
 
 #ifdef DTEST_SPEC_MODE
 

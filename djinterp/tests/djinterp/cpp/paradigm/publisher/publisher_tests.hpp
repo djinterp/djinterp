@@ -42,7 +42,7 @@
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_PUBLISHER_TESTS_
@@ -64,14 +64,19 @@
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
 
-///////////////////////////////////////////////////////////////////////////////
-///                SHARED FIXTURES                                          ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// SHARED FIXTURES
+//==============================================================================
 //   Class definitions and aliases only - no shared mutable state - so the
 // header is safe to include from every section TU.
 
@@ -140,9 +145,10 @@ struct recorder
     }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                TEST DECLARATIONS                                         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// TEST DECLARATIONS
+//==============================================================================
 
 // - section: status codes & tokens (publisher_tests_status_token.cpp)
 bool
@@ -456,9 +462,10 @@ tests_reentrant_publish_scoped_guard();
 bool
 tests_reentrant_publish_move_only_handler();
 
-///////////////////////////////////////////////////////////////////////////////
-///                SPEC-PROVIDER FACE  (DTEST_SPEC_MODE)                     ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// SPEC-PROVIDER FACE (DTEST_SPEC_MODE)
+//==============================================================================
 
 #ifdef DTEST_SPEC_MODE
 

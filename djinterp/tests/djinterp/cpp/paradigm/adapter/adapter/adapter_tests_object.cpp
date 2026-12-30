@@ -15,13 +15,14 @@
 * path:      /tests/djinterp/cpp/paradigm/adapter/adapter/adapter_tests_object.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.10
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <memory>       // std::shared_ptr, std::unique_ptr, std::make_shared
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "adapter_tests.hpp"  // the suite's declarations
 
 
@@ -40,16 +41,17 @@ tests_object_adapter_typedefs()
 {
     using oa = DObjectAdapter<legacy_seq, legacy_policy, DByPointer>;
 
-    static_assert(std::is_same<oa::adaptee_type, legacy_seq>::value,
-                  "adaptee_type");
-    static_assert(std::is_same<oa::adaptation_policy, legacy_policy>::value,
-                  "adaptation_policy");
-    static_assert(std::is_same<oa::ownership_policy, DByPointer>::value,
-                  "ownership_policy");
-    static_assert(std::is_same<
-            DObjectAdapter<legacy_seq, legacy_policy>::ownership_policy,
-            DByReference>::value,
-                  "default ownership is by_reference");
+    D_STATIC_ASSERT((std::is_same<oa::adaptee_type, legacy_seq>::value),
+                    "adaptee_type");
+    D_STATIC_ASSERT((std::is_same<oa::adaptation_policy, legacy_policy>::value),
+                    "adaptation_policy");
+    D_STATIC_ASSERT((std::is_same<oa::ownership_policy, DByPointer>::value),
+                    "ownership_policy");
+    D_STATIC_ASSERT(
+        (std::is_same<DObjectAdapter<legacy_seq,
+                                     legacy_policy>::ownership_policy,
+                      DByReference>::value),
+        "default ownership is by_reference");
 
     return true;
 }

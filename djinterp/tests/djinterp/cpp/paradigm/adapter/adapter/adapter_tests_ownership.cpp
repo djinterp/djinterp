@@ -10,13 +10,14 @@
 * path:      /tests/djinterp/cpp/paradigm/adapter/adapter/adapter_tests_ownership.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.10
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <memory>       // std::shared_ptr, std::unique_ptr, std::make_shared
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "adapter_tests.hpp"  // the suite's declarations
 
 
@@ -67,10 +68,10 @@ tests_by_reference()
 {
     using storage = DByReference::storage<int>;
 
-    static_assert(std::is_same<storage::stored_type, int&>::value,
-                  "by_reference::stored_type must be _Adaptee&");
-    static_assert(std::is_same<storage::reference_type, int&>::value,
-                  "by_reference::reference_type must be _Adaptee&");
+    D_STATIC_ASSERT((std::is_same<storage::stored_type, int&>::value),
+                    "by_reference::stored_type must be _Adaptee&");
+    D_STATIC_ASSERT((std::is_same<storage::reference_type, int&>::value),
+                    "by_reference::reference_type must be _Adaptee&");
 
     bool ok = true;
 
@@ -103,10 +104,10 @@ tests_by_pointer()
 {
     using storage = DByPointer::storage<int>;
 
-    static_assert(std::is_same<storage::stored_type, int*>::value,
-                  "by_pointer::stored_type must be _Adaptee*");
-    static_assert(std::is_same<storage::reference_type, int&>::value,
-                  "by_pointer::reference_type must be _Adaptee&");
+    D_STATIC_ASSERT((std::is_same<storage::stored_type, int*>::value),
+                    "by_pointer::stored_type must be _Adaptee*");
+    D_STATIC_ASSERT((std::is_same<storage::reference_type, int&>::value),
+                    "by_pointer::reference_type must be _Adaptee&");
 
     bool ok = true;
 
@@ -139,10 +140,10 @@ tests_by_value()
 {
     using storage = DByValue::storage<int>;
 
-    static_assert(std::is_same<storage::stored_type, int>::value,
-                  "by_value::stored_type must be _Adaptee");
-    static_assert(std::is_same<storage::reference_type, int&>::value,
-                  "by_value::reference_type must be _Adaptee&");
+    D_STATIC_ASSERT((std::is_same<storage::stored_type, int>::value),
+                    "by_value::stored_type must be _Adaptee");
+    D_STATIC_ASSERT((std::is_same<storage::reference_type, int&>::value),
+                    "by_value::reference_type must be _Adaptee&");
 
     bool ok = true;
 
@@ -175,11 +176,11 @@ tests_by_shared_ptr()
 {
     using storage = DBySharedPtr::storage<int>;
 
-    static_assert(std::is_same<storage::stored_type,
-                               std::shared_ptr<int>>::value,
-                  "by_shared_ptr::stored_type must be shared_ptr<_Adaptee>");
-    static_assert(std::is_same<storage::reference_type, int&>::value,
-                  "by_shared_ptr::reference_type must be _Adaptee&");
+    D_STATIC_ASSERT((std::is_same<storage::stored_type,
+                                  std::shared_ptr<int>>::value),
+                    "by_shared_ptr::stored_type must be shared_ptr<_Adaptee>");
+    D_STATIC_ASSERT((std::is_same<storage::reference_type, int&>::value),
+                    "by_shared_ptr::reference_type must be _Adaptee&");
 
     bool ok = true;
 
@@ -212,11 +213,11 @@ tests_by_unique_ptr()
 {
     using storage = DByUniquePtr::storage<int>;
 
-    static_assert(std::is_same<storage::stored_type,
-                               std::unique_ptr<int>>::value,
-                  "by_unique_ptr::stored_type must be unique_ptr<_Adaptee>");
-    static_assert(std::is_same<storage::reference_type, int&>::value,
-                  "by_unique_ptr::reference_type must be _Adaptee&");
+    D_STATIC_ASSERT((std::is_same<storage::stored_type,
+                                  std::unique_ptr<int>>::value),
+                    "by_unique_ptr::stored_type must be unique_ptr<_Adaptee>");
+    D_STATIC_ASSERT((std::is_same<storage::reference_type, int&>::value),
+                    "by_unique_ptr::reference_type must be _Adaptee&");
 
     bool ok = true;
 

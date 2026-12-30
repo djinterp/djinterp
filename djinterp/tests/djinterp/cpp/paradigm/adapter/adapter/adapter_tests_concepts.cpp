@@ -14,13 +14,14 @@
 * path:      /tests/djinterp/cpp/paradigm/adapter/adapter/adapter_tests_concepts.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.10
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <string>  // std::string
 #include <vector>  // std::vector
 // djinterp
+#include "../../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "adapter_tests.hpp"  // the suite's declarations
 
 
@@ -32,6 +33,8 @@ namespace
     // inc : a unary callable (invocable with int).
     struct inc
     {
+        // operator()
+        //   method: one more than its argument.
         int operator()(
             int _x
         ) const
@@ -43,6 +46,8 @@ namespace
     // nullary : a zero-argument callable.
     struct nullary
     {
+        // operator()
+        //   method: a zero, of no argument.
         int operator()() const
         {
             return 0;
@@ -63,10 +68,10 @@ bool
 tests_adaptable_to()
 {
 #if D_ADAPTER_HAS_CONCEPTS
-    static_assert(adaptable_to<std::vector<int>, std::vector<long>>,
-                  "vector<int> adaptable_to vector<long>");
-    static_assert(!adaptable_to<int, int>,
-                  "int not adaptable_to int");
+    D_STATIC_ASSERT((adaptable_to<std::vector<int>, std::vector<long>>),
+                    "vector<int> adaptable_to vector<long>");
+    D_STATIC_ASSERT((!adaptable_to<int, int>),
+                    "int not adaptable_to int");
 
     bool ok = true;
 
@@ -101,10 +106,10 @@ tests_adapter_for()
 #if D_ADAPTER_HAS_CONCEPTS
     using oa = DObjectAdapter<legacy_seq, legacy_policy, DByPointer>;
 
-    static_assert(adapter_for<oa>,
-                  "object_adapter models adapter_for");
-    static_assert(!adapter_for<int>,
-                  "int does not model adapter_for");
+    D_STATIC_ASSERT(adapter_for<oa>,
+                    "object_adapter models adapter_for");
+    D_STATIC_ASSERT(!adapter_for<int>,
+                    "int does not model adapter_for");
 
     bool ok = true;
 
@@ -133,10 +138,10 @@ bool
 tests_function_adaptable()
 {
 #if D_ADAPTER_HAS_CONCEPTS
-    static_assert(function_adaptable<inc, int>,
-                  "inc invocable with int");
-    static_assert(!function_adaptable<inc, std::string>,
-                  "inc not invocable with string");
+    D_STATIC_ASSERT((function_adaptable<inc, int>),
+                    "inc invocable with int");
+    D_STATIC_ASSERT((!function_adaptable<inc, std::string>),
+                    "inc not invocable with string");
 
     bool ok = true;
 

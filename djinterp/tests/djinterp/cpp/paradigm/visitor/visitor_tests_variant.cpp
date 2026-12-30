@@ -28,7 +28,7 @@
 * path:      /tests/djinterp/cpp/paradigm/visitor/visitor_tests_variant.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -36,6 +36,7 @@
 #include <string>       // std::string
 #include <type_traits>  // std::is_same, std::decay, std::integral_constant
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "visitor_tests.hpp"  // the suite's declarations
 
 #if D_VISITOR_HAS_VARIANT
@@ -115,8 +116,8 @@ bool
 tests_overloaded_deduction_guide()
 {
 #if D_VISITOR_HAS_VARIANT
-    static_assert(D_VISITOR_HAS_DEDUCTION_GUIDES != 0,
-                  "the variant section implies deduction guides");
+    D_STATIC_ASSERT(D_VISITOR_HAS_DEDUCTION_GUIDES != 0,
+                    "the variant section implies deduction guides");
 
     auto f = [](int)
     {
@@ -130,15 +131,16 @@ tests_overloaded_deduction_guide()
     auto deduced = DOverloaded{f, g};
 
     // CTAD produced DOverloaded<F, G> over the two closure types
-    static_assert(std::is_same<decltype(deduced),
-                               DOverloaded<decltype(f), decltype(g)> >::value,
-                  "CTAD deduces the closure types");
+    D_STATIC_ASSERT((std::is_same<decltype(deduced),
+                                  DOverloaded<decltype(f),
+                                              decltype(g)> >::value),
+                    "CTAD deduces the closure types");
 
     // and that is exactly what make_visitor builds from the same callables
-    static_assert(std::is_same<decltype(deduced),
-                               decltype(make_visitor(f,
-                                                     g))>::value,
-                  "the guide and the factory agree");
+    D_STATIC_ASSERT((std::is_same<decltype(deduced),
+                                  decltype(make_visitor(f,
+                                                        g))>::value),
+                    "the guide and the factory agree");
 
     bool ok = true;
 
@@ -289,10 +291,11 @@ tests_make_visitor_decays_its_arguments()
                                      });
 
     // lvalues decay to the same type the guide would have deduced
-    static_assert(std::is_same<decltype(from_lvalues),
-                               DOverloaded<std::decay_t<decltype(f)>,
-                                          std::decay_t<decltype(g)> > >::value,
-                  "the arguments are decayed, not stored as references");
+    D_STATIC_ASSERT(
+        (std::is_same<decltype(from_lvalues),
+                      DOverloaded<std::decay_t<decltype(f)>,
+                                  std::decay_t<decltype(g)> > >::value),
+        "the arguments are decayed, not stored as references");
 
     // and a set built from temporaries outlives them
     bool ok = true;
@@ -400,11 +403,11 @@ tests_variant_visit_returns_the_visitors_value()
         }
     };
 
-    static_assert(std::is_same<
-                      decltype(variant_visit(doubler,
+    D_STATIC_ASSERT(
+        (std::is_same<decltype(variant_visit(doubler,
                                              std::declval<cell&>())),
-                      int>::value,
-                  "the return type is the handler's");
+                      int>::value),
+        "the return type is the handler's");
 
     cell v = 21;
 
@@ -553,16 +556,16 @@ tests_variant_visit_is_constexpr()
     D_CONSTEXPR int folded = variant_visit(to_int,
                                            v);
 
-    static_assert(folded == 7,
-                  "variant_visit folds in a constant expression");
+    D_STATIC_ASSERT(folded == 7,
+                    "variant_visit folds in a constant expression");
 
     // and on the OTHER alternative, so the compile-time dispatch is real
     D_CONSTEXPR std::variant<int, double> d = 2.75;
     D_CONSTEXPR int folded_d = variant_visit(to_int,
                                              d);
 
-    static_assert(folded_d == 2,
-                  "and dispatches on the active alternative");
+    D_STATIC_ASSERT(folded_d == 2,
+                    "and dispatches on the active alternative");
 
     return ( (folded == 7) &&
              (folded_d == 2) );
@@ -660,11 +663,11 @@ tests_variant_visit_with_index_is_a_compile_time_constant()
         {
             using index_t = decltype(_index);
 
-            static_assert(std::is_same<
-                              index_t,
+            D_STATIC_ASSERT(
+                (std::is_same<index_t,
                               std::integral_constant<std::size_t,
-                                                     index_t::value> >::value,
-                          "the index is an integral_constant");
+                                                     index_t::value> >::value),
+                "the index is an integral_constant");
 
             // used in a constant expression: only possible because it IS one
             std::array<int, index_t::value + 1> sized{};

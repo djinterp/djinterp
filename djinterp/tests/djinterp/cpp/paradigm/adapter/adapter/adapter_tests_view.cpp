@@ -11,13 +11,14 @@
 * path:      /tests/djinterp/cpp/paradigm/adapter/adapter/adapter_tests_view.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.10
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <type_traits>  // std::is_same
 #include <vector>       // std::vector
 // djinterp
+#include "../../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "adapter_tests.hpp"  // the suite's declarations
 
 
@@ -29,6 +30,8 @@ namespace
     // DTimesTen : the projection used by the DAdaptedView tests.
     struct DTimesTen
     {
+        // operator()
+        //   method: ten times its argument.
         int operator()(
             int& _x
         ) const
@@ -54,11 +57,12 @@ tests_adapted_ref_basic()
 
     DAdaptedRef<legacy_seq, legacy_policy> r(s);
 
-    static_assert(std::is_same<decltype(r)::adaptee_type, legacy_seq>::value,
-                  "adaptee_type");
-    static_assert(std::is_same<decltype(r)::adaptation_policy,
-                               legacy_policy>::value,
-                  "adaptation_policy");
+    D_STATIC_ASSERT((std::is_same<decltype(r)::adaptee_type,
+                                  legacy_seq>::value),
+                    "adaptee_type");
+    D_STATIC_ASSERT((std::is_same<decltype(r)::adaptation_policy,
+                                  legacy_policy>::value),
+                    "adaptation_policy");
 
     bool ok = true;
 
@@ -149,8 +153,9 @@ tests_adapted_const_ref()
 
     DAdaptedConstRef<legacy_seq, legacy_policy> r(s);
 
-    static_assert(std::is_same<decltype(r)::adaptee_type, legacy_seq>::value,
-                  "adaptee_type");
+    D_STATIC_ASSERT((std::is_same<decltype(r)::adaptee_type,
+                                  legacy_seq>::value),
+                    "adaptee_type");
 
     bool ok = true;
 
@@ -181,12 +186,12 @@ tests_adapted_view_iteration()
     DAdaptedView<std::vector<int>, DTimesTen> view(v,
                                                    DTimesTen{});
 
-    static_assert(std::is_same<decltype(view)::adaptee_type,
-                               std::vector<int>>::value,
-                  "adaptee_type");
-    static_assert(std::is_same<decltype(view)::projection_type,
-                               DTimesTen>::value,
-                  "projection_type");
+    D_STATIC_ASSERT((std::is_same<decltype(view)::adaptee_type,
+                                  std::vector<int>>::value),
+                    "adaptee_type");
+    D_STATIC_ASSERT((std::is_same<decltype(view)::projection_type,
+                                  DTimesTen>::value),
+                    "projection_type");
 
     bool ok = true;
 

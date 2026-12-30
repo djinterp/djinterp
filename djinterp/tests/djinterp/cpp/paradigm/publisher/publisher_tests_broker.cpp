@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests_broker.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test] : publisher_tests_broker.cpp
 //   The broker CRTP base (section 6): the subscribe / publish / unsubscribe
@@ -35,6 +35,7 @@
 #include <type_traits>  // std::is_default_constructible
 #include <vector>       // std::vector
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "publisher_tests.hpp"  // the suite's declarations
 
 
@@ -808,10 +809,10 @@ tests_broker_not_directly_constructible()
 {
     using base_type = DBroker<string_bus, std::string, int>;
 
-    static_assert(!std::is_default_constructible<base_type>::value,
-                  "the broker base has a protected constructor");
-    static_assert(std::is_default_constructible<string_bus>::value,
-                  "a concrete bus is constructible");
+    D_STATIC_ASSERT(!std::is_default_constructible<base_type>::value,
+                    "the broker base has a protected constructor");
+    D_STATIC_ASSERT(std::is_default_constructible<string_bus>::value,
+                    "a concrete bus is constructible");
 
     return ( (!std::is_default_constructible<base_type>::value) &&
              (std::is_default_constructible<string_bus>::value) );

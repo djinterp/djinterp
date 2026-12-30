@@ -27,13 +27,14 @@
 * path:      /tests/djinterp/cpp/paradigm/template/template_tests_pipelines.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <cstddef>      // std::size_t
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "template_tests.hpp"  // the suite's declarations
 
 
@@ -110,9 +111,9 @@ tests_stages_many_unary_stages()
     bool ok = (pipeline(t,
                         a) == 14u);
 
-    static_assert(
-        std::is_same<transformation_sink_t<decltype(pipeline), carrier>,
-                     std::size_t>::value,
+    D_STATIC_ASSERT(
+        (std::is_same<transformation_sink_t<decltype(pipeline), carrier>,
+                      std::size_t>::value),
         "the chain's sink is the last stage's result type");
 
     return ok;
@@ -175,11 +176,11 @@ tests_stages_is_a_transformation()
 
     using pipeline_t = decltype(pipeline);
 
-    static_assert(is_transformation<pipeline_t, carrier>::value,
-                  "a stage chain is a transformation");
-    static_assert(!std::is_same<transformation_sink_t<pipeline_t, carrier>,
-                                nonesuch>::value,
-                  "so its sink is detectable");
+    D_STATIC_ASSERT((is_transformation<pipeline_t, carrier>::value),
+                    "a stage chain is a transformation");
+    D_STATIC_ASSERT((!std::is_same<transformation_sink_t<pipeline_t, carrier>,
+                                   nonesuch>::value),
+                    "so its sink is detectable");
 
     return is_transformation<pipeline_t, carrier>::value;
 }
@@ -237,12 +238,12 @@ tests_stages_decays_its_arguments()
     auto from_rvalues = stages(concat(),
                                DExclaim());
 
-    static_assert(std::is_same<decltype(from_lvalues),
-                               decltype(from_rvalues)>::value,
-                  "lvalue and rvalue stages decay to the same chain");
-    static_assert(
-        std::is_same<decltype(from_rvalues),
-                     internal::DStageChainHelper<concat, DExclaim>>::value,
+    D_STATIC_ASSERT((std::is_same<decltype(from_lvalues),
+                                  decltype(from_rvalues)>::value),
+                    "lvalue and rvalue stages decay to the same chain");
+    D_STATIC_ASSERT(
+        (std::is_same<decltype(from_rvalues),
+                      internal::DStageChainHelper<concat, DExclaim>>::value),
         "and that type is stage_chain_helper<clean_t<...>...>");
 
     const carrier t = "greet";
@@ -355,8 +356,8 @@ tests_reader_stages_is_a_transformation()
 
     using pipeline_t = decltype(pipeline);
 
-    static_assert(is_transformation<pipeline_t, carrier>::value,
-                  "a Reader chain is a transformation");
+    D_STATIC_ASSERT((is_transformation<pipeline_t, carrier>::value),
+                    "a Reader chain is a transformation");
 
     auto sys = make_template_system<carrier>(pipeline);
 
@@ -390,25 +391,25 @@ bool
 tests_pipelines_are_constexpr()
 {
     // identity tail
-    static_assert(stages(DMul())(6, 7) == 42,
-                  "an empty unary tail folds");
+    D_STATIC_ASSERT(stages(DMul())(6, 7) == 42,
+                    "an empty unary tail folds");
 
     // (6 * 7) + 1 = 43, doubled = 86
     D_CONSTEXPR auto pipeline = stages(DMul(),
                                        add_one(),
                                        doubler());
 
-    static_assert(pipeline(6,
-                           7) == 86,
-                  "a stage chain folds");
+    D_STATIC_ASSERT(pipeline(6,
+                             7) == 86,
+                    "a stage chain folds");
 
     // reader: f_1(t=10, x=1) = 11 ; f_2(t=10, x=11) = 21
     D_CONSTEXPR auto reader = reader_stages(DReaderAdd(),
                                             DReaderAdd());
 
-    static_assert(reader(10,
-                         1) == 21,
-                  "a Reader chain folds, with t threaded to both stages");
+    D_STATIC_ASSERT(reader(10,
+                           1) == 21,
+                    "a Reader chain folds, with t threaded to both stages");
 
     return ( (pipeline(6,
                        7) == 86) &&

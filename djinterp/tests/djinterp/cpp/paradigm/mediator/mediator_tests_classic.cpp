@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests_classic.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test] : mediator_tests_classic.cpp
 //   The classic, virtual-dispatch layer (section 3): DColleagueId, the
@@ -19,6 +19,7 @@
 #include <type_traits>  // std::is_same
 #include <vector>       // std::vector
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "mediator_tests.hpp"  // the suite's declarations
 
 
@@ -34,6 +35,8 @@ namespace
         std::vector<int> m_received;        // payload of every delivered event
         DColleagueId     m_last_sender = static_cast<DColleagueId>(-1);
 
+        // on_event
+        //   method: keeps the sender and the int it was sent.
         void on_event(
             DColleagueId       _sender,
             const re_std::any& _event
@@ -45,7 +48,8 @@ namespace
             return;
         }
 
-        // do_send : drives the protected send() with an int payload.
+        // do_send
+        //   method: drives the protected send() with an int payload.
         void do_send(
             int _value
         )
@@ -55,7 +59,8 @@ namespace
             return;
         }
 
-        // bound_mediator : surfaces the protected mediator() accessor.
+        // bound_mediator
+        //   method: surfaces the protected mediator() accessor.
         DMediatorBase* bound_mediator() const
         {
             return this->mediator();
@@ -72,8 +77,8 @@ tests_colleague_id_type
 bool
 tests_colleague_id_type()
 {
-    static_assert(std::is_same<DColleagueId, std::size_t>::value,
-                  "colleague_id is std::size_t");
+    D_STATIC_ASSERT((std::is_same<DColleagueId, std::size_t>::value),
+                    "colleague_id is std::size_t");
 
     return std::is_same<DColleagueId, std::size_t>::value;
 }

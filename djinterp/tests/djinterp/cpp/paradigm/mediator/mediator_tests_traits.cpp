@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test] : mediator_tests_traits.cpp
 //   Feature gates (section 1) and the SFINAE protocol-detection traits
@@ -23,6 +23,7 @@
 // std
 #include <functional>  // std::function
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "mediator_tests.hpp"  // the suite's declarations
 
 
@@ -45,61 +46,93 @@ namespace
     // mp_notify : notify(const any&) only.
     struct mp_notify
     {
+        // notify
+        //   method: there to be found by the probe.
         void notify(
             const re_std::any&
         )
-        {}
+        {
+            return;
+        }
     };
 
     // mp_subscribe : subscribe(function<void(const any&)>) only.
     struct mp_subscribe
     {
+        // subscribe
+        //   method: there to be found by the probe.
         void subscribe(
             std::function<void(const re_std::any&)>
         )
-        {}
+        {
+            return;
+        }
     };
 
     // mp_set_mediator : single-argument set_mediator(ptr) only.
     struct mp_set_mediator
     {
+        // set_mediator
+        //   method: there to be found by the probe.
         void set_mediator(
             void*
         )
-        {}
+        {
+            return;
+        }
     };
 
     // mp_on_event : single-argument on_event(const any&) only.
     struct mp_on_event
     {
+        // on_event
+        //   method: there to be found by the probe.
         void on_event(
             const re_std::any&
         )
-        {}
+        {
+            return;
+        }
     };
 
     // mp_all : the full narrow protocol surface.
     struct mp_all
     {
+        // notify
+        //   method: there to be found by the probe.
         void notify(
             const re_std::any&
         )
-        {}
+        {
+            return;
+        }
 
+        // subscribe
+        //   method: there to be found by the probe.
         void subscribe(
             std::function<void(const re_std::any&)>
         )
-        {}
+        {
+            return;
+        }
 
+        // set_mediator
+        //   method: there to be found by the probe.
         void set_mediator(
             void*
         )
-        {}
+        {
+            return;
+        }
 
+        // on_event
+        //   method: there to be found by the probe.
         void on_event(
             const re_std::any&
         )
-        {}
+        {
+            return;
+        }
     };
 }
 
@@ -145,10 +178,10 @@ tests_has_notify_method
 bool
 tests_has_notify_method()
 {
-    static_assert(di::has_notify_method<mp_notify>::value,
-                  "notify present");
-    static_assert(!di::has_notify_method<mp_none>::value,
-                  "notify absent");
+    D_STATIC_ASSERT(di::has_notify_method<mp_notify>::value,
+                    "notify present");
+    D_STATIC_ASSERT(!di::has_notify_method<mp_none>::value,
+                    "notify absent");
 
     bool ok = true;
 
@@ -176,10 +209,10 @@ tests_has_subscribe_method
 bool
 tests_has_subscribe_method()
 {
-    static_assert(di::has_subscribe_method<mp_subscribe>::value,
-                  "subscribe present");
-    static_assert(!di::has_subscribe_method<mp_none>::value,
-                  "subscribe absent");
+    D_STATIC_ASSERT(di::has_subscribe_method<mp_subscribe>::value,
+                    "subscribe present");
+    D_STATIC_ASSERT(!di::has_subscribe_method<mp_none>::value,
+                    "subscribe absent");
 
     bool ok = true;
 
@@ -204,10 +237,10 @@ tests_has_set_mediator_method
 bool
 tests_has_set_mediator_method()
 {
-    static_assert(di::has_set_mediator_method<mp_set_mediator>::value,
-                  "present");
-    static_assert(!di::has_set_mediator_method<mp_none>::value,
-                  "absent");
+    D_STATIC_ASSERT(di::has_set_mediator_method<mp_set_mediator>::value,
+                    "present");
+    D_STATIC_ASSERT(!di::has_set_mediator_method<mp_none>::value,
+                    "absent");
 
     bool ok = true;
 
@@ -232,10 +265,10 @@ tests_has_on_event_method
 bool
 tests_has_on_event_method()
 {
-    static_assert(di::has_on_event_method<mp_on_event>::value,
-                  "present");
-    static_assert(!di::has_on_event_method<mp_none>::value,
-                  "absent");
+    D_STATIC_ASSERT(di::has_on_event_method<mp_on_event>::value,
+                    "present");
+    D_STATIC_ASSERT(!di::has_on_event_method<mp_none>::value,
+                    "absent");
 
     bool ok = true;
 
@@ -259,10 +292,10 @@ tests_is_mediator_like
 bool
 tests_is_mediator_like()
 {
-    static_assert(is_mediator_like<mp_notify>::value,
-                  "mediator-like");
-    static_assert(!is_mediator_like<mp_none>::value,
-                  "not mediator-like");
+    D_STATIC_ASSERT(is_mediator_like<mp_notify>::value,
+                    "mediator-like");
+    D_STATIC_ASSERT(!is_mediator_like<mp_none>::value,
+                    "not mediator-like");
 
     bool ok = true;
 
@@ -291,10 +324,10 @@ tests_is_colleague_like
 bool
 tests_is_colleague_like()
 {
-    static_assert(is_colleague_like<mp_set_mediator>::value,
-                  "colleague-like");
-    static_assert(!is_colleague_like<mp_none>::value,
-                  "not colleague-like");
+    D_STATIC_ASSERT(is_colleague_like<mp_set_mediator>::value,
+                    "colleague-like");
+    D_STATIC_ASSERT(!is_colleague_like<mp_none>::value,
+                    "not colleague-like");
 
     bool ok = true;
 

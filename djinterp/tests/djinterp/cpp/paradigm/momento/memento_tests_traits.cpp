@@ -11,11 +11,12 @@
 * path:      /tests/djinterp/cpp/paradigm/momento/memento_tests_traits.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "memento_tests.hpp"  // the suite's declarations
 
 
@@ -61,10 +62,10 @@ tests_has_save_state_method
 bool
 tests_has_save_state_method()
 {
-    static_assert(di::has_save_state_method<sr_state>::value,
-                  "present");
-    static_assert(!di::has_save_state_method<plain_state>::value,
-                  "absent");
+    D_STATIC_ASSERT(di::has_save_state_method<sr_state>::value,
+                    "present");
+    D_STATIC_ASSERT(!di::has_save_state_method<plain_state>::value,
+                    "absent");
 
     return ( (di::has_save_state_method<sr_state>::value) &&
              (!di::has_save_state_method<plain_state>::value) );
@@ -80,10 +81,10 @@ tests_has_restore_state_method
 bool
 tests_has_restore_state_method()
 {
-    static_assert(di::has_restore_state_method<sr_state>::value,
-                  "present");
-    static_assert(!di::has_restore_state_method<plain_state>::value,
-                  "absent");
+    D_STATIC_ASSERT(di::has_restore_state_method<sr_state>::value,
+                    "present");
+    D_STATIC_ASSERT(!di::has_restore_state_method<plain_state>::value,
+                    "absent");
 
     return ( (di::has_restore_state_method<sr_state>::value) &&
              (!di::has_restore_state_method<plain_state>::value) );
@@ -183,10 +184,10 @@ tests_is_memento_capable
 bool
 tests_is_memento_capable()
 {
-    static_assert(is_memento_capable<sr_state>::value,
-                  "capable");
-    static_assert(!is_memento_capable<plain_state>::value,
-                  "not capable");
+    D_STATIC_ASSERT(is_memento_capable<sr_state>::value,
+                    "capable");
+    D_STATIC_ASSERT(!is_memento_capable<plain_state>::value,
+                    "not capable");
 
     bool ok = true;
 
@@ -212,6 +213,8 @@ tests_is_copyable_memento_capable()
 {
     struct noncopy
     {
+        // noncopy
+        //   method: declared, since the deleted copy leaves it no default.
         noncopy()
         {}
 

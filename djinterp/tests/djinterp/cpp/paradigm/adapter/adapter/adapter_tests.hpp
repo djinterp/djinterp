@@ -27,7 +27,7 @@
 * path:      /tests/djinterp/cpp/paradigm/adapter/adapter/adapter_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.09
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_ADAPTER_TESTS_
@@ -41,9 +41,9 @@
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module (full-from-inc)
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                BUG NOTES (adapter.hpp, as shipped)                       ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// BUG NOTES (adapter.hpp, as shipped)
+//==============================================================================
 //
 //   BUG 1 - DObjectAdapter / DInterfaceAdapter cannot be built DByReference.
 //   The single storing constructor move-initializes its member:
@@ -90,14 +90,19 @@
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
 
-///////////////////////////////////////////////////////////////////////////////
-///                SHARED HELPER TYPES                                       ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// SHARED HELPER TYPES
+//==============================================================================
 //   Only the helpers used by more than one section live here; section-specific
 // probe types and functors are defined locally (in anonymous namespaces) in
 // the owning TU.
@@ -217,9 +222,10 @@ struct vector_policy
     }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                TEST DECLARATIONS                                         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// TEST DECLARATIONS
+//==============================================================================
 
 // - section: configuration & ownership policies (adapter_tests_ownership.cpp)
 bool
@@ -419,9 +425,10 @@ tests_function_adaptable();
 bool
 tests_constrained_adapt();
 
-///////////////////////////////////////////////////////////////////////////////
-///                SPEC-PROVIDER FACE  (DTEST_SPEC_MODE)                     ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// SPEC-PROVIDER FACE (DTEST_SPEC_MODE)
+//==============================================================================
 
 #ifdef DTEST_SPEC_MODE
 

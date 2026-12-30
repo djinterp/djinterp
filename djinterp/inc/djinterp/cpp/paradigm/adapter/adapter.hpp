@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/cpp/paradigm/adapter/adapter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.09
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -390,7 +390,6 @@ NS_INTERNAL
 
     // 3.1    Structural probes
     //--------------------------------------------------------------------------
-
     // has_value_type
     //   trait: detects T::value_type.
     template<typename T,
@@ -471,7 +470,6 @@ NS_INTERNAL
 
     // 3.2    Value type compatibility
     //--------------------------------------------------------------------------
-
     // value_types_compatible
     //   trait: true if both types expose value_type and those types are
     // convertible (From::value_type -> To::value_type).
@@ -492,7 +490,6 @@ NS_INTERNAL
 
     // 3.3    Invocable mapping
     //--------------------------------------------------------------------------
-
     // is_invocable_mapping
     //   trait: true if Fn can be called with From& and produces a
     // result convertible to To&.

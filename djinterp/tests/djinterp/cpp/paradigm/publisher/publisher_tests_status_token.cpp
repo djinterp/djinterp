@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests_status_token.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test] : publisher_tests_status_token.cpp
 //   Status codes (section 1) and the subscription token (section 2): the
@@ -22,10 +22,12 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstdint>      // std::uint64_t
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "publisher_tests.hpp"  // the suite's declarations
+// re_std
+#include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // uint64_t
 
 
 NS_DJINTERP
@@ -179,14 +181,14 @@ tests_token_id_type
 bool
 tests_token_id_type()
 {
-    static_assert(
-        std::is_same<DSubscriptionToken::id_type, std::uint64_t>::value,
+    D_STATIC_ASSERT(
+        (std::is_same<DSubscriptionToken::id_type, re_std::uint64_t>::value),
         "id_type is uint64_t");
-    static_assert(std::is_same<decltype(DSubscriptionToken().m_id),
-                               DSubscriptionToken::id_type>::value,
-                  "the id member uses id_type");
+    D_STATIC_ASSERT((std::is_same<decltype(DSubscriptionToken().m_id),
+                                  DSubscriptionToken::id_type>::value),
+                    "the id member uses id_type");
 
-    return std::is_same<DSubscriptionToken::id_type, std::uint64_t>::value;
+    return std::is_same<DSubscriptionToken::id_type, re_std::uint64_t>::value;
 }
 
 NS_END  // testing

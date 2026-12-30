@@ -12,13 +12,14 @@
 * path:      /tests/djinterp/cpp/paradigm/observer/observer_tests_delegate.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <functional>   // std::function
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "observer_tests.hpp"  // the suite's declarations
 
 
@@ -30,6 +31,8 @@ namespace
     // fn_ptr-compatible fixtures (the delegate default stores a raw fn ptr).
     int g_sum = 0;
 
+    // bump
+    //   function: adds its argument to the sum.
     void
     bump(
         int _x
@@ -40,6 +43,8 @@ namespace
         return;
     }
 
+    // bump_twice
+    //   function: adds twice its argument to the sum.
     void
     bump_twice(
         int _x
@@ -50,6 +55,8 @@ namespace
         return;
     }
 
+    // doubler
+    //   function: twice its argument.
     int
     doubler(
         int _x
@@ -58,6 +65,8 @@ namespace
         return 2 * _x;
     }
 
+    // add_pair
+    //   function: adds both arguments to the sum.
     void
     add_pair(
         int _a,
@@ -250,8 +259,8 @@ tests_delegate_capacity
 bool
 tests_delegate_capacity()
 {
-    static_assert(DDelegate<void(int)>::capacity == 1,
-                  "single slot");
+    D_STATIC_ASSERT(DDelegate<void(int)>::capacity == 1,
+                    "single slot");
 
     return (DDelegate<void(int)>::capacity == 1);
 }
@@ -306,8 +315,8 @@ tests_observer_ptr_alias
 bool
 tests_observer_ptr_alias()
 {
-    static_assert(
-        std::is_same<DObserverPtr<void(int)>, DDelegate<void(int)>>::value,
+    D_STATIC_ASSERT(
+        (std::is_same<DObserverPtr<void(int)>, DDelegate<void(int)>>::value),
         "DObserverPtr is DDelegate");
 
     DObserverPtr<void(int)> d(&bump);

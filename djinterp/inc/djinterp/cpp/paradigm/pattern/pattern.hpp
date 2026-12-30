@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/cpp/paradigm/pattern/pattern.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -765,30 +765,30 @@ private:
     static
     void m_check_conformance()
     {
-        static_assert(pattern_has_input_type<derived_type>::value,
-                      "Pattern must define a public `input_type` typedef.");
+        D_STATIC_ASSERT(pattern_has_input_type<derived_type>::value,
+                        "Pattern must define a public `input_type` typedef.");
 
-        static_assert(pattern_has_key_type<derived_type>::value,
-                      "Pattern must define a public `key_type` typedef.");
+        D_STATIC_ASSERT(pattern_has_key_type<derived_type>::value,
+                        "Pattern must define a public `key_type` typedef.");
 
-        static_assert(pattern_has_value_type<derived_type>::value,
-                      "Pattern must define a public `value_type` typedef.");
+        D_STATIC_ASSERT(pattern_has_value_type<derived_type>::value,
+                        "Pattern must define a public `value_type` typedef.");
 
-        static_assert(pattern_has_do_match<derived_type>::value,
-                      "Pattern must define a public `do_match` member "
-                      "function returning a bool-convertible value.");
+        D_STATIC_ASSERT(pattern_has_do_match<derived_type>::value,
+                        "Pattern must define a public `do_match` member "
+                        "function returning a bool-convertible value.");
 
-        static_assert(pattern_has_do_extract<derived_type>::value,
-                      "Pattern must define a public `do_extract` member "
-                      "function returning a pattern_match_result.");
+        D_STATIC_ASSERT(pattern_has_do_extract<derived_type>::value,
+                        "Pattern must define a public `do_extract` member "
+                        "function returning a pattern_match_result.");
 
-        static_assert(pattern_has_do_render<derived_type>::value,
-                      "Pattern must define a public `do_render` member "
-                      "function returning an input_type.");
+        D_STATIC_ASSERT(pattern_has_do_render<derived_type>::value,
+                        "Pattern must define a public `do_render` member "
+                        "function returning an input_type.");
 
-        static_assert(pattern_has_do_rewrite<derived_type>::value,
-                      "Pattern must define a public `do_rewrite` member "
-                      "function returning an input_type.");
+        D_STATIC_ASSERT(pattern_has_do_rewrite<derived_type>::value,
+                        "Pattern must define a public `do_rewrite` member "
+                        "function returning an input_type.");
 
         return;
     }
@@ -950,17 +950,17 @@ public:
     using match_result_type =
         DPatternMatchResult<key_type, value_type>;
 
-    static_assert(std::is_same<typename PatternA::input_type,
-                               typename PatternB::input_type>::value,
-                  "pattern_and requires matching input_type on both sides.");
+    D_STATIC_ASSERT((std::is_same<typename PatternA::input_type,
+                                  typename PatternB::input_type>::value),
+                    "pattern_and requires matching input_type on both sides.");
 
-    static_assert(std::is_same<typename PatternA::key_type,
-                               typename PatternB::key_type>::value,
-                  "pattern_and requires matching key_type on both sides.");
+    D_STATIC_ASSERT((std::is_same<typename PatternA::key_type,
+                                  typename PatternB::key_type>::value),
+                    "pattern_and requires matching key_type on both sides.");
 
-    static_assert(std::is_same<typename PatternA::value_type,
-                               typename PatternB::value_type>::value,
-                  "pattern_and requires matching value_type on both sides.");
+    D_STATIC_ASSERT((std::is_same<typename PatternA::value_type,
+                                  typename PatternB::value_type>::value),
+                    "pattern_and requires matching value_type on both sides.");
 
     // DPatternAndCombinator
     /**
@@ -1139,17 +1139,17 @@ public:
     using match_result_type =
         DPatternMatchResult<key_type, value_type>;
 
-    static_assert(std::is_same<typename PatternA::input_type,
-                               typename PatternB::input_type>::value,
-                  "pattern_or requires matching input_type on both sides.");
+    D_STATIC_ASSERT((std::is_same<typename PatternA::input_type,
+                                  typename PatternB::input_type>::value),
+                    "pattern_or requires matching input_type on both sides.");
 
-    static_assert(std::is_same<typename PatternA::key_type,
-                               typename PatternB::key_type>::value,
-                  "pattern_or requires matching key_type on both sides.");
+    D_STATIC_ASSERT((std::is_same<typename PatternA::key_type,
+                                  typename PatternB::key_type>::value),
+                    "pattern_or requires matching key_type on both sides.");
 
-    static_assert(std::is_same<typename PatternA::value_type,
-                               typename PatternB::value_type>::value,
-                  "pattern_or requires matching value_type on both sides.");
+    D_STATIC_ASSERT((std::is_same<typename PatternA::value_type,
+                                  typename PatternB::value_type>::value),
+                    "pattern_or requires matching value_type on both sides.");
 
     // DPatternOrCombinator
     /**

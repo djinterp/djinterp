@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests_reentrant.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -46,6 +46,9 @@ namespace
         std::function<void()> m_edit;
         std::string           m_tag = g_mediator_tag;
 
+        // on_event
+        //   method: logs its number and makes the edit it was given, once; then
+        // logs -1 where its own state did not last.
         void on_event(
             DColleagueId,
             const re_std::any&
@@ -71,7 +74,8 @@ namespace
             return;
         }
 
-        // say : sends an int through the mediator.
+        // say
+        //   method: sends an int through the mediator.
         void say(
             int _value
         )

@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/paradigm/sequence/sequence_tests_conversion.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -22,6 +22,7 @@
 #include <type_traits>  // std::is_same
 #include <vector>       // std::vector
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "sequence_tests.hpp"  // the suite's declarations
 
 
@@ -41,9 +42,9 @@ tests_vec()
 {
     DIntSequence s{ 1, 2, 3 };
 
-    static_assert(std::is_same<decltype(s.vec()),
-                               const std::vector<int>&>::value,
-                  "vec yields a const vector reference");
+    D_STATIC_ASSERT((std::is_same<decltype(s.vec()),
+                                  const std::vector<int>&>::value),
+                    "vec yields a const vector reference");
 
     const std::vector<int>& v = s.vec();
 
@@ -103,9 +104,9 @@ tests_release()
 {
     DIntSequence s{ 1, 2, 3 };
 
-    static_assert(std::is_same<decltype(s.release()),
-                               std::vector<int> >::value,
-                  "release yields a vector by value");
+    D_STATIC_ASSERT((std::is_same<decltype(s.release()),
+                                  std::vector<int> >::value),
+                    "release yields a vector by value");
 
     std::vector<int> out = s.release();
 

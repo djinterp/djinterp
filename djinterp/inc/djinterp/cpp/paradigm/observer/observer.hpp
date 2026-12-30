@@ -60,7 +60,7 @@
 * path:      /inc/djinterp/cpp/paradigm/observer/observer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.19
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -562,8 +562,8 @@ public:
      * is ever instantiated.
      */
     void notify_dispatch(
-        std::true_type /* _is_void */,
-        Args... _args
+        std::true_type /*_is_void*/,
+        Args...        _args
     ) const
     {
         if (m_fn)
@@ -584,8 +584,8 @@ public:
      * @return the callable's result, or `Ret{}` when none is attached.
      */
     Ret notify_dispatch(
-        std::false_type /* _is_void */,
-        Args... _args
+        std::false_type /*_is_void*/,
+        Args...         _args
     ) const
     {
         if (m_fn)
@@ -606,8 +606,8 @@ public:
      * @return the callable's result.
      */
     Ret m_run(
-        std::true_type /* _copies */,
-        Args... _args
+        std::true_type /*_copies*/,
+        Args...        _args
     ) const
     {
         const Callable fn = m_fn;
@@ -624,8 +624,8 @@ public:
      * @return the callable's result.
      */
     Ret m_run(
-        std::false_type /* _copies */,
-        Args... _args
+        std::false_type /*_copies*/,
+        Args...         _args
     ) const
     {
         return m_fn(_args...);
@@ -1005,9 +1005,9 @@ private:
      * @param[in] _args  the arguments, passed to the callable.
      */
     void m_run(
-        std::true_type /* _copies */,
-        DSlotId _id,
-        Args... _args
+        std::true_type /*_copies*/,
+        DSlotId        _id,
+        Args...        _args
     ) const
     {
         const Callable slot = m_slots[_id];
@@ -1027,9 +1027,9 @@ private:
      * @param[in] _args  the arguments, passed to the callable.
      */
     void m_run(
-        std::false_type /* _copies */,
-        DSlotId _id,
-        Args... _args
+        std::false_type /*_copies*/,
+        DSlotId         _id,
+        Args...         _args
     ) const
     {
         m_slots[_id](_args...);

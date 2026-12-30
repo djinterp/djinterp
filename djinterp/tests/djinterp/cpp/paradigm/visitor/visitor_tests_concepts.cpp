@@ -30,13 +30,14 @@
 * path:      /tests/djinterp/cpp/paradigm/visitor/visitor_tests_concepts.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <string>       // std::string
 #include <type_traits>  // std::is_same, std::true_type, std::false_type
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "visitor_tests.hpp"  // the suite's declarations
 
 #if D_VISITOR_HAS_CONCEPTS
@@ -58,6 +59,8 @@ namespace
     // what it derives from - so the fixtures deliberately inherit nothing.
     struct total_visitor
     {
+        // visit
+        //   method: the circle's name.
         std::string visit(
             static_circle&
         )
@@ -65,6 +68,8 @@ namespace
             return "circle";
         }
 
+        // visit
+        //   method: the rectangle's name.
         std::string visit(
             static_rect&
         )
@@ -75,6 +80,8 @@ namespace
 
     struct partial_visitor
     {
+        // visit
+        //   method: the circle's name; nothing for a rectangle.
         std::string visit(
             static_circle&
         )
@@ -95,11 +102,15 @@ namespace
     // for.  It derives from no visitor root - the concept is structural.
     struct acceptor
     {
+        // accept
+        //   method: there to be found by the concept.
         template<typename _Visitor>
         void accept(
             _Visitor&
         )
-        {}
+        {
+            return;
+        }
     };
 
     // no_accept
@@ -114,15 +125,23 @@ namespace
                            DVisitorOf<acyclic_circle>,
                            DVisitorOf<acyclic_rect>
     {
+        // visit
+        //   method: there to be found by the concept.
         void visit(
             acyclic_circle&
         ) override
-        {}
+        {
+            return;
+        }
 
+        // visit
+        //   method: there to be found by the concept.
         void visit(
             acyclic_rect&
         ) override
-        {}
+        {
+            return;
+        }
     };
 
     // rootless_acyclic
@@ -131,10 +150,14 @@ namespace
     // start from. It is the case the concept's first conjunct exists to catch.
     struct rootless_acyclic : DVisitorOf<acyclic_circle>
     {
+        // visit
+        //   method: there to be found by the concept.
         void visit(
             acyclic_circle&
         ) override
-        {}
+        {
+            return;
+        }
     };
 
     // try_constrained_accept
@@ -174,16 +197,17 @@ bool
 tests_concept_visitable_type()
 {
 #if D_VISITOR_HAS_CONCEPTS
-    static_assert(visitable_type<acceptor, total_visitor>,
-                  "a type with accept() satisfies the concept");
+    D_STATIC_ASSERT((visitable_type<acceptor, total_visitor>),
+                    "a type with accept() satisfies the concept");
 
     // the real elements, with the visitor each of them actually takes
-    static_assert(visitable_type<classic_circle, DVisitorBase<std::string> >,
-                  "a classic element accepts a visitor_base");
-    static_assert(visitable_type<acyclic_circle, DAcyclicVisitor>,
-                  "an acyclic element accepts an acyclic_visitor");
-    static_assert(visitable_type<static_circle, tag_visitor>,
-                  "and a static element accepts its static visitor");
+    D_STATIC_ASSERT((visitable_type<classic_circle,
+                                    DVisitorBase<std::string> >),
+                    "a classic element accepts a visitor_base");
+    D_STATIC_ASSERT((visitable_type<acyclic_circle, DAcyclicVisitor>),
+                    "an acyclic element accepts an acyclic_visitor");
+    D_STATIC_ASSERT((visitable_type<static_circle, tag_visitor>),
+                    "and a static element accepts its static visitor");
 
     return true;
 #else
@@ -203,17 +227,18 @@ bool
 tests_concept_visitable_type_rejects_non_visitable()
 {
 #if D_VISITOR_HAS_CONCEPTS
-    static_assert(!visitable_type<no_accept, total_visitor>,
-                  "no accept() - rejected");
-    static_assert(!visitable_type<int, total_visitor>,
-                  "nor does a scalar qualify");
+    D_STATIC_ASSERT((!visitable_type<no_accept, total_visitor>),
+                    "no accept() - rejected");
+    D_STATIC_ASSERT((!visitable_type<int, total_visitor>),
+                    "nor does a scalar qualify");
 
     // it is the PAIR that is constrained: a classic element has an accept(),
     // but not one that takes an DAcyclicVisitor
-    static_assert(!visitable_type<classic_circle, DAcyclicVisitor>,
-                  "a classic element does not accept an acyclic visitor");
-    static_assert(visitable_type<classic_circle, DVisitorBase<std::string> >,
-                  "while it does accept the visitor it was built for");
+    D_STATIC_ASSERT((!visitable_type<classic_circle, DAcyclicVisitor>),
+                    "a classic element does not accept an acyclic visitor");
+    D_STATIC_ASSERT((visitable_type<classic_circle,
+                                    DVisitorBase<std::string> >),
+                    "while it does accept the visitor it was built for");
 
     return true;
 #else
@@ -234,19 +259,19 @@ bool
 tests_concept_visitor_for()
 {
 #if D_VISITOR_HAS_CONCEPTS
-    static_assert(visitor_for<total_visitor, static_circle, static_rect>,
-                  "a visitor covering both elements satisfies the concept");
+    D_STATIC_ASSERT((visitor_for<total_visitor, static_circle, static_rect>),
+                    "a visitor covering both elements satisfies the concept");
 
-    static_assert(visitor_for<total_visitor, static_circle>,
-                  "and each element on its own");
-    static_assert(visitor_for<total_visitor, static_rect>,
-                  "for both");
+    D_STATIC_ASSERT((visitor_for<total_visitor, static_circle>),
+                    "and each element on its own");
+    D_STATIC_ASSERT((visitor_for<total_visitor, static_rect>),
+                    "for both");
 
     // the real composed visitor from the classic section also qualifies - the
     // concept asks what the type can DO, not what it derives from
-    static_assert(visitor_for<shape_namer,
-                              classic_circle, classic_rect, classic_tri>,
-                  "including a concrete_visitor over its own element set");
+    D_STATIC_ASSERT((visitor_for<shape_namer,
+                                 classic_circle, classic_rect, classic_tri>),
+                    "including a concrete_visitor over its own element set");
 
     return true;
 #else
@@ -272,22 +297,23 @@ bool
 tests_concept_visitor_for_rejects_partial_visitor()
 {
 #if D_VISITOR_HAS_CONCEPTS
-    static_assert(!visitor_for<partial_visitor, static_circle, static_rect>,
-                  "missing ONE overload fails the whole conjunction");
+    D_STATIC_ASSERT((!visitor_for<partial_visitor, static_circle, static_rect>),
+                    "missing ONE overload fails the whole conjunction");
 
     // ...but it is fine for the element it does handle: the rejection is
     // specific
-    static_assert(visitor_for<partial_visitor, static_circle>,
-                  "the visitor is not malformed - it simply lacks static_rect");
-    static_assert(!visitor_for<partial_visitor, static_rect>,
-                  "which is exactly the element it is rejected for");
+    D_STATIC_ASSERT((visitor_for<partial_visitor, static_circle>),
+                    "the visitor is not malformed - it simply lacks "
+                    "static_rect");
+    D_STATIC_ASSERT((!visitor_for<partial_visitor, static_rect>),
+                    "which is exactly the element it is rejected for");
 
-    static_assert(!visitor_for<not_a_visitor, static_circle>,
-                  "and a type with no visit() at all is rejected");
+    D_STATIC_ASSERT((!visitor_for<not_a_visitor, static_circle>),
+                    "and a type with no visit() at all is rejected");
 
     // the identity of the fold: no elements to check, so nothing to fail
-    static_assert(visitor_for<not_a_visitor>,
-                  "an empty element list is vacuously satisfied");
+    D_STATIC_ASSERT(visitor_for<not_a_visitor>,
+                    "an empty element list is vacuously satisfied");
 
     return true;
 #else
@@ -311,17 +337,17 @@ bool
 tests_concept_acyclic_visitor_for()
 {
 #if D_VISITOR_HAS_CONCEPTS
-    static_assert(acyclic_visitor_for<plain_acyclic,
-                                      acyclic_circle, acyclic_rect>,
-                  "root + every visitor_of<E> - admitted");
+    D_STATIC_ASSERT((acyclic_visitor_for<plain_acyclic,
+                                         acyclic_circle, acyclic_rect>),
+                    "root + every visitor_of<E> - admitted");
 
-    static_assert(acyclic_visitor_for<plain_acyclic, acyclic_circle>,
-                  "and for each element on its own");
+    D_STATIC_ASSERT((acyclic_visitor_for<plain_acyclic, acyclic_circle>),
+                    "and for each element on its own");
 
     // the real fixture the acyclic section dispatches through
-    static_assert(acyclic_visitor_for<round_visitor,
-                                      acyclic_circle, acyclic_rect>,
-                  "including round_visitor, over the elements it handles");
+    D_STATIC_ASSERT((acyclic_visitor_for<round_visitor,
+                                         acyclic_circle, acyclic_rect>),
+                    "including round_visitor, over the elements it handles");
 
     return true;
 #else
@@ -348,33 +374,35 @@ tests_concept_acyclic_visitor_for_rejects_plain_visitor()
 {
 #if D_VISITOR_HAS_CONCEPTS
     // has DVisitorOf<acyclic_circle>, but not the root
-    static_assert(
-        !acyclic_visitor_for<rootless_acyclic, acyclic_circle>,
+    D_STATIC_ASSERT(
+        (!acyclic_visitor_for<rootless_acyclic, acyclic_circle>),
         "no acyclic_visitor root - rejected, however many interfaces");
 
     // has the root, but is missing the interface for acyclic_tri
-    static_assert(!acyclic_visitor_for<round_visitor, acyclic_tri>,
-                  "missing the per-type interface - rejected for that element");
-    static_assert(acyclic_visitor_for<round_visitor, acyclic_circle>,
-                  "while still admitted for the elements it does implement");
-    static_assert(!acyclic_visitor_for<round_visitor,
-                                       acyclic_circle, acyclic_tri>,
-                  "and one missing element fails the whole conjunction");
+    D_STATIC_ASSERT((!acyclic_visitor_for<round_visitor, acyclic_tri>),
+                    "missing the per-type interface - rejected for that "
+                    "element");
+    D_STATIC_ASSERT((acyclic_visitor_for<round_visitor, acyclic_circle>),
+                    "while still admitted for the elements it does implement");
+    D_STATIC_ASSERT((!acyclic_visitor_for<round_visitor,
+                                          acyclic_circle, acyclic_tri>),
+                    "and one missing element fails the whole conjunction");
 
     // the distinction from visitor_for: total_visitor CAN visit its elements
     // structurally, but derives from nothing - so it is not an acyclic visitor
-    static_assert(visitor_for<total_visitor, static_circle>,
-                  "structurally it can visit...");
-    static_assert(
-        !acyclic_visitor_for<total_visitor, static_circle>,
+    D_STATIC_ASSERT((visitor_for<total_visitor, static_circle>),
+                    "structurally it can visit...");
+    D_STATIC_ASSERT(
+        (!acyclic_visitor_for<total_visitor, static_circle>),
         "...but it is not an ACYCLIC visitor, which is an inheritance claim");
 
     // a blind visitor has the root and no interfaces: fine for nothing, and it
     // says so
-    static_assert(!acyclic_visitor_for<blind_visitor, acyclic_circle>,
-                  "the root alone is not enough");
-    static_assert(acyclic_visitor_for<blind_visitor>,
-                  "though with no elements to cover, the root alone suffices");
+    D_STATIC_ASSERT((!acyclic_visitor_for<blind_visitor, acyclic_circle>),
+                    "the root alone is not enough");
+    D_STATIC_ASSERT(acyclic_visitor_for<blind_visitor>,
+                    "though with no elements to cover, the root alone "
+                    "suffices");
 
     return true;
 #else
@@ -401,10 +429,10 @@ tests_constrained_accept_dispatches()
 
     total_visitor v;
 
-    static_assert(std::is_same<decltype(constrained_accept(c,
-                                                           v)),
-                               std::string>::value,
-                  "the return type is the visitor's");
+    D_STATIC_ASSERT((std::is_same<decltype(constrained_accept(c,
+                                                              v)),
+                                  std::string>::value),
+                    "the return type is the visitor's");
 
     bool ok = true;
 
@@ -453,25 +481,29 @@ tests_constrained_accept_is_gated_by_the_concept()
 {
 #if D_VISITOR_HAS_CONCEPTS
     // viable where the visitor handles the element
-    static_assert(try_constrained_accept<static_circle, total_visitor>::value,
-                  "a visitor that handles the element may call it");
-    static_assert(try_constrained_accept<static_rect, total_visitor>::value,
-                  "for each element it handles");
+    D_STATIC_ASSERT((try_constrained_accept<static_circle,
+                                            total_visitor>::value),
+                    "a visitor that handles the element may call it");
+    D_STATIC_ASSERT((try_constrained_accept<static_rect, total_visitor>::value),
+                    "for each element it handles");
 
     // NOT viable where it does not - and asking is a detectable non-answer
-    static_assert(
-        !try_constrained_accept<static_rect, partial_visitor>::value,
+    D_STATIC_ASSERT(
+        (!try_constrained_accept<static_rect, partial_visitor>::value),
         "a visitor missing the overload is turned away AT THE CONSTRAINT");
-    static_assert(!try_constrained_accept<static_circle, not_a_visitor>::value,
-                  "as is one with no visit() at all");
+    D_STATIC_ASSERT((!try_constrained_accept<static_circle,
+                                             not_a_visitor>::value),
+                    "as is one with no visit() at all");
 
     // and the gate is exactly the concept, with no drift between the two
-    static_assert(try_constrained_accept<static_rect, total_visitor>::value ==
-                  visitor_for<total_visitor, static_rect>,
-                  "the constraint tracks visitor_for (positive)");
-    static_assert(try_constrained_accept<static_rect, partial_visitor>::value ==
-                  visitor_for<partial_visitor, static_rect>,
-                  "the constraint tracks visitor_for (negative)");
+    D_STATIC_ASSERT((try_constrained_accept<static_rect,
+                                            total_visitor>::value ==
+                     visitor_for<total_visitor, static_rect>),
+                    "the constraint tracks visitor_for (positive)");
+    D_STATIC_ASSERT((try_constrained_accept<static_rect,
+                                            partial_visitor>::value ==
+                     visitor_for<partial_visitor, static_rect>),
+                    "the constraint tracks visitor_for (negative)");
 
     return ( (try_constrained_accept<static_circle, total_visitor>::value) &&
              (!try_constrained_accept<static_rect, partial_visitor>::value) );

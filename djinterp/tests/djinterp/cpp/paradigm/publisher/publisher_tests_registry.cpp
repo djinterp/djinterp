@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests_registry.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test] : publisher_tests_registry.cpp
 //   The subscriber registry (section 5): the shared topic -> subscribers store
@@ -61,6 +61,8 @@ namespace
         std::string m_topic;
         int         m_payload;
 
+        // operator()
+        //   method: calls the handler with the topic and the payload.
         void operator()(
             handler& _h
         ) const

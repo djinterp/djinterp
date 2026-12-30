@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/paradigm/adapter/adapter/adapter_tests_factory.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.10
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -24,6 +24,7 @@
 #include <type_traits>  // std::is_same
 #include <vector>       // std::vector
 // djinterp
+#include "../../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "adapter_tests.hpp"  // the suite's declarations
 
 
@@ -35,6 +36,8 @@ namespace
     // add3 / inc : DFunctionAdapter factory inputs.
     struct add3
     {
+        // operator()
+        //   method: the sum of three.
         int operator()(
             int _a,
             int _b,
@@ -47,6 +50,8 @@ namespace
 
     struct inc
     {
+        // operator()
+        //   method: one more than its argument.
         int operator()(
             int _x
         ) const
@@ -58,6 +63,8 @@ namespace
     // cstr_len / size_to_int : DResultAdapter factory inputs.
     struct cstr_len
     {
+        // operator()
+        //   method: a C string's length.
         std::size_t operator()(
             const char* _s
         ) const
@@ -76,6 +83,8 @@ namespace
 
     struct size_to_int
     {
+        // operator()
+        //   method: a size as an int.
         int operator()(
             std::size_t _n
         ) const
@@ -87,6 +96,8 @@ namespace
     // square / plus1 : compose factory inputs.
     struct square
     {
+        // operator()
+        //   method: its argument squared.
         int operator()(
             int _x
         ) const
@@ -97,6 +108,8 @@ namespace
 
     struct plus1
     {
+        // operator()
+        //   method: one more than its argument.
         int operator()(
             int _x
         ) const
@@ -122,9 +135,9 @@ tests_make_object_adapter()
 
     auto a = make_object_adapter<legacy_policy>(s);
 
-    static_assert(std::is_same<decltype(a)::ownership_policy,
-                               DByReference>::value,
-                  "deduced by_reference");
+    D_STATIC_ASSERT((std::is_same<decltype(a)::ownership_policy,
+                                  DByReference>::value),
+                    "deduced by_reference");
 
     bool ok = true;
 
@@ -155,10 +168,12 @@ tests_make_owning_adapter()
 
     auto a = make_owning_adapter<legacy_policy>(s);   // owning copy
 
-    static_assert(std::is_same<decltype(a)::ownership_policy, DByValue>::value,
-                  "deduced by_value");
-    static_assert(std::is_same<decltype(a)::adaptee_type, legacy_seq>::value,
-                  "adaptee_type");
+    D_STATIC_ASSERT((std::is_same<decltype(a)::ownership_policy,
+                                  DByValue>::value),
+                    "deduced by_value");
+    D_STATIC_ASSERT((std::is_same<decltype(a)::adaptee_type,
+                                  legacy_seq>::value),
+                    "adaptee_type");
 
     bool ok = true;
 
@@ -274,8 +289,9 @@ tests_make_adapted_ref()
 
     auto r = make_adapted_ref<legacy_policy>(s);
 
-    static_assert(std::is_same<decltype(r)::adaptee_type, legacy_seq>::value,
-                  "adaptee_type");
+    D_STATIC_ASSERT((std::is_same<decltype(r)::adaptee_type,
+                                  legacy_seq>::value),
+                    "adaptee_type");
 
     bool ok = true;
 

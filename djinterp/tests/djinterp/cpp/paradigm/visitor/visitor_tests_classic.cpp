@@ -40,7 +40,7 @@
 * path:      /tests/djinterp/cpp/paradigm/visitor/visitor_tests_classic.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -48,6 +48,7 @@
 #include <type_traits>  // std::is_same, std::is_abstract, std::is_base_of
 #include <typeinfo>     // std::bad_cast
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "visitor_tests.hpp"  // the suite's declarations
 
 
@@ -63,13 +64,14 @@ tests_visitor_base_return_type_typedef
 bool
 tests_visitor_base_return_type_typedef()
 {
-    static_assert(std::is_same<DVisitorBase<std::string>::return_type,
-                               std::string>::value,
-                  "return_type is R");
-    static_assert(std::is_same<DVisitorBase<void>::return_type, void>::value,
-                  "including void");
-    static_assert(std::is_same<DVisitorBase<int>::return_type, int>::value,
-                  "and a value type");
+    D_STATIC_ASSERT((std::is_same<DVisitorBase<std::string>::return_type,
+                                  std::string>::value),
+                    "return_type is R");
+    D_STATIC_ASSERT((std::is_same<DVisitorBase<void>::return_type,
+                                  void>::value),
+                    "including void");
+    D_STATIC_ASSERT((std::is_same<DVisitorBase<int>::return_type, int>::value),
+                    "and a value type");
 
     return true;
 }
@@ -88,12 +90,12 @@ tests_visitor_base_is_polymorphic
 bool
 tests_visitor_base_is_polymorphic()
 {
-    static_assert(std::is_polymorphic<DVisitorBase<void> >::value,
-                  "the visitor root must be polymorphic for the cross-cast");
-    static_assert(std::is_polymorphic<DVisitorBase<std::string> >::value,
-                  "for every return type");
-    static_assert(std::has_virtual_destructor<DVisitorBase<void> >::value,
-                  "and destruction through it must be well-defined");
+    D_STATIC_ASSERT(std::is_polymorphic<DVisitorBase<void> >::value,
+                    "the visitor root must be polymorphic for the cross-cast");
+    D_STATIC_ASSERT(std::is_polymorphic<DVisitorBase<std::string> >::value,
+                    "for every return type");
+    D_STATIC_ASSERT(std::has_virtual_destructor<DVisitorBase<void> >::value,
+                    "and destruction through it must be well-defined");
 
     return true;
 }
@@ -109,14 +111,16 @@ tests_visitable_base_return_type_typedef
 bool
 tests_visitable_base_return_type_typedef()
 {
-    static_assert(std::is_same<DVisitableBase<std::string>::return_type,
-                               std::string>::value,
-                  "return_type is R");
-    static_assert(std::is_same<DVisitableBase<void>::return_type, void>::value,
-                  "including void");
-    static_assert(std::is_same<DVisitableBase<std::string>::return_type,
-                               DVisitorBase<std::string>::return_type>::value,
-                  "element and visitor agree on R");
+    D_STATIC_ASSERT((std::is_same<DVisitableBase<std::string>::return_type,
+                                  std::string>::value),
+                    "return_type is R");
+    D_STATIC_ASSERT((std::is_same<DVisitableBase<void>::return_type,
+                                  void>::value),
+                    "including void");
+    D_STATIC_ASSERT(
+        (std::is_same<DVisitableBase<std::string>::return_type,
+                      DVisitorBase<std::string>::return_type>::value),
+        "element and visitor agree on R");
 
     return true;
 }
@@ -133,18 +137,18 @@ tests_visitable_base_is_abstract
 bool
 tests_visitable_base_is_abstract()
 {
-    static_assert(std::is_abstract<DVisitableBase<std::string> >::value,
-                  "accept() is pure virtual");
-    static_assert(
+    D_STATIC_ASSERT(std::is_abstract<DVisitableBase<std::string> >::value,
+                    "accept() is pure virtual");
+    D_STATIC_ASSERT(
         std::is_abstract<classic_shape>::value,
         "and an element root that does not implement it stays abstract");
 
-    static_assert(
+    D_STATIC_ASSERT(
         !std::is_abstract<classic_circle>::value,
         "D_VISITABLE satisfies the pure virtual, it does not sit beside it");
-    static_assert(std::is_base_of<DVisitableBase<std::string>,
-                                  classic_circle>::value,
-                  "and the element really is a visitable_base");
+    D_STATIC_ASSERT((std::is_base_of<DVisitableBase<std::string>,
+                                     classic_circle>::value),
+                    "and the element really is a visitable_base");
 
     return true;
 }
@@ -161,16 +165,16 @@ tests_visitor_of_impl_is_abstract
 bool
 tests_visitor_of_impl_is_abstract()
 {
-    static_assert(std::is_abstract<
-                      internal::visitor_of_impl<std::string,
-                                                classic_circle> >::value,
-                  "visit() is pure virtual");
-    static_assert(std::is_polymorphic<
-                      internal::visitor_of_impl<std::string,
-                                                classic_circle> >::value,
-                  "and the cross-cast's target must be polymorphic");
-    static_assert(
-        std::is_abstract<internal::visitor_of_impl<void, dot> >::value,
+    D_STATIC_ASSERT(
+        (std::is_abstract<internal::visitor_of_impl<std::string,
+                                                    classic_circle> >::value),
+        "visit() is pure virtual");
+    D_STATIC_ASSERT((std::is_polymorphic<
+                         internal::visitor_of_impl<std::string,
+                                                   classic_circle> >::value),
+                    "and the cross-cast's target must be polymorphic");
+    D_STATIC_ASSERT(
+        (std::is_abstract<internal::visitor_of_impl<void, dot> >::value),
         "for the void return type too");
 
     return true;
@@ -256,16 +260,16 @@ tests_concrete_visitor_is_a_visitor_base
 bool
 tests_concrete_visitor_is_a_visitor_base()
 {
-    static_assert(std::is_base_of<DVisitorBase<std::string>,
-                                  shape_namer>::value,
-                  "a concrete visitor IS a visitor_base");
+    D_STATIC_ASSERT((std::is_base_of<DVisitorBase<std::string>,
+                                     shape_namer>::value),
+                    "a concrete visitor IS a visitor_base");
 
     shape_namer v;
 
     // the conversion is unambiguous: exactly one DVisitorBase<R> subobject
-    static_assert(std::is_convertible<shape_namer*,
-                                      DVisitorBase<std::string>*>::value,
-                  "and the base subobject is unique");
+    D_STATIC_ASSERT((std::is_convertible<shape_namer*,
+                                         DVisitorBase<std::string>*>::value),
+                    "and the base subobject is unique");
 
     DVisitorBase<std::string>& base = v;
 
@@ -299,31 +303,32 @@ tests_concrete_visitor_inherits_every_per_type_interface()
                              classic_rect,
                              classic_tri> visitor_t;
 
-    static_assert(
-        std::is_base_of<internal::visitor_of_impl<std::string, classic_circle>,
-                        visitor_t>::value,
+    D_STATIC_ASSERT(
+        (std::is_base_of<internal::visitor_of_impl<std::string, classic_circle>,
+                         visitor_t>::value),
         "FIRST element's interface is a base");
-    static_assert(
-        std::is_base_of<internal::visitor_of_impl<std::string, classic_rect>,
-                        visitor_t>::value,
+    D_STATIC_ASSERT(
+        (std::is_base_of<internal::visitor_of_impl<std::string, classic_rect>,
+                         visitor_t>::value),
         "MIDDLE element's interface is a base - the case a tail-only "
         "chain would silently miss");
-    static_assert(
-        std::is_base_of<internal::visitor_of_impl<std::string, classic_tri>,
-                        visitor_t>::value,
+    D_STATIC_ASSERT(
+        (std::is_base_of<internal::visitor_of_impl<std::string, classic_tri>,
+                         visitor_t>::value),
         "LAST element's interface is a base");
 
     // and each is unambiguously reachable, which is what the cross-cast needs
-    static_assert(std::is_convertible<
-                      shape_namer*,
-                      internal::visitor_of_impl<std::string,
-                                                classic_rect>*>::value,
-                  "the mid-pack subobject is uniquely reachable");
+    D_STATIC_ASSERT(
+        (std::is_convertible<shape_namer*,
+                             internal::visitor_of_impl<std::string,
+                                                       classic_rect>*>::value),
+        "the mid-pack subobject is uniquely reachable");
 
     // an element type OUTSIDE the set is not a base
-    static_assert(!std::is_base_of<internal::visitor_of_impl<std::string, dot>,
-                                   visitor_t>::value,
-                  "and only the declared element types get an interface");
+    D_STATIC_ASSERT((!std::is_base_of<internal::visitor_of_impl<std::string,
+                                                                dot>,
+                                      visitor_t>::value),
+                    "and only the declared element types get an interface");
 
     return true;
 }
@@ -341,21 +346,23 @@ tests_concrete_visitor_is_abstract_until_all_visits_implemented
 bool
 tests_concrete_visitor_is_abstract_until_all_visits_implemented()
 {
-    static_assert(std::is_abstract<DConcreteVisitor<std::string,
-                                                    classic_circle,
-                                                    classic_rect,
-                                                    classic_tri> >::value,
-                  "every visit() is pure - the set is closed by construction");
+    D_STATIC_ASSERT((std::is_abstract<DConcreteVisitor<std::string,
+                                                       classic_circle,
+                                                       classic_rect,
+                                                       classic_tri> >::value),
+                    "every visit() is pure - the set is closed by "
+                    "construction");
 
-    static_assert(!std::is_abstract<shape_namer>::value,
-                  "a visitor implementing all three is concrete");
-    static_assert(!std::is_abstract<circle_only_visitor>::value,
-                  "as is one over a smaller set, implementing all of ITS set");
+    D_STATIC_ASSERT(!std::is_abstract<shape_namer>::value,
+                    "a visitor implementing all three is concrete");
+    D_STATIC_ASSERT(!std::is_abstract<circle_only_visitor>::value,
+                    "as is one over a smaller set, implementing all of ITS "
+                    "set");
 
-    static_assert(std::is_abstract<DConcreteVisitor<void, dot> >::value,
-                  "including the single-element, void-returning case");
-    static_assert(!std::is_abstract<dot_counter>::value,
-                  "which its implementor makes concrete");
+    D_STATIC_ASSERT((std::is_abstract<DConcreteVisitor<void, dot> >::value),
+                    "including the single-element, void-returning case");
+    D_STATIC_ASSERT(!std::is_abstract<dot_counter>::value,
+                    "which its implementor makes concrete");
 
     return true;
 }
@@ -421,14 +428,15 @@ tests_concrete_visitor_return_type_typedef()
 {
     typedef DConcreteVisitor<std::string, classic_circle> visitor_t;
 
-    static_assert(std::is_same<visitor_t::return_type, std::string>::value,
-                  "return_type is R");
-    static_assert(std::is_same<visitor_t::return_type,
-                               DVisitorBase<std::string>::return_type>::value,
-                  "and agrees with the visitor root");
-    static_assert(std::is_same<DConcreteVisitor<void, dot>::return_type,
-                               void>::value,
-                  "including void");
+    D_STATIC_ASSERT((std::is_same<visitor_t::return_type, std::string>::value),
+                    "return_type is R");
+    D_STATIC_ASSERT(
+        (std::is_same<visitor_t::return_type,
+                      DVisitorBase<std::string>::return_type>::value),
+        "and agrees with the visitor root");
+    D_STATIC_ASSERT((std::is_same<DConcreteVisitor<void, dot>::return_type,
+                                  void>::value),
+                    "including void");
 
     return true;
 }
@@ -498,8 +506,8 @@ tests_d_visitable_double_dispatch_through_element_base()
     // information.
     typedef clean_t<decltype(shapes[0])> held_t;
 
-    static_assert(std::is_same<held_t, classic_shape*>::value,
-                  "the pointers carry no concrete type information");
+    D_STATIC_ASSERT((std::is_same<held_t, classic_shape*>::value),
+                    "the pointers carry no concrete type information");
 
     shape_namer v;
 

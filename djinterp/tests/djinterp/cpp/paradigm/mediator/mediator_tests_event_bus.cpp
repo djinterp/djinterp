@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests_event_bus.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test] : mediator_tests_event_bus.cpp
 //   The type-indexed publish/subscribe event bus (section 4): subscription
@@ -18,6 +18,7 @@
 #include <cstddef>      // std::size_t
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "mediator_tests.hpp"  // the suite's declarations
 
 
@@ -33,8 +34,8 @@ tests_subscription_token_type
 bool
 tests_subscription_token_type()
 {
-    static_assert(std::is_same<DSubscriptionId, std::size_t>::value,
-                  "subscription_id is std::size_t");
+    D_STATIC_ASSERT((std::is_same<DSubscriptionId, std::size_t>::value),
+                    "subscription_id is std::size_t");
 
     return std::is_same<DSubscriptionId, std::size_t>::value;
 }

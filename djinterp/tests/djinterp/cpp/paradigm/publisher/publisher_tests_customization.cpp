@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests_customization.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test] : publisher_tests_customization.cpp
 //   The customization points (section 6) and the concrete bus (section 7).
@@ -40,6 +40,7 @@
 #include <type_traits>  // std::is_same
 #include <vector>       // std::vector
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "publisher_tests.hpp"  // the suite's declarations
 
 
@@ -51,6 +52,8 @@ namespace
     // ---- free-function handler, for the raw fn-ptr bus ------------------
     int g_fn_total = 0;
 
+    // fn_handler
+    //   function: adds the payload to the file's total.
     void
     fn_handler(
         const std::string& /*_topic*/,
@@ -72,6 +75,8 @@ namespace
     {
         int* m_total;
 
+        // accumulate
+        //   method: keeps the total it adds to, or none.
         explicit
         accumulate(
             int* _total = nullptr
@@ -79,6 +84,8 @@ namespace
             : m_total(_total)
         {}
 
+        // operator()
+        //   method: adds the payload to the total, where there is one.
         void operator()(
             const std::string& /*_topic*/,
             const int&         _payload
@@ -101,6 +108,8 @@ namespace
     {
         int* m_total;
 
+        // int_accumulate
+        //   method: keeps the total it adds to, or none.
         explicit
         int_accumulate(
             int* _total = nullptr
@@ -108,6 +117,8 @@ namespace
             : m_total(_total)
         {}
 
+        // operator()
+        //   method: adds the payload to the total, where there is one.
         void operator()(
             const int& /*_topic*/,
             const int& _payload
@@ -133,10 +144,14 @@ namespace
     {
         bool m_open;
 
+        // veto_broker
+        //   method: open, until a test closes it.
         veto_broker()
             : m_open(true)
         {}
 
+        // should_publish
+        //   method: refuses what comes while it is closed, or is not positive.
         D_NODISCARD
         bool should_publish(
             const std::string& /*_topic*/,
@@ -154,6 +169,8 @@ namespace
     struct doubling_broker
         : DBroker<doubling_broker, std::string, int>
     {
+        // do_deliver
+        //   method: hands the handler twice the payload.
         void do_deliver(
             handler_type&      _handler,
             const std::string& _topic,
@@ -176,10 +193,14 @@ namespace
     {
         int m_published;
 
+        // counting_broker
+        //   method: nothing published yet.
         counting_broker()
             : m_published(0)
         {}
 
+        // do_publish
+        //   method: counts the call, and delivers nothing.
         DPubSubStatus do_publish(
             const std::string& /*_topic*/,
             const int&         /*_payload*/
@@ -241,25 +262,26 @@ tests_bus_typedefs
 bool
 tests_bus_typedefs()
 {
-    static_assert(std::is_same<string_bus::topic_type, std::string>::value,
-                  "topic_type");
-    static_assert(std::is_same<string_bus::payload_type, int>::value,
-                  "payload_type");
-    static_assert(std::is_same<
-            string_bus::handler_type,
-            std::function<void(const std::string&, const int&)>>::value,
-                  "handler defaults to std::function");
-    static_assert(
-        std::is_same<string_bus::token_type, DSubscriptionToken>::value,
+    D_STATIC_ASSERT((std::is_same<string_bus::topic_type, std::string>::value),
+                    "topic_type");
+    D_STATIC_ASSERT((std::is_same<string_bus::payload_type, int>::value),
+                    "payload_type");
+    D_STATIC_ASSERT((std::is_same<string_bus::handler_type,
+                                  std::function<void(const std::string&,
+                                                     const int&)>>::value),
+                    "handler defaults to std::function");
+    D_STATIC_ASSERT(
+        (std::is_same<string_bus::token_type, DSubscriptionToken>::value),
         "token_type");
-    static_assert(
-        std::is_same<string_bus::subscription_type, DSubscription>::value,
+    D_STATIC_ASSERT(
+        (std::is_same<string_bus::subscription_type, DSubscription>::value),
         "subscription_type");
-    static_assert(std::is_same<string_bus::message_type,
-                               DPubsubMessage<std::string, int> >::value,
-                  "message_type");
-    static_assert(std::is_same<string_bus::status_type, DPubSubStatus>::value,
-                  "status_type");
+    D_STATIC_ASSERT((std::is_same<string_bus::message_type,
+                                  DPubsubMessage<std::string, int> >::value),
+                    "message_type");
+    D_STATIC_ASSERT((std::is_same<string_bus::status_type,
+                                  DPubSubStatus>::value),
+                    "status_type");
 
     return ( std::is_same<string_bus::topic_type, std::string>::value &&
              std::is_same<string_bus::token_type, DSubscriptionToken>::value );

@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/paradigm/observer/observer_tests_event.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -28,6 +28,8 @@ namespace
 {
     int g_sum = 0;
 
+    // bump
+    //   function: adds its argument to the sum.
     void
     bump(
         int _x
@@ -38,6 +40,8 @@ namespace
         return;
     }
 
+    // add_pair
+    //   function: adds both arguments to the sum.
     void
     add_pair(
         int _a,

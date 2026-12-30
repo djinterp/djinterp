@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/cpp/paradigm/visitor/visitor.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -173,7 +173,7 @@ TABLE OF CONTENTS
 // Users may define this before including visitor.hpp to override.
 #ifndef D_VISITOR_DEFAULT_RETURN_TYPE
     #define D_VISITOR_DEFAULT_RETURN_TYPE void
-#endif
+#endif  // D_VISITOR_DEFAULT_RETURN_TYPE
 
 NS_DJINTERP
 
@@ -727,8 +727,10 @@ struct DOverloaded : Fns...
     // overloaded deduction guide
     //   guide: deduces template arguments from constructor arguments.
     template<typename... Fns>
-    DOverloaded(Fns...) -> DOverloaded<Fns...>;
-#endif
+    DOverloaded(
+        Fns... _fns
+    ) -> DOverloaded<Fns...>;
+#endif  // D_VISITOR_HAS_DEDUCTION_GUIDES
 
 // 5.2    make_visitor
 //------------------------------------------------------------------------------

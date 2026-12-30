@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/paradigm/sequence/sequence_tests_factories.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -24,6 +24,7 @@
 #include <string>       // std::string
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "sequence_tests.hpp"  // the suite's declarations
 
 
@@ -46,8 +47,8 @@ tests_make_sequence_variadic()
                                 4,
                                 5);
 
-    static_assert(std::is_same<decltype(s), DIntSequence>::value,
-                  "the element type is the explicit template argument");
+    D_STATIC_ASSERT((std::is_same<decltype(s), DIntSequence>::value),
+                    "the element type is the explicit template argument");
 
     bool ok = true;
 

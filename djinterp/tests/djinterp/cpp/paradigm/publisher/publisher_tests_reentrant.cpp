@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests_reentrant.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // FLOOR, FOR NOW: below C++11, publisher's floor, this unit is empty, as
@@ -63,6 +63,8 @@ namespace
 
         DMoveOnlyHandler() = default;
 
+        // DMoveOnlyHandler
+        //   method: takes the function into memory of its own.
         template<typename Fn>
         DMoveOnlyHandler(
             Fn _fn
@@ -79,6 +81,8 @@ namespace
             DMoveOnlyHandler&& _other
         ) = default;
 
+        // operator()
+        //   method: calls the function.
         void operator()(
             const std::string& _topic,
             const int&         _value

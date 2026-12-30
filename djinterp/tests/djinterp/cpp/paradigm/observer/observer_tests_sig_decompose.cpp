@@ -10,12 +10,13 @@
 * path:      /tests/djinterp/cpp/paradigm/observer/observer_tests_sig_decompose.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "observer_tests.hpp"  // the suite's declarations
 
 
@@ -31,11 +32,11 @@ tests_sig_decompose_return_type
 bool
 tests_sig_decompose_return_type()
 {
-    static_assert(
-        std::is_same<sig_decompose<void(int)>::return_type, void>::value,
+    D_STATIC_ASSERT(
+        (std::is_same<sig_decompose<void(int)>::return_type, void>::value),
         "void return");
-    static_assert(
-        std::is_same<sig_decompose<int(double)>::return_type, int>::value,
+    D_STATIC_ASSERT(
+        (std::is_same<sig_decompose<int(double)>::return_type, int>::value),
         "int return");
 
     return (std::is_same<sig_decompose<void(int)>::return_type, void>::value &&
@@ -52,12 +53,12 @@ tests_sig_decompose_arity
 bool
 tests_sig_decompose_arity()
 {
-    static_assert(sig_decompose<void()>::arity == 0,
-                  "nullary");
-    static_assert(sig_decompose<void(int)>::arity == 1,
-                  "unary");
-    static_assert(sig_decompose<void(int, int, int)>::arity == 3,
-                  "ternary");
+    D_STATIC_ASSERT(sig_decompose<void()>::arity == 0,
+                    "nullary");
+    D_STATIC_ASSERT(sig_decompose<void(int)>::arity == 1,
+                    "unary");
+    D_STATIC_ASSERT(sig_decompose<void(int, int, int)>::arity == 3,
+                    "ternary");
 
     return ( (sig_decompose<void()>::arity == 0)     &&
              (sig_decompose<void(int)>::arity == 1)  &&
@@ -73,10 +74,9 @@ tests_sig_decompose_fn_ptr_type
 bool
 tests_sig_decompose_fn_ptr_type()
 {
-    static_assert(std::is_same<
-                      sig_decompose<int(char, double)>::fn_ptr_type,
-                      int(*)(char, double)>::value,
-                  "fn ptr type");
+    D_STATIC_ASSERT((std::is_same<sig_decompose<int(char, double)>::fn_ptr_type,
+                                  int(*)(char, double)>::value),
+                    "fn ptr type");
 
     return std::is_same<
         sig_decompose<int(char, double)>::fn_ptr_type,

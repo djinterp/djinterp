@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/cpp/paradigm/match/match.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -392,12 +392,12 @@ public:
     using result_type      =
         match_handler_result_t<Handler, input_type, capture_map_type>;
 
-    static_assert(is_pattern<Pattern>::value,
-                  "match_clause: Pattern must satisfy the pattern protocol "
-                  "(the four do_* faces of pattern.hpp).");
+    D_STATIC_ASSERT((is_pattern<Pattern>::value),
+                    "match_clause: Pattern must satisfy the pattern protocol "
+                    "(the four do_* faces of pattern.hpp).");
 
-    static_assert(
-        !std::is_same<result_type, internal::no_handler_result>::value,
+    D_STATIC_ASSERT(
+        (!std::is_same<result_type, internal::no_handler_result>::value),
         "match_clause: Handler must be callable as "
         "(const input_type&, const captures&) or (const input_type&).");
 
@@ -586,7 +586,7 @@ public:
         Handler _handler
     )
     {
-        static_assert(
+        D_STATIC_ASSERT(
             is_pattern<Pattern>::value,
             "matcher::when: Pattern must satisfy the pattern protocol.");
 
@@ -594,13 +594,13 @@ public:
         using result_t  =
             match_handler_result_t<Handler, input_type, caps_type>;
 
-        static_assert(
-            !std::is_same<result_t, internal::no_handler_result>::value,
+        D_STATIC_ASSERT(
+            (!std::is_same<result_t, internal::no_handler_result>::value),
             "matcher::when: Handler must be callable as "
             "(const input_type&, const captures&) or (const input_type&).");
 
-        static_assert(
-            std::is_convertible<result_t, output_type>::value,
+        D_STATIC_ASSERT(
+            (std::is_convertible<result_t, output_type>::value),
             "matcher::when: handler result must be convertible to Output.");
 
         erased_clause clause;
@@ -639,25 +639,25 @@ public:
         Handler _handler
     )
     {
-        static_assert(
+        D_STATIC_ASSERT(
             is_pattern<Pattern>::value,
             "matcher::when: Pattern must satisfy the pattern protocol.");
 
-        static_assert(is_match_guard<Guard, input_type>::value,
-                      "matcher::when: Guard must be callable as "
-                      "(const input_type&) -> bool.");
+        D_STATIC_ASSERT((is_match_guard<Guard, input_type>::value),
+                        "matcher::when: Guard must be callable as "
+                        "(const input_type&) -> bool.");
 
         using caps_type = typename Pattern::capture_map_type;
         using result_t  =
             match_handler_result_t<Handler, input_type, caps_type>;
 
-        static_assert(
-            !std::is_same<result_t, internal::no_handler_result>::value,
+        D_STATIC_ASSERT(
+            (!std::is_same<result_t, internal::no_handler_result>::value),
             "matcher::when: Handler must be callable as "
             "(const input_type&, const captures&) or (const input_type&).");
 
-        static_assert(
-            std::is_convertible<result_t, output_type>::value,
+        D_STATIC_ASSERT(
+            (std::is_convertible<result_t, output_type>::value),
             "matcher::when: handler result must be convertible to Output.");
 
         erased_clause clause;

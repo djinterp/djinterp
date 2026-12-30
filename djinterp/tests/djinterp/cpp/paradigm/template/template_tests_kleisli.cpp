@@ -30,12 +30,13 @@
 * path:      /tests/djinterp/cpp/paradigm/template/template_tests_kleisli.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "template_tests.hpp"  // the suite's declarations
 
 
@@ -114,16 +115,16 @@ tests_kleisli_then_result_type_is_the_second()
 
     using outcome_t = decltype(sequenced(std::declval<const carrier&>()));
 
-    static_assert(std::is_same<outcome_t, DCharOutcome>::value,
-                  "the outcome is Q's, not P's");
-    static_assert(std::is_same<outcome_t::result_type, char>::value,
-                  "rho is Q's");
-    static_assert(std::is_same<outcome_t::source_type,
-                               DIntOutcome::source_type>::value,
-                  "tau is shared");
-    static_assert(std::is_same<outcome_t::error_type,
-                               DIntOutcome::error_type>::value,
-                  "E is shared");
+    D_STATIC_ASSERT((std::is_same<outcome_t, DCharOutcome>::value),
+                    "the outcome is Q's, not P's");
+    D_STATIC_ASSERT((std::is_same<outcome_t::result_type, char>::value),
+                    "rho is Q's");
+    D_STATIC_ASSERT((std::is_same<outcome_t::source_type,
+                                  DIntOutcome::source_type>::value),
+                    "tau is shared");
+    D_STATIC_ASSERT((std::is_same<outcome_t::error_type,
+                                  DIntOutcome::error_type>::value),
+                    "E is shared");
 
     return true;
 }
@@ -147,8 +148,8 @@ tests_kleisli_then_short_circuits_on_first_failure()
     // "abc" has no leading digit, so P fails immediately
     auto outcome = sequenced(carrier("abc"));
 
-    static_assert(std::is_same<decltype(outcome), DCharOutcome>::value,
-                  "P's error is re-tagged into Q's outcome type");
+    D_STATIC_ASSERT((std::is_same<decltype(outcome), DCharOutcome>::value),
+                    "P's error is re-tagged into Q's outcome type");
 
     bool ok = true;
 
@@ -373,17 +374,17 @@ tests_kleisli_helpers_are_source_transformers()
     using then_t = decltype(sequenced);
     using bind_t = decltype(bound);
 
-    static_assert(is_source_transformer<then_t, carrier>::value,
-                  "a `then` chain is a source-transformer");
-    static_assert(is_source_transformer<bind_t, carrier>::value,
-                  "a `bind` chain is a source-transformer");
+    D_STATIC_ASSERT((is_source_transformer<then_t, carrier>::value),
+                    "a `then` chain is a source-transformer");
+    D_STATIC_ASSERT((is_source_transformer<bind_t, carrier>::value),
+                    "a `bind` chain is a source-transformer");
 
-    static_assert(is_parse_outcome<
-                      source_transformer_sink_t<then_t, carrier>>::value,
-                  "and its sink is a parse_outcome");
-    static_assert(is_parse_outcome<
-                      source_transformer_sink_t<bind_t, carrier>>::value,
-                  "for both");
+    D_STATIC_ASSERT(
+        (is_parse_outcome<source_transformer_sink_t<then_t, carrier>>::value),
+        "and its sink is a parse_outcome");
+    D_STATIC_ASSERT(
+        (is_parse_outcome<source_transformer_sink_t<bind_t, carrier>>::value),
+        "for both");
 
     // and they really are drivable through ev
     auto via_evaluate = evaluate(sequenced,
@@ -419,12 +420,12 @@ tests_kleisli_decays_its_arguments()
     auto then_from_rvalues = kleisli_then(DDigitP(),
                                           DAlphaP());
 
-    static_assert(std::is_same<decltype(then_from_lvalues),
-                               decltype(then_from_rvalues)>::value,
-                  "lvalue and rvalue parsers decay to the same helper");
-    static_assert(
-        std::is_same<decltype(then_from_rvalues),
-                     internal::DKleisliThenHelper<DDigitP, DAlphaP>>::value,
+    D_STATIC_ASSERT((std::is_same<decltype(then_from_lvalues),
+                                  decltype(then_from_rvalues)>::value),
+                    "lvalue and rvalue parsers decay to the same helper");
+    D_STATIC_ASSERT(
+        (std::is_same<decltype(then_from_rvalues),
+                      internal::DKleisliThenHelper<DDigitP, DAlphaP>>::value),
         "and that type is kleisli_then_helper<clean_t<P>, clean_t<Q>>");
 
     auto bind_from_lvalues = kleisli_bind(p,
@@ -432,13 +433,14 @@ tests_kleisli_decays_its_arguments()
     auto bind_from_rvalues = kleisli_bind(DDigitP(),
                                           DFoldContinuation());
 
-    static_assert(std::is_same<decltype(bind_from_lvalues),
-                               decltype(bind_from_rvalues)>::value,
-                  "the same holds for bind");
-    static_assert(std::is_same<
-            decltype(bind_from_rvalues),
-            internal::DKleisliBindHelper<DDigitP, DFoldContinuation>>::value,
-                  "kleisli_bind_helper<clean_t<P>, clean_t<K>>");
+    D_STATIC_ASSERT((std::is_same<decltype(bind_from_lvalues),
+                                  decltype(bind_from_rvalues)>::value),
+                    "the same holds for bind");
+    D_STATIC_ASSERT(
+        (std::is_same<decltype(bind_from_rvalues),
+                      internal::DKleisliBindHelper<DDigitP,
+                                                   DFoldContinuation>>::value),
+        "kleisli_bind_helper<clean_t<P>, clean_t<K>>");
 
     // the temporaries are gone; the chains hold their own copies
     bool ok = true;

@@ -24,12 +24,13 @@
 * path:      /tests/djinterp/cpp/paradigm/visitor/visitor_tests_config.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "visitor_tests.hpp"  // the suite's declarations
 
 
@@ -56,8 +57,8 @@ namespace
 #endif
     }
 
-    // dialect_is
-    //   fixture: whether the dialect is at least the one named.
+    // dialect_is_cpp11_or_higher
+    //   function: whether the dialect is at least C++11.
     D_CONSTEXPR
     bool
     dialect_is_cpp11_or_higher()
@@ -65,6 +66,8 @@ namespace
         return (dialect() >= 201103L);
     }
 
+    // dialect_is_cpp17_or_higher
+    //   function: whether the dialect is at least C++17.
     D_CONSTEXPR
     bool
     dialect_is_cpp17_or_higher()
@@ -72,6 +75,8 @@ namespace
         return (dialect() >= 201703L);
     }
 
+    // dialect_is_cpp20_or_higher
+    //   function: whether the dialect is at least C++20.
     D_CONSTEXPR
     bool
     dialect_is_cpp20_or_higher()
@@ -238,8 +243,8 @@ tests_default_return_type_is_void()
 #ifndef D_VISITOR_DEFAULT_RETURN_TYPE
     return false;
 #else
-    static_assert(std::is_same<D_VISITOR_DEFAULT_RETURN_TYPE, void>::value,
-                  "the module's default return type is void");
+    D_STATIC_ASSERT((std::is_same<D_VISITOR_DEFAULT_RETURN_TYPE, void>::value),
+                    "the module's default return type is void");
 
     return std::is_same<D_VISITOR_DEFAULT_RETURN_TYPE, void>::value;
 #endif
@@ -265,28 +270,31 @@ tests_default_return_type_propagates_to_every_root()
     {};
 
     // each root's own typedef reports void...
-    static_assert(std::is_same<DVisitorBase<>::return_type, void>::value,
-                  "visitor_base<> defaults to void");
-    static_assert(std::is_same<DVisitableBase<>::return_type, void>::value,
-                  "visitable_base<> defaults to void");
-    static_assert(std::is_same<DVisitorOf<element>::return_type, void>::value,
-                  "visitor_of<E> defaults to void");
-    static_assert(std::is_same<DAcyclicVisitable<>::return_type, void>::value,
-                  "acyclic_visitable<> defaults to void");
+    D_STATIC_ASSERT((std::is_same<DVisitorBase<>::return_type, void>::value),
+                    "visitor_base<> defaults to void");
+    D_STATIC_ASSERT((std::is_same<DVisitableBase<>::return_type, void>::value),
+                    "visitable_base<> defaults to void");
+    D_STATIC_ASSERT((std::is_same<DVisitorOf<element>::return_type,
+                                  void>::value),
+                    "visitor_of<E> defaults to void");
+    D_STATIC_ASSERT((std::is_same<DAcyclicVisitable<>::return_type,
+                                  void>::value),
+                    "acyclic_visitable<> defaults to void");
 
     // ...and the defaulted spelling names the same TYPE as the explicit one.
     // DAcyclicVisitable is the one that matters here: its default argument used
     // to be ill-formed for precisely this return type.
-    static_assert(std::is_same<DVisitorBase<>, DVisitorBase<void> >::value,
-                  "visitor_base<> IS visitor_base<void>");
-    static_assert(std::is_same<DVisitableBase<>, DVisitableBase<void> >::value,
-                  "visitable_base<> IS visitable_base<void>");
-    static_assert(std::is_same<DVisitorOf<element>,
-                               DVisitorOf<element, void> >::value,
-                  "visitor_of<E> IS visitor_of<E, void>");
-    static_assert(std::is_same<DAcyclicVisitable<>,
-                               DAcyclicVisitable<void> >::value,
-                  "acyclic_visitable<> IS acyclic_visitable<void>");
+    D_STATIC_ASSERT((std::is_same<DVisitorBase<>, DVisitorBase<void> >::value),
+                    "visitor_base<> IS visitor_base<void>");
+    D_STATIC_ASSERT((std::is_same<DVisitableBase<>,
+                                  DVisitableBase<void> >::value),
+                    "visitable_base<> IS visitable_base<void>");
+    D_STATIC_ASSERT((std::is_same<DVisitorOf<element>,
+                                  DVisitorOf<element, void> >::value),
+                    "visitor_of<E> IS visitor_of<E, void>");
+    D_STATIC_ASSERT((std::is_same<DAcyclicVisitable<>,
+                                  DAcyclicVisitable<void> >::value),
+                    "acyclic_visitable<> IS acyclic_visitable<void>");
 
     return true;
 }

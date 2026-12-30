@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/paradigm/sequence/sequence_tests_iteration.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -22,6 +22,7 @@
 #include <numeric>      // std::accumulate
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "sequence_tests.hpp"  // the suite's declarations
 
 
@@ -79,12 +80,12 @@ tests_begin_end_const()
     DIntSequence        mutable_seq{ 1, 2, 3 };
     const DIntSequence& s = mutable_seq;
 
-    static_assert(std::is_same<decltype(s.begin()),
-                               DIntSequence::const_iterator>::value,
-                  "const begin yields a const_iterator");
-    static_assert(std::is_same<decltype(s.end()),
-                               DIntSequence::const_iterator>::value,
-                  "const end yields a const_iterator");
+    D_STATIC_ASSERT((std::is_same<decltype(s.begin()),
+                                  DIntSequence::const_iterator>::value),
+                    "const begin yields a const_iterator");
+    D_STATIC_ASSERT((std::is_same<decltype(s.end()),
+                                  DIntSequence::const_iterator>::value),
+                    "const end yields a const_iterator");
 
     int sum = 0;
     for (DIntSequence::const_iterator it = s.begin(); it != s.end(); ++it)
@@ -107,12 +108,12 @@ tests_cbegin_cend()
 {
     DIntSequence s{ 1, 2, 3 };
 
-    static_assert(std::is_same<decltype(s.cbegin()),
-                               DIntSequence::const_iterator>::value,
-                  "cbegin yields a const_iterator");
-    static_assert(std::is_same<decltype(s.cend()),
-                               DIntSequence::const_iterator>::value,
-                  "cend yields a const_iterator");
+    D_STATIC_ASSERT((std::is_same<decltype(s.cbegin()),
+                                  DIntSequence::const_iterator>::value),
+                    "cbegin yields a const_iterator");
+    D_STATIC_ASSERT((std::is_same<decltype(s.cend()),
+                                  DIntSequence::const_iterator>::value),
+                    "cend yields a const_iterator");
 
     int sum = 0;
     for (DIntSequence::const_iterator it = s.cbegin(); it != s.cend(); ++it)
