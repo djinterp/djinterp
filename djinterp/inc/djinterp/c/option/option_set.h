@@ -19,7 +19,7 @@
 * core is obliged to report as D_OPTION_STATUS_VALUE_TYPE_MISMATCH becomes one
 * it never has to.
 *
-*   Three: a loop that reads like a loop.
+*   Three: a loop that reads like a loop, `break` and `continue` included.
 *
 *   None of it computes anything the core does not. Delete this header and
 * every program still expressible, just longer - which is the test tier 1a
@@ -27,10 +27,11 @@
 *
 * The schema emitters are where the C face earns its place.
 *   `D_OPTION_SET_DECLARE_SCHEMA` and `D_OPTION_SET_INIT_SCHEMA` turn one
-* X-macro table into a storage type, a name table, and a populated set. The
-* C++ face reads the same table - a C macro expands under a C++ compiler,
-* which is the direction that works, and is why the schema lives on this side
-* rather than as a C++ pack that C could never see.
+* X-macro table into a storage type, a name table, and a populated set. A C++
+* file expands the same table into the same set, with
+* cpp/option/option_schema.hpp beside this header - a C macro expands under a
+* C++ compiler, which is the direction that works, and is why the schema lives
+* on this side rather than as a C++ pack that C could never see.
 *
 * HOW TO USE
 * ----------
@@ -98,16 +99,16 @@ D_EXTERN_C_BEGIN
 
 // D_OPTION_SCHEMA_BYTES_ROW
 //   macro: a schema row's upper bound on the value block: its value's width
-// plus seven bytes of alignment slack.
+// plus the most that its alignment can put before it, one byte short of the
+// alignment.
 //   An upper bound and not an exact size, deliberately. The set packs slots
 // under their own alignment, so the exact figure depends on the order the rows
-// are added and on the target's alignment rules, and a macro that claimed to
-// know it would be wrong on some target and right on yours. Over-provisioning
-// by at most seven bytes per key is the cheap correct answer; a set that
-// reports D_OPTION_STATUS_VALUE_CAPACITY on a schema it was sized from would be
-// the expensive one.
+// are added, and a macro that claimed to know it would be right for one order
+// alone. Over-provisioning by less than an alignment per key is the cheap
+// correct answer; a set that reports D_OPTION_STATUS_VALUE_CAPACITY on a schema
+// it was sized from would be the expensive one.
 #define D_OPTION_SCHEMA_BYTES_ROW(name, key, KT, VT, dflt, flags)              \
-    + (uint32_t)(sizeof(VT) + 7u)
+    + (D_OPTION_SIZE(VT) + (D_OPTION_ALIGN(VT) - 1u))
 
 // D_OPTION_SCHEMA_VALUE_BYTES
 //   macro: the value block a schema needs at most, D_OPTION_SCHEMA_BYTES_ROW
@@ -173,6 +174,11 @@ D_EXTERN_C_BEGIN
 //   macro: populate a viewed set from a schema, in declaration order, seeding
 // every default. Declaration order is preserved because the parity oracle
 // diffs line by line - see option_set_common.h section 1.
+//
+//   A row the set refuses is left out: a key an earlier row has, a key of
+// another type than the first row's, or a set with too little room, which one
+// declared from the same schema never is. The set then holds fewer cells than
+// D_OPTION_SCHEMA_COUNT, which is how to tell.
 //
 //   Note the seeding leaves D_OPTION_FLAG_ASSIGNED raised on every valued
 // column, since a default IS a write. Clear it with
@@ -286,17 +292,24 @@ d_option_result_status_of(
 //         printf("%u %llu\n", i, (unsigned long long)cell->key);
 //     }
 //
+//   `break` leaves the loop and `continue` goes to the next cell, as in any
+// other: the outer `for` only declares the index and runs once, and the inner
+// one walks. `set` is evaluated once a cell.
+//
 //   The callback form - `d_option_set_for_each` with an `fn_option_visit` -
 // remains the composable path and is what a fold should use. This is for the
 // cases where writing a callback and its context struct is more machinery
 // than the loop it replaces.
 #define D_OPTION_SET_FOREACH(set, cell, idx)                                   \
-    for (uint32_t idx = 0u; idx < d_option_set_size(set); ++idx)               \
+    for (uint32_t idx = 0u, D_INTERNAL_OS_ONCE_##idx = 1u;                     \
+         D_INTERNAL_OS_ONCE_##idx != 0u;                                       \
+         D_INTERNAL_OS_ONCE_##idx = 0u)                                        \
         for (const struct dj_option* cell =                                    \
                  d_option_set_at_const((set),                                  \
                                        idx);                                   \
              cell != NULL;                                                     \
-             cell = NULL)
+             cell = d_option_set_at_const((set),                               \
+                                          ++idx))
 
 D_EXTERN_C_END
 

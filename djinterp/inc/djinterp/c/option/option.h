@@ -32,10 +32,16 @@
 *
 * _Generic is used where it exists and skipped where it does not.
 *   The typed constructors below take the value's type as an argument, so they
-* work at C99. The `_Generic` forms take the value's expression and deduce the
-* type, which is nicer and needs C11. Per the Tier law the C11 forms are
-* absent below C11 rather than broken there, and the C99 forms remain the
-* portable path - a caller that uses only those compiles everywhere.
+* work at C99 and in C++. The `_Generic` forms take the value's expression and
+* deduce the type, which is nicer and needs C11. Per the Tier law the C11
+* forms are absent below C11 rather than broken there, and the C99 forms
+* remain the portable path - a caller that uses only those compiles
+* everywhere.
+*   A type's descriptor is the one thing each dialect asks in its own way: C11
+* by `_Generic`, C99 by GCC's and Clang's test of two types, and C++ by a
+* trait, in cpp/option/option_schema.hpp, which a C++ file includes beside
+* this header. The answer is the same in each. A C99 compiler with neither
+* gives 0, not known.
 *
 * HOW TO USE
 * ----------
@@ -44,7 +50,8 @@
 * of name, key, key type, value type, default and flags - gives its count
 * (D_OPTION_SCHEMA_COUNT), an enum of its keys and their names, and, through
 * option_set.h, storage sized from it. At C11 the _Generic helpers deduce a
-* value's type.
+* value's type. A C++ file includes cpp/option/option_schema.hpp instead, which
+* includes this.
 *
 * OPTIONS
 * -------
@@ -60,7 +67,7 @@
 * path:      /inc/djinterp/c/option/option.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -79,11 +86,9 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_C_OPTION_H
 #define DJINTERP_C_OPTION_H 1
 
-// std
-#include <stddef.h>  // offsetof
 // djinterp
 #include "../djinterp.h"        // framework root
-#include "../meta/type_info.h"  // dj_type_info16
+#include "../meta/type_info.h"  // dj_type_info16, D_TYPE_OF_TYPE
 #include "./option_common.h"    // struct dj_option, D_OPTION_INIT
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
@@ -112,22 +117,78 @@ D_EXTERN_C_BEGIN
 // this macro; see D_OPTION_FLAG_INTERNED_KEY in option_common.h.
 #define D_OPTION_KEY(key)               ((uint64_t)(key))
 
+#if ( (!D_ENV_LANG_USING_CPP)         &&                                       \
+      (!D_ENV_LANG_IS_C11_OR_HIGHER)  &&                                       \
+      ( defined(D_ENV_COMPILER_GCC) ||                                         \
+        defined(D_ENV_COMPILER_CLANG) ) )
+// D_INTERNAL_OPTION_PRIMITIVES
+//   x-macro (internal): each primitive C has, as X(T, ctype, id), its number in
+// type_info_common.h's table; T is passed on as it came.
+#define D_INTERNAL_OPTION_PRIMITIVES(X, T)                                     \
+    X(T, _Bool,              D_TYPE_PRIM_BOOL)                                 \
+    X(T, char,               D_TYPE_PRIM_CHAR)                                 \
+    X(T, signed char,        D_TYPE_PRIM_SCHAR)                                \
+    X(T, unsigned char,      D_TYPE_PRIM_UCHAR)                                \
+    X(T, short,              D_TYPE_PRIM_SHORT)                                \
+    X(T, unsigned short,     D_TYPE_PRIM_USHORT)                               \
+    X(T, int,                D_TYPE_PRIM_INT)                                  \
+    X(T, unsigned int,       D_TYPE_PRIM_UINT)                                 \
+    X(T, long,               D_TYPE_PRIM_LONG)                                 \
+    X(T, unsigned long,      D_TYPE_PRIM_ULONG)                                \
+    X(T, long long,          D_TYPE_PRIM_LLONG)                                \
+    X(T, unsigned long long, D_TYPE_PRIM_ULLONG)                               \
+    X(T, float,              D_TYPE_PRIM_FLOAT)                                \
+    X(T, double,             D_TYPE_PRIM_DOUBLE)                               \
+    X(T, long double,        D_TYPE_PRIM_LDOUBLE)
+
+// D_INTERNAL_OPTION_TYPE_CASE
+//   macro (internal): a primitive as a step of a choice, by GCC's and Clang's
+// test of two types, which takes an enumeration for its integer type, as
+// _Generic does: its descriptor when T is that primitive, else what follows.
+#define D_INTERNAL_OPTION_TYPE_CASE(T, ctype, id)                              \
+    (__builtin_types_compatible_p(T, ctype)) ? D_TYPE_MAKE_PRIM(id) :
+#endif  // C99, by GCC or Clang
+
 // D_OPTION_TYPE
-//   macro: the type descriptor for a TYPE NAME. C99-clean, because it names
-// the type rather than deducing it.
-#define D_OPTION_TYPE(T)                D_TYPE_OF_TYPE(T)
+//   macro: the type descriptor for a TYPE NAME, a constant expression: a
+// primitive's own, an enumeration's integer type's, and 0, not known, for a
+// pointer or any other type.
+//   C11 asks _Generic, C99 GCC's and Clang's test of two types, and C++ the
+// trait of cpp/option/option_schema.hpp, which a C++ file includes to use
+// this. Where a C99 compiler has neither, every type is 0: a set's check that
+// its keys have one type then lets any key by.
+#if D_ENV_LANG_USING_CPP
+    #define D_OPTION_TYPE(T)                                                   \
+        (::djinterp::option_type_info<T>::value)
+#elif D_ENV_LANG_IS_C11_OR_HIGHER
+    #define D_OPTION_TYPE(T)            D_TYPE_OF_TYPE(T)
+#elif defined(D_INTERNAL_OPTION_TYPE_CASE)
+    #define D_OPTION_TYPE(T)                                                   \
+        ( (dj_type_info16)(                                                    \
+            D_INTERNAL_OPTION_PRIMITIVES(D_INTERNAL_OPTION_TYPE_CASE, T)       \
+            0) )
+#else
+    #define D_OPTION_TYPE(T)            ((dj_type_info16)0)
+#endif
 
 // D_OPTION_SIZE
-//   macro: the slot width a value type needs. Its alignment, D_OPTION_ALIGN, is
-// computed by the offsetof trick rather than by `_Alignof`, so the spelling is
-// the same at C99 and C11.
+//   macro: the slot width a value type needs.
 #define D_OPTION_SIZE(T)                ((uint32_t)sizeof(T))
 
 // D_OPTION_ALIGN
-//   macro: the alignment a value type needs.
-#define D_OPTION_ALIGN(T)                                                      \
-    ((uint32_t)offsetof(struct { char c_; T t_; },                             \
-                        t_))
+//   macro: the alignment a value type needs, a constant expression. Below C11,
+// which has no _Alignof, it is what the compiler puts between a byte and the
+// type after it; C++ asks the same of a trait in
+// cpp/option/option_schema.hpp, since it lets no type be defined in a sizeof.
+#if D_ENV_LANG_USING_CPP
+    #define D_OPTION_ALIGN(T)                                                  \
+        (::djinterp::option_alignment<T>::value)
+#elif D_ENV_LANG_IS_C11_OR_HIGHER
+    #define D_OPTION_ALIGN(T)           ((uint32_t)_Alignof(T))
+#else
+    #define D_OPTION_ALIGN(T)                                                  \
+        ((uint32_t)(sizeof(struct { char c_; T t_; }) - sizeof(T)))
+#endif
 
 
 //==============================================================================
@@ -172,12 +233,15 @@ D_EXTERN_C_BEGIN
 //                   symbols. Must be a valid identifier; it is pasted.
 //       KEY         the key's value, an integral or enumeration constant.
 //       KEY_TYPE    the key's declared type, as a type name.
-//       VALUE_TYPE  the value's type, as a type name. It must be a COMPLETE
-//                   type in every row, including unary ones: the emitters
-//                   apply `sizeof` to this column unconditionally, and a
-//                   macro cannot test a type name for being `void`. Write
-//                   `char` for a unary key - what makes the row unary is the
-//                   FLAGS column, not this one, and the byte is never used.
+//       VALUE_TYPE  the value's type, as a type name: a scalar, since the
+//                   default is cast to it, and one that a name can follow,
+//                   so a typedef for a pointer to a function. It must be a
+//                   COMPLETE type in every row, including unary ones: the
+//                   emitters apply `sizeof` to this column unconditionally,
+//                   and a macro cannot test a type name for being `void`.
+//                   Write `char` for a unary key - what makes the row unary
+//                   is the FLAGS column, not this one, and the byte is never
+//                   used.
 //       DEFAULT     the initial value, a constant expression of VALUE_TYPE.
 //                   Ignored for a unary key - write 0.
 //       FLAGS       D_OPTION_FLAG_* bits, or D_OPTION_FLAG_NONE.
@@ -207,8 +271,8 @@ D_EXTERN_C_BEGIN
 // D_OPTION_SCHEMA_IS_UNARY
 //   macro: whether a schema row declares a unary key. The test is on the
 // FLAGS column rather than on VALUE_TYPE, because a macro cannot compare a
-// type name to `void` - so `D_OPTION_FLAG_UNARY` is what makes a row unary
-// and `void` in the VALUE_TYPE column is documentation.
+// type name to `void` - so `D_OPTION_FLAG_UNARY` is what makes a row unary,
+// and its VALUE_TYPE is `char`.
 #define D_OPTION_SCHEMA_IS_UNARY(flags)                                        \
     ((((uint32_t)(flags)) & D_OPTION_FLAG_UNARY) != 0u)
 
@@ -225,10 +289,14 @@ D_EXTERN_C_BEGIN
     ((uint32_t)(0u SCHEMA(D_OPTION_SCHEMA_COUNT_ROW)))
 
 // D_OPTION_SCHEMA_ENUM_ROW
-//   macro: expand a schema into enumeration constants, so the key names and
-// the schema cannot drift apart. Emitted as `#define`s rather than as an
-// `enum` for the reason option_common.h states - an enum has implementation-
-// defined size, and these values reach a wire format.
+//   macro: a schema row as an enumerator, D_OPTION_KEY_<name>, with a comma
+// after it, so the key names and the schema cannot drift apart:
+//
+//     enum window_key { WINDOW_OPTIONS(D_OPTION_SCHEMA_ENUM_ROW) window_keys };
+//
+//   The enumeration is for a program's own code. What a cell holds is the key
+// widened to 64 bits, never the enumeration, whose size C leaves to the
+// compiler; and a key past an int's range has no enumerator before C23.
 #define D_OPTION_SCHEMA_ENUM_ROW(name, key, KT, VT, dflt, flags)               \
     D_OPTION_KEY_##name = (key),
 
@@ -252,8 +320,9 @@ D_EXTERN_C_BEGIN
 #if D_ENV_LANG_IS_C11_OR_HIGHER
 
 // D_OPTION_TYPE_OF
-//   macro: the type descriptor for an EXPRESSION, deduced. The C99 spelling
-// is D_OPTION_TYPE(T), which names the type instead.
+//   macro: the type descriptor for an EXPRESSION, deduced: what D_OPTION_TYPE
+// gives its type. The C99 spelling is D_OPTION_TYPE(T), which names the type
+// instead.
 #define D_OPTION_TYPE_OF(expr)          D_TYPE_OF_EXPR(expr)
 
 // D_OPTION_CELL_OF
