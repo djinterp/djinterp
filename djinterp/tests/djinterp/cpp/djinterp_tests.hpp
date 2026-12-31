@@ -10,8 +10,8 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/djinterp_tests.hpp
 * link(s):   TBA
-* author(s): Claude                                          created: 2026.06.24
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.24
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_
