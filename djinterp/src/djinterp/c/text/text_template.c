@@ -242,6 +242,7 @@ d_text_template_new(void)
     tmpl->binding_count    = 0;
     tmpl->binding_capacity = D_TEXT_TEMPLATE_DEFAULT_BINDING_CAPACITY;
     tmpl->max_nesting_depth = D_TEXT_TEMPLATE_DEFAULT_NESTING_DEPTH;
+    tmpl->format = NULL;
 
     // set default markers (heap-allocated via d_strdup)
     tmpl->marker.prefix = d_strdup(D_TEXT_TEMPLATE_DEFAULT_PREFIX);
@@ -385,8 +386,8 @@ d_internal_template_free_list_options(
 
 /*
 d_text_template_free
-  Frees the markers, each binding's resources, the binding array and the
-template.
+  Frees the markers, each binding's resources, the binding array, the format
+and the template.
 */
 void
 d_text_template_free(
@@ -418,6 +419,7 @@ d_text_template_free(
             free(_template->bindings);
         }
 
+        free(_template->format);
         free(_template);
     }
 
@@ -427,7 +429,7 @@ d_text_template_free(
 /*
 d_text_template_clear
   Frees each binding's resources and zeroes the array's slots; the array, its
-capacity and the markers stay.
+capacity, the markers and the format stay.
 */
 void
 d_text_template_clear(
@@ -597,6 +599,58 @@ d_text_template_get_max_depth(
     }
 
     return _template->max_nesting_depth;
+}
+
+/*
+d_text_template_set_format
+  Copies the new format before freeing the old, so a failed allocation leaves
+the template's format as it was.
+*/
+enum dj_text_template_error
+d_text_template_set_format(
+    struct dj_text_template* _template,
+    const char*              _format
+)
+{
+    // validate parameters
+    if (!_template)
+    {
+        return D_TEXT_TEMPLATE_ERROR_NULL_PARAM;
+    }
+
+    char* copy = NULL;
+
+    if (_format)
+    {
+        copy = d_strdup(_format);
+
+        if (!copy)
+        {
+            return D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED;
+        }
+    }
+
+    free(_template->format);
+    _template->format = copy;
+
+    return D_TEXT_TEMPLATE_SUCCESS;
+}
+
+/*
+d_text_template_get_format
+  The template's own copy.
+*/
+const char*
+d_text_template_get_format(
+    const struct dj_text_template* _template
+)
+{
+    if (!_template)
+    {
+        return NULL;
+    }
+
+    return _template->format;
 }
 
 
@@ -1393,7 +1447,8 @@ d_internal_template_format_padded(
 
 /**
  * @brief Gives the caller an empty, terminated heap string: what a nested
- *        template resolves to for now, and an empty list with no text for one.
+ *        template with no format resolves to, and an empty list with no text
+ *        for one.
  *
  * @param[out] _result  pointer to receive the string; caller must free this.
  * @param[out] _length  pointer to receive its length, 0.
@@ -1628,9 +1683,8 @@ d_internal_template_list_bind_keys(
 }
 
 /**
- * @brief Builds the format an item renders through: each of the item template's
- *        keys, wrapped in its marker, in binding order. A full implementation
- *        would use a format stored on the item template.
+ * @brief Builds the format an item without one renders through: each of the
+ *        item template's keys, wrapped in its marker, in binding order.
  *
  * @param[in] _item  the list's item template, bound for this item.
  * @return the format, heap-allocated (caller must free it), or NULL if it
@@ -1684,10 +1738,55 @@ d_internal_template_list_item_format(
 }
 
 /**
- * @brief Renders one item through an interp context of its own, built at the
- *        list binding's depth: d_text_template_render_alloc would restart the
- *        count at 0, and every level of list nesting must count against the
- *        depth limit.
+ * @brief Renders a template that another one holds, through an interp context
+ *        of its own, built at the binding's depth: d_text_template_render_alloc
+ *        would restart the count at 0, and every level of nesting must count
+ *        against the depth limit.
+ *
+ * @param[in]  _held    the nested template, or the list's item template.
+ * @param[in]  _format  the format to render it through.
+ * @param[in]  _depth   the binding's nesting depth.
+ * @param[out] _result  pointer to receive the text; caller must free this.
+ * @return D_TEXT_TEMPLATE_SUCCESS on success, or an appropriate error code.
+ */
+static
+enum dj_text_template_error
+d_internal_template_render_held(
+    const struct dj_text_template* _held,
+    const char*                    _format,
+    size_t                         _depth,
+    char**                         _result
+)
+{
+    struct dj_str_interp_context* context = d_str_interp_context_new();
+
+    if (!context)
+    {
+        return D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED;
+    }
+
+    enum dj_text_template_error err =
+        d_internal_template_build_interp_context(_held,
+                                                 context,
+                                                 _depth);
+
+    // substitute only if every binding resolved
+    if ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
+         (d_str_interp_alloc(context,
+                             _format,
+                             _result) != D_STR_INTERP_SUCCESS) )
+    {
+        err = D_TEXT_TEMPLATE_ERROR_INTERP_FAILED;
+    }
+
+    d_str_interp_context_free(context);
+
+    return err;
+}
+
+/**
+ * @brief Renders one item of a list: through its template's format, or through
+ *        one of its keys where it has none.
  *
  * @param[in,out] _item    the list's item template, bound for this item.
  * @param[in]     _depth   the list binding's nesting depth.
@@ -1705,38 +1804,25 @@ d_internal_template_list_render_item(
     char**                   _result
 )
 {
-    char* format = d_internal_template_list_item_format(_item);
+    char* made = NULL;
 
-    if (!format)
+    if (!_item->format)
     {
-        return D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED;
+        made = d_internal_template_list_item_format(_item);
+
+        if (!made)
+        {
+            return D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED;
+        }
     }
 
-    struct dj_str_interp_context* context = d_str_interp_context_new();
+    const enum dj_text_template_error err =
+        d_internal_template_render_held(_item,
+                                        (made) ? made : _item->format,
+                                        _depth,
+                                        _result);
 
-    if (!context)
-    {
-        free(format);
-
-        return D_TEXT_TEMPLATE_ERROR_LIST_ITEM_RENDER_FAILED;
-    }
-
-    enum dj_text_template_error err =
-        d_internal_template_build_interp_context(_item,
-                                                 context,
-                                                 _depth);
-
-    // substitute only if every item binding resolved
-    if ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
-         (d_str_interp_alloc(context,
-                             format,
-                             _result) != D_STR_INTERP_SUCCESS) )
-    {
-        err = D_TEXT_TEMPLATE_ERROR_INTERP_FAILED;
-    }
-
-    d_str_interp_context_free(context);
-    free(format);
+    free(made);
 
     return (err == D_TEXT_TEMPLATE_SUCCESS)
                ? D_TEXT_TEMPLATE_SUCCESS
@@ -1950,8 +2036,8 @@ d_internal_template_resolve_list(
 /*
 d_internal_template_resolve_value
   A dispatch on the binding's type to the resolve helpers above, the depth
-checked once, here, before any of them runs. A nested template has no format of
-its own to render, so it resolves to the empty string until it stores one.
+checked once, here, before any of them runs, so templates that hold each other
+end there. A nested template with no format resolves to the empty string.
 */
 static
 enum dj_text_template_error
@@ -1978,13 +2064,26 @@ d_internal_template_resolve_value(
                    _length);
     }
 
-    // nested templates resolve to empty for now; a full implementation
-    // requires a stored format string on the nested template (render is
-    // deferred to the interp context pass)
     if (_binding->type == D_TEXT_TEMPLATE_BINDING_TEMPLATE)
     {
-        return d_internal_template_resolve_empty(_result,
-                                                 _length);
+        const struct dj_text_template* const nested = _binding->value.tmpl;
+
+        if ( (!nested) ||
+             (!nested->format) )
+        {
+            return d_internal_template_resolve_empty(_result,
+                                                     _length);
+        }
+
+        const enum dj_text_template_error err =
+            d_internal_template_render_held(nested,
+                                            nested->format,
+                                            _depth,
+                                            _result);
+
+        *_length = (err == D_TEXT_TEMPLATE_SUCCESS) ? strlen(*_result) : 0;
+
+        return err;
     }
 
     if (_binding->type == D_TEXT_TEMPLATE_BINDING_FUNCTION)

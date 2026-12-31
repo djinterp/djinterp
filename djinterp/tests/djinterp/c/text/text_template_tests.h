@@ -334,6 +334,17 @@ d_tests_text_template_render_nested(
 );
 
 /**
+ * @brief Tests the format a template has where another one holds it.
+ *
+ * @param[in,out] _suite  the suite the checks are recorded in.
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_template_render_format(
+    struct dj_test_suite* _suite
+);
+
+/**
  * @brief Tests texts longer than the template once measured them.
  *
  * @param[in,out] _suite  the suite the checks are recorded in.

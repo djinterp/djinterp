@@ -1328,6 +1328,166 @@ d_tests_text_template_render_nested(
 }
 
 /*
+d_tests_text_template_render_format
+  Tests d_text_template_set_format: a template that another one holds is
+rendered through its own format.
+  Tests the following:
+  - a nested template is rendered through its format, with its own bindings
+  - so is one nested in that one, with markers of its own
+  - a list's item is, for each item, and clearing it leaves the format
+  - without a format again, a nested template is nothing
+  - templates that hold each other are nested too deep
+  - NULL has no format, and none is set on it
+*/
+bool
+d_tests_text_template_render_format(
+    struct dj_test_suite* _suite
+)
+{
+    struct dj_text_template* parent = d_text_template_new();
+    struct dj_text_template* child  = d_text_template_new();
+    struct dj_text_template* leaf   = d_text_template_new_with_markers("{{",
+                                                                       "}}");
+
+    bool                        test_nested = false;
+    bool                        test_two    = false;
+    bool                        test_list   = false;
+    bool                        test_none   = false;
+    bool                        test_cycle  = false;
+    char                        buf[D_TEST_TMPL_BUFFER_SIZE];  // filled next
+    enum dj_text_template_error err = D_TEXT_TEMPLATE_SUCCESS;
+
+    if ( (parent)  &&
+         (child)   &&
+         (leaf) )
+    {
+        /* --- one level --- */
+        d_text_template_bind_string(child,
+                                    "msg",
+                                    "World");
+        d_text_template_set_format(child,
+                                   "dear %msg%");
+        d_text_template_bind_template(parent,
+                                      "greeting",
+                                      child);
+        err         = d_text_template_render(parent,
+                                             "Hello %greeting%!",
+                                             buf,
+                                             sizeof(buf));
+        test_nested = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
+                        (strcmp(buf,
+                                "Hello dear World!") == 0) );
+
+        /* --- two levels, the inner with markers of its own --- */
+        d_text_template_bind_string(leaf,
+                                    "x",
+                                    "deep");
+        d_text_template_set_format(leaf,
+                                   "<{{x}}%x%>");
+        d_text_template_bind_template(child,
+                                      "msg",
+                                      leaf);
+        err      = d_text_template_render(parent,
+                                          "%greeting%",
+                                          buf,
+                                          sizeof(buf));
+        test_two = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
+                     (strcmp(buf,
+                             "dear <deep%x%>") == 0) );
+
+        /* --- templates that hold each other --- */
+        d_text_template_bind_template(child,
+                                      "msg",
+                                      parent);
+        d_text_template_set_format(parent,
+                                   "%greeting%");
+        err        = d_text_template_render(parent,
+                                            "%greeting%",
+                                            buf,
+                                            sizeof(buf));
+        test_cycle = (err == D_TEXT_TEMPLATE_ERROR_NESTING_TOO_DEEP);
+
+        /* --- and with no format again --- */
+        d_text_template_set_format(child,
+                                   NULL);
+        err       = d_text_template_render(parent,
+                                           "[%greeting%]",
+                                           buf,
+                                           sizeof(buf));
+        test_none = ( (err == D_TEXT_TEMPLATE_SUCCESS)             &&
+                      (d_text_template_get_format(child) == NULL)  &&
+                      (strcmp(buf,
+                              "[]") == 0) );
+
+        /* --- a list's items --- */
+        struct dj_text_template_list_options options;  // zeroed next
+        d_memset(&options,
+                 0,
+                 sizeof(options));
+        options.separator = ", ";
+        d_text_template_clear(parent);
+        d_text_template_clear(child);
+        d_text_template_set_format(child,
+                                   "%_number%/%_count% %item%");
+        d_text_template_bind_list(parent,
+                                  "items",
+                                  child,
+                                  3u,
+                                  d_internal_render_list_fn,
+                                  NULL,
+                                  &options);
+        err       = d_text_template_render(parent,
+                                           "(%items%)",
+                                           buf,
+                                           sizeof(buf));
+        test_list = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
+                      (strcmp(buf,
+                              "(1/3 a, 2/3 b, 3/3 c)") == 0) );
+    }
+
+    d_text_template_free(parent);
+    d_text_template_free(child);
+    d_text_template_free(leaf);
+
+    const bool test_null =
+        ( (d_text_template_get_format(NULL) == NULL) &&
+          (d_text_template_set_format(NULL,
+                                      "x") ==
+           D_TEXT_TEMPLATE_ERROR_NULL_PARAM) );
+
+    /* --- build result tree --- */
+    d_test_suite_test(_suite,
+                      "render (formats of held templates)");
+
+    D_TEST_CHECK_MSG(_suite,
+                     "nested",
+                     test_nested,
+                     "a nested template renders through its format");
+    D_TEST_CHECK_MSG(_suite,
+                     "two_levels",
+                     test_two,
+                     "so does one nested in it, by its own markers");
+    D_TEST_CHECK_MSG(_suite,
+                     "list",
+                     test_list,
+                     "a list renders each item through its format");
+    D_TEST_CHECK_MSG(_suite,
+                     "none",
+                     test_none,
+                     "a nested template with no format is nothing");
+    D_TEST_CHECK_MSG(_suite,
+                     "cycle",
+                     test_cycle,
+                     "templates that hold each other nest too deep");
+    D_TEST_CHECK_MSG(_suite,
+                     "null",
+                     test_null,
+                     "NULL has no format and takes none");
+
+    return true;
+}
+
+/*
 d_tests_text_template_render_long
   Tests texts longer than the template once measured them: a value, a
 callback's text and an input were cut at a megabyte, a key at 4096
@@ -1509,6 +1669,7 @@ d_tests_text_template_render_all
   - d_text_template_render_alloc
   - d_text_template_render_length
   - nested template rendering
+  - the formats of nested templates and of lists' items
   - texts longer than a megabyte, long keys and wide numbers
 */
 bool
@@ -1523,6 +1684,7 @@ d_tests_text_template_render_all(
     d_tests_text_template_render_alloc(_suite);
     d_tests_text_template_render_length(_suite);
     d_tests_text_template_render_nested(_suite);
+    d_tests_text_template_render_format(_suite);
     d_tests_text_template_render_long(_suite);
 
     return true;

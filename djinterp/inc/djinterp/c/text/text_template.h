@@ -32,8 +32,9 @@
 *
 * OPTIONS
 * -------
-*   Per template, its markers (d_text_template_set_markers) and its nesting
-* depth (d_text_template_set_max_depth); per list binding, its separator and
+*   Per template, its markers (d_text_template_set_markers), its nesting depth
+* (d_text_template_set_max_depth) and the format it renders through inside
+* another (d_text_template_set_format); per list binding, its separator and
 * padding, in struct dj_text_template_list_options (text_template_options.h).
 *
 * CONFIGURATION
@@ -49,7 +50,7 @@
 * path:      /inc/djinterp/c/text/text_template.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.26
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -364,6 +365,11 @@ struct dj_text_template
     // bindings); defaults to D_TEXT_TEMPLATE_DEFAULT_NESTING_DEPTH;
     // configurable via d_text_template_set_max_depth()
     size_t                          max_nesting_depth;
+
+    // the format another template that holds this one renders it through,
+    // as a nested template or a list's item (heap-allocated); NULL until
+    // d_text_template_set_format sets it
+    char*                           format;
 };
 
 
@@ -501,6 +507,38 @@ d_text_template_get_max_depth(
     const struct dj_text_template* _template
 );
 
+/**
+ * @brief Sets the format a template is rendered through where another template
+ *        holds it: as a nested template, or as a list's item. The format is
+ *        copied, and d_text_template_clear leaves it. d_text_template_render
+ *        and its kin take their own format, and do not read this one.
+ *
+ * @note A nested template with no format renders as nothing; a list's item
+ *       with none renders as each of its keys' values, in the order bound.
+ *
+ * @param[in,out] _template  the template to configure.
+ * @param[in]     _format    the format; NULL for none.
+ * @return D_TEXT_TEMPLATE_SUCCESS; D_TEXT_TEMPLATE_ERROR_NULL_PARAM if
+ *         _template is NULL; or D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED, the
+ *         format as it was.
+ */
+enum dj_text_template_error
+d_text_template_set_format(
+    struct dj_text_template* _template,
+    const char*              _format
+);
+
+/**
+ * @brief Returns the format a template is rendered through inside another.
+ *
+ * @param[in] _template  the template to query.
+ * @return the template's own copy, or NULL if it has none or _template is NULL.
+ */
+const char*
+d_text_template_get_format(
+    const struct dj_text_template* _template
+);
+
 
 //==============================================================================
 // 8.  BINDING MANAGEMENT
@@ -549,9 +587,11 @@ d_text_template_bind_string_n(
 );
 
 /**
- * @brief Binds a key to another text template for nested expansion. The nested
- *        template is referenced but not owned by this binding; the caller must
- *        ensure it remains valid for the lifetime of this binding.
+ * @brief Binds a key to another text template for nested expansion: the key is
+ *        replaced by the nested template's own format rendered with its own
+ *        bindings (d_text_template_set_format). The nested template is
+ *        referenced but not owned by this binding; the caller must ensure it
+ *        remains valid for the lifetime of this binding.
  *
  * @param[in,out] _template  the template to add the binding to.
  * @param[in]     _key       the key name (null-terminated).
@@ -593,9 +633,8 @@ d_text_template_bind_function(
  * @param[in,out] _template       the parent template to add the binding to.
  * @param[in]     _key            the key name (null-terminated) that triggers
  *                                iteration.
- * @param[in,out] _item_template  sub-template rendered per item; must have a
- *                                format string set before the parent template
- *                                is rendered.
+ * @param[in,out] _item_template  sub-template rendered per item, through the
+ *                                format d_text_template_set_format gave it.
  * @param[in]     _count          number of items (iterations); may be 0.
  * @param[in]     _bind_fn        per-item callback; must not be NULL.
  * @param[in]     _context        opaque user data for _bind_fn (may be NULL).
