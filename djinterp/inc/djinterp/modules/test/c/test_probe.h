@@ -73,7 +73,7 @@
 * path:      /inc/djinterp/modules/test/c/test_probe.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -301,7 +301,7 @@ d_test_probes_forget(void);
  * @brief Sets the run's forced answers, and forgets every answer, so each
  *        probe is asked again at its next ask.
  *
- * @param[in] _assume         names, separated by spaces or commas, held to
+ * @param[in] _assumed        names, separated by spaces or commas, held to
  *                            hold; copied; may be `NULL`.
  * @param[in] _deny           names held not to; copied; may be `NULL`.
  * @param[in] _unknown_fails  whether a test that asks for a name no probe
@@ -311,7 +311,7 @@ d_test_probes_forget(void);
  */
 bool
 d_test_probes_configure(
-    const char* _assume,
+    const char* _assumed,
     const char* _deny,
     bool        _unknown_fails
 );

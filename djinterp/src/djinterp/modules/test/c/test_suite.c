@@ -41,7 +41,7 @@
 * path:      /src/djinterp/modules/test/c/test_suite.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // corresponding header
 // std
@@ -29871,7 +29871,7 @@ each probe once.
 */
 bool
 d_test_probes_configure(
-    const char* _assume,
+    const char* _assumed,
     const char* _deny,
     bool        _unknown_fails
 )
@@ -29884,7 +29884,7 @@ d_test_probes_configure(
 
     // the same lists: the answers stand
     if ( (d_internal_test_probe_same(dj_internal_test_probe_assume,
-                                     _assume)) &&
+                                     _assumed)) &&
          (d_internal_test_probe_same(dj_internal_test_probe_deny,
                                      _deny)) )
     {
@@ -29895,7 +29895,7 @@ d_test_probes_configure(
 
     free(dj_internal_test_probe_assume);
     free(dj_internal_test_probe_deny);
-    dj_internal_test_probe_assume = d_internal_test_probe_copy(_assume,
+    dj_internal_test_probe_assume = d_internal_test_probe_copy(_assumed,
                                                                &lost);
     dj_internal_test_probe_deny   = d_internal_test_probe_copy(_deny,
                                                                &lost);
