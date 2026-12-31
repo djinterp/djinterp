@@ -19,9 +19,9 @@
 # 32-bit processes, and its sources built for the platforms a Linux runner
 # cannot run, with its WASI harnesses run under wasmtime. And env's word on a
 # pointer's width, compiled for every target it has to be right on.
-#   re_std, whose headers djinterp's include, is a package of its own: a build
-# fetches the one that build/cmake/djinterp/re_std.cmake pins, and so does a
-# check that compiles without CMake (scripts/ci/re_std_root.py).
+#   re_std, whose headers djinterp's include, is a library of its own, and
+# every job here compiles with the copy that the tree carries, deps/re_std. A
+# gate holds the copy to the release it is of.
 #   One run says every failure it can: each gate runs whatever an earlier gate
 # found, the build keeps going past a unit that fails, and the tests run over
 # whatever was built (a test whose program didn't build fails as not run).
@@ -125,6 +125,10 @@ jobs:
       - name: each folder's kinds of file
         if: ${{ !cancelled() && steps.base.outcome == 'success' }}
         run: python3 -I scripts/ci/check_file_kinds.py
+
+      - name: the copy of re_std is re_std's
+        if: ${{ !cancelled() && steps.base.outcome == 'success' }}
+        run: python3 -I scripts/ci/check_re_std_copy.py
 
       - name: the nested modules' manifests
         if: ${{ !cancelled() && steps.base.outcome == 'success' }}

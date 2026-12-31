@@ -1,0 +1,82 @@
+/*******************************************************************************
+* re_std [typeinfo]                                                     typeinfo
+*
+* typeinfo umbrella header:
+*   Aggregates the granular per-symbol headers under
+* /include/re_std/cpp/typeinfo/. Mirrors the standard <typeinfo> header.
+* The whole module is a strategic re-export: type_info, bad_cast, and
+* bad_typeid are compiler-and-runtime-provided RTTI types that cannot be
+* reimplemented portably, so re_std surfaces the std types in-namespace
+* via identity-preserving using-declarations. This umbrella adds no
+* symbols of its own.
+*
+*   PORTABILITY:
+*   Every symbol is C++98 baseline, gated on RE_STD_HAS_RTTI
+* (RTTI availability). On a -fno-rtti build the module expands to
+* nothing. type_info::hash_code() (C++11) and the C++23 constant-
+* evaluation support for type_info comparisons ride along from the std
+* type with no re_std involvement.
+*
+* HOW TO USE
+* ----------
+*   Include this header for the whole of re_std's <typeinfo>, or one of the
+* headers it includes for a part.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it. Without RTTI (RE_STD_HAS_RTTI, in
+* config.hpp) it is empty.
+*
+*
+* requires:  C++98 <--> C++26
+* path:      /include/re_std/cpp/typeinfo/typeinfo
+* link(s):   TBA
+* SPDX-License-Identifier: MIT
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.04
+*                                                            revised: 2026.12.21
+*******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  TYPE_INFO
+    ---------
+2.  BAD_CAST
+    --------
+3.  BAD_TYPEID
+    ----------
+*/
+
+#ifndef RE_STD_TYPEINFO
+#define RE_STD_TYPEINFO 1
+
+// re_std
+#include "../../config.hpp"  // RE_STD_* configuration
+
+
+//==============================================================================
+// 1.  TYPE_INFO
+//==============================================================================
+
+#include "./type_info.hpp"
+
+
+//==============================================================================
+// 2.  BAD_CAST
+//==============================================================================
+
+#include "./bad_cast.hpp"
+
+
+//==============================================================================
+// 3.  BAD_TYPEID
+//==============================================================================
+
+#include "./bad_typeid.hpp"
+
+
+#endif  // RE_STD_TYPEINFO

@@ -31,7 +31,7 @@
 # files - and, where git and a shell are found, against git.
 #   Every unit reaches djinterp's headers by a path relative to itself, so the
 # one include directory a target here has is re_std's, which djinterp takes as
-# a package (build/cmake/djinterp/re_std.cmake).
+# a library of its own (build/cmake/djinterp/re_std.cmake).
 #   NOT BUILT HERE: dawk itself, the interpreter (main.c, dinterp.c and the
 # units only it uses). It is not the checker's, and dinterp.c opens a pipe
 # with POSIX's popen.

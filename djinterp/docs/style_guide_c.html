@@ -516,7 +516,8 @@ every platform, and declare no family the build cannot spell. C++ spells
 the names <code>re_std::uint32_t</code>, never
 <code>std::uint32_t</code>; a name written without a namespace stays as
 it is, since <code>dstdint.h</code> declares the global names.
-re_std is a package, not a folder of this tree, so its headers are
+re_std is a library of its own, and the copy that this tree carries
+under <code>deps/</code> can be another in a program, so its headers are
 included as a program includes them, by name in angle brackets,
 <code>&lt;re_std/c/cstdint/dstdint.h&gt;</code>, and never by a way
 through folders (ruled 2026.12.28), with a comment naming what the

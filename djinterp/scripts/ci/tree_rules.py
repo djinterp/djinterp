@@ -19,7 +19,7 @@
 # path:      /scripts/ci/tree_rules.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.28
-#                                                            revised: 2026.12.28
+#                                                            revised: 2026.12.31
 #*******************************************************************************
 import os
 import re
@@ -57,6 +57,9 @@ VERSION = ('inc/djinterp/c/dversion.h', 'D_VERSION')
 # folders whose every file is a test's data: dawk's checker and fixer read
 # them, and compare what they print, lines and columns, byte for byte
 DATA_ROOTS = ('tests/dawk/',)
+# copies of other libraries, which their own repositories hold to their own
+# rules: re_std's
+COPIES = ('deps/',)
 
 
 def is_umbrella(path):
@@ -67,7 +70,7 @@ def is_umbrella(path):
 
 def is_code(path):
     """Whether a path is a file the style is checked in."""
-    return path.endswith(EXTENSIONS)
+    return path.endswith(EXTENSIONS) and not path.startswith(COPIES)
 
 
 def is_header(path):

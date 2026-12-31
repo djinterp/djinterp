@@ -1,0 +1,41 @@
+/*******************************************************************************
+* re_std [limits]                                                         limits
+*
+* umbrella header for the re_std limits module:
+*   pulls in numeric_limits<T> and the two rounding/denormal enumerations.
+*   Including the umbrella is the easy default; users who need only one symbol
+*   may include its granular header instead.
+*
+* HOW TO USE
+* ----------
+*   Include this header for the whole of re_std's <limits>, or one of the
+* headers it includes for a part.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it. The language level config.hpp finds
+* chooses what it declares.
+*
+*
+* requires:  C++98 <--> C++26
+* path:      /include/re_std/cpp/limits/limits
+* link(s):   TBA
+* SPDX-License-Identifier: MIT
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.05
+*                                                            revised: 2026.10.01
+*******************************************************************************/
+
+#ifndef RE_STD_LIMITS
+#define RE_STD_LIMITS 1
+
+// re_std :: limits
+#include "./float_round_style.hpp"
+#include "./float_denorm_style.hpp"
+#include "./numeric_limits.hpp"
+
+
+#endif  // RE_STD_LIMITS

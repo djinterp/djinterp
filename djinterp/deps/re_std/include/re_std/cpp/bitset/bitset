@@ -1,0 +1,45 @@
+/*******************************************************************************
+* re_std [bitset]                                                         bitset
+*
+* <bitset> umbrella header:
+*   Aggregates the granular headers under /include/re_std/cpp/bitset/.
+*
+*   All of std::bitset is here, from C++11: the bits, their hash, the
+* strings they are read from and written to, and the stream operators.
+*
+* HOW TO USE
+* ----------
+*   Include this header for the whole of re_std's <bitset>, or one of the
+* headers it includes for a part.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it. The language level config.hpp finds
+* chooses what it declares.
+*
+*
+* requires:  C++11 <--> C++26
+* path:      /include/re_std/cpp/bitset/bitset
+* link(s):   TBA
+* SPDX-License-Identifier: MIT
+* author(s): TBA                                             created: 2026.08.25
+*                                                            revised: 2026.12.23
+*******************************************************************************/
+
+#ifndef RE_STD_BITSET
+#define RE_STD_BITSET 1
+
+// re_std
+#include "../../config.hpp"  // RE_STD_* configuration
+
+#include "./bitset.hpp"
+#include "./bitset_hash.hpp"
+#include "./bitset_stream.hpp"
+#include "../string/string"  // string and its operators, as std has it
+
+
+#endif  // RE_STD_BITSET

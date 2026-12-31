@@ -1,0 +1,37 @@
+/*******************************************************************************
+* re_std [source_location]                                       source_location
+*
+* source_location umbrella header:
+*   Aggregates the <source_location> surface. Include this to pull in
+* every re_std::source_location module; include the granular header
+* directly to narrow the compile-time dependency.
+*
+* HOW TO USE
+* ----------
+*   Include this header for the whole of re_std's <source_location>, or one of
+* the headers it includes for a part.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it. The language level config.hpp finds
+* chooses what it declares.
+*
+*
+* requires:  C++11 <--> C++26
+* path:      /include/re_std/cpp/source_location/source_location
+* link(s):   TBA
+* SPDX-License-Identifier: MIT
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.25
+*                                                            revised: 2026.10.01
+*******************************************************************************/
+
+#ifndef RE_STD_SOURCE_LOCATION
+#define RE_STD_SOURCE_LOCATION 1
+#include "./source_location.hpp"
+
+
+#endif  // RE_STD_SOURCE_LOCATION

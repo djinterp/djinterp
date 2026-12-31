@@ -1,33 +1,35 @@
 # =============================================================================
 # djinterp - build/cmake/djinterp/re_std.cmake
 #
-#   re_std, which djinterp takes as a package: every C header's fixed-width
-# integers, and the standard library's vocabulary for the C++ ones, from
-# https://github.com/djinterp/re_std. A header includes <re_std/...>, and a
-# target gets the folder that is under by linking re_std::re_std.
+#   re_std, which djinterp's headers include: every C header's fixed-width
+# integers, and the standard library's vocabulary for the C++ ones. It is a
+# library of its own, https://github.com/snealbli/re_std, and djinterp carries
+# a copy of it, deps/re_std, so that a build needs nothing else and no
+# network. A header includes <re_std/...>, and a target gets the folder that
+# is under by linking re_std::re_std.
 #   Which re_std a build uses, the first of these that there is:
 #     the target re_std::re_std, where the project that djinterp is a part of
-#       has made it
+#       has made it, before it adds djinterp: one program holds one re_std
 #     a checkout, at RE_STD_ROOT: a setting of the build's, or a variable of
 #       the environment
-#     an installed one, which find_package finds
-#     a copy that CMake fetches, of the tag or commit below
+#     an installed one, which find_package finds, where
+#       DJINTERP_RE_STD_EXTERNAL is on
+#     the copy
+#   An installed one is not taken unasked, so that the same source builds the
+# same way on every machine.
 #   Up to 1.0.0 re_std has djinterp's version, number and label, and one that
 # has another is used with a warning.
 #
 #   It gives a leaf that lists folders rather than targets the folder itself,
 # DJINTERP_RE_STD_INCLUDE, and an install the number it asks for,
 # DJINTERP_RE_STD_VERSION. scripts/ci/re_std_root.py finds re_std for the
-# checks that compile without CMake, and reads the tag or commit here.
+# checks that compile without CMake, and scripts/ci/check_re_std_copy.py holds
+# the copy to re_std's release.
 # =============================================================================
 
 if (DEFINED DJINTERP_RE_STD_INCLUDE)
     return()
 endif()
-
-# what is fetched: a release's own tag, and between releases the commit of
-# re_std's main that this tree was tested with
-set(DJINTERP_RE_STD_REF "v0.9.1")
 
 # djinterp's own version, since a program's leaf has a project of its own
 file(STRINGS "${CMAKE_CURRENT_LIST_DIR}/../../../inc/djinterp/c/dversion.h"
@@ -38,7 +40,9 @@ string(REGEX MATCH "^[0-9.]+" _djinterp_re_std_number
        "${_djinterp_re_std_wants}")
 
 set(RE_STD_ROOT "$ENV{RE_STD_ROOT}" CACHE PATH
-    "a checkout of re_std to build with; empty to find or fetch one")
+    "a checkout of re_std to build with; empty for djinterp's copy")
+option(DJINTERP_RE_STD_EXTERNAL
+    "build with an installed re_std, and not with djinterp's copy" OFF)
 
 if (NOT TARGET re_std::re_std)
     # an install of djinterp takes the re_std it was built with along; a
@@ -56,16 +60,11 @@ if (NOT TARGET re_std::re_std)
                 "checkout of re_std")
         endif()
         add_subdirectory("${RE_STD_ROOT}" "${CMAKE_BINARY_DIR}/_deps/re_std")
+    elseif (DJINTERP_RE_STD_EXTERNAL)
+        find_package(re_std "${_djinterp_re_std_number}" CONFIG REQUIRED)
     else()
-        find_package(re_std "${_djinterp_re_std_number}" CONFIG QUIET)
-        if (NOT re_std_FOUND)
-            message(STATUS "djinterp: fetching re_std ${DJINTERP_RE_STD_REF}")
-            include(FetchContent)
-            FetchContent_Declare(re_std
-                GIT_REPOSITORY https://github.com/djinterp/re_std.git
-                GIT_TAG        "${DJINTERP_RE_STD_REF}")
-            FetchContent_MakeAvailable(re_std)
-        endif()
+        add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../../../deps/re_std"
+                         "${CMAKE_BINARY_DIR}/_deps/re_std")
     endif()
 endif()
 

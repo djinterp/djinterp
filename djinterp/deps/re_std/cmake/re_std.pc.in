@@ -1,0 +1,8 @@
+# re_std.pc: the headers' folder; there is no library to link
+prefix=@_re_std_pc_prefix@
+includedir=@_re_std_pc_include@
+
+Name: re_std
+Description: the C++ standard library's vocabulary, from C++98 on
+Version: @PROJECT_VERSION@
+Cflags: -I${includedir}
