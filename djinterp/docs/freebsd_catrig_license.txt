@@ -1,0 +1,42 @@
+FreeBSD's catrig.c, and its licence
+
+djinterp's math module computes the inverse circular and hyperbolic
+functions of a complex number as Hull, Fairgrieve and Tang's papers do,
+and as FreeBSD's catrig.c, by Stephen Montgomery-Smith, carries them out.
+These headers follow that file closely, so its notice, below, has to go
+with them:
+
+  inc/djinterp/modules/math/c/complex/complex_kernels_lib_f.h
+  inc/djinterp/modules/math/c/complex/complex_kernels_lib_dbl.h
+  inc/djinterp/modules/math/c/complex/complex_kernels_lib_ldbl.h
+  inc/djinterp/modules/math/c/complex/complex_kernels_pure_functions.h
+
+The script that writes them holds the same text:
+scripts/gen_c_math/complex_text.py. So does a header of the copy of re_std,
+under deps/re_std, which has this notice of its own.
+
+------------------------------------------------------------------------
+
+Copyright (c) 2012 Stephen Montgomery-Smith <stephen@FreeBSD.ORG>
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE AUTHOR AND CONTRIBUTORS ``AS IS'' AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED.  IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+SUCH DAMAGE.
