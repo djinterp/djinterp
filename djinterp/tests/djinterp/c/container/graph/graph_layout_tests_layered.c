@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/container/graph/graph_layout_tests_layered.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.30
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "./graph_layout_tests.h"  // corresponding header
 
@@ -513,17 +513,28 @@ d_internal_layout_meets(
                                                                      _link,
                                                                      &count);
 
+    // kept in memory, so that two sums of the same two numbers are equal
+    // where the processor holds more than a double
+    volatile double down = 0.0;
+
+    // at one of its ends, or at the bend between them
     if (_layer == first)
     {
-        return d_graph_layout_position(_layout,
+        down = d_graph_layout_position(_layout,
                                        link->from).y + link->from_at;
     }
+    else if (_layer == d_graph_layout_layer(_layout,
+                                            link->to))
+    {
+        down = d_graph_layout_position(_layout,
+                                       link->to).y + link->to_at;
+    }
+    else
+    {
+        down = bends[2u * (_layer - first - 1u)].y;
+    }
 
-    return (_layer == d_graph_layout_layer(_layout,
-                                           link->to))
-           ? (d_graph_layout_position(_layout,
-                                      link->to).y +
-              link->to_at) : bends[2u * (_layer - first - 1u)].y;
+    return down;
 }
 
 /*
