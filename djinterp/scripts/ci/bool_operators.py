@@ -44,7 +44,7 @@
 # path:      /scripts/ci/bool_operators.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.15
-#                                                            revised: 2026.12.28
+#                                                            revised: 2026.12.31
 #*******************************************************************************
 import collections
 import os
@@ -592,6 +592,10 @@ def lone(text, write=False):
             if (place > line and at == column and
                     lines[place][:at].endswith('  ')):
                 continue
+        # an operator with a line to itself has no member there to follow: it
+        # is off, and which line it belongs on is a hand's to say
+        if write and not end:
+            continue
         off.append(line + 1)
         if write:
             lines[line] = move_operator(lines[line], end, end + 1, column)
