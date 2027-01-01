@@ -6,9 +6,13 @@
 * path:      /tests/djinterp/cpp/binary/decode_options_tests_convenience.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "decode_options_tests.hpp"  // corresponding header
+// re_std
+#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,
+                                                           // re_std::uint8_t,
+                                                           // re_std::uint32_t
 
 
 NS_DJINTERP

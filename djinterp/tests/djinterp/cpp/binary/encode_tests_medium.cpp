@@ -6,9 +6,14 @@
 * path:      /tests/djinterp/cpp/binary/encode_tests_medium.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "encode_tests.hpp"  // corresponding header
+// std
+#include <type_traits>  // std::is_same, std::is_signed
+#include <vector>       // std::vector
+// re_std
+#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
 
 
 NS_DJINTERP

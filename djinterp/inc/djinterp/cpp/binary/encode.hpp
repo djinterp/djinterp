@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/cpp/binary/encode.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -73,30 +73,35 @@ TABLE OF CONTENTS
          3.  DEncodeLengthType
 2.  BYTE-SINK DETECTION
     -------------------
-    1.  has_push_back_byte
+    1.  Detection
+         1.  has_push_back_byte
 3.  THE CUSTOMIZATION SURFACE
     -------------------------
-    1.  has_member_encode_into
+    1.  A type's own writer, detected
+         1.  has_member_encode_into
 4.  FIXED-WIDTH BYTE WRITERS
     ------------------------
-    1.  internal::put_uint_be
-    2.  internal::encode_integral_leaf
-    3.  internal::encode_floating_leaf
+    1.  The writers
+         1.  put_uint_be
+         2.  encode_integral_leaf
+         3.  encode_floating_leaf
 5.  THE LEAF ENCODER
     ----------------
-    1.  encode_into
-         1.  the member surface
-         2.  bool
-         3.  integral, non-bool
-         4.  enum
-         5.  floating, 4- or 8-byte
+    1.  A leaf into a sink
+         1.  encode_into (the member surface)
+         2.  encode_into (bool)
+         3.  encode_into (integral, non-bool)
+         4.  encode_into (enum)
+         5.  encode_into (floating, 4- or 8-byte)
 6.  CONVENIENCE
     -----------
-    1.  encode
+    1.  To a byte string
+         1.  encode
 7.  LEAF ENCODABILITY
     -----------------
-    1.  internal::encode_builtin_leaf_ok
-    2.  is_leaf_encodable
+    1.  Whether a type is a leaf
+         1.  encode_builtin_leaf_ok
+         2.  is_leaf_encodable
 */
 
 #ifndef DJINTERP_BINARY_ENCODE_HPP
@@ -155,8 +160,9 @@ using DEncodeLengthType = re_std::uint64_t;
 // 2.  BYTE-SINK DETECTION
 //==============================================================================
 
-// 2.1    has_push_back_byte
+// 2.1    Detection
 //------------------------------------------------------------------------------
+// 2.1.1
 // has_push_back_byte
 //   trait: true iff `Sink` accepts a byte through `push_back` - the sole
 // requirement this module places on a sink. DByteString satisfies it, as does
@@ -182,8 +188,9 @@ D_TYPE_TRAIT_VALUE_BOOL(has_push_back_byte)
 // 3.  THE CUSTOMIZATION SURFACE
 //==============================================================================
 
-// 3.1    has_member_encode_into
+// 3.1    A type's own writer, detected
 //------------------------------------------------------------------------------
+// 3.1.1
 // has_member_encode_into
 //   trait: true iff a value of `Type` can write itself into a `Sink` through a
 // member `encode_into(sink)` - the extension point by which a non-built-in
@@ -213,8 +220,10 @@ struct has_member_encode_into<Type, Sink,
 
 NS_INTERNAL
 
-    // 4.1    internal::put_uint_be
+    // 4.1    The writers
     //--------------------------------------------------------------------------
+    // 4.1.1
+    // put_uint_be
     /**
      * @brief Appends the low `_width` bytes of `_value` to `_sink`,
      *        most-significant first.
@@ -247,8 +256,8 @@ NS_INTERNAL
         return;
     }
 
-    // 4.2    internal::encode_integral_leaf
-    //--------------------------------------------------------------------------
+    // 4.1.2
+    // encode_integral_leaf
     /**
      * @brief Writes an integral, non-bool value at its natural width through
      *        its unsigned pattern.
@@ -278,8 +287,8 @@ NS_INTERNAL
         return;
     }
 
-    // 4.3    internal::encode_floating_leaf
-    //--------------------------------------------------------------------------
+    // 4.1.3
+    // encode_floating_leaf
     /**
      * @brief Writes a 4- or 8-byte floating value through its same-width
      *        unsigned bit pattern, big-endian.
@@ -338,7 +347,7 @@ NS_END  // internal
 // enc_tau and is (correctly) not encodable - is_leaf_encodable reports as
 // much.
 
-// 5.1    encode_into
+// 5.1    A leaf into a sink
 //------------------------------------------------------------------------------
 // 5.1.1
 // encode_into (the member surface)
@@ -489,8 +498,10 @@ encode_into(
 // 6.  CONVENIENCE
 //==============================================================================
 
-// 6.1    encode
+// 6.1    To a byte string
 //------------------------------------------------------------------------------
+// 6.1.1
+// encode
 /**
  * @brief The leaf encoder as the model's total map enc_tau : tau -> B*.
  *
@@ -518,8 +529,9 @@ encode(
 
 NS_INTERNAL
 
-    // 7.1    internal::encode_builtin_leaf_ok
+    // 7.1    Whether a type is a leaf
     //--------------------------------------------------------------------------
+    // 7.1.1
     // encode_builtin_leaf_ok
     //   trait: whether `Type` is a built-in leaf of a fixed encodable width.
     // Gated on arithmetic-or-enum so sizeof is only ever applied to an object
@@ -549,8 +561,7 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 7.2    is_leaf_encodable
-//------------------------------------------------------------------------------
+// 7.1.2
 // is_leaf_encodable
 //   trait: true iff `Type` has a leaf enc_tau in this header - a member
 // `encode_into`, or one of the built-in leaf families (bool, an <=8-byte

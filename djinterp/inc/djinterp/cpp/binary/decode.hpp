@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/cpp/binary/decode.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -71,31 +71,36 @@ TABLE OF CONTENTS
          3.  DDecodeLengthType
 2.  THE READER
     ----------
-    1.  DByteReader
+    1.  The reader
+         1.  DByteReader
 3.  THE DECODE RESULT
     -----------------
-    1.  DDecodeResult
+    1.  The result
+         1.  DDecodeResult
     2.  Constructors
          1.  decode_success
          2.  decode_failure
 4.  THE CUSTOMIZATION SURFACE
     -------------------------
-    1.  has_member_decode
+    1.  A type's own reader, detected
+         1.  has_member_decode
 5.  FIXED-WIDTH BYTE READERS
     ------------------------
-    1.  internal::get_uint_be
-    2.  internal::decode_integral_leaf
-    3.  internal::decode_floating_leaf
-    4.  internal::leaf_decoder
+    1.  The readers
+         1.  get_uint_be
+         2.  decode_integral_leaf
+         3.  decode_floating_leaf
+         4.  leaf_decoder
 6.  THE LEAF DECODER
     ----------------
-    1.  decode
-         1.  from a reader
-         2.  from a byte string
+    1.  One leaf
+         1.  decode (from a reader)
+         2.  decode (from a byte string)
 7.  LEAF DECODABILITY
     -----------------
-    1.  internal::decode_builtin_leaf_ok
-    2.  is_leaf_decodable
+    1.  Whether a type is a leaf
+         1.  decode_builtin_leaf_ok
+         2.  is_leaf_decodable
 */
 
 #ifndef DJINTERP_BINARY_DECODE_HPP
@@ -110,7 +115,7 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>      // std::size_t
 #include <cstring>      // std::memcpy
-#include <type_traits>  // std::enable_if, std::is_integral, std::make_unsigned
+#include <type_traits>  // std::is_integral, std::make_unsigned, std::false_type
 #include <utility>      // std::declval
 #include <vector>       // std::vector
 // djinterp
@@ -154,8 +159,9 @@ using DDecodeLengthType = re_std::uint64_t;
 // 2.  THE READER
 //==============================================================================
 
-// 2.1    DByteReader
+// 2.1    The reader
 //------------------------------------------------------------------------------
+// 2.1.1
 // DByteReader
 //   class: a forward cursor over a run of bytes. It advances as fields are
 // taken and clears its good flag on the first short read; once bad it stays
@@ -284,8 +290,9 @@ private:
 // 3.  THE DECODE RESULT
 //==============================================================================
 
-// 3.1    DDecodeResult
+// 3.1    The result
 //------------------------------------------------------------------------------
+// 3.1.1
 // DDecodeResult
 //   struct: the outcome of a decode - `ok` records whether a value was
 // recovered, `value` holds it (a default-constructed `T` when `ok` is false).
@@ -336,8 +343,9 @@ decode_failure()
 // 4.  THE CUSTOMIZATION SURFACE
 //==============================================================================
 
-// 4.1    has_member_decode
+// 4.1    A type's own reader, detected
 //------------------------------------------------------------------------------
+// 4.1.1
 // has_member_decode
 //   trait: true iff `Type` exposes a static `decode(DByteReader&)` yielding a
 // `DDecodeResult<Type>` - the extension point by which a non-built-in leaf
@@ -366,8 +374,10 @@ struct has_member_decode<Type,
 
 NS_INTERNAL
 
-    // 5.1    internal::get_uint_be
+    // 5.1    The readers
     //--------------------------------------------------------------------------
+    // 5.1.1
+    // get_uint_be
     /**
      * @brief Reads `_width` bytes big-endian from `_reader`: the exact inverse
      *        of encode's put_uint_be.
@@ -415,8 +425,8 @@ NS_INTERNAL
         return true;
     }
 
-    // 5.2    internal::decode_integral_leaf
-    //--------------------------------------------------------------------------
+    // 5.1.2
+    // decode_integral_leaf
     /**
      * @brief Reads an integral, non-bool value written at its natural width.
      *
@@ -449,8 +459,8 @@ NS_INTERNAL
                    static_cast<Integral>(static_cast<unsigned_type>(raw)));
     }
 
-    // 5.3    internal::decode_floating_leaf
-    //--------------------------------------------------------------------------
+    // 5.1.3
+    // decode_floating_leaf
     /**
      * @brief Reads a 4- or 8-byte floating value.
      *
@@ -500,8 +510,7 @@ NS_INTERNAL
         return decode_success(value);
     }
 
-    // 5.4    internal::leaf_decoder
-    //--------------------------------------------------------------------------
+    // 5.1.4
     // leaf_decoder
     //   trait: dispatches a leaf `Type` to its dec_tau by category. The
     // primary is the "no dec_tau" case (a hard error if instantiated); the
@@ -661,7 +670,7 @@ NS_END  // internal
 // 6.  THE LEAF DECODER
 //==============================================================================
 
-// 6.1    decode
+// 6.1    One leaf
 //------------------------------------------------------------------------------
 // 6.1.1
 // decode (from a reader)
@@ -709,8 +718,9 @@ decode(
 
 NS_INTERNAL
 
-    // 7.1    internal::decode_builtin_leaf_ok
+    // 7.1    Whether a type is a leaf
     //--------------------------------------------------------------------------
+    // 7.1.1
     // decode_builtin_leaf_ok
     //   trait: whether `Type` is a built-in leaf of a fixed decodable width.
     // Gated on arithmetic-or-enum so sizeof is only ever applied to an object
@@ -740,8 +750,7 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 7.2    is_leaf_decodable
-//------------------------------------------------------------------------------
+// 7.1.2
 // is_leaf_decodable
 //   trait: true iff `Type` has a leaf dec_tau in this header - a static member
 // `decode`, or one of the built-in leaf families (bool, an <=8-byte integral,

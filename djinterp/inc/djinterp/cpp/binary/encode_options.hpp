@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/binary/encode_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -70,20 +70,22 @@ TABLE OF CONTENTS
              default_fidelity
 2.  PARAMETERISED BYTE WRITERS
     --------------------------
-    1.  internal::put_uint
-    2.  internal::put_varint
-    3.  internal::put_length
+    1.  The writers
+         1.  put_uint
+         2.  put_varint
+         3.  put_length
 3.  THE PARAMETERISED LEAF ENCODER
     ------------------------------
-    1.  encode_leaf_into
-         1.  the member surface
-         2.  bool
-         3.  integral, non-bool
-         4.  enum
-         5.  floating, 4- or 8-byte
+    1.  A leaf into a sink
+         1.  encode_leaf_into (the member surface)
+         2.  encode_leaf_into (bool)
+         3.  encode_leaf_into (integral, non-bool)
+         4.  encode_leaf_into (enum)
+         5.  encode_leaf_into (floating, 4- or 8-byte)
 4.  CONVENIENCE
     -----------
-    1.  encode_leaf
+    1.  A leaf to a byte string
+         1.  encode_leaf
 */
 
 #ifndef DJINTERP_BINARY_ENCODE_OPTIONS_HPP
@@ -159,7 +161,9 @@ enum class DSerialFidelity
 // 1.2    The defaults
 //------------------------------------------------------------------------------
 // 1.2.1
-// default_endian, default_length, default_fidelity
+// default_endian
+// default_length
+// default_fidelity
 //   constant: the positions encode.hpp and container_encode.hpp realise, so
 // the options layer and the unconfigured foundational layer agree by
 // construction.
@@ -174,8 +178,10 @@ D_STATIC_CONSTEXPR DSerialFidelity default_fidelity = DSerialFidelity::native;
 
 NS_INTERNAL
 
-    // 2.1    internal::put_uint
+    // 2.1    The writers
     //--------------------------------------------------------------------------
+    // 2.1.1
+    // put_uint
     /**
      * @brief Appends the low `_width` bytes of `_value` to `_sink` in the
      *        order `E` names.
@@ -210,8 +216,8 @@ NS_INTERNAL
         return;
     }
 
-    // 2.2    internal::put_varint
-    //--------------------------------------------------------------------------
+    // 2.1.2
+    // put_varint
     /**
      * @brief Appends `_value` to `_sink` as an unsigned LEB128 varint.
      *
@@ -241,8 +247,8 @@ NS_INTERNAL
         return;
     }
 
-    // 2.3    internal::put_length
-    //--------------------------------------------------------------------------
+    // 2.1.3
+    // put_length
     /**
      * @brief Writes a container's element count as `L` says, in byte order
      *        `E` for the fixed widths.
@@ -304,7 +310,7 @@ NS_END  // internal
 // is therefore endian-agnostic - the option governs the built-in scalars,
 // which is where byte order is observable.
 
-// 3.1    encode_leaf_into
+// 3.1    A leaf into a sink
 //------------------------------------------------------------------------------
 // 3.1.1
 // encode_leaf_into (the member surface)
@@ -493,8 +499,10 @@ encode_leaf_into(
 // 4.  CONVENIENCE
 //==============================================================================
 
-// 4.1    encode_leaf
+// 4.1    A leaf to a byte string
 //------------------------------------------------------------------------------
+// 4.1.1
+// encode_leaf
 /**
  * @brief enc_tau<E> as a total map to a fresh byte string: the
  *        endian-parameterised counterpart to encode.hpp's `encode(value)`.
