@@ -12,6 +12,8 @@
 # lines that nothing ran; and optimized, as a release builds them, by GCC 14,
 # with the warnings that build gives listed.
 # And once more on macOS, built with Apple's Clang.
+# And the C suites as 32-bit programs, under the address and undefined-behavior
+# sanitizers.
 # And the expression parser's fuzzer, for half an hour, over a corpus that
 # grows from night to night.
 # A run can also be started by hand.
@@ -203,6 +205,46 @@ jobs:
             cat "$RUNNER_TEMP/warnings.txt"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+  #   The C suites as 32-bit programs, under the address and undefined-behavior
+  # sanitizers: a size that a file or a caller chose wraps there first (ruled
+  # 2026.11.17). It is one script, which does the same by hand on any x86-64
+  # Linux that has GCC's 32-bit libraries.
+  bits32:
+    name: 32-bit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: the 32-bit libraries
+        working-directory: .
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update
+          sudo apt-get install -y gcc-multilib g++-multilib \
+                                  libssl-dev:i386 zlib1g-dev:i386
+
+      #   the script's last screen is the run's summary too
+      - name: build and test
+        run: |
+          status=0
+          bash scripts/ci/check_32bit.sh "$RUNNER_TEMP/build" |
+            tee "$RUNNER_TEMP/screen.txt" || status=$?
+          {
+            echo '### 32-bit'
+            echo '```'
+            cat "$RUNNER_TEMP/screen.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+
+      - name: keep its logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: 32-bit-logs
+          path: ${{ runner.temp }}/build/*.log
 
   #   macOS on arm64, with Apple's Clang and its C and C++ libraries: what
   # Linux's headers hide shows here (ruled 2026.11.17). It is one script,
