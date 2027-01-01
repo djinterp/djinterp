@@ -25,7 +25,7 @@
 * path:      /src/djinterp/modules/parsegen/c/lr_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 #ifndef DJINTERP_C_PARSEGEN_LR_INTERNAL_H
@@ -324,6 +324,48 @@ d_parsegen_lr_internal_kernel_find(
     const struct dj_parsegen_lr_automaton* _automaton,
     uint32_t                               _state,
     uint32_t                               _item
+);
+
+/**
+ * @brief Turns a list of (from, to) pairs into CSR form over a node count, each
+ *        node's targets in the order its pairs stand in.
+ *
+ * @note Pairs made target by target come out as sorting them whole would leave
+ *       them: by node, then by target.
+ *
+ * @param[in,out] _build  the generation.
+ * @param[in]     _pairs  the pairs, packed from << 32 | to, each `from` below
+ *                        _nodes.
+ * @param[in]     _nodes  how many nodes.
+ * @param[out]    _index  receives the index, _nodes + 1 entries.
+ * @param[out]    _edges  receives the targets.
+ * @return 0 on success; -1 when the arena refused.
+ */
+int
+d_parsegen_lr_internal_csr(
+    struct dj_parsegen_lr_build*     _build,
+    const struct dj_parsegen_lr_vec* _pairs,
+    uint32_t                         _nodes,
+    uint32_t**                       _index,
+    uint32_t**                       _edges
+);
+
+/**
+ * @brief Orders lookback entries by state, then by item, equals staying as they
+ *        stand: entries made goto by goto end ordered by state, item and goto.
+ *
+ * @param[in,out] _build     the generation; what the order takes of its scratch
+ *                           is given back where the arena has marks.
+ * @param[in,out] _lookback  the entries, each state below _states and each item
+ *                           below the grammar's item count.
+ * @param[in]     _states    how many states the automaton has.
+ * @return 0 on success; -1 when the arena refused.
+ */
+int
+d_parsegen_lr_internal_lookback_sort(
+    struct dj_parsegen_lr_build*     _build,
+    const struct dj_parsegen_lr_vec* _lookback,
+    uint32_t                         _states
 );
 
 /**
