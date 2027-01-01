@@ -441,6 +441,24 @@ d_parsegen_lr_internal_lookahead(
     struct dj_parsegen_termset*       _out
 );
 
+/**
+ * @brief Whether a terminal is in an item's LALR(1) lookahead in a state
+ *        (d_parsegen_lr_internal_lookahead), without making the set.
+ *
+ * @param[in] _lalr   the lookaheads.
+ * @param[in] _state  the state.
+ * @param[in] _item   the item.
+ * @param[in] _token  the terminal.
+ * @return 1 if it is; 0 otherwise.
+ */
+int
+d_parsegen_lr_internal_lookahead_has(
+    const struct dj_parsegen_lr_lalr* _lalr,
+    uint32_t                          _state,
+    uint32_t                          _item,
+    uint32_t                          _token
+);
+
 // review
 /**
  * @brief A production's canonical text, `lhs = s1 s2 ...` or `lhs = ()`: what a

@@ -1558,23 +1558,24 @@ d_parsegen_lr_internal_lalr(
     return 0;
 }
 
-/*
-d_parsegen_lr_internal_lookahead
-  Bisects the sorted lookback relation to the state and item's first pair, then
-unites the Follow set of each goto in their run.
-*/
-int
-d_parsegen_lr_internal_lookahead(
+/**
+ * @brief Where an item's run of lookback entries in a state begins, by
+ *        bisection: the first entry not before them.
+ *
+ * @param[in] _lalr   the lookaheads, their lookback sorted.
+ * @param[in] _state  the state.
+ * @param[in] _item   the item.
+ * @return the entry's index.
+ */
+static uint32_t
+d_internal_lookback_first(
     const struct dj_parsegen_lr_lalr* _lalr,
     uint32_t                          _state,
-    uint32_t                          _item,
-    struct dj_parsegen_termset*       _out
+    uint32_t                          _item
 )
 {
     uint32_t low  = 0u;
     uint32_t high = _lalr->lookback_count;
-
-    d_parsegen_termset_clear(_out);
 
     // binary search for the first lookback entry of the state
     while (low < high)
@@ -1594,7 +1595,29 @@ d_parsegen_lr_internal_lookahead(
         }
     }
 
-    const uint32_t first = low;
+    return low;
+}
+
+/*
+d_parsegen_lr_internal_lookahead
+  Bisects the sorted lookback relation to the state and item's first pair
+(d_internal_lookback_first), then unites the Follow set of each goto in their
+run.
+*/
+int
+d_parsegen_lr_internal_lookahead(
+    const struct dj_parsegen_lr_lalr* _lalr,
+    uint32_t                          _state,
+    uint32_t                          _item,
+    struct dj_parsegen_termset*       _out
+)
+{
+    const uint32_t first = d_internal_lookback_first(_lalr,
+                                                     _state,
+                                                     _item);
+    uint32_t       low   = first;
+
+    d_parsegen_termset_clear(_out);
 
     // each entry of the state with the item unites its goto's FOLLOW
     for (;
@@ -1609,4 +1632,37 @@ d_parsegen_lr_internal_lookahead(
     }
 
     return (low > first) ? 1 : 0;
+}
+
+/*
+d_parsegen_lr_internal_lookahead_has
+  As d_parsegen_lr_internal_lookahead, each goto's Follow set asked for the
+terminal and none united.
+*/
+int
+d_parsegen_lr_internal_lookahead_has(
+    const struct dj_parsegen_lr_lalr* _lalr,
+    uint32_t                          _state,
+    uint32_t                          _item,
+    uint32_t                          _token
+)
+{
+    // each entry of the state with the item, until one's goto has it
+    for (uint32_t at = d_internal_lookback_first(_lalr,
+                                                 _state,
+                                                 _item);
+         ( (at < _lalr->lookback_count)           &&
+           (_lalr->lookback[at].state == _state)  &&
+           (_lalr->lookback[at].item == _item) );
+         at++)
+    {
+        if (d_parsegen_termset_test(
+                &_lalr->follow[_lalr->lookback[at].goto_index],
+                _token))
+        {
+            return 1;
+        }
+    }
+
+    return 0;
 }

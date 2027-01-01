@@ -35,10 +35,16 @@
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/lr.h"  // corresponding header
 // std
-#include <string.h>  // memset
+#include <string.h>  // memcmp, memset
 // djinterp
-#include "./lr_internal.h"  // the generator's state
+#include "./lr_internal.h"                             // the generator's state
+#include "../../../../../inc/djinterp/c/util/dhash.h"  // d_hash_fnv1a64_fold
 
+
+// D_INTERNAL_IELR_BUCKETS
+//   macro: how many buckets find an annotation its state already has; a power
+// of two. A grammar of 2,900 LR(0) states has some hundred thousand.
+#define D_INTERNAL_IELR_BUCKETS     65536u
 
 // dj_parsegen_internal_ielr_contribution
 //   struct: one action's contribution to an inadequacy: always, or whenever
@@ -51,17 +57,46 @@ struct dj_parsegen_internal_ielr_contribution
 };
 
 // dj_parsegen_internal_ielr_annotation
-//   struct: one inadequacy, as seen from one state.
+//   struct: one inadequacy, as seen from one state; `chain` is the next in its
+// bucket, by its state and what it says.
 struct dj_parsegen_internal_ielr_annotation
 {
     uint32_t                                       token;
     uint32_t                                       count;
     struct dj_parsegen_internal_ielr_contribution* list;
     struct dj_parsegen_internal_ielr_annotation*   next;
+    struct dj_parsegen_internal_ielr_annotation*   chain;
+    uint64_t                                       hash;
+    uint32_t                                       state;
+    uint32_t                                       reserved;
+};
+
+// dj_parsegen_internal_ielr_test
+//   struct: one item an action may depend on: the action holds, its bit set,
+// where the item's lookahead has the token.
+struct dj_parsegen_internal_ielr_test
+{
+    uint32_t bit;
+    uint32_t item;
+    uint32_t token;
+};
+
+// dj_parsegen_internal_ielr_plan
+//   struct: a core's annotations as its split reads them, once they are all
+// made: a bit for each action that always holds, and the tests of the rest,
+// one after the other.
+struct dj_parsegen_internal_ielr_plan
+{
+    uint64_t*                              always;
+    struct dj_parsegen_internal_ielr_test* tests;
+    uint32_t                               count;
+    uint32_t                               words;
 };
 
 // dj_parsegen_internal_ielr
-//   struct: IELR's working state.
+//   struct: IELR's working state. `contributions` is how many actions a
+// state's annotations name in all, `iso_holds` which of them hold in an
+// isocore, a bit each, and `holds` the same of a candidate.
 struct dj_parsegen_internal_ielr
 {
     struct dj_parsegen_lr_build*                  build;
@@ -70,14 +105,18 @@ struct dj_parsegen_internal_ielr
     struct dj_parsegen_termset*                   always;
     struct dj_parsegen_termset*                   fki;
     struct dj_parsegen_internal_ielr_annotation** head;
+    struct dj_parsegen_internal_ielr_annotation** buckets;
     uint32_t*                                     annotations;
-    struct dj_parsegen_termset                    scratch;
+    uint32_t*                                     contributions;
+    struct dj_parsegen_internal_ielr_plan*        plans;
+    uint64_t*                                     holds;
     struct dj_parsegen_lr_vec                     iso_core;
     struct dj_parsegen_lr_vec                     iso_la;
     struct dj_parsegen_lr_vec                     iso_trans;
     struct dj_parsegen_lr_vec                     iso_next;
     struct dj_parsegen_lr_vec                     queue;
     struct dj_parsegen_lr_vec                     iso_queued;
+    struct dj_parsegen_lr_vec                     iso_holds;
     uint32_t*                                     first_iso;
     int                                           capped;
 };
@@ -479,6 +518,44 @@ d_internal_same(
 }
 
 /**
+ * @brief What an annotation of a state says, hashed: two that say the same of
+ *        one state (d_internal_same) have one hash.
+ *
+ * @param[in] _state       the state.
+ * @param[in] _annotation  the annotation.
+ * @return the hash.
+ */
+static uint64_t
+d_internal_annotation_hash(
+    uint32_t                                           _state,
+    const struct dj_parsegen_internal_ielr_annotation* _annotation
+)
+{
+    uint64_t hash = d_hash_fnv1a64_fold(
+        D_HASH_FNV1A64_BASIS,
+        ((uint64_t)_state << 32) | _annotation->token);
+
+    // each action: whether it always holds, and the items it may depend on
+    for (uint32_t at = 0u; at < _annotation->count; at++)
+    {
+        const struct dj_parsegen_termset* const items =
+            &_annotation->list[at].items;
+
+        hash = d_hash_fnv1a64_fold(hash,
+                                   _annotation->list[at].always);
+
+        // the set's words
+        for (uint32_t w = 0u; w < ((items->width + 63u) / 64u); w++)
+        {
+            hash = d_hash_fnv1a64_fold(hash,
+                                       items->words[w]);
+        }
+    }
+
+    return hash ^ (hash >> 32);
+}
+
+/**
  * @brief Attaches an annotation to a state, unless the state already has it, or
  *        has as many as the cap allows.
  *
@@ -494,14 +571,21 @@ d_internal_attach(
     struct dj_parsegen_internal_ielr_annotation* _annotation
 )
 {
+    const uint64_t                                      hash   =
+        d_internal_annotation_hash(_state,
+                                   _annotation);
+    struct dj_parsegen_internal_ielr_annotation** const bucket =
+        &_ielr->buckets[hash & (D_INTERNAL_IELR_BUCKETS - 1u)];
+
     // an annotation the state already has is not attached again
-    for (const struct dj_parsegen_internal_ielr_annotation* at =
-             _ielr->head[_state];
+    for (const struct dj_parsegen_internal_ielr_annotation* at = *bucket;
          at != NULL;
-         at = at->next)
+         at = at->chain)
     {
-        if (d_internal_same(at,
-                            _annotation))
+        if ( (at->hash == hash)     &&
+             (at->state == _state)  &&
+             (d_internal_same(at,
+                              _annotation)) )
         {
             return 0;
         }
@@ -515,9 +599,14 @@ d_internal_attach(
         return 0;
     }
 
+    _annotation->hash   = hash;
+    _annotation->state  = _state;
+    _annotation->chain  = *bucket;
+    *bucket             = _annotation;
     _annotation->next   = _ielr->head[_state];
     _ielr->head[_state] = _annotation;
     _ielr->annotations[_state]++;
+    _ielr->contributions[_state] += _annotation->count;
 
     return 1;
 }
@@ -550,16 +639,13 @@ d_internal_has(
     uint32_t                          _token
 )
 {
-    (void)d_parsegen_lr_internal_lookahead(
+    return d_parsegen_lr_internal_lookahead_has(
         _ielr->lalr,
         _state,
         d_internal_kernel_item(_ielr->lr0,
                                _state,
                                _index),
-        &_ielr->scratch);
-
-    return d_parsegen_termset_test(&_ielr->scratch,
-                                   _token);
+        _token);
 }
 
 /**
@@ -1083,6 +1169,197 @@ d_internal_enqueue(
 }
 
 /**
+ * @brief A core's annotations as tests, one after the other
+ *        (dj_parsegen_internal_ielr_plan): its actions numbered in the
+ *        annotations' order.
+ *
+ * @param[in,out] _ielr  the working state, its annotations all made.
+ * @param[in]     _core  the LR(0) state.
+ * @return 0 on success; -1 when the arena refused.
+ */
+static int
+d_internal_plan(
+    struct dj_parsegen_internal_ielr* _ielr,
+    uint32_t                          _core
+)
+{
+    struct dj_parsegen_internal_ielr_plan* const plan = &_ielr->plans[_core];
+    uint32_t                                     bit  = 0u;
+
+    // the items counted, for the room they take
+    for (const struct dj_parsegen_internal_ielr_annotation* annotation =
+             _ielr->head[_core];
+         annotation != NULL;
+         annotation = annotation->next)
+    {
+        // each action's: none where it always holds
+        for (uint32_t c = 0u; c < annotation->count; c++)
+        {
+            plan->count += (annotation->list[c].always)
+                ? 0u : d_parsegen_termset_count(&annotation->list[c].items);
+        }
+    }
+
+    plan->words  = (_ielr->contributions[_core] + 63u) / 64u;
+    plan->always = (uint64_t*)d_parsegen_lr_internal_alloc(_ielr->build,
+                                                           plan->words + 1u,
+                                                           8u);
+    plan->tests  = (struct dj_parsegen_internal_ielr_test*)
+                   d_parsegen_lr_internal_alloc(
+                       _ielr->build,
+                       plan->count + 1u,
+                       (uint32_t)sizeof(struct dj_parsegen_internal_ielr_test));
+
+    if ( (!plan->always) ||
+         (!plan->tests) )
+    {
+        return -1;
+    }
+
+    plan->count = 0u;
+
+    // every annotation of the core, its actions numbered
+    for (const struct dj_parsegen_internal_ielr_annotation* annotation =
+             _ielr->head[_core];
+         annotation != NULL;
+         annotation = annotation->next)
+    {
+        // each action: a bit, or a test for each item it may depend on
+        for (uint32_t c = 0u; c < annotation->count; c++, bit++)
+        {
+            const struct dj_parsegen_termset* const items =
+                &annotation->list[c].items;
+
+            if (annotation->list[c].always)
+            {
+                plan->always[bit / 64u] |= (uint64_t)1u << (bit % 64u);
+
+                continue;
+            }
+
+            // each item: a test
+            for (uint32_t k = d_parsegen_termset_next(items,
+                                                      0u);
+                 k != D_PARSEGEN_TERMSET_NONE;
+                 k = d_parsegen_termset_next(items,
+                                             k + 1u))
+            {
+                plan->tests[plan->count].bit   = bit;
+                plan->tests[plan->count].item  = k;
+                plan->tests[plan->count].token = annotation->token;
+                plan->count++;
+            }
+        }
+    }
+
+    return 0;
+}
+
+/**
+ * @brief Which actions of a core's annotations hold under kernel lookaheads, a
+ *        bit each: one that always does, or one of whose items has the token.
+ *
+ * @note Lookaheads may merge into an isocore only where the same actions hold
+ *       under both, so the merged set has those same actions: an isocore's
+ *       bits are found once, as it is made, and two isocores are compared by
+ *       them alone.
+ *
+ * @param[in]  _plan  the core's annotations as tests.
+ * @param[in]  _la    the kernel lookaheads.
+ * @param[out] _out   receives the bits, the plan's words of them.
+ */
+static void
+d_internal_hold(
+    const struct dj_parsegen_internal_ielr_plan* _plan,
+    const struct dj_parsegen_termset*            _la,
+    uint64_t*                                    _out
+)
+{
+    // those that always hold
+    for (uint32_t w = 0u; w < _plan->words; w++)
+    {
+        _out[w] = _plan->always[w];
+    }
+
+    // and those an item of whose has the token
+    for (uint32_t at = 0u; at < _plan->count; at++)
+    {
+        const struct dj_parsegen_internal_ielr_test* const test =
+            &_plan->tests[at];
+
+        _out[test->bit / 64u] |=
+            ((_la[test->item].words[test->token / 64u]
+                  >> (test->token % 64u)) & 1u) << (test->bit % 64u);
+    }
+
+    return;
+}
+
+/**
+ * @brief Finds which of a core's actions hold in a new isocore of it, and
+ *        chains the isocore after the core's others.
+ *
+ * @param[in,out] _ielr  the working state.
+ * @param[in]     _core  the LR(0) state.
+ * @param[in]     _iso   the isocore, the last made.
+ * @param[in]     _la    its kernel lookaheads.
+ * @return 0 on success; -1 when the arena refused.
+ */
+static int
+d_internal_enlist(
+    struct dj_parsegen_internal_ielr* _ielr,
+    uint32_t                          _core,
+    uint32_t                          _iso,
+    const struct dj_parsegen_termset* _la
+)
+{
+    struct dj_parsegen_lr_build* const build = _ielr->build;
+    uint64_t** const                   holds =
+        (uint64_t**)d_parsegen_lr_internal_vec_push(build,
+                                                    &_ielr->iso_holds);
+
+    // which actions hold in it, which no lookahead merged into it changes
+    if (holds != NULL)
+    {
+        *holds = (uint64_t*)d_parsegen_lr_internal_alloc(
+                     build,
+                     _ielr->plans[_core].words + 1u,
+                     8u);
+    }
+
+    if ( (holds == NULL) ||
+         (*holds == NULL) )
+    {
+        return -1;
+    }
+
+    d_internal_hold(&_ielr->plans[_core],
+                    _la,
+                    *holds);
+
+    // isocores of one core are tried in the order they were made
+    if (_ielr->first_iso[_core] == D_PARSEGEN_LR_NONE)
+    {
+        _ielr->first_iso[_core] = _iso;
+    }
+    else
+    {
+        uint32_t* const links = (uint32_t*)_ielr->iso_next.data;
+        uint32_t        last  = _ielr->first_iso[_core];
+
+        // the last isocore of the core, to chain the new one after
+        while (links[last] != D_PARSEGEN_LR_NONE)
+        {
+            last = links[last];
+        }
+
+        links[last] = _iso;
+    }
+
+    return 0;
+}
+
+/**
  * @brief Makes a new isocore of a core, with given kernel lookaheads, and
  *        queues it.
  *
@@ -1175,86 +1452,14 @@ d_internal_make(
                                       &_from[k]);
     }
 
-    // isocores of one core are tried in the order they were made
-    if (_ielr->first_iso[_core] == D_PARSEGEN_LR_NONE)
-    {
-        _ielr->first_iso[_core] = iso;
-    }
-    else
-    {
-        uint32_t* const links = (uint32_t*)_ielr->iso_next.data;
-        uint32_t        last  = _ielr->first_iso[_core];
-
-        // the last isocore of the core, to chain the new one after
-        while (links[last] != D_PARSEGEN_LR_NONE)
-        {
-            last = links[last];
-        }
-
-        links[last] = iso;
-    }
-
-    return (d_internal_enqueue(_ielr,
-                               iso) == 0)
+    return ( (d_internal_enlist(_ielr,
+                                _core,
+                                iso,
+                                *la) == 0)        &&
+             (d_internal_enqueue(_ielr,
+                                 iso) == 0) )
            ? iso
            : D_PARSEGEN_LR_NONE;
-}
-
-/**
- * @brief Whether kernel lookaheads may merge into an isocore: every annotation
- *        of the core finds the same contributions active under both.
- *
- * @param[in] _ielr       the working state.
- * @param[in] _core       the LR(0) state.
- * @param[in] _have       the isocore's kernel lookaheads.
- * @param[in] _candidate  the lookaheads that would merge.
- * @return 1 if they may; 0 otherwise.
- */
-static int
-d_internal_compatible(
-    const struct dj_parsegen_internal_ielr* _ielr,
-    uint32_t                                _core,
-    const struct dj_parsegen_termset*       _have,
-    const struct dj_parsegen_termset*       _candidate
-)
-{
-    // every annotation of the core
-    for (const struct dj_parsegen_internal_ielr_annotation* annotation =
-             _ielr->head[_core];
-         annotation != NULL;
-         annotation = annotation->next)
-    {
-        // each action: whether it holds under the one set and under the other
-        for (uint32_t c = 0u; c < annotation->count; c++)
-        {
-            const struct dj_parsegen_termset* const items     =
-                &annotation->list[c].items;
-            int                                     have      =
-                (int)annotation->list[c].always;
-            int                                     candidate = have;
-
-            for (uint32_t k = d_parsegen_termset_next(items,
-                                                      0u);
-                 k != D_PARSEGEN_TERMSET_NONE;
-                 k = d_parsegen_termset_next(items,
-                                             k + 1u))
-            {
-                have      |= d_parsegen_termset_test(&_have[k],
-                                                     annotation->token);
-                candidate |= d_parsegen_termset_test(&_candidate[k],
-                                                     annotation->token);
-            }
-
-            // an action that holds under one and not the other makes them
-            // incompatible
-            if (have != candidate)
-            {
-                return 0;
-            }
-        }
-    }
-
-    return 1;
 }
 
 /**
@@ -1362,21 +1567,19 @@ d_internal_process(
                              target,
                              _candidate);
 
-        // the target's isocores, in the order they were made, until one is
-        // compatible
-        for (;
-             found != D_PARSEGEN_LR_NONE;
-             found = ((const uint32_t*)_ielr->iso_next.data)[found])
+        d_internal_hold(&_ielr->plans[target],
+                        _candidate,
+                        _ielr->holds);
+        const size_t held = (size_t)_ielr->plans[target].words * 8u;
+
+        // the target's isocores, in the order they were made, until one the
+        // candidate may merge into: where the same actions hold
+        while ( (found != D_PARSEGEN_LR_NONE) &&
+                (memcmp(((uint64_t* const*)_ielr->iso_holds.data)[found],
+                        _ielr->holds,
+                        held) != 0) )
         {
-            if (d_internal_compatible(
-                    _ielr,
-                    target,
-                    d_internal_la(_ielr,
-                                  found),
-                    _candidate))
-            {
-                break;
-            }
+            found = ((const uint32_t*)_ielr->iso_next.data)[found];
         }
 
         // none compatible: a new isocore
@@ -1434,15 +1637,40 @@ d_internal_phase3(
     struct dj_parsegen_lr_build* const           build  = _ielr->build;
     const struct dj_parsegen_lr_automaton* const a      = _ielr->lr0;
     uint32_t                                     widest = 1u;
+    uint32_t                                     most   = 1u;
 
-    // the widest kernel, for the candidate's sets
+    _ielr->plans = (struct dj_parsegen_internal_ielr_plan*)
+                   d_parsegen_lr_internal_alloc(
+                       build,
+                       a->states,
+                       (uint32_t)sizeof(struct dj_parsegen_internal_ielr_plan));
+
+    if (!_ielr->plans)
+    {
+        return -1;
+    }
+
+    // each core's annotations as tests; the widest kernel, for the candidate's
+    // sets, and the most actions, for those that hold under them
     for (uint32_t state = 0u; state < a->states; state++)
     {
         const uint32_t size = d_internal_kernel_size(a,
                                                      state);
 
+        if (d_internal_plan(_ielr,
+                            state) != 0)
+        {
+            return -1;
+        }
+
         widest = (size > widest) ? size : widest;
+        most   = (_ielr->plans[state].words > most)
+                     ? _ielr->plans[state].words : most;
     }
+
+    _ielr->holds = (uint64_t*)d_parsegen_lr_internal_alloc(build,
+                                                           most,
+                                                           8u);
 
     struct dj_parsegen_termset* const candidate =
         (struct dj_parsegen_termset*)d_parsegen_lr_internal_alloc(
@@ -1450,7 +1678,8 @@ d_internal_phase3(
             widest,
             (uint32_t)sizeof(struct dj_parsegen_termset));
 
-    if (!candidate)
+    if ( (!candidate) ||
+         (!_ielr->holds) )
     {
         return -1;
     }
@@ -1796,13 +2025,19 @@ d_parsegen_lr_internal_ielr(
     ielr.first_iso   = (uint32_t*)d_parsegen_lr_internal_alloc(_build,
                                                                _lr0->states,
                                                                4u);
+    ielr.buckets     = (struct dj_parsegen_internal_ielr_annotation**)
+                       d_parsegen_lr_internal_alloc(_build,
+                                                    D_INTERNAL_IELR_BUCKETS,
+                                                    (uint32_t)sizeof(void*));
+    ielr.contributions = (uint32_t*)d_parsegen_lr_internal_alloc(_build,
+                                                                 _lr0->states,
+                                                                 4u);
 
     if ( (!ielr.head)                                          ||
+         (!ielr.buckets)                                       ||
+         (!ielr.contributions)                                 ||
          (!ielr.annotations)                                   ||
          (!ielr.first_iso)                                     ||
-         (d_parsegen_termset_alloc(&ielr.scratch,
-                                   _build->scratch,
-                                   _build->g.terminals) != 0)  ||
          (d_parsegen_lr_internal_vec_init(_build,
                                           &ielr.iso_core,
                                           4u,
@@ -1822,6 +2057,10 @@ d_parsegen_lr_internal_ielr(
          (d_parsegen_lr_internal_vec_init(_build,
                                           &ielr.iso_queued,
                                           1u,
+                                          _lr0->states) != 0)  ||
+         (d_parsegen_lr_internal_vec_init(_build,
+                                          &ielr.iso_holds,
+                                          (uint32_t)sizeof(void*),
                                           _lr0->states) != 0)  ||
          (d_parsegen_lr_internal_vec_init(_build,
                                           &ielr.queue,
