@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/modules/db/c/neo4j/neo4j_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -86,6 +86,8 @@ TABLE OF CONTENTS
 #include "../db_common.h"                           // the vocabulary, kinds
 #include "./neo4j_common_codes.h"                   // its enums' values
 #include "../../config/c/neo4j/cfg_neo4j_common.h"  // layer config
+// re_std
+#include "../../../../../re_std/c/cstdint/dstdint.h"  // int32_t
 
 
 D_EXTERN_C_BEGIN

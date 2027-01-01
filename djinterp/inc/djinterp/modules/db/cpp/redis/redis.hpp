@@ -75,7 +75,7 @@
 * path:      /inc/djinterp/modules/db/cpp/redis/redis.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.27
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -99,26 +99,26 @@ TABLE OF CONTENTS
     --------------------
 9.  EXPRESSION DETECTORS
     --------------------
-    1.  command dispatch
+    1.  Command dispatch
     2.  PUB/SUB messaging
-    3.  transactions (MULTI / EXEC / DISCARD / WATCH)
-    4.  pipelining
+    3.  Transactions (MULTI / EXEC / DISCARD / WATCH)
+    4.  Pipelining
     5.  Lua scripting
-    6.  key-space operations
-    7.  hash operations
-    8.  list operations
-    9.  set operations
-    10. sorted set operations
-    11. stream operations
-    12. server info and diagnostics
-    13. cluster operations
-    14. persistence operations
+    6.  Key-space operations
+    7.  Hash operations
+    8.  List operations
+    9.  Set operations
+    10. Sorted set operations
+    11. Stream operations
+    12. Server info and diagnostics
+    13. Cluster operations
+    14. Persistence operations
 10. TAGGED CAPABILITY TRAITS (struct-based)
     ---------------------------------------
 11. TAGLESS CAPABILITY TRAITS (constexpr bool)
     ------------------------------------------
-    1.  individual capability tags
-    2.  compound capability tags
+    1.  Individual capability tags
+    2.  Compound capability tags
 12. SFINAE HELPERS
     --------------
 13. C++20 CONCEPTS
@@ -137,12 +137,14 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <chrono>    // std::chrono::seconds, std::chrono::milliseconds
-#include <map>       // std::map
-#include <memory>    // std::unique_ptr
-#include <optional>  // std::optional
-#include <string>    // std::string
-#include <vector>    // std::vector
+#include <chrono>       // std::chrono::seconds, std::chrono::milliseconds
+#include <map>          // std::map
+#include <memory>       // std::unique_ptr
+#include <optional>     // std::optional
+#include <string>       // std::string
+#include <type_traits>  // std::enable_if, std::void_t
+#include <utility>      // std::declval, std::pair
+#include <vector>       // std::vector
 // djinterp
 #include "../../../../cpp/djinterp.hpp"           // framework root
 #include "../db_common.hpp"                       // NS_REDIS
@@ -173,37 +175,30 @@ NS_REDIS
 // have stable numeric identifiers in the way SQL OIDs do.
 
 // DRedisType
-//   enumeration: canonical Redis value types as returned by TYPE.
+//   enumeration: canonical Redis value types as returned by TYPE. Values:
+// redis_codes.hpp, 2.
 enum class DRedisType : re_std::uint16_t
 {
-    // -----------------------------------------------------------------
     // none / missing
-    // -----------------------------------------------------------------
-    none           = 0x00,
+    none          = D_REDIS_TYPE_NONE_V,
 
-    // -----------------------------------------------------------------
     // built-in core types
-    // -----------------------------------------------------------------
-    string         = 0x01,      // Strings (binary-safe up to 512 MB)
-    list           = 0x02,      // Lists  (linked list of strings)
-    hash           = 0x03,      // Hashes (string -> string maps)
-    set            = 0x04,      // Sets   (unordered string sets)
-    zset           = 0x05,      // Sorted sets (member + score)
-    stream         = 0x06,      // Streams (Redis 5.0+)
+    string        = D_REDIS_TYPE_STRING_V,
+    list          = D_REDIS_TYPE_LIST_V,
+    hash          = D_REDIS_TYPE_HASH_V,
+    set           = D_REDIS_TYPE_SET_V,
+    zset          = D_REDIS_TYPE_ZSET_V,
+    stream        = D_REDIS_TYPE_STREAM_V,
 
-    // -----------------------------------------------------------------
     // module-provided types (well-known)
-    // -----------------------------------------------------------------
-    rejson         = 0x10,      // ReJSON / RedisJSON
-    rsearch_index  = 0x11,      // RediSearch index
-    rgraph         = 0x12,      // RedisGraph graph
-    rts            = 0x13,      // RedisTimeSeries series
-    rbloom         = 0x14,      // RedisBloom filter
+    rejson        = D_REDIS_TYPE_REJSON_V,
+    rsearch_index = D_REDIS_TYPE_RSEARCH_INDEX_V,
+    rgraph        = D_REDIS_TYPE_RGRAPH_V,
+    rts           = D_REDIS_TYPE_RTS_V,
+    rbloom        = D_REDIS_TYPE_RBLOOM_V,
 
-    // -----------------------------------------------------------------
     // sentinel: not a built-in or known module type
-    // -----------------------------------------------------------------
-    unknown        = 0xFF
+    unknown       = D_REDIS_TYPE_UNKNOWN_V
 };
 
 
@@ -2098,7 +2093,7 @@ struct DRedisResultSetImpl;
 // 9.  EXPRESSION DETECTORS
 //==============================================================================
 
-// 9.1    command dispatch
+// 9.1    Command dispatch
 //------------------------------------------------------------------------------
 // redis_send_command_t
 //   detector: send_command(const std::string&) method.
@@ -2172,7 +2167,7 @@ using redis_publish_t =
 template<typename Type>
 using redis_get_message_t = decltype(std::declval<Type&>().get_message());
 
-// 9.3    transactions (MULTI / EXEC / DISCARD / WATCH)
+// 9.3    Transactions (MULTI / EXEC / DISCARD / WATCH)
 //------------------------------------------------------------------------------
 // redis_multi_t
 //   detector: multi() method.
@@ -2205,7 +2200,7 @@ using redis_watch_t =
 template<typename Type>
 using redis_unwatch_t = decltype(std::declval<Type&>().unwatch());
 
-// 9.4    pipelining
+// 9.4    Pipelining
 //------------------------------------------------------------------------------
 // redis_pipeline_start_t
 //   detector: pipeline_start() method.
@@ -2253,7 +2248,7 @@ template<typename Type>
 using redis_script_load_t = decltype(std::declval<Type&>().script_load(
                                          std::declval<const std::string&>()));
 
-// 9.6    key-space operations
+// 9.6    Key-space operations
 //------------------------------------------------------------------------------
 // redis_get_t
 //   detector: get(key) method.
@@ -2314,7 +2309,7 @@ using redis_scan_t =
     decltype(std::declval<Type&>().scan(std::declval<re_std::int64_t>(),
                                         std::declval<const std::string&>()));
 
-// 9.7    hash operations
+// 9.7    Hash operations
 //------------------------------------------------------------------------------
 // redis_hget_t
 //   detector: hget(key, field) const method.
@@ -2355,7 +2350,7 @@ template<typename Type>
 using redis_hkeys_t = decltype(std::declval<const Type&>().hkeys(
                                    std::declval<const std::string&>()));
 
-// 9.8    list operations
+// 9.8    List operations
 //------------------------------------------------------------------------------
 // redis_lpush_t
 //   detector: lpush(key, value) method.
@@ -2396,7 +2391,7 @@ using redis_lrange_t = decltype(std::declval<const Type&>().lrange(
                                     std::declval<re_std::int64_t>(),
                                     std::declval<re_std::int64_t>()));
 
-// 9.9    set operations
+// 9.9    Set operations
 //------------------------------------------------------------------------------
 // redis_sadd_t
 //   detector: sadd(key, member) method.
@@ -2421,7 +2416,7 @@ template<typename Type>
 using redis_smembers_t = decltype(std::declval<const Type&>().smembers(
                                       std::declval<const std::string&>()));
 
-// 9.10   sorted set operations
+// 9.10   Sorted set operations
 //------------------------------------------------------------------------------
 // redis_zadd_t
 //   detector: zadd(key, score, member) method.
@@ -2449,7 +2444,7 @@ using redis_zrange_t = decltype(std::declval<const Type&>().zrange(
                                     std::declval<re_std::int64_t>(),
                                     std::declval<re_std::int64_t>()));
 
-// 9.11   stream operations
+// 9.11   Stream operations
 //------------------------------------------------------------------------------
 // redis_xadd_t
 //   detector: xadd(key, id, fields) method.
@@ -2469,7 +2464,7 @@ using redis_xread_t = decltype(std::declval<const Type&>().xread(
                                    std::declval<const std::string&>(),
                                    std::declval<re_std::int64_t>()));
 
-// 9.12   server info and diagnostics
+// 9.12   Server info and diagnostics
 //------------------------------------------------------------------------------
 // redis_info_t
 //   detector: info() const method.
@@ -2496,7 +2491,7 @@ template<typename Type>
 using redis_use_database_t =
     decltype(std::declval<Type&>().use_database(std::declval<int>()));
 
-// 9.13   cluster operations
+// 9.13   Cluster operations
 //------------------------------------------------------------------------------
 // redis_cluster_info_t
 //   detector: cluster_info() const method.
@@ -2519,7 +2514,7 @@ template<typename Type>
 using redis_cluster_nodes_t =
     decltype(std::declval<const Type&>().cluster_nodes());
 
-// 9.14   persistence operations
+// 9.14   Persistence operations
 //------------------------------------------------------------------------------
 // redis_save_t
 //   detector: save() method.
@@ -2863,7 +2858,7 @@ struct is_redis_connection : djinterp::conjunction<
 // 11. TAGLESS CAPABILITY TRAITS (constexpr bool)
 //==============================================================================
 
-// 11.1   individual capability tags
+// 11.1   Individual capability tags
 //------------------------------------------------------------------------------
 // redis_can_send_command
 //   tagless trait: true if Type has send_command().
@@ -3015,7 +3010,7 @@ template<typename Type>
 constexpr bool redis_can_use_database<Type,
     std::void_t<redis_use_database_t<Type>>> = true;
 
-// 11.2   compound capability tags
+// 11.2   Compound capability tags
 //------------------------------------------------------------------------------
 // redis_does_command_dispatch
 //   tagless trait: true if Type supports the full command-dispatch

@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/modules/db/cpp/postgres/postgres.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.26
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -113,7 +113,6 @@ TABLE OF CONTENTS
     7.  Schema introspection
     8.  Escaping
     9.  Large objects
-    10. Large objects
 9.  TAGGED CAPABILITY TRAITS
     ------------------------
     1.  Traits
@@ -132,7 +131,7 @@ TABLE OF CONTENTS
     2.  Compound capabilities
 11. SFINAE HELPERS
     --------------
-    1.  enable_if helpers
+    1.  Helpers that enable an overload
 12. C++20 CONCEPTS
     --------------
     1.  Connection concepts
@@ -154,12 +153,14 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>   // std::size_t
-#include <map>       // std::map
-#include <memory>    // std::unique_ptr
-#include <optional>  // std::optional
-#include <string>    // std::string
-#include <vector>    // std::vector
+#include <cstddef>      // std::size_t
+#include <map>          // std::map
+#include <memory>       // std::unique_ptr
+#include <optional>     // std::optional
+#include <string>       // std::string
+#include <type_traits>  // std::enable_if, std::void_t
+#include <utility>      // std::declval
+#include <vector>       // std::vector
 // djinterp
 #include "../../../../cpp/djinterp.hpp"           // framework root
 #include "../db_common.hpp"                       // NS_POSTGRES
@@ -2399,7 +2400,7 @@ constexpr bool pg_is_full_connection =
 // 11. SFINAE HELPERS
 //==============================================================================
 
-// 11.1   enable_if helpers
+// 11.1   Helpers that enable an overload
 //------------------------------------------------------------------------------
 // enable_if_pg_connection
 //   type: SFINAE helper for PostgreSQL connection constraints.

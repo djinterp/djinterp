@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/modules/db/cpp/database_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.18
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -108,10 +108,9 @@ TABLE OF CONTENTS
 #include <initializer_list>  // std::initializer_list
 #include <limits>            // std::numeric_limits
 #include <map>               // std::map
-#include <memory>            // std::allocator, std::unique_ptr
+#include <memory>            // std::allocator
 #include <optional>          // std::optional
 #include <set>               // std::set
-#include <stdexcept>         // std::out_of_range
 #include <string>            // std::string, std::to_string
 #include <string_view>       // std::string_view
 #include <type_traits>       // std::is_same_v, std::decay_t
@@ -618,6 +617,8 @@ NS_INTERNAL
         }
     }
 
+    // 2.3.2
+    // to_layer_column
     /**
      * @brief Describes one column as the C layers take a column to create.
      *
@@ -718,6 +719,8 @@ NS_INTERNAL
         return described;
     }
 
+    // 2.3.3
+    // to_layer_columns
     /**
      * @brief Describes a schema's columns as the C layers take columns to
      *        create a table from.

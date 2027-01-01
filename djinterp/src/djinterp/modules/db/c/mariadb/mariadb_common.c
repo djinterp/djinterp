@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/db/c/mariadb/mariadb_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // D_INTERNAL_MARIADB_SOURCE
 //   macro: this file is one of the MariaDB layer's own sources, for which
@@ -27,6 +27,8 @@
 #include "../../../../../../inc/djinterp/modules/db/c/db_common.h"  // d_db_status_message
 #include "../../../../../../inc/djinterp/modules/db/config/c/mariadb/cfg_mariadb_common.h"  // D_INTERNAL_MARIADB
 #include "./mariadb_internal.h"  // mysql.h, the floor, the plumbing
+// re_std
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 
 #if (D_INTERNAL_MARIADB == 1)
 

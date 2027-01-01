@@ -67,7 +67,7 @@
 * path:      /inc/djinterp/modules/db/cpp/mongodb/mongodb.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.26
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -145,7 +145,7 @@ TABLE OF CONTENTS
     2.  Compound capabilities
 10. SFINAE HELPERS
     --------------
-    1.  enable_if helpers
+    1.  Helpers that enable an overload
 11. C++20 CONCEPTS
     --------------
     1.  Connection concepts
@@ -2757,7 +2757,7 @@ constexpr bool mongo_is_full_connection =
 // 10. SFINAE HELPERS
 //==============================================================================
 
-// 10.1   enable_if helpers
+// 10.1   Helpers that enable an overload
 //------------------------------------------------------------------------------
 // enable_if_mongo_connection, ... - void where T has what the trait of the
 // name says, and no type otherwise

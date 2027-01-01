@@ -78,7 +78,7 @@
 * path:      /inc/djinterp/modules/db/cpp/oracle/oracle.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.26
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -102,25 +102,25 @@ TABLE OF CONTENTS
     --------------------
 9.  EXPRESSION DETECTORS
     --------------------
-    1.  statement caching
-    2.  batch / array DML
+    1.  Statement caching
+    2.  Batch / array DML
     3.  LOB operations
-    4.  implicit results
-    5.  session pooling
-    6.  server output
-    7.  flashback query
+    4.  Implicit results
+    5.  Session pooling
+    6.  Server output
+    7.  Flashback query
     8.  PL/SQL execution
-    9.  edition-based redefinition
+    9.  Edition-based redefinition
     10. SODA
-    11. connection diagnostics
-    12. schema introspection
+    11. Connection diagnostics
+    12. Schema introspection
     13. CQN (Continuous Query Notification)
 10. TAGGED CAPABILITY TRAITS (struct-based)
     ---------------------------------------
 11. TAGLESS CAPABILITY TRAITS (constexpr bool)
     ------------------------------------------
-    1.  individual capability tags
-    2.  compound capability tags
+    1.  Individual capability tags
+    2.  Compound capability tags
 12. SFINAE HELPERS
     --------------
 13. C++20 CONCEPTS
@@ -142,6 +142,15 @@ TABLE OF CONTENTS
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
+// std
+#include <cstddef>      // std::size_t
+#include <map>          // std::map
+#include <memory>       // std::unique_ptr
+#include <optional>     // std::optional
+#include <string>       // std::string
+#include <type_traits>  // std::enable_if, std::void_t
+#include <utility>      // std::declval
+#include <vector>       // std::vector
 // djinterp
 #include "../db_common.hpp"                       // NS_ORACLE
 #include "../database_connection.hpp"             // DDatabaseConnection,
@@ -1406,7 +1415,7 @@ struct DOracleStatementImpl;
 // 9.  EXPRESSION DETECTORS
 //==============================================================================
 
-// 9.1    statement caching
+// 9.1    Statement caching
 //------------------------------------------------------------------------------
 // oci_enable_statement_cache_t
 //   detector: enable_statement_cache(std::size_t) method.
@@ -1421,7 +1430,7 @@ template<typename T>
 using oci_get_statement_cache_size_t =
     decltype(std::declval<const T&>().get_statement_cache_size());
 
-// 9.2    batch / array DML
+// 9.2    Batch / array DML
 //------------------------------------------------------------------------------
 // oci_execute_batch_t
 //   detector: execute_batch(const std::string&, std::size_t) method.
@@ -1448,7 +1457,7 @@ using oci_write_lob_t = decltype(std::declval<T&>().write_lob(
 template<typename T>
 using oci_lob_length_t = decltype(std::declval<const T&>().lob_length());
 
-// 9.4    implicit results
+// 9.4    Implicit results
 //------------------------------------------------------------------------------
 // oci_get_implicit_results_t
 //   detector: get_implicit_results() method.
@@ -1456,7 +1465,7 @@ template<typename T>
 using oci_get_implicit_results_t =
     decltype(std::declval<T&>().get_implicit_results());
 
-// 9.5    session pooling
+// 9.5    Session pooling
 //------------------------------------------------------------------------------
 // oci_create_session_pool_t
 //   detector: create_session_pool(std::size_t) method.
@@ -1470,7 +1479,7 @@ using oci_create_session_pool_t =
 template<typename T>
 using oci_get_session_t = decltype(std::declval<T&>().get_session());
 
-// 9.6    server output
+// 9.6    Server output
 //------------------------------------------------------------------------------
 // oci_enable_server_output_t
 //   detector: enable_server_output(bool) method.
@@ -1484,7 +1493,7 @@ template<typename T>
 using oci_get_server_output_t =
     decltype(std::declval<T&>().get_server_output());
 
-// 9.7    flashback query
+// 9.7    Flashback query
 //------------------------------------------------------------------------------
 // oci_set_scn_t
 //   detector: set_scn(re_std::uint64_t) method.
@@ -1507,7 +1516,7 @@ template<typename T>
 using oci_execute_plsql_t = decltype(std::declval<T&>().execute_plsql(
                                          std::declval<const std::string&>()));
 
-// 9.9    edition-based redefinition
+// 9.9    Edition-based redefinition
 //------------------------------------------------------------------------------
 // oci_set_edition_t
 //   detector: set_edition(const std::string&) method.
@@ -1531,7 +1540,7 @@ using oci_soda_get_collection_t =
     decltype(std::declval<T&>().soda_get_collection(
                  std::declval<const std::string&>()));
 
-// 9.11   connection diagnostics
+// 9.11   Connection diagnostics
 //------------------------------------------------------------------------------
 // oci_get_instance_name_t
 //   detector: get_instance_name() const method.
@@ -1551,7 +1560,7 @@ template<typename T>
 using oci_get_session_id_t =
     decltype(std::declval<const T&>().get_session_id());
 
-// 9.12   schema introspection
+// 9.12   Schema introspection
 //------------------------------------------------------------------------------
 // oci_has_table_t
 //   detector: has_table(const std::string&) const method.
@@ -1776,7 +1785,7 @@ struct is_oci_connection : djinterp::conjunction<
 // 11. TAGLESS CAPABILITY TRAITS (constexpr bool)
 //==============================================================================
 
-// 11.1   individual capability tags
+// 11.1   Individual capability tags
 //------------------------------------------------------------------------------
 // oci_can_execute_batch
 //   tagless trait: true if T has execute_batch().
@@ -1888,7 +1897,7 @@ template<typename T>
 constexpr bool oci_can_query_schema<T,
     std::void_t<oci_has_table_t<T>>> = true;
 
-// 11.2   compound capability tags
+// 11.2   Compound capability tags
 //------------------------------------------------------------------------------
 // oci_does_lob
 //   tagless trait: true if T supports full LOB operations.

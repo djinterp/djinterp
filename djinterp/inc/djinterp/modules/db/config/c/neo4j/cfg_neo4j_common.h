@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/modules/db/config/c/neo4j/cfg_neo4j_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -73,6 +73,8 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_CONFIG_C_DB_NEO4J_CFG_NEO4J_COMMON_H
 #define DJINTERP_CONFIG_C_DB_NEO4J_CFG_NEO4J_COMMON_H 1
 
+// std
+#include <stddef.h>  // size_t
 // djinterp
 #include "../../../../../config/cfg_common.h"  // D_CFG_IS_ON, D_CFG_IS_BOOL,
                                                // user overrides

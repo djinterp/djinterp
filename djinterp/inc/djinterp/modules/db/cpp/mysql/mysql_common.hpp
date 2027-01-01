@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/modules/db/cpp/mysql/mysql_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.25
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -88,9 +88,10 @@ TABLE OF CONTENTS
 4.  MYSQL-FAMILY CONNECTION DEFINITIONS
     -----------------------------------
     1.  Helpers
-         1.  internal::mysql_isolation_to_layer
-         2.  internal::mysql_seconds
-         3.  internal::mysql_or_null
+         1.  mysql_isolation_to_layer
+             mysql_isolation_from_layer
+         2.  mysql_seconds
+         3.  mysql_or_null
     2.  Members
 5.  EXPRESSION DETECTORS
     --------------------
@@ -120,7 +121,7 @@ TABLE OF CONTENTS
     2.  Compound capabilities
 8.  SFINAE HELPERS
     --------------
-    1.  enable_if helpers
+    1.  Helpers that enable an overload
 9.  C++20 CONCEPTS
     --------------
     1.  Connection concepts
@@ -138,16 +139,18 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <chrono>    // std::chrono::milliseconds
-#include <cstddef>   // std::size_t
-#include <cstring>   // std::strlen
-#include <deque>     // std::deque
-#include <limits>    // std::numeric_limits
-#include <map>       // std::map
-#include <optional>  // std::optional
-#include <string>    // std::string, std::to_string
-#include <utility>   // std::pair, std::move
-#include <vector>    // std::vector
+#include <chrono>       // std::chrono::milliseconds
+#include <cstddef>      // std::size_t
+#include <cstring>      // std::strlen
+#include <deque>        // std::deque
+#include <limits>       // std::numeric_limits
+#include <map>          // std::map
+#include <memory>       // std::unique_ptr
+#include <optional>     // std::optional
+#include <string>       // std::string, std::to_string
+#include <type_traits>  // std::enable_if, std::void_t
+#include <utility>      // std::pair, std::move
+#include <vector>       // std::vector
 // djinterp
 #include "../../../../cpp/djinterp.hpp"                 // framework root
 #include "../db_common.hpp"                             // NS_MYSQL
@@ -1241,7 +1244,8 @@ private:
 NS_INTERNAL
 
     // 4.1.1
-    // mysql_isolation_to_layer, mysql_isolation_from_layer
+    // mysql_isolation_to_layer
+    // mysql_isolation_from_layer
     //   function: DIsolationLevel and the layer's levels, both ways; the
     // default level is the layer's default, repeatable read.
     inline enum dj_mariadb_isolation
@@ -3410,7 +3414,7 @@ constexpr bool mysql_is_full_connection =
 // 8.  SFINAE HELPERS
 //==============================================================================
 
-// 8.1    enable_if helpers
+// 8.1    Helpers that enable an overload
 //------------------------------------------------------------------------------
 // enable_if_mysql_connection
 //   type: SFINAE helper for MySQL-family connection constraints.

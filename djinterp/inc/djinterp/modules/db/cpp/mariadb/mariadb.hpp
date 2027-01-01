@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/modules/db/cpp/mariadb/mariadb.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.25
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -91,7 +91,7 @@ TABLE OF CONTENTS
     ------------------
     1.  The class
          1.  DMariadbConnection
-         2.  mysql::DMysqlCommonConnection<DMariadbConnection, ...>
+         2.  DMysqlCommonConnection<DMariadbConnection, ...>
 8.  EXPRESSION DETECTORS
     --------------------
     1.  Connection reset
@@ -108,7 +108,7 @@ TABLE OF CONTENTS
     2.  Compound capabilities
 11. SFINAE HELPERS
     --------------
-    1.  enable_if helpers
+    1.  Helpers that enable an overload
 12. C++20 CONCEPTS
     --------------
     1.  Connection concepts
@@ -129,7 +129,9 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <string>  // std::string
+#include <string>       // std::string
+#include <type_traits>  // std::enable_if, std::void_t
+#include <utility>      // std::declval
 // djinterp
 #include "../../../../cpp/djinterp.hpp"           // framework root
 #include "../db_common.hpp"                       // NS_MARIADB
@@ -1325,7 +1327,7 @@ constexpr bool mariadb_is_full_connection =
 // 11. SFINAE HELPERS
 //==============================================================================
 
-// 11.1   enable_if helpers
+// 11.1   Helpers that enable an overload
 //------------------------------------------------------------------------------
 // enable_if_mariadb_connection
 //   type: SFINAE helper for MariaDB connection constraints.

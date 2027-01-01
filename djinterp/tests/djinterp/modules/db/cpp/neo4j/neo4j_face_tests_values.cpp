@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/db/cpp/neo4j/neo4j_face_tests_values.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./neo4j_face_tests.hpp"  // corresponding header
 // std
@@ -18,6 +18,12 @@
 #include <vector>   // std::vector
 // djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_EXPECT
+// re_std
+#include "../../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t,
+                                                                 // INT64_C,
+                                                                 // re_std::int8_t,
+                                                                 // re_std::int16_t,
+                                                                 // re_std::int32_t
 
 
 namespace face = djinterp::db::face;

@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/modules/db/cpp/sqlite/sqlite.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.25
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -141,7 +141,7 @@ TABLE OF CONTENTS
     2.  Compound capabilities
 12. SFINAE HELPERS
     --------------
-    1.  enable_if helpers
+    1.  Helpers that enable an overload
 13. C++20 CONCEPTS
     --------------
     1.  Connection concepts
@@ -164,9 +164,11 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <map>     // std::map
-#include <string>  // std::string
-#include <vector>  // std::vector
+#include <map>          // std::map
+#include <string>       // std::string
+#include <type_traits>  // std::enable_if, std::void_t
+#include <utility>      // std::declval
+#include <vector>       // std::vector
 // djinterp
 #include "../../../../cpp/djinterp.hpp"           // framework root
 #include "../db_common.hpp"                       // NS_SQLITE
@@ -212,48 +214,48 @@ enum class DSqliteAffinity : re_std::uint8_t
 //   enumeration: common declared column types and how they map to
 // SQLite affinities. These are the conventional type names used in
 // CREATE TABLE statements; SQLite determines affinity from substring
-// matching on the declared type.
+// matching on the declared type. Values: sqlite_codes.hpp, 2.
 enum class DSqliteDeclaredType : re_std::uint8_t
 {
     // INTEGER affinity
-    dt_int          = 0x10,
-    dt_integer      = 0x11,
-    dt_tinyint      = 0x12,
-    dt_smallint     = 0x13,
-    dt_mediumint    = 0x14,
-    dt_bigint       = 0x15,
-    dt_int2         = 0x16,
-    dt_int8         = 0x17,
-    dt_boolean      = 0x18,
+    dt_int       = D_SQLITE_DECLARED_TYPE_INT_V,
+    dt_integer   = D_SQLITE_DECLARED_TYPE_INTEGER_V,
+    dt_tinyint   = D_SQLITE_DECLARED_TYPE_TINYINT_V,
+    dt_smallint  = D_SQLITE_DECLARED_TYPE_SMALLINT_V,
+    dt_mediumint = D_SQLITE_DECLARED_TYPE_MEDIUMINT_V,
+    dt_bigint    = D_SQLITE_DECLARED_TYPE_BIGINT_V,
+    dt_int2      = D_SQLITE_DECLARED_TYPE_INT2_V,
+    dt_int8      = D_SQLITE_DECLARED_TYPE_INT8_V,
+    dt_boolean   = D_SQLITE_DECLARED_TYPE_BOOLEAN_V,
 
     // TEXT affinity
-    dt_text         = 0x20,
-    dt_varchar      = 0x21,
-    dt_character    = 0x22,
-    dt_clob         = 0x23,
-    dt_nchar        = 0x24,
-    dt_nvarchar     = 0x25,
+    dt_text      = D_SQLITE_DECLARED_TYPE_TEXT_V,
+    dt_varchar   = D_SQLITE_DECLARED_TYPE_VARCHAR_V,
+    dt_character = D_SQLITE_DECLARED_TYPE_CHARACTER_V,
+    dt_clob      = D_SQLITE_DECLARED_TYPE_CLOB_V,
+    dt_nchar     = D_SQLITE_DECLARED_TYPE_NCHAR_V,
+    dt_nvarchar  = D_SQLITE_DECLARED_TYPE_NVARCHAR_V,
 
     // REAL affinity
-    dt_real         = 0x30,
-    dt_double       = 0x31,
-    dt_float        = 0x32,
+    dt_real      = D_SQLITE_DECLARED_TYPE_REAL_V,
+    dt_double    = D_SQLITE_DECLARED_TYPE_DOUBLE_V,
+    dt_float     = D_SQLITE_DECLARED_TYPE_FLOAT_V,
 
     // NUMERIC affinity (can store as INTEGER or REAL)
-    dt_numeric      = 0x40,
-    dt_decimal      = 0x41,
-    dt_date         = 0x42,
-    dt_datetime     = 0x43,
-    dt_timestamp    = 0x44,
+    dt_numeric   = D_SQLITE_DECLARED_TYPE_NUMERIC_V,
+    dt_decimal   = D_SQLITE_DECLARED_TYPE_DECIMAL_V,
+    dt_date      = D_SQLITE_DECLARED_TYPE_DATE_V,
+    dt_datetime  = D_SQLITE_DECLARED_TYPE_DATETIME_V,
+    dt_timestamp = D_SQLITE_DECLARED_TYPE_TIMESTAMP_V,
 
     // BLOB affinity (no affinity / exact match in STRICT)
-    dt_blob         = 0x50,
+    dt_blob      = D_SQLITE_DECLARED_TYPE_BLOB_V,
 
     // ANY (STRICT tables only, 3.37+)
-    dt_any          = 0x60,
+    dt_any       = D_SQLITE_DECLARED_TYPE_ANY_V,
 
     // unrecognized
-    dt_unknown      = 0x00
+    dt_unknown   = D_SQLITE_DECLARED_TYPE_UNKNOWN_V
 };
 
 
@@ -2290,7 +2292,7 @@ constexpr bool sqlite_is_full_connection =
 // 12. SFINAE HELPERS
 //==============================================================================
 
-// 12.1   enable_if helpers
+// 12.1   Helpers that enable an overload
 //------------------------------------------------------------------------------
 // enable_if_sqlite_connection
 //   type: SFINAE helper for SQLite connection constraints.

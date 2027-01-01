@@ -26,7 +26,7 @@
 * path:      /src/djinterp/modules/db/c/postgres/postgres_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -77,7 +77,6 @@ TABLE OF CONTENTS
 
 // std
 #include <stdarg.h>  // va_list
-#include <stddef.h>  // size_t
 // djinterp
 #include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../../inc/djinterp/modules/db/c/postgres/postgres_common.h"  // layer

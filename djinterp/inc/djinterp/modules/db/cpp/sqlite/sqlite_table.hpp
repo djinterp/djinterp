@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/modules/db/cpp/sqlite/sqlite_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -47,7 +47,8 @@ TABLE OF CONTENTS
 =================
 1.  IDENTIFIERS
     -----------
-    1.  sqlite_quote
+    1.  Quoting
+         1.  sqlite_quote
 2.  SQLITE TABLE
     ------------
     1.  The class
@@ -82,8 +83,9 @@ NS_SQLITE
 // 1.  IDENTIFIERS
 //==============================================================================
 
-// 1.1    sqlite_quote
+// 1.1    Quoting
 //------------------------------------------------------------------------------
+// 1.1.1
 // sqlite_quote
 //   function: an identifier quoted as SQLite and the standard quote one, in
 // double quotes, each double quote inside doubled; as quote_identifier(name,

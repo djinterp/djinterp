@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/modules/db/c/db_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -125,6 +125,7 @@ TABLE OF CONTENTS
 #include <stddef.h>  // size_t
 // djinterp
 #include "../../../c/djinterp.h"  // framework root
+#include "./db_common_codes.h"    // its enums' values
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: section 5's floor;
                                                    // int64_t
@@ -147,23 +148,16 @@ D_EXTERN_C_BEGIN
 // 1.1.1
 // dj_db_status
 //   enum: the outcomes every database layer reports in the same way.
+// Values: db_common_codes.h, 1.
 enum dj_db_status
 {
-    D_DB_OK               =  0,  // success
-    D_DB_UNSUPPORTED      = -1,  // the library or server in use cannot do
-                                 // this
-    D_DB_EXISTS           = -2,  // the thing to be created is already there
-    D_DB_NOT_FOUND        = -3,  // the thing named is not there, or a query
-                                 // that should have produced a row produced
-                                 // none
-    D_DB_INVALID_ARGUMENT = -4,  // an argument that cannot be right, from a
-                                 // vendor with no code of its own for that
-                                 // (SQLite has one: SQLITE_MISUSE)
-    D_DB_MISMATCH         = -5,  // a value read as a type it neither is nor
-                                 // converts to exactly
-    D_DB_WAIT             = -6   // a call made without blocking has not
-                                 // finished: wait as its dj_db_pending says,
-                                 // then continue it (1.3)
+    D_DB_OK               = D_DB_OK_V,
+    D_DB_UNSUPPORTED      = D_DB_UNSUPPORTED_V,
+    D_DB_EXISTS           = D_DB_EXISTS_V,
+    D_DB_NOT_FOUND        = D_DB_NOT_FOUND_V,
+    D_DB_INVALID_ARGUMENT = D_DB_INVALID_ARGUMENT_V,
+    D_DB_MISMATCH         = D_DB_MISMATCH_V,
+    D_DB_WAIT             = D_DB_WAIT_V
 };
 
 // 1.2    Status messages
@@ -199,13 +193,12 @@ typedef size_t dj_db_socket;
 // 1.3.2
 // dj_db_wait
 //   enum: what a call waits for, as a mask; and, given back, what came.
+// Values: db_common_codes.h, 2.
 enum dj_db_wait
 {
-    D_DB_WAIT_READ    = 1,  // the socket readable
-    D_DB_WAIT_WRITE   = 2,  // the socket writable
-    D_DB_WAIT_TIMEOUT = 4   // a deadline the client keeps, or the layer for
-                            // it: continue the call when it passes, ready
-                            // or not
+    D_DB_WAIT_READ    = D_DB_WAIT_READ_V,
+    D_DB_WAIT_WRITE   = D_DB_WAIT_WRITE_V,
+    D_DB_WAIT_TIMEOUT = D_DB_WAIT_TIMEOUT_V
 };
 
 // 1.3.3
@@ -294,6 +287,7 @@ typedef enum dj_db_vendor_kind (*dj_db_kind_fn)(
 // (d_db_log_status_code): its SQLSTATE for PostgreSQL, its own code for the
 // others.
 
+// 1.5.1
 // D_DB_LOG_CODES
 //   x-macro: db's own results, "db", numbered as dj_db_status numbers them, a
 // row each: X(m, number, name, class, grade, template, (facts)).
@@ -305,6 +299,7 @@ typedef enum dj_db_vendor_kind (*dj_db_kind_fn)(
     X(m, -5, mismatch, TYPE_MISMATCH, FAILED, "{?column}column {column}: {/}the value is not of the type asked for", (column))                        \
     X(m, -6, wait, IO_WOULD_BLOCK, SOFT, "{?operation}{operation}: {/}not finished; wait, then continue it", (operation))
 
+// 1.5.2
 // D_DB_VENDOR_LOG_CODES
 //   x-macro: the kinds, "db.vendor", numbered as dj_db_vendor_kind numbers
 // them, a row each: X(m, number, name, class, grade, template, (facts)); none
@@ -321,6 +316,7 @@ typedef enum dj_db_vendor_kind (*dj_db_kind_fn)(
     X(m, 9, internal, GENERIC_CALLEE, FAILED, "{?system}{system}: {/}the database failed in itself" "{?message}: {message}{/}", (system, code, sqlstate, status_code, message))              \
     X(m, 10, denied, ACCESS_DENIED, FAILED, "{?system}{system}: {/}the client may not do this" "{?message}: {message}{/}", (system, code, sqlstate, status_code, message))
 
+// 1.5.3
 // D_DB_VENDOR_LOG_NAMES
 //   x-macro: OpenTelemetry's names for the kinds' facts (the log's decision
 // 92), rows X(m, key, "name"): what the OTLP writer writes in a key's place.

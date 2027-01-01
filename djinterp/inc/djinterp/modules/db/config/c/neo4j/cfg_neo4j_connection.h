@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/modules/db/config/c/neo4j/cfg_neo4j_connection.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -62,6 +62,8 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_CONFIG_C_DB_NEO4J_CFG_NEO4J_CONNECTION_H
 #define DJINTERP_CONFIG_C_DB_NEO4J_CFG_NEO4J_CONNECTION_H 1
 
+// std
+#include <stddef.h>  // NULL
 // djinterp
 #include "./cfg_neo4j_common.h"  // the layer's shared configuration
 

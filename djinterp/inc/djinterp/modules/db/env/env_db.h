@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/modules/db/env/env_db.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -162,7 +162,8 @@ TABLE OF CONTENTS
 // 2.3    SQL support
 //------------------------------------------------------------------------------
 // 2.3.1
-// D_ENV_DB_CAT_SQL / D_ENV_DB_CAT_NOSQL
+// D_ENV_DB_CAT_SQL
+// D_ENV_DB_CAT_NOSQL
 //   constant: category bits for SQL (or SQL-like) and NoSQL databases.
 #define D_ENV_DB_CAT_SQL           0x00010000  // SQL or SQL-like queries
 #define D_ENV_DB_CAT_NOSQL         0x00020000  // NoSQL database
@@ -267,7 +268,8 @@ TABLE OF CONTENTS
 // 4.1    Detected database
 //------------------------------------------------------------------------------
 // 4.1.1
-// D_ENV_DB_ID / D_ENV_DB_NAME
+// D_ENV_DB_ID
+// D_ENV_DB_NAME
 // D_ENV_DB_CATEGORY
 // D_ENV_DB_FEATURES
 //   detection: the detected database, as one of the D_ENV_DB_FLAG_* values and

@@ -20,11 +20,11 @@
 * path:      /tests/djinterp/modules/db/c/sqlite/sqlite_stubs_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./sqlite_stubs_tests.h"  // corresponding header
 // std
-#include <string.h>  // memcpy, memset, strcmp, strlen, strstr
+#include <string.h>  // memcpy, strcmp, strlen, strstr
 // djinterp
 #include "../../../../../../inc/djinterp/modules/db/c/sqlite/sqlite.h"  // unit under test
 // re_std

@@ -17,35 +17,36 @@
 * path:      /src/djinterp/modules/db/cpp/database.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/db/cpp/database.hpp"  // corresponding header
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <chrono>     // std::chrono::system_clock, duration_cast, floor
-#include <cmath>      // std::isnan, std::isinf
-#include <cstddef>    // std::size_t
-#include <iomanip>    // std::setprecision
-#include <limits>     // std::numeric_limits
-#include <locale>     // std::locale::classic
-#include <map>        // std::map
-#include <optional>   // std::optional
-#include <sstream>    // std::ostringstream
-#include <stdexcept>  // std::invalid_argument, std::logic_error,
-                      // std::out_of_range
-#include <string>     // std::string, std::to_string
-#include <utility>    // std::pair, std::move
-#include <variant>    // std::visit, std::monostate
-#include <vector>     // std::vector
+#include <chrono>       // std::chrono::system_clock, duration_cast, floor
+#include <cmath>        // std::isnan, std::isinf
+#include <cstddef>      // std::size_t
+#include <cstdlib>      // std::abort
+#include <iomanip>      // std::setprecision
+#include <limits>       // std::numeric_limits
+#include <locale>       // std::locale
+#include <optional>     // std::optional
+#include <ratio>        // std::ratio
+#include <sstream>      // std::ostringstream
+#include <stdexcept>    // std::invalid_argument, std::logic_error,
+                        // std::out_of_range
+#include <string>       // std::string, std::to_string
+#include <type_traits>  // std::decay_t, std::is_same_v
+#include <utility>      // std::pair, std::move
+#include <variant>      // std::visit, std::monostate
+#include <vector>       // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/modules/db/c/db_common.h"  // d_db_value_*, d_db_type_name
 #include "../../../../../inc/djinterp/modules/db/cpp/db_failure.hpp"  // DFailure, DResult, the guard
 // re_std
-#include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t,
-                                                              // int64_t,
-                                                              // uint8_t
+#include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // fixed-width integers
+#include "../../../../../inc/re_std/cpp/expected/unexpected.hpp"  // re_std::unexpected
 
 
 NS_DJINTERP

@@ -88,7 +88,7 @@
 * path:      /inc/djinterp/modules/db/cpp/cassandra/cassandra.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.28
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -113,25 +113,25 @@ TABLE OF CONTENTS
 9.  EXPRESSION DETECTORS
     --------------------
     1.  CQL execution
-    2.  asynchronous execution
-    3.  batch operations
-    4.  keyspace management
-    5.  table management (schema)
-    6.  data operations (CRUD)
-    7.  lightweight transactions (LWT / Paxos)
-    8.  user-defined types (UDT)
-    9.  materialized views
-    10. secondary indexes
-    11. consistency level and tracing
-    12. cluster topology
-    13. user-defined functions and aggregates (UDF / UDA)
-    14. paging
+    2.  Asynchronous execution
+    3.  Batch operations
+    4.  Keyspace management
+    5.  Table management (schema)
+    6.  Data operations (CRUD)
+    7.  Lightweight transactions (LWT / Paxos)
+    8.  User-defined types (UDT)
+    9.  Materialized views
+    10. Secondary indexes
+    11. Consistency level and tracing
+    12. Cluster topology
+    13. User-defined functions and aggregates (UDF / UDA)
+    14. Paging
 10. TAGGED CAPABILITY TRAITS (struct-based)
     ---------------------------------------
 11. TAGLESS CAPABILITY TRAITS (constexpr bool)
     ------------------------------------------
-    1.  individual capability tags
-    2.  compound capability tags
+    1.  Individual capability tags
+    2.  Compound capability tags
 12. SFINAE HELPERS
     --------------
 13. C++20 CONCEPTS
@@ -150,10 +150,12 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <chrono>    // std::chrono::milliseconds
-#include <optional>  // std::optional
-#include <string>    // std::string
-#include <vector>    // std::vector
+#include <chrono>       // std::chrono::milliseconds
+#include <optional>     // std::optional
+#include <string>       // std::string
+#include <type_traits>  // std::enable_if, std::void_t
+#include <utility>      // std::declval, std::pair
+#include <vector>       // std::vector
 // djinterp
 #include "../../../../cpp/djinterp.hpp"           // framework root
 #include "../db_common.hpp"                       // NS_CASSANDRA
@@ -182,57 +184,47 @@ NS_CASSANDRA
 // those wire types at the djinterp abstraction layer.
 
 // DCassandraType
-//   enumeration: native CQL data types.
+//   enumeration: native CQL data types. Values: cassandra_codes.hpp, 2.
 enum class DCassandraType : re_std::uint16_t
 {
-    // -----------------------------------------------------------------
     // none / missing
-    // -----------------------------------------------------------------
-    none         = 0x00,
+    none      = D_CASSANDRA_TYPE_NONE_V,
 
-    // -----------------------------------------------------------------
     // scalar types
-    // -----------------------------------------------------------------
-    ascii        = 0x01,    // US-ASCII text
-    bigint       = 0x02,    // 64-bit signed integer
-    blob         = 0x03,    // arbitrary bytes
-    boolean      = 0x04,    // true / false
-    counter      = 0x05,    // distributed 64-bit counter
-    date         = 0x06,    // date (no time)
-    decimal      = 0x07,    // arbitrary-precision decimal
-    double_      = 0x08,    // 64-bit IEEE-754
-    duration     = 0x09,    // months / days / nanoseconds tuple
-    float_       = 0x0A,    // 32-bit IEEE-754
-    inet         = 0x0B,    // IPv4 or IPv6 address
-    int_         = 0x0C,    // 32-bit signed integer
-    smallint     = 0x0D,    // 16-bit signed integer
-    text         = 0x0E,    // UTF-8 text (alias varchar)
-    time         = 0x0F,    // time of day (no date)
-    timestamp    = 0x10,    // milliseconds since UNIX epoch
-    timeuuid     = 0x11,    // type-1 UUID
-    tinyint      = 0x12,    // 8-bit signed integer
-    uuid         = 0x13,    // type-4 UUID
-    varint       = 0x14,    // arbitrary-precision integer
+    ascii     = D_CASSANDRA_TYPE_ASCII_V,
+    bigint    = D_CASSANDRA_TYPE_BIGINT_V,
+    blob      = D_CASSANDRA_TYPE_BLOB_V,
+    boolean   = D_CASSANDRA_TYPE_BOOLEAN_V,
+    counter   = D_CASSANDRA_TYPE_COUNTER_V,
+    date      = D_CASSANDRA_TYPE_DATE_V,
+    decimal   = D_CASSANDRA_TYPE_DECIMAL_V,
+    double_   = D_CASSANDRA_TYPE_DOUBLE_V,
+    duration  = D_CASSANDRA_TYPE_DURATION_V,
+    float_    = D_CASSANDRA_TYPE_FLOAT_V,
+    inet      = D_CASSANDRA_TYPE_INET_V,
+    int_      = D_CASSANDRA_TYPE_INT_V,
+    smallint  = D_CASSANDRA_TYPE_SMALLINT_V,
+    text      = D_CASSANDRA_TYPE_TEXT_V,
+    time      = D_CASSANDRA_TYPE_TIME_V,
+    timestamp = D_CASSANDRA_TYPE_TIMESTAMP_V,
+    timeuuid  = D_CASSANDRA_TYPE_TIMEUUID_V,
+    tinyint   = D_CASSANDRA_TYPE_TINYINT_V,
+    uuid      = D_CASSANDRA_TYPE_UUID_V,
+    varint    = D_CASSANDRA_TYPE_VARINT_V,
 
-    // -----------------------------------------------------------------
     // collection types
-    // -----------------------------------------------------------------
-    list         = 0x20,    // ordered, possibly non-unique
-    set          = 0x21,    // unordered, unique
-    map          = 0x22,    // key -> value mapping
-    tuple        = 0x23,    // heterogeneous fixed-size tuple
-    frozen       = 0x24,    // immutable wrapper marker
-    udt          = 0x25,    // user-defined type instance
+    list      = D_CASSANDRA_TYPE_LIST_V,
+    set       = D_CASSANDRA_TYPE_SET_V,
+    map       = D_CASSANDRA_TYPE_MAP_V,
+    tuple     = D_CASSANDRA_TYPE_TUPLE_V,
+    frozen    = D_CASSANDRA_TYPE_FROZEN_V,
+    udt       = D_CASSANDRA_TYPE_UDT_V,
 
-    // -----------------------------------------------------------------
     // Cassandra 5.0+ vector search
-    // -----------------------------------------------------------------
-    vector       = 0x30,    // fixed-dimension float vector
+    vector    = D_CASSANDRA_TYPE_VECTOR_V,
 
-    // -----------------------------------------------------------------
     // sentinel: not a recognised type
-    // -----------------------------------------------------------------
-    unknown      = 0xFF
+    unknown   = D_CASSANDRA_TYPE_UNKNOWN_V
 };
 
 
@@ -2210,7 +2202,7 @@ using cassandra_execute_prepared_t =
 template<typename Type>
 using cassandra_ping_t = decltype(std::declval<const Type&>().ping());
 
-// 9.2    asynchronous execution
+// 9.2    Asynchronous execution
 //------------------------------------------------------------------------------
 // cassandra_async_execute_t
 //   detector: async_execute(const std::string&) method.
@@ -2226,7 +2218,7 @@ template<typename Type>
 using cassandra_async_prepare_t = decltype(std::declval<Type&>().async_prepare(
     std::declval<const std::string&>()));
 
-// 9.3    batch operations
+// 9.3    Batch operations
 //------------------------------------------------------------------------------
 // cassandra_batch_start_t
 //   detector: batch_start(int) method.
@@ -2257,7 +2249,7 @@ template<typename Type>
 using cassandra_batch_discard_t =
     decltype(std::declval<Type&>().batch_discard());
 
-// 9.4    keyspace management
+// 9.4    Keyspace management
 //------------------------------------------------------------------------------
 // cassandra_create_keyspace_t
 //   detector: create_keyspace(name, replication_spec) method.
@@ -2290,7 +2282,7 @@ template<typename Type>
 using cassandra_list_keyspaces_t =
     decltype(std::declval<const Type&>().list_keyspaces());
 
-// 9.5    table management (schema)
+// 9.5    Table management (schema)
 //------------------------------------------------------------------------------
 // cassandra_create_table_t
 //   detector: create_table(keyspace, table, schema_spec) method.
@@ -2335,7 +2327,7 @@ using cassandra_list_tables_t =
     decltype(std::declval<const Type&>().list_tables(
                  std::declval<const std::string&>()));
 
-// 9.6    data operations (CRUD)
+// 9.6    Data operations (CRUD)
 //------------------------------------------------------------------------------
 // cassandra_insert_row_t
 //   detector: insert_row(keyspace, table, row) method.
@@ -2382,7 +2374,7 @@ using cassandra_has_row_t = decltype(std::declval<const Type&>().has_row(
                                          std::declval<const std::string&>(),
                                          std::declval<const DRow&>()));
 
-// 9.7    lightweight transactions (LWT / Paxos)
+// 9.7    Lightweight transactions (LWT / Paxos)
 //------------------------------------------------------------------------------
 // cassandra_insert_if_not_exists_t
 //   detector: insert_if_not_exists(keyspace, table, row) method.
@@ -2415,7 +2407,7 @@ using cassandra_delete_if_t = decltype(std::declval<Type&>().delete_if(
                                            std::declval<const DRow&>(),
                                            std::declval<const std::string&>()));
 
-// 9.8    user-defined types (UDT)
+// 9.8    User-defined types (UDT)
 //------------------------------------------------------------------------------
 // cassandra_create_type_t
 //   detector: create_type(keyspace, type_def) method.
@@ -2442,7 +2434,7 @@ using cassandra_alter_type_t = decltype(std::declval<Type&>().alter_type(
     std::declval<const std::string&>(),
     std::declval<const std::string&>()));
 
-// 9.9    materialized views
+// 9.9    Materialized views
 //------------------------------------------------------------------------------
 // cassandra_create_mv_t
 //   detector: create_materialized_view(keyspace, view, base_table,
@@ -2464,7 +2456,7 @@ using cassandra_drop_mv_t =
                  std::declval<const std::string&>(),
                  std::declval<const std::string&>()));
 
-// 9.10   secondary indexes
+// 9.10   Secondary indexes
 //------------------------------------------------------------------------------
 // cassandra_create_index_t
 //   detector: create_index(keyspace, table, index_name, column) method.
@@ -2484,7 +2476,7 @@ using cassandra_drop_index_t = decltype(std::declval<Type&>().drop_index(
     std::declval<const std::string&>(),
     std::declval<const std::string&>()));
 
-// 9.11   consistency level and tracing
+// 9.11   Consistency level and tracing
 //------------------------------------------------------------------------------
 // cassandra_set_consistency_t
 //   detector: set_consistency(int) method.
@@ -2515,7 +2507,7 @@ template<typename Type>
 using cassandra_get_trace_t =
     decltype(std::declval<const Type&>().get_last_trace());
 
-// 9.12   cluster topology
+// 9.12   Cluster topology
 //------------------------------------------------------------------------------
 // cassandra_cluster_name_t
 //   detector: cluster_name() const method.
@@ -2544,7 +2536,7 @@ using cassandra_local_node_t =
 template<typename Type>
 using cassandra_peers_t = decltype(std::declval<const Type&>().peers());
 
-// 9.13   user-defined functions and aggregates (UDF / UDA)
+// 9.13   User-defined functions and aggregates (UDF / UDA)
 //------------------------------------------------------------------------------
 // cassandra_create_function_t
 //   detector: create_function(keyspace, function_def) method.
@@ -2581,7 +2573,7 @@ using cassandra_drop_aggregate_t =
                  std::declval<const std::string&>(),
                  std::declval<const std::string&>()));
 
-// 9.14   paging
+// 9.14   Paging
 //------------------------------------------------------------------------------
 // cassandra_execute_paged_t
 //   detector: execute_paged(cql, page_size) const method.
@@ -2874,7 +2866,7 @@ struct is_cassandra_connection : djinterp::conjunction<
 // 11. TAGLESS CAPABILITY TRAITS (constexpr bool)
 //==============================================================================
 
-// 11.1   individual capability tags
+// 11.1   Individual capability tags
 //------------------------------------------------------------------------------
 // cassandra_can_execute_cql
 //   tagless trait: true if Type has execute_cql().
@@ -3066,7 +3058,7 @@ template<typename Type>
 constexpr bool cassandra_can_page<Type,
     std::void_t<cassandra_execute_paged_t<Type>>> = true;
 
-// 11.2   compound capability tags
+// 11.2   Compound capability tags
 //------------------------------------------------------------------------------
 // cassandra_does_cql_execution
 //   tagless trait: true if Type supports the full CQL-execution

@@ -34,7 +34,7 @@
 * path:      /inc/djinterp/modules/db/cpp/postgres/postgres_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -42,7 +42,8 @@ TABLE OF CONTENTS
 =================
 1.  IDENTIFIERS
     -----------
-    1.  double_quote
+    1.  Quoting
+         1.  double_quote
 2.  POSTGRESQL TABLE
     ----------------
     1.  The class
@@ -59,7 +60,6 @@ TABLE OF CONTENTS
 
 // std
 #include <chrono>       // std::chrono::system_clock
-#include <cstddef>      // std::size_t
 #include <string>       // std::string
 #include <type_traits>  // std::is_same_v, std::decay_t
 #include <utility>      // std::move
@@ -85,8 +85,9 @@ NS_POSTGRES
 // 1.  IDENTIFIERS
 //==============================================================================
 
-// 1.1    double_quote
+// 1.1    Quoting
 //------------------------------------------------------------------------------
+// 1.1.1
 // double_quote
 //   function: an identifier quoted as PostgreSQL and the standard quote one,
 // in double quotes, each double quote inside doubled.

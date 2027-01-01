@@ -11,12 +11,14 @@
 * path:      /src/djinterp/modules/db/c/db_log.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/db/c/db_log.h"  // corresponding header
 
 // std
 #include <string.h>  // strcmp, strlen, memcpy
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t
 
 
 //==============================================================================

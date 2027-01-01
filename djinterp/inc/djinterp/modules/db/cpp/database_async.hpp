@@ -59,29 +59,31 @@
 * path:      /inc/djinterp/modules/db/cpp/database_async.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.24
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  OPERATIONS
-    ----------
-    1.  Their steps
-         1.  internal::async_steps
-         2.  internal::at_once_steps
-    2.  The operation
-         1.  DAsyncOperation
-2.  AWAITING
-    --------
+1.  CONFIGURATION
+    -------------
     1.  Levels
          1.  D_INTERNAL_DB_ASYNC_AWAIT
-    2.  The loop
+2.  OPERATIONS
+    ----------
+    1.  Their steps
+         1.  async_steps
+         2.  at_once_steps
+    2.  The operation
+         1.  DAsyncOperation
+3.  AWAITING
+    --------
+    1.  The loop
          1.  DDbWakeup
-         2.  concepts::db_event_loop
-    3.  The awaitable
+         2.  db_event_loop
+    2.  The awaitable
          1.  DAsyncAwaitable
-3.  DEFINITIONS
+4.  DEFINITIONS
     -----------
     1.  The operation
     2.  The awaitable
@@ -99,7 +101,6 @@ TABLE OF CONTENTS
 #include <functional>   // std::function
 #include <memory>       // std::unique_ptr
 #include <optional>     // std::optional
-#include <stdexcept>    // std::logic_error
 #include <utility>      // std::move
 // djinterp
 #include "../../../cpp/djinterp.hpp"  // framework root
@@ -108,7 +109,13 @@ TABLE OF CONTENTS
 #include "../c/db_common.h"           // dj_db_pending, dj_db_wait, D_DB_*
 
 
-// 2.1.1
+//==============================================================================
+// 1.  CONFIGURATION
+//==============================================================================
+
+// 1.1    Levels
+//------------------------------------------------------------------------------
+// 1.1.1
 // D_INTERNAL_DB_ASYNC_AWAIT
 //   constant: 1 from C++20 where the language and the library have
 // coroutines and concepts: DAsyncOperation's on(loop), awaited. The
@@ -127,7 +134,6 @@ TABLE OF CONTENTS
 #endif
 
 #if D_INTERNAL_DB_ASYNC_AWAIT
-    #include <concepts>   // the concept's requirements
     #include <coroutine>  // std::coroutine_handle
 #endif  // D_INTERNAL_DB_ASYNC_AWAIT
 
@@ -136,14 +142,14 @@ NS_DB
 
 
 //==============================================================================
-// 1.  OPERATIONS
+// 2.  OPERATIONS
 //==============================================================================
 
-// 1.1    Their steps
+// 2.1    Their steps
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // 1.1.1
+    // 2.1.1
     // async_steps
     //   class template: what one kind of operation does, behind
     // DAsyncOperation: begun once, advanced with what came until it is done,
@@ -184,7 +190,7 @@ NS_INTERNAL
         void abandon() noexcept = 0;
     };
 
-    // 1.1.2
+    // 2.1.2
     // at_once_steps
     //   class template: an operation a vendor makes without waiting on
     // anything - SQLite's, which has no socket - done as it begins: the
@@ -254,9 +260,9 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 1.2    The operation
+// 2.2    The operation
 //------------------------------------------------------------------------------
-// 1.2.1
+// 2.2.1
 // DAsyncOperation
 //   class template: one operation that does not block, as the banner
 // describes. Before start() it has done nothing; from then until done() it
@@ -409,14 +415,14 @@ private:
 
 
 //==============================================================================
-// 2.  AWAITING
+// 3.  AWAITING
 //==============================================================================
 
 #if D_INTERNAL_DB_ASYNC_AWAIT
 
-// 2.2    The loop
+// 3.1    The loop
 //------------------------------------------------------------------------------
-// 2.2.1
+// 3.1.1
 // DDbWakeup
 //   class: what a loop calls, once, when what an operation waits for has
 // come, with what came, as dj_db_wait. Small and copyable, for a loop to
@@ -452,7 +458,7 @@ private:
 
 NS_CONCEPTS
 
-    // 2.2.2
+    // 3.1.2
     // db_event_loop
     //   concept: a program's loop, which an operation awaited waits through:
     // watch(pending, wakeup) arranges for the wakeup to be called once what
@@ -470,9 +476,9 @@ NS_CONCEPTS
 
 NS_END  // concepts
 
-// 2.3    The awaitable
+// 3.2    The awaitable
 //------------------------------------------------------------------------------
-// 2.3.1
+// 3.2.1
 // DAsyncAwaitable
 //   class template: an operation awaited through a loop. Ready at once for
 // an operation done as it starts; otherwise the coroutine sleeps while the
@@ -517,10 +523,10 @@ private:
 
 
 //==============================================================================
-// 3.  DEFINITIONS
+// 4.  DEFINITIONS
 //==============================================================================
 
-// 3.1    The operation
+// 4.1    The operation
 //------------------------------------------------------------------------------
 template<typename Result>
 DAsyncOperation<Result>::DAsyncOperation() noexcept
@@ -770,7 +776,7 @@ DAsyncOperation<Result>::m_unpend() noexcept
 
 #if D_INTERNAL_DB_ASYNC_AWAIT
 
-// 3.2    The awaitable
+// 4.2    The awaitable
 //------------------------------------------------------------------------------
 /*
 DAsyncAwaitable::await_ready

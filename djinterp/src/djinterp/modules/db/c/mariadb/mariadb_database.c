@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/db/c/mariadb/mariadb_database.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // D_INTERNAL_MARIADB_SOURCE
 //   macro: this file is one of the MariaDB layer's own sources, for which
@@ -23,7 +23,6 @@
 #include "../../../../../../inc/djinterp/modules/db/c/mariadb/mariadb_database.h"  // corresponding header
 // std
 #include <stddef.h>  // NULL
-#include <stdlib.h>  // free
 // djinterp
 #include "../../../../../../inc/djinterp/modules/db/c/db_common.h"  // D_DB_IF_*, D_DB_*
 #include "../../../../../../inc/djinterp/modules/db/config/c/mariadb/cfg_mariadb_common.h"  // D_INTERNAL_MARIADB

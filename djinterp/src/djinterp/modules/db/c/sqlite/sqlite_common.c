@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/db/c/sqlite/sqlite_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // D_INTERNAL_SQLITE_SOURCE
 //   macro: this file is one of the SQLite layer's own sources, for which
@@ -25,6 +25,8 @@
 // djinterp
 #include "../../../../../../inc/djinterp/modules/db/config/c/sqlite/cfg_sqlite_common.h"  // D_INTERNAL_SQLITE
 #include "./sqlite_internal.h"  // sqlite3.h, the floor, the plumbing
+// re_std
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 
 #if (D_INTERNAL_SQLITE == 1)
 

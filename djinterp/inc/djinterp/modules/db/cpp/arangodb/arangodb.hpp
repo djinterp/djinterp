@@ -84,7 +84,7 @@
 * path:      /inc/djinterp/modules/db/cpp/arangodb/arangodb.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.06
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -109,20 +109,20 @@ TABLE OF CONTENTS
 9.  EXPRESSION DETECTORS
     --------------------
     1.  AQL execution
-    2.  document CRUD
-    3.  collection management
-    4.  graph operations
-    5.  streaming transactions
-    6.  cursor
-    7.  index management
-    8.  database-level operations
-    9.  view management
+    2.  Document CRUD
+    3.  Collection management
+    4.  Graph operations
+    5.  Streaming transactions
+    6.  Cursor
+    7.  Index management
+    8.  Database-level operations
+    9.  View management
 10. TAGGED CAPABILITY TRAITS (struct-based)
     ---------------------------------------
 11. TAGLESS CAPABILITY TRAITS (constexpr bool)
     ------------------------------------------
-    1.  individual capability tags
-    2.  compound capability tags
+    1.  Individual capability tags
+    2.  Compound capability tags
 12. SFINAE HELPERS
     --------------
 13. C++20 CONCEPTS
@@ -144,6 +144,14 @@ TABLE OF CONTENTS
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
+// std
+#include <cstddef>      // std::size_t
+#include <map>          // std::map
+#include <memory>       // std::unique_ptr
+#include <string>       // std::string
+#include <type_traits>  // std::enable_if, std::void_t
+#include <utility>      // std::declval
+#include <vector>       // std::vector
 // djinterp
 #include "../../../../cpp/djinterp.hpp"           // framework root
 #include "../db_common.hpp"                       // NS_ARANGODB
@@ -1621,7 +1629,7 @@ template<typename Type>
 using arango_explain_aql_t = decltype(std::declval<const Type&>().explain_aql(
                                           std::declval<const std::string&>()));
 
-// 9.2    document CRUD
+// 9.2    Document CRUD
 //------------------------------------------------------------------------------
 // arango_insert_document_t
 //   detector: insert_document(const std::string&, const std::string&)
@@ -1666,7 +1674,7 @@ using arango_remove_document_t = decltype(std::declval<Type&>().remove_document(
     std::declval<const std::string&>(),
     std::declval<const std::string&>()));
 
-// 9.3    collection management
+// 9.3    Collection management
 //------------------------------------------------------------------------------
 // arango_create_collection_t
 //   detector: create_collection(const std::string&, int) method.
@@ -1695,7 +1703,7 @@ template<typename Type>
 using arango_list_collections_t =
     decltype(std::declval<const Type&>().list_collections());
 
-// 9.4    graph operations
+// 9.4    Graph operations
 //------------------------------------------------------------------------------
 // arango_create_graph_t
 //   detector: create_graph(const std::string&) method.
@@ -1721,7 +1729,7 @@ using arango_shortest_path_t = decltype(std::declval<Type&>().shortest_path(
     std::declval<const std::string&>(),
     std::declval<const std::string&>()));
 
-// 9.5    streaming transactions
+// 9.5    Streaming transactions
 //------------------------------------------------------------------------------
 // arango_begin_stream_trx_t
 //   detector: begin_stream_trx(const std::vector<std::string>&) method.
@@ -1742,7 +1750,7 @@ template<typename Type>
 using arango_abort_trx_t = decltype(std::declval<Type&>().abort_trx(
                                         std::declval<const std::string&>()));
 
-// 9.6    cursor
+// 9.6    Cursor
 //------------------------------------------------------------------------------
 // arango_create_cursor_t
 //   detector: create_cursor(const std::string&) method.
@@ -1756,7 +1764,7 @@ template<typename Type>
 using arango_next_batch_t = decltype(std::declval<Type&>().next_batch(
                                          std::declval<const std::string&>()));
 
-// 9.7    index management
+// 9.7    Index management
 //------------------------------------------------------------------------------
 // arango_create_index_t
 //   detector: create_index(const std::string&, const std::string&)
@@ -1772,7 +1780,7 @@ template<typename Type>
 using arango_list_indexes_t = decltype(std::declval<const Type&>().list_indexes(
                                            std::declval<const std::string&>()));
 
-// 9.8    database-level operations
+// 9.8    Database-level operations
 //------------------------------------------------------------------------------
 // arango_current_database_t
 //   detector: current_database() const method.
@@ -1786,7 +1794,7 @@ template<typename Type>
 using arango_list_databases_t =
     decltype(std::declval<const Type&>().list_databases());
 
-// 9.9    view management
+// 9.9    View management
 //------------------------------------------------------------------------------
 // arango_create_view_t
 //   detector: create_view(const std::string&, const std::string&) method.
@@ -1955,7 +1963,7 @@ struct is_arango_connection : djinterp::conjunction<
 // 11. TAGLESS CAPABILITY TRAITS (constexpr bool)
 //==============================================================================
 
-// 11.1   individual capability tags
+// 11.1   Individual capability tags
 //------------------------------------------------------------------------------
 template<typename Type,
          typename = void>
@@ -2037,7 +2045,7 @@ template<typename Type>
 constexpr bool arango_can_list_databases<Type,
     std::void_t<arango_list_databases_t<Type>>> = true;
 
-// 11.2   compound capability tags
+// 11.2   Compound capability tags
 //------------------------------------------------------------------------------
 // arango_does_document_crud
 //   tagless trait: true if Type supports full document CRUD.

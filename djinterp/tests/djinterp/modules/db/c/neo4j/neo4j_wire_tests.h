@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/db/c/neo4j/neo4j_wire_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -42,6 +42,7 @@ TABLE OF CONTENTS
 
 // std
 #include <stdbool.h>  // bool
+#include <stddef.h>   // NULL
 // djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
 // tests

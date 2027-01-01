@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/db/c/neo4j/neo4j_wire_tests_results.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./neo4j_wire_tests.h"  // the suite
 // std
@@ -17,6 +17,8 @@
 // djinterp
 #include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // D_NET_ERROR_*
 #include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"  // D_TLS_ERROR_*
+// re_std
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, int64_t
 
 
 /*

@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/db/c/mariadb/mariadb_internal.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // D_INTERNAL_MARIADB_SOURCE
 //   macro: this file is one of the MariaDB layer's own sources, for which
@@ -23,7 +23,6 @@
 
 #include "./mariadb_internal.h"  // corresponding header
 // std
-#include <limits.h>  // ULONG_MAX
 #include <stdarg.h>  // va_list, va_start, va_end
 #include <stddef.h>  // size_t, NULL
 #include <stdlib.h>  // malloc, free

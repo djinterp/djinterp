@@ -22,7 +22,7 @@
 * path:      /src/djinterp/modules/db/cpp/mongodb/mongodb.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/db/cpp/mongodb/mongodb.hpp"  // corresponding header
 
@@ -44,6 +44,7 @@
 #include "../../../../../../inc/djinterp/modules/db/cpp/database_statement.hpp"  // DFailureKind, DBufferedResultSet
 // re_std
 #include "../../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
+#include "../../../../../../inc/re_std/cpp/expected/unexpected.hpp"  // re_std::unexpected
 
 
 NS_DJINTERP

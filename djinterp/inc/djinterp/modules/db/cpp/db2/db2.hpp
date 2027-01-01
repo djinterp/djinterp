@@ -79,7 +79,7 @@
 * path:      /inc/djinterp/modules/db/cpp/db2/db2.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.28
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -103,22 +103,22 @@ TABLE OF CONTENTS
     --------------------
 9.  EXPRESSION DETECTORS
     --------------------
-    1.  parameterized execution
-    2.  server-side named prepare / execute
-    3.  compound SQL
-    4.  catalog / schema introspection
-    5.  escaping
-    6.  diagnostics
+    1.  Parameterized execution
+    2.  Server-side named prepare / execute
+    3.  Compound SQL
+    4.  Catalog / schema introspection
+    5.  Escaping
+    6.  Diagnostics
     7.  LOB streaming
-    8.  array / row-set bulk insert
+    8.  Array / row-set bulk insert
     9.  XML operations
     10. MERGE upsert
 10. TAGGED CAPABILITY TRAITS (struct-based)
     ---------------------------------------
 11. TAGLESS CAPABILITY TRAITS (constexpr bool)
     ------------------------------------------
-    1.  individual capability tags
-    2.  compound capability tags
+    1.  Individual capability tags
+    2.  Compound capability tags
 12. SFINAE HELPERS
     --------------
 13. C++20 CONCEPTS
@@ -137,10 +137,13 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <map>     // std::map
-#include <memory>  // std::unique_ptr
-#include <string>  // std::string
-#include <vector>  // std::vector
+#include <cstddef>      // std::size_t
+#include <map>          // std::map
+#include <memory>       // std::unique_ptr
+#include <string>       // std::string
+#include <type_traits>  // std::enable_if, std::void_t
+#include <utility>      // std::declval
+#include <vector>       // std::vector
 // djinterp
 #include "../../../../cpp/djinterp.hpp"           // framework root
 #include "../db_common.hpp"                       // NS_DB2
@@ -149,6 +152,7 @@ TABLE OF CONTENTS
 #include "../database_connection.hpp"             // DDatabaseConnection,
                                                   // DConnectionConfig,
                                                   // DDatabaseType
+#include "./db2_codes.hpp"                        // its enum's values
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,
                                                           // uint32_t, uint8_t,
@@ -170,60 +174,46 @@ NS_DB2
 // a trailing underscore.
 
 // DDb2Type
-//   enumeration: native Db2 SQL data types.
+//   enumeration: native Db2 SQL data types. Values: db2_codes.hpp, 1.
 enum class DDb2Type : re_std::uint16_t
 {
-    // -----------------------------------------------------------------
     // none / missing
-    // -----------------------------------------------------------------
-    none         = 0x00,
+    none       = D_DB2_TYPE_NONE_V,
 
-    // -----------------------------------------------------------------
     // numeric types
-    // -----------------------------------------------------------------
-    smallint     = 0x01,    // 16-bit signed integer
-    integer      = 0x02,    // 32-bit signed integer
-    bigint       = 0x03,    // 64-bit signed integer
-    decimal      = 0x04,    // packed decimal (alias NUMERIC)
-    decfloat     = 0x05,    // IEEE-754 decimal floating point
-    real         = 0x06,    // 32-bit IEEE-754
-    double_      = 0x07,    // 64-bit IEEE-754 (alias FLOAT)
+    smallint   = D_DB2_TYPE_SMALLINT_V,
+    integer    = D_DB2_TYPE_INTEGER_V,
+    bigint     = D_DB2_TYPE_BIGINT_V,
+    decimal    = D_DB2_TYPE_DECIMAL_V,
+    decfloat   = D_DB2_TYPE_DECFLOAT_V,
+    real       = D_DB2_TYPE_REAL_V,
+    double_    = D_DB2_TYPE_DOUBLE_V,
 
-    // -----------------------------------------------------------------
     // character / national-character types
-    // -----------------------------------------------------------------
-    char_        = 0x10,    // fixed-length single-byte
-    varchar      = 0x11,    // varying-length single-byte
-    clob         = 0x12,    // character large object
-    graphic      = 0x13,    // fixed-length double-byte
-    vargraphic   = 0x14,    // varying-length double-byte
-    dbclob       = 0x15,    // double-byte character large object
+    char_      = D_DB2_TYPE_CHAR_V,
+    varchar    = D_DB2_TYPE_VARCHAR_V,
+    clob       = D_DB2_TYPE_CLOB_V,
+    graphic    = D_DB2_TYPE_GRAPHIC_V,
+    vargraphic = D_DB2_TYPE_VARGRAPHIC_V,
+    dbclob     = D_DB2_TYPE_DBCLOB_V,
 
-    // -----------------------------------------------------------------
     // binary types
-    // -----------------------------------------------------------------
-    binary       = 0x20,    // fixed-length binary
-    varbinary    = 0x21,    // varying-length binary
-    blob         = 0x22,    // binary large object
+    binary     = D_DB2_TYPE_BINARY_V,
+    varbinary  = D_DB2_TYPE_VARBINARY_V,
+    blob       = D_DB2_TYPE_BLOB_V,
 
-    // -----------------------------------------------------------------
     // datetime types
-    // -----------------------------------------------------------------
-    date         = 0x30,    // calendar date
-    time         = 0x31,    // time of day
-    timestamp    = 0x32,    // date + time (+ fractional seconds)
+    date       = D_DB2_TYPE_DATE_V,
+    time       = D_DB2_TYPE_TIME_V,
+    timestamp  = D_DB2_TYPE_TIMESTAMP_V,
 
-    // -----------------------------------------------------------------
     // structured / special types
-    // -----------------------------------------------------------------
-    xml          = 0x40,    // pureXML document
-    boolean      = 0x41,    // true / false (Db2 11.1+)
-    rowid        = 0x42,    // row identifier
+    xml        = D_DB2_TYPE_XML_V,
+    boolean    = D_DB2_TYPE_BOOLEAN_V,
+    rowid      = D_DB2_TYPE_ROWID_V,
 
-    // -----------------------------------------------------------------
     // sentinel: not a recognised type
-    // -----------------------------------------------------------------
-    unknown      = 0xFF
+    unknown    = D_DB2_TYPE_UNKNOWN_V
 };
 
 
@@ -1433,7 +1423,7 @@ struct DDb2StatementImpl;
 // 9.  EXPRESSION DETECTORS
 //==============================================================================
 
-// 9.1    parameterized execution
+// 9.1    Parameterized execution
 //------------------------------------------------------------------------------
 // db2_exec_params_t
 //   detector: exec_params(const std::string&,
@@ -1444,7 +1434,7 @@ using db2_exec_params_t = decltype(std::declval<T&>().exec_params(
     std::declval<const std::string&>(),
     std::declval<const std::vector<std::string>&>()));
 
-// 9.2    server-side named prepare / execute
+// 9.2    Server-side named prepare / execute
 //------------------------------------------------------------------------------
 // db2_prepare_named_t
 //   detector: prepare_named(const std::string&, const std::string&)
@@ -1463,7 +1453,7 @@ using db2_execute_named_t = decltype(std::declval<T&>().execute_named(
     std::declval<const std::string&>(),
     std::declval<const std::vector<std::string>&>()));
 
-// 9.3    compound SQL
+// 9.3    Compound SQL
 //------------------------------------------------------------------------------
 // db2_begin_compound_t
 //   detector: begin_compound(bool) method.
@@ -1485,7 +1475,7 @@ using db2_add_compound_t = decltype(std::declval<T&>().add_compound(
 template<typename T>
 using db2_end_compound_t = decltype(std::declval<T&>().end_compound());
 
-// 9.4    catalog / schema introspection
+// 9.4    Catalog / schema introspection
 //------------------------------------------------------------------------------
 // db2_has_table_t
 //   detector: has_table(const std::string&) const method.
@@ -1506,7 +1496,7 @@ using db2_list_tables_t = decltype(std::declval<const T&>().list_tables());
 template<typename T>
 using db2_list_schemas_t = decltype(std::declval<const T&>().list_schemas());
 
-// 9.5    escaping
+// 9.5    Escaping
 //------------------------------------------------------------------------------
 // db2_escape_literal_t
 //   detector: escape_literal(const std::string&) const method.
@@ -1521,7 +1511,7 @@ using db2_escape_identifier_t =
     decltype(std::declval<const T&>().escape_identifier(
                  std::declval<const std::string&>()));
 
-// 9.6    diagnostics
+// 9.6    Diagnostics
 //------------------------------------------------------------------------------
 // db2_sqlcode_t
 //   detector: get_sqlcode() const method.
@@ -1559,7 +1549,7 @@ using db2_lob_write_t =
                                           std::declval<const char*>(),
                                           std::declval<std::size_t>()));
 
-// 9.8    array / row-set bulk insert
+// 9.8    Array / row-set bulk insert
 //------------------------------------------------------------------------------
 // db2_array_insert_t
 //   detector: array_insert(const std::string&,
@@ -1767,7 +1757,7 @@ struct is_db2_connection : djinterp::conjunction<
 // 11. TAGLESS CAPABILITY TRAITS (constexpr bool)
 //==============================================================================
 
-// 11.1   individual capability tags
+// 11.1   Individual capability tags
 //------------------------------------------------------------------------------
 // db2_can_exec_params
 //   tagless trait: true if T has exec_params().
@@ -1869,7 +1859,7 @@ template<typename T>
 constexpr bool db2_can_merge<T,
     std::void_t<db2_merge_t<T>>> = true;
 
-// 11.2   compound capability tags
+// 11.2   Compound capability tags
 //------------------------------------------------------------------------------
 // db2_does_named_statements
 //   tagless trait: true if T supports server-side named statements.

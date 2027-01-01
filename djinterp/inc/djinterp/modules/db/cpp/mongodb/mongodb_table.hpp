@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/modules/db/cpp/mongodb/mongodb_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -83,10 +83,8 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>    // std::size_t
 #include <map>        // std::map
-#include <memory>     // std::unique_ptr
 #include <optional>   // std::optional, std::nullopt
 #include <set>        // std::set
-#include <stdexcept>  // std::out_of_range
 #include <string>     // std::string, std::to_string
 #include <utility>    // std::move, std::exchange
 #include <vector>     // std::vector

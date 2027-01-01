@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/modules/db/cpp/db_failure.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.14
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -66,13 +66,13 @@ TABLE OF CONTENTS
          2.  operator==, operator!=
          3.  DResult
     3.  Making one
-         1.  internal::fail
+         1.  fail
 2.  BROKEN PRECONDITIONS
     --------------------
     1.  The kinds
          1.  DPrecondition
     2.  The guard
-         1.  internal::broken_precondition
+         1.  broken_precondition
 */
 
 #ifndef DJINTERP_DB_FAILURE_HPP

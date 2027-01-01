@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/modules/db/cpp/database_table_render.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -97,9 +97,8 @@ TABLE OF CONTENTS
 #include <memory>       // std::addressof
 #include <string>       // std::string
 #include <type_traits>  // std::true_type, std::false_type,
-                        // std::remove_reference_t, std::remove_cv_t,
-                        // std::is_const_v, std::is_convertible_v,
-                        // std::enable_if_t
+                        // std::remove_reference_t, std::is_const_v,
+                        // std::is_convertible_v, std::enable_if_t
 #include <utility>      // std::declval
 #include <vector>       // std::vector
 // djinterp

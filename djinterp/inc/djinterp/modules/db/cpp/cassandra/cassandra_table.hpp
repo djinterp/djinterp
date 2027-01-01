@@ -101,7 +101,7 @@
 * path:      /inc/djinterp/modules/db/cpp/cassandra/cassandra_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.28
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -124,10 +124,10 @@ TABLE OF CONTENTS
 // std
 #include <chrono>     // std::chrono::system_clock, std::chrono::duration_cast,
                       // std::chrono::milliseconds
+#include <cstddef>    // std::size_t
 #include <map>        // std::map
-#include <optional>   // std::optional, std::nullopt
+#include <optional>   // std::optional
 #include <sstream>    // std::ostringstream
-#include <stdexcept>  // std::invalid_argument
 #include <string>     // std::string, std::to_string
 #include <utility>    // std::move
 #include <variant>    // std::visit, std::monostate

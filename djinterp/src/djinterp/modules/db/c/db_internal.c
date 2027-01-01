@@ -21,7 +21,7 @@
 * path:      /src/djinterp/modules/db/c/db_internal.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./db_internal.h"  // corresponding header
 // std
@@ -31,7 +31,7 @@
 #include <stddef.h>  // size_t, NULL
 #include <stdio.h>   // snprintf
 #include <stdlib.h>  // malloc, realloc, free, strtod
-#include <string.h>  // memcpy, memmove, strchr, strcmp, strlen, strstr
+#include <string.h>  // memcpy, strchr, strcmp, strlen, strstr
 // djinterp
 #include "../../../../../inc/djinterp/c/text/float_text.h"  // d_float_text_point
 // re_std

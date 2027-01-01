@@ -12,9 +12,11 @@
 * path:      /src/djinterp/modules/db/c/neo4j/neo4j_database.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/db/c/neo4j/neo4j_database.h"  // corresponding header
+// std
+#include <stddef.h>  // NULL
 // djinterp
 #include "../../../../../../inc/djinterp/modules/db/c/db_common.h"  // D_DB_*, dj_db_name_list
 #include "../../../../../../inc/djinterp/modules/db/c/neo4j/neo4j_common.h"  // the results

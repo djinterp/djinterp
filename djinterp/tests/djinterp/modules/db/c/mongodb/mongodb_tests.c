@@ -40,7 +40,7 @@
 * path:      /tests/djinterp/modules/db/c/mongodb/mongodb_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // WIN32_LEAN_AND_MEAN, NOMINMAX
 //   knobs (Windows'): <windows.h>, which mongoc.h includes through
@@ -67,7 +67,7 @@
 // std
 #include <stdio.h>   // snprintf, fwrite, fread
 #include <stdlib.h>  // free
-#include <string.h>  // memcmp, memset, strcmp, strlen, strncmp, strstr
+#include <string.h>  // memcmp, memset, strcmp, strncmp, strstr
 // djinterp
 #include "../../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_dup
 #include "../../../../../../inc/djinterp/c/filesys/file_open.h"  // d_file_open_stream, d_file_close_stream

@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/modules/db/env/postgres/env_postgres.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.06.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -447,7 +447,8 @@ TABLE OF CONTENTS
 // 3.2    Detected version
 //------------------------------------------------------------------------------
 // 3.2.1
-// D_ENV_PG_DETECTED / D_ENV_PG_VERSION_*
+// D_ENV_PG_DETECTED
+// D_ENV_PG_VERSION_*
 //   detection: D_ENV_PG_DETECTED is 1 when a PostgreSQL version is known, and
 // D_ENV_PG_VERSION_ID, _MAJOR, _RELEASE and _STRING then describe it, with
 // D_ENV_PG_IS_LEGACY_VERSIONING 1 before PostgreSQL 10. Automatic mode needs

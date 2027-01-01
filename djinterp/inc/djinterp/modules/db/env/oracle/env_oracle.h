@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/modules/db/env/oracle/env_oracle.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.06.15
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -447,7 +447,8 @@ TABLE OF CONTENTS
 // 3.3    Detected version
 //------------------------------------------------------------------------------
 // 3.3.1
-// D_ENV_ORA_DETECTED / D_ENV_ORA_VERSION_*
+// D_ENV_ORA_DETECTED
+// D_ENV_ORA_VERSION_*
 //   detection: D_ENV_ORA_DETECTED is 1 when an Oracle version is known, and
 // D_ENV_ORA_VERSION_ID, _MAJOR, _MINOR and _STRING then describe it, with
 // D_ENV_ORA_IS_LEGACY_VERSIONING 1 before 18c. Automatic mode needs the OCI

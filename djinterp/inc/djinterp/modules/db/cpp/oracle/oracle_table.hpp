@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/modules/db/cpp/oracle/oracle_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -72,6 +72,9 @@ TABLE OF CONTENTS
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
+// std
+#include <string>   // std::string, std::to_string
+#include <utility>  // std::move
 // djinterp
 #include "../../../../cpp/djinterp.hpp"  // framework root
 #include "./oracle.hpp"                  // DOracleConnection

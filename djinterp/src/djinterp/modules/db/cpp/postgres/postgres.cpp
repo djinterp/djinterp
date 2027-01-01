@@ -17,7 +17,7 @@
 * path:      /src/djinterp/modules/db/cpp/postgres/postgres.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/db/cpp/postgres/postgres.hpp"  // corresponding header
 
@@ -27,9 +27,8 @@
 #include <chrono>    // std::chrono::ceil, std::chrono::seconds
 #include <cstddef>   // std::size_t
 #include <deque>     // std::deque
-#include <map>       // std::map
 #include <memory>    // std::unique_ptr, std::make_unique
-#include <optional>  // std::optional, std::nullopt
+#include <optional>  // std::optional
 #include <string>    // std::string, std::to_string
 #include <utility>   // std::pair, std::move
 #include <vector>    // std::vector

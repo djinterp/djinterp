@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/db/cpp/neo4j/neo4j_connection_tests_connection.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./neo4j_connection_tests.hpp"  // corresponding header
 // std
@@ -24,6 +24,8 @@
 #include "../../../../../../inc/djinterp/modules/net/c/tls/tls_openssl.h"  // d_tls_engine_openssl
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_EXPECT
 #include "./neo4j_core_tests_support.hpp"  // DNeo4jScript
+// re_std
+#include "../../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
 
 
 NS_DJINTERP

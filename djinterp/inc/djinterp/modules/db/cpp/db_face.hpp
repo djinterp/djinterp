@@ -76,7 +76,7 @@
 * path:      /inc/djinterp/modules/db/cpp/db_face.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -97,22 +97,22 @@ TABLE OF CONTENTS
     1.  Strings
          1.  DStringArg
     2.  Variadic forms
-         1.  internal::vararg_safe
-         2.  internal::check_varargs
+         1.  vararg_safe
+         2.  check_varargs
     3.  Formats
          1.  DRuntimeFormatText
          2.  runtime_format
-         3.  internal::shared_dialect
-         4.  internal::sqlite_dialect
-         5.  internal::json_dialect
-         6.  internal::cypher_dialect
+         3.  shared_dialect
+         4.  sqlite_dialect
+         5.  json_dialect
+         6.  cypher_dialect
     4.  Format checking
-         1.  internal::arg_kind
-         2.  internal::kind_of
-         3.  internal::arg_kinds
-         4.  internal::names_shared
-         5.  internal::check_shared
-         6.  internal::check_mprintf
+         1.  arg_kind
+         2.  kind_of
+         3.  arg_kinds
+         4.  names_shared
+         5.  check_shared
+         6.  check_mprintf
          7.  DCheckedFormat
     5.  Format parameters
          1.  DUncheckedFormat

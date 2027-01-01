@@ -62,7 +62,7 @@
 * path:      /inc/djinterp/modules/db/cpp/db2/db2_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.28
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -83,7 +83,8 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <string>  // std::string
+#include <string>   // std::string
+#include <utility>  // std::move
 // djinterp
 #include "../../../../cpp/djinterp.hpp"  // framework root
 #include "./db2.hpp"                     // DDb2Connection, db2_type_support

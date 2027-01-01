@@ -86,7 +86,7 @@
 * path:      /inc/djinterp/modules/db/cpp/database_statement.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -109,7 +109,7 @@ TABLE OF CONTENTS
     2.  Definitions
     3.  Streams' definitions
     4.  Operations that do not block
-         1.  internal::statement_steps
+         1.  statement_steps
 */
 
 #ifndef DJINTERP_DB_DATABASE_STATEMENT_HPP

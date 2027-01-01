@@ -9,10 +9,11 @@
 * path:      /tests/djinterp/modules/db/c/neo4j/neo4j_wire_tests_values.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./neo4j_wire_tests.h"  // the suite
 // std
+#include <stdio.h>   // snprintf
 #include <string.h>  // memcmp, memcpy, memset, strcmp, strlen
 // djinterp
 #include "../../../../../../inc/djinterp/modules/db/config/c/neo4j/cfg_neo4j_common.h"  // D_INTERNAL_NEO4J_DEPTH_MAX

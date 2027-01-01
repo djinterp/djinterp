@@ -29,7 +29,7 @@
 * path:      /tests/djinterp/modules/db/c/sqlite/sqlite_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./sqlite_tests.h"  // corresponding header
 // std
@@ -37,7 +37,7 @@
 #include <math.h>    // NAN
 #include <stdio.h>   // FILE, fputs, snprintf
 #include <stdlib.h>  // free
-#include <string.h>  // memcmp, memset, strchr, strcmp, strlen, strstr
+#include <string.h>  // memcmp, strchr, strcmp, strlen, strstr
 #if !defined(_WIN32)
     #include <unistd.h>  // symlink
 #endif  // !defined(_WIN32)

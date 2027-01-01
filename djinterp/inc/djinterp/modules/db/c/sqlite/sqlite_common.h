@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/modules/db/c/sqlite/sqlite_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -94,6 +94,8 @@ TABLE OF CONTENTS
 #include "../../../../c/djinterp.h"                   // framework root
 #include "../db_common.h"                             // the vocabulary
 #include "../../config/c/sqlite/cfg_sqlite_common.h"  // layer config
+// re_std
+#include "../../../../../re_std/c/cstdint/dstdint.h"  // int32_t
 
 
 D_EXTERN_C_BEGIN

@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/db/cpp/neo4j/neo4j_core_live_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -37,7 +37,6 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-// djinterp
 #endif  // !DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec

@@ -77,7 +77,7 @@
 * path:      /inc/djinterp/modules/db/cpp/database.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.25
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -98,9 +98,9 @@ TABLE OF CONTENTS
 2.  FAILURES
     --------
     1.  Refusals
-         1.  internal::refuse_nul
-         2.  internal::refuse_nul_setting
-         3.  internal::relabel
+         1.  refuse_nul
+         2.  refuse_nul_setting
+         3.  relabel
 3.  CONFIGURATION
     -------------
     1.  Connections
@@ -164,9 +164,8 @@ TABLE OF CONTENTS
 #include <map>          // std::map
 #include <memory>       // std::unique_ptr
 #include <optional>     // std::optional
-#include <stdexcept>    // std::out_of_range, std::logic_error
 #include <string>       // std::string
-#include <type_traits>  // std::enable_if_t, std::is_same_v
+#include <type_traits>  // std::enable_if_t
 #include <utility>      // std::declval, std::move
 #include <variant>      // std::variant, std::monostate
 #include <vector>       // std::vector
@@ -179,9 +178,8 @@ TABLE OF CONTENTS
 #include "../../../cpp/meta/type_traits.hpp"  // is_detected, conjunction,
                                               // disjunction
 // re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t,
-                                                       // int64_t, uint8_t,
-                                                       // uint16_t
+#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // fixed-width integers
+#include "../../../../re_std/cpp/expected/unexpected.hpp"  // re_std::unexpected
 
 
 NS_DJINTERP

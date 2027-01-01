@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/modules/db/c/sqlite/sqlite_database.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -67,6 +67,8 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_C_DB_SQLITE_DATABASE_H
 #define DJINTERP_C_DB_SQLITE_DATABASE_H 1
 
+// std
+#include <stddef.h>  // size_t
 // djinterp
 #include "../../../../c/djinterp.h"  // framework root
 #include "../db_common.h"            // dj_db_name_list, D_DB_IF_*

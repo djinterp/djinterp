@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/modules/db/c/db_log.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -79,12 +79,16 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_C_DB_LOG_H
 #define DJINTERP_C_DB_LOG_H 1
 
+// std
+#include <stddef.h>  // size_t
 // djinterp
 #include "../../../c/djinterp.h"                    // framework root
 #include "../../../c/log/log.h"                     // the tables' kit
 #include "../../../c/option/option_env_registry.h"  // the djin, registering
 #include "db_common.h"                              // the tables, kinds
 #include "../config/c/cfg_db_log.h"                 // its knob
+// re_std
+#include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t
 
 
 D_EXTERN_C_BEGIN

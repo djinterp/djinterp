@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/modules/db/cpp/mysql/mysql_common_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.20
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -46,7 +46,8 @@ TABLE OF CONTENTS
 =================
 1.  IDENTIFIERS
     -----------
-    1.  backtick_quote
+    1.  Quoting
+         1.  backtick_quote
 2.  MYSQL-FAMILY TABLE
     ------------------
     1.  The class
@@ -63,6 +64,8 @@ TABLE OF CONTENTS
 
 // std
 #include <algorithm>  // std::find
+#include <cstddef>    // std::size_t
+#include <optional>   // std::optional
 #include <string>     // std::string
 #include <utility>    // std::move
 #include <vector>     // std::vector
@@ -83,8 +86,9 @@ NS_MYSQL
 // 1.  IDENTIFIERS
 //==============================================================================
 
-// 1.1    backtick_quote
+// 1.1    Quoting
 //------------------------------------------------------------------------------
+// 1.1.1
 // backtick_quote
 //   function: an identifier quoted as MariaDB and MySQL quote one, in
 // backticks, each backtick inside doubled.

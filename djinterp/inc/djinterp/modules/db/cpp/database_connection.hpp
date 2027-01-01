@@ -68,7 +68,7 @@
 * path:      /inc/djinterp/modules/db/cpp/database_connection.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.25
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -77,12 +77,12 @@ TABLE OF CONTENTS
 1.  DATABASE CONNECTION
     -------------------
     1.  The class
-         1.  internal::DStateRestorer
+         1.  DStateRestorer
          2.  DDatabaseConnection
     2.  Definitions
     3.  Operations that do not block
-         1.  internal::sent_steps
-         2.  internal::connect_steps
+         1.  sent_steps
+         2.  connect_steps
     4.  Their definitions
 2.  CAPABILITIES
     ------------
@@ -94,7 +94,7 @@ TABLE OF CONTENTS
     2.  Traits
          1.  has_async_operations
     3.  C++20 concepts
-         1.  concepts::async_connection
+         1.  async_connection
 */
 
 #ifndef DJINTERP_DB_DATABASE_CONNECTION_HPP

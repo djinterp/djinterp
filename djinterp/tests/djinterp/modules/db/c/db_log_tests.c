@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/db/c/db_log_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./db_log_tests.h"  // corresponding header
 // std
@@ -24,6 +24,9 @@
 #include "../../../../../inc/djinterp/modules/db/c/db_log.h"  // under test
 #include "../../../../../inc/djinterp/c/option/option_env.h"  // reading
 #include "../../../../../inc/djinterp/c/option/option_env_registry.h"  // own
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint16_t,
+                                                          // INT32_MIN
 
 
 //==============================================================================

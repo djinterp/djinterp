@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/db/cpp/database_statement.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/db/cpp/database_statement.hpp"  // corresponding header
 
@@ -23,9 +23,9 @@
 #include <cstddef>    // std::size_t
 #include <limits>     // std::numeric_limits
 #include <optional>   // std::optional, std::nullopt
-#include <stdexcept>  // std::out_of_range
 #include <string>     // std::string, std::to_string
 #include <utility>    // std::move
+#include <variant>    // std::monostate
 #include <vector>     // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/modules/db/c/db_common.h"  // d_db_value_*,
@@ -33,9 +33,8 @@
 #include "../../../../../inc/djinterp/modules/db/cpp/database.hpp"  // value_to_string
 #include "../../../../../inc/djinterp/modules/db/cpp/db_failure.hpp"  // DFailure, DResult, the guard
 // re_std
-#include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t,
-                                                              // int64_t,
-                                                              // uint8_t
+#include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // fixed-width integers
+#include "../../../../../inc/re_std/cpp/expected/unexpected.hpp"  // re_std::unexpected
 
 
 NS_DJINTERP
