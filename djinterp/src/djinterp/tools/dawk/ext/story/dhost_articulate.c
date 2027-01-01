@@ -25,7 +25,7 @@
 * path:      /src/djinterp/tools/dawk/ext/story/dhost_articulate.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/story/dhost_articulate.h"  // corresponding header
 // std
@@ -40,6 +40,7 @@
 #include "../../../../../../inc/djinterp/tools/dawk/dzip.h"  // d_zip_open
 #include "../../../../../../inc/djinterp/tools/dawk/ext/story/daudio.h"  // d_audio_facts
 #include "../../../../../../inc/djinterp/c/util/dhash.h"     // d_hash_splitmix64_next
+#include "../../../../c/text/xml_internal.h"  // d_internal_xml_letter
 
 
 //==============================================================================
@@ -2051,8 +2052,55 @@ d_internal_apply_edits(
 }
 
 /**
- * @brief A value as XML text in an attribute: the five characters that would
- *        end or confuse it, as entities.
+ * @brief Gives what stands for a letter in an attribute's value.
+ *
+ * @param[in]  _text   the text; its first letter is the one asked about.
+ * @param[in]  _left   its length, at least 1.
+ * @param[out] _taken  receives how many of its bytes are answered for.
+ * @return an entity for a character that would end or confuse the value; for
+ *         any other, a reference by its number, U+FFFD where XML has no such
+ *         letter, or NULL for one that is written as it is.
+ */
+static
+const char*
+d_internal_reference(
+    const char* _text,
+    size_t      _left,
+    size_t*     _taken
+)
+{
+    *_taken = 1u;
+
+    switch (*_text)
+    {
+        case '&':
+            return "&amp;";
+
+        case '<':
+            return "&lt;";
+
+        case '>':
+            return "&gt;";
+
+        case '"':
+            return "&quot;";
+
+        case '\'':
+            return "&apos;";
+
+        default:
+            return d_internal_xml_letter(_text,
+                                         _left,
+                                         true,
+                                         _taken);
+    }
+}
+
+/**
+ * @brief A value as XML text in an attribute, each letter that would not read
+ *        back as itself as what stands for it. A file's name may hold any
+ *        byte, and one that XML has no letter for would end the reading of the
+ *        whole part.
  *
  * @param[in] _value  the value, as written.
  * @return the value, for the caller to free; NULL when memory ran out.
@@ -2063,17 +2111,18 @@ d_internal_escaped(
     const char* _value
 )
 {
-    size_t size = 1u;
+    const size_t length = strlen(_value);
+    size_t       size   = 1u;
+    size_t       taken  = 0;
 
-    // the size once &, <, > and quotes are entities
-    for (const char* at = _value; *at != '\0'; ++at)
+    // the size once each letter is what stands for it
+    for (size_t at = 0; at < length; at += taken)
     {
-        size += (*at == '&') ? 5u
-              : ( (*at == '<') ||
-                  (*at == '>') ) ? 4u
-              : ( (*at == '"')  ||
-                  (*at == '\'') ) ? 6u
-              : 1u;
+        const char* const reference = d_internal_reference(&_value[at],
+                                                           length - at,
+                                                           &taken);
+
+        size += (reference) ? strlen(reference) : taken;
     }
 
     char* const out = malloc(size);
@@ -2085,27 +2134,17 @@ d_internal_escaped(
 
     size_t used = 0;
 
-    for (const char* at = _value; *at != '\0'; ++at)
+    for (size_t at = 0; at < length; at += taken)
     {
-        const char* const entity = (*at == '&')  ? "&amp;"
-                                 : (*at == '<')  ? "&lt;"
-                                 : (*at == '>')  ? "&gt;"
-                                 : (*at == '"')  ? "&quot;"
-                                 : (*at == '\'') ? "&apos;"
-                                                 : NULL;
+        const char* const reference = d_internal_reference(&_value[at],
+                                                           length - at,
+                                                           &taken);
+        const size_t      span      = (reference) ? strlen(reference) : taken;
 
-        // an entity in the character's place
-        if (entity)
-        {
-            memcpy(&out[used],
-                   entity,
-                   strlen(entity));
-            used += strlen(entity);
-        }
-        else
-        {
-            out[used++] = *at;
-        }
+        memcpy(&out[used],
+               (reference) ? reference : &_value[at],
+               span);
+        used += span;
     }
 
     out[used] = '\0';
