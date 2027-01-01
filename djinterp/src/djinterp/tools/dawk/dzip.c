@@ -11,6 +11,7 @@
 * tables, as Mark Adler's puff does it: slower than zlib, and short enough to
 * check against the RFC line by line. The entries it reads here are XML parts,
 * which are small; media are usually stored, and are copied, not inflated.
+* puff's notice is in docs/zlib_puff_license.txt.
 *
 *
 * requires:  C99 <--> C23
