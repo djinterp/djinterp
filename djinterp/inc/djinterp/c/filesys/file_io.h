@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/c/filesys/file_io.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -341,8 +341,10 @@ d_file_read_all_into(
  *       a partial file; off, the target is rewritten in place. With
  *       D_CFG_FILE_WRITE_SYNC on, success means the device has the data and,
  *       on POSIX, the directory entry that names it, not just the kernel; a
- *       directory that cannot be synced fails the call, although the file is
- *       written.
+ *       directory whose sync fails makes the call fail, although the file is
+ *       written. One the caller may write in and not read cannot be opened to
+ *       be synced: the call succeeds there, and a crash soon after may still
+ *       lose the entry.
  * @note A file this creates gets D_CFG_FILE_WRITE_CREATE_MODE, under the
  *       umask; one that exists keeps its permission bits, rewritten or
  *       replaced. A replacement is a new file all the same: a symbolic link
