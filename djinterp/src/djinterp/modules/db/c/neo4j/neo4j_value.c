@@ -16,10 +16,11 @@
 * path:      /src/djinterp/modules/db/c/neo4j/neo4j_value.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/db/c/neo4j/neo4j_value.h"  // corresponding header
 // std
+#include <float.h>   // DBL_MANT_DIG
 #include <stdlib.h>  // calloc, free, malloc
 #include <string.h>  // memcmp, memcpy, memmove, memset, strcmp, strlen, strpbrk
 // djinterp
@@ -29,7 +30,7 @@
 #include "../../../../../../inc/djinterp/modules/db/config/c/neo4j/cfg_neo4j_common.h"  // D_INTERNAL_NEO4J_DEPTH_MAX
 #include "../db_internal.h"  // dj_internal_db_buffer
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t
 
 #if defined(INT64_MAX)
 
@@ -301,8 +302,9 @@ d_neo4j_value_to_int64(
 
 /*
 d_neo4j_value_to_double
-  An INTEGER converts where a double holds it: the double is brought back and
-compared, in the range where that is defined.
+  An INTEGER converts where a double holds it: where its bits, without the
+zeros below the lowest one, are no more than a double's. The double itself is
+not asked, since a processor may hold it with more bits than it has.
 */
 int
 d_neo4j_value_to_double(
@@ -328,15 +330,23 @@ d_neo4j_value_to_double(
         return D_DB_MISMATCH;
     }
 
-    const double real = (double)_value->as.integer;
+    const int64_t whole = _value->as.integer;
+    uint64_t      bits  = (whole < 0) ? (0u - (uint64_t)whole)
+                                      : (uint64_t)whole;
 
-    if ( (!(real < 9223372036854775808.0)) ||
-         ((int64_t)real != _value->as.integer) )
+    // the zeros below its lowest bit are the exponent's to say
+    while ( (bits != 0u) &&
+            ((bits & 1u) == 0u) )
+    {
+        bits >>= 1;
+    }
+
+    if ((bits >> DBL_MANT_DIG) != 0u)
     {
         return D_DB_MISMATCH;
     }
 
-    *_out = real;
+    *_out = (double)whole;
 
     return 0;
 }
