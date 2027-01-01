@@ -5187,9 +5187,16 @@ d_internal_desc_say_mark(
         return;
     }
 
-    const char* mark = (strcmp(d_desc_symbol_text(_w->session,
-                                                  d_desc_term_head(_term)),
-                               "question") == 0) ? "?" : ".";
+    // a command and a question after it end as the question does (DS217 A)
+    const struct dj_desc_term* const last =
+        ( (d_desc_term_is(_w->session,
+                          _term,
+                          "and")) &&
+          (_term->count > 1u) ) ? _term->items[_term->count - 1u] : _term;
+    const char*                      mark =
+        (strcmp(d_desc_symbol_text(_w->session,
+                                   d_desc_term_head(last)),
+                "question") == 0) ? "?" : ".";
 
     // a space before the mark, where the language puts one
     if ( (o->space_before != NULL) &&

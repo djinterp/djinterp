@@ -6497,6 +6497,70 @@ static const char* const dj_internal_tests_desc_kind_told[] =
     NULL
 };
 
+// dj_internal_tests_desc_kind_words
+//   constant: still, allowed, now said otherwise, and what is to be done.
+static const char* const dj_internal_tests_desc_kind_words[] =
+{
+    "is 8 still on the stack?",
+    "(subj 8) (on (np stack (det the))) (adv still)",
+    "Is 8 still on the stack?",
+    "the file must still be saved",
+    "(modal must) (voice passive) (adv still)",
+    "The file must still be saved.",
+    "the file must also be open",
+    "(modal must) (adv also)",
+    "The file must also be open.",
+    "it is already saved",
+    "(voice passive) (adv already)",
+    "It is already saved.",
+    "I have already pushed 5",
+    "(aspect perfect) (adv already)",
+    "I have already pushed 5.",
+    "users are not allowed to stop",
+    "(modal may) (not)",
+    "Users may not stop.",
+    "users are forbidden to stop",
+    "(modal may) (not)",
+    "Users may not stop.",
+    "the file is allowed to be open",
+    "(comp (adj open)) (modal may)",
+    "The file may be open.",
+    "am I allowed to push 5?",
+    "(modal may)",
+    "May I push 5?",
+    "the file has to be saved",
+    "(to (clause save (voice passive)))",
+    "The file has to be saved.",
+    "it has to be on the stack",
+    "(to (clause be (on (np stack (det the)))))",
+    "It has to be on the stack.",
+    "you are told to stop",
+    "(voice passive) (to (clause stop))",
+    "You are told to stop.",
+    "I was told that it is empty",
+    "(tense past) (voice passive) (that",
+    "I was told that it is empty.",
+    "is the stack empty right now?",
+    "(adv now)",
+    "Is the stack empty now?",
+    "is the stack empty at the moment?",
+    "(adv now)",
+    "Is the stack empty now?",
+    "does it hold 8 at the moment?",
+    "(adv now)",
+    "Does it hold 8 now?",
+    "push the top plus 1",
+    "(calc (+ (np top (det the)) 1))",
+    "Push the top plus 1.",
+    "push 6 and what is on top?",
+    "(and (command (clause push (obj 6))) (question",
+    "Push 6 and what is on top?",
+    "push 6; what is on top?",
+    "(and (command (clause push (obj 6))) (question",
+    "Push 6 and what is on top?",
+    NULL
+};
+
 // dj_internal_tests_desc_kinds
 //   constant: the kinds of DS217 A, in the order they were built.
 static const struct dj_tests_desc_kind dj_internal_tests_desc_kinds[] =
@@ -6516,7 +6580,9 @@ static const struct dj_tests_desc_kind dj_internal_tests_desc_kinds[] =
     { "a question under a verb, in each form",
       dj_internal_tests_desc_kind_asked },
     { "a receiver said first, and what one has tried or is going to do",
-      dj_internal_tests_desc_kind_told }
+      dj_internal_tests_desc_kind_told },
+    { "still, allowed, now said otherwise, and what is to be done",
+      dj_internal_tests_desc_kind_words }
 };
 
 /*

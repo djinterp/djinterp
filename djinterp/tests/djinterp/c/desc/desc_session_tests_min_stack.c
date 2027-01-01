@@ -427,6 +427,10 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_other[] =
     { "I want to push 13",        "I pushed 13; 13 is on top." },
     { "I want you to pop",        "I popped 13; 7 is on top." },
     { "I would like to push 14",  "I pushed 14; 14 is on top." },
+    { "I need to push 15",        "I pushed 15; 15 is on top." },
+    { "I need you to push 16",    "I pushed 16; 16 is on top." },
+    { "you have to pop",          "I popped 16; 15 is on top." },
+    { "you have to pop",          "I popped 15; 14 is on top." },
     { "can I push 15?",           D_TESTS_DESC_CAN_SAY },
     { "remove everything from the stack",
                                   "I cleared the stack; it is empty." },
@@ -2150,6 +2154,29 @@ d_tests_desc_one(
                           "(I read that as: How many numbers does the stack "
                           "hold?)\n"
                           "The stack holds two numbers."));
+
+    // a command and a question in one sentence, each in turn, and the
+    // question left where the command is not done (DS217 A)
+    (void)d_desc_set_meant(session,
+                           0u);
+    memset(&heard,
+           0,
+           sizeof(heard));
+    (void)d_desc_converse(session,
+                          "push 7 and what is on top? push a box and what is "
+                          "on top?",
+                          57u,
+                          d_min_stack_desc_receiver(stack),
+                          NULL,
+                          d_internal_tests_desc_hear,
+                          &heard);
+    D_TEST_CHECK_TEXT(_suite,
+                      "a command, then a question, each in turn",
+                      d_test_text_cstr(heard.text),
+                      d_test_text_cstr("I pushed 7; 7 is on top.\n"
+                                       "7 is on top.\n"
+                                       "A stack of numbers takes numbers "
+                                       "only."));
     d_min_stack_desc_free(stack);
     d_desc_free(session);
 

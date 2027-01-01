@@ -4783,7 +4783,8 @@ d_internal_desc_polite_asked(
 
 /**
  * @brief "I want to push 5", "I want you to push 5" and "I would like to push
- *        5": the clause wanted, as a command's (DS98 A).
+ *        5": the clause wanted, as a command's (DS98 A); and so "I need to
+ *        push 5", "I need you to push 5" and "you have to push 5" (DS217 A).
  *
  * @param[in] _session  the session.
  * @param[in] _clause   the statement's clause.
@@ -4821,8 +4822,14 @@ d_internal_desc_polite_said(
                                                      verb->symbol)
                                                : "";
     const int                  wants   = ( (modal == NULL) &&
+                                           ( (strcmp(said,
+                                                     "want") == 0) ||
+                                             (strcmp(said,
+                                                     "need") == 0) ) ) ? 1 : 0;
+    const int                  has     = ( (modal == NULL)  &&
+                                           (obj == NULL)    &&
                                            (strcmp(said,
-                                                   "want") == 0) ) ? 1 : 0;
+                                                   "have") == 0) ) ? 1 : 0;
     const int                  likes   = ( (obj == NULL)  &&
                                            d_internal_desc_polite_is(
                                                _session,
@@ -4832,23 +4839,25 @@ d_internal_desc_polite_said(
                                            (strcmp(said,
                                                    "like") == 0) ) ? 1 : 0;
 
-    // I, to a clause of no subject, and "you" or nothing besides
-    return ( (wants || likes)                     &&
+    // I, or you who have to, to a clause of no subject, and "you" or nothing
+    // besides
+    return ( (wants || likes || has)               &&
              d_internal_desc_polite_who(_session,
                                         subj,
-                                        me)       &&
-             (to != NULL)                         &&
-             (to->count == 2u)                    &&
+                                        has ? you
+                                            : me)  &&
+             (to != NULL)                          &&
+             (to->count == 2u)                     &&
              d_desc_term_is(_session,
                             wanted,
-                            "clause")             &&
+                            "clause")              &&
              (d_desc_term_part(_session,
                                wanted,
-                               "subj") == NULL)   &&
+                               "subj") == NULL)    &&
              ( (obj == NULL) ||
                d_internal_desc_polite_who(_session,
                                           obj,
-                                          you) )  &&
+                                          you) )   &&
              ( _clause->count ==
                4u + ( (modal != NULL) ? 1u : 0u ) +
                ( (obj != NULL) ? 1u : 0u ) ) ) ? wanted : NULL;
@@ -5013,7 +5022,8 @@ d_internal_desc_asked(
  *        you", ask (question (clause V (subj (pronoun you)) ... (modal M))):
  *        (command (clause V ...)). "I want to push 5", "I want you to push 5"
  *        and "I would like to push 5" say (statement (clause want (subj
- *        (pronoun I)) (to (clause V ...)))): (command (clause V ...)).
+ *        (pronoun I)) (to (clause V ...)))): (command (clause V ...)); and so
+ *        do "I need to push 5" and "you have to push 5" (DS217 A).
  *        "please" reads as a command already. "not", a tense, an aspect, the
  *        passive, how often, or anything else said with them leaves the
  *        meaning as it is.
@@ -6846,6 +6856,229 @@ d_internal_desc_sentence_end(
 }
 
 /**
+ * @brief Offers a sentence read, and puts what it says back, or why it was not
+ *        done.
+ *
+ * @param[in,out] _session   the session.
+ * @param[in]     _text      the sentence.
+ * @param[in]     _size      its size in bytes.
+ * @param[in,out] _report    what it was read as.
+ * @param[in]     _status    its reading's status: only one read is offered.
+ * @param[in]     _offer     how a reading is offered.
+ * @param[in]     _with      the offer's own: the receiver, or the group.
+ * @param[in]     _style     the style, or `NULL` for the session's.
+ * @param[in]     _put       where each line goes.
+ * @param[in,out] _context   the put's own.
+ * @param[in,out] _failed    the sentences that failed: one more for this.
+ * @return 1 when a put asks to stop, else 0.
+ */
+static int
+d_internal_desc_converse_offered(
+    struct dj_desc*             _session,
+    const char*                 _text,
+    size_t                      _size,
+    struct dj_desc_report*      _report,
+    int                         _status,
+    fn_desc_internal_offer      _offer,
+    const void*                 _with,
+    const struct dj_desc_style* _style,
+    fn_desc_put                 _put,
+    void*                       _context,
+    int*                        _failed
+)
+{
+    struct dj_desc_reply    reply = { 0 };
+    struct dj_desc_style    style = { 0 };
+    char                    said[D_DESC_REPORT_TEXT * 2] = { 0 };
+    int                     status = _status;
+
+    // a reading: offered
+    if (status == D_DESC_OK)
+    {
+        status = _offer(_with,
+                        _session,
+                        _text,
+                        _size,
+                        _report,
+                        &reply);
+    }
+
+    // a sentence not done, and not asked about: counted, and why written
+    if ( (status != D_DESC_OK) &&
+         (status != D_DESC_ASKED) )
+    {
+        ++*_failed;
+
+        return ( (d_internal_desc_put_line(_put,
+                                           _context,
+                                           _report->message,
+                                           "",
+                                           "")) ||
+                 ( (_report->suggestion[0] != '\0') &&
+                   (d_internal_desc_put_line(_put,
+                                             _context,
+                                             d_desc_message(
+                                                 _session,
+                                                 D_DESC_MESSAGE_DID_YOU_MEAN),
+                                             _report->suggestion,
+                                             d_desc_message(
+                                                 _session,
+                                                 D_DESC_MESSAGE_QUESTION))) ) );
+    }
+
+    // the style given, or the session's default
+    if (_style != NULL)
+    {
+        style = *_style;
+    }
+    else
+    {
+        d_desc_internal_style_default(_session,
+                                      &style);
+    }
+
+    // the conversation's numbers and lists echoed
+    if (style.echo)
+    {
+        d_desc_style_echo(&style,
+                          &_session->heard);
+    }
+
+    // what was understood, where it saw past a slip (L22 A)
+    if ( (_report->read_as[0] != '\0') &&
+         (d_internal_desc_put_line(_put,
+                                   _context,
+                                   _report->read_as,
+                                   "",
+                                   "")) )
+    {
+        return 1;
+    }
+
+    // each term of the reply, said after its lead
+    for (size_t i = 0; i < reply.count; ++i)
+    {
+        // a line the caller stopped at
+        if ( (d_desc_say_led(_session,
+                             &reply,
+                             i,
+                             &style,
+                             said,
+                             sizeof(said)) != 0u) &&
+             (d_internal_desc_put_line(_put,
+                                       _context,
+                                       said,
+                                       "",
+                                       "")) )
+        {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+/**
+ * @brief Whether a meaning is several sentences, a command and a question after
+ *        it, "push 6 and what is on top?", (and (command ...) (question ...))
+ *        (DS217 A).
+ *
+ * @param[in] _session  the session.
+ * @param[in] _meaning  the meaning, or `NULL`.
+ * @return 1 when it is, else 0.
+ */
+static int
+d_internal_desc_sentences(
+    const struct dj_desc*      _session,
+    const struct dj_desc_term* _meaning
+)
+{
+    return ( (d_desc_term_is(_session,
+                             _meaning,
+                             "and"))      &&
+             (_meaning->count == 3u)      &&
+             (d_desc_term_is(_session,
+                             _meaning->items[1],
+                             "command"))  &&
+             (d_desc_term_is(_session,
+                             _meaning->items[2],
+                             "question")) );
+}
+
+/**
+ * @brief Each sentence of a meaning that is several
+ *        (d_internal_desc_sentences) offered in turn, as if said alone, and
+ *        what it says put; the rest left where one is not done.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _text     the text that said them.
+ * @param[in]     _size     its size in bytes.
+ * @param[in]     _report   what it was read as.
+ * @param[in]     _offer    how a reading is offered.
+ * @param[in]     _with     the offer's own: the receiver, or the group.
+ * @param[in]     _style    the style, or `NULL` for the session's.
+ * @param[in]     _put      where each line goes.
+ * @param[in,out] _context  the put's own.
+ * @param[in,out] _failed   the sentences that failed.
+ * @return 1 when a put asks to stop, else 0.
+ */
+static int
+d_internal_desc_converse_each(
+    struct dj_desc*              _session,
+    const char*                  _text,
+    size_t                       _size,
+    const struct dj_desc_report* _report,
+    fn_desc_internal_offer       _offer,
+    const void*                  _with,
+    const struct dj_desc_style*  _style,
+    fn_desc_put                  _put,
+    void*                        _context,
+    int*                         _failed
+)
+{
+    const struct dj_desc_term* const all    = _report->readings[0].meaning;
+    const int                        before = *_failed;
+    struct dj_desc_report            one    = { 0 };
+
+    // each sentence, while the one before it was done
+    for (size_t i = 1u;
+         ( (i < all->count) &&
+           (*_failed == before) );
+         ++i)
+    {
+        one                     = *_report;
+        one.count               = 1u;
+        one.found               = 1u;
+        one.tied                = 0u;
+        one.readings[0].meaning = all->items[i];
+
+        // what was understood is said once
+        if (i != 1u)
+        {
+            one.read_as[0] = '\0';
+        }
+
+        // a line the caller stopped at
+        if (d_internal_desc_converse_offered(_session,
+                                             _text,
+                                             _size,
+                                             &one,
+                                             D_DESC_OK,
+                                             _offer,
+                                             _with,
+                                             _style,
+                                             _put,
+                                             _context,
+                                             _failed))
+        {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+/**
  * @brief One sentence of a conversation, read and offered: one that fails
  *        puts its message, and its suggestion as a question; one that is done,
  *        or asked about (DS92 A), puts what was understood where it saw past a
@@ -6877,100 +7110,41 @@ d_internal_desc_converse_one(
     int*                        _failed
 )
 {
-    struct dj_desc_report   report = { 0 };
-    struct dj_desc_reply    reply = { 0 };
-    struct dj_desc_style    style = { 0 };
-    char                    said[D_DESC_REPORT_TEXT * 2] = { 0 };
+    struct dj_desc_report report = { 0 };
 
-    int status = d_desc_read(_session,
+    const int status = d_desc_read(_session,
                              _text,
                              _size,
                              &report);
 
-    // a reading: offered
-    if (status == D_DESC_OK)
+    // a command and a question: each in turn
+    if ( (status == D_DESC_OK) &&
+         (d_internal_desc_sentences(_session,
+                                    report.readings[0].meaning)) )
     {
-        status = _offer(_with,
-                        _session,
-                        _text,
-                        _size,
-                        &report,
-                        &reply);
-    }
-
-    // a sentence not done, and not asked about: counted, and why written
-    if ( (status != D_DESC_OK) &&
-         (status != D_DESC_ASKED) )
-    {
-        ++*_failed;
-
-        return ( (d_internal_desc_put_line(_put,
-                                           _context,
-                                           report.message,
-                                           "",
-                                           "")) ||
-                 ( (report.suggestion[0] != '\0') &&
-                   (d_internal_desc_put_line(_put,
+        return d_internal_desc_converse_each(_session,
+                                             _text,
+                                             _size,
+                                             &report,
+                                             _offer,
+                                             _with,
+                                             _style,
+                                             _put,
                                              _context,
-                                             d_desc_message(
-                                                 _session,
-                                                 D_DESC_MESSAGE_DID_YOU_MEAN),
-                                             report.suggestion,
-                                             d_desc_message(
-                                                 _session,
-                                                 D_DESC_MESSAGE_QUESTION))) ) );
+                                             _failed);
     }
 
-    // the style given, or the session's default
-    if (_style != NULL)
-    {
-        style = *_style;
-    }
-    else
-    {
-        d_desc_internal_style_default(_session,
-                                      &style);
-    }
-
-    // the conversation's numbers and lists echoed
-    if (style.echo)
-    {
-        d_desc_style_echo(&style,
-                          &_session->heard);
-    }
-
-    // what was understood, where it saw past a slip (L22 A)
-    if ( (report.read_as[0] != '\0') &&
-         (d_internal_desc_put_line(_put,
-                                   _context,
-                                   report.read_as,
-                                   "",
-                                   "")) )
-    {
-        return 1;
-    }
-
-    // each term of the reply, said after its lead
-    for (size_t i = 0; i < reply.count; ++i)
-    {
-        // a line the caller stopped at
-        if ( (d_desc_say_led(_session,
-                             &reply,
-                             i,
-                             &style,
-                             said,
-                             sizeof(said)) != 0u) &&
-             (d_internal_desc_put_line(_put,
-                                       _context,
-                                       said,
-                                       "",
-                                       "")) )
-        {
-            return 1;
-        }
-    }
-
-    return 0;
+    return d_internal_desc_converse_offered(_session,
+                                            _text,
+                                            _size,
+                                            &report,
+                                            status,
+                                            _offer,
+                                            _with,
+                                            _style,
+                                            _put,
+                                            _context,
+                                            _failed);
 }
 
 /**

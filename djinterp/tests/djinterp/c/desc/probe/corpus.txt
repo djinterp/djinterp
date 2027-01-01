@@ -1351,3 +1351,25 @@ I am going to try to push 5
 I am going to push 5
 it is going to be on the stack
 it is going to be pushed
+
+## still, allowed, now said otherwise, and what is to be done (DS217 A)
+is 8 still on the stack?
+the file must still be saved
+the file must also be open
+it is already saved
+I have already pushed 5
+it has already been pushed
+users are not allowed to stop => users may not stop
+users are forbidden to stop => users may not stop
+the file is allowed to be open => the file may be open
+am I allowed to push 5? => may I push 5?
+the file has to be saved
+it has to be on the stack
+you are told to stop
+I was told that it is empty
+is the stack empty right now? => is the stack empty now?
+is the stack empty at the moment? => is the stack empty now?
+does it hold 8 at the moment? => does it hold 8 now?
+push the top plus 1
+push 6 and what is on top?
+push 6; what is on top? => push 6 and what is on top?
