@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/c/util/dregex/fuzz_dregex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/dregex.h"  // the engine under test
 // std
@@ -119,7 +119,7 @@ d_internal_branch(
         const unsigned choice = d_internal_below(8u);
 
         // leave most atoms unquantified so subjects still match often
-        if ( (choice >= 4u)            ||
+        if ( (choice >= 4u) ||
              ((*_used + 8u) >= _limit) )
         {
             continue;
@@ -184,7 +184,7 @@ d_internal_alternation(
     for (unsigned branch = 0; branch < branches; ++branch)
     {
         // an empty branch is undefined in POSIX, so never emit a bare bar
-        if ( (branch > 0u)            &&
+        if ( (branch > 0u) &&
              ((*_used + 2u) < _limit) )
         {
             _buffer[(*_used)++] = '|';

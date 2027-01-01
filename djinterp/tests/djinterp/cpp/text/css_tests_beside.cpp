@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/text/css_tests_beside.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./css_tests.hpp"  // corresponding header
 // std
@@ -63,7 +63,7 @@ d_tests_css_beside_parser(void)
     declaration.m_property = "color";
 
     D_TESTS_TEXT_CHECK(sheet.render_to_minified_css() == "p{color:red;}");
-    D_TESTS_TEXT_CHECK( (parsed.m_rules.empty())     &&
+    D_TESTS_TEXT_CHECK( (parsed.m_rules.empty()) &&
                         (parsed.m_at_rules.empty()) );
     D_TESTS_TEXT_CHECK( (declaration.m_property == "color")  &&
                         (declaration.m_value.empty())        &&

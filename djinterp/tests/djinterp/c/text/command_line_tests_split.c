@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/text/command_line_tests_split.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./command_line_tests.h"  // corresponding header
 
@@ -65,7 +65,7 @@ d_internal_take(
 
     // a list that refuses after a number of pieces, or is full
     if ( ( (list->refuse_after > 0u) &&
-           (--list->refuse_after == 0u) )  ||
+           (--list->refuse_after == 0u) ) ||
          ((list->length + _length) >= D_INTERNAL_WORDS_ROOM) )
     {
         return 0;

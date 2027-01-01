@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/text/unicode/utf.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/text/unicode/utf.h"  // corresponding header
 
@@ -424,7 +424,7 @@ d_utf8_encode_ex(
 
     // what is no code point here: replaced, or refused
     if ( ( (surrogate) &&
-           (!allowed) )  ||
+           (!allowed) ) ||
          (_code_point > D_UTF_MAX_CODE_POINT) )
     {
         // nothing to stand in for it
@@ -902,9 +902,9 @@ d_utf_bom_detect(
         size = 3u;
     }
     // UTF-16's two, in either order
-    else if ( (_size >= 2u)                       &&
+    else if ( (_size >= 2u) &&
               ( ( (mark[0] == 0xFFu) &&
-                  (mark[1] == 0xFEu) )  ||
+                  (mark[1] == 0xFEu) ) ||
                 ( (mark[0] == 0xFEu) &&
                   (mark[1] == 0xFFu) ) ) )
     {

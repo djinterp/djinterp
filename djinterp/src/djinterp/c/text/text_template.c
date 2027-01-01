@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/text/text_template.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.26
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/text_template.h"  // corresponding header
 // std
@@ -20,7 +20,7 @@
 #include <stdlib.h>  // malloc
 #include <string.h>  // strlen
 // djinterp
-#include "../../../../inc/djinterp/c/dckdint.h"         // d_ckd_mul, d_ckd_add: sizes
+#include "../../../../inc/djinterp/c/dckdint.h"  // d_ckd_mul, d_ckd_add: sizes
 #include "../../../../inc/djinterp/c/text/str_interp.h"  // dj_str_interp_context
 #include "../../../../inc/djinterp/c/memory/dmemory.h"  // d_memset
 #include "../../../../inc/djinterp/c/string_fn.h"       // d_strdup

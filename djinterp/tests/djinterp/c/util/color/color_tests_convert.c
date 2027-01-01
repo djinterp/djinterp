@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/c/util/color/color_tests_convert.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "./color_tests.h"  // corresponding header
 // std
@@ -363,7 +363,7 @@ d_tests_color_convert_known(void)
                    (fabs((double)lab.a - 30.5618) <= 0.01)  &&
                    (fabs((double)lab.b + 18.1445) <= 0.01) );
 
-    D_TEST_EXPECT( (d_color_rgb_to_hex(gray) == 0x636363u)  &&
+    D_TEST_EXPECT( (d_color_rgb_to_hex(gray) == 0x636363u) &&
                    (fabs((double)d_color_rgb_luminance(gray) -
                          (double)d_color_rgb_luminance(rgb)) <= 1e-5) );
     D_TEST_EXPECT(fabs((double)d_color_rgb_contrast_ratio(
@@ -373,7 +373,7 @@ d_tests_color_convert_known(void)
                                                 d_color_rgb_make(0.238398f,
                                                                  0.080220f,
                                                                  0.219526f),
-                                                1e-5))  &&
+                                                1e-5)) &&
                    (d_internal_tests_color_near(
                         d_color_rgb_to_srgb(d_color_rgb_from_srgb(rgb)),
                         rgb,

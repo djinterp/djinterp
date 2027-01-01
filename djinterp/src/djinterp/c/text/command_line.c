@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/text/command_line.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/command_line.h"  // corresponding header
 
@@ -711,7 +711,7 @@ d_internal_command_line_gnu_argument(
                                  0u);
 
     // up to whitespace outside quotes
-    while ( (at < _line.length)                                 &&
+    while ( (at < _line.length) &&
             ( (quote != '\0') ||
               (!d_internal_command_line_space(_line.data[at])) ) )
     {
@@ -1173,7 +1173,7 @@ d_command_line_quote(
 {
     // validate the parameters
     if ( ( (!_word) &&
-           (_length > 0u) )  ||
+           (_length > 0u) ) ||
          (!d_internal_command_line_known(_style)) )
     {
         return D_COMMAND_LINE_BAD_ARGUMENT;

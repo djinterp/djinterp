@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/cpp/util/pdf/pdf_font.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -257,7 +257,7 @@ NS_INTERNAL
         }
 
         // "sans-serif" must beat "serif"
-        if ( (lower.find("sans") == std::string::npos)     &&
+        if ( (lower.find("sans") == std::string::npos) &&
              ( (lower.find("times") != std::string::npos) ||
                (lower.find("serif") != std::string::npos) ) )
         {

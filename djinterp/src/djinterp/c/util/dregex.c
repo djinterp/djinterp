@@ -298,7 +298,7 @@ d_internal_class_add_named(
             case 3:  member = (isupper(byte)  != 0); break;
             case 4:  member = (islower(byte)  != 0); break;
             case 5:  member = (isspace(byte)  != 0); break;
-            case 6:  member = ( (byte == ' ')  ||
+            case 6:  member = ( (byte == ' ') ||
                                 (byte == '\t') ); break;
             case 7:  member = (ispunct(byte)  != 0); break;
             case 8:  member = (isprint(byte)  != 0); break;
@@ -376,10 +376,10 @@ d_internal_node_new(
         size_t bytes    = 0;
 
         // the pool doubles; abandon parsing where a size would wrap
-        if ( ( (_parser->node_capacity != 0)                       &&
+        if ( ( (_parser->node_capacity != 0) &&
                (d_ckd_mul(&capacity,
                           _parser->node_capacity,
-                          2u)) )                                   ||
+                          2u)) ) ||
              (d_ckd_mul(&bytes,
                         capacity,
                         sizeof(struct dj_internal_node))) )
@@ -435,10 +435,10 @@ d_internal_class_new(
         size_t bytes    = 0;
 
         // the pool doubles; abandon parsing where a size would wrap
-        if ( ( (_parser->class_capacity != 0)                      &&
+        if ( ( (_parser->class_capacity != 0) &&
                (d_ckd_mul(&capacity,
                           _parser->class_capacity,
-                          2u)) )                                   ||
+                          2u)) ) ||
              (d_ckd_mul(&bytes,
                         capacity,
                         32u)) )
@@ -688,7 +688,7 @@ d_internal_parse_bracket_member(
         }
 
         // reject an inverted or malformed range
-        if ( (upper < 0)       ||
+        if ( (upper < 0) ||
              (upper < current) )
         {
             _parser->status = D_REGEX_ERR_SYNTAX;
@@ -942,7 +942,7 @@ d_internal_parse_interval(
     _parser->position++;
 
     // reject an inverted range
-    if ( (maximum >= 0)      &&
+    if ( (maximum >= 0) &&
          (maximum < minimum) )
     {
         _parser->status = D_REGEX_ERR_RANGE;
@@ -1353,10 +1353,10 @@ d_internal_emit(
         size_t bytes    = 0;
 
         // the buffer doubles; abandon compilation where a size would wrap
-        if ( ( (_emitter->capacity != 0)                           &&
+        if ( ( (_emitter->capacity != 0) &&
                (d_ckd_mul(&capacity,
                           _emitter->capacity,
-                          2u)) )                                   ||
+                          2u)) ) ||
              (d_ckd_mul(&bytes,
                         capacity,
                         sizeof(struct dj_internal_inst))) )
@@ -2169,7 +2169,7 @@ d_internal_run_accept(
         // keep the leftmost start, and the longest extent within it
         if ( (!*_found)              ||
              (start < *_best_start)  ||
-             ( (start == *_best_start)  &&
+             ( (start == *_best_start) &&
                (_position > *_best_end) ) )
         {
             *_found      = true;
@@ -2322,7 +2322,7 @@ d_internal_run(
         next    = swap;
 
         // seed a later start only while no match has been established
-        if ( (!found)     &&
+        if ( (!found) &&
              (!_anchored) )
         {
             d_internal_add_thread(_regex,
@@ -2337,7 +2337,7 @@ d_internal_run(
         // nothing further can improve on an established match, and an
         // anchored run cannot recover once every thread has died
         if ( (current->count == 0) &&
-             ( (found)     ||
+             ( (found) ||
                (_anchored) ) )
         {
             break;
@@ -3197,7 +3197,7 @@ d_internal_walk_repeat(
 )
 {
     // a repetition of nothing, or none of something, is nothing
-    if ( (_element < 0)                          ||
+    if ( (_element < 0) ||
          ( (_minimum == 0) &&
            (_maximum == 0) ) )
     {
@@ -3233,7 +3233,7 @@ d_internal_walk_repeat(
     }
 
     // the optional copies' group may be skipped
-    if ( (element >= 0)                                          &&
+    if ( (element >= 0) &&
          (_builder->tree[element].kind == D_INTERNAL_WALK_GROUP) )
     {
         d_internal_walk_mark(_builder,
@@ -3543,7 +3543,7 @@ d_internal_walk_lower(
                           _builder->tree[_index].right);
 
     // a group child is replaced by its lowered form
-    if ( (_builder->tree[_index].left >= 0)                        &&
+    if ( (_builder->tree[_index].left >= 0) &&
          (_builder->tree[_builder->tree[_index].left].kind ==
           D_INTERNAL_WALK_GROUP) )
     {
@@ -3555,7 +3555,7 @@ d_internal_walk_lower(
     }
 
     // the same for the right child
-    if ( (_builder->tree[_index].right >= 0)                       &&
+    if ( (_builder->tree[_index].right >= 0) &&
          (_builder->tree[_builder->tree[_index].right].kind ==
           D_INTERNAL_WALK_GROUP) )
     {
@@ -3591,7 +3591,7 @@ d_internal_walk_node_new(
     struct dj_internal_walk* walk = _builder->walk;
 
     // a latched failure stops every later step; the bound stops growth
-    if ( (_builder->failed)                                       ||
+    if ( (_builder->failed) ||
          (walk->node_count >= (size_t)D_INTERNAL_WALK_NODES_MAX) )
     {
         _builder->failed = true;
@@ -3671,7 +3671,7 @@ d_internal_walk_number(
 )
 {
     // an absent child, or a failed build, numbers nothing
-    if ( (_index < 0)         ||
+    if ( (_index < 0) ||
          (_builder->failed) )
     {
         return;
@@ -3747,7 +3747,7 @@ d_internal_walk_insert(
     _node->edest[_node->edests++] = _dest;
 
     // the set stays ascending
-    if ( (_node->edests == 2)                 &&
+    if ( (_node->edests == 2) &&
          (_node->edest[0] > _node->edest[1]) )
     {
         const int lower = _node->edest[1];
@@ -3777,7 +3777,7 @@ d_internal_walk_link(
 )
 {
     // an absent child, or a failed build, links nothing
-    if ( (_index < 0)         ||
+    if ( (_index < 0) ||
          (_builder->failed) )
     {
         return;
@@ -3907,7 +3907,7 @@ d_internal_walk_find_clone(
          (index > 0) && (walk->nodes[index].copied);
          --index)
     {
-        if ( (walk->nodes[index].origin == _origin)          &&
+        if ( (walk->nodes[index].origin == _origin) &&
              (walk->nodes[index].constraint == _constraint) )
         {
             return index;
@@ -4028,7 +4028,7 @@ d_internal_walk_duplicate(
         }
 
         // the new clone joins the node, and the walk goes on below it
-        if ( (dest < 0)                                          ||
+        if ( (dest < 0) ||
              (!d_internal_walk_insert(&_builder->walk->nodes[clone],
                                       dest)) )
         {
@@ -4123,7 +4123,7 @@ d_internal_walk_merge(
                                          : _items[take++];
 
         // an item both runs hold is written once
-        if ( (made == 0)                  ||
+        if ( (made == 0) ||
              (merged[made - 1] != item) )
         {
             merged[made++] = item;
@@ -4736,7 +4736,7 @@ d_internal_walk_state_new(
     // one set index per offset of the window, the end's included
     if ( (d_ckd_add(&offsets,
                     _extent,
-                    1u))                     ||
+                    1u)) ||
          (d_ckd_mul(&bytes,
                     offsets,
                     sizeof(*_state->forward))) )
@@ -4998,7 +4998,7 @@ d_internal_walk_line_start(
     size_t      _position
 )
 {
-    return ( (_position == 0)                         ||
+    return ( (_position == 0) ||
              ( (_position > _start) &&
                (_text[_position - 1u] == '\n') ) );
 }
@@ -5127,9 +5127,9 @@ d_internal_walk_forward(
         {
             if ( (d_internal_walk_takes(_regex,
                                         &walk->nodes[node],
-                                        byte))                            &&
+                                        byte)) &&
                  ( ((walk->nodes[node].constraint & D_INTERNAL_WALK_EOL) ==
-                    0u)                                                 ||
+                    0u) ||
                    (byte == '\n') ) )
             {
                 d_internal_walk_put_closure(walk,
@@ -5185,7 +5185,7 @@ d_internal_walk_halt(
                                      _state->words,
                                      (size_t)node + 1u))
     {
-        if ( (_walk->nodes[node].kind == D_INTERNAL_WALK_END)          &&
+        if ( (_walk->nodes[node].kind == D_INTERNAL_WALK_END) &&
              ( (_at_end) ||
                ((_walk->nodes[node].constraint & D_INTERNAL_WALK_EOL) ==
                 0u) ) )
@@ -5338,7 +5338,7 @@ d_internal_walk_sift(
                words * sizeof(*_state->scratch));
 
         // an offset that keeps nothing ends the sift, and the walk
-        if ( (!any)                                          ||
+        if ( (!any) ||
              (!d_internal_walk_reach(walk,
                                      _state,
                                      _state->forward[at],
@@ -5411,7 +5411,7 @@ d_internal_walk_registers(
                bytes);
     }
     // an optional group's empty match after an earlier one is undone
-    else if ( (entered->optional)                                   &&
+    else if ( (entered->optional) &&
               (_state->previous[group * 2u] != D_REGEX_NO_MATCH) )
     {
         memcpy(_state->registers,
@@ -5821,14 +5821,14 @@ d_internal_compile_parse(
     const int root = d_internal_parse_alternation(_parser);
 
     // the whole pattern must be consumed
-    if ( (root >= 0)                            &&
+    if ( (root >= 0) &&
          (_parser->position != _parser->length) )
     {
         _parser->status = D_REGEX_ERR_SYNTAX;
     }
 
     // abandon compilation when parsing failed
-    if ( (root < 0)                      ||
+    if ( (root < 0) ||
          (_parser->status != D_REGEX_OK) )
     {
         free(_parser->nodes);
@@ -6037,7 +6037,7 @@ d_regex_search(
 {
     // parameter validation first
     if ( (!_regex)          ||
-         ( (!_text)      &&
+         ( (!_text) &&
            (_length > 0) )  ||
          (_from > _length) )
     {
@@ -6056,7 +6056,7 @@ d_regex_search(
                                       &extent);
 
     // report the extent when the caller asked for it
-    if ( (found)      &&
+    if ( (found) &&
          (_out_match) )
     {
         _out_match->start  = start;
@@ -6081,7 +6081,7 @@ d_regex_match_at(
 {
     // parameter validation first
     if ( (!_regex)          ||
-         ( (!_text)      &&
+         ( (!_text) &&
            (_length > 0) )  ||
          (_at > _length) )
     {
@@ -6100,7 +6100,7 @@ d_regex_match_at(
                                       &extent);
 
     // report the extent when the caller asked for it
-    if ( (found)       &&
+    if ( (found) &&
          (_out_length) )
     {
         *_out_length = extent;
@@ -6402,7 +6402,7 @@ d_regex_search_groups(
 {
     // parameter validation first
     if ( (!_regex)          ||
-         ( (!_text)      &&
+         ( (!_text) &&
            (_length > 0) )  ||
          (!_out_groups)     ||
          (_count == 0)      ||

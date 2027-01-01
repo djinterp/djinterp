@@ -72,7 +72,7 @@
 * path:      /inc/djinterp/cpp/util/document/templates/markdown_document_renderer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -737,7 +737,7 @@ private:
         // under a line, dashes with or without a table's colons and bars, and
         // equals signs alone, are what it is
         return ( ( (dashes > size_type(0)) &&
-                   (equals == size_type(0)) )  ||
+                   (equals == size_type(0)) ) ||
                  ( (equals > size_type(0))   &&
                    (dashes == size_type(0))  &&
                    (others == size_type(0)) ) );

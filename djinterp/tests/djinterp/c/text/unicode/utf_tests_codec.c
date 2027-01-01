@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/text/unicode/utf_tests_codec.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./utf_tests.h"  // corresponding header
 
@@ -503,7 +503,7 @@ d_tests_utf_utf16_units(void)
     D_TEST_EXPECT( (d_utf16_decode(pair,
                                    2u,
                                    0u,
-                                   &value) == 2u)  &&
+                                   &value) == 2u) &&
                    (value == 0x1F600u) );
     D_TEST_EXPECT(d_utf16_decode(pair,
                                  1u,
@@ -516,17 +516,17 @@ d_tests_utf_utf16_units(void)
     D_TEST_EXPECT( (d_utf16_decode(high,
                                    2u,
                                    D_UTF_ALLOW_SURROGATES,
-                                   &value) == 1u)  &&
+                                   &value) == 1u) &&
                    (value == 0xD83Du) );
     D_TEST_EXPECT( (d_utf16_decode(low,
                                    1u,
                                    D_UTF_REPLACE,
-                                   &value) == 1u)  &&
+                                   &value) == 1u) &&
                    (value == 0xFFFDu) );
     D_TEST_EXPECT( (d_utf16_decode(high + 1,
                                    1u,
                                    0u,
-                                   &value) == 1u)  &&
+                                   &value) == 1u) &&
                    (value == 0x41u) );
 
     return true;
@@ -609,7 +609,7 @@ d_tests_utf_from_utf16(void)
                                     0u,
                                     d_pack_sink_from_buffer(&buffer)) ==
                   D_UTF_OK);
-    D_TEST_EXPECT( (buffer.overflow)  &&
+    D_TEST_EXPECT( (buffer.overflow) &&
                    (buffer.needed == 5u) );
     D_TEST_EXPECT(d_utf8_from_utf16(good,
                                     3u,
@@ -767,19 +767,19 @@ d_tests_utf_bom(void)
 
     D_TEST_EXPECT( (d_utf_bom_detect("\xEF\xBB\xBFx",
                                      4u,
-                                     &kind) == 3u)  &&
+                                     &kind) == 3u) &&
                    (kind == D_UTF_BOM_UTF8) );
     D_TEST_EXPECT( (d_utf_bom_detect("\xFF\xFE",
                                      2u,
-                                     &kind) == 2u)  &&
+                                     &kind) == 2u) &&
                    (kind == D_UTF_BOM_UTF16_LE) );
     D_TEST_EXPECT( (d_utf_bom_detect("\xFE\xFF\x00",
                                      3u,
-                                     &kind) == 2u)  &&
+                                     &kind) == 2u) &&
                    (kind == D_UTF_BOM_UTF16_BE) );
     D_TEST_EXPECT( (d_utf_bom_detect("\xEF\xBB",
                                      2u,
-                                     &kind) == 0u)  &&
+                                     &kind) == 0u) &&
                    (kind == D_UTF_BOM_NONE) );
     D_TEST_EXPECT(d_utf_bom_detect("ab",
                                    2u,

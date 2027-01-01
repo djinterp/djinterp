@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/c/util/timer/timer_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -50,10 +50,10 @@ TABLE OF CONTENTS
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
 #include "../../../../../inc/djinterp/c/sync/dmutex.h"  // d_thread_*
 // tested
-#include "../../../../../inc/djinterp/c/util/timer/timer.h"         // plain
+#include "../../../../../inc/djinterp/c/util/timer/timer.h"  // plain
 #include "../../../../../inc/djinterp/c/util/timer/timer_atomic.h"  // CAS
-#include "../../../../../inc/djinterp/c/util/timer/timer_mutex.h"   // locked
-#include "../../../../../inc/djinterp/c/util/timer/timer_event.h"   // events
+#include "../../../../../inc/djinterp/c/util/timer/timer_mutex.h"  // locked
+#include "../../../../../inc/djinterp/c/util/timer/timer_event.h"  // events
 #include "../../../../../inc/djinterp/c/event/event_dispatcher_common.h"  // fire
 
 

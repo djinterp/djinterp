@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/c/util/counter/counter_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -51,7 +51,7 @@ TABLE OF CONTENTS
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
 #include "../../../../../inc/djinterp/c/sync/dmutex.h"  // d_thread_*
 // tested
-#include "../../../../../inc/djinterp/c/util/counter/counter.h"         // plain
+#include "../../../../../inc/djinterp/c/util/counter/counter.h"  // plain
 #include "../../../../../inc/djinterp/c/util/counter/counter_atomic.h"  // CAS
 #include "../../../../../inc/djinterp/c/util/counter/counter_mutex.h"  // locked
 #include "../../../../../inc/djinterp/c/util/counter/counter_event.h"  // events

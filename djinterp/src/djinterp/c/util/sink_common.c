@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/util/sink_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/util/sink_common.h"  // corresponding header
 // std
@@ -668,7 +668,7 @@ d_internal_compare_write(
     }
 
     // past the end, or other bytes
-    if ( (!c->differs)                           &&
+    if ( (!c->differs) &&
          ( (c->seen > c->expected_size)            ||
            (_size > (c->expected_size - c->seen))  ||
            (memcmp(c->expected + c->seen,

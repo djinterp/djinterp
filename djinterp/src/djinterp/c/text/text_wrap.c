@@ -9,7 +9,7 @@
 * path:      /src/djinterp/c/text/text_wrap.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/text_wrap.h"  // corresponding header
 
@@ -168,7 +168,7 @@ d_text_wrap_words(
         {
             taken   = ( (d_internal_text_wrap_write(_sink,
                                                     "\n",
-                                                    1u))  &&
+                                                    1u)) &&
                         (d_internal_text_wrap_spaces(_sink,
                                                      _indent)) );
             written = 0u;
@@ -216,7 +216,7 @@ d_text_indent(
 
         taken = ( ( (_text.data[at] == '\n') ||
                     (d_internal_text_wrap_spaces(_sink,
-                                                 _indent)) )  &&
+                                                 _indent)) ) &&
                   (d_internal_text_wrap_write(_sink,
                                               _text.data + at,
                                               end - at)) );

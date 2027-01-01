@@ -70,7 +70,7 @@
 * path:      /inc/djinterp/cpp/util/lookup/lookup.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.24
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -211,7 +211,7 @@ template<auto    First,
 struct value_pack_unique<First, Rest...>
     : std::integral_constant<bool,
                              ((!value_pack_contains<First, Rest...>::value) &&
-                                      value_pack_unique<Rest...>::value )>
+                              value_pack_unique<Rest...>::value )>
 {};
 
 // value_pack_unique_v
