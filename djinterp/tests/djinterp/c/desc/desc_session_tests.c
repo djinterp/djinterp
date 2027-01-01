@@ -6203,12 +6203,73 @@ static const char* const dj_internal_tests_desc_kind_own[] =
     NULL
 };
 
+// dj_internal_tests_desc_kind_rel
+//   constant: a clause about a thing, with a not, a modal or the perfect.
+static const char* const dj_internal_tests_desc_kind_rel[] =
+{
+    "a box that does not hold 9 numbers is full",
+    "(rel (clause hold (subj (gap))",
+    "A box that does not hold nine numbers is full.",
+    "a box that can hold 9 numbers",
+    "(modal can)))",
+    "A box that can hold nine numbers.",
+    "a box that has held 9 numbers",
+    "(aspect perfect)))",
+    "A box that has held nine numbers.",
+    "a file that was not saved is open",
+    "(tense past) (voice passive) (not)",
+    "A file that was not saved is open.",
+    "a file that was open is empty",
+    "(comp (adj open)) (tense past)",
+    "A file that was open is empty.",
+    "the files that must be saved",
+    "(modal must) (voice passive)",
+    "The files that must be saved.",
+    "the boxes that have not been opened",
+    "(aspect perfect) (voice passive) (not)",
+    "The boxes that have not been opened.",
+    "the file that the user must save is open",
+    "(subj (np user (det the))) (obj (gap)) (modal must)",
+    "The file that the user must save is open.",
+    "the file the user saved is open",
+    "(rel (clause save (subj (np user (det the))) (obj (gap)) (tense past)))",
+    "The file that the user saved is open.",
+    "every function the program defines",
+    "(det every) (rel (clause define (subj (np program",
+    "Every function that the program defines.",
+    NULL
+};
+
+// dj_internal_tests_desc_kind_but
+//   constant: what is left out, said with but, and the one a word of order
+// says.
+static const char* const dj_internal_tests_desc_kind_but[] =
+{
+    "every box but the last is full",
+    "(except (np one (det the) (adj last)))",
+    "Every box except the last one is full.",
+    "every box, but the last, is full",
+    "(except (np one (det the) (adj last)))",
+    "Every box except the last one is full.",
+    "every box except the first is full",
+    "(except (np one (det the) (adj first)))",
+    "Every box except the first one is full.",
+    "push the first",
+    "(obj (np one (det the) (adj first)))",
+    "Push the first one.",
+    NULL
+};
+
 // dj_internal_tests_desc_kinds
 //   constant: the kinds of DS217 A, in the order they were built.
 static const struct dj_tests_desc_kind dj_internal_tests_desc_kinds[] =
 {
     { "the one whose thing it is, of any determiner and of more than one",
-      dj_internal_tests_desc_kind_own }
+      dj_internal_tests_desc_kind_own },
+    { "a clause about a thing, with a not, a modal or the perfect",
+      dj_internal_tests_desc_kind_rel },
+    { "what is left out, said with but, and the one a word of order says",
+      dj_internal_tests_desc_kind_but }
 };
 
 /*

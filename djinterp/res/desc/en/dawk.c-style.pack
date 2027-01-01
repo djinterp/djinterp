@@ -8,9 +8,9 @@ pack dawk.c-style
 version 1
 language en
 ir 0
-checked 5ffe823f623fbf54
+checked 051855eb2d333acc
 receiver dawk.c-style
-extends ITEM POSS
+extends ITEM POSS RSUBJ
 lexicon dawk.c-style.lex
 grammar dawk.c-style.gram
 messages dawk.c-style.msg

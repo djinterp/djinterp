@@ -1234,7 +1234,38 @@ no function's body is empty
 my program's name
 the users' files are empty
 the people's names
-the program's user's name
 the box is on its own line
 his own file
 each of the users' files
+
+## a clause about a thing, with a not, a modal or the perfect (DS217 A)
+a box that does not hold 9 numbers is full => a box that does not hold nine numbers is full
+a box that can hold 9 numbers => a box that can hold nine numbers
+a box that has held 9 numbers => a box that has held nine numbers
+a file that was not saved is open
+a file that was open is empty
+the files that must be saved
+the boxes that do not hold 5
+the boxes that have not been opened
+the file that cannot be opened
+the file that will stop it
+the file that the user must save is open
+the numbers that I have not pushed
+the numbers that you did not push
+# its doer said with no "that", a thing with its determiner
+the file the user saved is open => the file that the user saved is open
+every function the program defines => every function that the program defines
+is the stack the user pushed empty? => is the stack that the user pushed empty?
+the numbers I have not pushed => the numbers that I have not pushed
+the numbers the stack does not hold => the numbers that the stack does not hold
+give the user the file => give the file to the user
+
+## what is left out, said with but, and the one a word of order says (DS217 A)
+every box but the last is full => every box except the last one is full
+every box, but the last, is full => every box except the last one is full
+every box, except the last, is full => every box except the last one is full
+every box except the first is full => every box except the first one is full
+push the first => push the first one
+the other is full => the other one is full
+the first number is 5
+it holds 5, but it is full

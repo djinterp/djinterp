@@ -3,6 +3,9 @@
 # (name X), X the name's sense.
 ITEM  i.name      : {name}                             => $1
 POSS  poss.name   : {name} 's                          => (poss $1)
+# and the subject of a clause about a thing with no "that" (DS217 A): "every
+# macro djinterp defines"
+RSUBJ rsubj.name  : {name}                             => $1
 
 # a name begins an item (i.name), as a noun or a number may, so the conflicts
 # the core grammar declares on a word that begins a thing are on a name too
@@ -12,3 +15,6 @@ expect relp.past.intr shift on {name} # ends at its verb, or an object
 expect relp.verb.intr shift on {name} # ends at its verb, or an object
 expect rels.past.intr shift on {name} # ends at its verb, or an object
 expect rels.verb.intr shift on {name} # ends at its verb, or an object
+expect np shift on {name} # a clause about it, or the next thing
+expect whnp.which shift on {name} # the same
+expect {many PP} shift on {name} # its verb's object, or the next thing

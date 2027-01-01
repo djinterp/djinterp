@@ -56,6 +56,8 @@ namespace stack {
     static const DConstruction<lang::english> i_name = { "container.stack:i.name", "ITEM" };
     // POSS poss.name : {name} 's => (poss $1)
     static const DConstruction<lang::english> poss_name = { "container.stack:poss.name", "POSS" };
+    // RSUBJ rsubj.name : {name} => $1
+    static const DConstruction<lang::english> rsubj_name = { "container.stack:rsubj.name", "RSUBJ" };
 
 }  // namespace stack
 }  // namespace en
