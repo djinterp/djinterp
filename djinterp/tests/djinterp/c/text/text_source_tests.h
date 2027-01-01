@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/text/text_source_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 /*
 TABLE OF CONTENTS
@@ -137,6 +137,14 @@ bool
 d_tests_text_source_write_new_file(void);
 
 /**
+ * @brief Tests a write in a directory that cannot be read.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_source_write_closed_directory(void);
+
+/**
  * @brief Tests a write that fails part of the way.
  *
  * @return true if every check passed, else false.
@@ -219,6 +227,8 @@ dj_internal_tests_text_source_file_rows[] =
     D_TEST_CASE(d_tests_text_source_write_new_file,
                 "a reader of the old file keeps it; its permissions carry "
                 "over"),
+    D_TEST_CASE(d_tests_text_source_write_closed_directory,
+                "a file is written in a directory that cannot be read"),
     D_TEST_CASE(d_tests_text_source_write_faults,
                 "a write that fails part of the way leaves the old text"),
     D_TEST_CASE(d_tests_text_source_read_missing,

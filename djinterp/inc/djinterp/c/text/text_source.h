@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/c/text/text_source.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 /*
 TABLE OF CONTENTS
@@ -246,6 +246,10 @@ d_text_read(
  *       and its permission bits. It is a new file all the same: a symbolic link
  *       at the path is replaced, not followed, and hard links, ownership and
  *       ACLs do not carry over (d_file_write_all_with has the rules).
+ * @note On POSIX its directory is synced too, or a crash could bring the old
+ *       text back. A directory the caller may write in and not read cannot be:
+ *       the call returns true there, and a crash soon after finds the old text
+ *       or the new, whole.
  * @note Where ISO C is all there is, the new file is `<path>.part`, and nothing
  *       waits for the device; two writers of one file must take turns. Where a
  *       rename will not replace a file, the old one is removed first.

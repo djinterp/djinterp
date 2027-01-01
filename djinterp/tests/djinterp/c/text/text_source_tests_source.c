@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/c/text/text_source_tests_source.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./text_source_tests.h"  // corresponding header
 
@@ -23,7 +23,8 @@
 #include <string.h>  // memcmp, strcmp, strlen, strstr
 // djinterp
 #include "../../../../inc/djinterp/c/dio.h"  // the fault hook
-#include "../../../../inc/djinterp/c/filesys/dfile.h"  // d_file_write_all_with,
+#include "../../../../inc/djinterp/c/filesys/dfile.h"  // d_file_write_all,
+                                                       // d_file_access,
                                                        // d_file_chmod,
                                                        // d_file_mode
 #include "../../../../inc/djinterp/c/text/text_source.h"  // dj_text_source
@@ -42,6 +43,10 @@
 //   constant: a name of the user's beside it, which a write must leave alone
 // where it does not need it.
 #define D_TESTS_TEXT_SOURCE_PART D_TESTS_TEXT_SOURCE_FILE ".part"
+
+// D_TESTS_TEXT_SOURCE_DIRECTORY
+//   constant: the directory the file tests make beside it.
+#define D_TESTS_TEXT_SOURCE_DIRECTORY "d_tests_text_source_directory.tmp"
 
 // dj_internal_tests_text_source_fault
 //   struct: a fault hook's context: the operation it fails, the errno value it
@@ -776,6 +781,64 @@ d_tests_text_source_write_new_file(void)
 
     (void)remove(D_TESTS_TEXT_SOURCE_FILE);
     (void)remove(D_TESTS_TEXT_SOURCE_PART);
+
+    return true;
+#endif  // D_FILE_BACKEND_IS_STDC
+}
+
+/*
+d_tests_text_source_write_closed_directory
+  A directory that may be written in and not read, which cannot be opened to be
+synced. A superuser reads it all the same, and so does Windows, whose
+directories have no such bit.
+  Tests the following:
+  - a text is written there, and another in its place, and both calls say so
+*/
+bool
+d_tests_text_source_write_closed_directory(void)
+{
+#if D_FILE_BACKEND_IS_STDC
+    D_TEST_SKIP("ISO C has no directories");
+#else
+    char problem[128] = "";
+
+    // one that a run cut short has left
+    (void)d_file_chmod(D_TESTS_TEXT_SOURCE_DIRECTORY,
+                       0700u);
+    (void)d_dir_remove_all(D_TESTS_TEXT_SOURCE_DIRECTORY);
+
+    D_TEST_REQUIRE(d_dir_create(D_TESTS_TEXT_SOURCE_DIRECTORY,
+                                0700u) == 0);
+    D_TEST_REQUIRE(d_file_chmod(D_TESTS_TEXT_SOURCE_DIRECTORY,
+                                0300u) == 0);
+
+    // it is not closed to this user
+    if (d_file_access(D_TESTS_TEXT_SOURCE_DIRECTORY,
+                      R_OK) == 0)
+    {
+        (void)d_dir_remove(D_TESTS_TEXT_SOURCE_DIRECTORY);
+        D_TEST_SKIP("the user reads every directory");
+    }
+
+    D_TEST_EXPECT(d_text_write(D_TESTS_TEXT_SOURCE_DIRECTORY "/text",
+                               "old",
+                               3u,
+                               problem,
+                               sizeof(problem)));
+    D_TEST_EXPECT(d_text_write(D_TESTS_TEXT_SOURCE_DIRECTORY "/text",
+                               "new",
+                               3u,
+                               problem,
+                               sizeof(problem)));
+    D_TEST_EXPECT(problem[0] == '\0');
+    D_TEST_EXPECT(d_tests_text_source_holds(D_TESTS_TEXT_SOURCE_DIRECTORY
+                                            "/text",
+                                            "new"));
+
+    // read again, so that it can be emptied
+    (void)d_file_chmod(D_TESTS_TEXT_SOURCE_DIRECTORY,
+                       0700u);
+    D_TEST_EXPECT(d_dir_remove_all(D_TESTS_TEXT_SOURCE_DIRECTORY) == 0);
 
     return true;
 #endif  // D_FILE_BACKEND_IS_STDC
