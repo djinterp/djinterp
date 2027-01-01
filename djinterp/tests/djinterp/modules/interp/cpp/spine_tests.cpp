@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/modules/interp/cpp/spine_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // std
 #include <cstddef>  // std::size_t
@@ -390,9 +390,9 @@ const struct dj_test_block_spec BLOCKS[] =
 
 }  // namespace
 
-// d_tests_interp_spine_module
+// dj_tests_interp_spine_module
 //   constant: the suite, as a module of DTest's C face.
-const struct dj_test_module_spec d_tests_interp_spine_module =
+const struct dj_test_module_spec dj_tests_interp_spine_module =
 {
     "interp",
     "the interpreter's spine (spine.hpp)",
@@ -405,9 +405,9 @@ const struct dj_test_module_spec d_tests_interp_spine_module =
 
 #else  // below C++11
 
-// d_tests_interp_spine_module
+// dj_tests_interp_spine_module
 //   constant: below the spine's floor, a module with no blocks.
-const struct dj_test_module_spec d_tests_interp_spine_module =
+const struct dj_test_module_spec dj_tests_interp_spine_module =
 {
     "interp",
     "the interpreter's spine: none below C++11",
@@ -420,13 +420,11 @@ const struct dj_test_module_spec d_tests_interp_spine_module =
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-/**
- * @brief Runs the suite's one module, as the command line asks.
- *
- * @param[in]     _argc  the argument count.
- * @param[in,out] _argv  the arguments.
- * @return the suite's status: DTest's exit status.
- */
+/*
+main
+  The suite's one module, run as the command line asks; its status is DTest's
+exit status.
+*/
 int
 main(
     int    _argc,
@@ -435,7 +433,7 @@ main(
 {
     static const struct dj_test_module_spec* const modules[] =
     {
-        &d_tests_interp_spine_module
+        &dj_tests_interp_spine_module
     };
 
     return d_test_run_modules(_argc,

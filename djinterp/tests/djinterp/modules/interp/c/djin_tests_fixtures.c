@@ -8,13 +8,12 @@
 * path:      /tests/djinterp/modules/interp/c/djin_tests_fixtures.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+#include "./djin_tests_fixtures.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool
 #include <string.h>   // memset
-// djinterp
-#include "./djin_tests_fixtures.h"  // the fixtures
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 

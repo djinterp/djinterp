@@ -9,20 +9,18 @@
 * path:      /build/cmake/config/testing/djinterp/modules/interp/cpp/skeleton/djins_tests_runner.cpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // djinterp
 #include "../../../../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 #include "../../../../../../../../../tests/djinterp/modules/interp/cpp/djins_tests.hpp"  // the suite
 
 
-/**
- * @brief Runs the suite's one module, as the command line asks.
- *
- * @param[in]     _argc  the argument count.
- * @param[in,out] _argv  the arguments.
- * @return the suite's status.
- */
+/*
+main
+  The suite's one module, run as the command line asks; its status is the
+suite's.
+*/
 int
 main(
     int    _argc,
@@ -31,7 +29,7 @@ main(
 {
     static const struct dj_test_module_spec* const MODULES[] =
     {
-        &d_tests_interp_djins_module
+        &dj_tests_interp_djins_module
     };
 
     return d_test_run_modules(_argc,

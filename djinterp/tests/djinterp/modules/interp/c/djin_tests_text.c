@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/interp/c/djin_tests_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // std
 #include <stdbool.h>  // bool
@@ -202,17 +202,18 @@ d_tests_djin_write_list(
     const bool                 made = d_internal_djin_world_make(&world);
     struct dj_pack_buffer_sink buffer = {0};
     unsigned char              text[D_TESTS_DJIN_TEXT_ROOM] = {0};
+    bool                       written = false;
 
     d_pack_buffer_sink_init(&buffer,
                             text,
                             sizeof(text));
+    written = ( (made) &&
+                (d_djin_write_list(&world.set,
+                                   d_pack_sink_from_buffer(&buffer)) == 0) );
 
     return d_internal_djin_text(_suite,
                                 "write_list",
-                                ( (made) &&
-                               (d_djin_write_list(
-                                    &world.set,
-                                    d_pack_sink_from_buffer(&buffer)) == 0) ),
+                                written,
                                 &buffer,
                                 EXPECTED);
 }
@@ -533,17 +534,18 @@ d_tests_djin_write_long(
                                                               1);
     struct dj_pack_buffer_sink buffer = {0};
     unsigned char              text[D_TESTS_DJIN_TEXT_ROOM] = {0};
+    bool                       written = false;
 
     d_pack_buffer_sink_init(&buffer,
                             text,
                             sizeof(text));
+    written = ( (made) &&
+                (d_djin_write_frame(&frame,
+                                    d_pack_sink_from_buffer(&buffer)) == 0) );
 
     return d_internal_djin_text(_suite,
                                 "write_long",
-                                ( (made) &&
-                               (d_djin_write_frame(
-                                    &frame,
-                                    d_pack_sink_from_buffer(&buffer)) == 0) ),
+                                written,
                                 &buffer,
                                 expected);
 }
@@ -590,17 +592,18 @@ d_tests_djin_write_escaped(
                                                               1);
     struct dj_pack_buffer_sink buffer = {0};
     unsigned char              text[D_TESTS_DJIN_TEXT_ROOM] = {0};
+    bool                       written = false;
 
     d_pack_buffer_sink_init(&buffer,
                             text,
                             sizeof(text));
+    written = ( (made) &&
+                (d_djin_write_frame(&frame,
+                                    d_pack_sink_from_buffer(&buffer)) == 0) );
 
     return d_internal_djin_text(_suite,
                                 "write_escaped",
-                                ( (made) &&
-                               (d_djin_write_frame(
-                                    &frame,
-                                    d_pack_sink_from_buffer(&buffer)) == 0) ),
+                                written,
                                 &buffer,
                                 expected);
 }

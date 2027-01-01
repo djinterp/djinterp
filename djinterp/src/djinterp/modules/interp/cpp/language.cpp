@@ -19,7 +19,7 @@
 * path:      /src/djinterp/modules/interp/cpp/language.cpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/interp/cpp/language.hpp"  // corresponding header
 
@@ -80,11 +80,11 @@ struct DScript::DHeld
     }
 
     DHeld(
-        const DHeld&
-    )            = delete;
+        const DHeld& _other
+    ) = delete;
 
     DHeld& operator=(
-        const DHeld&
+        const DHeld& _other
     ) = delete;
 };
 
@@ -612,10 +612,9 @@ lex_raw(
         0u,
         0u
     };
-    // filled before they are read
-    struct dj_parse_diagnostic items[8];
-    char                       words[1024];
-    struct dj_parse_diag_sink  sink;
+    struct dj_parse_diagnostic items[8];     // filled before it is read
+    char                       words[1024];  // filled before it is read
+    struct dj_parse_diag_sink  sink;         // filled before it is read
     std::size_t                end    = 0u;
     const std::size_t          before = _errors.size();
 
@@ -1247,11 +1246,17 @@ static
 const struct dj_parse_expr_signature*
 signature()
 {
+    // made
+    //   struct: the signature and whether it was made, for the program's life.
     struct made
     {
         struct dj_parse_expr_signature table;
         bool                           ok;
 
+        /**
+         * @brief Makes the signature: the operators, the logic and a command's
+         *        role, then sealed.
+         */
         made()
             : ok(false)
         {
@@ -1275,6 +1280,9 @@ signature()
                                                 nullptr)) );
         }
 
+        /**
+         * @brief Lets the signature's storage go.
+         */
         ~made()
         {
             d_parse_expr_signature_release(&table);
@@ -1454,14 +1462,13 @@ parse_tokens(
             each.offset, each.length, (re_std::uint32_t)i });
     }
 
-    // filled before they are read
-    struct dj_parse_expr_source       source;
-    struct dj_parse_expr_array_source state;
-    struct dj_parse_expr_options      options;
-    struct dj_parse_expr_result       result;
-    struct dj_parse_diagnostic        items[32];
-    char                              text[4096];
-    struct dj_parse_diag_sink         sink;
+    struct dj_parse_expr_source       source;      // filled before it is read
+    struct dj_parse_expr_array_source state;       // filled before it is read
+    struct dj_parse_expr_options      options;     // filled before it is read
+    struct dj_parse_expr_result       result;      // filled before it is read
+    struct dj_parse_diagnostic        items[32];   // filled before it is read
+    char                              text[4096];  // filled before it is read
+    struct dj_parse_diag_sink         sink;        // filled before it is read
 
     d_parse_expr_source_array(&source,
                               &state,

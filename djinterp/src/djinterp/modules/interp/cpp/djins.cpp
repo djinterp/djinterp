@@ -19,7 +19,7 @@
 * path:      /src/djinterp/modules/interp/cpp/djins.cpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/interp/cpp/djins.hpp"  // corresponding header
 
@@ -348,7 +348,7 @@ parse_and_run(
                             err);
 
     // the command's options and operands
-    if ( (made == D_ARG_OK)           &&
+    if ( (made == D_ARG_OK) &&
          (_command.define != nullptr) )
     {
         made = _command.define(_program,

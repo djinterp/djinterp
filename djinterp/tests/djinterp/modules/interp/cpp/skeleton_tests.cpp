@@ -25,7 +25,7 @@
 * path:      /tests/djinterp/modules/interp/cpp/skeleton_tests.cpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./skeleton_tests.hpp"  // corresponding header
 
@@ -1891,9 +1891,9 @@ d_tests_interp_run_blocks()
 // THE SUITE
 //==============================================================================
 
-// d_tests_interp_skeleton
+// dj_tests_interp_skeleton
 //   constant: the suite's sections, in the order they run.
-static const struct dj_test_case_spec d_tests_interp_skeleton[] =
+static const struct dj_test_case_spec dj_tests_interp_skeleton[] =
 {
     { "interp_read_terms",
       "lines read as their terms: commands, ;, |, newlines, groups",
@@ -1948,14 +1948,14 @@ static const struct dj_test_case_spec d_tests_interp_skeleton[] =
       d_tests_interp_run_blocks, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
-// d_tests_interp_skeleton_blocks
+// dj_tests_interp_skeleton_blocks
 //   constant: the suite's one block.
-static const struct dj_test_block_spec d_tests_interp_skeleton_blocks[] =
+static const struct dj_test_block_spec dj_tests_interp_skeleton_blocks[] =
 {
     { "skeleton",
       "the interpreter's third step: sequences, pipelines, predicates, blocks",
-      d_tests_interp_skeleton,
-      sizeof(d_tests_interp_skeleton) / sizeof(d_tests_interp_skeleton[0]),
+      dj_tests_interp_skeleton,
+      sizeof(dj_tests_interp_skeleton) / sizeof(dj_tests_interp_skeleton[0]),
       NULL,
       NULL,
       NULL,
@@ -1963,11 +1963,11 @@ static const struct dj_test_block_spec d_tests_interp_skeleton_blocks[] =
       NULL }
 };
 
-const struct dj_test_module_spec d_tests_interp_skeleton_module =
+const struct dj_test_module_spec dj_tests_interp_skeleton_module =
 {
     "interp",
     "the interpreter (language.hpp, evaluate.hpp)",
-    d_tests_interp_skeleton_blocks,
+    dj_tests_interp_skeleton_blocks,
     1u,
     NULL,
     NULL,
@@ -1977,7 +1977,7 @@ const struct dj_test_module_spec d_tests_interp_skeleton_module =
 #else  // below C++11
 
 // below the skeleton's floor the module has no blocks
-const struct dj_test_module_spec d_tests_interp_skeleton_module =
+const struct dj_test_module_spec dj_tests_interp_skeleton_module =
 {
     "interp",
     "the interpreter: none below C++11",
