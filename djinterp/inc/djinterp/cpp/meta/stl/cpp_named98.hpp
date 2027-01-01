@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/cpp/meta/stl/cpp_named98.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.27
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -78,8 +78,6 @@ TABLE OF CONTENTS
 // C++98 SFINAE-based implementations are only active when <type_traits>
 // is not available; C++11 supersedes these with compiler-intrinsic traits.
 #if !D_ENV_LANG_IS_CPP11_OR_HIGHER
-
-// std
 
 NS_DJINTERP
 D_NAMESPACE(stl)

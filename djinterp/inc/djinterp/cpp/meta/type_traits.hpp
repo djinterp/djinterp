@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/cpp/meta/type_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.03.09
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -61,10 +61,10 @@ TABLE OF CONTENTS
 =================
 1.  SFINAE / DETECTION IDIOM MACHINERY
     ----------------------------------
-    1.  void_t (foundational SFINAE helper)
+    1.  The void alias, foundation of the rest
     2.  Detection idiom (C++11+)
     3.  Detection macros  ->  trait_detect.hpp
-    4.  D_HAS_METHOD_OF_TYPE family (enable_if expressions)
+    4.  Expressions that ask for a method
 2.  PORTABLE STANDARD-LIBRARY TRAITS
     --------------------------------
     1.  Logical metafunctions
@@ -90,8 +90,10 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
+#include <cstddef>      // std::size_t
 #include <tuple>        // std::tuple, std::tuple_element
 #include <type_traits>  // std::false_type, std::enable_if, std::is_same
+#include <utility>      // std::declval
 // djinterp
 #include "../djinterp.hpp"     // framework root
 #include "./type_utility.hpp"  // void_t
@@ -135,7 +137,7 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 
-// 1.1    void_t (foundational SFINAE helper)
+// 1.1    The void alias, foundation of the rest
 //------------------------------------------------------------------------------
 // Required by the detection idiom (1.2) and the detection macros (1.3). Pulled
 // in first for that reason; the rest of the portable logical metafunctions
@@ -297,7 +299,7 @@ NS_END  // djinterp
 // different shape (it yields enable_if expressions, not trait definitions) -
 // remains below, pending a future fold into the D_TYPE_TRAIT_* family.
 
-// 1.4    D_HAS_METHOD_OF_TYPE family (enable_if expressions)
+// 1.4    Expressions that ask for a method
 //------------------------------------------------------------------------------
 // These are a different shape from the D_TYPE_TRAIT_* family - they expand to
 // `std::enable_if_t<...>` (or a bool value) rather than to a struct

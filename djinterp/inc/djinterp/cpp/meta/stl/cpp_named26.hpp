@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/cpp/meta/stl/cpp_named26.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.27
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -90,7 +90,12 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP26_OR_HIGHER
 
 // std
-#include <type_traits>  // std::is_trivially_destructible
+#include <type_traits>  // std::is_trivially_move_constructible_v
+// the feature-tested header, at file scope: a standard header inside a
+// namespace declares the library in it
+#if D_ENV_CPP_FEATURE_STL_RANGES
+    #include <ranges>  // std::ranges::range_value_t
+#endif  // D_ENV_CPP_FEATURE_STL_RANGES
 
 NS_DJINTERP
 D_NAMESPACE(stl)

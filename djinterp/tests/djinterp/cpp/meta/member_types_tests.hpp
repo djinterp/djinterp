@@ -67,7 +67,7 @@
 * path:      /tests/djinterp/cpp/meta/member_types_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_MEMBER_TYPES_TESTS_
@@ -83,7 +83,7 @@
 #include "../../../../inc/djinterp/cpp/meta/member_types.hpp"  // the header under test (normal)
 #endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec + run_module (spec)
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec + run_module (spec)
 #endif  // DTEST_SPEC_MODE
 
 // the name ::djinterp::test exists in both faces for the dt alias below

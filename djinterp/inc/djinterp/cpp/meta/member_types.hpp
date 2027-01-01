@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/cpp/meta/member_types.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.04
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -60,11 +60,10 @@ TABLE OF CONTENTS
 #include "../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-
-// std
 // djinterp
 #include "../djinterp.hpp"     // framework root
 #include "./trait_detect.hpp"  // D_TYPE_TRAIT_HAS_TYPE, _MEMBER_TYPE_OR
+
 
 NS_DJINTERP
 

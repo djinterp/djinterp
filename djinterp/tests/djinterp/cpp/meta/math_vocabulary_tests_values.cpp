@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/meta/math_vocabulary_tests_values.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // std
 #include <cstddef>      // std::size_t
@@ -18,6 +18,10 @@
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "math_vocabulary_tests.hpp"                  // the suite
+// re_std
+#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int8_t,
+                                                           // re_std::uint16_t,
+                                                           // re_std::uint8_t
 
 
 NS_DJINTERP

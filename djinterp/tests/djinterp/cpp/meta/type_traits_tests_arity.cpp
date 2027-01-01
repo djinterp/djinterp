@@ -27,7 +27,7 @@
 * path:      /tests/djinterp/cpp/meta/type_traits_tests_arity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
@@ -35,6 +35,8 @@
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "./type_traits_tests.hpp"  // the suite's declarations
+// re_std
+#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // SIZE_MAX
 
 
 NS_DJINTERP

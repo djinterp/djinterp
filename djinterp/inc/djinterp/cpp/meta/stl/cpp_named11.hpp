@@ -99,7 +99,7 @@
 * path:      /inc/djinterp/cpp/meta/stl/cpp_named11.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.27
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -164,6 +164,7 @@ TABLE OF CONTENTS
 
 // std
 #include <chrono>       // std::chrono
+#include <cstddef>      // std::nullptr_t, std::size_t
 #include <functional>   // std::hash
 #include <ios>          // std::streamsize
 #include <iterator>     // std::iterator_traits, std::bidirectional_iterator_tag

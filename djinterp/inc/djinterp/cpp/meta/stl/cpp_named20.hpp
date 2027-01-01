@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/cpp/meta/stl/cpp_named20.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.27
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -112,9 +112,14 @@ TABLE OF CONTENTS
 
 // std
 #include <concepts>     // std::predicate, std::swappable
+#include <cstddef>      // std::nullptr_t
 #include <iterator>     // std::bidirectional_iterator, std::contiguous_iterator
+#include <memory>       // std::allocator
 #include <random>       // std::uniform_random_bit_generator
-#include <type_traits>  // std::is_copy_assignable, std::is_copy_constructible
+#include <string>       // std::basic_string
+#include <type_traits>  // std::is_default_constructible_v,
+                        // std::is_copy_constructible_v
+#include <utility>      // std::declval
 // the feature-tested headers, at file scope: a standard header inside a
 // namespace declares the library in it
 #if D_ENV_CPP_FEATURE_STL_FORMAT

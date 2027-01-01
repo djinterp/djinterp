@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/c/meta/type_info_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.06
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -359,8 +359,6 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_C_META_TYPE_INFO_COMMON_H
 #define DJINTERP_C_META_TYPE_INFO_COMMON_H 1
 
-// std
-#include <stddef.h>  // size_t
 // djinterp
 #include "../../env/env.h"  // d_env_print_compiler_info
 #include "../djinterp.h"    // framework root

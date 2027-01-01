@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/cpp/meta/stl/cpp_named23.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.27
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -128,15 +128,23 @@ TABLE OF CONTENTS
 // std
 #include <chrono>       // std::chrono
 #include <concepts>     // std::convertible_to, std::same_as
+#include <cstddef>      // std::size_t
 #include <ios>          // std::streamsize
 #include <iterator>     // std::iterator_traits, std::input_or_output_iterator
+#include <memory>       // std::allocator, std::allocator_traits
 #include <random>       // std::mt19937
-#include <type_traits>  // std::is_copy_assignable, std::is_copy_constructible
-// the feature-tested header, at file scope: a standard header inside a
+#include <type_traits>  // std::is_nothrow_swappable_v,
+                        // std::is_default_constructible_v
+#include <utility>      // std::declval
+// the feature-tested headers, at file scope: a standard header inside a
 // namespace declares the library in it
 #if D_ENV_CPP_FEATURE_STL_MDSPAN
     #include <mdspan>  // std::extents
+    #include <span>    // std::dynamic_extent
 #endif  // D_ENV_CPP_FEATURE_STL_MDSPAN
+#if D_ENV_CPP_FEATURE_STL_RANGES
+    #include <ranges>  // std::ranges::begin, std::ranges::range
+#endif  // D_ENV_CPP_FEATURE_STL_RANGES
 
 NS_DJINTERP
 D_NAMESPACE(stl)

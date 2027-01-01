@@ -38,10 +38,10 @@
 * path:      /tests/djinterp/cpp/meta/type_traits_tests_macros_core.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // std
-#include <type_traits>  // std::is_same, std::declval, std::integral_constant
+#include <type_traits>  // std::is_same, std::integral_constant, std::is_base_of
 #include <utility>      // std::declval
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root

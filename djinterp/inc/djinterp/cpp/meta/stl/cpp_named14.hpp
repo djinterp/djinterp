@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/cpp/meta/stl/cpp_named14.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.27
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -88,6 +88,9 @@ TABLE OF CONTENTS
 
 // C++14 additions are active for C++14 and all later standards
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
+
+// std
+#include <memory>  // std::allocator
 
 NS_DJINTERP
 D_NAMESPACE(stl)

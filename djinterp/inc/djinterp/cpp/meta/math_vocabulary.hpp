@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/cpp/meta/math_vocabulary.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -74,9 +74,9 @@ TABLE OF CONTENTS
 
 // std
 #include <cstddef>      // std::size_t
-#include <type_traits>  // std::integral_constant
 // djinterp
-#include "../djinterp.hpp"  // framework root
+#include "../djinterp.hpp"              // framework root
+#include "./math_vocabulary_codes.hpp"  // its enums' values
 // re_std
 #include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int8_t, uint8_t,
                                                     // uint16_t
@@ -114,13 +114,14 @@ enum class DParity : re_std::uint8_t
 };
 
 // DSign
-//   enum: tri-state sign of a real value.
+//   enum: tri-state sign of a real value. Values:
+// math_vocabulary_codes.hpp, 1.
 enum class DSign : re_std::int8_t
 {
-    unknown  = 0,
-    negative = -1,
-    zero     = 1,    // shifted so all members are distinct
-    positive = 2
+    unknown  = D_SIGN_UNKNOWN_V,
+    negative = D_SIGN_NEGATIVE_V,
+    zero     = D_SIGN_ZERO_V,
+    positive = D_SIGN_POSITIVE_V
 };
 
 // DHandedness
@@ -349,49 +350,23 @@ enum class DStrictness : re_std::uint8_t
 // orderings, equivalences, equalities.
 //
 // Underlying type is re_std::uint16_t to leave room for future additions while
-// preserving fast bitwise operations.
+// preserving fast bitwise operations. Values: math_vocabulary_codes.hpp, 2.
 enum class DRelationProperty : re_std::uint16_t
 {
-    none           = 0,
-
-    // Reflexive:        for all x:        x R x
-    reflexive      = 1u << 0,
-
-    // Irreflexive:      for all x:    not x R x
-    irreflexive    = 1u << 1,
-
-    // Symmetric:        x R y => y R x
-    symmetric      = 1u << 2,
-
-    // Antisymmetric:    x R y and y R x => x == y
-    antisymmetric  = 1u << 3,
-
-    // Asymmetric:       x R y => not y R x  (irreflexive + antisymmetric)
-    asymmetric     = 1u << 4,
-
-    // Transitive:       x R y and y R z => x R z
-    transitive     = 1u << 5,
-
-    // Connex / total:   for all x, y:  x R y or y R x
-    connex         = 1u << 6,
-
-    // Trichotomous:     exactly one of  x R y, y R x, x == y holds
-    trichotomous   = 1u << 7,
-
-    // Serial / total relation:  for all x, exists y with x R y
-    serial         = 1u << 8,
-
-    // Functional:       for all x, exists at most one y with x R y
-    functional     = 1u << 9,
-
-    // Injective:        x1 R y and x2 R y => x1 == x2
-    injective      = 1u << 10,
-
-    // Dense:            x R z and x != z => exists y with x R y R z
-    dense          = 1u << 11,
-
-    // Euclidean:        x R y and x R z => y R z
-    euclidean      = 1u << 12
+    none          = D_RELATION_PROPERTY_NONE_V,
+    reflexive     = D_RELATION_PROPERTY_REFLEXIVE_V,
+    irreflexive   = D_RELATION_PROPERTY_IRREFLEXIVE_V,
+    symmetric     = D_RELATION_PROPERTY_SYMMETRIC_V,
+    antisymmetric = D_RELATION_PROPERTY_ANTISYMMETRIC_V,
+    asymmetric    = D_RELATION_PROPERTY_ASYMMETRIC_V,
+    transitive    = D_RELATION_PROPERTY_TRANSITIVE_V,
+    connex        = D_RELATION_PROPERTY_CONNEX_V,
+    trichotomous  = D_RELATION_PROPERTY_TRICHOTOMOUS_V,
+    serial        = D_RELATION_PROPERTY_SERIAL_V,
+    functional    = D_RELATION_PROPERTY_FUNCTIONAL_V,
+    injective     = D_RELATION_PROPERTY_INJECTIVE_V,
+    dense         = D_RELATION_PROPERTY_DENSE_V,
+    euclidean     = D_RELATION_PROPERTY_EUCLIDEAN_V
 };
 
 // operator| / operator& / operator^ / operator~ for DRelationProperty

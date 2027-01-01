@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/cpp/meta/concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.03.21
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -112,9 +112,10 @@ TABLE OF CONTENTS
 
 // std
 #include <concepts>     // std::same_as, std::convertible_to, ...
-#include <memory>       // std::allocator_traits, std::pointer_traits
-#include <tuple>        // std::tuple_size, std::tuple_element
+#include <cstddef>      // std::size_t
+#include <tuple>        // std::tuple_size, std::tuple
 #include <type_traits>  // std::is_*, std::remove_cvref_t, ...
+#include <utility>      // std::declval
 
 
 //==============================================================================

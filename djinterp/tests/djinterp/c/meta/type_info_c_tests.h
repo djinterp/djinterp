@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/meta/type_info_c_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.28
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -33,13 +33,10 @@ TABLE OF CONTENTS
 
 // std
 #include <stdbool.h>  // bool
-#include <stddef.h>   // size_t
 // djinterp
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
 // tested
 #include "../../../../inc/djinterp/c/meta/type_info.h"  // brings type_info_c.h
-// re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t
 
 
 D_EXTERN_C_BEGIN

@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/cpp/meta/stl/cpp_named17.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.27
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -81,7 +81,9 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
+#include <iterator>     // std::iterator_traits
 #include <type_traits>  // std::is_copy_assignable, std::is_copy_constructible
+#include <utility>      // std::declval
 
 NS_DJINTERP
 D_NAMESPACE(stl)

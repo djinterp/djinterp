@@ -28,16 +28,14 @@
 * path:      /tests/djinterp/cpp/meta/math_vocabulary_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_MATH_VOCABULARY_TESTS_
 #define DJINTERP_TESTS_MATH_VOCABULARY_TESTS_ 1
 
 // std
-#include <cstddef>      // std::size_t
 #include <cstdio>       // std::printf
-#include <type_traits>  // std::is_same, std::underlying_type
 // djinterp
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE

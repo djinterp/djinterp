@@ -9,12 +9,12 @@
 * path:      /tests/djinterp/cpp/meta/kv_pair_tests_construction.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // std
 #include <string>       // std::string
-#include <type_traits>  // std::is_same, std::declval
+#include <type_traits>  // std::is_same, std::is_default_constructible
 #include <utility>      // std::declval
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root

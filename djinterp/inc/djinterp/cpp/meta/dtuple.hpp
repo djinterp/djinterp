@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/cpp/meta/dtuple.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.04.25
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -70,11 +70,11 @@ TABLE OF CONTENTS
 12. 2D TUPLE / JAGGED TUPLE SUPPORT
     -------------------------------
     1.  Uniform vs jagged 2D detection
-    2.  DTupleTotalElements
-    3.  tuple_common_element_type
-    4.  make_2d_tuple_of
-    5.  tuple_row_type
-        tuple_row_size
+    2.  The elements of a 2D tuple
+         1.  DTupleTotalElements
+         2.  tuple_common_element_type
+         3.  make_2d_tuple_of
+    3.  A row's type and size
 13. TUPLE OF TUPLES TYPE RELATION TRAITS
     ------------------------------------
 */
@@ -90,6 +90,7 @@ TABLE OF CONTENTS
 
 // std
 #include <array>        // std::array
+#include <cstddef>      // std::size_t
 #include <tuple>        // std::tuple, std::tuple_size, std::get
 #include <type_traits>  // std::integral_constant, std::true_type
 #include <utility>      // std::index_sequence, std::forward
@@ -1268,7 +1269,7 @@ struct is_jagged_tuple<std::tuple<Rows...>>
     constexpr bool is_jagged_tuple_v = is_jagged_tuple<Tuple>::value;
 #endif
 
-// 12.2   DTupleTotalElements
+// 12.2   The elements of a 2D tuple
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
@@ -1286,6 +1287,7 @@ NS_INTERNAL
 
 NS_END  // internal
 
+// 12.2.1
 // DTupleTotalElements
 //   trait: returns the total number of elements across all inner tuples
 // of a 2D tuple. For `std::tuple<std::tuple<A,B>, std::tuple<C,D,E>>`
@@ -1303,8 +1305,6 @@ struct DTupleTotalElements
         DTupleTotalElements<Tuple>::value;
 #endif
 
-// 12.3   tuple_common_element_type
-//------------------------------------------------------------------------------
 NS_INTERNAL
 
     // common_type_from_tuple
@@ -1328,6 +1328,7 @@ NS_INTERNAL
 
 NS_END  // internal
 
+// 12.2.2
 // tuple_common_element_type
 //   trait: determines the common element type across all inner tuples
 // of a 2D tuple, using `std::common_type` semantics. Compilation fails
@@ -1347,8 +1348,7 @@ struct tuple_common_element_type
 //   type: convenience alias for tuple_common_element_type<...>::type.
 D_TYPE_TRAIT_TYPE_ALIAS(tuple_common_element_type)
 
-// 12.4   make_2d_tuple_of
-//------------------------------------------------------------------------------
+// 12.2.3
 // make_2d_tuple_of
 //   trait: constructs a 2D tuple type from a single element type and a
 // pack of row sizes. Given type `T` and sizes `N1, N2, ..., Nk` produces
@@ -1370,7 +1370,7 @@ template<typename       Type,
          std::size_t... RowSizes>
 using make_2d_tuple_of_t = typename make_2d_tuple_of<Type, RowSizes...>::type;
 
-// 12.5   tuple_row_type / tuple_row_size
+// 12.3   A row's type and size
 //------------------------------------------------------------------------------
 // tuple_row_type
 //   trait: extracts the row (inner tuple) type at a given index from a
