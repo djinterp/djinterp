@@ -623,6 +623,7 @@ x you seem the box
 x can you pop it to stop?
 x can you push 5 as the top?
 x you can pop that it is empty
+x I pushed you the stack is empty
 
 ## an adjective's degree (DS62 A): its comparative with "than", its
 ## superlative after "the", and "as ... as"; -er where the word has the form,
@@ -1180,3 +1181,21 @@ we wondered what the stack holds
 I wonder about the test
 I am sorry
 we were very sorry
+
+## an object and a clause, "that" left out (DS211 A)
+I told you the stack is empty => I told you that the stack is empty
+I told you the stack was empty => I told you that the stack was empty
+tell me it is empty => tell me that it is empty
+I told the user the file is open => I told the user that the file is open
+did you tell me the test failed? => did you tell me that the test failed?
+you can tell me it is empty => you can tell me that it is empty
+I did not tell you the test failed => I did not tell you that the test failed
+you will not tell me it is empty => you will not tell me that it is empty
+I told you now the stack is empty => I told you that the stack is empty now
+# a receiver said first, as before
+you gave me the file
+I gave you the file you saved => I gave you the file that you saved
+# and a noun's, after 's, as before: no stack is numbers
+tell me the stack's numbers
+show me the stack's size
+tell me the stack's empty => tell me that the stack is empty

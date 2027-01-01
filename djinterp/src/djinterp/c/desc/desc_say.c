@@ -2071,7 +2071,8 @@ d_internal_desc_say_entry(
  *        (d_internal_desc_word_text).
  *
  * @note A silent slot is bound and agreed with, and not written. A .framed
- *       slot says a verb with frames only, as it reads one, and the slot's
+ *       slot says a verb with frames only, as it reads one, a .takesobj slot
+ *       and its like one with a frame that takes what they name, and the slot's
  *       other modes the words d_internal_desc_word_takes says. A pronoun is
  *       the word flagged familiar for its sense where the style addresses
  *       its hearer familiarly (DS123 B); an object pronoun, said, is marked
@@ -2107,12 +2108,11 @@ d_internal_desc_say_word(
         return 0;
     }
 
-    // a .framed slot says a verb with frames only, as it reads one
-    // (desc_frames.c)
-    if ( (_e->mode & D_DESC_MODE_FRAMED) &&
-         (!d_desc_internal_frames_has(_w->session,
-                                      d_desc_symbol_text(_w->session,
-                                                         _term->symbol))) )
+    // a verb by its frames, as its slot reads one (desc_frames.c)
+    if (!d_desc_internal_frames_mode(_w->session,
+                                     _e->mode,
+                                     d_desc_symbol_text(_w->session,
+                                                        _term->symbol)))
     {
         return 0;
     }

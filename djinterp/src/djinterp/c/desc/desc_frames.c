@@ -32,7 +32,7 @@
 * path:      /src/djinterp/c/desc/desc_frames.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./desc_internal.h"  // the engine
 // std
@@ -752,22 +752,61 @@ d_internal_desc_frames_word(
 }
 
 /*
-d_desc_internal_frames_has
-  Its lemma's entry as a verb (d_internal_desc_frames_word), and its frames.
+d_desc_internal_frames_mode
+  Its lemma's entry as a verb (d_internal_desc_frames_word), and its frames, one
+after another, until one takes what the modes name.
 */
 int
-d_desc_internal_frames_has(
+d_desc_internal_frames_mode(
     struct dj_desc* _session,
+    uint32_t        _mode,
     const char*     _lemma
 )
 {
-    const struct dj_desc_entry* verb =
+    const unsigned       takes = D_INTERNAL_DESC_MODE_TAKES(_mode);
+    struct dj_desc_frame frame;  // filled before it is read
+
+    // no mode of a verb's frames: any word
+    if ( (takes == 0u) &&
+         ((_mode & D_DESC_MODE_FRAMED) == 0u) )
+    {
+        return 1;
+    }
+
+    const struct dj_desc_entry* const verb =
         d_internal_desc_frames_word(_session,
                                     _lemma,
                                     D_DESC_CATEGORY_VERB);
+    const char*                       at   = (verb != NULL) ? verb->frames
+                                                            : NULL;
 
-    return ( (verb != NULL) &&
-             (verb->frames != NULL) );
+    // one with any frames
+    if (takes == 0u)
+    {
+        return (at != NULL);
+    }
+
+    // each of the verb's frames
+    while (at != NULL)
+    {
+        const char* const bar  = strchr(at,
+                                        '|');
+        const size_t      size = (bar != NULL) ? (size_t)(bar - at)
+                                               : strlen(at);
+
+        // one that takes them all
+        if ( (d_desc_internal_frame_read(at,
+                                         size,
+                                         &frame) == 0) &&
+             (((unsigned)(frame.need | frame.may) & takes) == takes) )
+        {
+            return 1;
+        }
+
+        at = (bar != NULL) ? bar + 1 : NULL;
+    }
+
+    return 0;
 }
 
 /**

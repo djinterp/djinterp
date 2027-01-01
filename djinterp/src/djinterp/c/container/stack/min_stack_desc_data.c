@@ -33,7 +33,7 @@ static const char* const dj_internal_min_stack_en_pack[] =
     "version 1",
     "language en",
     "ir 0",
-    "checked c1524f3687f886b3",
+    "checked 6726bd0e47da8af3",
     "receiver container.stack",
     "extends S CL ITEM POSS",
     "defines NAMED",

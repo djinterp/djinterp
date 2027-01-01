@@ -1098,6 +1098,39 @@ d_desc_internal_flag_find(
 // dépiler" and "vous essayez de dépiler" by one line of a clause (DS196 A).
 #define D_DESC_MODE_TO_OF        0x40000u
 
+// D_DESC_MODE_TAKES_OBJ to D_DESC_MODE_TAKES_COMP
+//   constants: a verb with a frame that takes the complement, and, where a slot
+// names several, one with a frame that takes them all: English's
+// {verb.base.takesobj.takesthat}, tell of "tell me the stack is empty", and
+// not push (DS211 A). They stand in the order of D_DESC_FRAME_OBJ to
+// D_DESC_FRAME_COMP (4.8).
+
+// D_DESC_MODE_TAKES_OBJ
+//   constant: a verb whose frame takes an object.
+#define D_DESC_MODE_TAKES_OBJ    0x80000u
+
+// D_DESC_MODE_TAKES_THAT
+//   constant: a verb whose frame takes a clause after "that".
+#define D_DESC_MODE_TAKES_THAT   0x100000u
+
+// D_DESC_MODE_TAKES_TO
+//   constant: a verb whose frame takes an infinitive.
+#define D_DESC_MODE_TAKES_TO     0x200000u
+
+// D_DESC_MODE_TAKES_AS
+//   constant: a verb whose frame takes what its object is taken as.
+#define D_DESC_MODE_TAKES_AS     0x400000u
+
+// D_DESC_MODE_TAKES_COMP
+//   constant: a verb whose frame takes what its object is kept or found as.
+#define D_DESC_MODE_TAKES_COMP   0x800000u
+
+// D_INTERNAL_DESC_MODE_TAKES
+//   macro: the complements a slot's modes name, as a frame's bits
+// (D_DESC_FRAME_*); 0 for none.
+#define D_INTERNAL_DESC_MODE_TAKES(_mode)                                      \
+    (((unsigned)(_mode) >> 19) & 0x1Fu)
+
 // D_INTERNAL_DESC_ASKED
 //   constant: the mark a grammar puts before a clause asked inverted, an
 // inverted question mark in UTF-8: never written, and read in the place of the
@@ -1820,17 +1853,22 @@ d_desc_internal_frames_plan(
 );
 
 /**
- * @brief Whether a verb has frames: its lemma's entry, the first through the
- *        session's layers' own entries, has any.
+ * @brief Whether a slot's modes take a verb by its frames, read or written: a
+ *        .framed slot one that has any, its lemma's entry, the first through
+ *        the session's layers' own entries, having them; a .takesobj slot and
+ *        its like one with a frame that takes each complement they name,
+ *        whether it must or may (DS211 A); any other slot any verb.
  *
  * @param[in,out] _session  the session: the lookups it keeps.
+ * @param[in]     _mode     the slot's modes, D_DESC_MODE_*.
  * @param[in]     _lemma    the verb's lemma, as an entry or a symbol holds
  *                          it: kept by its address.
- * @return 1 when it has, else 0.
+ * @return 1 when they do, else 0.
  */
 int
-d_desc_internal_frames_has(
+d_desc_internal_frames_mode(
     struct dj_desc* _session,
+    uint32_t        _mode,
     const char*     _lemma
 );
 

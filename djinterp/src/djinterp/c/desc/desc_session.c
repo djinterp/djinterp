@@ -2103,19 +2103,11 @@ d_internal_desc_unread(
                                       _report->message,
                                       sizeof(_report->message)))
     {
-        // a token reached: what was there
+        // a token reached: what was there, a word known, or it was said above
         if (chart.far < _count)
         {
-            const struct dj_desc_spot* spot = d_desc_internal_spot(_session,
-                                                                   &chart,
-                                                                   chart.far);
-
             d_desc_message_fill(_session,
-                                ( (!spot->known) &&
-                                  (_tokens[chart.far].kind ==
-                                   D_DESC_TOKEN_WORD) )
-                                    ? D_DESC_MESSAGE_UNKNOWN_WORD
-                                    : D_DESC_MESSAGE_STOPPED,
+                                D_DESC_MESSAGE_STOPPED,
                                 _tokens[chart.far].text,
                                 _tokens[chart.far].length,
                                 _report->message,

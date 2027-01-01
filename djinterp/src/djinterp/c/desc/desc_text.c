@@ -20,7 +20,7 @@
 * path:      /src/djinterp/c/desc/desc_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -2008,11 +2008,84 @@ d_internal_desc_words_out(
 }
 
 /**
+ * @brief Whether the word after a 's is a noun and nothing that "is" goes
+ *        before: no adjective, adverb or preposition, and no verb's participle
+ *        or gerund (DS211 A).
+ *
+ * @param[in] _session  the session: the text it reads and its lexicons.
+ * @param[in] _at       where the 's ends in the text.
+ * @return 1 when it is, else 0.
+ */
+static int
+d_internal_desc_noun_next(
+    const struct dj_desc* _session,
+    size_t                _at
+)
+{
+    struct dj_desc_analysis found[16] = { 0 };
+    const dj_desc_features  verbform  = D_DESC_DIM(_session->language,
+                                                   VERBFORM);
+    size_t                  from      = _at;
+    size_t                  width     = 0u;
+    int                     noun      = 0;
+
+    // the spaces before it
+    while ( (width = d_desc_internal_space_at(_session->text,
+                                              _session->size,
+                                              from,
+                                              NULL)) != 0u )
+    {
+        from += width;
+    }
+
+    const size_t to = d_internal_desc_scan_word(_session->text,
+                                                _session->size,
+                                                from);
+
+    // each lexicon's analyses of it
+    for (size_t l = 0; l < _session->layer_count; ++l)
+    {
+        const size_t n = d_desc_lexicon_analyse(_session->layers[l],
+                                                _session->text + from,
+                                                to - from,
+                                                found,
+                                                16u);
+
+        // each, for a noun, or a word "is" goes before
+        for (size_t i = 0;
+             ( (i < n) &&
+               (i < 16u) );
+             ++i)
+        {
+            const unsigned category = found[i].entry->category;
+
+            if ( (category == D_DESC_CATEGORY_ADJ)   ||
+                 (category == D_DESC_CATEGORY_ADV)   ||
+                 (category == D_DESC_CATEGORY_PREP)  ||
+                 ( (category == D_DESC_CATEGORY_VERB) &&
+                   ((d_desc_internal_form_features(_session->language,
+                                                   found[i].entry,
+                                                   found[i].form) &
+                     verbform) != 0u) ) )
+            {
+                return 0;
+            }
+
+            noun |= (category == D_DESC_CATEGORY_NOUN);
+        }
+    }
+
+    return noun;
+}
+
+/**
  * @brief A word's 's read as "is" as well as the possessive (DS149 A), the
- *        last of _count tokens: "is" the first way, the possessive the
- *        second, the grammar choosing; so where "is" reads, as in "the
- *        board's open", it is the better reading, and where it does not, as
- *        in "the board's size is 3", the possessive is the only one.
+ *        last of _count tokens, the grammar choosing: "is" the first way, so
+ *        where "is" reads, as in "the board's open", it is the better
+ *        reading, and where it does not, as in "the board's size is 3", the
+ *        possessive is the only one; but before a noun and no more
+ *        (d_internal_desc_noun_next), as in "tell me the board's numbers", the
+ *        possessive is the first (DS211 A).
  *
  * @param[in,out] _session   the session: its contractions of more than one
  *                           way.
@@ -2035,6 +2108,10 @@ d_internal_desc_noun_is(
     const struct dj_desc_token token = _out[_count - 1u];
     size_t                     pick  = 0u;
     const size_t               k     = _session->ambiguous++;
+    // the possessive's place among the two ways
+    const size_t               own   =
+        d_internal_desc_noun_next(_session,
+                                  (size_t)token.start + token.size) ? 0u : 1u;
 
     // the way the session picked
     if (k < (size_t)D_CFG_DESC_CONTRACTIONS)
@@ -2044,7 +2121,7 @@ d_internal_desc_noun_is(
     }
 
     // the possessive
-    if (pick != 0u)
+    if (pick == own)
     {
         return _count;
     }

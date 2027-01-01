@@ -82,7 +82,7 @@
 * path:      /inc/djinterp/c/desc/desc_session.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.28
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -1400,7 +1400,8 @@ d_desc_fold_add(
 /**
  * @brief Sets whether a word's 's reads as "is" as well as the possessive
  *        (DS149 A): "the board's open" read both ways, the grammar choosing,
- *        "is" the first way; never written.
+ *        "is" the first way, or before a noun the possessive (DS211 A); never
+ *        written.
  *
  * @param[in,out] _session  the session.
  * @param[in]     _on       1 to read it so, 0 the possessive alone.

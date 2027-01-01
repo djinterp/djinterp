@@ -1036,6 +1036,11 @@ entry has frames (L11). The core's relative clauses that take phrases
 phrases with <code>{PP}</code>, a preposition and what it marks: a
 relative clause's verb takes the phrases its frames list, and an adverb
 after it is the outer clause's (L32 B).</li>
+<li><code>{verb.base.takesobj.takesthat}</code> reads and writes a verb only
+when one of its frames takes each complement named, here an object and a
+clause: tell, of "tell me the stack is empty", and not push. The others are
+<code>takesto</code>, <code>takesas</code> and <code>takescomp</code>
+(DS211 A).</li>
 <li><code>{verb.state.past.ind@1}</code> reads and writes a verb only
 when its lexicon entry is flagged <code>state</code>, a verb that says a
 state rather than a doing. French's say lines write a state's past in the
@@ -2577,7 +2582,9 @@ receiver sees only the full words' meaning. Any other word's 's reads as
 "is" as well as the possessive (DS149 A, built 2026-12-22): "is" the first
 way, so "the stack's empty" is the stack being empty, and "the stack's top
 is 5" the possessive, where "is" does not read, at no cost more than it reads
-at without it (mended 2026-12-23); by the knob
+at without it (mended 2026-12-23); but before a noun that is nothing "is"
+goes before, the possessive is the first way, so "tell me the stack's
+numbers" asks for its numbers (DS211 A, 2027-01-01); by the knob
 <code>D_CFG_DESC_NOUN_IS</code> and <code>d_desc_set_noun_is</code>, on by
 default. "Not ... ever" reads as never, <code>(freq never)</code>, and is
 written so (DS150 A).</li>

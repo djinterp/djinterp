@@ -2268,8 +2268,10 @@ d_internal_desc_lexeme_term(
 
 /**
  * @brief Whether a slot's modes take a word: a .framed slot takes a verb with
- *        frames only (desc_frames.c), a .state slot one flagged state only
- *        (DS121 B), an .unaccusative slot one flagged unaccusative only
+ *        frames only, a .takesobj slot and its like one with a frame that
+ *        takes what they name (d_desc_internal_frames_mode; DS211 A), a .state
+ *        slot one flagged state only (DS121 B), an .unaccusative slot one
+ *        flagged unaccusative only
  *        (DS128 A), a .passive slot one not flagged unaccusative (DS141 A),
  *        a .clitic slot a pronoun flagged clitic only (DS189 A),
  *        a .to= slot one whose to= is its word (d_desc_internal_to_takes;
@@ -2289,9 +2291,9 @@ d_internal_desc_mode_takes(
     const struct dj_desc_entry*     _entry
 )
 {
-    return ( ( ((_e->mode & D_DESC_MODE_FRAMED) == 0u) ||
-               (d_desc_internal_frames_has(_r->session,
-                                           _entry->lemma)) )         &&
+    return ( (d_desc_internal_frames_mode(_r->session,
+                                          _e->mode,
+                                          _entry->lemma))            &&
              ( ((_e->mode & D_DESC_MODE_STATE) == 0u) ||
                ((_entry->flags & D_DESC_FLAG_STATE) != 0u) )         &&
              ( ((_e->mode & D_DESC_MODE_UNACCUSATIVE) == 0u) ||

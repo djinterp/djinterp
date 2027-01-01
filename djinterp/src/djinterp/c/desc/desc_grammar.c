@@ -14,7 +14,9 @@
 * categories a pack may add to; and "adjunct [passive] [cost=N]
 * PREP[>ROLE]..." the phrases any verb with frames may take besides its
 * frames' (DS27 A), a passive line's in a passive clause only (DS32 A). A
-* slot's .framed mode takes a verb with frames only (desc_frames.c), a verb
+* slot's .framed mode takes a verb with frames only (desc_frames.c), its
+* .takesobj, .takesthat, .takesto, .takesas and .takescomp one with a frame
+* that takes each complement named (DS211 A), a verb
 * slot's .to=WORD a verb whose lexicon line says to=WORD, .to= one whose line
 * says none (DS164 A), its .se=yes, .se=intr, .se= and .se a verb whose
 * line's se= says so, and a pronoun slot's .self is its subject's own, which
@@ -622,6 +624,11 @@ dj_internal_desc_slot_modes[] =
     { D_DESC_MODE_CLITIC,       "clitic"       },
     { D_DESC_MODE_INVERTED,     "inverted"     },
     { D_DESC_MODE_TO_OF,        "to"           },
+    { D_DESC_MODE_TAKES_OBJ,    "takesobj"     },
+    { D_DESC_MODE_TAKES_THAT,   "takesthat"    },
+    { D_DESC_MODE_TAKES_TO,     "takesto"      },
+    { D_DESC_MODE_TAKES_AS,     "takesas"      },
+    { D_DESC_MODE_TAKES_COMP,   "takescomp"    },
     { 0u,                       NULL           }
 };
 
@@ -831,7 +838,8 @@ d_internal_desc_spec_to(
  * @brief One of a slot's modes (dj_internal_desc_slot_modes): .new, .base,
  *        .silent, .framed, .state, .ordinal, .unaccusative, .passive, or a
  *        pronoun's .self (DS170 A) or .clitic (DS189 A), a clause's
- *        .inverted (DS193 A), or a category's .to (DS196 A); a verb's .to=
+ *        .inverted (DS193 A), a category's .to (DS196 A), or a verb's
+ *        .takesobj and its like (DS211 A); a verb's .to=
  *        (d_internal_desc_spec_to; DS164 A), .se= (d_internal_desc_spec_se;
  *        DS170 A) or .obj= (d_internal_desc_spec_obj; DS168 A); or a feature
  *        it wants by the language's names (pl, acc, imp, 3.sg); English's
@@ -902,7 +910,8 @@ d_internal_desc_spec_mode(
     }
 
     // a mode by its name: new, base, silent, framed, state, ordinal,
-    // unaccusative, passive, self, clitic, inverted or to
+    // unaccusative, passive, self, clitic, inverted, to, takesobj or one of
+    // the other complements
     for (size_t i = 0; dj_internal_desc_slot_modes[i].name != NULL; ++i)
     {
         // this mode's word
@@ -2862,6 +2871,11 @@ dj_internal_desc_terminal_modes[] =
     { D_DESC_MODE_UNACCUSATIVE, ".unaccusative" },
     { D_DESC_MODE_PASSIVE,      ".passive"      },
     { D_DESC_MODE_CLITIC,       ".clitic"       },
+    { D_DESC_MODE_TAKES_OBJ,    ".takesobj"     },
+    { D_DESC_MODE_TAKES_THAT,   ".takesthat"    },
+    { D_DESC_MODE_TAKES_TO,     ".takesto"      },
+    { D_DESC_MODE_TAKES_AS,     ".takesas"      },
+    { D_DESC_MODE_TAKES_COMP,   ".takescomp"    },
     { 0u,                       NULL            }
 };
 
