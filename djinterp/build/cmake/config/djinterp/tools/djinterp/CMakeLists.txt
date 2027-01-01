@@ -29,7 +29,7 @@
 # path:      /build/cmake/config/djinterp/tools/djinterp/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-#                                                            revised: 2026.12.29
+#                                                            revised: 2026.12.30
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -104,9 +104,9 @@ add_executable(djinterp
     "${_djinterp_sources}/modules/interp/c/djin_desc.c"
     # every core djin, by path, until each is a library of its own: parse's,
     # parsegen's (its settings.c below, beside its other units), desc's, the
-    # environment printer's and the log's, and awk's frame, the frame alone,
-    # not the interpreter; and what they write through - the option core's
-    # describer, desc's machines, the streams
+    # environment printer's, event's and the log's, and awk's frame, the
+    # frame alone, not the interpreter; and what they write through - the
+    # option core's describer, desc's machines, the streams
     "${_djinterp_sources}/modules/parse/c/settings.c"
     "${_djinterp_sources}/tools/dawk/dframe.c"
     "${_djinterp_sources}/c/desc/desc_machines.c"
@@ -114,6 +114,7 @@ add_executable(djinterp
     "${_djinterp_sources}/c/desc/desc_options_give.c"
     "${_djinterp_sources}/c/desc/desc_units.c"
     "${_djinterp_sources}/env/env_printer.c"
+    "${_djinterp_sources}/c/event/event_options.c"
     "${_djinterp_sources}/c/log/log.c"
     "${_djinterp_sources}/c/log/log_writers.c"
     ${DJINTERP_LOG_CODES_SOURCES}
@@ -487,16 +488,18 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
     # it, after desc's; parse's six rows, in their order: the expression
     # core's three and its diagnostics' three; the first three each read
     # from every source, and a value each refuses said as the kit says one;
-    # and parsegen's six, in theirs: the slider, its names and its range,
-    # the four caps, and their warnings
+    # parsegen's six, in theirs: the slider, its names and its range, the
+    # four caps, and their warnings; and event's one, whether two codes' keys
+    # are compared, true only where the build compares them, so its runs take
+    # a debug build's answer or a release build's
     if(DJINTERP_PROGRAM_HAS_POPEN)
         djinterp_program_test(djinterp_list_core plain
             COMMAND list STATUS 0
-            MATCHES "^desc +[0-9][^ ]* +desc's natural language: its settings, and its word form\nawk +0[.]9[.]0 +awk programs, run by dawk\nparse +- +settings only\nparsegen +- +settings only\nenv_printer +- +settings only\nlog +- +settings only\n")
+            MATCHES "^desc +[0-9][^ ]* +desc's natural language: its settings, and its word form\nawk +0[.]9[.]0 +awk programs, run by dawk\nparse +- +settings only\nparsegen +- +settings only\nenv_printer +- +settings only\nevent +- +settings only\nlog +- +settings only\n")
     else()
         djinterp_program_test(djinterp_list_core plain
             COMMAND list STATUS 0
-            MATCHES "^desc +[0-9][^ ]* +desc's natural language: its settings, and its word form\nparse +- +settings only\nparsegen +- +settings only\nenv_printer +- +settings only\nlog +- +settings only\nawk +- +settings only\n")
+            MATCHES "^desc +[0-9][^ ]* +desc's natural language: its settings, and its word form\nparse +- +settings only\nparsegen +- +settings only\nenv_printer +- +settings only\nevent +- +settings only\nlog +- +settings only\nawk +- +settings only\n")
     endif()
     # awk's frame: its four rows and their defaults, a line break written as
     # a settings file's escape; a row set from the command line, and read
@@ -720,6 +723,16 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
     djinterp_program_test(djinterp_parsegen_choice plain
         COMMAND --parsegen.glr_binarize_from=some list STATUS 2
         MATCHES "^djinterp: error: --parsegen[.]glr_binarize_from: 'some' is not a value 'parsegen[.]glr_binarize_from' takes\n")
+    djinterp_program_test(djinterp_describe_event plain
+        COMMAND describe event STATUS 0
+        MATCHES "\nsettings\n  event[.]key_check +bool +(true|false) +D_CFG_EVENT_KEY_CHECK +compare a code's key with the others' as it registers, where built\n$")
+    djinterp_program_test(djinterp_get_event plain
+        COMMAND --no-event.key_check get --show-origin event.key_check
+        STATUS 0
+        MATCHES "^event[.]key_check = false  [(]command line[)]\n    default    (true|false) +[(]D_CFG_EVENT_KEY_CHECK[)]\n$")
+    djinterp_program_test(djinterp_event_kind plain
+        COMMAND --event.key_check=some list STATUS 2
+        MATCHES "^djinterp: error: --event[.]key_check: 'some' is not a value 'event[.]key_check' takes\n")
 
     # describe as JSON, of the shape it names first; a format it does not
     # write, and a command a djin does not have, refused

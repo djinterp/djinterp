@@ -196,10 +196,13 @@ djinterp [-c LINE | -i | SCRIPT]      a script of the language: LINE, or the
                                       file SCRIPT, - for standard input&#39;s
                                       text, or standard input</code></pre>
 <p>The program registers every core djin before it runs: parse's,
-parsegen's, desc's, the environment printer's and the log's, then awk's
-frame, <code>awk</code>, with its four rows, <code>fs</code>,
+parsegen's, desc's, the environment printer's, event's and the log's,
+then awk's frame, <code>awk</code>, with its four rows, <code>fs</code>,
 <code>ofs</code>, <code>rs</code> and <code>ors</code>
 (<code>tools/dawk/dframe.h</code>).
+The keys of the log's own code tables are compared as its djin
+registers, before any setting is read: <code>event.key_check</code>
+decides for a module added later, and the program adds none yet.
 desc's djin and awk's have commands of their own, and <code>list</code>
 names them first, by their records; a frame that no djin names is listed
 after them as "settings only", the kit's own, <code>cli</code>, among
@@ -210,6 +213,7 @@ awk          0.9.0      awk programs, run by dawk
 parse        -          settings only
 parsegen     -          settings only
 env_printer  -          settings only
+event        -          settings only
 log          -          settings only
 cli          -          settings only
 $ djinterp get cli.unknown_settings cli.plugin_strict_version
