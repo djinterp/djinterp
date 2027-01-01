@@ -34,7 +34,7 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_transform_traits_tests.hpp
 * link(s):   TBA
-* author(s): unit-test suite                                 created: 2026.07.17
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
 *                                                            revised: 2026.12.29
 *******************************************************************************/
 

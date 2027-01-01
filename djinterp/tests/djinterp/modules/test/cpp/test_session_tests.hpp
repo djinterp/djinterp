@@ -35,7 +35,7 @@
 * requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/test_session_tests.hpp
 * link(s):   TBA
-* author(s): djinterp test-suite                             created: 2026.06.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.26
 *                                                            revised: 2026.12.21
 *******************************************************************************/
 

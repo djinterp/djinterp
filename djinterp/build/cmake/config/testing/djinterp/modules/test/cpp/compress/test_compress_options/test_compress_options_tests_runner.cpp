@@ -13,7 +13,7 @@
 * requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/modules/test/cpp/compress/test_compress_options/test_compress_options_tests_runner.cpp
 * link(s):   TBA
-* author(s): DTest contributors                              created: 2026.07.23
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
 *                                                            revised: 2026.12.21
 *******************************************************************************/
 

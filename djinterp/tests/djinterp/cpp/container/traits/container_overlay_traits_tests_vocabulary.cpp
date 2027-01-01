@@ -11,7 +11,7 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_overlay_traits_tests_vocabulary.cpp
 * link(s):   TBA
-* author(s): unit-test suite                                 created: 2026.10.30
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.30
 *                                                            revised: 2026.12.28
 *******************************************************************************/
 

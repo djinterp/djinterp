@@ -29,7 +29,7 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/meta/memory_discipline_tests.hpp
 * link(s):   TBA
-* author(s): unit-test generator                             created: 2026.07.17
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
 *                                                            revised: 2026.12.29
 *******************************************************************************/
 

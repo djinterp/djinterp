@@ -27,7 +27,7 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/parsegen/cpp/vparse/gen.hpp
 * link(s):   TBA
-* author(s): vparse                                          created: 2026.06.19
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.19
 *                                                            revised: 2026.12.21
 *******************************************************************************/
 

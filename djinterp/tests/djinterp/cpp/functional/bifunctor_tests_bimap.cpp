@@ -14,7 +14,7 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/bifunctor_tests_bimap.cpp
 * link(s):   TBA
-* author(s): djinterp DTest suite                            created: 2026.07.07
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
 *                                                            revised: 2026.12.29
 *******************************************************************************/
 

@@ -16,7 +16,7 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_storage_traits_tests_duration.cpp
 * link(s):   TBA
-* author(s): unit-test suite                                 created: 2026.10.15
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
 *                                                            revised: 2026.12.28
 *******************************************************************************/
 

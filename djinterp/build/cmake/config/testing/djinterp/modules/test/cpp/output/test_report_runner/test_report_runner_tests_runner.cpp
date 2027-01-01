@@ -16,7 +16,7 @@
 * path:      /build/cmake/config/testing/djinterp/modules/test/cpp/output/test_report_runner/test_report_runner_tests_runner.cpp
 *                test_report_runner/test_report_runner_tests_runner.cpp
 * link(s):   TBA
-* author(s): DTest contributors                            created: 2026.07.22
+* author(s): Samuel 'teer' Neal-Blim                       created: 2026.07.22
 ******************************************************************************/
 
 #define DTEST_SPEC_MODE   // the suite exposes its spec provider, not fixtures

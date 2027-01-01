@@ -14,7 +14,7 @@
 * requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/cpp/container/read_write_container/read_write_container_tests_runner.cpp
 * link(s):   TBA
-* author(s): DTest contributors                              created: 2026.07.23
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
 *                                                            revised: 2026.12.26
 *******************************************************************************/
 #define DTEST_SPEC_MODE  // the suite header shows its spec provider

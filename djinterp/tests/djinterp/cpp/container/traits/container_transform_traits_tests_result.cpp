@@ -18,7 +18,7 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_transform_traits_tests_result.cpp
 * link(s):   TBA
-* author(s): unit-test suite                                 created: 2026.10.15
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
 *                                                            revised: 2026.12.28
 *******************************************************************************/
 

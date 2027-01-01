@@ -10,7 +10,7 @@
 *
 * requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/modules/test/cpp/DTestTree/test_tree_tests_runner.cpp
-* author(s): djinterp test-suite
+* author(s): Samuel 'teer' Neal-Blim
 ******************************************************************************/
 
 #define DTEST_SPEC_MODE                    // suite exposes its spec provider, not fixtures

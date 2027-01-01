@@ -33,7 +33,7 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/sequential_container_tests.hpp
 * link(s):   TBA
-* author(s): DTest suite                                     created: 2026.07.24
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.24
 *                                                            revised: 2026.12.30
 *******************************************************************************/
 

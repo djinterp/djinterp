@@ -64,7 +64,7 @@
 * requires:  C++20
 * path:      /tests/unintegrated/cpp/db/database_tests.hpp
 * link(s):   TBA
-* author(s): djinterp test-suite                                    created: TBA
+* author(s): Samuel 'teer' Neal-Blim                                created: TBA
 *                                                            revised: 2026.12.22
 *******************************************************************************/
 

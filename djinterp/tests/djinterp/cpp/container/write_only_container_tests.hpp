@@ -51,7 +51,7 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/write_only_container_tests.hpp
 * link(s):   TBA
-* author(s): DTest contributors                              created: 2026.07.23
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
 *                                                            revised: 2026.12.31
 *******************************************************************************/
 
