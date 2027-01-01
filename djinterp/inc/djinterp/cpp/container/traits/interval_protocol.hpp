@@ -9,7 +9,7 @@
 * that shape without including math, so that container, a stable module, does
 * not depend on math, a preview one: math::interval satisfies the protocol
 * because it has the shape, not because container names it.
-*   closed_bounds is the smallest type with the shape, for a container that
+*   DClosedBounds is the smallest type with the shape, for a container that
 * states a closed range of sizes without math.
 *   C++11 and up; below C++11 this file is empty, as the container traits it
 * serves are.
@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/cpp/container/traits/interval_protocol.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -120,6 +120,28 @@ NS_INTERNAL
                      decltype(&Type::is_right_open)>::value) )>
     {};
 
+    // interval_static_bounds
+    //   trait: whether Type declares both bounds as static members: the mark
+    // of an interval that the container traits read, which ask nothing of its
+    // ends. Each member is named by its address, so a field is no bound, and
+    // neither is a member function, whose name alone some compilers take
+    // where Microsoft's extensions are on.
+    template<typename Type,
+             typename = void>
+    struct interval_static_bounds : std::false_type
+    {};
+
+    template<typename Type>
+    struct interval_static_bounds<Type,
+        D_VOID_T<decltype(&Type::lower_bound),
+                 decltype(&Type::upper_bound)>>
+        : std::integral_constant<bool,
+              ( (interval_static_member<
+                     decltype(&Type::lower_bound)>::value) &&
+                (interval_static_member<
+                     decltype(&Type::upper_bound)>::value) )>
+    {};
+
 NS_END  // internal
 
 // 1.1.1
@@ -157,7 +179,7 @@ struct DClosedBounds
     static D_CONSTEXPR_VAR bool       is_right_open = false;
 
     D_STATIC_ASSERT((Lower <= Upper),
-                    "closed_bounds: the lower bound exceeds the upper bound");
+                    "DClosedBounds: the lower bound exceeds the upper bound");
 };
 
 // the static members' definitions, which an odr-use needs below C++17; from

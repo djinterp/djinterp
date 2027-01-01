@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/cpp/container/traits/container_copy_merge_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.03
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -103,6 +103,7 @@ TABLE OF CONTENTS
 #include "../../meta/trait_detect.hpp"      // D_VOID_T, D_TYPE_TRAIT_* macros
 #include "./element_relation_traits.hpp"    // elements_same /
                                             // elements_convertible
+#include "./interval_protocol.hpp"          // interval_static_bounds
 #include "./iterable_container_traits.hpp"  // is_iterable_container (guard)
 
 
@@ -234,9 +235,10 @@ NS_INTERNAL
     // has_static_bounds_helper
     //   helper: static lower_bound / upper_bound - a finite closed-interval
     // domain.
-    D_TYPE_TRAIT_TRUE(has_static_bounds_helper,
-                      decltype(clean_t<Type>::lower_bound),
-                      decltype(clean_t<Type>::upper_bound))
+    template<typename Type>
+    struct has_static_bounds_helper
+        : interval_static_bounds<clean_t<Type>>
+    {};
 
     // has_capacity_helper
     //   helper: a const-callable capacity() accessor.

@@ -4,8 +4,9 @@
 * Tests for container/traits/interval_protocol.hpp: is_interval_protocol
 * holds for a type with the interval protocol's shape (static lower_bound
 * and upper_bound, static bool is_left_open and is_right_open) and for
-* nothing else, DClosedBounds has the shape, and container_traits.hpp's
-* bounds detection, which reads the protocol, accepts DClosedBounds.
+* nothing else, interval_static_bounds asks that of the two bounds alone,
+* DClosedBounds has the shape, and container_traits.hpp's bounds detection,
+* which reads the protocol, accepts DClosedBounds.
 *   Compile-only: every check is a static assertion, so compiling this unit at
 * a level runs the test there, and the ladder compiles it at every level.
 * Below C++11 the header is empty and so is this test; the container_traits
@@ -16,7 +17,7 @@
 * path:      /tests/djinterp/cpp/container/traits/interval_protocol_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../inc/djinterp/cpp/container/traits/interval_protocol.hpp"  // the header under test
 #include "../../../../../inc/djinterp/cpp/container/traits/container_traits.hpp"  // has_valid_size_interval_v
@@ -73,6 +74,19 @@ NS_INTERNAL
         static const bool is_right_open = false;
     };
 
+    struct ip_member_functions
+    {
+        int lower_bound() const;
+
+        int upper_bound() const;
+    };
+
+    struct ip_bounds_alone
+    {
+        static const int lower_bound = 0;
+        static const int upper_bound = 9;
+    };
+
 NS_END  // internal
 NS_END  // djinterp
 
@@ -104,6 +118,33 @@ D_INTERNAL_IP_CHECK(djinterp::internal::ip_int_flags,
                     0);
 D_INTERNAL_IP_CHECK(int,
                     0);
+
+// D_INTERNAL_IP_BOUNDS_CHECK
+//   macro (internal): TYPE's two bounds are static members exactly when
+// EXPECTED.
+#define D_INTERNAL_IP_BOUNDS_CHECK(TYPE, EXPECTED)                            \
+    D_STATIC_ASSERT(                                                          \
+        (djinterp::internal::interval_static_bounds<TYPE>::value              \
+             == (EXPECTED)),                                                  \
+        "interval_static_bounds<" #TYPE "> should be " #EXPECTED)
+
+// two static members of those names are bounds, whatever the ends say
+D_INTERNAL_IP_BOUNDS_CHECK(djinterp::internal::ip_shape,
+                           1);
+D_INTERNAL_IP_BOUNDS_CHECK(djinterp::internal::ip_bounds_alone,
+                           1);
+D_INTERNAL_IP_BOUNDS_CHECK(djinterp::internal::ip_function_bounds,
+                           1);
+
+// half an interval, a field, a member function, and no class at all are none
+D_INTERNAL_IP_BOUNDS_CHECK(djinterp::internal::ip_no_upper,
+                           0);
+D_INTERNAL_IP_BOUNDS_CHECK(djinterp::internal::ip_member_bounds,
+                           0);
+D_INTERNAL_IP_BOUNDS_CHECK(djinterp::internal::ip_member_functions,
+                           0);
+D_INTERNAL_IP_BOUNDS_CHECK(int,
+                           0);
 
 // DClosedBounds has the shape, and states its range closed on both sides
 typedef djinterp::DClosedBounds<unsigned, 2u, 7u> ip_closed;

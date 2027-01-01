@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/bounded_container_traits_tests_snapshot.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 // std
 #include <array>        // std::array
@@ -182,6 +182,9 @@ tests_class_agrees_with_traits()
 {
     bool ok = true;
 
+    // D_BCT_SNAPSHOT_AGREES
+    //   macro: each member of a type's DBoundedContainerClass is the answer of
+    // the trait it stands for.
     #define D_BCT_SNAPSHOT_AGREES(...)                                        \
         D_BCT_CHECK(DBoundedContainerClass<__VA_ARGS__>::has_extent ==              \
                     has_fixed_extent_signal<__VA_ARGS__>::value);                    \

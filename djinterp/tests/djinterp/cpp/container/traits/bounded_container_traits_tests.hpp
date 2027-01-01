@@ -32,29 +32,26 @@
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/bounded_container_traits_tests.hpp
-*                                        bounded_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
 1.  CHECK MACRO
-      -----------
-
+    -----------
 2.  FIXTURES
-      --------
-      i.    extent shapes
-      ii.   static-bound shapes
-      iii.  capacity / reserve shapes
-      iv.   size / max_size shapes
-      v.    tuple_size conformers
-      vi.   combinations
-
+    --------
+    1.  extent shapes
+    2.  static-bound shapes
+    3.  capacity / reserve shapes
+    4.  size / max_size shapes
+    5.  tuple_size conformers
+    6.  combinations
 3.  TEST DECLARATIONS
-      -----------------
+    -----------------
 */
 
 #ifndef DJINTERP_TESTING_BOUNDED_CONTAINER_TRAITS_TESTS_
@@ -68,15 +65,19 @@ TABLE OF CONTENTS
 #ifndef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/cpp/container/traits/bounded_container_traits.hpp"  // the header under test
 #include "djinterp/modules/test/cpp/test_traits.hpp"  // the trait-testing toolkit
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -99,9 +100,10 @@ using ::djinterp::test::trait_ignores_cvref;
 using ::djinterp::test::is_bool_trait;
 using ::djinterp::test::trait_is_well_formed;
 
-///////////////////////////////////////////////////////////////////////////////
-///                1.   CHECK MACRO                                          ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  CHECK MACRO
+//==============================================================================
 
 // bct_report_failure
 //   function: prints one failed check, naming the assertion, its file and its
@@ -147,12 +149,13 @@ bct_report_failure(
         ok = (ok && bct_result);                                              \
     } while (false)
 
-///////////////////////////////////////////////////////////////////////////////
-///                2.   FIXTURES                                             ///
-///////////////////////////////////////////////////////////////////////////////
 
-// i.   extent shapes
-//////////////////////////////////////////
+//==============================================================================
+// 2.  FIXTURES
+//==============================================================================
+
+// 2.1    Extent shapes
+//------------------------------------------------------------------------------
 //   has_fixed_extent_signal probes `decltype(clean_t<_Type>::extent)`.  That
 // expression is well-formed for considerably more than the "static extent
 // constant" the convention intends, and these fixtures span the difference.
@@ -230,9 +233,8 @@ struct extent_enumerator
     };
 };
 
-// ii.  static-bound shapes
-//////////////////////////////////////////
-
+// 2.2    Static-bound shapes
+//------------------------------------------------------------------------------
 // DBoundsLowerOnly
 //   struct: half an interval.  has_static_bounds_signal requires BOTH
 // endpoints, so this must not fire.
@@ -278,8 +280,8 @@ struct DIntervalContainer
     std::size_t size() const;
 };
 
-// iii. capacity / reserve shapes
-//////////////////////////////////////////
+// 2.3    Capacity / reserve shapes
+//------------------------------------------------------------------------------
 //   The fourth promoting disjunct is `capacity() && !reserve()`: a capacity
 // you cannot grow is a fixed capacity.  Both halves of that conjunction are
 // syntactic probes with their own edges.
@@ -386,9 +388,8 @@ struct DReserveWithoutCapacity
     );
 };
 
-// iv.  size / max_size shapes
-//////////////////////////////////////////
-
+// 2.4    Size / max_size shapes
+//------------------------------------------------------------------------------
 // DSizeConst
 //   struct: size() alone - "looks like a container", with no bounding
 // evidence.  The canonical unbounded type.
@@ -424,9 +425,8 @@ struct DSizedAndMaxed
     std::size_t max_size() const;
 };
 
-// v.   tuple_size conformers
-//////////////////////////////////////////
-
+// 2.5    tuple_size conformers
+//------------------------------------------------------------------------------
 // DTupleSizeConformer
 //   struct: a fixed-size aggregate that says so the canonical way, by
 // specializing std::tuple_size (below).  It has no size(), no capacity and no
@@ -435,9 +435,8 @@ struct DTupleSizeConformer
 {
 };
 
-// vi.  combinations
-//////////////////////////////////////////
-
+// 2.6    Combinations
+//------------------------------------------------------------------------------
 // extent_and_growable
 //   struct: a static extent AND a growable capacity.  The disjunction is not
 // a vote: the first promoting signal wins, so this is bounded despite being
@@ -502,9 +501,10 @@ struct no_signal
 NS_END  // testing
 NS_END  // djinterp
 
-///////////////////////////////////////////////////////////////////////////////
-///                2.5   TUPLE_SIZE SPECIALIZATIONS                          ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.5 TUPLE_SIZE SPECIALIZATIONS
+//==============================================================================
 //   has_tuple_size_signal probes std::tuple_size, whose primary template is
 // declared and never defined - which is exactly why the probe is SFINAE-clean
 // for std::vector and friends.  A conforming fixed-size aggregate opts in by
@@ -536,9 +536,10 @@ NS_DJINTERP
 NS_TESTING
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-///////////////////////////////////////////////////////////////////////////////
-///                3.   TEST DECLARATIONS                                    ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  TEST DECLARATIONS
+//==============================================================================
 
 // 1.  structural signals
 bool

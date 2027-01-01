@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/bounded_container_traits_tests_summary.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 // std
 #include <array>        // std::array
@@ -249,6 +249,9 @@ tests_capacity_bound_of_agrees()
 {
     bool ok = true;
 
+    // D_BCT_AGREES
+    //   macro: a type's capacity_bound_of and the two classification traits say
+    // the same.
     #define D_BCT_AGREES(...)                                                 \
         D_BCT_CHECK((capacity_bound_of<__VA_ARGS__>::value ==                        \
                      DCapacityBound::bounded) ==                              \

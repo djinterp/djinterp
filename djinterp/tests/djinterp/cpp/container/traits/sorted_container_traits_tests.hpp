@@ -36,10 +36,9 @@
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/sorted_container_traits_tests.hpp
-*                                           sorted_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -81,15 +80,19 @@ TABLE OF CONTENTS
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/cpp/container/traits/sorted_container_traits.hpp"  // the header under test
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -143,7 +146,7 @@ srt_check_failed(
 //   macro: compile-time assertion, for properties a run-time read cannot
 // witness - constant-expression usability and type identity.
 #define D_SR_STATIC_CHECK(...)                                                \
-    static_assert((__VA_ARGS__), #__VA_ARGS__)
+    D_STATIC_ASSERT((__VA_ARGS__), #__VA_ARGS__)
 
 // D_SR_CV_REF_AGREE
 //   macro: every trait in this header writes clean_t before asking its
@@ -301,11 +304,10 @@ private:
 // ===========================================================================
 // 4.  INTERVAL-BOUND FIXTURES
 // ===========================================================================
-//   has_interval_bounds_helper names two members through decltype and never
-// evaluates either, so it detects anything the name can stand for - a static
-// constant, a non-static data member, or a static member function.  Only a
-// non-static member FUNCTION escapes it, decltype of one being ill-formed.
-// The fixtures below cover each shape.
+//   has_interval_bounds_helper names two members by their addresses and takes
+// them where both are static: a constant or a function. A field of either
+// name, or a non-static member function, is no bound. The fixtures below cover
+// each shape.
 
 // DSrtBounds
 //   struct: the intended shape - a closed-interval carrier declaring static
@@ -337,9 +339,8 @@ struct DSrtBoundsLowerOnly
 };
 
 // DSrtBoundsFunctions
-//   struct: the bounds are static member FUNCTIONS.  decltype names them
-// happily, so this is detected as an interval carrier though it declares no
-// interval - a false positive the helper cannot distinguish.
+//   struct: the bounds are static member FUNCTIONS. They are static members,
+// so this is detected as an interval carrier, as math's probe takes it.
 struct DSrtBoundsFunctions
 {
     using value_type = int;
@@ -356,9 +357,8 @@ struct DSrtBoundsFunctions
 };
 
 // DSrtBoundsNonstatic
-//   struct: the bounds are ordinary instance fields.  decltype of a non-static
-// data member is well-formed in an unevaluated context, so this too is
-// detected as an interval carrier.
+//   struct: the bounds are ordinary instance fields, which belong to an
+// object and not to the type, so this is no interval carrier.
 struct DSrtBoundsNonstatic
 {
     using value_type = int;
@@ -373,8 +373,7 @@ struct DSrtBoundsNonstatic
 
 // DSrtBoundsMemberFunctions
 //   struct: the bounds are non-static member functions - the shape a std::set
-// has.  decltype of one is ill-formed, so this is the one bound-like shape the
-// helper correctly rejects.
+// has, and no interval carrier under any compiler.
 struct DSrtBoundsMemberFunctions
 {
     using value_type = int;
@@ -668,8 +667,8 @@ sorted_container_traits_spec()
                       &tests_has_interval_bounds_helper },
                     { "tests_interval_bounds_shapes",
                       "Verifies exactly WHICH declarations the interval probe "
-                      "accepts, since the answer is broader than the name "
-                      "suggests",
+                      "accepts: a pair of static members, and nothing else of "
+                      "those names",
                       &tests_interval_bounds_shapes },
                     { "tests_sorted_invariant_helper",
                       "Verifies the explicit opt-in - a `sorted_invariant` "

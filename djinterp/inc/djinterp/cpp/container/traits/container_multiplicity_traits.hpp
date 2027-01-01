@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/cpp/container/traits/container_multiplicity_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -86,6 +86,7 @@ TABLE OF CONTENTS
                                         // D_VOID_T
 #include "../../meta/member_types.hpp"  // has_key_type (member-type detection)
 #include "../../meta/multiplicity.hpp"  // DMultiplicityKind + bounds vocabulary
+#include "./interval_protocol.hpp"      // interval_static_bounds
 
 
 NS_DJINTERP
@@ -109,9 +110,12 @@ D_TYPE_TRAIT_TRUE(is_countable_container,
 // has_interval_bounds_signal
 //   trait: detects static `lower_bound` AND `upper_bound` - a closed-interval
 // carrier (distinct values -> unique multiplicity).
-D_TYPE_TRAIT_TRUE(has_interval_bounds_signal,
-                  decltype(clean_t<Type>::lower_bound),
-                  decltype(clean_t<Type>::upper_bound))
+template<typename Type>
+struct has_interval_bounds_signal
+    : internal::interval_static_bounds<clean_t<Type>>
+{};
+
+D_TYPE_TRAIT_VALUE_BOOL(has_interval_bounds_signal)
 
 // has_unique_insert
 //   trait: detects that the single-element insert returns a type with a

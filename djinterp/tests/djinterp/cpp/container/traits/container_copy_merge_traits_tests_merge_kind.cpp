@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_copy_merge_traits_tests_merge_kind.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 // std
 #include <cstring>      // std::strcmp
@@ -286,7 +286,7 @@ tests_merge_kind_from_disciplines_total()
     bool ok = true;
 
     int set_union_points = 0;
-    int reached[cm_kind_count];
+    int reached[cm_kind_count];  // filled before it is read
 
     for (int k = 0; k < cm_kind_count; ++k)
     {

@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/container/traits/bounded_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -87,6 +87,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.hpp"           // framework root
 #include "../../meta/trait_detect.hpp"  // D_TYPE_TRAIT_* detection macros
+#include "./interval_protocol.hpp"      // interval_static_bounds
 
 
 NS_DJINTERP
@@ -120,9 +121,12 @@ D_TYPE_TRAIT_TRUE(has_tuple_size_signal,
 //   trait: detects static `lower_bound` AND `upper_bound` - a closed-interval
 // domain I = [x,y,z]. A finite domain has a finite carrier, so this is both
 // the DOMAIN signal and a promoting CAPACITY (bounded) signal.
-D_TYPE_TRAIT_TRUE(has_static_bounds_signal,
-                  decltype(clean_t<Type>::lower_bound),
-                  decltype(clean_t<Type>::upper_bound))
+template<typename Type>
+struct has_static_bounds_signal
+    : internal::interval_static_bounds<clean_t<Type>>
+{};
+
+D_TYPE_TRAIT_VALUE_BOOL(has_static_bounds_signal)
 
 // has_capacity_signal
 //   trait: detects a capacity() accessor on a const lvalue.

@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/cpp/container/traits/sorted_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.01
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -68,6 +68,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.hpp"              // framework root
 #include "../../meta/trait_detect.hpp"     // D_TYPE_TRAIT_* detection macros
+#include "./interval_protocol.hpp"         // interval_static_bounds
 #include "./ordered_container_traits.hpp"  // is_ordered_container,
                                            // is_unordered_container
 
@@ -100,20 +101,11 @@ NS_INTERNAL
     // has_interval_bounds_helper
     //   helper: detects static `lower_bound` AND `upper_bound` - a
     // closed-interval carrier, whose arithmetic enumeration is monotone by
-    // construction.
-    template<typename Type,
-             typename = void>
-    struct has_interval_bounds_helper : std::false_type
-    {};
-
-    // has_interval_bounds_helper specialization
-    //   helper: the detected case - selected when the type declares the
-    // static members `lower_bound` and `upper_bound`.
+    // construction. A field of either name, or a member function, is no
+    // bound.
     template<typename Type>
-    struct has_interval_bounds_helper<Type,
-        D_VOID_T<decltype(clean_t<Type>::lower_bound),
-                 decltype(clean_t<Type>::upper_bound)>>
-        : std::true_type
+    struct has_interval_bounds_helper
+        : interval_static_bounds<clean_t<Type>>
     {};
 
     // sorted_invariant_helper

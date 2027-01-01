@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/sorted_container_traits_tests_predicates.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 // djinterp
 #include "sorted_container_traits_tests.hpp"  // the suite's declarations
@@ -401,6 +401,9 @@ tests_predicates_partition()
 {
     bool ok = true;
 
+// D_SR_ROW
+//   macro: a row of the table: whether T is sorted (S), unsorted (U), monotone
+// (M) and enumerable in order (E).
 #define D_SR_ROW(T, S, U, M, E)                                               \
     do                                                                        \
     {                                                                         \

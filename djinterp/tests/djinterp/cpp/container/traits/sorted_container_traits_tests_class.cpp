@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/sorted_container_traits_tests_class.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 // std
 #include <cstring>  // std::strcmp
@@ -212,6 +212,9 @@ tests_sorted_container_class_agreement()
 {
     bool ok = true;
 
+// D_SR_AGREES
+//   macro: each member of a type's DSortedContainerClass is the answer of the
+// trait it stands for.
 #define D_SR_AGREES(T)                                                        \
     do                                                                        \
     {                                                                         \
@@ -272,6 +275,9 @@ tests_sorted_container_class_cv_ref()
 {
     bool ok = true;
 
+// D_SR_CLASS_AGREE
+//   macro: a type's DSortedContainerClass gives one kind across its cv-ref
+// forms.
 #define D_SR_CLASS_AGREE(TYPE)                                                \
     do                                                                        \
     {                                                                         \

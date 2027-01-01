@@ -6,13 +6,12 @@
 * path:      /tests/djinterp/cpp/container/traits/bounded_container_traits_tests_robustness.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 // std
 #include <array>        // std::array
 #include <cstddef>      // std::nullptr_t
 #include <cstdio>       // std::printf
-#include <type_traits>  // std::declval
 #include <utility>      // std::declval
 #include <vector>       // std::vector
 // djinterp
@@ -22,9 +21,10 @@
 NS_DJINTERP
 NS_TESTING
 
-///////////////////////////////////////////////////////////////////////////////
-///                PROBES                                                    ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// PROBES
+//==============================================================================
 //   The four members the standard's UnaryTypeTrait contract obliges a trait to
 // carry.  Each is probed rather than named, because the question is whether the
 // member is THERE - and naming a member that is not there is a hard error, not
@@ -50,9 +50,10 @@ D_TEST_EXPR_PROBE(p_trait_to_bool,
 D_TEST_EXPR_PROBE(p_trait_call,
                   std::declval<const Type&>()())
 
-///////////////////////////////////////////////////////////////////////////////
-///                BUILD-TIME PINS                                           ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// BUILD-TIME PINS
+//==============================================================================
 //   The invariants whose regression should stop the line rather than produce a
 // red line.  All three are properties of the PROBES, not of any one answer: if
 // a signal trait ever stops being SFINAE-friendly, or ever starts caring about
@@ -88,6 +89,9 @@ tests_cvref_signals()
 {
     bool ok = true;
 
+    // D_BCT_CVREF
+    //   macro: TRAIT gives one answer across the cv-ref forms of a type; the
+    // first form that disagrees is printed.
     #define D_BCT_CVREF(TRAIT, ...)                                           \
         do                                                                    \
         {                                                                     \
@@ -183,7 +187,9 @@ tests_cvref_verdicts()
     D_BCT_CHECK((trait_across_cvref<is_bounded_container,
                                     no_signal>().none()));
 
-    // capacity_bound_of is a VALUE trait, so it is checked by hand
+    // D_BCT_CB_CVREF
+    //   macro: capacity_bound_of, a value trait and so checked by hand, gives
+    // EXPECTED for each cv-ref form of a type.
     #define D_BCT_CB_CVREF(EXPECTED, ...)                                     \
         D_BCT_CHECK(capacity_bound_of<__VA_ARGS__>::value == EXPECTED);              \
         D_BCT_CHECK(capacity_bound_of<const __VA_ARGS__>::value == EXPECTED);        \

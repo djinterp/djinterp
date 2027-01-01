@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/sorted_container_traits_tests_signals.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 // djinterp
 #include "sorted_container_traits_tests.hpp"  // the suite's declarations
@@ -125,80 +125,67 @@ tests_has_interval_bounds_helper()
 
 /*
 tests_interval_bounds_shapes
-  Verifies exactly WHICH declarations the interval probe accepts, since the
-  answer is broader than the name suggests.
+  Verifies exactly WHICH declarations the interval probe accepts: a pair of
+  static members, and nothing else of those names.
 
-  The helper names both members through decltype and never evaluates either.
-  decltype of an id-expression is well-formed for a static constant, for a
-  NON-STATIC data member, and for a static member function - and ill-formed
-  only for a non-static member function.  So of the five shapes a pair of
-  members called lower_bound/upper_bound could take, the probe accepts four and
-  rejects one, and two of the four accepted are not intervals at all:
+  The probe names each member by its address, as the interval protocol's check
+  does (interval_protocol.hpp, 1.1). A static member's address is a plain
+  pointer and a non-static member's is a pointer to member, so of the shapes a
+  pair of members called lower_bound and upper_bound could take:
 
-    static constexpr data members ...... accepted, and correct
-    non-static data members ............ accepted, WRONGLY - these are
-                                         per-object fields, not a domain
-    static member functions ............ accepted, WRONGLY - a function is not
-                                         a bound
-    non-static member functions ........ rejected, correctly - the std::set
-                                         shape, and the reason std::set is not
-                                         mistaken for an interval carrier
-    only one of the two ................ rejected, correctly
+    static constexpr data members ...... accepted: the intended shape
+    static member functions ............ accepted, as math's interval probe
+                                         takes them
+    non-static data members ............ rejected: per-object fields are not a
+                                         domain
+    non-static member functions ........ rejected: std::set's shape
+    only one of the two ................ rejected: half an interval is none
 
-  Both false positives propagate all the way to sortedness::sorted, so a type
-  that merely happens to carry two members of these names claims an ordering
-  guarantee it never made.  Tightening the probe - requiring the members be
-  static, or constant-evaluable - would close it.  Until then the behaviour is
-  pinned so that any change to it is a deliberate one.
+  Until 2026-12-31 the probe named the members by decltype alone. It took the
+  fields then; and where Microsoft's extensions are on, as MinGW's GCC has
+  them, it took the non-static member functions too, since that compiler reads
+  such a name, standing alone, as a pointer to member.
 
   Tests the following:
   - each of the five shapes above, on its own fixture
-  - both false positives carried through to the final classification
-  - the one correct rejection likewise carried through
+  - each verdict carried through to the final classification
 */
 bool
 tests_interval_bounds_shapes()
 {
     bool ok = true;
 
-    // accepted, and correct
+    // accepted - the intended shape
     D_SR_CHECK(internal::has_interval_bounds_helper<DSrtBounds>::value
                    == true);
     D_SR_CHECK(sortedness_of<DSrtBounds>::value == DSortedness::sorted);
 
-    // accepted, wrongly - per-object fields are not a domain
-    D_SR_CHECK(internal::has_interval_bounds_helper<DSrtBoundsNonstatic>::value
-                   == true);
-    D_SR_CHECK(sortedness_of<DSrtBoundsNonstatic>::value
-                   == DSortedness::sorted);
-    D_SR_CHECK(is_sorted_container<DSrtBoundsNonstatic>::value == true);
-
-    // accepted, wrongly - a function is not a bound
+    // accepted - static functions, as math's probe takes them
     D_SR_CHECK(internal::has_interval_bounds_helper<DSrtBoundsFunctions>::value
                    == true);
     D_SR_CHECK(sortedness_of<DSrtBoundsFunctions>::value
                    == DSortedness::sorted);
     D_SR_CHECK(is_sorted_container<DSrtBoundsFunctions>::value == true);
 
-    // rejected, correctly - the std::set shape
+    // rejected - per-object fields are not a domain
+    D_SR_CHECK(internal::has_interval_bounds_helper<DSrtBoundsNonstatic>::value
+                   == false);
+    D_SR_CHECK(sortedness_of<DSrtBoundsNonstatic>::value
+                   == DSortedness::order_dependent);
+    D_SR_CHECK(is_sorted_container<DSrtBoundsNonstatic>::value == false);
+
+    // rejected - the std::set shape, under any compiler
     D_SR_CHECK(internal::has_interval_bounds_helper<
             DSrtBoundsMemberFunctions>::value == false);
     D_SR_CHECK(sortedness_of<DSrtBoundsMemberFunctions>::value
                    == DSortedness::order_dependent);
     D_SR_CHECK(internal::has_interval_bounds_helper<DSrtSet>::value == false);
 
-    // rejected, correctly - half an interval
+    // rejected - half an interval
     D_SR_CHECK(internal::has_interval_bounds_helper<DSrtBoundsLowerOnly>::value
                    == false);
     D_SR_CHECK(sortedness_of<DSrtBoundsLowerOnly>::value
                    == DSortedness::order_dependent);
-
-    // the two accepted-but-wrong shapes are indistinguishable from the right
-    // one at the classification level, which is what makes them worth pinning
-    D_SR_CHECK(sortedness_of<DSrtBoundsNonstatic>::value
-                   == sortedness_of<DSrtBounds>::value);
-    D_SR_CHECK(sortedness_of<DSrtBoundsFunctions>::value
-                   == sortedness_of<DSrtBounds>::value);
 
     return ok;
 }
