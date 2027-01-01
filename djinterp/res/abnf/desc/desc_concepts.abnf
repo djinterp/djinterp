@@ -1,0 +1,43 @@
+;*******************************************************************************
+; djinterp [abnf][desc]                                       desc_concepts.abnf
+;
+; desc's concepts (DS136 B): res/desc/core.concepts and each module's
+; res/desc/<domain>.concepts, one concept a line, the names a word's sense
+; may give besides an English entry's, which desc_gen reads
+; (d_desc_gen_read_concepts) and holds each other language's lexicons to
+; (d_desc_gen_check_concepts). The file's own comment says what each part
+; does; this says what it MUST be.
+;   ABNF per RFC 5234, with RFC 7405's %s"" for case-sensitive text. Terminal
+; values are Unicode code points: the file is UTF-8.
+;   Lines. Each line stands alone, as a lexicon's does: no line carries on
+; another. A comment starts with a # that begins a field, at the line's
+; start or after white space, and runs to the line's end.
+;   What ABNF does not say: a concept is named once, in its file, and once
+; in core.concepts and a module's file together.
+;
+;
+; path:      /res/abnf/desc/desc_concepts.abnf
+; link(s):   TBA
+; author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
+;                                                            revised: 2026.12.25
+;*******************************************************************************
+
+; ---- the file ----------------------------------------------------------------
+
+concepts-file = *concepts-line
+concepts-line = *WSP [ concept ( 1*WSP comment / *WSP ) / comment ] eol
+
+; concept NAME: a word, or up to six words quoted, as a lexicon's lemma is
+concept      = %s"concept" 1*WSP lex-lemma
+
+; ---- shared with desc's other formats --------------------------------------
+
+; a word, or up to six words quoted ("no one")
+lex-lemma    = lex-word / DQUOTE lex-wchars *5( SP lex-wchars ) DQUOTE
+lex-word     = lex-wfirst *lex-wchar
+lex-wchars   = 1*lex-wchar
+lex-wchar    = %x21 / %x23-7E / %x80-D7FF / %xE000-10FFFF
+lex-wfirst   = %x21 / %x24-7E / %x80-D7FF / %xE000-10FFFF
+comment      = "#" *char
+char         = HTAB / %x20-7E / %x80-D7FF / %xE000-10FFFF
+eol          = [ CR ] LF

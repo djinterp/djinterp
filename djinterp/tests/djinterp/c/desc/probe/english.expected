@@ -11,7 +11,7 @@
 > is the stack empty?
    No, the stack is not empty.
 > is 8 on the stack?
-   Yes, 8 is on the stack.
+   Yes, the stack holds 8.
 > describe the stack
    The stack holds four numbers: 13, 8, 3, and 5; 13 is on top.
 > pop
@@ -55,3 +55,17 @@
    Yes, the top is at least 5.
 > is the top between 1 and 5?
    No, the top is not between 1 and 5.
+> add 9 to the stack
+   I pushed 9; 9 is on top.
+> is the top bigger than 5?
+   Yes, the top is greater than 5.
+> is 5 less than the top?
+   Yes, the top is greater than 5.
+> is there a 9 on the stack?
+   Yes, the stack holds 9.
+> does it contain the number 9?
+   Yes, the stack holds 9.
+> how big is the stack?
+   The stack holds two numbers.
+> the stack must hold 5
+   I keep no rules; I do what I am told, when I am told.

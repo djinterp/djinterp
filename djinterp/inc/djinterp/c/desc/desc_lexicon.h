@@ -4,9 +4,10 @@
 *   A lexicon: the words a language knows, each with its category, its forms
 * and what it means. A lexicon belongs to one language, whose morphology makes
 * the forms its entries do not list ("keeper", "keepers"), and every form an
-* entry has is indexed when the entry is added: a text is read as a word exactly
-* when that word would be written so, which is how what can be read and what can
-* be written stay the same.
+* entry has is indexed when the entry is added, in each spelling its language
+* has for it (French's "paie" and "paye", DS173 A): a text is read as a word
+* exactly when that word would be written so, by one style or another, which is
+* how what can be read and what can be written stay the same.
 *
 *   Lexicons are layers. A session reads through its own (the words its
 * sentences defined), then those it was given to use, then its language's core;
@@ -37,7 +38,12 @@
 * default, and refuses a line or an entry with more, saying how many it
 * lists (DS67 A). A verb's to= is the word said before its infinitive,
 * where its language says one: French's essayer to=de, commencer to=à
-* (DS164 A).
+* (DS164 A); its se= says it is said with its subject's own pronoun,
+* French's rappeler se=yes, "vous vous rappelez", or only where it has no
+* object, préparer se=intr, "vous vous préparez", "vous préparez la pile"
+* (DS170 A); and its obj=to that its object, where it has an infinitive too,
+* is one given to, French's permettre, "vous lui permettez d'empiler 5",
+* where aider's is not, "vous l'aidez à empiler 5" (DS168 A).
 *
 * OPTIONS
 * -------
@@ -57,7 +63,7 @@
 * path:      /inc/djinterp/c/desc/desc_lexicon.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -373,8 +379,44 @@ struct dj_desc_layout
 // a lexicon has one, "the referee" for "referee".
 #define D_DESC_FLAG_READ          0x8000u
 
+// D_DESC_FLAG_SAY
+//   constant: say: a word written and never read, read's other side (DS191 A):
+// French writes he "il" and she "elle", and reads both as it.
+#define D_DESC_FLAG_SAY           0x10000u
+
+// D_DESC_FLAG_CLITIC
+//   constant: clitic: a pronoun a question can put after its verb and a hyphen,
+// French's il of "empile-t-il ?", which quelqu'un is not (DS189 A).
+#define D_DESC_FLAG_CLITIC        0x20000u
+
 // 1.5    The entry
 //------------------------------------------------------------------------------
+// D_DESC_SE_NONE
+//   constant: a verb's se= (DS170 A), its line saying none: said without
+// its subject's own pronoun.
+#define D_DESC_SE_NONE            0u
+
+// D_DESC_SE_YES
+//   constant: se=yes: said with its subject's own pronoun always, French's
+// "vous vous rappelez d'empiler 5", "je me rappelle le fichier".
+#define D_DESC_SE_YES             1u
+
+// D_DESC_SE_INTR
+//   constant: se=intr: said with it where it has no object: "vous vous
+// préparez à empiler 5", but "vous préparez la pile".
+#define D_DESC_SE_INTR            2u
+
+// D_DESC_OBJ_DIRECT
+//   constant: a verb's obj= (DS168 A), its line saying none: its object is
+// its object, the pronoun's that case: "vous l'aidez à empiler 5".
+#define D_DESC_OBJ_DIRECT         0u
+
+// D_DESC_OBJ_TO
+//   constant: obj=to: its object, where it has an infinitive too, is one
+// given to, the pronoun's of that case where its language has one: French's
+// lui and leur, "vous lui permettez d'empiler 5".
+#define D_DESC_OBJ_TO             1u
+
 // dj_desc_entry
 //   struct: a word. Its texts are the lexicon's own copies once added. Its
 // features are its own D_DESC_FEATURE_* (a noun's gender, a pronoun's person
@@ -402,12 +444,18 @@ struct dj_desc_entry
                                            // "à"; NULL for none, a bare
                                            // infinitive (DS164 A)
     uint16_t         category;             // D_DESC_CATEGORY_*
-    uint16_t         flags;                // D_DESC_FLAG_*
+    uint32_t         flags;                // D_DESC_FLAG_*
     uint32_t         rank;                 // how common: 1 the commonest; 0
                                            // not ranked
     dj_desc_features features;             // its own features
     uint8_t          inflection;           // its class
-    uint8_t          reserved[3];
+    uint8_t          se;                   // a verb's: D_DESC_SE_*, said
+                                           // with its subject's own
+                                           // pronoun (DS170 A)
+    uint8_t          obj;                  // a verb's: D_DESC_OBJ_*, how
+                                           // its object is said with an
+                                           // infinitive (DS168 A)
+    uint8_t          reserved[1];
 };
 
 // 1.6    Analyses
@@ -446,6 +494,13 @@ struct dj_desc_lexicon;
 //   constant: refused, and counted.
 #define D_DESC_POLICY_REFUSE     2u
 
+// D_DESC_POLICY_SENSE
+//   constant: the new one replaces one of its lemma, category and sense; one
+// of another sense stays, and the new one is another entry beside it, a word
+// of two senses (French's dire, say and tell: DS181 A). A .lex text is read
+// so, and a split made so.
+#define D_DESC_POLICY_SENSE      3u
+
 // 2.2    Making and freeing
 //------------------------------------------------------------------------------
 /**
@@ -480,7 +535,8 @@ d_desc_lexicon_free(
  * @param[in,out] _lexicon  the lexicon.
  * @param[in]     _entry    the entry, copied.
  * @param[in]     _policy   what to do when the lexicon has its lemma and
- *                          category: D_DESC_POLICY_*.
+ *                          category, or for D_DESC_POLICY_SENSE its lemma,
+ *                          category and sense: D_DESC_POLICY_*.
  * @return 0 when added; 1 when kept out or refused by the policy; -1 for a bad
  *         entry (no lemma, no category, frames that do not read, or frames or
  *         a refuses= past the lexicon's limit), no lexicon or no memory.
@@ -686,6 +742,30 @@ d_desc_lexicon_analyse(
  */
 size_t
 d_desc_lexicon_form(
+    const struct dj_desc_lexicon* _lexicon,
+    const struct dj_desc_entry*   _entry,
+    unsigned                      _form,
+    char*                         _out,
+    size_t                        _capacity
+);
+
+/**
+ * @brief Writes an entry's form in its language's other spelling, where the
+ *        language spells the form two ways (DS173 A): French's "paye" for
+ *        "paie". A form the entry lists is spelled one way, as it lists it.
+ *
+ * @param[in]  _lexicon   the lexicon, whose language's rules apply.
+ * @param[in]  _entry     the entry.
+ * @param[in]  _form      the form: D_DESC_WORD_FORM_*, or a form the language
+ *                        names.
+ * @param[out] _out       where to write; always terminated when _capacity is
+ *                        not 0.
+ * @param[in]  _capacity  _out's size, in bytes.
+ * @return the length the whole form has, or 0 where it is spelled one way,
+ *         for no such form, or no lexicon.
+ */
+size_t
+d_desc_lexicon_form_other(
     const struct dj_desc_lexicon* _lexicon,
     const struct dj_desc_entry*   _entry,
     unsigned                      _form,

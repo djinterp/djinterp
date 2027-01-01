@@ -34,7 +34,9 @@
 * res/desc/<tag>/language.def); the bounds a sentence, a session and a pack may
 * reach; a verb's frames; the features' width; the style's defaults
 * (D_CFG_DESC_STYLE_*); the ties' defaults; the tree whose lexicons desc's
-* djin reads; and the word form's limits (D_CFG_DESC_ELICIT_*, DS102 A).
+* djin reads; the word form's limits (D_CFG_DESC_ELICIT_*, DS102 A); and what a
+* domain's declarations may hold, and whether what was meant is said back
+* (D_CFG_DESC_LOGIC_*, D_CFG_DESC_MEANT, DS99 A).
 *
 *
 * requires:  C99   <--> C23, or
@@ -42,7 +44,7 @@
 * path:      /inc/djinterp/config/c/desc/cfg_desc_session.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -124,6 +126,12 @@ TABLE OF CONTENTS
     11. Checking a grammar
          1.  D_CFG_DESC_CHECK_ALL
          2.  D_CFG_DESC_GRAMMAR_STRICT
+    12. What a sentence means to a domain
+         1.  D_CFG_DESC_MEANT
+         2.  D_CFG_DESC_LOGIC_KINDS
+         3.  D_CFG_DESC_LOGIC_NOUNS
+         4.  D_CFG_DESC_LOGIC_LINES
+         5.  D_CFG_DESC_LOGIC_SAYINGS
 2.  VALIDATION
     ----------
     1.  Ranges
@@ -135,6 +143,7 @@ TABLE OF CONTENTS
     7.  One meaning for each fact
     8.  Reading
     9.  Checking a grammar
+    10. What a sentence means to a domain
 */
 
 #ifndef DJINTERP_CONFIG_C_DESC_CFG_DESC_SESSION_H
@@ -558,9 +567,10 @@ TABLE OF CONTENTS
 // 1.4.13
 // D_CFG_DESC_STYLE_SPELLING
 //   configuration: which spelling is written where a language has two
-// (desc_style.h's D_DESC_SPELLING_*, DS115 C): 0 its own (British English's
-// "-ise"), 1 "-ize" where it writes "-ise" (Oxford's). 0 by default; a
-// session's style may change it at run time.
+// (desc_style.h's D_DESC_SPELLING_*, DS115 C, DS173 A): 0 its own (British
+// English's "-ise", French's i: "je paie"), 1 its other ("-ize" where it
+// writes "-ise", Oxford's; French's y: "je paye"). 0 by default; a session's
+// style may change it at run time. A session reads both whatever this says.
 #ifndef D_CFG_DESC_STYLE_SPELLING
     #define D_CFG_DESC_STYLE_SPELLING 0
 #endif  // D_CFG_DESC_STYLE_SPELLING
@@ -824,6 +834,51 @@ TABLE OF CONTENTS
     #define D_CFG_DESC_GRAMMAR_STRICT 0
 #endif  // D_CFG_DESC_GRAMMAR_STRICT
 
+// 1.12   What a sentence means to a domain
+//------------------------------------------------------------------------------
+//   A domain's declarations read each sentence that means one thing into one
+// logic form, said as its one sentence (DS99 A; desc_logic.h).
+
+// 1.12.1
+// D_CFG_DESC_MEANT
+//   configuration: whether a sentence said otherwise than its form's one
+// sentence is said back as it, before the reply, "(I read that as: Push 5 onto
+// the stack.)": 0 by default; 1 says it. A session may change it at run time
+// (d_desc_set_meant).
+#ifndef D_CFG_DESC_MEANT
+    #define D_CFG_DESC_MEANT 0
+#endif  // D_CFG_DESC_MEANT
+
+// 1.12.2
+// D_CFG_DESC_LOGIC_KINDS
+//   configuration: the most kinds a domain declares. 1 to 255; 48 by default.
+#ifndef D_CFG_DESC_LOGIC_KINDS
+    #define D_CFG_DESC_LOGIC_KINDS 48
+#endif  // D_CFG_DESC_LOGIC_KINDS
+
+// 1.12.3
+// D_CFG_DESC_LOGIC_NOUNS
+//   configuration: the most nouns a kind has: "a number, an item, a thing" is
+// three. 1 to 255; 8 by default.
+#ifndef D_CFG_DESC_LOGIC_NOUNS
+    #define D_CFG_DESC_LOGIC_NOUNS 8
+#endif  // D_CFG_DESC_LOGIC_NOUNS
+
+// 1.12.4
+// D_CFG_DESC_LOGIC_LINES
+//   configuration: the most lines a domain's declarations have. 512 by default.
+#ifndef D_CFG_DESC_LOGIC_LINES
+    #define D_CFG_DESC_LOGIC_LINES 512
+#endif  // D_CFG_DESC_LOGIC_LINES
+
+// 1.12.5
+// D_CFG_DESC_LOGIC_SAYINGS
+//   configuration: the most templates its lines make, each [words] left out or
+// not and each {a|b} its own. 2,048 by default.
+#ifndef D_CFG_DESC_LOGIC_SAYINGS
+    #define D_CFG_DESC_LOGIC_SAYINGS 2048
+#endif  // D_CFG_DESC_LOGIC_SAYINGS
+
 
 //==============================================================================
 // 2.  VALIDATION
@@ -1063,6 +1118,25 @@ TABLE OF CONTENTS
 #if ( (D_CFG_DESC_GRAMMAR_STRICT != 0) &&                                      \
       (D_CFG_DESC_GRAMMAR_STRICT != 1) )
     #error "D_CFG_DESC_GRAMMAR_STRICT must be 0 or 1"
+#endif
+
+// 2.10   What a sentence means to a domain
+//------------------------------------------------------------------------------
+#if ( (D_CFG_DESC_MEANT != 0) &&                                               \
+      (D_CFG_DESC_MEANT != 1) )
+    #error "D_CFG_DESC_MEANT must be 0 or 1"
+#endif
+#if ( (D_CFG_DESC_LOGIC_KINDS < 1) ||                                          \
+      (D_CFG_DESC_LOGIC_KINDS > 255) )
+    #error "D_CFG_DESC_LOGIC_KINDS must be 1 to 255"
+#endif
+#if ( (D_CFG_DESC_LOGIC_NOUNS < 1) ||                                          \
+      (D_CFG_DESC_LOGIC_NOUNS > 255) )
+    #error "D_CFG_DESC_LOGIC_NOUNS must be 1 to 255"
+#endif
+#if ( (D_CFG_DESC_LOGIC_LINES < 1) ||                                          \
+      (D_CFG_DESC_LOGIC_SAYINGS < 1) )
+    #error "D_CFG_DESC_LOGIC_LINES and _SAYINGS must be at least 1"
 #endif
 
 

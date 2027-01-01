@@ -22,7 +22,7 @@
 ; path:      /res/abnf/desc/desc_language.abnf
 ; link(s):   TBA
 ; author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
-;                                                            revised: 2026.12.21
+;                                                            revised: 2026.12.28
 ;*******************************************************************************
 
 language-file = *( skip-line / language-line )
@@ -74,9 +74,24 @@ lang-cword   = 1*( LCALPHA / "'" / %x80-D7FF / %xE000-10FFFF )
 ; the orthography a language writes as well as reads: fuse "du" "de le", a
 ; contraction; elision "l'" "le", the form a word takes before a vowel;
 ; enclitic ne que, words written onto the word before; vowels h, what a
-; word elides before besides a e i o u y
+; word elides before besides a e i o u y; link "-t-" il elle, once, what a
+; hyphen is between a word that ends in a vowel and one of these
+; ("empile-t-il", DS189 A)
 lang-orthography = ( %s"fuse" / %s"elision" ) fsp gen-quoted fsp gen-quoted
                  / ( %s"enclitic" / %s"vowels" ) 1*( fsp gen-token )
+                 / %s"link" fsp lang-link 1*( fsp gen-token )
+                 / %s"invert" fsp lang-invert
+lang-link    = DQUOTE "-" 1*gen-qchar DQUOTE
+
+; how a question puts its subject's pronoun after its verb and a hyphen, for a
+; language that has a before line (DS193 A): invert before ne n' y, the words
+; that stay before the verb, as an object's pronouns do; invert form "puis"
+; "peux" je, a verb's word as it is written before a pronoun put so, the word
+; and the pronoun; invert never pres.ind.1.sg, once, the form of a verb no
+; pronoun is put after
+lang-invert  = %s"before" 1*( fsp gen-token )
+             / %s"form" 3( fsp gen-token )
+             / %s"never" fsp feature-set
 
 ; a variant, which shares the language's grammar and all else but its
 ; spelling (L34 B): variant en-GB British English, its tag the language's

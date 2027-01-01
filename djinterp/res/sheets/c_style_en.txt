@@ -1,0 +1,194 @@
+########################################################################
+#  c_style_en.txt - djinterp's C style rules, each said as one sentence.
+#
+#  dsheet makes c_style_en.dss of it, which dcheck reads as any sheet
+#  (DS100 A of desc's decisions).  A line is a rule, "advise: " before
+#  one that only advises; a line that starts with "@" goes into the
+#  sheet as it is; and a line that starts with "#=" names the rule of
+#  c_style.dss, the sheet written by hand, that the sentence after it
+#  says: each finds the same (tests/dawk/sheets_same.c).  What may be
+#  said is in res/desc/en/dawk.c-style.logic, and what each word is in a
+#  file's tree in c_style.words.
+#
+#  c_style.dss says why each rule is one, and what it lets pass; its
+#  column rules, which a sentence would say no plainer, stay there.
+########################################################################
+
+@set source.tree true;
+@set source.files all;
+
+#  ── names ────────────────────────────────────────────────────────────
+
+#= a macro djinterp defines is D_-prefixed
+every macro that djinterp defines must start with "D_", "DJINTERP_", "NS_" or "_" unless it is an alias or a stand-in
+
+#= a struct djinterp defines is dj_-prefixed
+every struct that djinterp defines must start with "dj_"
+
+#= a union djinterp defines is dj_-prefixed
+every union that djinterp defines must start with "dj_"
+
+#= an enum djinterp defines is dj_-prefixed
+every enum that djinterp defines must start with "dj_"
+
+#= a name djinterp declares is dj_-prefixed, but a function's
+no name may start with "d_" unless it is a function
+
+#= an object's name does not begin D_, a macro's prefix
+no object may start with "D_"
+
+#= a file-local table is dj_internal_, whatever its case
+every file-local table must start with "dj_internal_" unless it is misnamed
+
+#= a file-local variable is dj_internal_
+every file-local variable that is not a table must start with "dj_internal_" unless it is misnamed or a constant
+
+#= a file-local function is d_internal_
+every file-local C function must start with "d_internal_" unless it is a test
+
+#= a parameter's name begins with one underscore
+every parameter must start with "_"
+
+#  a rule that c_style.dss does not have, the first said and not written (DS100 A)
+every C function that djinterp defines must start with "d_" unless it is main
+
+#  ── functions ────────────────────────────────────────────────────────
+
+#= a void function ends with an explicit return
+every void function must end with a return
+
+#= a typedef may not hide a struct, union or enum
+no C typedef may hide a struct, a union or an enum
+
+#= a parameter does not begin under the first
+every parameter must begin under the first parameter
+
+#= a declaration puts each parameter on its own line
+every declaration of a function that has parameters must put each parameter on a separate line
+
+#= a definition puts each parameter on its own line
+every definition that no macro makes must put each parameter on a separate line unless it does not have parameters
+
+#= a conditional inside a function body
+advise: no function may hold a conditional
+
+#= a function over 100 lines
+advise: no function may have more than 100 lines unless it is a test or a dispatch table
+
+#= a function nested past 4 levels
+advise: no function may nest more than 4 levels
+
+#  ── statements ───────────────────────────────────────────────────────
+
+#= an if-statement's body is braced
+every if-statement must have braces unless it holds a conditional
+
+#= an opening brace is on its own line
+every brace that opens a block must start its line unless it opens an extern block or a chain
+
+#= an #endif closing #ifdef or #ifndef names its symbol
+every endif of a header that closes an ifdef or an ifndef must name its symbol
+
+#= an include of djinterp.h is summarized // framework root
+every include of the framework root must say "// framework root" unless it is in "/djinterp.c"
+
+#= fixed-width integers come from re_std: dstdint.h in C, cstdint.hpp in C++
+no file may include "stdint.h", "inttypes.h", "cstdint" or "cinttypes" unless it is in "re_std/"
+
+#= djinterp's includes come before re_std's
+no include of djinterp may follow an include of re_std unless it is conditional or corresponding
+
+#= re_std's includes sit in a // re_std group
+every include of re_std must be in the group of re_std
+
+#= no category comment above the corresponding include
+no corresponding include may have a comment above it
+
+#= a name djinterp declares is not reserved
+no name that djinterp declares may be reserved
+
+#= a macro djinterp defines is not reserved
+no macro that djinterp defines may be reserved
+
+#= a static assertion carries a message
+every assertion must carry a message
+
+#= a static assertion is spelled D_STATIC_ASSERT
+every assertion must say "D_STATIC_ASSERT" unless it is in a macro
+
+#= a return statement is preceded by an empty line
+an empty line must come before every return
+
+#= an if-statement is followed by an empty line
+an empty line must come after every if-statement unless it is in a chain
+
+#= a variable is initialized in its declaration
+every local variable must be initialized unless it is static or excused
+
+#= one empty line between two declarations
+an empty line must come after every declaration of a header
+
+#= exactly two empty lines follow the last #include
+two empty lines must follow the last include of every source
+
+#= two consecutive empty lines only after the last #include
+advise: no source may have two empty lines together
+
+#= a source's first include is its corresponding header
+every source that has a corresponding header must include it first
+
+#= the corresponding header is summarized // corresponding header
+every corresponding include of a source must say "// corresponding header"
+
+#= a #define carries a // NAME comment above it
+every define must have a comment that names it unless it is guarded or grouped
+
+#= a definition carries a comment opening with its name
+every definition of a source that is not file-local must have a comment that names it
+
+#= a file-local definition carries its contract, or a comment opening with its name
+every file-local definition of a source must have a contract or a comment that names it
+
+#= a declaration names its parameters
+every declaration of a function must name its parameters
+
+#= a second label in one function
+no function may have two labels
+
+#= a contract gives every parameter its @param
+every contract must describe every parameter
+
+#= a @param marks its direction: [in], [out] or [in,out]
+every contract must give the direction of every parameter
+
+#= a @param names a parameter of the function below it
+no contract may describe a stranger
+
+#= a contract says what the function returns
+every contract of a function with a value must describe the return
+
+#= a void function's contract omits @return
+no contract of a void function may describe a return
+
+#  ── directives and sections ──────────────────────────────────────────
+
+#= a function-like macro outside c/util/macro/ needs a reason
+advise: every function-like define must be in "c/util/macro/"
+
+#= a header divided into sections carries a table of contents
+every header that has sections must have a table of contents
+
+#= a table of contents is numbered in decimal, never in Roman numerals
+no table of contents may have roman numerals
+
+#= a table of contents numbers its fourth level
+the fourth level of every table of contents must have numbers
+
+#= no blank line inside a table of contents
+no table of contents may hold an empty line
+
+#= a section is numbered in decimal, never in Roman numerals
+no section may have roman numerals
+
+#= no empty line after a subsection delimiter
+no delimiter may have an empty line under it

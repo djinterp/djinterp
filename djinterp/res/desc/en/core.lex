@@ -22,6 +22,11 @@
 # (pronoun I)) (DS117 A): on get, find, make, build, fetch, pick, choose,
 # save and keep, and get, added with it.
 # These marks are made by hand, and --replace keeps them (DS116 B).
+# A frame "obj to" with to=bare is an object and an infinitive said bare
+# after it, "make it stop" (DS207 A): on make, let, help, see, hear and
+# watch; "obj comp" an object and an adjective after it, "keep the stack
+# empty": on keep, make, leave and find. The word form asks both; a row of
+# the review Sheet, answered before it did, leaves a verb those it has.
 
 @domain core
 
@@ -77,6 +82,7 @@ pronoun everything 3.sg acc=everything function
 pronoun anything 3.sg acc=anything function
 pronoun someone 3.sg acc=someone function
 pronoun "no one" 3.sg acc="no one" function
+pronoun nobody 3.sg acc=nobody function
 pronoun everyone 3.sg acc=everyone function
 pronoun anyone 3.sg acc=anyone function
 
@@ -288,8 +294,8 @@ verb think past=thought frame="that? about>about like>like" gloss="have in mind;
 verb know past=knew participle=known frame="that? from>from" frame="to? from>from" frame="obj as? from>from" refuses="in on near inside outside behind beside under above below between among around within with without by" gloss="have in mind as true"
 verb want frame="obj to? from>from" frame="obj? to from>from" refuses="within by" gloss="wish to have or to do"
 verb feel past=felt frame="obj? against>against through>through" frame="that? against>against through>through" gloss="sense; have a feeling of"
-verb see past=saw participle=seen frame="that? from>from" frame="obj as? from>from" gloss="sense light and color from things; notice"
-verb hear past=heard frame="obj? from>from" frame="that? from>from" gloss="sense sound; listen to"
+verb see past=saw participle=seen frame="that? from>from" frame="obj as? from>from" frame="obj to" to=bare gloss="sense light and color from things; notice"
+verb hear past=heard frame="obj? from>from" frame="that? from>from" frame="obj to" to=bare gloss="sense sound; listen to"
 verb say past=said frame="obj about>about to>to" frame="that about>about to>to" frame="to about>about to>to" refuses="until since for" gloss="tell in words"
 verb do s=does past=did participle=done ing=doing frame="obj about>about to>to" gloss="carry out an action"
 verb happen frame="to? to>to" refuses="until since for" gloss="take place"
@@ -475,12 +481,13 @@ verb divide frame="obj? from>from into>into in>into" refuses="until since for" g
 verb draw past=drew participle=drawn frame="obj? across>across along>along down>down from>from into>into onto>onto through>through to>to toward>toward up>up" gloss="make a picture of"
 verb drop frame="obj? down>down from>from into>into off>off onto>onto over>over through>through to>to in>into on>onto" refuses="until since for" gloss="allow to fall; leave out"
 verb end frame=obj? refuses="until since for" gloss="stop; come to a last point"
+verb enjoy frame=obj refuses="between within by" gloss="like to do or to have"
 verb enter frame="obj? into>into in>into" frame="obj as? into>into in>into" refuses="until since for" gloss="go into; put in"
 verb explain frame="obj? to>to" frame="that? to>to" gloss="make clear"
 verb fail frame=obj? frame=to? refuses="until since for" gloss="not do what was tried; not work"
 verb fall past=fell participle=fallen frame="against>against down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward in>into on>onto" refuses="until since for" gloss="go down"
 verb fill frame=obj? gloss="make full"
-verb find past=found frame="obj for>for+" frame=that refuses="until since for" gloss="come to know or have by looking"
+verb find past=found frame="obj for>for+" frame=that frame="obj comp" refuses="until since for" gloss="come to know or have by looking"
 verb finish frame=obj? refuses="until since for" gloss="come or bring to an end"
 verb fix frame="obj onto>onto to>to on>onto" refuses="until since for" gloss="make work again; make fast"
 verb follow frame="obj? across>across along>along down>down into>into through>through to>to toward>toward up>up" gloss="come after"
@@ -489,22 +496,23 @@ verb get double past=got participle=gotten frame="obj for>for+ from>from" refuse
 verb give past=gave participle=given frame="obj as? to>to+" refuses="until since for" gloss="hand over"
 verb go past=went participle=gone frame="to? across>across along>along beyond>beyond down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto" frame="as? across>across along>along beyond>beyond down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto" gloss="move from here"
 verb grow past=grew participle=grown frame="obj? from>from into>into" gloss="become larger"
-verb help frame="obj? to?" gloss="do part of the work for; support"
+verb help frame="obj? to?" to=bare gloss="do part of the work for; support"
 verb hide past=hid participle=hidden frame="obj? from>from" refuses="until since for" gloss="put out of view"
 verb hold past=held frame="obj? against>against over>over to>to" refuses="within by" gloss="have and keep"
 verb hope frame=that? frame=to? refuses="in on near inside outside behind beside under above below between among around within with without by" gloss="want, and think it will happen"
 verb ignore frame=obj gloss="take no note of; not listen to"
 verb include frame="obj as?" gloss="have as a part"
 verb increase frame="obj? from>from to>to" gloss="make or become more"
-verb keep past=kept frame="obj? for>for+ from>from off>off" frame="obj as? from>from off>off" refuses="within by" gloss="go on having"
+verb keep past=kept frame="obj? for>for+ from>from off>off" frame="obj as? from>from off>off" frame="obj comp" refuses="within by" gloss="go on having"
 verb learn frame="obj? from>from" frame="that? from>from" frame="to? from>from" gloss="come to know"
-verb leave past=left frame="obj? off>off to>to" frame="obj as? off>off to>to" refuses=since gloss="go away from; allow to stay"
+verb leave past=left frame="obj? off>off to>to" frame="obj as? off>off to>to" frame="obj comp" refuses=since gloss="go away from; allow to stay"
+verb let double past=let participle=let frame="obj to" to=bare refuses="until since for" gloss="allow; not stop"
 verb like frame="obj to?" frame=that frame="obj? to" refuses="in on near inside outside behind beside under above below between among around within with without by" gloss="find good"
 verb limit frame="obj to>to" refuses=since gloss="keep within a limit"
 verb listen frame=to>to gloss="try to hear"
 verb look frame="across>across along>along beyond>beyond down>down from>from into>into like>like out>out over>over past>past through>through to>to toward>toward up>up at>to" gloss="turn to see; try to see"
 verb lose past=lost frame="obj? from>from to>to" refuses="until since for" gloss="stop having; not find"
-verb make past=made frame="obj for>for+ from>from into>into" refuses="until since for" gloss="bring into being"
+verb make past=made frame="obj for>for+ from>from into>into" frame="obj to" frame="obj comp" to=bare refuses="until since for" gloss="bring into being"
 verb mean past=meant frame="obj as? to>to" frame="that to>to" frame="obj? to to>to" refuses="in on near inside outside behind beside under above below between among around within with without by" gloss="have as a meaning"
 verb measure frame="obj? against>against from>from to>to" gloss="find the size or amount of"
 verb meet past=met frame=obj? refuses="until since for" gloss="come together with"
@@ -572,9 +580,10 @@ verb turn frame="obj? from>from into>into to>to toward>toward" refuses="until si
 verb understand past=understood frame=that? frame="obj as?" refuses="in on near inside outside behind beside under above below between among around within with without by" gloss="know the meaning of"
 verb use frame="obj to?" frame="obj as?" gloss="put to a purpose"
 verb wait frame=to? gloss="stay until something happens"
-verb watch frame="obj? from>from" gloss="look at for a time"
+verb watch frame="obj? from>from" frame="obj to" to=bare gloss="look at for a time"
 verb win past=won frame="obj? from>from" refuses="until since for" gloss="be first; come to have by trying"
 verb wish frame=that? frame="obj? to?" refuses="in on near inside outside behind beside under above below between among around within with without by" gloss="want something that may not happen"
+verb wonder frame="that? about>about" refuses="between within by" gloss="want to know"
 verb work frame="obj? down>down like>like past>past through>through toward>toward up>up" frame="as? down>down like>like past>past through>through toward>toward up>up" gloss="do work; do what it should"
 verb write past=wrote participle=written frame="that? from>from into>into onto>onto over>over to>to in>into on>onto" frame="obj as? from>from into>into onto>onto over>over to>to+ in>into on>onto" gloss="put words or data down"
 
@@ -645,6 +654,7 @@ adj similar gloss="the same in many ways"
 adj simple comparative=simpler superlative=simplest gloss="easy; with few parts"
 adj single ungraded gloss="one only"
 adj slow gloss="taking much time"
+adj sorry gloss="feeling bad about a thing done"
 adj special gloss="not usual; for one purpose"
 adj strong gloss="having power"
 adj sure gloss="certain"
@@ -661,6 +671,9 @@ adj yellow gloss="of the color between red and green"
 
 # ---- circumstances, said after the verb and what it takes ("push 5 now")
 adv again gloss="one more time"
+adv first gloss="before the rest; at the start"
+adv last gloss="after the rest"
+adv next gloss="after this one; then"
 adv also gloss="as well; with the rest"
 adv already gloss="before now"
 adv still gloss="now, as before"

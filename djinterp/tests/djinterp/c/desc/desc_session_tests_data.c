@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_data.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -65,7 +65,8 @@ d_tests_desc_agree_by_hand(
 
 /*
 d_tests_desc_layout
-  English's feature word, as the data made it.
+  English's feature word, as the data made it: its case three bits wide, as
+French's dat, a pronoun's of one given to, has it (DS168 A).
   Tests the following:
   - English's feature word: two octets, made from data
 */
@@ -83,9 +84,9 @@ d_tests_desc_layout(
                             "from data");
 
     D_TEST_CHECK(_suite,
-                 (D_DESC_EN_FIELDS == 0xFFFu)  &&
-                 (D_DESC_EN_HI == 0xAAAu)      &&
-                 (D_DESC_EN_LO == 0x555u)      &&
+                 (D_DESC_EN_FIELDS == 0x1FFFu)  &&
+                 (D_DESC_EN_HI == 0x14AAu)      &&
+                 (D_DESC_EN_LO == 0xB55u)       &&
                  (D_DESC_EN_OCTETS == 2u));
     D_TEST_CHECK(_suite,
                  sizeof(dj_desc_en_features) == 2u);
@@ -93,7 +94,7 @@ d_tests_desc_layout(
     // the engine's word: the knob's width, by default the narrowest that
     // holds every built language's (L10 A)
     D_TEST_CHECK(_suite,
-                 (D_DESC_EN_BITS == 12u) &&
+                 (D_DESC_EN_BITS == 13u) &&
                  (D_DESC_FEATURE_BITS_NEEDED == 32));
     D_TEST_CHECK(_suite,
                  sizeof(dj_desc_features) * 8u ==
@@ -103,7 +104,7 @@ d_tests_desc_layout(
                  (D_DESC_FEATURE_PERSON == 0x0Cu)    &&
                  (D_DESC_FEATURE_TENSE == 0x30u)     &&
                  (D_DESC_FEATURE_VERBFORM == 0xC0u)  &&
-                 (D_DESC_FEATURE_CASE == 0x300u));
+                 (D_DESC_FEATURE_CASE == 0x700u));
 
     // the dimensions English's forms do not tell apart, it has not; case it
     // has, for its pronouns (I, me)

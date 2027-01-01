@@ -79,9 +79,14 @@ ask verb.form type "Comment le dit-on ? {blank}"
 # what it takes besides its subject: each choice's name says what its
 # sentence has (bare for none, or obj, that, to and as joined by +); to is an
 # infinitive after it, bare, or after de or à, which its sets lines give the
-# verb as its to= (DS164 A); with an object, the object is me, which a verb
-# that gives to the one who does it takes as one that has it do so does
-# ("vous me permettez d'arrêter", "vous m'aidez à arrêter")
+# verb as its to= (DS164 A); with an object and an infinitive, the object is
+# le, or lui where it is one given to, which obj_to's sets lines give the verb
+# as its obj=to ("vous l'aidez à arrêter", "vous lui permettez d'arrêter";
+# DS168 A); se is the verb said with its subject's own pronoun, which se's
+# sets lines give the verb as se=yes, said so always, or as se=intr, said so
+# only without an object, where it takes one said without the pronoun too
+# ("vous vous rappelez d'arrêter"; "vous vous préparez", "vous le
+# préparez"; DS186 A)
 ask verb.takes pick "Lesquelles pouvez-vous dire ?"
 choice bare "vous {vous}"
 choice obj "vous le {vous}"
@@ -92,13 +97,27 @@ choice to_a "vous {vous} à arrêter"
 choice as "vous {vous} comme le sommet"
 choice obj+that "vous le {vous} que la pile est vide"
 choice obj+to "vous le {vous} arrêter"
-choice obj+to_de "vous me {vous} d'arrêter"
-choice obj+to_a "vous me {vous} à arrêter"
+choice obj+to_de "vous le {vous} d'arrêter"
+choice obj+to_a "vous le {vous} à arrêter"
+choice obj_to+to_de "vous lui {vous} d'arrêter"
+choice obj_to+to_a "vous lui {vous} à arrêter"
 choice obj+as "vous le {vous} comme le sommet"
+choice se "vous vous {vous}"
+choice se+to_de "vous vous {vous} d'arrêter"
+choice se+to_a "vous vous {vous} à arrêter"
 sets verb.takes to_de to=de
 sets verb.takes to_a to=à
 sets verb.takes obj+to_de to=de
 sets verb.takes obj+to_a to=à
+sets verb.takes obj_to+to_de to=de
+sets verb.takes obj_to+to_de obj=to
+sets verb.takes obj_to+to_a to=à
+sets verb.takes obj_to+to_a obj=to
+sets verb.takes se se=yes
+sets verb.takes se+to_de se=yes
+sets verb.takes se+to_de to=de
+sets verb.takes se+to_a se=yes
+sets verb.takes se+to_a to=à
 
 # the phrases it takes: one choice for each of the lexicon's prepositions of
 # one word but comme, which means as and is a complement

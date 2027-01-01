@@ -7,18 +7,19 @@
 * d_desc_lexicon_load, into a new English lexicon; pack: d_desc_pack_load,
 * untrusted, into an English session, whose readers made from the specs read
 * it - taken unless its text is not a pack, whether or not the session would
-* hold it; corpus: the same, as a pack's corpus; elicit: d_desc_elicit_read,
-* each line of the text a line of a language's questions, as desc_gen
-* makes them. Prints "taken" and exits 0, or "refused: why" and exits 1.
+* hold it; corpus and logic: the same, as a pack's corpus, and as what a pack
+* with a few messages says its sentences mean; elicit: d_desc_elicit_read, each
+* line of the text a line of a language's questions, as desc_gen makes them.
+* Prints "taken" and exits 0, or "refused: why" and exits 1.
 * abnf_differential.py, beside it, runs it over the ABNF self-test's cases.
-*   usage:   abnf_readers term|gram|lex|pack|corpus|elicit < TEXT
+*   usage:   abnf_readers term|gram|lex|pack|corpus|logic|elicit < TEXT
 *
 *
 * requires:  C99 <--> C23
 * path:      /tests/djinterp/c/desc/probe/abnf_readers.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
 #include <stddef.h>  // NULL, size_t
@@ -34,7 +35,7 @@
 
 
 static char        dj_internal_text[1 << 16];
-static char        dj_internal_whole[(1 << 16) + 64];
+static char        dj_internal_whole[(1 << 16) + 256];
 static const char* dj_internal_lines[4096];
 
 /**
@@ -115,6 +116,39 @@ d_internal_probe_pack(
                              _capacity) == D_DESC_BAD_TEXT) ? 1 : 0;
 }
 
+/**
+ * @brief A part of a pack read as a pack's (d_internal_probe_pack): what is
+ *        before it, then the text.
+ *
+ * @param[in,out] _session   the session.
+ * @param[in]     _part      the pack to the part's first line.
+ * @param[in]     _text      the part's text.
+ * @param[out]    _why       why it is not one, when it is not.
+ * @param[in]     _capacity  _why's size in bytes.
+ * @return 0 when it is, 1 when it is not.
+ */
+static int
+d_internal_probe_part(
+    struct dj_desc* _session,
+    const char*     _part,
+    const char*     _text,
+    char*           _why,
+    size_t          _capacity
+)
+{
+    const size_t size = (size_t)snprintf(dj_internal_whole,
+                                         sizeof(dj_internal_whole),
+                                         "%s%s",
+                                         _part,
+                                         _text);
+
+    return d_internal_probe_pack(_session,
+                                 dj_internal_whole,
+                                 size,
+                                 _why,
+                                 _capacity);
+}
+
 /*
 main
   The kind and the file are read from the arguments, then the text is handed
@@ -133,7 +167,7 @@ main(
     if (_argc != 2)
     {
         fprintf(stderr,
-                "usage: abnf_readers term|gram|lex|pack|corpus|elicit "
+                "usage: abnf_readers term|gram|lex|pack|corpus|logic|elicit "
                 "< TEXT\n");
 
         return 2;
@@ -199,15 +233,25 @@ main(
     else if (strcmp(_argv[1],
                     "corpus") == 0)
     {
-        size = (size_t)snprintf(dj_internal_whole,
-                                sizeof(dj_internal_whole),
-                                "pack probe.corpus\n"
-                                "version 1\nlanguage en\nir 0\n"
-                                "== corpus\n%s",
-                                dj_internal_text);
-        line = d_internal_probe_pack(session,
-                                     dj_internal_whole,
-                                     size,
+        line = d_internal_probe_part(session,
+                                     "pack probe.corpus\n"
+                                     "version 1\nlanguage en\nir 0\n"
+                                     "== corpus\n",
+                                     dj_internal_text,
+                                     why,
+                                     sizeof(why));
+    }
+    else if (strcmp(_argv[1],
+                    "logic") == 0)
+    {
+        line = d_internal_probe_part(session,
+                                     "pack probe.logic\n"
+                                     "version 1\nlanguage en\nir 0\n"
+                                     "== messages\n"
+                                     "tell-me = Tell me.\n"
+                                     "can-say = I can say it.\n"
+                                     "== logic\n",
+                                     dj_internal_text,
                                      why,
                                      sizeof(why));
     }

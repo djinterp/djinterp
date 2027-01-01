@@ -4,6 +4,9 @@
 # (desc_pack.h). Naming the stack is not here: a name is a live word, which
 # only a stack gives, so the conversation tests read it
 # (desc_session_tests_min_stack.c).
+#   Under "each way to say a thing", a line is a sentence, and after "==" the
+# one that says what it means to the stack, which it is said back as (DS99 A;
+# container.stack.logic).
 
 ## commands
 push 5 onto the stack
@@ -23,3 +26,157 @@ is the top between 1 and 9?
 ## statements
 the stack holds 5
 I pushed 5 onto the stack
+
+# each way to say a thing
+## whether it holds a number
+is 8 on the stack? == does the stack hold 8?
+is 8 in the stack? == does the stack hold 8?
+does the stack contain 8? == does the stack hold 8?
+does the stack have an 8? == does the stack hold 8?
+does the stack have 8 in it? == does the stack hold 8?
+does the stack have 8 on it? == does the stack hold 8?
+does it have 8 on the stack? == does the stack hold 8?
+is the number 8 on the stack? == does the stack hold 8?
+is there an 8 on the stack? == does the stack hold 8?
+is 8 one of the numbers on the stack? == does the stack hold 8?
+is 8 left on the stack? == does the stack hold 8?
+does it contain the number 8? == does the stack hold 8?
+is 8 not on the stack? == does the stack not hold 8?
+is there no 8 on the stack? == does the stack not hold 8?
+are 3 and 5 on the stack? == does the stack hold 3 and 5?
+
+## what it holds
+what is on the stack? == what does the stack hold?
+what is in it? == what does the stack hold?
+what are the numbers on the stack? == what does the stack hold?
+which numbers are on the stack? == what does the stack hold?
+what is left on the stack? == what does the stack hold?
+describe the stack == what does the stack hold?
+show me the stack == what does the stack hold?
+tell me about the stack == what does the stack hold?
+tell me what is on the stack == what does the stack hold?
+show the numbers on the stack == what does the stack hold?
+describe the numbers == what does the stack hold?
+what is on stack? == what does the stack hold?
+
+## whether it holds any
+is it empty? == is the stack empty?
+is there nothing on the stack? == is the stack empty?
+is there anything on the stack? == is the stack not empty?
+are there any numbers on the stack? == is the stack not empty?
+does the stack hold any numbers? == is the stack not empty?
+does the stack have any numbers on it? == is the stack not empty?
+does the stack have no numbers in it? == is the stack empty?
+is the stack non-empty? == is the stack not empty?
+the stack holds no numbers == the stack is empty
+nothing is on the stack == the stack is empty
+there is nothing on the stack == the stack is empty
+there are no numbers on the stack == the stack is empty
+the stack does not hold any numbers == the stack is empty
+
+## how many
+how big is the stack? == how many numbers does the stack hold?
+how deep is it? == how many numbers does the stack hold?
+what is the size of the stack? == how many numbers does the stack hold?
+what is the stack's size? == how many numbers does the stack hold?
+what is its length? == how many numbers does the stack hold?
+what is the stack size? == how many numbers does the stack hold?
+what size is the stack? == how many numbers does the stack hold?
+how many numbers are on the stack? == how many numbers does the stack hold?
+how many numbers are there? == how many numbers does the stack hold?
+how many items does it hold? == how many numbers does the stack hold?
+does the stack hold 3 or 4 numbers? == is the size of the stack 3 or 4?
+are there 3 or 4 numbers on the stack? == is the size of the stack 3 or 4?
+how many numbers does it have on it? == how many numbers does the stack hold?
+how many numbers are left? == how many numbers does the stack hold?
+count the numbers == how many numbers does the stack hold?
+count numbers == how many numbers does the stack hold?
+tell me the size == how many numbers does the stack hold?
+tell me how many numbers are on the stack == how many numbers does the stack hold?
+can you tell me how many numbers are on the stack? == how many numbers does the stack hold?
+is the size of the stack more than 3? == does the stack hold more than 3 numbers?
+are there more than 3 numbers on the stack? == does the stack hold more than 3 numbers?
+is the stack's size greater than 3? == does the stack hold more than 3 numbers?
+is the stack bigger than 3? == does the stack hold more than 3 numbers?
+is the stack smaller than 3? == does the stack hold fewer than 3 numbers?
+is its size 3? == does the stack hold three numbers?
+are there 3 numbers on the stack? == does the stack hold three numbers?
+is 3 the size of the stack? == does the stack hold three numbers?
+
+## the top
+what is at the top of the stack? == what is on top?
+what is the top number? == what is on top?
+what is the top? == what is on top?
+what is top? == what is on top?
+what is the stack's top? == what is on top?
+which number is on top? == what is on top?
+peek == what is on top?
+peek at the stack == what is on top?
+tell me the top == what is on top?
+show me the top number == what is on top?
+is the top of the stack 5? == is 5 on top?
+is the top equal to 5? == is 5 on top?
+is 5 the top? == is 5 on top?
+is the number 5 on top? == is 5 on top?
+is 5 at the top of the stack? == is 5 on top?
+is there a 5 on top? == is 5 on top?
+is the top number less than 5? == is the top less than 5?
+is the stack's top less than 5? == is the top less than 5?
+is the top smaller than 5? == is the top less than 5?
+is the top below 5? == is the top less than 5?
+is 5 greater than the top? == is the top less than 5?
+is the top bigger than 5? == is the top greater than 5?
+is the top above 5? == is the top greater than 5?
+is 5 less than the top? == is the top greater than 5?
+
+## push
+add 5 to the stack == push 5
+insert 5 into the stack == push 5
+insert 5 on the stack == push 5
+push 5 onto the stack == push 5
+push 5 onto stack == push 5
+push 5 onto the top == push 5
+push the number 5 == push 5
+push a 5 == push 5
+please push 5 == push 5
+could you push 5? == push 5
+can you add 5 to it? == push 5
+I want you to push 5 == push 5
+push 5 once == push 5
+push 5 two times == push 5 twice
+
+## pop, clear and undo
+pop == pop one number
+pop once == pop one number
+pop the top == pop one number
+pop the stack == pop one number
+pop a number == pop one number
+pop the top of the stack == pop one number
+pop a number from the stack == pop one number
+pop from the stack == pop one number
+pop off == pop one number
+pop top == pop one number
+take a number off the stack == pop one number
+pop it off the top == pop one number
+pop a number from the top == pop one number
+pop 2 numbers == pop two numbers
+pop 2 numbers from the stack == pop two numbers
+take 2 numbers off == pop two numbers
+clear == clear the stack
+clear it == clear the stack
+empty the stack == clear the stack
+pop everything == clear the stack
+pop all the numbers == clear the stack
+pop everything off the stack == clear the stack
+take everything off == clear the stack
+undo that == undo
+undo the last command == undo
+
+## with a condition
+if there is nothing on the stack, push 5 == if the stack is empty, push 5
+push 5 if the stack is empty == if the stack is empty, push 5
+if the top is bigger than 5, pop == if the top is greater than 5, pop one number
+
+## with a question
+pop and tell me the top == pop one number and tell me what is on top
+push 5 and describe the stack == push 5 and tell me what the stack holds

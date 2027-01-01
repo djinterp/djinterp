@@ -7,17 +7,20 @@
 * moved, so the index needs no rebuilding; the text written skips it. A verb's
 * frame= fields (DS26 A) are read as frames and kept on its entry, "|"
 * between, and written back as they were; its refuses= field (DS37 A), the
-* phrases any verb may take that it does not, is kept one space apart, and
-* its to= (DS164 A) is the word said before its infinitive. A line
-* is placed in a .lex text where a person would put it (DS51 B), the rest of
-* the text kept byte for byte.
+* phrases any verb may take that it does not, is kept one space apart, its
+* to= (DS164 A) is the word said before its infinitive, or a name its
+* grammar's lines give one said with none, English's bare (DS207 A), its se=
+* (DS170 A) whether it is said with its subject's own pronoun, and its obj=to
+* (DS168 A) that its object, with an infinitive, is one given to. A line is
+* placed in a .lex text where a person would put it (DS51 B), the rest of the
+* text kept byte for byte.
 *
 *
 * requires:  C99 <--> C23
 * path:      /src/djinterp/c/desc/desc_lexicon.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -224,7 +227,7 @@ d_internal_desc_has_form(
     {
         if ( (set->category == _entry->category)  &&
              (set->form == _form)                 &&
-             (!set->reverse) )
+             (set->reverse == D_DESC_RULES_TO_FORM) )
         {
             return 1;
         }
@@ -398,6 +401,33 @@ d_desc_features_merge(
     }
 
     return out;
+}
+
+/*
+d_desc_internal_features_say
+  Each dimension _want says, _features say the same; one _want says nothing of
+is not looked at.
+*/
+int
+d_desc_internal_features_say(
+    const struct dj_desc_language* _language,
+    dj_desc_features               _features,
+    dj_desc_features               _want
+)
+{
+    const struct dj_desc_layout* l = d_internal_desc_layout(_language);
+
+    // each dimension wanted, said so
+    for (size_t d = 0; d < D_DESC_DIMENSIONS; ++d)
+    {
+        if ( ((_want & l->dims[d]) != 0u) &&
+             ((_features & l->dims[d]) != (_want & l->dims[d])) )
+        {
+            return 0;
+        }
+    }
+
+    return 1;
 }
 
 /*
@@ -899,24 +929,29 @@ d_internal_desc_index(
 
 /**
  * @brief An entry the lexicon holds and has not replaced, by its lemma's key
- *        and its category.
+ *        and its category, and its sense where one is asked.
  *
  * @param[in] _lexicon   the lexicon.
  * @param[in] _lemma     the lemma, compared as d_desc_internal_same_word
  *                       compares.
  * @param[in] _category  the category, or 0 for any.
+ * @param[in] _sense     the sense, its sense= or else its lemma, byte for
+ *                       byte; `NULL` for any (DS181 A), one written and never
+ *                       read only where there is no other (DS191 A).
  * @return the entry's index, or -1 for none.
  */
 static long
 d_internal_desc_find_live(
     const struct dj_desc_lexicon* _lexicon,
     const char*                   _lemma,
-    unsigned                      _category
+    unsigned                      _category,
+    const char*                   _sense
 )
 {
     // filled before it is read, on the reading path: not zeroed
     char     key[256];
     uint16_t words = 0u;
+    long     said  = -1;
     const struct dj_desc_entry* entry = NULL;
 
     const size_t size = d_internal_desc_key(_lemma,
@@ -950,17 +985,28 @@ d_internal_desc_find_live(
 
         entry = &_lexicon->entries[_lexicon->items[i].entry];
 
-        // of the category asked, and the same lemma
+        // of the category asked, the same lemma, and the sense asked
         if ( ((_category == 0u) ||
-              (entry->category == _category)) &&
+              (entry->category == _category))     &&
              (d_desc_internal_same_word(entry->lemma,
-                                        _lemma)) )
+                                        _lemma))  &&
+             ( (_sense == NULL) ||
+               (strcmp((entry->sense != NULL) ? entry->sense
+                                              : entry->lemma,
+                       _sense) == 0) ) )
         {
-            return (long)_lexicon->items[i].entry;
+            // read as well as written, or of the sense asked
+            if ( (_sense != NULL) ||
+                 ((entry->flags & D_DESC_FLAG_SAY) == 0u) )
+            {
+                return (long)_lexicon->items[i].entry;
+            }
+
+            said = (long)_lexicon->items[i].entry;
         }
     }
 
-    return -1;
+    return said;
 }
 
 /**
@@ -1047,7 +1093,9 @@ d_internal_desc_lexicon_grow(
 
 /**
  * @brief Indexes every form an entry's category has, the entry's own or the
- *        rule's; a form too long for 256 bytes, or empty, is not indexed.
+ *        rule's, and its other spelling where its language spells it two
+ *        ways (DS173 A); a form too long for 256 bytes, or empty, is not
+ *        indexed.
  *
  * @param[in,out] _lexicon  the lexicon.
  * @param[in]     _index    the entry, by its place.
@@ -1081,6 +1129,23 @@ d_internal_desc_index_forms(
 
         // a form that cannot be indexed
         if ( (form[0] != '\0') &&
+             (d_internal_desc_index(_lexicon,
+                                    form,
+                                    _index,
+                                    (uint16_t)f) != 0) )
+        {
+            return -1;
+        }
+
+        const size_t other = d_desc_lexicon_form_other(_lexicon,
+                                                       entry,
+                                                       f,
+                                                       form,
+                                                       sizeof(form));
+
+        // its other spelling, read as the form is: "paye" as "paie"
+        if ( (other != 0u)           &&
+             (other < sizeof(form))  &&
              (d_internal_desc_index(_lexicon,
                                     form,
                                     _index,
@@ -1170,7 +1235,9 @@ d_desc_lexicon_add
   An entry whose frames or refuses= are past the lexicon's limit, or whose
 frames do not read, is refused (d_internal_desc_frames_within). One whose lemma
 and category the lexicon holds already is kept (1), or replaced under
-D_DESC_POLICY_REPLACE: the old one is marked dead, not moved. The new one is
+D_DESC_POLICY_REPLACE: the old one is marked dead, not moved; under
+D_DESC_POLICY_SENSE, one of its lemma, category and sense is replaced so, and
+one of another sense is another entry beside it (DS181 A). The new one is
 copied in (d_internal_desc_lexicon_grow), its texts into the lexicon's arena,
 and every form its category has, the entry's own or the rule's, is indexed
 (d_internal_desc_index_forms).
@@ -1199,15 +1266,22 @@ d_desc_lexicon_add(
         return -1;
     }
 
-    const long there = d_internal_desc_find_live(_lexicon,
-                                                 _entry->lemma,
-                                                 _entry->category);
+    const int  sense = (_policy == D_DESC_POLICY_SENSE);
+    const long there = d_internal_desc_find_live(
+                           _lexicon,
+                           _entry->lemma,
+                           _entry->category,
+                           (sense) ? ( (_entry->sense != NULL) ? _entry->sense
+                                                               : _entry->lemma )
+                                   : NULL);
 
-    // an entry with the same lemma and category
+    // an entry with the same lemma and category, and the same sense where the
+    // policy asks it
     if (there >= 0)
     {
         // kept as it was, unless the policy replaces it
-        if (_policy != D_DESC_POLICY_REPLACE)
+        if ( (_policy != D_DESC_POLICY_REPLACE) &&
+             (!sense) )
         {
             return 1;
         }
@@ -1358,6 +1432,38 @@ d_desc_lexicon_form(
 }
 
 /*
+d_desc_lexicon_form_other
+  d_desc_internal_entry_form_other, in the lexicon's language; with no lexicon,
+an empty text and 0.
+*/
+size_t
+d_desc_lexicon_form_other(
+    const struct dj_desc_lexicon* _lexicon,
+    const struct dj_desc_entry*   _entry,
+    unsigned                      _form,
+    char*                         _out,
+    size_t                        _capacity
+)
+{
+    // no lexicon: no form
+    if (_lexicon == NULL)
+    {
+        if (_capacity != 0u)
+        {
+            _out[0] = '\0';
+        }
+
+        return 0;
+    }
+
+    return d_desc_internal_entry_form_other(_lexicon->language,
+                                            _entry,
+                                            _form,
+                                            _out,
+                                            _capacity);
+}
+
+/*
 d_desc_internal_entry_form
   An entry's form, as its language writes it: the one it lists, or the rule's
 (d_desc_inflect); 0 and an empty text for a form its category does not have. It
@@ -1427,6 +1533,45 @@ d_desc_internal_entry_form(
     return size;
 }
 
+/*
+d_desc_internal_entry_form_other
+  A form the entry lists, its lemma among them, is spelled one way; one its
+category does not have is none; else d_desc_inflect_other's.
+*/
+size_t
+d_desc_internal_entry_form_other(
+    const struct dj_desc_language* _language,
+    const struct dj_desc_entry*    _entry,
+    unsigned                       _form,
+    char*                          _out,
+    size_t                         _capacity
+)
+{
+    // no language, no entry, a form it lists, or one it has not: none
+    if ( (_language == NULL)               ||
+         (_entry == NULL)                  ||
+         (_form == D_DESC_WORD_FORM_BASE)  ||
+         (_form >= D_DESC_FORMS)           ||
+         (_entry->forms[_form] != NULL)    ||
+         (d_desc_internal_form_spec(_language,
+                                    _entry->category,
+                                    _form) == NULL) )
+    {
+        if (_capacity != 0u)
+        {
+            _out[0] = '\0';
+        }
+
+        return 0;
+    }
+
+    return d_desc_inflect_other(_language,
+                                _entry,
+                                _form,
+                                _out,
+                                _capacity);
+}
+
 
 //==============================================================================
 // 6.  THE .LEX TEXT
@@ -1446,7 +1591,7 @@ static const char* const dj_internal_desc_flag_names[] =
 {
     "an", "a", "invariant", "plural-only", "mass", "the", "double",
     "function", "spelled", "aspirate", "ungraded", "more", "state",
-    "familiar", "unaccusative", "read", NULL
+    "familiar", "unaccusative", "read", "say", "clitic", NULL
 };
 
 /*
@@ -1758,7 +1903,7 @@ d_internal_desc_flagged(
                      _field->text,
                      _field->size) == 0) )
         {
-            _entry->flags |= (uint16_t)(1u << k);
+            _entry->flags |= (uint32_t)1u << k;
 
             return 0;
         }
@@ -2150,7 +2295,8 @@ d_internal_desc_refuses_field(
 
 /**
  * @brief A verb's to= field (DS164 A): the word its language says before its
- *        infinitive, French's de for essayer, quoted or not.
+ *        infinitive, French's de for essayer, quoted or not; or a name for
+ *        none said, English's bare, "make it stop" (DS207 A).
  *
  * @note One field an entry, one word, written as a preposition is
  *       (d_internal_desc_refused_word). Whether the language's grammar has
@@ -2224,10 +2370,139 @@ d_internal_desc_to_field(
 }
 
 /**
+ * @brief A verb's se= field (DS170 A): yes, said with its subject's own
+ *        pronoun always (D_DESC_SE_YES), or intr, only where it has no
+ *        object (D_DESC_SE_INTR); quoted or not.
+ *
+ * @param[in,out] _entry         the entry being read.
+ * @param[in]     _text          the value.
+ * @param[in]     _size          its size in bytes.
+ * @param[out]    _why           why it is refused.
+ * @param[in]     _why_capacity  _why's size in bytes.
+ * @return 0, or -1 for an entry not a verb's, a second field, or a value
+ *         neither yes nor intr.
+ */
+static int
+d_internal_desc_se_field(
+    struct dj_desc_entry* _entry,
+    const char*           _text,
+    size_t                _size,
+    char*                 _why,
+    size_t                _why_capacity
+)
+{
+    const int    quoted = ( (_size >= 2u)      &&
+                            (_text[0] == '"')  &&
+                            (_text[_size - 1u] == '"') );
+    const char*  value  = quoted ? _text + 1 : _text;
+    const size_t n      = quoted ? _size - 2u : _size;
+
+    // only a verb is said with its subject's own pronoun, and once
+    if ( (_entry->category != D_DESC_CATEGORY_VERB) ||
+         (_entry->se != D_DESC_SE_NONE) )
+    {
+        return d_internal_desc_why(_why,
+                                   _why_capacity,
+                                   (_entry->category != D_DESC_CATEGORY_VERB)
+                                       ? "se= is a verb's"
+                                       : "se= is given once",
+                                   _text,
+                                   _size);
+    }
+
+    // yes, or intr
+    if ( (n == 3u) &&
+         (memcmp(value,
+                 "yes",
+                 3) == 0) )
+    {
+        _entry->se = (uint8_t)D_DESC_SE_YES;
+
+        return 0;
+    }
+
+    if ( (n == 4u) &&
+         (memcmp(value,
+                 "intr",
+                 4) == 0) )
+    {
+        _entry->se = (uint8_t)D_DESC_SE_INTR;
+
+        return 0;
+    }
+
+    return d_internal_desc_why(_why,
+                               _why_capacity,
+                               "se= is yes or intr",
+                               _text,
+                               _size);
+}
+
+/**
+ * @brief A verb's obj= field (DS168 A): to, its object, where it has an
+ *        infinitive too, one given to (D_DESC_OBJ_TO); quoted or not.
+ *
+ * @param[in,out] _entry         the entry being read.
+ * @param[in]     _text          the value.
+ * @param[in]     _size          its size in bytes.
+ * @param[out]    _why           why it is refused.
+ * @param[in]     _why_capacity  _why's size in bytes.
+ * @return 0, or -1 for an entry not a verb's, a second field, or a value not
+ *         to.
+ */
+static int
+d_internal_desc_obj_field(
+    struct dj_desc_entry* _entry,
+    const char*           _text,
+    size_t                _size,
+    char*                 _why,
+    size_t                _why_capacity
+)
+{
+    const int    quoted = ( (_size >= 2u)      &&
+                            (_text[0] == '"')  &&
+                            (_text[_size - 1u] == '"') );
+    const char*  value  = quoted ? _text + 1 : _text;
+    const size_t n      = quoted ? _size - 2u : _size;
+
+    // only a verb's object is one given to, and once
+    if ( (_entry->category != D_DESC_CATEGORY_VERB) ||
+         (_entry->obj != D_DESC_OBJ_DIRECT) )
+    {
+        return d_internal_desc_why(_why,
+                                   _why_capacity,
+                                   (_entry->category != D_DESC_CATEGORY_VERB)
+                                       ? "obj= is a verb's"
+                                       : "obj= is given once",
+                                   _text,
+                                   _size);
+    }
+
+    // to
+    if ( (n == 2u) &&
+         (memcmp(value,
+                 "to",
+                 2) == 0) )
+    {
+        _entry->obj = (uint8_t)D_DESC_OBJ_TO;
+
+        return 0;
+    }
+
+    return d_internal_desc_why(_why,
+                               _why_capacity,
+                               "obj= is to",
+                               _text,
+                               _size);
+}
+
+/**
  * @brief A verb's field, read as its own: a frame (d_internal_desc_frame_field;
  *        DS26 A), the words it refuses (d_internal_desc_refuses_field; DS37
- *        A), or the word before its infinitive (d_internal_desc_to_field;
- *        DS164 A).
+ *        A), the word before its infinitive (d_internal_desc_to_field;
+ *        DS164 A), whether it is said with its subject's own pronoun
+ *        (d_internal_desc_se_field; DS170 A), or its object one given to
+ *        (d_internal_desc_obj_field; DS168 A).
  *
  * @param[in,out] _lexicon       the lexicon.
  * @param[in,out] _entry         the entry being read.
@@ -2238,7 +2513,7 @@ d_internal_desc_to_field(
  * @param[out]    _why           why it is refused.
  * @param[in]     _why_capacity  _why's size in bytes.
  * @return 0, or -1 as the field's reader refuses it; 1 for a key that is
- *         none of frame, refuses and to.
+ *         none of frame, refuses, to, se and obj.
  */
 static int
 d_internal_desc_verb_keyed(
@@ -2294,6 +2569,32 @@ d_internal_desc_verb_keyed(
                                         _why_capacity);
     }
 
+    // se=: said with its subject's own pronoun
+    if ( (_eq == 2u) &&
+         (memcmp(_key,
+                 "se",
+                 2) == 0) )
+    {
+        return d_internal_desc_se_field(_entry,
+                                        _text,
+                                        _size,
+                                        _why,
+                                        _why_capacity);
+    }
+
+    // obj=: its object, with an infinitive, one given to
+    if ( (_eq == 3u) &&
+         (memcmp(_key,
+                 "obj",
+                 3) == 0) )
+    {
+        return d_internal_desc_obj_field(_entry,
+                                         _text,
+                                         _size,
+                                         _why,
+                                         _why_capacity);
+    }
+
     return 1;
 }
 
@@ -2347,12 +2648,12 @@ d_internal_desc_keyed_number(
 
 /**
  * @brief A field KEY=VALUE: a form the rules do not give, or sense, gloss,
- *        domain, class, rank, or a verb's frame, refuses or to.
+ *        domain, class, rank, or a verb's frame, refuses, to, se or obj.
  *
  * @note class is a number to 255, rank one to 0xFFFFFFFF
- *       (d_internal_desc_keyed_number); a verb's frame, refuses and to are
- *       read as theirs (d_internal_desc_verb_keyed); the others' values are
- *       copied into the lexicon's arena, their quotes off.
+ *       (d_internal_desc_keyed_number); a verb's frame, refuses, to, se and
+ *       obj are read as theirs (d_internal_desc_verb_keyed); the others'
+ *       values are copied into the lexicon's arena, their quotes off.
  *
  * @param[in,out] _lexicon       the lexicon.
  * @param[in,out] _entry         the entry being read.
@@ -2562,7 +2863,9 @@ d_internal_desc_entry_fields(
 /**
  * @brief One .lex line: nothing, @domain, or a category, a lemma and its
  *        fields (d_internal_desc_entry_fields), the entry added with
- *        D_DESC_POLICY_REPLACE.
+ *        D_DESC_POLICY_SENSE: a line of a word's lemma and category replaces
+ *        an earlier of its sense, and one of another sense is another
+ *        entry, its second sense (DS181 A).
  *
  * @param[in,out] _lexicon       the lexicon.
  * @param[in]     _line          the line, without its line break.
@@ -2697,7 +3000,7 @@ d_internal_desc_line(
 
     return (d_desc_lexicon_add(_lexicon,
                                &entry,
-                               D_DESC_POLICY_REPLACE) < 0) ? -1 : 0;
+                               D_DESC_POLICY_SENSE) < 0) ? -1 : 0;
 }
 
 /*
@@ -2983,7 +3286,7 @@ d_desc_lexicon_split(
 
         const int r = d_desc_lexicon_add(_into,
                                          &_from->entries[i],
-                                         D_DESC_POLICY_REPLACE);
+                                         D_DESC_POLICY_SENSE);
 
         // no memory, or an entry _into refuses
         if (r < 0)
@@ -3223,7 +3526,8 @@ d_desc_lexicon_find(
 
     const long i = d_internal_desc_find_live(_lexicon,
                                              _lemma,
-                                             _category);
+                                             _category,
+                                             NULL);
 
     // an entry of its own
     if (i >= 0)
@@ -3271,17 +3575,18 @@ d_desc_internal_lexicon_find_own(
 
     const long i = d_internal_desc_find_live(_lexicon,
                                              _lemma,
-                                             _category);
+                                             _category,
+                                             NULL);
 
     return (i >= 0) ? &_lexicon->entries[i] : NULL;
 }
 
 /*
 d_desc_lexicon_analyse
-  The index's items whose key is the text's, and whose entry is live; then the
-source's, by d_internal_desc_analyse_source. A text whose key is empty or 256
-bytes or more has none. It answers how many there are, those past the capacity
-too.
+  The index's items whose key is the text's, and whose entry is live and read;
+then the source's, by d_internal_desc_analyse_source. A text whose key is empty
+or 256 bytes or more has none, nor has one written and never read (DS191 A). It
+answers how many there are, those past the capacity too.
 */
 size_t
 d_desc_lexicon_analyse(
@@ -3326,13 +3631,15 @@ d_desc_lexicon_analyse(
          i != D_DESC_NO_ITEM;
          i = _lexicon->items[i].next)
     {
-        // another hash, size or key, or a dead entry
-        if ( (_lexicon->items[i].hash != hash)  ||
-             (_lexicon->items[i].size != size)  ||
+        // another hash, size or key, or a dead entry, or one never read
+        if ( (_lexicon->items[i].hash != hash)                 ||
+             (_lexicon->items[i].size != size)                 ||
              (memcmp(_lexicon->items[i].key,
                      key,
-                     size) != 0)                ||
-             (_lexicon->dead[_lexicon->items[i].entry] != 0u) )
+                     size) != 0)                               ||
+             (_lexicon->dead[_lexicon->items[i].entry] != 0u)  ||
+             ( (_lexicon->entries[_lexicon->items[i].entry].flags &
+                D_DESC_FLAG_SAY) != 0u ) )
         {
             continue;
         }
@@ -3729,7 +4036,8 @@ d_internal_desc_entry_head(
 
 /**
  * @brief Writes a verb's own fields of its .lex line: its frames, a frame=
- *        each (DS26 A), its refuses= (DS37 A) and its to= (DS164 A).
+ *        each (DS26 A), its refuses= (DS37 A), its to= (DS164 A), its se=
+ *        (DS170 A) and its obj= (DS168 A).
  *
  * @param[in]     _e         the entry.
  * @param[out]    _out       the buffer.
@@ -3773,13 +4081,34 @@ d_internal_desc_put_verbal(
                                  _e->to);
     }
 
+    // said with its subject's own pronoun
+    if (_e->se != D_DESC_SE_NONE)
+    {
+        d_internal_desc_put_pair(_out,
+                                 _capacity,
+                                 _at,
+                                 "se",
+                                 (_e->se == D_DESC_SE_YES) ? "yes" : "intr");
+    }
+
+    // its object, with an infinitive, one given to
+    if (_e->obj == D_DESC_OBJ_TO)
+    {
+        d_internal_desc_put_pair(_out,
+                                 _capacity,
+                                 _at,
+                                 "obj",
+                                 "to");
+    }
+
     return;
 }
 
 /**
  * @brief Writes an entry's .lex line: its head (d_internal_desc_entry_head),
  *        its forms that are not the rules', its sense, its domain but core,
- *        its rank, its frames, refuses= and to= (d_internal_desc_put_verbal),
+ *        its rank, its frames, refuses=, to=, se= and obj=
+ *        (d_internal_desc_put_verbal),
  *        its gloss, and the line's end.
  *
  * @param[in]     _lexicon   the lexicon: its language.

@@ -15,11 +15,14 @@
 # The meaning of a clause, in this order, so that each line's meaning fits it:
 #     (clause VERB (subj S) (obj O) (comp C) (wh W) (freq F) (tense past)
 #             (modal M) (aspect A) (voice passive) ROLE... (not))
-# each part there only when said. VERB is a lemma; S, O and C are things; a
-# ROLE is a preposition's, (on X), (onto X), an adverb's, (adv now), a
-# clause's, (that CLAUSE) for what is said or known, (to CLAUSE) for what is
-# wanted or tried, or a thing's, (as X) for what something is taken as. (wh W)
-# is what a question asks of where, when, why or how; a question asking for a
+# each part there only when said, and the aspect twice where both are, the
+# perfect progressive's, (aspect perfect) (aspect progressive), in that order
+# (DS202 A); an aspect is perfect, progressive, prospective (be going to) or
+# habitual (used to) (DS204 A). VERB is a lemma; S, O and C are things; a ROLE
+# is a preposition's, (on X), (onto X), an adverb's, (adv now), a clause's,
+# (that CLAUSE) for what is said or known, (to CLAUSE) for what is wanted or
+# tried, or a thing's, (as X) for what something is taken as. (wh W) is what a
+# question asks of where, when, why or how; a question asking for a
 # thing has (wh what) or (wh who) where the thing would be, (subj (wh what)).
 # A passive's subject is what the verb is done to: (obj O) (voice passive),
 # and by whom is (by X). A relative clause's missing part is (gap). The
@@ -42,6 +45,10 @@ S st.if             : if {CL} , {CL}             => (statement (if $1 $2))
 S st.if.late read   : {CL} if {CL}               => (statement (if $2 $1))
 S st.when           : when {CL} , {CL}           => (statement (when $1 $2))
 S st.when.late read : {CL} when {CL}             => (statement (when $2 $1))
+# each time, not one: "whenever the test runs, the file is saved"
+S st.whenever       : whenever {CL} , {CL}       => (statement (whenever $1 $2))
+S st.whenever.late read : {CL} whenever {CL}     => (statement (whenever $2 $1))
+S st.each.time read : {each|every} time {CL} , {CL} => (statement (whenever $1 $2))
 S st.although       : although {CL} , {CL}       => (statement (although $1 $2))
 S st.because        : {CL} because {CL}          => (statement (because $2 $1))
 S st.because.early read : because {CL} , {CL}    => (statement (because $1 $2))
@@ -67,6 +74,9 @@ S cmd.if            : if {CL} , {IMPS}           => (command (if $1 $2))
 S cmd.if.not        : if {CL} , do not {IMP}     => (command (if $1 (not $2)))
 S cmd.if.late read  : {IMPS} if {CL}             => (command (if $2 $1))
 S cmd.when          : when {CL} , {IMPS}         => (command (when $1 $2))
+S cmd.whenever      : whenever {CL} , {IMPS}     => (command (whenever $1 $2))
+S cmd.whenever.late read : {IMPS} whenever {CL}  => (command (whenever $2 $1))
+S cmd.each.time read : {each|every} time {CL} , {IMPS} => (command (whenever $1 $2))
 S cmd.unless        : {IMPS} unless {CL}         => (command (unless $2 $1))
 S cmd.until         : {IMPS} until {CL}          => (command (until $2 $1))
 S cmd.before        : {IMPS} before {CL}         => (command (before $2 $1))
@@ -176,6 +186,14 @@ IMP imp.be          : be {COMP}                      => (clause be (comp $1))
 IMP imp.to          : {verb.base} to {IMP}           => (clause $1 (to $2))
 IMP imp.as          : {verb.base} as {COORD} {many ARG}       => (clause $1 (as $2) $3...)
 IMP imp.obj.as      : {verb.base} {OBJ} as {COORD} {many ARG} => (clause $1 (obj $2) (as $3) $4...)
+# what one has another do, a bare infinitive after the object, for a verb
+# whose line says to=bare (DS207 A): "make it stop", "let it push 5",
+# "help me push 5", written so before "to" is, "help me to push 5" read;
+# and what one keeps a thing as, an adjective after it, (comp ADJ), for a
+# verb whose frames take comp: "keep the stack empty", "find it empty",
+# read first where a word is both, "make the stack empty"
+IMP imp.obj.comp : {verb.base} {OBJ} {OCOMP} => (clause $1 (obj $2) (comp $3))
+IMP imp.obj.bare : {verb.base.to=bare} {OBJ} {IMP} => (clause $1 (obj $2) (to $3))
 IMP imp.obj.to      : {verb.base} {OBJ} to {IMP}              => (clause $1 (obj $2) (to $3))
 IMP imp.obj.that    : {verb.base} {OBJ} that {CL}             => (clause $1 (obj $2) (that $3))
 # a question said under a verb, in a statement's words (DS97 A): "tell me how
@@ -223,10 +241,25 @@ Q q.be.where.past   : {=be.past@1} {SUBJ} {ARG}      => (question (clause be (su
 Q q.be.modal        : {MOD} {SUBJ} be {COMP}       => (question (clause be (subj $2) (comp $3) $1))
 Q q.exist           : {=be.pres@1} there {SUBJ} {many ARG}      => (question (clause exist (subj $1) $2...))
 Q q.exist.past      : {=be.past@1} there {SUBJ} {many ARG} => (question (clause exist (subj $1) (tense past) $2...))
+# there asked negated (DS212 A): "is there not a number on the stack?"
+Q q.exist.not       : {=be.pres@1} there not {SUBJ} {many ARG}  => (question (clause exist (subj $1) $2... (not)))
+Q q.exist.past.not  : {=be.past@1} there not {SUBJ} {many ARG}  => (question (clause exist (subj $1) (tense past) $2... (not)))
 Q q.do              : {=do@1} {SUBJ} {verb.base} {OBJ} {many ARG}    => (question (clause $2 (subj $1) (obj $3) $4...))
 Q q.do.intr         : {=do@1} {SUBJ} {verb.base} {many ARG}          => (question (clause $2 (subj $1) $3...))
 # how often, asked (DS114 A): "does the stack always hold 5?", "is it ever
 # empty?"
+# and after an auxiliary (DS205 A): "will you ever push 5?", "have you ever
+# pushed 5?", "are you always pushing 5?", "has the stack ever been empty?"
+Q q.modal.freq      : {MOD} {SUBJ} {FREQ} {verb.base} {OBJ} {many ARG}     => (question (clause $4 (subj $2) (obj $5) (freq $3) $1 $6...))
+Q q.modal.freq.intr : {MOD} {SUBJ} {FREQ} {verb.base} {many ARG}           => (question (clause $4 (subj $2) (freq $3) $1 $5...))
+Q q.perf.freq       : {=have@1} {SUBJ} {FREQ} {verb.part.past} {OBJ} {many ARG} => (question (clause $3 (subj $1) (obj $4) (freq $2) (aspect perfect) $5...))
+Q q.perf.freq.intr  : {=have@1} {SUBJ} {FREQ} {verb.part.past} {many ARG}  => (question (clause $3 (subj $1) (freq $2) (aspect perfect) $4...))
+Q q.perf.past.freq  : had {SUBJ} {FREQ} {verb.part.past} {OBJ} {many ARG}  => (question (clause $3 (subj $1) (obj $4) (freq $2) (tense past) (aspect perfect) $5...))
+Q q.perf.past.freq.intr : had {SUBJ} {FREQ} {verb.part.past} {many ARG}    => (question (clause $3 (subj $1) (freq $2) (tense past) (aspect perfect) $4...))
+Q q.prog.freq       : {=be.pres@1} {SUBJ} {FREQ} {verb.ger} {OBJ} {many ARG} => (question (clause $3 (subj $1) (obj $4) (freq $2) (aspect progressive) $5...))
+Q q.prog.freq.intr  : {=be.pres@1} {SUBJ} {FREQ} {verb.ger} {many ARG}     => (question (clause $3 (subj $1) (freq $2) (aspect progressive) $4...))
+Q q.be.modal.freq   : {MOD} {SUBJ} {FREQ} be {COMP}                        => (question (clause be (subj $2) (comp $4) (freq $3) $1))
+Q q.be.perf.freq    : {=have@1} {SUBJ} {FREQ} been {COMP}                  => (question (clause be (subj $1) (comp $3) (freq $2) (aspect perfect)))
 Q q.do.freq         : {=do@1} {SUBJ} {FREQ} {verb.base} {OBJ} {many ARG} => (question (clause $3 (subj $1) (obj $4) (freq $2) $5...))
 Q q.do.freq.intr    : {=do@1} {SUBJ} {FREQ} {verb.base} {many ARG}   => (question (clause $3 (subj $1) (freq $2) $4...))
 Q q.be.freq         : {=be.pres@1} {SUBJ} {FREQ} {COMP}             => (question (clause be (subj $1) (comp $3) (freq $2)))
@@ -238,10 +271,91 @@ Q q.be.not.first read : {=be.pres@1} not {SUBJ} {COMP} => (question (clause be (
 Q q.be.past.not.first read : {=be.past@1} not {SUBJ} {COMP} => (question (clause be (subj $1) (comp $2) (tense past) (not)))
 Q q.be.where.not.first read : {=be.pres@1} not {SUBJ} {ARG} => (question (clause be (subj $1) $2 (not)))
 Q q.be.where.past.not.first read : {=be.past@1} not {SUBJ} {ARG} => (question (clause be (subj $1) (tense past) $2 (not)))
+Q q.exist.not.first read : {=be.pres@1} not there {SUBJ} {many ARG} => (question (clause exist (subj $1) $2... (not)))
+Q q.exist.past.not.first read : {=be.past@1} not there {SUBJ} {many ARG} => (question (clause exist (subj $1) (tense past) $2... (not)))
 Q q.do.not.first read : {=do@1} not {SUBJ} {verb.base} {OBJ} {many ARG} => (question (clause $2 (subj $1) (obj $3) $4... (not)))
 Q q.do.not.first.intr read : {=do@1} not {SUBJ} {verb.base} {many ARG} => (question (clause $2 (subj $1) $3... (not)))
 Q q.did.not.first read : did not {SUBJ} {verb.base} {OBJ} {many ARG} => (question (clause $2 (subj $1) (obj $3) (tense past) $4... (not)))
 Q q.did.not.first.intr read : did not {SUBJ} {verb.base} {many ARG} => (question (clause $2 (subj $1) (tense past) $3... (not)))
+# and before an infinitive, an "as" and a that-clause (DS184 A): "didn't
+# you try to push 5?"
+Q q.did.not.first.to read : did not {SUBJ} {verb.base} to {IMP} => (question (clause $2 (subj $1) (tense past) (to $3) (not)))
+Q q.did.not.first.that read : did not {SUBJ} {verb.base} [that] {CL} => (question (clause $2 (subj $1) (tense past) (that $3) (not)))
+Q q.did.not.first.as read : did not {SUBJ} {verb.base} as {COORD} {many ARG} => (question (clause $2 (subj $1) (tense past) (as $3) $4... (not)))
+Q q.did.not.first.obj.as read : did not {SUBJ} {verb.base} {OBJ} as {COORD} {many ARG} => (question (clause $2 (subj $1) (obj $3) (tense past) (as $4) $5... (not)))
+# a bare infinitive or an adjective after the object, asked (DS207 A):
+# "did you see it push 5?", "can you keep the stack empty?"
+Q q.did.not.first.obj.comp read : did not {SUBJ} {verb.base} {OBJ} {OCOMP} => (question (clause $2 (subj $1) (obj $3) (comp $4) (tense past) (not)))
+Q q.did.not.first.obj.bare read : did not {SUBJ} {verb.base.to=bare} {OBJ} {IMP} => (question (clause $2 (subj $1) (obj $3) (tense past) (to $4) (not)))
+Q q.did.not.first.obj.to read : did not {SUBJ} {verb.base} {OBJ} to {IMP} => (question (clause $2 (subj $1) (obj $3) (tense past) (to $4) (not)))
+Q q.did.not.first.obj.that read : did not {SUBJ} {verb.base} {OBJ} that {CL} => (question (clause $2 (subj $1) (obj $3) (tense past) (that $4) (not)))
+# and the perfect's (DS200 A): "haven't you pushed 5?", "hadn't it stopped?"
+Q q.perf.not.first read : {=have@1} not {SUBJ} {verb.part.past} {OBJ} {many ARG} => (question (clause $2 (subj $1) (obj $3) (aspect perfect) $4... (not)))
+Q q.perf.not.first.intr read : {=have@1} not {SUBJ} {verb.part.past} {many ARG} => (question (clause $2 (subj $1) (aspect perfect) $3... (not)))
+Q q.perf.past.not.first read : had not {SUBJ} {verb.part.past} {OBJ} {many ARG} => (question (clause $2 (subj $1) (obj $3) (tense past) (aspect perfect) $4... (not)))
+Q q.perf.past.not.first.intr read : had not {SUBJ} {verb.part.past} {many ARG} => (question (clause $2 (subj $1) (tense past) (aspect perfect) $3... (not)))
+# and be's perfect's and the passive's (DS199 A): "hasn't the stack been
+# empty?", "hasn't 5 been pushed?", "isn't 5 being pushed?"
+Q q.be.perf.not.first read : {=have@1} not {SUBJ} been {COMP} => (question (clause be (subj $1) (comp $2) (aspect perfect) (not)))
+Q q.be.perf.past.not.first read : had not {SUBJ} been {COMP} => (question (clause be (subj $1) (comp $2) (tense past) (aspect perfect) (not)))
+Q q.be.where.perf.not.first read : {=have@1} not {SUBJ} been {ARG} => (question (clause be (subj $1) (aspect perfect) $2 (not)))
+Q q.be.where.perf.past.not.first read : had not {SUBJ} been {ARG} => (question (clause be (subj $1) (tense past) (aspect perfect) $2 (not)))
+Q q.pass.perf.not.first read : {=have@1} not {SUBJ} been {verb.part.past} {many ARG} => (question (clause $2 (obj $1) (aspect perfect) (voice passive) $3... (not)))
+Q q.pass.perf.past.not.first read : had not {SUBJ} been {verb.part.past} {many ARG} => (question (clause $2 (obj $1) (tense past) (aspect perfect) (voice passive) $3... (not)))
+Q q.pass.prog.not.first read : {=be.pres@1} not {SUBJ} being {verb.part.past} {many ARG} => (question (clause $2 (obj $1) (aspect progressive) (voice passive) $3... (not)))
+Q q.pass.prog.past.not.first read : {=be.past@1} not {SUBJ} being {verb.part.past} {many ARG} => (question (clause $2 (obj $1) (tense past) (aspect progressive) (voice passive) $3... (not)))
+# and the perfect progressive's (DS202 A): "haven't you been pushing 5?"
+Q q.perf.prog.not.first read : {=have@1} not {SUBJ} been {verb.ger} {OBJ} {many ARG} => (question (clause $2 (subj $1) (obj $3) (aspect perfect) (aspect progressive) $4... (not)))
+Q q.perf.prog.not.first.intr read : {=have@1} not {SUBJ} been {verb.ger} {many ARG} => (question (clause $2 (subj $1) (aspect perfect) (aspect progressive) $3... (not)))
+Q q.perf.prog.past.not.first read : had not {SUBJ} been {verb.ger} {OBJ} {many ARG} => (question (clause $2 (subj $1) (obj $3) (tense past) (aspect perfect) (aspect progressive) $4... (not)))
+Q q.perf.prog.past.not.first.intr read : had not {SUBJ} been {verb.ger} {many ARG} => (question (clause $2 (subj $1) (tense past) (aspect perfect) (aspect progressive) $3... (not)))
+# and a modal's, cannot's, the progressive's and do's, before an
+# infinitive, an "as" or a that-clause too (DS203 A): "won't you push 5?"
+# is "will not you push 5?", "can't you push 5?" "cannot you push 5?",
+# "aren't you pushing 5?", "don't you want to push 5?"; written "Will you
+# not push 5?", "Can you not push 5?"
+Q q.modal.not.first read : {MOD} not {SUBJ} {verb.base} {OBJ} {many ARG} => (question (clause $3 (subj $2) (obj $4) $1 $5... (not)))
+Q q.modal.not.first.intr read : {MOD} not {SUBJ} {verb.base} {many ARG} => (question (clause $3 (subj $2) $1 $4... (not)))
+Q q.modal.not.first.to read : {MOD} not {SUBJ} {verb.base} to {IMP} => (question (clause $3 (subj $2) $1 (to $4) (not)))
+Q q.modal.not.first.that read : {MOD} not {SUBJ} {verb.base} [that] {CL} => (question (clause $3 (subj $2) $1 (that $4) (not)))
+Q q.modal.not.first.as read : {MOD} not {SUBJ} {verb.base} as {COORD} {many ARG} => (question (clause $3 (subj $2) $1 (as $4) $5... (not)))
+Q q.modal.not.first.obj.as read : {MOD} not {SUBJ} {verb.base} {OBJ} as {COORD} {many ARG} => (question (clause $3 (subj $2) (obj $4) $1 (as $5) $6... (not)))
+Q q.modal.not.first.obj.comp read : {MOD} not {SUBJ} {verb.base} {OBJ} {OCOMP} => (question (clause $3 (subj $2) (obj $4) (comp $5) $1 (not)))
+Q q.modal.not.first.obj.bare read : {MOD} not {SUBJ} {verb.base.to=bare} {OBJ} {IMP} => (question (clause $3 (subj $2) (obj $4) $1 (to $5) (not)))
+Q q.modal.not.first.obj.to read : {MOD} not {SUBJ} {verb.base} {OBJ} to {IMP} => (question (clause $3 (subj $2) (obj $4) $1 (to $5) (not)))
+Q q.modal.not.first.obj.that read : {MOD} not {SUBJ} {verb.base} {OBJ} that {CL} => (question (clause $3 (subj $2) (obj $4) $1 (that $5) (not)))
+Q q.be.modal.not.first read : {MOD} not {SUBJ} be {COMP} => (question (clause be (subj $2) (comp $3) $1 (not)))
+Q q.be.where.modal.not.first read : {MOD} not {SUBJ} be {ARG} => (question (clause be (subj $2) $1 $3 (not)))
+Q q.cannot.first read : cannot {SUBJ} {verb.base} {OBJ} {many ARG} => (question (clause $2 (subj $1) (obj $3) (modal can) $4... (not)))
+Q q.cannot.first.intr read : cannot {SUBJ} {verb.base} {many ARG} => (question (clause $2 (subj $1) (modal can) $3... (not)))
+Q q.cannot.first.to read : cannot {SUBJ} {verb.base} to {IMP} => (question (clause $2 (subj $1) (modal can) (to $3) (not)))
+Q q.cannot.first.that read : cannot {SUBJ} {verb.base} [that] {CL} => (question (clause $2 (subj $1) (modal can) (that $3) (not)))
+Q q.cannot.first.as read : cannot {SUBJ} {verb.base} as {COORD} {many ARG} => (question (clause $2 (subj $1) (modal can) (as $3) $4... (not)))
+Q q.cannot.first.obj.as read : cannot {SUBJ} {verb.base} {OBJ} as {COORD} {many ARG} => (question (clause $2 (subj $1) (obj $3) (modal can) (as $4) $5... (not)))
+Q q.cannot.first.obj.comp read : cannot {SUBJ} {verb.base} {OBJ} {OCOMP} => (question (clause $2 (subj $1) (obj $3) (comp $4) (modal can) (not)))
+Q q.cannot.first.obj.bare read : cannot {SUBJ} {verb.base.to=bare} {OBJ} {IMP} => (question (clause $2 (subj $1) (obj $3) (modal can) (to $4) (not)))
+Q q.cannot.first.obj.to read : cannot {SUBJ} {verb.base} {OBJ} to {IMP} => (question (clause $2 (subj $1) (obj $3) (modal can) (to $4) (not)))
+Q q.cannot.first.obj.that read : cannot {SUBJ} {verb.base} {OBJ} that {CL} => (question (clause $2 (subj $1) (obj $3) (modal can) (that $4) (not)))
+Q q.be.cannot.first read : cannot {SUBJ} be {COMP} => (question (clause be (subj $1) (comp $2) (modal can) (not)))
+Q q.be.where.cannot.first read : cannot {SUBJ} be {ARG} => (question (clause be (subj $1) (modal can) $2 (not)))
+Q q.modal.perf.not.first read : {MOD} not {SUBJ} have {verb.part.past} {OBJ} {many ARG} => (question (clause $3 (subj $2) (obj $4) $1 (aspect perfect) $5... (not)))
+Q q.modal.perf.not.first.intr read : {MOD} not {SUBJ} have {verb.part.past} {many ARG} => (question (clause $3 (subj $2) $1 (aspect perfect) $4... (not)))
+Q q.modal.prog.not.first read : {MOD} not {SUBJ} be {verb.ger} {OBJ} {many ARG} => (question (clause $3 (subj $2) (obj $4) $1 (aspect progressive) $5... (not)))
+Q q.modal.prog.not.first.intr read : {MOD} not {SUBJ} be {verb.ger} {many ARG} => (question (clause $3 (subj $2) $1 (aspect progressive) $4... (not)))
+Q q.prog.not.first read : {=be.pres@1} not {SUBJ} {verb.ger} {OBJ} {many ARG} => (question (clause $2 (subj $1) (obj $3) (aspect progressive) $4... (not)))
+Q q.prog.not.first.intr read : {=be.pres@1} not {SUBJ} {verb.ger} {many ARG} => (question (clause $2 (subj $1) (aspect progressive) $3... (not)))
+Q q.prog.past.not.first read : {=be.past@1} not {SUBJ} {verb.ger} {OBJ} {many ARG} => (question (clause $2 (subj $1) (obj $3) (tense past) (aspect progressive) $4... (not)))
+Q q.prog.past.not.first.intr read : {=be.past@1} not {SUBJ} {verb.ger} {many ARG} => (question (clause $2 (subj $1) (tense past) (aspect progressive) $3... (not)))
+Q q.going.not.first read : {=be.pres@1} not {SUBJ} going to {verb.base} {OBJ} {many ARG} => (question (clause $2 (subj $1) (obj $3) (aspect prospective) $4... (not)))
+Q q.going.not.first.intr read : {=be.pres@1} not {SUBJ} going to {verb.base} {many ARG} => (question (clause $2 (subj $1) (aspect prospective) $3... (not)))
+Q q.do.not.first.to read : {=do@1} not {SUBJ} {verb.base} to {IMP} => (question (clause $2 (subj $1) (to $3) (not)))
+Q q.do.not.first.that read : {=do@1} not {SUBJ} {verb.base} [that] {CL} => (question (clause $2 (subj $1) (that $3) (not)))
+Q q.do.not.first.as read : {=do@1} not {SUBJ} {verb.base} as {COORD} {many ARG} => (question (clause $2 (subj $1) (as $3) $4... (not)))
+Q q.do.not.first.obj.as read : {=do@1} not {SUBJ} {verb.base} {OBJ} as {COORD} {many ARG} => (question (clause $2 (subj $1) (obj $3) (as $4) $5... (not)))
+Q q.do.not.first.obj.comp read : {=do@1} not {SUBJ} {verb.base} {OBJ} {OCOMP} => (question (clause $2 (subj $1) (obj $3) (comp $4) (not)))
+Q q.do.not.first.obj.bare read : {=do@1} not {SUBJ} {verb.base.to=bare} {OBJ} {IMP} => (question (clause $2 (subj $1) (obj $3) (to $4) (not)))
+Q q.do.not.first.obj.to read : {=do@1} not {SUBJ} {verb.base} {OBJ} to {IMP} => (question (clause $2 (subj $1) (obj $3) (to $4) (not)))
+Q q.do.not.first.obj.that read : {=do@1} not {SUBJ} {verb.base} {OBJ} that {CL} => (question (clause $2 (subj $1) (obj $3) (that $4) (not)))
 Q q.did             : did {SUBJ} {verb.base} {OBJ} {many ARG}        => (question (clause $2 (subj $1) (obj $3) (tense past) $4...))
 Q q.did.intr        : did {SUBJ} {verb.base} {many ARG}              => (question (clause $2 (subj $1) (tense past) $3...))
 Q q.did.not         : did {SUBJ} not {verb.base} {OBJ} {many ARG}    => (question (clause $2 (subj $1) (obj $3) (tense past) $4... (not)))
@@ -252,12 +366,36 @@ Q q.did.to          : did {SUBJ} {verb.base} to {IMP}                => (questio
 # the four a verb's frames may list (DS75 A), asked as "to" is (DS80 A)
 Q q.do.as           : {=do@1} {SUBJ} {verb.base} as {COORD} {many ARG}       => (question (clause $2 (subj $1) (as $3) $4...))
 Q q.do.obj.as       : {=do@1} {SUBJ} {verb.base} {OBJ} as {COORD} {many ARG} => (question (clause $2 (subj $1) (obj $3) (as $4) $5...))
+Q q.do.obj.comp : {=do@1} {SUBJ} {verb.base} {OBJ} {OCOMP} => (question (clause $2 (subj $1) (obj $3) (comp $4)))
+Q q.do.obj.bare : {=do@1} {SUBJ} {verb.base.to=bare} {OBJ} {IMP} => (question (clause $2 (subj $1) (obj $3) (to $4)))
 Q q.do.obj.to       : {=do@1} {SUBJ} {verb.base} {OBJ} to {IMP}              => (question (clause $2 (subj $1) (obj $3) (to $4)))
 Q q.do.obj.that     : {=do@1} {SUBJ} {verb.base} {OBJ} that {CL}             => (question (clause $2 (subj $1) (obj $3) (that $4)))
 Q q.did.as          : did {SUBJ} {verb.base} as {COORD} {many ARG}           => (question (clause $2 (subj $1) (tense past) (as $3) $4...))
 Q q.did.obj.as      : did {SUBJ} {verb.base} {OBJ} as {COORD} {many ARG}     => (question (clause $2 (subj $1) (obj $3) (tense past) (as $4) $5...))
+Q q.did.obj.comp : did {SUBJ} {verb.base} {OBJ} {OCOMP} => (question (clause $2 (subj $1) (obj $3) (comp $4) (tense past)))
+Q q.did.obj.bare : did {SUBJ} {verb.base.to=bare} {OBJ} {IMP} => (question (clause $2 (subj $1) (obj $3) (tense past) (to $4)))
 Q q.did.obj.to      : did {SUBJ} {verb.base} {OBJ} to {IMP}                  => (question (clause $2 (subj $1) (obj $3) (tense past) (to $4)))
 Q q.did.obj.that    : did {SUBJ} {verb.base} {OBJ} that {CL}                 => (question (clause $2 (subj $1) (obj $3) (tense past) (that $4)))
+# and negated (DS184 A): "did you not try to push 5?", "did you not tell
+# it to stop?"
+Q q.did.not.to       : did {SUBJ} not {verb.base} to {IMP}                    => (question (clause $2 (subj $1) (tense past) (to $3) (not)))
+Q q.did.not.that     : did {SUBJ} not {verb.base} [that] {CL}                 => (question (clause $2 (subj $1) (tense past) (that $3) (not)))
+Q q.did.not.as       : did {SUBJ} not {verb.base} as {COORD} {many ARG}       => (question (clause $2 (subj $1) (tense past) (as $3) $4... (not)))
+Q q.did.not.obj.as   : did {SUBJ} not {verb.base} {OBJ} as {COORD} {many ARG} => (question (clause $2 (subj $1) (obj $3) (tense past) (as $4) $5... (not)))
+Q q.did.not.obj.comp : did {SUBJ} not {verb.base} {OBJ} {OCOMP} => (question (clause $2 (subj $1) (obj $3) (comp $4) (tense past) (not)))
+Q q.did.not.obj.bare : did {SUBJ} not {verb.base.to=bare} {OBJ} {IMP} => (question (clause $2 (subj $1) (obj $3) (tense past) (to $4) (not)))
+Q q.did.not.obj.to   : did {SUBJ} not {verb.base} {OBJ} to {IMP}              => (question (clause $2 (subj $1) (obj $3) (tense past) (to $4) (not)))
+Q q.did.not.obj.that : did {SUBJ} not {verb.base} {OBJ} that {CL}             => (question (clause $2 (subj $1) (obj $3) (tense past) (that $4) (not)))
+# and do ... not's, as did ... not's (DS203 A): "do you not want to push
+# 5?", "do you not tell it to stop?"
+Q q.do.not.to : {=do@1} {SUBJ} not {verb.base} to {IMP} => (question (clause $2 (subj $1) (to $3) (not)))
+Q q.do.not.that : {=do@1} {SUBJ} not {verb.base} [that] {CL} => (question (clause $2 (subj $1) (that $3) (not)))
+Q q.do.not.as : {=do@1} {SUBJ} not {verb.base} as {COORD} {many ARG} => (question (clause $2 (subj $1) (as $3) $4... (not)))
+Q q.do.not.obj.as : {=do@1} {SUBJ} not {verb.base} {OBJ} as {COORD} {many ARG} => (question (clause $2 (subj $1) (obj $3) (as $4) $5... (not)))
+Q q.do.not.obj.comp : {=do@1} {SUBJ} not {verb.base} {OBJ} {OCOMP} => (question (clause $2 (subj $1) (obj $3) (comp $4) (not)))
+Q q.do.not.obj.bare : {=do@1} {SUBJ} not {verb.base.to=bare} {OBJ} {IMP} => (question (clause $2 (subj $1) (obj $3) (to $4) (not)))
+Q q.do.not.obj.to : {=do@1} {SUBJ} not {verb.base} {OBJ} to {IMP} => (question (clause $2 (subj $1) (obj $3) (to $4) (not)))
+Q q.do.not.obj.that : {=do@1} {SUBJ} not {verb.base} {OBJ} that {CL} => (question (clause $2 (subj $1) (obj $3) (that $4) (not)))
 # a modal question with a complement: plain "to" and "that", and the four
 # ("can you tell it to stop?", "could you load it as a module?"); and plain
 # "that" asked with "did", as "to" is (DS82 A)
@@ -265,6 +403,8 @@ Q q.modal.to        : {MOD} {SUBJ} {verb.base} to {IMP}                    => (q
 Q q.modal.that      : {MOD} {SUBJ} {verb.base} [that] {CL}                 => (question (clause $3 (subj $2) $1 (that $4)))
 Q q.modal.as        : {MOD} {SUBJ} {verb.base} as {COORD} {many ARG}       => (question (clause $3 (subj $2) $1 (as $4) $5...))
 Q q.modal.obj.as    : {MOD} {SUBJ} {verb.base} {OBJ} as {COORD} {many ARG} => (question (clause $3 (subj $2) (obj $4) $1 (as $5) $6...))
+Q q.modal.obj.comp : {MOD} {SUBJ} {verb.base} {OBJ} {OCOMP} => (question (clause $3 (subj $2) (obj $4) (comp $5) $1))
+Q q.modal.obj.bare : {MOD} {SUBJ} {verb.base.to=bare} {OBJ} {IMP} => (question (clause $3 (subj $2) (obj $4) $1 (to $5)))
 Q q.modal.obj.to    : {MOD} {SUBJ} {verb.base} {OBJ} to {IMP}              => (question (clause $3 (subj $2) (obj $4) $1 (to $5)))
 Q q.modal.obj.that  : {MOD} {SUBJ} {verb.base} {OBJ} that {CL}             => (question (clause $3 (subj $2) (obj $4) $1 (that $5)))
 # the same with a receiver said first, or a question under the verb (DS97 A):
@@ -276,16 +416,101 @@ Q q.do.q            : {=do@1} {SUBJ} {verb.base} {EQ}                        => 
 Q q.did.that        : did {SUBJ} {verb.base} [that] {CL}                     => (question (clause $2 (subj $1) (tense past) (that $3)))
 Q q.modal           : {MOD} {SUBJ} {verb.base} {OBJ} {many ARG}    => (question (clause $3 (subj $2) (obj $4) $1 $5...))
 Q q.modal.intr      : {MOD} {SUBJ} {verb.base} {many ARG}          => (question (clause $3 (subj $2) $1 $4...))
+# a modal's question negated (DS203 A): "can you not push 5?", "could you
+# not tell it to stop?", "will the stack not be empty?"; and where a thing
+# will be or can be, asked, as what it will be is: "will 5 be on the stack?"
+Q q.be.where.modal  : {MOD} {SUBJ} be {ARG}               => (question (clause be (subj $2) $1 $3))
+Q q.modal.not : {MOD} {SUBJ} not {verb.base} {OBJ} {many ARG} => (question (clause $3 (subj $2) (obj $4) $1 $5... (not)))
+Q q.modal.not.intr : {MOD} {SUBJ} not {verb.base} {many ARG} => (question (clause $3 (subj $2) $1 $4... (not)))
+Q q.modal.not.to : {MOD} {SUBJ} not {verb.base} to {IMP} => (question (clause $3 (subj $2) $1 (to $4) (not)))
+Q q.modal.not.that : {MOD} {SUBJ} not {verb.base} [that] {CL} => (question (clause $3 (subj $2) $1 (that $4) (not)))
+Q q.modal.not.as : {MOD} {SUBJ} not {verb.base} as {COORD} {many ARG} => (question (clause $3 (subj $2) $1 (as $4) $5... (not)))
+Q q.modal.not.obj.as : {MOD} {SUBJ} not {verb.base} {OBJ} as {COORD} {many ARG} => (question (clause $3 (subj $2) (obj $4) $1 (as $5) $6... (not)))
+Q q.modal.not.obj.comp : {MOD} {SUBJ} not {verb.base} {OBJ} {OCOMP} => (question (clause $3 (subj $2) (obj $4) (comp $5) $1 (not)))
+Q q.modal.not.obj.bare : {MOD} {SUBJ} not {verb.base.to=bare} {OBJ} {IMP} => (question (clause $3 (subj $2) (obj $4) $1 (to $5) (not)))
+Q q.modal.not.obj.to : {MOD} {SUBJ} not {verb.base} {OBJ} to {IMP} => (question (clause $3 (subj $2) (obj $4) $1 (to $5) (not)))
+Q q.modal.not.obj.that : {MOD} {SUBJ} not {verb.base} {OBJ} that {CL} => (question (clause $3 (subj $2) (obj $4) $1 (that $5) (not)))
+Q q.be.modal.not : {MOD} {SUBJ} not be {COMP} => (question (clause be (subj $2) (comp $3) $1 (not)))
+Q q.be.where.modal.not : {MOD} {SUBJ} not be {ARG} => (question (clause be (subj $2) $1 $3 (not)))
 Q q.prog            : {=be.pres@1} {SUBJ} {verb.ger} {OBJ} {many ARG}     => (question (clause $2 (subj $1) (obj $3) (aspect progressive) $4...))
 Q q.prog.past       : {=be.past@1} {SUBJ} {verb.ger} {OBJ} {many ARG} => (question (clause $2 (subj $1) (obj $3) (tense past) (aspect progressive) $4...))
 Q q.prog.intr       : {=be.pres@1} {SUBJ} {verb.ger} {many ARG}           => (question (clause $2 (subj $1) (aspect progressive) $3...))
 Q q.prog.past.intr  : {=be.past@1} {SUBJ} {verb.ger} {many ARG}       => (question (clause $2 (subj $1) (tense past) (aspect progressive) $3...))
+# the progressive's asked negated (DS203 A): "are you not pushing 5?",
+# "was it not stopping?"
+Q q.prog.not        : {=be.pres@1} {SUBJ} not {verb.ger} {OBJ} {many ARG}  => (question (clause $2 (subj $1) (obj $3) (aspect progressive) $4... (not)))
+Q q.prog.not.intr   : {=be.pres@1} {SUBJ} not {verb.ger} {many ARG}        => (question (clause $2 (subj $1) (aspect progressive) $3... (not)))
+Q q.prog.past.not   : {=be.past@1} {SUBJ} not {verb.ger} {OBJ} {many ARG}  => (question (clause $2 (subj $1) (obj $3) (tense past) (aspect progressive) $4... (not)))
+Q q.prog.past.not.intr : {=be.past@1} {SUBJ} not {verb.ger} {many ARG}     => (question (clause $2 (subj $1) (tense past) (aspect progressive) $3... (not)))
+# the near future and the habitual past asked (DS204 A): "are you going to
+# push 5?", "is the stack going to be empty?", "did you use to push 5?"
+Q q.going           : {=be.pres@1} {SUBJ} going to {verb.base} {OBJ} {many ARG}     => (question (clause $2 (subj $1) (obj $3) (aspect prospective) $4...))
+Q q.going.intr      : {=be.pres@1} {SUBJ} going to {verb.base} {many ARG}           => (question (clause $2 (subj $1) (aspect prospective) $3...))
+Q q.going.not       : {=be.pres@1} {SUBJ} not going to {verb.base} {OBJ} {many ARG} => (question (clause $2 (subj $1) (obj $3) (aspect prospective) $4... (not)))
+Q q.going.not.intr  : {=be.pres@1} {SUBJ} not going to {verb.base} {many ARG}       => (question (clause $2 (subj $1) (aspect prospective) $3... (not)))
+Q q.going.past      : {=be.past@1} {SUBJ} going to {verb.base} {OBJ} {many ARG}     => (question (clause $2 (subj $1) (obj $3) (tense past) (aspect prospective) $4...))
+Q q.going.past.intr : {=be.past@1} {SUBJ} going to {verb.base} {many ARG}           => (question (clause $2 (subj $1) (tense past) (aspect prospective) $3...))
+Q q.be.going        : {=be.pres@1} {SUBJ} going to be {COMP}                        => (question (clause be (subj $1) (comp $2) (aspect prospective)))
+Q q.used            : did {SUBJ} use to {verb.base} {OBJ} {many ARG}                => (question (clause $2 (subj $1) (obj $3) (tense past) (aspect habitual) $4...))
+Q q.used.intr       : did {SUBJ} use to {verb.base} {many ARG}                      => (question (clause $2 (subj $1) (tense past) (aspect habitual) $3...))
 Q q.perf            : {=have@1} {SUBJ} {verb.part.past} {OBJ} {many ARG} => (question (clause $2 (subj $1) (obj $3) (aspect perfect) $4...))
 Q q.perf.intr       : {=have@1} {SUBJ} {verb.part.past} {many ARG}   => (question (clause $2 (subj $1) (aspect perfect) $3...))
+# had asked, in the past, and have and had asked negated (DS200 A): "had
+# you pushed 5?", "have you not pushed 5?", "had it not stopped?"
+Q q.perf.past       : had {SUBJ} {verb.part.past} {OBJ} {many ARG}       => (question (clause $2 (subj $1) (obj $3) (tense past) (aspect perfect) $4...))
+Q q.perf.past.intr  : had {SUBJ} {verb.part.past} {many ARG}             => (question (clause $2 (subj $1) (tense past) (aspect perfect) $3...))
+Q q.perf.not        : {=have@1} {SUBJ} not {verb.part.past} {OBJ} {many ARG} => (question (clause $2 (subj $1) (obj $3) (aspect perfect) $4... (not)))
+Q q.perf.not.intr   : {=have@1} {SUBJ} not {verb.part.past} {many ARG}   => (question (clause $2 (subj $1) (aspect perfect) $3... (not)))
+Q q.perf.past.not   : had {SUBJ} not {verb.part.past} {OBJ} {many ARG}   => (question (clause $2 (subj $1) (obj $3) (tense past) (aspect perfect) $4... (not)))
+Q q.perf.past.not.intr : had {SUBJ} not {verb.part.past} {many ARG}      => (question (clause $2 (subj $1) (tense past) (aspect perfect) $3... (not)))
+# the perfect progressive asked (DS202 A): "have you been pushing 5?", "had
+# it not been stopping?"
+Q q.perf.prog       : {=have@1} {SUBJ} been {verb.ger} {OBJ} {many ARG}     => (question (clause $2 (subj $1) (obj $3) (aspect perfect) (aspect progressive) $4...))
+Q q.perf.prog.intr  : {=have@1} {SUBJ} been {verb.ger} {many ARG}           => (question (clause $2 (subj $1) (aspect perfect) (aspect progressive) $3...))
+Q q.perf.prog.not   : {=have@1} {SUBJ} not been {verb.ger} {OBJ} {many ARG} => (question (clause $2 (subj $1) (obj $3) (aspect perfect) (aspect progressive) $4... (not)))
+Q q.perf.prog.not.intr : {=have@1} {SUBJ} not been {verb.ger} {many ARG}    => (question (clause $2 (subj $1) (aspect perfect) (aspect progressive) $3... (not)))
+Q q.perf.prog.past  : had {SUBJ} been {verb.ger} {OBJ} {many ARG}           => (question (clause $2 (subj $1) (obj $3) (tense past) (aspect perfect) (aspect progressive) $4...))
+Q q.perf.prog.past.intr : had {SUBJ} been {verb.ger} {many ARG}             => (question (clause $2 (subj $1) (tense past) (aspect perfect) (aspect progressive) $3...))
+Q q.perf.prog.past.not : had {SUBJ} not been {verb.ger} {OBJ} {many ARG}    => (question (clause $2 (subj $1) (obj $3) (tense past) (aspect perfect) (aspect progressive) $4... (not)))
+Q q.perf.prog.past.not.intr : had {SUBJ} not been {verb.ger} {many ARG}     => (question (clause $2 (subj $1) (tense past) (aspect perfect) (aspect progressive) $3... (not)))
 # "have got", which is "have" (DS114 A): "has the stack got 5?"
 Q q.have.got read   : {=have@1} {SUBJ} got {OBJ} {many ARG}          => (question (clause have (subj $1) (obj $2) $3...))
 Q q.pass            : {=be.pres@1} {SUBJ} {verb.part.past} {many ARG}      => (question (clause $2 (obj $1) (voice passive) $3...))
 Q q.pass.past       : {=be.past@1} {SUBJ} {verb.part.past} {many ARG} => (question (clause $2 (obj $1) (tense past) (voice passive) $3...))
+# be's perfect asked, and the passive's perfect and progressive (DS199 A):
+# "has the stack been empty?", "has 5 been pushed?", "is 5 being pushed?";
+# and the passive asked after a modal, "can 5 be pushed?"
+Q q.be.perf         : {=have@1} {SUBJ} been {COMP}             => (question (clause be (subj $1) (comp $2) (aspect perfect)))
+Q q.be.perf.not     : {=have@1} {SUBJ} not been {COMP}         => (question (clause be (subj $1) (comp $2) (aspect perfect) (not)))
+Q q.be.perf.past    : had {SUBJ} been {COMP}                   => (question (clause be (subj $1) (comp $2) (tense past) (aspect perfect)))
+Q q.be.perf.past.not : had {SUBJ} not been {COMP}              => (question (clause be (subj $1) (comp $2) (tense past) (aspect perfect) (not)))
+Q q.be.where.perf   : {=have@1} {SUBJ} been {ARG}              => (question (clause be (subj $1) (aspect perfect) $2))
+Q q.be.where.perf.not : {=have@1} {SUBJ} not been {ARG}        => (question (clause be (subj $1) (aspect perfect) $2 (not)))
+Q q.be.where.perf.past : had {SUBJ} been {ARG}                 => (question (clause be (subj $1) (tense past) (aspect perfect) $2))
+Q q.be.where.perf.past.not : had {SUBJ} not been {ARG}         => (question (clause be (subj $1) (tense past) (aspect perfect) $2 (not)))
+Q q.pass.perf       : {=have@1} {SUBJ} been {verb.part.past} {many ARG}     => (question (clause $2 (obj $1) (aspect perfect) (voice passive) $3...))
+Q q.pass.perf.not   : {=have@1} {SUBJ} not been {verb.part.past} {many ARG} => (question (clause $2 (obj $1) (aspect perfect) (voice passive) $3... (not)))
+Q q.pass.perf.past  : had {SUBJ} been {verb.part.past} {many ARG}           => (question (clause $2 (obj $1) (tense past) (aspect perfect) (voice passive) $3...))
+Q q.pass.perf.past.not : had {SUBJ} not been {verb.part.past} {many ARG}    => (question (clause $2 (obj $1) (tense past) (aspect perfect) (voice passive) $3... (not)))
+Q q.pass.prog       : {=be.pres@1} {SUBJ} being {verb.part.past} {many ARG} => (question (clause $2 (obj $1) (aspect progressive) (voice passive) $3...))
+Q q.pass.prog.not   : {=be.pres@1} {SUBJ} not being {verb.part.past} {many ARG} => (question (clause $2 (obj $1) (aspect progressive) (voice passive) $3... (not)))
+Q q.pass.prog.past  : {=be.past@1} {SUBJ} being {verb.part.past} {many ARG} => (question (clause $2 (obj $1) (tense past) (aspect progressive) (voice passive) $3...))
+Q q.pass.prog.past.not : {=be.past@1} {SUBJ} not being {verb.part.past} {many ARG} => (question (clause $2 (obj $1) (tense past) (aspect progressive) (voice passive) $3... (not)))
+Q q.pass.modal      : {MOD} {SUBJ} be {verb.part.past} {many ARG}           => (question (clause $3 (obj $2) $1 (voice passive) $4...))
+# a modal or will before have and a participle, or be and an -ing form,
+# asked (DS201 A): "would you have pushed 5?", "will you be pushing 5?",
+# "would the stack have been empty?", "could 5 have been pushed?"
+Q q.modal.perf      : {MOD} {SUBJ} have {verb.part.past} {OBJ} {many ARG}     => (question (clause $3 (subj $2) (obj $4) $1 (aspect perfect) $5...))
+Q q.modal.perf.intr : {MOD} {SUBJ} have {verb.part.past} {many ARG}           => (question (clause $3 (subj $2) $1 (aspect perfect) $4...))
+Q q.modal.perf.not  : {MOD} {SUBJ} not have {verb.part.past} {OBJ} {many ARG} => (question (clause $3 (subj $2) (obj $4) $1 (aspect perfect) $5... (not)))
+Q q.modal.perf.not.intr : {MOD} {SUBJ} not have {verb.part.past} {many ARG}   => (question (clause $3 (subj $2) $1 (aspect perfect) $4... (not)))
+Q q.modal.prog      : {MOD} {SUBJ} be {verb.ger} {OBJ} {many ARG}             => (question (clause $3 (subj $2) (obj $4) $1 (aspect progressive) $5...))
+Q q.modal.prog.intr : {MOD} {SUBJ} be {verb.ger} {many ARG}                   => (question (clause $3 (subj $2) $1 (aspect progressive) $4...))
+Q q.modal.prog.not  : {MOD} {SUBJ} not be {verb.ger} {OBJ} {many ARG}         => (question (clause $3 (subj $2) (obj $4) $1 (aspect progressive) $5... (not)))
+Q q.modal.prog.not.intr : {MOD} {SUBJ} not be {verb.ger} {many ARG}           => (question (clause $3 (subj $2) $1 (aspect progressive) $4... (not)))
+Q q.be.modal.perf   : {MOD} {SUBJ} have been {COMP}                           => (question (clause be (subj $2) (comp $3) $1 (aspect perfect)))
+Q q.be.where.modal.perf : {MOD} {SUBJ} have been {ARG}                        => (question (clause be (subj $2) $1 (aspect perfect) $3))
+Q q.pass.modal.perf : {MOD} {SUBJ} have been {verb.part.past} {many ARG}      => (question (clause $3 (obj $2) $1 (aspect perfect) (voice passive) $4...))
 
 # ---- questions asking for a thing: the asked-for first, as itself where it
 # is the subject and with the auxiliary after it where it is the object
@@ -304,6 +529,37 @@ Q q.wh.pass.past    : {WHO.3.sg} {=be.past@1} {verb.part.past} {many ARG} => (qu
 Q q.wh.obj          : {WHO} {=do@2} {SUBJ} {verb.base} {many ARG} => (question (clause $3 (subj $2) (obj $1) $4...))
 Q q.wh.obj.past     : {WHO} did {SUBJ} {verb.base} {many ARG}     => (question (clause $3 (subj $2) (obj $1) (tense past) $4...))
 Q q.wh.obj.modal    : {WHO} {MOD} {SUBJ} {verb.base} {many ARG} => (question (clause $4 (subj $3) (obj $1) $2 $5...))
+# asking for a thing in the perfect, the progressive and negated (DS210 A),
+# as the subject: "who has pushed 5?", "what is pushing 5?", "who did not
+# push 5?", "what has been pushed?"; and as the object: "what have you
+# pushed?", "what are you pushing?", "what did you not push?"
+Q q.wh.perf         : {WHO.3.sg} {=have@1} {verb.part.past} {OBJ} {many ARG}    => (question (clause $2 (subj $1) (obj $3) (aspect perfect) $4...))
+Q q.wh.perf.intr    : {WHO.3.sg} {=have@1} {verb.part.past} {many ARG}          => (question (clause $2 (subj $1) (aspect perfect) $3...))
+Q q.wh.perf.past    : {WHO} had {verb.part.past} {OBJ} {many ARG}               => (question (clause $2 (subj $1) (obj $3) (tense past) (aspect perfect) $4...))
+Q q.wh.perf.past.intr : {WHO} had {verb.part.past} {many ARG}                   => (question (clause $2 (subj $1) (tense past) (aspect perfect) $3...))
+Q q.wh.prog         : {WHO.3.sg} {=be.pres@1} {verb.ger} {OBJ} {many ARG}       => (question (clause $2 (subj $1) (obj $3) (aspect progressive) $4...))
+Q q.wh.prog.intr    : {WHO.3.sg} {=be.pres@1} {verb.ger} {many ARG}             => (question (clause $2 (subj $1) (aspect progressive) $3...))
+Q q.wh.prog.past    : {WHO.3.sg} {=be.past@1} {verb.ger} {OBJ} {many ARG}       => (question (clause $2 (subj $1) (obj $3) (tense past) (aspect progressive) $4...))
+Q q.wh.prog.past.intr : {WHO.3.sg} {=be.past@1} {verb.ger} {many ARG}           => (question (clause $2 (subj $1) (tense past) (aspect progressive) $3...))
+Q q.wh.not          : {WHO.3.sg} {=do@1} not {verb.base} {OBJ} {many ARG}       => (question (clause $2 (subj $1) (obj $3) $4... (not)))
+Q q.wh.not.intr     : {WHO.3.sg} {=do@1} not {verb.base} {many ARG}             => (question (clause $2 (subj $1) $3... (not)))
+Q q.wh.past.not     : {WHO} did not {verb.base} {OBJ} {many ARG}                => (question (clause $2 (subj $1) (obj $3) (tense past) $4... (not)))
+Q q.wh.past.not.intr : {WHO} did not {verb.base} {many ARG}                     => (question (clause $2 (subj $1) (tense past) $3... (not)))
+Q q.wh.cannot       : {WHO} cannot {verb.base} {OBJ} {many ARG}                 => (question (clause $2 (subj $1) (obj $3) (modal can) $4... (not)))
+Q q.wh.modal.not    : {WHO} {MOD} not {verb.base} {OBJ} {many ARG}              => (question (clause $3 (subj $1) (obj $4) $2 $5... (not)))
+Q q.wh.pass.perf    : {WHO.3.sg} {=have@1} been {verb.part.past} {many ARG}     => (question (clause $2 (obj $1) (aspect perfect) (voice passive) $3...))
+Q q.wh.pass.perf.past : {WHO} had been {verb.part.past} {many ARG}              => (question (clause $2 (obj $1) (tense past) (aspect perfect) (voice passive) $3...))
+Q q.wh.pass.prog    : {WHO.3.sg} {=be.pres@1} being {verb.part.past} {many ARG} => (question (clause $2 (obj $1) (aspect progressive) (voice passive) $3...))
+Q q.wh.pass.not     : {WHO.3.sg} {=be.pres@1} not {verb.part.past} {many ARG}   => (question (clause $2 (obj $1) (voice passive) $3... (not)))
+Q q.wh.pass.past.not : {WHO.3.sg} {=be.past@1} not {verb.part.past} {many ARG}  => (question (clause $2 (obj $1) (tense past) (voice passive) $3... (not)))
+Q q.wh.obj.perf     : {WHO} {=have@2} {SUBJ} {verb.part.past} {many ARG}        => (question (clause $3 (subj $2) (obj $1) (aspect perfect) $4...))
+Q q.wh.obj.perf.past : {WHO} had {SUBJ} {verb.part.past} {many ARG}             => (question (clause $3 (subj $2) (obj $1) (tense past) (aspect perfect) $4...))
+Q q.wh.obj.perf.not : {WHO} {=have@2} {SUBJ} not {verb.part.past} {many ARG}    => (question (clause $3 (subj $2) (obj $1) (aspect perfect) $4... (not)))
+Q q.wh.obj.prog     : {WHO} {=be.pres@2} {SUBJ} {verb.ger} {many ARG}           => (question (clause $3 (subj $2) (obj $1) (aspect progressive) $4...))
+Q q.wh.obj.prog.past : {WHO} {=be.past@2} {SUBJ} {verb.ger} {many ARG}          => (question (clause $3 (subj $2) (obj $1) (tense past) (aspect progressive) $4...))
+Q q.wh.obj.not      : {WHO} {=do@2} {SUBJ} not {verb.base} {many ARG}           => (question (clause $3 (subj $2) (obj $1) $4... (not)))
+Q q.wh.obj.past.not : {WHO} did {SUBJ} not {verb.base} {many ARG}               => (question (clause $3 (subj $2) (obj $1) (tense past) $4... (not)))
+Q q.wh.obj.modal.not : {WHO} {MOD} {SUBJ} not {verb.base} {many ARG}            => (question (clause $4 (subj $3) (obj $1) $2 $5... (not)))
 Q q.whnp.be.where   : {WHNP} {=be.pres@1} {ARG}                 => (question (clause be (subj $1) $2))
 Q q.whnp.be.where.adv : {WHNP} {=be.pres@1} {ARG} {adv}         => (question (clause be (subj $1) $2 (adv $3)))
 # where a thing will be, can be or may be (L26 B): "what will be on top?",
@@ -325,6 +581,17 @@ Q q.whnp.verb.intr  : {WHNP} {verb@1} {many ARG}           => (question (clause 
 Q q.whnp.past.intr  : {WHNP} {verb.past} {many ARG}        => (question (clause $2 (subj $1) (tense past) $3...))
 Q q.whnp.obj        : {WHNP} {=do@2} {SUBJ} {verb.base} {many ARG} => (question (clause $3 (subj $2) (obj $1) $4...))
 Q q.whnp.obj.past   : {WHNP} did {SUBJ} {verb.base} {many ARG}     => (question (clause $3 (subj $2) (obj $1) (tense past) $4...))
+# and a thing of a kind so (DS210 A): "which numbers have been pushed?",
+# "how many numbers have you pushed?", "which number did you not push?"
+Q q.whnp.perf       : {WHNP} {=have@1} {verb.part.past} {OBJ} {many ARG}        => (question (clause $2 (subj $1) (obj $3) (aspect perfect) $4...))
+Q q.whnp.perf.intr  : {WHNP} {=have@1} {verb.part.past} {many ARG}              => (question (clause $2 (subj $1) (aspect perfect) $3...))
+Q q.whnp.pass.perf  : {WHNP} {=have@1} been {verb.part.past} {many ARG}         => (question (clause $2 (obj $1) (aspect perfect) (voice passive) $3...))
+Q q.whnp.past.not   : {WHNP} did not {verb.base} {OBJ} {many ARG}               => (question (clause $2 (subj $1) (obj $3) (tense past) $4... (not)))
+Q q.whnp.obj.perf   : {WHNP} {=have@2} {SUBJ} {verb.part.past} {many ARG}       => (question (clause $3 (subj $2) (obj $1) (aspect perfect) $4...))
+Q q.whnp.obj.perf.past : {WHNP} had {SUBJ} {verb.part.past} {many ARG}          => (question (clause $3 (subj $2) (obj $1) (tense past) (aspect perfect) $4...))
+Q q.whnp.obj.prog   : {WHNP} {=be.pres@2} {SUBJ} {verb.ger} {many ARG}          => (question (clause $3 (subj $2) (obj $1) (aspect progressive) $4...))
+Q q.whnp.obj.not    : {WHNP} {=do@2} {SUBJ} not {verb.base} {many ARG}          => (question (clause $3 (subj $2) (obj $1) $4... (not)))
+Q q.whnp.obj.past.not : {WHNP} did {SUBJ} not {verb.base} {many ARG}            => (question (clause $3 (subj $2) (obj $1) (tense past) $4... (not)))
 # what is done to a thing of a kind, asked (DS112 A): "how many numbers are
 # left?", "which numbers were pushed?"
 Q q.whnp.pass       : {WHNP} {=be.pres@1} {verb.part.past} {many ARG}      => (question (clause $2 (obj $1) (voice passive) $3...))
@@ -340,6 +607,8 @@ Q q.any.alone read  : any {many PRE} {noun.new.pl} {many ARG}     => (question (
 # how big a thing is (DS90 A): "how" before an adjective, its degree asked
 Q q.how.adj         : how {adj.base} {=be.pres@2} {SUBJ}         => (question (clause be (subj $2) (comp (adj $1 how))))
 Q q.how.adj.adv     : how {adj.base} {=be.pres@2} {SUBJ} {adv}   => (question (clause be (subj $2) (comp (adj $1 how)) (adv $3)))
+# and in the past (DS210 A): "how big was the stack?"
+Q q.how.adj.past    : how {adj.base} {=be.past@2} {SUBJ}         => (question (clause be (subj $2) (comp (adj $1 how)) (tense past)))
 
 # a question's word left where its answer would stand, the rest in a
 # statement's order (DS97 A): "the stack is how big?", "the stack is what
@@ -408,6 +677,17 @@ CL cl.be.past.adv   : {SUBJ} {=be.past@1} {COMP} {adv}     => (clause be (subj $
 CL cl.be.cannot     : {SUBJ} cannot be {COMP}              => (clause be (subj $1) (comp $2) (modal can) (not))
 CL cl.be.modal      : {SUBJ} {MOD} be {COMP}             => (clause be (subj $1) (comp $3) $2)
 CL cl.be.modal.not  : {SUBJ} {MOD} not be {COMP}         => (clause be (subj $1) (comp $3) $2 (not))
+# be's perfect (DS199 A): "the stack has been empty", "it had not been
+# empty"; and where a thing has been, below
+CL cl.be.perf       : {SUBJ} {=have@1} been {COMP}         => (clause be (subj $1) (comp $2) (aspect perfect))
+CL cl.be.perf.not   : {SUBJ} {=have@1} not been {COMP}     => (clause be (subj $1) (comp $2) (aspect perfect) (not))
+CL cl.be.perf.past  : {SUBJ} had been {COMP}               => (clause be (subj $1) (comp $2) (tense past) (aspect perfect))
+CL cl.be.perf.past.not : {SUBJ} had not been {COMP}        => (clause be (subj $1) (comp $2) (tense past) (aspect perfect) (not))
+# and after a modal or will (DS201 A): "the stack would have been empty",
+# "it cannot have been empty"
+CL cl.be.cannot.perf : {SUBJ} cannot have been {COMP}      => (clause be (subj $1) (comp $2) (modal can) (aspect perfect) (not))
+CL cl.be.modal.perf : {SUBJ} {MOD} have been {COMP}        => (clause be (subj $1) (comp $3) $2 (aspect perfect))
+CL cl.be.modal.perf.not : {SUBJ} {MOD} not have been {COMP} => (clause be (subj $1) (comp $3) $2 (aspect perfect) (not))
 # what is no longer so (DS152 A): "the stack is no longer empty", "no longer"
 # not and the adverb, (adv longer) (not)
 CL cl.be.no-longer  : {SUBJ} {=be.pres@1} no longer {COMP}  => (clause be (subj $1) (comp $2) (adv longer) (not))
@@ -417,9 +697,23 @@ CL cl.be.where.not  : {SUBJ} {=be.pres@1} not {ARG}             => (clause be (s
 CL cl.be.where.past : {SUBJ} {=be.past@1} {ARG}            => (clause be (subj $1) (tense past) $2)
 CL cl.be.where.past.not : {SUBJ} {=be.past@1} not {ARG}    => (clause be (subj $1) (tense past) $2 (not))
 CL cl.be.where.modal : {SUBJ} {MOD} be {ARG}             => (clause be (subj $1) $2 $3)
+CL cl.be.where.perf : {SUBJ} {=have@1} been {ARG}          => (clause be (subj $1) (aspect perfect) $2)
+CL cl.be.where.perf.not : {SUBJ} {=have@1} not been {ARG}  => (clause be (subj $1) (aspect perfect) $2 (not))
+CL cl.be.where.perf.past : {SUBJ} had been {ARG}           => (clause be (subj $1) (tense past) (aspect perfect) $2)
+CL cl.be.where.perf.past.not : {SUBJ} had not been {ARG}   => (clause be (subj $1) (tense past) (aspect perfect) $2 (not))
+CL cl.be.where.modal.perf : {SUBJ} {MOD} have been {ARG}   => (clause be (subj $1) $2 (aspect perfect) $3)
+CL cl.be.where.modal.perf.not : {SUBJ} {MOD} not have been {ARG} => (clause be (subj $1) $2 (aspect perfect) $3 (not))
 CL cl.exist         : there {=be.pres@1} {SUBJ} {many ARG}      => (clause exist (subj $1) $2...)
 CL cl.exist.past    : there {=be.past@1} {SUBJ} {many ARG} => (clause exist (subj $1) (tense past) $2...)
 CL cl.exist.modal   : there {MOD} be {SUBJ} {many ARG}   => (clause exist (subj $2) $1 $3...)
+# there negated (DS212 A): "there is not a number on the stack", "there
+# was not a number", "there cannot be a number", the clause's meaning with
+# (not), written as the clause with not is where the session folds it ("the
+# stack does not hold a number")
+CL cl.exist.not     : there {=be.pres@1} not {SUBJ} {many ARG}      => (clause exist (subj $1) $2... (not))
+CL cl.exist.past.not : there {=be.past@1} not {SUBJ} {many ARG} => (clause exist (subj $1) (tense past) $2... (not))
+CL cl.exist.cannot  : there cannot be {SUBJ} {many ARG}         => (clause exist (subj $1) (modal can) $2... (not))
+CL cl.exist.modal.not : there {MOD} not be {SUBJ} {many ARG}    => (clause exist (subj $2) $1 $3... (not))
 
 # ---- clauses: a verb, with an object or without one; how often, before
 # the verb ("I always push 5"), as (freq always)
@@ -431,6 +725,22 @@ CL cl.verb          : {SUBJ} {verb@1} {OBJ} {many ARG}     => (clause $2 (subj $
 CL cl.verb.intr     : {SUBJ} {verb@1} {many ARG}           => (clause $2 (subj $1) $3...)
 CL cl.past          : {SUBJ} {verb.past} {OBJ} {many ARG}  => (clause $2 (subj $1) (obj $3) (tense past) $4...)
 CL cl.past.intr     : {SUBJ} {verb.past} {many ARG}        => (clause $2 (subj $1) (tense past) $3...)
+# how often after an auxiliary (DS205 A): "you will never push 5", "you
+# have always pushed 5", "you are always pushing 5", "the stack has never
+# been empty"; written where said, these first
+CL cl.modal.freq    : {SUBJ} {MOD} {FREQ} {verb.base} {OBJ} {many ARG}     => (clause $4 (subj $1) (obj $5) (freq $3) $2 $6...)
+CL cl.modal.freq.intr : {SUBJ} {MOD} {FREQ} {verb.base} {many ARG}         => (clause $4 (subj $1) (freq $3) $2 $5...)
+CL cl.perf.freq     : {SUBJ} {=have@1} {FREQ} {verb.part.past} {OBJ} {many ARG} => (clause $3 (subj $1) (obj $4) (freq $2) (aspect perfect) $5...)
+CL cl.perf.freq.intr : {SUBJ} {=have@1} {FREQ} {verb.part.past} {many ARG} => (clause $3 (subj $1) (freq $2) (aspect perfect) $4...)
+CL cl.perf.past.freq : {SUBJ} had {FREQ} {verb.part.past} {OBJ} {many ARG} => (clause $3 (subj $1) (obj $4) (freq $2) (tense past) (aspect perfect) $5...)
+CL cl.perf.past.freq.intr : {SUBJ} had {FREQ} {verb.part.past} {many ARG}  => (clause $3 (subj $1) (freq $2) (tense past) (aspect perfect) $4...)
+CL cl.prog.freq     : {SUBJ} {=be.pres@1} {FREQ} {verb.ger} {OBJ} {many ARG} => (clause $3 (subj $1) (obj $4) (freq $2) (aspect progressive) $5...)
+CL cl.prog.freq.intr : {SUBJ} {=be.pres@1} {FREQ} {verb.ger} {many ARG}    => (clause $3 (subj $1) (freq $2) (aspect progressive) $4...)
+CL cl.prog.past.freq : {SUBJ} {=be.past@1} {FREQ} {verb.ger} {OBJ} {many ARG} => (clause $3 (subj $1) (obj $4) (freq $2) (tense past) (aspect progressive) $5...)
+CL cl.prog.past.freq.intr : {SUBJ} {=be.past@1} {FREQ} {verb.ger} {many ARG} => (clause $3 (subj $1) (freq $2) (tense past) (aspect progressive) $4...)
+CL cl.be.modal.freq : {SUBJ} {MOD} {FREQ} be {COMP}                        => (clause be (subj $1) (comp $4) (freq $3) $2)
+CL cl.be.perf.freq  : {SUBJ} {=have@1} {FREQ} been {COMP}                  => (clause be (subj $1) (comp $3) (freq $2) (aspect perfect))
+CL cl.be.perf.past.freq : {SUBJ} had {FREQ} been {COMP}                    => (clause be (subj $1) (comp $3) (freq $2) (tense past) (aspect perfect))
 CL cl.verb.freq     : {SUBJ} {FREQ} {verb@1} {OBJ} {many ARG}    => (clause $3 (subj $1) (obj $4) (freq $2) $5...)
 CL cl.verb.freq.intr : {SUBJ} {FREQ} {verb@1} {many ARG}         => (clause $3 (subj $1) (freq $2) $4...)
 CL cl.past.freq     : {SUBJ} {FREQ} {verb.past} {OBJ} {many ARG} => (clause $3 (subj $1) (obj $4) (freq $2) (tense past) $5...)
@@ -457,7 +767,13 @@ CL cl.past.that     : {SUBJ} {verb.past} [that] {CL}        => (clause $2 (subj 
 CL cl.to            : {SUBJ} {verb@1} to {IMP}              => (clause $2 (subj $1) (to $3))
 CL cl.past.to       : {SUBJ} {verb.past} to {IMP}           => (clause $2 (subj $1) (tense past) (to $3))
 CL cl.do.not.to     : {SUBJ} {=do@1} not {verb.base} to {IMP} => (clause $2 (subj $1) (to $3) (not))
+CL cl.did.not.to    : {SUBJ} did not {verb.base} to {IMP} => (clause $2 (subj $1) (tense past) (to $3) (not))
 CL cl.modal.to      : {SUBJ} {MOD} {verb.base} to {IMP}   => (clause $3 (subj $1) $2 (to $4))
+# negated (DS184 A): "you did not try to push 5", in the past, as "you
+# did not push 5" is; "you cannot try to push 5", "you will not try to push
+# 5"; and likewise with the four and plain "that", below
+CL cl.cannot.to     : {SUBJ} cannot {verb.base} to {IMP}     => (clause $2 (subj $1) (modal can) (to $3) (not))
+CL cl.modal.not.to  : {SUBJ} {MOD} not {verb.base} to {IMP} => (clause $3 (subj $1) $2 (to $4) (not))
 # a question under the verb (DS97 A), "I know how big the stack is"
 CL cl.q             : {SUBJ} {verb@1} {EQ}                       => (clause $2 (subj $1) (that $3))
 CL cl.past.q        : {SUBJ} {verb.past} {EQ}                    => (clause $2 (subj $1) (tense past) (that $3))
@@ -474,7 +790,14 @@ CL cl.as            : {SUBJ} {verb@1} as {COORD} {many ARG}          => (clause 
 CL cl.past.as       : {SUBJ} {verb.past} as {COORD} {many ARG}       => (clause $2 (subj $1) (tense past) (as $3) $4...)
 CL cl.obj.as        : {SUBJ} {verb@1} {OBJ} as {COORD} {many ARG}    => (clause $2 (subj $1) (obj $3) (as $4) $5...)
 CL cl.past.obj.as   : {SUBJ} {verb.past} {OBJ} as {COORD} {many ARG} => (clause $2 (subj $1) (obj $3) (tense past) (as $4) $5...)
+# a bare infinitive or an adjective after the object (DS207 A): "I saw
+# it push 5", "you heard it stop", "you found the stack empty", each in
+# the tenses, negations and modals "to" is said in
+CL cl.obj.comp : {SUBJ} {verb@1} {OBJ} {OCOMP} => (clause $2 (subj $1) (obj $3) (comp $4))
+CL cl.obj.bare : {SUBJ} {verb.to=bare@1} {OBJ} {IMP} => (clause $2 (subj $1) (obj $3) (to $4))
 CL cl.obj.to        : {SUBJ} {verb@1} {OBJ} to {IMP}                 => (clause $2 (subj $1) (obj $3) (to $4))
+CL cl.past.obj.comp : {SUBJ} {verb.past} {OBJ} {OCOMP} => (clause $2 (subj $1) (obj $3) (comp $4) (tense past))
+CL cl.past.obj.bare : {SUBJ} {verb.past.to=bare} {OBJ} {IMP} => (clause $2 (subj $1) (obj $3) (tense past) (to $4))
 CL cl.past.obj.to   : {SUBJ} {verb.past} {OBJ} to {IMP}              => (clause $2 (subj $1) (obj $3) (tense past) (to $4))
 CL cl.obj.that      : {SUBJ} {verb@1} {OBJ} that {CL}                => (clause $2 (subj $1) (obj $3) (that $4))
 CL cl.past.obj.that : {SUBJ} {verb.past} {OBJ} that {CL}             => (clause $2 (subj $1) (obj $3) (tense past) (that $4))
@@ -483,16 +806,41 @@ CL cl.past.obj.that : {SUBJ} {verb.past} {OBJ} that {CL}             => (clause 
 # stop"), and asked with "do" or "did" ("did you tell it to stop?")
 CL cl.do.not.as        : {SUBJ} {=do@1} not {verb.base} as {COORD} {many ARG}       => (clause $2 (subj $1) (as $3) $4... (not))
 CL cl.do.not.obj.as    : {SUBJ} {=do@1} not {verb.base} {OBJ} as {COORD} {many ARG} => (clause $2 (subj $1) (obj $3) (as $4) $5... (not))
+CL cl.do.not.obj.comp : {SUBJ} {=do@1} not {verb.base} {OBJ} {OCOMP} => (clause $2 (subj $1) (obj $3) (comp $4) (not))
+CL cl.do.not.obj.bare : {SUBJ} {=do@1} not {verb.base.to=bare} {OBJ} {IMP} => (clause $2 (subj $1) (obj $3) (to $4) (not))
 CL cl.do.not.obj.to    : {SUBJ} {=do@1} not {verb.base} {OBJ} to {IMP}              => (clause $2 (subj $1) (obj $3) (to $4) (not))
 CL cl.do.not.obj.that  : {SUBJ} {=do@1} not {verb.base} {OBJ} that {CL}             => (clause $2 (subj $1) (obj $3) (that $4) (not))
+CL cl.did.not.as       : {SUBJ} did not {verb.base} as {COORD} {many ARG}         => (clause $2 (subj $1) (tense past) (as $3) $4... (not))
+CL cl.did.not.obj.as   : {SUBJ} did not {verb.base} {OBJ} as {COORD} {many ARG}   => (clause $2 (subj $1) (obj $3) (tense past) (as $4) $5... (not))
+CL cl.did.not.obj.comp : {SUBJ} did not {verb.base} {OBJ} {OCOMP} => (clause $2 (subj $1) (obj $3) (comp $4) (tense past) (not))
+CL cl.did.not.obj.bare : {SUBJ} did not {verb.base.to=bare} {OBJ} {IMP} => (clause $2 (subj $1) (obj $3) (tense past) (to $4) (not))
+CL cl.did.not.obj.to   : {SUBJ} did not {verb.base} {OBJ} to {IMP}                => (clause $2 (subj $1) (obj $3) (tense past) (to $4) (not))
+CL cl.did.not.obj.that : {SUBJ} did not {verb.base} {OBJ} that {CL}               => (clause $2 (subj $1) (obj $3) (tense past) (that $4) (not))
 CL cl.modal.as         : {SUBJ} {MOD} {verb.base} as {COORD} {many ARG}           => (clause $3 (subj $1) $2 (as $4) $5...)
 CL cl.modal.obj.as     : {SUBJ} {MOD} {verb.base} {OBJ} as {COORD} {many ARG}     => (clause $3 (subj $1) (obj $4) $2 (as $5) $6...)
+CL cl.modal.obj.comp : {SUBJ} {MOD} {verb.base} {OBJ} {OCOMP} => (clause $3 (subj $1) (obj $4) (comp $5) $2)
+CL cl.modal.obj.bare : {SUBJ} {MOD} {verb.base.to=bare} {OBJ} {IMP} => (clause $3 (subj $1) (obj $4) $2 (to $5))
 CL cl.modal.obj.to     : {SUBJ} {MOD} {verb.base} {OBJ} to {IMP}                  => (clause $3 (subj $1) (obj $4) $2 (to $5))
 CL cl.modal.obj.that   : {SUBJ} {MOD} {verb.base} {OBJ} that {CL}                 => (clause $3 (subj $1) (obj $4) $2 (that $5))
+CL cl.cannot.as        : {SUBJ} cannot {verb.base} as {COORD} {many ARG}          => (clause $2 (subj $1) (modal can) (as $3) $4... (not))
+CL cl.cannot.obj.as    : {SUBJ} cannot {verb.base} {OBJ} as {COORD} {many ARG}    => (clause $2 (subj $1) (obj $3) (modal can) (as $4) $5... (not))
+CL cl.cannot.obj.comp : {SUBJ} cannot {verb.base} {OBJ} {OCOMP} => (clause $2 (subj $1) (obj $3) (comp $4) (modal can) (not))
+CL cl.cannot.obj.bare : {SUBJ} cannot {verb.base.to=bare} {OBJ} {IMP} => (clause $2 (subj $1) (obj $3) (modal can) (to $4) (not))
+CL cl.cannot.obj.to    : {SUBJ} cannot {verb.base} {OBJ} to {IMP}                 => (clause $2 (subj $1) (obj $3) (modal can) (to $4) (not))
+CL cl.cannot.obj.that  : {SUBJ} cannot {verb.base} {OBJ} that {CL}                => (clause $2 (subj $1) (obj $3) (modal can) (that $4) (not))
+CL cl.modal.not.as     : {SUBJ} {MOD} not {verb.base} as {COORD} {many ARG}       => (clause $3 (subj $1) $2 (as $4) $5... (not))
+CL cl.modal.not.obj.as : {SUBJ} {MOD} not {verb.base} {OBJ} as {COORD} {many ARG} => (clause $3 (subj $1) (obj $4) $2 (as $5) $6... (not))
+CL cl.modal.not.obj.comp : {SUBJ} {MOD} not {verb.base} {OBJ} {OCOMP} => (clause $3 (subj $1) (obj $4) (comp $5) $2 (not))
+CL cl.modal.not.obj.bare : {SUBJ} {MOD} not {verb.base.to=bare} {OBJ} {IMP} => (clause $3 (subj $1) (obj $4) $2 (to $5) (not))
+CL cl.modal.not.obj.to : {SUBJ} {MOD} not {verb.base} {OBJ} to {IMP}              => (clause $3 (subj $1) (obj $4) $2 (to $5) (not))
+CL cl.modal.not.obj.that : {SUBJ} {MOD} not {verb.base} {OBJ} that {CL}           => (clause $3 (subj $1) (obj $4) $2 (that $5) (not))
 # plain "that" with "do not" and with a modal, as "to" has them (DS82 A):
 # "you do not say that it is empty", "you can say that it is empty"
 CL cl.do.not.that      : {SUBJ} {=do@1} not {verb.base} [that] {CL}                 => (clause $2 (subj $1) (that $3) (not))
 CL cl.modal.that       : {SUBJ} {MOD} {verb.base} [that] {CL}                     => (clause $3 (subj $1) $2 (that $4))
+CL cl.did.not.that     : {SUBJ} did not {verb.base} [that] {CL}                   => (clause $2 (subj $1) (tense past) (that $3) (not))
+CL cl.cannot.that      : {SUBJ} cannot {verb.base} [that] {CL}                    => (clause $2 (subj $1) (modal can) (that $3) (not))
+CL cl.modal.not.that   : {SUBJ} {MOD} not {verb.base} [that] {CL}               => (clause $3 (subj $1) $2 (that $4) (not))
 
 # with a modal: can, may, must, will, ...; "cannot" is one word
 CL cl.cannot        : {SUBJ} cannot {verb.base} {OBJ} {many ARG}        => (clause $2 (subj $1) (obj $3) (modal can) $4... (not))
@@ -501,12 +849,47 @@ CL cl.modal         : {SUBJ} {MOD} {verb.base} {OBJ} {many ARG}       => (clause
 CL cl.modal.intr    : {SUBJ} {MOD} {verb.base} {many ARG}             => (clause $3 (subj $1) $2 $4...)
 CL cl.modal.not     : {SUBJ} {MOD} not {verb.base} {OBJ} {many ARG}   => (clause $3 (subj $1) (obj $4) $2 $5... (not))
 CL cl.modal.not.intr : {SUBJ} {MOD} not {verb.base} {many ARG}        => (clause $3 (subj $1) $2 $4... (not))
+# a modal or will before have and a participle, or be and an -ing form
+# (DS201 A): "you would have pushed 5", "you cannot have pushed 5", "you
+# will be pushing 5", "you must not be pushing 5"; cannot's first, as above
+CL cl.cannot.perf   : {SUBJ} cannot have {verb.part.past} {OBJ} {many ARG}     => (clause $2 (subj $1) (obj $3) (modal can) (aspect perfect) $4... (not))
+CL cl.cannot.perf.intr : {SUBJ} cannot have {verb.part.past} {many ARG}        => (clause $2 (subj $1) (modal can) (aspect perfect) $3... (not))
+CL cl.modal.perf    : {SUBJ} {MOD} have {verb.part.past} {OBJ} {many ARG}      => (clause $3 (subj $1) (obj $4) $2 (aspect perfect) $5...)
+CL cl.modal.perf.intr : {SUBJ} {MOD} have {verb.part.past} {many ARG}          => (clause $3 (subj $1) $2 (aspect perfect) $4...)
+CL cl.modal.perf.not : {SUBJ} {MOD} not have {verb.part.past} {OBJ} {many ARG} => (clause $3 (subj $1) (obj $4) $2 (aspect perfect) $5... (not))
+CL cl.modal.perf.not.intr : {SUBJ} {MOD} not have {verb.part.past} {many ARG}  => (clause $3 (subj $1) $2 (aspect perfect) $4... (not))
+CL cl.cannot.prog   : {SUBJ} cannot be {verb.ger} {OBJ} {many ARG}             => (clause $2 (subj $1) (obj $3) (modal can) (aspect progressive) $4... (not))
+CL cl.cannot.prog.intr : {SUBJ} cannot be {verb.ger} {many ARG}                => (clause $2 (subj $1) (modal can) (aspect progressive) $3... (not))
+CL cl.modal.prog    : {SUBJ} {MOD} be {verb.ger} {OBJ} {many ARG}              => (clause $3 (subj $1) (obj $4) $2 (aspect progressive) $5...)
+CL cl.modal.prog.intr : {SUBJ} {MOD} be {verb.ger} {many ARG}                  => (clause $3 (subj $1) $2 (aspect progressive) $4...)
+CL cl.modal.prog.not : {SUBJ} {MOD} not be {verb.ger} {OBJ} {many ARG}         => (clause $3 (subj $1) (obj $4) $2 (aspect progressive) $5... (not))
+CL cl.modal.prog.not.intr : {SUBJ} {MOD} not be {verb.ger} {many ARG}          => (clause $3 (subj $1) $2 (aspect progressive) $4... (not))
 # what one is allowed to do is what one may do, read and written as "may"
 # (DS152 A); and what one no longer does
 CL cl.allowed read  : {SUBJ} {=be.pres@1} {allowed|permitted} to {verb.base} {OBJ} {many ARG} => (clause $2 (subj $1) (obj $3) (modal may) $4...)
 CL cl.allowed.intr read : {SUBJ} {=be.pres@1} {allowed|permitted} to {verb.base} {many ARG} => (clause $2 (subj $1) (modal may) $3...)
 CL cl.no-longer     : {SUBJ} no longer {verb.pres@1} {OBJ} {many ARG}    => (clause $2 (subj $1) (obj $3) (adv longer) $4... (not))
 CL cl.no-longer.intr : {SUBJ} no longer {verb.pres@1} {many ARG}         => (clause $2 (subj $1) (adv longer) $3... (not))
+# the near future and the habitual past (DS204 A): be going to, (aspect
+# prospective), "you are going to push 5", "you were not going to push 5",
+# "the stack is going to be empty"; used to, (tense past) (aspect habitual),
+# "you used to push 5", "you did not use to push 5"; each written as said
+CL cl.going         : {SUBJ} {=be.pres@1} going to {verb.base} {OBJ} {many ARG}     => (clause $2 (subj $1) (obj $3) (aspect prospective) $4...)
+CL cl.going.intr    : {SUBJ} {=be.pres@1} going to {verb.base} {many ARG}           => (clause $2 (subj $1) (aspect prospective) $3...)
+CL cl.going.not     : {SUBJ} {=be.pres@1} not going to {verb.base} {OBJ} {many ARG} => (clause $2 (subj $1) (obj $3) (aspect prospective) $4... (not))
+CL cl.going.not.intr : {SUBJ} {=be.pres@1} not going to {verb.base} {many ARG}      => (clause $2 (subj $1) (aspect prospective) $3... (not))
+CL cl.going.past    : {SUBJ} {=be.past@1} going to {verb.base} {OBJ} {many ARG}     => (clause $2 (subj $1) (obj $3) (tense past) (aspect prospective) $4...)
+CL cl.going.past.intr : {SUBJ} {=be.past@1} going to {verb.base} {many ARG}         => (clause $2 (subj $1) (tense past) (aspect prospective) $3...)
+CL cl.going.past.not : {SUBJ} {=be.past@1} not going to {verb.base} {OBJ} {many ARG} => (clause $2 (subj $1) (obj $3) (tense past) (aspect prospective) $4... (not))
+CL cl.going.past.not.intr : {SUBJ} {=be.past@1} not going to {verb.base} {many ARG} => (clause $2 (subj $1) (tense past) (aspect prospective) $3... (not))
+CL cl.be.going      : {SUBJ} {=be.pres@1} going to be {COMP}                        => (clause be (subj $1) (comp $2) (aspect prospective))
+CL cl.be.going.not  : {SUBJ} {=be.pres@1} not going to be {COMP}                    => (clause be (subj $1) (comp $2) (aspect prospective) (not))
+CL cl.be.going.past : {SUBJ} {=be.past@1} going to be {COMP}                        => (clause be (subj $1) (comp $2) (tense past) (aspect prospective))
+CL cl.used          : {SUBJ} used to {verb.base} {OBJ} {many ARG}                   => (clause $2 (subj $1) (obj $3) (tense past) (aspect habitual) $4...)
+CL cl.used.intr     : {SUBJ} used to {verb.base} {many ARG}                         => (clause $2 (subj $1) (tense past) (aspect habitual) $3...)
+CL cl.used.not      : {SUBJ} did not use to {verb.base} {OBJ} {many ARG}            => (clause $2 (subj $1) (obj $3) (tense past) (aspect habitual) $4... (not))
+CL cl.used.not.intr : {SUBJ} did not use to {verb.base} {many ARG}                  => (clause $2 (subj $1) (tense past) (aspect habitual) $3... (not))
+CL cl.be.used       : {SUBJ} used to be {COMP}                                      => (clause be (subj $1) (comp $2) (tense past) (aspect habitual))
 
 # in progress: be and the -ing form
 CL cl.prog          : {SUBJ} {=be.pres@1} {verb.ger} {OBJ} {many ARG}        => (clause $2 (subj $1) (obj $3) (aspect progressive) $4...)
@@ -525,6 +908,22 @@ CL cl.have.got read : {SUBJ} {=have@1} got {OBJ} {many ARG}          => (clause 
 CL cl.perf.not      : {SUBJ} {=have@1} not {verb.part.past} {OBJ} {many ARG}  => (clause $2 (subj $1) (obj $3) (aspect perfect) $4... (not))
 CL cl.perf.past     : {SUBJ} had {verb.part.past} {OBJ} {many ARG}            => (clause $2 (subj $1) (obj $3) (tense past) (aspect perfect) $4...)
 CL cl.perf.past.intr : {SUBJ} had {verb.part.past} {many ARG}                 => (clause $2 (subj $1) (tense past) (aspect perfect) $3...)
+# negated (DS200 A): "you had not pushed 5" in the past, as "you had pushed
+# 5" is, where have not's line read had as have; and have not's with no
+# object, "it has not stopped"
+CL cl.perf.not.intr : {SUBJ} {=have@1} not {verb.part.past} {many ARG}        => (clause $2 (subj $1) (aspect perfect) $3... (not))
+CL cl.perf.past.not : {SUBJ} had not {verb.part.past} {OBJ} {many ARG}        => (clause $2 (subj $1) (obj $3) (tense past) (aspect perfect) $4... (not))
+CL cl.perf.past.not.intr : {SUBJ} had not {verb.part.past} {many ARG}         => (clause $2 (subj $1) (tense past) (aspect perfect) $3... (not))
+# the perfect progressive (DS202 A): "you have been pushing 5", "it had not
+# been stopping", the perfect's aspect and the progressive's, in that order
+CL cl.perf.prog     : {SUBJ} {=have@1} been {verb.ger} {OBJ} {many ARG}         => (clause $2 (subj $1) (obj $3) (aspect perfect) (aspect progressive) $4...)
+CL cl.perf.prog.intr : {SUBJ} {=have@1} been {verb.ger} {many ARG}              => (clause $2 (subj $1) (aspect perfect) (aspect progressive) $3...)
+CL cl.perf.prog.not : {SUBJ} {=have@1} not been {verb.ger} {OBJ} {many ARG}     => (clause $2 (subj $1) (obj $3) (aspect perfect) (aspect progressive) $4... (not))
+CL cl.perf.prog.not.intr : {SUBJ} {=have@1} not been {verb.ger} {many ARG}      => (clause $2 (subj $1) (aspect perfect) (aspect progressive) $3... (not))
+CL cl.perf.prog.past : {SUBJ} had been {verb.ger} {OBJ} {many ARG}              => (clause $2 (subj $1) (obj $3) (tense past) (aspect perfect) (aspect progressive) $4...)
+CL cl.perf.prog.past.intr : {SUBJ} had been {verb.ger} {many ARG}               => (clause $2 (subj $1) (tense past) (aspect perfect) (aspect progressive) $3...)
+CL cl.perf.prog.past.not : {SUBJ} had not been {verb.ger} {OBJ} {many ARG}      => (clause $2 (subj $1) (obj $3) (tense past) (aspect perfect) (aspect progressive) $4... (not))
+CL cl.perf.prog.past.not.intr : {SUBJ} had not been {verb.ger} {many ARG}       => (clause $2 (subj $1) (tense past) (aspect perfect) (aspect progressive) $3... (not))
 
 # done to: be and the participle, the subject what it is done to
 CL cl.pass          : {SUBJ} {=be.pres@1} {verb.part.past} {many ARG}              => (clause $2 (obj $1) (voice passive) $3...)
@@ -537,6 +936,21 @@ CL cl.pass.modal    : {SUBJ} {MOD} be {verb.part.past} {many ARG}           => (
 CL cl.pass.cannot   : {SUBJ} cannot be {verb.part.past} {many ARG}          => (clause $2 (obj $1) (modal can) (voice passive) $3... (not))
 CL cl.pass.modal.not : {SUBJ} {MOD} not be {verb.part.past} {many ARG}      => (clause $3 (obj $1) $2 (voice passive) $4... (not))
 CL cl.pass.no-longer : {SUBJ} {=be.pres@1} no longer {verb.part.past} {many ARG} => (clause $2 (obj $1) (voice passive) (adv longer) $3... (not))
+# the passive's perfect and progressive (DS199 A): "5 has been pushed", "5
+# had not been pushed", "5 is being pushed", "5 was not being pushed"
+CL cl.pass.perf     : {SUBJ} {=have@1} been {verb.part.past} {many ARG}          => (clause $2 (obj $1) (aspect perfect) (voice passive) $3...)
+CL cl.pass.perf.not : {SUBJ} {=have@1} not been {verb.part.past} {many ARG}      => (clause $2 (obj $1) (aspect perfect) (voice passive) $3... (not))
+CL cl.pass.perf.past : {SUBJ} had been {verb.part.past} {many ARG}               => (clause $2 (obj $1) (tense past) (aspect perfect) (voice passive) $3...)
+CL cl.pass.perf.past.not : {SUBJ} had not been {verb.part.past} {many ARG}       => (clause $2 (obj $1) (tense past) (aspect perfect) (voice passive) $3... (not))
+CL cl.pass.prog     : {SUBJ} {=be.pres@1} being {verb.part.past} {many ARG}      => (clause $2 (obj $1) (aspect progressive) (voice passive) $3...)
+CL cl.pass.prog.not : {SUBJ} {=be.pres@1} not being {verb.part.past} {many ARG}  => (clause $2 (obj $1) (aspect progressive) (voice passive) $3... (not))
+CL cl.pass.prog.past : {SUBJ} {=be.past@1} being {verb.part.past} {many ARG}     => (clause $2 (obj $1) (tense past) (aspect progressive) (voice passive) $3...)
+CL cl.pass.prog.past.not : {SUBJ} {=be.past@1} not being {verb.part.past} {many ARG} => (clause $2 (obj $1) (tense past) (aspect progressive) (voice passive) $3... (not))
+# and the passive's perfect after a modal (DS201 A): "5 would have been
+# pushed", "5 cannot have been pushed"
+CL cl.pass.cannot.perf : {SUBJ} cannot have been {verb.part.past} {many ARG}     => (clause $2 (obj $1) (modal can) (aspect perfect) (voice passive) $3... (not))
+CL cl.pass.modal.perf : {SUBJ} {MOD} have been {verb.part.past} {many ARG}       => (clause $3 (obj $1) $2 (aspect perfect) (voice passive) $4...)
+CL cl.pass.modal.perf.not : {SUBJ} {MOD} not have been {verb.part.past} {many ARG} => (clause $3 (obj $1) $2 (aspect perfect) (voice passive) $4... (not))
 
 # ---- a modal, and the future (L26 B): "will" before a verb is the future,
 # (tense future), as a language that inflects one says it (French's
@@ -550,9 +964,18 @@ MOD  mod.will       : will                 => (tense future)
 # so that writing never puts it after its verb ("is what on top?")
 SUBJ subj           : {COORD}              => $1
 SUBJ subj.pronoun   : {pronoun.nom}        => (pronoun $1)
+# not every, a subject's (DS213 A): "not every number is 5", every with
+# (not)
+SUBJ subj.not.every : not every {many PRE} {noun.new.sg} {many POSTS} => (np $2 (det every) (not) $1... $3...)
 OBJ  obj            : {COORD}              => $1
 OBJ  obj.pronoun    : {pronoun.acc}        => (pronoun $1)
 COMP comp           : {CCOORD}             => $1
+# an object's adjective, after the object (DS207 A): "keep the stack
+# empty", "keep it nonempty"
+OCOMP oc.adj        : {adj.base}           => (adj $1)
+OCOMP oc.adj.very   : very {adj.base}      => (adj $1 very)
+OCOMP oc.adj.non    : non - {adj.base}     => (adj $1 non)
+OCOMP oc.adj.nonempty read : nonempty      => (adj empty non)
 # "top" with no determiner is said after "on", whatever role a verb's frames
 # give it: "put 5 on top", "place 5 on top of the stack", never "onto top".
 # Written only, so reading is as it was (DS97 A)
@@ -629,6 +1052,11 @@ WHNP whnp.which.pl  : which {many PRE} {noun.new.pl} {many POSTP}  => (np $2 (de
 WHNP whnp.what      : what {many PRE} {noun.new.sg} {many POSTS}   => (np $2 (det what) $1... $3...)
 WHNP whnp.what.pl   : what {many PRE} {noun.new.pl} {many POSTP}   => (np $2 (det what) (plural) $1... $3...)
 WHNP whnp.how-many  : how many {many PRE} {noun.new.pl} {many POSTP} => (np $2 (det how-many) (plural) $1... $3...)
+# whose before a noun (DS210 A): the possessor asked, (det (poss (wh who))),
+# as "my stack" is (det (poss I)) and the relative's "whose" (poss (gap))
+# (DS119 A): "whose stack is empty?"
+WHNP whnp.whose     : whose {many PRE} {noun.new.sg} {many POSTS}  => (np $2 (det (poss (wh who))) $1... $3...)
+WHNP whnp.whose.pl  : whose {many PRE} {noun.new.pl} {many POSTP}  => (np $2 (det (poss (wh who))) (plural) $1... $3...)
 # "how many" with its noun left out (DS89 A): what is counted is what the
 # sentence is about, as the hearer takes it
 WHNP whnp.how-many.alone : how many                                => (np (det how-many) (plural))
@@ -726,6 +1154,11 @@ NP np.bare.of       : {many PRE} {noun.new.pl} {OF} {many POSTP}        => (np $
 NP np.mass.of cost=1 : {noun.sg} {OF} {many POSTS}                      => (np $1 (of $2) $3...)
 # each of so many, one of them each (DS152 A): "each of the stacks is empty"
 NP np.each.of       : each {OF}                                          => (np one (det each) (of $1))
+# none of so many, and most of them (DS213 A): "none of the numbers is 5",
+# (np one (det none) (of ...)); "most of the numbers are 5"; and not every,
+# below, a subject's
+NP np.none.of       : none {OF}                                          => (np one (det none) (of $1))
+NP np.most.of       : most {OF}                                          => (np one (det most) (plural) (of $1))
 # a thing named by its value after its noun, or by its value alone after a
 # determiner, "number" understood (DS97 A): "the number 5", "a 5": (np number
 # (det a) (apposition 5)), as a colon's list is said, and written with its
@@ -777,7 +1210,12 @@ DETS ds.these       : these       => (det these)
 DETS ds.those       : those       => (det those)
 DETS ds.both        : both [the]  => (det both)
 DETS ds.many        : many        => (det many)
-DETS ds.few         : a few       => (det few)
+# "a few" is some, (det a-few), and "few" not many, (det few); "most" most
+# of them, (det most) (DS213 A): "few numbers are on the stack", "most
+# numbers are 5"
+DETS ds.few         : a few       => (det a-few)
+DETS ds.few.not-many : few        => (det few)
+DETS ds.most        : most        => (det most)
 DETS ds.several     : several     => (det several)
 # a count said with a bound (DS114 A): "more than 3 numbers", "at least 2
 # numbers", "fewer than 4 numbers"; the count is a comparison's, (num (rel >
@@ -964,6 +1402,7 @@ expect {many PRE} shift on most {adj.sup} # a possessive's, or a superlative
 # phrase, and what follows it joins the phrase's clause ("push 5, then pop")
 expect c shift on , and or # the list goes on, or ends (DS2)
 expect cc shift on , and or # the same, of a complement
+expect ci shift on , and or # a complement's list, or a subject's (DS210 A)
 
 # "the" before a superlative: a noun's determiner ("the biggest number"), or
 # the complement's own ("the biggest", "the most careful"; DS62 A)
@@ -1073,6 +1512,8 @@ expect whnp.what.pl shift on that {prep} # a word left in place ends, or goes on
 expect whnp.which shift on that {prep} # a word left in place ends, or goes on
 expect whnp.which.pl shift on that
     {prep} # a word left in place ends, or goes on
+expect whnp.whose shift on that {prep} # a word left in place ends, or goes on
+expect whnp.whose.pl shift on that {prep} # the same, of a plural (DS210 A)
 expect who.what {many PRE} on most non
     nonempty very {adj.base} {adj.sup}
     {noun.new.pl} # one noun, or a noun before a noun
@@ -1163,6 +1604,20 @@ expect rels.verb.intr shift on at fewer less more # the same
 expect rels.past.intr shift on at fewer less more # the same
 expect relp.verb.intr shift on at fewer less more # the same
 expect relp.past.intr shift on at fewer less more # the same
+# few, most and none of begin a thing (DS213 A), as a determiner does: a
+# clause left out or an object, the end of a relative clause or its object;
+# "both" or "either" with the superlative's "most", or the determiner; and
+# "not" the clause's, or not every's, a subject's
+expect [that] shift on few most none # left out: a clause, or an object
+expect relp.past.intr shift on few most none # ends at its verb, or an object
+expect relp.verb.intr shift on few most none # ends at its verb, or an object
+expect rels.past.intr shift on few most none # ends at its verb, or an object
+expect rels.verb.intr shift on few most none # ends at its verb, or an object
+expect [the] shift on most # "the" left out, or most the determiner
+expect d.either shift on most # a superlative, or "most of" in a list of two
+expect d.every {many PRE} on most non nonempty very {adj.base} {adj.sup}
+    {noun.new.sg} # "not" the clause's, or not every's
+expect subj.not.every shift on that {prep} {verb.ger} # with the noun, or before it
 # a command's range and times (DS118 A): "push 1 to 5" a range, or 1 and a
 # phrase; "give me 3 times", me its receiver said first, or its object, each
 # parted by rank
@@ -1172,3 +1627,7 @@ expect dat shift on {number} # a receiver said first, or an object done again
 # clause said with its adverb first, "you say now you push it", or the
 # verb's own adverb after it; parted by a word further on, or by rank
 expect [that] {many ARG} on {adv} # a clause's adverb first, or the verb's
+# an object's adjective after it (DS207 A), "keep me happy", or a receiver
+# said first and an object an adjective begins, "get me empty boxes"; parted
+# by a word further on
+expect dat shift on non nonempty very {adj.base} # a receiver, or an object

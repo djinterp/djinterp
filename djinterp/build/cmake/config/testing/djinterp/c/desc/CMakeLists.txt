@@ -49,7 +49,8 @@
 #       sums in sentences (desc_calc.c, step 6), with parse's expression
 #       core; and packs (desc_pack.c, step 7), read by readers parsegen
 #       makes from desc's specs (desc_specs_data.c), with parsegen's ABNF
-#       units.
+#       units; and dawk's style sheet told in sentences (dss_desc.c,
+#       DS100 A).
 #       tests/djinterp/c/desc/probe/units.sh lists the same units for the
 #       builds outside CMake.
 #     - desc_conflicts: step 4's gate, English's grammars as LR tables with
@@ -251,6 +252,9 @@ set(_session
     "${_desc}/desc_object.c"
     "${_desc}/desc_rules.c"
     "${_desc}/desc_pack.c"
+    "${_desc}/desc_logic.c"
+    "${_desc}/desc_logic_form.c"
+    "${_desc}/desc_logic_say.c"
     "${_desc}/desc_specs_data.c"
     "${_desc}/desc_en.c"
     "${_desc}/desc_en_data.c"
@@ -274,6 +278,12 @@ set(_elicit
     "${_desc}/desc_en_elicit_data.c"
     "${_desc}/desc_fr_elicit_data.c")
 
+# dawk's style sheet told in sentences (units.sh's "sheet"), which needs none
+# of dawk
+set(_sheet
+    "${DJINTERP_SRC_ROOT}/djinterp/tools/dawk/dss_desc.c"
+    "${DJINTERP_SRC_ROOT}/djinterp/tools/dawk/dss_desc_data.c")
+
 djinterp_add_test_executable(c_desc_session_tests
     SOURCES
         "${CMAKE_CURRENT_SOURCE_DIR}/desc_session_tests_runner.c"
@@ -285,9 +295,12 @@ djinterp_add_test_executable(c_desc_session_tests
         "${_tests_dir}/desc_session_tests_pack.c"
         "${_tests_dir}/desc_session_tests_frames.c"
         "${_tests_dir}/desc_session_tests_elicit.c"
+        "${_tests_dir}/desc_session_tests_logic.c"
         "${_tests_dir}/desc_session_tests_min_stack.c"
+        "${_tests_dir}/desc_session_tests_dss.c"
         ${_session}
         ${_elicit}
+        ${_sheet}
         ${_lr}
         "${DJINTERP_SRC_ROOT}/djinterp/c/text/numeric/number_to_string_en.c"
         "${_dtest}"

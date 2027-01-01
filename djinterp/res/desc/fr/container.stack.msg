@@ -57,3 +57,4 @@ or-which     = Dites lequel : je fais une chose, pas l'une de deux.
 or-which.familiar = Dis lequel : je fais une chose, pas l'une de deux.
 or-which.infinitive = Dire lequel : je fais une chose, pas l'une de deux.
 no-rule      = Je ne garde aucune règle de ne pas faire une chose ; je fais ce qu'on me dit, quand on me le dit.
+keep-none    = Je ne garde aucune règle ; je fais ce qu'on me dit, quand on me le dit.

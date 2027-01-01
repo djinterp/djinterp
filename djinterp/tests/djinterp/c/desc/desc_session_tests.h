@@ -3,16 +3,16 @@
 *
 *   desc's tests: the engine (tokens, exact numbers, lexicons, English, the
 * grammar, reading and writing), its frontend to parsegen, step 5's parser,
-* sums in sentences, and its first receiver, a min_stack spoken to in words.
-* Every reply the stack writes is read back to the term it was written from:
-* what desc can say, it can read.
+* sums in sentences, its first receiver, a min_stack spoken to in words, and a
+* style sheet told its rules in sentences. Every reply the stack writes is read
+* back to the term it was written from: what desc can say, it can read.
 *
 *
 * requires:  C17
 * path:      /tests/djinterp/c/desc/desc_session_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_DESC_SESSION_TESTS_H
@@ -126,6 +126,18 @@ d_tests_desc_elicit(
 );
 
 /**
+ * @brief Adds logic forms (desc_logic.h; DS99 A, DS101 A): the ways to say a
+ *        thing read into one form, and its one sentence; rules; refusals; a
+ *        receiver given forms; and a domain's declarations refused and checked.
+ *
+ * @param[in,out] _suite  the suite.
+ */
+void
+d_tests_desc_logic(
+    struct dj_test_suite* _suite
+);
+
+/**
  * @brief Adds a min_stack in words (container/stack/min_stack_desc.h): its
  *        commands, questions and descriptions, its refusals and suggestions,
  *        echo, and every reply read back; call it after d_tests_desc.
@@ -134,6 +146,18 @@ d_tests_desc_elicit(
  */
 void
 d_tests_desc_min_stack(
+    struct dj_test_suite* _suite
+);
+
+/**
+ * @brief Adds a style sheet told in sentences (tools/dawk/dss_desc.h; DS100 A):
+ *        each sentence's rule, its one sentence and its selectors; what is no
+ *        rule of a sheet, and why; and words that do not read.
+ *
+ * @param[in,out] _suite  the suite.
+ */
+void
+d_tests_desc_dss(
     struct dj_test_suite* _suite
 );
 

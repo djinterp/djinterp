@@ -3,14 +3,16 @@
 *
 *   desc_gen's reading of a language's morphology.rules, as gen_desc.py read
 * it: its letter classes, lists and heads, and its rules, each line's
-* conditions and actions shared by every form the line names.
+* conditions and actions shared by every form the line names: a form's, a
+* lemma's ("lemma" first) or a form's other spelling's ("other" first, DS173
+* A).
 *
 *
 * requires:  C99 <--> C23
 * path:      /src/djinterp/tools/desc_gen/desc_gen_rules.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/desc_gen/desc_gen.h"  // corresponding header
 
@@ -60,6 +62,8 @@ static const struct dj_internal_desc_gen_flag dj_internal_desc_gen_flags[] =
     { "familiar",     0x2000L },
     { "unaccusative", 0x4000L },
     { "read",         0x8000L },
+    { "say",          0x10000L },
+    { "clitic",       0x20000L },
     { NULL,           0L },
 };
 
@@ -1254,11 +1258,13 @@ d_internal_desc_gen_targets(
  * @brief Splits a rule line as gen_desc.py's pattern
  *        ^(lemma\s+)?(.*?)\s*:\s*(.*?)\s*=>\s*(.*)$ did: its forms to the
  *        first ":", its conditions to the first "=>" after it, its actions
- *        after that.
+ *        after that; and "other" first, as "lemma" is, for a form's other
+ *        spelling (DS173 A).
  *
  * @param[in,out] _gen      the run's memory.
  * @param[in]     _line     the line.
- * @param[out]    _reverse  1 for a lemma rule.
+ * @param[out]    _reverse  its way, D_DESC_RULES_TO_*: 1 for a lemma rule, 2
+ *                          for an other spelling's, else 0.
  * @param[out]    _parts    the forms, conditions and actions.
  * @return 0, 1 where it is not a rule, or -1 for no memory, said.
  */
@@ -1276,7 +1282,8 @@ d_internal_desc_gen_rule_parts(
     const char*       colon = NULL;
     const char*       arrow = NULL;
 
-    // lemma and white space: a lemma rule
+    // lemma and white space: a lemma rule; other and white space, an other
+    // spelling's
     *_reverse = 0;
 
     if (strncmp(_line,
@@ -1286,6 +1293,15 @@ d_internal_desc_gen_rule_parts(
         at = 5u;
         *_reverse = (d_internal_desc_gen_skip(_line,
                                               &at) > 0u) ? 1 : 0;
+        start     = (*_reverse != 0) ? at : 0u;
+    }
+    else if (strncmp(_line,
+                     "other",
+                     5u) == 0)
+    {
+        at = 5u;
+        *_reverse = (d_internal_desc_gen_skip(_line,
+                                              &at) > 0u) ? 2 : 0;
         start     = (*_reverse != 0) ? at : 0u;
     }
 

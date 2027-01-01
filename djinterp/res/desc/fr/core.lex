@@ -45,17 +45,24 @@ det chacun f=chacune plural=chacun fplural=chacune function sense=each
 det peu function sense=few
 
 # ---- pronouns: each its person and number, and its forms: its subject's in
-# each gender, its object's, its stressed form (moi) and its
-# forms before a vowel (j', m', l'). "vous" is listed before "tu", so that
+# each gender, its object's, its stressed form (moi), its forms before a
+# vowel (j', m', l'), its reflexive, the subject's own of a verb said with
+# it (me, se: DS170 A), and its form of one given to (lui, leur: DS168 A).
+# "vous" is listed before "tu", so that
 # you is written polite, and tu where a style is familiar (DS123 B); "on" is
-# we, read and never written
-pronoun je 1.sg acc=me disj=moi el=j' accel=m' sense=I
-pronoun vous 2.pl acc=vous disj=vous sense=you
-pronoun tu 2.sg familiar acc=te disj=toi accel=t' sense=you
-pronoun il 3.sg f=elle acc=le facc=la disj=lui fdisj=elle accel=l' sense=it
-pronoun nous 1.pl acc=nous disj=nous sense=we
-pronoun on 3.sg disj=soi sense=we
-pronoun ils 3.pl f=elles acc=les facc=les disj=eux fdisj=elles sense=they
+# we, read and never written; and "il" and "elle" are read as it, and
+# written for English's he and she too, by a line of each (say; DS191 A).
+# One a question puts after its verb and a hyphen says clitic ("empile-t-il",
+# DS189 A), which "quelqu'un" and "cela" do not
+pronoun je 1.sg clitic acc=me disj=moi el=j' accel=m' refl=me reflel=m' dat=me datel=m' sense=I
+pronoun vous 2.pl clitic acc=vous disj=vous refl=vous dat=vous sense=you
+pronoun tu 2.sg familiar clitic acc=te disj=toi accel=t' refl=te reflel=t' dat=te datel=t' sense=you
+pronoun il 3.sg clitic f=elle acc=le facc=la disj=lui fdisj=elle accel=l' refl=se frefl=se reflel=s' dat=lui sense=it
+pronoun nous 1.pl clitic acc=nous disj=nous refl=nous dat=nous sense=we
+pronoun on 3.sg clitic disj=soi refl=se reflel=s' sense=we
+pronoun ils 3.pl clitic f=elles acc=les facc=les disj=eux fdisj=elles refl=se frefl=se reflel=s' dat=leur sense=they
+pronoun il 3.sg clitic acc=le disj=lui accel=l' refl=se reflel=s' dat=lui sense=he say
+pronoun elle 3.sg.f clitic f=elle acc=la facc=la disj=elle fdisj=elle accel=l' refl=se frefl=se reflel=s' dat=lui sense=she say
 pronoun ceci 3.sg sense=this
 pronoun cela 3.sg sense=that
 pronoun ça 3.sg sense=that
@@ -159,13 +166,22 @@ prep "à travers" sense=through
 particle voilà sense=there
 
 # ---- the words of a sum (desc_calc.c): each names in its sense the operator
-# it is, as English's do
-op plus sense=plus
-op moins sense=minus
-op fois sense=times
-op "multiplié par" sense="multiplied by"
-op "divisé par" sense="divided by"
-op modulo sense=modulo
+# it is, as English's do; and the nouns that say a part of it grouped, "2 plus
+# le produit de 3 et 4" (DS198 A)
+op plus sense=+
+op moins sense=-
+op fois sense=*
+op "multiplié par" sense=*
+op "divisé par" sense=/
+op modulo sense=%
+op puissance sense=^
+op "la somme de" sense=sum
+op "la différence entre" sense=difference
+op "le produit de" sense=product
+op "le quotient de" sense=quotient
+op "l'opposé de" sense=negation
+op "la quantité" sense=quantity
+op et sense=and
 op + sense=+
 op - sense=-
 op * sense=*
@@ -321,37 +337,59 @@ noun an m sense=year
 
 # ---- doings: a verb of the third group, or one whose stem changes,
 # lists its present, its future's je, its participle and what else the
-# rules cannot make
+# rules cannot make, but an -é?er, -oyer or -uyer verb's, which they make
+# (gère, renvoie; DS176 A), but for a future of its own (renverrai); one
+# said with its subject's own pronoun says se=yes, "vous vous rappelez", or
+# se=intr where only without an object, "vous vous préparez", "vous
+# préparez la pile" (DS170 A); and one whose object, with an infinitive, is
+# one given to says obj=to, "vous lui permettez d'empiler 5", where aider's
+# is its object, "vous l'aidez à empiler 5" (DS168 A)
 
 verb penser state sense=think frame="that? about>about like>like"
 verb savoir state je=sais tu=sais il=sait nous=savons vous=savez ils=savent fje=saurai participle=su imptu=sache impnous=sachons impvous=sachez ger=sachant sje=sache snous=sachions sense=know frame="that? from>from" frame="to? from>from" frame="obj as? from>from"
-verb vouloir state je=veux tu=veux il=veut nous=voulons vous=voulez ils=veulent fje=voudrai participle=voulu imptu=veuille impnous=veuillons impvous=veuillez sje=veuille sense=want frame="obj from>from" frame="to from>from"
+verb vouloir state je=veux tu=veux il=veut nous=voulons vous=voulez ils=veulent fje=voudrai participle=voulu imptu=veuille impnous=veuillons impvous=veuillez sje=veuille sense=want frame="obj to? from>from" frame="obj? to from>from"
 verb sentir je=sens tu=sens il=sent nous=sentons vous=sentez ils=sentent participle=senti sense=feel frame="obj? against>against through>through" frame="that? against>against through>through"
-verb voir je=vois tu=vois il=voit nous=voyons vous=voyez ils=voient fje=verrai participle=vu sense=see frame="that? from>from" frame="obj as? from>from"
-verb entendre sense=hear frame="obj? from>from" frame="that? from>from"
-verb dire je=dis tu=dis il=dit nous=disons vous=dites ils=disent participle=dit sense=say frame="obj about>about to>to" frame="that about>about to>to" frame="to about>about to>to" to=de
+verb voir je=vois tu=vois il=voit nous=voyons vous=voyez ils=voient fje=verrai participle=vu sense=see frame="that? from>from" frame="obj as? from>from" frame="obj to" to=bare
+verb entendre sense=hear frame="obj? from>from" frame="that? from>from" frame="obj to" to=bare
+verb dire je=dis tu=dis il=dit nous=disons vous=dites ils=disent participle=dit sense=say frame="obj about>about" frame="that about>about" frame="to about>about" to=de
+# dire is tell too, a second line of its lemma, of one told, its object
+# one given to (obj=to): what one is told to do, "dites-lui d'arrêter", or
+# that something is so, "vous lui dites que la pile est vide", or a thing
+# told to one, "vous m'avez dit la réponse", each with the one told, which
+# say's frames take none of; raconter is a story's (DS181 A)
+verb dire je=dis tu=dis il=dit nous=disons vous=dites ils=disent participle=dit sense=tell frame="obj to about>about" frame="obj that about>about" frame="obj to>to! about>about" to=de obj=to
 verb faire je=fais tu=fais il=fait nous=faisons vous=faites ils=font fje=ferai participle=fait sje=fasse snous=fassions sense=do frame="obj about>about to>to"
+# what one makes another do or be, and what one lets it (DS207 A): faire
+# before an infinitive, its doer after it by the grammar's own lines ("faites
+# arrêter le programme", "faites empiler 5 au programme"); rendre before an
+# adjective, "rendez la pile vide"; laisser, let, before an infinitive said
+# after its object (to=bare: "laissez le programme empiler 5"), and leave,
+# after quitter, below, which takes no adjective: "laissez la pile vide"
+verb faire je=fais tu=fais il=fait nous=faisons vous=faites ils=font fje=ferai participle=fait sje=fasse snous=fassions sense=make frame="obj to" to=bare
+verb rendre sense=make frame="obj comp"
+verb laisser sense=let frame="obj to" to=bare
 verb arriver unaccusative sense=happen frame=to>to
 verb déplacer sense=move frame="obj? across>across along>along beyond>beyond down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto"
 verb vivre je=vis tu=vis il=vit nous=vivons vous=vivez ils=vivent participle=vécu sense=live frame="beyond>beyond like>like off>off through>through"
 verb mourir unaccusative je=meurs tu=meurs il=meurt nous=mourons vous=mourez ils=meurent fje=mourrai participle=mort sense=die frame=from>from
 verb toucher sense=touch frame="obj against>against to>to"
 verb avoir state je=ai tu=as il=a nous=avons vous=avez ils=ont fje=aurai imptu=aie impnous=ayons impvous=ayez participle=eu ger=ayant sje=aie stu=aies sil=ait snous=ayons svous=ayez sils=aient sense=have frame=obj frame=to to=à
-verb posséder state je=possède tu=possèdes il=possède ils=possèdent imptu=possède sense=possess frame=obj
+verb posséder state sense=possess frame=obj
 verb absorber sense=absorb frame="obj from>from into>into through>through in>into"
 verb accepter sense=accept frame="obj as? from>from" frame="that from>from"
 verb ajouter sense=add frame="that? into>into onto>onto to>to in>into on>onto" frame="obj as? into>into onto>onto to>to in>into on>onto"
 verb convenir je=conviens tu=conviens il=convient nous=convenons vous=convenez ils=conviennent fje=conviendrai participle=convenu sense=agree frame="that? about>about to>to" frame="to? about>about to>to" to=de
-verb permettre je=permets tu=permets il=permet nous=permettons vous=permettez ils=permettent participle=permis participles=permis sense=allow frame="obj to? into>into through>through in>into" frame="that into>into through>through in>into" to=de
+verb permettre je=permets tu=permets il=permet nous=permettons vous=permettez ils=permettent participle=permis participles=permis sense=allow frame="obj to? into>into through>through in>into" frame="that into>into through>through in>into" to=de obj=to
 verb autoriser sense=allow frame="obj to?" to=à
 verb répondre sense=answer frame=obj? frame=that?
 verb apparaître unaccusative je=apparais tu=apparais il=apparaît nous=apparaissons vous=apparaissez ils=apparaissent fje=apparaîtrai participle=apparu sense=appear frame="from>from to>to" frame="as? from>from to>to"
 verb arranger sense=arrange frame="obj along>along into>into" frame="that along>along into>into" frame="along>along into>into"
 verb appliquer sense=apply frame="obj? onto>onto to>to on>onto"
-verb demander sense=ask frame="that? about>about" frame="obj? to? about>about" to=de
+verb demander sense=ask frame="that? about>about" frame="obj? to? about>about" to=de obj=to
 verb supposer sense=assume frame=obj frame=that
 verb devenir unaccusative je=deviens tu=deviens il=devient nous=devenons vous=devenez ils=deviennent fje=deviendrai participle=devenu sense=become frame=obj
 verb commencer sense=begin frame=obj? frame=to? to=à
+verb commencer say sense=start frame=to? to=à
 verb croire state je=crois tu=crois il=croit nous=croyons vous=croyez ils=croient participle=cru sense=believe frame="obj? about>about" frame="that? about>about"
 verb casser sense=break frame="obj? into>into off>off in>into"
 verb apporter sense=bring frame="obj across>across along>along down>down from>from into>into onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto"
@@ -366,8 +404,8 @@ verb collationner sense=collate frame="obj from>from into>into"
 verb venir unaccusative je=viens tu=viens il=vient nous=venons vous=venez ils=viennent fje=viendrai participle=venu sense=come frame="to? across>across along>along beyond>beyond down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into"
 verb combiner sense=combine frame="obj? into>into"
 verb comparer sense=compare frame="obj? against>against to>to"
-verb compléter je=complète tu=complètes il=complète ils=complètent imptu=complète sense=complete frame=obj?
-verb considérer je=considère tu=considères il=considère ils=considèrent imptu=considère sense=consider frame="obj as?" frame=that
+verb compléter sense=complete frame=obj?
+verb considérer sense=consider frame="obj as?" frame=that
 verb contenir state je=contiens tu=contiens il=contient nous=contenons vous=contenez ils=contiennent fje=contiendrai participle=contenu sense=contain frame=obj
 verb continuer sense=continue frame="obj? along>along beyond>beyond into>into past>past through>through" frame="to? along>along beyond>beyond into>into past>past through>through" to=à
 verb maîtriser sense=control frame="obj from>from"
@@ -387,7 +425,7 @@ verb expliquer sense=explain frame="obj? to>to" frame="that? to>to"
 verb échouer sense=fail frame=obj? frame=to? to=à
 verb tomber unaccusative sense=fall frame="against>against down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward in>into on>onto"
 verb remplir sense=fill frame=obj?
-verb trouver sense=find frame="obj for>for" frame=that
+verb trouver sense=find frame="obj for>for" frame=that frame="obj comp"
 verb finir sense=finish frame=obj?
 verb réparer sense=fix frame="obj onto>onto to>to on>onto"
 verb suivre je=suis tu=suis il=suit nous=suivons vous=suivez ils=suivent participle=suivi sense=follow frame="obj? across>across along>along down>down into>into through>through to>to toward>toward up>up"
@@ -398,14 +436,16 @@ verb grandir sense=grow frame="obj? from>from into>into"
 verb aider sense=help frame="obj? to?" to=à
 verb cacher sense=hide frame="obj? from>from"
 verb tenir state je=tiens tu=tiens il=tient nous=tenons vous=tenez ils=tiennent fje=tiendrai participle=tenu sense=hold frame="obj? against>against over>over to>to"
-verb espérer state je=espère tu=espères il=espère ils=espèrent imptu=espère sense=hope frame=that? frame=to?
+verb espérer state sense=hope frame=that? frame=to?
 verb ignorer sense=ignore frame=obj
 verb inclure state je=inclus tu=inclus il=inclut nous=incluons vous=incluez ils=incluent participle=inclus participles=inclus participlef=incluse participlefs=incluses sense=include frame="obj as?"
 verb augmenter sense=increase frame="obj? from>from to>to"
-verb garder sense=keep frame="obj? for>for from>from off>off" frame="obj as? from>from off>off"
+verb garder sense=keep frame="obj? for>for from>from off>off" frame="obj as? from>from off>off" frame="obj comp"
 verb apprendre je=apprends tu=apprends il=apprend nous=apprenons vous=apprenez ils=apprennent participle=appris participles=appris sense=learn frame="obj? from>from" frame="that? from>from" frame="to? from>from" to=à
 verb quitter sense=leave frame="obj? off>off to>to" frame="obj as? off>off to>to"
+verb laisser sense=leave frame=obj? frame="obj comp"
 verb aimer state sense=like frame=obj frame=that frame=to
+verb apprécier sense=enjoy frame=obj
 verb limiter sense=limit frame="obj to>to"
 verb écouter sense=listen frame=to>to
 verb regarder sense=look frame="across>across along>along beyond>beyond down>down from>from into>into like>like out>out over>over past>past through>through to>to toward>toward up>up at>to"
@@ -420,7 +460,7 @@ verb noter sense=note frame=obj frame=that
 verb remarquer sense=notice frame=obj? frame=that?
 verb offrir je=offre tu=offres il=offre nous=offrons vous=offrez ils=offrent participle=offert imptu=offre sense=offer frame="obj as? to>to" frame="to to>to" to=de
 verb ouvrir je=ouvre tu=ouvres il=ouvre nous=ouvrons vous=ouvrez ils=ouvrent participle=ouvert imptu=ouvre sense=open frame="obj? to>to"
-verb commander sense=order frame="that? from>from" frame="obj to? from>from" to=de
+verb commander sense=order frame="that? from>from" frame="obj to? from>from" to=de obj=to
 verb détenir state sense=own frame=obj
 verb passer unaccusative sense=pass frame="obj? as? across>across along>along down>down from>from over>over past>past through>through to>to up>up"
 verb payer sense=pay frame="obj? from>from into>into to>to"
@@ -428,11 +468,11 @@ verb prendre je=prends tu=prends il=prend nous=prenons vous=prenez ils=prennent 
 verb placer sense=place frame="obj across>across against>against along>along into>into onto>onto over>over in>into on>onto"
 verb prévoir je=prévois tu=prévois il=prévoit nous=prévoyons vous=prévoyez ils=prévoient fje=prévoirai participle=prévu sense=plan frame=obj? frame=to? to=de
 verb indiquer sense=point frame="obj? down>down to>to toward>toward up>up at>to"
-verb préférer state je=préfère tu=préfères il=préfère ils=préfèrent imptu=préfère sense=prefer frame="obj to>to" frame="to to>to"
-verb préparer sense=prepare frame="obj? to?" to=à
+verb préférer state sense=prefer frame="obj to>to" frame="to to>to"
+verb préparer sense=prepare frame="obj? to?" to=à se=intr
 verb empêcher sense=prevent frame=obj
 verb produire je=produis tu=produis il=produit nous=produisons vous=produisez ils=produisent participle=produit sense=produce frame="obj from>from"
-verb protéger je=protège tu=protèges il=protège ils=protègent imptu=protège sense=protect frame="obj against>against from>from"
+verb protéger sense=protect frame="obj against>against from>from"
 verb fournir sense=provide frame="obj as? to>to"
 verb tirer sense=pull frame="obj? across>across along>along down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto"
 verb mettre je=mets tu=mets il=met nous=mettons vous=mettez ils=mettent participle=mis participles=mis sense=put frame="obj across>across against>against along>along down>down into>into onto>onto over>over through>through to>to in>into on>onto"
@@ -441,11 +481,11 @@ verb lire je=lis tu=lis il=lit nous=lisons vous=lisez ils=lisent participle=lu s
 verb recevoir je=reçois tu=reçois il=reçoit nous=recevons vous=recevez ils=reçoivent fje=recevrai participle=reçu sense=receive frame="obj from>from"
 verb enregistrer sense=record frame="that? from>from into>into onto>onto to>to in>into on>onto" frame="obj as? from>from into>into onto>onto to>to in>into on>onto"
 verb réduire je=réduis tu=réduis il=réduit nous=réduisons vous=réduisez ils=réduisent participle=réduit sense=reduce frame="obj? from>from to>to"
-verb renvoyer sense=refer frame="obj? to>to"
+verb renvoyer fje=renverrai sense=refer frame="obj? to>to"
 verb rester unaccusative state sense=remain frame=as?
-verb rappeler je=rappelle tu=rappelles il=rappelle ils=rappellent fje=rappellerai imptu=rappelle sense=remember frame="that? from>from" frame="to? from>from" frame="obj as? from>from" to=de
+verb rappeler je=rappelle tu=rappelles il=rappelle ils=rappellent fje=rappellerai imptu=rappelle sense=remember frame="that? from>from" frame="to? from>from" frame="obj as? from>from" to=de se=yes
 verb enlever je=enlève tu=enlèves il=enlève ils=enlèvent fje=enlèverai imptu=enlève sense=remove frame="obj from>from"
-verb répéter je=répète tu=répètes il=répète ils=répètent imptu=répète sense=repeat frame="obj? to>to" frame="that? to>to"
+verb répéter sense=repeat frame="obj? to>to" frame="that? to>to"
 verb remplacer sense=replace frame=obj
 verb signaler sense=report frame="that? to>to" frame="obj as? to>to"
 verb exiger sense=require frame="obj from>from" frame="that from>from"
@@ -453,23 +493,23 @@ verb rendre sense=return frame="obj? from>from to>to" frame="obj as? from>from t
 verb courir je=cours tu=cours il=court nous=courons vous=courez ils=courent fje=courrai participle=couru sense=run frame="obj? as? across>across along>along down>down from>from into>into off>off over>over past>past through>through to>to toward>toward up>up"
 verb sauvegarder sense=save frame="obj? for>for from>from into>into onto>onto to>to in>into on>onto" frame="obj as? from>from into>into onto>onto to>to in>into on>onto"
 verb paraître state je=parais tu=parais il=paraît nous=paraissons vous=paraissez ils=paraissent fje=paraîtrai participle=paru sense=seem frame="to like>like" frame=like>like!
-verb envoyer je=envoie tu=envoies il=envoie ils=envoient fje=enverrai imptu=envoie sense=send frame="obj as? across>across along>along down>down from>from into>into onto>onto out>out over>over through>through to>to toward>toward up>up in>into on>onto"
+verb envoyer fje=enverrai sense=send frame="obj as? across>across along>along down>down from>from into>into onto>onto out>out over>over through>through to>to toward>toward up>up in>into on>onto"
 verb servir je=sers tu=sers il=sert nous=servons vous=servez ils=servent participle=servi sense=serve frame="obj? as? from>from to>to"
-verb régler je=règle tu=règles il=règle ils=règlent imptu=règle sense=set frame="obj into>into onto>onto to>to in>into on>onto" frame="obj as? into>into onto>onto to>to in>into on>onto"
+verb régler sense=set frame="obj into>into onto>onto to>to in>into on>onto" frame="obj as? into>into onto>onto to>to in>into on>onto"
 verb montrer sense=show frame="obj? that? to>to" frame="obj as? to>to"
 verb parler sense=speak frame="obj? to>to"
 verb dépenser sense=spend frame="obj? from>from"
 verb figurer sense=stand frame="obj? against>against" frame="as? against>against"
 verb démarrer sense=start frame="obj? from>from" frame=from>from
 verb demeurer state sense=stay frame="beyond>beyond off>off past>past" frame="as? beyond>beyond off>off past>past"
-verb arrêter sense=stop frame=obj? frame=to? to=de
+verb arrêter sense=stop frame=obj? frame=to? to=de se=intr
 verb subdiviser sense=subdivide frame="obj? into>into in>into"
 verb suggérer sense=suggest frame="obj as? to>to" frame="that to>to"
 verb soutenir sense=support frame=obj
 verb présumer sense=suppose frame=obj frame=that
 verb emporter sense=take frame="obj as? across>across along>along down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto"
 verb discuter sense=talk frame="about>about like>like through>through to>to"
-verb enseigner sense=teach frame="obj? that? about>about to>to" frame="obj to? about>about to>to" to=à
+verb enseigner sense=teach frame="obj? that? about>about to>to" frame="obj to? about>about to>to" to=à obj=to
 verb raconter sense=tell frame="obj? about>about from>from to>to" frame="obj that? about>about from>from to>to" frame="obj about>about from>from to>to"
 verb tester sense=test frame="obj? against>against" frame="that? against>against"
 verb jeter je=jette tu=jettes il=jette ils=jettent fje=jetterai imptu=jette sense=throw frame="obj? across>across along>along down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up at>to in>into on>onto"
@@ -478,9 +518,11 @@ verb tourner sense=turn frame="obj? from>from into>into to>to toward>toward"
 verb comprendre je=comprends tu=comprends il=comprend nous=comprenons vous=comprenez ils=comprennent participle=compris participles=compris sense=understand frame=that? frame="obj as?"
 verb utiliser sense=use frame=obj frame="obj as?"
 verb attendre sense=wait frame=to? to=de
-verb observer sense=watch frame="obj? from>from"
+verb observer sense=watch frame="obj? from>from" frame="obj to" to=bare
 verb gagner sense=win frame="obj? from>from"
 verb souhaiter state sense=wish frame=that? frame=obj? frame=to
+verb demander sense=wonder frame=that? se=yes
+verb interroger sense=wonder frame=on>about se=yes
 verb travailler sense=work frame="obj? down>down like>like past>past through>through toward>toward up>up" frame="as? down>down like>like past>past through>through toward>toward up>up"
 verb écrire je=écris tu=écris il=écrit nous=écrivons vous=écrivez ils=écrivent participle=écrit sense=write frame="that? from>from into>into onto>onto over>over to>to in>into on>onto" frame="obj as? from>from into>into onto>onto over>over to>to in>into on>onto"
 
@@ -562,6 +604,7 @@ adj semblable sense=similar
 adj simple
 adj seul sense=single
 adj lent sense=slow
+adj désolé sense=sorry
 adj spécial sense=special
 adj fort sense=strong
 adj assuré sense=sure
@@ -599,6 +642,9 @@ adj visible
 adv maintenant sense=now
 adv ici sense=here
 adv "de nouveau" sense=again
+adv "d'abord" sense=first
+adv "en dernier" sense=last
+adv ensuite sense=next
 adv aussi sense=also
 adv déjà sense=already
 adv "en arrière" sense=back
@@ -815,20 +861,20 @@ verb sortir unaccusative je=sors tu=sors il=sort nous=sortons vous=sortez ils=so
 verb exporter sense=export frame="obj? from>from into>into to>to" frame="obj as? from>from into>into to>to"
 verb étendre sense=extend frame="obj? beyond>beyond past>past to>to"
 verb extraire sense=extract frame="obj from>from into>into in>into"
-verb récupérer je=récupère tu=récupères il=récupère ils=récupèrent imptu=récupère sense=fetch frame="obj for>for from>from into>into in>into"
+verb récupérer sense=fetch frame="obj for>for from>from into>into in>into"
 verb filtrer sense=filter frame="obj? from>from into>into through>through"
 verb purger sense=flush frame="obj? from>from into>into to>to"
 verb replier sense=fold frame="obj? into>into over>over in>into"
 verb formater sense=format frame="obj as?"
-verb libérer je=libère tu=libères il=libère ils=libèrent imptu=libère sense=free frame="obj from>from"
-verb générer je=génère tu=génères il=génère ils=génèrent imptu=génère sense=generate frame="obj? from>from"
+verb libérer sense=free frame="obj from>from"
+verb générer sense=generate frame="obj? from>from"
 verb gérer sense=handle frame="obj as?"
 verb hacher sense=hash frame="obj? into>into to>to"
 verb importer sense=import frame="obj? from>from into>into in>into" frame="obj as? from>from into>into in>into"
 verb initialiser sense=initialize frame="obj? to>to" frame="obj to>to" frame="obj as? to>to"
-verb insérer je=insère tu=insères il=insère ils=insèrent imptu=insère sense=insert frame="obj into>into in>into"
+verb insérer sense=insert frame="obj into>into in>into"
 verb installer sense=install frame="obj? from>from into>into onto>onto to>to in>into on>onto" frame="obj as? from>from into>into onto>onto to>to in>into on>onto"
-verb itérer je=itère tu=itères il=itère ils=itèrent imptu=itère sense=iterate frame="obj? over>over through>through"
+verb itérer sense=iterate frame="obj? over>over through>through"
 verb tuer sense=kill frame=obj?
 verb joindre je=joins tu=joins il=joint nous=joignons vous=joignez ils=joignent participle=joint sense=join frame="obj? onto>onto to>to"
 verb relier sense=link frame="obj? into>into to>to"

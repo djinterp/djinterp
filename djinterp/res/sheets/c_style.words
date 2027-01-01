@@ -1,0 +1,177 @@
+########################################################################
+#  c_style.words - what the C sheet's words are in the tree dext_c builds.
+#
+#  A rule of c_style_en.txt says what must be so of a thing, "every
+#  parameter must start with "_""; its words' names, parameter and
+#  starts, are res/desc/en/dawk.c-style.logic's, the same in every
+#  language.  Here each is said once, a line each, as a selector
+#  (dss_desc.h):
+#
+#  kind NAME : SELECTOR
+#      the nodes of the kind.
+#  fact NAME [of KIND] [fails] : [PATH |] TEST
+#      what a node is tested for, $2 the fact's second argument, a text
+#      or a number with how it stands to it.  "of KIND" says it of that
+#      kind's things and goes before the line of each kind; "fails"
+#      where it is not so, for what is told by its absence; and a PATH
+#      goes from the thing to the node tested, which is then the one a
+#      rule reports.  Several lines of one name, kind and sense are
+#      several ways it may be so.
+#
+#  A test is a compound selector: `:is(... *)` holds one that looks above
+#  or before the node.  A line may be long: a selector may not be broken
+#  in the middle of a compound (c_style.dss says why).
+########################################################################
+
+# ---- kinds -------------------------------------------------------------------
+kind name        : file identifier[declarator]
+kind macro       : file directive[name=define] > identifier[macro]
+kind struct      : file[lang=c] keyword[text=struct] + identifier:not([parameter]):has(+ group[open="{"])
+kind union       : file[lang=c] keyword[text=union] + identifier:not([parameter]):has(+ group[open="{"])
+kind enum        : file[lang=c] keyword[text=enum] + identifier:not([parameter]):has(+ group[open="{"])
+kind object      : file[lang=c] identifier[declarator]:not([line-start]):not(:has(+ group[open="("])):not(fn-def > identifier):not(fn-decl > identifier):not(keyword[text=enum] + identifier + group[open="{"] identifier):not(keyword[text=enum] + group[open="{"] identifier)
+kind table       : file declaration > identifier[declarator]:has(+ group[open="["])
+kind variable    : file declaration > identifier[declarator]
+kind parameter   : file param
+kind function    : file fn-def
+kind typedef     : file typedef
+kind declaration : file fn-decl
+kind definition  : file fn-def
+kind if          : file statement[kind=if]
+kind brace       : file group[open="{"]
+kind endif       : file directive[name=endif]
+kind include     : file directive[name=include]
+kind file        : file
+kind header      : file:is([path$=".h"], [path$=".hpp"])
+kind source      : file:is([path$=".c"], [path$=".cpp"])
+kind assertion   : file :is(keyword[kind=kw-static-assert], keyword[kind=kw-static-assert-reserved], identifier[text=static_assert], identifier[text=D_STATIC_ASSERT])
+kind return      : file statement[kind=return]
+kind define      : file directive[name=define]
+kind contract    : file :is(fn-decl, fn-def)[contract]
+kind section     : file comment[marker]
+kind delimiter   : file comment[text^="//-----"]
+kind contents    : file comment[toc]
+
+# ---- where a thing is --------------------------------------------------------
+fact in-header               : :is(file[path$=".h"] *, file[path$=".hpp"] *)
+fact in-source               : :is(file[path$=".c"] *, file[path$=".cpp"] *)
+fact in-macro                : :is(directive *)
+fact in-c of file            : [lang=c]
+fact in-c                    : :is(file[lang=c] *)
+fact in of file              : [path*=$2]
+fact in                      : :is(file[path*=$2] *)
+fact file-local of definition : :is(:has(> keyword[text=static]), :has(> identifier[text=D_STATIC]), :has(> identifier[text=D_STATIC_INLINE]), keyword[text=namespace] + group fn-def, declaration fn-def)
+fact file-local of function  : :is(file > *):is(:has(> keyword[text=static]), :has(> identifier[text=D_STATIC]), :has(> identifier[text=D_STATIC_INLINE]))
+fact file-local              : :is(file[lang=c] > declaration:has(> keyword[text=static]) > *)
+
+# ---- names -------------------------------------------------------------------
+# what djinterp defines: not a macro another header owns the spelling of, as
+# c_style.dss says of each, nor a function of the wasm module's C library, which
+# is named as the standard has it, nor one the linker's --wrap calls in the
+# place of another, which it names __wrap_ and the other
+fact ours of macro           : :not(directive[guarded] > *):not([text="WIN32_LEAN_AND_MEAN"], [text="NOMINMAX"], [text="LZMA_API_STATIC"], [text="DTEST_SPEC_MODE"], [text="_POSIX_C_SOURCE"], [text="_WIN32_WINNT"], [text="_CRT_SECURE_NO_WARNINGS"], [text="_TIMESPEC_DEFINED"])
+fact ours of function        : :not(file[path*="/wasm/c/libc/"] *):not(:has(> identifier[declarator][text^="__wrap_"]))
+# nor a hook a sanitizer calls by its own name, __lsan_default_suppressions
+fact ours of name            : :not([text$="_default_options"]):not([text$="_default_suppressions"])
+fact ours                    :
+fact starts of parameter     : identifier[declarator] | [text^=$2]
+fact starts of function      : > identifier[declarator] | [text^=$2]
+fact starts                  : [text^=$2]
+fact function                : :is(fn-def > identifier, fn-decl > identifier)
+fact main                    : > identifier[declarator] | [text=main]
+fact table                   : :has(+ group[open="["])
+fact constant                : [case=upper]
+fact misnamed                : :is([text^="d_"], [text^="D_"]:not([line-start]))
+fact guarded of macro        : :is(directive[guarded] > *)
+fact guarded                 : [guarded]
+fact alias                   : :is(directive:is([macro^="d_"], [macro^="dj_"]):not([function-like]):has(> identifier:not([macro]):is([text$="32"], [text$="64"], [text$="32_t"], [text$="64_t"])) > *)
+fact stand-in                : :is([text="malloc"], [text="calloc"], [text="realloc"], [text="free"], [text="aligned_alloc"])
+fact reserved                : :is([text*="__"], [text^="_A"], [text^="_B"], [text^="_C"], [text^="_D"], [text^="_E"], [text^="_F"], [text^="_G"], [text^="_H"], [text^="_I"], [text^="_J"], [text^="_K"], [text^="_L"], [text^="_M"], [text^="_N"], [text^="_O"], [text^="_P"], [text^="_Q"], [text^="_R"], [text^="_S"], [text^="_T"], [text^="_U"], [text^="_V"], [text^="_W"], [text^="_X"], [text^="_Y"], [text^="_Z"])
+fact local                   : :is(fn-def declaration > *):not(declaration > group declaration > *)
+fact initialized             : [initialized]
+fact static                  : :is(declaration:has(> keyword[text=static]) > *)
+# excused: by its comment; as constexpr; and in C++ as a name a using gives, or
+# a const object, which the language itself does not let go uninitialized
+fact excused                 : :is(declaration:has(+ comment[text^="// filled before it is read"]:not([line-start])) > *, comment[text^="// filled before it is read"] + declaration > *)
+fact excused                 : :is(declaration:has(> keyword[text=constexpr]) > *)
+fact excused                 : :is(file[lang="c++"] declaration:has(> keyword[text=using]) > *)
+fact excused                 : :is(file[lang="c++"] declaration:has(> keyword[text=const]) > :not(punctuator[text="*"] + *))
+
+# ---- functions, their declarations and their contracts -----------------------
+fact void                    : [returns=void]
+fact ends-return             : [ends=return]
+fact lines                   : [lines$2]
+fact levels                  : [nesting$2]
+fact holds-if of if          : :has(> directive)
+fact holds-if                : [pp-split]
+fact labels                  : label[kind=named] ... label[kind=named] |
+# a test: by its path, or by its root where a run is over a folder under tests/
+fact test                    : :is(file[path^="tests/"]:not([path*="/fixtures/"]) *, file[path*="/tests/"]:not([path*="/fixtures/"]) *, file:is([root="tests"], [root^="tests/"]):not([path^="fixtures/"]):not([path*="/fixtures/"]) *, file[path*="build/cmake/config/testing/"] *)
+fact dispatch                : :is(:has(> group[open="{"] > statement[kind=switch]:only-child), :has(> group[open="{"] > statement[kind=switch]:first-child + statement[kind=return]:last-child))
+fact hides                   : [hides]:not(:has(> group[open="("] + group[open="("]))
+fact aligned fails           : [misaligned]
+fact of-function             : :not(:has(> identifier[declarator][case=upper])):not(:has(> group[open="("] + group[open="("]))
+fact made                    : :has(> identifier[declarator][case=upper])
+fact spread fails            : [aligned]
+fact parameters fails        : [params=0]
+fact names-parameters fails  : > group > param | :not([name]):not([void]):not([variadic])
+fact documented              : [documented]
+fact contracted              : :is([documented], [contract])
+fact describes fails         : [undocumented>0]
+fact directs fails           : [undirected>0]
+fact strangers               : [strangers>0]
+fact of-value                : [returns=value]
+fact of-void                 : [returns=void]
+fact returns                 : [return-tag]
+
+# ---- statements and lines ----------------------------------------------------
+fact braced fails            : > statement |
+fact chained                 : :is(statement[kind=if]:not([end-line-start]):has(+ statement[kind=if]:not([end-line-start]) + statement[kind=if]:not([end-line-start])), statement[kind=if]:not([end-line-start]) + statement[kind=if]:not([end-line-start]):has(+ statement[kind=if]:not([end-line-start])), statement[kind=if]:not([end-line-start]) + statement[kind=if]:not([end-line-start]) + statement[kind=if]:not([end-line-start]))
+fact opens-block             : [level]
+fact starts-line             : [line-start]
+fact extern                  : :is(keyword[text=extern] + string + *)
+fact opens-chain             : :is(statement[kind=if]:not([end-line-start]):has(+ statement[kind=if]:not([end-line-start]) + statement[kind=if]:not([end-line-start])) > *, statement[kind=if]:not([end-line-start]) + statement[kind=if]:not([end-line-start]):has(+ statement[kind=if]:not([end-line-start])) > *, statement[kind=if]:not([end-line-start]) + statement[kind=if]:not([end-line-start]) + statement[kind=if]:not([end-line-start]) > *)
+fact blank-before of return fails : :not([blank-before]):is(:not(comment):not(punctuator):not(label):not(group):not(directive:is([name=if], [name=ifdef], [name=ifndef], [name=elif], [name=elifdef], [name=elifndef], [name=else])) + *)
+fact blank-before of return fails : :not([blank-before]):is(:not(comment):not(punctuator):not(label):not(group):not(directive:is([name=if], [name=ifdef], [name=ifndef], [name=elif], [name=elifdef], [name=elifndef], [name=else])) + comment:not([blank-before]) + *)
+fact blank-after of if fails : + * | :not(punctuator):not(comment:not([line-start])):not(directive:is([name=elif], [name=elifdef], [name=elifndef], [name=else], [name=endif])):not([blank-before])
+fact blank-after of if fails : + comment:not([line-start]) + * | :not(punctuator):not(directive:is([name=elif], [name=elifdef], [name=elifndef], [name=else], [name=endif])):not([blank-before])
+fact blank-after of declaration fails : + fn-decl | :not([blank-before]):not(declaration fn-decl)
+fact blank-after of declaration fails : + comment[line-start] | :not([blank-before]):not(declaration comment)
+fact blank-under             : + * | [blank-before]
+
+# ---- includes ----------------------------------------------------------------
+fact of-root                 : :is([header="djinterp.h"], [header$="/djinterp.h"], [header="djinterp.hpp"], [header$="/djinterp.hpp"])
+fact of-djinterp             : [form=quote]:not([header*="re_std/"])
+fact of-re-std               : [header*="re_std/"]
+fact says of include         : :has(> comment[text=$2])
+fact says                    : [text=$2]
+fact in-group fails          : :is(comment[text="// re_std"] ... comment[form=line]:not([text="// re_std"]):has(+ directive[name=include]) ... *)
+fact after-re-std            : :is(directive[name=include][header*="re_std/"] ... *)
+fact conditional fails       : [pp-depth=0]
+fact corresponding           : [corresponding]
+fact commented               : :is(file > comment[form=line] + *):not([blank-before])
+fact includes                : directive[name=include][form=angle] | [header=$2]
+fact spaced fails            : > directive[name=include] + * | :not(directive):not(comment[form=line]:has(+ directive)):not(comment[form=line]:not([blank-before]):not(:has(+ directive))):not([blank-before=2]):not(:has(... directive[name=include]))
+fact spaced fails            : > directive[name=include] + comment[form=line]:not([blank-before]):not(:has(+ directive)) + * | :not(directive):not(comment[form=line]:has(+ directive)):not(comment[form=line]:not([blank-before]):not(:has(+ directive))):not([blank-before=2]):not(:has(... directive[name=include]))
+fact spaced fails            : > directive[name=include] + comment[form=line]:not([blank-before]):not(:has(+ directive)) + comment[form=line]:not([blank-before]):not(:has(+ directive)) + * | :not(directive):not(comment[form=line]:has(+ directive)):not(comment[form=line]:not([blank-before]):not(:has(+ directive))):not([blank-before=2]):not(:has(... directive[name=include]))
+fact spaced fails            : > directive[name=include] + comment[form=line]:not([blank-before]):not(:has(+ directive)) + comment[form=line]:not([blank-before]):not(:has(+ directive)) + comment[form=line]:not([blank-before]):not(:has(+ directive)) + * | :not(directive):not(comment[form=line]:has(+ directive)):not(comment[form=line]:not([blank-before]):not(:has(+ directive))):not([blank-before=2]):not(:has(... directive[name=include]))
+fact spaced fails            : > :is(directive[name=include] + directive[name=endif], directive[name=include] + directive[name=endif] + directive[name=endif]) + * | :not(directive):not(comment[form=line]:has(+ directive)):not([blank-before=2]):not(:has(... directive[name=include]))
+fact doubled                 : * | [blank-before>=2]:not(directive[name=include] + *):not(directive[name=include] + directive[name=endif] + *):not(directive[name=include] + directive[name=endif] + directive[name=endif] + *):not(directive[name=include] + comment[form=line]:not([blank-before]):not(:has(+ directive)) + *):not(directive[name=include] + comment[form=line]:not([blank-before]):not(:has(+ directive)) + comment[form=line]:not([blank-before]):not(:has(+ directive)) + *):not(directive[name=include] + comment[form=line]:not([blank-before]):not(:has(+ directive)) + comment[form=line]:not([blank-before]):not(:has(+ directive)) + comment[form=line]:not([blank-before]):not(:has(+ directive)) + *):not(comment[text^="//====="]):not(directive[name=endif]:last-child)
+fact has-corresponding       : :has(> directive[corresponding])
+fact first fails             : > directive[name=include] | :not([corresponding]):not(directive[name=include] ... *)
+
+# ---- directives and sections -------------------------------------------------
+fact closes                  : :is([closes=ifdef], [closes=ifndef])
+fact names-symbol            : [named]
+# grouped: with the define above it, or with the include it is set for
+fact grouped                 : :is(directive[name=define] + *):not([blank-before])
+fact grouped                 : :has(+ directive[name=include])
+fact grouped                 : :has(+ comment[form=line] + directive[name=include])
+fact function-like           : [function-like]
+fact message                 : + group[open="("] | :has(> punctuator[kind=comma])
+fact sections                : :has(> comment[marker=section])
+fact contents                : :has(> comment[toc])
+fact roman of contents       : [roman>0]
+fact roman                   : [numeral=roman]
+fact fourth fails            : [lettered>0]
+fact blank                   : [blank>0]

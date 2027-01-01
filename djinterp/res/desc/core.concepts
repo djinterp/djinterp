@@ -1,0 +1,38 @@
+# desc's core concepts (DS136 B): what a word's sense may name, in any
+# language desc knows. A word names a concept by its sense: its line's
+# sense=, or its lemma where it gives none (res/desc/<tag>/core.lex).
+#
+# The first step names one for each English lemma, as it is: every sense an
+# English lexicon's entry gives is a concept, so that no meaning or receiver
+# changes, and English names its concepts by its own words. This file lists
+# the others: what a meaning says in a word's place that no English word
+# names, and what another language needs that English has no word for. A
+# module's own are in res/desc/<domain>.concepts, beside this file.
+#
+# A line is
+#     concept NAME
+# where NAME is a word, or a "quoted" phrase as a lexicon's lemma is.
+#
+# desc_gen holds each word of a language other than English to them: an
+# entry that gives sense=, and an entry of a category a meaning takes a
+# word's sense from (noun, verb, adj, adv, prep, pronoun, modal, op), names
+# an English entry's sense in a lexicon of its file's name or the core's, or
+# a line here or in its module's file. Another word that gives none is said
+# as its grammar writes it ("parce", of "parce que"), and names none.
+
+# ---- said by English's constructions, not by a word of its own
+concept exist          # "there is": (clause exist ...)
+concept how-many       # "how many": (det how-many)
+concept a-few          # "a few": (det a-few), apart from few (DS213 A)
+concept longer         # "no longer": (adv longer)
+concept <              # "less than": (rel < ...)
+concept <=             # "at most": (rel <= ...)
+concept =              # "equal to": (rel = ...)
+concept >              # "greater than": (rel > ...)
+concept >=             # "at least": (rel >= ...)
+
+# ---- French's own: no English entry says them
+concept possess        # posséder
+concept greater        # supérieur
+concept lesser         # inférieur
+concept so             # donc

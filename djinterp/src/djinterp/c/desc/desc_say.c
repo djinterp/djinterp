@@ -13,13 +13,15 @@
 *   The words are tokens until the end, so the article is chosen from the word
 * that follows it ("an 8", "a unicorn", "an SQLite"), a mark takes no space
 * before it, and the sentence's first word, if a word, takes its capital.
+*   A write takes its writer and its words from the session's scratch and gives
+* them back when its text is out (DS188 A), where the arena keeps marks.
 *
 *
 * requires:  C99 <--> C23
 * path:      /src/djinterp/c/desc/desc_say.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -391,6 +393,30 @@ struct dj_internal_desc_said
                         // takes in: "de le dépiler" (DS164 A)
 };
 
+// dj_internal_desc_turn
+//   struct: a clause said to be asked inverted (DS193 A), as its line says it:
+// where its subject and its finite verb end among the words said.
+struct dj_internal_desc_turn
+{
+    size_t           subject;   // the word past its subject's last
+    size_t           finite;    // the word past its finite verb; 0 for none
+    unsigned         slot;      // its subject's slot, 1-based; 0 for a word
+    int              never;     // 1 where no pronoun is put after that verb
+    dj_desc_features features;  // its subject's, for a noun's own pronoun
+};
+
+// dj_internal_desc_verb
+//   struct: a clause's verb, and the word it is being written with (DS195 A).
+struct dj_internal_desc_verb
+{
+    const struct dj_desc_term*      term;   // the verb, its symbol, or NULL
+    const struct dj_desc_entry*     entry;  // the word, or NULL for one no
+                                            // lexicon has
+    const struct dj_desc_lexicon*   layer;  // the lexicon the word is in
+    unsigned                        which;  // which of its sense's words it
+                                            // is, 0 the first
+};
+
 // dj_internal_desc_writer
 //   struct: a sentence being written: its words so far, and what agrees.
 struct dj_internal_desc_writer
@@ -419,6 +445,14 @@ struct dj_internal_desc_writer
     uint8_t                          made;        // the number= of the line
                                                   // that said the last part
                                                   // said whole
+    struct dj_internal_desc_turn*    turn;        // the clause said next, to
+                                                  // be asked inverted, or
+                                                  // NULL (DS193 A)
+    struct dj_internal_desc_verb     verb;        // the verb of the clause
+                                                  // being written (DS195 A)
+    uint8_t                          led;         // 1: the part said next is
+                                                  // said by a line whose to=
+                                                  // is that word's (DS196 A)
 };
 
 /**
@@ -493,7 +527,7 @@ d_internal_desc_put_literal(
     // a mark that sticks to the word before it: a stop, or 's
     if ( ( (size == 1u) &&
            (strchr(",.:;?!)",
-                   text[0]) != NULL) )  ||
+                   text[0]) != NULL) ) ||
          ( (size > 1u) &&
            (text[0] == '\'') ) )
     {
@@ -798,8 +832,8 @@ d_internal_desc_fit(
  *        that can say every part; a clause's roles fitted as its verb's frames
  *        mark them (d_desc_internal_frames_unmap).
  *
- * @note The writer goes 48 deep at most; 256 constructions of a category are
- *       tried at most.
+ * @note The writer goes 48 deep at most; a category has
+ *       D_INTERNAL_DESC_ORDERED constructions that write at most.
  *
  * @param[in,out] _w         the writer.
  * @param[in]     _term      the term.
@@ -1012,6 +1046,72 @@ d_internal_desc_styled_word(
                                          _category,
                                          _lexicon),
                _lexicon);
+}
+
+/**
+ * @brief A verb's words, the ones the writer may say its sense with, in turn
+ *        (DS195 A): the one it finds first (d_internal_desc_styled_word), then
+ *        each other of its category and sense that is written, through the
+ *        layers.
+ *
+ * @param[in]  _w        the writer: its session.
+ * @param[in]  _lemma    the verb, as a symbol holds it.
+ * @param[in]  _which    which: 0 the first.
+ * @param[out] _lexicon  the lexicon it is in.
+ * @return its entry, or NULL where there are no more.
+ */
+static const struct dj_desc_entry*
+d_internal_desc_verb_word(
+    const struct dj_internal_desc_writer* _w,
+    const char*                           _lemma,
+    unsigned                              _which,
+    const struct dj_desc_lexicon**        _lexicon
+)
+{
+    const struct dj_desc_entry* const first =
+        d_internal_desc_styled_word(_w,
+                                    _lemma,
+                                    D_DESC_CATEGORY_VERB,
+                                    _lexicon);
+    const struct dj_desc_entry*       entry = NULL;
+    unsigned                          left = _which;
+
+    // the first, or a word no lexicon has, which has no other
+    if ( (_which == 0u) ||
+         (first == NULL) )
+    {
+        return (_which == 0u) ? first : NULL;
+    }
+
+    const char* const sense = (first->sense != NULL) ? first->sense
+                                                     : first->lemma;
+
+    // each lexicon, for the others of that sense
+    for (size_t l = 0; l < _w->session->layer_count; ++l)
+    {
+        // each of its entries
+        for (size_t i = 0;
+             (entry = d_desc_lexicon_entry(_w->session->layers[l],
+                                           i)) != NULL;
+             ++i)
+        {
+            // a verb of the sense, written, and as many of them on as asked
+            if ( (entry != first)                           &&
+                 (entry->category == D_DESC_CATEGORY_VERB)  &&
+                 ((entry->flags & D_DESC_FLAG_READ) == 0u)  &&
+                 (strcmp((entry->sense != NULL) ? entry->sense
+                                                : entry->lemma,
+                         sense) == 0)                       &&
+                 (--left == 0u) )
+            {
+                *_lexicon = _w->session->layers[l];
+
+                return entry;
+            }
+        }
+    }
+
+    return NULL;
 }
 
 /**
@@ -1597,8 +1697,9 @@ d_internal_desc_take_category_of(
 
 /**
  * @brief The form a word slot's word is written in: what the element, the
- *        slot it agrees with and the context want, a third person pronoun's
- *        gender the antecedent's; the lemma for a .base slot. A noun written
+ *        slot it agrees with and the context want, a noun's gender its own, a
+ *        third person pronoun's the antecedent's; the lemma for a .base slot,
+ *        and for a new word read as it was written (DS175 A). A noun written
  *        becomes the antecedent: its gender and number.
  *
  * @param[in,out] _w         the writer: the antecedent.
@@ -1608,6 +1709,9 @@ d_internal_desc_take_category_of(
  * @param[in]     _entry     its entry, or the one made for a word no lexicon
  *                           has.
  * @param[in]     _found     1 when a lexicon has it, else 0.
+ * @param[in]     _flags     its term's flags: D_DESC_TERM_FLAG_AS_SAID for a
+ *                           word no lexicon has read as it was written,
+ *                           whose lemma it is written as (DS175 A).
  * @param[in]     _bound     each slot's part.
  * @return the form.
  */
@@ -1619,6 +1723,7 @@ d_internal_desc_word_form(
     unsigned                           _category,
     const struct dj_desc_entry*        _entry,
     int                                _found,
+    unsigned                           _flags,
     const struct dj_desc_term* const*  _bound
 )
 {
@@ -1646,6 +1751,16 @@ d_internal_desc_word_form(
                                        wanted,
                                        _w->antecedent & D_DESC_DIM(language,
                                                                    GENDER));
+    }
+
+    // a noun's gender is its own, whatever it is said after: "le programme aux
+    // piles", not "aux pile", pile no masculine
+    if ( (_category == D_DESC_CATEGORY_NOUN) &&
+         ((_entry->features & D_DESC_DIM(language,
+                                         GENDER)) != 0u) )
+    {
+        wanted &= ~D_DESC_DIM(language,
+                              GENDER);
     }
 
     const unsigned form = (_e->mode & D_DESC_MODE_BASE)
@@ -1690,17 +1805,84 @@ d_internal_desc_word_form(
                                      NUMBER));
     }
 
-    return form;
+    // a word no lexicon has, read as it was written though the rules read it
+    // as another's plural too: its lemma in any number, "five gizmos", not
+    // "gizmoses", the antecedent the form wanted (DS175 A)
+    return ( (!_found) &&
+             (_flags & D_DESC_TERM_FLAG_AS_SAID) ) ? D_DESC_WORD_FORM_BASE
+                                                   : form;
+}
+
+/**
+ * @brief Writes an entry's form in the spelling the style asks for: its
+ *        language's other where it asks for that (D_DESC_SPELLING_OTHER) and
+ *        the language spells the form two ways, "je paye" (DS173 A); else its
+ *        own, as its lexicon lists or its rules make it, "je paie".
+ *
+ * @param[in]  _w         the writer: its style.
+ * @param[in]  _lexicon   the lexicon that has it, or `NULL` for none.
+ * @param[in]  _entry     the entry: a lexicon's, or one made for a word no
+ *                        lexicon has.
+ * @param[in]  _form      the form.
+ * @param[out] _text      the text, terminated where it fits.
+ * @param[in]  _capacity  its size in bytes.
+ * @return its size in bytes, as snprintf counts it; 0 for no such form.
+ */
+static size_t
+d_internal_desc_spelled_form(
+    const struct dj_internal_desc_writer* _w,
+    const struct dj_desc_lexicon*         _lexicon,
+    const struct dj_desc_entry*           _entry,
+    unsigned                              _form,
+    char*                                 _text,
+    size_t                                _capacity
+)
+{
+    const int    asked = (_w->style->spelling == D_DESC_SPELLING_OTHER);
+    const size_t other = (!asked)
+                             ? 0u
+                             : (_lexicon != NULL)
+                                 ? d_desc_lexicon_form_other(_lexicon,
+                                                             _entry,
+                                                             _form,
+                                                             _text,
+                                                             _capacity)
+                                 : d_desc_inflect_other(_w->session->language,
+                                                        _entry,
+                                                        _form,
+                                                        _text,
+                                                        _capacity);
+
+    // the other spelling, where it is asked for and the form has one
+    if (other != 0u)
+    {
+        return other;
+    }
+
+    return (_lexicon != NULL) ? d_desc_lexicon_form(_lexicon,
+                                                    _entry,
+                                                    _form,
+                                                    _text,
+                                                    _capacity)
+                              : d_desc_inflect(_w->session->language,
+                                               _entry,
+                                               _form,
+                                               _text,
+                                               _capacity);
 }
 
 /**
  * @brief Writes a word's form: its lexicon's; for a noun, a verb or an
- *        adjective no lexicon has, the language's rule's, the lemma as it is.
+ *        adjective no lexicon has, the language's rule's, the lemma as it is;
+ *        for a new name where its slot takes one, the name as it is (DS99 A);
+ *        each in the spelling the style asks for (DS173 A).
  *
  * @param[in]  _w          the writer: its language.
  * @param[in]  _lexicon    the lexicon that has it, or `NULL`.
  * @param[in]  _entry      its entry, or `NULL` for none.
  * @param[in]  _made       the entry made for a word no lexicon has.
+ * @param[in]  _named      1 where the slot takes a name no lexicon has, and the
+ *                         word was read as one.
  * @param[in]  _form       the form.
  * @param[out] _text       the text, terminated where it fits.
  * @param[in]  _capacity   its size in bytes.
@@ -1713,6 +1895,7 @@ d_internal_desc_word_text(
     const struct dj_desc_lexicon*         _lexicon,
     const struct dj_desc_entry*           _entry,
     const struct dj_desc_entry*           _made,
+    int                                   _named,
     unsigned                              _form,
     char*                                 _text,
     size_t                                _capacity
@@ -1721,29 +1904,33 @@ d_internal_desc_word_text(
     // a word the lexicon has: its form
     if (_entry != NULL)
     {
-        return d_desc_lexicon_form(_lexicon,
-                                   _entry,
-                                   _form,
-                                   _text,
-                                   _capacity);
+        return d_internal_desc_spelled_form(_w,
+                                            _lexicon,
+                                            _entry,
+                                            _form,
+                                            _text,
+                                            _capacity);
     }
 
-    // else only nouns, verbs and adjectives are made
+    // else only nouns, verbs and adjectives are made, and a new name
     if ( (_made->category != D_DESC_CATEGORY_NOUN)  &&
          (_made->category != D_DESC_CATEGORY_VERB)  &&
-         (_made->category != D_DESC_CATEGORY_ADJ) )
+         (_made->category != D_DESC_CATEGORY_ADJ)   &&
+         (!_named) )
     {
         return 0;
     }
 
-    // an inflected form, by the language's rules
-    if (_form != D_DESC_WORD_FORM_BASE)
+    // an inflected form, by the language's rules; a name has none
+    if ( (_form != D_DESC_WORD_FORM_BASE) &&
+         (!_named) )
     {
-        return d_desc_inflect(_w->session->language,
-                              _made,
-                              _form,
-                              _text,
-                              _capacity);
+        return d_internal_desc_spelled_form(_w,
+                                            NULL,
+                                            _made,
+                                            _form,
+                                            _text,
+                                            _capacity);
     }
 
     const size_t size = strlen(_made->lemma);
@@ -1762,10 +1949,14 @@ d_internal_desc_word_text(
 /**
  * @brief Whether a word slot says an entry, as it reads one: a .state or
  *        .unaccusative slot a verb so flagged only (DS121 B, DS128 A), a
- *        .passive slot one not flagged unaccusative (DS141 A), a .to= slot
- *        one whose to= is its word (d_desc_internal_to_takes; DS164 A), and
- *        a pronoun slot that wants a person, number or gender a pronoun of
- *        them only: {pronoun.acc.1} says me or nous, never le (DS164 A).
+ *        .passive slot one not flagged unaccusative (DS141 A), a .clitic slot
+ *        a pronoun so flagged (DS189 A), a .to= slot
+ *        one whose to= is its word (d_desc_internal_to_takes; DS164 A), a
+ *        .se= slot one whose se= is its (d_desc_internal_se_takes; DS170
+ *        A), a .obj= slot one whose obj= is its (d_desc_internal_obj_takes;
+ *        DS168 A), and a pronoun slot that wants a person, number or gender a
+ *        pronoun of them only: {pronoun.acc.1} says me or nous, never le
+ *        (DS164 A).
  *
  * @param[in] _w         the writer.
  * @param[in] _e         the slot's element.
@@ -1781,9 +1972,11 @@ d_internal_desc_word_takes(
     const struct dj_desc_entry*           _entry
 )
 {
-    // a .state or .unaccusative slot says a verb so flagged only, a .passive
-    // slot one not flagged unaccusative, and a .to= slot one whose to= is
-    // its word
+    // a .state or .unaccusative slot says a verb so flagged only, a .clitic
+    // slot a pronoun so flagged, a .passive slot a verb not flagged
+    // unaccusative, a .to= slot one whose to= is its
+    // word, a .se= slot one whose se= is its, and a .obj= slot one whose obj=
+    // is its
     if ( ( (_e->mode & D_DESC_MODE_STATE) &&
            ( (_entry == NULL) ||
              ((_entry->flags & D_DESC_FLAG_STATE) == 0u) ) )         ||
@@ -1793,9 +1986,16 @@ d_internal_desc_word_takes(
          ( (_e->mode & D_DESC_MODE_PASSIVE)  &&
            (_entry != NULL)                  &&
            ((_entry->flags & D_DESC_FLAG_UNACCUSATIVE) != 0u) )      ||
+         ( (_e->mode & D_DESC_MODE_CLITIC) &&
+           ( (_entry == NULL) ||
+             ((_entry->flags & D_DESC_FLAG_CLITIC) == 0u) ) )        ||
          (!d_desc_internal_to_takes(_w->session,
                                     _e,
-                                    _entry)) )
+                                    _entry))                         ||
+         (!d_desc_internal_se_takes(_e,
+                                    _entry))                         ||
+         (!d_desc_internal_obj_takes(_e,
+                                     _entry)) )
     {
         return 0;
     }
@@ -1809,10 +2009,66 @@ d_internal_desc_word_takes(
 }
 
 /**
+ * @brief Whether a slot takes a name no lexicon has, and a word was read as one
+ *        (DS99 A).
+ *
+ * @param[in] _e     the slot's element.
+ * @param[in] _term  the word's symbol.
+ * @return 1 when both, else 0.
+ */
+static int
+d_internal_desc_new_name(
+    const struct dj_desc_elem* _e,
+    const struct dj_desc_term* _term
+)
+{
+    return ( (d_internal_desc_take_category_of(_e->take) ==
+              D_DESC_CATEGORY_NAME)                &&
+             ((_e->mode & D_DESC_MODE_NEW) != 0u)  &&
+             ((_term->flags & D_DESC_TERM_FLAG_NEW) != 0u) ) ? 1 : 0;
+}
+
+/**
+ * @brief The entry a slot's symbol is said by: for the clause's verb, the word
+ *        its clause is tried with (DS195 A), else the first of its sense in
+ *        the session's style (d_internal_desc_styled_word).
+ *
+ * @param[in,out] _w        the writer.
+ * @param[in]     _term     the symbol.
+ * @param[in]     _category the slot's category.
+ * @param[out]    _lexicon  the lexicon the entry is in; unchanged with none.
+ * @return the entry, or `NULL`.
+ */
+static const struct dj_desc_entry*
+d_internal_desc_say_entry(
+    struct dj_internal_desc_writer* _w,
+    const struct dj_desc_term*      _term,
+    unsigned                        _category,
+    const struct dj_desc_lexicon**  _lexicon
+)
+{
+    // the verb the clause is tried with
+    if ( (_term == _w->verb.term) &&
+         (_category == D_DESC_CATEGORY_VERB) )
+    {
+        *_lexicon = _w->verb.layer;
+
+        return _w->verb.entry;
+    }
+
+    return d_internal_desc_styled_word(_w,
+                                       d_desc_symbol_text(_w->session,
+                                                          _term->symbol),
+                                       _category,
+                                       _lexicon);
+}
+
+/**
  * @brief A word slot's part: the entry the symbol names, in the form the slot
  *        asks for (d_internal_desc_word_form). A noun or verb no lexicon has
- *        is made by the language's rule; a word of a closed class must be in a
- *        lexicon (d_internal_desc_word_text).
+ *        is made by the language's rule, and a new name said as it is where the
+ *        slot takes one; a word of a closed class must be in a lexicon
+ *        (d_internal_desc_word_text).
  *
  * @note A silent slot is bound and agreed with, and not written. A .framed
  *       slot says a verb with frames only, as it reads one, and the slot's
@@ -1867,17 +2123,14 @@ d_internal_desc_say_word(
         return 1;
     }
 
-    memset(&made,
-           0,
-           sizeof(made));
     made.lemma    = d_desc_symbol_text(_w->session,
                                        _term->symbol);
     made.category = (uint16_t)category;
-    const struct dj_desc_entry* entry = d_internal_desc_styled_word(
-                                            _w,
-                                            made.lemma,
-                                            category,
-                                            &lexicon);
+
+    const struct dj_desc_entry* entry = d_internal_desc_say_entry(_w,
+                                                                  _term,
+                                                                  category,
+                                                                  &lexicon);
 
     // a word the slot's modes do not say
     if (!d_internal_desc_word_takes(_w,
@@ -1888,17 +2141,22 @@ d_internal_desc_say_word(
         return 0;
     }
 
-    unsigned form = d_internal_desc_word_form(_w,
-                                              _x,
-                                              _e,
-                                              category,
-                                              (entry != NULL) ? entry : &made,
-                                              (entry != NULL),
-                                              _bound);
+    const unsigned form = d_internal_desc_word_form(
+                              _w,
+                              _x,
+                              _e,
+                              category,
+                              (entry != NULL) ? entry : &made,
+                              (entry != NULL),
+                              _term->flags,
+                              _bound);
     const size_t size = d_internal_desc_word_text(_w,
                                                   lexicon,
                                                   entry,
                                                   &made,
+                                                  d_internal_desc_new_name(
+                                                      _e,
+                                                      _term),
                                                   form,
                                                   text,
                                                   sizeof(text));
@@ -2021,11 +2279,12 @@ d_internal_desc_say_lemma(
                                                           _e,
                                                           entry->category,
                                                           _bound));
-    const size_t size = d_desc_lexicon_form(lexicon,
-                                            entry,
-                                            form,
-                                            text,
-                                            sizeof(text));
+    const size_t size = d_internal_desc_spelled_form(_w,
+                                                     lexicon,
+                                                     entry,
+                                                     form,
+                                                     text,
+                                                     sizeof(text));
 
     // no form, or one too long
     if ( (size == 0u) ||
@@ -2065,8 +2324,8 @@ d_internal_desc_counts(
     for (size_t i = _x->lo; i < _x->hi; ++i)
     {
         if ( ( ( (g->elems[i].type == D_DESC_ELEM_SLOT) &&
-                 (g->elems[i].take == D_DESC_TAKE_NOUN) )    ||
-               (g->elems[i].type == D_DESC_ELEM_LEMMA) )         &&
+                 (g->elems[i].take == D_DESC_TAKE_NOUN) ) ||
+               (g->elems[i].type == D_DESC_ELEM_LEMMA) ) &&
              (g->elems[i].agree == (unsigned)_e->slot + 1u) )
         {
             return 1;
@@ -2591,7 +2850,8 @@ d_internal_desc_say_taken_number(
 /**
  * @brief A category slot's part said by the category's constructions, its
  *        words agreeing with what its slot wants and agrees with, and with
- *        what the slot around it wanted, where it says nothing.
+ *        what the slot around it wanted, where it says nothing; a .to slot's
+ *        by a line whose to= is the clause's verb's (DS196 A).
  *
  * @param[in,out] _w      the writer.
  * @param[in]     _x      the construction.
@@ -2612,9 +2872,11 @@ d_internal_desc_say_category(
     const dj_desc_features   saved = _w->context;
 
     _w->context = _e->want;
+    _w->led     = (uint8_t)((_e->mode & D_DESC_MODE_TO_OF) != 0u);
 
     // an agreeing word takes its slot's features
-    if (_e->agree != 0u)
+    if ( (_e->agree != 0u) &&
+         (_w->led == 0u) )
     {
         _w->context = d_desc_features_merge(_w->session->language,
                                             _w->context,
@@ -2691,8 +2953,430 @@ d_internal_desc_say_quoted(
 }
 
 /**
+ * @brief A pronoun of features: the first, through the session's layers, of
+ *        their person and number, in a form that says what the slot wants.
+ *
+ * @param[in,out] _w       the writer.
+ * @param[in]     _e       the slot's element.
+ * @param[in]     _wanted  the features.
+ * @return 1 when said, else 0.
+ */
+static int
+d_internal_desc_say_own(
+    struct dj_internal_desc_writer* _w,
+    const struct dj_desc_elem*      _e,
+    dj_desc_features                _wanted
+)
+{
+    const struct dj_desc_language*   language = _w->session->language;
+    const struct dj_desc_entry*      entry    = NULL;
+    char                             text[64] = { 0 };
+    const dj_desc_features           person   = _wanted &
+                                                (D_DESC_DIM(language,
+                                                            PERSON) |
+                                                 D_DESC_DIM(language,
+                                                            NUMBER));
+
+    // each layer's pronouns, for one of the person and number with the form
+    for (size_t l = 0; l < _w->session->layer_count; ++l)
+    {
+        for (size_t i = 0;
+             (entry = d_desc_lexicon_entry(_w->session->layers[l],
+                                           i)) != NULL;
+             ++i)
+        {
+            const unsigned         form = d_desc_internal_form_choose(
+                                              language,
+                                              entry,
+                                              _wanted);
+            const dj_desc_features have = d_desc_internal_form_features(
+                                              language,
+                                              entry,
+                                              form);
+
+            // a pronoun of the person and number, in a form saying what the
+            // slot wants
+            if ( (entry->category != D_DESC_CATEGORY_PRONOUN)  ||
+                 (!d_internal_desc_word_takes(_w,
+                                              _e,
+                                              D_DESC_CATEGORY_PRONOUN,
+                                              entry))          ||
+                 (!d_desc_internal_features_say(language,
+                                                have,
+                                                person))       ||
+                 (!d_desc_internal_features_say(language,
+                                                have,
+                                                _e->want))     ||
+                 (!d_desc_features_agree(language,
+                                         have,
+                                         _wanted)) )
+            {
+                continue;
+            }
+
+            const size_t size = d_desc_lexicon_form(_w->session->layers[l],
+                                                    entry,
+                                                    form,
+                                                    text,
+                                                    sizeof(text));
+
+            // a form to write
+            if ( (size != 0u) &&
+                 (size < sizeof(text)) )
+            {
+                return d_internal_desc_put(_w,
+                                           text,
+                                           size,
+                                           D_INTERNAL_DESC_SAY_WORD,
+                                           entry->flags);
+            }
+        }
+    }
+
+    return 0;
+}
+
+/**
+ * @brief A pronoun no meaning holds, its subject's own (.self; DS170 A): the
+ *        pronoun of the person and number of the slot it agrees with
+ *        (d_internal_desc_say_own), in a form that says what the
+ *        slot wants: French's "vous" of "vous vous rappelez", "te" of "tu te
+ *        rappelles", "se" of "la pile se vide".
+ *
+ * @param[in,out] _w      the writer.
+ * @param[in]     _x      the construction.
+ * @param[in]     _e      the slot's element.
+ * @param[in]     _bound  each slot's part.
+ * @return 1 when said, else 0.
+ */
+static int
+d_internal_desc_say_self(
+    struct dj_internal_desc_writer*    _w,
+    const struct dj_desc_construction* _x,
+    const struct dj_desc_elem*         _e,
+    const struct dj_desc_term* const*  _bound
+)
+{
+    // its case and shape are the slot's own, not those of a pronoun it agrees
+    // with ("vous arrêtez-vous ?", DS189 A)
+    const dj_desc_features marked = D_DESC_DIM(_w->session->language,
+                                               CASE) |
+                                    D_DESC_DIM(_w->session->language,
+                                               SHAPE);
+
+    return d_internal_desc_say_own(_w,
+                                   _e,
+                                   (_e->want & marked) |
+                                       (d_internal_desc_wanted(
+                                            _w,
+                                            _x,
+                                            _e,
+                                            D_DESC_CATEGORY_PRONOUN,
+                                            _bound) & ~marked));
+}
+
+/**
+ * @brief What a clause to be asked inverted notes of an element just said
+ *        (DS193 A): the words of the first, its subject, and the finite verb's,
+ *        the first that agrees with it, or that wants a person where its
+ *        subject is a word, "il y a".
+ *
+ * @param[in,out] _w      the writer.
+ * @param[in]     _x      the clause's construction.
+ * @param[in]     _at     the element, among the grammar's.
+ * @param[in]     _bound  each slot's part.
+ * @param[in,out] _turn   what is noted.
+ */
+static void
+d_internal_desc_turn_note(
+    struct dj_internal_desc_writer*    _w,
+    const struct dj_desc_construction* _x,
+    size_t                             _at,
+    const struct dj_desc_term* const*  _bound,
+    struct dj_internal_desc_turn*      _turn
+)
+{
+    const struct dj_desc_language* language = _w->session->language;
+    const struct dj_desc_elem*     e        = &_w->session->grammar.elems[_at];
+    const dj_desc_features         never    =
+        language->orthography.inversion->never;
+
+    // its subject: a slot's part, or a word, one of the third person
+    if (_at == _x->lo)
+    {
+        _turn->subject  = _w->count;
+        _turn->slot     = (e->type == D_DESC_ELEM_SLOT)
+                              ? (unsigned)e->slot + 1u : 0u;
+        _turn->features = (_turn->slot != 0u)
+                              ? d_internal_desc_slot_features(_w,
+                                                              _x,
+                                                              e->slot,
+                                                              _bound)
+                              : D_DESC_VAL(language,
+                                           PERSON,
+                                           THIRD) |
+                                D_DESC_VAL(language,
+                                           NUMBER,
+                                           SG);
+
+        return;
+    }
+
+    // said already, or no verb of the subject's
+    if ( (_turn->finite != 0u)                 ||
+         ((e->mode & D_DESC_MODE_SELF) != 0u)  ||
+         ( (_turn->slot != 0u)
+               ? ((unsigned)e->agree != _turn->slot)
+               : ((e->want & D_DESC_DIM(language,
+                                        PERSON)) == 0u) ) )
+    {
+        return;
+    }
+
+    _turn->finite = _w->count;
+    _turn->never  = ( (never != 0u)                  &&
+                      (e->take == D_DESC_TAKE_VERB)  &&
+                      (d_desc_internal_features_say(
+                           language,
+                           d_internal_desc_wanted(_w,
+                                                  _x,
+                                                  e,
+                                                  D_DESC_CATEGORY_VERB,
+                                                  _bound),
+                           never)) );
+
+    return;
+}
+
+/**
+ * @brief A verb's word as it is written before a pronoun put after it: "peux"
+ *        before "je" is "puis" (dj_desc_inversion's turned; DS193 A).
+ *
+ * @param[in]     _w     the writer.
+ * @param[in,out] _verb  the verb's word: the hyphen and the pronoun are after
+ *                       it.
+ */
+static void
+d_internal_desc_turned_word(
+    const struct dj_internal_desc_writer* _w,
+    struct dj_internal_desc_said*         _verb
+)
+{
+    // each word written otherwise before a pronoun
+    for (const char* const* turned =
+             _w->session->language->orthography.inversion->turned;
+         ( (turned != NULL) &&
+           (turned[0] != NULL) );
+         turned += 3)
+    {
+        if ( (strcmp(turned[1],
+                     _verb[0].text) == 0) &&
+             (strcmp(turned[2],
+                     _verb[2].text) == 0) )
+        {
+            _verb->text = turned[0];
+            _verb->size = (uint16_t)strlen(turned[0]);
+
+            return;
+        }
+    }
+
+    return;
+}
+
+/**
+ * @brief A clause said after the mark that asks it inverted
+ *        (D_INTERNAL_DESC_ASKED; DS193 A): the mark a hyphen after its finite
+ *        verb, and its subject's pronoun after that, "vous n'êtes pas" as
+ *        "n'êtes-vous pas"; a noun, or a word no hyphen joins, stays, and its
+ *        own pronoun is said there, "la pile est vide" as "la pile est-elle
+ *        vide".
+ *
+ * @param[in,out] _w     the writer: the clause its last words.
+ * @param[in]     _at    the clause's first word, the mark before it.
+ * @param[in]     _turn  where its subject and its finite verb end.
+ * @return 1 when it is asked so, 0 for one that is not: no finite verb of its
+ *         subject's, or one no pronoun is put after.
+ */
+static int
+d_internal_desc_turned(
+    struct dj_internal_desc_writer*     _w,
+    size_t                              _at,
+    const struct dj_internal_desc_turn* _turn
+)
+{
+    const struct dj_desc_language* language = _w->session->language;
+    struct dj_internal_desc_said* const said    = _w->said;
+    struct dj_internal_desc_said        hyphen  = { 0 };
+    struct dj_internal_desc_said        pronoun = { 0 };
+    struct dj_desc_elem                 own     = { 0 };
+    const size_t                        finite  = _turn->finite;
+
+    // no mark before it, no finite verb, or one asked another way
+    if ( (_at == 0u)                           ||
+         (strcmp(said[_at - 1u].text,
+                 D_INTERNAL_DESC_ASKED) != 0)  ||
+         (finite == 0u)                        ||
+         (_turn->never) )
+    {
+        return 0;
+    }
+
+    hyphen.text = "-";
+    hyphen.size = 1u;
+    hyphen.kind = (uint16_t)D_INTERNAL_DESC_SAY_JOIN;
+
+    // a pronoun a hyphen joins: the hyphen and it, after the verb
+    if ( (_turn->subject == _at + 1u) &&
+         (d_desc_internal_clitic(_w->session,
+                                 said[_at].text,
+                                 said[_at].size,
+                                 1) != 0u) )
+    {
+        pronoun = said[_at];
+        memmove(&said[_at - 1u],
+                &said[_at + 1u],
+                (finite - _at - 1u) * sizeof(said[0]));
+        said[finite - 2u] = hyphen;
+        said[finite - 1u] = pronoun;
+        d_internal_desc_turned_word(_w,
+                                    &said[finite - 3u]);
+
+        return 1;
+    }
+
+    // else a noun's own, said last, then put after the hyphen
+    own.type = D_DESC_ELEM_SLOT;
+    own.take = D_DESC_TAKE_PRONOUN;
+    own.mode = D_DESC_MODE_SELF | D_DESC_MODE_CLITIC;
+    own.want = D_DESC_VAL(language,
+                          CASE,
+                          NOM);
+
+    if (!d_internal_desc_say_own(_w,
+                                 &own,
+                                 own.want |
+                                     (_turn->features &
+                                      (D_DESC_DIM(language,
+                                                  PERSON) |
+                                       D_DESC_DIM(language,
+                                                  NUMBER) |
+                                       D_DESC_DIM(language,
+                                                  GENDER)))))
+    {
+        return 0;
+    }
+
+    pronoun = said[_w->count - 1u];
+    memmove(&said[_at - 1u],
+            &said[_at],
+            (finite - _at) * sizeof(said[0]));
+    memmove(&said[finite + 1u],
+            &said[finite],
+            (_w->count - 1u - finite) * sizeof(said[0]));
+    said[finite - 1u] = hyphen;
+    said[finite]      = pronoun;
+
+    return 1;
+}
+
+/**
+ * @brief A category's part said to be asked inverted (.inverted; DS193 A): as
+ *        d_internal_desc_say_category says it, then turned
+ *        (d_internal_desc_turned).
+ *
+ * @param[in,out] _w      the writer.
+ * @param[in]     _x      the construction.
+ * @param[in]     _e      the slot's element.
+ * @param[in]     _term   the part.
+ * @param[in]     _bound  each slot's part.
+ * @return 1 when said so, else 0.
+ */
+static int
+d_internal_desc_say_inverted(
+    struct dj_internal_desc_writer*    _w,
+    const struct dj_desc_construction* _x,
+    const struct dj_desc_elem*         _e,
+    const struct dj_desc_term*         _term,
+    const struct dj_desc_term* const*  _bound
+)
+{
+    struct dj_internal_desc_turn turn = { 0 };
+    const size_t                 at   = _w->count;
+    int                          said = 0;
+
+    // a language with no inversion
+    if (_w->session->language->orthography.inversion == NULL)
+    {
+        return 0;
+    }
+
+    _w->turn = &turn;
+    said     = d_internal_desc_say_category(_w,
+                                            _x,
+                                            _e,
+                                            _term,
+                                            _bound);
+    _w->turn = NULL;
+
+    return ( (said) &&
+             (d_internal_desc_turned(_w,
+                                     at,
+                                     &turn)) );
+}
+
+/**
+ * @brief Whether a category's slot says a part, by its number and person: one
+ *        said .sg or .pl a part of that number only (DS123 B: "la pile est-
+ *        elle", "les nombres sont-ils"), one said .3 a part of that person
+ *        only (DS189 A: "le programme empile-t-il", and I not so).
+ *
+ * @param[in,out] _w     the writer.
+ * @param[in]     _e     the slot's element.
+ * @param[in]     _term  the part.
+ * @return 1 when it does, else 0.
+ */
+static int
+d_internal_desc_category_takes(
+    struct dj_internal_desc_writer* _w,
+    const struct dj_desc_elem*      _e,
+    const struct dj_desc_term*      _term
+)
+{
+    const dj_desc_features dim    = D_DESC_DIM(_w->session->language,
+                                               PERSON);
+    const dj_desc_features person = _e->want & dim;
+    dj_desc_features       have   = 0u;
+
+    // another number than the one it says
+    if ( ( (_e->mode & D_DESC_MODE_SINGULAR) &&
+           (d_desc_internal_plural(_w->session,
+                                   _term) == 1u) ) ||
+         ( (_e->mode & D_DESC_MODE_PLURAL) &&
+           (d_desc_internal_plural(_w->session,
+                                   _term) == 0u) ) )
+    {
+        return 0;
+    }
+
+    // it says no person
+    if (person == 0u)
+    {
+        return 1;
+    }
+
+    have = d_internal_desc_term_features(_w,
+                                         _term) & dim;
+
+    return ( (have == 0u) ||
+             (have == person) );
+}
+
+/**
  * @brief A slot's part said, as its take asks: a category's by its
- *        constructions (d_internal_desc_say_category); a number; a quoted text
+ *        constructions (d_internal_desc_say_category), where it takes one of
+ *        its number and person (d_internal_desc_category_takes); a number; a
+ *        quoted text
  *        (d_internal_desc_say_quoted); any word as it is; a name's word; a
  *        word slot's word.
  *
@@ -2714,33 +3398,39 @@ d_internal_desc_say_item(
 {
     const char* text = NULL;
 
+    // a pronoun no meaning holds, its subject's own (DS170 A)
+    if (_e->mode & D_DESC_MODE_SELF)
+    {
+        return d_internal_desc_say_self(_w,
+                                        _x,
+                                        _e,
+                                        _bound);
+    }
+
     // no term: nothing said
     if (_term == NULL)
     {
         return 0;
     }
 
-    // a category said .sg or .pl: a part of that number only (DS123 B: "la
-    // pile est-elle", "les nombres sont-ils")
-    if ( (_e->take & D_DESC_TAKE_CATEGORY)                        &&
-         ( ( (_e->mode & D_DESC_MODE_SINGULAR) &&
-             (d_desc_internal_plural(_w->session,
-                                     _term) == 1u) )               ||
-           ( (_e->mode & D_DESC_MODE_PLURAL) &&
-             (d_desc_internal_plural(_w->session,
-                                     _term) == 0u) ) ) )
-    {
-        return 0;
-    }
-
-    // a category: a construction of it
+    // a category: a construction of it, for a part of the number and the
+    // person it says
     if (_e->take & D_DESC_TAKE_CATEGORY)
     {
-        return d_internal_desc_say_category(_w,
-                                            _x,
-                                            _e,
-                                            _term,
-                                            _bound);
+        return ( (d_internal_desc_category_takes(_w,
+                                                 _e,
+                                                 _term)) &&
+                 ( ((_e->mode & D_DESC_MODE_INVERTED) != 0u)
+                       ? d_internal_desc_say_inverted(_w,
+                                                      _x,
+                                                      _e,
+                                                      _term,
+                                                      _bound)
+                       : d_internal_desc_say_category(_w,
+                                                      _x,
+                                                      _e,
+                                                      _term,
+                                                      _bound) ) );
     }
 
     // else by what the slot takes
@@ -3065,6 +3755,8 @@ d_internal_desc_say_alternative(
  * @param[in]     _bound    each slot's part.
  * @param[in]     _choices  the options' bits echo saw: an option's bit, a
  *                          choice's two.
+ * @param[in,out] _turn     what a clause to be asked inverted notes of its
+ *                          words (d_internal_desc_turn_note), or NULL.
  * @return 1 when said, else 0.
  */
 static int
@@ -3074,7 +3766,8 @@ d_internal_desc_say_pattern(
     size_t                             _lo,
     size_t                             _hi,
     const struct dj_desc_term* const*  _bound,
-    uint32_t                           _choices
+    uint32_t                           _choices,
+    struct dj_internal_desc_turn*      _turn
 )
 {
     const struct dj_desc_grammar*   g = &_w->session->grammar;
@@ -3096,6 +3789,15 @@ d_internal_desc_say_pattern(
                                           _bound))
             {
                 return 0;
+            }
+
+            if (_turn != NULL)
+            {
+                d_internal_desc_turn_note(_w,
+                                          _x,
+                                          i,
+                                          _bound,
+                                          _turn);
             }
 
             continue;
@@ -3122,7 +3824,8 @@ d_internal_desc_say_pattern(
                                          lo,
                                          hi,
                                          _bound,
-                                         _choices))
+                                         _choices,
+                                         NULL))
         {
             return 0;
         }
@@ -3228,7 +3931,8 @@ d_internal_desc_rank(
  * @param[in]  _w         the writer.
  * @param[in]  _category  the category.
  * @param[in]  _head      the term's head.
- * @param[out] _order     the constructions' indexes, 256 of them at most.
+ * @param[out] _order     the constructions' indexes, D_INTERNAL_DESC_ORDERED
+ *                        of them at most.
  * @return how many there are.
  */
 static size_t
@@ -3236,18 +3940,19 @@ d_internal_desc_say_order(
     struct dj_internal_desc_writer* _w,
     unsigned                        _category,
     uint32_t                        _head,
-    size_t*                         _order
+    uint16_t*                       _order
 )
 {
     const struct dj_desc_grammar*        g = &_w->session->grammar;
     const struct dj_desc_construction*   x = NULL;
-    long                                 ranks[256] = { 0 };
+    int32_t                              ranks[D_INTERNAL_DESC_ORDERED] =
+        { 0 };
     size_t                               count = 0;
 
     // each construction of the category that writes, of this head or none
     for (size_t i = 0;
          ( (i < g->count) &&
-           (count < 256u) );
+           (count < D_INTERNAL_DESC_ORDERED) );
          ++i)
     {
         x = &g->constructions[i];
@@ -3264,11 +3969,11 @@ d_internal_desc_say_order(
             continue;
         }
 
-        _order[count] = i;
+        _order[count] = (uint16_t)i;
         // spaced so that any rank fits between two tiers
-        ranks[count] = (long)d_internal_desc_rank(_w,
-                                                  x) * 65536L +
-                       (long)x->rank;
+        ranks[count] = (int32_t)d_internal_desc_rank(_w,
+                                                     x) * 65536 +
+                       (int32_t)x->rank;
 
         // moved back past those that rank after it
         for (size_t k = count;
@@ -3276,12 +3981,13 @@ d_internal_desc_say_order(
                (ranks[k - 1u] > ranks[k]) );
              --k)
         {
-            const size_t t = _order[k];
+            const uint16_t t    = _order[k];
+            const int32_t  swap = ranks[k];
+
             _order[k]      = _order[k - 1u];
             _order[k - 1u] = t;
-            const long swap = ranks[k];
-            ranks[k]        = ranks[k - 1u];
-            ranks[k - 1u]   = swap;
+            ranks[k]       = ranks[k - 1u];
+            ranks[k - 1u]  = swap;
         }
 
         ++count;
@@ -3290,12 +3996,309 @@ d_internal_desc_say_order(
     return count;
 }
 
+/**
+ * @brief Whether a line says before its infinitive the word the clause's verb
+ *        is written with says, or says no to= (DS196 A).
+ *
+ * @param[in] _w  the writer: that verb's word.
+ * @param[in] _x  the construction.
+ * @return 1 when it does, else 0.
+ */
+static int
+d_internal_desc_led_so(
+    const struct dj_internal_desc_writer* _w,
+    const struct dj_desc_construction*    _x
+)
+{
+    const char* const to = (_w->verb.entry != NULL) ? _w->verb.entry->to
+                                                    : NULL;
+
+    // a line that says none: any verb's, a clause after que
+    if (_x->led == 0u)
+    {
+        return 1;
+    }
+
+    // a bare infinitive, or a verb that says none: both, or neither
+    if ( (_x->to == 0u) ||
+         (to == NULL) )
+    {
+        return ( (_x->to == 0u) &&
+                 (to == NULL) );
+    }
+
+    return (strcmp(to,
+                   d_desc_symbol_text(_w->session,
+                                      _x->to)) == 0);
+}
+
+/**
+ * @brief A construction's meaning fitted to a term, its clause's verb written
+ *        with a word of its sense's: its roles as that word's frames mark them
+ *        (d_desc_internal_frames_unmap), each one that they let it take
+ *        (d_desc_internal_frames_let; DS195 A).
+ *
+ * @param[in,out] _w      the writer: the word, where the construction says a
+ *                        clause.
+ * @param[in]     _x      the construction.
+ * @param[in]     _term   the term.
+ * @param[in]     _which  which of its sense's words, 0 the first; a
+ *                        construction that says no clause has the first alone.
+ * @param[out]    _bound  each slot's part.
+ * @return 2 when it fits; 1 when it does and the word needs what the clause
+ *         does not say; else 0.
+ */
+static int
+d_internal_desc_say_fits(
+    struct dj_internal_desc_writer*    _w,
+    const struct dj_desc_construction* _x,
+    const struct dj_desc_term*         _term,
+    unsigned                           _which,
+    const struct dj_desc_term**        _bound
+)
+{
+    const struct dj_desc_term* const clause =
+        (_x->clause == 0u) ? NULL
+                           : d_desc_internal_frames_clause(_x,
+                                                           _term);
+    const struct dj_desc_term*       said = NULL;
+
+    memset((void*)_bound,
+           0,
+           sizeof(*_bound) * D_CFG_DESC_SLOTS);
+
+    // no clause: the term as it is, once
+    if (clause == NULL)
+    {
+        return ( (_which == 0u) &&
+                 (d_internal_desc_fit(_w,
+                                      _x,
+                                      _x->meaning,
+                                      _term,
+                                      _bound)) ) ? 2 : 0;
+    }
+
+    // the clause's verb, and its word, where they are not those at hand
+    if ( (_w->verb.term != clause->items[1]) ||
+         (_w->verb.which != _which) )
+    {
+        _w->verb.term  = clause->items[1];
+        _w->verb.which = _which;
+        _w->verb.entry = d_internal_desc_verb_word(
+                             _w,
+                             d_desc_symbol_text(_w->session,
+                                                _w->verb.term->symbol),
+                             _which,
+                             &_w->verb.layer);
+    }
+
+    // no more words
+    if ( (_w->verb.entry == NULL) &&
+         (_which != 0u) )
+    {
+        return 0;
+    }
+
+    said = d_desc_internal_frames_unmap(_w->session,
+                                        _x,
+                                        _term,
+                                        _w->verb.entry);
+
+    // no clause's roles, or a meaning that does not fit
+    if ( (said == NULL) ||
+         (!d_internal_desc_fit(_w,
+                               _x,
+                               _x->meaning,
+                               said,
+                               _bound)) )
+    {
+        return 0;
+    }
+
+    return d_desc_internal_frames_let(_w->session,
+                                      _x,
+                                      _bound,
+                                      said,
+                                      _w->verb.entry);
+}
+
+/**
+ * @brief A construction said with its slots bound, whole or not at all: what
+ *        it said is taken back where it cannot say every part.
+ *
+ * @param[in,out] _w      the writer: the number the line says, where said.
+ * @param[in]     _x      the construction.
+ * @param[in]     _bound  each slot's part.
+ * @param[in,out] _turn   what a clause to be asked inverted notes of its words,
+ *                        or `NULL`.
+ * @return 1 when said, else 0.
+ */
+static int
+d_internal_desc_say_line(
+    struct dj_internal_desc_writer*    _w,
+    const struct dj_desc_construction* _x,
+    const struct dj_desc_term* const*  _bound,
+    struct dj_internal_desc_turn*      _turn
+)
+{
+    uint8_t                             numbers[D_CFG_DESC_SLOTS] = { 0 };
+    uint8_t* const                      outer   = _w->numbers;
+    const struct dj_internal_desc_verb  verb    = _w->verb;
+    const size_t                        mark    = _w->count;
+    int                                 found   = 0;
+    const uint32_t                      choices =
+        d_internal_desc_echoed(_w->style,
+                               _x->name,
+                               &found);
+
+    _w->numbers = numbers;
+
+    // nothing noted of a line that failed
+    if (_turn != NULL)
+    {
+        memset(_turn,
+               0,
+               sizeof(*_turn));
+    }
+
+    const int said = d_internal_desc_say_pattern(_w,
+                                                 _x,
+                                                 _x->lo,
+                                                 _x->hi,
+                                                 _bound,
+                                                 choices,
+                                                 _turn);
+
+    _w->numbers = outer;
+    _w->verb    = verb;
+
+    // said whole: the number its line says; else taken back
+    if (said)
+    {
+        _w->made = _x->number;
+    }
+    else
+    {
+        _w->count = mark;
+    }
+
+    return said;
+}
+
+/**
+ * @brief The constructions that could say a term tried in their order
+ *        (d_internal_desc_say_order), its clause's verb written with one word
+ *        of its sense's: the first that fits (d_internal_desc_say_fits) and
+ *        says every part (d_internal_desc_say_line).
+ *
+ * @param[in,out] _w      the writer.
+ * @param[in]     _term   the term.
+ * @param[in]     _order  the constructions' indexes, in the order to try them.
+ * @param[in]     _count  how many.
+ * @param[in]     _led    1 for the lines alone whose to= is the word's that the
+ *                        writer has at hand (d_internal_desc_led_so).
+ * @param[in]     _tries  which of the sense's words, 0 the first.
+ * @param[in]     _least  what fits: 2 a clause that says what the word needs, 1
+ *                        one that does not.
+ * @param[in,out] _turn   what a clause to be asked inverted notes, or `NULL`.
+ * @param[in,out] _lacks  set to 1 where a line lacked what the word needs.
+ * @return 1 when said, else 0.
+ */
+static int
+d_internal_desc_say_with(
+    struct dj_internal_desc_writer* _w,
+    const struct dj_desc_term*      _term,
+    const uint16_t*                 _order,
+    size_t                          _count,
+    int                             _led,
+    unsigned                        _tries,
+    int                             _least,
+    struct dj_internal_desc_turn*   _turn,
+    int*                            _lacks
+)
+{
+    const struct dj_desc_term* bound[D_CFG_DESC_SLOTS] = { 0 };
+
+    // each construction, in order
+    for (size_t i = 0; i < _count; ++i)
+    {
+        const struct dj_desc_construction* const x =
+            &_w->session->grammar.constructions[_order[i]];
+
+        // led by another word than its verb's
+        if ( (_led) &&
+             (!d_internal_desc_led_so(_w,
+                                      x)) )
+        {
+            continue;
+        }
+
+        const int fits = d_internal_desc_say_fits(_w,
+                                                  x,
+                                                  _term,
+                                                  _tries,
+                                                  bound);
+
+        *_lacks = ( (*_lacks != 0) ||
+                    (fits == 1) );
+
+        // the first said whole
+        if ( (fits == _least) &&
+             (d_internal_desc_say_line(_w,
+                                       x,
+                                       bound,
+                                       _turn)) )
+        {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+/**
+ * @brief The clause a category's constructions would say of a term, the first
+ *        that has one: for its verb's words (DS195 A).
+ *
+ * @param[in] _w      the writer.
+ * @param[in] _term   the term.
+ * @param[in] _order  the constructions' indexes.
+ * @param[in] _count  how many.
+ * @return the clause, or `NULL` for none.
+ */
+static const struct dj_desc_term*
+d_internal_desc_say_clause(
+    const struct dj_internal_desc_writer* _w,
+    const struct dj_desc_term*            _term,
+    const uint16_t*                       _order,
+    size_t                                _count
+)
+{
+    const struct dj_desc_term* clause = NULL;
+
+    // each construction, for one that says a clause where the term has it
+    for (size_t i = 0;
+         ( (clause == NULL) &&
+           (i < _count) );
+         ++i)
+    {
+        const struct dj_desc_construction* const x =
+            &_w->session->grammar.constructions[_order[i]];
+
+        clause = (x->clause != 0u) ? d_desc_internal_frames_clause(x,
+                                                                   _term)
+                                   : NULL;
+    }
+
+    return clause;
+}
+
 /*
 d_internal_desc_say
-  The constructions that could, in order (d_internal_desc_say_order); each that
-fits, its clause's roles as its verb's frames mark them
-(d_desc_internal_frames_unmap), is said in turn, and what one that fails said is
-taken back.
+  The constructions that could, in order, each with the first word of the
+clause's verb's sense, then, where none could, with the next (DS195 A;
+d_internal_desc_say_with); and where none said it whose word needs no more than
+the clause says, one whose word does.
 */
 static int
 d_internal_desc_say(
@@ -3304,13 +4307,18 @@ d_internal_desc_say(
     unsigned                        _category
 )
 {
-    const struct dj_desc_grammar*        g = &_w->session->grammar;
-    const struct dj_desc_construction*   x = NULL;
-    const struct dj_desc_term*           bound[D_CFG_DESC_SLOTS] = { 0 };
-    uint8_t                              numbers[D_CFG_DESC_SLOTS] = { 0 };
-    uint8_t* const                       outer = _w->numbers;
-    size_t                               order[256] = { 0 };
-    int                                  found = 0;
+    struct dj_internal_desc_turn* const  turn  = _w->turn;
+    const struct dj_internal_desc_verb   verb  = _w->verb;
+    const int                            led   = (_w->led != 0u);
+    uint16_t                             order[D_INTERNAL_DESC_ORDERED] =
+        { 0 };
+    int                                  said  = 0;
+    int                                  lacks = 0;
+
+    // what is said to be asked inverted, or led by its verb's word, is this
+    // part, and no part of it
+    _w->turn = NULL;
+    _w->led  = 0u;
 
     // no term, or too deep
     if ( (_term == NULL) ||
@@ -3321,68 +4329,56 @@ d_internal_desc_say(
         return 0;
     }
 
-    const size_t count = d_internal_desc_say_order(_w,
-                                                   _category,
-                                                   d_desc_term_head(_term),
-                                                   order);
+    const size_t                     count  = d_internal_desc_say_order(
+                                                  _w,
+                                                  _category,
+                                                  d_desc_term_head(_term),
+                                                  order);
+    const struct dj_desc_term* const clause = d_internal_desc_say_clause(_w,
+                                                                         _term,
+                                                                         order,
+                                                                         count);
 
-    // each construction, in order
-    for (size_t i = 0; i < count; ++i)
+    // a word that needs no more than the clause says, then one that does
+    for (int least = 2;
+         ( (!said) &&
+           ( (least == 2) ||
+             ( (least == 1) &&
+               (lacks) ) ) );
+         --least)
     {
-        x = &g->constructions[order[i]];
-        memset((void*)bound,
-               0,
-               sizeof(bound));
+        const struct dj_desc_lexicon* layer = NULL;
 
-        // a clause's roles as its verb's frames mark them (L59 B)
-        const struct dj_desc_term* said = (x->clause == 0u) ? _term
-            : d_desc_internal_frames_unmap(_w->session,
-                                           x,
-                                           _term);
-
-        // no clause's roles, or a meaning that does not fit
-        if ( (said == NULL) ||
-             (!d_internal_desc_fit(_w,
-                                   x,
-                                   x->meaning,
-                                   said,
-                                   bound)) )
+        // each word of the clause's verb's sense, while there is another; a
+        // term with no clause has the one way
+        for (unsigned which = 0u;
+             ( (!said) &&
+               ( (which == 0u) ||
+                 ( (clause != NULL) &&
+                   (d_internal_desc_verb_word(
+                        _w,
+                        d_desc_symbol_text(_w->session,
+                                           clause->items[1]->symbol),
+                        which,
+                        &layer) != NULL) ) ) );
+             ++which)
         {
-            continue;
+            said = d_internal_desc_say_with(_w,
+                                            _term,
+                                            order,
+                                            count,
+                                            led,
+                                            which,
+                                            least,
+                                            turn,
+                                            &lacks);
         }
-
-        const size_t mark = _w->count;
-        const uint32_t choices = d_internal_desc_echoed(_w->style,
-                                                        x->name,
-                                                        &found);
-
-        memset((void*)numbers,
-               0,
-               sizeof(numbers));
-        _w->numbers = numbers;
-
-        // the first said whole, and the number its line says
-        if (d_internal_desc_say_pattern(_w,
-                                        x,
-                                        x->lo,
-                                        x->hi,
-                                        bound,
-                                        choices))
-        {
-            _w->numbers = outer;
-            _w->made    = x->number;
-            --_w->depth;
-
-            return 1;
-        }
-
-        _w->count = mark;
     }
 
-    _w->numbers = outer;
+    _w->verb = verb;
     --_w->depth;
 
-    return 0;
+    return said;
 }
 
 
@@ -3601,10 +4597,100 @@ d_internal_desc_meet_words(
 }
 
 /**
+ * @brief Whether a word ends in a vowel: a, e, i, o, u or y, or another of the
+ *        language's (d_desc_internal_vowel_first), but its mute h.
+ *
+ * @param[in] _o     the language's orthography.
+ * @param[in] _text  the word.
+ * @param[in] _size  its size in bytes.
+ * @return 1 when it does, else 0.
+ */
+static int
+d_internal_desc_vowel_last(
+    const struct dj_desc_orthography* _o,
+    const char*                       _text,
+    size_t                            _size
+)
+{
+    size_t at = _size;
+
+    // back to where its last character begins
+    while ( (at > 0u) &&
+            ((at == _size) ||
+             (((unsigned char)_text[at] & 0xC0u) == 0x80u)) )
+    {
+        --at;
+    }
+
+    return ( (_size > 0u)        &&
+             (_text[at] != 'h')  &&
+             (d_desc_internal_vowel_first(_o,
+                                          _text + at,
+                                          _size - at)) ) ? 1 : 0;
+}
+
+/**
+ * @brief Links on the page: a hyphen between a word that ends in a vowel and
+ *        one the language links so is its link, "empile-il" "empile-t-il"
+ *        (DS189 A).
+ *
+ * @param[in]     _w     the writer.
+ * @param[in,out] _page  the words as they meet.
+ */
+static void
+d_internal_desc_meet_link(
+    const struct dj_internal_desc_writer* _w,
+    struct dj_internal_desc_page*         _page
+)
+{
+    const struct dj_desc_orthography* o     =
+        &_w->session->language->orthography;
+    const char* const*                links = o->links;
+
+    // each hyphen between two words
+    for (size_t i = 1u;
+         ( (links != NULL) &&
+           (i + 1u < _w->count) );
+         ++i)
+    {
+        size_t k = 1u;
+
+        // no hyphen, or no vowel before it
+        if ( (_w->said[i].kind != D_INTERNAL_DESC_SAY_JOIN) ||
+             (!d_internal_desc_vowel_last(o,
+                                          _page->text[i - 1u],
+                                          _page->size[i - 1u])) )
+        {
+            continue;
+        }
+
+        // the word after it, among those linked
+        while ( (links[k] != NULL) &&
+                ( (strlen(links[k]) != _page->size[i + 1u]) ||
+                  (memcmp(links[k],
+                          _page->text[i + 1u],
+                          _page->size[i + 1u]) != 0) ) )
+        {
+            ++k;
+        }
+
+        // one of them
+        if (links[k] != NULL)
+        {
+            _page->text[i] = links[0];
+            _page->size[i] = strlen(links[0]);
+        }
+    }
+
+    return;
+}
+
+/**
  * @brief Elisions on the page: "je" before "ai" is "j'", and what follows is
  *        glued on, as what follows any word ending in an apostrophe is; an
  *        elided form with none is a word of its own ("ce" before "arbre" is
- *        "cet", "ma" before "amie" "mon").
+ *        "cet", "ma" before "amie" "mon"). A word after a hyphen keeps its
+ *        form: "empilez-le et", "puis-je essayer".
  *
  * @param[in]     _w     the writer.
  * @param[in,out] _page  the words as they meet.
@@ -3629,6 +4715,13 @@ d_internal_desc_meet_elide(
              (!d_desc_internal_vowel_first(o,
                                            _page->text[i + 1u],
                                            _page->size[i + 1u])) )
+        {
+            continue;
+        }
+
+        // a word after a hyphen, as a pronoun joined to its verb is
+        if ( (i != 0u) &&
+             (_w->said[i - 1u].kind == D_INTERNAL_DESC_SAY_JOIN) )
         {
             continue;
         }
@@ -3753,8 +4846,8 @@ d_internal_desc_meet_respell(
     const char* const*       pair = NULL;
 
     // the language's own spelling, or none other to write
-    if ( (_w->style == NULL)                           ||
-         (_w->style->spelling != D_DESC_SPELLING_IZE)  ||
+    if ( (_w->style == NULL)                             ||
+         (_w->style->spelling != D_DESC_SPELLING_OTHER)  ||
          (ize == NULL) )
     {
         return;
@@ -3772,8 +4865,8 @@ d_internal_desc_meet_respell(
 
         // its pair: the -ise first, the -ize after
         for (pair = ize;
-             ( (pair[0] != NULL)                           &&
-               ( (strlen(pair[0]) != _page->size[i])  ||
+             ( (pair[0] != NULL) &&
+               ( (strlen(pair[0]) != _page->size[i]) ||
                  (memcmp(pair[0],
                          _page->text[i],
                          _page->size[i]) != 0) ) );
@@ -3798,7 +4891,9 @@ d_internal_desc_meet_respell(
  *        ("estne"), a hyphen glued both ways (d_internal_desc_meet_words); a
  *        word written otherwise where the style asks for -ize ("initialize",
  *        d_internal_desc_meet_respell), its first letters, which its article
- *        goes by, the same; a word that elides before a vowel elided and
+ *        goes by, the same; a hyphen after a vowel the link it is there
+ *        ("-t-", d_internal_desc_meet_link); a word that elides before a
+ *        vowel elided and
  *        glued on ("j'ai", d_internal_desc_meet_elide); two words a
  *        contraction stands for contracted ("au",
  *        d_internal_desc_meet_contract).
@@ -3817,6 +4912,8 @@ d_internal_desc_meet(
                                _page);
     d_internal_desc_meet_respell(_w,
                                  _page);
+    d_internal_desc_meet_link(_w,
+                              _page);
     d_internal_desc_meet_elide(_w,
                                _page);
     d_internal_desc_meet_contract(_w,
@@ -4099,17 +5196,21 @@ d_internal_desc_say_mark(
     return;
 }
 
-/*
-d_desc_internal_say_in
-  The term said by the category's constructions, the words meeting by the
-language's orthography (d_internal_desc_meet), then laid out
-(d_internal_desc_lay) and marked (d_internal_desc_say_mark), its facts
-folded first (d_desc_internal_fold_facts, DS137 C). Nothing said, or too much
-for the writer: "" and 0. It answers the bytes the text needs, as
-snprintf counts them, never cut inside a character.
-*/
-size_t
-d_desc_internal_say_in(
+/**
+ * @brief The term said by the category's constructions into _out (as
+ *        d_desc_internal_say_in), the writer and its words taken from the
+ *        session's scratch.
+ *
+ * @param[in,out] _session   the session: its scratch.
+ * @param[in]     _term      the term.
+ * @param[in]     _category  the category.
+ * @param[in]     _style     the style.
+ * @param[out]    _out       where to write.
+ * @param[in]     _capacity  _out's size, in bytes.
+ * @return the bytes the text needs; 0 when nothing says it.
+ */
+static size_t
+d_internal_desc_say_text(
     struct dj_desc*             _session,
     const struct dj_desc_term*  _term,
     uint32_t                    _category,
@@ -4182,6 +5283,47 @@ d_desc_internal_say_in(
     }
 
     return at;
+}
+
+/*
+d_desc_internal_say_in
+  The term said by the category's constructions, the words meeting by the
+language's orthography (d_internal_desc_meet), then laid out
+(d_internal_desc_lay) and marked (d_internal_desc_say_mark), its facts
+folded first (d_desc_internal_fold_facts, DS137 C). Nothing said, or too much
+for the writer: "" and 0. It answers the bytes the text needs, as
+snprintf counts them, never cut inside a character. What the writer took from
+the scratch is given back once the text is out, where the arena keeps marks
+(DS188 A), so that a session that only writes lasts as one that reads does.
+*/
+size_t
+d_desc_internal_say_in(
+    struct dj_desc*             _session,
+    const struct dj_desc_term*  _term,
+    uint32_t                    _category,
+    const struct dj_desc_style* _style,
+    char*                       _out,
+    size_t                      _capacity
+)
+{
+#if (D_INTERNAL_ARENA_MARKS == 1)
+    struct dj_arena* const     scratch = _session->scratch;
+    const struct dj_arena_mark mark    = d_arena_mark_get(scratch);
+#endif
+    const size_t               said    = d_internal_desc_say_text(_session,
+                                                                  _term,
+                                                                  _category,
+                                                                  _style,
+                                                                  _out,
+                                                                  _capacity);
+
+#if (D_INTERNAL_ARENA_MARKS == 1)
+    // what the writer took goes back, its text being out
+    (void)d_arena_rewind(scratch,
+                         mark);
+#endif
+
+    return said;
 }
 
 /*

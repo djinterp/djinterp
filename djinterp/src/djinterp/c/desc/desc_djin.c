@@ -33,7 +33,7 @@
 * path:      /src/djinterp/c/desc/desc_djin.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_djin.h"  // corresponding header
 // std
@@ -929,24 +929,217 @@ d_internal_desc_djin_frame_has(
 }
 
 /**
- * @brief A settled line, with each frame of the line it puts itself in place
- *        of that was made by hand (DS116 B): one with a mark the word form
- *        cannot ask about, a receiver said first ("to>to+", DS109 C), which
- *        the settled line lacks, put after its own frames, or at its end
- *        where it has none.
+ * @brief Whether a .lex line has a word outside its quotes, a space before it:
+ *        a field, "to=bare", or how one starts, "to=".
+ *
+ * @param[in] _line   the line.
+ * @param[in] _size   its size in bytes.
+ * @param[in] _word   the word.
+ * @param[in] _whole  1 for the word whole, 0 for how one starts.
+ * @return 1 when it has, else 0.
+ */
+static int
+d_internal_desc_djin_field_has(
+    const char* _line,
+    size_t      _size,
+    const char* _word,
+    int         _whole
+)
+{
+    const size_t n      = strlen(_word);
+    int          quoted = 0;
+
+    // each byte, for the word after a space
+    for (size_t i = 0; i + n < _size; ++i)
+    {
+        quoted ^= (_line[i] == '"');
+
+        // it, and what ends it
+        if ( (!quoted)          &&
+             (_line[i] == ' ')  &&
+             (memcmp(_line + i + 1u,
+                     _word,
+                     n) == 0)   &&
+             ( (!_whole)              ||
+               (i + 1u + n == _size)  ||
+               (_line[i + 1u + n] == ' ') ) )
+        {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+/**
+ * @brief Whether a frame has a complement, needed or not: "comp" in "obj comp"
+ *        and in "obj comp?", and not in "obj".
+ *
+ * @param[in] _frame  the frame's value.
+ * @param[in] _count  its size.
+ * @param[in] _name   the complement's name.
+ * @return 1 when it has, else 0.
+ */
+static int
+d_internal_desc_djin_frame_takes(
+    const char* _frame,
+    size_t      _count,
+    const char* _name
+)
+{
+    const size_t n = strlen(_name);
+
+    // each byte, where the name starts
+    for (size_t i = 0; i + n <= _count; ++i)
+    {
+        if ( (memcmp(_frame + i,
+                     _name,
+                     n) == 0)             &&
+             ( (i == 0u) ||
+               (_frame[i - 1u] == ' ') )  &&
+             ( (i + n == _count)       ||
+               (_frame[i + n] == ' ')  ||
+               (_frame[i + n] == '?') ) )
+        {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+/**
+ * @brief Whether one of a .lex line's frames has a complement
+ *        (d_internal_desc_djin_frame_takes).
+ *
+ * @param[in] _line  the line.
+ * @param[in] _size  its size in bytes.
+ * @param[in] _name  the complement's name.
+ * @return 1 when one has, else 0.
+ */
+static int
+d_internal_desc_djin_line_takes(
+    const char* _line,
+    size_t      _size,
+    const char* _name
+)
+{
+    size_t at    = 0u;
+    size_t value = 0u;
+    size_t count = 0u;
+    int    has   = 0;
+
+    // each of its frames, until one has
+    while ( (!has) &&
+            (d_internal_desc_djin_frame_next(_line,
+                                             _size,
+                                             at,
+                                             &value,
+                                             &count,
+                                             &at)) )
+    {
+        has = d_internal_desc_djin_frame_takes(_line + value,
+                                               count,
+                                               _name);
+    }
+
+    return has;
+}
+
+/**
+ * @brief Whether a frame was made by hand: with a mark the word form cannot
+ *        ask about, or a complement the settled line has not and may not have
+ *        been asked.
+ *
+ * @param[in] _frame  the frame's value.
+ * @param[in] _count  its size.
+ * @param[in] _comp   1 where its adjective may not have been asked.
+ * @param[in] _to     1 where its infinitive may not have been.
+ * @return 1 when it was, else 0.
+ */
+static int
+d_internal_desc_djin_made_by_hand(
+    const char* _frame,
+    size_t      _count,
+    int         _comp,
+    int         _to
+)
+{
+    return ( (memchr(_frame,
+                     '+',
+                     _count) != NULL)                        ||
+             ( (_comp) &&
+               (d_internal_desc_djin_frame_takes(_frame,
+                                                 _count,
+                                                 "comp")) )  ||
+             ( (_to) &&
+               (d_internal_desc_djin_frame_takes(_frame,
+                                                 _count,
+                                                 "to")) ) ) ? 1 : 0;
+}
+
+/**
+ * @brief Puts a frame's field at the end of a line in the making: a space,
+ *        frame=, and its value, quoted where it has a space.
+ *
+ * @param[out] _made   the line's end, with room for the field.
+ * @param[in]  _frame  the frame's value.
+ * @param[in]  _count  its size.
+ * @return the field's size in bytes.
+ */
+static size_t
+d_internal_desc_djin_frame_put(
+    char*       _made,
+    const char* _frame,
+    size_t      _count
+)
+{
+    const int    quoted = (memchr(_frame,
+                                  ' ',
+                                  _count) != NULL);
+    const size_t name   = quoted ? 8u : 7u;
+
+    memcpy(_made,
+           quoted ? " frame=\"" : " frame=",
+           name);
+    memcpy(_made + name,
+           _frame,
+           _count);
+
+    // its closing quote
+    if (quoted)
+    {
+        _made[name + _count] = '"';
+    }
+
+    return name + _count + (quoted ? 1u : 0u);
+}
+
+/**
+ * @brief A settled line, with what the line it puts itself in place of had
+ *        made by hand (DS116 B), put after its own frames, or at its end where
+ *        it has none: each frame it lacks with a mark the word form cannot ask
+ *        about, a receiver said first ("to>to+", DS109 C); and, for a row of
+ *        the review Sheet, which may have been answered before the form asked
+ *        them, a frame with an adjective after its object, and to=bare with
+ *        its frame, an infinitive said bare (DS207 A), where the settled line
+ *        has none.
  *
  * @param[in] _old       the line it puts itself in place of.
  * @param[in] _old_size  its size in bytes.
  * @param[in] _line      the settled line.
+ * @param[in] _asked     1 where the form has just asked, 0 for a Sheet's row.
  * @return the line, malloc'd; NULL for no memory.
  */
 static char*
 d_internal_desc_djin_by_hand(
     const char* _old,
     size_t      _old_size,
-    const char* _line
+    const char* _line,
+    int         _asked
 )
 {
+    static const char bare_field[] = " to=bare";
     const size_t size   = strlen(_line);
     size_t       at     = 0u;
     size_t       value  = 0u;
@@ -954,6 +1147,23 @@ d_internal_desc_djin_by_hand(
     size_t       after  = size;
     size_t       kept   = 0u;
     char*        made   = NULL;
+    const int    comp   = ( (!_asked) &&
+                            (!d_internal_desc_djin_line_takes(_line,
+                                                              size,
+                                                              "comp")) );
+    const int    bare   = ( (!_asked)                             &&
+                            (!d_internal_desc_djin_field_has(_line,
+                                                             size,
+                                                             "to=",
+                                                             0))  &&
+                            (d_internal_desc_djin_field_has(_old,
+                                                            _old_size,
+                                                            "to=bare",
+                                                            1)) );
+    const int    to     = ( (bare) &&
+                            (!d_internal_desc_djin_line_takes(_line,
+                                                              size,
+                                                              "to")) );
 
     // where its own frames end
     while (d_internal_desc_djin_frame_next(_line,
@@ -966,7 +1176,7 @@ d_internal_desc_djin_by_hand(
         after = at;
     }
 
-    made = (char*)malloc(size + _old_size + 1u);
+    made = (char*)malloc(size + _old_size + sizeof(bare_field));
 
     // no memory
     if (made == NULL)
@@ -980,7 +1190,7 @@ d_internal_desc_djin_by_hand(
     kept = after;
     at   = 0u;
 
-    // each frame of the old line's with a "+" mark the settled line lacks
+    // each frame of the old line's made by hand that the settled line lacks
     while (d_internal_desc_djin_frame_next(_old,
                                            _old_size,
                                            at,
@@ -989,34 +1199,29 @@ d_internal_desc_djin_by_hand(
                                            &at))
     {
         // the form's own, or one the settled line has: not kept
-        if ( (memchr(_old + value,
-                     '+',
-                     count) == NULL)                          ||
-             d_internal_desc_djin_frame_has(_line,
-                                            _old + value,
-                                            count) )
+        if ( (!d_internal_desc_djin_made_by_hand(_old + value,
+                                                 count,
+                                                 comp,
+                                                 to)) ||
+             (d_internal_desc_djin_frame_has(_line,
+                                             _old + value,
+                                             count)) )
         {
             continue;
         }
 
-        const int quoted = (memchr(_old + value,
-                                   ' ',
-                                   count) != NULL);
+        kept += d_internal_desc_djin_frame_put(made + kept,
+                                               _old + value,
+                                               count);
+    }
 
+    // the infinitive bare after its object
+    if (bare)
+    {
         memcpy(made + kept,
-               quoted ? " frame=\"" : " frame=",
-               quoted ? 8u : 7u);
-        kept += quoted ? 8u : 7u;
-        memcpy(made + kept,
-               _old + value,
-               count);
-        kept += count;
-
-        // its closing quote
-        if (quoted)
-        {
-            made[kept++] = '"';
-        }
+               bare_field,
+               sizeof(bare_field) - 1u);
+        kept += sizeof(bare_field) - 1u;
     }
 
     memcpy(made + kept,
@@ -2367,10 +2572,12 @@ d_internal_desc_djin_into_has(
                                                  _into->size,
                                                  _at,
                                                  &start);
-    // the settled line, with the file's frames made by hand (DS116 B)
+    // the settled line, with the file's frames made by hand (DS116 B): the
+    // row may have been answered before the form asked all it asks now
     char* const line = d_internal_desc_djin_by_hand(_into->text + start,
                                                     length,
-                                                    _line);
+                                                    _line,
+                                                    0);
     int         placed = 0;
 
     // no memory: said
@@ -3425,7 +3632,8 @@ d_internal_desc_djin_place(
                                                            &start);
         char* const  line   = d_internal_desc_djin_by_hand(_text + start,
                                                            length,
-                                                           _line);
+                                                           _line,
+                                                           1);
 
         placed = ( (line != NULL) &&
                    (d_desc_lexicon_place(_text,

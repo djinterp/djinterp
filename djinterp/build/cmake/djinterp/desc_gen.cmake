@@ -41,6 +41,7 @@ set(_djinterp_desc_gen_src
 #   desc_gen's units.
 set(DJINTERP_DESC_GEN_SOURCES
     "${_djinterp_desc_gen_src}/desc_gen_c.c"
+    "${_djinterp_desc_gen_src}/desc_gen_concepts.c"
     "${_djinterp_desc_gen_src}/desc_gen_cpp.c"
     "${_djinterp_desc_gen_src}/desc_gen_layout.c"
     "${_djinterp_desc_gen_src}/desc_gen_main.c"

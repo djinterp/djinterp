@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/desc/desc_options_give_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // std
@@ -20,10 +20,10 @@
 #include <stddef.h>   // NULL, size_t
 #include <string.h>   // strlen
 // djinterp
-#include "../../../../inc/djinterp/c/desc/desc_en.h"       // English
-#include "../../../../inc/djinterp/c/desc/desc_options.h"  // under test
-#include "../../../../inc/djinterp/c/desc/desc_pack.h"     // check_all's
-#include "../../../../inc/djinterp/c/desc/desc_session.h"  // the session
+#include "../../../../inc/djinterp/c/desc/desc_en.h"             // English
+#include "../../../../inc/djinterp/c/desc/desc_options.h"        // under test
+#include "../../../../inc/djinterp/c/desc/desc_pack.h"           // check_all's
+#include "../../../../inc/djinterp/c/desc/desc_session.h"        // the session
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
@@ -35,7 +35,7 @@
 
 /*
 d_internal_tests_desc_give_knobs
-  Whether a session holds the knobs' settings, each of the eleven.
+  Whether a session holds the knobs' settings, each of the twelve.
 */
 static
 bool
@@ -60,7 +60,8 @@ d_internal_tests_desc_give_knobs(
              (d_desc_lr_budget(_session) ==
               (uint32_t)D_CFG_DESC_LR_BUDGET)                            &&
              (d_desc_grammar_strict(_session) ==
-              (unsigned)D_CFG_DESC_GRAMMAR_STRICT) );
+              (unsigned)D_CFG_DESC_GRAMMAR_STRICT)                       &&
+             (d_desc_meant(_session) == (unsigned)D_CFG_DESC_MEANT) );
 }
 
 /*
@@ -68,7 +69,7 @@ d_tests_desc_give_knobs
   A session given the djin's settings where the run set none: each the
 knob's, whatever the session held before.
   Tests the following:
-  - a session whose eleven settings are each set away from its knob, given
+  - a session whose twelve settings are each set away from its knob, given
     the djin's: each the knob's again
 */
 static
@@ -110,6 +111,9 @@ d_tests_desc_give_knobs(void)
                    session,
                    1u - (unsigned)D_CFG_DESC_GRAMMAR_STRICT) ==
                D_DESC_OK)                                   &&
+              (d_desc_set_meant(session,
+                                1u - (unsigned)D_CFG_DESC_MEANT) ==
+               D_DESC_OK)                                   &&
               (!d_internal_tests_desc_give_knobs(session))  &&
               (d_desc_option_give(session) == D_DESC_OK)    &&
               (d_internal_tests_desc_give_knobs(session)) );
@@ -122,7 +126,7 @@ d_tests_desc_give_knobs(void)
 d_tests_desc_give_set
   A session given what a run set in desc's djin (DS159 A).
   Tests the following:
-  - each of the eleven set in the djin, given: the session holds each
+  - each of the twelve set in the djin, given: the session holds each
   - the djin cleared and given again: the knobs' again
 */
 static
@@ -138,7 +142,7 @@ d_tests_desc_give_set(void)
         "ties=refuse",   "tie_offer=chosen", "tie_rules=near,far",
         "clarify=ask",   "clarify_list=4",   "fold=off",
         "noun_is=off",   "check_all=first",  "lr_exact=on",
-        "lr_budget=1000", "grammar_strict=on", NULL
+        "lr_budget=1000", "grammar_strict=on", "meant=on", NULL
     };
     const struct dj_desc_ties* ties = NULL;
 
@@ -170,7 +174,8 @@ d_tests_desc_give_set(void)
               (d_desc_check_all(session) == 0u)                &&
               (d_desc_lr_exact(session) == 1u)                 &&
               (d_desc_lr_budget(session) == 1000u)             &&
-              (d_desc_grammar_strict(session) == 1u) );
+              (d_desc_grammar_strict(session) == 1u)           &&
+              (d_desc_meant(session) == 1u) );
     d_option_env_clear(d_desc_djin());
     given = ( (given)                                     &&
               (d_desc_option_give(session) == D_DESC_OK)  &&

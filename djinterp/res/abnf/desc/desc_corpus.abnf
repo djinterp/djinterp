@@ -13,8 +13,11 @@
 ; "TEXT => WRITTEN", a sentence that writes back as WRITTEN instead; "~ TEXT",
 ; a sentence English itself reads two ways, which must read two meanings or
 ; more; or "x TEXT", a sentence that is not English, which nothing may read
-; without a penalty. A line whose first mark is # is a comment, "## title" a
-; heading; a blank line is skipped.
+; without a penalty. In a pack with a logic part (desc_logic.abnf), "TEXT ==
+; SENTENCE" is a sentence that means what SENTENCE says, and is said back as
+; it: a set of paraphrases is as many lines, their SENTENCE one (DS99 A). A
+; line whose first mark is # is a comment, "## title" a heading; a blank line
+; is skipped.
 ;   So a sentence begins with none of #, ~, = or white space, nor with "x"
 ; and a space; and holds no "=" and no tab.
 ;
@@ -22,12 +25,12 @@
 ; path:      /res/abnf/desc/desc_corpus.abnf
 ; link(s):   TBA
 ; author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
-;                                                            revised: 2026.12.07
+;                                                            revised: 2026.12.27
 ;*******************************************************************************
 
 corpus-file  = *( corpus-skip / corpus-line )
 corpus-skip  = *WSP [ "#" *char ] eol
-corpus-line  = ( corpus-said [ SP "=>" SP corpus-said ]
+corpus-line  = ( corpus-said [ SP ( "=>" / "==" ) SP corpus-said ]
                / "~" SP corpus-said
                / "x" SP corpus-said ) *WSP eol
 

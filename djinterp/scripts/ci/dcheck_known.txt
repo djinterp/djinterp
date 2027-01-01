@@ -517,7 +517,6 @@ inc/djinterp/modules/wasm/c/libc/time.h	a macro djinterp defines is D_-prefixed	
 inc/djinterp/modules/wasm/c/libc/time.h	a struct djinterp defines is dj_-prefixed	2
 inc/djinterp/tools/vparse/run.hpp	one empty line between two declarations	2
 inc/djinterp/tools/vparse/store.hpp	one empty line between two declarations	1
-src/djinterp/c/container/stack/min_stack_desc_data.h	a #define carries a // NAME comment above it	1
 src/djinterp/c/desc/desc_clarify.c	a #define carries a // NAME comment above it	1
 src/djinterp/c/desc/desc_clarify.c	a contract gives every parameter its @param	1
 src/djinterp/c/desc/desc_clarify.c	a variable is initialized in its declaration	15
@@ -530,7 +529,6 @@ src/djinterp/c/desc/desc_lexicon.c	a variable is initialized in its declaration	
 src/djinterp/c/desc/desc_lr.c	a #define carries a // NAME comment above it	1
 src/djinterp/c/desc/desc_options_give.c	a variable is initialized in its declaration	1
 src/djinterp/c/desc/desc_read.c	a variable is initialized in its declaration	1
-src/djinterp/c/desc/desc_rules.c	a variable is initialized in its declaration	2
 src/djinterp/c/desc/desc_session.c	a #define carries a // NAME comment above it	1
 src/djinterp/c/desc/desc_session.c	a variable is initialized in its declaration	11
 src/djinterp/c/desc/desc_text.c	a variable is initialized in its declaration	1

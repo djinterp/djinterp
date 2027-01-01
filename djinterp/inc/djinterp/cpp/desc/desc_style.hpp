@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_style.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -124,15 +124,17 @@ struct DSums
 // 1.4    DSpelling
 //------------------------------------------------------------------------------
 // DSpelling
-//   struct: which spelling is written where a language has two (DS115 C),
-// D_DESC_SPELLING_* by name: own, the language's (British English's "-ise");
-// ize, "-ize" where it writes "-ise", as Oxford's spelling has it.
+//   struct: which spelling is written where a language has two (DS115 C,
+// DS173 A), D_DESC_SPELLING_* by name: own, the language's (British English's
+// "-ise", French's "je paie"); other, its other (Oxford's "-ize", French's
+// "je paye"); ize, other by British English's name for it.
 struct DSpelling
 {
     enum value
     {
-        own = D_DESC_SPELLING_OWN,
-        ize = D_DESC_SPELLING_IZE
+        own   = D_DESC_SPELLING_OWN,
+        other = D_DESC_SPELLING_OTHER,
+        ize   = D_DESC_SPELLING_IZE
     };
 };
 
@@ -438,7 +440,8 @@ public:
 
     /**
      * @brief Sets which spelling is written where the language has two
-     *        (DS115 C): its own, or -ize where it writes -ise.
+     *        (DS115 C, DS173 A): its own, or its other: -ize where it writes
+     *        -ise, French's y where it writes i.
      *
      * @param[in] _which  which, DSpelling.
      * @return *this.

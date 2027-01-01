@@ -19,7 +19,7 @@
 * path:      /src/djinterp/c/desc/desc_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./desc_internal.h"                          // corresponding header
 #include "../../../../inc/djinterp/c/desc/desc_lr.h"  // findings
@@ -321,6 +321,7 @@ d_internal_desc_knobs(
     _session->clarify_list = (uint8_t)D_CFG_DESC_CLARIFY_LIST;
     _session->fold         = (uint8_t)D_CFG_DESC_FOLD;
     _session->noun_is      = (uint8_t)D_CFG_DESC_NOUN_IS;
+    _session->meant        = (uint8_t)D_CFG_DESC_MEANT;
     _session->check_all    = (uint8_t)D_CFG_DESC_CHECK_ALL;
     _session->lr_exact       = (uint8_t)D_CFG_DESC_LR_EXACT;
     _session->grammar_strict = (uint8_t)D_CFG_DESC_GRAMMAR_STRICT;
@@ -876,7 +877,7 @@ d_internal_desc_grammar_strict(
     // tables made, and none undeclared: taken
     if ( (d_desc_lr_build(_session,
                           D_DESC_LR_IELR,
-                          &lr) != D_DESC_OK)              ||
+                          &lr) != D_DESC_OK) ||
          (d_desc_internal_findings_say(_session,
                                        lr,
                                        1,
@@ -1150,7 +1151,7 @@ d_desc_internal_find_word(
                                     _category);
 
         // found, meaning itself: its lexicon too
-        if ( (entry != NULL)          &&
+        if ( (entry != NULL) &&
              ( (entry->sense == NULL) ||
                (strcmp(entry->sense,
                        _word) == 0) ) )
@@ -1735,6 +1736,24 @@ d_internal_desc_refused_marks(
 }
 
 /**
+ * @brief The message that names a frame's complement by its bit's place: an
+ *        object, a that-clause, "to" and a verb, a name with as (FRAME_OBJ
+ *        on), and an adjective (DS207 A), numbered last.
+ *
+ * @param[in] _k  the bit's place, 0 to 4.
+ * @return D_DESC_MESSAGE_FRAME_OBJ to D_DESC_MESSAGE_FRAME_AS, or
+ *         D_DESC_MESSAGE_FRAME_COMP.
+ */
+static unsigned
+d_internal_desc_complement_message(
+    unsigned _k
+)
+{
+    return (_k < 4u) ? (D_DESC_MESSAGE_FRAME_OBJ + _k)
+                     : D_DESC_MESSAGE_FRAME_COMP;
+}
+
+/**
  * @brief What a refusal names, as the language says it: two objects, for a
  *        receiver said first that no frame lets (DS109 C); the phrase not
  *        taken; else, where a frame lacks a phrase it needs (DS79 A), the
@@ -1789,7 +1808,7 @@ d_internal_desc_refused_part(
         size_t at = 0u;
 
         // each complement lacked, lowest first, " or " between
-        for (unsigned k = 0u; k < 4u; ++k)
+        for (unsigned k = 0u; k < 5u; ++k)
         {
             // one no frame lacks
             if (!(_r->needs & (1u << k)))
@@ -1804,8 +1823,9 @@ d_internal_desc_refused_part(
                            (at != 0u) ? d_desc_message(_session,
                                                        D_DESC_MESSAGE_OR)
                                       : "",
-                           d_desc_message(_session,
-                                          D_DESC_MESSAGE_FRAME_OBJ + k));
+                           d_desc_message(
+                               _session,
+                               d_internal_desc_complement_message(k)));
         }
 
         d_desc_message_fill(_session,
@@ -1830,7 +1850,7 @@ d_internal_desc_refused_part(
     unsigned       k = 0u;
 
     // the complement's message, by its bit's place
-    while ( (k < 3u) &&
+    while ( (k < 4u) &&
             (!(bit & (1u << k))) )
     {
         ++k;
@@ -1840,15 +1860,105 @@ d_internal_desc_refused_part(
                    _capacity,
                    "%s",
                    d_desc_message(_session,
-                                  D_DESC_MESSAGE_FRAME_OBJ + k));
+                                  d_internal_desc_complement_message(k)));
 
     return;
 }
 
 /**
+ * @brief Why an infinitive said after another word than its verb's is not read
+ *        (DS196 A), as the language says it: the word the verb does not take
+ *        and the one it takes, "« essayer » ne prend pas « à » ; il prend
+ *        « de »."; or, where none was said, the one it needs.
+ *
+ * @note A verb's to= may be a name its grammar gives, not a word (bare): only a
+ *       preposition the lexicons have is said.
+ *
+ * @param[in]  _session   the session: its language and words.
+ * @param[in]  _r         the refusal.
+ * @param[out] _out       the message.
+ * @param[in]  _capacity  its size in bytes.
+ * @return 1 when it is why, else 0 and _out as it was.
+ */
+static int
+d_internal_desc_refused_led(
+    const struct dj_desc*         _session,
+    const struct dj_desc_refusal* _r,
+    char*                         _out,
+    size_t                        _capacity
+)
+{
+    const struct dj_desc_lexicon* layer = NULL;
+    char                          said[D_DESC_REPORT_TEXT] = { 0 };
+    char                          want[D_DESC_REPORT_TEXT] = { 0 };
+
+    // the word said, where it is one
+    if ( (_r->word != NULL) &&
+         (d_desc_internal_find_word(_session,
+                                    _r->word,
+                                    D_DESC_CATEGORY_PREP,
+                                    &layer) != NULL) )
+    {
+        d_desc_message_fill(_session,
+                            D_DESC_MESSAGE_WORD,
+                            _r->word,
+                            strlen(_r->word),
+                            said,
+                            sizeof(said));
+    }
+
+    // the verb's, where it is one
+    if ( (_r->to != NULL) &&
+         (d_desc_internal_find_word(_session,
+                                    _r->to,
+                                    D_DESC_CATEGORY_PREP,
+                                    &layer) != NULL) )
+    {
+        d_desc_message_fill(_session,
+                            D_DESC_MESSAGE_WORD,
+                            _r->to,
+                            strlen(_r->to),
+                            want,
+                            sizeof(want));
+    }
+
+    // neither a word: another message says where reading stopped
+    if ( (said[0] == '\0') &&
+         (want[0] == '\0') )
+    {
+        return 0;
+    }
+
+    d_desc_message_fill(_session,
+                        (said[0] != '\0') ? D_DESC_MESSAGE_FRAME_NOT
+                                          : D_DESC_MESSAGE_FRAME_NEEDS,
+                        _r->verb,
+                        strlen(_r->verb),
+                        _out,
+                        _capacity);
+
+    const size_t at = strlen(_out);
+
+    (void)snprintf(_out + at,
+                   _capacity - at,
+                   "%s%s%s.",
+                   said,
+                   ( (said[0] != '\0') &&
+                     (want[0] != '\0') )
+                       ? d_desc_message(_session,
+                                        D_DESC_MESSAGE_FRAME_TAKES)
+                       : "",
+                   want);
+
+    return 1;
+}
+
+/**
  * @brief Why a sentence nothing reads did not, when a verb's frames refused a
  *        clause that ended where reading stopped: what the verb does not take
- *        and what it takes, or what it needs, as the language says it.
+ *        and what it takes, or what it needs, as the language says it; or an
+ *        infinitive said after another word than its verb's
+ *        (d_internal_desc_refused_led).
  *
  * @param[in]  _session   the session: its language.
  * @param[in]  _chart     the chart: where reading stopped, and what was
@@ -1877,6 +1987,15 @@ d_internal_desc_refused(
              (r->end < _count) ) ) )
     {
         return 0;
+    }
+
+    // an infinitive after another word than its verb's
+    if (r->led != 0u)
+    {
+        return d_internal_desc_refused_led(_session,
+                                           r,
+                                           _out,
+                                           _capacity);
     }
 
     d_internal_desc_refused_part(_session,
@@ -2372,7 +2491,7 @@ d_internal_desc_fold_classed(
             // of the class: the category, the word, and its mark
             if ( (e->category == cat)         &&
                  ( (strcmp(e->lemma,
-                           word) == 0)    ||
+                           word) == 0) ||
                    ( (e->sense != NULL) &&
                      (strcmp(e->sense,
                              word) == 0) ) )  &&
@@ -2599,6 +2718,24 @@ d_internal_desc_fold_sort(
     return;
 }
 
+/*
+d_desc_internal_clause_order
+  A clause's fields as a fold's are put.
+*/
+void
+d_desc_internal_clause_order(
+    const struct dj_desc*       _session,
+    const struct dj_desc_term** _items,
+    size_t                      _count
+)
+{
+    d_internal_desc_fold_sort(_session,
+                              _items,
+                              _count);
+
+    return;
+}
+
 /**
  * @brief A fold's fact made of what its variant's slots bound: a slot its
  *        term, a splice its list's items in its place, a list each item made,
@@ -2692,7 +2829,7 @@ d_internal_desc_fold_left(
     {
         // the fold's, or every fold's
         if ( (strcmp(_left[i],
-                     "*") == 0)  ||
+                     "*") == 0) ||
              (strcmp(_left[i],
                      name) == 0) )
         {
@@ -2742,7 +2879,7 @@ d_internal_desc_fold_here(
         const uint32_t parent = (_place->count != 0u)
                                     ? _place->heads[kept - 1u] : 0u;
 
-        return ( (_place->count == 0u)          ||
+        return ( (_place->count == 0u) ||
                  ( (_place->count == 1u) &&
                    ( (parent == _place->top[0])  ||
                      (parent == _place->top[1])  ||
@@ -2996,6 +3133,41 @@ d_desc_set_noun_is(
     _session->noun_is = (uint8_t)_on;
 
     return D_DESC_OK;
+}
+
+/*
+d_desc_set_meant
+  Whether a sentence is said back as its logic form's one sentence; any but 0 or
+1 refused.
+*/
+int
+d_desc_set_meant(
+    struct dj_desc* _session,
+    unsigned        _on
+)
+{
+    // no session, or neither off nor on
+    if ( (_session == NULL) ||
+         (_on > 1u) )
+    {
+        return D_DESC_BAD_ARGUMENT;
+    }
+
+    _session->meant = (uint8_t)_on;
+
+    return D_DESC_OK;
+}
+
+/*
+d_desc_meant
+  The session's setting; 0 with no session.
+*/
+unsigned
+d_desc_meant(
+    const struct dj_desc* _session
+)
+{
+    return (_session != NULL) ? _session->meant : 0u;
 }
 
 /*
@@ -4586,11 +4758,11 @@ d_internal_desc_polite_asked(
     // "you" and a modal of asking, or the future
     if ( !d_internal_desc_polite_who(_session,
                                      subj,
-                                     you)                      ||
+                                     you) ||
          ( !d_internal_desc_polite_is(_session,
                                       modal,
                                       "modal",
-                                      asking)  &&
+                                      asking) &&
            !d_internal_desc_polite_is(_session,
                                       modal,
                                       "tense",
@@ -4729,11 +4901,12 @@ d_internal_desc_word_is(
  *        is" and "show me what the stack holds" mean (command (clause tell|show
  *        (obj (pronoun I)) (that (question ...)))); "do you know what is on
  *        top?", (question (clause know (subj (pronoun you)) (that (question
- *        ...)))); and "I want to know what is on top", which DS98 A makes
- *        (command (clause know (that (question ...)))). Each is handed on as
- *        (question ...); the meaning read stays as it was said. "not", a
- *        tense, a modal, anything else said, or another verb leaves it as it
- *        is.
+ *        ...)))); "I want to know what is on top", which DS98 A makes
+ *        (command (clause know (that (question ...)))); and "I wonder what is
+ *        on top", (statement (clause wonder (subj (pronoun I)) (that (question
+ *        ...)))). Each is handed on as (question ...); the meaning read stays
+ *        as it was said. "not", a tense, a modal, anything else said, or
+ *        another verb leaves it as it is.
  *
  * @param[in] _session  the session.
  * @param[in] _meaning  the meaning, a request asked politely already its
@@ -4746,10 +4919,11 @@ d_internal_desc_asked(
     const struct dj_desc_term* _meaning
 )
 {
-    static const char* const   told[]  = { "tell", "show", NULL };
-    static const char* const   known[] = { "know", NULL };
-    static const char* const   you[]   = { "you", NULL };
-    static const char* const   me[]    = { "I", NULL };
+    static const char* const   told[]     = { "tell", "show", NULL };
+    static const char* const   known[]    = { "know", NULL };
+    static const char* const   wondered[] = { "wonder", NULL };
+    static const char* const   you[]      = { "you", NULL };
+    static const char* const   me[]       = { "I", NULL };
     const struct dj_desc_term* clause  = d_desc_term_item(_meaning,
                                                           1);
     const struct dj_desc_term* verb    = d_desc_term_item(clause,
@@ -4771,13 +4945,17 @@ d_internal_desc_asked(
     const int                  question = d_desc_term_is(_session,
                                                          _meaning,
                                                          "question");
+    const int                  stated   = d_desc_term_is(_session,
+                                                         _meaning,
+                                                         "statement");
 
-    // (command CLAUSE) or (question CLAUSE), what it says under its verb a
-    // question
+    // (command CLAUSE), (question CLAUSE) or (statement CLAUSE), what it says
+    // under its verb a question
     if ( (_meaning == NULL)                  ||
          (_meaning->count != 2u)             ||
-         ( (!command) &&
-           (!question) )                     ||
+         ( (!command)   &&
+           (!question)  &&
+           (!stated) )                       ||
          (!d_desc_term_is(_session,
                           clause,
                           "clause"))         ||
@@ -4806,6 +4984,18 @@ d_internal_desc_asked(
         return asked;
     }
 
+    // I wonder: the verb, "I", and the question alone
+    if (stated)
+    {
+        return ( d_internal_desc_word_is(_session,
+                                         verb,
+                                         wondered)  &&
+                 d_internal_desc_polite_who(_session,
+                                            subj,
+                                            me)     &&
+                 (clause->count == 4u) ) ? asked : _meaning;
+    }
+
     // do you know, I want to know: know and the question, with "you" asked
     // or nothing commanded
     return ( d_internal_desc_word_is(_session,
@@ -4814,7 +5004,7 @@ d_internal_desc_asked(
              (obj == NULL)                   &&
              ( ( command         &&
                  (subj == NULL)  &&
-                 (clause->count == 3u) )                     ||
+                 (clause->count == 3u) ) ||
                ( question                         &&
                  d_internal_desc_polite_who(_session,
                                             subj,
@@ -4871,7 +5061,7 @@ d_internal_desc_polite(
                                                            clause,
                                                            timed[i]);
 
-        if ( (part != NULL)                         &&
+        if ( (part != NULL) &&
              !( (i == 1u)                   &&
                 d_desc_term_is(_session,
                                _meaning,
@@ -4915,9 +5105,26 @@ d_internal_desc_polite(
     return (made != NULL) ? made : _meaning;
 }
 
+/*
+d_desc_internal_given
+  A request asked politely, as its command (DS98 A), and a question said under a
+verb of telling or knowing, as that question (DS110 C).
+*/
+const struct dj_desc_term*
+d_desc_internal_given(
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _meaning
+)
+{
+    return d_internal_desc_asked(_session,
+                                 d_internal_desc_polite(_session,
+                                                        _meaning));
+}
+
 /**
  * @brief A receiver's operation, given the meaning as its domain takes it, a
- *        request asked politely as its command.
+ *        request asked politely as its command; one of logic forms, given the
+ *        meaning's form, or refused as its declarations refuse it (DS99 A).
  *
  * @param[in,out] _session   the session.
  * @param[in]     _receiver  the receiver.
@@ -4936,10 +5143,34 @@ d_internal_desc_accept(
     struct dj_desc_reply*          _reply
 )
 {
-    const struct dj_desc_term* meaning =
-        d_desc_scope_meaning(_session,
-                             _meaning,
-                             _receiver->domain);
+    const struct dj_desc_term* meaning = NULL;
+
+    // one of logic forms: the form, or why there is none
+    if (_receiver->logic != NULL)
+    {
+        const int status = d_desc_logic_form(_session,
+                                             _receiver->logic,
+                                             _meaning,
+                                             &meaning,
+                                             _reply);
+
+        // no form: another's, or refused, with why
+        if (status != D_DESC_OK)
+        {
+            return ( (status == D_DESC_NOT_MINE) ||
+                     (status == D_DESC_NO_MEMORY) ) ? status : D_DESC_REFUSED;
+        }
+
+        return _receiver->accept(_receiver->context,
+                                 _session,
+                                 meaning,
+                                 _dry,
+                                 _reply);
+    }
+
+    meaning = d_desc_scope_meaning(_session,
+                                   _meaning,
+                                   _receiver->domain);
 
     // no memory for the scoped meaning
     if ( (meaning == NULL) &&
@@ -4948,14 +5179,10 @@ d_internal_desc_accept(
         return D_DESC_NO_MEMORY;
     }
 
-    // a request asked politely, as its command (DS98 A), and a question
-    // said under a verb of telling or knowing, as that question (DS110 C)
     return _receiver->accept(_receiver->context,
                              _session,
-                             d_internal_desc_asked(
-                                 _session,
-                                 d_internal_desc_polite(_session,
-                                                        meaning)),
+                             d_desc_internal_given(_session,
+                                                   meaning),
                              _dry,
                              _reply);
 }
@@ -5406,11 +5633,187 @@ d_internal_desc_ranked(
     return;
 }
 
+/**
+ * @brief A sentence whose question is asked inverted, read with its inversion
+ *        taken back (d_desc_internal_uninvert; DS193 A): its pronoun before its
+ *        verb, then left out, as a noun's is. The report is left the reading
+ *        that costs the least: what it read as it was written, unless one of
+ *        these costs less, or as little where its mark says it asks.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _tokens   the tokens, as they were written.
+ * @param[in]     _count    how many.
+ * @param[in]     _status   how they read so: D_DESC_OK, or D_DESC_NO_READING.
+ * @param[in,out] _report   the report of that; where nothing reads, for _say,
+ *                          the one that read on the furthest.
+ * @param[in]     _say      1 to say why nothing read, else 0.
+ * @return D_DESC_OK once anything reads, else D_DESC_NO_READING.
+ */
+static int
+d_internal_desc_read_uninverted(
+    struct dj_desc*             _session,
+    const struct dj_desc_token* _tokens,
+    size_t                      _count,
+    int                         _status,
+    struct dj_desc_report*      _report,
+    int                         _say
+)
+{
+    struct dj_desc_report other   = { 0 };
+    struct dj_desc_token* turned  = NULL;
+    size_t                hyphens = 0u;
+    size_t                n       = 0u;
+    uint32_t              further = 0u;
+    // what its reading as it was written costs, one more where its mark asks
+    unsigned              cost    = (_status == D_DESC_OK)
+                                        ? _report->readings[0].penalty +
+                                              ( (_report->seen.mark == '?')
+                                                    ? 1u : 0u )
+                                        : ~0u;
+    int                   without = 0;
+
+    // its hyphens, where the language puts a pronoun after one
+    for (size_t i = 0u;
+         ( (_session->language->orthography.inversion != NULL) &&
+           (i < _count) );
+         ++i)
+    {
+        hyphens += (strcmp(_tokens[i].text,
+                           "-") == 0) ? 1u : 0u;
+    }
+
+    turned = (hyphens != 0u)
+                 ? (struct dj_desc_token*)d_desc_internal_arena_get(
+                       _session->scratch,
+                       sizeof(*turned) * _count)
+                 : NULL;
+
+#if (D_INTERNAL_ARENA_MARKS == 1)
+    // what a reading that failed made goes back to the scratch
+    struct dj_arena_mark mark = d_arena_mark_get(_session->scratch);
+#endif
+
+    // the pronoun before its verb, then left out, while either may cost less
+    for (without = 0;
+         ( (turned != NULL)  &&
+           (without < 2)     &&
+           (cost != 0u) );
+         ++without)
+    {
+        n = d_desc_internal_uninvert(_session,
+                                     _tokens,
+                                     _count,
+                                     without,
+                                     turned);
+        memset(&other,
+               0,
+               sizeof(other));
+        other.size      = _report->size;
+        other.seen.mark = _report->seen.mark;
+
+        // none, or no reading, which may have read on further
+        if ( (n == 0u) ||
+             (d_internal_desc_read_tokens(_session,
+                                          turned,
+                                          n,
+                                          &other,
+                                          _say) != D_DESC_OK) )
+        {
+            // one that read on, as far as the sentence as it was written did:
+            // what it says of why
+            if ( (_say)                  &&
+                 (_status != D_DESC_OK)  &&
+                 (n != 0u)               &&
+                 (other.stop != 0u)      &&
+                 (other.stop >= _report->stop + further) )
+            {
+                *_report = other;
+                further  = 1u;
+            }
+
+#if (D_INTERNAL_ARENA_MARKS == 1)
+            // but not once one read, whose terms are there
+            if (_status != D_DESC_OK)
+            {
+                (void)d_arena_rewind(_session->scratch,
+                                     mark);
+            }
+#endif
+
+            continue;
+        }
+
+        // one that costs less
+        if (other.readings[0].penalty < cost)
+        {
+            *_report = other;
+            _status  = D_DESC_OK;
+            cost     = other.readings[0].penalty;
+        }
+    }
+
+    return _status;
+}
+
+/**
+ * @brief A sentence's words read as they were written, then with a question's
+ *        inversion taken back (d_internal_desc_read_uninverted; DS193 A).
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _tokens   the tokens.
+ * @param[in]     _count    how many.
+ * @param[in,out] _report   the report.
+ * @param[in]     _say      1 to say why nothing read, else 0.
+ * @return as d_internal_desc_read_tokens.
+ */
+static int
+d_internal_desc_read_words(
+    struct dj_desc*             _session,
+    const struct dj_desc_token* _tokens,
+    size_t                      _count,
+    struct dj_desc_report*      _report,
+    int                         _say
+)
+{
+#if (D_INTERNAL_ARENA_MARKS == 1)
+    // what a reading that failed made goes back to the scratch
+    struct dj_arena_mark mark = d_arena_mark_get(_session->scratch);
+#endif
+    const int status = d_internal_desc_read_tokens(_session,
+                                                   _tokens,
+                                                   _count,
+                                                   _report,
+                                                   _say);
+
+    // past its budget, or no parser
+    if ( (status != D_DESC_OK) &&
+         (status != D_DESC_NO_READING) )
+    {
+        return status;
+    }
+
+#if (D_INTERNAL_ARENA_MARKS == 1)
+    if (status == D_DESC_NO_READING)
+    {
+        (void)d_arena_rewind(_session->scratch,
+                             mark);
+    }
+#endif
+
+    return d_internal_desc_read_uninverted(_session,
+                                           _tokens,
+                                           _count,
+                                           status,
+                                           _report,
+                                           _say);
+}
+
 /*
 d_internal_desc_read
   The tokens past D_CFG_DESC_TOKENS are too long; a sentence's mark is
-remembered and not read. A trial reading's report says nothing of why it did not
-read.
+remembered and not read. A question asked inverted is read with its inversion
+taken back too, where that costs less. A trial reading's report says nothing of
+why it did not read.
 */
 static int
 d_internal_desc_read(
@@ -5457,11 +5860,11 @@ d_internal_desc_read(
     }
 
     // a trial reading's report says nothing of why it did not read
-    status = d_internal_desc_read_tokens(_session,
-                                         tokens,
-                                         count,
-                                         _report,
-                                         _session->scratch != &_session->trial);
+    status = d_internal_desc_read_words(_session,
+                                        tokens,
+                                        count,
+                                        _report,
+                                        _session->scratch != &_session->trial);
 
     // a contraction read more than one way: every way, the grammar choosing
     if (_session->ambiguous != 0u)
@@ -5510,6 +5913,59 @@ d_internal_desc_read(
     _report->status = status;
 
     return status;
+}
+
+/*
+d_desc_internal_read_apart
+  The session's last reading put by, the arena its scratch meanwhile.
+*/
+int
+d_desc_internal_read_apart(
+    struct dj_desc*        _session,
+    struct dj_arena*       _arena,
+    const char*            _text,
+    size_t                 _size,
+    struct dj_desc_report* _report
+)
+{
+    struct dj_arena* const scratch   = _session->scratch;
+    const char* const      text      = _session->text;
+    const size_t           size      = _session->size;
+    const uint8_t          read_with = _session->read_with;
+
+    _session->scratch = _arena;
+    const int status = d_internal_desc_read(_session,
+                                            _text,
+                                            _size,
+                                            _report,
+                                            0);
+    _session->scratch   = scratch;
+    _session->text      = text;
+    _session->size      = size;
+    _session->read_with = read_with;
+
+    return status;
+}
+
+/*
+d_desc_scratch_clear
+  The reading scratch trimmed, as d_desc_read trims it before it reads; a
+trial's scratch is its own reading's, which puts it back itself.
+*/
+int
+d_desc_scratch_clear(
+    struct dj_desc* _session
+)
+{
+    // no session
+    if (_session == NULL)
+    {
+        return D_DESC_BAD_ARGUMENT;
+    }
+
+    d_arena_trim(&_session->reading);
+
+    return D_DESC_OK;
 }
 
 /*
@@ -5815,10 +6271,77 @@ d_desc_source(
 //==============================================================================
 
 /**
+ * @brief A reading said back as its logic form's one sentence (DS99 A), where
+ *        it was said otherwise, a word its domain takes for another among it:
+ *        nothing for a sentence said as it.
+ *
+ * @param[in,out] _session   the session.
+ * @param[in]     _receiver  the receiver, of logic forms.
+ * @param[in]     _meaning   the reading's meaning.
+ * @param[out]    _out       what is said back, "" for nothing.
+ * @param[in]     _capacity  _out's size in bytes.
+ */
+static void
+d_internal_desc_say_meant(
+    struct dj_desc*                _session,
+    const struct dj_desc_receiver* _receiver,
+    const struct dj_desc_term*     _meaning,
+    char*                          _out,
+    size_t                         _capacity
+)
+{
+    char                       said[D_DESC_REPORT_TEXT] = { 0 };
+    const struct dj_desc_term* form  = NULL;
+    const struct dj_desc_term* meant = NULL;
+    size_t                     n     = 0u;
+
+    // its form's one sentence, a meaning
+    if (d_desc_logic_form(_session,
+                          _receiver->logic,
+                          _meaning,
+                          &form,
+                          NULL) == D_DESC_OK)
+    {
+        meant = d_desc_logic_meaning(_session,
+                                     _receiver->logic,
+                                     form);
+    }
+
+    // none, or as it was said
+    if ( (meant == NULL) ||
+         (d_desc_term_equal(meant,
+                            _meaning)) )
+    {
+        return;
+    }
+
+    n = d_desc_say(_session,
+                   meant,
+                   NULL,
+                   said,
+                   sizeof(said));
+
+    // said, and not too long
+    if ( (n != 0u) &&
+         (n < sizeof(said)) )
+    {
+        d_desc_message_fill(_session,
+                            D_DESC_MESSAGE_READ_AS,
+                            said,
+                            n,
+                            _out,
+                            _capacity);
+    }
+
+    return;
+}
+
+/**
  * @brief The one reading accepted in its dry run: said back, before it is
- *        acted on (L22 A), then acted on; a receiver that still refuses as it
- *        acts has its why as the report's message, as for a refusal in a dry
- *        run.
+ *        acted on (L22 A), where it saw past a slip, or, where the session
+ *        asks, as what it was taken to mean (d_desc_set_meant); then acted on;
+ *        a receiver that still refuses as it acts has its why as the report's
+ *        message, as for a refusal in a dry run.
  *
  * @param[in,out] _session   the session.
  * @param[in]     _receiver  the receiver.
@@ -5841,6 +6364,18 @@ d_internal_desc_offer_one(
                          _best,
                          _report->read_as,
                          sizeof(_report->read_as));
+
+    // what it was taken to mean, where the session says so (DS99 A)
+    if ( (_session->meant != 0u)     &&
+         (_receiver->logic != NULL)  &&
+         (_report->read_as[0] == '\0') )
+    {
+        d_internal_desc_say_meant(_session,
+                                  _receiver,
+                                  _report->readings[_best].meaning,
+                                  _report->read_as,
+                                  sizeof(_report->read_as));
+    }
 
     _report->status = d_internal_desc_accept(_session,
                                              _receiver,
@@ -6780,7 +7315,7 @@ d_internal_desc_say_named(
                                            ? _style->named
                                            : (unsigned)D_CFG_DESC_STYLE_NAMED;
     const struct dj_desc_term* with =
-        ( (named == D_DESC_NAMED_PLACE)  ||
+        ( (named == D_DESC_NAMED_PLACE) ||
           (d_internal_desc_say_names(_session,
                                      _reply->say[_index])) )
             ? placed

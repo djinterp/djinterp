@@ -21,7 +21,11 @@
 * D_DESC_WORD_FORM_PAST) is "pushed", and its frames() what it takes, as its
 * lexicon line's frame= fields say (DS26 A); refuses() the phrases any verb
 * may take that it does not (DS37 A), and to() the word it says before its
-* infinitive (DS164 A).
+* infinitive (DS164 A), se() whether it is said with its subject's own
+* pronoun (DS170 A), and obj() whether its object, with an infinitive, is
+* one given to (DS168 A). other_form() is a form's other spelling, where its
+* language spells it two ways: French's payer's je, "paye", where form()
+* is "paie" (DS173 A).
 *
 * OPTIONS
 * -------
@@ -37,7 +41,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_lexicon.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -86,11 +90,13 @@ class DSource;
 NS_INTERNAL
 
     // write_form
-    //   struct: d_desc_lexicon_form, as whole_text calls a writer.
+    //   struct: d_desc_lexicon_form, or d_desc_lexicon_form_other, as
+    // whole_text calls a writer.
     struct write_form
     {
         /**
-         * @brief Writes the entry's form: d_desc_lexicon_form.
+         * @brief Writes the entry's form: d_desc_lexicon_form; or its other
+         *        spelling, d_desc_lexicon_form_other (DS173 A).
          *
          * @param[out] _out       the buffer; cut to _capacity.
          * @param[in]  _capacity  its size, in bytes.
@@ -102,16 +108,22 @@ NS_INTERNAL
             std::size_t _capacity
         ) const
         {
-            return ::d_desc_lexicon_form(lexicon,
-                                         entry,
-                                         form,
-                                         _out,
-                                         _capacity);
+            return (other) ? ::d_desc_lexicon_form_other(lexicon,
+                                                         entry,
+                                                         form,
+                                                         _out,
+                                                         _capacity)
+                           : ::d_desc_lexicon_form(lexicon,
+                                                   entry,
+                                                   form,
+                                                   _out,
+                                                   _capacity);
         }
 
         const ::dj_desc_lexicon*   lexicon;
         const ::dj_desc_entry*     entry;
         unsigned                   form;
+        int                        other;  // 1: its other spelling
     };
 
     // write_lexicon
@@ -311,6 +323,36 @@ public:
     }
 
     /**
+     * @brief Whether a verb is said with its subject's own pronoun, as its
+     *        lexicon line's se= gives it (DS170 A): French's rappeler,
+     *        "vous vous rappelez".
+     *
+     * @return D_DESC_SE_YES, always; D_DESC_SE_INTR, where it has no object;
+     *         D_DESC_SE_NONE, never, and for an empty entry.
+     */
+    unsigned
+    se() const D_NOEXCEPT
+    {
+        return valid() ? static_cast<unsigned>(m_entry->se)
+                       : static_cast<unsigned>(D_DESC_SE_NONE);
+    }
+
+    /**
+     * @brief Whether a verb's object, where it has an infinitive too, is one
+     *        given to, as its lexicon line's obj= gives it (DS168 A):
+     *        French's permettre, "vous lui permettez d'empiler 5".
+     *
+     * @return D_DESC_OBJ_TO where it is; D_DESC_OBJ_DIRECT where its object
+     *         is its object, and for an empty entry.
+     */
+    unsigned
+    obj() const D_NOEXCEPT
+    {
+        return valid() ? static_cast<unsigned>(m_entry->obj)
+                       : static_cast<unsigned>(D_DESC_OBJ_DIRECT);
+    }
+
+    /**
      * @brief The word's category.
      *
      * @return D_DESC_CATEGORY_*; 0 for an empty entry.
@@ -354,7 +396,25 @@ public:
         unsigned _form
     ) const
     {
-        internal::write_form writer = { m_lexicon, m_entry, _form };
+        internal::write_form writer = { m_lexicon, m_entry, _form, 0 };
+
+        return valid() ? internal::whole_text(writer) : std::string();
+    }
+
+    /**
+     * @brief One of the word's forms in its language's other spelling, where
+     *        the language spells it two ways (DS173 A): French's payer's je,
+     *        "paye", where form() is "paie".
+     *
+     * @param[in] _form  the form, D_DESC_WORD_FORM_*.
+     * @return the form; "" where it is spelled one way, or has no such form.
+     */
+    std::string
+    other_form(
+        unsigned _form
+    ) const
+    {
+        internal::write_form writer = { m_lexicon, m_entry, _form, 1 };
 
         return valid() ? internal::whole_text(writer) : std::string();
     }
@@ -390,7 +450,8 @@ struct DPolicy
     {
         keep    = D_DESC_POLICY_KEEP,
         replace = D_DESC_POLICY_REPLACE,
-        refuse  = D_DESC_POLICY_REFUSE
+        refuse  = D_DESC_POLICY_REFUSE,
+        sense   = D_DESC_POLICY_SENSE
     };
 };
 

@@ -14,16 +14,19 @@
 * categories a pack may add to; and "adjunct [passive] [cost=N]
 * PREP[>ROLE]..." the phrases any verb with frames may take besides its
 * frames' (DS27 A), a passive line's in a passive clause only (DS32 A). A
-* slot's .framed mode takes a verb with frames only (desc_frames.c), and a
-* verb slot's .to=WORD a verb whose lexicon line says to=WORD, .to= one whose
-* line says none (DS164 A).
+* slot's .framed mode takes a verb with frames only (desc_frames.c), a verb
+* slot's .to=WORD a verb whose lexicon line says to=WORD, .to= one whose line
+* says none (DS164 A), its .se=yes, .se=intr, .se= and .se a verb whose
+* line's se= says so, and a pronoun slot's .self is its subject's own, which
+* no meaning holds (DS170 A); its .obj=to and .obj= a verb whose line's obj=
+* says so (DS168 A).
 *
 *
 * requires:  C99 <--> C23
 * path:      /src/djinterp/c/desc/desc_grammar.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -602,7 +605,7 @@ d_internal_desc_spec_head(
 //   constant: the modes a slot's spec names, each by its word after a ".".
 static const struct
 {
-    uint16_t    mode;  // D_DESC_MODE_*
+    uint32_t    mode;  // D_DESC_MODE_*
     const char* name;  // its word: "new"
 }
 dj_internal_desc_slot_modes[] =
@@ -615,8 +618,152 @@ dj_internal_desc_slot_modes[] =
     { D_DESC_MODE_ORDINAL,      "ordinal"      },
     { D_DESC_MODE_UNACCUSATIVE, "unaccusative" },
     { D_DESC_MODE_PASSIVE,      "passive"      },
+    { D_DESC_MODE_SELF,         "self"         },
+    { D_DESC_MODE_CLITIC,       "clitic"       },
+    { D_DESC_MODE_INVERTED,     "inverted"     },
+    { D_DESC_MODE_TO_OF,        "to"           },
     { 0u,                       NULL           }
 };
+
+/**
+ * @brief A verb slot's .se= (DS170 A): yes, a verb said with its subject's own
+ *        pronoun always; intr, one said so where it has no object; none, one
+ *        said so never; .se alone, the first two.
+ *
+ * @param[in,out] _c     the compiling.
+ * @param[in]     _text  the spec, for why.
+ * @param[in]     _size  its size in bytes.
+ * @param[in]     _word  the word after "se=", or NULL for .se alone.
+ * @param[in]     _n     its size in bytes.
+ * @param[in,out] _e     the slot's element: its modes and separator.
+ * @return 0, or -1 with why.
+ */
+static int
+d_internal_desc_spec_se(
+    struct dj_internal_desc_compile* _c,
+    const char*                      _text,
+    size_t                           _size,
+    const char*                      _word,
+    size_t                           _n,
+    struct dj_desc_elem*             _e
+)
+{
+    const uint32_t se = (_word == NULL) ? D_INTERNAL_DESC_SE_ANY
+                        : (_n == 0u)    ? D_DESC_SE_NONE
+                        : ( (_n == 3u) &&
+                            (memcmp(_word,
+                                    "yes",
+                                    3) == 0) ) ? D_DESC_SE_YES
+                        : ( (_n == 4u) &&
+                            (memcmp(_word,
+                                    "intr",
+                                    4) == 0) ) ? D_DESC_SE_INTR
+                                               : 0xFFu;
+
+    // a word slot's of a verb only, once, and yes, intr or none
+    if ( (_e->type != D_DESC_ELEM_SLOT)       ||
+         (_e->take != D_DESC_TAKE_VERB)       ||
+         ((_e->mode & D_DESC_MODE_SE) != 0u)  ||
+         (se == 0xFFu) )
+    {
+        d_internal_desc_refuse(_c,
+                               (se == 0xFFu)
+                                   ? "se= is yes, intr or none"
+                                   : "se= is a verb slot's, given once",
+                               _text,
+                               _size);
+
+        return -1;
+    }
+
+    _e->separator = (_e->separator & ~(uint32_t)0xFFu) | se;
+    _e->mode     |= D_DESC_MODE_SE;
+
+    return 0;
+}
+
+/**
+ * @brief A verb slot's .obj= (DS168 A): to, a verb whose object, with an
+ *        infinitive, is one given to; none, one whose object is its object.
+ *
+ * @param[in,out] _c     the compiling.
+ * @param[in]     _text  the spec, for why.
+ * @param[in]     _size  its size in bytes.
+ * @param[in]     _word  the word after "obj=".
+ * @param[in]     _n     its size in bytes.
+ * @param[in,out] _e     the slot's element: its modes and separator.
+ * @return 0, or -1 with why.
+ */
+static int
+d_internal_desc_spec_obj(
+    struct dj_internal_desc_compile* _c,
+    const char*                      _text,
+    size_t                           _size,
+    const char*                      _word,
+    size_t                           _n,
+    struct dj_desc_elem*             _e
+)
+{
+    const uint32_t obj = (_n == 0u) ? D_DESC_OBJ_DIRECT
+                         : ( (_n == 2u) &&
+                             (memcmp(_word,
+                                     "to",
+                                     2) == 0) ) ? D_DESC_OBJ_TO
+                                                : 0xFFu;
+
+    // a word slot's of a verb only, once, and to or none
+    if ( (_e->type != D_DESC_ELEM_SLOT)        ||
+         (_e->take != D_DESC_TAKE_VERB)        ||
+         ((_e->mode & D_DESC_MODE_OBJ) != 0u)  ||
+         (obj == 0xFFu) )
+    {
+        d_internal_desc_refuse(_c,
+                               (obj == 0xFFu)
+                                   ? "obj= is to or none"
+                                   : "obj= is a verb slot's, given once",
+                               _text,
+                               _size);
+
+        return -1;
+    }
+
+    _e->separator = (_e->separator & ~(uint32_t)0xFF00u) | (obj << 8);
+    _e->mode     |= D_DESC_MODE_OBJ;
+
+    return 0;
+}
+
+/**
+ * @brief Whether a word is written as a preposition is, as to= names one:
+ *        lower-case letters, '-' and UTF-8's other characters; none is.
+ *
+ * @param[in] _word  the word.
+ * @param[in] _n     its size in bytes.
+ * @return 1 when it is, else 0.
+ */
+static int
+d_internal_desc_to_word(
+    const char* _word,
+    size_t      _n
+)
+{
+    // each byte of the word: a lower-case letter, a hyphen or UTF-8's
+    for (size_t i = 0; i < _n; ++i)
+    {
+        const unsigned char b = (unsigned char)_word[i];
+
+        // another
+        if (!( ( (b >= (unsigned char)'a') &&
+                 (b <= (unsigned char)'z') )  ||
+               (b == (unsigned char)'-')      ||
+               (b >= 0x80u) ))
+        {
+            return 0;
+        }
+    }
+
+    return 1;
+}
 
 /**
  * @brief A verb slot's .to= (DS164 A): the word its verb's to= is, after "to=",
@@ -641,18 +788,8 @@ d_internal_desc_spec_to(
     struct dj_desc_elem*             _e
 )
 {
-    int word = 1;
-
-    // each byte of the word: a lower-case letter, a hyphen or UTF-8's
-    for (size_t i = 0; i < _n; ++i)
-    {
-        const unsigned char b = (unsigned char)_word[i];
-
-        word &= ( ( (b >= (unsigned char)'a') &&
-                    (b <= (unsigned char)'z') )  ||
-                  (b == (unsigned char)'-')      ||
-                  (b >= 0x80u) );
-    }
+    const int word = d_internal_desc_to_word(_word,
+                                             _n);
 
     // a word slot's of a verb only, once, and a word or none
     if ( (_e->type != D_DESC_ELEM_SLOT)       ||
@@ -692,10 +829,13 @@ d_internal_desc_spec_to(
 
 /**
  * @brief One of a slot's modes (dj_internal_desc_slot_modes): .new, .base,
- *        .silent, .framed, .state, .ordinal, .unaccusative or .passive; a
- *        verb's .to= (d_internal_desc_spec_to; DS164 A); or a feature it
- *        wants by the language's names (pl, acc, imp, 3.sg); English's three
- *        features are the modes they were as well.
+ *        .silent, .framed, .state, .ordinal, .unaccusative, .passive, or a
+ *        pronoun's .self (DS170 A) or .clitic (DS189 A), a clause's
+ *        .inverted (DS193 A), or a category's .to (DS196 A); a verb's .to=
+ *        (d_internal_desc_spec_to; DS164 A), .se= (d_internal_desc_spec_se;
+ *        DS170 A) or .obj= (d_internal_desc_spec_obj; DS168 A); or a feature
+ *        it wants by the language's names (pl, acc, imp, 3.sg); English's
+ *        three features are the modes they were as well.
  *
  * @param[in,out] _c     the compiling.
  * @param[in]     _text  the spec, for why.
@@ -731,8 +871,38 @@ d_internal_desc_spec_mode(
                                        _e);
     }
 
+    // .obj=: what a verb's obj= is (DS168 A)
+    if ( (_n >= 4u) &&
+         (memcmp(_mode,
+                 "obj=",
+                 4) == 0) )
+    {
+        return d_internal_desc_spec_obj(_c,
+                                        _text,
+                                        _size,
+                                        _mode + 4,
+                                        _n - 4u,
+                                        _e);
+    }
+
+    // .se= and .se: what a verb's se= is (DS170 A)
+    if ( (_n >= 2u)        &&
+         (memcmp(_mode,
+                 "se",
+                 2) == 0)  &&
+         ( (_n == 2u) ||
+           (_mode[2] == '=') ) )
+    {
+        return d_internal_desc_spec_se(_c,
+                                       _text,
+                                       _size,
+                                       (_n == 2u) ? NULL : _mode + 3,
+                                       (_n == 2u) ? 0u : _n - 3u,
+                                       _e);
+    }
+
     // a mode by its name: new, base, silent, framed, state, ordinal,
-    // unaccusative or passive
+    // unaccusative, passive, self, clitic, inverted or to
     for (size_t i = 0; dj_internal_desc_slot_modes[i].name != NULL; ++i)
     {
         // this mode's word
@@ -849,6 +1019,34 @@ d_internal_desc_spec(
         {
             return -1;
         }
+    }
+
+    // .self: a pronoun slot's that agrees (DS170 A)
+    if ( ((_e->mode & D_DESC_MODE_SELF) != 0u) &&
+         ( (_e->type != D_DESC_ELEM_SLOT)     ||
+           (_e->take != D_DESC_TAKE_PRONOUN)  ||
+           (_e->agree == 0u) ) )
+    {
+        d_internal_desc_refuse(_c,
+                               "self is a pronoun slot's that agrees",
+                               _text,
+                               _size);
+
+        return -1;
+    }
+
+    // .to: a category's slot that agrees, with its verb's (DS196 A)
+    if ( ((_e->mode & D_DESC_MODE_TO_OF) != 0u) &&
+         ( (_e->type != D_DESC_ELEM_SLOT)             ||
+           ((_e->take & D_DESC_TAKE_CATEGORY) == 0u)  ||
+           (_e->agree == 0u) ) )
+    {
+        d_internal_desc_refuse(_c,
+                               "to is a category slot's that agrees",
+                               _text,
+                               _size);
+
+        return -1;
     }
 
     return 0;
@@ -1674,9 +1872,53 @@ d_internal_desc_attribute_way(
 }
 
 /**
+ * @brief A line's to= (DS196 A): the word it says before its infinitive, which
+ *        a slot's .to holds to its verb's; none for a bare infinitive.
+ *
+ * @param[in,out] _c     the compiling.
+ * @param[in,out] _x     the construction.
+ * @param[in]     _word  the word, after "to=".
+ * @param[in]     _n     its size in bytes; 0 for none.
+ * @return 0, or -1 with why.
+ */
+static int
+d_internal_desc_attribute_to(
+    struct dj_internal_desc_compile* _c,
+    struct dj_desc_construction*     _x,
+    const char*                      _word,
+    size_t                           _n
+)
+{
+    const int word = d_internal_desc_to_word(_word,
+                                             _n);
+
+    _x->led = 1u;
+    _x->to  = ( (word) &&
+                (_n != 0u) ) ? d_desc_symbol(_c->session,
+                                             _word,
+                                             _n)
+                             : 0u;
+
+    // not a word, or no room for it
+    if ( (!word) ||
+         ( (_n != 0u) &&
+           (_x->to == 0u) ) )
+    {
+        d_internal_desc_refuse(_c,
+                               (!word) ? "not a word" : "no memory",
+                               _word,
+                               _n);
+
+        return -1;
+    }
+
+    return 0;
+}
+
+/**
  * @brief An attribute after the name: a tone (terse, plain, elegant), read or
- *        say, rank=N, cost=N; else a way of saying
- *        (d_internal_desc_attribute_way).
+ *        say, rank=N, cost=N, to=WORD (d_internal_desc_attribute_to); else a
+ *        way of saying (d_internal_desc_attribute_way).
  *
  * @param[in,out] _c     the compiling.
  * @param[in,out] _x     the construction.
@@ -1745,6 +1987,16 @@ d_internal_desc_attribute(
         _x->cost = (uint8_t)strtol(_text + 5,
                                    NULL,
                                    10);
+    }
+    else if ( (_size >= 3u) &&
+              (memcmp(_text,
+                      "to=",
+                      3) == 0) )
+    {
+        return d_internal_desc_attribute_to(_c,
+                                            _x,
+                                            _text + 3,
+                                            _size - 3u);
     }
     else
     {
@@ -1871,9 +2123,40 @@ d_internal_desc_header_name(
 }
 
 /**
+ * @brief Whether a grammar holds a category's most constructions that write
+ *        (D_INTERNAL_DESC_ORDERED), so that one more would never be tried.
+ *
+ * @param[in] _g         the grammar.
+ * @param[in] _category  the category.
+ * @return 1 when it does, else 0.
+ */
+static int
+d_internal_desc_category_full(
+    const struct dj_desc_grammar* _g,
+    unsigned                      _category
+)
+{
+    size_t count = 0u;
+
+    // each construction, where there are as many in all
+    for (size_t i = 0u;
+         ( (_g->count >= D_INTERNAL_DESC_ORDERED) &&
+           (i < _g->count) );
+         ++i)
+    {
+        count += ( (_g->constructions[i].category == _category) &&
+                   (_g->constructions[i].use != D_DESC_USE_READ) ) ? 1u : 0u;
+    }
+
+    return (count >= D_INTERNAL_DESC_ORDERED);
+}
+
+/**
  * @brief The header, up to the ':': its category
  *        (d_internal_desc_header_category), its name
- *        (d_internal_desc_header_name) and its attributes.
+ *        (d_internal_desc_header_name) and its attributes; refused for one more
+ *        that writes than its category may have
+ *        (d_internal_desc_category_full).
  *
  * @param[in,out] _c      the compiling; a category may be added to the
  *                        grammar.
@@ -1940,6 +2223,19 @@ d_internal_desc_header(
         d_internal_desc_refuse(_c,
                                "a construction needs a category and a "
                                "name",
+                               _line,
+                               _colon);
+
+        return -1;
+    }
+
+    // one more that writes than the writer puts in order
+    if ( (_x->use != D_DESC_USE_READ) &&
+         (d_internal_desc_category_full(&_c->session->grammar,
+                                        _x->category)) )
+    {
+        d_internal_desc_refuse(_c,
+                               "too many constructions of a category",
                                _line,
                                _colon);
 
@@ -2553,7 +2849,7 @@ d_internal_desc_terminal_want(
 //   constant: the modes a terminal's name says, in the order it says them.
 static const struct
 {
-    uint16_t    mode;  // D_DESC_MODE_*
+    uint32_t    mode;  // D_DESC_MODE_*
     const char* name;  // after the take: ".new"
 }
 dj_internal_desc_terminal_modes[] =
@@ -2565,6 +2861,7 @@ dj_internal_desc_terminal_modes[] =
     { D_DESC_MODE_ORDINAL,      ".ordinal"      },
     { D_DESC_MODE_UNACCUSATIVE, ".unaccusative" },
     { D_DESC_MODE_PASSIVE,      ".passive"      },
+    { D_DESC_MODE_CLITIC,       ".clitic"       },
     { 0u,                       NULL            }
 };
 
@@ -2636,6 +2933,33 @@ d_internal_desc_terminal_tail(
                                 ? d_desc_symbol_text(_session,
                                                      _e->symbol)
                                 : "");
+    }
+
+    // a verb's se=: yes, intr, none, or either of the first two (DS170 A)
+    if ( (_e->type == D_DESC_ELEM_SLOT) &&
+         ((_e->mode & D_DESC_MODE_SE) != 0u) )
+    {
+        const unsigned se = D_INTERNAL_DESC_SLOT_SE(_e);
+
+        d_internal_desc_put(_out,
+                            _capacity,
+                            _length,
+                            (se == D_DESC_SE_YES)    ? ".se=yes"
+                            : (se == D_DESC_SE_INTR) ? ".se=intr"
+                            : (se == D_DESC_SE_NONE) ? ".se="
+                                                     : ".se");
+    }
+
+    // a verb's obj=: to, or none (DS168 A)
+    if ( (_e->type == D_DESC_ELEM_SLOT) &&
+         ((_e->mode & D_DESC_MODE_OBJ) != 0u) )
+    {
+        d_internal_desc_put(_out,
+                            _capacity,
+                            _length,
+                            (D_INTERNAL_DESC_SLOT_OBJ(_e) == D_DESC_OBJ_TO)
+                                ? ".obj=to"
+                                : ".obj=");
     }
 
     return;
@@ -2758,6 +3082,56 @@ d_desc_internal_to_takes(
              (strcmp(to,
                      d_desc_symbol_text(_session,
                                         _e->symbol)) == 0) );
+}
+
+/*
+d_desc_internal_se_takes
+  The slot's se= is its separator; a verb's is its entry's, none for a verb no
+lexicon has.
+*/
+int
+d_desc_internal_se_takes(
+    const struct dj_desc_elem*  _e,
+    const struct dj_desc_entry* _entry
+)
+{
+    const unsigned se = (_entry != NULL) ? _entry->se : D_DESC_SE_NONE;
+
+    // no .se=: any verb
+    if ((_e->mode & D_DESC_MODE_SE) == 0u)
+    {
+        return 1;
+    }
+
+    // .se: a verb said with its subject's own pronoun, always or not
+    if (D_INTERNAL_DESC_SLOT_SE(_e) == D_INTERNAL_DESC_SE_ANY)
+    {
+        return (se != D_DESC_SE_NONE);
+    }
+
+    return (se == D_INTERNAL_DESC_SLOT_SE(_e));
+}
+
+/*
+d_desc_internal_obj_takes
+  The slot's obj= is its separator's second byte; a verb's is its entry's, its
+object its object for a verb no lexicon has.
+*/
+int
+d_desc_internal_obj_takes(
+    const struct dj_desc_elem*  _e,
+    const struct dj_desc_entry* _entry
+)
+{
+    const unsigned obj = (_entry != NULL) ? _entry->obj : D_DESC_OBJ_DIRECT;
+
+    // no .obj=: any verb
+    if ((_e->mode & D_DESC_MODE_OBJ) == 0u)
+    {
+        return 1;
+    }
+
+    return (obj == D_INTERNAL_DESC_SLOT_OBJ(_e));
 }
 
 /*
@@ -4456,7 +4830,7 @@ d_internal_desc_fold_slots(
         // a splice before the last item, or a part with one
         if ( ( (item->kind == D_DESC_TERM_SLOT)                 &&
                ((item->flags & D_DESC_TERM_FLAG_SPLICE) != 0u)  &&
-               (i + 1u != _t->count) )                         ||
+               (i + 1u != _t->count) ) ||
              (d_internal_desc_fold_slots(item,
                                          _slots) != 0) )
         {
@@ -4521,7 +4895,7 @@ d_internal_desc_fold_class_ok(
     const size_t cat = (dot != NULL) ? (size_t)(dot - _class) : _size;
 
     return ( (d_desc_internal_category_find(_class,
-                                            cat) != 0u)  &&
+                                            cat) != 0u) &&
              ( (dot == NULL) ||
                (cat + 1u < _size) ) );
 }
@@ -4797,7 +5171,7 @@ d_internal_desc_fold(
     }
 
     // no name, no " : " or no " => "
-    if ( (start >= colon)  ||
+    if ( (start >= colon) ||
          (arrow >= _size) )
     {
         d_internal_desc_refuse(_c,
@@ -4813,7 +5187,7 @@ d_internal_desc_fold(
                                      _line,
                                      start,
                                      &end,
-                                     &fold) != 0)  ||
+                                     &fold) != 0) ||
          (d_internal_desc_fold_terms(_c,
                                      _line + colon + 3u,
                                      arrow - colon - 3u,

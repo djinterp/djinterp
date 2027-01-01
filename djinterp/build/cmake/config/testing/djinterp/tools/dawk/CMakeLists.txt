@@ -29,6 +29,11 @@
 # repositories with: a library of their own, tested alone, over every file
 # of git's and every repository under the tree, with random changes to the
 # files - and, where git and a shell are found, against git.
+#   And the C sheet said in sentences (DS100 A of desc's decisions): dsheet,
+# which makes a sheet of a file of them with desc, whose units are a library
+# of their own here; the sheet kept beside the sentences, held to what they
+# make; and that sheet held to the one written by hand, a rule by a rule, over
+# the fixtures.
 #   Every unit reaches its headers by a path relative to itself, so no target
 # here has an include directory at all.
 #   dawk itself, the interpreter with its extensions, is built where the C
@@ -55,7 +60,7 @@
 # path:      /build/cmake/config/testing/djinterp/tools/dawk/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-#                                                            revised: 2026.12.29
+#                                                            revised: 2026.12.30
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -101,6 +106,9 @@ set(_text  "${DJINTERP_DAWK_ROOT}/src/djinterp/c/text")
 set(_util  "${DJINTERP_DAWK_ROOT}/src/djinterp/c/util")
 set(_mine  "${DJINTERP_DAWK_ROOT}/tests/dawk")
 set(_unit  "${DJINTERP_DAWK_ROOT}/tests/djinterp/tools/dawk")
+set(_desc  "${DJINTERP_DAWK_ROOT}/src/djinterp/c/desc")
+set(_gen   "${DJINTERP_DAWK_ROOT}/src/djinterp/modules/parsegen/c")
+set(_mem   "${DJINTERP_DAWK_ROOT}/src/djinterp/c/memory")
 
 # c/filesys, whole, from its one list, so that a unit it gains is here too; dio,
 # whose fault hook its units ask, and dstdlib, whose environment they read
@@ -359,6 +367,82 @@ djinterp_dawk_flags(djinterp_dawk_git)
 
 
 #------------------------------------------------------------------------------
+# desc's units - C, at C11, in a library of their own
+#------------------------------------------------------------------------------
+
+# what reads a sheet's sentences and says them as rules: desc's session and
+# English, the sheet's words (dss_desc.c), and the units of parse, parsegen
+# and c that desc reads with, as desc's own leaf lists them
+# (tests/djinterp/c/desc/probe/units.sh); no unit of the checker's is among
+# them, nor needed by them
+add_library(djinterp_dawk_desc STATIC
+    "${_tool}/dss_desc.c"
+    "${_tool}/dss_desc_data.c"
+    "${_desc}/desc_calc.c"
+    "${_desc}/desc_clarify.c"
+    "${_desc}/desc_en.c"
+    "${_desc}/desc_en_data.c"
+    "${_desc}/desc_fr.c"
+    "${_desc}/desc_fr_data.c"
+    "${_desc}/desc_frames.c"
+    "${_desc}/desc_glr.c"
+    "${_desc}/desc_grammar.c"
+    "${_desc}/desc_lexicon.c"
+    "${_desc}/desc_logic.c"
+    "${_desc}/desc_logic_form.c"
+    "${_desc}/desc_logic_say.c"
+    "${_desc}/desc_lr.c"
+    "${_desc}/desc_object.c"
+    "${_desc}/desc_pack.c"
+    "${_desc}/desc_read.c"
+    "${_desc}/desc_rules.c"
+    "${_desc}/desc_say.c"
+    "${_desc}/desc_session.c"
+    "${_desc}/desc_specs_data.c"
+    "${_desc}/desc_term.c"
+    "${_desc}/desc_text.c"
+    "${_desc}/desc_ties.c"
+    "${_gen}/abnf.c"
+    "${_gen}/abnf_check.c"
+    "${_gen}/abnf_reader.c"
+    "${_gen}/abnf_utf8.c"
+    "${_gen}/analysis.c"
+    "${_gen}/compose.c"
+    "${_gen}/forest.c"
+    "${_gen}/glr.c"
+    "${_gen}/grammar.c"
+    "${_gen}/identity.c"
+    "${_gen}/kbest.c"
+    "${_gen}/lower.c"
+    "${_gen}/lr_automaton.c"
+    "${_gen}/lr_example.c"
+    "${_gen}/lr_grammar.c"
+    "${_gen}/lr_ielr.c"
+    "${_gen}/lr_io.c"
+    "${_gen}/lr_tables.c"
+    "${_gen}/termset.c"
+    "${_parse}/charset.c"
+    "${_parse}/diagnostic.c"
+    "${_parse}/expr/parse.c"
+    "${_parse}/expr/signature.c"
+    "${_parse}/expr/term.c"
+    "${_parse}/pool.c"
+    "${_parse}/source/source_reader.c"
+    "${_parse}/storage.c"
+    # c/filesys, whose streams dsheet reads and writes through
+    ${_files}
+    "${_mem}/arena.c"
+    "${_mem}/mem_common.c"
+    "${_mem}/mem_source.c"
+    "${_text}/symbol/emoji/emoji.c"
+    "${_text}/text_intern.c"
+    "${_text}/unicode/utf.c"
+    "${_util}/sink_common.c")
+
+djinterp_dawk_flags(djinterp_dawk_desc)
+
+
+#------------------------------------------------------------------------------
 # the programs
 #------------------------------------------------------------------------------
 
@@ -368,6 +452,18 @@ djinterp_dawk_program(dcheck "${_tool}/dcheck.c")
 # the harnesses: a sheet over one file, with and without the cascade
 djinterp_dawk_program(rules "${_mine}/rules.c")
 djinterp_dawk_program(lint  "${_mine}/lint.c")
+
+# two sheets held to each other, a rule by a rule
+djinterp_dawk_program(sheets_same "${_mine}/sheets_same.c")
+
+# a sheet made of a file of sentences, with desc's library
+add_executable(djinterp_dawk_dsheet "${_tool}/dsheet.c")
+
+set_target_properties(djinterp_dawk_dsheet PROPERTIES
+    OUTPUT_NAME dsheet)
+
+target_link_libraries(djinterp_dawk_dsheet PRIVATE djinterp_dawk_desc)
+djinterp_dawk_flags(djinterp_dawk_dsheet)
 
 # the unit tests
 djinterp_dawk_program(test_dext      "${_mine}/test_dext.c")
@@ -798,6 +894,22 @@ foreach(_sheet IN LISTS _sheets)
              COMMAND djinterp_dawk_test_dss "${_sheet}")
 endforeach()
 
+# the C sheet of sentences: what its sentences make, and each rule of it that
+# is one of the sheet written by hand's held to that over its fixtures
+djinterp_dawk_script(djinterp_dawk_sheet run_sheet.cmake
+    "-DDSHEET=$<TARGET_FILE:djinterp_dawk_dsheet>")
+
+file(GLOB_RECURSE _pages CONFIGURE_DEPENDS
+     RELATIVE "${DJINTERP_DAWK_ROOT}"
+     "${_mine}/fixtures/c_style/*.c"
+     "${_mine}/fixtures/c_style/*.cpp"
+     "${_mine}/fixtures/c_style/*.h"
+     "${_mine}/fixtures/c_style/*.hpp")
+add_test(NAME djinterp_dawk_sheets_same
+         COMMAND djinterp_dawk_sheets_same
+                 res/sheets/c_style.dss res/sheets/c_style_en.dss ${_pages}
+         WORKING_DIRECTORY "${DJINTERP_DAWK_ROOT}")
+
 # every rule fixture against its golden, and every rule against a fixture
 djinterp_dawk_script(djinterp_dawk_rules run_rules.cmake
     "-DRULES=$<TARGET_FILE:djinterp_dawk_rules>")
@@ -859,6 +971,7 @@ djinterp_dawk_script(djinterp_dawk_agree run_agree.cmake
 #------------------------------------------------------------------------------
 if(_standalone)
     install(TARGETS djinterp_dawk_dcheck
+                    djinterp_dawk_dsheet
                     djinterp_dawk_rules
                     djinterp_dawk_lint
             RUNTIME DESTINATION ".")

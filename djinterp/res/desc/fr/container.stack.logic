@@ -1,0 +1,99 @@
+# What a stack's sentences mean, in French (desc_logic.abnf; DS99 A): English's
+# facts and actions, container.stack.logic beside its pack, each said as French
+# says it. Whatever way one is said, it is one fact or one action to the stack,
+# and the first line here that says it is how the stack says it back: "La pile
+# contient 8." min_stack_desc.c takes the facts and the actions by their names.
+
+# ---- what they are said of ---------------------------------------------------
+
+kind stack  own    : une pile
+kind number number : un nombre, un élément
+kind count  whole  : 2
+kind name   word   : xyzzy
+kind other  any    : un fichier
+
+# ---- what is so ----------------------------------------------------------------
+
+# empty, by what it holds: "la pile n'est pas vide" says that it holds some
+define <stack> est vide = <stack> ne contient pas un nombre
+
+# whether it holds a number; what it holds, where none is said
+fact holds : <stack> {contient|a} <number>
+fact holds : <number> est {sur|dans} <stack>
+fact holds : il y a <number> [{sur|dans} <stack>]
+fact holds : {décrivez|montrez} [<stack>]
+fact holds : {décrivez|montrez} les nombres [{sur|dans|de} <stack>]
+fact holds : quels sont les nombres [{sur|dans} <stack>] ?
+
+# how many it holds
+fact size : <stack> {contient|a} <count> nombres
+fact size : il y a <count> nombres [{sur|dans} <stack>]
+fact size : <count> nombres sont {sur|dans} <stack>
+fact size : la {taille|longueur|profondeur|hauteur} [de <stack>] est <count>
+fact size : comptez les nombres [{sur|dans|de} <stack>]
+fact size : comptez [<stack>]
+define <stack> est plus {grande|longue|haute} que <count> = <stack> contient plus de <count> nombres
+define <stack> est plus {petite|courte} que <count> = <stack> contient moins de <count> nombres
+
+# what is on top
+fact top : <number> est au sommet
+fact top : le sommet est <number>
+fact top : <number> est au sommet de <stack>
+fact top : <number> est sur le sommet [de <stack>]
+fact top : <number> est en haut
+fact top : il y a <number> {au sommet [de <stack>]|en haut}
+fact top : le sommet de <stack> est <number>
+define le sommet [de <stack>] est plus {grand|haut} que <number> = le sommet de <stack> est supérieur à <number>
+define le sommet [de <stack>] est plus {petit|bas} que <number> = le sommet de <stack> est inférieur à <number>
+define <number> est inférieur au sommet [de <stack>] = le sommet de <stack> est supérieur à <number>
+define <number> est supérieur au sommet [de <stack>] = le sommet de <stack> est inférieur à <number>
+
+# ---- what is done to it ----------------------------------------------------------
+
+do push : empilez <number>
+do push : empilez <number> sur {<stack>|le sommet [de <stack>]}
+do push : ajoutez <number> à <stack>
+do push : ajoutez <number> au sommet [de <stack>]
+do push : insérez <number> dans <stack>
+
+do pop : dépilez <count> nombres
+do pop : dépilez <count> nombres {de <stack>|du sommet [de <stack>]|du haut}
+define dépilez [un nombre|le sommet] = dépilez 1 nombre
+define dépilez [un nombre|le sommet] {de <stack>|du sommet [de <stack>]|du haut} = dépilez 1 nombre de <stack>
+define dépilez <stack> = dépilez 1 nombre de <stack>
+
+do clear once : videz [<stack>]
+
+do call once : appelez <stack> <name>
+
+do undo once : annulez
+do undo once : annulez la dernière commande
+
+# ---- what it does not do ----------------------------------------------------------
+
+refuse push-what    : empilez [sur <stack>]
+refuse onto-only    : empilez <number> sur <other>
+refuse onto-only    : ajoutez <number> à <other>
+refuse onto-only    : insérez <number> dans <other>
+refuse numbers-only : empilez <other>
+refuse numbers-only : empilez <other> sur <other 2>
+refuse numbers-only : ajoutez <other> à <other 2>
+refuse numbers-only : insérez <other> dans <other 2>
+refuse from-top     : dépilez <number> [de <stack>]
+refuse one-stack    : dépilez {<number>|<count> nombres} de <other>
+refuse pop-numbers  : dépilez <other> [de <other 2>]
+refuse one-stack    : videz <other>
+refuse one-stack    : {décrivez|montrez|comptez} <other>
+refuse call-what    : appelez <stack>
+refuse one-stack    : appelez <other> <name>
+
+refuse can-say   question
+refuse tell-me   statement
+refuse tell-me   command
+refuse now-only  time
+refuse once-now  more
+refuse or-which  or
+refuse no-rule   not
+refuse keep-none rule
+refuse none-done none
+refuse not-stack other

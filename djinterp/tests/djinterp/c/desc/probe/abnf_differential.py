@@ -5,8 +5,9 @@ reads its kind of file, beside the spec's verdict.
   python3 -I tests/djinterp/c/desc/probe/abnf_differential.py ROOT [--all]
 
 ROOT is a djinterp tree with desc in it (overlay.sh, beside this, makes one).
-The engine reads terms, grammars, lexicons, packs and their corpora, and a
-language's questions for the word form, as desc_gen's logical lines
+The engine reads terms, grammars, lexicons, packs, their corpora and what they
+say their sentences mean, and a language's questions for the word form, as
+desc_gen's logical lines
 (abnf_readers.c, built here: a pack's parts by the readers parsegen makes
 from the specs, which this holds to the self-test's own ABNF checker);
 desc_gen reads the rest (desc_gen --read, built here with its build.sh).
@@ -119,7 +120,7 @@ def main(argv):
     wrong = stricter = limits = 0
     for number, kind, verdict, what, text in cases:
         spec_ok = check.check_text(specs, kind, text) is None
-        if kind in ("term", "gram", "lex", "pack", "corpus"):
+        if kind in ("term", "gram", "lex", "pack", "corpus", "logic"):
             reader_ok, said = c_reader(binary, kind, text)
         elif kind == "elicit":
             reader_ok, said = c_reader(binary, kind,

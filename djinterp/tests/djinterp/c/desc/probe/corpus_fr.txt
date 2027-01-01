@@ -88,6 +88,8 @@ empilez 5, puis dépilez => empilez 5 et dépilez
 empilez 5 ; dépilez => empilez 5 et dépilez
 si la pile est pleine, dépilez
 quand la pile est vide, empilez 5
+chaque fois que la pile est vide, empilez 5
+chaque fois que le test échoue, le fichier est ouvert
 dépilez parce que la pile est pleine
 empilez 5 après que la pile est vide
 la pile est vide parce que j'ai dépilé
@@ -125,7 +127,7 @@ la pile contient deux nombres : 5 et 6 => la pile contient deux nombres : 5 et
 empilez 5 maintenant
 empilez 5 aussi
 quels nombres sont sur la pile ? => quels nombres sont sur la pile ?
-que contient la pile ? => que contient la pile ?
+que contient la pile ? => qu'est-ce que la pile contient ?
 y a-t-il cinq nombres sur la pile ? => est-ce que la pile contient cinq nombres ?
 qu'y a-t-il au sommet ? => qu'est-ce qui est au sommet ?
 la pile a-t-elle 5 ? => est-ce que la pile a 5 ?
@@ -299,3 +301,410 @@ essayez d'empiler 5
 commencez à le dépiler
 est-ce que vous essayez d'empiler 5 ?
 vous êtes en train de les dépiler
+
+## une commande et son pronom objet après le trait d'union : moi et toi pour
+## me et te (DS172 A)
+aidez-moi
+arrête-moi => arrêtez-moi
+aidez-nous
+
+## ce qu'on a besoin de faire : « avoir besoin de » et l'infinitif, écrit
+## avant nécessiter (DS171 A)
+vous avez besoin d'empiler 5
+j'ai besoin de le dépiler
+vous nécessitez d'empiler 5 => vous avez besoin d'empiler 5
+
+## un verbe en -ayer et ses deux graphies : le i qu'il écrit, le y qu'il lit
+## aussi (DS173 A)
+j'essaie d'empiler 5
+j'essaye d'empiler 5 => j'essaie d'empiler 5
+ils essaient d'empiler 5
+ils essayent d'empiler 5 => ils essaient d'empiler 5
+essaie d'empiler 5 => essayez d'empiler 5
+je paie 5
+je payerai 5 => je paierai 5
+je réessaye => je réessaie
+
+## un verbe dit avec le pronom de son sujet, comme son se= le dit (DS170 A)
+vous vous rappelez d'empiler 5
+je me rappelle d'empiler 5
+nous nous rappelons d'empiler 5
+ils se rappellent d'empiler 5
+vous ne vous rappelez pas d'empiler 5
+je me rappelle que la pile est vide
+vous vous préparez à empiler 5
+vous vous préparez
+vous préparez la pile
+rappelez-vous d'empiler 5
+rappelle-toi d'empiler 5 => rappelez-vous d'empiler 5
+rappelons-nous d'empiler 5 => rappelez-vous d'empiler 5
+se rappeler d'empiler 5 => rappelez-vous d'empiler 5
+préparez-vous à empiler 5
+
+## l'objet d'un verbe qui a un infinitif : celui à qui l'on donne, lui ou
+## leur, comme le dit son obj=to, ou son objet (DS168 A)
+vous lui permettez d'empiler 5
+vous leur demandez de dépiler
+vous me permettez d'empiler 5
+je leur enseigne à empiler 5
+vous lui commandez de dépiler
+vous l'aidez à empiler 5
+vous le permettez d'empiler 5 => vous lui permettez d'empiler 5
+
+## un mot après un trait d'union, qui ne s'élide pas (DS128 A)
+ajoutez-le et dépilez
+empilez-le et dépilez-le
+
+## un pronom sujet d'une question inversée, après son verbe ; « puis » de
+## pouvoir, à la première personne (DS123 B)
+avez-vous 5 ? => est-ce que vous avez 5 ?
+a-t-il 5 ? => est-ce qu'il a 5 ?
+ont-ils le fichier ? => est-ce qu'ils ont le fichier ?
+puis-je empiler 5 ? => est-ce que je peux empiler 5 ?
+
+## l'infinitif après un verbe à chacune de ses formes, par le mot que dit
+## sa ligne avant lui : nié, au passé, au futur, au conditionnel, après un
+## modal, en question inversée ; un ordre et son pronom d'objet avant
+## l'infinitif (DS169 A)
+vous n'essayez pas d'empiler 5
+vous ne voulez pas empiler 5
+vous ne commencez pas à dépiler
+vous avez essayé d'empiler 5
+vous avez commencé à dépiler
+vous n'avez pas essayé d'empiler 5
+je voulais sauvegarder le fichier
+j'ai voulu sauvegarder le fichier => je voulais sauvegarder le fichier
+je ne voulais pas sauvegarder le fichier
+vous êtes venus empiler 5
+vous n'êtes pas venus empiler 5
+vous essayiez d'empiler 5 => vous avez essayé d'empiler 5
+vous essaierez d'empiler 5
+vous n'essaierez pas d'empiler 5
+vous commencerez à dépiler
+j'aimerais vider la pile
+vous essaieriez d'empiler 5
+vous pouvez essayer d'empiler 5
+vous ne pouvez pas essayer d'empiler 5
+vous devez commencer à dépiler
+vous n'avez pas besoin d'empiler 5
+vous aviez besoin d'empiler 5
+vous avez eu besoin d'empiler 5 => vous aviez besoin d'empiler 5
+vous aurez besoin d'empiler 5
+vous pouvez avoir besoin d'empiler 5
+est-ce que vous avez essayé d'empiler 5 ?
+essayez-vous d'empiler 5 ? => est-ce que vous essayez d'empiler 5 ?
+avez-vous essayé d'empiler 5 ? => est-ce que vous avez essayé d'empiler 5 ?
+a-t-il essayé d'empiler 5 ? => est-ce qu'il a essayé d'empiler 5 ?
+essaie-t-il d'empiler 5 ? => est-ce qu'il essaie d'empiler 5 ?
+pouvez-vous essayer d'empiler 5 ? => est-ce que vous pouvez essayer d'empiler 5 ?
+puis-je essayer d'arrêter ? => est-ce que je peux essayer d'arrêter ?
+essaierez-vous d'empiler 5 ? => est-ce que vous essaierez d'empiler 5 ?
+êtes-vous venus empiler 5 ? => est-ce que vous êtes venus empiler 5 ?
+vouliez-vous empiler 5 ? => est-ce que vous vouliez empiler 5 ?
+avez-vous besoin d'empiler 5 ? => est-ce que vous avez besoin d'empiler 5 ?
+aidez-moi à empiler 5
+permettez-moi d'empiler 5
+permettez-lui d'empiler 5
+aidez-le à empiler 5
+aide-moi à empiler 5 => aidez-moi à empiler 5
+permets-lui d'empiler 5 => permettez-lui d'empiler 5
+n'essayez pas d'empiler 5
+ne m'aidez pas à empiler 5
+ne lui permettez pas d'empiler 5
+n'essaie pas d'empiler 5 => n'essayez pas d'empiler 5
+
+## une somme, là où se dit un nombre : chaque opérateur nomme par son sens
+## celui du calcul, comme ceux de l'anglais (DS136 B)
+empilez 2 plus 3
+empilez 2 moins 3
+empilez 2 fois 3
+empilez 10 divisé par 4
+empilez 7 modulo 3
+empilez 2 multiplié par 3 => empilez 2 fois 3
+empilez 2 fois 3 plus 4
+
+## un verbe dont la racine change devant un e muet : les règles la disent,
+## et sa ligne ne liste plus ses formes (DS176 A)
+je gère la pile
+ils gèrent la pile
+vous gérez la pile
+je renvoie le fichier
+ils renvoient le fichier
+je renverrai le fichier
+je complète la pile
+je possède le fichier
+ils possèdent le fichier
+j'envoie le fichier
+j'enverrai le fichier
+
+## le futur et le conditionnel niés, d'un verbe et d'être, avec un objet,
+## un pronom ou aucun ; être au passé, où qu'il soit (DS177 A)
+vous n'empilerez pas 5
+vous n'empileriez pas 5
+vous ne dépilerez pas
+vous le viderez
+vous le videriez
+vous ne le viderez pas
+le serveur ne redémarrera pas
+la pile ne sera pas vide
+la pile serait vide
+la pile ne serait pas vide
+5 sera sur la pile
+5 ne sera pas sur la pile
+5 serait sur la pile
+5 était sur la pile
+5 n'était pas sur la pile
+
+## « avoir besoin de » et un nom, écrit avant nécessiter (DS178 A)
+vous avez besoin de la pile
+j'ai besoin d'un fichier
+vous aviez besoin du fichier
+vous n'avez pas besoin de la pile
+vous aurez besoin de la pile
+est-ce que vous avez besoin de la pile ? => est-ce que vous avez besoin de la pile ?
+avez-vous besoin de la pile ? => est-ce que vous avez besoin de la pile ?
+vous nécessitez la pile => vous avez besoin de la pile
+
+## une question inversée, le pronom sujet après le verbe et un trait
+## d'union, ou un nom sujet redit par son pronom ; et ce qu'on demande d'un
+## objet, avec « qu'est-ce que » comme le style du corpus le demande
+## (DS179 A)
+empilez-vous 5 ? => est-ce que vous empilez 5 ?
+empile-t-il 5 ? => est-ce qu'il empile 5 ?
+la videz-vous ? => est-ce que vous le videz ?
+avez-vous empilé 5 ? => est-ce que vous avez empilé 5 ?
+a-t-il empilé 5 ? => est-ce qu'il a empilé 5 ?
+l'avez-vous vidée ? => est-ce que vous l'avez vidé ?
+êtes-vous venus ? => est-ce que vous êtes venus ?
+contenait-elle 5 ? => est-ce qu'il contenait 5 ?
+empilerez-vous 5 ? => est-ce que vous empilerez 5 ?
+empilera-t-il 5 ? => est-ce qu'il empilera 5 ?
+empileriez-vous 5 ? => est-ce que vous empileriez 5 ?
+êtes-vous en train de lire le fichier ? => est-ce que vous êtes en train de lire le fichier ?
+pourriez-vous dépiler ? => est-ce que vous pourriez dépiler ?
+le programme a-t-il couru ? => est-ce que le programme a couru ?
+les tests échouent-ils ? => est-ce que les tests échouent ?
+la pile contenait-elle 5 ? => est-ce que la pile contenait 5 ?
+le serveur redémarrera-t-il ? => est-ce que le serveur redémarrera ?
+qu'avez-vous empilé ? => qu'est-ce que vous avez empilé ?
+qu'est-ce que vous avez empilé ? => qu'est-ce que vous avez empilé ?
+qu'est-ce que vous empilez ? => qu'est-ce que vous empilez ?
+qu'ai-je ? => qu'est-ce que j'ai ?
+que voulez-vous dire ? => qu'est-ce que vous voulez dire ?
+que sauvegarderez-vous ? => qu'est-ce que vous sauvegarderez ?
+qu'est-ce que la pile contient ? => qu'est-ce que la pile contient ?
+
+## le pronom objet d'un verbe qui a un infinitif, à chacune de ses formes :
+## niée, au passé, au futur, au conditionnel, après un modal, en question
+## inversée (DS180 A)
+vous ne lui permettez pas d'empiler 5
+vous lui avez permis d'empiler 5
+vous ne lui avez pas permis d'empiler 5
+vous l'avez aidé à empiler 5
+vous l'avez aidée à empiler 5 => vous l'avez aidé à empiler 5
+vous lui permettrez d'empiler 5
+vous ne lui permettrez pas d'empiler 5
+vous lui permettriez d'empiler 5
+vous pouvez lui permettre d'empiler 5
+vous ne pouvez pas l'aider à empiler 5
+lui permettez-vous d'empiler 5 ? => est-ce que vous lui permettez d'empiler 5 ?
+lui avez-vous permis d'empiler 5 ? => est-ce que vous lui avez permis d'empiler 5 ?
+l'avez-vous aidé à empiler 5 ? => est-ce que vous l'avez aidé à empiler 5 ?
+pouvez-vous lui permettre d'empiler 5 ? => est-ce que vous pouvez lui permettre d'empiler 5 ?
+
+## dire, ce qu'on dit à quelqu'un : celui à qui l'on dit, son objet, lui
+## ou leur (DS181 A)
+dites-lui d'arrêter
+vous lui dites que la pile est vide
+vous lui avez dit d'arrêter
+je vous ai dit que la pile était vide
+vous m'avez dit la réponse
+dites-moi la taille de la pile
+vous dites que la pile est vide
+
+## un infinitif après un infinitif, par le to= de son verbe (DS182 A)
+je veux essayer d'empiler 5
+vous commencez à apprendre à dépiler
+vous pouvez essayer de commencer à dépiler
+
+## un ordre dont le verbe prend son infinitif sans rien, dans chaque
+## adresse ; et « veuillez », lu comme l'ordre lui-même (DS183 A)
+venez empiler 5
+allez dépiler
+viens empiler 5 => venez empiler 5
+veuillez empiler 5 => empilez 5
+veuillez ne pas dépiler => ne dépilez pas
+
+## un pronom dans la forme d'un autre cas, lu à un coût (DS185 A)
+vous lui aidez à empiler 5 => vous l'aidez à empiler 5
+
+## vouloir que et le subjonctif, pour ce qu'on veut qu'un autre fasse
+## (DS187 A)
+je veux que vous empiliez 2
+je veux que vous le dépiliez
+je veux que le programme empile 5
+vous ne voulez pas que le programme dépile
+est-ce que vous voulez que le programme dépile ? => est-ce que vous voulez que le programme dépile ?
+voulez-vous que le programme dépile ? => est-ce que vous voulez que le programme dépile ?
+
+## d'abord, en dernier et ensuite après l'objet d'une commande (DS208 A)
+empilez 5 d'abord
+empilez 5 en dernier
+dépilez ensuite
+vous avez empilé 5 d'abord
+
+## aller et l'infinitif, le futur proche, l'aspect prospectif (DS204 A)
+vous allez empiler 5
+vous n'allez pas empiler 5
+vous alliez empiler 5
+est-ce que vous allez empiler 5 ? => est-ce que vous allez empiler 5 ?
+je vais dépiler
+
+## un verbe dit avec le pronom de son sujet, devant une voyelle (DS190 A)
+le programme s'arrête
+le programme ne s'arrête pas
+je m'arrête
+ils s'arrêtent
+le programme s'est arrêté
+les programmes ne se sont pas arrêtés
+le programme s'arrêtera
+quand le programme s'arrête, le fichier est ouvert
+vous ne voulez pas que le programme s'arrête
+vous arrêtez le programme
+arrêtez-vous
+
+## un pluriel après « de », sans « des » (DS194 A)
+vous avez besoin de nombres
+vous avez besoin de des nombres => vous avez besoin de nombres
+vous n'avez pas besoin de nouveaux nombres
+vous avez besoin de nombres et de fichiers
+la liste de nombres est vide
+avez-vous besoin de nombres ? => est-ce que vous avez besoin de nombres ?
+
+## une partie d'une somme dite par le nom de son opération (DS198 A)
+empilez 2 plus 3 fois 4 => empilez 2 plus le produit de 3 et 4
+empilez 2 fois la somme de 3 et 4
+empilez la somme de 3, 4 et 5
+empilez 9 moins le quotient de 8 et 2
+empilez la différence entre 9 et 4 => empilez 9 moins 4
+empilez 2 puissance 3 plus 1
+
+## ce qu'on dit ou pense, à chaque forme (DS192 A)
+vous avez dit que la pile était vide
+vous n'avez pas dit que la pile était vide
+vous saviez que la pile était vide
+vous direz que la pile est vide
+vous pouvez dire que la pile est vide
+vous ne pouvez pas dire que la pile est vide
+vous diriez que la pile est vide
+je ne pense pas que la pile est vide
+
+## le présent d'il, d'elle et d'un nom, en question inversée, avec le t de
+## l'orthographe ; et un verbe dit avec le pronom de son sujet (DS189 A)
+empile-t-il 5 ? => est-ce qu'il empile 5 ?
+la pile contient-elle 5 ? => est-ce que la pile contient 5 ?
+le programme l'empile-t-il ? => est-ce que le programme l'empile ?
+commence-t-il à dépiler ? => est-ce qu'il commence à dépiler ?
+le programme commence-t-il à dépiler ? => est-ce que le programme commence à dépiler ?
+le programme vous aide-t-il à empiler 5 ? => est-ce que le programme vous aide à empiler 5 ?
+le programme vous permet-il d'empiler 5 ? => est-ce que le programme vous permet d'empiler 5 ?
+quelqu'un empile-t-il 5 ? => est-ce que quelqu'un empile 5 ?
+vous arrêtez-vous ? => est-ce que vous vous arrêtez ?
+le programme s'arrête-t-il ? => est-ce que le programme s'arrête ?
+les programmes s'arrêtent-ils ? => est-ce que les programmes s'arrêtent ?
+vous rappelez-vous le fichier ? => est-ce que vous vous rappelez le fichier ?
+vous rappelez-vous que la pile est vide ? => est-ce que vous vous rappelez que la pile est vide ?
+vous rappelez-vous d'empiler 5 ? => est-ce que vous vous rappelez d'empiler 5 ?
+le programme se prépare-t-il à empiler 5 ? => est-ce que le programme se prépare à empiler 5 ?
+
+## toute question inversée, d'une seule ligne : les mots se retournent où
+## ils se rencontrent ; et les phrases que le français n'avait pas, un
+## pronom d'objet nié ou après un modal, être après un modal, le passif nié
+## ou à venir, « il y a » nié, passé et à venir (DS193 A)
+la pile était-elle vide ? => est-ce que la pile était vide ?
+sera-t-il vide ? => est-ce qu'il sera vide ?
+5 n'est-il pas sur la pile ? => est-ce que 5 n'est pas sur la pile ?
+n'avez-vous pas vu le fichier ? => est-ce que vous n'avez pas vu le fichier ?
+ne le voyez-vous pas ? => est-ce que vous ne le voyez pas ?
+le fichier a-t-il été supprimé ? => est-ce que le fichier a été supprimé ?
+le fichier ne sera-t-il pas supprimé ? => est-ce que le fichier ne sera pas supprimé ?
+pensez-vous que la pile est vide ? => est-ce que vous pensez que la pile est vide ?
+la pile peut-elle contenir 5 ? => est-ce que la pile peut contenir 5 ?
+puis-je l'empiler ? => est-ce que je peux l'empiler ?
+y avait-il un fichier ? => est-ce qu'il y avait un fichier ?
+n'y a-t-il pas de fichier ? => est-ce qu'il n'y a pas de fichier ?
+ne voulez-vous pas dépiler ? => est-ce que vous ne voulez pas dépiler ?
+le programme s'est-il arrêté ? => est-ce que le programme s'est arrêté ?
+ne lui avez-vous pas dit la réponse ? => est-ce que vous ne lui avez pas dit la réponse ?
+vous ne le voyez pas
+vous ne l'avez pas vu
+vous pouvez l'empiler
+la pile peut être vide
+5 ne peut pas être sur la pile
+le fichier n'a pas été supprimé
+le fichier sera supprimé
+il n'y avait pas de fichier
+il y aura un fichier
+il peut y avoir un fichier
+vous n'êtes pas en train de lire le fichier
+
+## un nom dans le groupe d'un autre, son genre à lui
+le fichier sur les piles est vide
+le programme sur les piles s'arrête
+
+## un verbe écrit avec le mot de son sens qui prend ce qu'il a, et le passif
+## et qui le fait, « par » (DS195 A)
+vous commencez à dépiler
+vous démarrez le programme
+le fichier a été supprimé par le programme
+5 a été empilé sur la pile par le programme
+
+## ce qu'on fait faire à un autre, ou ce qu'on lui dit, l'autre un nom : son
+## objet, ou celui à qui l'on donne, comme le dit son obj= (DS196 A)
+vous aidez le programme à empiler 5
+vous n'avez pas aidé le programme à empiler 5
+vous permettrez au programme d'empiler 5
+j'ai dit au programme d'arrêter
+vous disiez au programme d'arrêter => vous avez dit au programme d'arrêter
+dites au programme que la pile est vide
+n'aidez pas le programme à dépiler
+vous voulez aider le programme à empiler 5
+vous pouvez demander au programme de dépiler
+avez-vous aidé le programme à empiler 5 ? => est-ce que vous avez aidé le programme à empiler 5 ?
+
+## celui à qui l'on donne, un pronom avant le verbe, et la chose après
+## (DS197 A)
+vous me montrez la pile
+vous ne leur avez pas montré la pile
+vous pouvez lui donner 5
+je veux vous montrer la pile
+montrez-moi la pile
+montrez-leur la pile
+montrez-eux la pile => montrez-leur la pile
+montrez-le-leur
+ne me montrez pas la pile
+vous montrez la pile à moi => vous me montrez la pile
+lui avez-vous donné 5 ? => est-ce que vous lui avez donné 5 ?
+
+## faire et l'infinitif, qui le fait après lui ; laisser, voir et entendre ;
+## et ce qu'on rend, laisse, garde ou trouve d'une façon (DS207 A)
+vous faites arrêter le programme
+vous le faites arrêter
+vous faites empiler 5 au programme
+vous lui avez fait empiler 5
+faites-lui empiler 5
+faites-le empiler 5 => faites-lui empiler 5
+je veux faire arrêter le programme
+laissez le programme empiler 5
+vous ne le laisserez pas empiler 5
+vous voyez le programme empiler 5
+rendez la pile vide
+vous avez laissé la pile vide
+vous le gardez vide
+je veux garder la pile vide
+
+## désolé, apprécier, se demander et s'interroger (DS127 A)
+je suis désolé
+vous avez apprécié le test
+vous vous demandez
+je m'interroge sur le test

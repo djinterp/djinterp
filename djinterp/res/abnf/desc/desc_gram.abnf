@@ -29,7 +29,16 @@
 ;   A verb slot's .to=WORD takes a verb whose lexicon line says to=WORD, the
 ; word said before its infinitive, and .to= one whose line says none
 ; (DS164 A): {verb.pres.ind.to=de@1}. This spec gives it to a word slot of
-; a verb and to an expect line's, once each, as the reader does.
+; a verb and to an expect line's, once each, as the reader does. Its
+; .se=yes, .se=intr and .se= take a verb whose line says se=yes, se=intr
+; or none, and .se either of the first two (DS170 A); a pronoun slot's
+; .self is its subject's own pronoun, which no meaning holds:
+; {pronoun.reflexive.self@1}. A verb slot's .obj=to and .obj= take a verb
+; whose line says obj=to or none (DS168 A). The reader also refuses .se and
+; .obj= on a slot not a verb's and .self on one not an agreeing pronoun's.
+;   A category's slot with .to and an agreement, {TO.to@2}, takes a part a
+; line whose to= is that verb's reads (DS196 A); the reader refuses .to on
+; another slot, or with no agreement.
 ;   Limits the reader holds a construction to, and refuses past, which ABNF
 ; does not count: D_CFG_DESC_SLOTS (12) slots; 32 bits of choices, one for
 ; each [ ] and two for each { | }; a word of at most 63 octets;
@@ -40,7 +49,7 @@
 ; path:      /res/abnf/desc/desc_gram.abnf
 ; link(s):   TBA
 ; author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
-;                                                            revised: 2026.12.24
+;                                                            revised: 2026.12.28
 ;*******************************************************************************
 
 ; ---- the file ----------------------------------------------------------------
@@ -51,7 +60,8 @@ gram-blank   = *WSP eol
 gram-comment = *WSP "#" *char eol
 
 ; CATEGORY name [tone] [read|say] [rank=N] [cost=N] [address=W] [asking=W]
-; [unbound] : pattern => meaning; address= and asking= say a way of saying
+; [unbound] [number=N] [to=WORD] : pattern => meaning; address= and asking=
+; say a way of saying
 ; that a style asks for (DS123 B), unbound a line written only where no noun
 ; came before it in the sentence (DS128 A)
 gram-line    = gram-header gram-colon gram-sp gram-pattern gram-sp "=>"
@@ -65,6 +75,7 @@ gram-header  = gram-cat gram-sp gram-name [ gram-sp gram-tone ]
                [ gram-sp gram-use ] [ gram-sp gram-rank ] [ gram-sp gram-cost ]
                [ gram-sp gram-address ] [ gram-sp gram-asking ]
                [ gram-sp gram-unbound ] [ gram-sp gram-number ]
+               [ gram-sp gram-to ]
 
 ; the header's ":" has a space before it and white space after it
 gram-colon   = *WSP SP ":" / gram-fold ":"
@@ -85,6 +96,9 @@ gram-asking  = %s"asking=" ( %s"marked" / %s"inverted" )
 gram-unbound = %s"unbound"
 ; the number of what the line makes, which a verb agrees with (DS151 A)
 gram-number  = %s"number=" ( %s"sg" / %s"pl" )
+; the word the line says before its infinitive, or none, which a category's
+; slot with .to holds to its verb's to= (DS196 A)
+gram-to      = %s"to=" *g-tochar
 
 ; ---- open lines --------------------------------------------------------------
 
@@ -201,14 +215,23 @@ g-spec       = ( g-take / gram-cat ) *( "." g-mode ) [ "@" slot-number ]
 g-take       = %s"noun" / %s"name" / %s"adj" / %s"verb" / %s"number"
              / %s"text" / %s"word" / %s"unit" / %s"pronoun" / %s"adv"
              / %s"prep" / %s"modal" / %s"wh"
-; new, base, silent, framed, state and ordinal, and a feature's value,
-; are each a value-name: the reader tells which a mode is
+; new, base, silent, framed, state, ordinal, unaccusative, passive, self,
+; clitic, inverted and to, and a feature's value, are each a value-name: the
+; reader tells which a mode is
 g-mode       = value-name
 
 ; a verb slot's modes with its .to=, once: the word its verb says before its
-; infinitive, or none (DS164 A): verb.pres.ind.to=de, verb.to=
-g-vmodes     = %s"verb" *( "." g-mode ) "." %s"to=" *g-tochar
-               *( "." g-mode )
+; infinitive, or none (DS164 A): verb.pres.ind.to=de, verb.to=; with its
+; .se=, once: yes, intr or none (DS170 A): verb.pres.ind.se=yes.to=de; and
+; with its .obj=, once: to or none (DS168 A): verb.pres.ind.obj=to.to=de
+g-vmodes     = %s"verb" *( "." g-mode )
+               ( g-to [ g-se-obj ] / g-se [ g-to-obj ] / g-obj [ g-to-se ] )
+g-se-obj     = g-se [ g-obj ] / g-obj [ g-se ]
+g-to-obj     = g-to [ g-obj ] / g-obj [ g-to ]
+g-to-se      = g-to [ g-se ] / g-se [ g-to ]
+g-to         = "." %s"to=" *g-tochar *( "." g-mode )
+g-se         = "." %s"se=" [ %s"yes" / %s"intr" ] *( "." g-mode )
+g-obj        = "." %s"obj=" [ %s"to" ] *( "." g-mode )
 g-tochar     = LCALPHA / "-" / %x80-D7FF / %xE000-10FFFF
 
 ; {=be.past@1}: a word by its lemma, which binds no slot

@@ -13,7 +13,7 @@
 * path:      /src/djinterp/tools/desc_gen/desc_gen_pack.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/desc_gen/desc_gen.h"  // corresponding header
 
@@ -393,7 +393,8 @@ d_internal_desc_gen_rule_before(
     const size_t a = d_internal_desc_gen_category_place(_a->category);
     const size_t b = d_internal_desc_gen_category_place(_b->category);
 
-    // the category's order, then the form, then a lemma rule after
+    // the category's order, then the form, then a lemma rule after, and an
+    // other spelling's after that (DS173 A)
     if (a != b)
     {
         return (a < b) ? 1 : 0;
@@ -967,7 +968,9 @@ d_internal_desc_gen_rule_rows(
                                (unsigned long)span->sn,
                                rule->category,
                                rule->form,
-                               rule->reverse ? " lemma" : "",
+                               (rule->reverse == 1)
+                                   ? " lemma"
+                                   : (rule->reverse == 2) ? " other" : "",
                                (unsigned long)rule->line);
     }
 
@@ -1003,7 +1006,7 @@ d_internal_desc_gen_rule_rows(
                                d_internal_desc_gen_category(_gen,
                                                             rule->category),
                                rule->form,
-                               rule->reverse ? 1 : 0,
+                               rule->reverse,
                                (unsigned long)i,
                                (unsigned long)(j - i));
     }
@@ -1551,7 +1554,7 @@ d_internal_desc_gen_respell(
             continue;
         }
 
-        const char* const other = ( (at - _text >= 6)  &&
+        const char* const other = ( (at - _text >= 6) &&
                                     (memcmp(at - 6,
                                             "sense=",
                                             6u) == 0) )
@@ -1614,7 +1617,7 @@ d_internal_desc_gen_variant_line(
         return "";
     }
 
-    if ( (lemma == NULL)  ||
+    if ( (lemma == NULL) ||
          isspace((unsigned char)_line[0]) )
     {
         return ( (held == 0) &&
@@ -1853,18 +1856,20 @@ d_internal_desc_gen_readings(
 // dj_internal_desc_gen_spelled
 //   constant: the orthography's tables a language may have, as their names'
 // ends, in the order dj_desc_orthography holds them: contractions written
-// and read, elisions, enclitics, then (after the ordinals) vowels.
+// and read, elisions, enclitics, then (after the ordinals) vowels, and last
+// links.
 static const char* const dj_internal_desc_gen_spelled[] =
 {
     "fuses",
     "elisions",
     "enclitics",
-    "vowels"
+    "vowels",
+    "links"
 };
 
 /**
  * @brief An orthography table of a language's: its fuses, elisions,
- *        enclitics or vowels (dj_internal_desc_gen_spelled's order).
+ *        enclitics, vowels or links (dj_internal_desc_gen_spelled's order).
  *
  * @param[in] _lang  the language.
  * @param[in] _k     which.
@@ -1880,7 +1885,8 @@ d_internal_desc_gen_spelled_table(
     return (_k == 0u) ? &_lang->fuses
          : (_k == 1u) ? &_lang->elisions
          : (_k == 2u) ? &_lang->enclitics
-                      : &_lang->vowels;
+         : (_k == 3u) ? &_lang->vowels
+                      : &_lang->links;
 }
 
 /**
@@ -1903,7 +1909,7 @@ d_internal_desc_gen_orthography_tables(
     // each table it has
     for (k = 0u;
          ( (held == 0) &&
-           (k < 4u) );
+           (k < 5u) );
          ++k)
     {
         const struct dj_desc_gen_array* const items =
@@ -1930,6 +1936,78 @@ d_internal_desc_gen_orthography_tables(
     }
 
     return held;
+}
+
+/**
+ * @brief The language's inversion, dj_desc_inversion, and its two tables
+ *        (DS193 A), where it has one: its words before a turned verb.
+ *
+ * @param[in,out] _pack  the writing.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_inversion(
+    struct dj_internal_desc_gen_pack* _pack
+)
+{
+    struct dj_desc_gen* const            gen   = _pack->gen;
+    const struct dj_desc_gen_lang* const lang  = _pack->lang;
+    const char* const                    never =
+        (lang->never != NULL) ? d_internal_desc_gen_features(gen,
+                                                             _pack->data,
+                                                             lang->never)
+                              : "0u";
+    struct dj_desc_gen_text              head  = { NULL, 0u, 0u, 0u };
+    size_t                               k     = 0u;
+    int                                  held  = (never != NULL) ? 0 : -1;
+
+    // none
+    if (lang->before.count == 0u)
+    {
+        return held;
+    }
+
+    // its words before the verb, and the words written otherwise
+    for (k = 0u;
+         ( (held == 0) &&
+           (k < 2u) );
+         ++k)
+    {
+        const struct dj_desc_gen_array* const items = (k == 0u)
+                                                          ? &lang->before
+                                                          : &lang->turned;
+
+        // none: NULL in its place
+        if (items->count == 0u)
+        {
+            continue;
+        }
+
+        head.size = 0u;
+        held      = d_desc_gen_format(gen,
+                                      &head,
+                                      "static const char* const %s_%s[] =",
+                                      _pack->p,
+                                      (k == 0u) ? "before" : "turned");
+        held      = (held == 0) ? d_internal_desc_gen_table(_pack,
+                                                            head.data,
+                                                            items)
+                                : -1;
+    }
+
+    return (held == 0)
+               ? d_desc_gen_line(gen,
+                                 _pack->out,
+                                 "\nstatic const struct dj_desc_inversion "
+                                 "%s_inversion =\n{\n    %s_before, %s%s,\n"
+                                 "    %s\n};",
+                                 _pack->p,
+                                 _pack->p,
+                                 (lang->turned.count > 0u) ? _pack->p : "NULL",
+                                 (lang->turned.count > 0u) ? "_turned" : "",
+                                 never)
+               : -1;
 }
 
 /**
@@ -2015,6 +2093,38 @@ d_internal_desc_gen_spelling(
 }
 
 /**
+ * @brief An orthography's last two members as written: its links (or NULL),
+ *        and its inversion's address (or NULL).
+ *
+ * @param[in,out] _gen   the run.
+ * @param[in]     _p     its tables' prefix.
+ * @param[in]     _lang  the language.
+ * @return the text, or "" where memory runs out.
+ */
+static
+const char*
+d_internal_desc_gen_spelling_end(
+    struct dj_desc_gen*            _gen,
+    const char*                    _p,
+    const struct dj_desc_gen_lang* _lang
+)
+{
+    struct dj_desc_gen_text text = { NULL, 0u, 0u, 0u };
+    const int               has  = (_lang->before.count > 0u);
+
+    return (d_desc_gen_format(_gen,
+                              &text,
+                              "%s, %s%s%s",
+                              d_internal_desc_gen_spelled_name(_gen,
+                                                               _p,
+                                                               _lang,
+                                                               4u),
+                              has ? "&" : "",
+                              has ? _p : "NULL",
+                              has ? "_inversion" : "") == 0) ? text.data : "";
+}
+
+/**
  * @brief The pack's number words, ordinals, contractions and messages.
  *
  * @param[in,out] _pack  the writing.
@@ -2063,6 +2173,7 @@ d_internal_desc_gen_pack_words(
                             : -1;
     held      = (held == 0) ? d_internal_desc_gen_orthography_tables(_pack)
                             : -1;
+    held      = (held == 0) ? d_internal_desc_gen_inversion(_pack) : -1;
     return (held == 0) ? d_internal_desc_gen_readings(_pack,
                                                       _pack->p,
                                                       NULL)
@@ -2549,7 +2660,7 @@ d_internal_desc_gen_ize(
     return ( (d_desc_gen_format(_pack->gen,
                                 _name,
                                 "%s_ize",
-                                _p) == 0)                      &&
+                                _p) == 0) &&
              (d_desc_gen_format(_pack->gen,
                                 &head,
                                 "\n// the words %s writes as %s does where "
@@ -2615,7 +2726,7 @@ d_internal_desc_gen_variant_language(
                            "    &%s_layout,\n    &%s_morphology,\n    %s,\n"
                            "    %s,\n    %s,\n    %s,\n    %s,\n    %s,\n"
                            "    %s_forms,\n    %s\n      "
-                           "%s_readings,\n      %s },\n    %s_messages,\n"
+                           "%s_readings,\n      %s, %s },\n    %s_messages,\n"
                            "    %s%s,\n    %s_lexicon,\n"
                            "    %s_grammar,\n    NULL,\n    %s%s\n};",
                            _id,
@@ -2653,6 +2764,9 @@ d_internal_desc_gen_variant_language(
                                                         lang),
                            _p,
                            (_variant->ize.count > 0u) ? ize.data : "NULL",
+                           d_internal_desc_gen_spelling_end(gen,
+                                                            _pack->p,
+                                                            lang),
                            d_internal_desc_gen_variant_respelt(_variant,
                                                                lang)
                                ? _p
@@ -2786,6 +2900,49 @@ d_internal_desc_gen_pack_variants(
 }
 
 /**
+ * @brief The language's number flags' constants, "D_DESC_FR_NUMBER_A |
+ *        D_DESC_FR_NUMBER_B", or "" where it has none.
+ *
+ * @param[in,out] _pack   the writing.
+ * @param[in,out] _flags  the text.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_number_flags(
+    struct dj_internal_desc_gen_pack* _pack,
+    struct dj_desc_gen_text*          _flags
+)
+{
+    struct dj_desc_gen* const            gen  = _pack->gen;
+    const struct dj_desc_gen_lang* const lang = _pack->lang;
+    size_t                               i    = 0u;
+    int                                  held = d_desc_gen_put(gen,
+                                                               _flags,
+                                                               "",
+                                                               0u);
+
+    // each flag's constant, after the one before it
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < lang->number_flags.count) );
+         ++i)
+    {
+        held = d_desc_gen_format(gen,
+                                 _flags,
+                                 (i > 0u) ? " | D_DESC_%s_%s" : "D_DESC_%s_%s",
+                                 _pack->tag,
+                                 d_desc_gen_ident(gen,
+                                                  d_desc_gen_str(
+                                                      &lang->number_flags,
+                                                      i),
+                                                  1));
+    }
+
+    return held;
+}
+
+/**
  * @brief The pack's sixth section's rest: the language's tables, the
  *        functions that hold what tables cannot, and its number flags.
  *
@@ -2809,27 +2966,9 @@ d_internal_desc_gen_pack_language(
     struct dj_desc_gen_text              flags = { NULL, 0u, 0u, 0u };
     const char*                          hooks[D_DESC_GEN_HOOKS] = { NULL };
     size_t                               i     = 0u;
-    int                                  held  = d_desc_gen_put(gen,
-                                                                &flags,
-                                                                "",
-                                                                0u);
-
-    // its number flags' constants, or 0u
-    for (i = 0u;
-         ( (held == 0) &&
-           (i < lang->number_flags.count) );
-         ++i)
-    {
-        held = d_desc_gen_format(gen,
-                                 &flags,
-                                 (i > 0u) ? " | D_DESC_%s_%s" : "D_DESC_%s_%s",
-                                 _pack->tag,
-                                 d_desc_gen_ident(gen,
-                                                  d_desc_gen_str(
-                                                      &lang->number_flags,
-                                                      i),
-                                                  1));
-    }
+    int                                  held  =
+        d_internal_desc_gen_number_flags(_pack,
+                                         &flags);
 
     // its hooks, or NULL
     for (i = 0u; i < D_DESC_GEN_HOOKS; ++i)
@@ -2846,7 +2985,7 @@ d_internal_desc_gen_pack_language(
                                  "    &%s_morphology,\n    %s,\n    %s,\n"
                                  "    %s,\n    %s,\n    %s,\n    %s,\n"
                                  "    %s_forms,\n    %s\n      "
-                                 "%s_readings,\n      NULL },\n"
+                                 "%s_readings,\n      NULL, %s },\n"
                                  "    %s_messages,",
                                  d_desc_gen_c_string(gen,
                                                      prof[5]),
@@ -2865,6 +3004,9 @@ d_internal_desc_gen_pack_language(
                                                               _pack->p,
                                                               lang),
                                  _pack->p,
+                                 d_internal_desc_gen_spelling_end(gen,
+                                                                  _pack->p,
+                                                                  lang),
                                  _pack->p)
                : -1;
 

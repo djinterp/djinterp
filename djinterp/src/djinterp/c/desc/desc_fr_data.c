@@ -49,8 +49,10 @@ static const struct dj_desc_feature_name dj_internal_desc_fr_feature_names[] =
     { "f",      D_DESC_FEATURE_GENDER, D_DESC_FEATURE_FEM },
     { "nom",    D_DESC_FEATURE_CASE, D_DESC_FEATURE_NOM },
     { "acc",    D_DESC_FEATURE_CASE, D_DESC_FEATURE_ACC },
+    { "dat",    D_DESC_FEATURE_CASE, D_DESC_FEATURE_DAT },
     { "elided", D_DESC_FEATURE_SHAPE, D_DESC_FEATURE_ELIDED },
     { "stressed", D_DESC_FEATURE_SHAPE, D_DESC_FEATURE_STRESSED },
+    { "reflexive", D_DESC_FEATURE_SHAPE, D_DESC_FEATURE_REFLEXIVE },
     { NULL, 0u, 0u }
 };
 
@@ -179,6 +181,11 @@ static const struct dj_desc_form_spec dj_internal_desc_fr_forms[] =
     { D_DESC_CATEGORY_PRONOUN, 5u, D_DESC_FEATURE_STRESSED | D_DESC_FEATURE_FEM, "fdisj" },
     { D_DESC_CATEGORY_PRONOUN, 6u, D_DESC_FEATURE_NOM | D_DESC_FEATURE_ELIDED, "el" },
     { D_DESC_CATEGORY_PRONOUN, 7u, D_DESC_FEATURE_ACC | D_DESC_FEATURE_ELIDED, "accel" },
+    { D_DESC_CATEGORY_PRONOUN, 8u, D_DESC_FEATURE_REFLEXIVE | D_DESC_FEATURE_MASC, "refl" },
+    { D_DESC_CATEGORY_PRONOUN, 9u, D_DESC_FEATURE_REFLEXIVE | D_DESC_FEATURE_FEM, "frefl" },
+    { D_DESC_CATEGORY_PRONOUN, 10u, D_DESC_FEATURE_DAT, "dat" },
+    { D_DESC_CATEGORY_PRONOUN, 11u, D_DESC_FEATURE_DAT | D_DESC_FEATURE_ELIDED, "datel" },
+    { D_DESC_CATEGORY_PRONOUN, 12u, D_DESC_FEATURE_REFLEXIVE | D_DESC_FEATURE_MASC, "reflel" },
     { D_DESC_CATEGORY_PREP, 0u, 0u, "" },
     { D_DESC_CATEGORY_PREP, 1u, D_DESC_FEATURE_ELIDED, "el" },
     { D_DESC_CATEGORY_CONJ, 0u, 0u, "" },
@@ -236,141 +243,417 @@ static const char* const dj_internal_desc_fr_ends_9[] =
 };
 static const char* const dj_internal_desc_fr_ends_10[] =
 {
-    "er", NULL,
+    "ayer", NULL,
 };
 static const char* const dj_internal_desc_fr_ends_11[] =
 {
-    "ir", NULL,
+    "\xC3\xA9rer", NULL,
 };
 static const char* const dj_internal_desc_fr_ends_12[] =
 {
-    "re", NULL,
+    "\xC3\xA9" "der", NULL,
 };
 static const char* const dj_internal_desc_fr_ends_13[] =
 {
-    "er", NULL,
+    "\xC3\xA9ter", NULL,
 };
 static const char* const dj_internal_desc_fr_ends_14[] =
 {
-    "ir", NULL,
+    "\xC3\xA9ger", NULL,
 };
 static const char* const dj_internal_desc_fr_ends_15[] =
 {
-    "re", NULL,
+    "\xC3\xA9ler", NULL,
 };
 static const char* const dj_internal_desc_fr_ends_16[] =
 {
-    "ger", NULL,
+    "\xC3\xA9mer", NULL,
 };
 static const char* const dj_internal_desc_fr_ends_17[] =
 {
-    "cer", NULL,
+    "\xC3\xA9ner", NULL,
 };
 static const char* const dj_internal_desc_fr_ends_18[] =
 {
-    "er", NULL,
+    "\xC3\xA9ser", NULL,
 };
 static const char* const dj_internal_desc_fr_ends_19[] =
 {
-    "ir", NULL,
+    "\xC3\xA9" "cer", NULL,
 };
 static const char* const dj_internal_desc_fr_ends_20[] =
 {
-    "re", NULL,
+    "\xC3\xA9" "cher", NULL,
 };
 static const char* const dj_internal_desc_fr_ends_21[] =
 {
-    "er", NULL,
+    "\xC3\xA9gler", NULL,
 };
 static const char* const dj_internal_desc_fr_ends_22[] =
 {
-    "ir", NULL,
+    "\xC3\xA9gner", NULL,
 };
 static const char* const dj_internal_desc_fr_ends_23[] =
 {
-    "re", NULL,
+    "\xC3\xA9grer", NULL,
 };
 static const char* const dj_internal_desc_fr_ends_24[] =
 {
-    "er", NULL,
+    "\xC3\xA9guer", NULL,
 };
 static const char* const dj_internal_desc_fr_ends_25[] =
 {
-    "ir", NULL,
+    "\xC3\xA9" "brer", NULL,
 };
 static const char* const dj_internal_desc_fr_ends_26[] =
 {
-    "re", NULL,
+    "\xC3\xA9" "crer", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_27[] =
+{
+    "\xC3\xA9trer", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_28[] =
+{
+    "\xC3\xA9vrer", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_29[] =
+{
+    "\xC3\xA9quer", NULL,
 };
 static const char* const dj_internal_desc_fr_ends_30[] =
 {
-    "ir", NULL,
+    "oyer", "uyer", NULL,
 };
 static const char* const dj_internal_desc_fr_ends_31[] =
 {
-    "er", "re", NULL,
+    "er", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_32[] =
+{
+    "ir", NULL,
 };
 static const char* const dj_internal_desc_fr_ends_33[] =
 {
-    "ir", NULL,
+    "re", NULL,
 };
 static const char* const dj_internal_desc_fr_ends_34[] =
 {
-    "er", "re", NULL,
+    "ayer", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_35[] =
+{
+    "ayer", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_36[] =
+{
+    "\xC3\xA9rer", NULL,
 };
 static const char* const dj_internal_desc_fr_ends_37[] =
 {
-    "er", "ir", NULL,
+    "\xC3\xA9" "der", NULL,
 };
 static const char* const dj_internal_desc_fr_ends_38[] =
 {
-    "re", NULL,
+    "\xC3\xA9ter", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_39[] =
+{
+    "\xC3\xA9ger", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_40[] =
+{
+    "\xC3\xA9ler", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_41[] =
+{
+    "\xC3\xA9mer", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_42[] =
+{
+    "\xC3\xA9ner", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_43[] =
+{
+    "\xC3\xA9ser", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_44[] =
+{
+    "\xC3\xA9" "cer", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_45[] =
+{
+    "\xC3\xA9" "cher", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_46[] =
+{
+    "\xC3\xA9gler", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_47[] =
+{
+    "\xC3\xA9gner", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_48[] =
+{
+    "\xC3\xA9grer", NULL,
 };
 static const char* const dj_internal_desc_fr_ends_49[] =
 {
-    "er", NULL,
+    "\xC3\xA9guer", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_50[] =
+{
+    "\xC3\xA9" "brer", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_51[] =
+{
+    "\xC3\xA9" "crer", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_52[] =
+{
+    "\xC3\xA9trer", NULL,
 };
 static const char* const dj_internal_desc_fr_ends_53[] =
 {
-    "er", NULL,
+    "\xC3\xA9vrer", NULL,
 };
 static const char* const dj_internal_desc_fr_ends_54[] =
 {
-    "ir", NULL,
+    "\xC3\xA9quer", NULL,
 };
 static const char* const dj_internal_desc_fr_ends_55[] =
+{
+    "oyer", "uyer", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_56[] =
+{
+    "er", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_57[] =
+{
+    "ayer", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_58[] =
+{
+    "ir", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_59[] =
+{
+    "re", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_60[] =
+{
+    "ger", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_61[] =
+{
+    "cer", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_62[] =
+{
+    "er", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_63[] =
+{
+    "ir", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_64[] =
+{
+    "re", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_65[] =
+{
+    "er", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_66[] =
+{
+    "ir", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_67[] =
 {
     "re", NULL,
 };
 static const char* const dj_internal_desc_fr_ends_68[] =
 {
-    "e", NULL,
+    "ayer", NULL,
 };
 static const char* const dj_internal_desc_fr_ends_69[] =
 {
-    "eux", NULL,
+    "\xC3\xA9rer", NULL,
 };
 static const char* const dj_internal_desc_fr_ends_70[] =
 {
-    "f", NULL,
+    "\xC3\xA9" "der", NULL,
 };
 static const char* const dj_internal_desc_fr_ends_71[] =
 {
-    "er", NULL,
+    "\xC3\xA9ter", NULL,
 };
 static const char* const dj_internal_desc_fr_ends_72[] =
 {
-    "el", "eil", "en", "on", "et", NULL,
+    "\xC3\xA9ger", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_73[] =
+{
+    "\xC3\xA9ler", NULL,
 };
 static const char* const dj_internal_desc_fr_ends_74[] =
 {
-    "s", "x", NULL,
+    "\xC3\xA9mer", NULL,
 };
 static const char* const dj_internal_desc_fr_ends_75[] =
 {
-    "al", NULL,
+    "\xC3\xA9ner", NULL,
 };
 static const char* const dj_internal_desc_fr_ends_76[] =
+{
+    "\xC3\xA9ser", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_77[] =
+{
+    "\xC3\xA9" "cer", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_78[] =
+{
+    "\xC3\xA9" "cher", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_79[] =
+{
+    "\xC3\xA9gler", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_80[] =
+{
+    "\xC3\xA9gner", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_81[] =
+{
+    "\xC3\xA9grer", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_82[] =
+{
+    "\xC3\xA9guer", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_83[] =
+{
+    "\xC3\xA9" "brer", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_84[] =
+{
+    "\xC3\xA9" "crer", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_85[] =
+{
+    "\xC3\xA9trer", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_86[] =
+{
+    "\xC3\xA9vrer", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_87[] =
+{
+    "\xC3\xA9quer", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_88[] =
+{
+    "oyer", "uyer", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_89[] =
+{
+    "er", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_90[] =
+{
+    "ir", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_91[] =
+{
+    "re", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_92[] =
+{
+    "ayer", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_96[] =
+{
+    "ir", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_97[] =
+{
+    "er", "re", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_99[] =
+{
+    "ir", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_100[] =
+{
+    "er", "re", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_103[] =
+{
+    "ayer", "oyer", "uyer", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_104[] =
+{
+    "er", "ir", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_105[] =
+{
+    "re", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_106[] =
+{
+    "ayer", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_117[] =
+{
+    "ayer", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_118[] =
+{
+    "er", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_122[] =
+{
+    "er", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_123[] =
+{
+    "ir", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_124[] =
+{
+    "re", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_137[] =
+{
+    "e", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_138[] =
+{
+    "eux", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_139[] =
+{
+    "f", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_140[] =
+{
+    "er", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_141[] =
+{
+    "el", "eil", "en", "on", "et", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_143[] =
+{
+    "s", "x", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_144[] =
+{
+    "al", NULL,
+};
+static const char* const dj_internal_desc_fr_ends_145[] =
 {
     "eau", NULL,
 };
@@ -404,35 +687,104 @@ static const struct dj_desc_rule_test dj_internal_desc_fr_tests[] =
     { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_24 },
     { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_25 },
     { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_26 },
-    { D_DESC_TEST_LISTED, 0u, 4u, 0u, NULL },
-    { D_DESC_TEST_LISTED, 0u, 4u, 0u, NULL },
-    { D_DESC_TEST_LISTED, 0u, 4u, 0u, NULL },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_27 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_28 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_29 },
     { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_30 },
     { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_31 },
-    { D_DESC_TEST_LISTED, 0u, 4u, 0u, NULL },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_32 },
     { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_33 },
     { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_34 },
-    { D_DESC_TEST_LISTED, 0u, 4u, 0u, NULL },
-    { D_DESC_TEST_LISTED, 0u, 13u, 0u, NULL },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_35 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_36 },
     { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_37 },
     { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_38 },
-    { D_DESC_TEST_LISTED, 0u, 13u, 0u, NULL },
-    { D_DESC_TEST_LISTED, 0u, 13u, 0u, NULL },
-    { D_DESC_TEST_LISTED, 0u, 13u, 0u, NULL },
-    { D_DESC_TEST_LISTED, 0u, 13u, 0u, NULL },
-    { D_DESC_TEST_LISTED, 0u, 13u, 0u, NULL },
-    { D_DESC_TEST_LISTED, 0u, 13u, 0u, NULL },
-    { D_DESC_TEST_LISTED, 0u, 13u, 0u, NULL },
-    { D_DESC_TEST_LISTED, 0u, 13u, 0u, NULL },
-    { D_DESC_TEST_LISTED, 0u, 13u, 0u, NULL },
-    { D_DESC_TEST_LISTED, 0u, 13u, 0u, NULL },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_39 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_40 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_41 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_42 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_43 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_44 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_45 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_46 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_47 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_48 },
     { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_49 },
-    { D_DESC_TEST_LISTED, 0u, 2u, 0u, NULL },
-    { D_DESC_TEST_LISTED, 0u, 4u, 0u, NULL },
-    { D_DESC_TEST_LISTED, 0u, 5u, 0u, NULL },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_50 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_51 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_52 },
     { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_53 },
     { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_54 },
     { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_55 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_56 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_57 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_58 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_59 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_60 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_61 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_62 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_63 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_64 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_65 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_66 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_67 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_68 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_69 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_70 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_71 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_72 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_73 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_74 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_75 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_76 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_77 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_78 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_79 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_80 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_81 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_82 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_83 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_84 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_85 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_86 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_87 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_88 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_89 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_90 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_91 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_92 },
+    { D_DESC_TEST_LISTED, 0u, 4u, 0u, NULL },
+    { D_DESC_TEST_LISTED, 0u, 4u, 0u, NULL },
+    { D_DESC_TEST_LISTED, 0u, 4u, 0u, NULL },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_96 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_97 },
+    { D_DESC_TEST_LISTED, 0u, 4u, 0u, NULL },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_99 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_100 },
+    { D_DESC_TEST_LISTED, 0u, 4u, 0u, NULL },
+    { D_DESC_TEST_LISTED, 0u, 13u, 0u, NULL },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_103 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_104 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_105 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_106 },
+    { D_DESC_TEST_LISTED, 0u, 13u, 0u, NULL },
+    { D_DESC_TEST_LISTED, 0u, 13u, 0u, NULL },
+    { D_DESC_TEST_LISTED, 0u, 13u, 0u, NULL },
+    { D_DESC_TEST_LISTED, 0u, 13u, 0u, NULL },
+    { D_DESC_TEST_LISTED, 0u, 13u, 0u, NULL },
+    { D_DESC_TEST_LISTED, 0u, 13u, 0u, NULL },
+    { D_DESC_TEST_LISTED, 0u, 13u, 0u, NULL },
+    { D_DESC_TEST_LISTED, 0u, 13u, 0u, NULL },
+    { D_DESC_TEST_LISTED, 0u, 13u, 0u, NULL },
+    { D_DESC_TEST_LISTED, 0u, 13u, 0u, NULL },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_117 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_118 },
+    { D_DESC_TEST_LISTED, 0u, 2u, 0u, NULL },
+    { D_DESC_TEST_LISTED, 0u, 4u, 0u, NULL },
+    { D_DESC_TEST_LISTED, 0u, 5u, 0u, NULL },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_122 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_123 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_124 },
     { D_DESC_TEST_LISTED, 0u, 28u, 0u, NULL },
     { D_DESC_TEST_LISTED, 0u, 28u, 0u, NULL },
     { D_DESC_TEST_LISTED, 0u, 28u, 0u, NULL },
@@ -445,15 +797,15 @@ static const struct dj_desc_rule_test dj_internal_desc_fr_tests[] =
     { D_DESC_TEST_LISTED, 0u, 33u, 0u, NULL },
     { D_DESC_TEST_LISTED, 0u, 6u, 0u, NULL },
     { D_DESC_TEST_FLAG, 0u, D_DESC_FLAG_INVARIANT, 0u, NULL },
-    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_68 },
-    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_69 },
-    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_70 },
-    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_71 },
-    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_72 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_137 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_138 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_139 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_140 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_141 },
     { D_DESC_TEST_FLAG, 0u, D_DESC_FLAG_INVARIANT, 0u, NULL },
-    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_74 },
-    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_75 },
-    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_76 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_143 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_144 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_145 },
     { D_DESC_TEST_FLAG, 0u, D_DESC_FLAG_INVARIANT, 0u, NULL },
     { D_DESC_TEST_LISTED, 0u, 1u, 0u, NULL },
     { D_DESC_TEST_LISTED, 0u, 2u, 0u, NULL },
@@ -477,12 +829,102 @@ static const struct dj_desc_rule_step dj_internal_desc_fr_steps[] =
     { D_DESC_STEP_NONE, 0u, NULL },
     { D_DESC_STEP_NONE, 0u, NULL },
     { D_DESC_STEP_NONE, 0u, NULL },
+    { D_DESC_STEP_NONE, 0u, NULL },
+    { D_DESC_STEP_NONE, 0u, NULL },
+    { D_DESC_STEP_DROP, 3u, NULL },
+    { D_DESC_STEP_ADD, 0u, "ie" },
+    { D_DESC_STEP_DROP, 4u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8re" },
+    { D_DESC_STEP_DROP, 4u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8" "de" },
+    { D_DESC_STEP_DROP, 4u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8te" },
+    { D_DESC_STEP_DROP, 4u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8ge" },
+    { D_DESC_STEP_DROP, 4u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8le" },
+    { D_DESC_STEP_DROP, 4u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8me" },
+    { D_DESC_STEP_DROP, 4u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8ne" },
+    { D_DESC_STEP_DROP, 4u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8se" },
+    { D_DESC_STEP_DROP, 4u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8" "ce" },
+    { D_DESC_STEP_DROP, 5u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8" "che" },
+    { D_DESC_STEP_DROP, 5u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8gle" },
+    { D_DESC_STEP_DROP, 5u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8gne" },
+    { D_DESC_STEP_DROP, 5u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8gre" },
+    { D_DESC_STEP_DROP, 5u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8gue" },
+    { D_DESC_STEP_DROP, 5u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8" "bre" },
+    { D_DESC_STEP_DROP, 5u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8" "cre" },
+    { D_DESC_STEP_DROP, 5u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8tre" },
+    { D_DESC_STEP_DROP, 5u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8vre" },
+    { D_DESC_STEP_DROP, 5u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8que" },
+    { D_DESC_STEP_DROP, 3u, NULL },
+    { D_DESC_STEP_ADD, 0u, "ie" },
     { D_DESC_STEP_DROP, 2u, NULL },
     { D_DESC_STEP_ADD, 0u, "e" },
     { D_DESC_STEP_DROP, 2u, NULL },
     { D_DESC_STEP_ADD, 0u, "is" },
     { D_DESC_STEP_DROP, 2u, NULL },
     { D_DESC_STEP_ADD, 0u, "s" },
+    { D_DESC_STEP_DROP, 2u, NULL },
+    { D_DESC_STEP_ADD, 0u, "e" },
+    { D_DESC_STEP_DROP, 3u, NULL },
+    { D_DESC_STEP_ADD, 0u, "ies" },
+    { D_DESC_STEP_DROP, 4u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8res" },
+    { D_DESC_STEP_DROP, 4u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8" "des" },
+    { D_DESC_STEP_DROP, 4u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8tes" },
+    { D_DESC_STEP_DROP, 4u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8ges" },
+    { D_DESC_STEP_DROP, 4u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8les" },
+    { D_DESC_STEP_DROP, 4u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8mes" },
+    { D_DESC_STEP_DROP, 4u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8nes" },
+    { D_DESC_STEP_DROP, 4u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8ses" },
+    { D_DESC_STEP_DROP, 4u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8" "ces" },
+    { D_DESC_STEP_DROP, 5u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8" "ches" },
+    { D_DESC_STEP_DROP, 5u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8gles" },
+    { D_DESC_STEP_DROP, 5u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8gnes" },
+    { D_DESC_STEP_DROP, 5u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8gres" },
+    { D_DESC_STEP_DROP, 5u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8gues" },
+    { D_DESC_STEP_DROP, 5u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8" "bres" },
+    { D_DESC_STEP_DROP, 5u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8" "cres" },
+    { D_DESC_STEP_DROP, 5u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8tres" },
+    { D_DESC_STEP_DROP, 5u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8vres" },
+    { D_DESC_STEP_DROP, 5u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8ques" },
+    { D_DESC_STEP_DROP, 3u, NULL },
+    { D_DESC_STEP_ADD, 0u, "ies" },
+    { D_DESC_STEP_DROP, 2u, NULL },
+    { D_DESC_STEP_ADD, 0u, "es" },
     { D_DESC_STEP_DROP, 2u, NULL },
     { D_DESC_STEP_ADD, 0u, "es" },
     { D_DESC_STEP_DROP, 2u, NULL },
@@ -504,10 +946,54 @@ static const struct dj_desc_rule_step dj_internal_desc_fr_steps[] =
     { D_DESC_STEP_ADD, 0u, "issez" },
     { D_DESC_STEP_DROP, 2u, NULL },
     { D_DESC_STEP_ADD, 0u, "ez" },
+    { D_DESC_STEP_DROP, 3u, NULL },
+    { D_DESC_STEP_ADD, 0u, "ient" },
+    { D_DESC_STEP_DROP, 4u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8rent" },
+    { D_DESC_STEP_DROP, 4u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8" "dent" },
+    { D_DESC_STEP_DROP, 4u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8tent" },
+    { D_DESC_STEP_DROP, 4u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8gent" },
+    { D_DESC_STEP_DROP, 4u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8lent" },
+    { D_DESC_STEP_DROP, 4u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8ment" },
+    { D_DESC_STEP_DROP, 4u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8nent" },
+    { D_DESC_STEP_DROP, 4u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8sent" },
+    { D_DESC_STEP_DROP, 4u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8" "cent" },
+    { D_DESC_STEP_DROP, 5u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8" "chent" },
+    { D_DESC_STEP_DROP, 5u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8glent" },
+    { D_DESC_STEP_DROP, 5u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8gnent" },
+    { D_DESC_STEP_DROP, 5u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8grent" },
+    { D_DESC_STEP_DROP, 5u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8guent" },
+    { D_DESC_STEP_DROP, 5u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8" "brent" },
+    { D_DESC_STEP_DROP, 5u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8" "crent" },
+    { D_DESC_STEP_DROP, 5u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8trent" },
+    { D_DESC_STEP_DROP, 5u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8vrent" },
+    { D_DESC_STEP_DROP, 5u, NULL },
+    { D_DESC_STEP_ADD, 0u, "\xC3\xA8quent" },
+    { D_DESC_STEP_DROP, 3u, NULL },
+    { D_DESC_STEP_ADD, 0u, "ient" },
     { D_DESC_STEP_DROP, 2u, NULL },
     { D_DESC_STEP_ADD, 0u, "ent" },
     { D_DESC_STEP_DROP, 2u, NULL },
     { D_DESC_STEP_ADD, 0u, "issent" },
+    { D_DESC_STEP_DROP, 2u, NULL },
+    { D_DESC_STEP_ADD, 0u, "ent" },
     { D_DESC_STEP_DROP, 2u, NULL },
     { D_DESC_STEP_ADD, 0u, "ent" },
     { D_DESC_STEP_LISTED, 4u, NULL },
@@ -543,8 +1029,11 @@ static const struct dj_desc_rule_step dj_internal_desc_fr_steps[] =
     { D_DESC_STEP_DROP, 3u, NULL },
     { D_DESC_STEP_ADD, 0u, "aient" },
     { D_DESC_STEP_LISTED, 13u, NULL },
+    { D_DESC_STEP_DROP, 3u, NULL },
+    { D_DESC_STEP_ADD, 0u, "ierai" },
     { D_DESC_STEP_ADD, 0u, "ai" },
     { D_DESC_STEP_DROP, 1u, NULL },
+    { D_DESC_STEP_ADD, 0u, "ai" },
     { D_DESC_STEP_ADD, 0u, "ai" },
     { D_DESC_STEP_LISTED, 13u, NULL },
     { D_DESC_STEP_DROP, 1u, NULL },
@@ -602,6 +1091,8 @@ static const struct dj_desc_rule_step dj_internal_desc_fr_steps[] =
     { D_DESC_STEP_AS, 13u, NULL },
     { D_DESC_STEP_DROP, 2u, NULL },
     { D_DESC_STEP_ADD, 0u, "aient" },
+    { D_DESC_STEP_DROP, 3u, NULL },
+    { D_DESC_STEP_ADD, 0u, "ie" },
     { D_DESC_STEP_DROP, 2u, NULL },
     { D_DESC_STEP_ADD, 0u, "e" },
     { D_DESC_STEP_LISTED, 2u, NULL },
@@ -689,178 +1180,294 @@ static const struct dj_desc_rule_step dj_internal_desc_fr_steps[] =
 
 static const struct dj_desc_rule dj_internal_desc_fr_rules[] =
 {
-    {   0u, 1u,   0u, 1u },  // noun 1, line 20
-    {   1u, 1u,   1u, 1u },  // noun 1, line 21
-    {   2u, 1u,   2u, 2u },  // noun 1, line 22
-    {   3u, 1u,   4u, 1u },  // noun 1, line 23
-    {   4u, 1u,   5u, 1u },  // noun 1, line 24
-    {   5u, 0u,   6u, 1u },  // noun 1, line 25
-    {   5u, 1u,   7u, 1u },  // noun 1 lemma, line 171
-    {   6u, 2u,   8u, 2u },  // noun 1 lemma, line 172
-    {   8u, 1u,  10u, 1u },  // noun 1 lemma, line 173
-    {   9u, 1u,  11u, 1u },  // noun 1 lemma, line 174
-    {  10u, 0u,  12u, 1u },  // noun 1 lemma, line 175
-    {  10u, 0u,  13u, 1u },  // pronoun 1, line 166
-    {  10u, 0u,  13u, 1u },  // pronoun 2, line 166
-    {  10u, 0u,  13u, 1u },  // pronoun 3, line 166
-    {  10u, 0u,  14u, 1u },  // pronoun 4, line 167
-    {  10u, 0u,  14u, 1u },  // pronoun 5, line 167
-    {  10u, 0u,  14u, 1u },  // pronoun 6, line 167
-    {  10u, 0u,  14u, 1u },  // pronoun 7, line 167
-    {  10u, 1u,  15u, 2u },  // verb 1, line 55
-    {  11u, 1u,  17u, 2u },  // verb 1, line 62
-    {  12u, 1u,  19u, 2u },  // verb 1, line 67
-    {  13u, 1u,  21u, 2u },  // verb 2, line 56
-    {  11u, 1u,  17u, 2u },  // verb 2, line 62
-    {  12u, 1u,  19u, 2u },  // verb 2, line 67
-    {  10u, 1u,  15u, 2u },  // verb 3, line 55
-    {  14u, 1u,  23u, 2u },  // verb 3, line 63
-    {  15u, 1u,  25u, 1u },  // verb 3, line 68
-    {  16u, 1u,  26u, 2u },  // verb 4, line 57
-    {  17u, 1u,  28u, 2u },  // verb 4, line 58
-    {  18u, 1u,  30u, 2u },  // verb 4, line 59
-    {  19u, 1u,  32u, 2u },  // verb 4, line 64
-    {  20u, 1u,  34u, 2u },  // verb 4, line 69
-    {  21u, 1u,  36u, 2u },  // verb 5, line 60
-    {  22u, 1u,  38u, 2u },  // verb 5, line 65
-    {  23u, 1u,  40u, 2u },  // verb 5, line 70
-    {  24u, 1u,  42u, 2u },  // verb 6, line 61
-    {  25u, 1u,  44u, 2u },  // verb 6, line 66
-    {  26u, 1u,  46u, 2u },  // verb 6, line 71
-    {  27u, 1u,  48u, 3u },  // verb 7, line 75
-    {  28u, 0u,  51u, 3u },  // verb 7, line 80
-    {  27u, 1u,  48u, 3u },  // verb 8, line 75
-    {  28u, 0u,  51u, 3u },  // verb 8, line 80
-    {  28u, 1u,  54u, 3u },  // verb 9, line 76
-    {  29u, 0u,  57u, 3u },  // verb 9, line 81
-    {  29u, 1u,  60u, 3u },  // verb 10, line 77
-    {  30u, 1u,  63u, 2u },  // verb 10, line 83
-    {  31u, 1u,  65u, 2u },  // verb 10, line 84
-    {  32u, 1u,  67u, 3u },  // verb 11, line 78
-    {  33u, 1u,  70u, 2u },  // verb 11, line 85
-    {  34u, 1u,  72u, 2u },  // verb 11, line 86
-    {  35u, 1u,  74u, 3u },  // verb 12, line 79
-    {  36u, 0u,  77u, 3u },  // verb 12, line 82
-    {  36u, 1u,  80u, 1u },  // verb 13, line 91
-    {  37u, 1u,  81u, 1u },  // verb 13, line 92
-    {  38u, 1u,  82u, 2u },  // verb 13, line 93
-    {  39u, 1u,  84u, 3u },  // verb 14, line 94
-    {  40u, 0u,  87u, 3u },  // verb 14, line 95
-    {  40u, 1u,  90u, 2u },  // verb 15, line 96
-    {  41u, 0u,  92u, 2u },  // verb 15, line 97
-    {  41u, 1u,  94u, 3u },  // verb 16, line 98
-    {  42u, 0u,  97u, 3u },  // verb 16, line 99
-    {  42u, 1u, 100u, 3u },  // verb 17, line 100
-    {  43u, 0u, 103u, 3u },  // verb 17, line 101
-    {  43u, 1u, 106u, 3u },  // verb 18, line 102
-    {  44u, 0u, 109u, 3u },  // verb 18, line 103
-    {  44u, 1u, 112u, 2u },  // verb 19, line 104
-    {  45u, 0u, 114u, 2u },  // verb 19, line 105
-    {  44u, 1u, 112u, 2u },  // verb 20, line 104
-    {  45u, 0u, 114u, 2u },  // verb 20, line 105
-    {  45u, 1u, 116u, 3u },  // verb 21, line 106
-    {  46u, 0u, 119u, 3u },  // verb 21, line 107
-    {  46u, 1u, 122u, 3u },  // verb 22, line 108
-    {  47u, 0u, 125u, 3u },  // verb 22, line 109
-    {  47u, 1u, 128u, 3u },  // verb 23, line 110
-    {  48u, 0u, 131u, 3u },  // verb 23, line 111
-    {  48u, 1u, 134u, 3u },  // verb 24, line 112
-    {  49u, 0u, 137u, 3u },  // verb 24, line 113
-    {  49u, 1u, 140u, 2u },  // verb 25, line 117
-    {  50u, 1u, 142u, 1u },  // verb 25, line 118
-    {  51u, 0u, 143u, 1u },  // verb 25, line 119
-    {  51u, 1u, 144u, 1u },  // verb 26, line 120
-    {  52u, 0u, 145u, 1u },  // verb 26, line 121
-    {  52u, 1u, 146u, 1u },  // verb 27, line 122
-    {  53u, 0u, 147u, 1u },  // verb 27, line 123
-    {  53u, 1u, 148u, 2u },  // verb 28, line 128
-    {  54u, 1u, 150u, 1u },  // verb 28, line 129
-    {  55u, 1u, 151u, 2u },  // verb 28, line 130
-    {  56u, 1u, 153u, 2u },  // verb 29, line 131
-    {  57u, 0u, 155u, 2u },  // verb 29, line 132
-    {  57u, 1u, 157u, 2u },  // verb 30, line 133
-    {  58u, 0u, 159u, 2u },  // verb 30, line 134
-    {  58u, 1u, 161u, 2u },  // verb 31, line 135
-    {  59u, 0u, 163u, 2u },  // verb 31, line 136
-    {  59u, 1u, 165u, 3u },  // verb 32, line 137
-    {  60u, 0u, 168u, 3u },  // verb 32, line 138
-    {  60u, 1u, 171u, 2u },  // verb 33, line 150
-    {  61u, 0u, 173u, 2u },  // verb 33, line 153
-    {  61u, 1u, 175u, 2u },  // verb 34, line 146
-    {  62u, 1u, 177u, 3u },  // verb 34, line 151
-    {  63u, 0u, 180u, 3u },  // verb 34, line 154
-    {  63u, 1u, 183u, 1u },  // verb 35, line 147
-    {  60u, 1u, 171u, 2u },  // verb 35, line 150
-    {  61u, 0u, 173u, 2u },  // verb 35, line 153
-    {  64u, 0u, 184u, 1u },  // verb 36, line 156
-    {  64u, 1u, 185u, 3u },  // verb 37, line 149
-    {  65u, 0u, 188u, 1u },  // verb 37, line 157
-    {  65u, 1u, 189u, 2u },  // verb 38, line 148
-    {  66u, 1u, 191u, 1u },  // verb 38, line 152
-    {  67u, 0u, 192u, 1u },  // verb 38, line 155
-    {  67u, 0u, 193u, 1u },  // aux 1, line 162
-    {  67u, 0u, 193u, 1u },  // aux 2, line 162
-    {  67u, 0u, 193u, 1u },  // aux 3, line 162
-    {  67u, 0u, 193u, 1u },  // aux 4, line 162
-    {  67u, 0u, 193u, 1u },  // aux 5, line 162
-    {  67u, 0u, 193u, 1u },  // aux 6, line 162
-    {  27u, 1u,  48u, 3u },  // aux 7, line 75
-    {  27u, 1u,  48u, 3u },  // aux 8, line 75
-    {  28u, 1u,  54u, 3u },  // aux 9, line 76
-    {  29u, 1u,  60u, 3u },  // aux 10, line 77
-    {  32u, 1u,  67u, 3u },  // aux 11, line 78
-    {  35u, 1u,  74u, 3u },  // aux 12, line 79
-    {  36u, 1u,  80u, 1u },  // aux 13, line 91
-    {  39u, 1u,  84u, 3u },  // aux 14, line 94
-    {  40u, 1u,  90u, 2u },  // aux 15, line 96
-    {  41u, 1u,  94u, 3u },  // aux 16, line 98
-    {  42u, 1u, 100u, 3u },  // aux 17, line 100
-    {  43u, 1u, 106u, 3u },  // aux 18, line 102
-    {  44u, 1u, 112u, 2u },  // aux 19, line 104
-    {  44u, 1u, 112u, 2u },  // aux 20, line 104
-    {  45u, 1u, 116u, 3u },  // aux 21, line 106
-    {  46u, 1u, 122u, 3u },  // aux 22, line 108
-    {  47u, 1u, 128u, 3u },  // aux 23, line 110
-    {  48u, 1u, 134u, 3u },  // aux 24, line 112
-    {  50u, 1u, 142u, 1u },  // aux 25, line 118
-    {  51u, 1u, 144u, 1u },  // aux 26, line 120
-    {  52u, 1u, 146u, 1u },  // aux 27, line 122
-    {  56u, 1u, 153u, 2u },  // aux 29, line 131
-    {  57u, 1u, 157u, 2u },  // aux 30, line 133
-    {  58u, 1u, 161u, 2u },  // aux 31, line 135
-    {  59u, 1u, 165u, 3u },  // aux 32, line 137
-    {  67u, 0u, 194u, 1u },  // aux 33, line 158
-    {  67u, 0u, 194u, 1u },  // aux 34, line 158
-    {  67u, 0u, 194u, 1u },  // aux 35, line 158
-    {  67u, 0u, 194u, 1u },  // aux 36, line 158
-    {  67u, 0u, 194u, 1u },  // aux 37, line 158
-    {  67u, 0u, 194u, 1u },  // aux 38, line 158
-    {  67u, 1u, 195u, 1u },  // adj 1, line 30
-    {  68u, 1u, 196u, 1u },  // adj 1, line 31
-    {  69u, 1u, 197u, 2u },  // adj 1, line 32
-    {  70u, 1u, 199u, 2u },  // adj 1, line 33
-    {  71u, 1u, 201u, 2u },  // adj 1, line 34
-    {  72u, 1u, 203u, 2u },  // adj 1, line 35
-    {  73u, 0u, 205u, 1u },  // adj 1, line 36
-    {  73u, 1u, 206u, 1u },  // adj 2, line 37
-    {  74u, 1u, 207u, 1u },  // adj 2, line 38
-    {  75u, 1u, 208u, 2u },  // adj 2, line 39
-    {  76u, 1u, 210u, 1u },  // adj 2, line 40
-    {  77u, 0u, 211u, 1u },  // adj 2, line 41
-    {  77u, 1u, 212u, 1u },  // adj 3, line 42
-    {  78u, 1u, 213u, 2u },  // adj 3, line 43
-    {  79u, 0u, 215u, 2u },  // adj 3, line 44
-    {  79u, 0u, 217u, 1u },  // adj 4, line 45
-    {  79u, 0u, 218u, 1u },  // det 1, line 49
-    {  79u, 0u, 219u, 1u },  // det 2, line 51
-    {  79u, 1u, 220u, 1u },  // det 3, line 50
-    {  79u, 0u, 219u, 1u },  // det 3, line 51
-    {  79u, 0u, 219u, 1u },  // det 4, line 51
-    {  80u, 0u, 221u, 1u },  // prep 1, line 168
-    {  80u, 0u, 221u, 1u },  // conj 1, line 168
-    {  80u, 0u, 221u, 1u },  // wh 1, line 168
-    {  80u, 0u, 221u, 1u },  // wh 2, line 168
-    {  80u, 0u, 221u, 1u },  // particle 1, line 168
+    {   0u, 1u,   0u, 1u },  // noun 1, line 23
+    {   1u, 1u,   1u, 1u },  // noun 1, line 24
+    {   2u, 1u,   2u, 2u },  // noun 1, line 25
+    {   3u, 1u,   4u, 1u },  // noun 1, line 26
+    {   4u, 1u,   5u, 1u },  // noun 1, line 27
+    {   5u, 0u,   6u, 1u },  // noun 1, line 28
+    {   5u, 1u,   7u, 1u },  // noun 1 lemma, line 263
+    {   6u, 2u,   8u, 2u },  // noun 1 lemma, line 264
+    {   8u, 1u,  10u, 1u },  // noun 1 lemma, line 265
+    {   9u, 1u,  11u, 1u },  // noun 1 lemma, line 266
+    {  10u, 0u,  12u, 1u },  // noun 1 lemma, line 267
+    {  10u, 0u,  13u, 1u },  // pronoun 1, line 256
+    {  10u, 0u,  13u, 1u },  // pronoun 2, line 256
+    {  10u, 0u,  13u, 1u },  // pronoun 3, line 256
+    {  10u, 0u,  14u, 1u },  // pronoun 4, line 257
+    {  10u, 0u,  14u, 1u },  // pronoun 5, line 257
+    {  10u, 0u,  14u, 1u },  // pronoun 6, line 257
+    {  10u, 0u,  14u, 1u },  // pronoun 7, line 257
+    {  10u, 0u,  15u, 1u },  // pronoun 8, line 258
+    {  10u, 0u,  15u, 1u },  // pronoun 9, line 258
+    {  10u, 0u,  16u, 1u },  // pronoun 10, line 259
+    {  10u, 0u,  16u, 1u },  // pronoun 11, line 259
+    {  10u, 1u,  17u, 2u },  // verb 1, line 60
+    {  11u, 1u,  19u, 2u },  // verb 1, line 70
+    {  12u, 1u,  21u, 2u },  // verb 1, line 73
+    {  13u, 1u,  23u, 2u },  // verb 1, line 76
+    {  14u, 1u,  25u, 2u },  // verb 1, line 79
+    {  15u, 1u,  27u, 2u },  // verb 1, line 82
+    {  16u, 1u,  29u, 2u },  // verb 1, line 85
+    {  17u, 1u,  31u, 2u },  // verb 1, line 88
+    {  18u, 1u,  33u, 2u },  // verb 1, line 91
+    {  19u, 1u,  35u, 2u },  // verb 1, line 94
+    {  20u, 1u,  37u, 2u },  // verb 1, line 97
+    {  21u, 1u,  39u, 2u },  // verb 1, line 100
+    {  22u, 1u,  41u, 2u },  // verb 1, line 103
+    {  23u, 1u,  43u, 2u },  // verb 1, line 106
+    {  24u, 1u,  45u, 2u },  // verb 1, line 109
+    {  25u, 1u,  47u, 2u },  // verb 1, line 112
+    {  26u, 1u,  49u, 2u },  // verb 1, line 115
+    {  27u, 1u,  51u, 2u },  // verb 1, line 118
+    {  28u, 1u,  53u, 2u },  // verb 1, line 121
+    {  29u, 1u,  55u, 2u },  // verb 1, line 124
+    {  30u, 1u,  57u, 2u },  // verb 1, line 127
+    {  31u, 1u,  59u, 2u },  // verb 1, line 130
+    {  32u, 1u,  61u, 2u },  // verb 1, line 137
+    {  33u, 1u,  63u, 2u },  // verb 1, line 142
+    {  34u, 1u,  65u, 2u },  // verb 1 other, line 245
+    {  35u, 1u,  67u, 2u },  // verb 2, line 61
+    {  36u, 1u,  69u, 2u },  // verb 2, line 71
+    {  37u, 1u,  71u, 2u },  // verb 2, line 74
+    {  38u, 1u,  73u, 2u },  // verb 2, line 77
+    {  39u, 1u,  75u, 2u },  // verb 2, line 80
+    {  40u, 1u,  77u, 2u },  // verb 2, line 83
+    {  41u, 1u,  79u, 2u },  // verb 2, line 86
+    {  42u, 1u,  81u, 2u },  // verb 2, line 89
+    {  43u, 1u,  83u, 2u },  // verb 2, line 92
+    {  44u, 1u,  85u, 2u },  // verb 2, line 95
+    {  45u, 1u,  87u, 2u },  // verb 2, line 98
+    {  46u, 1u,  89u, 2u },  // verb 2, line 101
+    {  47u, 1u,  91u, 2u },  // verb 2, line 104
+    {  48u, 1u,  93u, 2u },  // verb 2, line 107
+    {  49u, 1u,  95u, 2u },  // verb 2, line 110
+    {  50u, 1u,  97u, 2u },  // verb 2, line 113
+    {  51u, 1u,  99u, 2u },  // verb 2, line 116
+    {  52u, 1u, 101u, 2u },  // verb 2, line 119
+    {  53u, 1u, 103u, 2u },  // verb 2, line 122
+    {  54u, 1u, 105u, 2u },  // verb 2, line 125
+    {  55u, 1u, 107u, 2u },  // verb 2, line 128
+    {  56u, 1u, 109u, 2u },  // verb 2, line 131
+    {  32u, 1u,  61u, 2u },  // verb 2, line 137
+    {  33u, 1u,  63u, 2u },  // verb 2, line 142
+    {  57u, 1u, 111u, 2u },  // verb 2 other, line 246
+    {  10u, 1u,  17u, 2u },  // verb 3, line 60
+    {  11u, 1u,  19u, 2u },  // verb 3, line 70
+    {  12u, 1u,  21u, 2u },  // verb 3, line 73
+    {  13u, 1u,  23u, 2u },  // verb 3, line 76
+    {  14u, 1u,  25u, 2u },  // verb 3, line 79
+    {  15u, 1u,  27u, 2u },  // verb 3, line 82
+    {  16u, 1u,  29u, 2u },  // verb 3, line 85
+    {  17u, 1u,  31u, 2u },  // verb 3, line 88
+    {  18u, 1u,  33u, 2u },  // verb 3, line 91
+    {  19u, 1u,  35u, 2u },  // verb 3, line 94
+    {  20u, 1u,  37u, 2u },  // verb 3, line 97
+    {  21u, 1u,  39u, 2u },  // verb 3, line 100
+    {  22u, 1u,  41u, 2u },  // verb 3, line 103
+    {  23u, 1u,  43u, 2u },  // verb 3, line 106
+    {  24u, 1u,  45u, 2u },  // verb 3, line 109
+    {  25u, 1u,  47u, 2u },  // verb 3, line 112
+    {  26u, 1u,  49u, 2u },  // verb 3, line 115
+    {  27u, 1u,  51u, 2u },  // verb 3, line 118
+    {  28u, 1u,  53u, 2u },  // verb 3, line 121
+    {  29u, 1u,  55u, 2u },  // verb 3, line 124
+    {  30u, 1u,  57u, 2u },  // verb 3, line 127
+    {  31u, 1u,  59u, 2u },  // verb 3, line 130
+    {  58u, 1u, 113u, 2u },  // verb 3, line 138
+    {  59u, 1u, 115u, 1u },  // verb 3, line 143
+    {  34u, 1u,  65u, 2u },  // verb 3 other, line 245
+    {  60u, 1u, 116u, 2u },  // verb 4, line 132
+    {  61u, 1u, 118u, 2u },  // verb 4, line 133
+    {  62u, 1u, 120u, 2u },  // verb 4, line 134
+    {  63u, 1u, 122u, 2u },  // verb 4, line 139
+    {  64u, 1u, 124u, 2u },  // verb 4, line 144
+    {  65u, 1u, 126u, 2u },  // verb 5, line 135
+    {  66u, 1u, 128u, 2u },  // verb 5, line 140
+    {  67u, 1u, 130u, 2u },  // verb 5, line 145
+    {  68u, 1u, 132u, 2u },  // verb 6, line 62
+    {  69u, 1u, 134u, 2u },  // verb 6, line 72
+    {  70u, 1u, 136u, 2u },  // verb 6, line 75
+    {  71u, 1u, 138u, 2u },  // verb 6, line 78
+    {  72u, 1u, 140u, 2u },  // verb 6, line 81
+    {  73u, 1u, 142u, 2u },  // verb 6, line 84
+    {  74u, 1u, 144u, 2u },  // verb 6, line 87
+    {  75u, 1u, 146u, 2u },  // verb 6, line 90
+    {  76u, 1u, 148u, 2u },  // verb 6, line 93
+    {  77u, 1u, 150u, 2u },  // verb 6, line 96
+    {  78u, 1u, 152u, 2u },  // verb 6, line 99
+    {  79u, 1u, 154u, 2u },  // verb 6, line 102
+    {  80u, 1u, 156u, 2u },  // verb 6, line 105
+    {  81u, 1u, 158u, 2u },  // verb 6, line 108
+    {  82u, 1u, 160u, 2u },  // verb 6, line 111
+    {  83u, 1u, 162u, 2u },  // verb 6, line 114
+    {  84u, 1u, 164u, 2u },  // verb 6, line 117
+    {  85u, 1u, 166u, 2u },  // verb 6, line 120
+    {  86u, 1u, 168u, 2u },  // verb 6, line 123
+    {  87u, 1u, 170u, 2u },  // verb 6, line 126
+    {  88u, 1u, 172u, 2u },  // verb 6, line 129
+    {  89u, 1u, 174u, 2u },  // verb 6, line 136
+    {  90u, 1u, 176u, 2u },  // verb 6, line 141
+    {  91u, 1u, 178u, 2u },  // verb 6, line 146
+    {  92u, 1u, 180u, 2u },  // verb 6 other, line 247
+    {  93u, 1u, 182u, 3u },  // verb 7, line 150
+    {  94u, 0u, 185u, 3u },  // verb 7, line 155
+    {  93u, 1u, 182u, 3u },  // verb 8, line 150
+    {  94u, 0u, 185u, 3u },  // verb 8, line 155
+    {  94u, 1u, 188u, 3u },  // verb 9, line 151
+    {  95u, 0u, 191u, 3u },  // verb 9, line 156
+    {  95u, 1u, 194u, 3u },  // verb 10, line 152
+    {  96u, 1u, 197u, 2u },  // verb 10, line 158
+    {  97u, 1u, 199u, 2u },  // verb 10, line 159
+    {  98u, 1u, 201u, 3u },  // verb 11, line 153
+    {  99u, 1u, 204u, 2u },  // verb 11, line 160
+    { 100u, 1u, 206u, 2u },  // verb 11, line 161
+    { 101u, 1u, 208u, 3u },  // verb 12, line 154
+    { 102u, 0u, 211u, 3u },  // verb 12, line 157
+    { 102u, 1u, 214u, 1u },  // verb 13, line 167
+    { 103u, 1u, 215u, 2u },  // verb 13, line 168
+    { 104u, 1u, 217u, 1u },  // verb 13, line 169
+    { 105u, 1u, 218u, 2u },  // verb 13, line 170
+    { 106u, 1u, 220u, 1u },  // verb 13 other, line 248
+    { 107u, 1u, 221u, 3u },  // verb 14, line 171
+    { 108u, 0u, 224u, 3u },  // verb 14, line 172
+    { 108u, 1u, 227u, 2u },  // verb 15, line 173
+    { 109u, 0u, 229u, 2u },  // verb 15, line 174
+    { 109u, 1u, 231u, 3u },  // verb 16, line 175
+    { 110u, 0u, 234u, 3u },  // verb 16, line 176
+    { 110u, 1u, 237u, 3u },  // verb 17, line 177
+    { 111u, 0u, 240u, 3u },  // verb 17, line 178
+    { 111u, 1u, 243u, 3u },  // verb 18, line 179
+    { 112u, 0u, 246u, 3u },  // verb 18, line 180
+    { 112u, 1u, 249u, 2u },  // verb 19, line 181
+    { 113u, 0u, 251u, 2u },  // verb 19, line 182
+    { 112u, 1u, 249u, 2u },  // verb 20, line 181
+    { 113u, 0u, 251u, 2u },  // verb 20, line 182
+    { 113u, 1u, 253u, 3u },  // verb 21, line 183
+    { 114u, 0u, 256u, 3u },  // verb 21, line 184
+    { 114u, 1u, 259u, 3u },  // verb 22, line 185
+    { 115u, 0u, 262u, 3u },  // verb 22, line 186
+    { 115u, 1u, 265u, 3u },  // verb 23, line 187
+    { 116u, 0u, 268u, 3u },  // verb 23, line 188
+    { 116u, 1u, 271u, 3u },  // verb 24, line 189
+    { 117u, 0u, 274u, 3u },  // verb 24, line 190
+    {  11u, 1u,  19u, 2u },  // verb 25, line 70
+    {  12u, 1u,  21u, 2u },  // verb 25, line 73
+    {  13u, 1u,  23u, 2u },  // verb 25, line 76
+    {  14u, 1u,  25u, 2u },  // verb 25, line 79
+    {  15u, 1u,  27u, 2u },  // verb 25, line 82
+    {  16u, 1u,  29u, 2u },  // verb 25, line 85
+    {  17u, 1u,  31u, 2u },  // verb 25, line 88
+    {  18u, 1u,  33u, 2u },  // verb 25, line 91
+    {  19u, 1u,  35u, 2u },  // verb 25, line 94
+    {  20u, 1u,  37u, 2u },  // verb 25, line 97
+    {  21u, 1u,  39u, 2u },  // verb 25, line 100
+    {  22u, 1u,  41u, 2u },  // verb 25, line 103
+    {  23u, 1u,  43u, 2u },  // verb 25, line 106
+    {  24u, 1u,  45u, 2u },  // verb 25, line 109
+    {  25u, 1u,  47u, 2u },  // verb 25, line 112
+    {  26u, 1u,  49u, 2u },  // verb 25, line 115
+    {  27u, 1u,  51u, 2u },  // verb 25, line 118
+    {  28u, 1u,  53u, 2u },  // verb 25, line 121
+    {  29u, 1u,  55u, 2u },  // verb 25, line 124
+    {  30u, 1u,  57u, 2u },  // verb 25, line 127
+    { 117u, 1u, 277u, 2u },  // verb 25, line 194
+    { 118u, 1u, 279u, 2u },  // verb 25, line 195
+    { 119u, 1u, 281u, 1u },  // verb 25, line 196
+    { 120u, 0u, 282u, 1u },  // verb 25, line 197
+    {  34u, 1u,  65u, 2u },  // verb 25 other, line 245
+    { 120u, 1u, 283u, 1u },  // verb 26, line 198
+    { 121u, 0u, 284u, 1u },  // verb 26, line 199
+    { 121u, 1u, 285u, 1u },  // verb 27, line 200
+    { 122u, 0u, 286u, 1u },  // verb 27, line 201
+    { 122u, 1u, 287u, 2u },  // verb 28, line 206
+    { 123u, 1u, 289u, 1u },  // verb 28, line 207
+    { 124u, 1u, 290u, 2u },  // verb 28, line 208
+    { 125u, 1u, 292u, 2u },  // verb 29, line 209
+    { 126u, 0u, 294u, 2u },  // verb 29, line 210
+    { 126u, 1u, 296u, 2u },  // verb 30, line 211
+    { 127u, 0u, 298u, 2u },  // verb 30, line 212
+    { 127u, 1u, 300u, 2u },  // verb 31, line 213
+    { 128u, 0u, 302u, 2u },  // verb 31, line 214
+    { 128u, 1u, 304u, 3u },  // verb 32, line 215
+    { 129u, 0u, 307u, 3u },  // verb 32, line 216
+    { 129u, 1u, 310u, 2u },  // verb 33, line 228
+    { 130u, 0u, 312u, 2u },  // verb 33, line 231
+    { 130u, 1u, 314u, 2u },  // verb 34, line 224
+    { 131u, 1u, 316u, 3u },  // verb 34, line 229
+    { 132u, 0u, 319u, 3u },  // verb 34, line 232
+    { 132u, 1u, 322u, 1u },  // verb 35, line 225
+    { 129u, 1u, 310u, 2u },  // verb 35, line 228
+    { 130u, 0u, 312u, 2u },  // verb 35, line 231
+    { 133u, 0u, 323u, 1u },  // verb 36, line 234
+    { 133u, 1u, 324u, 3u },  // verb 37, line 227
+    { 134u, 0u, 327u, 1u },  // verb 37, line 235
+    { 134u, 1u, 328u, 2u },  // verb 38, line 226
+    { 135u, 1u, 330u, 1u },  // verb 38, line 230
+    { 136u, 0u, 331u, 1u },  // verb 38, line 233
+    { 136u, 0u, 332u, 1u },  // aux 1, line 252
+    { 136u, 0u, 332u, 1u },  // aux 2, line 252
+    { 136u, 0u, 332u, 1u },  // aux 3, line 252
+    { 136u, 0u, 332u, 1u },  // aux 4, line 252
+    { 136u, 0u, 332u, 1u },  // aux 5, line 252
+    { 136u, 0u, 332u, 1u },  // aux 6, line 252
+    {  93u, 1u, 182u, 3u },  // aux 7, line 150
+    {  93u, 1u, 182u, 3u },  // aux 8, line 150
+    {  94u, 1u, 188u, 3u },  // aux 9, line 151
+    {  95u, 1u, 194u, 3u },  // aux 10, line 152
+    {  98u, 1u, 201u, 3u },  // aux 11, line 153
+    { 101u, 1u, 208u, 3u },  // aux 12, line 154
+    { 102u, 1u, 214u, 1u },  // aux 13, line 167
+    { 107u, 1u, 221u, 3u },  // aux 14, line 171
+    { 108u, 1u, 227u, 2u },  // aux 15, line 173
+    { 109u, 1u, 231u, 3u },  // aux 16, line 175
+    { 110u, 1u, 237u, 3u },  // aux 17, line 177
+    { 111u, 1u, 243u, 3u },  // aux 18, line 179
+    { 112u, 1u, 249u, 2u },  // aux 19, line 181
+    { 112u, 1u, 249u, 2u },  // aux 20, line 181
+    { 113u, 1u, 253u, 3u },  // aux 21, line 183
+    { 114u, 1u, 259u, 3u },  // aux 22, line 185
+    { 115u, 1u, 265u, 3u },  // aux 23, line 187
+    { 116u, 1u, 271u, 3u },  // aux 24, line 189
+    { 119u, 1u, 281u, 1u },  // aux 25, line 196
+    { 120u, 1u, 283u, 1u },  // aux 26, line 198
+    { 121u, 1u, 285u, 1u },  // aux 27, line 200
+    { 125u, 1u, 292u, 2u },  // aux 29, line 209
+    { 126u, 1u, 296u, 2u },  // aux 30, line 211
+    { 127u, 1u, 300u, 2u },  // aux 31, line 213
+    { 128u, 1u, 304u, 3u },  // aux 32, line 215
+    { 136u, 0u, 333u, 1u },  // aux 33, line 236
+    { 136u, 0u, 333u, 1u },  // aux 34, line 236
+    { 136u, 0u, 333u, 1u },  // aux 35, line 236
+    { 136u, 0u, 333u, 1u },  // aux 36, line 236
+    { 136u, 0u, 333u, 1u },  // aux 37, line 236
+    { 136u, 0u, 333u, 1u },  // aux 38, line 236
+    { 136u, 1u, 334u, 1u },  // adj 1, line 33
+    { 137u, 1u, 335u, 1u },  // adj 1, line 34
+    { 138u, 1u, 336u, 2u },  // adj 1, line 35
+    { 139u, 1u, 338u, 2u },  // adj 1, line 36
+    { 140u, 1u, 340u, 2u },  // adj 1, line 37
+    { 141u, 1u, 342u, 2u },  // adj 1, line 38
+    { 142u, 0u, 344u, 1u },  // adj 1, line 39
+    { 142u, 1u, 345u, 1u },  // adj 2, line 40
+    { 143u, 1u, 346u, 1u },  // adj 2, line 41
+    { 144u, 1u, 347u, 2u },  // adj 2, line 42
+    { 145u, 1u, 349u, 1u },  // adj 2, line 43
+    { 146u, 0u, 350u, 1u },  // adj 2, line 44
+    { 146u, 1u, 351u, 1u },  // adj 3, line 45
+    { 147u, 1u, 352u, 2u },  // adj 3, line 46
+    { 148u, 0u, 354u, 2u },  // adj 3, line 47
+    { 148u, 0u, 356u, 1u },  // adj 4, line 48
+    { 148u, 0u, 357u, 1u },  // det 1, line 52
+    { 148u, 0u, 358u, 1u },  // det 2, line 54
+    { 148u, 1u, 359u, 1u },  // det 3, line 53
+    { 148u, 0u, 358u, 1u },  // det 3, line 54
+    { 148u, 0u, 358u, 1u },  // det 4, line 54
+    { 149u, 0u, 360u, 1u },  // prep 1, line 260
+    { 149u, 0u, 360u, 1u },  // conj 1, line 260
+    { 149u, 0u, 360u, 1u },  // wh 1, line 260
+    { 149u, 0u, 360u, 1u },  // wh 2, line 260
+    { 149u, 0u, 360u, 1u },  // particle 1, line 260
     { 0u, 0u, 0u, 0u }
 };
 
@@ -875,94 +1482,104 @@ static const struct dj_desc_rule_set dj_internal_desc_fr_rule_sets[] =
     { D_DESC_CATEGORY_PRONOUN, 5u, 0u, 15u, 1u },
     { D_DESC_CATEGORY_PRONOUN, 6u, 0u, 16u, 1u },
     { D_DESC_CATEGORY_PRONOUN, 7u, 0u, 17u, 1u },
-    { D_DESC_CATEGORY_VERB, 1u, 0u, 18u, 3u },
-    { D_DESC_CATEGORY_VERB, 2u, 0u, 21u, 3u },
-    { D_DESC_CATEGORY_VERB, 3u, 0u, 24u, 3u },
-    { D_DESC_CATEGORY_VERB, 4u, 0u, 27u, 5u },
-    { D_DESC_CATEGORY_VERB, 5u, 0u, 32u, 3u },
-    { D_DESC_CATEGORY_VERB, 6u, 0u, 35u, 3u },
-    { D_DESC_CATEGORY_VERB, 7u, 0u, 38u, 2u },
-    { D_DESC_CATEGORY_VERB, 8u, 0u, 40u, 2u },
-    { D_DESC_CATEGORY_VERB, 9u, 0u, 42u, 2u },
-    { D_DESC_CATEGORY_VERB, 10u, 0u, 44u, 3u },
-    { D_DESC_CATEGORY_VERB, 11u, 0u, 47u, 3u },
-    { D_DESC_CATEGORY_VERB, 12u, 0u, 50u, 2u },
-    { D_DESC_CATEGORY_VERB, 13u, 0u, 52u, 3u },
-    { D_DESC_CATEGORY_VERB, 14u, 0u, 55u, 2u },
-    { D_DESC_CATEGORY_VERB, 15u, 0u, 57u, 2u },
-    { D_DESC_CATEGORY_VERB, 16u, 0u, 59u, 2u },
-    { D_DESC_CATEGORY_VERB, 17u, 0u, 61u, 2u },
-    { D_DESC_CATEGORY_VERB, 18u, 0u, 63u, 2u },
-    { D_DESC_CATEGORY_VERB, 19u, 0u, 65u, 2u },
-    { D_DESC_CATEGORY_VERB, 20u, 0u, 67u, 2u },
-    { D_DESC_CATEGORY_VERB, 21u, 0u, 69u, 2u },
-    { D_DESC_CATEGORY_VERB, 22u, 0u, 71u, 2u },
-    { D_DESC_CATEGORY_VERB, 23u, 0u, 73u, 2u },
-    { D_DESC_CATEGORY_VERB, 24u, 0u, 75u, 2u },
-    { D_DESC_CATEGORY_VERB, 25u, 0u, 77u, 3u },
-    { D_DESC_CATEGORY_VERB, 26u, 0u, 80u, 2u },
-    { D_DESC_CATEGORY_VERB, 27u, 0u, 82u, 2u },
-    { D_DESC_CATEGORY_VERB, 28u, 0u, 84u, 3u },
-    { D_DESC_CATEGORY_VERB, 29u, 0u, 87u, 2u },
-    { D_DESC_CATEGORY_VERB, 30u, 0u, 89u, 2u },
-    { D_DESC_CATEGORY_VERB, 31u, 0u, 91u, 2u },
-    { D_DESC_CATEGORY_VERB, 32u, 0u, 93u, 2u },
-    { D_DESC_CATEGORY_VERB, 33u, 0u, 95u, 2u },
-    { D_DESC_CATEGORY_VERB, 34u, 0u, 97u, 3u },
-    { D_DESC_CATEGORY_VERB, 35u, 0u, 100u, 3u },
-    { D_DESC_CATEGORY_VERB, 36u, 0u, 103u, 1u },
-    { D_DESC_CATEGORY_VERB, 37u, 0u, 104u, 2u },
-    { D_DESC_CATEGORY_VERB, 38u, 0u, 106u, 3u },
-    { D_DESC_CATEGORY_AUX, 1u, 0u, 109u, 1u },
-    { D_DESC_CATEGORY_AUX, 2u, 0u, 110u, 1u },
-    { D_DESC_CATEGORY_AUX, 3u, 0u, 111u, 1u },
-    { D_DESC_CATEGORY_AUX, 4u, 0u, 112u, 1u },
-    { D_DESC_CATEGORY_AUX, 5u, 0u, 113u, 1u },
-    { D_DESC_CATEGORY_AUX, 6u, 0u, 114u, 1u },
-    { D_DESC_CATEGORY_AUX, 7u, 0u, 115u, 1u },
-    { D_DESC_CATEGORY_AUX, 8u, 0u, 116u, 1u },
-    { D_DESC_CATEGORY_AUX, 9u, 0u, 117u, 1u },
-    { D_DESC_CATEGORY_AUX, 10u, 0u, 118u, 1u },
-    { D_DESC_CATEGORY_AUX, 11u, 0u, 119u, 1u },
-    { D_DESC_CATEGORY_AUX, 12u, 0u, 120u, 1u },
-    { D_DESC_CATEGORY_AUX, 13u, 0u, 121u, 1u },
-    { D_DESC_CATEGORY_AUX, 14u, 0u, 122u, 1u },
-    { D_DESC_CATEGORY_AUX, 15u, 0u, 123u, 1u },
-    { D_DESC_CATEGORY_AUX, 16u, 0u, 124u, 1u },
-    { D_DESC_CATEGORY_AUX, 17u, 0u, 125u, 1u },
-    { D_DESC_CATEGORY_AUX, 18u, 0u, 126u, 1u },
-    { D_DESC_CATEGORY_AUX, 19u, 0u, 127u, 1u },
-    { D_DESC_CATEGORY_AUX, 20u, 0u, 128u, 1u },
-    { D_DESC_CATEGORY_AUX, 21u, 0u, 129u, 1u },
-    { D_DESC_CATEGORY_AUX, 22u, 0u, 130u, 1u },
-    { D_DESC_CATEGORY_AUX, 23u, 0u, 131u, 1u },
-    { D_DESC_CATEGORY_AUX, 24u, 0u, 132u, 1u },
-    { D_DESC_CATEGORY_AUX, 25u, 0u, 133u, 1u },
-    { D_DESC_CATEGORY_AUX, 26u, 0u, 134u, 1u },
-    { D_DESC_CATEGORY_AUX, 27u, 0u, 135u, 1u },
-    { D_DESC_CATEGORY_AUX, 29u, 0u, 136u, 1u },
-    { D_DESC_CATEGORY_AUX, 30u, 0u, 137u, 1u },
-    { D_DESC_CATEGORY_AUX, 31u, 0u, 138u, 1u },
-    { D_DESC_CATEGORY_AUX, 32u, 0u, 139u, 1u },
-    { D_DESC_CATEGORY_AUX, 33u, 0u, 140u, 1u },
-    { D_DESC_CATEGORY_AUX, 34u, 0u, 141u, 1u },
-    { D_DESC_CATEGORY_AUX, 35u, 0u, 142u, 1u },
-    { D_DESC_CATEGORY_AUX, 36u, 0u, 143u, 1u },
-    { D_DESC_CATEGORY_AUX, 37u, 0u, 144u, 1u },
-    { D_DESC_CATEGORY_AUX, 38u, 0u, 145u, 1u },
-    { D_DESC_CATEGORY_ADJ, 1u, 0u, 146u, 7u },
-    { D_DESC_CATEGORY_ADJ, 2u, 0u, 153u, 5u },
-    { D_DESC_CATEGORY_ADJ, 3u, 0u, 158u, 3u },
-    { D_DESC_CATEGORY_ADJ, 4u, 0u, 161u, 1u },
-    { D_DESC_CATEGORY_DET, 1u, 0u, 162u, 1u },
-    { D_DESC_CATEGORY_DET, 2u, 0u, 163u, 1u },
-    { D_DESC_CATEGORY_DET, 3u, 0u, 164u, 2u },
-    { D_DESC_CATEGORY_DET, 4u, 0u, 166u, 1u },
-    { D_DESC_CATEGORY_PREP, 1u, 0u, 167u, 1u },
-    { D_DESC_CATEGORY_CONJ, 1u, 0u, 168u, 1u },
-    { D_DESC_CATEGORY_WH, 1u, 0u, 169u, 1u },
-    { D_DESC_CATEGORY_WH, 2u, 0u, 170u, 1u },
-    { D_DESC_CATEGORY_PARTICLE, 1u, 0u, 171u, 1u },
+    { D_DESC_CATEGORY_PRONOUN, 8u, 0u, 18u, 1u },
+    { D_DESC_CATEGORY_PRONOUN, 9u, 0u, 19u, 1u },
+    { D_DESC_CATEGORY_PRONOUN, 10u, 0u, 20u, 1u },
+    { D_DESC_CATEGORY_PRONOUN, 11u, 0u, 21u, 1u },
+    { D_DESC_CATEGORY_VERB, 1u, 0u, 22u, 24u },
+    { D_DESC_CATEGORY_VERB, 1u, 2u, 46u, 1u },
+    { D_DESC_CATEGORY_VERB, 2u, 0u, 47u, 24u },
+    { D_DESC_CATEGORY_VERB, 2u, 2u, 71u, 1u },
+    { D_DESC_CATEGORY_VERB, 3u, 0u, 72u, 24u },
+    { D_DESC_CATEGORY_VERB, 3u, 2u, 96u, 1u },
+    { D_DESC_CATEGORY_VERB, 4u, 0u, 97u, 5u },
+    { D_DESC_CATEGORY_VERB, 5u, 0u, 102u, 3u },
+    { D_DESC_CATEGORY_VERB, 6u, 0u, 105u, 24u },
+    { D_DESC_CATEGORY_VERB, 6u, 2u, 129u, 1u },
+    { D_DESC_CATEGORY_VERB, 7u, 0u, 130u, 2u },
+    { D_DESC_CATEGORY_VERB, 8u, 0u, 132u, 2u },
+    { D_DESC_CATEGORY_VERB, 9u, 0u, 134u, 2u },
+    { D_DESC_CATEGORY_VERB, 10u, 0u, 136u, 3u },
+    { D_DESC_CATEGORY_VERB, 11u, 0u, 139u, 3u },
+    { D_DESC_CATEGORY_VERB, 12u, 0u, 142u, 2u },
+    { D_DESC_CATEGORY_VERB, 13u, 0u, 144u, 4u },
+    { D_DESC_CATEGORY_VERB, 13u, 2u, 148u, 1u },
+    { D_DESC_CATEGORY_VERB, 14u, 0u, 149u, 2u },
+    { D_DESC_CATEGORY_VERB, 15u, 0u, 151u, 2u },
+    { D_DESC_CATEGORY_VERB, 16u, 0u, 153u, 2u },
+    { D_DESC_CATEGORY_VERB, 17u, 0u, 155u, 2u },
+    { D_DESC_CATEGORY_VERB, 18u, 0u, 157u, 2u },
+    { D_DESC_CATEGORY_VERB, 19u, 0u, 159u, 2u },
+    { D_DESC_CATEGORY_VERB, 20u, 0u, 161u, 2u },
+    { D_DESC_CATEGORY_VERB, 21u, 0u, 163u, 2u },
+    { D_DESC_CATEGORY_VERB, 22u, 0u, 165u, 2u },
+    { D_DESC_CATEGORY_VERB, 23u, 0u, 167u, 2u },
+    { D_DESC_CATEGORY_VERB, 24u, 0u, 169u, 2u },
+    { D_DESC_CATEGORY_VERB, 25u, 0u, 171u, 24u },
+    { D_DESC_CATEGORY_VERB, 25u, 2u, 195u, 1u },
+    { D_DESC_CATEGORY_VERB, 26u, 0u, 196u, 2u },
+    { D_DESC_CATEGORY_VERB, 27u, 0u, 198u, 2u },
+    { D_DESC_CATEGORY_VERB, 28u, 0u, 200u, 3u },
+    { D_DESC_CATEGORY_VERB, 29u, 0u, 203u, 2u },
+    { D_DESC_CATEGORY_VERB, 30u, 0u, 205u, 2u },
+    { D_DESC_CATEGORY_VERB, 31u, 0u, 207u, 2u },
+    { D_DESC_CATEGORY_VERB, 32u, 0u, 209u, 2u },
+    { D_DESC_CATEGORY_VERB, 33u, 0u, 211u, 2u },
+    { D_DESC_CATEGORY_VERB, 34u, 0u, 213u, 3u },
+    { D_DESC_CATEGORY_VERB, 35u, 0u, 216u, 3u },
+    { D_DESC_CATEGORY_VERB, 36u, 0u, 219u, 1u },
+    { D_DESC_CATEGORY_VERB, 37u, 0u, 220u, 2u },
+    { D_DESC_CATEGORY_VERB, 38u, 0u, 222u, 3u },
+    { D_DESC_CATEGORY_AUX, 1u, 0u, 225u, 1u },
+    { D_DESC_CATEGORY_AUX, 2u, 0u, 226u, 1u },
+    { D_DESC_CATEGORY_AUX, 3u, 0u, 227u, 1u },
+    { D_DESC_CATEGORY_AUX, 4u, 0u, 228u, 1u },
+    { D_DESC_CATEGORY_AUX, 5u, 0u, 229u, 1u },
+    { D_DESC_CATEGORY_AUX, 6u, 0u, 230u, 1u },
+    { D_DESC_CATEGORY_AUX, 7u, 0u, 231u, 1u },
+    { D_DESC_CATEGORY_AUX, 8u, 0u, 232u, 1u },
+    { D_DESC_CATEGORY_AUX, 9u, 0u, 233u, 1u },
+    { D_DESC_CATEGORY_AUX, 10u, 0u, 234u, 1u },
+    { D_DESC_CATEGORY_AUX, 11u, 0u, 235u, 1u },
+    { D_DESC_CATEGORY_AUX, 12u, 0u, 236u, 1u },
+    { D_DESC_CATEGORY_AUX, 13u, 0u, 237u, 1u },
+    { D_DESC_CATEGORY_AUX, 14u, 0u, 238u, 1u },
+    { D_DESC_CATEGORY_AUX, 15u, 0u, 239u, 1u },
+    { D_DESC_CATEGORY_AUX, 16u, 0u, 240u, 1u },
+    { D_DESC_CATEGORY_AUX, 17u, 0u, 241u, 1u },
+    { D_DESC_CATEGORY_AUX, 18u, 0u, 242u, 1u },
+    { D_DESC_CATEGORY_AUX, 19u, 0u, 243u, 1u },
+    { D_DESC_CATEGORY_AUX, 20u, 0u, 244u, 1u },
+    { D_DESC_CATEGORY_AUX, 21u, 0u, 245u, 1u },
+    { D_DESC_CATEGORY_AUX, 22u, 0u, 246u, 1u },
+    { D_DESC_CATEGORY_AUX, 23u, 0u, 247u, 1u },
+    { D_DESC_CATEGORY_AUX, 24u, 0u, 248u, 1u },
+    { D_DESC_CATEGORY_AUX, 25u, 0u, 249u, 1u },
+    { D_DESC_CATEGORY_AUX, 26u, 0u, 250u, 1u },
+    { D_DESC_CATEGORY_AUX, 27u, 0u, 251u, 1u },
+    { D_DESC_CATEGORY_AUX, 29u, 0u, 252u, 1u },
+    { D_DESC_CATEGORY_AUX, 30u, 0u, 253u, 1u },
+    { D_DESC_CATEGORY_AUX, 31u, 0u, 254u, 1u },
+    { D_DESC_CATEGORY_AUX, 32u, 0u, 255u, 1u },
+    { D_DESC_CATEGORY_AUX, 33u, 0u, 256u, 1u },
+    { D_DESC_CATEGORY_AUX, 34u, 0u, 257u, 1u },
+    { D_DESC_CATEGORY_AUX, 35u, 0u, 258u, 1u },
+    { D_DESC_CATEGORY_AUX, 36u, 0u, 259u, 1u },
+    { D_DESC_CATEGORY_AUX, 37u, 0u, 260u, 1u },
+    { D_DESC_CATEGORY_AUX, 38u, 0u, 261u, 1u },
+    { D_DESC_CATEGORY_ADJ, 1u, 0u, 262u, 7u },
+    { D_DESC_CATEGORY_ADJ, 2u, 0u, 269u, 5u },
+    { D_DESC_CATEGORY_ADJ, 3u, 0u, 274u, 3u },
+    { D_DESC_CATEGORY_ADJ, 4u, 0u, 277u, 1u },
+    { D_DESC_CATEGORY_DET, 1u, 0u, 278u, 1u },
+    { D_DESC_CATEGORY_DET, 2u, 0u, 279u, 1u },
+    { D_DESC_CATEGORY_DET, 3u, 0u, 280u, 2u },
+    { D_DESC_CATEGORY_DET, 4u, 0u, 282u, 1u },
+    { D_DESC_CATEGORY_PREP, 1u, 0u, 283u, 1u },
+    { D_DESC_CATEGORY_CONJ, 1u, 0u, 284u, 1u },
+    { D_DESC_CATEGORY_WH, 1u, 0u, 285u, 1u },
+    { D_DESC_CATEGORY_WH, 2u, 0u, 286u, 1u },
+    { D_DESC_CATEGORY_PARTICLE, 1u, 0u, 287u, 1u },
     { 0u, 0u, 0u, 0u, 0u }
 };
 
@@ -1087,6 +1704,27 @@ static const char* const dj_internal_desc_fr_vowels[] =
     "\xC3\xB4", "\xC3\xBB", "h", NULL,
 };
 
+static const char* const dj_internal_desc_fr_links[] =
+{
+    "-t-", "il", "elle", "on", NULL,
+};
+
+static const char* const dj_internal_desc_fr_before[] =
+{
+    "ne", "n'", "y", NULL,
+};
+
+static const char* const dj_internal_desc_fr_turned[] =
+{
+    "puis", "peux", "je", NULL,
+};
+
+static const struct dj_desc_inversion dj_internal_desc_fr_inversion =
+{
+    dj_internal_desc_fr_before, dj_internal_desc_fr_turned,
+    D_DESC_FEATURE_PRESENT | D_DESC_FEATURE_INDICATIVE | D_DESC_FEATURE_FIRST | D_DESC_FEATURE_SG
+};
+
 // contractions read, never written: each form, its ways, NULL
 static const char* const dj_internal_desc_fr_readings[] =
 {
@@ -1185,6 +1823,8 @@ static const char* const dj_internal_desc_fr_messages[D_DESC_MESSAGES] =
     "Je le fais \xC3\xA0 un seul \xC3\xA0 la fois\xE2\x80\xAF; dites lequel.",
     // frame-two
     "deux compl\xC3\xA9ments",
+    // frame-comp
+    "un adjectif",
 };
 
 // each message's line for an address (DS140 B): a row for each D_DESC_ADDRESS_*,
@@ -1273,6 +1913,8 @@ static const char* const dj_internal_desc_fr_message_ways[D_DESC_ADDRESSES * D_D
     NULL,
     // frame-two.formal
     NULL,
+    // frame-comp.formal
+    NULL,
     // unknown-word.familiar
     NULL,
     // stopped.familiar
@@ -1354,6 +1996,8 @@ static const char* const dj_internal_desc_fr_message_ways[D_DESC_ADDRESSES * D_D
     // say-which.familiar
     "Je le fais \xC3\xA0 un seul \xC3\xA0 la fois\xE2\x80\xAF; dis lequel.",
     // frame-two.familiar
+    NULL,
+    // frame-comp.familiar
     NULL,
     // unknown-word.infinitive
     NULL,
@@ -1437,6 +2081,8 @@ static const char* const dj_internal_desc_fr_message_ways[D_DESC_ADDRESSES * D_D
     "Je le fais \xC3\xA0 un seul \xC3\xA0 la fois\xE2\x80\xAF; dire lequel.",
     // frame-two.infinitive
     NULL,
+    // frame-comp.infinitive
+    NULL,
 };
 
 
@@ -1491,17 +2137,24 @@ static const char* const dj_internal_desc_fr_lexicon[] =
     "det chacun f=chacune plural=chacun fplural=chacune function sense=each",
     "det peu function sense=few",
     "# ---- pronouns: each its person and number, and its forms: its subject's in",
-    "# each gender, its object's, its stressed form (moi) and its",
-    "# forms before a vowel (j', m', l'). \"vous\" is listed before \"tu\", so that",
+    "# each gender, its object's, its stressed form (moi), its forms before a",
+    "# vowel (j', m', l'), its reflexive, the subject's own of a verb said with",
+    "# it (me, se: DS170 A), and its form of one given to (lui, leur: DS168 A).",
+    "# \"vous\" is listed before \"tu\", so that",
     "# you is written polite, and tu where a style is familiar (DS123 B); \"on\" is",
-    "# we, read and never written",
-    "pronoun je 1.sg acc=me disj=moi el=j' accel=m' sense=I",
-    "pronoun vous 2.pl acc=vous disj=vous sense=you",
-    "pronoun tu 2.sg familiar acc=te disj=toi accel=t' sense=you",
-    "pronoun il 3.sg f=elle acc=le facc=la disj=lui fdisj=elle accel=l' sense=it",
-    "pronoun nous 1.pl acc=nous disj=nous sense=we",
-    "pronoun on 3.sg disj=soi sense=we",
-    "pronoun ils 3.pl f=elles acc=les facc=les disj=eux fdisj=elles sense=they",
+    "# we, read and never written; and \"il\" and \"elle\" are read as it, and",
+    "# written for English's he and she too, by a line of each (say; DS191 A).",
+    "# One a question puts after its verb and a hyphen says clitic (\"empile-t-il\",",
+    "# DS189 A), which \"quelqu'un\" and \"cela\" do not",
+    "pronoun je 1.sg clitic acc=me disj=moi el=j' accel=m' refl=me reflel=m' dat=me datel=m' sense=I",
+    "pronoun vous 2.pl clitic acc=vous disj=vous refl=vous dat=vous sense=you",
+    "pronoun tu 2.sg familiar clitic acc=te disj=toi accel=t' refl=te reflel=t' dat=te datel=t' sense=you",
+    "pronoun il 3.sg clitic f=elle acc=le facc=la disj=lui fdisj=elle accel=l' refl=se frefl=se reflel=s' dat=lui sense=it",
+    "pronoun nous 1.pl clitic acc=nous disj=nous refl=nous dat=nous sense=we",
+    "pronoun on 3.sg clitic disj=soi refl=se reflel=s' sense=we",
+    "pronoun ils 3.pl clitic f=elles acc=les facc=les disj=eux fdisj=elles refl=se frefl=se reflel=s' dat=leur sense=they",
+    "pronoun il 3.sg clitic acc=le disj=lui accel=l' refl=se reflel=s' dat=lui sense=he say",
+    "pronoun elle 3.sg.f clitic f=elle acc=la facc=la disj=elle fdisj=elle accel=l' refl=se frefl=se reflel=s' dat=lui sense=she say",
     "pronoun ceci 3.sg sense=this",
     "pronoun cela 3.sg sense=that",
     "pronoun \xC3\xA7" "a 3.sg sense=that",
@@ -1600,13 +2253,22 @@ static const char* const dj_internal_desc_fr_lexicon[] =
     "prep \"\xC3\xA0 travers\" sense=through",
     "particle voil\xC3\xA0 sense=there",
     "# ---- the words of a sum (desc_calc.c): each names in its sense the operator",
-    "# it is, as English's do",
-    "op plus sense=plus",
-    "op moins sense=minus",
-    "op fois sense=times",
-    "op \"multipli\xC3\xA9 par\" sense=\"multiplied by\"",
-    "op \"divis\xC3\xA9 par\" sense=\"divided by\"",
-    "op modulo sense=modulo",
+    "# it is, as English's do; and the nouns that say a part of it grouped, \"2 plus",
+    "# le produit de 3 et 4\" (DS198 A)",
+    "op plus sense=+",
+    "op moins sense=-",
+    "op fois sense=*",
+    "op \"multipli\xC3\xA9 par\" sense=*",
+    "op \"divis\xC3\xA9 par\" sense=/",
+    "op modulo sense=%",
+    "op puissance sense=^",
+    "op \"la somme de\" sense=sum",
+    "op \"la diff\xC3\xA9rence entre\" sense=difference",
+    "op \"le produit de\" sense=product",
+    "op \"le quotient de\" sense=quotient",
+    "op \"l'oppos\xC3\xA9 de\" sense=negation",
+    "op \"la quantit\xC3\xA9\" sense=quantity",
+    "op et sense=and",
     "op + sense=+",
     "op - sense=-",
     "op * sense=*",
@@ -1756,36 +2418,58 @@ static const char* const dj_internal_desc_fr_lexicon[] =
     "noun an m sense=year",
     "# ---- doings: a verb of the third group, or one whose stem changes,",
     "# lists its present, its future's je, its participle and what else the",
-    "# rules cannot make",
+    "# rules cannot make, but an -\xC3\xA9?er, -oyer or -uyer verb's, which they make",
+    "# (g\xC3\xA8re, renvoie; DS176 A), but for a future of its own (renverrai); one",
+    "# said with its subject's own pronoun says se=yes, \"vous vous rappelez\", or",
+    "# se=intr where only without an object, \"vous vous pr\xC3\xA9parez\", \"vous",
+    "# pr\xC3\xA9parez la pile\" (DS170 A); and one whose object, with an infinitive, is",
+    "# one given to says obj=to, \"vous lui permettez d'empiler 5\", where aider's",
+    "# is its object, \"vous l'aidez \xC3\xA0 empiler 5\" (DS168 A)",
     "verb penser state sense=think frame=\"that? about>about like>like\"",
     "verb savoir state je=sais tu=sais il=sait nous=savons vous=savez ils=savent fje=saurai participle=su imptu=sache impnous=sachons impvous=sachez ger=sachant sje=sache snous=sachions sense=know frame=\"that? from>from\" frame=\"to? from>from\" frame=\"obj as? from>from\"",
-    "verb vouloir state je=veux tu=veux il=veut nous=voulons vous=voulez ils=veulent fje=voudrai participle=voulu imptu=veuille impnous=veuillons impvous=veuillez sje=veuille sense=want frame=\"obj from>from\" frame=\"to from>from\"",
+    "verb vouloir state je=veux tu=veux il=veut nous=voulons vous=voulez ils=veulent fje=voudrai participle=voulu imptu=veuille impnous=veuillons impvous=veuillez sje=veuille sense=want frame=\"obj to? from>from\" frame=\"obj? to from>from\"",
     "verb sentir je=sens tu=sens il=sent nous=sentons vous=sentez ils=sentent participle=senti sense=feel frame=\"obj? against>against through>through\" frame=\"that? against>against through>through\"",
-    "verb voir je=vois tu=vois il=voit nous=voyons vous=voyez ils=voient fje=verrai participle=vu sense=see frame=\"that? from>from\" frame=\"obj as? from>from\"",
-    "verb entendre sense=hear frame=\"obj? from>from\" frame=\"that? from>from\"",
-    "verb dire je=dis tu=dis il=dit nous=disons vous=dites ils=disent participle=dit sense=say frame=\"obj about>about to>to\" frame=\"that about>about to>to\" frame=\"to about>about to>to\" to=de",
+    "verb voir je=vois tu=vois il=voit nous=voyons vous=voyez ils=voient fje=verrai participle=vu sense=see frame=\"that? from>from\" frame=\"obj as? from>from\" frame=\"obj to\" to=bare",
+    "verb entendre sense=hear frame=\"obj? from>from\" frame=\"that? from>from\" frame=\"obj to\" to=bare",
+    "verb dire je=dis tu=dis il=dit nous=disons vous=dites ils=disent participle=dit sense=say frame=\"obj about>about\" frame=\"that about>about\" frame=\"to about>about\" to=de",
+    "# dire is tell too, a second line of its lemma, of one told, its object",
+    "# one given to (obj=to): what one is told to do, \"dites-lui d'arr\xC3\xAAter\", or",
+    "# that something is so, \"vous lui dites que la pile est vide\", or a thing",
+    "# told to one, \"vous m'avez dit la r\xC3\xA9ponse\", each with the one told, which",
+    "# say's frames take none of; raconter is a story's (DS181 A)",
+    "verb dire je=dis tu=dis il=dit nous=disons vous=dites ils=disent participle=dit sense=tell frame=\"obj to about>about\" frame=\"obj that about>about\" frame=\"obj to>to! about>about\" to=de obj=to",
     "verb faire je=fais tu=fais il=fait nous=faisons vous=faites ils=font fje=ferai participle=fait sje=fasse snous=fassions sense=do frame=\"obj about>about to>to\"",
+    "# what one makes another do or be, and what one lets it (DS207 A): faire",
+    "# before an infinitive, its doer after it by the grammar's own lines (\"faites",
+    "# arr\xC3\xAAter le programme\", \"faites empiler 5 au programme\"); rendre before an",
+    "# adjective, \"rendez la pile vide\"; laisser, let, before an infinitive said",
+    "# after its object (to=bare: \"laissez le programme empiler 5\"), and leave,",
+    "# after quitter, below, which takes no adjective: \"laissez la pile vide\"",
+    "verb faire je=fais tu=fais il=fait nous=faisons vous=faites ils=font fje=ferai participle=fait sje=fasse snous=fassions sense=make frame=\"obj to\" to=bare",
+    "verb rendre sense=make frame=\"obj comp\"",
+    "verb laisser sense=let frame=\"obj to\" to=bare",
     "verb arriver unaccusative sense=happen frame=to>to",
     "verb d\xC3\xA9placer sense=move frame=\"obj? across>across along>along beyond>beyond down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto\"",
     "verb vivre je=vis tu=vis il=vit nous=vivons vous=vivez ils=vivent participle=v\xC3\xA9" "cu sense=live frame=\"beyond>beyond like>like off>off through>through\"",
     "verb mourir unaccusative je=meurs tu=meurs il=meurt nous=mourons vous=mourez ils=meurent fje=mourrai participle=mort sense=die frame=from>from",
     "verb toucher sense=touch frame=\"obj against>against to>to\"",
     "verb avoir state je=ai tu=as il=a nous=avons vous=avez ils=ont fje=aurai imptu=aie impnous=ayons impvous=ayez participle=eu ger=ayant sje=aie stu=aies sil=ait snous=ayons svous=ayez sils=aient sense=have frame=obj frame=to to=\xC3\xA0",
-    "verb poss\xC3\xA9" "der state je=poss\xC3\xA8" "de tu=poss\xC3\xA8" "des il=poss\xC3\xA8" "de ils=poss\xC3\xA8" "dent imptu=poss\xC3\xA8" "de sense=possess frame=obj",
+    "verb poss\xC3\xA9" "der state sense=possess frame=obj",
     "verb absorber sense=absorb frame=\"obj from>from into>into through>through in>into\"",
     "verb accepter sense=accept frame=\"obj as? from>from\" frame=\"that from>from\"",
     "verb ajouter sense=add frame=\"that? into>into onto>onto to>to in>into on>onto\" frame=\"obj as? into>into onto>onto to>to in>into on>onto\"",
     "verb convenir je=conviens tu=conviens il=convient nous=convenons vous=convenez ils=conviennent fje=conviendrai participle=convenu sense=agree frame=\"that? about>about to>to\" frame=\"to? about>about to>to\" to=de",
-    "verb permettre je=permets tu=permets il=permet nous=permettons vous=permettez ils=permettent participle=permis participles=permis sense=allow frame=\"obj to? into>into through>through in>into\" frame=\"that into>into through>through in>into\" to=de",
+    "verb permettre je=permets tu=permets il=permet nous=permettons vous=permettez ils=permettent participle=permis participles=permis sense=allow frame=\"obj to? into>into through>through in>into\" frame=\"that into>into through>through in>into\" to=de obj=to",
     "verb autoriser sense=allow frame=\"obj to?\" to=\xC3\xA0",
     "verb r\xC3\xA9pondre sense=answer frame=obj? frame=that?",
     "verb appara\xC3\xAEtre unaccusative je=apparais tu=apparais il=appara\xC3\xAEt nous=apparaissons vous=apparaissez ils=apparaissent fje=appara\xC3\xAEtrai participle=apparu sense=appear frame=\"from>from to>to\" frame=\"as? from>from to>to\"",
     "verb arranger sense=arrange frame=\"obj along>along into>into\" frame=\"that along>along into>into\" frame=\"along>along into>into\"",
     "verb appliquer sense=apply frame=\"obj? onto>onto to>to on>onto\"",
-    "verb demander sense=ask frame=\"that? about>about\" frame=\"obj? to? about>about\" to=de",
+    "verb demander sense=ask frame=\"that? about>about\" frame=\"obj? to? about>about\" to=de obj=to",
     "verb supposer sense=assume frame=obj frame=that",
     "verb devenir unaccusative je=deviens tu=deviens il=devient nous=devenons vous=devenez ils=deviennent fje=deviendrai participle=devenu sense=become frame=obj",
     "verb commencer sense=begin frame=obj? frame=to? to=\xC3\xA0",
+    "verb commencer say sense=start frame=to? to=\xC3\xA0",
     "verb croire state je=crois tu=crois il=croit nous=croyons vous=croyez ils=croient participle=cru sense=believe frame=\"obj? about>about\" frame=\"that? about>about\"",
     "verb casser sense=break frame=\"obj? into>into off>off in>into\"",
     "verb apporter sense=bring frame=\"obj across>across along>along down>down from>from into>into onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto\"",
@@ -1800,8 +2484,8 @@ static const char* const dj_internal_desc_fr_lexicon[] =
     "verb venir unaccusative je=viens tu=viens il=vient nous=venons vous=venez ils=viennent fje=viendrai participle=venu sense=come frame=\"to? across>across along>along beyond>beyond down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into\"",
     "verb combiner sense=combine frame=\"obj? into>into\"",
     "verb comparer sense=compare frame=\"obj? against>against to>to\"",
-    "verb compl\xC3\xA9ter je=compl\xC3\xA8te tu=compl\xC3\xA8tes il=compl\xC3\xA8te ils=compl\xC3\xA8tent imptu=compl\xC3\xA8te sense=complete frame=obj?",
-    "verb consid\xC3\xA9rer je=consid\xC3\xA8re tu=consid\xC3\xA8res il=consid\xC3\xA8re ils=consid\xC3\xA8rent imptu=consid\xC3\xA8re sense=consider frame=\"obj as?\" frame=that",
+    "verb compl\xC3\xA9ter sense=complete frame=obj?",
+    "verb consid\xC3\xA9rer sense=consider frame=\"obj as?\" frame=that",
     "verb contenir state je=contiens tu=contiens il=contient nous=contenons vous=contenez ils=contiennent fje=contiendrai participle=contenu sense=contain frame=obj",
     "verb continuer sense=continue frame=\"obj? along>along beyond>beyond into>into past>past through>through\" frame=\"to? along>along beyond>beyond into>into past>past through>through\" to=\xC3\xA0",
     "verb ma\xC3\xAEtriser sense=control frame=\"obj from>from\"",
@@ -1821,7 +2505,7 @@ static const char* const dj_internal_desc_fr_lexicon[] =
     "verb \xC3\xA9" "chouer sense=fail frame=obj? frame=to? to=\xC3\xA0",
     "verb tomber unaccusative sense=fall frame=\"against>against down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward in>into on>onto\"",
     "verb remplir sense=fill frame=obj?",
-    "verb trouver sense=find frame=\"obj for>for\" frame=that",
+    "verb trouver sense=find frame=\"obj for>for\" frame=that frame=\"obj comp\"",
     "verb finir sense=finish frame=obj?",
     "verb r\xC3\xA9parer sense=fix frame=\"obj onto>onto to>to on>onto\"",
     "verb suivre je=suis tu=suis il=suit nous=suivons vous=suivez ils=suivent participle=suivi sense=follow frame=\"obj? across>across along>along down>down into>into through>through to>to toward>toward up>up\"",
@@ -1832,14 +2516,16 @@ static const char* const dj_internal_desc_fr_lexicon[] =
     "verb aider sense=help frame=\"obj? to?\" to=\xC3\xA0",
     "verb cacher sense=hide frame=\"obj? from>from\"",
     "verb tenir state je=tiens tu=tiens il=tient nous=tenons vous=tenez ils=tiennent fje=tiendrai participle=tenu sense=hold frame=\"obj? against>against over>over to>to\"",
-    "verb esp\xC3\xA9rer state je=esp\xC3\xA8re tu=esp\xC3\xA8res il=esp\xC3\xA8re ils=esp\xC3\xA8rent imptu=esp\xC3\xA8re sense=hope frame=that? frame=to?",
+    "verb esp\xC3\xA9rer state sense=hope frame=that? frame=to?",
     "verb ignorer sense=ignore frame=obj",
     "verb inclure state je=inclus tu=inclus il=inclut nous=incluons vous=incluez ils=incluent participle=inclus participles=inclus participlef=incluse participlefs=incluses sense=include frame=\"obj as?\"",
     "verb augmenter sense=increase frame=\"obj? from>from to>to\"",
-    "verb garder sense=keep frame=\"obj? for>for from>from off>off\" frame=\"obj as? from>from off>off\"",
+    "verb garder sense=keep frame=\"obj? for>for from>from off>off\" frame=\"obj as? from>from off>off\" frame=\"obj comp\"",
     "verb apprendre je=apprends tu=apprends il=apprend nous=apprenons vous=apprenez ils=apprennent participle=appris participles=appris sense=learn frame=\"obj? from>from\" frame=\"that? from>from\" frame=\"to? from>from\" to=\xC3\xA0",
     "verb quitter sense=leave frame=\"obj? off>off to>to\" frame=\"obj as? off>off to>to\"",
+    "verb laisser sense=leave frame=obj? frame=\"obj comp\"",
     "verb aimer state sense=like frame=obj frame=that frame=to",
+    "verb appr\xC3\xA9" "cier sense=enjoy frame=obj",
     "verb limiter sense=limit frame=\"obj to>to\"",
     "verb \xC3\xA9" "couter sense=listen frame=to>to",
     "verb regarder sense=look frame=\"across>across along>along beyond>beyond down>down from>from into>into like>like out>out over>over past>past through>through to>to toward>toward up>up at>to\"",
@@ -1854,7 +2540,7 @@ static const char* const dj_internal_desc_fr_lexicon[] =
     "verb remarquer sense=notice frame=obj? frame=that?",
     "verb offrir je=offre tu=offres il=offre nous=offrons vous=offrez ils=offrent participle=offert imptu=offre sense=offer frame=\"obj as? to>to\" frame=\"to to>to\" to=de",
     "verb ouvrir je=ouvre tu=ouvres il=ouvre nous=ouvrons vous=ouvrez ils=ouvrent participle=ouvert imptu=ouvre sense=open frame=\"obj? to>to\"",
-    "verb commander sense=order frame=\"that? from>from\" frame=\"obj to? from>from\" to=de",
+    "verb commander sense=order frame=\"that? from>from\" frame=\"obj to? from>from\" to=de obj=to",
     "verb d\xC3\xA9tenir state sense=own frame=obj",
     "verb passer unaccusative sense=pass frame=\"obj? as? across>across along>along down>down from>from over>over past>past through>through to>to up>up\"",
     "verb payer sense=pay frame=\"obj? from>from into>into to>to\"",
@@ -1862,11 +2548,11 @@ static const char* const dj_internal_desc_fr_lexicon[] =
     "verb placer sense=place frame=\"obj across>across against>against along>along into>into onto>onto over>over in>into on>onto\"",
     "verb pr\xC3\xA9voir je=pr\xC3\xA9vois tu=pr\xC3\xA9vois il=pr\xC3\xA9voit nous=pr\xC3\xA9voyons vous=pr\xC3\xA9voyez ils=pr\xC3\xA9voient fje=pr\xC3\xA9voirai participle=pr\xC3\xA9vu sense=plan frame=obj? frame=to? to=de",
     "verb indiquer sense=point frame=\"obj? down>down to>to toward>toward up>up at>to\"",
-    "verb pr\xC3\xA9" "f\xC3\xA9rer state je=pr\xC3\xA9" "f\xC3\xA8re tu=pr\xC3\xA9" "f\xC3\xA8res il=pr\xC3\xA9" "f\xC3\xA8re ils=pr\xC3\xA9" "f\xC3\xA8rent imptu=pr\xC3\xA9" "f\xC3\xA8re sense=prefer frame=\"obj to>to\" frame=\"to to>to\"",
-    "verb pr\xC3\xA9parer sense=prepare frame=\"obj? to?\" to=\xC3\xA0",
+    "verb pr\xC3\xA9" "f\xC3\xA9rer state sense=prefer frame=\"obj to>to\" frame=\"to to>to\"",
+    "verb pr\xC3\xA9parer sense=prepare frame=\"obj? to?\" to=\xC3\xA0 se=intr",
     "verb emp\xC3\xAA" "cher sense=prevent frame=obj",
     "verb produire je=produis tu=produis il=produit nous=produisons vous=produisez ils=produisent participle=produit sense=produce frame=\"obj from>from\"",
-    "verb prot\xC3\xA9ger je=prot\xC3\xA8ge tu=prot\xC3\xA8ges il=prot\xC3\xA8ge ils=prot\xC3\xA8gent imptu=prot\xC3\xA8ge sense=protect frame=\"obj against>against from>from\"",
+    "verb prot\xC3\xA9ger sense=protect frame=\"obj against>against from>from\"",
     "verb fournir sense=provide frame=\"obj as? to>to\"",
     "verb tirer sense=pull frame=\"obj? across>across along>along down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto\"",
     "verb mettre je=mets tu=mets il=met nous=mettons vous=mettez ils=mettent participle=mis participles=mis sense=put frame=\"obj across>across against>against along>along down>down into>into onto>onto over>over through>through to>to in>into on>onto\"",
@@ -1875,11 +2561,11 @@ static const char* const dj_internal_desc_fr_lexicon[] =
     "verb recevoir je=re\xC3\xA7ois tu=re\xC3\xA7ois il=re\xC3\xA7oit nous=recevons vous=recevez ils=re\xC3\xA7oivent fje=recevrai participle=re\xC3\xA7u sense=receive frame=\"obj from>from\"",
     "verb enregistrer sense=record frame=\"that? from>from into>into onto>onto to>to in>into on>onto\" frame=\"obj as? from>from into>into onto>onto to>to in>into on>onto\"",
     "verb r\xC3\xA9" "duire je=r\xC3\xA9" "duis tu=r\xC3\xA9" "duis il=r\xC3\xA9" "duit nous=r\xC3\xA9" "duisons vous=r\xC3\xA9" "duisez ils=r\xC3\xA9" "duisent participle=r\xC3\xA9" "duit sense=reduce frame=\"obj? from>from to>to\"",
-    "verb renvoyer sense=refer frame=\"obj? to>to\"",
+    "verb renvoyer fje=renverrai sense=refer frame=\"obj? to>to\"",
     "verb rester unaccusative state sense=remain frame=as?",
-    "verb rappeler je=rappelle tu=rappelles il=rappelle ils=rappellent fje=rappellerai imptu=rappelle sense=remember frame=\"that? from>from\" frame=\"to? from>from\" frame=\"obj as? from>from\" to=de",
+    "verb rappeler je=rappelle tu=rappelles il=rappelle ils=rappellent fje=rappellerai imptu=rappelle sense=remember frame=\"that? from>from\" frame=\"to? from>from\" frame=\"obj as? from>from\" to=de se=yes",
     "verb enlever je=enl\xC3\xA8ve tu=enl\xC3\xA8ves il=enl\xC3\xA8ve ils=enl\xC3\xA8vent fje=enl\xC3\xA8verai imptu=enl\xC3\xA8ve sense=remove frame=\"obj from>from\"",
-    "verb r\xC3\xA9p\xC3\xA9ter je=r\xC3\xA9p\xC3\xA8te tu=r\xC3\xA9p\xC3\xA8tes il=r\xC3\xA9p\xC3\xA8te ils=r\xC3\xA9p\xC3\xA8tent imptu=r\xC3\xA9p\xC3\xA8te sense=repeat frame=\"obj? to>to\" frame=\"that? to>to\"",
+    "verb r\xC3\xA9p\xC3\xA9ter sense=repeat frame=\"obj? to>to\" frame=\"that? to>to\"",
     "verb remplacer sense=replace frame=obj",
     "verb signaler sense=report frame=\"that? to>to\" frame=\"obj as? to>to\"",
     "verb exiger sense=require frame=\"obj from>from\" frame=\"that from>from\"",
@@ -1887,23 +2573,23 @@ static const char* const dj_internal_desc_fr_lexicon[] =
     "verb courir je=cours tu=cours il=court nous=courons vous=courez ils=courent fje=courrai participle=couru sense=run frame=\"obj? as? across>across along>along down>down from>from into>into off>off over>over past>past through>through to>to toward>toward up>up\"",
     "verb sauvegarder sense=save frame=\"obj? for>for from>from into>into onto>onto to>to in>into on>onto\" frame=\"obj as? from>from into>into onto>onto to>to in>into on>onto\"",
     "verb para\xC3\xAEtre state je=parais tu=parais il=para\xC3\xAEt nous=paraissons vous=paraissez ils=paraissent fje=para\xC3\xAEtrai participle=paru sense=seem frame=\"to like>like\" frame=like>like!",
-    "verb envoyer je=envoie tu=envoies il=envoie ils=envoient fje=enverrai imptu=envoie sense=send frame=\"obj as? across>across along>along down>down from>from into>into onto>onto out>out over>over through>through to>to toward>toward up>up in>into on>onto\"",
+    "verb envoyer fje=enverrai sense=send frame=\"obj as? across>across along>along down>down from>from into>into onto>onto out>out over>over through>through to>to toward>toward up>up in>into on>onto\"",
     "verb servir je=sers tu=sers il=sert nous=servons vous=servez ils=servent participle=servi sense=serve frame=\"obj? as? from>from to>to\"",
-    "verb r\xC3\xA9gler je=r\xC3\xA8gle tu=r\xC3\xA8gles il=r\xC3\xA8gle ils=r\xC3\xA8glent imptu=r\xC3\xA8gle sense=set frame=\"obj into>into onto>onto to>to in>into on>onto\" frame=\"obj as? into>into onto>onto to>to in>into on>onto\"",
+    "verb r\xC3\xA9gler sense=set frame=\"obj into>into onto>onto to>to in>into on>onto\" frame=\"obj as? into>into onto>onto to>to in>into on>onto\"",
     "verb montrer sense=show frame=\"obj? that? to>to\" frame=\"obj as? to>to\"",
     "verb parler sense=speak frame=\"obj? to>to\"",
     "verb d\xC3\xA9penser sense=spend frame=\"obj? from>from\"",
     "verb figurer sense=stand frame=\"obj? against>against\" frame=\"as? against>against\"",
     "verb d\xC3\xA9marrer sense=start frame=\"obj? from>from\" frame=from>from",
     "verb demeurer state sense=stay frame=\"beyond>beyond off>off past>past\" frame=\"as? beyond>beyond off>off past>past\"",
-    "verb arr\xC3\xAAter sense=stop frame=obj? frame=to? to=de",
+    "verb arr\xC3\xAAter sense=stop frame=obj? frame=to? to=de se=intr",
     "verb subdiviser sense=subdivide frame=\"obj? into>into in>into\"",
     "verb sugg\xC3\xA9rer sense=suggest frame=\"obj as? to>to\" frame=\"that to>to\"",
     "verb soutenir sense=support frame=obj",
     "verb pr\xC3\xA9sumer sense=suppose frame=obj frame=that",
     "verb emporter sense=take frame=\"obj as? across>across along>along down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto\"",
     "verb discuter sense=talk frame=\"about>about like>like through>through to>to\"",
-    "verb enseigner sense=teach frame=\"obj? that? about>about to>to\" frame=\"obj to? about>about to>to\" to=\xC3\xA0",
+    "verb enseigner sense=teach frame=\"obj? that? about>about to>to\" frame=\"obj to? about>about to>to\" to=\xC3\xA0 obj=to",
     "verb raconter sense=tell frame=\"obj? about>about from>from to>to\" frame=\"obj that? about>about from>from to>to\" frame=\"obj about>about from>from to>to\"",
     "verb tester sense=test frame=\"obj? against>against\" frame=\"that? against>against\"",
     "verb jeter je=jette tu=jettes il=jette ils=jettent fje=jetterai imptu=jette sense=throw frame=\"obj? across>across along>along down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up at>to in>into on>onto\"",
@@ -1912,9 +2598,11 @@ static const char* const dj_internal_desc_fr_lexicon[] =
     "verb comprendre je=comprends tu=comprends il=comprend nous=comprenons vous=comprenez ils=comprennent participle=compris participles=compris sense=understand frame=that? frame=\"obj as?\"",
     "verb utiliser sense=use frame=obj frame=\"obj as?\"",
     "verb attendre sense=wait frame=to? to=de",
-    "verb observer sense=watch frame=\"obj? from>from\"",
+    "verb observer sense=watch frame=\"obj? from>from\" frame=\"obj to\" to=bare",
     "verb gagner sense=win frame=\"obj? from>from\"",
     "verb souhaiter state sense=wish frame=that? frame=obj? frame=to",
+    "verb demander sense=wonder frame=that? se=yes",
+    "verb interroger sense=wonder frame=on>about se=yes",
     "verb travailler sense=work frame=\"obj? down>down like>like past>past through>through toward>toward up>up\" frame=\"as? down>down like>like past>past through>through toward>toward up>up\"",
     "verb \xC3\xA9" "crire je=\xC3\xA9" "cris tu=\xC3\xA9" "cris il=\xC3\xA9" "crit nous=\xC3\xA9" "crivons vous=\xC3\xA9" "crivez ils=\xC3\xA9" "crivent participle=\xC3\xA9" "crit sense=write frame=\"that? from>from into>into onto>onto over>over to>to in>into on>onto\" frame=\"obj as? from>from into>into onto>onto over>over to>to in>into on>onto\"",
     "# ---- qualities",
@@ -1994,6 +2682,7 @@ static const char* const dj_internal_desc_fr_lexicon[] =
     "adj simple",
     "adj seul sense=single",
     "adj lent sense=slow",
+    "adj d\xC3\xA9sol\xC3\xA9 sense=sorry",
     "adj sp\xC3\xA9" "cial sense=special",
     "adj fort sense=strong",
     "adj assur\xC3\xA9 sense=sure",
@@ -2029,6 +2718,9 @@ static const char* const dj_internal_desc_fr_lexicon[] =
     "adv maintenant sense=now",
     "adv ici sense=here",
     "adv \"de nouveau\" sense=again",
+    "adv \"d'abord\" sense=first",
+    "adv \"en dernier\" sense=last",
+    "adv ensuite sense=next",
     "adv aussi sense=also",
     "adv d\xC3\xA9j\xC3\xA0 sense=already",
     "adv \"en arri\xC3\xA8re\" sense=back",
@@ -2240,20 +2932,20 @@ static const char* const dj_internal_desc_fr_lexicon[] =
     "verb exporter sense=export frame=\"obj? from>from into>into to>to\" frame=\"obj as? from>from into>into to>to\"",
     "verb \xC3\xA9tendre sense=extend frame=\"obj? beyond>beyond past>past to>to\"",
     "verb extraire sense=extract frame=\"obj from>from into>into in>into\"",
-    "verb r\xC3\xA9" "cup\xC3\xA9rer je=r\xC3\xA9" "cup\xC3\xA8re tu=r\xC3\xA9" "cup\xC3\xA8res il=r\xC3\xA9" "cup\xC3\xA8re ils=r\xC3\xA9" "cup\xC3\xA8rent imptu=r\xC3\xA9" "cup\xC3\xA8re sense=fetch frame=\"obj for>for from>from into>into in>into\"",
+    "verb r\xC3\xA9" "cup\xC3\xA9rer sense=fetch frame=\"obj for>for from>from into>into in>into\"",
     "verb filtrer sense=filter frame=\"obj? from>from into>into through>through\"",
     "verb purger sense=flush frame=\"obj? from>from into>into to>to\"",
     "verb replier sense=fold frame=\"obj? into>into over>over in>into\"",
     "verb formater sense=format frame=\"obj as?\"",
-    "verb lib\xC3\xA9rer je=lib\xC3\xA8re tu=lib\xC3\xA8res il=lib\xC3\xA8re ils=lib\xC3\xA8rent imptu=lib\xC3\xA8re sense=free frame=\"obj from>from\"",
-    "verb g\xC3\xA9n\xC3\xA9rer je=g\xC3\xA9n\xC3\xA8re tu=g\xC3\xA9n\xC3\xA8res il=g\xC3\xA9n\xC3\xA8re ils=g\xC3\xA9n\xC3\xA8rent imptu=g\xC3\xA9n\xC3\xA8re sense=generate frame=\"obj? from>from\"",
+    "verb lib\xC3\xA9rer sense=free frame=\"obj from>from\"",
+    "verb g\xC3\xA9n\xC3\xA9rer sense=generate frame=\"obj? from>from\"",
     "verb g\xC3\xA9rer sense=handle frame=\"obj as?\"",
     "verb hacher sense=hash frame=\"obj? into>into to>to\"",
     "verb importer sense=import frame=\"obj? from>from into>into in>into\" frame=\"obj as? from>from into>into in>into\"",
     "verb initialiser sense=initialize frame=\"obj? to>to\" frame=\"obj to>to\" frame=\"obj as? to>to\"",
-    "verb ins\xC3\xA9rer je=ins\xC3\xA8re tu=ins\xC3\xA8res il=ins\xC3\xA8re ils=ins\xC3\xA8rent imptu=ins\xC3\xA8re sense=insert frame=\"obj into>into in>into\"",
+    "verb ins\xC3\xA9rer sense=insert frame=\"obj into>into in>into\"",
     "verb installer sense=install frame=\"obj? from>from into>into onto>onto to>to in>into on>onto\" frame=\"obj as? from>from into>into onto>onto to>to in>into on>onto\"",
-    "verb it\xC3\xA9rer je=it\xC3\xA8re tu=it\xC3\xA8res il=it\xC3\xA8re ils=it\xC3\xA8rent imptu=it\xC3\xA8re sense=iterate frame=\"obj? over>over through>through\"",
+    "verb it\xC3\xA9rer sense=iterate frame=\"obj? over>over through>through\"",
     "verb tuer sense=kill frame=obj?",
     "verb joindre je=joins tu=joins il=joint nous=joignons vous=joignez ils=joignent participle=joint sense=join frame=\"obj? onto>onto to>to\"",
     "verb relier sense=link frame=\"obj? into>into to>to\"",
@@ -2352,6 +3044,8 @@ static const char* const dj_internal_desc_fr_grammar[] =
     "S st.when           : quand {CL} , {CL}          => (statement (when $1 $2))",
     "S st.when.late read : {CL} quand {CL}            => (statement (when $2 $1))",
     "S st.lorsque read   : {lorsque|lorsqu'} {CL} , {CL} => (statement (when $1 $2))",
+    "# each time, not one, English's whenever",
+    "S st.whenever       : chaque fois {que|qu'} {CL} , {CL} => (statement (whenever $1 $2))",
     "S st.because        : {CL} parce {que|qu'} {CL}  => (statement (because $2 $1))",
     "S st.because.early read : parce {que|qu'} {CL} , {CL} => (statement (because $1 $2))",
     "S st.after          : {CL} apr\xC3\xA8s {que|qu'} {CL}  => (statement (after $2 $1))",
@@ -2377,6 +3071,7 @@ static const char* const dj_internal_desc_fr_grammar[] =
     "S cmd.if.late read  : {IMPS} si {CL}             => (command (if $2 $1))",
     "S cmd.when          : quand {CL} , {IMPS}        => (command (when $1 $2))",
     "S cmd.when.late read : {IMPS} quand {CL}         => (command (when $2 $1))",
+    "S cmd.whenever      : chaque fois {que|qu'} {CL} , {IMPS} => (command (whenever $1 $2))",
     "S cmd.because       : {IMPS} parce {que|qu'} {CL} => (command (because $2 $1))",
     "S cmd.after         : {IMPS} apr\xC3\xA8s {que|qu'} {CL} => (command (after $2 $1))",
     "S cmd.while         : {IMPS} pendant {que|qu'} {CL} => (command (while $2 $1))",
@@ -2390,6 +3085,11 @@ static const char* const dj_internal_desc_fr_grammar[] =
     "# after a comma: what is asked is the command",
     "S cmd.please read   : {IMPS} si il {vous|te} pla\xC3\xAEt       => (command $1)",
     "S cmd.please.late read : {IMPS} , si il {vous|te} pla\xC3\xAEt  => (command $1)",
+    "# veuillez, or tu's veuille, and its infinitive: the command itself, as",
+    "# English's please is read (DS183 A): \"veuillez empiler 5\", \"veuillez ne",
+    "# pas d\xC3\xA9piler\"; ranked first, before vouloir's command to want to",
+    "S cmd.veuillez read rank=-1 : {veuillez|veuille} {INF}       => (command $1)",
+    "S cmd.veuillez.not read rank=-1 : {veuillez|veuille} {ne|n'} pas {INF} => (command (not $1))",
     "# ---- sentences: what is said to thank, to greet and to agree",
     "S thanks            : merci                      => (thanks)",
     "S greeting          : bonjour                    => (greeting)",
@@ -2428,31 +3128,97 @@ static const char* const dj_internal_desc_fr_grammar[] =
     "IMPV impv.tu address=familiar : {verb.imp.2.sg}  => $1",
     "IMPV impv.nous read : {verb.imp.1.pl}            => $1",
     "IMPV impv.inf address=infinitive : {verb.inf}    => $1",
-    "# a command: a person given to after a hyphen, first, so that it is written",
-    "# so (\"montrez-moi la pile\": to me; DS128 A); its verb, what it takes, and",
-    "# the phrases after; an object pronoun after a hyphen (\"empilez-le\"). The",
-    "# infinitive's pronoun comes before it (\"le d\xC3\xA9piler\", \"me montrer la pile\")",
-    "IMP imp.to.me       : {IMPV} - {PP} {OBJ} {many ARG}            => (clause $1 (obj $3) $2 $4...)",
-    "IMP imp.to.me.inf say address=infinitive : {pronoun.acc} {verb.inf} {OBJ} {many ARG} => (clause $2 (obj $3) (to (pronoun $1)) $4...)",
+    "# and of a verb whose object, with an infinitive, is its object, or one given",
+    "# to (obj=to; DS168 A), and of faire, make before an",
+    "# infinitive (DS207 A)",
+    "IMPD impd : {verb.imp.2.pl.obj=} => $1",
+    "IMPD impd.tu address=familiar : {verb.imp.2.sg.obj=} => $1",
+    "IMPD impd.nous read : {verb.imp.1.pl.obj=} => $1",
+    "IMPD impd.inf address=infinitive : {verb.inf.obj=} => $1",
+    "IMPT impt : {verb.imp.2.pl.obj=to} => $1",
+    "IMPT impt.tu address=familiar : {verb.imp.2.sg.obj=to} => $1",
+    "IMPT impt.nous read : {verb.imp.1.pl.obj=to} => $1",
+    "IMPT impt.inf address=infinitive : {verb.inf.obj=to} => $1",
+    "IMPDO impdo : {=faire.imp.2.pl} => make",
+    "IMPDO impdo.tu address=familiar : {=faire.imp.2.sg} => make",
+    "IMPDO impdo.nous read : {=faire.imp.1.pl} => make",
+    "IMPDO impdo.inf address=infinitive : {=faire.inf} => make",
+    "# a command that gives one a thing (DS128 A, DS197 A): the one given to after",
+    "# a hyphen, first, \"montrez-moi la pile\", \"montrez-leur la pile\", me and te",
+    "# moi and toi there; the thing a pronoun before them, \"montrez-le-moi\"; read",
+    "# with any stressed pronoun too, \"montrez-eux la pile\"; the infinitive's",
+    "# pronouns before it, \"leur montrer la pile\", \"me le montrer\", \"le leur",
+    "# montrer\"",
+    "IMP imp.give.me say : {IMPV} - {pronoun.stressed.1.sg} {OBJ} {many ARG} => (clause $1 (obj $3) (to (pronoun $2)) $4...)",
+    "IMP imp.give.te say : {IMPV} - {pronoun.stressed.2.sg} {OBJ} {many ARG} => (clause $1 (obj $3) (to (pronoun $2)) $4...)",
+    "IMP imp.give       : {IMPV} - {pronoun.dat} {OBJ} {many ARG} => (clause $1 (obj $3) (to (pronoun $2)) $4...)",
+    "IMP imp.give.to read : {IMPV} - {PP} {OBJ} {many ARG}        => (clause $1 (obj $3) $2 $4...)",
+    "IMP imp.give.inf say address=infinitive : {pronoun.dat} {verb.inf} {OBJ} {many ARG} => (clause $2 (obj $3) (to (pronoun $1)) $4...)",
+    "# a command: its verb, what it takes, and the phrases after; an object",
+    "# pronoun after a hyphen (\"empilez-le\"), before the infinitive (\"le d\xC3\xA9piler\")",
     "IMP imp.obj         : {IMPV} {OBJ} {many ARG}    => (clause $1 (obj $2) $3...)",
     "IMP imp             : {IMPV} {many ARG}          => (clause $1 $2...)",
-    "IMP imp.clitic.to.me : {IMPV} - {pronoun.acc} - {PP} {many ARG} => (clause $1 (obj (pronoun $2)) $3 $4...)",
-    "IMP imp.clitic.to.me.inf say address=infinitive : {pronoun.acc} {pronoun.acc} {verb.inf} {many ARG} => (clause $3 (obj (pronoun $2)) (to (pronoun $1)) $4...)",
+    "IMP imp.clitic.give.me say : {IMPV} - {pronoun.acc} - {pronoun.stressed.1.sg} {many ARG} => (clause $1 (obj (pronoun $2)) (to (pronoun $3)) $4...)",
+    "IMP imp.clitic.give.te say : {IMPV} - {pronoun.acc} - {pronoun.stressed.2.sg} {many ARG} => (clause $1 (obj (pronoun $2)) (to (pronoun $3)) $4...)",
+    "IMP imp.clitic.give : {IMPV} - {pronoun.acc} - {pronoun.dat} {many ARG} => (clause $1 (obj (pronoun $2)) (to (pronoun $3)) $4...)",
+    "IMP imp.clitic.give.to read : {IMPV} - {pronoun.acc} - {PP} {many ARG} => (clause $1 (obj (pronoun $2)) $3 $4...)",
+    "IMP imp.clitic.give.inf.3 say address=infinitive : {pronoun.acc} {pronoun.dat.3} {verb.inf} {many ARG} => (clause $3 (obj (pronoun $1)) (to (pronoun $2)) $4...)",
+    "IMP imp.clitic.give.inf say address=infinitive : {pronoun.dat} {pronoun.acc} {verb.inf} {many ARG} => (clause $3 (obj (pronoun $2)) (to (pronoun $1)) $4...)",
+    "# me and te after the hyphen are moi and toi, their stressed forms",
+    "# (\"aidez-moi\", \"aide-toi\"), written before the others (DS172 A); read as",
+    "# the line below reads them",
+    "IMP imp.clitic.me say : {IMPV} - {pronoun.stressed.1.sg} {many ARG} => (clause $1 (obj (pronoun $2)) $3...)",
+    "IMP imp.clitic.te say : {IMPV} - {pronoun.stressed.2.sg} {many ARG} => (clause $1 (obj (pronoun $2)) $3...)",
     "IMP imp.clitic      : {IMPV} - {pronoun.acc} {many ARG}         => (clause $1 (obj (pronoun $2)) $3...)",
     "IMP imp.clitic.inf say address=infinitive : {pronoun.acc} {verb.inf} {many ARG} => (clause $2 (obj (pronoun $1)) $3...)",
     "IMP imp.be          : {=\xC3\xAAtre.imp.2.pl} {COMP}    => (clause be (comp $1))",
-    "IMP imp.that        : {IMPV} {que|qu'} {CL}      => (clause $1 (that $2))",
-    "# a command to do another thing: its verb, in each address, and the word its",
-    "# lexicon line says before the infinitive (DS164 A): \"essayez d'empiler 5\",",
-    "# \"commencez \xC3\xA0 d\xC3\xA9piler\"",
-    "IMP imp.to.de       : {verb.imp.2.pl.to=de} {de|d'} {INF} => (clause $1 (to $2))",
-    "IMP imp.to.de.tu address=familiar : {verb.imp.2.sg.to=de} {de|d'} {INF} => (clause $1 (to $2))",
-    "IMP imp.to.de.nous read : {verb.imp.1.pl.to=de} {de|d'} {INF} => (clause $1 (to $2))",
-    "IMP imp.to.de.inf address=infinitive : {verb.inf.to=de} {de|d'} {INF} => (clause $1 (to $2))",
-    "IMP imp.to.a        : {verb.imp.2.pl.to=\xC3\xA0} \xC3\xA0 {INF}        => (clause $1 (to $2))",
-    "IMP imp.to.a.tu address=familiar : {verb.imp.2.sg.to=\xC3\xA0} \xC3\xA0 {INF} => (clause $1 (to $2))",
-    "IMP imp.to.a.nous read : {verb.imp.1.pl.to=\xC3\xA0} \xC3\xA0 {INF}     => (clause $1 (to $2))",
-    "IMP imp.to.a.inf address=infinitive : {verb.inf.to=\xC3\xA0} \xC3\xA0 {INF} => (clause $1 (to $2))",
+    "# a command with what its verb takes, an infinitive after the word its",
+    "# lexicon line says before it or none (to=; DS164 A), or a clause after que:",
+    "# \"essayez d'empiler 5\", \"commencez \xC3\xA0 d\xC3\xA9piler\", \"venez empiler 5\" (DS183 A),",
+    "# \"dites que la pile est vide\" (TO, below)",
+    "IMP imp.to         : {IMPV} {TO.to@1} => (clause $1 $2)",
+    "# and what one has another do, or tells it (DS180 A, DS181 A, DS196 A): the",
+    "# other its object, \"aidez le programme \xC3\xA0 empiler 5\", \"aidez-moi \xC3\xA0 empiler",
+    "# 5\", or, of a verb whose line says obj=to, one given to, \"dites au programme",
+    "# d'arr\xC3\xAAter\", \"dites-lui que la pile est vide\"",
+    "IMP imp.obj.to     : {IMPD} {OBJ} {OTO.to@1} => (clause $1 (obj $2) $3)",
+    "IMP imp.given.to   : {IMPT} \xC3\xA0 {OBJ} {OTO.to@1} => (clause $1 (obj $2) $3)",
+    "IMP imp.clitic.to.me say : {IMPV} - {pronoun.stressed.1.sg} {OTO.to@1} => (clause $1 (obj (pronoun $2)) $3)",
+    "IMP imp.clitic.to.te say : {IMPV} - {pronoun.stressed.2.sg} {OTO.to@1} => (clause $1 (obj (pronoun $2)) $3)",
+    "IMP imp.clitic.to  : {IMPD} - {pronoun.acc} {OTO.to@1} => (clause $1 (obj (pronoun $2)) $3)",
+    "IMP imp.dat.to     : {IMPT} - {pronoun.dat} {OTO.to@1} => (clause $1 (obj (pronoun $2)) $3)",
+    "IMP imp.clitic.to.inf say address=infinitive : {pronoun.acc} {verb.inf.obj=} {OTO.to@2} => (clause $2 (obj (pronoun $1)) $3)",
+    "IMP imp.dat.to.inf say address=infinitive : {pronoun.dat} {verb.inf.obj=to} {OTO.to@2} => (clause $2 (obj (pronoun $1)) $3)",
+    "# faire and the infinitive, its doer after it (DS207 A): \"faites arr\xC3\xAAter le",
+    "# programme\", and one given to where the infinitive has an object of its own,",
+    "# \"faites empiler 5 au programme\", \"faites-lui empiler 5\"",
+    "IMP imp.make       : {IMPDO} {verb.inf} {OBJ} {many ARG} => (clause $1 (obj $3) (to (clause $2 $4...)))",
+    "IMP imp.make.a rank=-1 : {IMPDO} {verb.inf} {OBJ} \xC3\xA0 {OBJ} => (clause $1 (obj $4) (to (clause $2 (obj $3))))",
+    "IMP imp.dat.make.me say : {IMPDO} - {pronoun.stressed.1.sg} {verb.inf} {OBJ} {many ARG} => (clause $1 (obj (pronoun $2)) (to (clause $3 (obj $4) $5...)))",
+    "IMP imp.dat.make.te say : {IMPDO} - {pronoun.stressed.2.sg} {verb.inf} {OBJ} {many ARG} => (clause $1 (obj (pronoun $2)) (to (clause $3 (obj $4) $5...)))",
+    "IMP imp.dat.make   : {IMPDO} - {pronoun.dat} {verb.inf} {OBJ} {many ARG} => (clause $1 (obj (pronoun $2)) (to (clause $3 (obj $4) $5...)))",
+    "IMP imp.dat.make.inf say address=infinitive : {pronoun.dat} {=faire.inf} {verb.inf} {OBJ} {many ARG} => (clause make (obj (pronoun $1)) (to (clause $2 (obj $3) $4...)))",
+    "# and what its object is made, left or kept: \"laissez la pile vide\",",
+    "# \"rendez-la vide\" (DS207 A)",
+    "IMP imp.obj.comp rank=-1 : {IMPV} {OBJ} {OCOMP@2} => (clause $1 (obj $2) (comp $3))",
+    "IMP imp.clitic.comp.me say : {IMPV} - {pronoun.stressed.1.sg} {OCOMP@2} => (clause $1 (obj (pronoun $2)) (comp $3))",
+    "IMP imp.clitic.comp.te say : {IMPV} - {pronoun.stressed.2.sg} {OCOMP@2} => (clause $1 (obj (pronoun $2)) (comp $3))",
+    "IMP imp.clitic.comp : {IMPV} - {pronoun.acc} {OCOMP@2} => (clause $1 (obj (pronoun $2)) (comp $3))",
+    "IMP imp.clitic.comp.inf say address=infinitive : {pronoun.acc} {verb.inf} {OCOMP@1} => (clause $2 (obj (pronoun $1)) (comp $3))",
+    "# a verb said with its subject's own pronoun (DS170 A): \"rappelez-vous",
+    "# d'empiler 5\", \"pr\xC3\xA9pare-toi \xC3\xA0 d\xC3\xA9piler\"",
+    "IMP imp.se.to rank=-1 : {verb.imp.2.pl.se} - vous {TO.to@1} => (clause $1 $2)",
+    "IMP imp.se.to.tu rank=-1 address=familiar : {verb.imp.2.sg.se} - toi {TO.to@1} => (clause $1 $2)",
+    "IMP imp.se.to.nous read rank=-1 : {verb.imp.1.pl.se} - nous {TO.to@1} => (clause $1 $2)",
+    "IMP imp.se.to.inf rank=-1 address=infinitive : {se|s'} {verb.inf.se} {TO.to@1} => (clause $1 $2)",
+    "IMP imp.se.obj rank=-1 : {verb.imp.2.pl.se=yes} - vous {OBJ} {many ARG} => (clause $1 (obj $2) $3...)",
+    "IMP imp.se.obj.tu rank=-1 address=familiar : {verb.imp.2.sg.se=yes} - toi {OBJ} {many ARG} => (clause $1 (obj $2) $3...)",
+    "IMP imp.se.obj.nous read rank=-1 : {verb.imp.1.pl.se=yes} - nous {OBJ} {many ARG} => (clause $1 (obj $2) $3...)",
+    "IMP imp.se.obj.inf rank=-1 address=infinitive : {se|s'} {verb.inf.se=yes} {OBJ} {many ARG} => (clause $1 (obj $2) $3...)",
+    "IMP imp.se.intr rank=-1 : {verb.imp.2.pl.se} - vous {many ARG} => (clause $1 $2...)",
+    "IMP imp.se.intr.tu rank=-1 address=familiar : {verb.imp.2.sg.se} - toi {many ARG} => (clause $1 $2...)",
+    "IMP imp.se.intr.nous read rank=-1 : {verb.imp.1.pl.se} - nous {many ARG} => (clause $1 $2...)",
+    "IMP imp.se.intr.inf rank=-1 address=infinitive : {se|s'} {verb.inf.se} {many ARG} => (clause $1 $2...)",
     "# a command not to: \"ne\" before its verb, and \"pas\" after it (\"n'empilez",
     "# pas 5\"), an object pronoun before the verb (\"ne le d\xC3\xA9pilez pas\")",
     "IMPN impn.obj       : {ne|n'} {IMPV} pas {OBJ} {many ARG}       => (clause $1 (obj $2) $3...)",
@@ -2464,52 +3230,108 @@ static const char* const dj_internal_desc_fr_grammar[] =
     "IMPN impn.inf say address=infinitive : {ne|n'} pas {verb.inf} {many ARG} => (clause $1 $2...)",
     "IMPN impn.clitic.inf say address=infinitive : {ne|n'} pas {pronoun.acc} {verb.inf} {many ARG} => (clause $2 (obj (pronoun $1)) $3...)",
     "IMPN impn.never read : {ne|n'} {IMPV} jamais {OBJ} {many ARG}   => (clause $1 (obj $2) $3...)",
+    "# a command not to do a thing with what its verb takes (DS169 A): \"n'essayez",
+    "# pas d'empiler 5\", \"ne dites pas que la pile est vide\"; with the other it",
+    "# has do it, or tells (DS196 A): \"n'aidez pas le programme \xC3\xA0 empiler 5\", \"ne",
+    "# dites pas au programme d'arr\xC3\xAAter\", an object pronoun before the verb, \"ne",
+    "# m'aidez pas \xC3\xA0 empiler 5\", \"ne lui permettez pas d'empiler 5\"; in the",
+    "# infinitive's address \"ne pas essayer d'empiler 5\", \"ne pas lui permettre",
+    "# d'empiler 5\"",
+    "IMPN impn.to       : {ne|n'} {IMPV} pas {TO.to@1} => (clause $1 $2)",
+    "IMPN impn.to.inf say address=infinitive : {ne|n'} pas {verb.inf} {TO.to@1} => (clause $1 $2)",
+    "IMPN impn.obj.to   : {ne|n'} {IMPD} pas {OBJ} {OTO.to@1} => (clause $1 (obj $2) $3)",
+    "IMPN impn.obj.to.inf say address=infinitive : {ne|n'} pas {verb.inf.obj=} {OBJ} {OTO.to@1} => (clause $1 (obj $2) $3)",
+    "IMPN impn.given.to : {ne|n'} {IMPT} pas \xC3\xA0 {OBJ} {OTO.to@1} => (clause $1 (obj $2) $3)",
+    "IMPN impn.given.to.inf say address=infinitive : {ne|n'} pas {verb.inf.obj=to} \xC3\xA0 {OBJ} {OTO.to@1} => (clause $1 (obj $2) $3)",
+    "IMPN impn.clitic.to : {ne|n'} {pronoun.acc} {IMPD} pas {OTO.to@2} => (clause $2 (obj (pronoun $1)) $3)",
+    "IMPN impn.clitic.to.inf say address=infinitive : {ne|n'} pas {pronoun.acc} {verb.inf.obj=} {OTO.to@2} => (clause $2 (obj (pronoun $1)) $3)",
+    "IMPN impn.dat.to   : {ne|n'} {pronoun.dat} {IMPT} pas {OTO.to@2} => (clause $2 (obj (pronoun $1)) $3)",
+    "IMPN impn.dat.to.inf say address=infinitive : {ne|n'} pas {pronoun.dat} {verb.inf.obj=to} {OTO.to@2} => (clause $2 (obj (pronoun $1)) $3)",
+    "# with one given to and a thing (DS197 A): \"ne lui montrez pas la pile\"",
+    "IMPN impn.give     : {ne|n'} {pronoun.dat} {IMPV} pas {OBJ} {many ARG} => (clause $2 (obj $3) (to (pronoun $1)) $4...)",
+    "IMPN impn.give.inf say address=infinitive : {ne|n'} pas {pronoun.dat} {verb.inf} {OBJ} {many ARG} => (clause $2 (obj $3) (to (pronoun $1)) $4...)",
+    "# and with faire's infinitive, or what its object is made, left or kept",
+    "# (DS207 A): \"ne faites pas arr\xC3\xAAter le programme\", \"ne la laissez pas vide\"",
+    "IMPN impn.make     : {ne|n'} {IMPDO} pas {verb.inf} {OBJ} {many ARG} => (clause $1 (obj $3) (to (clause $2 $4...)))",
+    "IMPN impn.make.inf say address=infinitive : {ne|n'} pas {=faire.inf} {verb.inf} {OBJ} {many ARG} => (clause make (obj $2) (to (clause $1 $3...)))",
+    "IMPN impn.make.a rank=-1 : {ne|n'} {IMPDO} pas {verb.inf} {OBJ} \xC3\xA0 {OBJ} => (clause $1 (obj $4) (to (clause $2 (obj $3))))",
+    "IMPN impn.make.a.inf say address=infinitive : {ne|n'} pas {=faire.inf} {verb.inf} {OBJ} \xC3\xA0 {OBJ} => (clause make (obj $3) (to (clause $1 (obj $2))))",
+    "IMPN impn.dat.make : {ne|n'} {pronoun.dat} {IMPDO} pas {verb.inf} {OBJ} {many ARG} => (clause $2 (obj (pronoun $1)) (to (clause $3 (obj $4) $5...)))",
+    "IMPN impn.dat.make.inf say address=infinitive : {ne|n'} pas {pronoun.dat} {=faire.inf} {verb.inf} {OBJ} {many ARG} => (clause make (obj (pronoun $1)) (to (clause $2 (obj $3) $4...)))",
+    "IMPN impn.obj.comp rank=-1 : {ne|n'} {IMPV} pas {OBJ} {OCOMP@2} => (clause $1 (obj $2) (comp $3))",
+    "IMPN impn.obj.comp.inf say address=infinitive : {ne|n'} pas {verb.inf} {OBJ} {OCOMP@2} => (clause $1 (obj $2) (comp $3))",
+    "IMPN impn.clitic.comp : {ne|n'} {pronoun.acc} {IMPV} pas {OCOMP@1} => (clause $2 (obj (pronoun $1)) (comp $3))",
+    "IMPN impn.clitic.comp.inf say address=infinitive : {ne|n'} pas {pronoun.acc} {verb.inf} {OCOMP@1} => (clause $2 (obj (pronoun $1)) (comp $3))",
     "# a question asking for a thing, first, so that one is written so: what is",
     "# somewhere (\"qu'est-ce qui est au sommet ?\"), which thing is (\"quel nombre",
     "# est au sommet ?\"), what a thing is (\"quelle est la taille de la pile ?\"),",
     "# how many there are (\"combien de nombres sont sur la pile ?\", \"combien de",
     "# nombres est-ce qu'il y a ?\") or a thing holds",
     "Q q.what.where      : {que|qu'} est - ce qui {=\xC3\xAAtre.pres.ind.3.sg} {ARG}     => (question (clause be (subj (wh what)) $1))",
-    "Q q.what.where.y read : {que|qu'} y a - t - il {ARG}                          => (question (clause be (subj (wh what)) $1))",
+    "Q q.what.where.y read : {que|qu'} y a - il {ARG}                          => (question (clause be (subj (wh what)) $1))",
     "Q q.which.where     : {WHNP} {=\xC3\xAAtre.pres.ind@1} {ARG}                        => (question (clause be (subj $1) $2))",
     "Q q.what.is         : {=quel@1} {=\xC3\xAAtre.pres.ind@1} {SUBJ}                   => (question (clause be (subj $1) (comp (wh what))))",
     "Q q.how.many        : combien {de|d'} {noun.new.pl} {=\xC3\xAAtre.pres.ind.3.pl} {ARG} => (question (clause be (subj (np $1 (det how-many) (plural))) $2))",
     "Q q.how.many.exist  : combien {de|d'} {noun.new.pl} est - ce {que|qu'} il y {=avoir.pres.ind.3.sg} {many ARG} => (question (clause exist (subj (np $1 (det how-many) (plural))) $2...))",
-    "Q q.how.many.exist.inv read : combien {de|d'} {noun.new.pl} y a - t - il {many ARG} => (question (clause exist (subj (np $1 (det how-many) (plural))) $2...))",
+    "Q q.how.many.exist.inv read : combien {de|d'} {noun.new.pl} y a - il {many ARG} => (question (clause exist (subj (np $1 (det how-many) (plural))) $2...))",
     "Q q.how.many.held   : combien {de|d'} {noun.new.pl} est - ce {que|qu'} {SUBJ} {verb.pres.ind@2} {many ARG} => (question (clause $3 (subj $2) (obj (np $1 (det how-many) (plural))) $4...))",
-    "Q q.how.many.hold read : combien {de|d'} {noun.new.pl} {SUBJ} {verb.pres.ind@2} - {pronoun.nom} {many ARG} => (question (clause $3 (subj $2) (obj (np $1 (det how-many) (plural))) $5...))",
+    "Q q.how.many.hold read : combien {de|d'} {noun.new.pl} {SUBJ} {verb.pres.ind@2} - {pronoun.nom.clitic} {many ARG} => (question (clause $3 (subj $2) (obj (np $1 (det how-many) (plural))) $5...))",
     "Q q.how.big read    : quelle est la taille {de|d'} {COORD}                   => (question (clause be (subj (np size (det the) (of $1))) (comp (wh what))))",
-    "Q q.what.hold       : {que|qu'} {verb.pres.ind@2} {SUBJ}                    => (question (clause $1 (subj $2) (obj (wh what))))",
+    "# what is asked of an object (DS179 A): with qu'est-ce que where a style",
+    "# asks marked, \"qu'est-ce que vous avez empil\xC3\xA9 ?\", \"qu'est-ce que la pile",
+    "# contient ?\", and inverted where it asks inverted, a pronoun after its",
+    "# verb and a hyphen, \"qu'avez-vous empil\xC3\xA9 ?\", \"qu'ai-je ?\", \"que",
+    "# voulez-vous dire ?\", a noun after it, \"que contient la pile ?\", in the",
+    "# present, the past (a state's in the imparfait), the future and the",
+    "# conditional; read either way. Vouloir dire first, as one means, and",
+    "# avoir, whose forms are known",
+    "Q q.what.mean asking=inverted : {que|qu'} {=vouloir.pres.ind@1} - {pronoun.nom.clitic} dire {many ARG} => (question (clause mean (subj (pronoun $1)) (obj (wh what)) $2...))",
+    "Q q.what.mean.np asking=inverted : {que|qu'} {=vouloir.pres.ind@1} dire {COORD} => (question (clause mean (subj $1) (obj (wh what))))",
+    "Q q.what.mean.past asking=inverted : {que|qu'} {=avoir.pres.ind@1} - {pronoun.nom.clitic} voulu dire {many ARG} => (question (clause mean (subj (pronoun $1)) (obj (wh what)) (tense past) $2...))",
+    "Q q.what.have asking=inverted : {que|qu'} {=avoir.pres.ind@1} - {pronoun.nom.clitic} {many ARG} => (question (clause have (subj (pronoun $1)) (obj (wh what)) $2...))",
+    "Q q.what.hold.2 say asking=inverted : {que|qu'} {verb.pres.ind@2} - {pronoun.nom.2} {many ARG} => (question (clause $1 (subj (pronoun $2)) (obj (wh what)) $3...))",
+    "Q q.what.hold.pl say asking=inverted : {que|qu'} {verb.pres.ind@2} - {pronoun.nom.pl} {many ARG} => (question (clause $1 (subj (pronoun $2)) (obj (wh what)) $3...))",
+    "Q q.what.hold.3 say asking=inverted : {que|qu'} {verb.pres.ind@2} - {pronoun.nom.3.sg.clitic} {many ARG} => (question (clause $1 (subj (pronoun $2)) (obj (wh what)) $3...))",
+    "Q q.what.hold.pronoun read : {que|qu'} {verb.pres.ind@2} - {pronoun.nom.clitic} {many ARG} => (question (clause $1 (subj (pronoun $2)) (obj (wh what)) $3...))",
+    "Q q.what.state.past say asking=inverted : {que|qu'} {verb.state.past.ind@2} - {pronoun.nom.clitic} {many ARG} => (question (clause $1 (subj (pronoun $2)) (obj (wh what)) (tense past) $3...))",
+    "Q q.what.imparfait read : {que|qu'} {verb.past.ind@2} - {pronoun.nom.clitic} {many ARG} => (question (clause $1 (subj (pronoun $2)) (obj (wh what)) (tense past) $3...))",
+    "Q q.what.fut asking=inverted : {que|qu'} {verb.fut.ind@2} - {pronoun.nom.clitic} {many ARG} => (question (clause $1 (subj (pronoun $2)) (obj (wh what)) (tense future) $3...))",
+    "Q q.what.cond asking=inverted : {que|qu'} {verb.cond@2} - {pronoun.nom.clitic} {many ARG} => (question (clause $1 (subj (pronoun $2)) (obj (wh what)) (modal would) $3...))",
+    "Q q.what.past asking=inverted : {que|qu'} {=avoir.pres.ind@1} - {pronoun.nom.clitic} {verb.part} {many ARG} => (question (clause $2 (subj (pronoun $1)) (obj (wh what)) (tense past) $3...))",
+    "Q q.what.hold asking=inverted : {que|qu'} {verb.pres.ind@2} {COORD} => (question (clause $1 (subj $2) (obj (wh what))))",
+    "Q q.what.state.past.np say asking=inverted : {que|qu'} {verb.state.past.ind@2} {COORD} => (question (clause $1 (subj $2) (obj (wh what)) (tense past)))",
+    "Q q.what.imparfait.np read : {que|qu'} {verb.past.ind@2} {COORD} => (question (clause $1 (subj $2) (obj (wh what)) (tense past)))",
+    "Q q.what.fut.np asking=inverted : {que|qu'} {verb.fut.ind@2} {COORD} => (question (clause $1 (subj $2) (obj (wh what)) (tense future)))",
+    "Q q.what.cond.np asking=inverted : {que|qu'} {verb.cond@2} {COORD} => (question (clause $1 (subj $2) (obj (wh what)) (modal would)))",
+    "Q q.what.past.np asking=inverted : {que|qu'} {=avoir.pres.ind@2} {verb.part} {COORD} => (question (clause $1 (subj $2) (obj (wh what)) (tense past)))",
+    "Q q.what.esk.mean : {que|qu'} est - ce {que|qu'} {SUBJ} {=vouloir.pres.ind@1} dire {many ARG} => (question (clause mean (subj $1) (obj (wh what)) $2...))",
+    "Q q.what.esk.mean.past : {que|qu'} est - ce {que|qu'} {SUBJ} {=avoir.pres.ind@1} voulu dire {many ARG} => (question (clause mean (subj $1) (obj (wh what)) (tense past) $2...))",
+    "Q q.what.esk.obj : {que|qu'} est - ce {que|qu'} {SUBJ} {verb.pres.ind@1} {many ARG} => (question (clause $2 (subj $1) (obj (wh what)) $3...))",
+    "Q q.what.esk.obj.state.past say : {que|qu'} est - ce {que|qu'} {SUBJ} {verb.state.past.ind@1} {many ARG} => (question (clause $2 (subj $1) (obj (wh what)) (tense past) $3...))",
+    "Q q.what.esk.obj.imparfait read : {que|qu'} est - ce {que|qu'} {SUBJ} {verb.past.ind@1} {many ARG} => (question (clause $2 (subj $1) (obj (wh what)) (tense past) $3...))",
+    "Q q.what.esk.obj.past : {que|qu'} est - ce {que|qu'} {SUBJ} {=avoir.pres.ind@1} {verb.part} {many ARG} => (question (clause $2 (subj $1) (obj (wh what)) (tense past) $3...))",
+    "Q q.what.esk.obj.fut : {que|qu'} est - ce {que|qu'} {SUBJ} {verb.fut.ind@1} {many ARG} => (question (clause $2 (subj $1) (obj (wh what)) (tense future) $3...))",
+    "Q q.what.esk.obj.cond : {que|qu'} est - ce {que|qu'} {SUBJ} {verb.cond@1} {many ARG} => (question (clause $2 (subj $1) (obj (wh what)) (modal would) $3...))",
     "# where a thing is, its subject after its verb, \"o\xC3\xB9 est la bo\xC3\xAEte ?\", and a",
     "# pronoun joined to it, \"o\xC3\xB9 est-elle ?\"; what a thing is with \"est-ce que\",",
     "# \"qu'est-ce que la bo\xC3\xAEte ?\", read (DS163 A)",
     "Q q.wha.be          : {WHA} {=\xC3\xAAtre.pres.ind@2} {COORD}                       => (question (clause be (subj $2) $1))",
-    "Q q.wha.be.pronoun  : {WHA} {=\xC3\xAAtre.pres.ind@2} - {pronoun.nom}               => (question (clause be (subj (pronoun $2)) $1))",
+    "Q q.wha.be.pronoun  : {WHA} {=\xC3\xAAtre.pres.ind@2} - {pronoun.nom.clitic}               => (question (clause be (subj (pronoun $2)) $1))",
     "Q q.what.esk read   : {que|qu'} est - ce {que|qu'} {COORD}                   => (question (clause be (subj $1) (comp (wh what))))",
-    "# ---- questions: asked with \"est-ce que\", written; with the mark alone, or",
-    "# the subject after its verb (\"la pile est-elle vide ?\"), read, and that",
-    "# written where a style's asking is inverted (DS123 B): its pronoun after",
-    "# the verb agrees with the subject, a noun's said again (\"la pile",
-    "# est-elle\"), a pronoun's itself (\"est-elle\", \"voulez-vous dire\")",
+    "# ---- questions: asked with \"est-ce que\", written; with the mark alone,",
+    "# read; and inverted, written where a style's asking is (DS123 B): the",
+    "# subject's pronoun after its verb and a hyphen, \"voulez-vous dire\",",
+    "# \"n'est-il pas vide\", a noun's own said there, \"la pile est-elle vide\". It",
+    "# is one line for every clause (DS193 A), since how its words meet is",
+    "# language.def's (invert): writing puts the hyphen and the pronoun after the",
+    "# clause's verb, and reading takes them back, to the mark that asks it so",
+    "# and the clause; so each form a clause has below, a verb's (DS179 A), its",
+    "# infinitive's (DS169 A), an object pronoun's (DS180 A), need's (DS178 A) or",
+    "# what one wants another to do (DS187 A), is asked so, and the t of",
+    "# \"empile-t-il\" is its link's (DS189 A)",
     "Q q.esk             : est - ce {que|qu'} {CL}    => (question $1)",
     "Q q.mark read       : {CL}                       => (question $1)",
-    "Q q.inv.mean say asking=inverted : {=vouloir.pres.ind@1} - {pronoun.nom} dire {OBJ} {many ARG} => (question (clause mean (subj (pronoun $1)) (obj $2) $3...))",
-    "Q q.inv.np.be.say say asking=inverted : {SUBJ.sg} {=\xC3\xAAtre.pres.ind@1} - {=il@1} {COMP@1} => (question (clause be (subj $1) (comp $2)))",
-    "Q q.inv.np.be.pl say asking=inverted : {SUBJ.pl} {=\xC3\xAAtre.pres.ind@1} - {=ils@1} {COMP@1} => (question (clause be (subj $1) (comp $2)))",
-    "Q q.inv.np.where.say say asking=inverted : {SUBJ.sg} {=\xC3\xAAtre.pres.ind@1} - {=il@1} {ARG} => (question (clause be (subj $1) $2))",
-    "Q q.inv.np.where.pl say asking=inverted : {SUBJ.pl} {=\xC3\xAAtre.pres.ind@1} - {=ils@1} {ARG} => (question (clause be (subj $1) $2))",
-    "Q q.inv.np.have.say say asking=inverted : {SUBJ.sg} {=avoir.pres.ind@1} - t - {=il@1} {OBJ} {many ARG} => (question (clause have (subj $1) (obj $2) $3...))",
-    "Q q.inv.np.have.pl say asking=inverted : {SUBJ.pl} {=avoir.pres.ind@1} - {=ils@1} {OBJ} {many ARG} => (question (clause have (subj $1) (obj $2) $3...))",
-    "Q q.inv.it say asking=inverted unbound : cela {=\xC3\xAAtre.pres.ind.3.sg} - il {COMP} => (question (clause be (subj (pronoun it)) (comp $1)))",
-    "Q q.inv.be asking=inverted : {=\xC3\xAAtre.pres.ind@1} - {pronoun.nom} {COMP@1}    => (question (clause be (subj (pronoun $1)) (comp $2)))",
-    "Q q.inv.np.be read  : {SUBJ} {=\xC3\xAAtre.pres.ind@1} - {pronoun.nom} {COMP@1}    => (question (clause be (subj $1) (comp $3)))",
-    "Q q.inv.np.where read : {SUBJ} {=\xC3\xAAtre.pres.ind@1} - {pronoun.nom} {ARG}     => (question (clause be (subj $1) $3))",
-    "Q q.inv.np.verb read : {SUBJ} {verb.pres.ind@1} - {pronoun.nom} {OBJ} {many ARG}     => (question (clause $2 (subj $1) (obj $4) $5...))",
-    "Q q.inv.np.verb.t read : {SUBJ} {verb.pres.ind@1} - t - {pronoun.nom} {OBJ} {many ARG} => (question (clause $2 (subj $1) (obj $4) $5...))",
-    "Q q.inv.np.have.t read : {SUBJ} {=avoir.pres.ind@1} - t - {pronoun.nom} {OBJ} {many ARG} => (question (clause have (subj $1) (obj $3) $4...))",
-    "Q q.inv.modal asking=inverted : {MOD@2} - {pronoun.nom} {verb.inf} {OBJ} {many ARG} => (question (clause $3 (subj (pronoun $2)) (obj $4) $1 $5...))",
-    "Q q.inv.modal.intr read : {MOD@2} - {pronoun.nom} {verb.inf} {many ARG}     => (question (clause $3 (subj (pronoun $2)) $1 $4...))",
-    "Q q.inv.exist asking=inverted : y a - t - il {SUBJ} {many ARG}               => (question (clause exist (subj $1) $2...))",
+    "Q q.inv asking=inverted : \xC2\xBF {CL.inverted}        => (question $1)",
     "# ---- clauses: be, what a thing is and where; there is",
     "# \"it\" with no noun before it in the sentence to stand for (DS128 A): cela,",
     "# \"cela est vide\", as \"c'est\" is read; with one, \"il\" or \"elle\", as it is.",
@@ -2528,18 +3350,49 @@ static const char* const dj_internal_desc_fr_grammar[] =
     "CL cl.be.past       : {SUBJ} {=\xC3\xAAtre.past.ind@1} {COMP@1}                    => (clause be (subj $1) (comp $2) (tense past))",
     "CL cl.be.past.not   : {SUBJ} {ne|n'} {=\xC3\xAAtre.past.ind@1} pas {COMP@1}        => (clause be (subj $1) (comp $2) (tense past) (not))",
     "CL cl.be.fut        : {SUBJ} {=\xC3\xAAtre.fut.ind@1} {COMP@1}                     => (clause be (subj $1) (comp $2) (tense future))",
+    "# \xC3\xAAtre's future and conditional, negated and not, with what a thing is or",
+    "# where it is (DS177 A): \"la pile ne sera pas vide\", \"la pile serait vide\",",
+    "# \"5 ne serait pas sur la pile\"; the tense before where a thing is, as in",
+    "# English's meaning, so that \"5 was on the stack\" is written \"5 \xC3\xA9tait sur",
+    "# la pile\", and its past negated, \"5 n'\xC3\xA9tait pas sur la pile\"",
+    "CL cl.be.fut.not    : {SUBJ} {ne|n'} {=\xC3\xAAtre.fut.ind@1} pas {COMP@1}         => (clause be (subj $1) (comp $2) (tense future) (not))",
+    "CL cl.be.cond       : {SUBJ} {=\xC3\xAAtre.cond@1} {COMP@1}                        => (clause be (subj $1) (comp $2) (modal would))",
+    "CL cl.be.cond.not   : {SUBJ} {ne|n'} {=\xC3\xAAtre.cond@1} pas {COMP@1}            => (clause be (subj $1) (comp $2) (modal would) (not))",
+    "CL cl.be.where.fut  : {SUBJ} {=\xC3\xAAtre.fut.ind@1} {ARG}                        => (clause be (subj $1) (tense future) $2)",
+    "CL cl.be.where.fut.not : {SUBJ} {ne|n'} {=\xC3\xAAtre.fut.ind@1} pas {ARG}         => (clause be (subj $1) (tense future) $2 (not))",
+    "CL cl.be.where.cond : {SUBJ} {=\xC3\xAAtre.cond@1} {ARG}                           => (clause be (subj $1) (modal would) $2)",
+    "CL cl.be.where.cond.not : {SUBJ} {ne|n'} {=\xC3\xAAtre.cond@1} pas {ARG}           => (clause be (subj $1) (modal would) $2 (not))",
     "CL cl.be.where      : {SUBJ} {=\xC3\xAAtre.pres.ind@1} {ARG}                       => (clause be (subj $1) $2)",
     "CL cl.be.where.not  : {SUBJ} {ne|n'} {=\xC3\xAAtre.pres.ind@1} pas {ARG}           => (clause be (subj $1) $2 (not))",
-    "CL cl.be.where.past : {SUBJ} {=\xC3\xAAtre.past.ind@1} {ARG}                       => (clause be (subj $1) $2 (tense past))",
+    "CL cl.be.where.past : {SUBJ} {=\xC3\xAAtre.past.ind@1} {ARG}                       => (clause be (subj $1) (tense past) $2)",
+    "CL cl.be.where.past.not : {SUBJ} {ne|n'} {=\xC3\xAAtre.past.ind@1} pas {ARG}       => (clause be (subj $1) (tense past) $2 (not))",
+    "# and after a modal (DS193 A): \"la pile peut \xC3\xAAtre vide\", \"5 ne doit pas \xC3\xAAtre",
+    "# sur la pile\"",
+    "CL cl.be.modal : {SUBJ} {MOD@1} \xC3\xAAtre {COMP@1} => (clause be (subj $1) (comp $3) $2)",
+    "CL cl.be.where.modal : {SUBJ} {MOD@1} \xC3\xAAtre {ARG} => (clause be (subj $1) $2 $3)",
+    "CL cl.be.modal.not : {SUBJ} {ne|n'} {MOD@1} pas \xC3\xAAtre {COMP@1} => (clause be (subj $1) (comp $3) $2 (not))",
+    "CL cl.be.where.modal.not : {SUBJ} {ne|n'} {MOD@1} pas \xC3\xAAtre {ARG} => (clause be (subj $1) $2 $3 (not))",
     "CL cl.exist.none    : il {ne|n'} y {=avoir.pres.ind.3.sg} {NONE} {many ARG} => (clause exist (subj $1) $2...)",
     "CL cl.exist         : il y {=avoir.pres.ind.3.sg} {SUBJ} {many ARG}         => (clause exist (subj $1) $2...)",
     "CL cl.exist.nothing : il {ne|n'} y {=avoir.pres.ind.3.sg} rien {many ARG} => (clause exist (subj (pronoun nothing)) $1...)",
-    "CL cl.exist.not     : il {ne|n'} y {=avoir.pres.ind.3.sg} pas {de|d'} {NPBARE} {many ARG} => (clause exist (subj $1) $2... (not))",
+    "CL cl.exist.not     : il {ne|n'} y {=avoir.pres.ind.3.sg} pas {de|d'} {NPAS} {many ARG} => (clause exist (subj $1) $2... (not))",
     "CL cl.exist.past    : il y {=avoir.past.ind.3.sg} {SUBJ} {many ARG}         => (clause exist (subj $1) (tense past) $2...)",
     "# an amount, the partitive's: \"il y a du sable\", \"il y a de l'eau\", the",
     "# noun with no article of its own, as English's \"there is sand\" (DS160 A)",
     "CL cl.exist.part    : il y {=avoir.pres.ind.3.sg} {PART} {many ARG}         => (clause exist (subj $1) $2...)",
     "CL cl.exist.past.part : il y {=avoir.past.ind.3.sg} {PART} {many ARG}       => (clause exist (subj $1) (tense past) $2...)",
+    "# in the past, the future and after a modal, and each negated (DS193 A): \"il",
+    "# n'y avait rien ici\", \"il n'y aura pas de fichier\", \"il peut y avoir un",
+    "# fichier\"",
+    "CL cl.exist.past.none : il {ne|n'} y {=avoir.past.ind.3.sg} {NONE} {many ARG} => (clause exist (subj $1) (tense past) $2...)",
+    "CL cl.exist.past.nothing : il {ne|n'} y {=avoir.past.ind.3.sg} rien {many ARG} => (clause exist (subj (pronoun nothing)) (tense past) $1...)",
+    "CL cl.exist.past.not : il {ne|n'} y {=avoir.past.ind.3.sg} pas {de|d'} {NPAS} {many ARG} => (clause exist (subj $1) (tense past) $2... (not))",
+    "CL cl.exist.fut : il y {=avoir.fut.ind.3.sg} {SUBJ} {many ARG} => (clause exist (subj $1) (tense future) $2...)",
+    "CL cl.exist.fut.none : il {ne|n'} y {=avoir.fut.ind.3.sg} {NONE} {many ARG} => (clause exist (subj $1) (tense future) $2...)",
+    "CL cl.exist.fut.nothing : il {ne|n'} y {=avoir.fut.ind.3.sg} rien {many ARG} => (clause exist (subj (pronoun nothing)) (tense future) $1...)",
+    "CL cl.exist.fut.not : il {ne|n'} y {=avoir.fut.ind.3.sg} pas {de|d'} {NPAS} {many ARG} => (clause exist (subj $1) (tense future) $2... (not))",
+    "CL cl.exist.modal : il {MOD.3.sg} y avoir {SUBJ} {many ARG} => (clause exist (subj $2) $1 $3...)",
+    "CL cl.exist.modal.not : il {ne|n'} {MOD.3.sg} pas y avoir {de|d'} {NPAS} {many ARG} => (clause exist (subj $2) $1 $3... (not))",
     "# an adverb said first, before a comma or none: \"maintenant, vous",
     "# l'empilez\" (DS160 A), read, and written after the clause, as English",
     "# writes it",
@@ -2551,6 +3404,57 @@ static const char* const dj_internal_desc_fr_grammar[] =
     "# \"est-ce que vous voulez dire la premi\xC3\xA8re pile ?\"); signifier is read",
     "# (DS128 A)",
     "CL cl.mean say      : {SUBJ} {=vouloir.pres.ind@1} dire {OBJ} {many ARG}    => (clause mean (subj $1) (obj $2) $3...)",
+    "# what one wants another to do: vouloir que and the subjunctive, its",
+    "# subject the one wanted to, the clause the infinitive (DS187 A): \"je veux",
+    "# que vous empiliez 2\", \"vous ne voulez pas que la pile soit vide\",",
+    "# \"voulez-vous que le programme se pr\xC3\xA9pare ?\"; a verb said with its",
+    "# subject's own pronoun first, as below",
+    "CL cl.want.que.se : {SUBJ} {=vouloir.pres.ind@1} {que|qu'} {SUBJ} {pronoun.reflexive.self@2} {verb.pres.subj.se@2} {many ARG} => (clause want (subj $1) (obj $2) (to (clause $4 $5...)))",
+    "CL cl.want.que.not.se : {SUBJ} {ne|n'} {=vouloir.pres.ind@1} pas {que|qu'} {SUBJ} {pronoun.reflexive.self@2} {verb.pres.subj.se@2} {many ARG} => (clause want (subj $1) (obj $2) (to (clause $4 $5...)) (not))",
+    "CL cl.want.que : {SUBJ} {=vouloir.pres.ind@1} {que|qu'} {SUBJ} {verb.pres.subj@2} {OBJ} {many ARG} => (clause want (subj $1) (obj $2) (to (clause $3 (obj $4) $5...)))",
+    "CL cl.want.que.be : {SUBJ} {=vouloir.pres.ind@1} {que|qu'} {SUBJ} {=\xC3\xAAtre.pres.subj@2} {COMP@2} => (clause want (subj $1) (obj $2) (to (clause be (comp $3))))",
+    "CL cl.want.que.clitic : {SUBJ} {=vouloir.pres.ind@1} {que|qu'} {SUBJ} {pronoun.acc} {verb.pres.subj@2} {many ARG} => (clause want (subj $1) (obj $2) (to (clause $4 (obj (pronoun $3)) $5...)))",
+    "CL cl.want.que.intr : {SUBJ} {=vouloir.pres.ind@1} {que|qu'} {SUBJ} {verb.pres.subj@2} {many ARG} => (clause want (subj $1) (obj $2) (to (clause $3 $4...)))",
+    "CL cl.want.que.not : {SUBJ} {ne|n'} {=vouloir.pres.ind@1} pas {que|qu'} {SUBJ} {verb.pres.subj@2} {OBJ} {many ARG} => (clause want (subj $1) (obj $2) (to (clause $3 (obj $4) $5...)) (not))",
+    "CL cl.want.que.not.be : {SUBJ} {ne|n'} {=vouloir.pres.ind@1} pas {que|qu'} {SUBJ} {=\xC3\xAAtre.pres.subj@2} {COMP@2} => (clause want (subj $1) (obj $2) (to (clause be (comp $3))) (not))",
+    "CL cl.want.que.not.clitic : {SUBJ} {ne|n'} {=vouloir.pres.ind@1} pas {que|qu'} {SUBJ} {pronoun.acc} {verb.pres.subj@2} {many ARG} => (clause want (subj $1) (obj $2) (to (clause $4 (obj (pronoun $3)) $5...)) (not))",
+    "CL cl.want.que.not.intr : {SUBJ} {ne|n'} {=vouloir.pres.ind@1} pas {que|qu'} {SUBJ} {verb.pres.subj@2} {many ARG} => (clause want (subj $1) (obj $2) (to (clause $3 $4...)) (not))",
+    "# what one needs: \"avoir besoin de\" and the thing, as de takes it, \"vous",
+    "# avez besoin de la pile\", \"j'ai besoin d'un fichier\", \"vous avez besoin",
+    "# du fichier\", in each form need's infinitive has (DS178 A), written",
+    "# before n\xC3\xA9" "cessiter's",
+    "CL cl.need.obj : {SUBJ} {=avoir.pres.ind@1} besoin {OBJOF} => (clause need (subj $1) (obj $2))",
+    "CL cl.need.obj.not : {SUBJ} {ne|n'} {=avoir.pres.ind@1} pas besoin {OBJOF} => (clause need (subj $1) (obj $2) (not))",
+    "CL cl.need.obj.past : {SUBJ} {=avoir.past.ind@1} besoin {OBJOF} => (clause need (subj $1) (obj $2) (tense past))",
+    "CL cl.need.obj.past.not : {SUBJ} {ne|n'} {=avoir.past.ind@1} pas besoin {OBJOF} => (clause need (subj $1) (obj $2) (tense past) (not))",
+    "CL cl.need.obj.pc read : {SUBJ} {=avoir.pres.ind@1} eu besoin {OBJOF} => (clause need (subj $1) (obj $2) (tense past))",
+    "CL cl.need.obj.pc.not read : {SUBJ} {ne|n'} {=avoir.pres.ind@1} pas eu besoin {OBJOF} => (clause need (subj $1) (obj $2) (tense past) (not))",
+    "CL cl.need.obj.fut : {SUBJ} {=avoir.fut.ind@1} besoin {OBJOF} => (clause need (subj $1) (obj $2) (tense future))",
+    "CL cl.need.obj.fut.not : {SUBJ} {ne|n'} {=avoir.fut.ind@1} pas besoin {OBJOF} => (clause need (subj $1) (obj $2) (tense future) (not))",
+    "CL cl.need.obj.cond : {SUBJ} {=avoir.cond@1} besoin {OBJOF} => (clause need (subj $1) (obj $2) (modal would))",
+    "CL cl.need.obj.cond.not : {SUBJ} {ne|n'} {=avoir.cond@1} pas besoin {OBJOF} => (clause need (subj $1) (obj $2) (modal would) (not))",
+    "CL cl.need.obj.modal : {SUBJ} {MOD@1} avoir besoin {OBJOF} => (clause need (subj $1) (obj $3) $2)",
+    "CL cl.need.obj.modal.not : {SUBJ} {ne|n'} {MOD@1} pas avoir besoin {OBJOF} => (clause need (subj $1) (obj $3) $2 (not))",
+    "# a verb said with its subject's own pronoun, as its lexicon line's se=",
+    "# says (DS170 A): \"vous vous rappelez d'empiler 5\", \"je me rappelle le",
+    "# fichier\", \"vous vous pr\xC3\xA9parez \xC3\xA0 empiler 5\", \"je me pr\xC3\xA9pare\", and \"ne ...",
+    "# pas\" around them. The pronoun agrees with the subject, and no meaning",
+    "# holds it; a se=yes verb is said so with an object or a clause too, a",
+    "# se=intr one only without one (\"vous pr\xC3\xA9parez la pile\"). Ranked first, as",
+    "# the lines below read \"vous vous\" as a subject and its object, and so",
+    "# written before them",
+    "CL cl.se.to rank=-1 : {SUBJ} {pronoun.reflexive.self@1} {verb.pres.ind.se@1} {TO.to@3} => (clause $3 (subj $1) $4)",
+    "CL cl.se.obj rank=-1 : {SUBJ} {pronoun.reflexive.self@1} {verb.pres.ind.se=yes@1} {OBJ} {many ARG} => (clause $3 (subj $1) (obj $4) $5...)",
+    "CL cl.se.intr rank=-1 : {SUBJ} {pronoun.reflexive.self@1} {verb.pres.ind.se@1} {many ARG} => (clause $3 (subj $1) $4...)",
+    "CL cl.se.not.to rank=-1 : {SUBJ} {ne|n'} {pronoun.reflexive.self@1} {verb.pres.ind.se@1} pas {TO.to@3} => (clause $3 (subj $1) $4 (not))",
+    "CL cl.se.not.obj rank=-1 : {SUBJ} {ne|n'} {pronoun.reflexive.self@1} {verb.pres.ind.se=yes@1} pas {OBJ} {many ARG} => (clause $3 (subj $1) (obj $4) $5... (not))",
+    "CL cl.se.not.intr rank=-1 : {SUBJ} {ne|n'} {pronoun.reflexive.self@1} {verb.pres.ind.se@1} pas {many ARG} => (clause $3 (subj $1) $4... (not))",
+    "# and past, with \xC3\xAAtre, and future, without an object (DS190 A): \"le programme",
+    "# s'est arr\xC3\xAAt\xC3\xA9\", \"il s'arr\xC3\xAAtera\"",
+    "CL cl.se.past.intr rank=-1 : {SUBJ} {pronoun.reflexive.self@1} {=\xC3\xAAtre.pres.ind@1} {verb.part.se@1} {many ARG} => (clause $3 (subj $1) (tense past) $4...)",
+    "CL cl.se.past.not.intr rank=-1 : {SUBJ} {ne|n'} {pronoun.reflexive.self@1} {=\xC3\xAAtre.pres.ind@1} pas {verb.part.se@1} {many ARG} => (clause $3 (subj $1) (tense past) $4... (not))",
+    "CL cl.se.fut.intr rank=-1 : {SUBJ} {pronoun.reflexive.self@1} {verb.fut.ind.se@1} {many ARG} => (clause $3 (subj $1) (tense future) $4...)",
+    "CL cl.se.fut.not.intr rank=-1 : {SUBJ} {ne|n'} {pronoun.reflexive.self@1} {verb.fut.ind.se@1} pas {many ARG} => (clause $3 (subj $1) (tense future) $4... (not))",
     "# none of a thing, the subject or the object: \"aucune pile ne contient 5\",",
     "# \"vous ne voyez aucune pile\" (DS163 A)",
     "CL cl.verb.no       : {NPNO} {ne|n'} {verb.pres.ind@1} {OBJ} {many ARG}     => (clause $2 (subj $1) (obj $3) $4...)",
@@ -2561,7 +3465,6 @@ static const char* const dj_internal_desc_fr_grammar[] =
     "CL cl.verb.clitic   : {SUBJ} {pronoun.acc} {verb.pres.ind@1} {many ARG}     => (clause $3 (subj $1) (obj (pronoun $2)) $4...)",
     "CL cl.verb.not      : {SUBJ} {ne|n'} {verb.pres.ind@1} pas {OBJ} {many ARG} => (clause $2 (subj $1) (obj $3) $4... (not))",
     "CL cl.verb.not.intr : {SUBJ} {ne|n'} {verb.pres.ind@1} pas {many ARG}       => (clause $2 (subj $1) $3... (not))",
-    "CL cl.verb.that     : {SUBJ} {verb.pres.ind@1} {que|qu'} {CL}               => (clause $2 (subj $1) (that $3))",
     "CL cl.verb.freq     : {SUBJ} {verb.pres.ind@1} {FREQ} {OBJ} {many ARG}      => (clause $2 (subj $1) (obj $4) (freq $3) $5...)",
     "# a state's past, the imparfait, written before a doing's (DS121 B): a verb",
     "# flagged state; any verb's imparfait is read below",
@@ -2596,37 +3499,236 @@ static const char* const dj_internal_desc_fr_grammar[] =
     "CL cl.imparfait.clitic read : {SUBJ} {pronoun.acc} {verb.past.ind@1} {many ARG} => (clause $3 (subj $1) (obj (pronoun $2)) (tense past) $4...)",
     "CL cl.imparfait.not read : {SUBJ} {ne|n'} {verb.past.ind@1} pas {OBJ} {many ARG} => (clause $2 (subj $1) (obj $3) (tense past) $4... (not))",
     "CL cl.imparfait.not.intr read : {SUBJ} {ne|n'} {verb.past.ind@1} pas {many ARG} => (clause $2 (subj $1) (tense past) $3... (not))",
+    "# the habitual past in the imparfait (DS204 A): \"vous empiliez 5\", English's",
+    "# \"you used to push 5\"; written, the imparfait read as the past above; and",
+    "# the near future in the past, aller's imparfait and an infinitive, \"vous",
+    "# alliez empiler 5\", read first, as aller's present is",
+    "CL cl.habitual say  : {SUBJ} {verb.past.ind@1} {OBJ} {many ARG}             => (clause $2 (subj $1) (obj $3) (tense past) (aspect habitual) $4...)",
+    "CL cl.habitual.intr say : {SUBJ} {verb.past.ind@1} {many ARG}              => (clause $2 (subj $1) (tense past) (aspect habitual) $3...)",
+    "CL cl.habitual.clitic say : {SUBJ} {pronoun.acc} {verb.past.ind@1} {many ARG} => (clause $3 (subj $1) (obj (pronoun $2)) (tense past) (aspect habitual) $4...)",
+    "CL cl.habitual.not say : {SUBJ} {ne|n'} {verb.past.ind@1} pas {OBJ} {many ARG} => (clause $2 (subj $1) (obj $3) (tense past) (aspect habitual) $4... (not))",
+    "CL cl.habitual.not.intr say : {SUBJ} {ne|n'} {verb.past.ind@1} pas {many ARG} => (clause $2 (subj $1) (tense past) (aspect habitual) $3... (not))",
+    "CL cl.going.past rank=-1 : {SUBJ} {=aller.past.ind@1} {verb.inf} {OBJ} {many ARG}  => (clause $2 (subj $1) (obj $3) (tense past) (aspect prospective) $4...)",
+    "CL cl.going.past.intr rank=-1 : {SUBJ} {=aller.past.ind@1} {verb.inf} {many ARG}      => (clause $2 (subj $1) (tense past) (aspect prospective) $3...)",
+    "CL cl.going.past.not rank=-1 : {SUBJ} {ne|n'} {=aller.past.ind@1} pas {verb.inf} {OBJ} {many ARG} => (clause $2 (subj $1) (obj $3) (tense past) (aspect prospective) $4... (not))",
+    "CL cl.going.past.not.intr rank=-1 : {SUBJ} {ne|n'} {=aller.past.ind@1} pas {verb.inf} {many ARG} => (clause $2 (subj $1) (tense past) (aspect prospective) $3... (not))",
     "CL cl.fut           : {SUBJ} {verb.fut.ind@1} {OBJ} {many ARG}              => (clause $2 (subj $1) (obj $3) (tense future) $4...)",
     "CL cl.fut.intr      : {SUBJ} {verb.fut.ind@1} {many ARG}                    => (clause $2 (subj $1) (tense future) $3...)",
     "CL cl.cond          : {SUBJ} {verb.cond@1} {OBJ} {many ARG}                 => (clause $2 (subj $1) (obj $3) (modal would) $4...)",
     "CL cl.cond.intr     : {SUBJ} {verb.cond@1} {many ARG}                       => (clause $2 (subj $1) (modal would) $3...)",
+    "# the future and the conditional negated, with an object, a pronoun before",
+    "# the verb, or neither (DS177 A): \"vous n'empilerez pas 5\", \"vous ne la",
+    "# viderez pas\", \"vous ne d\xC3\xA9pileriez pas\"; and the pronoun's beside them,",
+    "# \"vous l'empilerez\", \"vous la videriez\"",
+    "CL cl.fut.clitic    : {SUBJ} {pronoun.acc} {verb.fut.ind@1} {many ARG}      => (clause $3 (subj $1) (obj (pronoun $2)) (tense future) $4...)",
+    "CL cl.fut.not       : {SUBJ} {ne|n'} {verb.fut.ind@1} pas {OBJ} {many ARG}  => (clause $2 (subj $1) (obj $3) (tense future) $4... (not))",
+    "CL cl.fut.not.intr  : {SUBJ} {ne|n'} {verb.fut.ind@1} pas {many ARG}        => (clause $2 (subj $1) (tense future) $3... (not))",
+    "CL cl.fut.not.clitic : {SUBJ} {ne|n'} {pronoun.acc} {verb.fut.ind@1} pas {many ARG} => (clause $3 (subj $1) (obj (pronoun $2)) (tense future) $4... (not))",
+    "CL cl.cond.clitic   : {SUBJ} {pronoun.acc} {verb.cond@1} {many ARG}         => (clause $3 (subj $1) (obj (pronoun $2)) (modal would) $4...)",
+    "CL cl.cond.not      : {SUBJ} {ne|n'} {verb.cond@1} pas {OBJ} {many ARG}     => (clause $2 (subj $1) (obj $3) (modal would) $4... (not))",
+    "CL cl.cond.not.intr : {SUBJ} {ne|n'} {verb.cond@1} pas {many ARG}           => (clause $2 (subj $1) (modal would) $3... (not))",
+    "CL cl.cond.not.clitic : {SUBJ} {ne|n'} {pronoun.acc} {verb.cond@1} pas {many ARG} => (clause $3 (subj $1) (obj (pronoun $2)) (modal would) $4... (not))",
     "CL cl.modal         : {SUBJ} {MOD@1} {verb.inf} {OBJ} {many ARG}            => (clause $3 (subj $1) (obj $4) $2 $5...)",
     "CL cl.modal.intr    : {SUBJ} {MOD@1} {verb.inf} {many ARG}                  => (clause $3 (subj $1) $2 $4...)",
     "CL cl.modal.not     : {SUBJ} {ne|n'} {MOD@1} pas {verb.inf} {OBJ} {many ARG} => (clause $3 (subj $1) (obj $4) $2 $5... (not))",
     "CL cl.modal.not.intr : {SUBJ} {ne|n'} {MOD@1} pas {verb.inf} {many ARG}    => (clause $3 (subj $1) $2 $4... (not))",
+    "# an object pronoun with \"ne ... pas\", and after a modal, before its",
+    "# infinitive (DS193 A): \"vous ne le voyez pas\", \"vous ne l'avez pas vu\",",
+    "# \"vous pouvez l'empiler\"",
+    "CL cl.not.clitic : {SUBJ} {ne|n'} {pronoun.acc} {verb.pres.ind@1} pas {many ARG} => (clause $3 (subj $1) (obj (pronoun $2)) $4... (not))",
+    "CL cl.state.past.not.clitic say : {SUBJ} {ne|n'} {pronoun.acc} {verb.state.past.ind@1} pas {many ARG} => (clause $3 (subj $1) (obj (pronoun $2)) (tense past) $4... (not))",
+    "CL cl.imparfait.not.clitic read : {SUBJ} {ne|n'} {pronoun.acc} {verb.past.ind@1} pas {many ARG} => (clause $3 (subj $1) (obj (pronoun $2)) (tense past) $4... (not))",
+    "CL cl.past.not.clitic.agree say : {SUBJ} {ne|n'} {pronoun.acc} {=avoir.pres.ind@1} pas {verb.part@2} {many ARG} => (clause $3 (subj $1) (obj (pronoun $2)) (tense past) $4... (not))",
+    "CL cl.past.not.clitic read : {SUBJ} {ne|n'} {pronoun.acc} {=avoir.pres.ind@1} pas {verb.part} {many ARG} => (clause $3 (subj $1) (obj (pronoun $2)) (tense past) $4... (not))",
+    "CL cl.modal.clitic : {SUBJ} {MOD@1} {pronoun.acc} {verb.inf} {many ARG} => (clause $4 (subj $1) (obj (pronoun $3)) $2 $5...)",
+    "CL cl.modal.not.clitic : {SUBJ} {ne|n'} {MOD@1} pas {pronoun.acc} {verb.inf} {many ARG} => (clause $4 (subj $1) (obj (pronoun $3)) $2 $5... (not))",
     "# what one does to do another thing: an infinitive after the verb, with the",
     "# word its lexicon line says before it, de or \xC3\xA0, or none (to=; DS164 A):",
     "# \"vous essayez d'empiler 5\", \"vous commencez \xC3\xA0 d\xC3\xA9piler\", \"vous voulez",
     "# l'empiler\" (DS160 A)",
-    "CL cl.to            : {SUBJ} {verb.pres.ind.to=@1} {INF}           => (clause $2 (subj $1) (to $3))",
-    "CL cl.to.de         : {SUBJ} {verb.pres.ind.to=de@1} {de|d'} {INF} => (clause $2 (subj $1) (to $3))",
-    "CL cl.to.a          : {SUBJ} {verb.pres.ind.to=\xC3\xA0@1} \xC3\xA0 {INF}        => (clause $2 (subj $1) (to $3))",
-    "# what one has another do, the other an object pronoun before the verb",
-    "# (\"vous le laissez arr\xC3\xAAter\", \"vous l'aidez \xC3\xA0 empiler 5\"; DS160 A, DS164",
-    "# A), read; written only where the other is me, te, nous or vous, which a",
-    "# verb that gives to the other takes too (\"vous me permettez d'empiler",
-    "# 5\"): the lexicon does not say which verbs do, and theirs would be lui,",
-    "# not le",
-    "CL cl.obj.to read   : {SUBJ} {pronoun.acc} {verb.pres.ind.to=@1} {INF}           => (clause $3 (subj $1) (obj (pronoun $2)) (to $4))",
-    "CL cl.obj.to.de read : {SUBJ} {pronoun.acc} {verb.pres.ind.to=de@1} {de|d'} {INF} => (clause $3 (subj $1) (obj (pronoun $2)) (to $4))",
-    "CL cl.obj.to.a read : {SUBJ} {pronoun.acc} {verb.pres.ind.to=\xC3\xA0@1} \xC3\xA0 {INF}        => (clause $3 (subj $1) (obj (pronoun $2)) (to $4))",
-    "CL cl.obj.to.de.1 say : {SUBJ} {pronoun.acc.1} {verb.pres.ind.to=de@1} {de|d'} {INF} => (clause $3 (subj $1) (obj (pronoun $2)) (to $4))",
-    "CL cl.obj.to.de.2 say : {SUBJ} {pronoun.acc.2} {verb.pres.ind.to=de@1} {de|d'} {INF} => (clause $3 (subj $1) (obj (pronoun $2)) (to $4))",
-    "CL cl.obj.to.a.1 say : {SUBJ} {pronoun.acc.1} {verb.pres.ind.to=\xC3\xA0@1} \xC3\xA0 {INF}     => (clause $3 (subj $1) (obj (pronoun $2)) (to $4))",
-    "CL cl.obj.to.a.2 say : {SUBJ} {pronoun.acc.2} {verb.pres.ind.to=\xC3\xA0@1} \xC3\xA0 {INF}     => (clause $3 (subj $1) (obj (pronoun $2)) (to $4))",
-    "# what one tells another, an object pronoun, is so (\"vous le pr\xC3\xA9venez que",
-    "# la pile est vide\"; DS160 A), read",
-    "CL cl.verb.clitic.that read : {SUBJ} {pronoun.acc} {verb.pres.ind@1} {que|qu'} {CL} => (clause $3 (subj $1) (obj (pronoun $2)) (that $4))",
+    "# what one needs to do: \"avoir besoin de\" and the infinitive, \"vous avez",
+    "# besoin d'empiler 5\", read, and written before n\xC3\xA9" "cessiter's, which says a",
+    "# thing's need (DS171 A)",
+    "CL cl.need          : {SUBJ} {=avoir.pres.ind@1} besoin {de|d'} {INF} => (clause need (subj $1) (to $2))",
+    "# and need's other forms, each before the lines below (DS169 A): negated,",
+    "# \"vous n'avez pas besoin d'empiler 5\"; its past in the imparfait, as a",
+    "# state's is, \"vous aviez besoin d'empiler 5\", and the pass\xC3\xA9 compos\xC3\xA9 read;",
+    "# its future, its conditional, after a modal, \"vous pouvez avoir besoin",
+    "# d'empiler 5\", and each negated",
+    "CL cl.need.not      : {SUBJ} {ne|n'} {=avoir.pres.ind@1} pas besoin {de|d'} {INF} => (clause need (subj $1) (to $2) (not))",
+    "CL cl.need.past     : {SUBJ} {=avoir.past.ind@1} besoin {de|d'} {INF} => (clause need (subj $1) (tense past) (to $2))",
+    "CL cl.need.past.not : {SUBJ} {ne|n'} {=avoir.past.ind@1} pas besoin {de|d'} {INF} => (clause need (subj $1) (tense past) (to $2) (not))",
+    "CL cl.need.pc read  : {SUBJ} {=avoir.pres.ind@1} eu besoin {de|d'} {INF} => (clause need (subj $1) (tense past) (to $2))",
+    "CL cl.need.pc.not read : {SUBJ} {ne|n'} {=avoir.pres.ind@1} pas eu besoin {de|d'} {INF} => (clause need (subj $1) (tense past) (to $2) (not))",
+    "CL cl.need.fut      : {SUBJ} {=avoir.fut.ind@1} besoin {de|d'} {INF} => (clause need (subj $1) (tense future) (to $2))",
+    "CL cl.need.fut.not  : {SUBJ} {ne|n'} {=avoir.fut.ind@1} pas besoin {de|d'} {INF} => (clause need (subj $1) (tense future) (to $2) (not))",
+    "CL cl.need.cond     : {SUBJ} {=avoir.cond@1} besoin {de|d'} {INF} => (clause need (subj $1) (modal would) (to $2))",
+    "CL cl.need.cond.not : {SUBJ} {ne|n'} {=avoir.cond@1} pas besoin {de|d'} {INF} => (clause need (subj $1) (modal would) (to $2) (not))",
+    "CL cl.need.modal    : {SUBJ} {MOD@1} avoir besoin {de|d'} {INF} => (clause need (subj $1) $2 (to $3))",
+    "CL cl.need.modal.not : {SUBJ} {ne|n'} {MOD@1} pas avoir besoin {de|d'} {INF} => (clause need (subj $1) $2 (to $3) (not))",
+    "# what a verb takes after it in each form (DS164 A, DS169 A, DS192 A): an",
+    "# infinitive, after the word its lexicon line says before it, or none, or a",
+    "# clause after que (TO, below): \"vous essayez d'empiler 5\", \"vous ne voulez",
+    "# pas d\xC3\xA9piler\", \"le programme est venu empiler 5\", \"vous commencerez \xC3\xA0",
+    "# d\xC3\xA9piler\", \"vous avez dit que la pile \xC3\xA9tait vide\"",
+    "CL cl.to : {SUBJ} {verb.pres.ind@1} {TO.to@2} => (clause $2 (subj $1) $3)",
+    "CL cl.to.not : {SUBJ} {ne|n'} {verb.pres.ind@1} pas {TO.to@2} => (clause $2 (subj $1) $3 (not))",
+    "CL cl.to.state.past say : {SUBJ} {verb.state.past.ind@1} {TO.to@2} => (clause $2 (subj $1) (tense past) $3)",
+    "CL cl.to.state.past.not say : {SUBJ} {ne|n'} {verb.state.past.ind@1} pas {TO.to@2} => (clause $2 (subj $1) (tense past) $3 (not))",
+    "CL cl.to.past.unacc : {SUBJ} {=\xC3\xAAtre.pres.ind@1} {verb.unaccusative.part@1} {TO.to@2} => (clause $2 (subj $1) (tense past) $3)",
+    "CL cl.to.past.unacc.not : {SUBJ} {ne|n'} {=\xC3\xAAtre.pres.ind@1} pas {verb.unaccusative.part@1} {TO.to@2} => (clause $2 (subj $1) (tense past) $3 (not))",
+    "CL cl.to.past : {SUBJ} {=avoir.pres.ind@1} {verb.part} {TO.to@2} => (clause $2 (subj $1) (tense past) $3)",
+    "CL cl.to.past.not : {SUBJ} {ne|n'} {=avoir.pres.ind@1} pas {verb.part} {TO.to@2} => (clause $2 (subj $1) (tense past) $3 (not))",
+    "CL cl.to.imparfait read : {SUBJ} {verb.past.ind@1} {TO.to@2} => (clause $2 (subj $1) (tense past) $3)",
+    "CL cl.to.imparfait.not read : {SUBJ} {ne|n'} {verb.past.ind@1} pas {TO.to@2} => (clause $2 (subj $1) (tense past) $3 (not))",
+    "CL cl.to.fut : {SUBJ} {verb.fut.ind@1} {TO.to@2} => (clause $2 (subj $1) (tense future) $3)",
+    "CL cl.to.fut.not : {SUBJ} {ne|n'} {verb.fut.ind@1} pas {TO.to@2} => (clause $2 (subj $1) (tense future) $3 (not))",
+    "CL cl.to.cond : {SUBJ} {verb.cond@1} {TO.to@2} => (clause $2 (subj $1) (modal would) $3)",
+    "CL cl.to.cond.not : {SUBJ} {ne|n'} {verb.cond@1} pas {TO.to@2} => (clause $2 (subj $1) (modal would) $3 (not))",
+    "CL cl.to.modal : {SUBJ} {MOD@1} {verb.inf} {TO.to@3} => (clause $3 (subj $1) $2 $4)",
+    "CL cl.to.modal.not : {SUBJ} {ne|n'} {MOD@1} pas {verb.inf} {TO.to@3} => (clause $3 (subj $1) $2 $4 (not))",
+    "# what one has another do, or tells it, the other a noun after the verb (DS196",
+    "# A): its object, \"vous aidez le programme \xC3\xA0 empiler 5\", \"vous avez laiss\xC3\xA9 le",
+    "# programme empiler 5\", or, of a verb whose line says obj=to, one given to,",
+    "# \"vous permettez au programme d'empiler 5\", \"j'ai dit au programme que la",
+    "# pile \xC3\xA9tait vide\"",
+    "CL cl.obj.to : {SUBJ} {verb.pres.ind.obj=@1} {OBJ} {OTO.to@2} => (clause $2 (subj $1) (obj $3) $4)",
+    "CL cl.obj.to.not : {SUBJ} {ne|n'} {verb.pres.ind.obj=@1} pas {OBJ} {OTO.to@2} => (clause $2 (subj $1) (obj $3) $4 (not))",
+    "CL cl.obj.to.past : {SUBJ} {=avoir.pres.ind@1} {verb.part.obj=} {OBJ} {OTO.to@2} => (clause $2 (subj $1) (obj $3) (tense past) $4)",
+    "CL cl.obj.to.past.not : {SUBJ} {ne|n'} {=avoir.pres.ind@1} pas {verb.part.obj=} {OBJ} {OTO.to@2} => (clause $2 (subj $1) (obj $3) (tense past) $4 (not))",
+    "CL cl.obj.to.fut : {SUBJ} {verb.fut.ind.obj=@1} {OBJ} {OTO.to@2} => (clause $2 (subj $1) (obj $3) (tense future) $4)",
+    "CL cl.obj.to.fut.not : {SUBJ} {ne|n'} {verb.fut.ind.obj=@1} pas {OBJ} {OTO.to@2} => (clause $2 (subj $1) (obj $3) (tense future) $4 (not))",
+    "CL cl.obj.to.cond : {SUBJ} {verb.cond.obj=@1} {OBJ} {OTO.to@2} => (clause $2 (subj $1) (obj $3) (modal would) $4)",
+    "CL cl.obj.to.cond.not : {SUBJ} {ne|n'} {verb.cond.obj=@1} pas {OBJ} {OTO.to@2} => (clause $2 (subj $1) (obj $3) (modal would) $4 (not))",
+    "CL cl.obj.to.modal : {SUBJ} {MOD@1} {verb.inf.obj=} {OBJ} {OTO.to@3} => (clause $3 (subj $1) (obj $4) $2 $5)",
+    "CL cl.obj.to.modal.not : {SUBJ} {ne|n'} {MOD@1} pas {verb.inf.obj=} {OBJ} {OTO.to@3} => (clause $3 (subj $1) (obj $4) $2 $5 (not))",
+    "CL cl.obj.to.imparfait read : {SUBJ} {verb.past.ind.obj=@1} {OBJ} {OTO.to@2} => (clause $2 (subj $1) (obj $3) (tense past) $4)",
+    "CL cl.given.to : {SUBJ} {verb.pres.ind.obj=to@1} \xC3\xA0 {OBJ} {OTO.to@2} => (clause $2 (subj $1) (obj $3) $4)",
+    "CL cl.given.to.not : {SUBJ} {ne|n'} {verb.pres.ind.obj=to@1} pas \xC3\xA0 {OBJ} {OTO.to@2} => (clause $2 (subj $1) (obj $3) $4 (not))",
+    "CL cl.given.to.past : {SUBJ} {=avoir.pres.ind@1} {verb.part.obj=to} \xC3\xA0 {OBJ} {OTO.to@2} => (clause $2 (subj $1) (obj $3) (tense past) $4)",
+    "CL cl.given.to.past.not : {SUBJ} {ne|n'} {=avoir.pres.ind@1} pas {verb.part.obj=to} \xC3\xA0 {OBJ} {OTO.to@2} => (clause $2 (subj $1) (obj $3) (tense past) $4 (not))",
+    "CL cl.given.to.fut : {SUBJ} {verb.fut.ind.obj=to@1} \xC3\xA0 {OBJ} {OTO.to@2} => (clause $2 (subj $1) (obj $3) (tense future) $4)",
+    "CL cl.given.to.fut.not : {SUBJ} {ne|n'} {verb.fut.ind.obj=to@1} pas \xC3\xA0 {OBJ} {OTO.to@2} => (clause $2 (subj $1) (obj $3) (tense future) $4 (not))",
+    "CL cl.given.to.cond : {SUBJ} {verb.cond.obj=to@1} \xC3\xA0 {OBJ} {OTO.to@2} => (clause $2 (subj $1) (obj $3) (modal would) $4)",
+    "CL cl.given.to.cond.not : {SUBJ} {ne|n'} {verb.cond.obj=to@1} pas \xC3\xA0 {OBJ} {OTO.to@2} => (clause $2 (subj $1) (obj $3) (modal would) $4 (not))",
+    "CL cl.given.to.modal : {SUBJ} {MOD@1} {verb.inf.obj=to} \xC3\xA0 {OBJ} {OTO.to@3} => (clause $3 (subj $1) (obj $4) $2 $5)",
+    "CL cl.given.to.modal.not : {SUBJ} {ne|n'} {MOD@1} pas {verb.inf.obj=to} \xC3\xA0 {OBJ} {OTO.to@3} => (clause $3 (subj $1) (obj $4) $2 $5 (not))",
+    "CL cl.given.to.imparfait read : {SUBJ} {verb.past.ind.obj=to@1} \xC3\xA0 {OBJ} {OTO.to@2} => (clause $2 (subj $1) (obj $3) (tense past) $4)",
+    "# the other an object pronoun before the verb (DS160 A, DS164 A, DS180 A,",
+    "# DS181 A), or before the infinitive of a modal, in each form, a participle",
+    "# agreeing with an object written so and read either way: \"vous l'aidez \xC3\xA0",
+    "# empiler 5\", \"vous l'avez aid\xC3\xA9" "e \xC3\xA0 empiler 5\"; or, of a verb whose line says",
+    "# obj=to, the pronoun of one given to (DS168 A), \"vous lui permettez",
+    "# d'empiler 5\", \"je vous ai dit que la pile \xC3\xA9tait vide\". Me, te, nous and",
+    "# vous are both. Each verb's pronoun is read as its line's obj= says, so that",
+    "# the other case's, \"vous le permettez d'empiler 5\", costs as a form that",
+    "# disagrees does (DS185 A); and a verb that says no word before its infinitive",
+    "# takes no object first, so that \"je vous veux empiler 2\", which is not",
+    "# French, is read at a cost, vouloir taking the one wanted to do with que",
+    "# (DS187 A)",
+    "CL cl.clitic.to.none read cost=2 : {SUBJ} {pronoun.acc} {verb.pres.ind.to=@1} {INF} => (clause $3 (subj $1) (obj (pronoun $2)) (to $4))",
+    "CL cl.clitic.to : {SUBJ} {pronoun.acc} {verb.pres.ind.obj=@1} {OTO.to@3} => (clause $3 (subj $1) (obj (pronoun $2)) $4)",
+    "CL cl.clitic.to.not : {SUBJ} {ne|n'} {pronoun.acc} {verb.pres.ind.obj=@1} pas {OTO.to@3} => (clause $3 (subj $1) (obj (pronoun $2)) $4 (not))",
+    "CL cl.clitic.to.past.agree say : {SUBJ} {pronoun.acc} {=avoir.pres.ind@1} {verb.part.obj=@2} {OTO.to@3} => (clause $3 (subj $1) (obj (pronoun $2)) (tense past) $4)",
+    "CL cl.clitic.to.past read : {SUBJ} {pronoun.acc} {=avoir.pres.ind@1} {verb.part.obj=} {OTO.to@3} => (clause $3 (subj $1) (obj (pronoun $2)) (tense past) $4)",
+    "CL cl.clitic.to.past.not.agree say : {SUBJ} {ne|n'} {pronoun.acc} {=avoir.pres.ind@1} pas {verb.part.obj=@2} {OTO.to@3} => (clause $3 (subj $1) (obj (pronoun $2)) (tense past) $4 (not))",
+    "CL cl.clitic.to.past.not read : {SUBJ} {ne|n'} {pronoun.acc} {=avoir.pres.ind@1} pas {verb.part.obj=} {OTO.to@3} => (clause $3 (subj $1) (obj (pronoun $2)) (tense past) $4 (not))",
+    "CL cl.clitic.to.fut : {SUBJ} {pronoun.acc} {verb.fut.ind.obj=@1} {OTO.to@3} => (clause $3 (subj $1) (obj (pronoun $2)) (tense future) $4)",
+    "CL cl.clitic.to.fut.not : {SUBJ} {ne|n'} {pronoun.acc} {verb.fut.ind.obj=@1} pas {OTO.to@3} => (clause $3 (subj $1) (obj (pronoun $2)) (tense future) $4 (not))",
+    "CL cl.clitic.to.cond : {SUBJ} {pronoun.acc} {verb.cond.obj=@1} {OTO.to@3} => (clause $3 (subj $1) (obj (pronoun $2)) (modal would) $4)",
+    "CL cl.clitic.to.cond.not : {SUBJ} {ne|n'} {pronoun.acc} {verb.cond.obj=@1} pas {OTO.to@3} => (clause $3 (subj $1) (obj (pronoun $2)) (modal would) $4 (not))",
+    "CL cl.clitic.to.modal : {SUBJ} {MOD@1} {pronoun.acc} {verb.inf.obj=} {OTO.to@4} => (clause $4 (subj $1) (obj (pronoun $3)) $2 $5)",
+    "CL cl.clitic.to.modal.not : {SUBJ} {ne|n'} {MOD@1} pas {pronoun.acc} {verb.inf.obj=} {OTO.to@4} => (clause $4 (subj $1) (obj (pronoun $3)) $2 $5 (not))",
+    "CL cl.clitic.to.imparfait read : {SUBJ} {pronoun.acc} {verb.past.ind.obj=@1} {OTO.to@3} => (clause $3 (subj $1) (obj (pronoun $2)) (tense past) $4)",
+    "CL cl.dat.to : {SUBJ} {pronoun.dat} {verb.pres.ind.obj=to@1} {OTO.to@3} => (clause $3 (subj $1) (obj (pronoun $2)) $4)",
+    "CL cl.dat.to.not : {SUBJ} {ne|n'} {pronoun.dat} {verb.pres.ind.obj=to@1} pas {OTO.to@3} => (clause $3 (subj $1) (obj (pronoun $2)) $4 (not))",
+    "CL cl.dat.to.past : {SUBJ} {pronoun.dat} {=avoir.pres.ind@1} {verb.part.obj=to} {OTO.to@3} => (clause $3 (subj $1) (obj (pronoun $2)) (tense past) $4)",
+    "CL cl.dat.to.past.not : {SUBJ} {ne|n'} {pronoun.dat} {=avoir.pres.ind@1} pas {verb.part.obj=to} {OTO.to@3} => (clause $3 (subj $1) (obj (pronoun $2)) (tense past) $4 (not))",
+    "CL cl.dat.to.fut : {SUBJ} {pronoun.dat} {verb.fut.ind.obj=to@1} {OTO.to@3} => (clause $3 (subj $1) (obj (pronoun $2)) (tense future) $4)",
+    "CL cl.dat.to.fut.not : {SUBJ} {ne|n'} {pronoun.dat} {verb.fut.ind.obj=to@1} pas {OTO.to@3} => (clause $3 (subj $1) (obj (pronoun $2)) (tense future) $4 (not))",
+    "CL cl.dat.to.cond : {SUBJ} {pronoun.dat} {verb.cond.obj=to@1} {OTO.to@3} => (clause $3 (subj $1) (obj (pronoun $2)) (modal would) $4)",
+    "CL cl.dat.to.cond.not : {SUBJ} {ne|n'} {pronoun.dat} {verb.cond.obj=to@1} pas {OTO.to@3} => (clause $3 (subj $1) (obj (pronoun $2)) (modal would) $4 (not))",
+    "CL cl.dat.to.modal : {SUBJ} {MOD@1} {pronoun.dat} {verb.inf.obj=to} {OTO.to@4} => (clause $4 (subj $1) (obj (pronoun $3)) $2 $5)",
+    "CL cl.dat.to.modal.not : {SUBJ} {ne|n'} {MOD@1} pas {pronoun.dat} {verb.inf.obj=to} {OTO.to@4} => (clause $4 (subj $1) (obj (pronoun $3)) $2 $5 (not))",
+    "CL cl.dat.to.imparfait read : {SUBJ} {pronoun.dat} {verb.past.ind.obj=to@1} {OTO.to@3} => (clause $3 (subj $1) (obj (pronoun $2)) (tense past) $4)",
+    "# one given to, a pronoun before a verb that gives, shows or tells it a thing,",
+    "# the thing after (DS181 A, DS197 A): \"vous me montrez la pile\", \"vous m'avez",
+    "# dit la r\xC3\xA9ponse\", \"vous ne leur donnerez pas 5\"",
+    "CL cl.dat.obj : {SUBJ} {pronoun.dat} {verb.pres.ind@1} {OBJ} {many ARG} => (clause $3 (subj $1) (obj $4) (to (pronoun $2)) $5...)",
+    "CL cl.dat.obj.not : {SUBJ} {ne|n'} {pronoun.dat} {verb.pres.ind@1} pas {OBJ} {many ARG} => (clause $3 (subj $1) (obj $4) (to (pronoun $2)) $5... (not))",
+    "CL cl.dat.obj.past : {SUBJ} {pronoun.dat} {=avoir.pres.ind@1} {verb.part} {OBJ} {many ARG} => (clause $3 (subj $1) (obj $4) (tense past) (to (pronoun $2)) $5...)",
+    "CL cl.dat.obj.past.not : {SUBJ} {ne|n'} {pronoun.dat} {=avoir.pres.ind@1} pas {verb.part} {OBJ} {many ARG} => (clause $3 (subj $1) (obj $4) (tense past) (to (pronoun $2)) $5... (not))",
+    "CL cl.dat.obj.imparfait read : {SUBJ} {pronoun.dat} {verb.past.ind@1} {OBJ} {many ARG} => (clause $3 (subj $1) (obj $4) (tense past) (to (pronoun $2)) $5...)",
+    "CL cl.dat.obj.fut : {SUBJ} {pronoun.dat} {verb.fut.ind@1} {OBJ} {many ARG} => (clause $3 (subj $1) (obj $4) (tense future) (to (pronoun $2)) $5...)",
+    "CL cl.dat.obj.fut.not : {SUBJ} {ne|n'} {pronoun.dat} {verb.fut.ind@1} pas {OBJ} {many ARG} => (clause $3 (subj $1) (obj $4) (tense future) (to (pronoun $2)) $5... (not))",
+    "CL cl.dat.obj.cond : {SUBJ} {pronoun.dat} {verb.cond@1} {OBJ} {many ARG} => (clause $3 (subj $1) (obj $4) (modal would) (to (pronoun $2)) $5...)",
+    "CL cl.dat.obj.cond.not : {SUBJ} {ne|n'} {pronoun.dat} {verb.cond@1} pas {OBJ} {many ARG} => (clause $3 (subj $1) (obj $4) (modal would) (to (pronoun $2)) $5... (not))",
+    "CL cl.dat.obj.modal : {SUBJ} {MOD@1} {pronoun.dat} {verb.inf} {OBJ} {many ARG} => (clause $4 (subj $1) (obj $5) $2 (to (pronoun $3)) $6...)",
+    "CL cl.dat.obj.modal.not : {SUBJ} {ne|n'} {MOD@1} pas {pronoun.dat} {verb.inf} {OBJ} {many ARG} => (clause $4 (subj $1) (obj $5) $2 (to (pronoun $3)) $6... (not))",
+    "# faire and an infinitive, what one makes another do (DS207 A): the other",
+    "# after it, \"vous faites arr\xC3\xAAter le programme\", or a pronoun as above, \"vous",
+    "# le faites arr\xC3\xAAter\"; one given to where the infinitive has an object of its",
+    "# own, \"vous faites empiler 5 au programme\", \"vous lui faites empiler 5\"",
+    "CL cl.make : {SUBJ} {=faire.pres.ind@1} {verb.inf} {OBJ} {many ARG} => (clause make (subj $1) (obj $3) (to (clause $2 $4...)))",
+    "CL cl.make.not : {SUBJ} {ne|n'} {=faire.pres.ind@1} pas {verb.inf} {OBJ} {many ARG} => (clause make (subj $1) (obj $3) (to (clause $2 $4...)) (not))",
+    "CL cl.make.past : {SUBJ} {=avoir.pres.ind@1} {=faire.part} {verb.inf} {OBJ} {many ARG} => (clause make (subj $1) (obj $3) (tense past) (to (clause $2 $4...)))",
+    "CL cl.make.past.not : {SUBJ} {ne|n'} {=avoir.pres.ind@1} pas {=faire.part} {verb.inf} {OBJ} {many ARG} => (clause make (subj $1) (obj $3) (tense past) (to (clause $2 $4...)) (not))",
+    "CL cl.make.fut : {SUBJ} {=faire.fut.ind@1} {verb.inf} {OBJ} {many ARG} => (clause make (subj $1) (obj $3) (tense future) (to (clause $2 $4...)))",
+    "CL cl.make.fut.not : {SUBJ} {ne|n'} {=faire.fut.ind@1} pas {verb.inf} {OBJ} {many ARG} => (clause make (subj $1) (obj $3) (tense future) (to (clause $2 $4...)) (not))",
+    "CL cl.make.cond : {SUBJ} {=faire.cond@1} {verb.inf} {OBJ} {many ARG} => (clause make (subj $1) (obj $3) (modal would) (to (clause $2 $4...)))",
+    "CL cl.make.cond.not : {SUBJ} {ne|n'} {=faire.cond@1} pas {verb.inf} {OBJ} {many ARG} => (clause make (subj $1) (obj $3) (modal would) (to (clause $2 $4...)) (not))",
+    "CL cl.make.modal : {SUBJ} {MOD@1} {=faire.inf} {verb.inf} {OBJ} {many ARG} => (clause make (subj $1) (obj $4) $2 (to (clause $3 $5...)))",
+    "CL cl.make.modal.not : {SUBJ} {ne|n'} {MOD@1} pas {=faire.inf} {verb.inf} {OBJ} {many ARG} => (clause make (subj $1) (obj $4) $2 (to (clause $3 $5...)) (not))",
+    "CL cl.make.imparfait read : {SUBJ} {=faire.past.ind@1} {verb.inf} {OBJ} {many ARG} => (clause make (subj $1) (obj $3) (tense past) (to (clause $2 $4...)))",
+    "CL cl.make.a rank=-1 : {SUBJ} {=faire.pres.ind@1} {verb.inf} {OBJ} \xC3\xA0 {OBJ} => (clause make (subj $1) (obj $4) (to (clause $2 (obj $3))))",
+    "CL cl.make.a.not rank=-1 : {SUBJ} {ne|n'} {=faire.pres.ind@1} pas {verb.inf} {OBJ} \xC3\xA0 {OBJ} => (clause make (subj $1) (obj $4) (to (clause $2 (obj $3))) (not))",
+    "CL cl.make.a.past rank=-1 : {SUBJ} {=avoir.pres.ind@1} {=faire.part} {verb.inf} {OBJ} \xC3\xA0 {OBJ} => (clause make (subj $1) (obj $4) (tense past) (to (clause $2 (obj $3))))",
+    "CL cl.make.a.past.not rank=-1 : {SUBJ} {ne|n'} {=avoir.pres.ind@1} pas {=faire.part} {verb.inf} {OBJ} \xC3\xA0 {OBJ} => (clause make (subj $1) (obj $4) (tense past) (to (clause $2 (obj $3))) (not))",
+    "CL cl.make.a.fut rank=-1 : {SUBJ} {=faire.fut.ind@1} {verb.inf} {OBJ} \xC3\xA0 {OBJ} => (clause make (subj $1) (obj $4) (tense future) (to (clause $2 (obj $3))))",
+    "CL cl.make.a.fut.not rank=-1 : {SUBJ} {ne|n'} {=faire.fut.ind@1} pas {verb.inf} {OBJ} \xC3\xA0 {OBJ} => (clause make (subj $1) (obj $4) (tense future) (to (clause $2 (obj $3))) (not))",
+    "CL cl.make.a.cond rank=-1 : {SUBJ} {=faire.cond@1} {verb.inf} {OBJ} \xC3\xA0 {OBJ} => (clause make (subj $1) (obj $4) (modal would) (to (clause $2 (obj $3))))",
+    "CL cl.make.a.cond.not rank=-1 : {SUBJ} {ne|n'} {=faire.cond@1} pas {verb.inf} {OBJ} \xC3\xA0 {OBJ} => (clause make (subj $1) (obj $4) (modal would) (to (clause $2 (obj $3))) (not))",
+    "CL cl.make.a.modal rank=-1 : {SUBJ} {MOD@1} {=faire.inf} {verb.inf} {OBJ} \xC3\xA0 {OBJ} => (clause make (subj $1) (obj $5) $2 (to (clause $3 (obj $4))))",
+    "CL cl.make.a.modal.not rank=-1 : {SUBJ} {ne|n'} {MOD@1} pas {=faire.inf} {verb.inf} {OBJ} \xC3\xA0 {OBJ} => (clause make (subj $1) (obj $5) $2 (to (clause $3 (obj $4))) (not))",
+    "CL cl.make.a.imparfait read rank=-1 : {SUBJ} {=faire.past.ind@1} {verb.inf} {OBJ} \xC3\xA0 {OBJ} => (clause make (subj $1) (obj $4) (tense past) (to (clause $2 (obj $3))))",
+    "CL cl.dat.make : {SUBJ} {pronoun.dat} {=faire.pres.ind@1} {verb.inf} {OBJ} {many ARG} => (clause make (subj $1) (obj (pronoun $2)) (to (clause $3 (obj $4) $5...)))",
+    "CL cl.dat.make.not : {SUBJ} {ne|n'} {pronoun.dat} {=faire.pres.ind@1} pas {verb.inf} {OBJ} {many ARG} => (clause make (subj $1) (obj (pronoun $2)) (to (clause $3 (obj $4) $5...)) (not))",
+    "CL cl.dat.make.past : {SUBJ} {pronoun.dat} {=avoir.pres.ind@1} {=faire.part} {verb.inf} {OBJ} {many ARG} => (clause make (subj $1) (obj (pronoun $2)) (tense past) (to (clause $3 (obj $4) $5...)))",
+    "CL cl.dat.make.past.not : {SUBJ} {ne|n'} {pronoun.dat} {=avoir.pres.ind@1} pas {=faire.part} {verb.inf} {OBJ} {many ARG} => (clause make (subj $1) (obj (pronoun $2)) (tense past) (to (clause $3 (obj $4) $5...)) (not))",
+    "CL cl.dat.make.imparfait read : {SUBJ} {pronoun.dat} {=faire.past.ind@1} {verb.inf} {OBJ} {many ARG} => (clause make (subj $1) (obj (pronoun $2)) (tense past) (to (clause $3 (obj $4) $5...)))",
+    "CL cl.dat.make.fut : {SUBJ} {pronoun.dat} {=faire.fut.ind@1} {verb.inf} {OBJ} {many ARG} => (clause make (subj $1) (obj (pronoun $2)) (tense future) (to (clause $3 (obj $4) $5...)))",
+    "CL cl.dat.make.fut.not : {SUBJ} {ne|n'} {pronoun.dat} {=faire.fut.ind@1} pas {verb.inf} {OBJ} {many ARG} => (clause make (subj $1) (obj (pronoun $2)) (tense future) (to (clause $3 (obj $4) $5...)) (not))",
+    "CL cl.dat.make.cond : {SUBJ} {pronoun.dat} {=faire.cond@1} {verb.inf} {OBJ} {many ARG} => (clause make (subj $1) (obj (pronoun $2)) (modal would) (to (clause $3 (obj $4) $5...)))",
+    "CL cl.dat.make.cond.not : {SUBJ} {ne|n'} {pronoun.dat} {=faire.cond@1} pas {verb.inf} {OBJ} {many ARG} => (clause make (subj $1) (obj (pronoun $2)) (modal would) (to (clause $3 (obj $4) $5...)) (not))",
+    "CL cl.dat.make.modal : {SUBJ} {MOD@1} {pronoun.dat} {=faire.inf} {verb.inf} {OBJ} {many ARG} => (clause make (subj $1) (obj (pronoun $3)) $2 (to (clause $4 (obj $5) $6...)))",
+    "CL cl.dat.make.modal.not : {SUBJ} {ne|n'} {MOD@1} pas {pronoun.dat} {=faire.inf} {verb.inf} {OBJ} {many ARG} => (clause make (subj $1) (obj (pronoun $3)) $2 (to (clause $4 (obj $5) $6...)) (not))",
+    "# what one makes, leaves, keeps or finds a thing: an adjective after it, which",
+    "# agrees with it (DS207 A), \"vous rendez la pile vide\", \"vous l'avez laiss\xC3\xA9" "e",
+    "# vide\"; read before the thing so described, \"la pile vide\"",
+    "CL cl.obj.comp rank=-1 : {SUBJ} {verb.pres.ind@1} {OBJ} {OCOMP@3} => (clause $2 (subj $1) (obj $3) (comp $4))",
+    "CL cl.obj.comp.not rank=-1 : {SUBJ} {ne|n'} {verb.pres.ind@1} pas {OBJ} {OCOMP@3} => (clause $2 (subj $1) (obj $3) (comp $4) (not))",
+    "CL cl.obj.comp.past rank=-1 : {SUBJ} {=avoir.pres.ind@1} {verb.part} {OBJ} {OCOMP@3} => (clause $2 (subj $1) (obj $3) (comp $4) (tense past))",
+    "CL cl.obj.comp.past.not rank=-1 : {SUBJ} {ne|n'} {=avoir.pres.ind@1} pas {verb.part} {OBJ} {OCOMP@3} => (clause $2 (subj $1) (obj $3) (comp $4) (tense past) (not))",
+    "CL cl.obj.comp.fut rank=-1 : {SUBJ} {verb.fut.ind@1} {OBJ} {OCOMP@3} => (clause $2 (subj $1) (obj $3) (comp $4) (tense future))",
+    "CL cl.obj.comp.fut.not rank=-1 : {SUBJ} {ne|n'} {verb.fut.ind@1} pas {OBJ} {OCOMP@3} => (clause $2 (subj $1) (obj $3) (comp $4) (tense future) (not))",
+    "CL cl.obj.comp.cond rank=-1 : {SUBJ} {verb.cond@1} {OBJ} {OCOMP@3} => (clause $2 (subj $1) (obj $3) (comp $4) (modal would))",
+    "CL cl.obj.comp.cond.not rank=-1 : {SUBJ} {ne|n'} {verb.cond@1} pas {OBJ} {OCOMP@3} => (clause $2 (subj $1) (obj $3) (comp $4) (modal would) (not))",
+    "CL cl.obj.comp.modal rank=-1 : {SUBJ} {MOD@1} {verb.inf} {OBJ} {OCOMP@4} => (clause $3 (subj $1) (obj $4) (comp $5) $2)",
+    "CL cl.obj.comp.modal.not rank=-1 : {SUBJ} {ne|n'} {MOD@1} pas {verb.inf} {OBJ} {OCOMP@4} => (clause $3 (subj $1) (obj $4) (comp $5) $2 (not))",
+    "CL cl.obj.comp.imparfait read rank=-1 : {SUBJ} {verb.past.ind@1} {OBJ} {OCOMP@3} => (clause $2 (subj $1) (obj $3) (comp $4) (tense past))",
+    "CL cl.clitic.comp : {SUBJ} {pronoun.acc} {verb.pres.ind@1} {OCOMP@2} => (clause $3 (subj $1) (obj (pronoun $2)) (comp $4))",
+    "CL cl.clitic.comp.not : {SUBJ} {ne|n'} {pronoun.acc} {verb.pres.ind@1} pas {OCOMP@2} => (clause $3 (subj $1) (obj (pronoun $2)) (comp $4) (not))",
+    "CL cl.clitic.comp.past.agree say : {SUBJ} {pronoun.acc} {=avoir.pres.ind@1} {verb.part@2} {OCOMP@2} => (clause $3 (subj $1) (obj (pronoun $2)) (comp $4) (tense past))",
+    "CL cl.clitic.comp.past read : {SUBJ} {pronoun.acc} {=avoir.pres.ind@1} {verb.part} {OCOMP@2} => (clause $3 (subj $1) (obj (pronoun $2)) (comp $4) (tense past))",
+    "CL cl.clitic.comp.past.not.agree say : {SUBJ} {ne|n'} {pronoun.acc} {=avoir.pres.ind@1} pas {verb.part@2} {OCOMP@2} => (clause $3 (subj $1) (obj (pronoun $2)) (comp $4) (tense past) (not))",
+    "CL cl.clitic.comp.past.not read : {SUBJ} {ne|n'} {pronoun.acc} {=avoir.pres.ind@1} pas {verb.part} {OCOMP@2} => (clause $3 (subj $1) (obj (pronoun $2)) (comp $4) (tense past) (not))",
+    "CL cl.clitic.comp.fut : {SUBJ} {pronoun.acc} {verb.fut.ind@1} {OCOMP@2} => (clause $3 (subj $1) (obj (pronoun $2)) (comp $4) (tense future))",
+    "CL cl.clitic.comp.fut.not : {SUBJ} {ne|n'} {pronoun.acc} {verb.fut.ind@1} pas {OCOMP@2} => (clause $3 (subj $1) (obj (pronoun $2)) (comp $4) (tense future) (not))",
+    "CL cl.clitic.comp.cond : {SUBJ} {pronoun.acc} {verb.cond@1} {OCOMP@2} => (clause $3 (subj $1) (obj (pronoun $2)) (comp $4) (modal would))",
+    "CL cl.clitic.comp.cond.not : {SUBJ} {ne|n'} {pronoun.acc} {verb.cond@1} pas {OCOMP@2} => (clause $3 (subj $1) (obj (pronoun $2)) (comp $4) (modal would) (not))",
+    "CL cl.clitic.comp.modal : {SUBJ} {MOD@1} {pronoun.acc} {verb.inf} {OCOMP@3} => (clause $4 (subj $1) (obj (pronoun $3)) (comp $5) $2)",
+    "CL cl.clitic.comp.modal.not : {SUBJ} {ne|n'} {MOD@1} pas {pronoun.acc} {verb.inf} {OCOMP@3} => (clause $4 (subj $1) (obj (pronoun $3)) (comp $5) $2 (not))",
+    "CL cl.clitic.comp.imparfait read : {SUBJ} {pronoun.acc} {verb.past.ind@1} {OCOMP@2} => (clause $3 (subj $1) (obj (pronoun $2)) (comp $4) (tense past))",
     "# what a thing is taken as, \"comme\" and the thing, English's \"as\" (DS160",
     "# A): \"vous le prenez comme le sommet\", \"vous servez comme le sommet\",",
     "# read; written as a phrase \"comme\" says",
@@ -2637,6 +3739,10 @@ static const char* const dj_internal_desc_fr_grammar[] =
     "CL cl.prog          : {SUBJ} {=\xC3\xAAtre.pres.ind@1} en train {de|d'} {verb.inf} {OBJ} {many ARG} => (clause $2 (subj $1) (obj $3) (aspect progressive) $4...)",
     "CL cl.prog.intr     : {SUBJ} {=\xC3\xAAtre.pres.ind@1} en train {de|d'} {verb.inf} {many ARG} => (clause $2 (subj $1) (aspect progressive) $3...)",
     "CL cl.prog.clitic   : {SUBJ} {=\xC3\xAAtre.pres.ind@1} en train {de|d'} {pronoun.acc} {verb.inf} {many ARG} => (clause $3 (subj $1) (obj (pronoun $2)) (aspect progressive) $4...)",
+    "# and negated (DS193 A): \"vous n'\xC3\xAAtes pas en train de lire le fichier\"",
+    "CL cl.prog.not : {SUBJ} {ne|n'} {=\xC3\xAAtre.pres.ind@1} pas en train {de|d'} {verb.inf} {OBJ} {many ARG} => (clause $2 (subj $1) (obj $3) (aspect progressive) $4... (not))",
+    "CL cl.prog.not.clitic : {SUBJ} {ne|n'} {=\xC3\xAAtre.pres.ind@1} pas en train {de|d'} {pronoun.acc} {verb.inf} {many ARG} => (clause $3 (subj $1) (obj (pronoun $2)) (aspect progressive) $4... (not))",
+    "CL cl.prog.not.intr : {SUBJ} {ne|n'} {=\xC3\xAAtre.pres.ind@1} pas en train {de|d'} {verb.inf} {many ARG} => (clause $2 (subj $1) (aspect progressive) $3... (not))",
     "# done to it: \xC3\xAAtre and the participle, which agrees with the subject, of a",
     "# verb not flagged unaccusative, whose \xC3\xAAtre is its past (DS141 A)",
     "CL cl.pass          : {SUBJ} {=\xC3\xAAtre.pres.ind@1} {verb.passive.part@1} {many ARG} => (clause $2 (obj $1) (voice passive) $3...)",
@@ -2652,6 +3758,14 @@ static const char* const dj_internal_desc_fr_grammar[] =
     "# d\xC3\xA9pil\xC3\xA9" "e\", \"la pile ne peut pas \xC3\xAAtre d\xC3\xA9pil\xC3\xA9" "e\"",
     "CL cl.pass.modal    : {SUBJ} {MOD@1} \xC3\xAAtre {verb.passive.part@1} {many ARG} => (clause $3 (obj $1) $2 (voice passive) $4...)",
     "CL cl.pass.modal.not : {SUBJ} {ne|n'} {MOD@1} pas \xC3\xAAtre {verb.passive.part@1} {many ARG} => (clause $3 (obj $1) $2 (voice passive) $4... (not))",
+    "# the passive negated, and in the future and the conditional (DS193 A): \"le",
+    "# fichier n'a pas \xC3\xA9t\xC3\xA9 supprim\xC3\xA9\", \"le fichier sera supprim\xC3\xA9\"",
+    "CL cl.pass.not : {SUBJ} {ne|n'} {=\xC3\xAAtre.pres.ind@1} pas {verb.passive.part@1} {many ARG} => (clause $2 (obj $1) (voice passive) $3... (not))",
+    "CL cl.pass.past.not : {SUBJ} {ne|n'} {=avoir.pres.ind@1} pas \xC3\xA9t\xC3\xA9 {verb.part@1} {many ARG} => (clause $2 (obj $1) (tense past) (voice passive) $3... (not))",
+    "CL cl.pass.fut : {SUBJ} {=\xC3\xAAtre.fut.ind@1} {verb.passive.part@1} {many ARG} => (clause $2 (obj $1) (tense future) (voice passive) $3...)",
+    "CL cl.pass.fut.not : {SUBJ} {ne|n'} {=\xC3\xAAtre.fut.ind@1} pas {verb.passive.part@1} {many ARG} => (clause $2 (obj $1) (tense future) (voice passive) $3... (not))",
+    "CL cl.pass.cond : {SUBJ} {=\xC3\xAAtre.cond@1} {verb.passive.part@1} {many ARG} => (clause $2 (obj $1) (modal would) (voice passive) $3...)",
+    "CL cl.pass.cond.not : {SUBJ} {ne|n'} {=\xC3\xAAtre.cond@1} pas {verb.passive.part@1} {many ARG} => (clause $2 (obj $1) (modal would) (voice passive) $3... (not))",
     "# what is no longer so, \"ne\" and \"plus\" (DS152 A): \"la pile n'est plus",
     "# vide\", \"la pile ne contient plus 5\", \"la pile n'est plus d\xC3\xA9pil\xC3\xA9" "e\"",
     "CL cl.be.no-longer  : {SUBJ} {ne|n'} {=\xC3\xAAtre.pres.ind@1} plus {COMP@1}  => (clause be (subj $1) (comp $2) (adv longer) (not))",
@@ -2689,6 +3803,35 @@ static const char* const dj_internal_desc_fr_grammar[] =
     "INF  inf.obj        : {verb.inf} {OBJ} {many ARG}         => (clause $1 (obj $2) $3...)",
     "INF  inf            : {verb.inf} {many ARG}               => (clause $1 $2...)",
     "INF  inf.clitic     : {pronoun.acc} {verb.inf} {many ARG} => (clause $2 (obj (pronoun $1)) $3...)",
+    "# an infinitive with what its verb takes (DS182 A), and the other it has do it",
+    "# or tells (DS196 A), or gives a thing (DS197 A), or makes do or be something",
+    "# (DS207 A): \"je veux essayer d'empiler 5\", \"vous voulez aider le programme \xC3\xA0",
+    "# empiler 5\", \"je veux vous montrer la pile\", \"vous voulez laisser la pile",
+    "# vide\"",
+    "INF  inf.to         : {verb.inf} {TO.to@1}                => (clause $1 $2)",
+    "INF  inf.obj.to     : {verb.inf.obj=} {OBJ} {OTO.to@1}    => (clause $1 (obj $2) $3)",
+    "INF  inf.given.to   : {verb.inf.obj=to} \xC3\xA0 {OBJ} {OTO.to@1} => (clause $1 (obj $2) $3)",
+    "INF  inf.clitic.to  : {pronoun.acc} {verb.inf.obj=} {OTO.to@2} => (clause $2 (obj (pronoun $1)) $3)",
+    "INF  inf.dat.to     : {pronoun.dat} {verb.inf.obj=to} {OTO.to@2} => (clause $2 (obj (pronoun $1)) $3)",
+    "INF  inf.give       : {pronoun.dat} {verb.inf} {OBJ} {many ARG} => (clause $2 (obj $3) (to (pronoun $1)) $4...)",
+    "INF  inf.make       : {=faire.inf} {verb.inf} {OBJ} {many ARG} => (clause make (obj $2) (to (clause $1 $3...)))",
+    "INF  inf.make.a rank=-1 : {=faire.inf} {verb.inf} {OBJ} \xC3\xA0 {OBJ} => (clause make (obj $3) (to (clause $1 (obj $2))))",
+    "INF  inf.dat.make   : {pronoun.dat} {=faire.inf} {verb.inf} {OBJ} {many ARG} => (clause make (obj (pronoun $1)) (to (clause $2 (obj $3) $4...)))",
+    "INF  inf.obj.comp rank=-1 : {verb.inf} {OBJ} {OCOMP@2}    => (clause $1 (obj $2) (comp $3))",
+    "INF  inf.clitic.comp : {pronoun.acc} {verb.inf} {OCOMP@1} => (clause $2 (obj (pronoun $1)) (comp $3))",
+    "# what a verb takes after it: an infinitive, after the word its verb's lexicon",
+    "# line says before it (to=), which a slot's .to holds the line to, or a clause",
+    "# after que (DS196 A). OTO is the same where the verb has an object first: to=",
+    "# may be bare there, laisser's and faire's, \"vous laissez le programme",
+    "# empiler 5\", \"vous le faites arr\xC3\xAAter\"",
+    "TO   to.bare to=    : {INF}                     => (to $1)",
+    "TO   to.de to=de    : {de|d'} {INF}             => (to $1)",
+    "TO   to.a to=\xC3\xA0      : \xC3\xA0 {INF}                   => (to $1)",
+    "TO   to.that        : {que|qu'} {CL}            => (that $1)",
+    "OTO  oto.de to=de   : {de|d'} {INF}             => (to $1)",
+    "OTO  oto.a to=\xC3\xA0     : \xC3\xA0 {INF}                   => (to $1)",
+    "OTO  oto.bare to=bare : {INF}                   => (to $1)",
+    "OTO  oto.that       : {que|qu'} {CL}            => (that $1)",
     "# a modal: pouvoir (can; could, its conditional), devoir (must; should)",
     "MOD  mod.can        : {=pouvoir.pres.ind}        => (modal can)",
     "# what one may do is written with pouvoir, as what one can is: French says the",
@@ -2697,7 +3840,10 @@ static const char* const dj_internal_desc_fr_grammar[] =
     "MOD  mod.could      : {=pouvoir.cond}            => (modal could)",
     "MOD  mod.must       : {=devoir.pres.ind}         => (modal must)",
     "MOD  mod.should     : {=devoir.cond}             => (modal should)",
-    "MOD  mod.will read  : {=aller.pres.ind}          => (tense future)",
+    "# aller and an infinitive, the near future, English's be going to: read",
+    "# first, \"vous allez empiler 5\" the prospective before it is going to push",
+    "# (DS169 A), and written so (DS204 A)",
+    "MOD  mod.going rank=-1 : {=aller.pres.ind}       => (aspect prospective)",
     "# the same in the subjunctive, which the four clauses take (DS124 A): \"\xC3\xA0",
     "# moins que vous puissiez d\xC3\xA9piler\"",
     "MODS mods.can       : {=pouvoir.pres.subj}       => (modal can)",
@@ -2713,6 +3859,9 @@ static const char* const dj_internal_desc_fr_grammar[] =
     "SUBJ subj.pronoun   : {pronoun.nom}        => (pronoun $1)",
     "OBJ  obj            : {COORD}              => $1",
     "COMP comp           : {CCOORD}             => $1",
+    "OCOMP oc.adj        : {adj}               => (adj $1)",
+    "OCOMP oc.adj.very   : tr\xC3\xA8s {adj}          => (adj $1 very)",
+    "OCOMP oc.adj.non    : non {adj}           => (adj $1 non)",
     "# a phrase after the verb: where, at what, with what (\"\xC3\xA0 la pile\", \"sur la",
     "# pile\", \"du sommet\"); \"au sommet\" is on top (en haut, read), as the stack",
     "# says it (DS97 A), ranked first, as its words read another way too",
@@ -2723,6 +3872,7 @@ static const char* const dj_internal_desc_fr_grammar[] =
     "# du sommet\", and \"jusque\" with \"\xC3\xA0\", \"jusqu'\xC3\xA0 la fin\": read, and written",
     "# before one said alone (DS160 A)",
     "ARG  arg.de         : {PDE} {OF}           => ($1 $2)",
+    "ARG  arg.from.bare say rank=-1 : {OFBARE}  => (from $1)",
     "ARG  arg.until      : {jusque|jusqu'} \xC3\xA0 {COORD} => (until $1)",
     "ARG  arg            : {prep} {COORD}       => ($1 $2)",
     "ARG  arg.pronoun    : {prep} {pronoun.stressed} => ($1 (pronoun $2))",
@@ -2788,16 +3938,31 @@ static const char* const dj_internal_desc_fr_grammar[] =
     "NP np.number read   : le nombre {number}  => $1",
     "NP np.numbers read  : les nombres {list NUM et} => (and $1...)",
     "NUM num             : {number}           => $1",
+    "# after \"de\", a plural or a part of a thing says no \"des\", \"du\" or \"de la\",",
+    "# and each of a list says its de: \"la liste de nombres\", \"vous avez besoin",
+    "# de nombres et de fichiers\" (DS194 A)",
     "OF  of              : {de|d'} {COORD}    => $1",
+    "OF  of.bare rank=-1 : {OFBARE}           => $1",
+    "OBJOF objof         : {de|d'} {OBJ}      => $1",
+    "OBJOF objof.bare rank=-1 : {OFBARE}      => $1",
+    "OFBARE ofbare       : {DEBARE}           => $1",
+    "OFBARE ofbare.and   : {list DEBARE et}   => (and $1...)",
+    "OFBARE ofbare.or    : {list DEBARE ou}   => (or $1...)",
+    "DEBARE debare       : {de|d'} {NPBARE}   => $1",
     "# a count of none (\"aucun nombre\"), where \"il n'y a\" says there is none,",
     "# and a plural after \"pas de\" (\"il n'y a pas de nombres\")",
     "NONE none           : {=aucun@1} {noun.new.sg} {many POSTS@1}  => (np $1 (det no) (plural) $2...)",
-    "NPBARE npbare       : {noun.new.pl} {many POSTP@1}             => (np $1 (plural) $2...)",
+    "NPBARE npbare       : {many PRE@2} {noun.new.pl} {many POSTP@2} => (np $2 (plural) $1... $3...)",
     "# none of one, written so (\"il n'y a aucun temps\"); a singular after \"pas",
     "# de\", \"il n'y a pas de sable\", at a cost of one, as an amount's is",
     "# (DS163 A)",
     "NONE none.one say   : {=aucun@1} {noun.new.sg} {many POSTS@1}  => (np $1 (det no) $2...)",
-    "NPBARE npbare.one cost=1 : {noun.new.sg} {many POSTS@1}        => (np $1 $2...)",
+    "NPBARE npbare.one cost=1 : {many PRE@2} {noun.new.sg} {many POSTS@2} => (np $2 $1... $3...)",
+    "# what \"il n'y a pas de\" says there is not: a plural with no article, or one",
+    "# with un, which \"pas de\" says too (DS193 A): \"il n'y a pas de fichier\",",
+    "# there is not a file",
+    "NPAS npas           : {many PRE@2} {noun.new.pl} {many POSTP@2} => (np $2 (plural) $1... $3...)",
+    "NPAS npas.one       : {many PRE@2} {noun.new.sg} {many POSTS@2} => (np $2 (det a) $1... $3...)",
     "# a noun phrase of none, \"aucune pile\", whose verb \"ne\" goes before; as an",
     "# object, English's \"no stacks\" written so as well (DS163 A)",
     "NPNO npno           : {=aucun@2} {many PRE@2} {noun.new.sg} {many POSTS@2} => (np $2 (det no) $1... $3...)",
@@ -2902,6 +4067,10 @@ static const char* const dj_internal_desc_fr_grammar[] =
     "POSTP relp.be.where.not : qui {ne|n'} {=\xC3\xAAtre.pres.ind.3.pl} pas {ARG} => (rel (clause be (subj (gap)) $1 (not)))",
     "POSTP relp.verb     : qui {verb.pres.ind.3.pl} {OBJ}         => (rel (clause $1 (subj (gap)) (obj $2)))",
     "POSTP relp.obj      : {que|qu'} {SUBJ} {verb.pres.ind@1}     => (rel (clause $2 (subj $1) (obj (gap))))",
+    "# ---- a passive's agent",
+    "# of any verb, \"par\" and who does it, as English's by (DS32 A), so that what",
+    "# is written so is read: \"le fichier a \xC3\xA9t\xC3\xA9 supprim\xC3\xA9 par le programme\"",
+    "adjunct passive cost=0 by",
     "# ---- what a pack may extend: a sentence, a question, a command, a clause,",
     "# a noun phrase, an item, a verb's argument and a possessive, as English's",
     "# core opens them. A pack's header names those it extends; every other",
@@ -2917,6 +4086,7 @@ static const char* const dj_internal_desc_fr_grammar[] =
     "expect c shift on , et ou # the list goes on, or a comma ends it",
     "expect cc shift on , et ou # the same, of what a thing is",
     "expect imps shift on , # the list goes on, or \"s'il vous pla\xC3\xAEt\" follows",
+    "expect ofbare shift on , et ou # the list goes on, each after de, or ends",
     "expect np shift on non qu' que qui tr\xC3\xA8s {adj} {prep}",
     "    autour hors jusqu' jusque loin pr\xC3\xA8s # this noun's, or one before",
     "expect np.bare shift on non qu' que qui tr\xC3\xA8s {adj} {prep}",
@@ -2931,9 +4101,13 @@ static const char* const dj_internal_desc_fr_grammar[] =
     "expect np.pls shift on non qu' que qui tr\xC3\xA8s {adj} {prep}",
     "    autour hors jusqu' jusque loin pr\xC3\xA8s # the same",
     "expect none shift on {prep} autour hors jusqu' jusque loin pr\xC3\xA8s # the noun's phrase, or the clause's",
-    "expect npbare shift on {prep} autour hors jusqu' jusque loin pr\xC3\xA8s # the same",
+    "expect npbare shift on non qu' que qui tr\xC3\xA8s {adj} {prep}",
+    "    autour hors jusqu' jusque loin pr\xC3\xA8s # the same",
     "expect part shift on {prep} autour hors jusqu' jusque loin pr\xC3\xA8s # the same",
-    "expect npbare.one shift on {prep} autour hors jusqu' jusque loin pr\xC3\xA8s # the same",
+    "expect npas shift on autour hors jusqu' jusque loin pr\xC3\xA8s {prep} # the same",
+    "expect npas.one shift on autour hors jusqu' jusque loin pr\xC3\xA8s {prep} # the same",
+    "expect npbare.one shift on non qu' que qui tr\xC3\xA8s {adj} {prep}",
+    "    autour hors jusqu' jusque loin pr\xC3\xA8s # the same",
     "expect npno shift on {prep} autour hors jusqu' jusque loin pr\xC3\xA8s # the same",
     "# \"aucun\" a determiner, or the word of none that \"ne\" after its noun goes",
     "# with (DS163 A); the word after its noun decides",
@@ -2954,7 +4128,11 @@ static const char* const dj_internal_desc_fr_grammar[] =
     "expect cl.allowed shift on jusqu' jusque \xC3\xA0 # until a clause, or until a thing",
     "expect cl.allowed.intr shift on jusqu' jusque \xC3\xA0 # the same",
     "expect cl.cond shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.cond.clitic shift on jusqu' jusque \xC3\xA0 # the same",
     "expect cl.cond.intr shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.cond.not shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.cond.not.clitic shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.cond.not.intr shift on jusqu' jusque \xC3\xA0 # the same",
     "expect cl.exist shift on jusqu' jusque \xC3\xA0 # the same",
     "expect cl.exist.none shift on jusqu' jusque \xC3\xA0 # the same",
     "expect cl.exist.not shift on jusqu' jusque \xC3\xA0 # the same",
@@ -2963,7 +4141,15 @@ static const char* const dj_internal_desc_fr_grammar[] =
     "expect cl.exist.past shift on jusqu' jusque \xC3\xA0 # the same",
     "expect cl.exist.past.part shift on jusqu' jusque \xC3\xA0 # the same",
     "expect cl.fut shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.fut.clitic shift on jusqu' jusque \xC3\xA0 # the same",
     "expect cl.fut.intr shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.fut.not shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.fut.not.clitic shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.fut.not.intr shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.going.past shift on jusqu' jusque \xC3\xA0 # the same (DS204 A)",
+    "expect cl.going.past.intr shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.going.past.not shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.going.past.not.intr shift on jusqu' jusque \xC3\xA0 # the same",
     "expect cl.imparfait shift on jusqu' jusque \xC3\xA0 # the same",
     "expect cl.imparfait.clitic shift on jusqu' jusque \xC3\xA0 # the same",
     "expect cl.imparfait.intr shift on jusqu' jusque \xC3\xA0 # the same",
@@ -2996,6 +4182,14 @@ static const char* const dj_internal_desc_fr_grammar[] =
     "expect cl.prog.intr shift on jusqu' jusque \xC3\xA0 # the same",
     "expect cl.right shift on jusqu' jusque \xC3\xA0 # the same",
     "expect cl.right.intr shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.se.intr shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.se.not.intr shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.se.past.intr shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.se.past.not.intr shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.se.fut.intr shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.se.fut.not.intr shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.se.not.obj shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.se.obj shift on jusqu' jusque \xC3\xA0 # the same",
     "expect cl.verb shift on jusqu' jusque \xC3\xA0 # the same",
     "expect cl.verb.as.clitic shift on jusqu' jusque \xC3\xA0 # the same",
     "expect cl.verb.as.intr shift on jusqu' jusque \xC3\xA0 # the same",
@@ -3007,11 +4201,93 @@ static const char* const dj_internal_desc_fr_grammar[] =
     "expect cl.verb.not shift on jusqu' jusque \xC3\xA0 # the same",
     "expect cl.verb.not.intr shift on jusqu' jusque \xC3\xA0 # the same",
     "expect cl.verb.obj.no shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.want.que shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.want.que.clitic shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.want.que.intr shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.want.que.not shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.want.que.not.clitic shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.want.que.not.intr shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.want.que.not.se shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.want.que.se shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.pass.not shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.pass.past.not shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.pass.fut shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.pass.fut.not shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.pass.cond shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.pass.cond.not shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.not.clitic shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.imparfait.not.clitic shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.past.not.clitic shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.prog.not shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.prog.not.clitic shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.prog.not.intr shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.modal.clitic shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.modal.not.clitic shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.exist.past.none shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.exist.past.nothing shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.exist.past.not shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.exist.fut shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.exist.fut.none shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.exist.fut.nothing shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.exist.fut.not shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.exist.modal shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.exist.modal.not shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.dat.make shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.dat.make.cond shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.dat.make.cond.not shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.dat.make.fut shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.dat.make.fut.not shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.dat.make.imparfait shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.dat.make.modal shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.dat.make.modal.not shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.dat.make.not shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.dat.make.past shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.dat.make.past.not shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.dat.obj shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.dat.obj.cond shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.dat.obj.cond.not shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.dat.obj.fut shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.dat.obj.fut.not shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.dat.obj.imparfait shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.dat.obj.modal shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.dat.obj.modal.not shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.dat.obj.not shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.dat.obj.past shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.dat.obj.past.not shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.make shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.make.cond shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.make.cond.not shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.make.fut shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.make.fut.not shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.make.imparfait shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.make.modal shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.make.modal.not shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.make.not shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.make.past shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.make.past.not shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect imp.clitic.give shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect imp.clitic.give.to shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect imp.dat.make shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect imp.give shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect imp.give.to shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect imp.make shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect inf.dat.make shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect inf.give shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect inf.make shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect rels.verb.intr shift on de # its verb's end, or \"de\" of what follows",
+    "expect {many POSTP} shift on d' de # the noun's \"de\", or its verb's before an infinitive (DS196 A)",
+    "expect {many POSTS} shift on d' de # the same",
     "expect imp shift on jusqu' jusque \xC3\xA0 # the same",
     "expect imp.clitic shift on jusqu' jusque \xC3\xA0 # the same",
-    "expect imp.clitic.to.me shift on jusqu' jusque \xC3\xA0 # the same",
     "expect imp.obj shift on jusqu' jusque \xC3\xA0 # the same",
-    "expect imp.to.me shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect imp.se.intr shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect imp.se.intr.inf shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect imp.se.intr.nous shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect imp.se.intr.tu shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect imp.se.obj shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect imp.se.obj.inf shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect imp.se.obj.nous shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect imp.se.obj.tu shift on jusqu' jusque \xC3\xA0 # the same",
     "expect inf shift on jusqu' jusque \xC3\xA0 # the same",
     "expect inf.clitic shift on jusqu' jusque \xC3\xA0 # the same",
     "expect inf.obj shift on jusqu' jusque \xC3\xA0 # the same",
@@ -3057,7 +4333,7 @@ const struct dj_desc_language dj_desc_fr =
     dj_internal_desc_fr_forms,
     { dj_internal_desc_fr_fuses, dj_internal_desc_fr_elisions, NULL, dj_internal_desc_fr_ordinals, dj_internal_desc_fr_vowels, ";:?!", "\xE2\x80\xAF",
       dj_internal_desc_fr_readings,
-      NULL },
+      NULL, dj_internal_desc_fr_links, &dj_internal_desc_fr_inversion },
     dj_internal_desc_fr_messages,
     dj_internal_desc_fr_number_words,
     dj_internal_desc_fr_lexicon,

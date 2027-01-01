@@ -241,8 +241,9 @@ source-of-truth:
   core-lexicon:  res/desc/en/core.lex
   core-grammar:  res/desc/en/core.gram
   generator:     src/djinterp/tools/desc_gen/ (desc_gen, a host tool in C99)
-  file-formats:  res/abnf/desc/desc_{gram,lex,msg,term,...}.abnf   # normative; scripts/ci/check_desc_abnf.py checks them
+  file-formats:  res/abnf/desc/desc_{gram,lex,msg,logic,term,...}.abnf   # normative; scripts/ci/check_desc_abnf.py checks them
   receiver-api:  inc/djinterp/c/desc/desc_session.h        # dj_desc_receiver, fn_desc_accept
+  logic-api:     inc/djinterp/c/desc/desc_logic.h          # logic forms
   term-api:      inc/djinterp/c/desc/desc_term.h
   example:       src/djinterp/c/container/stack/min_stack_desc.c</code></pre>
 <p>This guide is for making a <strong>binding</strong>, the part that
@@ -338,8 +339,11 @@ each module's, then the session's own words) and one
 <strong>grammar</strong> (the core's constructions plus each module's).
 <strong>Reading</strong> a sentence yields one or more
 <strong>meanings</strong>: terms in desc's intermediate form (IR), which
-are s-expressions. A <strong>receiver</strong> (the binding) is offered
-a meaning: it accepts it and acts, says it is not its own
+are s-expressions. A binding's <strong>logic</strong> part (§6.5) says
+which of them mean one thing to the module, and makes each such
+meaning one <strong>logic form</strong>. A <strong>receiver</strong>
+(the binding) is offered the form, or the meaning where its pack has no
+logic part: it accepts it and acts, says it is not its own
 (<code>D_DESC_NOT_MINE</code>), or refuses it with a reason. A receiver
 replies with <strong>terms</strong>, never with sentences. The session
 <strong>writes</strong> those terms in words with the same grammar, in
@@ -428,7 +432,8 @@ binding MUST NOT invent a shape the core already has a way to say.</p>
 </tr>
 <tr class="odd">
 <td><code>(statement (SUB C M))</code>, where SUB is <code>if</code>,
-<code>when</code>, <code>although</code>, <code>because</code>,
+<code>when</code>, <code>whenever</code> (each time, also said "every time"),
+<code>although</code>, <code>because</code>,
 <code>before</code>, <code>after</code>, <code>until</code>,
 <code>while</code> or <code>unless</code></td>
 <td>a clause said under another. C is the condition or reason; M is the
@@ -476,7 +481,7 @@ cannot weigh, and never does it.</li>
 <h3 id="42-the-clause">4.2 The clause</h3>
 <p>Items appear in this order, each only when said:</p>
 <pre><code>(clause VERB (subj S) (obj O) (comp C) (wh W) (freq F) (tense past)
-        (modal M) (aspect progressive|perfect) (voice passive) ROLE... (not))</code></pre>
+        (modal M) (aspect A) (voice passive) ROLE... (not))</code></pre>
 <ul>
 <li><strong>IR2.</strong> VERB is a lemma. Two have special meanings:
 <code>be</code> takes a complement <code>(comp C)</code> or one place
@@ -485,7 +490,12 @@ role ("is on top"), and <code>exist</code> is "there is".</li>
 are said by saying nothing. <code>(tense past)</code>,
 <code>(modal can|could|may|might|must|shall|should|will|would)</code>,
 <code>(aspect ...)</code>, <code>(voice passive)</code> and
-<code>(not)</code> each mark a departure from those.</li>
+<code>(not)</code> each mark a departure from those. An aspect is
+<code>perfect</code>, <code>progressive</code>, <code>prospective</code>
+(be going to) or <code>habitual</code> (used to, with <code>(tense
+past)</code>; DS204 A); the perfect progressive says two, the perfect's
+first: <code>(aspect perfect) (aspect progressive)</code> (DS202
+A).</li>
 <li><strong>IR4.</strong> A passive's subject is the thing acted on, so
 it is written <code>(obj O) (voice passive)</code>. Who did it comes as
 the role <code>(by X)</code>. A passive has no
@@ -712,7 +722,7 @@ section</td>
 <td>hand, and <code>desc_pack --stamp</code></td>
 <td>the module's pack (<code>desc_pack.abnf</code>): its name, version,
 language, the meaning's version, its receiver, the core's categories it
-extends and those it defines, and its parts, F1, F2, F3 and F16, by
+extends and those it defines, and its parts, F1, F2, F3, F16 and F18, by
 file; its <code>checked</code> line, the digest of the set it was
 checked in, is written by <code>desc_pack --stamp</code></td>
 </tr>
@@ -722,7 +732,26 @@ checked in, is written by <code>desc_pack --stamp</code></td>
 <td>hand</td>
 <td>sentences in the module's words that must read as their lines say,
 which <code>desc_pack</code> and <code>d_desc_check</code> read
-(<code>desc_corpus.abnf</code>)</td>
+(<code>desc_corpus.abnf</code>); and its paraphrases, <code>TEXT ==
+SENTENCE</code>, one sentence for each way to say a thing (P9)</td>
+</tr>
+<tr class="odd">
+<td>F17</td>
+<td><code>res/desc/{domain}.concepts</code></td>
+<td>hand</td>
+<td>the concepts the module's words name that no English entry's sense
+does (DS136 B, L12), one <code>concept NAME</code> a line, to which
+<code>desc_gen</code> holds every other language's lexicon of the
+module (<code>desc_concepts.abnf</code>); none where English's words
+name them all</td>
+</tr>
+<tr class="even">
+<td>F18</td>
+<td><code>res/desc/{tag}/{domain}.logic</code></td>
+<td>hand</td>
+<td>what the module's sentences mean to it: its facts and its actions,
+each in every way it is said, and what it refuses (§6.5,
+<code>desc_logic.abnf</code>)</td>
 </tr>
 </tbody>
 </table>
@@ -743,10 +772,11 @@ after any C++ keyword.</li>
 <hr />
 <h2 id="6-file-formats">6. File formats</h2>
 <p>The formats are specified in ABNF, in <code>res/abnf/</code>:
-<code>desc_lex.abnf</code>, <code>desc_gram.abnf</code> and
-<code>desc_msg.abnf</code> for a binding's files,
-<code>desc_pack.abnf</code> and <code>desc_corpus.abnf</code> for its pack
-and corpus, and <code>desc_term.abnf</code> for a meaning. Those specs are normative.
+<code>desc_lex.abnf</code>, <code>desc_gram.abnf</code>,
+<code>desc_msg.abnf</code> and <code>desc_logic.abnf</code> for a
+binding's files, <code>desc_pack.abnf</code> and
+<code>desc_corpus.abnf</code> for its pack and corpus, and
+<code>desc_term.abnf</code> for a meaning. Those specs are normative.
 The sketches below are a quick guide, and where they differ, the spec
 wins. <code>python3 -I scripts/ci/check_desc_abnf.py</code> checks every
 file under <code>res/desc/</code> against its spec.</p>
@@ -760,7 +790,7 @@ CATEGORY = noun | name | pronoun | verb | aux | adj | adv | det | prep
          | conj | wh | filler | unit | particle | modal | op
 FLAG     = an | a | invariant | plural-only | mass | the | double
          | function | spelled | aspirate | ungraded | more | state
-         | familiar | unaccusative | read
+         | familiar | unaccusative | read | say | clitic
 FEATURES = e.g. 3.sg, 2.pl                      ; person.number, from features.dims
 KEY      = s | past | participle | ing | plural | acc  ; a form the rules do not give
          | am | are | were                      ; an auxiliary&#39;s own forms
@@ -791,14 +821,23 @@ grammar names it as a word, and it is never read as a new noun.
 construction may be: the writer says the first other entry of its
 category and sense, <code>noun ref read</code> and <code>noun referee
 sense=ref</code> writing "the referee" for <code>(np ref)</code>; with no
-other, the word itself.</li>
+other, the word itself. <code>say</code>: a word written and never read, its
+other side (DS191 A): French's <code>pronoun il ... sense=he say</code> writes
+English's he, and "il" is read as it, by the pronoun listed so. List it after
+the word's own line.</li>
 <li><strong>L5.</strong> A module's entry with the same lemma and
 category as a core entry MUST read as the core's does: the same forms,
 features and flags. A session refuses a pack whose entry does not. It
 may give the word a <code>sense=</code> of its own (L21 A): a receiver
 of the module's domain takes that sense, and every other receiver the
 core's. Do that only to narrow a sense (see R9). A word that is a name
-source SHOULD use <code>sense=</code>.</li>
+source SHOULD use <code>sense=</code>. Within one file, two lines of one
+lemma and category are two words where each gives a sense of its own
+(DS181 A): French's <code>verb dire sense=say</code> and <code>verb dire
+sense=tell ... obj=to</code>; a line of one of their senses replaces
+that one, a <code>.lex</code>'s load and split holding entries by lemma,
+category and sense (<code>D_DESC_POLICY_SENSE</code>, C++'s
+<code>DPolicy::sense</code>).</li>
 <li><strong>L6.</strong> Avoid adjectives that are participles
 ("closed", "sorted", "used"). "the file is closed" would then read as
 both a complement and a passive. Say the passive instead.</li>
@@ -821,8 +860,11 @@ takes besides its subject (DS26 A; L31 B):
 takes an object or none, and a phrase with <em>onto</em>, <em>on</em>
 or <em>to</em>, each read as <code>(onto ...)</code>. A complement is
 <code>obj</code>, <code>that</code> (a clause said or known),
-<code>to</code> (&quot;to&quot; and a verb) or <code>as</code> (what a thing
-is called), with <code>?</code> where it may be left out; a phrase is a
+<code>to</code> (&quot;to&quot; and a verb), <code>as</code> (what a thing
+is called) or <code>comp</code> (an adjective after the object, what it
+is kept, left or found as: <code>verb keep ... frame=&quot;obj
+comp&quot;</code>, &quot;keep the stack empty&quot;, <code>(comp (adj
+empty))</code>, DS207 A), with <code>?</code> where it may be left out; a phrase is a
 preposition and the role it marks, and may be left out, unless a
 <code>!</code> follows it: <code>verb seem frame=to frame=like&gt;like!</code>
 reads &quot;you seem to stop&quot; and &quot;you seem like the box&quot;,
@@ -845,6 +887,13 @@ Frames are a lexicon line's: a word a live source gives takes none and
 hides none. Where a verb's frames let nothing read, the session says
 what the verb does not take, or needs: &quot;'push' does not take 'from';
 it takes 'onto', 'on', 'to', or 'into'.&quot;
+The writer holds a verb to its frames too (DS195 A): of the words of a sense,
+in the lexicons' order, it takes the first with a frame that lists each
+complement the clause has, and needs no other. French's démarrer takes no
+infinitive, so &quot;you start to pop&quot; is written &quot;Vous commencez à
+dépiler.&quot;, by <code>verb commencer say sense=start frame=to?
+to=à</code>. A word read is held to the frames of its sense's first word, or
+else to its own.
 A verb's <code>refuses=</code> names the phrases any verb may take (the
 grammar's <code>adjunct</code> lines, DS27 A) that this verb does not, by
 their prepositions (DS37 A): <code>verb stay frame=&quot;&quot;
@@ -864,9 +913,35 @@ frame=to? to=de</code> reads and writes &quot;vous essayez d'empiler
 5&quot;, <code>verb commencer frame=to? to=à</code> &quot;vous commencez
 à dépiler&quot;, and a verb with none, vouloir, its infinitive bare,
 &quot;vous voulez empiler 5&quot;, each by the grammar's lines for it (a
-slot's <code>.to=</code>). One word, one <code>to=</code> a line; the
-reader refuses it on another category. The word form writes it from the
-sentence people took (Q6).</li>
+slot's <code>.to=</code>, or <code>.to</code>). It may also be a name the grammar's lines give
+an infinitive said with no word before it: English's <code>verb make ...
+frame=&quot;obj to&quot; to=bare</code> reads and writes &quot;make it
+stop&quot;, <code>(obj (pronoun it)) (to (clause stop))</code>, as make,
+let, help, see, hear and watch say it, where another verb says
+&quot;tell it to stop&quot; (DS207 A). One word, one <code>to=</code> a
+line; the reader refuses it on another category. The word form writes it from the
+sentence people took (Q6).
+A verb's <code>se=</code> says it is said with its subject's own pronoun
+(DS170 A): <code>se=yes</code> always, French's <code>verb rappeler
+... se=yes</code>, &quot;vous vous rappelez d'empiler 5&quot;, &quot;je
+me rappelle le fichier&quot;; <code>se=intr</code> only where it has no
+object, <code>verb préparer ... se=intr</code>, &quot;vous vous préparez
+à empiler 5&quot;, &quot;vous vous préparez&quot;, but &quot;vous
+préparez la pile&quot;. One <code>se=</code> a line, yes or intr; the
+reader refuses it on another category, and C++'s
+<code>DEntry::se()</code> gives it, <code>D_DESC_SE_*</code>. The word
+form writes it from the sentences people took (Q6; DS186 A).
+A verb's <code>obj=to</code> says its object, where it has an infinitive
+too, is one given to (DS168 A): French's permettre, demander, commander
+and enseigner, &quot;vous lui permettez d'empiler 5&quot;, &quot;vous
+leur demandez de dépiler&quot;, where aider's object is its object,
+&quot;vous l'aidez à empiler 5&quot;. French's pronouns list their forms
+of one given to, <code>dat=</code> and <code>datel=</code> (lui, leur;
+me, m'), its case <code>dat</code>, so French's case is three bits wide
+and English's with it. One <code>obj=</code> a line; the reader refuses
+it on another category, and C++'s <code>DEntry::obj()</code> gives it,
+<code>D_DESC_OBJ_*</code>. The word form writes it from the sentence
+people took (Q6).</li>
 <li><strong>L10.</strong> <code>op</code> is a word of a sum
 (desc_calc.h), its <code>sense=</code> the operator it says:
 <code>+ - * / % ^</code> between two numbers, <code>neg</code> before
@@ -877,12 +952,29 @@ closes, and <code>and</code> for the explicit forms' last word. The
 first entry for a sense is the one the writer says. Which operator binds
 first is desc's, the same in every language; a language gives only the
 words. Mark every op <code>function</code>.</li>
+<li><strong>L12.</strong> A word names a concept by its sense (DS136 B,
+built 2026-12-25): its <code>sense=</code>, or its lemma where it gives
+none. Every sense an English entry gives is a concept, named as it is,
+so that English names its concepts by its own words and no meaning
+changes; the others are the lines of <code>res/desc/core.concepts</code>
+and of a module's <code>res/desc/{domain}.concepts</code>, row F17 of
+the files' table, one
+<code>concept NAME</code> a line: what a meaning says that no English
+word names, <code>(det how-many)</code> and <code>(rel &gt; ...)</code>,
+and what another language needs that English has no word for.
+<code>desc_gen --check</code> refuses a word of another language that
+gives <code>sense=</code>, or is a noun, verb, adj, adv, prep, pronoun,
+modal or op, and names no concept of the core's or of its file's domain:
+<code>op plus sense=plus</code> in French's lexicon is refused, its
+operator being <code>+</code>. A word of another category that gives no
+sense is said as its grammar writes it ("parce", of "parce que"), and
+names none.</li>
 </ul>
 <h3 id="62-gram-one-construction-a-line">6.2 <code>.gram</code>: one
 construction a line</h3>
 <pre><code>line     = CAT SP NAME [SP TONE] [SP USE] [SP &quot;rank=&quot; N] [SP &quot;cost=&quot; N]
            [SP &quot;address=&quot; ADDRESS] [SP &quot;asking=&quot; ASKING] [SP &quot;unbound&quot;]
-           [SP &quot;number=&quot; (sg | pl)]
+           [SP &quot;number=&quot; (sg | pl)] [SP &quot;to=&quot; [WORD]]
            SP? &quot;:&quot; pattern &quot;=&gt;&quot; meaning
 CAT      = an upper-case category: S, Q, CL, IMP, NP, ...
 TONE     = terse | plain | elegant
@@ -900,6 +992,9 @@ TAKE     = noun | name | adj | verb | number | text | word | unit
 MODE     = new | base | silent | framed       ; framed: a verb with frames
          | state | unaccusative               ; a verb so flagged
          | passive                            ; a verb not unaccusative
+         | clitic                             ; a pronoun so flagged
+         | inverted                           ; a clause asked inverted
+         | to                                 ; a part led as its verb says
          | FEATURE                            ; sg, pl, past, part, ger,
                                               ; pres, nom, acc, 3, ...
 meaning  = an s-expression; $N is slot N&#39;s term, $N... splices a list&#39;s items
@@ -918,7 +1013,13 @@ open     = &quot;open&quot; 1*(SP CAT)                 ; the categories a pack m
 <li><code>{noun.new.pl}</code> reads a known plural noun, or one no
 lexicon has. A word the lexicon has as a function word (the, of, and) or as
 a filler (please, just, kindly) is never read as a new one, by either reader
-(DS7 A).</li>
+(DS7 A). A new noun a slot of either number reads two ways where the
+language's rules read it as another's plural, "5 gizmos" as five gizmo*
+and as five gizmos*; the second, read as it was written, is marked
+<code>D_DESC_TERM_FLAG_AS_SAID</code> and written as it was in any number,
+"I have five gizmos.", not "gizmoses" (DS175 A). The mark is the
+reading's: <code>d_desc_term_write</code> writes none, so a meaning read
+back from its text is written by the rules.</li>
 <li><code>{verb@1}</code> reads a verb that agrees with slot 1.</li>
 <li><code>{=be.past@1}</code> reads be's past form ("was" or "were")
 that agrees with slot 1. A <code>{=...}</code> element binds no slot
@@ -951,18 +1052,81 @@ passive: French's passive, "la pile est vidée", is every other verb's, so
 <li><code>{verb.pres.ind.to=de@1}</code> reads and writes a verb only
 when its lexicon entry says <code>to=de</code>, the word before its
 infinitive, and <code>{verb.pres.ind.to=@1}</code> one whose entry says
-none (DS164 A): French's lines of an infinitive after a verb are one for
-each, &quot;vous essayez d'empiler 5&quot;, &quot;vous commencez à
-dépiler&quot;, &quot;vous voulez empiler 5&quot;, so that each verb's is
-read and written as it says it and no other. <code>.to=</code> is a verb
+none (DS164 A): English's <code>{verb.base.to=bare}</code> says make's and
+let's, &quot;make it stop&quot;. <code>.to=</code> is a verb
 word slot's, once; a terminal's name says it, <code>{verb.inf.to=à}</code>.
-French writes one that has another do it, an object pronoun before the
-verb, only where that is me, te, nous or vous, which are also the
-pronouns of one given to: &quot;vous me permettez d'empiler 5&quot;, where
-le would be lui. A pronoun slot that wants a person, as
+A pronoun slot that wants a person, as
 <code>{pronoun.acc.1}</code> does, says a pronoun of that person only, as
 it reads one; and no contraction takes in an object pronoun, &quot;de le
 dépiler&quot;, not &quot;du dépiler&quot; (DS164 A).</li>
+<li><code>{TO.to@2}</code> takes a part of a category that is led as the
+verb in slot 2 says (DS196 A): each of the category's lines says the word it
+puts before its infinitive, <code>TO to.de to=de : {de|d'} {INF} =&gt; (to
+$1)</code>, <code>to=</code> none, and one whose word is another than the
+verb's <code>to=</code> is neither read nor written, but one that says no
+<code>to=</code> is any verb's, <code>TO to.that : {que|qu'} {CL} =&gt; (that
+$1)</code>. So French says what a verb takes after it by one line for each
+form of the clause, whatever the word: &quot;vous essayez d'empiler 5&quot;,
+&quot;vous commencez à dépiler&quot;, &quot;vous voulez empiler 5&quot;,
+&quot;vous dites que la pile est vide&quot;; and where nothing else is read,
+the session says which word it is: &quot;« essayer » ne prend pas « à » ; il
+prend « de ».&quot; <code>.to</code> is a category slot's that agrees.</li>
+<li><code>{verb.pres.ind.se=yes@1}</code> reads and writes a verb only
+when its lexicon entry says <code>se=yes</code>, <code>.se=intr</code>
+one whose entry says <code>se=intr</code>, <code>.se=</code> one whose
+entry says none, and <code>.se</code> either of the first two (DS170 A).
+<code>{pronoun.reflexive.self@1}</code> is the subject's own pronoun,
+which no meaning holds: read where its form says what the slot wants and
+agrees with the slot it agrees with, and written as the pronoun of that
+slot's person and number in the form the slot wants, &quot;vous&quot; of
+&quot;vous vous rappelez&quot;, &quot;se&quot; of &quot;il se
+rappelle&quot;. French's lines of such a verb say the pronoun before it,
+&quot;ne ... pas&quot; around them, and after the hyphen in a command,
+&quot;rappelez-vous&quot;, &quot;prépare-toi&quot;, &quot;se rappeler&quot;
+for the infinitive; ranked first (<code>rank=-1</code>), as the lines
+of an object pronoun read &quot;vous vous&quot; too, and so written
+before them. <code>.se</code> is a verb word slot's, once, and a
+terminal's name says it; <code>.self</code> an agreeing pronoun slot's.
+French's pronouns list their reflexive forms, <code>refl=</code> and
+<code>frefl=</code>, the shape <code>reflexive</code>, and its form before a
+vowel, "s'arrête", <code>reflel=</code>, of the same shape: it is read as the
+one the orthography elides (DS190 A).</li>
+<li><code>{pronoun.nom.clitic}</code> reads and writes a pronoun only when
+its entry is flagged <code>clitic</code>, one a question can put after its
+verb and a hyphen (DS189 A): French's &quot;qu'empile-t-il ?&quot;. A
+category's slot that says a person, as <code>{SUBJ.3}</code> does, says a
+part of that person only. The t is not the grammar's: <code>language.def</code>'s
+<code>link &quot;-t-&quot; il elle on</code> says what a hyphen is between a
+word that ends in a vowel and one of those words, which writing puts there
+and reading takes for the hyphen.</li>
+<li><code>¿ {CL.inverted}</code> is every clause asked inverted, its
+subject's pronoun after its verb and a hyphen, by one line (DS193 A):
+French's <code>Q q.inv asking=inverted : ¿ {CL.inverted} =&gt; (question
+$1)</code> asks &quot;n'avez-vous pas vu le fichier ?&quot; as it says
+&quot;vous n'avez pas vu le fichier&quot;. The clause is said as its own line
+says it, and turned: a <code>clitic</code> pronoun goes after the finite
+verb, the first word of the line that agrees with its first slot; a noun, or
+a pronoun that is not one, stays, and its own pronoun is said there, &quot;la
+pile est-elle vide ?&quot;, &quot;quelqu'un empile-t-il 5 ?&quot;. Reading
+takes the hyphen and the pronoun back, to the mark and the clause, and reads
+the sentence as it was written too, taking what costs less, and the question
+where its mark is &quot;?&quot;. No one types the mark: it is what the
+grammar puts for the inversion. <code>language.def</code> says how the
+language turns: <code>invert before</code> the words that stay before the
+verb, as an object's pronouns do, &quot;ne&quot;, &quot;y&quot;;
+<code>invert form &quot;puis&quot; &quot;peux&quot; je</code>, a verb's
+word written otherwise there; and <code>invert never pres.ind.1.sg</code>, a
+form of a plain verb no pronoun is put after, so that &quot;est-ce que
+j'empile 5 ?&quot; is asked with the next line.</li>
+<li><code>{verb.pres.ind.obj=to.to=de@1}</code> reads and writes a verb
+only when its lexicon entry says <code>obj=to</code>, and
+<code>.obj=</code> one whose entry says none (DS168 A): French writes the
+object pronoun before a verb with an infinitive in every person, after de
+or à, the pronoun of one given to for an <code>obj=to</code> verb,
+<code>{pronoun.dat}</code>, &quot;vous lui permettez d'empiler 5&quot;,
+and its object's for any other, &quot;vous l'aidez à empiler 5&quot;; it
+reads any verb's with le, as it did. <code>.obj=</code> is a verb word
+slot's, once, and a terminal's name says it.</li>
 <li><code>{SUBJ.sg}</code> and <code>{SUBJ.pl}</code> write a part of
 that number only, so a line can agree with it: "la pile est-elle", "les
 nombres sont-ils" (DS123 B).</li>
@@ -1075,8 +1239,8 @@ one whose words are all optional, is read where it is used.</td>
 <tr class="even">
 <td>G8</td>
 <td>Limits: <code>D_CFG_DESC_SLOTS</code> is 12 slots a construction;
-<code>D_CFG_DESC_CATEGORIES</code> is 64 categories in all; the writer
-orders at most 256 constructions a category; a line is at most
+<code>D_CFG_DESC_CATEGORIES</code> is 64 categories in all; a category
+has at most 1,024 constructions that write; a line is at most
 <code>D_CFG_DESC_LINE</code> - 1 (1,023) octets, its folded lines
 joined.</td>
 </tr>
@@ -1246,7 +1410,8 @@ form CATEGORY NAME [FORM]  ; a form asked about, by its name and
                         ; language.def's (DS127 A)
 sets QUESTION ANSWER WHAT  ; where QUESTION is answered ANSWER, the word
                         ; has WHAT: a flag, or a feature's value, or a
-                        ; verb's to=WORD (DS164 A)
+                        ; verb's to=WORD (DS164 A), obj=to (DS168 A),
+                        ; se=yes or se=intr (DS186 A)
 word NAME &quot;TEXT&quot; VALUE &quot;TEXT&quot;...  ; a word said otherwise where the
                         ; word asked about has VALUE
 asked QUESTION begins &quot;TEXT&quot;...  ; QUESTION asked only of a word that
@@ -1301,7 +1466,29 @@ after de, <code>choice to_de &quot;vous {vous} d'arrêter&quot;</code>
 with <code>sets verb.takes to_de to=de</code>, and after à; a takes
 choice's complement may end in <code>_</code> and a variant's name, which
 only its sets lines tell apart. Where people take more than one, the
-first sets line's whose choice they took is the verb's.</li>
+first sets line's whose choice they took is the verb's. A sets line may
+give a choice <code>obj=to</code> too (DS168 A): French's takes question
+says the object of a verb with an infinitive as le, &quot;vous l'{vous}
+à arrêter&quot;, or as lui, <code>choice obj_to+to_de &quot;vous lui
+{vous} d'arrêter&quot;</code> with <code>sets verb.takes obj_to+to_de
+obj=to</code>, so that people's sentences say which the verb's object
+is. A sets line may give a choice <code>se=yes</code> or
+<code>se=intr</code> (DS186 A), a choice's name saying <code>se</code>
+for the verb said with its subject's own pronoun, no complement of its
+own: French's takes question offers <code>choice se &quot;vous vous
+{vous}&quot;</code>, <code>se+to_de</code> and <code>se+to_a</code>,
+their sets lines giving <code>se=yes</code> and the infinitive's
+<code>to=</code>; the form makes it <code>se=intr</code>, said so only
+without an object, where people take an object said without the pronoun
+too, &quot;vous le {vous}&quot;, and counts a choice's words by their
+<code>se=</code>. English's takes question offers an infinitive said bare
+after an object, <code>choice obj+to_bare &quot;you {base} it stop&quot;
+last</code> with <code>sets verb.takes obj+to_bare to=bare</code>, and an
+adjective after one, <code>choice obj+comp &quot;you {base} it full&quot;
+last</code> (DS207 A). A choice that ends in <code>last</code> has its
+sentence after the others in the check: a row of the review Sheet answers
+by number, so a choice added since its rows were answered is its
+question's last, and its sentence the check's.</li>
 <li><strong>Q7.</strong> A sentence&#39;s words are said as the language
 writes them where they meet: French&#39;s &quot;le arbre&quot; is
 &quot;l&#39;arbre&quot;, &quot;de le sable&quot; &quot;du sable&quot;. Where
@@ -1325,6 +1512,168 @@ by it, and each of its choices is said as its answer would have it, so
 that both are offered. French&#39;s <code>adj.place</code>, whether an
 adjective is said before its noun or after it, has no field yet and is
 kept in the review row (DS161 A, built 2026-12-23).</li>
+</ul>
+<h3 id="65-logic-what-a-domains-sentences-mean">6.5 <code>.logic</code>:
+what a domain's sentences mean</h3>
+<p>The IR says what the words say, so "how big is the stack?", "what is
+its size?" and "how many numbers does it hold?" are three terms. To a
+stack they ask one thing. A pack's logic part declares, in sentences of
+its language, what can be said, asked and told of its domain; each
+sentence that means one of them is read into one <strong>logic
+form</strong>, which the receiver takes (M15); and each form is said back
+as one sentence (DS99 A, DS101 A).
+<code>res/abnf/desc/desc_logic.abnf</code> says what a file MUST be, and
+<code>desc_logic.h</code> what a form is.</p>
+<pre><code>kind NAME CLASS : PHRASE, ...  ; what a slot &lt;NAME&gt; holds, said so
+kind NAME thing of NAME : ...  ; one that is another's, and stands for it
+fact NAME : TEMPLATE           ; a sentence that says, or asks, a fact
+do NAME [once] : TEMPLATE      ; one that tells an action
+define TEMPLATE = SENTENCE     ; one that means what another says
+refuse KEY : TEMPLATE          ; one refused, by the message KEY
+refuse KEY SHAPE               ; each of a shape that no line reads
+
+CLASS    = own | thing | number | whole | word | text | any
+SHAPE    = question | statement | command | time | more | not
+         | or | rule | none | other
+TEMPLATE = words, &lt;kind&gt; or &lt;kind 2&gt; where a thing stands;
+           {a|b} one of several; [words] may be left out;
+           [a|b] one of several, or none</code></pre>
+<p>Some of the stack's lines, and what its file makes of what is
+said:</p>
+<pre><code>kind stack  own    : a stack
+kind number number : a number, an item, a thing
+kind count  whole  : 2
+define &lt;stack&gt; is empty = &lt;stack&gt; does not hold a number
+fact holds : &lt;stack&gt; {holds|has|contains} &lt;number&gt;
+fact holds : &lt;number&gt; is {on|in} &lt;stack&gt;
+fact size  : &lt;stack&gt; {holds|has|contains} &lt;count&gt; numbers
+fact size  : how {big|deep} is &lt;stack&gt;?
+do push    : push &lt;number&gt;
+do push    : add &lt;number&gt; to &lt;stack&gt;
+refuse push-what : push [onto &lt;stack&gt;]
+refuse can-say question</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th>What is said</th>
+<th>Its form</th>
+<th>The form's one sentence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>is there an 8 on the stack? does it contain the number 8?</td>
+<td><code>(question (holds (the stack) 8))</code></td>
+<td>Does the stack hold 8?</td>
+</tr>
+<tr class="even">
+<td>how deep is it? tell me how many numbers are on the stack</td>
+<td><code>(question (size (the stack) (what count)))</code></td>
+<td>How many numbers does the stack hold?</td>
+</tr>
+<tr class="odd">
+<td>there is nothing on the stack</td>
+<td><code>(statement (not (holds (the stack) (some
+number))))</code></td>
+<td>The stack is empty.</td>
+</tr>
+<tr class="even">
+<td>add 5 to it, please; could you push a 5?</td>
+<td><code>(command (push (the stack) 5))</code></td>
+<td>Push 5.</td>
+</tr>
+</tbody>
+</table>
+<p>A rule has one shape (DS101 A), <code>(rule WHOSE FORCE FACT
+CONDITION...)</code>, its force <code>must</code>,
+<code>must-not</code>, <code>may</code> or <code>cannot</code>, its
+conditions <code>when</code>, <code>unless</code>, <code>after</code> and
+<code>within</code>. In a domain of carts, "every cart that holds 9 boxes
+must be parked within 3 turns after a driver parks it" is</p>
+<pre><code>(rule (each cart (that (holds (the cart) 9))) must (parked (the cart))
+      (within 3 turn) (after (park (some driver) (the cart))))</code></pre>
+<ul>
+<li><strong>P1.</strong> A kind types an argument. <code>own</code> is the
+domain's own thing, the one its receiver speaks for; <code>thing</code>
+one by its noun or its name; <code>number</code> a number or a sum;
+<code>whole</code> how many, before a noun; <code>word</code> a name;
+<code>text</code> a text in quotes; <code>any</code> anything, for what is
+refused. Its first phrase is how a slot of it is said in a template, and the
+nouns of them all are its nouns: "push an item" is of a number. A kind of a
+kind, <code>kind cart thing of vehicle : a cart</code>, stands wherever the
+other does, by its own name: what is so of a vehicle is so of a cart, and "every
+cart must be parked" is of carts. A form's arguments stand in the order the file
+declares their kinds.</li>
+<li><strong>P2.</strong> A template is a sentence the session's own
+grammar reads, so it says only what the grammar does not know. One
+template reads its fact asked, negated, in another tense, in the passive,
+with "a", "every", "no", "both 3 and 5" or a that-clause in a slot, and
+in a rule; "the stack's size", "tell me the size", "please push 5" and "push
+5 onto stack", its article left out, need no line of their own. Add a line for each other way to say the fact.
+How many of a thing is the same for each: what is said first is over what is
+said after it, so "some carts are not parked" says that not every cart is, and
+"every cart is not parked" that none is, "not" outside the fact in its form;
+and in a rule "a cart", "carts", "the carts" and "any cart" are each cart. A
+thing is narrowed by what is said with it, each as the that-clause of the same
+fact: "every full cart", "a cart in the yard", "a cart with 9 boxes", "a
+driver's cart". Several things said of one are a fact each, "the cart is full or
+parked", and so in a rule, "every cart must be full or parked"; of every cart it
+is not read, since it says neither that all are full nor that all are parked. In
+a rule "it" is what the rule is of, or what its condition names: "every cart
+must be parked unless it is full", and "if a cart is full, it must be parked", a
+rule of each cart. "If" and "whenever" there are when, and a command under
+whenever, "whenever it is empty, push 1", is a rule, refused so where the domain
+keeps none. "Has to", "needs to" and "must always" are must, and "must
+never" is must not. A sentence says one rule: "carts and drivers must ..." is
+two, and refused as a statement no line reads. A
+session whose own lexicon says a word otherwise than the pack's does may not
+read a template: there it is left out, the rest as they were.</li>
+<li><strong>P3.</strong> A fact and an action are known by name. Every
+<code>fact</code> or <code>do</code> line of one name is one of its ways to
+be said. An action a statement tells, "a driver parks the cart", is what a
+rule says of it; a command leaves its doer out.</li>
+<li><strong>P4.</strong> The first line in the file that says a form says it
+back, so the plainest goes first, and a <code>define</code> line goes above
+the facts it is defined by where its word is the better one: "The stack is
+empty.", not "The stack does not hold numbers." Its sentence MUST read back
+to the same form.</li>
+<li><strong>P5.</strong> A slot that a fact's or an action's other lines
+have and this one has not is the domain's own, <code>(the stack)</code>. In
+a question, and in a command that asks ("count the numbers"), another is
+what is asked for, <code>(what count)</code>; in a command that tells, a
+thing is the one told to do it, <code>(you driver)</code>.</li>
+<li><strong>P6.</strong> A word the facts and the actions do not have is
+defined by a sentence of them, whose slots are its template's: <code>define
+&lt;stack&gt; is bigger than &lt;count&gt; = &lt;stack&gt; holds more than
+&lt;count&gt; numbers</code>.</li>
+<li><strong>P7.</strong> Nothing is ignored. A sentence that says more than
+its nearest template does is refused, or is not the domain's. A
+<code>refuse KEY : TEMPLATE</code> line refuses what it reads with the
+pack's message <code>KEY</code>, one of F3's; a <code>refuse KEY
+SHAPE</code> line, once for each shape, the rest: a <code>question</code> or a
+<code>statement</code> no line reads; a <code>command</code> of a verb the
+domain has, said as none of its lines; <code>more</code>, a command that
+says more than its template, <code>%s</code> the word; <code>not</code> and
+<code>or</code>, a command not to do a thing or to do one of two;
+<code>time</code>, a question of another time, how often or with a modal;
+and <code>rule</code>, a rule told. Where a file has no line for
+<code>question</code>, <code>statement</code> or <code>command</code>, such
+a sentence is not the domain's, and another's receiver may take it; for
+<code>not</code>, <code>or</code>, <code>time</code> or <code>rule</code>,
+the receiver is given the form, and MUST take it or refuse it.
+<code>none</code> is said after why, where one of several commands is
+refused, and <code>other</code> where one is not the domain's.</li>
+<li><strong>P8.</strong> Every language's <code>.logic</code> for a module
+MUST declare the kinds of the first language's, in its order, and the same
+facts and actions, each of the same kinds and <code>once</code> or not, in
+any order; the generator refuses a file that does not. The templates are the
+language's own.</li>
+<li><strong>P9.</strong> Every way to say a thing SHOULD have a corpus line
+of F16's that says so, <code>is there an 8 on the stack? == does the stack
+hold 8?</code>: the sentence and its form's one sentence. A pack's check
+reads both, holds them to one form, and says the form back.
+<code>d_desc_check</code> holds each template to its line first, and
+refuses one that does not read (<code>d_desc_logic_check</code>).</li>
 </ul>
 <hr />
 <h2 id="7-procedure">7. Procedure</h2>
@@ -1360,7 +1709,9 @@ no binding yet). Mark what already reads.</td>
 <td>S3</td>
 <td>Write F1: the module's nouns, verbs and adjectives that the core
 lacks, with glosses (R9, L1–L8). The word form (§6.4) asks for each
-word's line, its frames among it, and the corpus lines that hold it.</td>
+word's line, its frames among it, and the corpus lines that hold it. A
+sense of another language's word that no English entry gives is a line
+of F17 (L12).</td>
 <td><code>.lex</code></td>
 <td>forms check (T5)</td>
 </tr>
@@ -1373,17 +1724,18 @@ word's line, its frames among it, and the corpus lines that hold it.</td>
 <tr class="odd">
 <td>S5</td>
 <td>Write F2 for the gaps the core cannot read (G1–G8), F3 for every
-refusal the receiver will give, F15, the pack that names them, and F16,
-its corpus.</td>
-<td><code>.gram</code>, <code>.msg</code>, <code>.pack</code>,
-<code>.corpus</code></td>
+refusal, F18, what its sentences mean (P1–P9), F15, the pack that names
+them, and F16, its corpus.</td>
+<td><code>.gram</code>, <code>.msg</code>, <code>.logic</code>,
+<code>.pack</code>, <code>.corpus</code></td>
 <td><code>desc_gen</code> runs clean; <code>--selftest</code>
 passes; <code>desc_pack --stamp res/desc/{tag}/{domain}.pack</code>
 passes and stamps it</td>
 </tr>
 <tr class="even">
 <td>S6</td>
-<td>Write F7 and F8 (§8).</td>
+<td>Write F7 and F8 (§8): what each fact and each action of F18 is to
+the module.</td>
 <td>the receiver</td>
 <td>builds C99 to C2x</td>
 </tr>
@@ -1478,8 +1830,10 @@ are read from the module as it stands; and
 <code>d_desc_use(session, words)</code>.</li>
 <li><strong>Fill the receiver:</strong>
 <code>{ .name = "{domain-short}", .context = x, .accept = {prefix}_accept,
-.domain = "{domain}" }</code>. Its domain says which of a word's senses
-it takes (L21 A). Its optional <code>.call</code>, given the context and
+.domain = "{domain}", .logic = d_desc_pack_logic(pack) }</code>. Its
+domain says which of a word's senses it takes (L21 A), and its logic that
+it takes logic forms (M15); without one it takes meanings. Its
+optional <code>.call</code>, given the context and
 the session, returns the term a question calls it by, such as
 <code>(name todo)</code>, or <code>NULL</code> where the session should
 call it by its kind or place (DS92 A; M11).</li>
@@ -1530,9 +1884,11 @@ role or adverb; a <code>(tense past)</code>, <code>(modal M)</code>,
 cannot answer; a <code>(rel C)</code> or an <code>(adj A)</code> inside
 a thing you only match by its head. Ignoring a part MUST NOT happen.
 Answering "was it empty?" with whether it is empty now is a wrong
-answer, not a lenient one. <code>min_stack_desc</code> meets this rule
-(2026-11-30); its <code>d_internal_min_stack_other</code>,
-<code>_asked</code> and <code>_as_said</code> are the pattern.</td>
+answer, not a lenient one. A binding with a logic part has this done for
+it: what no line of F18 reads is refused before it is offered the
+sentence (P7), and it refuses only what a form may hold that it does not
+answer. <code>min_stack_desc</code> meets the rule so (2026-11-30; by its
+logic part since 2026-12-27).</td>
 </tr>
 <tr class="odd">
 <td>M3</td>
@@ -1562,13 +1918,18 @@ what it says, <code>says[{SAYS}_KEY]</code>, and return
 <td>M6</td>
 <td><strong>Lifetime.</strong> Terms built during <code>accept</code>
 live in the session's scratch until its next reading. Anything kept
-longer MUST be <code>d_desc_term_keep</code>-ed.</td>
+longer MUST be <code>d_desc_term_keep</code>-ed. A write gives back what
+it takes from the scratch; a host that writes the terms it reads with
+<code>d_desc_term_read</code>, reading no sentence between, calls
+<code>d_desc_scratch_clear</code> (C++'s <code>clear_scratch</code>)
+once it holds none of them, as a reading would (DS188 A).</td>
 </tr>
 <tr class="odd">
 <td>M7</td>
 <td><strong>New words.</strong> If a part you need is a new word (IR8),
-refuse naming that word, so that the engine can suggest a near one. The
-stack's <code>d_internal_min_stack_unknown</code> is the pattern.</td>
+refuse naming that word, so that the engine can suggest a near one. A
+logic part's binding is not offered one: the session refuses it so itself,
+but where a slot is a <code>word</code>.</td>
 </tr>
 <tr class="even">
 <td>M8</td>
@@ -1599,8 +1960,10 @@ and "that" as itself; "these", "those", "they" and "them" as including
 it. The session asks which is meant, or refuses, when more than one
 would take a sentence; it does not choose for you. Fill
 <code>.call</code> so its question can name you; a C++ receiver
-overrides <code>DReceiver::called()</code> (DS96 A). The stack's
-<code>d_internal_min_stack_is_it</code> and
+overrides <code>DReceiver::called()</code> (DS96 A). In a logic form
+your own thing is <code>(the K)</code> or, by a name, <code>(name
+X)</code>, and only the name is to be told apart. The stack's
+<code>d_internal_min_stack_own</code> and
 <code>_called</code> are the pattern.</td>
 </tr>
 <tr>
@@ -1621,14 +1984,15 @@ as its <code>to</code> phrase ("give me the size" is <code>(obj
 size) (to (pronoun I))</code>); a question said under a verb as
 <code>(that (question C))</code> ("tell me how big it is"), which the
 session hands you as <code>(question C)</code> itself under "tell me",
-"show me", "do you know" and "I want to know" (DS110 C); a noun before
+"show me", "do you know", "I want to know" and "I wonder" (DS110 C); a
+noun before
 a noun as <code>(noun X)</code> ("the top element"); a thing named by its
 value as <code>(apposition V)</code> ("the number 5", and "a 5" with
 "number" understood); and a particle as its preposition alone,
 <code>(off)</code> ("take the top off"), where your verb's frame lists the
-preposition in its own role (<code>off&gt;off</code>). Make them your plain
-forms as they come in, as the stack's
-<code>d_internal_min_stack_plain_meaning</code> does. A verb whose receiver
+preposition in its own role (<code>off&gt;off</code>). A logic part has
+them made plain for you; a receiver of meanings makes them its plain
+forms as they come in. A verb whose receiver
 may be said first marks that phrase <code>+</code> in its frame
 (<code>to&gt;to+</code>), and a pronoun said so is written back so ("give
 me the size"); "push me 5" is refused, "'push' does not take two objects."
@@ -1636,7 +2000,10 @@ me the size"); "push me 5" is refused, "'push' does not take two objects."
 where the frame marks it so (<code>for&gt;for+</code>: "get me a number",
 DS117 A), and is written back first too. A <code>--replace</code> of a
 verb's line keeps the frames its old line had with a <code>+</code>, which
-the word form does not ask about (DS116 B). Things named by their values come as <code>(apposition (and V
+the word form does not ask about (DS116 B); from a row of the review Sheet
+that says neither, it keeps an adjective's frame, and <code>to=bare</code>
+with its own, which rows were answered before (DS207 A). Things named by
+their values come as <code>(apposition (and V
 ...))</code> ("the numbers 5 and 6", DS131 C), and a particle before its
 object as the same preposition alone ("take off the top", DS133 C).</td>
 </tr>
@@ -1652,10 +2019,33 @@ Where a group has two of your kind, call yourself &quot;the
 <em>kind</em>&quot; (<code>(np stack (det the))</code>) in a reply: the
 session says what you are called in its place, or your place among them
 where the style's <code>named</code> is
-<code>D_DESC_NAMED_PLACE</code> or where the reply says a name of its
+<code>D_DESC_NAMED_PLACE</code> or where the reply says a or where the reply says a name of its
 own (&quot;I called the first stack todo.&quot;), and leaves out the lead
 (&quot;Todo holds two numbers.&quot;, &quot;The first stack is
 empty.&quot;; DS139 C).</td>
+</tr>
+<tr class="even">
+<td>M15</td>
+<td><strong>One form for each thing meant</strong> (DS99 A). A receiver
+whose <code>logic</code> is its pack's is given a logic form in place of a
+meaning, <code>(command A)</code>, <code>(question P)</code>,
+<code>(statement P)</code> or <code>(rule ...)</code>, by the names F18
+gives; <code>desc_logic.h</code> lists what may stand in one. Take
+<code>(and A ...)</code>, <code>(if P A)</code>, <code>(unless P A)</code>,
+<code>(when P A)</code> and <code>(times N A)</code> round an action,
+<code>(question P)</code> among actions, what one of several commands asks
+("pop and tell me the top"), and
+<code>(not P)</code>, <code>(and P ...)</code> and <code>(or P ...)</code>
+round a fact, or refuse them (M2). <code>d_desc_logic_stands</code> says
+whether a number is what an argument asks, a number, a sum,
+<code>(rel &gt; 5)</code> or <code>(some number)</code>;
+<code>d_desc_logic_answer</code> makes the reply to a question of whether,
+"Yes, the stack holds 8." or "No, the stack is not empty.", the form's one
+sentence as it truly is; and <code>d_desc_logic_more</code> refuses a word
+an action does not take. A session says a sentence back as what it was
+taken to mean, "(I read that as: How many numbers does the stack
+hold?)", where <code>desc.meant</code> or <code>d_desc_set_meant</code>
+asks it to.</td>
 </tr>
 </tbody>
 </table>
@@ -1764,6 +2154,13 @@ unmarked (M1, M2)</td>
 <code>tests/djinterp/c/desc/probe/english.expected</code>.</td>
 <td><code>talk: same</code></td>
 </tr>
+<tr class="odd">
+<td>T9</td>
+<td><strong>Paraphrases</strong>: the corpus's <code>==</code> lines (P9),
+each language's; and in F10, for each form, some of the ways it is said
+and one reply, as <code>dj_internal_tests_desc_one</code> has them.</td>
+<td>N sentences, one form; <code>desc_pack</code> passes</td>
+</tr>
 </tbody>
 </table>
 <p><code>tests/djinterp/c/desc/probe/cycle.sh --stack</code> runs
@@ -1846,6 +2243,16 @@ narrowest the built languages need (L10 A)</td>
 <td><code>D_CFG_DESC_NAME_WORDS</code> 4</td>
 </tr>
 <tr class="even">
+<td>a logic part's kinds, and a kind's nouns</td>
+<td><code>D_CFG_DESC_LOGIC_KINDS</code> 16,
+<code>D_CFG_DESC_LOGIC_NOUNS</code> 8, each at most 255</td>
+</tr>
+<tr class="odd">
+<td>its lines, and the templates they make</td>
+<td><code>D_CFG_DESC_LOGIC_LINES</code> 512,
+<code>D_CFG_DESC_LOGIC_SAYINGS</code> 2,048</td>
+</tr>
+<tr class="even">
 <td>reading time (core-en, -O2)</td>
 <td>19 ms on average, 141 ms at worst</td>
 </tr>
@@ -1876,23 +2283,31 @@ else</td>
 </tr>
 <tr class="odd">
 <td>F3</td>
-<td><code>container.stack.msg</code>: 23 keys, push-what …
-at-most-do</td>
+<td><code>container.stack.msg</code>: 30 keys, push-what …
+keep-none</td>
+</tr>
+<tr class="even">
+<td>F18</td>
+<td><code>container.stack.logic</code>: the facts holds, size and top;
+the actions push, pop, clear, call and undo; "empty" by what the stack
+holds, and "bigger than 3" by its size; and what it refuses</td>
 </tr>
 <tr class="odd">
 <td>F15, F16</td>
 <td><code>container.stack.pack</code>: extends S, CL and ITEM, defines
 NAMED, stamped; <code>container.stack.corpus</code>: its commands,
 questions and statements (naming, a live word, is the conversation
-test's)</td>
+test's), and each way to say a thing</td>
 </tr>
 <tr class="even">
 <td>F8</td>
-<td><code>min_stack_desc.c</code>: <code>accept</code> sends commands in
-sequence to <code>sequence</code>, naming to <code>call</code>, a new
-word to <code>unknown</code>, a command to <code>command</code>, a
-question to <code>question</code>, and anything else to
-<code>tell-me</code></td>
+<td><code>min_stack_desc.c</code>: <code>accept</code> takes logic forms;
+it sends commands in sequence to <code>sequence</code>, one with a
+condition to <code>condition</code>, an action to <code>act</code>, which
+knows push, pop, clear, call and undo, and a question to
+<code>asked</code>, which knows holds, size and top; anything else is
+answered with <code>tell-me</code>. It holds no sentence of any
+language</td>
 </tr>
 <tr class="odd">
 <td>§4.1 <code>(and)</code></td>
@@ -1912,22 +2327,77 @@ sequence (<code>name-alone</code>); at most
 </tr>
 <tr class="odd">
 <td>T1</td>
-<td><code>d_tests_desc_talk[]</code>, plus the naming conversation</td>
+<td><code>dj_internal_tests_desc_talk[]</code>, plus the naming
+conversation</td>
 </tr>
 <tr class="even">
 <td>M2</td>
-<td>met (2026-11-30): a question about another time is refused with
-<code>now-only</code>, a command with more said than it does with
-<code>once-now</code>, and a thing with more said of it than its head
-and the parts named for it is not the stack's; "now" counts as handled.
-<code>(not)</code> is answered in "is the stack not empty?" (L47 B) and
-refused in every other question, with <code>can-say</code></td>
+<td>met (2026-11-30), by F18's refuse lines since 2026-12-27: a question
+about another time is refused with <code>now-only</code>, a command with
+more said than it does with <code>once-now</code>, a rule with
+<code>keep-none</code>, and what is told of another thing, "the old stack"
+among them, with <code>one-stack</code> or <code>onto-only</code>; "now"
+says nothing more. Any question may be asked with <code>(not)</code>: "is
+5 not on the stack?"</td>
 </tr>
 <tr class="odd">
 <td>T7</td>
-<td><code>d_tests_desc_probes[]</code>: 33 exchanges, every wrapped and
-marked shape the grammar reads, and sequences with one command the stack
+<td><code>dj_internal_tests_desc_probes[]</code>: 34 exchanges, every
+wrapped and marked shape the grammar reads, and sequences with one
+command the stack
 can't do, then the stack as it was</td>
+</tr>
+</tbody>
+</table>
+<h3 id="111-the-c-sheet-a-domain-of-rules">11.1 The C sheet: a domain of
+rules</h3>
+<p>dawk's C sheet is told in sentences too (DS100 A). Its domain is no
+module's thing but a file's tree: macros, functions, includes, and what must be
+so of each. It has no commands, and its receiver takes one shape of form, the
+rule (<code>inc/djinterp/tools/dawk/dss_desc.h</code>).</p>
+<table>
+<thead>
+<tr class="header">
+<th>Guide</th>
+<th><code>dawk.c-style</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>F1 to F3</td>
+<td><code>res/desc/en/dawk.c-style.*</code>: the words of C an English
+lexicon has not, "macro", "typedef", "djinterp"; the few constructions they
+need; and why a sentence is no rule of a sheet</td>
+</tr>
+<tr class="even">
+<td>F18</td>
+<td><code>dawk.c-style.logic</code>: 30 kinds, most a kind of
+<code>name</code> or of <code>node</code>, so that "is in a header" is said
+once for them all; and a fact for each thing a rule says of one</td>
+</tr>
+<tr class="odd">
+<td>its words</td>
+<td><code>res/sheets/c_style.words</code>, which is not desc's: what each
+kind and each fact is in the tree, a selector each, <code>fact lines :
+[lines$2]</code>, the same whatever the language</td>
+</tr>
+<tr class="even">
+<td>F8</td>
+<td><code>dss_desc.c</code>: <code>accept</code> makes a rule's form a rule
+of a sheet, whose every match breaks it. What may be, what is of another
+thing, and what its words do not say is refused, and why</td>
+</tr>
+<tr class="odd">
+<td>its sentences</td>
+<td><code>res/sheets/c_style_en.txt</code>, a rule each; <code>dsheet</code>
+makes <code>c_style_en.dss</code> of them, which <code>dcheck</code>
+reads</td>
+</tr>
+<tr class="even">
+<td>T1</td>
+<td><code>desc_session_tests_dss.c</code>, each sentence with its selectors;
+and <code>tests/dawk/sheets_same.c</code>, which holds each rule to the one
+written by hand that it says: both find the same places</td>
 </tr>
 </tbody>
 </table>
@@ -1964,12 +2434,25 @@ own, and a pack checked for English is checked for it); and Oxford's
 "-ize" where a style asks for it (DS115 C: a style's
 <code>spelling</code>, <code>D_DESC_SPELLING_IZE</code>, its default the
 knob <code>D_CFG_DESC_STYLE_SPELLING</code>), British English's "-ise"
-spellings marked <code>ise</code> in <code>language.def</code>;</li>
+spellings marked <code>ise</code> in <code>language.def</code>. The same
+style member writes any language's other spelling where it spells a form
+two ways (DS173 A: <code>D_DESC_SPELLING_OTHER</code>, which
+<code>D_DESC_SPELLING_IZE</code> names too): a language's rules give a
+form's other spelling in lines that begin with <code>other</code>, as a
+lemma's begin with <code>lemma</code>, and a form made of another's
+(<code>as=FORM</code>) is made of that one's other spelling; the lexicon
+reads both, and <code>d_desc_lexicon_form_other</code>,
+<code>d_desc_inflect_other</code> and <code>d_desc_rules_form_other</code>
+give the other, as C++'s <code>DEntry::other_form</code> does;</li>
 <li>a second language, French (DS120, built 2026-12-21:
 <code>dj_desc_fr</code>, its data in <code>res/desc/fr/</code>, its
 number words in <code>desc_fr.c</code>). Its meanings are English's,
 word for word (<code>empiler sense=push</code>), so a receiver reads it
-as it reads English and answers in it; its stack pack is its own, and
+as it reads English and answers in it; each of its senses names a
+concept, an English entry's sense or a line of
+<code>res/desc/core.concepts</code> (DS136 B, L12: its operators the
+calculator's, <code>op fois sense=*</code>, so that "empilez 2 fois 3"
+is <code>(calc (* 2 3))</code>); its stack pack is its own, and
 its frames name phrases by the English roles they mean
 (<code>on&gt;onto</code>), their prepositions said in French in a
 refusal (DS126). Each French verb names its own frames, first made from
@@ -1980,7 +2463,8 @@ back with "dans", French having no preposition for into. A receiver
 names a part in the session's language with <code>d_desc_word_of</code>
 ("à travers" for through). The engine writes French as French is written: elided
 words glued ("l'élément", "j'ai") or spaced ("cet élément", "mon
-idée"), contractions ("du", "des", "au"), a narrow no-break space before
+idée"), but not a word after a hyphen ("empilez-le et dépilez"; DS128
+A), contractions ("du", "des", "au"), a narrow no-break space before
 ";", ":", "?" and "!", a decimal comma, and a participle agreeing with
 its subject ("la pile a été vidée"). How a command addresses and a
 question asks is the style's (DS123 B, built 2026-12-22), and the engine's
@@ -1993,11 +2477,80 @@ première pile ou la seconde pile ?"), by the knobs
 <code>D_CFG_DESC_STYLE_ADDRESS</code> and
 <code>D_CFG_DESC_STYLE_ASKING</code> and the options
 <code>desc.address</code> and <code>desc.asking</code>; every way is
-read. French's gaps of DS128 A are built: "ou" between clauses, "le
+read. A pronoun subject asked inverted is the pronoun itself after its
+verb, "avez-vous 5 ?", with a t after a verb's a, "a-t-il 5 ?", and
+pouvoir's first person is "puis", "puis-je empiler 5 ?" (DS123 B).
+French's gaps of DS128 A are built: "ou" between clauses, "le
 deuxième" and "le haut", "au revoir", "vouloir dire", answers to which
 is meant ("la deuxième", "les deux", "aucune", "laissez tomber"), the
 past of a verb of moving or becoming with être, and a participle agreeing
-with the pronoun before it ("je les ai laissés").</li>
+with the pronoun before it ("je les ai laissés"). A command's me and te
+after its verb are written moi and toi, their stressed forms, "aidez-moi",
+"aide-toi", and read either way (DS172 A). Need's infinitive is "avoir
+besoin de", "vous avez besoin d'empiler 5", read, and written before
+nécessiter's, which says a thing's need (DS171 A). A verb's infinitive
+is read and written in each of the verb's forms, by its <code>to=</code>
+(DS169 A): negated, "vous n'essayez pas d'empiler 5"; in the past, "vous
+avez essayé d'empiler 5", a state's in the imparfait, "je voulais
+sauvegarder le fichier", a verb of moving's with être, "vous êtes venus
+empiler 5"; in the future and the conditional, "j'essaierai de lire le
+fichier", "j'aimerais vider la pile"; after a modal, "vous pouvez essayer
+d'empiler 5"; asked inverted, "avez-vous essayé d'ouvrir le fichier ?",
+"puis-je essayer d'arrêter ?", and with "est-ce que" for je and il in
+the present, "est-ce qu'il essaie d'empiler 5 ?", French inverting no
+"essaie-je" and its lines telling no t; after a command, an object
+pronoun before the infinitive, "aidez-moi à empiler 5", "permettez-lui
+d'empiler 5", "ne m'aidez pas à empiler 5"; and need's in each with
+"avoir besoin". Aller and an infinitive are the near future, English's
+be going to, <code>(aspect prospective)</code>, read before aller's
+going and written so, "vous allez empiler 5", and in the past "vous
+alliez empiler 5"; English's used to, <code>(tense past) (aspect
+habitual)</code>, is written in the imparfait, "vous empiliez 5" (DS204
+A). An -ayer verb is read in both its spellings, i before a mute e and y, "je paie" and "je paye",
+"ils essaient" and "ils essayent", "je paierai" and "je payerai", and
+written with i, its own, or with y where a style asks for the other
+spelling (DS173 A): its rules make both, so payer, essayer, réessayer and
+any -ayer verb a lexicon adds list no forms.
+A verb whose stem changes before a mute e, gérer's é to è, envoyer's y
+to i, is said so by the rules, "je gère", "je renvoie", "je renverrai",
+its line listing only what they cannot make (DS176 A).
+The future and the conditional are read and written negated, a verb's
+and être's, with an object, a pronoun or none, "vous n'empilerez pas 5",
+"la pile ne serait pas vide" (DS177 A).
+Need's noun is "avoir besoin de", "vous avez besoin de la pile", written
+before nécessiter's (DS178 A).
+A plain verb's question is asked inverted where the style asks so, its
+pronoun after a hyphen (DS179 A): "empilez-vous 5 ?", "la videz-vous ?",
+"avez-vous empilé 5 ?", "a-t-il empilé 5 ?", "empilera-t-il 5 ?",
+"êtes-vous en train de lire le fichier ?", written of tu, nous, vous and
+ils in the present, and with "est-ce que" for il, whose t French's lines
+cannot tell, and read of any; a noun subject said again as its pronoun,
+"le programme a-t-il couru ?", "les tests échouent-ils ?"; and what is
+asked of an object with "qu'est-ce que" where the style asks marked,
+"qu'est-ce que vous avez empilé ?", and inverted where it asks inverted,
+"qu'avez-vous empilé ?", "que voulez-vous dire ?", "que contient la
+pile ?".
+An object pronoun before a verb with an infinitive is read and written
+in each of its forms, by the verb's <code>to=</code> and
+<code>obj=</code> (DS180 A): "vous lui avez permis d'empiler 5", an
+object's participle agreeing with its pronoun, "vous l'avez aidé à
+empiler 5", and read either way, "vous l'avez aidée", "vous ne lui
+permettrez pas", "vous pouvez lui permettre d'empiler 5", "lui avez-vous
+permis d'empiler 5 ?".
+English's tell is dire, its line beside say's, its object one given to,
+"dites-lui d'arrêter", "je vous ai dit que la pile était vide"
+(DS181 A).
+An infinitive takes another by its verb's <code>to=</code>, "je veux
+essayer d'empiler 5" (DS182 A).
+A command takes its infinitive bare where its verb says none, "venez
+empiler 5", in each address; "veuillez" and its infinitive are read as
+the command itself, as English's please is (DS183 A).
+A pronoun read in a form its slot does not ask costs, as a form that
+disagrees does: "vous lui aidez à empiler 5" reads at a cost of 2, and
+is written "vous l'aidez" (DS185 A).
+Want with one who is to do it is vouloir que and the present
+subjunctive, "je veux que vous empiliez 2", "voulez-vous que le
+programme dépile ?" (DS187 A).</li>
 <li>one meaning for each fact (DS137 C, built 2026-12-22): a grammar's
 <code>fold</code> lines fold a variant into its fact as it is read, by
 the knob <code>D_CFG_DESC_FOLD</code> and <code>d_desc_set_fold</code>,
@@ -2063,8 +2616,9 @@ program gives them to its session as it gives <code>desc.clarify</code>
 <code>desc.grammar_strict</code>, read by <code>d_desc_option_fold</code>
 and the rest. <code>d_desc_option_give(session)</code> gives a session
 every one the djin holds for it, the ties' three, clarify and
-clarify_list, and these six, and <code>djinterp desc</code> gives its
-sessions them so (DS159 A, built 2026-12-23); a session says each back,
+clarify_list, these six and <code>desc.meant</code> (DS99 A, below), and
+<code>djinterp desc</code> gives its sessions them so (DS159 A, built
+2026-12-23); a session says each back,
 <code>d_desc_check_all</code>, <code>d_desc_lr_exact</code>,
 <code>d_desc_lr_budget</code> and <code>d_desc_grammar_strict</code> as
 well as the rest. A program that gives it links
@@ -2089,6 +2643,23 @@ que and bien que, the clause each takes in the present subjunctive, six
 forms of each verb by its rules or its entry ("que vous puissiez", "que
 la pile contienne"), and reads the "ne" with no "pas" that says nothing
 ("à moins que la pile ne soit vide"; DS124 A, built 2026-12-23).</li>
+<li>many sentences, one meaning (DS99 A, DS101 A, built 2026-12-27; the
+stack first, DS100 A): a pack's logic part declares its domain's facts and
+actions in sentences, every other word by a sentence of those, and a
+receiver takes the logic form, the IR staying for messages and for writing
+back (§6.5, M15). What is the same to every domain is made so by the
+engine, and is no domain's to declare: a possessive as "of", a question
+under "tell me", a request asked politely, the passive that says by whom,
+"non-" and "no", "a box" and "some boxes" as at least one, "5 is the top" as
+"the top is 5", an article left out, "for me", and now, still and also. Facts, questions, commands
+and rules are said in it; rules of one shape, a kind that may be narrowed by
+"that", must, must not, may or cannot, when or unless, after an event, within
+so long; and what does not fit is refused, saying why. A form has one sentence
+back, by the first line that says it, which reads back to the same form, and
+<code>desc.meant</code> (<code>D_CFG_DESC_MEANT</code>,
+<code>d_desc_set_meant</code>, off by default) has a session say it before
+its reply where the sentence was said otherwise. A domain that keeps no rules
+says so in a <code>refuse KEY rule</code> line, as the stack does.</li>
 </ul>
 <p>A binding that depends on one of these SHOULD say so in its
 README.</p>

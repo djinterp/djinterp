@@ -23,7 +23,7 @@
 ; path:      /res/abnf/desc/desc_rules.abnf
 ; link(s):   TBA
 ; author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
-;                                                            revised: 2026.12.22
+;                                                            revised: 2026.12.28
 ;*******************************************************************************
 
 rules-file   = *( skip-line / rules-line )
@@ -48,11 +48,12 @@ rules-head   = %s"head" fsp category [ fsp ] "=" [ fsp ] %s"before" fsp
 head-char    = HTAB / %x20-21 / %x23-7E / %x80-D7FF / %xE000-10FFFF
 
 ; noun plural, verb s : ends=[C]y !capital => -1 +ies; a form's rules are
-; tried in order. A lemma rule goes the other way: from a form to its lemma
-rules-rule   = [ %s"lemma" fsp ] rule-target *( [ fsp ] "," [ fsp ]
-               rule-target ) [ fsp ] ":" [ [ fsp ] rule-test
-               *( fsp rule-test ) ] [ fsp ] "=>" [ fsp ] rule-step
-               *( fsp rule-step )
+; tried in order. A lemma rule goes the other way: from a form to its lemma;
+; an other rule makes the form's other spelling (DS173 A)
+rules-rule   = [ ( %s"lemma" / %s"other" ) fsp ] rule-target
+               *( [ fsp ] "," [ fsp ] rule-target ) [ fsp ] ":"
+               [ [ fsp ] rule-test *( fsp rule-test ) ] [ fsp ] "=>"
+               [ fsp ] rule-step *( fsp rule-step )
 
 ; a category and one of its forms, with one space between them; "base" is
 ; the lemma's own
@@ -86,6 +87,7 @@ flag         = %s"an" / %s"a" / %s"invariant" / %s"plural-only" / %s"mass"
              / %s"the" / %s"double" / %s"function" / %s"spelled"
              / %s"aspirate" / %s"ungraded" / %s"more" / %s"state"
              / %s"familiar" / %s"unaccusative" / %s"read"
+             / %s"say" / %s"clitic"
 form-name    = 1*LCALPHA
 UCALPHA      = %x41-5A
 

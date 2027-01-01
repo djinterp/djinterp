@@ -31,14 +31,16 @@ checks() { "$@" > "$W/checks.txt" 2>&1; s=$?;
 
 # desc's generator, desc_gen (DS52 A), built here from the tree, then held
 # to the made files and to the fixture's layout made by hand, its C++
-# layout to codes past 7 (DS130 A), and a verb of a language other than
-# English to frames of its own (DS129 B)
+# layout to codes past 7 (DS130 A), a verb of a language other than
+# English to frames of its own (DS129 B), and each of its words to a
+# concept (DS136 B)
 "$N/tests/djinterp/tools/desc_gen/build.sh" "$N" ./desc_gen > "$W/desc_gen.txt" 2>&1
 say "generator built" "warnings $(grep -cE "warning|error" "$W/desc_gen.txt")"
 say "generator up to date" "$(./desc_gen --root "$N" --check > /dev/null && echo pass || echo FAIL)"
 say "generator self-test" "$(last ./desc_gen --root "$N" --selftest)"
 say "generator, codes past 7" "$(last sh "$N/tests/djinterp/tools/desc_gen/wide.sh" "$N" ./desc_gen "$W/wide")"
 say "generator, own frames" "$(last sh "$N/tests/djinterp/tools/desc_gen/frames.sh" "$N" ./desc_gen "$W/frames")"
+say "generator, concepts" "$(last sh "$N/tests/djinterp/tools/desc_gen/concepts.sh" "$N" ./desc_gen "$W/concepts")"
 say "ABNF specs" "$(cd "$N" && last python3 -I scripts/ci/check_desc_abnf.py)"
 say "ABNF self-test" "$(cd "$N" && last python3 -I scripts/ci/check_desc_abnf.py --selftest)"
 say "ABNF readers" "$(last python3 -I "$H/abnf_differential.py" "$N")"
@@ -147,7 +149,7 @@ say "lane names" "$(cd "$D" && last python3 scripts/ci/check_lane_names.py --zip
 
 mkdir -p cmb && cd cmb
 cmake -G Ninja -DBUILD_TESTING=ON "$N/build/cmake/config" > cfg.log 2>&1 && ninja djinterp_tests_desc > build.log 2>&1
-say "CMake + CTest" "$(ctest -R desc 2>&1 | grep 'tests passed')"
+say "CMake + CTest" "$(ctest -L '^desc$' 2>&1 | grep 'tests passed')"
 cd ..
 
 # the djinterp program, its route to desc's djin (DS39 A) and the form's

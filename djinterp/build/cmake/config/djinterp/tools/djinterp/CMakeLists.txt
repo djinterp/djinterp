@@ -170,6 +170,9 @@ add_executable(djinterp
     "${_djinterp_sources}/c/desc/desc_lr.c"
     "${_djinterp_sources}/c/desc/desc_calc.c"
     "${_djinterp_sources}/c/desc/desc_pack.c"
+    "${_djinterp_sources}/c/desc/desc_logic.c"
+    "${_djinterp_sources}/c/desc/desc_logic_form.c"
+    "${_djinterp_sources}/c/desc/desc_logic_say.c"
     "${_djinterp_sources}/c/desc/desc_specs_data.c"
     "${_djinterp_sources}/c/desc/desc_frames.c"
     "${_djinterp_sources}/c/desc/desc_object.c"
@@ -1071,9 +1074,9 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
         # a Sheet's settled lines into a tree (DS74 A): a Sheet whose third
         # verb, stash, no core has; a tree whose core.lex has carry with
         # another line, left as it was without --replace, then each line put
-        # in its place with it, carry's frame made by hand kept (DS116 B),
-        # and the file read; the run again, every line the same; and a tree
-        # whose domain's file has stash, left to it
+        # in its place with it, carry's frames made by hand and its to=bare
+        # kept (DS116 B, DS207 A), and the file read; the run again, every
+        # line the same; and a tree whose domain's file has stash, left to it
         set(_sheet_trees "${CMAKE_CURRENT_BINARY_DIR}/sheet_trees")
         set(_make_tree "${_answers}/tree/make_tree.cmake")
 
@@ -1106,7 +1109,7 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
         set_tests_properties(djinterp_desc_sheet_tree_file PROPERTIES
             FIXTURES_REQUIRED djinterp_desc_sheet_tree_r
             FIXTURES_SETUP    djinterp_desc_sheet_tree_f
-            PASS_REGULAR_EXPRESSION "\r?\n# ---- doings\r?\nverb carry frame=obj[?] frame=\"obj to>to[+]\" refuses=since gloss=\"hold while moving\"\r?\nverb stash frame=obj[?] refuses=since gloss=\"put away to keep\"\r?\n\r?\n# ==== djinterp")
+            PASS_REGULAR_EXPRESSION "\r?\n# ---- doings\r?\nverb carry frame=obj[?] frame=\"obj to>to[+]\" frame=\"obj to\" frame=\"obj comp\" to=bare refuses=since gloss=\"hold while moving\"\r?\nverb stash frame=obj[?] refuses=since gloss=\"put away to keep\"\r?\n\r?\n# ==== djinterp")
         djinterp_program_test(djinterp_desc_sheet_tree_same plain
             COMMAND desc form "--sheet=${_sheets}/tree.xlsx"
                     "--tree=${_sheet_trees}/one" STATUS 1

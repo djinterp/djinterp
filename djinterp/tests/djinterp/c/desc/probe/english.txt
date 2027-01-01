@@ -25,3 +25,10 @@ is the top greater than 5?
 push 8
 is the top at least 5?
 is the top between 1 and 5?
+add 9 to the stack
+is the top bigger than 5?
+is 5 less than the top?
+is there a 9 on the stack?
+does it contain the number 9?
+how big is the stack?
+the stack must hold 5

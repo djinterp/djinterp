@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_elicit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -32,9 +32,9 @@
 #include <string.h>  // memset, strchr, strcmp, strlen, strncmp, strstr
 // djinterp
 #include "../../../../inc/djinterp/c/desc/desc_session.h"  // the engine
-#include "../../../../inc/djinterp/c/desc/desc_elicit.h"   // the word form
-#include "../../../../inc/djinterp/c/desc/desc_en.h"       // English
-#include "../../../../inc/djinterp/c/desc/desc_fr.h"       // French
+#include "../../../../inc/djinterp/c/desc/desc_elicit.h"  // the word form
+#include "../../../../inc/djinterp/c/desc/desc_en.h"  // English
+#include "../../../../inc/djinterp/c/desc/desc_fr.h"  // French
 #include "../../../../inc/djinterp/c/container/stack/min_stack_desc.h"  // stack
 
 
@@ -572,6 +572,152 @@ d_tests_desc_elicit_frames(
 
     D_TEST_CHECK(_suite,
                  each);
+    d_desc_free(session);
+
+    return;
+}
+
+/*
+d_tests_desc_elicit_after_object
+  What a verb has after its object besides a phrase: an infinitive said bare,
+"you let it stop", and an adjective, "you keep it full" (DS207 A).
+  Tests the following:
+  - an object and an infinitive said bare: to=bare, by its sets line; that
+    desc reads "you let it to stop" too, found
+  - an object, with an adjective or not: one frame
+  - all three: two frames, and to=bare
+  - neither said: no to=, and their sentences the check's last, after a
+    phrase's, so that the review Sheet's rows keep their numbers
+*/
+static void
+d_tests_desc_elicit_after_object(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const tail[] =
+    {
+        "verb.forms=s past part ing",
+        "verb.preps=none",
+        "verb.adjuncts.where=none",
+        "verb.adjuncts.apart=none",
+        "verb.adjuncts.when=none",
+        "verb.adjuncts.manner=none",
+        "verb.stative=no",
+        "verb.passive=no",
+        "verb.subject=person",
+        "verb.object=thing",
+        "verb.gloss=say",
+        NULL
+    };
+    static const struct
+    {
+        const char* lemma;
+        const char* takes;
+        const char* check;
+        const char* frame;
+        const char* found;
+        int         bare;
+    } cases[] =
+    {
+        { "permit", "verb.takes=obj+to_bare", "verb.check=s9",
+          " frame=\"obj to\" ",
+          "\nfound\tdesc reads: you permit it to stop; \n", 1 },
+        { "paint", "verb.takes=obj obj+comp", "verb.check=s2 s10",
+          " frame=\"obj comp?\" ", "\n", 0 },
+        { "render", "verb.takes=obj obj+to_bare obj+comp",
+          "verb.check=s2 s9 s10",
+          " frame=\"obj to?\" frame=\"obj comp?\" ",
+          "\nfound\tdesc reads: you render it to stop; \n", 1 }
+    };
+    struct dj_desc* session = d_desc_new(&dj_desc_en);
+    int             each    = 1;
+
+    (void)d_test_suite_test(_suite,
+                            "an infinitive said bare after an object, an "
+                            "adjective after one, and both");
+
+    // each case: its frames, its to= or none, and what the check finds
+    for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i)
+    {
+        const char*                     script[16] = { NULL };
+        struct dj_tests_desc_elicit_run run        = { 0 };
+        char                            line[1024] = { 0 };
+        char                            row[4096]  = { 0 };
+        size_t                          n          = 0u;
+
+        script[n++] = cases[i].takes;
+        script[n++] = cases[i].check;
+
+        // the script's tail
+        for (size_t k = 0; tail[k] != NULL; ++k)
+        {
+            script[n++] = tail[k];
+        }
+
+        struct dj_desc_elicit* form =
+            d_internal_tests_desc_elicit_word(session,
+                                              D_DESC_CATEGORY_VERB,
+                                              cases[i].lemma,
+                                              script,
+                                              &run,
+                                              line,
+                                              sizeof(line));
+
+        (void)d_desc_elicit_row(form,
+                                row,
+                                sizeof(row));
+        each = ( (each)                                        &&
+                 (form != NULL)                                &&
+                 (d_internal_tests_desc_elicit_settled(&run))  &&
+                 (strstr(line,
+                         cases[i].frame) != NULL)              &&
+                 ( (strstr(line,
+                           " to=bare ") != NULL) ==
+                   (cases[i].bare != 0) )                      &&
+                 (strstr(row,
+                         cases[i].found) != NULL)              &&
+                 ( (cases[i].bare != 0) ||
+                   (strstr(row,
+                           "found\t") == NULL) ) );
+        d_desc_elicit_free(form);
+    }
+
+    D_TEST_CHECK(_suite,
+                 each);
+
+    (void)d_test_suite_test(_suite,
+                            "neither said: no to=, and their sentences the "
+                            "check's last");
+
+    struct dj_tests_desc_elicit_run run         = { 0 };
+    char                            line[1024]  = { 0 };
+    char                            said[4096]  = { 0 };
+    static const char               last[]      = "you push it to the box\n"
+                                                  "x you push it stop\n"
+                                                  "x you push it full\n";
+    struct dj_desc_elicit* const    form        =
+        d_internal_tests_desc_elicit_word(session,
+                                          D_DESC_CATEGORY_VERB,
+                                          "push",
+                                          dj_internal_tests_desc_elicit_push,
+                                          &run,
+                                          line,
+                                          sizeof(line));
+
+    (void)d_desc_elicit_corpus(form,
+                               said,
+                               sizeof(said));
+    D_TEST_CHECK(_suite,
+                 ( (form != NULL)                                &&
+                   (d_internal_tests_desc_elicit_settled(&run))  &&
+                   (strstr(line,
+                           " to=") == NULL)                      &&
+                   (strstr(line,
+                           "comp") == NULL)                      &&
+                   (strlen(said) > sizeof(last))                 &&
+                   (strcmp(said + strlen(said) - (sizeof(last) - 1u),
+                           last) == 0) ));
+    d_desc_elicit_free(form);
     d_desc_free(session);
 
     return;
@@ -2412,7 +2558,7 @@ d_tests_desc_elicit_french_verb(
         "verb.object=thing",
         "verb.means=drink",
         "verb.gloss=une chose",
-        "verb.check=s1 s2 s13",
+        "verb.check=s1 s2 s18",
         NULL
     };
     struct dj_desc*                fr         = d_desc_new(&dj_desc_fr);
@@ -2594,14 +2740,15 @@ d_tests_desc_elicit_french_aspirate(
 /*
 d_tests_desc_elicit_french_to
   A French verb's infinitive, after the word its takes answer says, by
-French's questions (DS164 A).
+French's questions (DS164 A), and its object, le or lui (DS168 A).
   Tests the following:
   - the takes question offers it bare, after de and after à: "vous tentez
     arrêter", "vous tentez d'arrêter", "vous tentez à arrêter", and with an
-    object, me: "vous m'osez d'arrêter"
+    object, le or lui: "vous l'osez d'arrêter", "vous lui osez d'arrêter"
   - its line settled with the to= its answer's sets line gives: to=de where
     it takes an object or an infinitive after de; to=à where it takes an
-    object and an infinitive after à; none where it takes the infinitive bare
+    object and an infinitive after à; none where it takes the infinitive
+    bare; and obj=to where its object is lui
 */
 static void
 d_tests_desc_elicit_french_to(
@@ -2652,10 +2799,25 @@ d_tests_desc_elicit_french_to(
         "verb.check=s4",
         NULL
     };
+    static const char* const given[] =
+    {
+        "verb.forms=je tu il nous vous ils fje participle sje snous",
+        "verb.takes=obj obj_to+to_de",
+        "verb.preps=",
+        "verb.object=thing",
+        "verb.subject=person",
+        "verb.aux=avoir",
+        "verb.stative=yes",
+        "verb.passive=yes",
+        "verb.gloss=une chose",
+        "verb.means=grant",
+        "verb.check=s2 s12",
+        NULL
+    };
     struct dj_desc*                fr          = d_desc_new(&dj_desc_fr);
     struct dj_desc_elicit_question takes       = { 0 };
-    char                           line[3][512];
-    int                            settled[3]  = { 0, 0, 0 };
+    char                           line[4][512];
+    int                            settled[4]  = { 0, 0, 0, 0 };
 
     settled[0] = d_internal_tests_desc_elicit_in(fr,
                                                  dj_desc_fr_elicit,
@@ -2675,6 +2837,15 @@ d_tests_desc_elicit_french_to(
                                                  &takes,
                                                  line[1],
                                                  sizeof(line[1]));
+    settled[3] = d_internal_tests_desc_elicit_in(fr,
+                                                 dj_desc_fr_elicit,
+                                                 D_DESC_CATEGORY_VERB,
+                                                 "accorder",
+                                                 given,
+                                                 "verb.takes",
+                                                 &takes,
+                                                 line[3],
+                                                 sizeof(line[3]));
     settled[2] = d_internal_tests_desc_elicit_in(fr,
                                                  dj_desc_fr_elicit,
                                                  D_DESC_CATEGORY_VERB,
@@ -2689,33 +2860,173 @@ d_tests_desc_elicit_french_to(
                             "the takes question offers the infinitive bare, "
                             "after de and after à");
     D_TEST_CHECK(_suite,
-                 ( (takes.count == 12u)                  &&
+                 ( (takes.count == 17u)                    &&
                    (strcmp(takes.choice_names[4],
-                           "to_de") == 0)                &&
+                           "to_de") == 0)                  &&
                    (strcmp(takes.choices[3],
-                           "vous osez arrêter") == 0)    &&
+                           "vous osez arrêter") == 0)      &&
                    (strcmp(takes.choices[4],
-                           "vous osez d'arrêter") == 0)  &&
+                           "vous osez d'arrêter") == 0)    &&
                    (strcmp(takes.choices[5],
-                           "vous osez à arrêter") == 0)  &&
+                           "vous osez à arrêter") == 0)    &&
                    (strcmp(takes.choices[9],
-                           "vous m'osez d'arrêter") == 0) ));
+                           "vous l'osez d'arrêter") == 0)  &&
+                   (strcmp(takes.choice_names[11],
+                           "obj_to+to_de") == 0)           &&
+                   (strcmp(takes.choices[11],
+                           "vous lui osez d'arrêter") == 0) ));
 
     (void)d_test_suite_test(_suite,
                             "its line settled with the to= its answer "
-                            "gives: de, à, or none");
+                            "gives: de, à, or none; and obj=to where its "
+                            "object is lui");
     D_TEST_CHECK(_suite,
                  ( (settled[0])                                &&
                    (strstr(line[0],
                            " frame=to to=de") != NULL)         &&
+                   (strstr(line[0],
+                           "obj=") == NULL)                    &&
                    (settled[1])                                &&
                    (strstr(line[1],
                            "frame=\"obj to?\" to=à") != NULL)  &&
+                   (strstr(line[1],
+                           "obj=") == NULL)                    &&
                    (settled[2])                                &&
                    (strstr(line[2],
                            " frame=to") != NULL)               &&
                    (strstr(line[2],
-                           "to=") == NULL) ));
+                           "to=") == NULL)                     &&
+                   (settled[3])                                &&
+                   (strstr(line[3],
+                           "frame=\"obj to?\" to=de obj=to") != NULL) ));
+    d_desc_free(fr);
+
+    return;
+}
+
+/*
+d_tests_desc_elicit_french_se
+  A French verb said with its subject's own pronoun, by French's questions
+(DS186 A).
+  Tests the following:
+  - the takes question offers it, "vous vous osez", "vous vous osez
+    d'arrêter", "vous vous osez à arrêter"
+  - its line settled with se=yes where people take it with the pronoun
+    alone, and the to= their infinitive's says; with se=intr where they take
+    an object said without it too
+  - a verb settled with neither keeps no se=
+*/
+static void
+d_tests_desc_elicit_french_se(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const always[] =
+    {
+        "verb.forms=je tu il nous vous ils fje participle sje snous",
+        "verb.takes=se se+to_de",
+        "verb.preps=",
+        "verb.subject=person",
+        "verb.aux=etre",
+        "verb.stative=no",
+        "verb.passive=no",
+        "verb.gloss=une chose",
+        "verb.means=hurry",
+        "verb.check=s15 s16",
+        NULL
+    };
+    static const char* const intr[] =
+    {
+        "verb.forms=je tu il nous vous ils fje participle sje snous",
+        "verb.takes=obj se se+to_a",
+        "verb.preps=",
+        "verb.object=person",
+        "verb.subject=person",
+        "verb.aux=avoir",
+        "verb.stative=no",
+        "verb.passive=yes",
+        "verb.gloss=une chose",
+        "verb.means=train",
+        "verb.check=s2 s15 s17",
+        NULL
+    };
+    static const char* const none[] =
+    {
+        "verb.forms=je tu il nous vous ils fje participle sje snous",
+        "verb.takes=obj",
+        "verb.preps=",
+        "verb.object=thing",
+        "verb.subject=person",
+        "verb.aux=avoir",
+        "verb.stative=no",
+        "verb.passive=yes",
+        "verb.gloss=une chose",
+        "verb.means=wash",
+        "verb.check=s2",
+        NULL
+    };
+    struct dj_desc*                fr          = d_desc_new(&dj_desc_fr);
+    struct dj_desc_elicit_question takes       = { 0 };
+    char                           line[3][512];
+    int                            settled[3]  = { 0, 0, 0 };
+
+    settled[0] = d_internal_tests_desc_elicit_in(fr,
+                                                 dj_desc_fr_elicit,
+                                                 D_DESC_CATEGORY_VERB,
+                                                 "dépêcher",
+                                                 always,
+                                                 "verb.takes",
+                                                 &takes,
+                                                 line[0],
+                                                 sizeof(line[0]));
+    settled[1] = d_internal_tests_desc_elicit_in(fr,
+                                                 dj_desc_fr_elicit,
+                                                 D_DESC_CATEGORY_VERB,
+                                                 "entraîner",
+                                                 intr,
+                                                 "verb.takes",
+                                                 &takes,
+                                                 line[1],
+                                                 sizeof(line[1]));
+    settled[2] = d_internal_tests_desc_elicit_in(fr,
+                                                 dj_desc_fr_elicit,
+                                                 D_DESC_CATEGORY_VERB,
+                                                 "laver",
+                                                 none,
+                                                 "verb.takes",
+                                                 &takes,
+                                                 line[2],
+                                                 sizeof(line[2]));
+
+    (void)d_test_suite_test(_suite,
+                            "the takes question offers the verb with its "
+                            "subject's own pronoun");
+    D_TEST_CHECK(_suite,
+                 ( (takes.count == 17u)                        &&
+                   (strcmp(takes.choice_names[14],
+                           "se") == 0)                         &&
+                   (strcmp(takes.choices[14],
+                           "vous vous lavez") == 0)            &&
+                   (strcmp(takes.choice_names[15],
+                           "se+to_de") == 0)                   &&
+                   (strcmp(takes.choices[15],
+                           "vous vous lavez d'arrêter") == 0)  &&
+                   (strcmp(takes.choices[16],
+                           "vous vous lavez à arrêter") == 0) ));
+
+    (void)d_test_suite_test(_suite,
+                            "its line settled with se=yes, or se=intr where "
+                            "an object is said without the pronoun too");
+    D_TEST_CHECK(_suite,
+                 ( (settled[0])                       &&
+                   (strstr(line[0],
+                           " to=de se=yes") != NULL)  &&
+                   (settled[1])                       &&
+                   (strstr(line[1],
+                           " to=à se=intr") != NULL)  &&
+                   (settled[2])                       &&
+                   (strstr(line[2],
+                           " se=") == NULL) ));
     d_desc_free(fr);
 
     return;
@@ -2794,7 +3105,7 @@ d_tests_desc_elicit_french_place(
                             "its place kept in the review row, in no field");
     D_TEST_CHECK(_suite,
                  ( (strstr(row,
-                           "adj.place\tbefore") != NULL)  &&
+                           "adj.place\tbefore") != NULL) &&
                    (strncmp(line,
                             "adj joli sense=pretty ",
                             22u) == 0) ));
@@ -2841,6 +3152,7 @@ d_tests_desc_elicit(
     d_tests_desc_elicit_questions(_suite);
     d_tests_desc_elicit_verb(_suite);
     d_tests_desc_elicit_frames(_suite);
+    d_tests_desc_elicit_after_object(_suite);
     d_tests_desc_elicit_needed(_suite);
     d_tests_desc_elicit_forms(_suite);
     d_tests_desc_elicit_roles(_suite);
@@ -2858,6 +3170,7 @@ d_tests_desc_elicit(
     d_tests_desc_elicit_french_aspirate(_suite);
     d_tests_desc_elicit_french_place(_suite);
     d_tests_desc_elicit_french_to(_suite);
+    d_tests_desc_elicit_french_se(_suite);
 
     return;
 }

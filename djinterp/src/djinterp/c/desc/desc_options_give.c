@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/desc/desc_options_give.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_options.h"  // its header
 // std
@@ -74,7 +74,8 @@ d_desc_option_give(
                   ? D_DESC_OK
                   : d_desc_set_lr_budget(_session,
                                          budget);
-    each[9] = D_DESC_OK;
+    each[9] = d_desc_set_meant(_session,
+                               (unsigned)d_desc_option_meant());
 
     // the first a session refused
     for (i = 0u;

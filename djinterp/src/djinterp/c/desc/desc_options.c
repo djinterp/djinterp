@@ -11,15 +11,14 @@
 * path:      /src/djinterp/c/desc/desc_options.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_options.h"  // corresponding header
 // std
 #include <stddef.h>  // NULL
 #include <string.h>  // strcmp, strlen
 // djinterp
-#include "../../../../inc/djinterp/c/desc/desc_machines.h"  // describe's
-                                                            // choices
+#include "../../../../inc/djinterp/c/desc/desc_machines.h"  // the machines
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint32_t,
                                                        // INT64_MAX, INT64_MIN
@@ -138,8 +137,8 @@ static const struct dj_option_env_name dj_internal_desc_clarifies[] =
 
 // dj_internal_desc_on_offs, dj_internal_desc_check_alls
 //   constants: a session's setting off or on (desc.fold, desc.noun_is,
-// desc.lr_exact, desc.grammar_strict), and what a pack's check says
-// (desc.check_all); DS156 A.
+// desc.lr_exact, desc.grammar_strict, desc.meant), and what a pack's check
+// says (desc.check_all); DS156 A, DS99 A.
 static const struct dj_option_env_name dj_internal_desc_on_offs[] =
 {
     { "off", 0 }, { "on", 1 }
@@ -367,7 +366,12 @@ static const struct dj_option_env_var dj_internal_desc_schema[D_DESC_VARS] =
                                D_CFG_DESC_LANGUAGE,
                                "the language desc's djin makes its sessions "
                                "on, and so the one its form asks about a "
-                               "word in: en or fr")
+                               "word in: en or fr"),
+    D_OPTION_ENV_CHOICE_KNOB("meant",
+                             dj_internal_desc_on_offs,
+                             D_CFG_DESC_MEANT,
+                             "whether a sentence is said back as what it was "
+                             "taken to mean, before the reply: off or on")
 };
 
 
@@ -452,7 +456,8 @@ static struct dj_internal_desc_djin_state dj_internal_desc_djin =
             &dj_internal_desc_schema[D_DESC_VAR_LR_EXACT],
             &dj_internal_desc_schema[D_DESC_VAR_LR_BUDGET],
             &dj_internal_desc_schema[D_DESC_VAR_GRAMMAR_STRICT],
-            &dj_internal_desc_schema[D_DESC_VAR_LANGUAGE]
+            &dj_internal_desc_schema[D_DESC_VAR_LANGUAGE],
+            &dj_internal_desc_schema[D_DESC_VAR_MEANT]
         }
     }
 };
@@ -970,6 +975,19 @@ d_desc_option_grammar_strict(void)
 }
 
 /*
+d_desc_option_meant
+  desc.meant, in the global scope, else D_CFG_DESC_MEANT.
+*/
+uint32_t
+d_desc_option_meant(void)
+{
+    return d_internal_desc_option(NULL,
+                                  D_DESC_VAR_MEANT,
+                                  2u,
+                                  (uint32_t)D_CFG_DESC_MEANT);
+}
+
+/*
 d_desc_option_language
   desc.language, in the global scope, else D_CFG_DESC_LANGUAGE; English for a
 language not built.
@@ -1258,6 +1276,16 @@ uint32_t
 d_desc_option_grammar_strict(void)
 {
     return (uint32_t)D_CFG_DESC_GRAMMAR_STRICT;
+}
+
+/*
+d_desc_option_meant
+  Without desc's djin: D_CFG_DESC_MEANT.
+*/
+uint32_t
+d_desc_option_meant(void)
+{
+    return (uint32_t)D_CFG_DESC_MEANT;
 }
 
 /*
