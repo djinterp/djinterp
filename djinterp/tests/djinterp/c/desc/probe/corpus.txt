@@ -1317,3 +1317,37 @@ is the file saved as text?
 it is called "todo"
 it is named "todo" => it is called "todo"
 it was called the top
+
+## a question under a verb, in each form (DS217 A)
+the user must say what the box holds
+I do not know whether it is empty
+did you know whether it is empty?
+tell me who opened the file
+tell me who opens the file
+tell me what you pushed
+tell me what is empty
+tell me what was pushed
+tell me where it is
+tell me why it failed
+tell me how it works
+tell me which number you pushed
+I know what I can push
+tell me if the stack is empty => tell me whether the stack is empty
+can you tell me if the stack is empty? => can you tell me whether the stack is empty?
+
+## a receiver said first, and what one has tried or is going to do (DS217 A)
+do you show me the stack?
+did you show me the stack?
+you did not send us the file
+you will give them 5
+you have given me 5
+I am going to give you 5
+remember that it is empty
+I have tried to push 5
+I am trying to push 5
+have you tried to push 5?
+I have told you that it is empty
+I am going to try to push 5
+I am going to push 5
+it is going to be on the stack
+it is going to be pushed

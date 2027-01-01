@@ -6395,6 +6395,108 @@ static const char* const dj_internal_tests_desc_kind_as[] =
     NULL
 };
 
+// dj_internal_tests_desc_kind_asked
+//   constant: a question under a verb, in each form.
+static const char* const dj_internal_tests_desc_kind_asked[] =
+{
+    "the user must say what the box holds",
+    "(modal must) (that (question (clause hold",
+    "The user must say what the box holds.",
+    "I do not know whether it is empty",
+    "(that (question (clause be (subj (pronoun it)) (comp (adj empty))))) "
+        "(not)",
+    "I do not know whether it is empty.",
+    "did you know whether it is empty?",
+    "(tense past) (that (question",
+    "Did you know whether it is empty?",
+    "tell me who opened the file",
+    "(subj (wh who)) (obj (np file (det the))) (tense past)",
+    "Tell me who opened the file.",
+    "tell me what you pushed",
+    "(obj (wh what)) (tense past)",
+    "Tell me what you pushed.",
+    "tell me what is empty",
+    "(subj (wh what)) (comp (adj empty))",
+    "Tell me what is empty.",
+    "tell me what was pushed",
+    "(obj (wh what)) (tense past) (voice passive)",
+    "Tell me what was pushed.",
+    "tell me where it is",
+    "(subj (pronoun it)) (wh where)",
+    "Tell me where it is.",
+    "tell me why it failed",
+    "(wh why) (tense past)",
+    "Tell me why it failed.",
+    "tell me how it works",
+    "(wh how)",
+    "Tell me how it works.",
+    "tell me which number you pushed",
+    "(obj (np number (det which))) (tense past)",
+    "Tell me which number you pushed.",
+    "I know what I can push",
+    "(modal can)",
+    "I know what I can push.",
+    "tell me if the stack is empty",
+    "(that (question (clause be (subj (np stack",
+    "Tell me whether the stack is empty.",
+    "can you tell me if the stack is empty?",
+    "(modal can) (that (question",
+    "Can you tell me whether the stack is empty?",
+    NULL
+};
+
+// dj_internal_tests_desc_kind_told
+//   constant: a receiver said first, and what one has tried or is going to do.
+static const char* const dj_internal_tests_desc_kind_told[] =
+{
+    "do you show me the stack?",
+    "(to (pronoun I))",
+    "Do you show me the stack?",
+    "did you show me the stack?",
+    "(tense past) (to (pronoun I))",
+    "Did you show me the stack?",
+    "you did not send us the file",
+    "(tense past) (to (pronoun we)) (not)",
+    "You did not send us the file.",
+    "you will give them 5",
+    "(tense future) (to (pronoun they))",
+    "You will give them 5.",
+    "you have given me 5",
+    "(aspect perfect) (to (pronoun I))",
+    "You have given me 5.",
+    "I am going to give you 5",
+    "(aspect prospective) (to (pronoun you))",
+    "I am going to give you 5.",
+    "remember that it is empty",
+    "(command (clause remember (that (clause be",
+    "Remember that it is empty.",
+    "I have tried to push 5",
+    "(aspect perfect) (to (clause push",
+    "I have tried to push 5.",
+    "I am trying to push 5",
+    "(aspect progressive) (to (clause push",
+    "I am trying to push 5.",
+    "have you tried to push 5?",
+    "(aspect perfect) (to (clause push",
+    "Have you tried to push 5?",
+    "I have told you that it is empty",
+    "(aspect perfect) (that (clause be",
+    "I have told you that it is empty.",
+    "I am going to try to push 5",
+    "(aspect prospective) (to (clause push",
+    "I am going to try to push 5.",
+    "I am going to push 5",
+    "(obj 5) (aspect prospective)",
+    "I am going to push 5.",
+    "it is going to be on the stack",
+    "(aspect prospective) (on",
+    "It is going to be on the stack.",
+    "it is going to be pushed",
+    "(aspect prospective) (voice passive)",
+    "It is going to be pushed.",
+    NULL
+};
+
 // dj_internal_tests_desc_kinds
 //   constant: the kinds of DS217 A, in the order they were built.
 static const struct dj_tests_desc_kind dj_internal_tests_desc_kinds[] =
@@ -6410,7 +6512,11 @@ static const struct dj_tests_desc_kind dj_internal_tests_desc_kinds[] =
     { "two clauses or complements joined, neither, and what one may not be in",
       dj_internal_tests_desc_kind_join },
     { "what a thing is saved or read as, and what it is called",
-      dj_internal_tests_desc_kind_as }
+      dj_internal_tests_desc_kind_as },
+    { "a question under a verb, in each form",
+      dj_internal_tests_desc_kind_asked },
+    { "a receiver said first, and what one has tried or is going to do",
+      dj_internal_tests_desc_kind_told }
 };
 
 /*
