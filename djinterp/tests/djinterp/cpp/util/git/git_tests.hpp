@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/util/git/git_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.28
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -169,6 +169,12 @@ bool
 tests_git_stage();
 
 bool
+tests_git_stage_literal();
+
+bool
+tests_git_staged_rename();
+
+bool
 tests_git_staged_paths();
 
 bool
@@ -185,6 +191,9 @@ tests_git_commit_message();
 
 bool
 tests_git_commit_refused();
+
+bool
+tests_git_settings();
 
 bool
 tests_git_log();
@@ -248,6 +257,12 @@ tests_git_spec()
         D_TEST_CASE_TAGS(tests_git_stage,
                          "paths of any characters are staged",
                          "requires:git"),
+        D_TEST_CASE_TAGS(tests_git_stage_literal,
+                         "a path is a name and never a pattern",
+                         "requires:git"),
+        D_TEST_CASE_TAGS(tests_git_staged_rename,
+                         "a renamed file is staged by both its names",
+                         "requires:git"),
         D_TEST_CASE_TAGS(tests_git_staged_paths,
                          "what is staged is listed as it is, from the top",
                          "requires:git"),
@@ -265,6 +280,9 @@ tests_git_spec()
                          "requires:git"),
         D_TEST_CASE_TAGS(tests_git_commit_refused,
                          "a commit git refuses before it reads the message",
+                         "requires:git"),
+        D_TEST_CASE_TAGS(tests_git_settings,
+                         "what a user has git do changes nothing here",
                          "requires:git"),
         D_TEST_CASE_TAGS(tests_git_log,
                          "the history, the newest first",

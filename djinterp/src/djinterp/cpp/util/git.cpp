@@ -16,7 +16,7 @@
 * path:      /src/djinterp/cpp/util/git.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../inc/djinterp/cpp/util/git.hpp"  // corresponding header
 // djinterp
@@ -399,7 +399,7 @@ NS_INTERNAL
     )
     {
         std::vector<std::string> args = { "log", "-z", "--no-show-signature",
-                                          commit_format };
+                                          "--encoding=UTF-8", commit_format };
 
         // a bound, where the caller set one
         if (_limit > 0)
@@ -408,6 +408,30 @@ NS_INTERNAL
         }
 
         return args;
+    }
+
+    /**
+     * @brief The arguments that have git print the paths of what is staged, a
+     *        NUL after each.
+     *
+     * @return git's arguments, after which may stand two dashes and a path.
+     *
+     * With -z git writes a path as it is; without, it writes one with a
+     * character out of the ordinary in quotes, its bytes as escapes. A rename
+     * is a removal and an addition, both of them staged, and git would name
+     * the second alone. The rest override what a user may have set: that git
+     * name paths from the directory it runs in, and leave out those beside it
+     * (diff.relative); that it leave out submodules (diff.ignoreSubmodules);
+     * and that it take the paths' order from a file, without which it prints
+     * none (diff.orderFile).
+     */
+    static
+    std::vector<std::string>
+    staged_arguments()
+    {
+        return { "--literal-pathspecs", "-c", "diff.relative=false", "diff",
+                 "--cached", "--name-only", "-z", "--no-renames",
+                 "--ignore-submodules=none", "-O/dev/null" };
     }
 
     /**
@@ -807,9 +831,11 @@ bool DRepository::is_repository() const
 
 /*
 DRepository::stage
-  The two dashes end git's options, so a path may begin with one. git's exit
-code is the same for a path that is not there and for one it will not take, so
-where it refused it is asked whether it sees the path at all, ignored or not.
+  The two dashes end git's options, so a path may begin with one, and a path is
+literal, or git would read the brackets of a[1] as a pattern, and stage a1 too.
+git's exit code is the same for a path that is not there and for one it will not
+take, so where it refused it is asked whether it sees the path at all, ignored
+or not.
 */
 DResult<bool> DRepository::stage(
     const std::string& _path
@@ -825,11 +851,11 @@ DResult<bool> DRepository::stage(
     std::string output;
 
     // git refused the path
-    if (m_run({ "add", "--", _path },
+    if (m_run({ "--literal-pathspecs", "add", "--", _path },
               output) != 0)
     {
-        if (m_finds_none({ "ls-files", "-z", "--cached", "--others", "--",
-                           _path }))
+        if (m_finds_none({ "--literal-pathspecs", "ls-files", "-z", "--cached",
+                           "--others", "--", _path }))
         {
             return DResult<bool>(DStatus::path_not_found,
                                  "no such path in the work tree or the index");
@@ -845,9 +871,9 @@ DResult<bool> DRepository::stage(
 
 /*
 DRepository::unstage
-  The two dashes end git's options, so a path may begin with one. A path whose
-removal is staged is in the last commit and not in the index, so that where git
-refused, both are asked for it.
+  The two dashes end git's options, so a path may begin with one, and a path is
+literal, as in stage. One whose removal is staged is in the last commit and not
+in the index, so that where git refused, both are asked for it.
 */
 DResult<bool> DRepository::unstage(
     const std::string& _path
@@ -863,13 +889,17 @@ DResult<bool> DRepository::unstage(
     std::string output;
 
     // git refused the path
-    if (m_run({ "restore", "--staged", "--", _path },
+    if (m_run({ "--literal-pathspecs", "restore", "--staged", "--", _path },
               output) != 0)
     {
-        if ( (m_finds_none({ "ls-files", "-z", "--cached", "--",
-                             _path })) &&
-             (m_finds_none({ "diff", "--cached", "--name-only", "-z", "--",
-                             _path })) )
+        std::vector<std::string> args = internal::staged_arguments();
+
+        args.push_back("--");
+        args.push_back(_path);
+
+        if ( (m_finds_none({ "--literal-pathspecs", "ls-files", "-z",
+                             "--cached", "--", _path })) &&
+             (m_finds_none(args)) )
         {
             return DResult<bool>(DStatus::path_not_found,
                                  "no such path in the index or last commit");
@@ -885,10 +915,7 @@ DResult<bool> DRepository::unstage(
 
 /*
 DRepository::staged_paths
-  With -z git writes each path as it is, and a NUL after it; without, it writes
-one with a character out of the ordinary in quotes, its bytes as escapes. A user
-may have git name paths from the directory it runs in, and leave out those
-beside it (diff.relative), which is asked not to be.
+  A path holds any byte but a NUL, and git writes one after each.
 */
 std::vector<std::string> DRepository::staged_paths() const
 {
@@ -896,8 +923,7 @@ std::vector<std::string> DRepository::staged_paths() const
     std::string              output;
 
     // a git that failed has nothing to say
-    if (m_run({ "-c", "diff.relative=false", "diff", "--cached", "--name-only",
-                "-z" },
+    if (m_run(internal::staged_arguments(),
               output) == 0)
     {
         (void)internal::read_fields(output,
@@ -914,6 +940,10 @@ nothing is staged is asked beforehand, since git's exit code for it is the one
 it has for any refusal, and so is a time before 1970, which git would read as
 another. What it recorded, the committer, the times and the message as it tidied
 it, is git's to say, so the commit is read back.
+  Three arguments override what a user may have set: that git take the lines
+that begin with # out of a message (commit.cleanup), or all after the line it
+ends one with in an editor (commit.verbose), which are the caller's here; and
+that it record another encoding with it than its own (i18n.commitEncoding).
 */
 DResult<DCommit> DRepository::commit(
     const std::string& _message,
@@ -941,7 +971,9 @@ DResult<DCommit> DRepository::commit(
                                 "git has no time before 1970");
     }
 
-    std::vector<std::string> args = { "commit", "-F", "-", "--author",
+    std::vector<std::string> args = { "-c", "i18n.commitEncoding=UTF-8",
+                                      "commit", "--cleanup=whitespace",
+                                      "--no-verbose", "-F", "-", "--author",
                                       _author.name + " <" + _author.email +
                                           ">" };
 

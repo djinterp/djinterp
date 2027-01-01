@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/util/git/git_tests_repository.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.28
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./git_tests.hpp"  // corresponding header
 // std
@@ -197,12 +197,100 @@ tests_git_stage()
 }
 
 /*
+tests_git_stage_literal
+  Tests the following:
+  - a path with brackets is a name: a file that they would match as a pattern is
+    neither staged with it nor taken back with it
+  - one that is not there is said to be so, though it would match as a pattern
+*/
+bool
+tests_git_stage_literal()
+{
+    const std::string path = tests_git_make_repository();
+
+    D_TEST_REQUIRE(!path.empty());
+
+    git::DRepository tree(path);
+    std::string      output;
+
+    D_TEST_REQUIRE(tests_git_write(path,
+                                   "a[1].txt",
+                                   "text"));
+    D_TEST_REQUIRE(tests_git_write(path,
+                                   "a1.txt",
+                                   "text"));
+    D_TEST_EXPECT(static_cast<bool>(tree.stage("a[1].txt")));
+    D_TEST_EXPECT(tree.staged_paths() ==
+                  std::vector<std::string>(1,
+                                           "a[1].txt"));
+    D_TEST_EXPECT(tree.stage("a[!2].txt").code() ==
+                  git::DStatus::path_not_found);
+    D_TEST_REQUIRE(static_cast<bool>(tree.commit("first",
+                                                 an_author())));
+
+    D_TEST_REQUIRE(tests_git_write(path,
+                                   "a[1].txt",
+                                   "more"));
+    D_TEST_REQUIRE(tests_git_run(path,
+                                 { "add", "-A" },
+                                 output) == 0);
+    D_TEST_EXPECT(static_cast<bool>(tree.unstage("a[1].txt")));
+    D_TEST_EXPECT(tree.staged_paths() ==
+                  std::vector<std::string>(1,
+                                           "a1.txt"));
+    D_TEST_EXPECT(tree.unstage("a[!2].txt").code() ==
+                  git::DStatus::path_not_found);
+
+    return true;
+}
+
+/*
+tests_git_staged_rename
+  Tests the following:
+  - a file that was renamed is staged by both its names
+  - with both taken back, nothing is staged
+*/
+bool
+tests_git_staged_rename()
+{
+    const std::string path = tests_git_make_repository();
+
+    D_TEST_REQUIRE(!path.empty());
+
+    git::DRepository tree(path);
+    std::string      output;
+
+    D_TEST_REQUIRE(commit_file(tree,
+                               "old",
+                               "first"));
+    D_TEST_REQUIRE(tests_git_run(path,
+                                 { "mv", "old", "new" },
+                                 output) == 0);
+
+    const std::vector<std::string> staged = tree.staged_paths();
+
+    D_TEST_REQUIRE(staged ==
+                   std::vector<std::string>({ "new", "old" }));
+
+    for (const std::string& each : staged)
+    {
+        D_TEST_EXPECT(static_cast<bool>(tree.unstage(each)));
+    }
+
+    D_TEST_EXPECT(tree.staged_paths().empty());
+
+    return true;
+}
+
+/*
 tests_git_staged_paths
   Tests the following:
   - a repository made of a directory in the work tree lists what is staged
     beside it as well, each path from the top, whatever the user's diff.relative
-    says
+    says, and though his diff.orderFile is not there
   - each path listed is one the repository takes back
+  - one beside it whose removal is staged, and which git will not take back
+    while another git holds the index, is not said to be missing
 */
 bool
 tests_git_staged_paths()
@@ -230,6 +318,9 @@ tests_git_staged_paths()
                                  { "config", "diff.relative", "true" },
                                  output) == 0);
     D_TEST_REQUIRE(tests_git_run(path,
+                                 { "config", "diff.orderFile", "missing" },
+                                 output) == 0);
+    D_TEST_REQUIRE(tests_git_run(path,
                                  { "add", "-A" },
                                  output) == 0);
 
@@ -246,6 +337,15 @@ tests_git_staged_paths()
     }
 
     D_TEST_EXPECT(tree.staged_paths().empty());
+
+    D_TEST_REQUIRE(tests_git_run(path,
+                                 { "rm", "-q", "--cached", "a" },
+                                 output) == 0);
+    D_TEST_REQUIRE(tests_git_write(path + "/.git",
+                                   "index.lock",
+                                   "text"));
+    D_TEST_EXPECT(in.unstage("../a").code() == git::DStatus::backend_failure);
+    D_TEST_EXPECT(in.unstage("../b").code() == git::DStatus::path_not_found);
 
     return true;
 }
@@ -508,6 +608,74 @@ tests_git_commit_refused()
     D_TEST_EXPECT(tree.staged_paths().size() == 1u);
     D_TEST_EXPECT(newest(path,
                          "%H").empty());
+
+    return true;
+}
+
+/*
+tests_git_settings
+  Tests the following:
+  - a message keeps its lines that begin with #, and those after the line git
+    ends one with in an editor, and is UTF-8 in the commit and from it, whatever
+    the user has git do with messages
+  - a submodule that is staged is listed and committed, though the user has git
+    leave submodules out
+*/
+bool
+tests_git_settings()
+{
+    static const char* const SETTINGS[][2] =
+    {
+        { "commit.cleanup",         "strip" },
+        { "commit.verbose",         "true" },
+        { "i18n.commitEncoding",    "ISO-8859-1" },
+        { "i18n.logOutputEncoding", "ISO-8859-1" },
+        { "diff.ignoreSubmodules",  "all" }
+    };
+
+    const std::string path = tests_git_make_repository();
+
+    D_TEST_REQUIRE(!path.empty());
+
+    git::DRepository  tree(path);
+    const std::string message = "caf\xC3\xA9\n\n#12 is mended\n"
+                                "# ------------------------ >8 "
+                                "------------------------\nand more";
+    std::string       output;
+
+    D_TEST_REQUIRE(commit_file(tree,
+                               "a",
+                               "first"));
+
+    for (const char* const (&setting)[2] : SETTINGS)
+    {
+        D_TEST_REQUIRE(tests_git_run(path,
+                                     { "config", setting[0], setting[1] },
+                                     output) == 0);
+    }
+
+    // a submodule in the index is a commit's id, whether it is there or not
+    const std::string link = "160000," + history(tree).front().id + ",sub";
+
+    D_TEST_REQUIRE(tests_git_run(path,
+                                 { "update-index", "--add", "--cacheinfo",
+                                   link },
+                                 output) == 0);
+    D_TEST_EXPECT(tree.staged_paths() ==
+                  std::vector<std::string>(1,
+                                           "sub"));
+
+    const git::DResult<git::DCommit> made = tree.commit(message,
+                                                        an_author());
+
+    D_TEST_REQUIRE(static_cast<bool>(made));
+    D_TEST_EXPECT(made.value().message == message);
+    D_TEST_EXPECT(history(tree).front().message == message);
+    D_TEST_REQUIRE(tests_git_run(path,
+                                 { "cat-file", "commit", "HEAD" },
+                                 output) == 0);
+    D_TEST_EXPECT(output.find("\nencoding ") == std::string::npos);
+    D_TEST_EXPECT(output.find("\n\n" + message + "\n") != std::string::npos);
 
     return true;
 }

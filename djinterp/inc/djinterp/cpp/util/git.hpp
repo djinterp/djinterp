@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/util/git.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -375,7 +375,9 @@ public:
     /**
      * @brief Stages a path, by `git add`.
      *
-     * @param[in] _path  a file or a directory, relative to the work tree.
+     * @param[in] _path  a file or a directory, relative to the work tree. It is
+     *                   a name and never a pattern, whatever characters it
+     *                   holds.
      * @return true, or DStatus::not_a_repository, DStatus::path_not_found where
      *         neither the work tree nor the index has such a path, or
      *         DStatus::backend_failure where git refused for another reason, as
@@ -389,7 +391,9 @@ public:
      * @brief Takes a path out of the index, by `git restore --staged`. The
      *        file itself is left as it is.
      *
-     * @param[in] _path  a file or a directory, relative to the work tree.
+     * @param[in] _path  a file or a directory, relative to the work tree. It is
+     *                   a name and never a pattern, whatever characters it
+     *                   holds.
      * @return true, or DStatus::not_a_repository, DStatus::path_not_found where
      *         neither the index nor the last commit has such a path, or
      *         DStatus::backend_failure where git refused for another reason, as
@@ -404,18 +408,20 @@ public:
      *        `git diff --cached --name-only`.
      *
      * @return the paths, byte for byte as the index has them and relative to
-     *         the top of the work tree; none where nothing is staged, and where
-     *         git could not say.
+     *         the top of the work tree, a renamed file's old one beside its
+     *         new; none where nothing is staged, and where git could not say.
      */
     std::vector<std::string> staged_paths() const;
 
     /**
      * @brief Commits what is staged, by `git commit`.
      *
-     * @note git tidies a message, blanks at a line's end and empty lines among
-     *       the rest; the commit that is returned has it as git recorded it.
+     * @note git tidies a message's white space: blanks at a line's end, and
+     *       empty lines at either end and one after another. The commit that is
+     *       returned has it as git recorded it.
      *
-     * @param[in] _message  the message, of any length and any number of lines.
+     * @param[in] _message  the message in UTF-8, of any length and any number
+     *                      of lines; one that begins with # is kept.
      * @param[in] _author   who wrote it, and when: 0 for the time git runs at,
      *                      and otherwise recorded as a time in UTC, a time_t
      *                      having no zone. git has no time before 1970. The
@@ -434,6 +440,9 @@ public:
     /**
      * @brief Walks the history, the newest commit first, by `git log`.
      *
+     * @note Names and messages are in UTF-8, whatever encoding a commit was
+     *       made in, where git knows it.
+     *
      * @param[in] _limit  the most commits to return; 0 for all of them.
      * @return the commits, each whole; or DStatus::not_a_repository, or
      *         DStatus::backend_failure where git refused, as it does before the
@@ -450,7 +459,7 @@ private:
     /**
      * @brief Runs git in the work tree and reads what it prints.
      *
-     * @param[in]  _args    git's arguments, its sub-command first.
+     * @param[in]  _args    git's arguments, after the work tree's.
      * @param[out] _output  receives the bytes of its standard output.
      * @return git's exit code, or -1 where it was not run or its output was
      *         not read whole.
@@ -476,7 +485,7 @@ private:
      * @brief Runs git in the work tree and gives it its input. What it prints
      *        is dropped.
      *
-     * @param[in] _args   git's arguments, its sub-command first.
+     * @param[in] _args   git's arguments, after the work tree's.
      * @param[in] _input  the bytes of its standard input.
      * @return git's exit code, or -1 where it was not run, or ended well
      *         without its whole input.
