@@ -27,7 +27,7 @@
 * path:      /tests/djinterp/cpp/paradigm/adapter/adapter/adapter_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.09
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_ADAPTER_TESTS_
@@ -38,7 +38,7 @@
 #include <vector>   // std::vector
 // djinterp
 #include "../../../../../../inc/djinterp/cpp/paradigm/adapter/adapter.hpp"  // the header under test (bare form)
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module (full-from-inc)
+#include "../../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 
 
 //==============================================================================

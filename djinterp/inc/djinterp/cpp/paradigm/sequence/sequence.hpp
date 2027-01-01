@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/cpp/paradigm/sequence/sequence.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.10
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -49,14 +49,14 @@ TABLE OF CONTENTS
     ---------------
 2.  SEQUENCE
     --------
-    1.  construction
-    2.  element access
-    3.  capacity
-    4.  iteration
-    5.  modification
-    6.  subsequence
-    7.  comparison
-    8.  conversion
+    1.  Construction
+    2.  Element access
+    3.  Capacity
+    4.  Iteration
+    5.  Modification
+    6.  Subsequence
+    7.  Comparison
+    8.  Conversion
 3.  FACTORIES
     ---------
 */
@@ -75,12 +75,11 @@ TABLE OF CONTENTS
 #include <initializer_list>  // std::initializer_list
 #include <iterator>          // std::iterator_traits
 #include <type_traits>       // std::enable_if, std::is_convertible
+#include <utility>           // std::declval
 #include <vector>            // std::vector
 // djinterp
 #include "../../djinterp.hpp"          // framework root
 #include "../../meta/type_traits.hpp"  // conjunction, void_t
-// re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // fixed-width integers
 
 
 NS_DJINTERP
@@ -143,7 +142,7 @@ public:
     using iterator        = typename std::vector<Type>::iterator;
     using const_iterator  = typename std::vector<Type>::const_iterator;
 
-    // 2.1    construction
+    // 2.1    Construction
     //--------------------------------------------------------------------------
     // DSequence (default)
     /**
@@ -264,7 +263,7 @@ public:
                  _value)
     {}
 
-    // 2.2    element access
+    // 2.2    Element access
     //--------------------------------------------------------------------------
     // operator[]
     /**
@@ -360,7 +359,7 @@ public:
         return m_data.data();
     }
 
-    // 2.3    capacity
+    // 2.3    Capacity
     //--------------------------------------------------------------------------
     // size
     /**
@@ -384,7 +383,7 @@ public:
         return m_data.empty();
     }
 
-    // 2.4    iteration
+    // 2.4    Iteration
     //--------------------------------------------------------------------------
     // begin
     /**
@@ -452,7 +451,7 @@ public:
         return m_data.cend();
     }
 
-    // 2.5    modification
+    // 2.5    Modification
     //--------------------------------------------------------------------------
     // push_back
     /**
@@ -557,7 +556,7 @@ public:
         return;
     }
 
-    // 2.6    subsequence
+    // 2.6    Subsequence
     //--------------------------------------------------------------------------
     // sub
     /**
@@ -607,7 +606,7 @@ public:
                    _count);
     }
 
-    // 2.7    comparison
+    // 2.7    Comparison
     //--------------------------------------------------------------------------
     // operator==
     /**
@@ -659,7 +658,7 @@ public:
         return !(_a == _b);
     }
 
-    // 2.8    conversion
+    // 2.8    Conversion
     //--------------------------------------------------------------------------
     // vec
     /**

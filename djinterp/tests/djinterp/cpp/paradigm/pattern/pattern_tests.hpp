@@ -35,7 +35,7 @@
 * path:      /tests/djinterp/cpp/paradigm/pattern/pattern_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_PATTERN_TESTS_
@@ -44,9 +44,10 @@
 // std
 #include <string>   // std::string
 #include <utility>  // std::move
+#include <vector>   // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/cpp/paradigm/pattern/pattern.hpp"  // the header under test (bare form)
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 
 
 // the name ::djinterp::test exists in both faces for the dt alias below

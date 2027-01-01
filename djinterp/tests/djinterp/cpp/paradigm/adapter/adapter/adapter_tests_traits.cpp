@@ -13,13 +13,14 @@
 * path:      /tests/djinterp/cpp/paradigm/adapter/adapter/adapter_tests_traits.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.10
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // std
-#include <set>     // std::set
-#include <string>  // std::string
-#include <vector>  // std::vector
+#include <cstddef>  // std::size_t
+#include <set>      // std::set
+#include <string>   // std::string
+#include <vector>   // std::vector
 // djinterp
 #include "../../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "adapter_tests.hpp"  // the suite's declarations

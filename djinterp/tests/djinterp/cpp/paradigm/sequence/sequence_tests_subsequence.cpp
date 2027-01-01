@@ -16,10 +16,9 @@
 * path:      /tests/djinterp/cpp/paradigm/sequence/sequence_tests_subsequence.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
-// std
 // djinterp
 #include "sequence_tests.hpp"  // the suite's declarations
 

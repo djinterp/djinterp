@@ -11,11 +11,11 @@
 * path:      /tests/djinterp/cpp/paradigm/momento/memento_tests_undo_redo.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // std
-#include <string>  // std::string_view
+#include <string_view>  // std::string_view
 // djinterp
 #include "memento_tests.hpp"  // the suite's declarations
 

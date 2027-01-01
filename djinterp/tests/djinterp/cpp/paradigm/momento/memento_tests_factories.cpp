@@ -11,10 +11,9 @@
 * path:      /tests/djinterp/cpp/paradigm/momento/memento_tests_factories.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
-// std
 // djinterp
 #include "memento_tests.hpp"  // the suite's declarations
 

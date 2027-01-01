@@ -84,7 +84,7 @@
 * path:      /inc/djinterp/cpp/paradigm/publisher/publisher.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -100,15 +100,15 @@ TABLE OF CONTENTS
     ----------------
 5.  SUBSCRIBER REGISTRY
     -------------------
-    1.  registration
-    2.  dispatch
-    3.  bookkeeping
+    1.  Registration
+    2.  Dispatch
+    3.  Bookkeeping
 6.  BROKER (CRTP BASE)
     ------------------
-    1.  subscription surface
-    2.  publication surface
-    3.  customization points (default implementations)
-    4.  bookkeeping
+    1.  Subscription surface
+    2.  Publication surface
+    3.  Customization points (default implementations)
+    4.  Bookkeeping
 7.  BUS (DEFAULT CONCRETE BROKER)
     -----------------------------
 8.  CONFORMANCE TRAITS
@@ -742,7 +742,7 @@ public:
         : m_buckets()
     {}
 
-    // 5.1    registration
+    // 5.1    Registration
     //--------------------------------------------------------------------------
     // add
     /**
@@ -926,7 +926,7 @@ public:
         return reclaimed;
     }
 
-    // 5.2    dispatch
+    // 5.2    Dispatch
     //--------------------------------------------------------------------------
     // dispatch
     /**
@@ -986,7 +986,7 @@ public:
         return delivered;
     }
 
-    // 5.3    bookkeeping
+    // 5.3    Bookkeeping
     //--------------------------------------------------------------------------
     // subscriber_count
     /**
@@ -1235,7 +1235,7 @@ public:
     using status_type       = DPubSubStatus;
     using size_type         = std::size_t;
 
-    // 6.1    subscription surface
+    // 6.1    Subscription surface
     //--------------------------------------------------------------------------
     // subscribe
     /**
@@ -1309,7 +1309,7 @@ public:
         return;
     }
 
-    // 6.2    publication surface
+    // 6.2    Publication surface
     //--------------------------------------------------------------------------
     // publish
     /**
@@ -1362,7 +1362,7 @@ public:
                                    _payload);
     }
 
-    // 6.3    customization points (default implementations)
+    // 6.3    Customization points (default implementations)
     //--------------------------------------------------------------------------
     // should_publish
     /**
@@ -1445,7 +1445,7 @@ public:
                : DPubSubStatusNoSubscribers;
     }
 
-    // 6.4    bookkeeping
+    // 6.4    Bookkeeping
     //--------------------------------------------------------------------------
     // subscriber_count
     /**

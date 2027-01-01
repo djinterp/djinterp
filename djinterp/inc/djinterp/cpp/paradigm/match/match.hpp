@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/cpp/paradigm/match/match.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -66,17 +66,19 @@ TABLE OF CONTENTS
     ----------------------
 3.  MATCH CLAUSE (static)
     ---------------------
-    1.  DMatchClause
-    2.  when
+    1.  The clause and its maker
+         1.  DMatchClause
+         2.  when
 4.  MATCHER (runtime, type-erased)
     ------------------------------
-    1.  clause registration
-    2.  evaluation
-    3.  introspection
+    1.  Clause registration
+    2.  Evaluation
+    3.  Introspection
 5.  FREE-FUNCTION HELPERS
     ---------------------
-    1.  make_matcher
-    2.  apply_range
+    1.  The helpers
+         1.  make_matcher
+         2.  apply_range
 6.  STRUCTURAL TRAITS
     -----------------
 7.  C++20 CONCEPTS
@@ -371,8 +373,9 @@ static D_CONSTEXPR bool is_match_guard_v =
 // 3.  MATCH CLAUSE (static)
 //==============================================================================
 
-// 3.1    DMatchClause
+// 3.1    The clause and its maker
 //------------------------------------------------------------------------------
+// 3.1.1
 // DMatchClause
 //   class: a static (pattern, handler) pairing - one arm of a match,
 // with no type erasure.  Exposes the applicability test and the arm
@@ -507,8 +510,7 @@ private:
     Handler m_handler;
 };
 
-// 3.2    when
-//------------------------------------------------------------------------------
+// 3.1.2
 // when
 /**
  * @brief Constructs a DMatchClause from a pattern and a handler.
@@ -565,7 +567,7 @@ public:
           m_otherwise()
     {}
 
-    // 4.1    clause registration
+    // 4.1    Clause registration
     //--------------------------------------------------------------------------
     // when
     /**
@@ -721,7 +723,7 @@ public:
         return *this;
     }
 
-    // 4.2    evaluation
+    // 4.2    Evaluation
     //--------------------------------------------------------------------------
     // apply
     /**
@@ -783,7 +785,7 @@ public:
         return err<output_type, status_type>(DMatchStatusNoMatch);
     }
 
-    // 4.3    introspection
+    // 4.3    Introspection
     //--------------------------------------------------------------------------
     // size
     /**
@@ -931,8 +933,9 @@ private:
 // 5.  FREE-FUNCTION HELPERS
 //==============================================================================
 
-// 5.1    make_matcher
+// 5.1    The helpers
 //------------------------------------------------------------------------------
+// 5.1.1
 // make_matcher
 /**
  * @brief Constructs an empty DMatcher<Input, Output>, letting the caller open a
@@ -949,8 +952,7 @@ make_matcher()
     return DMatcher<Input, Output>();
 }
 
-// 5.2    apply_range
-//------------------------------------------------------------------------------
+// 5.1.2
 // apply_range
 /**
  * @brief Applies a matcher across [_first, _last), collecting the output of

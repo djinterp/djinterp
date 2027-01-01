@@ -33,12 +33,13 @@
 * path:      /tests/djinterp/cpp/paradigm/visitor/visitor_tests_static.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // std
 #include <string>       // std::string
 #include <type_traits>  // std::is_same, std::is_polymorphic, std::true_type
+#include <utility>      // std::declval
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "visitor_tests.hpp"  // the suite's declarations

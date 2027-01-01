@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/cpp/paradigm/pattern/pattern.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -61,27 +61,28 @@ TABLE OF CONTENTS
     ------------
 2.  CAPTURE MAP
     -----------
-    1.  capacity
-    2.  lookup
-    3.  mutation
-    4.  iteration
-    5.  storage access
+    1.  Capacity
+    2.  Lookup
+    3.  Mutation
+    4.  Iteration
+    5.  Storage access
 3.  MATCH RESULT
     ------------
 4.  PATTERN (CRTP BASE)
     -------------------
-    1.  predicate face (operator())
-    2.  match face
-    3.  extractor face
-    4.  renderer face
-    5.  rewrite face
+    1.  Predicate face (operator())
+    2.  Match face
+    3.  Extractor face
+    4.  Renderer face
+    5.  Rewrite face
 5.  PATTERN TRAITS
     --------------
 6.  COMBINATORS
     -----------
-    1.  pattern_and
-    2.  pattern_or
-    3.  pattern_not
+    1.  The combinators
+         1.  pattern_and
+         2.  pattern_or
+         3.  pattern_not
 7.  C++20 CONCEPTS
     --------------
 */
@@ -230,7 +231,7 @@ public:
         : m_entries()
     {}
 
-    // 2.1    capacity
+    // 2.1    Capacity
     //--------------------------------------------------------------------------
     // empty
     /**
@@ -267,7 +268,7 @@ public:
         return;
     }
 
-    // 2.2    lookup
+    // 2.2    Lookup
     //--------------------------------------------------------------------------
     // find
     /**
@@ -333,7 +334,7 @@ public:
         return (find(_key) != nullptr);
     }
 
-    // 2.3    mutation
+    // 2.3    Mutation
     //--------------------------------------------------------------------------
     // set
     /**
@@ -448,7 +449,7 @@ public:
         return;
     }
 
-    // 2.4    iteration
+    // 2.4    Iteration
     //--------------------------------------------------------------------------
     // begin
     /**
@@ -494,7 +495,7 @@ public:
         return m_entries.end();
     }
 
-    // 2.5    storage access
+    // 2.5    Storage access
     //--------------------------------------------------------------------------
     // entries
     /**
@@ -610,7 +611,7 @@ class DPattern
 public:
     using derived_type = Derived;
 
-    // 4.1    predicate face (operator())
+    // 4.1    Predicate face (operator())
     //--------------------------------------------------------------------------
     // operator()
     /**
@@ -632,7 +633,7 @@ public:
         return m_self().do_match(_in);
     }
 
-    // 4.2    match face
+    // 4.2    Match face
     //--------------------------------------------------------------------------
     // match
     /**
@@ -652,7 +653,7 @@ public:
         return m_self().do_match(_in);
     }
 
-    // 4.3    extractor face
+    // 4.3    Extractor face
     //--------------------------------------------------------------------------
     // extract
     /**
@@ -674,7 +675,7 @@ public:
         return m_self().do_extract(_in);
     }
 
-    // 4.4    renderer face
+    // 4.4    Renderer face
     //--------------------------------------------------------------------------
     // render
     /**
@@ -695,7 +696,7 @@ public:
         return m_self().do_render(_captures);
     }
 
-    // 4.5    rewrite face
+    // 4.5    Rewrite face
     //--------------------------------------------------------------------------
     // rewrite
     /**
@@ -930,7 +931,7 @@ private:
 // 6.  COMBINATORS
 //==============================================================================
 
-// 6.1    pattern_and
+// 6.1    The combinators
 //------------------------------------------------------------------------------
 // DPatternAndCombinator
 //   class: combinator that matches iff both child patterns match.
@@ -1095,6 +1096,7 @@ private:
     PatternB m_b;
 };
 
+// 6.1.1
 // pattern_and
 /**
  * @brief Constructs a DPatternAndCombinator from two patterns of matching type.
@@ -1119,8 +1121,6 @@ pattern_and(
                                              std::forward<PatternB>(_b));
 }
 
-// 6.2    pattern_or
-//------------------------------------------------------------------------------
 // DPatternOrCombinator
 //   class: combinator that matches iff either child pattern
 // matches.  Extraction returns the left-hand result if it
@@ -1281,6 +1281,7 @@ private:
     PatternB m_b;
 };
 
+// 6.1.2
 // pattern_or
 /**
  * @brief Constructs a DPatternOrCombinator.
@@ -1305,8 +1306,6 @@ pattern_or(
                                              std::forward<PatternB>(_b));
 }
 
-// 6.3    pattern_not
-//------------------------------------------------------------------------------
 // DPatternNotCombinator
 //   class: combinator that matches iff the wrapped pattern does
 // NOT match.  Extraction yields an empty capture map on success
@@ -1419,6 +1418,7 @@ private:
     Pattern m_p;
 };
 
+// 6.1.3
 // pattern_not
 /**
  * @brief Constructs a DPatternNotCombinator.

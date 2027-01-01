@@ -15,10 +15,11 @@
 * path:      /tests/djinterp/cpp/paradigm/adapter/adapter/adapter_tests_class_iface.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.10
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // std
+#include <cstddef>      // std::size_t
 #include <stack>        // std::stack
 #include <type_traits>  // std::is_same
 #include <utility>      // std::move

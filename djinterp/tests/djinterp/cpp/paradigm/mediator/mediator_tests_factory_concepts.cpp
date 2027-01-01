@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests_factory_concepts.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // djinterp [test] : mediator_tests_factory_concepts.cpp
 //   Two dialect-gated layers.  The convenience factories (section 9, C++14+):
@@ -24,6 +24,8 @@
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "mediator_tests.hpp"  // the suite's declarations
+// re_std
+#include "../../../../../inc/re_std/cpp/any/any.hpp"  // re_std::any
 
 
 NS_DJINTERP

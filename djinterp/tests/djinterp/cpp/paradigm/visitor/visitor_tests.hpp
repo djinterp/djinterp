@@ -40,7 +40,7 @@
 * path:      /tests/djinterp/cpp/paradigm/visitor/visitor_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -67,11 +67,11 @@ TABLE OF CONTENTS
 
 #if D_VISITOR_HAS_VARIANT
     // std
-    #include <variant>  // std::variant, std::visit
+    #include <variant>  // std::variant
 #endif
 
 #ifdef DTEST_SPEC_MODE
-    #include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec
+    #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec
 #endif  // DTEST_SPEC_MODE
 
 

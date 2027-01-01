@@ -84,7 +84,7 @@
 * path:      /inc/djinterp/cpp/paradigm/path/path.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -94,24 +94,32 @@ TABLE OF CONTENTS
     -------
 2.  PATH OPERATIONS
     ---------------
-    1.  path_separator
-    2.  DPathComponent
-    3.  path_split
-    4.  path_join
-    5.  path_label_is_renderable
-    6.  path_normalize
-    7.  path_parent
-    8.  path_filename
-    9.  path_stem
-        path_extension
-    10. path_is_absolute
-    11. path_level
-    12. path_meet
-    13. path_relative_to
-    14. path_starts_with
-        path_ends_with
-    15. path_to_posix
-        path_to_windows
+    1.  What a path is made of
+         1.  path_separator
+         2.  DPathComponent
+    2.  Splitting and joining
+         1.  path_split
+         2.  path_join
+    3.  Labels and the normal form
+         1.  path_label_is_renderable
+         2.  path_normalize
+    4.  Parent and filename
+         1.  path_parent
+         2.  path_filename
+    5.  Stem and extension
+         1.  path_extension
+         2.  path_stem
+    6.  How paths relate
+         1.  path_is_absolute
+         2.  path_level
+         3.  path_meet
+         4.  path_relative_to
+    7.  How a path begins and ends
+         1.  path_starts_with
+         2.  path_ends_with
+    8.  The separator, changed
+         1.  path_to_posix
+         2.  path_to_windows
 */
 
 #ifndef DJINTERP_PARADIGM_PATH_HPP
@@ -129,8 +137,6 @@ TABLE OF CONTENTS
 #include <vector>   // std::vector
 // djinterp
 #include "../../djinterp.hpp"  // framework root
-// re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // fixed-width integers
 
 
 //==============================================================================
@@ -148,8 +154,9 @@ NS_DJINTERP
 // 2.  PATH OPERATIONS
 //==============================================================================
 
-// 2.1    path_separator
+// 2.1    What a path is made of
 //------------------------------------------------------------------------------
+// 2.1.1
 // path_separator
 //   constant: the platform-preferred path separator character.
 #if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
@@ -177,8 +184,7 @@ path_is_separator(
              (_c == '\\') );
 }
 
-// 2.2    DPathComponent
-//------------------------------------------------------------------------------
+// 2.1.2
 // DPathComponent
 //   struct: a lightweight, non-owning view into a path string.
 // Represents a single component (directory name, filename, etc.)
@@ -254,8 +260,9 @@ struct DPathComponent
     }
 };
 
-// 2.3    path_split
+// 2.2    Splitting and joining
 //------------------------------------------------------------------------------
+// 2.2.1
 // path_split
 /**
  * @brief Decomposes _path into its individual components.
@@ -352,8 +359,7 @@ path_split_strings(
     return result;
 }
 
-// 2.4    path_join
-//------------------------------------------------------------------------------
+// 2.2.2
 // path_join
 /**
  * @brief Combines two path strings with a single separator between them.
@@ -510,8 +516,9 @@ path_from_components(
     return result;
 }
 
-// 2.5    path_label_is_renderable
+// 2.3    Labels and the normal form
 //------------------------------------------------------------------------------
+// 2.3.1
 // path_label_is_renderable
 /**
  * @brief Whether _label survives the round trip through _sep: it is non-empty,
@@ -586,8 +593,7 @@ path_labels_are_renderable(
     return true;
 }
 
-// 2.6    path_normalize
-//------------------------------------------------------------------------------
+// 2.3.2
 // path_normalize
 /**
  * @brief Collapses consecutive separators, resolves "." (current dir) and ".."
@@ -673,8 +679,9 @@ path_normalize(
     return result;
 }
 
-// 2.7    path_parent
+// 2.4    Parent and filename
 //------------------------------------------------------------------------------
+// 2.4.1
 // path_parent
 /**
  * @brief Removes the last component from _path.
@@ -735,8 +742,7 @@ path_parent(
                         parent_end);
 }
 
-// 2.8    path_filename
-//------------------------------------------------------------------------------
+// 2.4.2
 // path_filename
 /**
  * @brief Extracts the last component of _path (the filename or leaf directory
@@ -782,8 +788,9 @@ path_filename(
                         end - start);
 }
 
-// 2.9    path_stem / path_extension
+// 2.5    Stem and extension
 //------------------------------------------------------------------------------
+// 2.5.1
 // path_extension
 /**
  * @brief Extracts the extension from the filename, including the leading dot.
@@ -817,6 +824,7 @@ path_extension(
     return fname.substr(dot);
 }
 
+// 2.5.2
 // path_stem
 /**
  * @brief The filename without its extension.
@@ -878,8 +886,9 @@ path_replace_extension(
                      stem + _new_ext);
 }
 
-// 2.10   path_is_absolute
+// 2.6    How paths relate
 //------------------------------------------------------------------------------
+// 2.6.1
 // path_is_absolute
 /**
  * @brief Whether _path is an absolute path.
@@ -949,8 +958,6 @@ path_is_relative(
     return !path_is_absolute(_path);
 }
 
-// 2.11   path_level
-//------------------------------------------------------------------------------
 // path_has_root_separator
 /**
  * @brief Whether _path opens with a separator - the only ROOT the component
@@ -1000,6 +1007,7 @@ path_have_common_anchor(
     return (path_has_root_separator(_a) == path_has_root_separator(_b));
 }
 
+// 2.6.2
 // path_level
 /**
  * @brief The LEVEL (lambda) of _path: the number of labels in it, which is the
@@ -1042,8 +1050,7 @@ path_depth(
     return path_level(_path);
 }
 
-// 2.12   path_meet
-//------------------------------------------------------------------------------
+// 2.6.3
 // path_meet
 /**
  * @brief The MEET of _a and _b in the prefix order: their longest common
@@ -1132,8 +1139,7 @@ path_common_prefix(
                      _sep);
 }
 
-// 2.13   path_relative_to
-//------------------------------------------------------------------------------
+// 2.6.4
 // path_relative_to
 /**
  * @brief Computes the relative path from _base to _target - the (k, v) pair of
@@ -1204,8 +1210,9 @@ path_relative_to(
                                 _sep);
 }
 
-// 2.14   path_starts_with / path_ends_with
+// 2.7    How a path begins and ends
 //------------------------------------------------------------------------------
+// 2.7.1
 // path_starts_with
 /**
  * @brief Whether _path starts with _prefix, compared component-wise (not
@@ -1255,6 +1262,7 @@ path_starts_with(
     return true;
 }
 
+// 2.7.2
 // path_ends_with
 /**
  * @brief Whether _path ends with _suffix, compared component-wise.
@@ -1291,8 +1299,9 @@ path_ends_with(
     return true;
 }
 
-// 2.15   path_to_posix / path_to_windows
+// 2.8    The separator, changed
 //------------------------------------------------------------------------------
+// 2.8.1
 // path_to_posix
 /**
  * @brief Replaces all backslashes with forward slashes.
@@ -1319,6 +1328,7 @@ path_to_posix(
     return result;
 }
 
+// 2.8.2
 // path_to_windows
 /**
  * @brief Replaces all forward slashes with backslashes.

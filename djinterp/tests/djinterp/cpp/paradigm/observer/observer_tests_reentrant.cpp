@@ -17,13 +17,14 @@
 * path:      /tests/djinterp/cpp/paradigm/observer/observer_tests_reentrant.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // std
 #include <functional>  // std::function
 #include <memory>      // std::unique_ptr
 #include <string>      // std::string
+#include <utility>     // std::move
 #include <vector>      // std::vector
 // djinterp
 #include "observer_tests.hpp"  // the suite's declarations

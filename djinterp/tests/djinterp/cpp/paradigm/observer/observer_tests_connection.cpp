@@ -11,10 +11,11 @@
 * path:      /tests/djinterp/cpp/paradigm/observer/observer_tests_connection.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // std
+#include <utility>  // std::move
 // djinterp
 #include "observer_tests.hpp"  // the suite's declarations
 

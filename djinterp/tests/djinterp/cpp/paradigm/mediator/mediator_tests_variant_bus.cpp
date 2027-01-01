@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests_variant_bus.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // djinterp [test] : mediator_tests_variant_bus.cpp
 //   The closed-set DVariantEventBus (section 5, C++17+).  DVariantEventBus
@@ -14,7 +14,6 @@
 // guarded by D_MEDIATOR_HAS_VARIANT and reduces to a vacuous pass on older
 // dialects; the declarations remain unconditional so the spec always links.
 
-// std
 // djinterp
 #include "mediator_tests.hpp"  // the suite's declarations
 

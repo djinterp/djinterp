@@ -30,11 +30,12 @@
 * path:      /tests/djinterp/cpp/paradigm/template/template_tests_kleisli.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // std
 #include <type_traits>  // std::is_same
+#include <utility>      // std::declval
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "template_tests.hpp"  // the suite's declarations

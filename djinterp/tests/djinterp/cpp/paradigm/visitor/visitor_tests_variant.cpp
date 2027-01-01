@@ -28,13 +28,13 @@
 * path:      /tests/djinterp/cpp/paradigm/visitor/visitor_tests_variant.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // std
 #include <cstddef>      // std::size_t
 #include <string>       // std::string
-#include <type_traits>  // std::is_same, std::decay, std::integral_constant
+#include <type_traits>  // std::is_same, std::integral_constant, std::decay_t
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "visitor_tests.hpp"  // the suite's declarations
@@ -43,7 +43,7 @@
     // std
     #include <array>    // std::array
     #include <utility>  // std::declval
-    #include <variant>  // std::variant, std::visit, std::variant_alternative
+    #include <variant>  // std::variant, std::variant_alternative_t
 #endif
 
 

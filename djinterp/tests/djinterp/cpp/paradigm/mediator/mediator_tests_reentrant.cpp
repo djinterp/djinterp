@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests_reentrant.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // std
@@ -26,6 +26,8 @@
 #include <vector>      // std::vector
 // djinterp
 #include "mediator_tests.hpp"  // the suite's declarations
+// re_std
+#include "../../../../../inc/re_std/cpp/any/any.hpp"  // re_std::any
 
 
 NS_DJINTERP
