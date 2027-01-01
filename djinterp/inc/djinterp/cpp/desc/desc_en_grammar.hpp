@@ -1527,6 +1527,14 @@ namespace en {
     static const DConstruction<lang::english> subj_not_every = { "subj.not.every", "SUBJ" };
     // OBJ obj : {COORD} => $1
     static const DConstruction<lang::english> obj = { "obj", "OBJ" };
+    // SUBJ subj.not.all : not all [the] {many PRE} {noun.new.pl} {many POSTP}...
+    static const DConstruction<lang::english> subj_not_all = { "subj.not.all", "SUBJ" };
+    // SUBJ subj.only : only {COORD} => (only $1)
+    static const DConstruction<lang::english> subj_only = { "subj.only", "SUBJ" };
+    // OBJ obj.only : only {COORD} => (only $1)
+    static const DConstruction<lang::english> obj_only = { "obj.only", "OBJ" };
+    // OBJ obj.bound : {BOUND} => (np (num $1) (plural))
+    static const DConstruction<lang::english> obj_bound = { "obj.bound", "OBJ" };
     // OBJ obj.pronoun : {pronoun.acc} => (pronoun $1)
     static const DConstruction<lang::english> obj_pronoun = { "obj.pronoun", "OBJ" };
     // COMP comp : {CCOORD} => $1
@@ -1779,6 +1787,14 @@ namespace en {
     static const DConstruction<lang::english> np_bare_of = { "np.bare.of", "NP" };
     // NP np.mass.of cost=1 : {noun.sg} {OF} {many POSTS} => (np $1 (of $2) $3...
     static const DConstruction<lang::english> np_mass_of = { "np.mass.of", "NP" };
+    // NP np.ge.late read : {number} {many PRE} {noun.new@1} or more => (np $3...
+    static const DConstruction<lang::english> np_ge_late = { "np.ge.late", "NP" };
+    // NP np.le.late read : {number} {many PRE} {noun.new@1} or {fewer|less} =...
+    static const DConstruction<lang::english> np_le_late = { "np.le.late", "NP" };
+    // NP np.one.bound : {ONE} {many PRE} {noun.new.sg} {many POSTS} => (np $3...
+    static const DConstruction<lang::english> np_one_bound = { "np.one.bound", "NP" };
+    // NP np.one.bound.pl say : {ONE} {many PRE} {noun.sg} {many POSTS} => (np...
+    static const DConstruction<lang::english> np_one_bound_pl = { "np.one.bound.pl", "NP" };
     // NP np.each.of : each {OF} => (np one (det each) (of $1))
     static const DConstruction<lang::english> np_each_of = { "np.each.of", "NP" };
     // NP np.none.of : none {OF} => (np one (det none) (of $1))
@@ -1833,6 +1849,8 @@ namespace en {
     static const DConstruction<lang::english> d_much = { "d.much", "DET" };
     // DET d.poss : {POSS} => (det $1)
     static const DConstruction<lang::english> d_poss = { "d.poss", "DET" };
+    // DET d.some : some => (det some)
+    static const DConstruction<lang::english> d_some = { "d.some", "DET" };
     // DETS ds.the : the => (det the)
     static const DConstruction<lang::english> ds_the = { "ds.the", "DETS" };
     // DETS ds.all : all [the] => (det all)
@@ -1859,16 +1877,44 @@ namespace en {
     static const DConstruction<lang::english> ds_most = { "ds.most", "DETS" };
     // DETS ds.several : several => (det several)
     static const DConstruction<lang::english> ds_several = { "ds.several", "DETS" };
-    // DETS ds.gt : more than {number} => (num (rel > $1))
-    static const DConstruction<lang::english> ds_gt = { "ds.gt", "DETS" };
-    // DETS ds.lt : fewer than {number} => (num (rel < $1))
-    static const DConstruction<lang::english> ds_lt = { "ds.lt", "DETS" };
-    // DETS ds.lt.less read : less than {number} => (num (rel < $1))
-    static const DConstruction<lang::english> ds_lt_less = { "ds.lt.less", "DETS" };
-    // DETS ds.ge : at least {number} => (num (rel >= $1))
-    static const DConstruction<lang::english> ds_ge = { "ds.ge", "DETS" };
-    // DETS ds.le : at most {number} => (num (rel <= $1))
-    static const DConstruction<lang::english> ds_le = { "ds.le", "DETS" };
+    // DETS ds.bound : {BOUND} => (num $1)
+    static const DConstruction<lang::english> ds_bound = { "ds.bound", "DETS" };
+    // ONE one.gt : more than one => (rel > 1)
+    static const DConstruction<lang::english> one_gt = { "one.gt", "ONE" };
+    // ONE one.ge : at least one => (rel >= 1)
+    static const DConstruction<lang::english> one_ge = { "one.ge", "ONE" };
+    // ONE one.le : at most one => (rel <= 1)
+    static const DConstruction<lang::english> one_le = { "one.le", "ONE" };
+    // ONE one.le.no-more read : no more than one => (rel <= 1)
+    static const DConstruction<lang::english> one_le_no_more = { "one.le.no-more", "ONE" };
+    // ONE one.exactly : exactly one => (rel = 1)
+    static const DConstruction<lang::english> one_exactly = { "one.exactly", "ONE" };
+    // BOUND b.gt : more than {number} => (rel > $1)
+    static const DConstruction<lang::english> b_gt = { "b.gt", "BOUND" };
+    // BOUND b.gt.over read rank=-1 : over {number} => (rel > $1)
+    static const DConstruction<lang::english> b_gt_over = { "b.gt.over", "BOUND" };
+    // BOUND b.lt : fewer than {number} => (rel < $1)
+    static const DConstruction<lang::english> b_lt = { "b.lt", "BOUND" };
+    // BOUND b.lt.less read : less than {number} => (rel < $1)
+    static const DConstruction<lang::english> b_lt_less = { "b.lt.less", "BOUND" };
+    // BOUND b.lt.under read cost=1 : under {number} => (rel < $1)
+    static const DConstruction<lang::english> b_lt_under = { "b.lt.under", "BOUND" };
+    // BOUND b.ge : at least {number} => (rel >= $1)
+    static const DConstruction<lang::english> b_ge = { "b.ge", "BOUND" };
+    // BOUND b.ge.no-fewer read : no {fewer|less} than {number} => (rel >= $1)
+    static const DConstruction<lang::english> b_ge_no_fewer = { "b.ge.no-fewer", "BOUND" };
+    // BOUND b.ge.or-more read : {number} or more => (rel >= $1)
+    static const DConstruction<lang::english> b_ge_or_more = { "b.ge.or-more", "BOUND" };
+    // BOUND b.le : at most {number} => (rel <= $1)
+    static const DConstruction<lang::english> b_le = { "b.le", "BOUND" };
+    // BOUND b.le.no-more read : no more than {number} => (rel <= $1)
+    static const DConstruction<lang::english> b_le_no_more = { "b.le.no-more", "BOUND" };
+    // BOUND b.le.or-fewer read : {number} or {fewer|less} => (rel <= $1)
+    static const DConstruction<lang::english> b_le_or_fewer = { "b.le.or-fewer", "BOUND" };
+    // BOUND b.between cost=1 : between {number} and {number} => (rel between ...
+    static const DConstruction<lang::english> b_between = { "b.between", "BOUND" };
+    // BOUND b.exactly : exactly {number} => (rel = $1)
+    static const DConstruction<lang::english> b_exactly = { "b.exactly", "BOUND" };
     // DETS ds.poss : {POSS} => (det $1)
     static const DConstruction<lang::english> ds_poss = { "ds.poss", "DETS" };
     // POSS poss.my : my => (poss I)
@@ -1925,7 +1971,7 @@ namespace en {
     static const DConstruction<lang::english> rsubj_they = { "rsubj.they", "RSUBJ" };
     // RSUBJ rsubj.np : {DET} {many PRE} {noun.new.sg} => (np $3 $1 $2...)
     static const DConstruction<lang::english> rsubj_np = { "rsubj.np", "RSUBJ" };
-    // RSUBJ rsubj.np.pl : {DETS} {many PRE} {noun.new.pl} => (np $3 $1 (plura...
+    // RSUBJ rsubj.np.pl : the {many PRE} {noun.new.pl} => (np $2 (det the) (p...
     static const DConstruction<lang::english> rsubj_np_pl = { "rsubj.np.pl", "RSUBJ" };
     // POSTS posts : {POST} => $1
     static const DConstruction<lang::english> posts = { "posts", "POSTS" };

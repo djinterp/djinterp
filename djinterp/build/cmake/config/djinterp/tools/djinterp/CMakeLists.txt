@@ -928,7 +928,7 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
     djinterp_program_test(djinterp_desc_form_noun plain
         COMMAND desc form box --category=noun STATUS 0
         INPUT_FILE "${_answers}/desc_form_box.txt"
-        MATCHES "\n# lexicon\nnoun box gloss=\"a thing to keep things in\"\n# corpus\na box is here\ntwo boxes are here\nthe box is here\n.*\nyou see it with the box\n.*\nthe box box is here\n.*\nx how much box is here[?]\n# review\n.*\nfound\tdesc reads: much box is here; desc reads: box is here [(]cost 1[)]; not said: some box is here; not said: how much box is here[?]; \n")
+        MATCHES "\n# lexicon\nnoun box gloss=\"a thing to keep things in\"\n# corpus\na box is here\ntwo boxes are here\nthe box is here\n.*\nyou see it with the box\n.*\nthe box box is here\n.*\nx how much box is here[?]\n# review\n.*\nfound\tdesc reads: much box is here; desc reads: box is here [(]cost 1[)]; desc reads: some box is here; not said: how much box is here[?]; \n")
     djinterp_program_test(djinterp_desc_form_verb plain
         COMMAND desc form lift --category=verb STATUS 0
         INPUT_FILE "${_answers}/desc_form_lift.txt"
@@ -1041,7 +1041,7 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
                          "${_sheets}/nouns/xl/sharedStrings.xml")
         set_tests_properties(djinterp_desc_sheet_nouns_strings PROPERTIES
             FIXTURES_REQUIRED djinterp_desc_sheet_nouns_opened
-            PASS_REGULAR_EXPRESSION "<si><t xml:space=\"preserve\">noun box gloss=&quot;a thing to keep things in&quot;</t></si>.*<si><t xml:space=\"preserve\">desc reads: much box is here; desc reads: box is here [(]cost 1[)]; not said: some box is here; not said: how much box is here[?];</t></si>")
+            PASS_REGULAR_EXPRESSION "<si><t xml:space=\"preserve\">noun box gloss=&quot;a thing to keep things in&quot;</t></si>.*<si><t xml:space=\"preserve\">desc reads: much box is here; desc reads: box is here [(]cost 1[)]; desc reads: some box is here; not said: how much box is here[?];</t></si>")
         djinterp_program_test(djinterp_desc_sheet_again plain
             COMMAND desc form "--sheet=${_sheets}/verbs.xlsx" STATUS 1
             NEEDS djinterp_desc_sheet_ran SETUP djinterp_desc_sheet_again

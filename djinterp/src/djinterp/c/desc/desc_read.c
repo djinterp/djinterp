@@ -673,10 +673,13 @@ d_desc_internal_plural(
         return (_term->count > 2u) ? 1u : 0u;
     }
 
+    // the last of several; and a thing said with only, as it is (DS217 A)
     if ( (strcmp(head,
-                 "or") == 0) ||
+                 "or") == 0)      ||
          (strcmp(head,
-                 "either") == 0) )
+                 "either") == 0)  ||
+         (strcmp(head,
+                 "only") == 0) )
     {
         return d_desc_internal_plural(_session,
                                       _term->items[_term->count - 1u]);

@@ -1036,6 +1036,15 @@ SUBJ subj.pronoun   : {pronoun.nom}        => (pronoun $1)
 # (not)
 SUBJ subj.not.every : not every {many PRE} {noun.new.sg} {many POSTS} => (np $2 (det every) (not) $1... $3...)
 OBJ  obj            : {COORD}              => $1
+# not all of them (DS217 A), as not every
+SUBJ subj.not.all   : not all [the] {many PRE} {noun.new.pl} {many POSTP} => (np $2 (det all) (not) (plural) $1... $3...)
+# a thing and no other (DS217 A): "only a user may open the file", (subj (only
+# (np user (det a)))), "it holds only 5 boxes"
+SUBJ subj.only      : only {COORD}         => (only $1)
+OBJ  obj.only       : only {COORD}         => (only $1)
+# a count with a bound and no noun (DS217 A): "it holds more than 5", as "how
+# many" alone is, (np (num (rel > 5)) (plural))
+OBJ  obj.bound      : {BOUND}              => (np (num $1) (plural))
 OBJ  obj.pronoun    : {pronoun.acc}        => (pronoun $1)
 COMP comp           : {CCOORD}             => $1
 # an object's adjective, after the object (DS207 A): "keep the stack
@@ -1235,6 +1244,13 @@ NP np.own.own.pl    : {OWN} {many PRE} {noun.new.sg} 's {many PRE} {noun.new.pl}
 NP np.bare.of       : {many PRE} {noun.new.pl} {OF} {many POSTP}        => (np $2 (plural) $1... (of $3) $4...)
 NP np.mass.of cost=1 : {noun.sg} {OF} {many POSTS}                      => (np $1 (of $2) $3...)
 # each of so many, one of them each (DS152 A): "each of the stacks is empty"
+# a bound after its noun (DS217 A): "5 boxes or more"; and a bound of one,
+# whose noun is one, "at least one box", written so where its meaning says
+# more than one too
+NP np.ge.late read  : {number} {many PRE} {noun.new@1} or more => (np $3 (num (rel >= $1)) (plural) $2...)
+NP np.le.late read  : {number} {many PRE} {noun.new@1} or {fewer|less} => (np $3 (num (rel <= $1)) (plural) $2...)
+NP np.one.bound     : {ONE} {many PRE} {noun.new.sg} {many POSTS} => (np $3 (num $1) $2... $4...)
+NP np.one.bound.pl say : {ONE} {many PRE} {noun.sg} {many POSTS} => (np $3 (num $1) (plural) $2... $4...)
 NP np.each.of       : each {OF}                                          => (np one (det each) (of $1))
 # none of so many, and most of them (DS213 A): "none of the numbers is 5",
 # (np one (det none) (of ...)); "most of the numbers are 5"; and not every,
@@ -1284,6 +1300,8 @@ DET  d.neither      : neither     => (det neither)
 DET  d.any          : any         => (det any)
 DET  d.much         : much        => (det much)
 DET  d.poss         : {POSS}      => (det $1)
+# some one (DS217 A), "some user opens the file"
+DET  d.some         : some        => (det some)
 DETS ds.the         : the         => (det the)
 DETS ds.all         : all [the]   => (det all)
 DETS ds.no          : no          => (det no)
@@ -1303,11 +1321,25 @@ DETS ds.several     : several     => (det several)
 # a count said with a bound (DS114 A): "more than 3 numbers", "at least 2
 # numbers", "fewer than 4 numbers"; the count is a comparison's, (num (rel >
 # 3)), as a comparison says it
-DETS ds.gt          : more than {number}   => (num (rel > $1))
-DETS ds.lt          : fewer than {number}  => (num (rel < $1))
-DETS ds.lt.less read : less than {number}  => (num (rel < $1))
-DETS ds.ge          : at least {number}    => (num (rel >= $1))
-DETS ds.le          : at most {number}     => (num (rel <= $1))
+DETS ds.bound       : {BOUND}             => (num $1)
+ONE  one.gt         : more than one        => (rel > 1)
+ONE  one.ge         : at least one         => (rel >= 1)
+ONE  one.le         : at most one          => (rel <= 1)
+ONE  one.le.no-more read : no more than one => (rel <= 1)
+ONE  one.exactly    : exactly one          => (rel = 1)
+BOUND b.gt          : more than {number}   => (rel > $1)
+BOUND b.gt.over read rank=-1 : over {number} => (rel > $1)
+BOUND b.lt          : fewer than {number}  => (rel < $1)
+BOUND b.lt.less read : less than {number}  => (rel < $1)
+BOUND b.lt.under read cost=1 : under {number} => (rel < $1)
+BOUND b.ge          : at least {number}    => (rel >= $1)
+BOUND b.ge.no-fewer read : no {fewer|less} than {number} => (rel >= $1)
+BOUND b.ge.or-more read : {number} or more => (rel >= $1)
+BOUND b.le          : at most {number}     => (rel <= $1)
+BOUND b.le.no-more read : no more than {number} => (rel <= $1)
+BOUND b.le.or-fewer read : {number} or {fewer|less} => (rel <= $1)
+BOUND b.between cost=1 : between {number} and {number} => (rel between $1 $2)
+BOUND b.exactly     : exactly {number}     => (rel = $1)
 DETS ds.poss        : {POSS}      => (det $1)
 POSS poss.my        : my          => (poss I)
 POSS poss.your      : your        => (poss you)
@@ -1348,7 +1380,7 @@ RSUBJ rsubj.they    : they                  => (pronoun they)
 # pack with names adds a name (RSUBJ rsubj.name), "every macro djinterp
 # defines"
 RSUBJ rsubj.np      : {DET} {many PRE} {noun.new.sg} => (np $3 $1 $2...)
-RSUBJ rsubj.np.pl   : {DETS} {many PRE} {noun.new.pl} => (np $3 $1 (plural) $2...)
+RSUBJ rsubj.np.pl   : the {many PRE} {noun.new.pl} => (np $2 (det the) (plural) $1...)
 
 # what follows a noun that is one, and a noun that is more than one: a
 # phrase, or a clause about it whose verb agrees with it - "the number that
@@ -1692,8 +1724,8 @@ expect relp.ing.intr shift on {prep} # inner verb's, or outer
 expect np shift on he i she they we you {verb.framed.ger} {verb.ger} # a clause about it, or what follows
 # a thing with its determiner may begin what one does to a noun, "the cart the
 # driver parked" (DS217 A)
-expect np shift on a all another any at both each either every few fewer her his its less many more
-    most much my neither no our several some the their these this those your # a clause about it, or the next thing
+expect np shift on a another any each either every her his its much my neither no our
+    some the their this your # a clause about it, or the next thing
 expect np.bare like np # the same
 expect np.bare.of like np # the same
 expect np.mass like np # the same
@@ -1733,22 +1765,6 @@ expect {many ARG} shift on as # a phrase, or "as well"
 # numbers" is a count of numbers, or more than three numbers are; and it may
 # follow a clause that ends without its object ("the numbers that it holds
 # more than ..."). The words after it decide
-expect ds.gt i.number on most non nonempty very {adj.base} {adj.sup}
-    {noun.new.pl} # a bound, or a comparison's item
-expect ds.lt i.number on most non nonempty very {adj.base} {adj.sup}
-    {noun.new.pl} # the same
-expect ds.lt.less i.number on most non nonempty very {adj.base} {adj.sup}
-    {noun.new.pl} # the same
-expect ds.ge i.number on most non nonempty very {adj.base} {adj.sup}
-    {noun.new.pl} # the same
-expect ds.le i.number on most non nonempty very {adj.base} {adj.sup}
-    {noun.new.pl} # the same
-expect ds.gt {many PRE} on most non nonempty very {adj.base} {adj.sup} # the same
-expect ds.lt {many PRE} on most non nonempty very {adj.base} {adj.sup} # the same
-expect ds.lt.less {many PRE} on most non nonempty very {adj.base}
-    {adj.sup} # the same
-expect ds.ge {many PRE} on most non nonempty very {adj.base} {adj.sup} # the same
-expect ds.le {many PRE} on most non nonempty very {adj.base} {adj.sup} # the same
 expect [that] shift on at fewer less more # a relative clause's end, or a bound
 expect rels.verb.intr shift on at fewer less more # the same
 expect rels.past.intr shift on at fewer less more # the same
@@ -1782,8 +1798,8 @@ expect [that] {many ARG} on {adv} # a clause's adverb first, or the verb's
 # by a word further on
 expect dat shift on non nonempty very {adj.base} # a receiver, or an object
 # and the noun of a question's thing, or of a subject's
-expect whnp.which shift on a all another any at both each either every few fewer her his its less many more
-    most much my neither no our several some the their these this those your # the same
+expect whnp.which shift on a another any each either every her his its much my neither no our
+    some the their this your # the same
 expect whnp.which.pl like whnp.which # the same
 expect whnp.what like whnp.which # the same
 expect whnp.what.pl like whnp.which # the same
@@ -1854,3 +1870,34 @@ expect np shift on , but # what is left out, or what comes next
 expect np.count shift on , but # the same
 expect np.count.of shift on , but # the same
 expect subj.not.every shift on , # the same
+# a bound, one of them, not all and only begin a thing (DS217 A), as a
+# determiner does
+expect [that] shift on between exactly only over under # what follows, or a bound or only
+expect relp.past.intr shift on between exactly only over under # the same
+expect relp.verb.intr shift on between exactly only over under # the same
+expect rels.past.intr shift on between exactly only over under # the same
+expect rels.verb.intr shift on between exactly only over under # the same
+expect {many PP} shift on between exactly only over under # the same
+expect [that] {many ARG} on over # what follows, or a bound
+expect dat {many ARG} on over # the same
+expect arg.p.over shift on {number} # over what, or over so many
+expect b.ge i.number on most non nonempty very {adj.base} {adj.sup} {noun.new.pl} # a bound, or a comparison's item
+expect b.gt i.number on most non nonempty very {adj.base} {adj.sup} {noun.new.pl} # the same
+expect b.le i.number on most non nonempty very {adj.base} {adj.sup} {noun.new.pl} # the same
+expect b.lt i.number on most non nonempty very {adj.base} {adj.sup} {noun.new.pl} # the same
+expect b.lt.less i.number on most non nonempty very {adj.base} {adj.sup} {noun.new.pl} # the same
+expect b.ge {many PRE} on most non nonempty very {adj.base} {adj.sup} # a determiner, or asked alone, or a thing that did it
+expect b.gt {many PRE} on most non nonempty very {adj.base} {adj.sup} # the same
+expect b.le {many PRE} on most non nonempty very {adj.base} {adj.sup} # the same
+expect b.lt {many PRE} on most non nonempty very {adj.base} {adj.sup} # the same
+expect b.lt.less {many PRE} on most non nonempty very {adj.base} {adj.sup} # the same
+expect d.the {many PRE} on most non nonempty very {adj.base} {adj.sup} # the same
+expect d.some ds.some on most non nonempty very {adj.base} {adj.sup} # one, or several
+expect ds.all {many PRE} on most non nonempty very {adj.base} {adj.sup} {noun.new.pl} # all, or all that are so
+expect ds.bound obj.bound on most non nonempty very {adj.base} {adj.sup} {noun.new.pl} # a bound of things, or of what has no noun
+expect i.number shift on and or # a list, or a bound
+expect np.one.bound like np # with the noun, or what comes next
+expect subj.not.all like whnp.which # the same
+expect subj.not.all shift on , {verb.ger} # the same
+expect {many ARG} shift on over # a phrase, or a bound
+expect {many POST} shift on or # with the noun, or a bound

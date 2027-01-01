@@ -6260,6 +6260,67 @@ static const char* const dj_internal_tests_desc_kind_but[] =
     NULL
 };
 
+// dj_internal_tests_desc_kind_many
+//   constant: how many, said with a bound; some one, only and not all.
+static const char* const dj_internal_tests_desc_kind_many[] =
+{
+    "the box holds at least one number",
+    "(obj (np number (num (rel >= 1))))",
+    "The box holds at least one number.",
+    "the box holds more than one number",
+    "(num (rel > 1))",
+    "The box holds more than one number.",
+    "the box holds no more than one number",
+    "(num (rel <= 1))",
+    "The box holds at most one number.",
+    "the box holds exactly one number",
+    "(num (rel = 1))",
+    "The box holds exactly one number.",
+    "the box holds 5 or more numbers",
+    "(num (rel >= 5)) (plural)",
+    "The box holds at least 5 numbers.",
+    "the box holds 5 numbers or more",
+    "(num (rel >= 5)) (plural)",
+    "The box holds at least 5 numbers.",
+    "the box holds 5 numbers or fewer",
+    "(num (rel <= 5)) (plural)",
+    "The box holds at most 5 numbers.",
+    "the box holds no more than 5 numbers",
+    "(num (rel <= 5)) (plural)",
+    "The box holds at most 5 numbers.",
+    "the box holds no fewer than 5 numbers",
+    "(num (rel >= 5)) (plural)",
+    "The box holds at least 5 numbers.",
+    "the box holds between 3 and 5 numbers",
+    "(num (rel between 3 5))",
+    "The box holds between 3 and 5 numbers.",
+    "the box holds over 100 numbers",
+    "(num (rel > 100))",
+    "The box holds more than 100 numbers.",
+    "the box holds exactly 5 numbers",
+    "(num (rel = 5)) (plural)",
+    "The box holds exactly 5 numbers.",
+    "the box holds more than 5",
+    "(obj (np (num (rel > 5)) (plural)))",
+    "The box holds more than 5.",
+    "the box holds only numbers",
+    "(obj (only (np number (plural))))",
+    "The box holds only numbers.",
+    "push only 5",
+    "(obj (only 5))",
+    "Push only 5.",
+    "only a user may open the file",
+    "(subj (only (np user (det a))))",
+    "Only a user may open the file.",
+    "some user opens the file",
+    "(subj (np user (det some)))",
+    "Some user opens the file.",
+    "not all files are open",
+    "(np file (det all) (not) (plural))",
+    "Not all files are open.",
+    NULL
+};
+
 // dj_internal_tests_desc_kinds
 //   constant: the kinds of DS217 A, in the order they were built.
 static const struct dj_tests_desc_kind dj_internal_tests_desc_kinds[] =
@@ -6269,7 +6330,9 @@ static const struct dj_tests_desc_kind dj_internal_tests_desc_kinds[] =
     { "a clause about a thing, with a not, a modal or the perfect",
       dj_internal_tests_desc_kind_rel },
     { "what is left out, said with but, and the one a word of order says",
-      dj_internal_tests_desc_kind_but }
+      dj_internal_tests_desc_kind_but },
+    { "how many, said with a bound; some one, only and not all",
+      dj_internal_tests_desc_kind_many }
 };
 
 /*

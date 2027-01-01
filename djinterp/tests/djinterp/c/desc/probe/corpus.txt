@@ -1269,3 +1269,26 @@ push the first => push the first one
 the other is full => the other one is full
 the first number is 5
 it holds 5, but it is full
+
+## how many, said with a bound; some one, only and not all (DS217 A)
+the box holds at least one number
+the box holds more than one number
+the box holds no more than one number => the box holds at most one number
+the box holds exactly one number
+the box holds 5 or more numbers => the box holds at least 5 numbers
+the box holds 5 numbers or more => the box holds at least 5 numbers
+the box holds 5 numbers or fewer => the box holds at most 5 numbers
+the box holds no more than 5 numbers => the box holds at most 5 numbers
+the box holds no fewer than 5 numbers => the box holds at least 5 numbers
+the box holds between 3 and 5 numbers
+the box holds over 100 numbers => the box holds more than 100 numbers
+the box holds exactly 5 numbers
+the box holds more than 5
+the box holds only numbers
+push only 5
+only a user may open the file
+some user opens the file
+not all files are open
+not all the files are open => not all files are open
+only users open the file
+push 5 or 6

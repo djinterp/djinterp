@@ -2088,7 +2088,8 @@ the word there and holds no word desc does not know, whatever its cost
   Tests the following:
   - a noun's check: its other questions' sentences, then its own 39
   - a count noun's right sentences picked: settled; those read at a cost are
-    read, and what desc reads that was not said is found, with its cost
+    read, and what desc reads that was not said is found, with its cost,
+    "some crate is here" among it (DS217 A)
   - a choice's place its first reading does not hold: read otherwise, found
   - a sentence with a word desc does not know: not read so, found
 */
@@ -2157,7 +2158,7 @@ d_tests_desc_elicit_sweep(
                    (strstr(row,
                            "desc reads: crate is here (cost 1); ") != NULL)  &&
                    (strstr(row,
-                           "not said: some crate is here; ") != NULL)        &&
+                           "desc reads: some crate is here; ") != NULL)      &&
                    (strstr(row,
                            "crate box") == NULL)                             &&
                    (strstr(row,
