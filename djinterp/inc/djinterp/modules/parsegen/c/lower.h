@@ -47,7 +47,8 @@
 *   PROVISIONAL. This interface is new in 0.9, and provisional through it:
 * it may change before 1.0, which holds it.
 *
-*   Requires: parsegen/c/grammar.h, parsegen/c/stage.h.
+*   Requires: parsegen/c/grammar.h, parsegen/c/lower_options.h,
+* parsegen/c/stage.h.
 *
 * HOW TO USE
 * ----------
@@ -59,16 +60,16 @@
 *
 * OPTIONS
 * -------
-*   dj_parsegen_lower_options: expand, how many optional copies a bounded
-* repetition lists before it chains helpers; max_count, the largest repetition
-* bound lowered; max_rules, a cap on the lowered grammar's rules. A zero selects
-* each default, and NULL options all of them.
+*   dj_parsegen_lower_options, in lower_options.h, which this header includes:
+* expand, max_count and max_rules. A zero selects each default, and NULL options
+* all of them.
 *
 * CONFIGURATION
 * -------------
-*   D_PARSEGEN_LOWER_EXPAND and D_PARSEGEN_LOWER_MAX_COUNT are the defaults a
-* zero selects, each overridable before this header is included. The header
-* declares only where the build has a 64-bit integer (INT64_MAX).
+*   D_PARSEGEN_LOWER_EXPAND and D_PARSEGEN_LOWER_MAX_COUNT, in lower_options.h,
+* are the defaults a zero selects, each overridable before this header is
+* included. The header declares only where the build has a 64-bit integer
+* (INT64_MAX).
 *
 *
 * requires:  C99   <--> C23, or
@@ -76,7 +77,7 @@
 * path:      /inc/djinterp/modules/parsegen/c/lower.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -85,12 +86,8 @@ TABLE OF CONTENTS
 1.  LOWERING
     --------
     1.  Constants
-         1.  D_PARSEGEN_LOWER_EXPAND
-         2.  D_PARSEGEN_LOWER_NO_TERMINAL
-         3.  D_PARSEGEN_LOWER_MAX_COUNT
-    2.  Options
-         1.  dj_parsegen_lower_options
-    3.  Diagnostic codes
+         1.  D_PARSEGEN_LOWER_NO_TERMINAL
+    2.  Diagnostic codes
          1.  dj_parsegen_pass_diag
 2.  OPERATIONS
     ----------
@@ -108,6 +105,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../parse/c/diagnostic.h"  // the channel lowering reports through
 #include "./grammar.h"                 // the grammars read and written
+#include "./lower_options.h"           // dj_parsegen_lower_options
 #include "./stage.h"                   // dj_parsegen_pass_ops
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, int32_t
@@ -123,49 +121,13 @@ TABLE OF CONTENTS
 // 1.1    Constants
 //------------------------------------------------------------------------------
 // 1.1.1
-// D_PARSEGEN_LOWER_EXPAND
-//   constant: the default for how many optional copies a bounded repetition
-// lists as productions before it chains helpers instead. `x{1,4}` lists four
-// productions; `x{1,40}` chains, so the lowered grammar grows linearly in the
-// bound rather than quadratically.
-#ifndef D_PARSEGEN_LOWER_EXPAND
-#   define D_PARSEGEN_LOWER_EXPAND      8u
-#endif  // D_PARSEGEN_LOWER_EXPAND
-
-// 1.1.2
 // D_PARSEGEN_LOWER_NO_TERMINAL
 //   constant: the bytemap entry for a byte no class of the grammar uses.
 #define D_PARSEGEN_LOWER_NO_TERMINAL    0xFFFFu
 
-// 1.1.3
-// D_PARSEGEN_LOWER_MAX_COUNT
-//   constant: the default cap on a repetition's bounds the pass will lower,
-// since a count is copied into productions and a grammar may come from
-// outside the program.
-#ifndef D_PARSEGEN_LOWER_MAX_COUNT
-#   define D_PARSEGEN_LOWER_MAX_COUNT   4096u
-#endif  // D_PARSEGEN_LOWER_MAX_COUNT
-
-// 1.2    Options
+// 1.2    Diagnostic codes
 //------------------------------------------------------------------------------
 // 1.2.1
-// dj_parsegen_lower_options
-//   struct: what a caller may set. A zero in any field selects its default,
-// so a zeroed struct is the default configuration.
-//   `expand` is D_PARSEGEN_LOWER_EXPAND's role; `max_count` caps repetition
-// bounds; `max_rules` caps the rules the lowered grammar may have, helpers
-// included (default: no cap but the arena's).
-struct dj_parsegen_lower_options
-{
-    uint32_t expand;
-    uint32_t max_count;
-    uint32_t max_rules;
-    uint32_t reserved;
-};
-
-// 1.3    Diagnostic codes
-//------------------------------------------------------------------------------
-// 1.3.1
 // dj_parsegen_pass_diag
 //   enum: the conditions the lowering pass reports, under
 // D_PARSEGEN_DIAG_DOMAIN_PASS. Append-only.
