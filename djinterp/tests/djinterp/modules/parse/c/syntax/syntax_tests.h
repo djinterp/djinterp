@@ -35,7 +35,7 @@
 * path:      /tests/djinterp/modules/parse/c/syntax/syntax_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_PARSE_SYNTAX_TESTS_H
@@ -225,6 +225,15 @@ bool
 d_tests_syntax_cpp_head_macros(void);
 
 bool
+d_tests_syntax_cpp_macro_calls(void);
+
+bool
+d_tests_syntax_cpp_parentheses(void);
+
+bool
+d_tests_syntax_cpp_objects(void);
+
+bool
 d_tests_syntax_cpp_namespaces(void);
 
 bool
@@ -363,6 +372,15 @@ static const struct dj_test_case_spec d_tests_parse_syntax_cpp_rows[] =
     { "d_tests_syntax_cpp_head_macros",
       "a macro's call after a template head is the head's",
       d_tests_syntax_cpp_head_macros, 0, NULL, NULL, __FILE__, __LINE__ },
+    { "d_tests_syntax_cpp_macro_calls",
+      "a macro's call in a head or alone in a class, and D_TRY",
+      d_tests_syntax_cpp_macro_calls, 0, NULL, NULL, __FILE__, __LINE__ },
+    { "d_tests_syntax_cpp_parentheses",
+      "names inside parentheses, and parameters with none",
+      d_tests_syntax_cpp_parentheses, 0, NULL, NULL, __FILE__, __LINE__ },
+    { "d_tests_syntax_cpp_objects",
+      "an object built from values, and extern \"C\" before a definition",
+      d_tests_syntax_cpp_objects, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_syntax_cpp_namespaces",
       "the namespace macros a caller names",
       d_tests_syntax_cpp_namespaces, 0, NULL, NULL, __FILE__, __LINE__ },

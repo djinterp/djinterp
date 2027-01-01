@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/parse/c/syntax/syntax_tests_cpp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "./syntax_tests.h"  // corresponding header
 
@@ -315,6 +315,162 @@ d_tests_syntax_cpp_head_macros(void)
 }
 
 /*
+d_tests_syntax_cpp_macro_calls
+  Macros' calls and names where a head or a statement begins, and D_TRY.
+  Tests the following:
+  - a macro's call before a function's own type and name is the head's: the
+    function is named, with its own parameters (`arg_parser.h`'s
+    `D_FORMAT_PRINTF(3, 4)`)
+  - so before a constructor, whose class names it
+  - a macro's call alone in a class is a macro, and no constructor
+  - `D_TRY` and its block are a macro's statement, and what the block holds
+    is a level in
+*/
+bool
+d_tests_syntax_cpp_macro_calls(void)
+{
+    static const char* const TEXT =
+        "D_LOG_API\n"
+        "D_FORMAT_PRINTF(2, 3)\n"
+        "int\n"
+        "d_run(struct dj_log* _log, const char* _format);\n"
+        "struct d_holder\n"
+        "{\n"
+        "    D_STATIC_ASSERT(sizeof(int) > 1, \"wide\");\n"
+        "    D_CONSTEXPR_IF(true) explicit d_holder(int _count);\n"
+        "    void settle()\n"
+        "    {\n"
+        "        D_TRY\n"
+        "        {\n"
+        "            d_go();\n"
+        "        }\n"
+        "        D_CATCH_ALL\n"
+        "        {\n"
+        "            d_stop();\n"
+        "        }\n"
+        "    }\n"
+        "};\n";
+    static const struct dj_tests_syntax_expect EXPECT[] =
+    {
+        { "D_LOG_API", 0u, D_SYNTAX_ITEM_FN_DECL, 0u, "d_run", 2, 0u, 0u, 0u,
+          NULL },
+        { "D_STATIC_ASSERT", 0u, D_SYNTAX_ITEM_DECLARATION, 0u, NULL,
+          D_TESTS_SYNTAX_ANY, D_SYNTAX_ITEM_FLAG_MACRO_HEAD, 0u, 1u, NULL },
+        { "D_CONSTEXPR_IF", 0u, D_SYNTAX_ITEM_FN_DECL, 0u, "d_holder", 1, 0u,
+          0u, 1u, NULL },
+        { "D_TRY", 0u, D_SYNTAX_ITEM_STATEMENT, D_SYNTAX_STMT_MACRO, NULL,
+          D_TESTS_SYNTAX_ANY, 0u, 0u, 2u, NULL },
+        { "d_go", 0u, D_SYNTAX_ITEM_STATEMENT, D_SYNTAX_STMT_SIMPLE, NULL,
+          D_TESTS_SYNTAX_ANY, 0u, 0u, 3u, NULL },
+        { "d_stop", 0u, D_SYNTAX_ITEM_STATEMENT, D_SYNTAX_STMT_SIMPLE, NULL,
+          D_TESTS_SYNTAX_ANY, 0u, 0u, 3u, NULL }
+    };
+
+    D_TEST_REQUIRE(d_tests_syntax_text(TEXT,
+                                       true,
+                                       NULL,
+                                       EXPECT,
+                                       sizeof(EXPECT) / sizeof(EXPECT[0])));
+
+    return true;
+}
+
+/*
+d_tests_syntax_cpp_parentheses
+  Names inside parentheses, and parameters with none.
+  Tests the following:
+  - a function's name in parentheses, `(min)()`, names it
+  - a reference to an array is named inside its parentheses, whichever the
+    reference
+  - a tag alone, `std::true_type`, is a parameter without a name, and so is
+    a type alone
+*/
+bool
+d_tests_syntax_cpp_parentheses(void)
+{
+    static const char* const TEXT =
+        "static long (min)();\n"
+        "void\n"
+        "d_fill(const char (&_text)[4], short (&&_moved)[2], std::true_type,\n"
+        "       double);\n";
+    static const struct dj_tests_syntax_expect EXPECT[] =
+    {
+        { "static", 0u, D_SYNTAX_ITEM_FN_DECL, 0u, "min", 0, 0u, 0u, 0u,
+          NULL },
+        { "void", 0u, D_SYNTAX_ITEM_FN_DECL, 0u, "d_fill", 4, 0u, 0u, 0u,
+          NULL },
+        { "const", 0u, D_SYNTAX_ITEM_PARAM, 0u, "_text", D_TESTS_SYNTAX_ANY,
+          0u, 0u, 1u, NULL },
+        { "short", 0u, D_SYNTAX_ITEM_PARAM, 0u, "_moved", D_TESTS_SYNTAX_ANY,
+          0u, 0u, 1u, NULL },
+        { "std", 0u, D_SYNTAX_ITEM_PARAM, 0u, NULL, D_TESTS_SYNTAX_ANY, 0u,
+          0u, 1u, NULL },
+        { "double", 0u, D_SYNTAX_ITEM_PARAM, 0u, NULL, D_TESTS_SYNTAX_ANY,
+          0u, 0u, 1u, NULL }
+    };
+
+    D_TEST_REQUIRE(d_tests_syntax_text(TEXT,
+                                       true,
+                                       NULL,
+                                       EXPECT,
+                                       sizeof(EXPECT) / sizeof(EXPECT[0])));
+
+    return true;
+}
+
+/*
+d_tests_syntax_cpp_objects
+  An object built from values, and a linkage before a definition.
+  Tests the following:
+  - `DEvent event(9, "x")` declares an object: a value among what its
+    parentheses hold makes them no parameter list
+  - a function beside it, whose parentheses hold a type and a name, is a
+    function
+  - `extern "C"` before a definition opens no block: its brace is the
+    function's body, a level in
+  - `extern "C"` before a brace of its own opens one, whose contents are the
+    file's
+*/
+bool
+d_tests_syntax_cpp_objects(void)
+{
+    static const char* const TEXT =
+        "DEvent event(9, \"x\");\n"
+        "DOther other(DEvent _event);\n"
+        "extern \"C\" int d_hook(int _a)\n"
+        "{\n"
+        "    return _a;\n"
+        "}\n"
+        "extern \"C\"\n"
+        "{\n"
+        "    long d_inside(int _b);\n"
+        "}\n";
+    static const struct dj_tests_syntax_expect EXPECT[] =
+    {
+        { "DEvent", 0u, D_SYNTAX_ITEM_DECLARATION, 0u, "event",
+          D_TESTS_SYNTAX_ANY, 0u, 0u, 0u, NULL },
+        { "DOther", 0u, D_SYNTAX_ITEM_FN_DECL, 0u, "other", 1, 0u, 0u, 0u,
+          NULL },
+        { "extern", 0u, D_SYNTAX_ITEM_FN_DEF, 0u, "d_hook", 1, 0u, 0u, 0u,
+          NULL },
+        { "return", 0u, D_SYNTAX_ITEM_STATEMENT, D_SYNTAX_STMT_RETURN, NULL,
+          D_TESTS_SYNTAX_ANY, 0u, 0u, 1u, NULL },
+        { "extern", 1u, D_SYNTAX_ITEM_BLOCK, D_SYNTAX_STMT_NONE, NULL,
+          D_TESTS_SYNTAX_ANY, 0u, 0u, 0u, NULL },
+        { "long", 0u, D_SYNTAX_ITEM_FN_DECL, 0u, "d_inside", 1, 0u, 0u, 0u,
+          NULL }
+    };
+
+    D_TEST_REQUIRE(d_tests_syntax_text(TEXT,
+                                       true,
+                                       NULL,
+                                       EXPECT,
+                                       sizeof(EXPECT) / sizeof(EXPECT[0])));
+
+    return true;
+}
+
+/*
 d_tests_syntax_cpp_namespaces
   The namespace macros a caller names (`layout.hpp:5`, `namespaces.hpp:33`,
 `source.cpp:6`).
@@ -460,6 +616,36 @@ d_tests_syntax_cpp_head_macros
 */
 bool
 d_tests_syntax_cpp_head_macros(void)
+{
+    D_TEST_SKIP(D_TESTS_SYNTAX_NO_HEAP);
+}
+
+/*
+d_tests_syntax_cpp_macro_calls
+  The syntax items compiled out with parse's heap: skipped.
+*/
+bool
+d_tests_syntax_cpp_macro_calls(void)
+{
+    D_TEST_SKIP(D_TESTS_SYNTAX_NO_HEAP);
+}
+
+/*
+d_tests_syntax_cpp_parentheses
+  The syntax items compiled out with parse's heap: skipped.
+*/
+bool
+d_tests_syntax_cpp_parentheses(void)
+{
+    D_TEST_SKIP(D_TESTS_SYNTAX_NO_HEAP);
+}
+
+/*
+d_tests_syntax_cpp_objects
+  The syntax items compiled out with parse's heap: skipped.
+*/
+bool
+d_tests_syntax_cpp_objects(void)
 {
     D_TEST_SKIP(D_TESTS_SYNTAX_NO_HEAP);
 }
