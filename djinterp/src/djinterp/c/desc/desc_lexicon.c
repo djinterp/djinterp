@@ -20,7 +20,7 @@
 * path:      /src/djinterp/c/desc/desc_lexicon.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.28
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -3582,61 +3582,101 @@ d_desc_internal_lexicon_find_own(
 }
 
 /*
-d_desc_lexicon_analyse
-  The index's items whose key is the text's, and whose entry is live and read;
-then the source's, by d_internal_desc_analyse_source. A text whose key is empty
-or 256 bytes or more has none, nor has one written and never read (DS191 A). It
-answers how many there are, those past the capacity too.
+d_desc_internal_key_begin
+  The text is left as it was: it is its size that says it has nothing.
+*/
+void
+d_desc_internal_key_begin(
+    struct dj_desc_key* _key
+)
+{
+    _key->hash    = D_HASH_FNV1A64_BASIS;
+    _key->size    = 0u;
+    _key->words   = 0u;
+    _key->text[0] = '\0';
+
+    return;
+}
+
+/*
+d_desc_internal_key_add
+  The hash goes on over what is put in, so a key that grows a word at a time is
+folded and hashed once.
+*/
+int
+d_desc_internal_key_add(
+    struct dj_desc_key* _key,
+    int                 _space,
+    const char*         _text,
+    size_t              _size
+)
+{
+    const size_t gap   = ( (_space != 0) &&
+                           (_key->size != 0u) ) ? 1u : 0u;
+    const size_t at    = _key->size + gap;
+    uint16_t     words = 0u;
+
+    // no room for the space and an end
+    if (at >= sizeof(_key->text))
+    {
+        return -1;
+    }
+
+    // the space between
+    if (gap != 0u)
+    {
+        _key->text[at - 1u] = ' ';
+    }
+
+    const size_t n = d_internal_desc_key(_text,
+                                         _size,
+                                         _key->text + at,
+                                         sizeof(_key->text) - at,
+                                         &words);
+
+    // too long for a key
+    if (at + n >= sizeof(_key->text))
+    {
+        return -1;
+    }
+
+    _key->hash  = d_hash_fnv1a64_bytes(_key->hash,
+                                       _key->text + (at - gap),
+                                       n + gap);
+    _key->size  = at + n;
+    _key->words = (uint16_t)(_key->words + words);
+
+    return 0;
+}
+
+/*
+d_desc_internal_key_analyse
+  The index's items whose key it is, and whose entry is live and read; then the
+source's, by d_internal_desc_analyse_source. One written and never read has none
+(DS191 A).
 */
 size_t
-d_desc_lexicon_analyse(
+d_desc_internal_key_analyse(
     const struct dj_desc_lexicon* _lexicon,
-    const char*                   _text,
-    size_t                        _size,
+    const struct dj_desc_key*     _key,
     struct dj_desc_analysis*      _out,
     size_t                        _capacity
 )
 {
-    // filled before it is read, on the reading path: not zeroed
-    char     key[256];
-    size_t   n = 0;
-    uint16_t words = 0u;
-
-    // a lexicon and a text
-    if ( (_lexicon == NULL) ||
-         (_text == NULL) )
-    {
-        return 0;
-    }
-
-    const size_t size = d_internal_desc_key(_text,
-                                            _size,
-                                            key,
-                                            sizeof(key),
-                                            &words);
-
-    // an empty word, or one too long
-    if ( (size == 0u) ||
-         (size >= sizeof(key)) )
-    {
-        return 0;
-    }
-
-    const uint64_t hash = d_hash_fnv1a64_bytes(D_HASH_FNV1A64_BASIS,
-                                               key,
-                                               size);
+    size_t n = 0;
 
     // the bucket's items, for the word
-    for (uint32_t i = _lexicon->buckets[hash & (_lexicon->bucket_count - 1u)];
+    for (uint32_t i = _lexicon->buckets[_key->hash &
+                                        (_lexicon->bucket_count - 1u)];
          i != D_DESC_NO_ITEM;
          i = _lexicon->items[i].next)
     {
         // another hash, size or key, or a dead entry, or one never read
-        if ( (_lexicon->items[i].hash != hash)                 ||
-             (_lexicon->items[i].size != size)                 ||
+        if ( (_lexicon->items[i].hash != _key->hash)           ||
+             (_lexicon->items[i].size != _key->size)           ||
              (memcmp(_lexicon->items[i].key,
-                     key,
-                     size) != 0)                               ||
+                     _key->text,
+                     _key->size) != 0)                         ||
              (_lexicon->dead[_lexicon->items[i].entry] != 0u)  ||
              ( (_lexicon->entries[_lexicon->items[i].entry].flags &
                 D_DESC_FLAG_SAY) != 0u ) )
@@ -3649,20 +3689,62 @@ d_desc_lexicon_analyse(
         {
             _out[n].entry = &_lexicon->entries[_lexicon->items[i].entry];
             _out[n].form  = _lexicon->items[i].form;
-            _out[n].words = words;
+            _out[n].words = _key->words;
         }
 
         ++n;
     }
 
     return n + d_internal_desc_analyse_source(_lexicon,
-                                              key,
-                                              size,
-                                              words,
+                                              _key->text,
+                                              _key->size,
+                                              _key->words,
                                               (n < _capacity) ? _out + n
                                                               : NULL,
                                               (n < _capacity) ? _capacity - n
                                                               : 0u);
+}
+
+/*
+d_desc_lexicon_analyse
+  The text's key, analysed (d_desc_internal_key_analyse): a text whose key is
+empty, or 256 bytes or more, has no analysis.
+*/
+size_t
+d_desc_lexicon_analyse(
+    const struct dj_desc_lexicon* _lexicon,
+    const char*                   _text,
+    size_t                        _size,
+    struct dj_desc_analysis*      _out,
+    size_t                        _capacity
+)
+{
+    // filled before it is read, on the reading path: not zeroed
+    struct dj_desc_key key;
+
+    // a lexicon and a text
+    if ( (_lexicon == NULL) ||
+         (_text == NULL) )
+    {
+        return 0;
+    }
+
+    d_desc_internal_key_begin(&key);
+
+    // one too long, or an empty word
+    if ( (d_desc_internal_key_add(&key,
+                                  0,
+                                  _text,
+                                  _size) != 0) ||
+         (key.size == 0u) )
+    {
+        return 0;
+    }
+
+    return d_desc_internal_key_analyse(_lexicon,
+                                       &key,
+                                       _out,
+                                       _capacity);
 }
 
 /*

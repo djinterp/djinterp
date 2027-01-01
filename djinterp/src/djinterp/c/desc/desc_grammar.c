@@ -26,13 +26,13 @@
 * path:      /src/djinterp/c/desc/desc_grammar.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
 #include <stddef.h>  // NULL, size_t
 #include <stdio.h>   // snprintf
-#include <stdlib.h>  // realloc, strtol
+#include <stdlib.h>  // free, malloc, realloc, strtol
 #include <string.h>  // memchr, memcmp, memcpy, memset, strchr, strcmp,
                      // strlen
 // re_std
@@ -5461,4 +5461,221 @@ d_desc_internal_grammar_scoped(
     }
 
     return 0;
+}
+
+
+//==============================================================================
+// 7.  THE INDEX
+//==============================================================================
+
+/**
+ * @brief Where a name is looked for first in the table of names.
+ *
+ * @param[in] _name  the name, a symbol.
+ * @param[in] _size  the table's entries, a power of 2.
+ * @return the entry.
+ */
+static size_t
+d_internal_desc_named_slot(
+    uint32_t _name,
+    size_t   _size
+)
+{
+    // Knuth's multiplier, its high bits folded onto the low ones kept
+    const uint32_t mixed = _name * 2654435761u;
+
+    return (size_t)(mixed ^ (mixed >> 16)) & (_size - 1u);
+}
+
+/**
+ * @brief The table of names filled: each construction at its name's entry or
+ *        the next free one; of several of one name, the first.
+ *
+ * @param[in,out] _g  the grammar: its table, every entry 0, and no fuller than
+ *                    half.
+ */
+static void
+d_internal_desc_index_names(
+    struct dj_desc_grammar* _g
+)
+{
+    // each construction
+    for (size_t i = 0; i < _g->count; ++i)
+    {
+        size_t at = d_internal_desc_named_slot(_g->constructions[i].name,
+                                               _g->named_size);
+
+        // past the entries of other names
+        while ( (_g->named[at] != 0u) &&
+                (_g->constructions[_g->named[at] - 1u].name !=
+                 _g->constructions[i].name) )
+        {
+            at = (at + 1u) & (_g->named_size - 1u);
+        }
+
+        // the first of its name
+        if (_g->named[at] == 0u)
+        {
+            _g->named[at] = (uint32_t)i + 1u;
+        }
+    }
+
+    return;
+}
+
+/**
+ * @brief The lines filled: each category's constructions that write, those with
+ *        the more of their meaning fixed first, then by rank, then as the
+ *        grammar has them.
+ *
+ * @param[in,out] _g  the grammar: its lines have room for each construction.
+ */
+static void
+d_internal_desc_index_lines(
+    struct dj_desc_grammar* _g
+)
+{
+    uint32_t used = 0u;
+
+    // each category a grammar may have
+    for (size_t category = 0; category < D_DESC_CATEGORIES_MOST; ++category)
+    {
+        const uint32_t first = used;
+
+        _g->line_first[category] = first;
+
+        // each construction of it that writes, moved back to its place
+        for (size_t i = 0; i < _g->count; ++i)
+        {
+            const struct dj_desc_construction* const x =
+                &_g->constructions[i];
+            uint32_t                                 k = used;
+
+            // another category's, or a reader's
+            if ( (x->category != category) ||
+                 (x->use == D_DESC_USE_READ) )
+            {
+                continue;
+            }
+
+            // past those it goes before
+            for (; k > first; --k)
+            {
+                const struct dj_desc_construction* const before =
+                    &_g->constructions[_g->lines[k - 1u]];
+
+                // one it goes after
+                if ( (before->fixed > x->fixed) ||
+                     ( (before->fixed == x->fixed) &&
+                       (before->rank <= x->rank) ) )
+                {
+                    break;
+                }
+
+                _g->lines[k] = _g->lines[k - 1u];
+            }
+
+            _g->lines[k] = (uint16_t)i;
+            ++used;
+        }
+    }
+
+    _g->line_first[D_DESC_CATEGORIES_MOST] = used;
+
+    return;
+}
+
+/*
+d_desc_internal_grammar_index
+  Kept by the set's digest, as the parsers are: a set that changes is indexed
+again at its next use.
+*/
+int
+d_desc_internal_grammar_index(
+    struct dj_desc* _session
+)
+{
+    struct dj_desc_grammar* const g      = &_session->grammar;
+    const uint64_t                digest = d_desc_internal_grammar_digest(
+                                               _session);
+    size_t                        size   = 64u;
+
+    // made already
+    if (g->indexed == digest)
+    {
+        return 0;
+    }
+
+    // the names' table no fuller than half
+    while (size < g->count * 2u)
+    {
+        size *= 2u;
+    }
+
+    free(g->named);
+    free(g->lines);
+    g->named      = (uint32_t*)malloc(size * sizeof(*g->named));
+    g->lines      = (uint16_t*)malloc((g->count + 1u) * sizeof(*g->lines));
+    g->named_size = size;
+    g->indexed    = 0u;
+
+    // no memory: none
+    if ( (g->named == NULL) ||
+         (g->lines == NULL) )
+    {
+        free(g->named);
+        free(g->lines);
+        g->named = NULL;
+        g->lines = NULL;
+
+        return -1;
+    }
+
+    memset(g->named,
+           0,
+           size * sizeof(*g->named));
+    d_internal_desc_index_names(g);
+    d_internal_desc_index_lines(g);
+    g->indexed = digest;
+
+    return 0;
+}
+
+/*
+d_desc_internal_grammar_named
+  Through the table; with none, through the constructions.
+*/
+size_t
+d_desc_internal_grammar_named(
+    const struct dj_desc_grammar* _g,
+    uint32_t                      _name
+)
+{
+    // through the table, where there is one
+    if (_g->named != NULL)
+    {
+        size_t at = d_internal_desc_named_slot(_name,
+                                               _g->named_size);
+
+        // past the entries of other names, to its own or a free one
+        while ( (_g->named[at] != 0u) &&
+                (_g->constructions[_g->named[at] - 1u].name != _name) )
+        {
+            at = (at + 1u) & (_g->named_size - 1u);
+        }
+
+        return (_g->named[at] != 0u) ? (size_t)_g->named[at] - 1u
+                                     : _g->count;
+    }
+
+    // each construction, for the one named
+    for (size_t i = 0; i < _g->count; ++i)
+    {
+        if (_g->constructions[i].name == _name)
+        {
+            return i;
+        }
+    }
+
+    return _g->count;
 }

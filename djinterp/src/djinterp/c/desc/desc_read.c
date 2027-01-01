@@ -27,7 +27,7 @@
 * path:      /src/djinterp/c/desc/desc_read.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -1361,9 +1361,11 @@ d_internal_desc_spot_find(
 )
 {
     struct dj_desc_analysis       some[16] = { 0 };
-    char                          key[128] = { 0 };
-    size_t                        size  = 0;
+    // filled before it is read, on the reading path: not zeroed
+    struct dj_desc_key            key;
     size_t                        count = 0;
+
+    d_desc_internal_key_begin(&key);
 
     // the words from the token, one more each time
     for (size_t k = 1;
@@ -1373,34 +1375,25 @@ d_internal_desc_spot_find(
     {
         const struct dj_desc_token* t = &_chart->tokens[_at + k - 1u];
 
-        // a text, a slot, or a key too long
+        // a text, a slot, or a key too long; else the word added, after a
+        // space where there was one
         if ( (t->kind == D_DESC_TOKEN_TEXT)  ||
              (t->kind == D_DESC_TOKEN_SLOT)  ||
-             (size + t->length + 2u >= sizeof(key)) )
+             (d_desc_internal_key_add(&key,
+                                      (t->flags & D_DESC_TOKEN_SPACE) != 0u,
+                                      t->text,
+                                      t->length) != 0) )
         {
             break;
         }
 
-        // a space between words
-        if ( (k > 1u) &&
-             (t->flags & D_DESC_TOKEN_SPACE) )
-        {
-            key[size++] = ' ';
-        }
-
-        memcpy(key + size,
-               t->text,
-               t->length);
-        size += t->length;
-
         // each lexicon, for the words as a key
         for (size_t l = 0; l < _session->layer_count; ++l)
         {
-            const size_t n = d_desc_lexicon_analyse(_session->layers[l],
-                                                    key,
-                                                    size,
-                                                    some,
-                                                    16);
+            const size_t n = d_desc_internal_key_analyse(_session->layers[l],
+                                                         &key,
+                                                         some,
+                                                         16);
 
             // each analysis, while there is room
             for (size_t i = 0;

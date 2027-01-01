@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/desc/desc_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.28
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -626,6 +626,68 @@ d_desc_internal_lexicon_find_own(
     const struct dj_desc_lexicon* _lexicon,
     const char*                   _lemma,
     unsigned                      _category
+);
+
+// D_INTERNAL_DESC_KEY
+//   constant: the bytes of a key's text, its end among them.
+#define D_INTERNAL_DESC_KEY  256u
+
+// dj_desc_key
+//   struct: a text as the lexicons' indexes key it, lowered, and its hash,
+// which every lexicon looks for.
+struct dj_desc_key
+{
+    uint64_t   hash;                       // its hash
+    size_t     size;                       // its bytes, the end left out
+    uint16_t   words;                      // how many words it has
+    char       text[D_INTERNAL_DESC_KEY];  // it, terminated
+};
+
+/**
+ * @brief A key with nothing in it yet.
+ *
+ * @param[out] _key  the key.
+ */
+void
+d_desc_internal_key_begin(
+    struct dj_desc_key* _key
+);
+
+/**
+ * @brief A text put after what a key has: lower-cased, a run of spaces and tabs
+ *        one space, none before its first word.
+ *
+ * @param[in,out] _key    the key.
+ * @param[in]     _space  nonzero for a space between, where the key has
+ *                        something already.
+ * @param[in]     _text   the text.
+ * @param[in]     _size   its size in bytes.
+ * @return 0; or -1 when it is too long for a key, which then is of no use.
+ */
+int
+d_desc_internal_key_add(
+    struct dj_desc_key* _key,
+    int                 _space,
+    const char*         _text,
+    size_t              _size
+);
+
+/**
+ * @brief A lexicon's analyses of a key, as d_desc_lexicon_analyse gives a
+ *        text's.
+ *
+ * @param[in]  _lexicon   the lexicon.
+ * @param[in]  _key       the key.
+ * @param[out] _out       the analyses.
+ * @param[in]  _capacity  how many fit.
+ * @return How many there are, those past _capacity counted.
+ */
+size_t
+d_desc_internal_key_analyse(
+    const struct dj_desc_lexicon* _lexicon,
+    const struct dj_desc_key*     _key,
+    struct dj_desc_analysis*      _out,
+    size_t                        _capacity
 );
 
 // 3.2    Forms
@@ -1282,6 +1344,22 @@ struct dj_desc_grammar
                                                   // core's first (DS137 C)
     size_t                         fold_count;    // how many
     size_t                         fold_capacity; // how many fit
+    uint32_t*                      named;         // the index, made for a
+                                                  // set at its first use
+                                                  // (desc_grammar.c, 7):
+                                                  // where each construction
+                                                  // is, by its name's symbol,
+                                                  // a hash table of places
+                                                  // and 1, 0 for none
+    size_t                         named_size;    // its entries, a power of 2
+    uint16_t*                      lines;         // each category's that
+                                                  // write, in the order the
+                                                  // writer weighs them
+    uint32_t                       line_first[D_DESC_CATEGORIES_MOST + 1u];
+                                                  // where each category's
+                                                  // begin, and the end
+    uint64_t                       indexed;       // the digest of the set the
+                                                  // index is for; 0 for none
 };
 
 /**
@@ -1297,6 +1375,34 @@ d_desc_internal_grammar_category(
     struct dj_desc* _session,
     const char*     _name,
     size_t          _size
+);
+
+/**
+ * @brief The grammar's index made for the set as it stands, where it is not
+ *        yet: where each construction is by its name, and each category's
+ *        constructions that write, those with the more of their meaning fixed
+ *        first, then by rank, then as the grammar has them.
+ *
+ * @param[in,out] _session  the session: its grammar.
+ * @return 0; or -1 with no memory, and there is no index.
+ */
+int
+d_desc_internal_grammar_index(
+    struct dj_desc* _session
+);
+
+/**
+ * @brief Where a construction is in a grammar, by its name: the first of that
+ *        name, by the index where there is one.
+ *
+ * @param[in] _g     the grammar, its index for it as it stands or none.
+ * @param[in] _name  the construction's name, a symbol.
+ * @return Its index, or the grammar's count for none.
+ */
+size_t
+d_desc_internal_grammar_named(
+    const struct dj_desc_grammar* _g,
+    uint32_t                      _name
 );
 
 // 4.5    Terminals and pieces by name

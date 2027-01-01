@@ -19,7 +19,7 @@
 * path:      /src/djinterp/c/desc/desc_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./desc_internal.h"                          // corresponding header
 #include "../../../../inc/djinterp/c/desc/desc_lr.h"  // findings
@@ -480,6 +480,8 @@ d_desc_free(
     free(_session->grammar.expect_words);
     free(_session->grammar.adjuncts);
     free(_session->grammar.folds);
+    free(_session->grammar.named);
+    free(_session->grammar.lines);
     d_arena_release(&_session->keep);
     d_arena_release(&_session->reading);
     d_arena_release(&_session->trial);

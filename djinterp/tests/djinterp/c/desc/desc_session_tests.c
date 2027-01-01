@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -7661,6 +7661,123 @@ d_tests_desc_tie_heard(
     return;
 }
 
+/**
+ * @brief How a session writes a meaning, given as text.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _meaning  the meaning's text.
+ * @return the sentence, in a static buffer the next call writes over; "" for
+ *         none.
+ */
+static const char*
+d_internal_tests_desc_tie_say(
+    struct dj_desc* _session,
+    const char*     _meaning
+)
+{
+    static char                      text[256] = { 0 };
+    const struct dj_desc_term* const term      =
+        d_desc_term_read(_session,
+                         _meaning,
+                         strlen(_meaning));
+
+    text[0] = '\0';
+    (void)d_desc_say(_session,
+                     term,
+                     NULL,
+                     text,
+                     sizeof(text));
+
+    return text;
+}
+
+/*
+d_tests_desc_tie_index
+  What a grammar's lines are found and ordered by, once the grammar changes.
+  Tests the following:
+  - a line given after a session has read and written is ranked in a tie, and
+    written, by what it says; a text refused leaves both as they were
+*/
+static void
+d_tests_desc_tie_index(
+    struct dj_test_suite*         _suite,
+    const struct dj_desc_lexicon* _words
+)
+{
+    static const char* const push  = "(command (clause push (obj 5)))";
+    static const char* const shove =
+        "S zz.shove say : shove {number} => (command (clause push (obj $1)))\n";
+    static const char* const wrong =
+        "S zz.hurl say rank=-9 : hurl {number} "
+        "=> (command (clause push (obj $1)))\n"
+        "S zz.bad : push {nosuch} => (x)\n";
+    struct dj_desc_report    report = { 0 };
+    struct dj_desc*          session = d_desc_new(&dj_desc_en);
+
+    (void)d_test_suite_test(_suite,
+                            "a line given late is ranked and written as "
+                            "one given first, and a text refused changes "
+                            "neither");
+
+    // no session, or no words
+    if ( (session == NULL) ||
+         (d_desc_use(session,
+                     _words) != 0) )
+    {
+        D_TEST_CHECK(_suite,
+                     0);
+        d_desc_free(session);
+
+        return;
+    }
+
+    D_TEST_CHECK(_suite,
+                 ( (strcmp(d_internal_tests_desc_tie_first(session,
+                                                           "rank",
+                                                           "push 5",
+                                                           &report),
+                           push) == 0) &&
+                   (strcmp(d_internal_tests_desc_tie_say(session,
+                                                         push),
+                           "Push 5.") == 0) ));
+    D_TEST_CHECK(_suite,
+                 ( (d_desc_grammar(session,
+                                   dj_internal_tests_desc_tie_grammar,
+                                   strlen(dj_internal_tests_desc_tie_grammar),
+                                   NULL,
+                                   0u) == 0)              &&
+                   (d_desc_grammar(session,
+                                   shove,
+                                   strlen(shove),
+                                   NULL,
+                                   0u) == 0)              &&
+                   (strcmp(d_internal_tests_desc_tie_first(session,
+                                                           "rank",
+                                                           "push 5",
+                                                           &report),
+                           "(statement (flat 5))") == 0)  &&
+                   (strcmp(d_internal_tests_desc_tie_say(session,
+                                                         push),
+                           "Shove 5.") == 0) ));
+    D_TEST_CHECK(_suite,
+                 ( (d_desc_grammar(session,
+                                   wrong,
+                                   strlen(wrong),
+                                   NULL,
+                                   0u) == 2)              &&
+                   (strcmp(d_internal_tests_desc_tie_first(session,
+                                                           "rank",
+                                                           "push 5",
+                                                           &report),
+                           "(statement (flat 5))") == 0)  &&
+                   (strcmp(d_internal_tests_desc_tie_say(session,
+                                                         push),
+                           "Shove 5.") == 0) ));
+    d_desc_free(session);
+
+    return;
+}
+
 /*
 d_tests_desc_ties
   The ties' section of the suite.
@@ -7669,6 +7786,7 @@ d_tests_desc_ties
   - d_tests_desc_tie_reading
   - d_tests_desc_tie_rules
   - d_tests_desc_tie_heard
+  - d_tests_desc_tie_index
 */
 static void
 d_tests_desc_ties(
@@ -7723,6 +7841,8 @@ d_tests_desc_ties(
     }
 
     d_tests_desc_tie_heard(_suite,
+                           words);
+    d_tests_desc_tie_index(_suite,
                            words);
     d_desc_lexicon_free(words);
 

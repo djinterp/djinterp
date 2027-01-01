@@ -21,7 +21,7 @@
 * path:      /src/djinterp/c/desc/desc_say.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -3925,8 +3925,9 @@ d_internal_desc_rank(
 /**
  * @brief The constructions of a category that write, and whose head is the
  *        term's or none, in the order to try them: by d_internal_desc_rank's
- *        tier and then by rank, an insertion sort, spaced so that any rank
- *        fits between two tiers.
+ *        tier, then by rank, then as the grammar has them. The index has them
+ *        nearly so, what the style asks for and the conversation left out, so
+ *        an insertion sort moves few.
  *
  * @param[in]  _w         the writer.
  * @param[in]  _category  the category.
@@ -3945,31 +3946,28 @@ d_internal_desc_say_order(
 {
     const struct dj_desc_grammar*        g = &_w->session->grammar;
     const struct dj_desc_construction*   x = NULL;
-    int32_t                              ranks[D_INTERNAL_DESC_ORDERED] =
-        { 0 };
+    // filled before it is read, for each part a sentence has: not zeroed
+    int32_t                              ranks[D_INTERNAL_DESC_ORDERED];
     size_t                               count = 0;
 
     // each construction of the category that writes, of this head or none
-    for (size_t i = 0;
-         ( (i < g->count) &&
+    for (uint32_t i = g->line_first[_category];
+         ( (i < g->line_first[_category + 1u]) &&
            (count < D_INTERNAL_DESC_ORDERED) );
          ++i)
     {
-        x = &g->constructions[i];
+        x = &g->constructions[g->lines[i]];
 
-        // another category's, a reader's, another head's, or a way of
-        // saying the style does not ask for
-        if ( (x->category != _category)   ||
-             (x->use == D_DESC_USE_READ)  ||
-             ((x->head != 0u) &&
-              (x->head != _head))         ||
+        // another head's, or a way of saying the style does not ask for
+        if ( ( (x->head != 0u) &&
+               (x->head != _head) ) ||
              (d_internal_desc_say_not_asked(_w,
                                             x)) )
         {
             continue;
         }
 
-        _order[count] = (uint16_t)i;
+        _order[count] = g->lines[i];
         // spaced so that any rank fits between two tiers
         ranks[count] = (int32_t)d_internal_desc_rank(_w,
                                                      x) * 65536 +
@@ -3978,7 +3976,9 @@ d_internal_desc_say_order(
         // moved back past those that rank after it
         for (size_t k = count;
              ( (k > 0u) &&
-               (ranks[k - 1u] > ranks[k]) );
+               ( (ranks[k - 1u] > ranks[k]) ||
+                 ( (ranks[k - 1u] == ranks[k]) &&
+                   (_order[k - 1u] > _order[k]) ) ) );
              --k)
         {
             const uint16_t t    = _order[k];
@@ -4310,8 +4310,8 @@ d_internal_desc_say(
     struct dj_internal_desc_turn* const  turn  = _w->turn;
     const struct dj_internal_desc_verb   verb  = _w->verb;
     const int                            led   = (_w->led != 0u);
-    uint16_t                             order[D_INTERNAL_DESC_ORDERED] =
-        { 0 };
+    // filled before it is read, for each part a sentence has: not zeroed
+    uint16_t                             order[D_INTERNAL_DESC_ORDERED];
     int                                  said  = 0;
     int                                  lacks = 0;
 
@@ -5227,9 +5227,10 @@ d_internal_desc_say_text(
             _session->scratch,
             sizeof(*w));
 
-    // no memory for the writer, or no style
-    if ( (w == NULL) ||
-         (_style == NULL) )
+    // no memory for the writer or the grammar's index, or no style
+    if ( (w == NULL)       ||
+         (_style == NULL)  ||
+         (d_desc_internal_grammar_index(_session) != 0) )
     {
         return 0;
     }
