@@ -59,7 +59,7 @@
 * path:      /tests/ui/bitwisedom/ui_smoke.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // std
 #include <cmath>   // std::fabs
@@ -71,15 +71,15 @@
 #include <imgui_internal.h>   // GImGui, the ID clash record
 #include <imgui_impl_null.h>  // the headless backend
 // bitwisedom
-#include "../../../inc/ui/bitwisedom/app.hpp"  // DApp
-#include "../../../inc/ui/bitwisedom/elements.hpp"  // grid_spot
-#include "../../../inc/ui/bitwisedom/settings.hpp"  // settings
+#include "../../../inc/ui/bitwisedom/app.hpp"                   // DApp
+#include "../../../inc/ui/bitwisedom/elements.hpp"              // grid_spot
+#include "../../../inc/ui/bitwisedom/settings.hpp"              // settings
 #include "../../../inc/ui/bitwisedom/shell.hpp"  // DTool, tool_window_key
 #include "../../../inc/ui/bitwisedom/theme.hpp"  // ink_on, legible,
                                                  // mono_font
 #include "../../../inc/djinterp/tools/bitwisedom/examples.hpp"  // example_names
-#include "../../../inc/djinterp/tools/bitwisedom/persist.hpp"  // read_file,
-                                                               // write_file
+#include "../../../inc/djinterp/tools/bitwisedom/persist.hpp"   // read_file,
+                                                                // write_file
 // the attachment
 #include "../../djinterp/tools/bitwisedom/attachment.inc"  // ATTACHMENT
 

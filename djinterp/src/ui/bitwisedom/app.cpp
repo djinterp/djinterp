@@ -21,7 +21,7 @@
 * path:      /src/ui/bitwisedom/app.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../inc/ui/bitwisedom/app.hpp"  // corresponding header
 
@@ -6106,6 +6106,52 @@ void DApp::m_drop_row(
 namespace
 {
 
+// DTextField
+//   struct: a row's text the inspector edits whole: the field's name, as the
+// event has it, and the member that keeps it.
+struct DTextField
+{
+    const char*         name;
+    std::string DRow::* member;
+};
+
+// text_fields
+//   constant: a row's texts, by their names.
+const DTextField text_fields[] =
+{
+    { "name",   &DRow::name },
+    { "short",  &DRow::short_name },
+    { "note",   &DRow::note },
+    { "prefix", &DRow::prefix },
+    { "suffix", &DRow::suffix },
+    { "expr",   &DRow::expr },
+    { "params", &DRow::params },
+    { "body",   &DRow::body }
+};
+
+// DFlagField
+//   struct: a row's flag the inspector sets: the field's name, as the event
+// has it, and the member that keeps it.
+struct DFlagField
+{
+    const char*  name;
+    bool DRow::* member;
+};
+
+// flag_fields
+//   constant: a row's flags, by their names.
+const DFlagField flag_fields[] =
+{
+    { "emit",          &DRow::emit },
+    { "collapsed",     &DRow::collapsed },
+    { "isolate",       &DRow::isolate },
+    { "name_children", &DRow::name_children },
+    { "exclusive",     &DRow::exclusive },
+    { "negative",      &DRow::negative },
+    { "callable",      &DRow::callable },
+    { "transparent",   &DRow::transparent }
+};
+
 /*
 write_field
   One of a row's fields, as the inspector edits it - or the Add node
@@ -6133,22 +6179,30 @@ write_field(
                                                        "");
     const std::vector<int> ranges = range_choices(_sheet);
 
-    if      (field == "name")       { r.name       = text; }
-    else if (field == "short")      { r.short_name = text; }
-    else if (field == "note")       { r.note       = text; }
-    else if (field == "prefix")     { r.prefix     = text; }
-    else if (field == "suffix")     { r.suffix     = text; }
-    else if (field == "expr")       { r.expr       = text; }
-    else if (field == "params")     { r.params     = text; }
-    else if (field == "body")       { r.body       = text; }
-    else if (field == "emit")       { r.emit       = flag; }
-    else if (field == "collapsed")  { r.collapsed  = flag; }
-    else if (field == "isolate")    { r.isolate    = flag; }
-    else if (field == "name_children") { r.name_children = flag; }
-    else if (field == "exclusive")  { r.exclusive  = flag; }
-    else if (field == "negative")   { r.negative   = flag; }
-    else if (field == "callable")   { r.callable   = flag; }
-    else if (field == "digits")
+    // a text, as it was typed
+    for (const DTextField& each : text_fields)
+    {
+        if (field == each.name)
+        {
+            r.*(each.member) = text;
+
+            return;
+        }
+    }
+
+    // a flag, as it was set
+    for (const DFlagField& each : flag_fields)
+    {
+        if (field == each.name)
+        {
+            r.*(each.member) = flag;
+
+            return;
+        }
+    }
+
+    // a field worked out: a number, a colour, a range, a choice
+    if (field == "digits")
     {
         r.digits = static_cast<int>(std::clamp<long>(number, 0, 64));
     }
@@ -6156,10 +6210,6 @@ write_field(
     {
         r.colour      = 0;
         r.transparent = false;
-    }
-    else if (field == "transparent")
-    {
-        r.transparent = flag;
     }
     else if (field == "bit")
     {
@@ -6673,7 +6723,7 @@ void DApp::m_note_action(
     if ( (!actions.empty())                    &&
          (actions.back().kind == _event.kind)  &&
          (actions.back().sheet == sheet)       &&
-         ( (actions.back().detail == detail)  ||
+         ( (actions.back().detail == detail) ||
            ( (target != nullptr)  &&
              (detail.find("target " + value_text(*target)) !=
               std::string::npos)  &&

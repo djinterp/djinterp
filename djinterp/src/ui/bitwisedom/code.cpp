@@ -21,7 +21,7 @@
 * path:      /src/ui/bitwisedom/code.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../inc/ui/bitwisedom/elements.hpp"  // corresponding header
 
@@ -1287,8 +1287,6 @@ definitions_read(
     return;
 }
 
-}  // anonymous namespace
-
 /**
  * @brief Draws an imported definition file: read, or as an editor of its whole
  *        text.
@@ -1360,6 +1358,8 @@ draw_definitions(
 
     return;
 }
+
+}  // anonymous namespace
 
 /*
 definition_view

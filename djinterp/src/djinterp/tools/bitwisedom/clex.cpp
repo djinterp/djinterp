@@ -3,9 +3,7 @@
 *
 * C and C++ text as tokens: djinterp's scanners and literal decoder, behind
 * values that own their spelling.
-*   djinterp's lexer headers are C and declare their functions without the
-* extern "C" guards its diagnostic header has, so they are included inside
-* one here. Their diagnostics reach a sink with no storage and a hook, which
+*   The scanners' diagnostics reach a sink with no storage and a hook, which
 * turns each error into text as it is raised.
 *
 *
@@ -13,7 +11,7 @@
 * path:      /src/djinterp/tools/bitwisedom/clex.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/bitwisedom/clex.hpp"  // corresponding header
 
@@ -26,16 +24,13 @@
 #include <string_view>  // std::string_view
 #include <utility>      // std::move
 #include <vector>       // std::vector
-// djinterp - C headers, without guards of their own
-extern "C"
-{
+// djinterp
 #include "../../../../inc/djinterp/modules/parse/c/lang/c/lex_c.h"  // d_lex_c_create
 #include "../../../../inc/djinterp/modules/parse/c/lang/cpp/lex_cpp.h"  // d_lex_cpp_create
 #include "../../../../inc/djinterp/modules/parse/c/lex/lex_literal.h"  // d_lex_literal_decode
-}
-
 // re_std
 #include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
+
 
 namespace bitwisedom
 {
@@ -381,9 +376,8 @@ lex_c(
     }
 
     DHeard errors;
-    // filled before they are read
-    struct dj_parse_diag_sink sink;
-    struct dj_token           token;
+    struct dj_parse_diag_sink sink;   // filled before it is read
+    struct dj_token           token;  // filled before it is read
     std::vector<char>         buffer;
 
     listen(sink,

@@ -64,7 +64,7 @@
 * path:      /src/ui/bitwisedom/grid.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../inc/ui/bitwisedom/elements.hpp"  // corresponding header
 
@@ -83,7 +83,7 @@
 #include <misc/cpp/imgui_stdlib.h>  // InputText over std::string
 // bitwisedom
 #include "../../../inc/djinterp/tools/bitwisedom/resolve.hpp"  // macro_body
-#include "../../../inc/ui/bitwisedom/settings.hpp"  // NAMES_BY_VALUE
+#include "../../../inc/ui/bitwisedom/settings.hpp"             // NAMES_BY_VALUE
 #include "../../../inc/ui/bitwisedom/theme.hpp"  // to_u32, mono_font,
 
 
@@ -1310,7 +1310,7 @@ form_fits(
     int        _width
 )
 {
-    return ( (!is_wide(_width))              ||
+    return ( (!is_wide(_width)) ||
              ( (_form != DValueForm::dec) &&
                (_form != DValueForm::bin) ) );
 }
@@ -8839,12 +8839,10 @@ void DPainter::m_rename_field()
 }
 
 /*
-DPainter::m_nav_rows / m_nav_columns
+DPainter::m_nav_rows
   The rows the cursor stops on, in the order the grid shows them - the
 sheet's, and the probe and usage rows wherever they are; not the add row,
-nor the "Add child..." field - by their places among the layout's rows;
-and the columns, left to right: the name and value columns, as they are
-shown, then the bits'.
+nor the "Add child..." field - by their places among the layout's rows.
 */
 std::vector<std::size_t> DPainter::m_nav_rows() const
 {

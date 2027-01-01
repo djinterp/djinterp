@@ -35,7 +35,7 @@
 * path:      /src/ui/bitwisedom/plugin.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // std
 #include <cstddef>    // std::size_t
@@ -70,7 +70,7 @@
 #include "../../../inc/djinterp/tools/bitwisedom/cli.hpp"  // window_sheet_of,
                                                            // window_sheet_opens,
                                                            // register_djin
-#include "../../../inc/djinterp/tools/bitwisedom/version.hpp"  // BITWISEDOM_PROGRAM,
+#include "../../../inc/djinterp/tools/bitwisedom/version.hpp"  // D_BITWISEDOM_PROGRAM,
                                                                // BITWISEDOM_VERSION
 #include "../../../inc/ui/bitwisedom/host.hpp"          // run_window,
                                                         // window_host
@@ -738,7 +738,7 @@ run_gui(
 
 }  // anonymous namespace
 
-D_CLI_PLUGIN(BITWISEDOM_PROGRAM,
+D_CLI_PLUGIN(D_BITWISEDOM_PROGRAM,
              BITWISEDOM_VERSION,
              "gui",
              "open the window",

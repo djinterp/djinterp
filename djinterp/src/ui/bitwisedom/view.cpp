@@ -38,7 +38,7 @@
 * path:      /src/ui/bitwisedom/view.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../inc/ui/bitwisedom/view.hpp"  // corresponding header
 
@@ -75,9 +75,9 @@
 // bitwisedom
 #include "../../../inc/djinterp/tools/bitwisedom/examples.hpp"  // example_list
 #include "../../../inc/ui/bitwisedom/app.hpp"  // range_choices, op_targets
-#include "../../../inc/ui/bitwisedom/attrs.hpp"  // attrs
+#include "../../../inc/ui/bitwisedom/attrs.hpp"                 // attrs
 #include "../../../inc/ui/bitwisedom/elements.hpp"  // bit_grid, flow_view, ...
-#include "../../../inc/ui/bitwisedom/settings.hpp"  // settings
+#include "../../../inc/ui/bitwisedom/settings.hpp"              // settings
 #include "../../../inc/ui/bitwisedom/shell.hpp"  // DShellState, DTool
 #include "../../../inc/ui/bitwisedom/theme.hpp"  // ui_scale, legible, to_u32
 

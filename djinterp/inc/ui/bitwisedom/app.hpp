@@ -56,7 +56,7 @@
 * path:      /inc/ui/bitwisedom/app.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_UI_BITWISEDOM_APP_HPP
@@ -71,7 +71,7 @@
 // bitwisedom
 #include "../../djinterp/tools/bitwisedom/edit.hpp"  // range_choices,
                                                      // container_choices
-#include "./model.hpp"  // DModel
+#include "./model.hpp"                               // DModel
 #include "./shell.hpp"  // DShellState, DWorkspace, DTool
 
 
@@ -113,11 +113,11 @@ public:
     ~DApp();
 
     DApp(
-         const DApp&
+        const DApp& _other
     ) = delete;
 
     DApp& operator=(
-        const DApp&
+        const DApp& _other
     ) = delete;
 
     /**

@@ -19,7 +19,7 @@
 * path:      /src/djinterp/tools/bitwisedom/cli/cli_main.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/tools/bitwisedom/cli.hpp"  // corresponding header
 
@@ -210,7 +210,7 @@ run_cli(
     const char* const* _argv
 )
 {
-    kit::DProgram program(BITWISEDOM_PROGRAM,
+    kit::DProgram program(D_BITWISEDOM_PROGRAM,
                           BITWISEDOM_VERSION,
                           DESCRIPTION,
                           kit::DProgramFlags::commands);

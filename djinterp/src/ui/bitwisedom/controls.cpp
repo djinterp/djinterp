@@ -45,7 +45,7 @@
 * path:      /src/ui/bitwisedom/controls.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../inc/ui/bitwisedom/elements.hpp"  // corresponding header
 
@@ -868,11 +868,11 @@ struct DZoomed
     }
 
     DZoomed(
-        const DZoomed&
+        const DZoomed& _other
     ) = delete;
 
     DZoomed& operator=(
-        const DZoomed&
+        const DZoomed& _other
     ) = delete;
 };
 
@@ -1892,6 +1892,9 @@ window_seen(
              (ImGui::GetFrameCount() - found->second.frame <= 1) );
 }
 
+namespace
+{
+
 // PIN_ROOM
 //   what a pinned tab's name begins with: room for its pin.
 const char* const PIN_ROOM = "      ";
@@ -1910,19 +1913,19 @@ tab_drafts()
     return held;
 }
 
-// BITWISEDOM_TAB_PLACES
+// D_BITWISEDOM_TAB_PLACES
 //   constant: how far uxoxo's Dear ImGui lets a dock node's tab bar be
 // placed: 0, not at all; 1, its start inset (IMGUI_DOCK_TAB_BAR_INSET 1,
 // uxoxo's own, which ruling cli e takes for 0.9); 2, its end inset too, and
 // its tabs kept at its right end (the overlay of 2026.10.20).
 #if ( defined(IMGUI_DOCK_TAB_BAR_INSET) &&                                     \
       (IMGUI_DOCK_TAB_BAR_INSET >= 2) )
-    #define BITWISEDOM_TAB_PLACES 2
+    #define D_BITWISEDOM_TAB_PLACES 2
 #elif ( defined(IMGUI_DOCK_TAB_BAR_INSET) &&                                   \
         (IMGUI_DOCK_TAB_BAR_INSET >= 1) )
-    #define BITWISEDOM_TAB_PLACES 1
+    #define D_BITWISEDOM_TAB_PLACES 1
 #else
-    #define BITWISEDOM_TAB_PLACES 0
+    #define D_BITWISEDOM_TAB_PLACES 0
 #endif
 
 // DTabPlace
@@ -1977,13 +1980,13 @@ set_tab_places(
             continue;
         }
 
-#if BITWISEDOM_TAB_PLACES >= 1
+#if D_BITWISEDOM_TAB_PLACES >= 1
         const auto found = tab_places().find(node->ID);
         const bool asked = (found != tab_places().end());
 
         node->TabBarInsetLeft  = asked ? found->second.from : 0.0f;
 #endif
-#if BITWISEDOM_TAB_PLACES >= 2
+#if D_BITWISEDOM_TAB_PLACES >= 2
         node->TabBarInsetRight = asked ? found->second.to : 0.0f;
         node->TabBarAlignRight = ( (asked) &&
                                    (found->second.right) );
@@ -2046,16 +2049,21 @@ set_tab_places(
     return;
 }
 
+}  // anonymous namespace
+
 /*
 tab_row_places
-  BITWISEDOM_TAB_PLACES, for the menus and the Options, which see no ImGui
+  D_BITWISEDOM_TAB_PLACES, for the menus and the Options, which see no ImGui
 internals.
 */
 int
 tab_row_places()
 {
-    return BITWISEDOM_TAB_PLACES;
+    return D_BITWISEDOM_TAB_PLACES;
 }
+
+namespace
+{
 
 /**
  * @brief The keys of the windows a dock node's tabs show, in the order the tabs
@@ -2136,6 +2144,8 @@ draw_pin(
 
     return;
 }
+
+}  // anonymous namespace
 
 /*
 draw_dock_space
@@ -2220,7 +2230,7 @@ draw_dock_space(
 namespace
 {
 
-#if BITWISEDOM_TAB_PLACES >= 1
+#if D_BITWISEDOM_TAB_PLACES >= 1
 
 /**
  * @brief Paints the grid's ground up through a tab row, and an edge, either
@@ -2359,7 +2369,7 @@ place_tab_row(
     to   = std::clamp(to,
                       from,
                       right);
-#if BITWISEDOM_TAB_PLACES < 2
+#if D_BITWISEDOM_TAB_PLACES < 2
     to   = right;
 #endif
 
@@ -2372,7 +2382,7 @@ place_tab_row(
     {
         asked.from    = (from > left + 0.5f) ? from - left : 0.0f;
         asked.to      = (to < right - 0.5f) ? to - left : 0.0f;
-        asked.right   = ( (BITWISEDOM_TAB_PLACES >= 2) &&
+        asked.right   = ( (D_BITWISEDOM_TAB_PLACES >= 2) &&
                           (_attrs.as_bool("tabs_right",
                                           false)) );
         asked.in_view = _shown;
@@ -2442,7 +2452,7 @@ place_tab_row(
     return;
 }
 
-#endif  // BITWISEDOM_TAB_PLACES >= 1
+#endif  // D_BITWISEDOM_TAB_PLACES >= 1
 
 /**
  * @brief Posts an action with a window's "value".

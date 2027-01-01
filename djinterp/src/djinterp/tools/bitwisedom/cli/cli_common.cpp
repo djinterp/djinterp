@@ -26,7 +26,7 @@
 * path:      /src/djinterp/tools/bitwisedom/cli/cli_common.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./cli_internal.hpp"  // corresponding header
 
@@ -52,7 +52,7 @@
 #include "../../../../../inc/djinterp/tools/bitwisedom/examples.hpp"  // example_names
 #include "../../../../../inc/djinterp/tools/bitwisedom/exchange.hpp"  // read_json_sheet
 #include "../../../../../inc/djinterp/tools/bitwisedom/persist.hpp"  // save_sheet
-#include "../../../../../inc/djinterp/tools/bitwisedom/version.hpp"  // BITWISEDOM_PROGRAM
+#include "../../../../../inc/djinterp/tools/bitwisedom/version.hpp"  // D_BITWISEDOM_PROGRAM
 // djinterp
 #include "../../../../../inc/djinterp/c/dtime.h"  // d_localtime
 #include "../../../../../inc/djinterp/c/option/option_env.h"  // the djin's frame
@@ -457,7 +457,7 @@ example_place(
     }
 
     _program.report(kit::DSeverity::note,
-                    (program == BITWISEDOM_PROGRAM)
+                    (program == D_BITWISEDOM_PROGRAM)
                         ? "'bitwisedom examples' lists them"
                         : "'" + program + " --list-examples' lists them");
 
@@ -1566,10 +1566,6 @@ window_sheet_opens(
 
     return in.ok;
 }
-
-//------------------------------------------------------------------------------
-// the djin
-//------------------------------------------------------------------------------
 
 namespace
 {
