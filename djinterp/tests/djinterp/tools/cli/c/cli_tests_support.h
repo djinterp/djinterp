@@ -48,7 +48,7 @@
 * path:      /tests/djinterp/tools/cli/c/cli_tests_support.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -362,7 +362,7 @@ d_tests_cli_cases_run(
  * @note Every byte counts. A difference is DTest's text check's note: the
  *       first line that differs, the column, and both lines. A difference
  *       only in a CR just before an LF, which that check passes over, fails
- *       the check all the same, and the note names the byte.
+ *       DTest's exact check of two strings, which shows both about it.
  *
  * @param[in] _tag       the case's tag.
  * @param[in] _what      what the text is: `out`, `err`, a file's name.
