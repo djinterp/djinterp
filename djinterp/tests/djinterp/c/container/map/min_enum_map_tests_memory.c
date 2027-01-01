@@ -9,12 +9,20 @@
 * path:      /tests/djinterp/c/container/map/min_enum_map_tests_memory.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.01.24
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
+// std
+#include <limits.h>  // INT_MIN, INT_MAX
+#include <stdlib.h>  // free
+#include <string.h>  // strcmp
 // djinterp
 #include "./min_enum_map_tests.h"  // d_tests_min_enum_map_clear
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/map/enum_map_entry.h"  // dj_enum_map_entry
+#include "../../../../../inc/djinterp/c/container/map/min_enum_map.h"  // d_min_enum_map_clear
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // intptr_t
 
 
 //==============================================================================

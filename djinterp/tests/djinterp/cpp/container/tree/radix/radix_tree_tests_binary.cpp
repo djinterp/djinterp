@@ -9,11 +9,13 @@
 * path:      /tests/djinterp/cpp/container/tree/radix/radix_tree_tests_binary.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // djinterp
 #include "radix_tree_tests.hpp"  // D_RX_CHECK, the declarations
 #include <djinterp/cpp/container/tree/radix/binary_radix_tree.hpp>  // under test
+// re_std
+#include "../../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
 
 // std
 #include <cstddef>  // std::size_t

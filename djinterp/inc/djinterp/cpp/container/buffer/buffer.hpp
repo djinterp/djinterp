@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/cpp/container/buffer/buffer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.29
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -85,7 +85,7 @@ TABLE OF CONTENTS
 #include <cstring>      // std::memcpy, std::memset, std::memmove
 #include <functional>   // std::less
 #include <limits>       // std::numeric_limits
-#include <type_traits>  // std::enable_if, std::enable_if_t
+#include <type_traits>  // std::enable_if_t
 // djinterp
 #include "../../djinterp.hpp"  // framework root
 

@@ -12,14 +12,14 @@
 * path:      /src/djinterp/c/container/graph/graph_layout.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/graph/graph_layout.h"  // corresponding header
 // std
-#include <math.h>     // ceil, isfinite, round, sqrt
+#include <math.h>     // isfinite, round, sqrt
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t, NULL
-#include <stdlib.h>   // calloc, malloc, realloc, free
+#include <stdlib.h>   // calloc, realloc, free
 #include <string.h>   // memcpy
 // djinterp
 #include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_mul

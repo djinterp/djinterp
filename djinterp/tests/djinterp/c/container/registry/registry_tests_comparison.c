@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/c/container/registry/registry_tests_comparison.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL
 // djinterp
 #include "./registry_tests.h"  // d_tests_registry_lookup_compare
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face

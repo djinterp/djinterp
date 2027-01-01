@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/cpp/container/tree/radix/binary_radix_tree.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.29
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -91,7 +91,6 @@ TABLE OF CONTENTS
 #include <cstddef>      // std::size_t, std::ptrdiff_t
 #include <functional>   // std::less
 #include <iterator>     // std::forward_iterator_tag
-#include <new>          // std::bad_alloc
 #include <stdexcept>    // std::out_of_range
 #include <type_traits>  // std::enable_if, std::false_type
 #include <vector>       // std::vector

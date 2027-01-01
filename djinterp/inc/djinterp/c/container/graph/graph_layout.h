@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/c/container/graph/graph_layout.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -114,6 +114,7 @@ TABLE OF CONTENTS
 #include "../container_codes.h"      // dj_container_status_t
 #include "./graph.h"                 // dj_graph
 #include "./graph_layout_options.h"  // dj_graph_layout_options
+#include "./graph_layout_codes.h"    // its enum's values
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 
@@ -130,15 +131,13 @@ D_EXTERN_C_BEGIN
 // 1.1.1
 // dj_graph_layout_node_flag
 //   enum: what a node asks for, OR-ed together in its flags.
+// Values: graph_layout_codes.h, 1.
 enum dj_graph_layout_node_flag
 {
-    D_GRAPH_LAYOUT_NODE_PLAIN  = 0x0u,
-    D_GRAPH_LAYOUT_NODE_FIRST  = 0x1u,  // the first layer, where no link leads
-                                        // to it; a tree's root
-    D_GRAPH_LAYOUT_NODE_LAST   = 0x2u,  // the last layer, where no link leaves
-                                        // it
-    D_GRAPH_LAYOUT_NODE_ABSENT = 0x4u   // no node has this number: it is given
-                                        // no room, and no link may name it
+    D_GRAPH_LAYOUT_NODE_PLAIN  = D_GRAPH_LAYOUT_NODE_PLAIN_V,
+    D_GRAPH_LAYOUT_NODE_FIRST  = D_GRAPH_LAYOUT_NODE_FIRST_V,
+    D_GRAPH_LAYOUT_NODE_LAST   = D_GRAPH_LAYOUT_NODE_LAST_V,
+    D_GRAPH_LAYOUT_NODE_ABSENT = D_GRAPH_LAYOUT_NODE_ABSENT_V
 };
 
 // 1.1.2

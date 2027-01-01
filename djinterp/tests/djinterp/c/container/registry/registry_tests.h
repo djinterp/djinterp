@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/container/registry/registry_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -58,17 +58,10 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_TESTS_REGISTRY_STANDALONE_
 #define DJINTERP_TESTS_REGISTRY_STANDALONE_ 1
 
-// std
-#include <stddef.h>  // NULL, size_t (the suite's)
-#include <stdlib.h>  // NULL, size_t, free (the suite's)
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../inc/djinterp/c/container/registry/registry.h"  // bool
-#include "../../../../../inc/djinterp/c/container/registry/registry_common.h"  // d_registry_strcmp (the suite's)
-#include "../../../../../inc/djinterp/c/string_fn.h"  // d_strcmp_n (the suite's)
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
-// re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // fixed-width integers
 
 
 //==============================================================================

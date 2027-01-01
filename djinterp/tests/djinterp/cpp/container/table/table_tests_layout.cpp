@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_layout.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
@@ -30,9 +30,6 @@ NS_TESTING
 // rule.
 namespace
 {
-
-// std
-// djinterp
 
 using single = DRegion<0, 0, 1, 1>;  // a singleton cell
 using wide   = DRegion<0, 1, 1, 3>;  // "coordinate" spanning x,y,z (1x3)

@@ -19,13 +19,13 @@
 * path:      /src/djinterp/c/container/graph/graph_layout_tree.c
 * link(s):   https://link.springer.com/chapter/10.1007/3-540-36151-0_32
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./graph_layout_internal.h"  // corresponding header
 // std
 #include <math.h>     // acos, asin, cos, sin, fmax, fmin, sqrt
 #include <stdbool.h>  // bool
-#include <stddef.h>   // size_t, NULL
+#include <stddef.h>   // size_t
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"      // framework root
 #include "../../../../../inc/djinterp/c/memory/arena.h"  // dj_arena

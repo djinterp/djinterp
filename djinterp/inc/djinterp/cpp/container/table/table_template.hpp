@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/cpp/container/table/table_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -86,10 +86,11 @@ TABLE OF CONTENTS
       (D_INTERNAL_TABLE_TEMPLATE) )
 
 // std
-#include <cstddef>  // std::size_t
-#include <string>   // std::string
-#include <utility>  // std::pair
-#include <vector>   // std::vector
+#include <cstddef>      // std::size_t
+#include <string>       // std::string
+#include <type_traits>  // std::false_type, std::true_type
+#include <utility>      // std::pair
+#include <vector>       // std::vector
 // djinterp
 #include "../../djinterp.hpp"   // framework root
 #include "./table_model.hpp"    // DTableModelValue

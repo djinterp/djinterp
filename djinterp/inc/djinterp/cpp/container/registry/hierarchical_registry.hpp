@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/cpp/container/registry/hierarchical_registry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -90,6 +90,7 @@ TABLE OF CONTENTS
 #include <functional>        // std::less
 #include <initializer_list>  // std::initializer_list
 #include <memory>            // std::unique_ptr
+#include <stdexcept>         // std::out_of_range
 #include <type_traits>       // std::false_type, std::true_type
 #include <utility>           // std::move, std::swap
 #include <vector>            // std::vector

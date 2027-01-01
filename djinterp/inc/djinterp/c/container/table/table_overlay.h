@@ -28,7 +28,7 @@
 * path:      /inc/djinterp/c/container/table/table_overlay.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -60,8 +60,12 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_C_CONTAINER_TABLE_OVERLAY_H
 #define DJINTERP_C_CONTAINER_TABLE_OVERLAY_H 1
 
+// std
+#include <stddef.h>  // NULL, size_t
 // djinterp
 #include "./table_layout.h"  // d_table_region_make, d_table_region_make2
+// re_std
+#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 
 
 D_EXTERN_C_BEGIN

@@ -9,11 +9,10 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_constrained.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // std
-#include <cstddef>      // std::size_t
-#include <stdexcept>    // std::length_error, std::out_of_range
+#include <stdexcept>    // std::out_of_range
 #include <vector>       // std::vector
 // djinterp
 #include "table_tests.hpp"  // D_TBL_CHECK, the declarations

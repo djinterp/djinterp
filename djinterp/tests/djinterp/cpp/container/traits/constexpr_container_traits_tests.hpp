@@ -62,10 +62,9 @@
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/constexpr_container_traits_tests.hpp
-*                                      constexpr_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.13
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -100,7 +99,7 @@ TABLE OF CONTENTS
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/cpp/container/traits/constexpr_container_traits.hpp"  // the header under test
-#include "djinterp/modules/test/cpp/test_traits.hpp"  // the trait-testing toolkit
+#include "../../../../../inc/djinterp/modules/test/cpp/test_traits.hpp"  // the trait-testing toolkit
 #endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module

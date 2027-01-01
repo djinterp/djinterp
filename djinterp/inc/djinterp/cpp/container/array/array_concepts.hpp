@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/cpp/container/array/array_concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.01
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -80,7 +80,7 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <type_traits>  // std::is_void
+#include <type_traits>  // std::is_void_v
 // djinterp
 #include "../../djinterp.hpp"  // framework root
 #include "./array_traits.hpp"  // DArrayOperationsStrategy, DCapacityModel

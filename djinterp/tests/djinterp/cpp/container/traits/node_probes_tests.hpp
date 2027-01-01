@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/container/traits/node_probes_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 /*
 TABLE OF CONTENTS
@@ -25,12 +25,11 @@ TABLE OF CONTENTS
 #define DJINTERP_TESTS_NODE_PROBES_TESTS_HPP 1
 
 // std
-#include <cstddef>      // std::nullptr_t
 #include <string>       // std::string
 #include <type_traits>  // std::integral_constant, std::is_base_of
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
-#include "node_probes.hpp"  // via INCLUDES (traits dir)
+#include "../../../../../inc/djinterp/cpp/container/traits/node_probes.hpp"  // the header under test
 
 
 NS_DJINTERP

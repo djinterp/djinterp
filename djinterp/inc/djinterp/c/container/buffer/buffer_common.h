@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/c/container/buffer/buffer_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.29
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -120,19 +120,14 @@ TABLE OF CONTENTS
 #define DJINTERP_C_CONTAINER_BUFFER_COMMON_H 1
 
 // std
-#include <limits.h>  // INT_MAX, INT_MIN
-#include <math.h>    // fabs, sqrt
 #include <stdarg.h>  // va_list
-#include <stdlib.h>  // size_t
+#include <stddef.h>  // size_t
 // djinterp
 #include "../../djinterp.h"           // framework root
-#include "../../memory/dmemory.h"     // d_memset (the source's)
 #include "../../functional/filter.h"  // dj_filter_chain
 #include "../container.h"             // dj_merge_conflict_flag,
                                       // dj_container_batch
 #include "../container_codes.h"       // dj_container_status_t
-// re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64
 
 
 D_EXTERN_C_BEGIN

@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/cpp/container/map/map_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -93,7 +93,7 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <type_traits>  // std::void_t, std::enable_if, std::enable_if_t
+#include <type_traits>  // std::void_t, std::enable_if_t, std::false_type
 #include <utility>      // std::declval, std::pair
 // djinterp
 #include "../../djinterp.hpp"              // framework root

@@ -38,10 +38,9 @@
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/write_only_container_traits_tests.hpp
-*                                       write_only_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.20
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*

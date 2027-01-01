@@ -6,13 +6,12 @@
 * path:      /tests/djinterp/cpp/container/traits/constexpr_container_traits_tests_robustness.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // std
 #include <array>        // std::array
 #include <cstddef>      // std::nullptr_t
 #include <cstdio>       // std::printf
-#include <type_traits>  // std::declval
 #include <utility>      // std::declval
 #include <vector>       // std::vector
 // djinterp

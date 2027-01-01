@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/cpp/container/buffer/text_buffer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.29
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -88,8 +88,9 @@ TABLE OF CONTENTS
 #include <cstddef>     // std::size_t, std::ptrdiff_t
 #include <cstdio>      // std::vsnprintf
 #include <cstdlib>     // std::abort
-#include <cstring>     // std::memcpy, std::strlen, std::memset
+#include <cstring>     // std::memcpy, std::strlen
 #include <functional>  // std::hash
+#include <ios>         // std::streamsize
 #include <iterator>    // std::reverse_iterator
 #include <limits>      // std::numeric_limits
 #include <new>         // std::nothrow

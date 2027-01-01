@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_shape.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // std
 #include <tuple>        // std::tuple
@@ -32,7 +32,6 @@ NS_TESTING
 namespace
 {
 
-// std
 // djinterp
 
 // --- a static homogeneous grid: 3 x 3 of int ---

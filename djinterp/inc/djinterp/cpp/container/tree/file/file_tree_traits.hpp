@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -86,6 +86,7 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>      // std::size_t
 #include <type_traits>  // std::false_type, std::true_type, std::decay
+#include <utility>      // std::declval
 // djinterp
 #include "../../../djinterp.hpp"                   // framework root
 #include "./file_tree_common.hpp"                  // DFileNodeId, DFileType -

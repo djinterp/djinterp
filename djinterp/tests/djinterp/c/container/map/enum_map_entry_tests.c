@@ -9,13 +9,17 @@
 * path:      /tests/djinterp/c/container/map/enum_map_entry_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.01.24
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./enum_map_entry_tests.h"  // corresponding header
 // std
+#include <limits.h>  // INT_MIN, INT_MAX
 #include <string.h>  // strcmp, strlen
 // djinterp
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/map/enum_map_entry.h"  // dj_enum_map_entry
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // intptr_t
 
 
 //==============================================================================

@@ -6,11 +6,14 @@
 * path:      /tests/djinterp/c/container/array/array_filter_tests_result_mgmt.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.20
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stdlib.h>  // free
 // djinterp
 #include "./array_filter_tests.h"  // d_tests_array_filter_result_data
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/array/array_filter.h"  // dj_contiguous_filter_result
 
 
 //==============================================================================

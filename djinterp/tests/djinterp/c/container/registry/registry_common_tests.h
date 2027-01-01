@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/container/registry/registry_common_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.05
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -30,14 +30,8 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_TESTS_REGISTRY_COMMON_
 #define DJINTERP_TESTS_REGISTRY_COMMON_ 1
 
-// std
-#include <stddef.h>  // NULL (the suite's)
-#include <stdlib.h>  // NULL (the suite's)
 // djinterp
-#include "../../../../../inc/djinterp/c/container/registry/registry_common.h"  // dj_registry_schema_row (the suite's)
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
-// re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // fixed-width integers
 
 
 //==============================================================================

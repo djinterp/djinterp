@@ -6,11 +6,16 @@
 * path:      /tests/djinterp/c/container/registry/registry_tests_lookup_maint.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <string.h>  // strlen
 // djinterp
 #include "./registry_tests.h"  // d_tests_registry_rebuild_lookup, dj_test_row
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/string_fn.h"  // d_strcmp_n
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t
 
 
 /*

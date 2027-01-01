@@ -11,9 +11,12 @@
 * path:      /src/djinterp/c/container/array/ptr_array.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.09.29
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/array/ptr_array.h"  // corresponding header
+// std
+#include <stdarg.h>  // va_list, va_start, va_end, va_arg
+#include <stdlib.h>  // free, realloc
 // djinterp
 #include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_add, d_ckd_mul
 

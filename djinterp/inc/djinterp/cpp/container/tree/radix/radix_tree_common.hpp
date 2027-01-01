@@ -110,7 +110,7 @@
 * path:      /inc/djinterp/cpp/container/tree/radix/radix_tree_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.29
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -119,18 +119,18 @@ TABLE OF CONTENTS
 1.  KEY TRAITS
     ----------
     1.  Sfinae guards
-    2.  key_bits_t - the bit carrier
-    3.  key_bit_width
+    2.  The bits of a key
+    3.  The width of a key
 2.  KEY CATEGORY
     ------------
 3.  NODE SHAPE TRAITS
     -----------------
 4.  CONTAINER INTERFACE TRAITS
     --------------------------
-    1.  _v shorthands
+    1.  Variable templates
 5.  OPTIONS
     -------
-    1.  DContainerOption (bridge - retained, deprecated)
+    1.  The legacy bitmask (retained, deprecated)
 6.  TEXT PREFIX UTILITIES - THE MEET
     --------------------------------
 7.  BINARY PREFIX UTILITIES - THE MEET, BITWISE
@@ -159,9 +159,11 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>      // std::size_t
 #include <type_traits>  // std::enable_if, std::is_pointer, std::false_type
+#include <utility>      // std::declval
 // djinterp
-#include "../../../djinterp.hpp"        // framework root
-#include "../../container_options.hpp"  // the nine axes
+#include "../../../djinterp.hpp"          // framework root
+#include "../../container_options.hpp"    // the nine axes
+#include "./radix_tree_common_codes.hpp"  // its enum's values
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uintptr_t
 #include "../../../../../re_std/cpp/type_traits/bool_constant.hpp"  // re_std::bool_constant
@@ -253,7 +255,7 @@ template<typename Type>
 using enable_if_binary_key =
     typename std::enable_if<is_binary_key<Type>::value>::type;
 
-// 1.2    key_bits_t - the bit carrier
+// 1.2    The bits of a key
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
@@ -340,7 +342,7 @@ key_bits(
                                    typename std::is_pointer<Key>::type());
 }
 
-// 1.3    key_bit_width
+// 1.3    The width of a key
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
@@ -557,7 +559,7 @@ struct is_radix_tree_base
             has_radix_value<Type>::value )>
 {};
 
-// 4.1    _v shorthands
+// 4.1    Variable templates
 //------------------------------------------------------------------------------
 //   Inline variables are C++17.  The framework gates them; so do we, and the
 // ::value form below C++17 is always available.  (The old header wrote 27 of
@@ -637,7 +639,7 @@ D_STATIC_CONSTEXPR DContainerStructure radix_axis_structure =
 D_STATIC_CONSTEXPR DContainerMultiplicity radix_axis_multiplicity =
     DContainerMultiplicity::unique;
 
-// 5.1    DContainerOption (bridge - retained, deprecated)
+// 5.1    The legacy bitmask (retained, deprecated)
 //------------------------------------------------------------------------------
 // DContainerOption
 //   enum: the legacy bitmask. Each axis maps ONTO the framework's, exactly:
@@ -651,22 +653,23 @@ D_STATIC_CONSTEXPR DContainerMultiplicity radix_axis_multiplicity =
 //           -> DContainerStorageKind{static_storage, dynamic_storage}
 //
 //   Prefer the framework axes. The conversions below are the migration path.
+//   Values: radix_tree_common_codes.hpp, 1.
 enum class DContainerOption : unsigned
 {
-    none         = 0x00u,
+    none         = D_CONTAINER_OPTION_NONE_V,
 
     // mutability axis (bits 0-2)   -> DContainerLifetime
-    writable     = 0x01u,
-    immutable    = 0x02u,
-    compile_time = 0x04u,
+    writable     = D_CONTAINER_OPTION_WRITABLE_V,
+    immutable    = D_CONTAINER_OPTION_IMMUTABLE_V,
+    compile_time = D_CONTAINER_OPTION_COMPILE_TIME_V,
 
     // ordering axis (bits 3-4)     -> DContainerOrdering
-    ordered      = 0x08u,
-    unordered    = 0x10u,
+    ordered      = D_CONTAINER_OPTION_ORDERED_V,
+    unordered    = D_CONTAINER_OPTION_UNORDERED_V,
 
     // storage axis (bits 5-6)      -> DContainerStorageKind
-    fixed_size   = 0x20u,
-    dynamic_size = 0x40u
+    fixed_size   = D_CONTAINER_OPTION_FIXED_SIZE_V,
+    dynamic_size = D_CONTAINER_OPTION_DYNAMIC_SIZE_V
 };
 
 // --- bitwise operators ---

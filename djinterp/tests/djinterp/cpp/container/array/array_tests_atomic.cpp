@@ -9,11 +9,11 @@
 * path:      /tests/djinterp/cpp/container/array/array_tests_atomic.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // std
-#include <atomic>       // std::atomic, std::memory_order
+#include <atomic>       // std::atomic, std::memory_order_relaxed
 #include <cstddef>      // std::size_t
 #include <thread>       // std::thread
 #include <type_traits>  // std::is_copy_constructible

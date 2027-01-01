@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/container/array/array_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.30
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -40,10 +40,9 @@ TABLE OF CONTENTS
 #define DJINTERP_TESTING_CONTAINER_ARRAY_ 1
 
 // std
-#include <stdlib.h>  // size_t
+#include <stddef.h>  // size_t
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
-#include "../../../../../inc/djinterp/c/container/array/array.h"  // dj_array (the suite's)
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 

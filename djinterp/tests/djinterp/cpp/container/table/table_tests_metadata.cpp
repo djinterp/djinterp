@@ -9,12 +9,12 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_metadata.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // std
 #include <cstddef>      // std::size_t
 #include <string>       // std::string
-#include <type_traits>  // std::is_same, std::is_base_of
+#include <type_traits>  // std::is_base_of
 #include <vector>       // std::vector
 // djinterp
 #include "table_tests.hpp"  // D_TBL_CHECK, the declarations

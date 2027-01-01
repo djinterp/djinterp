@@ -10,12 +10,16 @@
 * path:      /tests/djinterp/c/container/graph/graph_layout_tests_layered.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./graph_layout_tests.h"  // corresponding header
 
 // std
-#include <math.h>  // fabs
+#include <math.h>    // fabs
+#include <stddef.h>  // NULL, size_t
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t, uint32_t,
+                                                          // UINT32_MAX
 
 
 /*

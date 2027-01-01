@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/container/array/ptr_array_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.31
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -33,14 +33,8 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_TESTS_PTR_ARRAY_
 #define DJINTERP_TESTS_PTR_ARRAY_ 1
 
-// std
-#include <stddef.h>  // NULL, size_t (the suite's)
-#include <stdlib.h>  // NULL, size_t, free (the suite's)
 // djinterp
-#include "../../../../../inc/djinterp/c/container/array/ptr_array.h"  // dj_ptr_array (the suite's)
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
-// re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // fixed-width integers
 
 
 //==============================================================================

@@ -9,11 +9,9 @@
 * path:      /tests/djinterp/cpp/container/array/array_tests_algorithms.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
-// std
-#include <string>  // std::string
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "array_tests.hpp"  // suite header (normal face)

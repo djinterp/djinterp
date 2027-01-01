@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/c/container/table/table_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.01
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -79,9 +79,7 @@ TABLE OF CONTENTS
 #include "../../djinterp.h"                               // framework root
 #include "../../../config/c/container/table/cfg_table.h"  // D_CFG_TABLE_*,
                                                           // the extent type
-// re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t,
-                                                   // UINT32_MAX, UINT64_MAX
+#include "./table_common_codes.h"                         // its enum's values
 
 
 D_EXTERN_C_BEGIN
@@ -125,27 +123,27 @@ D_EXTERN_C_BEGIN
 // is a conformance bug that reads as correct behaviour. THE SPLIT IS A NUMERIC
 // RANGE, not a comment, so that it is a predicate a caller can branch on and a
 // test can assert (D_TABLE_STATUS_IS_FORMAL, D_TABLE_STATUS_IS_MECHANICAL).
+// Values: table_common_codes.h, 1.
 enum dj_table_status
 {
     // - success ------------------------------------------------------------
-    D_TABLE_STATUS_OK                = 0,
+    D_TABLE_STATUS_OK               = D_TABLE_STATUS_OK_V,
 
     // - formal: the operation is not defined --------------------------------
-    D_TABLE_STATUS_DOMAIN            = 0x001,  // index outside I_T
-    D_TABLE_STATUS_SHAPE             = 0x002,  // would break rectangularity
-    D_TABLE_STATUS_RANK              = 0x003,  // ranks disagree, or exceed the
-                                               // build's cap
-    D_TABLE_STATUS_COVER             = 0x004,  // the cells do not partition I_T
+    D_TABLE_STATUS_DOMAIN           = D_TABLE_STATUS_DOMAIN_V,
+    D_TABLE_STATUS_SHAPE            = D_TABLE_STATUS_SHAPE_V,
+    D_TABLE_STATUS_RANK             = D_TABLE_STATUS_RANK_V,
+    D_TABLE_STATUS_COVER            = D_TABLE_STATUS_COVER_V,
 
     // - mechanical: the operation is defined, the machinery ran short -------
     // A null pointer is MECHANICAL, not formal: containers.tex models a table
     // as (T_, I_T, Gamma) and has no notion of a pointer at all, so "you
     // passed me nothing" is a fact about a machine and never a claim the tex
     // makes.
-    D_TABLE_STATUS_INVALID_ARGUMENT  = 0x100,  // a required argument was null
-    D_TABLE_STATUS_CAPACITY          = 0x101,  // no room, and no allocator
-    D_TABLE_STATUS_NO_MEMORY         = 0x102,  // the strategy refused
-    D_TABLE_STATUS_OVERFLOW          = 0x103   // extent or byte count overflow
+    D_TABLE_STATUS_INVALID_ARGUMENT = D_TABLE_STATUS_INVALID_ARGUMENT_V,
+    D_TABLE_STATUS_CAPACITY         = D_TABLE_STATUS_CAPACITY_V,
+    D_TABLE_STATUS_NO_MEMORY        = D_TABLE_STATUS_NO_MEMORY_V,
+    D_TABLE_STATUS_OVERFLOW         = D_TABLE_STATUS_OVERFLOW_V
 };
 
 // 1.5

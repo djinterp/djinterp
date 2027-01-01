@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/cpp/container/tree/tree_path.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -56,7 +56,7 @@ TABLE OF CONTENTS
     7.  Ancestors
     8.  Lca
     9.  Relative
-    10. is_ancestor
+    10. Ancestry
     11. Accessors
 3.  make_tree_path
     --------------
@@ -431,7 +431,7 @@ public:
                                               _sep);
     }
 
-    // 2.10   is_ancestor
+    // 2.10   Ancestry
     //--------------------------------------------------------------------------
     // is_ancestor
     //   returns true if _ancestor is an ancestor of _descendant.

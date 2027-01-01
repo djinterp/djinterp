@@ -11,11 +11,17 @@
 * path:      /src/djinterp/c/container/registry/registry.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.16
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/registry/registry.h"  // corresponding header
+// std
+#include <ctype.h>   // tolower
+#include <stdlib.h>  // bsearch, realloc, malloc, qsort, free
+#include <string.h>  // strcmp, memset, memcpy, memmove
 // djinterp
 #include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_mul
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t
 
 
 //==============================================================================

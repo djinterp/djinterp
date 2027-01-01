@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/cpp/container/table/fixed_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.04
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -73,6 +73,7 @@ TABLE OF CONTENTS
 #include <algorithm>    // std::stable_sort
 #include <array>        // std::array
 #include <cstddef>      // std::size_t, std::ptrdiff_t
+#include <stdexcept>    // std::out_of_range
 #include <type_traits>  // std::enable_if, std::false_type, std::true_type
 #include <utility>      // std::declval
 // djinterp

@@ -15,11 +15,11 @@
 * path:      /tests/djinterp/cpp/container/parity/table_parity_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // std
-#include <algorithm>         // std::swap_ranges, std::fill
+#include <algorithm>         // std::swap_ranges, std::min
 #include <cstddef>           // std::size_t
 #include <cstdio>            // std::printf
 #include <cstdlib>           // std::realloc, std::free

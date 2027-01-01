@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/container/buffer/buffer_common_tests_capacity.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // std
 #include <string.h>  // strstr
@@ -14,6 +14,9 @@
 #include "./buffer_common_tests.h"  // d_tests_buffer_common_alloc
 #include "../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_copy
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/buffer/buffer_common.h"  // d_buffer_common_alloc
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
 
 
 // D_TESTS_BUFFER_COMMON_UNDER_ASAN

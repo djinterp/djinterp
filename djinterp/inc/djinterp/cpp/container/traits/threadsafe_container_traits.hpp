@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/cpp/container/traits/threadsafe_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -94,7 +94,9 @@ TABLE OF CONTENTS
 
 // std
 #include <chrono>       // std::chrono
-#include <type_traits>  // std::false_type, std::true_type, std::enable_if
+#include <type_traits>  // std::false_type, std::true_type,
+                        // std::integral_constant
+#include <utility>      // std::declval
 // djinterp
 #include "../../djinterp.hpp"                        // framework root
 #include "../../meta/type_traits.hpp"                // clean_t,

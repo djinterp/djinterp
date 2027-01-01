@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/container/threadsafe_container_tests_optimistic.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // std
@@ -23,6 +23,8 @@
 // djinterp
 #include <djinterp/cpp/container/array/array.hpp>  // a seqlock container
 #include "threadsafe_container_tests.hpp"          // suite header
+// re_std
+#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
 
 
 NS_DJINTERP

@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/c/container/map/min_enum_map.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.16
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -62,11 +62,9 @@ TABLE OF CONTENTS
 #define DJINTERP_C_CONTAINER_MAP_MIN_ENUM_MAP_H 1
 
 // std
-#include <stdlib.h>  // size_t
-#include <string.h>  // memmove (the source's)
+#include <stddef.h>  // size_t
 // djinterp
 #include "../../djinterp.h"        // framework root
-#include "../../memory/dmemory.h"  // d_memcpy_s (the source's)
 #include "../container.h"          // dj_merge_conflict_flag, dj_container_batch
 #include "./enum_map_entry.h"      // dj_enum_map_entry
 #include "../container_codes.h"    // dj_container_status_t

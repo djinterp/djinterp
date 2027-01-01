@@ -17,7 +17,7 @@
 * link(s):   TBA
 * links(s):  TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.20
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -58,14 +58,9 @@ TABLE OF CONTENTS
 
 // std
 #include <stddef.h>  // size_t
-#include <stdlib.h>  // size_t
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
-#include "../../../../../inc/djinterp/c/memory/dmemory.h"  // d_memset (the suite's)
-#include "../../../../../inc/djinterp/c/container/array/array_filter.h"  // dj_contiguous_filter_result (the suite's)
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
-// re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // fixed-width integers
 
 
 //==============================================================================

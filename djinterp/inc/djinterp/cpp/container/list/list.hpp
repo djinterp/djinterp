@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/cpp/container/list/list.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -54,7 +54,7 @@ TABLE OF CONTENTS
     ----------------------------------------------------
     1.  Unique - remove consecutive equal elements
     2.  Remove - erase all elements equal to _value
-    3.  remove_if - erase all elements matching _predicate
+    3.  Conditional remove - erase all elements matching _predicate
     4.  Sort - in-place sort (delegates to std::sort)
     5.  Size predicates expressed in terms of begin/end
 2.  FREE FUNCTIONS
@@ -249,7 +249,7 @@ public:
         return;
     }
 
-    // 1.3    remove_if - erase all elements matching _predicate
+    // 1.3    Conditional remove - erase all elements matching _predicate
     //--------------------------------------------------------------------------
     template<typename Predicate>
     void remove_if(

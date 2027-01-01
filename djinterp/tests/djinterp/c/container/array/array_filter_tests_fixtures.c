@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/c/container/array/array_filter_tests_fixtures.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stddef.h>  // size_t
 // djinterp
 #include "./array_filter_tests.h"  // d_test_af_fill_sequential
 

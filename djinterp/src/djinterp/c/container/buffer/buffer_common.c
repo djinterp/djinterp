@@ -11,12 +11,17 @@
 * path:      /src/djinterp/c/container/buffer/buffer_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.29
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/buffer/buffer_common.h"  // corresponding header
+// std
+#include <stdarg.h>  // va_list, va_arg
+#include <stdlib.h>  // malloc, realloc, free, qsort
+#include <string.h>  // memmove
 // djinterp
 #include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_add, d_ckd_mul
-#include "../container_internal.h"                  // d_internal_container_put
+#include "../container_internal.h"  // d_internal_container_put
+#include "../../../../../inc/djinterp/c/memory/dmemory.h"  // d_memcpy, d_memset
 
 
 //==============================================================================

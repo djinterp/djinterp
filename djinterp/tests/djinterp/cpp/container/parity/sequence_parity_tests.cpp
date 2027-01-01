@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/container/parity/sequence_parity_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // std
@@ -23,7 +23,6 @@
 #include <cstddef>    // std::size_t
 #include <cstdio>     // std::printf
 #include <cstdlib>    // std::free
-#include <cstring>    // std::memcmp
 #include <deque>      // std::deque
 #include <random>     // std::mt19937
 #include <vector>     // std::vector

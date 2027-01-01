@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/cpp/container/tree/tree_container.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.11
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -51,7 +51,8 @@ TABLE OF CONTENTS
 
 // std
 #include <memory>       // std::allocator, std::allocator_traits
-#include <type_traits>  // std::enable_if, std::enable_if_t, std::is_same
+#include <type_traits>  // std::enable_if_t, std::is_same
+#include <utility>      // std::move
 // djinterp
 #include "../../djinterp.hpp"       // framework root
 #include "../node/node_common.hpp"  // re-exported: DLeafNode, DDynamicNode,

@@ -50,10 +50,9 @@
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/write_only_container_tests.hpp
-*                write_only_container_tests.hpp
 * link(s):   TBA
 * author(s): DTest contributors                              created: 2026.07.23
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -77,7 +76,8 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>      // std::size_t
 #include <cstdio>       // std::printf
-#include <type_traits>  // std::false_type, std::true_type, std::declval
+#include <type_traits>  // std::false_type, std::true_type
+#include <utility>      // std::declval
 // djinterp
 // - (part 1) mode-gated includes ------------------------------------------
 #include <djinterp/cpp/djinterp.hpp>  // framework root
@@ -85,7 +85,7 @@ TABLE OF CONTENTS
 #include "../../../../inc/djinterp/cpp/container/write_only_container.hpp"  // the header under test
 #endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec
 #endif  // DTEST_SPEC_MODE
 
 // the name ::djinterp::test exists in both faces for the dt alias below

@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/c/container/node/linked_node.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.04.26
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -46,10 +46,6 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_C_CONTAINER_NODE_LINKED_NODE_H
 #define DJINTERP_C_CONTAINER_NODE_LINKED_NODE_H 1
 
-// std
-#include <assert.h>  // assert, static_assert
-#include <stdio.h>   // printf, fprintf
-#include <stdlib.h>  // malloc, NULL, free (the source's)
 // djinterp
 #include "../../djinterp.h"      // framework root
 #include "../container.h"        // dj_merge_conflict_flag, dj_container_batch

@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/c/container/array/array_tests_empty.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.28
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // std
@@ -24,6 +24,7 @@
 // djinterp
 #include "./array_tests.h"  // d_tests_array_run_empty_tests
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/array/array.h"  // dj_array
 
 
 // D_TESTS_ARRAY_BOTH

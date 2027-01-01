@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/cpp/container/table/table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.04
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -84,6 +84,7 @@ TABLE OF CONTENTS
 #include <initializer_list>  // std::initializer_list
 #include <iterator>          // std::distance
 #include <limits>            // std::numeric_limits
+#include <stdexcept>         // std::length_error, std::out_of_range
 #include <type_traits>       // std::false_type, std::true_type
 #include <utility>           // std::declval
 #include <vector>            // std::vector

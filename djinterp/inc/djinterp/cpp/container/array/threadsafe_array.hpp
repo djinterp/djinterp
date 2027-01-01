@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/cpp/container/array/threadsafe_array.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.26
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -84,7 +84,6 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>      // std::size_t
 #include <type_traits>  // std::conditional, std::is_void, std::enable_if
 #include <utility>      // std::forward, std::declval
 // djinterp

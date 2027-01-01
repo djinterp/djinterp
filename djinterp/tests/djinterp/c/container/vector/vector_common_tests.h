@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/container/vector/vector_common_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.29
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -52,16 +52,8 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_TESTS_VECTOR_COMMON_
 #define DJINTERP_TESTS_VECTOR_COMMON_ 1
 
-// std
-#include <stddef.h>  // size_t, NULL (the suite's)
-#include <stdlib.h>  // size_t, NULL, malloc (the suite's)
-#include <string.h>  // strcmp, memset (the suite's)
 // djinterp
-#include "../../../../../inc/djinterp/c/container/vector/vector_common.h"  // d_vector_common_at (the suite's)
-#include "../../../../../inc/djinterp/c/string_fn.h"  // d_strcpy_s (the suite's)
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
-// re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // fixed-width integers
 
 
 //==============================================================================

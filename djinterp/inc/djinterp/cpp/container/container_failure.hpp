@@ -34,7 +34,7 @@
 * path:      /inc/djinterp/cpp/container/container_failure.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -54,7 +54,6 @@ TABLE OF CONTENTS
 // std
 #include <cstdlib>    // std::abort
 #include <new>        // std::bad_alloc
-#include <stdexcept>  // std::out_of_range, std::length_error
 // djinterp
 #include "../djinterp.hpp"            // framework root
 #include "../../env/cpp/env_cpp98.h"  // D_ENV_CPP98_HAS_EXCEPTION

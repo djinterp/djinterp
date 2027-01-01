@@ -12,10 +12,8 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_option_partition.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
-// std
-#include <type_traits>  // std::is_same
 // djinterp
 #include "table_tests.hpp"  // D_TBL_CHECK, the declarations
 #include <djinterp/cpp/container/table/table_options.hpp>  // table_options.hpp

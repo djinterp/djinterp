@@ -13,14 +13,13 @@
 * path:      /tests/djinterp/cpp/container/array/array_tests_rcu.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // std
 #include <atomic>       // std::atomic
 #include <thread>       // std::thread
 #include <type_traits>  // std::is_same
-#include <utility>      // std::move
 // djinterp
 #include "array_tests.hpp"  // suite header (normal face)
 

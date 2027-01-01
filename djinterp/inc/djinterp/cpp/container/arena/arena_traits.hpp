@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/cpp/container/arena/arena_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -46,29 +46,38 @@ TABLE OF CONTENTS
 =================
 1.  PAYLOADS
     --------
-    1.  is_arena_payload
+    1.  What a payload must be
+         1.  is_arena_payload
 2.  LINK POLICIES
     -------------
-    1.  is_link_policy
-    2.  has_link_flag
-    3.  link_policy_flags
-    4.  link_policy_num_links
+    1.  Detection
+         1.  is_link_policy
+    2.  Flags and links
+         1.  has_link_flag
+         2.  link_policy_flags
+         3.  link_policy_num_links
 3.  ARENA NODES
     -----------
-    1.  is_arena_node
-    2.  arena_node_payload_type
-    3.  arena_node_link_policy
+    1.  Detection
+         1.  is_arena_node
+    2.  The parts of a node
+         1.  arena_node_payload_type
+         2.  arena_node_link_policy
 4.  ARENAS
     ------
-    1.  is_arena
-    2.  arena_payload_type
-    3.  arena_link_policy_type
+    1.  Detection
+         1.  is_arena
+    2.  The parts of an arena
+         1.  arena_payload_type
+         2.  arena_link_policy_type
 5.  CROSS-ARENA REFERENCES
     ----------------------
-    1.  arenas_cross_referenceable
+    1.  Compatibility
+         1.  arenas_cross_referenceable
 6.  CLASSIFICATION
     --------------
-    1.  DArenaClass
+    1.  Every answer at once
+         1.  DArenaClass
 */
 
 #ifndef DJINTERP_CONTAINER_ARENA_TRAITS_HPP
@@ -98,8 +107,9 @@ NS_DJINTERP
 // 1.  PAYLOADS
 //==============================================================================
 
-// 1.1    is_arena_payload
+// 1.1    What a payload must be
 //------------------------------------------------------------------------------
+// 1.1.1
 // is_arena_payload
 //   trait: whether a type can be an arena's payload: destructible, and
 // movable or copyable.
@@ -145,8 +155,9 @@ struct is_arena_payload : internal::is_arena_payload_helper<Type>
 // 2.  LINK POLICIES
 //==============================================================================
 
-// 2.1    is_link_policy
+// 2.1    Detection
 //------------------------------------------------------------------------------
+// 2.1.1
 // is_link_policy
 //   trait: true when Type, references and cv-qualifiers removed, declares
 // the static members `num_links` and `flags`, as a link policy does.
@@ -172,8 +183,9 @@ struct is_link_policy<
     D_CONSTEXPR_VAR bool is_link_policy_v = is_link_policy<Type>::value;
 #endif
 
-// 2.2    has_link_flag
+// 2.2    Flags and links
 //------------------------------------------------------------------------------
+// 2.2.1
 // has_link_flag
 //   trait: true when Policy is a link policy with the link Flag, one of the
 // DTreeLink constants.
@@ -205,8 +217,7 @@ struct has_link_flag<
     D_CONSTEXPR_VAR bool has_link_flag_v = has_link_flag<Policy, Flag>::value;
 #endif
 
-// 2.3    link_policy_flags
-//------------------------------------------------------------------------------
+// 2.2.2
 // link_policy_flags
 //   trait: a link policy's flags, its links as a bitmask; 0 for a type that
 // is not a policy.
@@ -251,8 +262,7 @@ struct link_policy_flags
         link_policy_flags<Policy>::value;
 #endif
 
-// 2.4    link_policy_num_links
-//------------------------------------------------------------------------------
+// 2.2.3
 // link_policy_num_links
 //   trait: how many links a link policy gives a node; 0 for a type that is
 // not a policy.
@@ -302,8 +312,9 @@ struct link_policy_num_links
 // 3.  ARENA NODES
 //==============================================================================
 
-// 3.1    is_arena_node
+// 3.1    Detection
 //------------------------------------------------------------------------------
+// 3.1.1
 // is_arena_node
 //   trait: true when Type is node-like: it names payload_type, link_policy
 // and num_links, and has the fields stable_id and alive.
@@ -332,8 +343,9 @@ struct is_arena_node<
     D_CONSTEXPR_VAR bool is_arena_node_v = is_arena_node<Type>::value;
 #endif
 
-// 3.2    arena_node_payload_type
+// 3.2    The parts of a node
 //------------------------------------------------------------------------------
+// 3.2.1
 // arena_node_payload_type
 //   trait: an arena node's payload_type, or void for a type without one.
 NS_INTERNAL
@@ -373,8 +385,7 @@ template<typename Type>
 using arena_node_payload_type_t =
     typename arena_node_payload_type<Type>::type;
 
-// 3.3    arena_node_link_policy
-//------------------------------------------------------------------------------
+// 3.2.2
 // arena_node_link_policy
 //   trait: an arena node's link_policy, or void for a type without one.
 NS_INTERNAL
@@ -419,8 +430,9 @@ using arena_node_link_policy_t =
 // 4.  ARENAS
 //==============================================================================
 
-// 4.1    is_arena
+// 4.1    Detection
 //------------------------------------------------------------------------------
+// 4.1.1
 // is_arena
 //   trait: true when Type is arena-like: it names payload_type and
 // link_policy, and a const one can be indexed by a DNodeId.
@@ -447,8 +459,9 @@ struct is_arena<
     D_CONSTEXPR_VAR bool is_arena_v = is_arena<Type>::value;
 #endif
 
-// 4.2    arena_payload_type
+// 4.2    The parts of an arena
 //------------------------------------------------------------------------------
+// 4.2.1
 // arena_payload_type
 //   trait: an arena's payload_type, or void for a type without one.
 NS_INTERNAL
@@ -486,8 +499,7 @@ struct arena_payload_type : internal::arena_payload_type_helper<Type>
 template<typename Type>
 using arena_payload_type_t = typename arena_payload_type<Type>::type;
 
-// 4.3    arena_link_policy_type
-//------------------------------------------------------------------------------
+// 4.2.2
 // arena_link_policy_type
 //   trait: an arena's link_policy, or void for a type without one.
 NS_INTERNAL
@@ -530,8 +542,9 @@ using arena_link_policy_type_t = typename arena_link_policy_type<Type>::type;
 // 5.  CROSS-ARENA REFERENCES
 //==============================================================================
 
-// 5.1    arenas_cross_referenceable
+// 5.1    Compatibility
 //------------------------------------------------------------------------------
+// 5.1.1
 // arenas_cross_referenceable
 //   trait: true when two types are both arenas, so a node of one can name a
 // node of the other by stable id; their payloads may differ.
@@ -558,8 +571,9 @@ struct arenas_cross_referenceable
 // 6.  CLASSIFICATION
 //==============================================================================
 
-// 6.1    DArenaClass
+// 6.1    Every answer at once
 //------------------------------------------------------------------------------
+// 6.1.1
 // DArenaClass
 //   struct: everything the traits above say of one arena type: whether it is
 // an arena, its payload and policy, each link it has, and what those links

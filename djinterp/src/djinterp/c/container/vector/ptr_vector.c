@@ -8,9 +8,12 @@
 * path:      /src/djinterp/c/container/vector/ptr_vector.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.25
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/vector/ptr_vector.h"  // corresponding header
+// std
+#include <stdarg.h>  // va_list, va_start, va_end, va_arg
+#include <stdlib.h>  // malloc, free
 
 
 //==============================================================================

@@ -9,13 +9,15 @@
 * path:      /tests/djinterp/cpp/container/threadsafe_container_tests_atomic_state.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // std
 #include <cstddef>  // std::size_t
 // djinterp
 #include "threadsafe_container_tests.hpp"  // the suite's declarations
+// re_std
+#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
 
 
 NS_DJINTERP

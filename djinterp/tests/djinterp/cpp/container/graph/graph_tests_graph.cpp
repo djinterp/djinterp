@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/container/graph/graph_tests_graph.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #include "./graph_tests.hpp"  // corresponding header
@@ -30,6 +30,8 @@
 // djinterp
 #include "../../../../../inc/djinterp/cpp/container/graph/graph.hpp"  // DGraph
 #include "../../../../../inc/djinterp/env/cpp/env_cpp98.h"  // D_ENV_CPP98_*
+// re_std
+#include "../../../../../inc/re_std/cpp/expected/expected.hpp"  // re_std::expected
 
 
 NS_DJINTERP

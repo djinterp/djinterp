@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/c/container/array/array.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.30
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -119,10 +119,7 @@ TABLE OF CONTENTS
 #define DJINTERP_C_CONTAINER_ARRAY_H 1
 
 // std
-#include <math.h>    // fabs, sqrt
-#include <stdarg.h>  // va_list, va_start, va_end (the source's)
-#include <stdlib.h>  // size_t
-#include <string.h>  // memcmp (the source's)
+#include <stddef.h>  // size_t
 // djinterp
 #include "../../djinterp.h"        // framework root
 #include "../../dmacro.h"          // D_ARRAY_COUNT_T

@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/cpp/container/iterator/flat_iterator_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.24
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -68,6 +68,7 @@ TABLE OF CONTENTS
 #include <cstddef>      // std::size_t
 #include <iterator>     // std::begin, std::end
 #include <type_traits>  // std::void_t, std::false_type, std::true_type
+#include <utility>      // std::declval
 // djinterp
 #include "../../djinterp.hpp"                           // framework root
 #include "../../meta/type_traits.hpp"                   // clean_t

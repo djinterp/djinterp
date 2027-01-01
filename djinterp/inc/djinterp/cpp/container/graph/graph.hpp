@@ -93,7 +93,7 @@
 * path:      /inc/djinterp/cpp/container/graph/graph.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -160,7 +160,7 @@ TABLE OF CONTENTS
          1.  DGraphRange
 5.  THE GRAPH
     ---------
-    1.  DGraph
+    1.  The container
          1.  DGraph
     2.  Kinds
          1.  DDigraph
@@ -2583,7 +2583,7 @@ private:
 // 5.  THE GRAPH
 //==============================================================================
 
-// 5.1    DGraph
+// 5.1    The container
 //------------------------------------------------------------------------------
 // 5.1.1
 // DGraph
@@ -6580,6 +6580,7 @@ using DPropertyGraph = DSimpleGraph<Vertex, Edge, Allocator, Options>;
 // 5.3    Free functions
 //------------------------------------------------------------------------------
 // 5.3.1
+// swap
 /**
  * @brief Exchanges two graphs' contents, as DGraph::swap does: the swap that
  *        `using std::swap; swap(a, b);` finds.

@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/cpp/container/node/node_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -106,6 +106,7 @@ TABLE OF CONTENTS
 #include <memory>       // std::allocator, std::allocator_traits
 #include <tuple>        // std::get, std::tuple
 #include <type_traits>  // std::false_type, std::true_type
+#include <utility>      // std::declval
 #include <vector>       // std::vector
 // djinterp
 #include "../../djinterp.hpp"              // framework root

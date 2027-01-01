@@ -32,7 +32,7 @@
 * path:      /inc/djinterp/cpp/container/node/node_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -44,10 +44,10 @@ TABLE OF CONTENTS
     -----------------------
 3.  ARENA ITERATOR
     --------------
-    1.  constructors
-    2.  element access
-    3.  traversal
-    4.  comparison
+    1.  Constructors
+    2.  Element access
+    3.  Traversal
+    4.  Comparison
 4.  CONVENIENCE ALIASES
     -------------------
 */
@@ -62,9 +62,11 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <iterator>  // std::forward_iterator_tag
-#include <variant>   // std::visit
-#include <vector>    // std::vector
+#include <cstddef>      // std::ptrdiff_t, std::size_t
+#include <iterator>     // std::forward_iterator_tag
+#include <type_traits>  // std::conditional_t, std::is_same_v
+#include <variant>      // std::visit
+#include <vector>       // std::vector
 // djinterp
 #include "../../djinterp.hpp"  // framework root
 #include "node_common.hpp"     // is_dynamic_node
@@ -321,7 +323,7 @@ NS_DJINTERP
         static constexpr index_type npos = static_cast<index_type>(-1);
 
     public:
-        // 3.1    constructors
+        // 3.1    Constructors
         //----------------------------------------------------------------------
         // DArenaIterator
         //   constructor: default. Constructs an end() iterator.
@@ -373,7 +375,7 @@ NS_DJINTERP
             }
         }
 
-        // 3.2    element access
+        // 3.2    Element access
         //----------------------------------------------------------------------
         D_CONSTEXPR
         reference operator*() const
@@ -391,7 +393,7 @@ NS_DJINTERP
             return &operator*();
         }
 
-        // 3.3    traversal
+        // 3.3    Traversal
         //----------------------------------------------------------------------
         D_CONSTEXPR
         DArenaIterator& operator++()
@@ -412,7 +414,7 @@ NS_DJINTERP
             return tmp;
         }
 
-        // 3.4    comparison
+        // 3.4    Comparison
         //----------------------------------------------------------------------
         friend D_CONSTEXPR
         bool operator==(

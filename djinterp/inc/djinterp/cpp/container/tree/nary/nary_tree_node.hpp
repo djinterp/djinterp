@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/cpp/container/tree/nary/nary_tree_node.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -65,13 +65,13 @@ TABLE OF CONTENTS
 =================
 1.  N-ARY TREE NODE
     ---------------
-    1.  re-exported aliases
-    2.  constructors / destructor / assignment
-    3.  payload access
-    4.  typed link accessors - read-only, const-correct
-    5.  structural queries
-    6.  utilities
-    7.  mutable slot references
+    1.  Re-exported aliases
+    2.  Constructors / destructor / assignment
+    3.  Payload access
+    4.  Typed link accessors - read-only, const-correct
+    5.  Structural queries
+    6.  Utilities
+    7.  Mutable slot references
 */
 
 #ifndef DJINTERP_CONTAINER_TREE_NARY_TREE_NODE_HPP
@@ -163,7 +163,7 @@ NS_DJINTERP
         friend class DNaryTree;
 
     public:
-        // 1.1    re-exported aliases
+        // 1.1    Re-exported aliases
         //----------------------------------------------------------------------
         using typename base::value_type;
         using typename base::edges_type;
@@ -173,7 +173,7 @@ NS_DJINTERP
         using link_type        = DNaryTreeNode*;
         using const_link_type  = const DNaryTreeNode*;
 
-        // 1.2    constructors / destructor / assignment
+        // 1.2    Constructors / destructor / assignment
         //----------------------------------------------------------------------
         // forward all of DLinkedNode's constructors (default, value-copy,
         // value-move, value+edges)
@@ -200,11 +200,11 @@ NS_DJINTERP
 
         ~DNaryTreeNode() = default;
 
-        // 1.3    payload access
+        // 1.3    Payload access
         //----------------------------------------------------------------------
         using base::data;
 
-        // 1.4    typed link accessors - read-only, const-correct
+        // 1.4    Typed link accessors - read-only, const-correct
         //----------------------------------------------------------------------
         // parent
         //   returns the parent link, or null if this node is a root.
@@ -287,7 +287,7 @@ NS_DJINTERP
                 internal::nary_link_prev_sibling>();
         }
 
-        // 1.5    structural queries
+        // 1.5    Structural queries
         //----------------------------------------------------------------------
         // is_leaf
         //   returns true when no children are linked.
@@ -327,12 +327,12 @@ NS_DJINTERP
             return n;
         }
 
-        // 1.6    utilities
+        // 1.6    Utilities
         //----------------------------------------------------------------------
         using base::null_link;
 
     private:
-        // 1.7    mutable slot references
+        // 1.7    Mutable slot references
         //----------------------------------------------------------------------
         // only DNaryTree, a friend, uses these, to splice nodes in and out of
         // the topology

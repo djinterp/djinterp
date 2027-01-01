@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/cpp/container/node_container.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.11
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -83,7 +83,8 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>      // std::size_t, std::ptrdiff_t
 #include <memory>       // std::unique_ptr, std::shared_ptr, std::allocator
-#include <type_traits>  // std::enable_if, std::enable_if_t, std::is_same
+#include <type_traits>  // std::enable_if_t, std::is_same, std::is_void
+#include <utility>      // std::move
 // djinterp
 #include "../djinterp.hpp"  // framework root
 

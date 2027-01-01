@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/cpp/container/container_metadata.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -75,11 +75,12 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <stdexcept>    // std::out_of_range
-#include <string>       // std::string
-#include <type_traits>  // std::false_type, std::true_type
-#include <utility>      // std::pair
-#include <vector>       // std::vector
+#include <initializer_list>  // std::initializer_list
+#include <stdexcept>         // std::out_of_range
+#include <string>            // std::string
+#include <type_traits>       // std::false_type, std::true_type
+#include <utility>           // std::pair
+#include <vector>            // std::vector
 // djinterp
 #include "../djinterp.hpp"          // framework root
 #include "./container_failure.hpp"  // internal::container_fail

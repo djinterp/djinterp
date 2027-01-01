@@ -24,7 +24,7 @@
 * path:      /inc/djinterp/cpp/container/node/poly_tree.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -32,14 +32,14 @@ TABLE OF CONTENTS
 =================
 1.  POLY TREE
     ---------
-    1.  constructors
-    2.  capacity
-    3.  root access
-    4.  modifiers
-    5.  iterators — DFS (pre-order, default)
-    6.  iterators — BFS (level-order)
-    7.  iterators — post-order
-    8.  comparison
+    1.  Constructors
+    2.  Capacity
+    3.  Root access
+    4.  Modifiers
+    5.  Iterators — DFS (pre-order, default)
+    6.  Iterators — BFS (level-order)
+    7.  Iterators — post-order
+    8.  Comparison
 */
 
 #ifndef DJINTERP_CONTAINER_NODE_POLY_TREE_HPP
@@ -52,6 +52,7 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
+#include <cstddef>  // std::size_t
 #include <utility>  // std::forward, std::in_place_type
 #include <variant>  // std::variant
 #include <vector>   // std::vector
@@ -97,7 +98,7 @@ NS_DJINTERP
         // Sentinel value
         static constexpr index_type npos = static_cast<index_type>(-1);
 
-        // 1.1    constructors
+        // 1.1    Constructors
         //----------------------------------------------------------------------
         D_CONSTEXPR
         DPolyTree()
@@ -115,7 +116,7 @@ NS_DJINTERP
             m_arena.reserve(_reserve_size);
         }
 
-        // 1.2    capacity
+        // 1.2    Capacity
         //----------------------------------------------------------------------
         D_CONSTEXPR
         bool empty() const
@@ -143,7 +144,7 @@ NS_DJINTERP
             return (_id < m_arena.size());
         }
 
-        // 1.3    root access
+        // 1.3    Root access
         //----------------------------------------------------------------------
         D_CONSTEXPR
         index_type root_id() const
@@ -157,7 +158,7 @@ NS_DJINTERP
             return (m_root_id != npos);
         }
 
-        // 1.4    modifiers
+        // 1.4    Modifiers
         //----------------------------------------------------------------------
         // emplace_node
         //   method: constructs a node directly in the arena and returns its
@@ -250,7 +251,7 @@ NS_DJINTERP
             return;
         }
 
-        // 1.5    iterators — DFS (pre-order, default)
+        // 1.5    Iterators — DFS (pre-order, default)
         //----------------------------------------------------------------------
         D_CONSTEXPR
         iterator begin()
@@ -291,7 +292,7 @@ NS_DJINTERP
             return const_iterator();
         }
 
-        // 1.6    iterators — BFS (level-order)
+        // 1.6    Iterators — BFS (level-order)
         //----------------------------------------------------------------------
         D_CONSTEXPR
         bfs_iterator bfs_begin()
@@ -319,7 +320,7 @@ NS_DJINTERP
             return const_bfs_iterator();
         }
 
-        // 1.7    iterators — post-order
+        // 1.7    Iterators — post-order
         //----------------------------------------------------------------------
         D_CONSTEXPR
         post_order_iterator post_begin()
@@ -347,7 +348,7 @@ NS_DJINTERP
             return const_post_order_iterator();
         }
 
-        // 1.8    comparison
+        // 1.8    Comparison
         //----------------------------------------------------------------------
         friend D_CONSTEXPR
         bool operator==(

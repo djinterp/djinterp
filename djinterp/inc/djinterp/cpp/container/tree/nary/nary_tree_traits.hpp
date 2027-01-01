@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/container/tree/nary/nary_tree_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -104,8 +104,10 @@ TABLE OF CONTENTS
 #endif  // __cplusplus
 
 // std
+#include <iterator>     // std::begin, std::end
 #include <memory>       // std::shared_ptr, std::unique_ptr, std::weak_ptr
 #include <type_traits>  // std::void_t, std::true_type, std::false_type
+#include <utility>      // std::declval
 // djinterp
 #include "../../../djinterp.hpp"                   // framework root
 #include "../../../meta/type_traits.hpp"           // void_t,

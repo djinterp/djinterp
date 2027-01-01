@@ -12,14 +12,16 @@
 * path:      /src/djinterp/c/container/array/array.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.30
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/array/array.h"  // corresponding header
+// std
+#include <stdarg.h>  // va_list, va_start, va_end, va_arg
+#include <stdlib.h>  // free, realloc, malloc
+#include <string.h>  // memcmp
 // djinterp
 #include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_mul
 
-
-// std
 
 /*
 d_array_new

@@ -72,7 +72,7 @@
 * path:      /inc/djinterp/cpp/container/traits/concurrency_strategy_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.26
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -105,8 +105,10 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
+#include <atomic>       // std::memory_order_seq_cst
 #include <cstddef>      // std::size_t
 #include <type_traits>  // std::is_same, std::false_type, std::true_type
+#include <utility>      // std::declval
 // djinterp
 #include "../../djinterp.hpp"                        // framework root
 #include "../../meta/type_traits.hpp"                // D_TYPE_TRAIT_DETECTED

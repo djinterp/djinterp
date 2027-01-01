@@ -8,12 +8,15 @@
 * path:      /tests/djinterp/c/container/vector/ptr_vector_tests_access.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.29
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
+// std
+#include <stddef.h>  // NULL
 // djinterp
 #include "./ptr_vector_tests.h"  // d_tests_ptr_vector_at
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/vector/ptr_vector.h"  // d_ptr_vector_at
 
 
 static int dj_internal_values[] = {100, 200, 300, 400, 500};

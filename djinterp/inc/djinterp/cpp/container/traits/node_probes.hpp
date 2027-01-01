@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/cpp/container/traits/node_probes.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -52,7 +52,6 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <type_traits>  // std::true_type, std::false_type
 #include <utility>      // std::declval
 // djinterp
 #include "../../meta/trait_detect.hpp"  // D_TYPE_TRAIT_TRUE, _HAS_METHOD_WITH

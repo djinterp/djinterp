@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/c/container/array/byte_array_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.04
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -52,11 +52,8 @@ TABLE OF CONTENTS
 #define DJINTERP_TESTS_BYTE_ARRAY_ 1
 
 // djinterp
-#include "../../../../../inc/djinterp/c/container/array/byte_array.h"  // D_BYTE_ARRAY (the suite's)
 #include "../../../../../inc/djinterp/env/env.h"  // D_ENV_ARCH_IS_BIG_ENDIAN
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
-// re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // fixed-width integers
 
 
 // D_TESTS_LE_BE

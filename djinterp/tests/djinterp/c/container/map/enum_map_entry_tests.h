@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/container/map/enum_map_entry_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.01.24
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -32,7 +32,6 @@ TABLE OF CONTENTS
 #define DJINTERP_ENUM_MAP_ENTRY_TESTS_STANDALONE_ 1
 
 // djinterp
-#include "../../../../../inc/djinterp/c/container/map/enum_map_entry.h"  // dj_enum_map_entry (the suite's)
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 

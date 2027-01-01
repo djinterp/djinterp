@@ -16,13 +16,13 @@
 * path:      /src/djinterp/c/container/graph/graph_layout_order.c
 * link(s):   https://www.graphviz.org/documentation/TSE93.pdf
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./graph_layout_layered.h"  // corresponding header
 // std
 #include <math.h>     // fabs
 #include <stdbool.h>  // bool
-#include <stddef.h>   // size_t, NULL
+#include <stddef.h>   // size_t
 #include <string.h>   // memcpy
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"      // framework root

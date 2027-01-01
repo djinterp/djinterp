@@ -29,7 +29,7 @@
 * path:      /src/djinterp/c/container/graph/graph_layout_layered.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -53,7 +53,6 @@ TABLE OF CONTENTS
 
 // std
 #include <stdbool.h>  // bool
-#include <stddef.h>   // size_t
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "./graph_layout_internal.h"                 // dj_graph_layout_part

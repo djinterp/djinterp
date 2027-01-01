@@ -11,9 +11,13 @@
 * path:      /src/djinterp/c/container/table/table_layout.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/table/table_layout.h"  // corresponding header
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+// std
+#include <stddef.h>  // size_t
 
 
 /*

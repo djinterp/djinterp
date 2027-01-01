@@ -10,14 +10,13 @@
 * path:      /tests/djinterp/cpp/container/buffer/buffer_types_tests_limits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // std
 #include <cstddef>  // std::size_t
 #include <limits>   // std::numeric_limits
 #include <new>      // std::bad_alloc
-#include <string>   // std::string
 // djinterp
 #include "buffer_types_tests.hpp"  // the suite's declarations
 

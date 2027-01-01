@@ -12,15 +12,22 @@
 * path:      /src/djinterp/c/container/buffer/text_buffer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.11.13
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/buffer/text_buffer.h"  // corresponding header
+// std
+#include <ctype.h>   // isspace, toupper, tolower
+#include <stdarg.h>  // va_list, va_start, va_arg, va_end
+#include <stdio.h>   // vsnprintf
+#include <stdlib.h>  // malloc, calloc, free, realloc
+#include <string.h>  // memchr, memcmp, strlen, memmove
 // djinterp
 #include "../container_internal.h"  // d_internal_container_put
-#include "../../../../../inc/djinterp/c/dckdint.h"     // d_ckd_add, d_ckd_sub,
-                                                       // d_ckd_mul
+#include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_add, d_ckd_sub,
+                                                    // d_ckd_mul
 #include "../../../../../inc/djinterp/c/util/dhash.h"  // d_hash_fnv1a64_bytes
-#include "../../../../../inc/djinterp/c/dio.h"         // d_vformat_length
+#include "../../../../../inc/djinterp/c/dio.h"             // d_vformat_length
+#include "../../../../../inc/djinterp/c/memory/dmemory.h"  // d_memcpy, d_memset
 
 
 //==============================================================================

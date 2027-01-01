@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_attributes.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -127,8 +127,9 @@ TABLE OF CONTENTS
 #include <cstring>  // std::strlen
 #include <string>   // std::wstring, std::string
 // djinterp
-#include "../../../djinterp.hpp"  // framework root
-#include "./fs_os.hpp"            // DOperatingSystem
+#include "../../../djinterp.hpp"        // framework root
+#include "./fs_os.hpp"                  // DOperatingSystem
+#include "./file_attributes_codes.hpp"  // its enums' values
 // config
 #include "../../../../config/cpp/container/tree/file/cfg_filesys.h"  // D_FILESYS_*
 // re_std
@@ -179,33 +180,33 @@ NS_DJINTERP
 // DFileEncoding
 //   enum: identifies the text encoding of a file's content. Detection is
 // heuristic — these values represent the best guess from a BOM or byte-pattern
-// scan.
+// scan. Values: file_attributes_codes.hpp, 1.
 enum DFileEncoding : re_std::uint8_t
 {
-    file_encoding_unknown       = 0,
+    file_encoding_unknown      = D_FILE_ENCODING_UNKNOWN_V,
 
     // unicode family
-    file_encoding_utf8          = 1,
-    file_encoding_utf8_bom      = 2,
-    file_encoding_utf16_le      = 3,
-    file_encoding_utf16_be      = 4,
-    file_encoding_utf32_le      = 5,
-    file_encoding_utf32_be      = 6,
+    file_encoding_utf8         = D_FILE_ENCODING_UTF8_V,
+    file_encoding_utf8_bom     = D_FILE_ENCODING_UTF8_BOM_V,
+    file_encoding_utf16_le     = D_FILE_ENCODING_UTF16_LE_V,
+    file_encoding_utf16_be     = D_FILE_ENCODING_UTF16_BE_V,
+    file_encoding_utf32_le     = D_FILE_ENCODING_UTF32_LE_V,
+    file_encoding_utf32_be     = D_FILE_ENCODING_UTF32_BE_V,
 
     // single-byte
-    file_encoding_ascii         = 10,
-    file_encoding_latin1        = 11,   // ISO 8859-1
-    file_encoding_windows_1252  = 12,
+    file_encoding_ascii        = D_FILE_ENCODING_ASCII_V,
+    file_encoding_latin1       = D_FILE_ENCODING_LATIN1_V,
+    file_encoding_windows_1252 = D_FILE_ENCODING_WINDOWS_1252_V,
 
     // east asian
-    file_encoding_shift_jis     = 20,
-    file_encoding_euc_jp        = 21,
-    file_encoding_gb2312        = 22,
-    file_encoding_big5          = 23,
-    file_encoding_euc_kr        = 24,
+    file_encoding_shift_jis    = D_FILE_ENCODING_SHIFT_JIS_V,
+    file_encoding_euc_jp       = D_FILE_ENCODING_EUC_JP_V,
+    file_encoding_gb2312       = D_FILE_ENCODING_GB2312_V,
+    file_encoding_big5         = D_FILE_ENCODING_BIG5_V,
+    file_encoding_euc_kr       = D_FILE_ENCODING_EUC_KR_V,
 
     // binary / non-text
-    file_encoding_binary        = 255
+    file_encoding_binary       = D_FILE_ENCODING_BINARY_V
 };
 
 
@@ -328,128 +329,40 @@ detect_bom(
 //
 // On Windows these come from GetFileAttributesW or
 // WIN32_FIND_DATA::dwFileAttributes. On POSIX they are synthesized from struct
-// stat::st_mode.
+// stat::st_mode. Values: file_attributes_codes.hpp, 2.
 enum DFileAttrFlag : re_std::uint32_t
 {
-
     // 4.1    NTFS-mapped flags (low 16 bits)
     //--------------------------------------------------------------------------
-    // file_attr_readonly
-    //   flag: file is read-only. NTFS: FILE_ATTRIBUTE_READONLY (0x1) POSIX:
-    // !(st_mode & S_IWUSR)
-    file_attr_readonly          = 0x00000001,
-
-    // file_attr_hidden
-    //   flag: file is hidden. NTFS: FILE_ATTRIBUTE_HIDDEN (0x2) POSIX: name
-    // starts with '.'
-    file_attr_hidden            = 0x00000002,
-
-    // file_attr_system
-    //   flag: file is a system file. NTFS: FILE_ATTRIBUTE_SYSTEM (0x4) POSIX:
-    // not applicable (never set)
-    file_attr_system            = 0x00000004,
-
-    // file_attr_directory
-    //   flag: entry is a directory. NTFS: FILE_ATTRIBUTE_DIRECTORY (0x10)
-    // POSIX: S_ISDIR(st_mode)
-    file_attr_directory         = 0x00000010,
-
-    // file_attr_archive
-    //   flag: file has been modified since last up. NTFS:
-    // FILE_ATTRIBUTE_ARCHIVE (0x20) POSIX: not applicable (never set)
-    file_attr_archive           = 0x00000020,
-
-    // file_attr_device
-    //   flag: reserved for system use.
-    // NTFS: FILE_ATTRIBUTE_DEVICE (0x40)
-    // POSIX: S_ISBLK || S_ISCHR
-    file_attr_device            = 0x00000040,
-
-    // file_attr_normal
-    //   flag: file has no other attributes set. NTFS: FILE_ATTRIBUTE_NORMAL
-    // (0x80)
-    file_attr_normal            = 0x00000080,
-
-    // file_attr_temporary
-    //   flag: file is being used for temporary storage. NTFS:
-    // FILE_ATTRIBUTE_TEMPORARY (0x100)
-    file_attr_temporary         = 0x00000100,
-
-    // file_attr_sparse
-    //   flag: file is sparse. NTFS: FILE_ATTRIBUTE_SPARSE_FILE (0x200)
-    file_attr_sparse            = 0x00000200,
-
-    // file_attr_reparse_point
-    //   flag: file has a reparse point (symlink, junction). NTFS:
-    // FILE_ATTRIBUTE_REPARSE_POINT (0x400) POSIX: S_ISLNK(st_mode)
-    file_attr_reparse_point     = 0x00000400,
-
-    // file_attr_compressed
-    //   flag: file or directory is compressed. NTFS: FILE_ATTRIBUTE_COMPRESSED
-    // (0x800)
-    file_attr_compressed        = 0x00000800,
-
-    // file_attr_offline
-    //   flag: file data is not immediately available. NTFS:
-    // FILE_ATTRIBUTE_OFFLINE (0x1000)
-    file_attr_offline           = 0x00001000,
-
-    // file_attr_not_indexed
-    //   flag: file will not be indexed by content indexer. NTFS:
-    // FILE_ATTRIBUTE_NOT_CONTENT_INDEXED (0x2000)
-    file_attr_not_indexed       = 0x00002000,
-
-    // file_attr_encrypted
-    //   flag: file is encrypted (EFS). NTFS: FILE_ATTRIBUTE_ENCRYPTED (0x4000)
-    file_attr_encrypted         = 0x00004000,
+    file_attr_readonly      = D_FILE_ATTR_READONLY_V,
+    file_attr_hidden        = D_FILE_ATTR_HIDDEN_V,
+    file_attr_system        = D_FILE_ATTR_SYSTEM_V,
+    file_attr_directory     = D_FILE_ATTR_DIRECTORY_V,
+    file_attr_archive       = D_FILE_ATTR_ARCHIVE_V,
+    file_attr_device        = D_FILE_ATTR_DEVICE_V,
+    file_attr_normal        = D_FILE_ATTR_NORMAL_V,
+    file_attr_temporary     = D_FILE_ATTR_TEMPORARY_V,
+    file_attr_sparse        = D_FILE_ATTR_SPARSE_V,
+    file_attr_reparse_point = D_FILE_ATTR_REPARSE_POINT_V,
+    file_attr_compressed    = D_FILE_ATTR_COMPRESSED_V,
+    file_attr_offline       = D_FILE_ATTR_OFFLINE_V,
+    file_attr_not_indexed   = D_FILE_ATTR_NOT_INDEXED_V,
+    file_attr_encrypted     = D_FILE_ATTR_ENCRYPTED_V,
 
     // 4.2    POSIX-only flags (bits 16-23)
     //--------------------------------------------------------------------------
-    // file_attr_setuid
-    //   flag: set-user-ID bit is set.
-    // POSIX: st_mode & S_ISUID
-    file_attr_setuid            = 0x00010000,
-
-    // file_attr_setgid
-    //   flag: set-group-ID bit is set.
-    // POSIX: st_mode & S_ISGID
-    file_attr_setgid            = 0x00020000,
-
-    // file_attr_sticky
-    //   flag: sticky bit is set.
-    // POSIX: st_mode & S_ISVTX
-    file_attr_sticky            = 0x00040000,
-
-    // file_attr_symlink
-    //   flag: entry is a symbolic link. POSIX: S_ISLNK(st_mode) Win32: reparse
-    // point (also sets file_attr_reparse_point)
-    file_attr_symlink           = 0x00080000,
-
-    // file_attr_pipe
-    //   flag: entry is a named pipe (FIFO). POSIX: S_ISFIFO(st_mode)
-    file_attr_pipe              = 0x00100000,
-
-    // file_attr_socket
-    //   flag: entry is a Unix domain socket. POSIX: S_ISSOCK(st_mode)
-    file_attr_socket            = 0x00200000,
+    file_attr_setuid        = D_FILE_ATTR_SETUID_V,
+    file_attr_setgid        = D_FILE_ATTR_SETGID_V,
+    file_attr_sticky        = D_FILE_ATTR_STICKY_V,
+    file_attr_symlink       = D_FILE_ATTR_SYMLINK_V,
+    file_attr_pipe          = D_FILE_ATTR_PIPE_V,
+    file_attr_socket        = D_FILE_ATTR_SOCKET_V,
 
     // 4.3    Synthetic / derived (bits 24-31)
     //--------------------------------------------------------------------------
-    // file_attr_executable
-    //   flag: file is executable.
-    // POSIX: st_mode & (S_IXUSR | S_IXGRP | S_IXOTH)
-    // Win32: heuristic from extension (.exe, .bat, .cmd, etc.)
-    file_attr_executable        = 0x01000000,
-
-    // file_attr_has_xattr
-    //   flag: file has extended attributes.
-    // POSIX: listxattr returns > 0
-    // Win32: file has alternate data streams
-    file_attr_has_xattr         = 0x02000000,
-
-    // file_attr_none
-    //   flag: no flags set (sentinel).
-    file_attr_none              = 0x00000000
+    file_attr_executable    = D_FILE_ATTR_EXECUTABLE_V,
+    file_attr_has_xattr     = D_FILE_ATTR_HAS_XATTR_V,
+    file_attr_none          = D_FILE_ATTR_NONE_V
 };
 
 // D_FILE_ATTR_HAS
@@ -470,187 +383,186 @@ enum DFileAttrFlag : re_std::uint32_t
 // DFileDetailGroup provides the domain classification.
 //
 // The enumerators below correspond to the columns available in the Windows
-// Explorer "Choose Details" dialog.
+// Explorer "Choose Details" dialog. Values: file_attributes_codes.hpp, 3.
 enum DFileDetail : re_std::uint16_t
 {
-
     // 5.1    Core / filesystem (0x00-)
     //--------------------------------------------------------------------------
-    file_detail_name                    = 0x0001,
-    file_detail_size                    = 0x0002,
-    file_detail_type                    = 0x0003,
-    file_detail_date_modified           = 0x0004,
-    file_detail_date_created            = 0x0005,
-    file_detail_date_accessed           = 0x0006,
-    file_detail_attributes              = 0x0007,
-    file_detail_owner                   = 0x0008,
-    file_detail_computer                = 0x0009,
-    file_detail_number                  = 0x000A,   // "#" column
-    file_detail_folder_path             = 0x000B,
-    file_detail_folder_name             = 0x000C,
-    file_detail_file_extension          = 0x000D,
-    file_detail_filename                = 0x000E,
-    file_detail_content_status          = 0x000F,
-    file_detail_perceived_type          = 0x0010,
-    file_detail_kind                    = 0x0011,
+    file_detail_name                  = D_FILE_DETAIL_NAME_V,
+    file_detail_size                  = D_FILE_DETAIL_SIZE_V,
+    file_detail_type                  = D_FILE_DETAIL_TYPE_V,
+    file_detail_date_modified         = D_FILE_DETAIL_DATE_MODIFIED_V,
+    file_detail_date_created          = D_FILE_DETAIL_DATE_CREATED_V,
+    file_detail_date_accessed         = D_FILE_DETAIL_DATE_ACCESSED_V,
+    file_detail_attributes            = D_FILE_DETAIL_ATTRIBUTES_V,
+    file_detail_owner                 = D_FILE_DETAIL_OWNER_V,
+    file_detail_computer              = D_FILE_DETAIL_COMPUTER_V,
+    file_detail_number                = D_FILE_DETAIL_NUMBER_V,
+    file_detail_folder_path           = D_FILE_DETAIL_FOLDER_PATH_V,
+    file_detail_folder_name           = D_FILE_DETAIL_FOLDER_NAME_V,
+    file_detail_file_extension        = D_FILE_DETAIL_FILE_EXTENSION_V,
+    file_detail_filename              = D_FILE_DETAIL_FILENAME_V,
+    file_detail_content_status        = D_FILE_DETAIL_CONTENT_STATUS_V,
+    file_detail_perceived_type        = D_FILE_DETAIL_PERCEIVED_TYPE_V,
+    file_detail_kind                  = D_FILE_DETAIL_KIND_V,
 
     // 5.2    Document (0x01-)
     //--------------------------------------------------------------------------
-    file_detail_title                   = 0x0100,
-    file_detail_subject                 = 0x0101,
-    file_detail_categories              = 0x0102,
-    file_detail_tags                    = 0x0103,   // keywords
-    file_detail_comments                = 0x0104,
-    file_detail_authors                 = 0x0105,
-    file_detail_last_saved_by           = 0x0106,
-    file_detail_revision_number         = 0x0107,
-    file_detail_content_created         = 0x0108,
-    file_detail_date_last_saved         = 0x0109,
-    file_detail_program_name            = 0x010A,
-    file_detail_pages                   = 0x010B,
-    file_detail_word_count              = 0x010C,
-    file_detail_line_count              = 0x010D,
-    file_detail_total_editing_time      = 0x010E,
-    file_detail_template                = 0x010F,
+    file_detail_title                 = D_FILE_DETAIL_TITLE_V,
+    file_detail_subject               = D_FILE_DETAIL_SUBJECT_V,
+    file_detail_categories            = D_FILE_DETAIL_CATEGORIES_V,
+    file_detail_tags                  = D_FILE_DETAIL_TAGS_V,
+    file_detail_comments              = D_FILE_DETAIL_COMMENTS_V,
+    file_detail_authors               = D_FILE_DETAIL_AUTHORS_V,
+    file_detail_last_saved_by         = D_FILE_DETAIL_LAST_SAVED_BY_V,
+    file_detail_revision_number       = D_FILE_DETAIL_REVISION_NUMBER_V,
+    file_detail_content_created       = D_FILE_DETAIL_CONTENT_CREATED_V,
+    file_detail_date_last_saved       = D_FILE_DETAIL_DATE_LAST_SAVED_V,
+    file_detail_program_name          = D_FILE_DETAIL_PROGRAM_NAME_V,
+    file_detail_pages                 = D_FILE_DETAIL_PAGES_V,
+    file_detail_word_count            = D_FILE_DETAIL_WORD_COUNT_V,
+    file_detail_line_count            = D_FILE_DETAIL_LINE_COUNT_V,
+    file_detail_total_editing_time    = D_FILE_DETAIL_TOTAL_EDITING_TIME_V,
+    file_detail_template              = D_FILE_DETAIL_TEMPLATE_V,
 
     // 5.3    Image / photo (0x02-)
     //--------------------------------------------------------------------------
-    file_detail_dimensions              = 0x0200,
-    file_detail_width                   = 0x0201,
-    file_detail_height                  = 0x0202,
-    file_detail_horizontal_resolution   = 0x0203,
-    file_detail_vertical_resolution     = 0x0204,
-    file_detail_bit_depth               = 0x0205,
-    file_detail_camera_maker            = 0x0206,
-    file_detail_camera_model            = 0x0207,
-    file_detail_date_taken              = 0x0208,
-    file_detail_exposure_time           = 0x0209,
-    file_detail_f_stop                  = 0x020A,
-    file_detail_flash_mode              = 0x020B,
-    file_detail_focal_length            = 0x020C,
-    file_detail_focal_length_35mm       = 0x020D,   // "35mm focal length"
-    file_detail_iso_speed               = 0x020E,
-    file_detail_metering_mode           = 0x020F,
-    file_detail_orientation             = 0x0210,
-    file_detail_white_balance           = 0x0211,
-    file_detail_exposure_bias           = 0x0212,
-    file_detail_exposure_program        = 0x0213,
-    file_detail_lens_maker              = 0x0214,
-    file_detail_lens_model              = 0x0215,
-    file_detail_subject_distance        = 0x0216,
-    file_detail_light_source            = 0x0217,
-    file_detail_max_aperture            = 0x0218,
+    file_detail_dimensions            = D_FILE_DETAIL_DIMENSIONS_V,
+    file_detail_width                 = D_FILE_DETAIL_WIDTH_V,
+    file_detail_height                = D_FILE_DETAIL_HEIGHT_V,
+    file_detail_horizontal_resolution = D_FILE_DETAIL_HORIZONTAL_RESOLUTION_V,
+    file_detail_vertical_resolution   = D_FILE_DETAIL_VERTICAL_RESOLUTION_V,
+    file_detail_bit_depth             = D_FILE_DETAIL_BIT_DEPTH_V,
+    file_detail_camera_maker          = D_FILE_DETAIL_CAMERA_MAKER_V,
+    file_detail_camera_model          = D_FILE_DETAIL_CAMERA_MODEL_V,
+    file_detail_date_taken            = D_FILE_DETAIL_DATE_TAKEN_V,
+    file_detail_exposure_time         = D_FILE_DETAIL_EXPOSURE_TIME_V,
+    file_detail_f_stop                = D_FILE_DETAIL_F_STOP_V,
+    file_detail_flash_mode            = D_FILE_DETAIL_FLASH_MODE_V,
+    file_detail_focal_length          = D_FILE_DETAIL_FOCAL_LENGTH_V,
+    file_detail_focal_length_35mm     = D_FILE_DETAIL_FOCAL_LENGTH_35MM_V,
+    file_detail_iso_speed             = D_FILE_DETAIL_ISO_SPEED_V,
+    file_detail_metering_mode         = D_FILE_DETAIL_METERING_MODE_V,
+    file_detail_orientation           = D_FILE_DETAIL_ORIENTATION_V,
+    file_detail_white_balance         = D_FILE_DETAIL_WHITE_BALANCE_V,
+    file_detail_exposure_bias         = D_FILE_DETAIL_EXPOSURE_BIAS_V,
+    file_detail_exposure_program      = D_FILE_DETAIL_EXPOSURE_PROGRAM_V,
+    file_detail_lens_maker            = D_FILE_DETAIL_LENS_MAKER_V,
+    file_detail_lens_model            = D_FILE_DETAIL_LENS_MODEL_V,
+    file_detail_subject_distance      = D_FILE_DETAIL_SUBJECT_DISTANCE_V,
+    file_detail_light_source          = D_FILE_DETAIL_LIGHT_SOURCE_V,
+    file_detail_max_aperture          = D_FILE_DETAIL_MAX_APERTURE_V,
 
     // 5.4    Audio / music (0x03-)
     //--------------------------------------------------------------------------
-    file_detail_album                   = 0x0300,
-    file_detail_album_artist            = 0x0301,
-    file_detail_album_id                = 0x0302,
-    file_detail_contributing_artists    = 0x0303,
-    file_detail_genre                   = 0x0304,
-    file_detail_track_number            = 0x0305,
-    file_detail_disc_number             = 0x0306,
-    file_detail_year                    = 0x0307,
-    file_detail_duration                = 0x0308,
-    file_detail_bit_rate                = 0x0309,
-    file_detail_sample_rate             = 0x030A,
-    file_detail_sample_size             = 0x030B,
-    file_detail_channel_count           = 0x030C,
-    file_detail_beats_per_minute        = 0x030D,
-    file_detail_composers               = 0x030E,
-    file_detail_conductors              = 0x030F,
-    file_detail_initial_key             = 0x0310,
-    file_detail_lyrics                  = 0x0311,
-    file_detail_mood                    = 0x0312,
-    file_detail_publisher               = 0x0313,
-    file_detail_subtitle                = 0x0314,
-    file_detail_audio_compression       = 0x0315,
-    file_detail_is_protected            = 0x0316,
-    file_detail_encoded_by              = 0x0317,
+    file_detail_album                 = D_FILE_DETAIL_ALBUM_V,
+    file_detail_album_artist          = D_FILE_DETAIL_ALBUM_ARTIST_V,
+    file_detail_album_id              = D_FILE_DETAIL_ALBUM_ID_V,
+    file_detail_contributing_artists  = D_FILE_DETAIL_CONTRIBUTING_ARTISTS_V,
+    file_detail_genre                 = D_FILE_DETAIL_GENRE_V,
+    file_detail_track_number          = D_FILE_DETAIL_TRACK_NUMBER_V,
+    file_detail_disc_number           = D_FILE_DETAIL_DISC_NUMBER_V,
+    file_detail_year                  = D_FILE_DETAIL_YEAR_V,
+    file_detail_duration              = D_FILE_DETAIL_DURATION_V,
+    file_detail_bit_rate              = D_FILE_DETAIL_BIT_RATE_V,
+    file_detail_sample_rate           = D_FILE_DETAIL_SAMPLE_RATE_V,
+    file_detail_sample_size           = D_FILE_DETAIL_SAMPLE_SIZE_V,
+    file_detail_channel_count         = D_FILE_DETAIL_CHANNEL_COUNT_V,
+    file_detail_beats_per_minute      = D_FILE_DETAIL_BEATS_PER_MINUTE_V,
+    file_detail_composers             = D_FILE_DETAIL_COMPOSERS_V,
+    file_detail_conductors            = D_FILE_DETAIL_CONDUCTORS_V,
+    file_detail_initial_key           = D_FILE_DETAIL_INITIAL_KEY_V,
+    file_detail_lyrics                = D_FILE_DETAIL_LYRICS_V,
+    file_detail_mood                  = D_FILE_DETAIL_MOOD_V,
+    file_detail_publisher             = D_FILE_DETAIL_PUBLISHER_V,
+    file_detail_subtitle              = D_FILE_DETAIL_SUBTITLE_V,
+    file_detail_audio_compression     = D_FILE_DETAIL_AUDIO_COMPRESSION_V,
+    file_detail_is_protected          = D_FILE_DETAIL_IS_PROTECTED_V,
+    file_detail_encoded_by            = D_FILE_DETAIL_ENCODED_BY_V,
 
     // 5.5    Video (0x04-)
     //--------------------------------------------------------------------------
-    file_detail_frame_width             = 0x0400,
-    file_detail_frame_height            = 0x0401,
-    file_detail_frame_rate              = 0x0402,
-    file_detail_total_bitrate           = 0x0403,
-    file_detail_video_compression       = 0x0404,
-    file_detail_data_rate               = 0x0405,
-    file_detail_director                = 0x0406,
-    file_detail_producer                = 0x0407,
-    file_detail_writer                  = 0x0408,
+    file_detail_frame_width           = D_FILE_DETAIL_FRAME_WIDTH_V,
+    file_detail_frame_height          = D_FILE_DETAIL_FRAME_HEIGHT_V,
+    file_detail_frame_rate            = D_FILE_DETAIL_FRAME_RATE_V,
+    file_detail_total_bitrate         = D_FILE_DETAIL_TOTAL_BITRATE_V,
+    file_detail_video_compression     = D_FILE_DETAIL_VIDEO_COMPRESSION_V,
+    file_detail_data_rate             = D_FILE_DETAIL_DATA_RATE_V,
+    file_detail_director              = D_FILE_DETAIL_DIRECTOR_V,
+    file_detail_producer              = D_FILE_DETAIL_PRODUCER_V,
+    file_detail_writer                = D_FILE_DETAIL_WRITER_V,
 
     // 5.6    Contact / communication (0x05-)
     //--------------------------------------------------------------------------
-    file_detail_account_name            = 0x0500,
-    file_detail_anniversary             = 0x0501,
-    file_detail_assistant_name          = 0x0502,
-    file_detail_assistant_phone         = 0x0503,
-    file_detail_birthday                = 0x0504,
-    file_detail_business_address        = 0x0505,
-    file_detail_business_phone          = 0x0506,
-    file_detail_call_number         = 0x0507,
-    file_detail_car_phone               = 0x0508,
-    file_detail_city                    = 0x0509,
-    file_detail_company                 = 0x050A,
-    file_detail_country                 = 0x050B,
-    file_detail_department              = 0x050C,
-    file_detail_email_address           = 0x050D,
-    file_detail_first_name              = 0x050E,
-    file_detail_full_name               = 0x050F,
-    file_detail_gender                  = 0x0510,
-    file_detail_home_address            = 0x0511,
-    file_detail_home_phone              = 0x0512,
-    file_detail_im_address              = 0x0513,
-    file_detail_job_title               = 0x0514,
-    file_detail_last_name               = 0x0515,
-    file_detail_mailing_address         = 0x0516,
-    file_detail_middle_name             = 0x0517,
-    file_detail_mobile_phone            = 0x0518,
-    file_detail_nickname                = 0x0519,
-    file_detail_office_location         = 0x051A,
-    file_detail_pager                   = 0x051B,
-    file_detail_po_box                  = 0x051C,
-    file_detail_postal_code             = 0x051D,
-    file_detail_state_province          = 0x051E,
-    file_detail_suffix                  = 0x051F,
-    file_detail_web_page                = 0x0520,
+    file_detail_account_name          = D_FILE_DETAIL_ACCOUNT_NAME_V,
+    file_detail_anniversary           = D_FILE_DETAIL_ANNIVERSARY_V,
+    file_detail_assistant_name        = D_FILE_DETAIL_ASSISTANT_NAME_V,
+    file_detail_assistant_phone       = D_FILE_DETAIL_ASSISTANT_PHONE_V,
+    file_detail_birthday              = D_FILE_DETAIL_BIRTHDAY_V,
+    file_detail_business_address      = D_FILE_DETAIL_BUSINESS_ADDRESS_V,
+    file_detail_business_phone        = D_FILE_DETAIL_BUSINESS_PHONE_V,
+    file_detail_call_number           = D_FILE_DETAIL_CALL_NUMBER_V,
+    file_detail_car_phone             = D_FILE_DETAIL_CAR_PHONE_V,
+    file_detail_city                  = D_FILE_DETAIL_CITY_V,
+    file_detail_company               = D_FILE_DETAIL_COMPANY_V,
+    file_detail_country               = D_FILE_DETAIL_COUNTRY_V,
+    file_detail_department            = D_FILE_DETAIL_DEPARTMENT_V,
+    file_detail_email_address         = D_FILE_DETAIL_EMAIL_ADDRESS_V,
+    file_detail_first_name            = D_FILE_DETAIL_FIRST_NAME_V,
+    file_detail_full_name             = D_FILE_DETAIL_FULL_NAME_V,
+    file_detail_gender                = D_FILE_DETAIL_GENDER_V,
+    file_detail_home_address          = D_FILE_DETAIL_HOME_ADDRESS_V,
+    file_detail_home_phone            = D_FILE_DETAIL_HOME_PHONE_V,
+    file_detail_im_address            = D_FILE_DETAIL_IM_ADDRESS_V,
+    file_detail_job_title             = D_FILE_DETAIL_JOB_TITLE_V,
+    file_detail_last_name             = D_FILE_DETAIL_LAST_NAME_V,
+    file_detail_mailing_address       = D_FILE_DETAIL_MAILING_ADDRESS_V,
+    file_detail_middle_name           = D_FILE_DETAIL_MIDDLE_NAME_V,
+    file_detail_mobile_phone          = D_FILE_DETAIL_MOBILE_PHONE_V,
+    file_detail_nickname              = D_FILE_DETAIL_NICKNAME_V,
+    file_detail_office_location       = D_FILE_DETAIL_OFFICE_LOCATION_V,
+    file_detail_pager                 = D_FILE_DETAIL_PAGER_V,
+    file_detail_po_box                = D_FILE_DETAIL_PO_BOX_V,
+    file_detail_postal_code           = D_FILE_DETAIL_POSTAL_CODE_V,
+    file_detail_state_province        = D_FILE_DETAIL_STATE_PROVINCE_V,
+    file_detail_suffix                = D_FILE_DETAIL_SUFFIX_V,
+    file_detail_web_page              = D_FILE_DETAIL_WEB_PAGE_V,
 
     // 5.7    Email / message (0x06-)
     //--------------------------------------------------------------------------
-    file_detail_attachments             = 0x0600,
-    file_detail_bcc_address             = 0x0601,
-    file_detail_cc_address              = 0x0602,
-    file_detail_conversation_id         = 0x0603,
-    file_detail_date_received           = 0x0604,
-    file_detail_date_sent               = 0x0605,
-    file_detail_flag_status             = 0x0606,
-    file_detail_from_address            = 0x0607,
-    file_detail_has_attachments         = 0x0608,
-    file_detail_importance              = 0x0609,
-    file_detail_is_read                 = 0x060A,
-    file_detail_to_address              = 0x060B,
+    file_detail_attachments           = D_FILE_DETAIL_ATTACHMENTS_V,
+    file_detail_bcc_address           = D_FILE_DETAIL_BCC_ADDRESS_V,
+    file_detail_cc_address            = D_FILE_DETAIL_CC_ADDRESS_V,
+    file_detail_conversation_id       = D_FILE_DETAIL_CONVERSATION_ID_V,
+    file_detail_date_received         = D_FILE_DETAIL_DATE_RECEIVED_V,
+    file_detail_date_sent             = D_FILE_DETAIL_DATE_SENT_V,
+    file_detail_flag_status           = D_FILE_DETAIL_FLAG_STATUS_V,
+    file_detail_from_address          = D_FILE_DETAIL_FROM_ADDRESS_V,
+    file_detail_has_attachments       = D_FILE_DETAIL_HAS_ATTACHMENTS_V,
+    file_detail_importance            = D_FILE_DETAIL_IMPORTANCE_V,
+    file_detail_is_read               = D_FILE_DETAIL_IS_READ_V,
+    file_detail_to_address            = D_FILE_DETAIL_TO_ADDRESS_V,
 
     // 5.8    Gps / location (0x07-)
     //--------------------------------------------------------------------------
-    file_detail_gps_latitude            = 0x0700,
-    file_detail_gps_longitude           = 0x0701,
-    file_detail_gps_altitude            = 0x0702,
+    file_detail_gps_latitude          = D_FILE_DETAIL_GPS_LATITUDE_V,
+    file_detail_gps_longitude         = D_FILE_DETAIL_GPS_LONGITUDE_V,
+    file_detail_gps_altitude          = D_FILE_DETAIL_GPS_ALTITUDE_V,
 
     // 5.9    Version / executable (0x08-)
     //--------------------------------------------------------------------------
-    file_detail_file_version            = 0x0800,
-    file_detail_product_name            = 0x0801,
-    file_detail_product_version         = 0x0802,
-    file_detail_file_description        = 0x0803,
-    file_detail_copyright               = 0x0804,
-    file_detail_company_name            = 0x0805,
-    file_detail_language                = 0x0806,
-    file_detail_link_target             = 0x0807,
+    file_detail_file_version          = D_FILE_DETAIL_FILE_VERSION_V,
+    file_detail_product_name          = D_FILE_DETAIL_PRODUCT_NAME_V,
+    file_detail_product_version       = D_FILE_DETAIL_PRODUCT_VERSION_V,
+    file_detail_file_description      = D_FILE_DETAIL_FILE_DESCRIPTION_V,
+    file_detail_copyright             = D_FILE_DETAIL_COPYRIGHT_V,
+    file_detail_company_name          = D_FILE_DETAIL_COMPANY_NAME_V,
+    file_detail_language              = D_FILE_DETAIL_LANGUAGE_V,
+    file_detail_link_target           = D_FILE_DETAIL_LINK_TARGET_V,
 
     // 5.10   Sentinel
     //--------------------------------------------------------------------------
-    file_detail_none                    = 0x0000
+    file_detail_none                  = D_FILE_DETAIL_NONE_V
 };
 
 
@@ -660,19 +572,20 @@ enum DFileDetail : re_std::uint16_t
 
 // DFileDetailGroup
 //   enum: the domain group that a DFileDetail belongs to. Derived by masking
-// the high byte of the DFileDetail value.
+// the high byte of the DFileDetail value. Values:
+// file_attributes_codes.hpp, 4.
 enum DFileDetailGroup : re_std::uint8_t
 {
-    file_detail_group_core          = 0x00,
-    file_detail_group_document      = 0x01,
-    file_detail_group_image         = 0x02,
-    file_detail_group_audio         = 0x03,
-    file_detail_group_video         = 0x04,
-    file_detail_group_contact       = 0x05,
-    file_detail_group_email         = 0x06,
-    file_detail_group_gps           = 0x07,
-    file_detail_group_version       = 0x08,
-    file_detail_group_unknown       = 0xFF
+    file_detail_group_core     = D_FILE_DETAIL_GROUP_CORE_V,
+    file_detail_group_document = D_FILE_DETAIL_GROUP_DOCUMENT_V,
+    file_detail_group_image    = D_FILE_DETAIL_GROUP_IMAGE_V,
+    file_detail_group_audio    = D_FILE_DETAIL_GROUP_AUDIO_V,
+    file_detail_group_video    = D_FILE_DETAIL_GROUP_VIDEO_V,
+    file_detail_group_contact  = D_FILE_DETAIL_GROUP_CONTACT_V,
+    file_detail_group_email    = D_FILE_DETAIL_GROUP_EMAIL_V,
+    file_detail_group_gps      = D_FILE_DETAIL_GROUP_GPS_V,
+    file_detail_group_version  = D_FILE_DETAIL_GROUP_VERSION_V,
+    file_detail_group_unknown  = D_FILE_DETAIL_GROUP_UNKNOWN_V
 };
 
 // file_detail_to_group

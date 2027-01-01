@@ -6,11 +6,16 @@
 * path:      /tests/djinterp/c/container/vector/vector_common_tests_capacity.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.25
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stdlib.h>  // malloc, free
 // djinterp
 #include "./vector_common_tests.h"  // d_tests_vector_common_reserve
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/vector/vector_common.h"  // d_vector_common_reserve
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
 
 
 /*

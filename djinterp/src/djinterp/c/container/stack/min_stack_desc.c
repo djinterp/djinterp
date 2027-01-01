@@ -17,7 +17,7 @@
 * path:      /src/djinterp/c/container/stack/min_stack_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/stack/min_stack_desc.h"  // corresponding header
 // std
@@ -28,6 +28,9 @@
 #include "../../../../../inc/djinterp/c/container/node/linked_node.h"  // dj_linked_node
 #include "../../../../../inc/djinterp/c/desc/desc_pack.h"  // its pack
 #include "./min_stack_desc_data.h"  // its pack in each language, its sentences
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, int64_t,
+                                                          // uint64_t
 
 
 //==============================================================================

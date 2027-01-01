@@ -8,11 +8,17 @@
 * path:      /tests/djinterp/cpp/container/tree/radix/radix_tree_tests_common.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // djinterp
 #include "radix_tree_tests.hpp"  // D_RX_CHECK, the declarations
 #include <djinterp/cpp/container/tree/radix/radix_tree_common.hpp>  // under test
+// re_std
+#include "../../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t,
+                                                                 // re_std::uint8_t,
+                                                                 // re_std::uint16_t,
+                                                                 // re_std::uintptr_t
+#include "../../../../../../inc/re_std/cpp/string_view/string_view_typedefs.hpp"  // re_std::string_view
 
 // std
 #include <string>       // std::string

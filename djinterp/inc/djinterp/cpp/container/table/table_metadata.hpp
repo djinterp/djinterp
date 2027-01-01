@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/cpp/container/table/table_metadata.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -75,11 +75,12 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>      // std::size_t
-#include <string>       // std::string
-#include <type_traits>  // std::false_type, std::true_type
-#include <utility>      // std::pair, std::declval
-#include <vector>       // std::vector
+#include <cstddef>           // std::size_t
+#include <initializer_list>  // std::initializer_list
+#include <string>            // std::string
+#include <type_traits>       // std::false_type, std::true_type
+#include <utility>           // std::pair, std::declval
+#include <vector>            // std::vector
 // djinterp
 #include "../../djinterp.hpp"         // framework root
 #include "../container_metadata.hpp"  // DContainerMetadata (base) +

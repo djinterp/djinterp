@@ -9,13 +9,15 @@
 * path:      /tests/djinterp/c/container/graph/graph_layout_tests_spring.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./graph_layout_tests.h"  // corresponding header
 
 // std
 #include <math.h>    // fabs, sqrt
 #include <stdlib.h>  // calloc, free
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
 
 
 /**

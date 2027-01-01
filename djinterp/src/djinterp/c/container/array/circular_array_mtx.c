@@ -11,12 +11,16 @@
 * path:      /src/djinterp/c/container/array/circular_array_mtx.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.08
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/array/circular_array_mtx.h"  // corresponding header
+// std
+#include <stdarg.h>  // va_list, va_arg, va_start, va_end
+#include <stdlib.h>  // malloc, free
 // djinterp
-#include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_mul
+#include "../../../../../inc/djinterp/c/dckdint.h"         // d_ckd_mul
 #include "../container_internal.h"  // d_internal_container_put_int
+#include "../../../../../inc/djinterp/c/memory/dmemory.h"  // d_memcpy, d_memset
 
 
 //==============================================================================

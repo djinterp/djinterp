@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/c/container/buffer/text_buffer_tests_storage.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.28
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // std
@@ -23,6 +23,7 @@
 // djinterp
 #include "./text_buffer_tests.h"  // d_tests_text_buffer_storage_all
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/buffer/text_buffer.h"  // dj_text_buffer
 
 
 // D_TESTS_TEXT_BUFFER_BOTH

@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/cpp/container/traits/constexpr_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -86,7 +86,8 @@ TABLE OF CONTENTS
 #include <array>        // std::array
 #include <cstddef>      // std::size_t
 #include <tuple>        // std::tuple_size
-#include <type_traits>  // std::integral_constant, std::decay, std::decay_t
+#include <type_traits>  // std::integral_constant, std::decay_t,
+                        // std::is_signed_v
 // djinterp
 #include "../../djinterp.hpp"                         // framework root
 #include "../../meta/trait_detect.hpp"                // D_TYPE_TRAIT_* macros

@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/cpp/container/list/linked/linked_list_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -81,8 +81,9 @@ TABLE OF CONTENTS
 #include <type_traits>  // std::false_type, std::true_type, std::enable_if
 #include <utility>      // std::declval
 // djinterp
-#include "../../../djinterp.hpp"          // framework root
-#include "../../../meta/type_traits.hpp"  // void_t, through type_utility.hpp
+#include "../../../djinterp.hpp"           // framework root
+#include "../../../meta/type_traits.hpp"   // void_t, through type_utility.hpp
+#include "./linked_list_traits_codes.hpp"  // its enum's values
 
 
 NS_DJINTERP
@@ -749,33 +750,34 @@ struct is_linked_list
 //     sentinel (bits 7-9): head_sentinel / tail_sentinel / both_sentinels
 //     ownership (bit 10 ): intrusive (owning is default)
 //     structure (bit 11 ): hierarchical (flat is default)
+//   Values: linked_list_traits_codes.hpp, 1.
 enum class DLinkedListOption : unsigned
 {
-    none           = 0x000u,
+    none           = D_LINKED_LIST_OPTION_NONE_V,
 
     // direction axis (bits 0-2)
-    singly         = 0x001u,
-    doubly         = 0x002u,
-    xor_linked     = 0x004u,
+    singly         = D_LINKED_LIST_OPTION_SINGLY_V,
+    doubly         = D_LINKED_LIST_OPTION_DOUBLY_V,
+    xor_linked     = D_LINKED_LIST_OPTION_XOR_LINKED_V,
 
     // end-pointer axis (bits 3-5)
-    head_only      = 0x008u,
-    tail_only      = 0x010u,
-    head_and_tail  = 0x020u,
+    head_only      = D_LINKED_LIST_OPTION_HEAD_ONLY_V,
+    tail_only      = D_LINKED_LIST_OPTION_TAIL_ONLY_V,
+    head_and_tail  = D_LINKED_LIST_OPTION_HEAD_AND_TAIL_V,
 
     // topology axis (bit 6)
-    circular       = 0x040u,
+    circular       = D_LINKED_LIST_OPTION_CIRCULAR_V,
 
     // sentinel axis (bits 7-9)
-    head_sentinel  = 0x080u,
-    tail_sentinel  = 0x100u,
-    both_sentinels = 0x200u,
+    head_sentinel  = D_LINKED_LIST_OPTION_HEAD_SENTINEL_V,
+    tail_sentinel  = D_LINKED_LIST_OPTION_TAIL_SENTINEL_V,
+    both_sentinels = D_LINKED_LIST_OPTION_BOTH_SENTINELS_V,
 
     // ownership axis (bit 10)
-    intrusive      = 0x400u,
+    intrusive      = D_LINKED_LIST_OPTION_INTRUSIVE_V,
 
     // structure axis (bit 11)
-    hierarchical   = 0x800u
+    hierarchical   = D_LINKED_LIST_OPTION_HIERARCHICAL_V
 };
 
 // operator|

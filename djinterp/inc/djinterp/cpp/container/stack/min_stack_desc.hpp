@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/cpp/container/stack/min_stack_desc.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -39,7 +39,8 @@ TABLE OF CONTENTS
 =================
 1.  THE STACK
     ---------
-    1.  DMinStackDesc
+    1.  The class
+         1.  DMinStackDesc
 */
 
 #ifndef DJINTERP_CONTAINER_STACK_MIN_STACK_DESC_HPP
@@ -62,8 +63,9 @@ NS_DESC
 // 1.  THE STACK
 //==============================================================================
 
-// 1.1    DMinStackDesc
+// 1.1    The class
 //------------------------------------------------------------------------------
+// 1.1.1
 // DMinStackDesc
 //   class: a stack of numbers and the receiver that speaks for it. One that
 // could not be made (its words did not load, or no memory) is not open; its

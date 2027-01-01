@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/c/container/map/enum_map_entry.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.11.27
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -53,8 +53,7 @@ TABLE OF CONTENTS
 #define DJINTERP_C_CONTAINER_MAP_ENUM_MAP_ENTRY_H 1
 
 // std
-#include <stdarg.h>  // va_list, va_start
-#include <stdlib.h>  // NULL
+#include <stddef.h>  // NULL
 // djinterp
 #include "../../djinterp.h"  // framework root
 #include "../container.h"    // dj_merge_conflict_flag, dj_container_batch

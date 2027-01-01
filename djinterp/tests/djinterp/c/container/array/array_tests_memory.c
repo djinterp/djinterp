@@ -9,12 +9,15 @@
 * path:      /tests/djinterp/c/container/array/array_tests_memory.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.30
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
+// std
+#include <stdio.h>  // printf
 // djinterp
 #include "./array_tests.h"  // d_tests_array_free, d_tests_array_s_free
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/array/array.h"  // dj_array
 
 
 /*

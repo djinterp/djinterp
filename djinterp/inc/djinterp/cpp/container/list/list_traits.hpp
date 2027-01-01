@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/cpp/container/list/list_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.29
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -51,16 +51,16 @@ TABLE OF CONTENTS
 =================
 1.  LIST-METHOD DETECTION
     ---------------------
-    1.  splice_after
+    1.  Splice after a position
     2.  Unique - collapses consecutive equal elements
     3.  Unique with equality predicate
     4.  Merge - in-place merge of two sorted lists
     5.  Merge with comparator
-    6.  Remove(value)
-    7.  remove_if(pred)
-    8.  sort()
-    9.  Sort(cmp)
-    10. reverse()
+    6.  Remove by value
+    7.  Remove by predicate
+    8.  Sort
+    9.  Sort with comparator
+    10. Reverse
 2.  ITERATOR-RETURN METHOD DETECTION
     --------------------------------
 3.  STABILITY-TAG DETECTION
@@ -154,7 +154,7 @@ NS_INTERNAL
     > : std::true_type
     {};
 
-    // 1.1    splice_after
+    // 1.1    Splice after a position
     //--------------------------------------------------------------------------
     // std::forward_list signature. Distinct from splice. because callers that
     // work over forward-only lists must use the "after" form to avoid an O(n)
@@ -234,7 +234,7 @@ NS_INTERNAL
     > : std::true_type
     {};
 
-    // 1.6    Remove(value)
+    // 1.6    Remove by value
     //--------------------------------------------------------------------------
     // list-specific: removes ALL elements matching. value, distinct from
     // std::set::erase(value) and from the generic mutable-container
@@ -253,7 +253,7 @@ NS_INTERNAL
     > : std::true_type
     {};
 
-    // 1.7    remove_if(pred)
+    // 1.7    Remove by predicate
     //--------------------------------------------------------------------------
     template<typename Type,
              typename = void>
@@ -268,7 +268,7 @@ NS_INTERNAL
     > : std::true_type
     {};
 
-    // 1.8    sort()
+    // 1.8    Sort
     //--------------------------------------------------------------------------
     // list-specific in-place sort (distinct from std::sort,. which requires
     // random access).
@@ -284,7 +284,7 @@ NS_INTERNAL
     > : std::true_type
     {};
 
-    // 1.9    Sort(cmp)
+    // 1.9    Sort with comparator
     //--------------------------------------------------------------------------
     template<typename Type,
              typename = void>
@@ -299,7 +299,7 @@ NS_INTERNAL
     > : std::true_type
     {};
 
-    // 1.10   reverse()
+    // 1.10   Reverse
     //--------------------------------------------------------------------------
     // in-place reversal. Standard on std::list and. std::forward_list.
     template<typename Type,

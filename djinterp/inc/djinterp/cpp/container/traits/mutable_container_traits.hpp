@@ -62,7 +62,7 @@
 * path:      /inc/djinterp/cpp/container/traits/mutable_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -80,8 +80,8 @@ TABLE OF CONTENTS
     ------------------
 6.  FOLDED IN FROM mutable_container_traits_revised.hpp
     ---------------------------------------------------
-    1.  the mutability grade (revised enum)
-    2.  access restriction (from overlays)
+    1.  The mutability grade (revised enum)
+    2.  Access restriction (from overlays)
 */
 
 #ifndef DJINTERP_CONTAINER_TRAITS_MUTABLE_CONTAINER_TRAITS_HPP
@@ -559,7 +559,7 @@ public:
 // NOT - it takes has_size_signal from its single owner,
 // bounded_container_traits.hpp, to avoid the duplicate-definition bug.
 
-// 6.1    the mutability grade (revised enum)
+// 6.1    The mutability grade (revised enum)
 //------------------------------------------------------------------------------
 //   Four grades in a chain of increasing freedom:
 //     fixed < value_mutable < fully_mutable
@@ -643,7 +643,7 @@ grade_permits_structural_mutation(
              ( _g == DRefinedMutabilityGrade::fully_mutable ) );
 }
 
-// 6.2    access restriction (from overlays)
+// 6.2    Access restriction (from overlays)
 //------------------------------------------------------------------------------
 //   For keyed and uniqueness-guarded containers, one or more coordinates are
 // forced const by the overlay invariant.  This is orthogonal to grade.

@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/cpp/container/iterator/hierarchical_iterator_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.24
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -74,11 +74,13 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>      // std::size_t
 #include <type_traits>  // std::false_type, std::true_type, std::void_t
+#include <utility>      // std::declval
 // djinterp
 #include "../../djinterp.hpp"                           // framework root
 #include "../../meta/type_traits.hpp"                   // clean_t
 #include "../traits/container_traits.hpp"               // D_TYPE_TRAIT_DETECTED
 #include "../traits/hierarchical_container_traits.hpp"  // the hierarchy trait
+#include "./hierarchical_iterator_traits_codes.hpp"     // its enum's values
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
 
@@ -464,15 +466,16 @@ enum class DTraversalOrder
 };
 
 // DTraversalCapability
-//   enum: bit flags for supported traversal orders.
+//   enum: bit flags for supported traversal orders. Values:
+// hierarchical_iterator_traits_codes.hpp, 1.
 enum class DTraversalCapability : re_std::uint8_t
 {
-    none        = 0x00,
-    pre_order   = 0x01,
-    post_order  = 0x02,
-    in_order    = 0x04,
-    level_order = 0x08,
-    leaf_only   = 0x10
+    none        = D_TRAVERSAL_CAPABILITY_NONE_V,
+    pre_order   = D_TRAVERSAL_CAPABILITY_PRE_ORDER_V,
+    post_order  = D_TRAVERSAL_CAPABILITY_POST_ORDER_V,
+    in_order    = D_TRAVERSAL_CAPABILITY_IN_ORDER_V,
+    level_order = D_TRAVERSAL_CAPABILITY_LEVEL_ORDER_V,
+    leaf_only   = D_TRAVERSAL_CAPABILITY_LEAF_ONLY_V
 };
 
 inline constexpr

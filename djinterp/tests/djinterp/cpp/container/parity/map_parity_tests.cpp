@@ -16,14 +16,13 @@
 * path:      /tests/djinterp/cpp/container/parity/map_parity_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // std
 #include <algorithm>    // std::sort
 #include <cstddef>      // std::size_t
 #include <cstdio>       // std::printf, std::snprintf
-#include <cstdlib>      // std::free
 #include <map>          // std::map
 #include <random>       // std::mt19937
 #include <string>       // std::string
@@ -37,6 +36,8 @@
 #include "../../../../../inc/djinterp/cpp/container/map/enum_map.hpp"  // DEnumMap
 #include "../../../../../inc/djinterp/cpp/container/registry/registry.hpp"  // DRegistry
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
+// re_std
+#include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // uint8_t
 
 
 NS_DJINTERP

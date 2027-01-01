@@ -8,11 +8,13 @@
 * path:      /src/djinterp/c/container/registry/registry_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/registry/registry_common.h"  // corresponding header
 // std
 #include <string.h>  // strcmp
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint16_t
 
 
 //==============================================================================

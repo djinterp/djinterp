@@ -6,11 +6,14 @@
 * path:      /tests/djinterp/c/container/array/ptr_array_tests_constructor.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.25
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL
 // djinterp
 #include "./ptr_array_tests.h"  // d_tests_ptr_array_new
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/array/ptr_array.h"  // dj_ptr_array
 
 
 //==============================================================================

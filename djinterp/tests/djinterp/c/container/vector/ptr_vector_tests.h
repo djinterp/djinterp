@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/c/container/vector/ptr_vector_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.29
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -48,14 +48,8 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_TESTS_PTR_VECTOR_
 #define DJINTERP_TESTS_PTR_VECTOR_ 1
 
-// std
-#include <stddef.h>  // NULL, size_t (the suite's)
-#include <stdlib.h>  // NULL, size_t, free (the suite's)
 // djinterp
-#include "../../../../../inc/djinterp/c/container/vector/ptr_vector.h"  // dj_ptr_vector (the suite's)
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
-// re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // fixed-width integers
 
 
 //==============================================================================

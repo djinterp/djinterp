@@ -10,10 +10,12 @@
 * path:      /tests/djinterp/c/container/graph/graph_tests_algo.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #include "./graph_tests.h"  // corresponding header
+// std
+#include <stddef.h>  // size_t, NULL
 
 
 /**

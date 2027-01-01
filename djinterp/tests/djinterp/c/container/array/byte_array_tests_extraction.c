@@ -10,12 +10,16 @@
 * path:      /tests/djinterp/c/container/array/byte_array_tests_extraction.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.04
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // djinterp
 #include "./byte_array_tests.h"  // d_tests_byte_array_byte_0_of_1
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/array/byte_array.h"  // D_INTERNAL_BYTE_0_OF_1
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint16_t,
+                                                          // uint32_t, uint64_t
 
 
 /*

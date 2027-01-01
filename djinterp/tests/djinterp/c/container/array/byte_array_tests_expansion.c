@@ -10,11 +10,14 @@
 * path:      /tests/djinterp/c/container/array/byte_array_tests_expansion.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.04
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // djinterp
 #include "./byte_array_tests.h"  // d_tests_byte_array_bytes_1
+#include "../../../../../inc/djinterp/c/container/array/byte_array.h"  // D_BYTES_1
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t
 // std
 #include <string.h>  // memcpy
 // djinterp

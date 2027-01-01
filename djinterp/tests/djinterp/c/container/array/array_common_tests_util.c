@@ -27,9 +27,12 @@
 * path:      /tests/djinterp/c/container/array/array_common_tests_util.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.10.25
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
+// std
+#include <stdio.h>   // printf
+#include <stdlib.h>  // free, malloc
 // djinterp
 #include "./array_common_tests.h"  // d_tests_array_common_alloc
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face

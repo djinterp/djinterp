@@ -32,7 +32,7 @@
 * path:      /inc/djinterp/c/container/graph/graph_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -59,7 +59,8 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../djinterp.h"  // framework root
+#include "../../djinterp.h"         // framework root
+#include "./graph_options_codes.h"  // its enum's values
 
 
 D_EXTERN_C_BEGIN
@@ -76,15 +77,14 @@ D_EXTERN_C_BEGIN
 //   enum: the choices a graph is made with, OR-ed together in its options'
 // flags. With none, the graph is directed and simple: no two edges join the
 // same vertices in the same direction, and no edge joins a vertex to itself.
+// Values: graph_options_codes.h, 1.
 enum dj_graph_flag
 {
-    D_GRAPH_FLAG_DIRECTED   = 0x0u,  // the default: each edge has a direction
-    D_GRAPH_FLAG_UNDIRECTED = 0x1u,  // edges join their endpoints both ways
-    D_GRAPH_FLAG_PARALLEL   = 0x2u,  // two edges may join the same vertices
-    D_GRAPH_FLAG_LOOPS      = 0x4u,  // an edge may join a vertex to itself
-    D_GRAPH_FLAG_ACYCLIC    = 0x8u   // no edge may close a cycle: a directed
-                                     // graph stays a DAG, an undirected one a
-                                     // forest
+    D_GRAPH_FLAG_DIRECTED   = D_GRAPH_FLAG_DIRECTED_V,
+    D_GRAPH_FLAG_UNDIRECTED = D_GRAPH_FLAG_UNDIRECTED_V,
+    D_GRAPH_FLAG_PARALLEL   = D_GRAPH_FLAG_PARALLEL_V,
+    D_GRAPH_FLAG_LOOPS      = D_GRAPH_FLAG_LOOPS_V,
+    D_GRAPH_FLAG_ACYCLIC    = D_GRAPH_FLAG_ACYCLIC_V
 };
 
 // 1.1.2

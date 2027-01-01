@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/container/table/constrained_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.05
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -85,6 +85,8 @@ TABLE OF CONTENTS
 #include "../../djinterp.hpp"        // framework root
 #include "./table.hpp"               // DTable backing (+ hierarchical tag)
 #include "../container_options.hpp"  // axis enums, options base
+// re_std
+#include "../../../../re_std/cpp/expected/unexpected.hpp"  // re_std::unexpected
 
 
 NS_DJINTERP

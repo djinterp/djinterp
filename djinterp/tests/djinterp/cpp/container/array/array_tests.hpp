@@ -79,7 +79,7 @@
 * path:      /tests/djinterp/cpp/container/array/array_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -99,10 +99,8 @@ TABLE OF CONTENTS
 #define DJINTERP_TESTS_ARRAY_TESTS_ 1
 
 // std
-#include <cstddef>      // std::size_t
 #include <cstdio>       // std::printf
 #include <string>       // std::string
-#include <type_traits>  // std::is_same
 #include <utility>      // std::declval
 // djinterp
 // - (part 1) mode-gated includes --------------------------------------------

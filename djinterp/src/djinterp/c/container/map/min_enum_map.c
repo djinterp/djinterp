@@ -9,11 +9,15 @@
 * path:      /src/djinterp/c/container/map/min_enum_map.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/map/min_enum_map.h"  // corresponding header
+// std
+#include <stdlib.h>  // realloc, malloc, free
+#include <string.h>  // memmove
 // djinterp
 #include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_add, d_ckd_mul
+#include "../../../../../inc/djinterp/c/memory/dmemory.h"  // d_memcpy_s
 
 
 //==============================================================================

@@ -10,11 +10,15 @@
 * path:      /tests/djinterp/c/container/buffer/text_buffer_tests_filter.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stdlib.h>  // free
 // djinterp
 #include "./text_buffer_tests.h"  // d_tests_text_buffer_filter
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/buffer/text_buffer.h"  // dj_text_buffer
+#include "../../../../../inc/djinterp/c/string_fn.h"  // d_strcasecmp
 
 
 //==============================================================================

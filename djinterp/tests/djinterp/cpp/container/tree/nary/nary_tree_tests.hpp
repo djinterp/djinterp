@@ -13,16 +13,18 @@
 * path:      /tests/djinterp/cpp/container/tree/nary/nary_tree_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_NARY_TREE_TESTS_
 #define DJINTERP_TEST_NARY_TREE_TESTS_ 1
 
+// std
+#include <vector>  // std::vector
 // djinterp
 #include "../../../../../../inc/djinterp/cpp/container/tree/nary/nary_tree.hpp"  // the header under test
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
+#include "../../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif  // DTEST_SPEC_MODE
 
 

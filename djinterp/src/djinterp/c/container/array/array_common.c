@@ -13,15 +13,20 @@
 * path:      /src/djinterp/c/container/array/array_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.10.13
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/array/array_common.h"  // corresponding header
 // std
+#include <math.h>    // floor
+#include <stdarg.h>  // va_list, va_arg
 #include <stdlib.h>  // calloc, free, malloc, qsort, realloc
 #include <string.h>  // memmove
 // djinterp
 #include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_add, d_ckd_mul
-#include "../container_internal.h"                  // d_internal_container_put
+#include "../container_internal.h"  // d_internal_container_put
+#include "../../../../../inc/djinterp/c/memory/dmemory.h"  // d_memcpy, d_memset
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
 
 
 /*

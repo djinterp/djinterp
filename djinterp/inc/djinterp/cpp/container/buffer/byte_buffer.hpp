@@ -81,7 +81,7 @@
 * path:      /inc/djinterp/cpp/container/buffer/byte_buffer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -116,16 +116,17 @@ TABLE OF CONTENTS
 // std
 #include <algorithm>    // std::min
 #include <cstddef>      // std::size_t, std::ptrdiff_t
-#include <cstring>      // std::memcpy, std::memset
+#include <cstdlib>      // std::abort
+#include <cstring>      // std::memcpy
 #include <functional>   // std::hash
+#include <ios>          // std::streamsize
 #include <iterator>     // std::reverse_iterator
 #include <limits>       // std::numeric_limits
 #include <new>          // std::nothrow
 #include <ostream>      // std::ostream
-#include <cstdlib>      // std::abort
 #include <stdexcept>    // std::out_of_range
 #include <string_view>  // std::string_view, its comparison and hash
-#include <type_traits>  // std::enable_if, std::enable_if_t
+#include <type_traits>  // std::enable_if_t
 // djinterp
 #include "../../djinterp.hpp"        // framework root
 #include "../../binary/encode.hpp"   // DByte, DByteString, encode_into,

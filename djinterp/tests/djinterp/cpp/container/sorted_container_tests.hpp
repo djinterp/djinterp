@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/cpp/container/sorted_container_tests.hpp
 * link(s):   TBA
 * author(s): DTest suite                                     created: 2026.07.24
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_SORTED_CONTAINER_TESTS_
@@ -28,7 +28,7 @@
 
 // std
 #include <cstdio>       // std::printf
-#include <type_traits>  // std::false_type, std::void_t, std::declval
+#include <type_traits>  // std::false_type, std::void_t, std::true_type
 #include <utility>      // std::declval
 // djinterp
 // djinterp core is ALWAYS first and unconditional.
@@ -37,7 +37,7 @@
 #include "../../../../inc/djinterp/cpp/container/sorted_container.hpp"  // the header under test
 #endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec + run_module
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec + run_module
 #endif  // DTEST_SPEC_MODE
 
 // the name ::djinterp::test exists in both faces for the dt alias below

@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/cpp/container/map/enum_map.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -92,7 +92,8 @@ TABLE OF CONTENTS
 #include <cstddef>           // std::ptrdiff_t, std::size_t
 #include <functional>        // std::less
 #include <initializer_list>  // std::initializer_list
-#include <type_traits>       // std::is_enum, std::remove_const
+#include <iterator>          // std::iterator_traits
+#include <type_traits>       // std::is_enum_v, std::remove_const_t
 #include <utility>           // std::pair, std::declval, std::forward
 #include <vector>            // std::vector
 // djinterp

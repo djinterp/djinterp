@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/c/container/buffer/text_buffer.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.11.13
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -157,20 +157,14 @@ TABLE OF CONTENTS
 #define DJINTERP_C_CONTAINER_BUFFER_TEXT_BUFFER_H 1
 
 // std
-#include <ctype.h>   // isspace, toupper, tolower (the source's)
-#include <stdarg.h>  // va_list, va_start, va_arg (the source's)
-#include <stdio.h>   // vsnprintf (the source's)
-#include <stdlib.h>  // size_t
+#include <stddef.h>  // size_t
 // djinterp
 #include "../../djinterp.h"           // framework root
-#include "../../memory/dmemory.h"     // d_memset (the source's)
 #include "../../dstring.h"            // dj_string
 #include "../../functional/filter.h"  // dj_filter_chain
 #include "../container.h"  // dj_merge_conflict_flag, dj_container_batch
 #include "./buffer_common.h"          // dj_buffer_chunk_list
 #include "../container_codes.h"       // dj_container_status_t
-// re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64: its
 
 
 D_EXTERN_C_BEGIN

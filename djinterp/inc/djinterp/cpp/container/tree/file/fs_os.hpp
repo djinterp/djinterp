@@ -29,7 +29,7 @@
 * path:      /inc/djinterp/cpp/container/tree/file/fs_os.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -55,6 +55,7 @@ TABLE OF CONTENTS
 
 // djinterp
 #include "../../../djinterp.hpp"  // framework root
+#include "./fs_os_codes.hpp"      // its enum's values
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
 
@@ -73,26 +74,27 @@ NS_DJINTERP
 //   The enum is the *public selector*; each facility maps a value onto a
 // concrete backend policy. Members whose backend is not enabled for the
 // current build (see cfg_filesys.h) are a compile error to select - you cannot
-// name a backend that could never run unless you opt in.
+// name a backend that could never run unless you opt in. Values:
+// fs_os_codes.hpp, 1.
 enum class DOperatingSystem : re_std::uint8_t
 {
     // generic families
-    automatic       = 0,    // detected from D_ENV_OS_ID at compile time
-    posix           = 1,    // portable baseline
+    automatic     = D_OPERATING_SYSTEM_AUTOMATIC_V,
+    posix         = D_OPERATING_SYSTEM_POSIX_V,
 
     // unix-like specializations
-    linux_generic   = 2,    // Linux fast paths (statx / getdents64)
-    bsd             = 3,    // BSD family (dirent::d_type)
-    apple           = 4,    // macOS (getattrlistbulk / birthtime)
-    ios             = 5,    // iOS (sandbox-aware Darwin)
+    linux_generic = D_OPERATING_SYSTEM_LINUX_GENERIC_V,
+    bsd           = D_OPERATING_SYSTEM_BSD_V,
+    apple         = D_OPERATING_SYSTEM_APPLE_V,
+    ios           = D_OPERATING_SYSTEM_IOS_V,
 
     // windows
-    windows         = 6,    // generic Win32
-    windows10       = 7,    // Win32 with modern hints
-    windows11       = 8,    // alias of windows10 backend
+    windows       = D_OPERATING_SYSTEM_WINDOWS_V,
+    windows10     = D_OPERATING_SYSTEM_WINDOWS10_V,
+    windows11     = D_OPERATING_SYSTEM_WINDOWS11_V,
 
     // explicit no-op
-    none            = 255   // null backend; never touches the OS
+    none          = D_OPERATING_SYSTEM_NONE_V
 };
 
 NS_END  // djinterp

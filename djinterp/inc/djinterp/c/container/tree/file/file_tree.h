@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/c/container/tree/file/file_tree.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.09.22
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -93,7 +93,7 @@ TABLE OF CONTENTS
 
 // std
 #include <stdbool.h>  // bool
-#include <stdlib.h>   // size_t
+#include <stdio.h>    // FILE
 // djinterp
 #include "../../../djinterp.h"       // framework root
 #include "../../container.h"         // dj_merge_conflict_flag,

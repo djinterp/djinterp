@@ -8,14 +8,16 @@
 * path:      /src/djinterp/c/container/array/circular_array.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.08
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/array/circular_array.h"  // corresponding header
+// std
+#include <stdarg.h>  // va_list, va_start, va_arg, va_end
+#include <stdlib.h>  // malloc, calloc, free, qsort
 // djinterp
-#include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_mul
+#include "../../../../../inc/djinterp/c/dckdint.h"         // d_ckd_mul
 #include "../container_internal.h"  // d_internal_container_put_int
-// re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
+#include "../../../../../inc/djinterp/c/memory/dmemory.h"  // d_memcpy, d_memset
 
 
 //==============================================================================

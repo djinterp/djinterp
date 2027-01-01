@@ -14,7 +14,7 @@
 *       relationships, and reverse iteration support.
 *   All detection is purely structural: no tag types are required. Containers
 * declare properties through their public interface and type aliases. A type
-* with the interval protocol's shape (math::interval, or closed_bounds;
+* with the interval protocol's shape (math::interval, or DClosedBounds;
 * interval_protocol.hpp) expresses bounded ranges for size, depth, and
 * multiplicity when available.
 *   All traits operate on the `clean_t` (cv-ref stripped) form of the type and
@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/container/traits/container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.03.09
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -96,8 +96,11 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
+#include <array>        // std::array
+#include <cstddef>      // std::size_t
 #include <limits>       // std::numeric_limits
-#include <type_traits>  // std::bool_constant, std::false_type, std::enable_if
+#include <type_traits>  // std::bool_constant, std::false_type,
+                        // std::integral_constant
 #include <utility>      // std::declval
 // djinterp
 #include "../../djinterp.hpp"                // framework root

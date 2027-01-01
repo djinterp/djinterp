@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/cpp/container/arena/tree/arena_tree_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -44,26 +44,30 @@ TABLE OF CONTENTS
 =================
 1.  ROOT METHODS
     ------------
-    1.  has_set_root_method
-    2.  has_create_root_method
+    1.  Detection
+         1.  has_set_root_method
+         2.  has_create_root_method
 2.  MUTATION METHODS
     ----------------
-    1.  add_child, with an arena tree's arguments
+    1.  Adding a child, with an arena tree's arguments
 3.  IDENTITY
     --------
-    1.  is_arena_tree
-    2.  is_rooted_arena
+    1.  Detection
+         1.  is_arena_tree
+         2.  is_rooted_arena
 4.  NAVIGATION
     ----------
     1.  The policy, or none
-    2.  is_parent_navigable
-    3.  is_sibling_navigable
-    4.  is_fully_navigable
-    5.  is_binary_arena
-    6.  is_nary_arena
+    2.  Which way a tree can be walked
+         1.  is_parent_navigable
+         2.  is_sibling_navigable
+         3.  is_fully_navigable
+         4.  is_binary_arena
+         5.  is_nary_arena
 5.  CLASSIFICATION
     --------------
-    1.  DArenaTreeClass
+    1.  Every answer at once
+         1.  DArenaTreeClass
 */
 
 #ifndef DJINTERP_CONTAINER_ARENA_TREE_TRAITS_HPP
@@ -101,8 +105,9 @@ NS_DJINTERP
 // to probe (decision L1): has_root_method, has_has_root_method and
 // has_is_root_method<const Type, DNodeId>.
 
-// 1.1    has_set_root_method
+// 1.1    Detection
 //------------------------------------------------------------------------------
+// 1.1.1
 // has_set_root_method
 //   trait: true when set_root(DNodeId) can be called on a Type lvalue.
 template<typename Type,
@@ -127,8 +132,7 @@ struct has_set_root_method<
         has_set_root_method<Type>::value;
 #endif
 
-// 1.2    has_create_root_method
-//------------------------------------------------------------------------------
+// 1.1.2
 // has_create_root_method
 //   trait: true when create_root(payload_type) can be called on a Type
 // lvalue, payload_type being the one Type names.
@@ -163,7 +167,7 @@ struct has_create_root_method<
 // to probe: an arena tree's are has_add_child_method<Type, DNodeId,
 // payload_type> and has_remove_subtree_method<Type, DNodeId>.
 
-// 2.1    add_child, with an arena tree's arguments
+// 2.1    Adding a child, with an arena tree's arguments
 //------------------------------------------------------------------------------
 // arena_has_add_child
 //   trait: has_add_child_method asked with an arena tree's arguments, a
@@ -195,8 +199,9 @@ NS_END  // internal
 // 3.  IDENTITY
 //==============================================================================
 
-// 3.1    is_arena_tree
+// 3.1    Detection
 //------------------------------------------------------------------------------
+// 3.1.1
 // is_arena_tree
 //   trait: true when Type has the arena tree protocol: an arena with root()
 // and has_root().
@@ -216,8 +221,7 @@ struct is_arena_tree
     D_CONSTEXPR_VAR bool is_arena_tree_v = is_arena_tree<Type>::value;
 #endif
 
-// 3.2    is_rooted_arena
-//------------------------------------------------------------------------------
+// 3.1.2
 // is_rooted_arena
 //   trait: another name for is_arena_tree.
 template<typename Type>
@@ -286,8 +290,9 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 4.2    is_parent_navigable
+// 4.2    Which way a tree can be walked
 //------------------------------------------------------------------------------
+// 4.2.1
 // is_parent_navigable
 //   trait: true when a walk can go from a node up to the root: the parent link.
 template<typename Type>
@@ -306,8 +311,7 @@ struct is_parent_navigable
         is_parent_navigable<Type>::value;
 #endif
 
-// 4.3    is_sibling_navigable
-//------------------------------------------------------------------------------
+// 4.2.2
 // is_sibling_navigable
 //   trait: true when a walk can go both ways along the siblings: the next-
 // and previous-sibling links.
@@ -329,8 +333,7 @@ struct is_sibling_navigable
         is_sibling_navigable<Type>::value;
 #endif
 
-// 4.4    is_fully_navigable
-//------------------------------------------------------------------------------
+// 4.2.3
 // is_fully_navigable
 //   trait: true when every n-ary walk is possible: the first- and last-child,
 // next- and previous-sibling, and parent links.
@@ -354,8 +357,7 @@ struct is_fully_navigable
     D_CONSTEXPR_VAR bool is_fully_navigable_v = is_fully_navigable<Type>::value;
 #endif
 
-// 4.5    is_binary_arena
-//------------------------------------------------------------------------------
+// 4.2.4
 // is_binary_arena
 //   trait: true when the policy has the binary left and right links.
 template<typename Type>
@@ -375,8 +377,7 @@ struct is_binary_arena
     D_CONSTEXPR_VAR bool is_binary_arena_v = is_binary_arena<Type>::value;
 #endif
 
-// 4.6    is_nary_arena
-//------------------------------------------------------------------------------
+// 4.2.5
 // is_nary_arena
 //   trait: true when the policy has the n-ary first-child and next-sibling
 // links, as the left-child/right-sibling family does.
@@ -402,8 +403,9 @@ struct is_nary_arena
 // 5.  CLASSIFICATION
 //==============================================================================
 
-// 5.1    DArenaTreeClass
+// 5.1    Every answer at once
 //------------------------------------------------------------------------------
+// 5.1.1
 // DArenaTreeClass
 //   struct: everything the traits above say of one arena tree type: what it
 // is, its topology, the walks it allows, the operations it has, what its

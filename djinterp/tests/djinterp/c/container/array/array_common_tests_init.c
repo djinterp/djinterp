@@ -29,12 +29,17 @@
 * path:      /tests/djinterp/c/container/array/array_common_tests_init.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.10.25
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
+// std
+#include <stdio.h>   // printf
+#include <stdlib.h>  // free
 // djinterp
 #include "./array_common_tests.h"  // D_TEST_AC_LARGE_ALLOCATION
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
 
 
 //==============================================================================

@@ -9,12 +9,16 @@
 * path:      /tests/djinterp/c/container/array/array_tests_manip.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.30
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
+// std
+#include <stdio.h>   // printf
+#include <stdlib.h>  // free
 // djinterp
 #include "./array_tests.h"  // d_tests_array_append_element
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/array/array.h"  // dj_array
 
 
 /*

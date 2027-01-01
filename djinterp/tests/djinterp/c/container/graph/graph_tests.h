@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/c/container/graph/graph_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -75,8 +75,6 @@ TABLE OF CONTENTS
 #include "../../../../../inc/djinterp/c/container/graph/graph_traverse.h"  // bfs
 #include "../../../../../inc/djinterp/c/container/graph/graph_algo.h"  // order
 #include "../../../../../inc/djinterp/c/container/graph/graph_path.h"  // paths
-// re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 
 
 D_EXTERN_C_BEGIN
