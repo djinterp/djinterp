@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/cpp/functional/free.hpp
 * link(s):   ch-recursion.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -58,7 +58,7 @@ TABLE OF CONTENTS
          3.  lift_free
 3.  TYPECLASS REGISTRATION
     ----------------------
-    1.  monad_traits<DFree<F, A>>
+    1.  The free monad's traits
          1.  monad_traits<DFree<F, A>>
 */
 
@@ -316,7 +316,7 @@ lift_free(
 // functor instance from it, exactly as for maybe and result; registering
 // functor_traits here as well would make the two specializations ambiguous.
 
-// 3.1    monad_traits<DFree<F, A>>
+// 3.1    The free monad's traits
 //------------------------------------------------------------------------------
 // 3.1.1
 // monad_traits<DFree<F, A>>

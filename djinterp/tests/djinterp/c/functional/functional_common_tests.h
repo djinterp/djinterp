@@ -11,15 +11,12 @@
 * path:      /tests/djinterp/c/functional/functional_common_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.10
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTING_FUNCTIONAL_COMMON_STANDALONE_
 #define DJINTERP_TESTING_FUNCTIONAL_COMMON_STANDALONE_ 1
 
-// std
-#include <stddef.h>  // NULL, size_t (the suite's)
-#include <stdio.h>   // printf (the suite's)
 // djinterp
 #include "../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../inc/djinterp/c/functional/functional_common.h"  // bool

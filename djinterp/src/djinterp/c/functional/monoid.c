@@ -8,9 +8,15 @@
 * path:      /src/djinterp/c/functional/monoid.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/functional/monoid.h"  // corresponding header
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // intmax_t, INTMAX_MAX,
+                                                       // INTMAX_MIN
+// std
+#include <float.h>   // DBL_MAX
+#include <stddef.h>  // NULL, size_t
 
 
 // D_INTERNAL_MONOID_INFIX

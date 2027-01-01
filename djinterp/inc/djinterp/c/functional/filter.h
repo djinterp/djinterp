@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/c/functional/filter.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.06
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -259,16 +259,11 @@ TABLE OF CONTENTS
 
 // std
 #include <stddef.h>  // size_t
-#include <stdio.h>   // snprintf (the source's)
-#include <stdlib.h>  // size_t
-#include <string.h>  // memset, memcpy, memmove (the source's)
 // djinterp
 #include "../djinterp.h"        // framework root
 #include "../memory/dmemory.h"  // d_memcpy_s, d_memdup
-#include "../dio.h"             // d_sscanf_s (the source's)
 #include "./functional.h"       // D_FUNCTIONAL_MAP, D_FUNCTIONAL_FOLD_LEFT
-// re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // fixed-width types, for users
+#include "./filter_codes.h"     // its enum's values
 
 
 D_EXTERN_C_BEGIN
@@ -318,14 +313,14 @@ enum dj_filter_op_type
 
 // 2.2
 // dj_filter_result_type
-//   enum: result type of filter operation.
+//   enum: result type of filter operation. Values: filter_codes.h, 1.
 enum dj_filter_result_type
 {
-    D_FILTER_RESULT_SUCCESS    =  0,  // operation succeeded
-    D_FILTER_RESULT_EMPTY      =  1,  // no elements matched
-    D_FILTER_RESULT_ERROR      = -1,  // operation failed
-    D_FILTER_RESULT_INVALID    = -2,  // invalid parameters
-    D_FILTER_RESULT_NO_MEMORY  = -3   // allocation failed
+    D_FILTER_RESULT_SUCCESS   = D_FILTER_RESULT_SUCCESS_V,
+    D_FILTER_RESULT_EMPTY     = D_FILTER_RESULT_EMPTY_V,
+    D_FILTER_RESULT_ERROR     = D_FILTER_RESULT_ERROR_V,
+    D_FILTER_RESULT_INVALID   = D_FILTER_RESULT_INVALID_V,
+    D_FILTER_RESULT_NO_MEMORY = D_FILTER_RESULT_NO_MEMORY_V
 };
 
 // 2.3

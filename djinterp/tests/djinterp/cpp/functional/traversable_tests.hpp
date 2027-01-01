@@ -50,7 +50,7 @@
 * path:      /tests/djinterp/cpp/functional/traversable_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.12
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -73,7 +73,7 @@ TABLE OF CONTENTS
 #include <cstddef>      // std::size_t
 #include <optional>     // std::optional
 #include <string>       // std::string
-#include <type_traits>  // std::false_type, std::true_type, std::declval
+#include <type_traits>  // std::false_type, std::true_type
 #include <utility>      // std::declval
 #include <vector>       // std::vector
 // djinterp

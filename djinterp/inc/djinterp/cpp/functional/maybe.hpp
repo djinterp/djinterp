@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/cpp/functional/maybe.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -59,6 +59,7 @@ TABLE OF CONTENTS
 =================
 1.  MAYBE PRIMITIVE
     ---------------
+    1.  Equality operators
 2.  PREDICATE & STRUCTURAL TRAITS
     -----------------------------
 3.  FACTORIES

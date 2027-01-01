@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/traversable_tests_vector.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // djinterp [test]  traversable_tests_vector.cpp
 //   The std::vector instance - the one concrete traversable the header ships:
@@ -15,7 +15,8 @@
 
 // std
 #include <string>       // std::string
-#include <type_traits>  // std::is_same, std::declval
+#include <type_traits>  // std::is_same
+#include <utility>      // std::declval
 #include <vector>       // std::vector
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root

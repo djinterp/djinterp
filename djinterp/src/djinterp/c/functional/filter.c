@@ -12,12 +12,19 @@
 * path:      /src/djinterp/c/functional/filter.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.06
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/functional/filter.h"  // corresponding header
+// std
+#include <stdio.h>   // snprintf
+#include <stdlib.h>  // malloc, free, realloc, calloc
+#include <string.h>  // memset, memcpy, strlen, memmove, memcmp, strcmp, strstr
 // djinterp
 #include "../../../../inc/djinterp/c/dckdint.h"    // d_ckd_add, d_ckd_mul
 #include "../../../../inc/djinterp/c/string_fn.h"  // d_strtok_r
+#include "../../../../inc/djinterp/c/dio.h"        // d_sscanf_s
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
 
 
 /**

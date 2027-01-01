@@ -6,10 +6,10 @@
 * path:      /tests/djinterp/c/functional/interpolate_tests_scanner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // std
-#include <string.h>  // strcmp, memcmp
+#include <stddef.h>  // size_t, NULL
 // djinterp
 #include "./interpolate_tests.h"          // the sections
 #include "./interpolate_tests_helpers.h"  // bindings, scan, render

@@ -6,13 +6,14 @@
 * path:      /tests/djinterp/cpp/functional/semigroup_tests_protocol.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.11
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // djinterp [test]  semigroup_tests_protocol.cpp
 //   Section 1 - semigroup_traits, is_semigroup, the Semigroup concept.
 
 // std
-#include <type_traits>  // std::is_same, std::true_type, std::declval
+#include <type_traits>  // std::is_same, std::true_type
+#include <utility>      // std::declval
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "semigroup_tests.hpp"  // the suite's declarations

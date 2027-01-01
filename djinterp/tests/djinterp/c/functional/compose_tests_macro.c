@@ -6,12 +6,15 @@
 * path:      /tests/djinterp/c/functional/compose_tests_macro.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL, size_t
 // djinterp
 #include "./compose_tests.h"  // d_tests_compose_macro_compose_fn
 #include "./compose_tests_helpers.h"  // transform_always_fails
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../inc/djinterp/c/functional/compose.h"  // D_FUNCTIONAL_MAKE_COMPOSABLE
 
 
 //==============================================================================

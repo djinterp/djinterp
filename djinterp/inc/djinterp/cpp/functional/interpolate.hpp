@@ -62,11 +62,11 @@
 * need C++20.
 *
 *
-* requires:  C++11 <--> C++26
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/cpp/functional/interpolate.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -95,11 +95,11 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_FUNCTIONAL_INTERPOLATE_HPP
 #define DJINTERP_FUNCTIONAL_INTERPOLATE_HPP 1
 
-// FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (README
+// FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (README
 // rule 5). The owner's ruling: compile at every level first; port to C++98
 // only where something needs it.
 #include "../../env/env.h"  // D_ENV_LANG_*
-#if D_ENV_LANG_IS_CPP11_OR_HIGHER
+#if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
 #include <cstddef>           // std::size_t
@@ -113,10 +113,11 @@ TABLE OF CONTENTS
 #include "../djinterp.hpp"           // framework root
 #include "../meta/type_utility.hpp"  // clean_t
 
+#if D_ENV_CPP_FEATURE_LANG_CONCEPTS
+    // std
+    #include <concepts>  // std::convertible_to
+#endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-// std::string_view is the spine of the piece views; below C++17 this module
-// contributes nothing rather than failing to compile.
-#if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 NS_DJINTERP
 
@@ -1680,8 +1681,6 @@ concept sink_for = requires(Sink _s, std::basic_string_view<Type> _span)
 NS_END  // djinterp
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
-#endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 #endif  // floor, for now
 

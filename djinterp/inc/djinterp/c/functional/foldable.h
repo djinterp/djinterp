@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/c/functional/foldable.h
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -107,8 +107,6 @@ TABLE OF CONTENTS
 #include "./maybe.h"              // D_STATIC_ASSERT
 #include "./result.h"             // D_STATIC_ASSERT
 #include "./monoid.h"             // dj_monoid, D_STATIC_ASSERT
-// re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64: its floor
 
 
 D_EXTERN_C_BEGIN

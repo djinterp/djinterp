@@ -12,22 +12,16 @@
 * path:      /tests/djinterp/c/functional/predicate_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_PREDICATE_STANDALONE_
 #define DJINTERP_TESTS_PREDICATE_STANDALONE_ 1
 
-// std
-#include <stddef.h>  // NULL (the suite's)
-#include <stdlib.h>  // NULL, free (the suite's)
 // djinterp
 #include "../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../inc/djinterp/c/functional/predicate.h"  // D_PREDICATE_AND
-#include "./predicate_tests_helpers.h"  // pred_always_true (the suite's)
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
-// re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // fixed-width integers
 
 
 // constructor function tests

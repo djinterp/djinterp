@@ -8,9 +8,11 @@
 * path:      /src/djinterp/c/functional/interpolate.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/functional/interpolate.h"  // corresponding header
+// std
+#include <string.h>  // memcpy
 
 
 /**

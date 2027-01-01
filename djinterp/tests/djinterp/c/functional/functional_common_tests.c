@@ -6,9 +6,11 @@
 * path:      /tests/djinterp/c/functional/functional_common_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./functional_common_tests.h"  // corresponding header
+// std
+#include <stdio.h>  // printf
 // djinterp
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 

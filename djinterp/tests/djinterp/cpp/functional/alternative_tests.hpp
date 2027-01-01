@@ -42,7 +42,7 @@
 * path:      /tests/djinterp/cpp/functional/alternative_tests.hpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -73,8 +73,8 @@ TABLE OF CONTENTS
 //   DTest authoring + runner surface.  NOTE: these two include paths are rooted
 //   at the djinterp include directory (e.g. -I.../inc); adjust them to match
 //   your build tree.
-#include "djinterp/cpp/functional/alternative.hpp"      // the header under test
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DBlockSpec
+#include "../../../../inc/djinterp/cpp/functional/alternative.hpp"  // the header under test
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DBlockSpec
 
 NS_DJINTERP
 NS_TESTING

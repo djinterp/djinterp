@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/c/functional/compose.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.09
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -60,7 +60,7 @@ TABLE OF CONTENTS
 #define DJINTERP_C_FUNCTIONAL_COMPOSE_H 1
 
 // std
-#include <stdlib.h>  // NULL, size_t
+#include <stddef.h>  // NULL, size_t
 // djinterp
 #include "../djinterp.h"          // framework root
 #include "./functional_common.h"  // bool, d_functional_map, d_functional_filter

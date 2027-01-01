@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/monoid_tests_operations.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.11
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // djinterp [test]  monoid_tests_operations.cpp
 //   Section 4 - GENERIC MONOID OPERATIONS (mempty / mconcat / fold_monoid).
@@ -15,7 +15,7 @@
 #include <cstddef>      // std::size_t
 #include <limits>       // std::numeric_limits
 #include <string>       // std::string, std::to_string
-#include <type_traits>  // std::is_same, std::declval
+#include <type_traits>  // std::is_same
 #include <utility>      // std::declval
 #include <vector>       // std::vector
 // djinterp

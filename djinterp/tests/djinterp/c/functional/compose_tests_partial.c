@@ -6,12 +6,15 @@
 * path:      /tests/djinterp/c/functional/compose_tests_partial.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL
 // djinterp
 #include "./compose_tests.h"  // d_tests_partial_consumer_new
 #include "./compose_tests_helpers.h"  // dj_test_consumer_context
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../inc/djinterp/c/functional/compose.h"  // dj_partial_consumer
 
 
 /**

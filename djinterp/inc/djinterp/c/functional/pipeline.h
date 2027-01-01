@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/c/functional/pipeline.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.09
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -62,7 +62,7 @@ TABLE OF CONTENTS
 #define DJINTERP_C_FUNCTIONAL_PIPELINE_H 1
 
 // std
-#include <stdlib.h>  // size_t
+#include <stddef.h>  // size_t
 // djinterp
 #include "../djinterp.h"          // framework root
 #include "./functional_common.h"  // size_t, bool, fn_transformer

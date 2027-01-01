@@ -45,7 +45,7 @@
 * path:      /tests/djinterp/cpp/functional/functor_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.12
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -68,7 +68,7 @@ TABLE OF CONTENTS
 
 // std
 #include <string>       // std::string
-#include <type_traits>  // std::false_type, std::true_type, std::declval
+#include <type_traits>  // std::false_type, std::true_type
 #include <utility>      // std::forward, std::declval
 // djinterp
 // djinterp (module under test)

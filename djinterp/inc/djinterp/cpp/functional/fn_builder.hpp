@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/cpp/functional/fn_builder.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -52,6 +52,9 @@ TABLE OF CONTENTS
     -------------------
 2.  FN_BUILDER CLASS
     ----------------
+    1.  Builder creation
+    2.  Fluent operations
+    3.  Execution
 3.  CONVENIENCE FACTORY
     -------------------
 4.  TYPE ERASURE  (escape hatch)

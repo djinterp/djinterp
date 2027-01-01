@@ -6,11 +6,15 @@
 * path:      /tests/djinterp/c/functional/fn_builder_tests_execution.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stddef.h>  // size_t, NULL
 // djinterp
 #include "./fn_builder_tests.h"  // d_tests_fn_builder_execute_validation
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../inc/djinterp/c/memory/dmemory.h"  // d_memset
+#include "../../../../inc/djinterp/c/functional/fn_builder.h"  // dj_fn_builder
 
 
 //==============================================================================

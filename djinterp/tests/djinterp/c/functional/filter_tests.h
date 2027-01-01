@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/functional/filter_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.11
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -51,16 +51,10 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_TESTS_FILTER_STANDALONE_
 #define DJINTERP_TESTS_FILTER_STANDALONE_ 1
 
-// std
-#include <stddef.h>  // NULL, size_t (the suite's)
-#include <stdlib.h>  // free, NULL, size_t (the suite's)
 // djinterp
 #include "../../../../inc/djinterp/c/djinterp.h"  // framework root
-#include "../../../../inc/djinterp/c/string_fn.h"  // d_strdup (the suite's)
 #include "../../../../inc/djinterp/c/functional/filter.h"  // dj_filter_operation
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
-// re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // fixed-width integers
 
 
 // d_tests_filter_op_release

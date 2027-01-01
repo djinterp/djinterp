@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/cpp/functional/result.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -61,6 +61,7 @@ TABLE OF CONTENTS
 =================
 1.  RESULT PRIMITIVE
     ----------------
+    1.  Equality operators
 2.  RESULT SFINAE STRUCTURAL TRAITS & CONCEPTS
     ------------------------------------------
 3.  FACTORIES

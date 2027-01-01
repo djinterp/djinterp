@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/c/functional/functional_common_tests_predicate.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL
 // djinterp
 #include "./functional_common_tests.h"  // d_tests_functional_is_null
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face

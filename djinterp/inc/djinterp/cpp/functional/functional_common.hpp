@@ -70,7 +70,7 @@
 * path:      /inc/djinterp/cpp/functional/functional_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.06
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -96,7 +96,8 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <type_traits>  // std::integral_constant, declval
+#include <type_traits>  // std::false_type
+#include <utility>      // std::declval
 // djinterp
 #include "../djinterp.hpp"           // framework root
 #include "../meta/type_utility.hpp"  // void_t

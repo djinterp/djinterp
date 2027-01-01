@@ -60,7 +60,7 @@
 * path:      /inc/djinterp/c/functional/interpolate.h
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -98,14 +98,11 @@ TABLE OF CONTENTS
 
 // std
 #include <stddef.h>  // size_t, offsetof
-#include <string.h>  // memcpy (the source's)
 // djinterp
 #include "../djinterp.h"          // framework root
 #include "./functional_common.h"  // size_t, bool
 #include "./producer.h"           // bool, dj_producer, D_STATIC_ASSERT
 #include "./reducer.h"            // bool, D_STATIC_ASSERT
-// re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64: its floor
 
 
 D_EXTERN_C_BEGIN

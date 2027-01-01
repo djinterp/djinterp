@@ -12,15 +12,12 @@
 * path:      /tests/djinterp/c/functional/pipeline_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.10
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTING_FUNCTIONAL_PIPELINE_
 #define DJINTERP_TESTING_FUNCTIONAL_PIPELINE_ 1
 
-// std
-#include <errno.h>   // EINVAL, ENOMEM
-#include <stdlib.h>  // NULL, size_t, free (the suite's)
 // djinterp
 #include "../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../inc/djinterp/c/functional/functional_common.h"  // bool

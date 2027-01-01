@@ -6,12 +6,15 @@
 * path:      /tests/djinterp/c/functional/compose_tests_transformer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL
 // djinterp
 #include "./compose_tests.h"  // d_tests_compose_new, d_tests_compose_apply
 #include "./compose_tests_helpers.h"  // transform_add_10, transform_double
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../inc/djinterp/c/functional/compose.h"  // dj_composed_transformer
 
 
 /*

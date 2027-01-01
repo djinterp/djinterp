@@ -60,7 +60,7 @@
 * path:      /inc/djinterp/c/functional/maybe.h
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -103,14 +103,11 @@ TABLE OF CONTENTS
 
 // std
 #include <stddef.h>  // size_t, offsetof
-#include <string.h>  // memcpy (the source's)
 // djinterp
 #include "../djinterp.h"          // framework root
 #include "./functional_common.h"  // bool, size_t, fn_transformer
 #include "./reducer.h"            // bool, fn_kleisli, dj_reducer
 #include "./producer.h"           // bool, dj_producer, dj_producer_array_state
-// re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64: its floor
 
 
 D_EXTERN_C_BEGIN

@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/c/functional/semigroup.h
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -84,7 +84,6 @@ TABLE OF CONTENTS
 
 // std
 #include <stddef.h>  // size_t, offsetof
-#include <string.h>  // memcpy (the source's)
 // djinterp
 #include "../djinterp.h"          // framework root
 #include "./functional_common.h"  // size_t, bool

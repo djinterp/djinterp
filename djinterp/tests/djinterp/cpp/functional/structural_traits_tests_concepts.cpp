@@ -6,14 +6,15 @@
 * path:      /tests/djinterp/cpp/functional/structural_traits_tests_concepts.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // djinterp [test]  structural_traits_tests_concepts.cpp
 //   Section 5 - the protocol concepts: BinaryCallable, Reducer, Transducer,
 //   UnfoldStep (C++20).
 
 // std
-#include <type_traits>  // std::is_same, std::declval
+#include <type_traits>  // std::is_same
+#include <utility>      // std::declval
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "structural_traits_tests.hpp"  // the suite's declarations

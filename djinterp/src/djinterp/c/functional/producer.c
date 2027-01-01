@@ -8,9 +8,13 @@
 * path:      /src/djinterp/c/functional/producer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/functional/producer.h"  // corresponding header
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // intmax_t, uintmax_t
+// std
+#include <string.h>  // memcpy
 
 
 /**

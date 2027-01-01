@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/cpp/functional/filter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -94,11 +94,12 @@ TABLE OF CONTENTS
 #include <utility>      // std::move, std::declval
 #include <vector>       // std::vector
 // djinterp
-#include "../djinterp.hpp"           // framework root
-#include "../meta/member_types.hpp"  // has_value_type
-#include "../meta/type_utility.hpp"  // void_t, clean
-#include "../meta/type_traits.hpp"   // is_detected, detected_or_t, nonesuch
-#include "./functional_common.hpp"   // is_predicate, is_callable
+#include "../djinterp.hpp"                    // framework root
+#include "../meta/member_types.hpp"           // has_value_type
+#include "../meta/type_utility.hpp"           // void_t, clean
+#include "../meta/type_traits.hpp"  // is_detected, detected_or_t, nonesuch
+#include "./functional_common.hpp"            // is_predicate, is_callable
+#include "../../c/functional/filter_codes.h"  // D_FILTER_RESULT_*_V
 
 
 NS_DJINTERP
@@ -466,14 +467,14 @@ NS_END  // internal
 //==============================================================================
 
 // DFilterResultStatus
-//   enum: status of a filter operation.
+//   enum: status of a filter operation. Values: C's, filter_codes.h, 1.
 enum class DFilterResultStatus
 {
-    success    =  0,
-    empty      =  1,
-    error      = -1,
-    invalid    = -2,
-    no_memory  = -3
+    success   = D_FILTER_RESULT_SUCCESS_V,
+    empty     = D_FILTER_RESULT_EMPTY_V,
+    error     = D_FILTER_RESULT_ERROR_V,
+    invalid   = D_FILTER_RESULT_INVALID_V,
+    no_memory = D_FILTER_RESULT_NO_MEMORY_V
 };
 
 // DFilterResult

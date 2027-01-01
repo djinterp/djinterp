@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/traversable_tests_operations.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // djinterp [test]  traversable_tests_operations.cpp
 //   Section 2 - traverse (the one obligation, delegated) and sequence
@@ -14,7 +14,7 @@
 
 // std
 #include <string>       // std::string
-#include <type_traits>  // std::is_same, std::declval
+#include <type_traits>  // std::is_same
 #include <utility>      // std::declval, std::move
 #include <vector>       // std::vector
 // djinterp

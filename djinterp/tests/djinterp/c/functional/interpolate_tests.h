@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/functional/interpolate_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -30,8 +30,6 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_TESTS_INTERPOLATE_
 #define DJINTERP_TESTS_INTERPOLATE_ 1
 
-// std
-#include <stddef.h>  // size_t
 // djinterp
 #include "../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../inc/djinterp/c/functional/interpolate.h"   // under test

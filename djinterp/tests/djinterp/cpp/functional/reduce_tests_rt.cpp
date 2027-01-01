@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/reduce_tests_rt.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // djinterp [test]  reduce_tests_rt.cpp
 //   1.  reduce_rt - the runtime driver: a left fold over an iterator range, and
@@ -14,7 +14,8 @@
 
 // std
 #include <array>        // std::array
-#include <type_traits>  // std::is_same, std::declval
+#include <type_traits>  // std::is_same
+#include <utility>      // std::declval
 #include <vector>       // std::vector
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root

@@ -6,11 +6,14 @@
 * path:      /tests/djinterp/c/functional/predicate_tests_macro.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL
 // djinterp
 #include "./predicate_tests.h"  // d_tests_predicate_macro_and
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "./predicate_tests_helpers.h"  // pred_greater_than_threshold
 
 
 /*

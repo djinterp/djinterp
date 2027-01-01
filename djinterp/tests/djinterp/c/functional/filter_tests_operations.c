@@ -6,11 +6,14 @@
 * path:      /tests/djinterp/c/functional/filter_tests_operations.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL, size_t
 // djinterp
 #include "./filter_tests.h"  // d_tests_filter_op_take
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../inc/djinterp/c/string_fn.h"  // d_strdup
 
 
 //==============================================================================

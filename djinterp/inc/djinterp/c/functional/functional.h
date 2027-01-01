@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/c/functional/functional.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.10
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -177,6 +177,8 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_C_FUNCTIONAL_H
 #define DJINTERP_C_FUNCTIONAL_H 1
 
+// std
+#include <stddef.h>  // NULL, size_t
 // djinterp
 #include "../djinterp.h"          // framework root
 #include "./functional_common.h"  // d_functional_map, d_functional_fold_left

@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/cpp/functional/pipeline.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -47,6 +47,10 @@ TABLE OF CONTENTS
 =================
 1.  PIPELINE CLASS
     --------------
+    1.  Pipeline creation
+    2.  Chainable operations
+    3.  Terminal operations
+    4.  Accessors and status
 2.  CONVENIENCE FACTORY
     -------------------
 3.  PIPELINE SFINAE STRUCTURAL TRAITS & CONCEPTS
@@ -63,12 +67,13 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <algorithm>    // std::move, std::sort
-#include <cstddef>      // std::size_t
-#include <map>          // std::map
-#include <type_traits>  // std::enable_if, std::decay, std::is_convertible
-#include <utility>      // std::forward, std::move, std::declval, std::make_pair
-#include <vector>       // std::vector
+#include <algorithm>         // std::move, std::sort
+#include <cstddef>           // std::size_t
+#include <initializer_list>  // std::initializer_list
+#include <map>               // std::map
+#include <type_traits>       // std::enable_if, std::decay, std::is_convertible
+#include <utility>  // std::forward, std::move, std::declval, std::make_pair
+#include <vector>            // std::vector
 // djinterp
 #include "../djinterp.hpp"          // framework root
 #include "./functional_common.hpp"  // callable_result_t

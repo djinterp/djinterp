@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/test_face_laws.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 /*
 test_face_laws.cpp
@@ -30,6 +30,8 @@ someone gives the face its own implementation.
 #include <cstdio>   // std::printf
 // djinterp
 #include "../../../../inc/djinterp/cpp/functional/functional_face.hpp"  // the header under test
+// re_std
+#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // intmax_t
 
 
 namespace

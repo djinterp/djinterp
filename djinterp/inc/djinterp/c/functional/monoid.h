@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/c/functional/monoid.h
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -95,7 +95,6 @@ TABLE OF CONTENTS
 #define DJINTERP_C_FUNCTIONAL_MONOID_H 1
 
 // std
-#include <float.h>   // DBL_MAX (the source's)
 #include <stddef.h>  // size_t, offsetof
 // djinterp
 #include "../djinterp.h"          // framework root
@@ -103,8 +102,6 @@ TABLE OF CONTENTS
 #include "./reducer.h"            // bool, dj_reducer, D_STATIC_ASSERT
 #include "./producer.h"           // bool, dj_producer, D_STATIC_ASSERT
 #include "./semigroup.h"          // dj_semigroup, D_STATIC_ASSERT
-// re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // fixed-width types, for users
 
 
 D_EXTERN_C_BEGIN

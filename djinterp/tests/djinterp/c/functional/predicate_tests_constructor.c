@@ -9,11 +9,14 @@
 * path:      /tests/djinterp/c/functional/predicate_tests_constructor.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.09
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stdlib.h>  // free
 // djinterp
 #include "./predicate_tests.h"  // d_tests_predicate_and_new
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "./predicate_tests_helpers.h"  // pred_always_true, pred_always_false
 
 
 /*

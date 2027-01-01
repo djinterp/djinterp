@@ -38,7 +38,7 @@
 * path:      /tests/djinterp/cpp/functional/monad_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -60,7 +60,7 @@ TABLE OF CONTENTS
 // std
 #include <cstdio>       // std::printf
 #include <string>       // std::string, std::to_string
-#include <type_traits>  // std::decay, std::true_type, std::declval
+#include <type_traits>  // std::decay, std::true_type
 #include <utility>      // std::move, std::forward, std::declval
 // djinterp
 #include <djinterp/cpp/djinterp.hpp>  // framework root

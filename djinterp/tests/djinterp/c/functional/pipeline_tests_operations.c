@@ -6,8 +6,11 @@
 * path:      /tests/djinterp/c/functional/pipeline_tests_operations.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <errno.h>   // EINVAL, ENOMEM
+#include <stdlib.h>  // free
 // djinterp
 #include "./pipeline_tests.h"  // d_tests_pipeline_map, d_tests_pipeline_filter
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face

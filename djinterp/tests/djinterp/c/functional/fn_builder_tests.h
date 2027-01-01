@@ -12,19 +12,15 @@
 * path:      /tests/djinterp/c/functional/fn_builder_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.10
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTING_FN_BUILDER_STANDALONE_
 #define DJINTERP_TESTING_FN_BUILDER_STANDALONE_ 1
 
-// std
-#include <stdlib.h>  // size_t, NULL (the suite's)
 // djinterp
 #include "../../../../inc/djinterp/c/djinterp.h"  // framework root
-#include "../../../../inc/djinterp/c/memory/dmemory.h"  // d_memset (the suite's)
 #include "../../../../inc/djinterp/c/functional/functional_common.h"  // bool
-#include "../../../../inc/djinterp/c/functional/fn_builder.h"  // dj_fn_builder (the suite's)
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
