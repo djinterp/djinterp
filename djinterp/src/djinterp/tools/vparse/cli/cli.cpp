@@ -25,7 +25,7 @@
 * path:      /src/djinterp/tools/vparse/cli/cli.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "./cli.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -44,6 +44,12 @@
 #include "../../../../../inc/djinterp/tools/vparse/run.hpp"  // part_names,
                                                              // DRunRequest
 
+
+// the options that take one word of a set check it by the argument parser's
+// d_arg_validator_is_member, which is one of its extra validators
+#if (D_INTERNAL_ARG_PARSER_EXTRA_VALIDATORS != 1)
+    #error "vparse's command line needs D_CFG_ARG_PARSER_EXTRA_VALIDATORS at 1"
+#endif  // D_INTERNAL_ARG_PARSER_EXTRA_VALIDATORS
 
 // VPARSE_VERSION
 //   macro: the build's version, "<major>.<minor>.<patch>", which the build
