@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/tools/cli/c/cli_edit.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -75,10 +75,11 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../c/djinterp.h"                           // framework root
-#include "../../../modules/parse/c/cli/arg_parser/arg_command.h"   // dj_arg_command
-#include "../../../modules/parse/c/cli/arg_parser/arg_option.h"    // dj_arg_option
-#include "./cli_program.h"                                 // dj_cli_program
+#include "../../../c/djinterp.h"  // framework root
+#include "../../../modules/parse/c/cli/arg_parser/arg_command.h"  // dj_arg_command
+#include "../../../modules/parse/c/cli/arg_parser/arg_option.h"  // dj_arg_option
+// djinterp [cli]
+#include "./cli_program.h"  // dj_cli_program
 
 
 //==============================================================================

@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/tools/cli/c/cli_io_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./cli_io_tests.h"  // corresponding header
 // std
@@ -51,10 +51,10 @@
 // the kit or the runtime keeps.
 #define D_TESTS_CLI_IO_BIG     (1024u * 1024u + 7u)
 
-// BYTES
+// dj_internal_bytes
 //   constant: text a file holds that no conversion may touch: a NUL, a CR
 // before an LF, a lone CR, a byte that is no UTF-8, and UTF-8 that is.
-static const char BYTES[] = "a\0b\r\nc\rd\xff" "e\xc3\xa9\n";
+static const char dj_internal_bytes[] = "a\0b\r\nc\rd\xff" "e\xc3\xa9\n";
 
 /**
  * @brief Makes the bytes of the big round trip: every byte value, over and
@@ -436,12 +436,12 @@ d_internal_cli_io_to_read(
 {
     return ( (d_tests_arg_files_file(_files,
                                      "empty.txt",
-                                     ""))                  &&
+                                     ""))                              &&
              (d_tests_arg_files_folder(_files,
-                                       "dir"))             &&
+                                       "dir"))                         &&
              (d_tests_cli_file_write("bytes.bin",
-                                     BYTES,
-                                     sizeof(BYTES) - 1u))  &&
+                                     dj_internal_bytes,
+                                     sizeof(dj_internal_bytes) - 1u))  &&
              (d_tests_cli_file_write("big.bin",
                                      _big,
                                      D_TESTS_CLI_IO_BIG)) );
@@ -488,8 +488,8 @@ d_tests_cli_io_reading(void)
                                 "the files to read could not be made")) &&
              (d_internal_cli_io_read_back("R01",
                                           "bytes.bin",
-                                          BYTES,
-                                          sizeof(BYTES) - 1u)) );
+                                          dj_internal_bytes,
+                                          sizeof(dj_internal_bytes) - 1u)) );
     held = ( (d_internal_cli_io_read_back("R02",
                                           "empty.txt",
                                           "",
@@ -797,11 +797,11 @@ d_internal_cli_io_files(
                                 "the files to write over could not be made")) &&
              (D_TESTS_CLI_CHECK(
                   ( (d_cli_write_file("new.bin",
-                                      BYTES,
-                                      sizeof(BYTES) - 1u) == 0) &&
+                                      dj_internal_bytes,
+                                      sizeof(dj_internal_bytes) - 1u) == 0) &&
                     (d_tests_cli_file_holds("new.bin",
-                                            BYTES,
-                                            sizeof(BYTES) - 1u)) ),
+                                            dj_internal_bytes,
+                                            sizeof(dj_internal_bytes) - 1u)) ),
                   "W01",
                   "a new file, its bytes as they are")) );
     held = ( (D_TESTS_CLI_CHECK(
@@ -1052,8 +1052,8 @@ d_tests_cli_io_standard(void)
     }
 
     held = d_tests_cli_file_write("in.bin",
-                                  BYTES,
-                                  sizeof(BYTES) - 1u);
+                                  dj_internal_bytes,
+                                  sizeof(dj_internal_bytes) - 1u);
 
     int saved = d_tests_cli_redirect(0,
                                      "in.bin");
@@ -1067,11 +1067,11 @@ d_tests_cli_io_standard(void)
 
     d_tests_cli_restore(0,
                         saved);
-    held = D_TESTS_CLI_CHECK(( (held)                          &&
-                               (read_ == 0)                    &&
-                               (length == sizeof(BYTES) - 1u)  &&
+    held = D_TESTS_CLI_CHECK(( (held)                                      &&
+                               (read_ == 0)                                &&
+                               (length == sizeof(dj_internal_bytes) - 1u)  &&
                                (memcmp(data,
-                                       BYTES,
+                                       dj_internal_bytes,
                                        length) == 0) ),
                              "I01",
                              "standard input read whole, its bytes as "
@@ -1081,18 +1081,19 @@ d_tests_cli_io_standard(void)
     saved = d_tests_cli_redirect(1,
                                  "out.bin");
 
-    const int wrote = (saved >= 0) ? d_cli_write_file("-",
-                                                      BYTES,
-                                                      sizeof(BYTES) - 1u)
-                                   : -1;
+    const int wrote =
+        (saved >= 0) ? d_cli_write_file("-",
+                                        dj_internal_bytes,
+                                        sizeof(dj_internal_bytes) - 1u)
+                     : -1;
 
     d_tests_cli_restore(1,
                         saved);
     held = ( (D_TESTS_CLI_CHECK(
                   ( (wrote == 0) &&
                     (d_tests_cli_file_holds("out.bin",
-                                            BYTES,
-                                            sizeof(BYTES) - 1u)) ),
+                                            dj_internal_bytes,
+                                            sizeof(dj_internal_bytes) - 1u)) ),
                   "I02",
                   "standard output written, its bytes as they "
                   "are")) &&

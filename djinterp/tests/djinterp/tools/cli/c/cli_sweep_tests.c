@@ -30,7 +30,7 @@
 * path:      /tests/djinterp/tools/cli/c/cli_sweep_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./cli_sweep_tests.h"  // corresponding header
 // std
@@ -182,20 +182,55 @@ __real_free(
 
 // the wrappers, which every call of the kit, the parser and this suite
 // reaches
+/**
+ * @brief malloc: counted and held while armed, refused when the ledger
+ *        says so.
+ *
+ * @param[in] _size  the size asked for.
+ * @return the block; NULL when it is refused or cannot be had.
+ */
 void*
 __wrap_malloc(
     size_t _size
 );
+
+/**
+ * @brief calloc: counted and held while armed, refused when the ledger
+ *        says so.
+ *
+ * @param[in] _count  how many elements.
+ * @param[in] _size   the size of each.
+ * @return the zeroed block; NULL when it is refused or cannot be had.
+ */
 void*
 __wrap_calloc(
     size_t _count,
     size_t _size
 );
+
+/**
+ * @brief realloc: counted while armed, refused when the ledger says so.
+ *
+ * @param[in] _memory  the block to grow; NULL for a new one.
+ * @param[in] _size    the size asked for.
+ * @return the block; NULL, the old one untouched, when it is refused or
+ *         cannot be had.
+ *
+ * A held block, moved or not, stays held under the allocation that first
+ * made it; a new block is held while armed; a block the ledger never held
+ * - the C library's own - stays unheld wherever it moves.
+ */
 void*
 __wrap_realloc(
     void*  _memory,
     size_t _size
 );
+
+/**
+ * @brief free: a held block let go.
+ *
+ * @param[in] _memory  the block; NULL frees nothing.
+ */
 void
 __wrap_free(
     void* _memory
@@ -379,13 +414,11 @@ d_internal_cli_sweep_refused(void)
               dj_internal_tests_cli_sweep_book.refuse_at) );
 }
 
-/**
- * @brief malloc: counted and held while armed, refused when the ledger
- *        says so.
- *
- * @param[in] _size  the size asked for.
- * @return the block; NULL when it is refused or cannot be had.
- */
+/*
+__wrap_malloc
+  The refused allocation answers NULL; another is the allocator's own, held in
+the ledger while it is armed.
+*/
 void*
 __wrap_malloc(
     size_t _size
@@ -410,14 +443,10 @@ __wrap_malloc(
     return memory;
 }
 
-/**
- * @brief calloc: counted and held while armed, refused when the ledger
- *        says so.
- *
- * @param[in] _count  how many elements.
- * @param[in] _size   the size of each.
- * @return the zeroed block; NULL when it is refused or cannot be had.
- */
+/*
+__wrap_calloc
+  As __wrap_malloc.
+*/
 void*
 __wrap_calloc(
     size_t _count,
@@ -444,18 +473,11 @@ __wrap_calloc(
     return memory;
 }
 
-/**
- * @brief realloc: counted while armed, refused when the ledger says so.
- *
- * @param[in] _memory  the block to grow; NULL for a new one.
- * @param[in] _size    the size asked for.
- * @return the block; NULL, the old one untouched, when it is refused or
- *         cannot be had.
- *
- * A held block, moved or not, stays held under the allocation that first
- * made it; a new block is held while armed; a block the ledger never held
- * - the C library's own - stays unheld wherever it moves.
- */
+/*
+__wrap_realloc
+  A block moved or grown is let go and held again as the allocation that first
+made it.
+*/
 void*
 __wrap_realloc(
     void*  _memory,
@@ -497,11 +519,10 @@ __wrap_realloc(
     return memory;
 }
 
-/**
- * @brief free: a held block let go.
- *
- * @param[in] _memory  the block; NULL frees nothing.
- */
+/*
+__wrap_free
+  The ledger is told first, while the block's address is still the block's.
+*/
 void
 __wrap_free(
     void* _memory
@@ -2903,10 +2924,10 @@ d_tests_cli_sweep_work(void)
 //   constant: what the write gives it.
 #define D_TESTS_CLI_SWEEP_NEW  "the new file, longer than the old\n"
 
-// SWEEP_BYTES
+// dj_internal_sweep_bytes
 //   constant: what a file read whole holds: a NUL, a CRLF and a byte that is
 // no UTF-8 among its bytes.
-static const char SWEEP_BYTES[] = "one\r\ntwo\n\0three\xff\n";
+static const char dj_internal_sweep_bytes[] = "one\r\ntwo\n\0three\xff\n";
 
 /**
  * @brief Writes a file with the C library, outside any run's measured part.
@@ -3197,7 +3218,7 @@ d_internal_cli_sweep_run_fresh(
 
 /**
  * @brief F03 and F04: a file read whole: d_cli_read_file on the case's
- *        name, `target.txt` holding SWEEP_BYTES or a name that
+ *        name, `target.txt` holding dj_internal_sweep_bytes or a name that
  *        is not there; its bytes kept, then freed with d_cli_free.
  *
  * @param[in]  _case    the case.
@@ -3214,8 +3235,8 @@ d_internal_cli_sweep_run_read(
 {
     d_internal_cli_sweep_start(_result);
     (void)d_internal_cli_sweep_put("target.txt",
-                                   SWEEP_BYTES,
-                                   sizeof(SWEEP_BYTES) - 1u);
+                                   dj_internal_sweep_bytes,
+                                   sizeof(dj_internal_sweep_bytes) - 1u);
 
     d_internal_cli_sweep_arm(true);
 
