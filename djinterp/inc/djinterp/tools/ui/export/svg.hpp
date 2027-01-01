@@ -10,7 +10,10 @@
 *   Colours become #rrggbb with a separate opacity when not opaque. Labels are
 * positioned by their top-left corner, as in the draw layer; the baseline is
 * placed from the font size, so no renderer-specific alignment is relied on.
-* Text keeps its spaces, as the layout measured them.
+* Text keeps its spaces, as the layout measured them. A character XML cannot
+* hold - most control characters, a byte that is not UTF-8 - is written U+FFFD
+* (cpp/text/xml/xml_escape.hpp), so that any label leaves a document a parser
+* reads.
 *
 * HOW TO USE
 * ----------
@@ -38,7 +41,7 @@
 * path:      /inc/djinterp/tools/ui/export/svg.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_UI_EXPORT_SVG_HPP
@@ -52,8 +55,11 @@
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstdio>  // std::snprintf
-#include <string>  // std::string
+#include <cstddef>  // std::size_t
+#include <cstdio>   // std::snprintf
+#include <string>   // std::string
+// djinterp
+#include "../../../cpp/text/xml/xml_escape.hpp"  // XML's rule for a text
 // djinterp [ui]
 #include "../draw.hpp"        // DDrawList, layout_field, DFieldScale,
                               // DFieldStyle
@@ -159,36 +165,60 @@ NS_INTERNAL
     }
 
     /**
-     * @brief Makes text safe inside an SVG element or attribute.
+     * @brief Writes text so that an SVG element or attribute holds it, by
+     *        XML's rule (xml_escape_append).
      *
      * @param[in] _text  the text.
+     * @param[in] _how   the flags of its place: xml_escape_text in an element,
+     *                   xml_escape_value in an attribute.
      * @return the text, escaped.
      */
     D_NODISCARD inline
     std::string
     svg_escape(
-        const std::string& _text
+        const std::string& _text,
+        unsigned           _how
     )
     {
         std::string out;
         out.reserve(_text.size());
-
-        // each character, escaped where it must be
-        for (const char c : _text)
-        {
-            // the characters XML gives a meaning to
-            switch (c)
-            {
-                case '&':  out += "&amp;";  break;
-                case '<':  out += "&lt;";   break;
-                case '>':  out += "&gt;";   break;
-                case '"':  out += "&quot;"; break;
-                case '\'': out += "&apos;"; break;
-                default:   out += c;        break;
-            }
-        }
+        xml::internal::xml_escape_append(out,
+                                         _text,
+                                         _how);
 
         return out;
+    }
+
+    /**
+     * @brief Counts the characters svg_escape's text is drawn as.
+     *
+     * @param[in] _text  the text.
+     * @return how many: one for each character of UTF-8, and one for each run
+     *         of bytes that U+FFFD stands for.
+     */
+    D_NODISCARD inline
+    std::size_t
+    svg_characters(
+        const std::string& _text
+    )
+    {
+        std::size_t count = 0;
+        std::size_t at    = 0;
+
+        // each character, by the bytes it takes
+        while (at < _text.size())
+        {
+            const bool ascii = (static_cast<unsigned char>(_text[at]) < 0x80u);
+            bool       held  = true;
+
+            at += (ascii) ? 1u
+                          : xml::internal::xml_letter(_text.data() + at,
+                                                      _text.size() - at,
+                                                      held);
+            ++count;
+        }
+
+        return count;
     }
 
 NS_END  // internal
@@ -222,7 +252,9 @@ to_svg(
     // a title, when there is one
     if (!_options.title.empty())
     {
-        out += "<title>" + internal::svg_escape(_options.title) +
+        out += "<title>" +
+               internal::svg_escape(_options.title,
+                                    xml::internal::xml_escape_text) +
                "</title>\n";
     }
 
@@ -290,11 +322,14 @@ to_svg(
         out += "<text x=\"" + svg_number(l.position[0]) + "\" y=\"" +
                svg_number(l.position[1] + baseline) +
                "\" xml:space=\"preserve\" font-family=\"" +
-               internal::svg_escape(_options.font_family) +
+               internal::svg_escape(_options.font_family,
+                                    xml::internal::xml_escape_value) +
                "\" font-size=\"" + svg_number(_options.font_size) + "\"" +
                svg_paint("fill",
                          l.color) + ">" +
-               internal::svg_escape(l.text) + "</text>\n";
+               internal::svg_escape(l.text,
+                                    xml::internal::xml_escape_text) +
+               "</text>\n";
     }
 
     out += "</svg>\n";
@@ -321,7 +356,8 @@ svg_text_metrics(
     out.line_height = size * 1.25;
     out.width       = [size](const std::string& _text)
     {
-        return size * 0.6 * static_cast<DScalar>(_text.size());
+        return size * 0.6 *
+               static_cast<DScalar>(internal::svg_characters(_text));
     };
 
     return out;
