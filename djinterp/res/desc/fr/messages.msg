@@ -55,3 +55,4 @@ say-which.familiar = Je le fais à un seul à la fois ; dis lequel.
 say-which.infinitive = Je le fais à un seul à la fois ; dire lequel.
 frame-two    = deux compléments
 frame-comp   = un adjectif
+frame-ing    = "un verbe à l'infinitif"

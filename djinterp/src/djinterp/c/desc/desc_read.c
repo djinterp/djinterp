@@ -5081,6 +5081,27 @@ d_internal_desc_made(
     return result;
 }
 
+/*
+d_desc_internal_to_same
+  A category that means no verb has none: two with none are alike, and one
+with none is like a verb whose line says no to=.
+*/
+int
+d_desc_internal_to_same(
+    const struct dj_desc_entry* _a,
+    const struct dj_desc_entry* _b
+)
+{
+    const char* const a = (_a != NULL) ? _a->to : NULL;
+    const char* const b = (_b != NULL) ? _b->to : NULL;
+
+    return ( (a == b) ||
+             ( (a != NULL)  &&
+               (b != NULL)  &&
+               (strcmp(a,
+                       b) == 0) ) );
+}
+
 /**
  * @brief Adds a construction's reading by one way of reading it to a
  *        category's readings at a token: the way completed
@@ -5088,8 +5109,10 @@ d_internal_desc_made(
  *
  * @note One reading of a term once - but a term read with other features is
  *       another reading: "numeri" the nominative plural and the vocative,
- *       each a different slot's. A term read again with the same features,
- *       up to the same token, keeps the lower penalty.
+ *       each a different slot's; and so is a verb read by another line of its
+ *       word, which says another word before its infinitive (DS206 A). A term
+ *       read again with the same features, up to the same token, keeps the
+ *       lower penalty.
  *
  * @param[in,out] _r    the reading.
  * @param[in]     _x    the construction.
@@ -5125,18 +5148,22 @@ d_internal_desc_keep(
         return 0;
     }
 
-    const unsigned penalty = (unsigned)_s->penalty + added;
+    const unsigned              penalty = (unsigned)_s->penalty + added;
+    const struct dj_desc_entry* verb    =
+        (_x->meaning->kind == D_DESC_TERM_SLOT) ? _s->verb : NULL;
 
     // each reading kept, for the same one
     for (struct dj_desc_result* same = _out->head;
          same != NULL;
          same = same->next)
     {
-        // the same end, features and term
+        // the same end, features, term and word before its infinitive
         if ( (same->end == _s->pos)        &&
              (same->features == features)  &&
              (d_desc_term_equal(same->term,
-                                term)) )
+                                term))     &&
+             (d_desc_internal_to_same(same->verb,
+                                      verb)) )
         {
             // the lower penalty kept
             if (penalty < same->penalty)

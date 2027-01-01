@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/c/desc/desc_language.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.28
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -395,9 +395,15 @@ struct dj_desc_orthography
 // FRAME_OBJ begins, numbered last for FRAME_TWO's reason.
 #define D_DESC_MESSAGE_FRAME_COMP      41u
 
+// D_DESC_MESSAGE_FRAME_ING
+//   constant: another verb's -ing form, as a part (DS206 A): "a verb in
+// -ing" ("'push' does not take a verb in -ing."). The sixth of the parts
+// FRAME_OBJ begins, after FRAME_COMP.
+#define D_DESC_MESSAGE_FRAME_ING       42u
+
 // D_DESC_MESSAGES
 //   constant: how many messages a language gives.
-#define D_DESC_MESSAGES                42u
+#define D_DESC_MESSAGES                43u
 
 // D_DESC_ADDRESSES
 //   constant: how many ways a command addresses (desc_style.h's

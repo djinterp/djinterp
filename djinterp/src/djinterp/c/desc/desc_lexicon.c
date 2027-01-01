@@ -928,16 +928,42 @@ d_internal_desc_index(
 //==============================================================================
 
 /**
+ * @brief Whether two entries of one word say one thing one way: the same
+ *        sense, its sense= or else its lemma (DS181 A), and the same to=, or
+ *        neither one (DS206 A: French's "arrêter de" and "s'arrêter pour").
+ *
+ * @param[in] _a  the one.
+ * @param[in] _b  the other.
+ * @return 1 when they do, else 0.
+ */
+static int
+d_internal_desc_entry_like(
+    const struct dj_desc_entry* _a,
+    const struct dj_desc_entry* _b
+)
+{
+    const char* const a = (_a->sense != NULL) ? _a->sense : _a->lemma;
+    const char* const b = (_b->sense != NULL) ? _b->sense : _b->lemma;
+
+    return ( (strcmp(a,
+                     b) == 0) &&
+             (d_desc_internal_to_same(_a,
+                                      _b)) );
+}
+
+/**
  * @brief An entry the lexicon holds and has not replaced, by its lemma's key
- *        and its category, and its sense where one is asked.
+ *        and its category, and its sense and its to= where one of another
+ *        entry's is asked.
  *
  * @param[in] _lexicon   the lexicon.
  * @param[in] _lemma     the lemma, compared as d_desc_internal_same_word
  *                       compares.
  * @param[in] _category  the category, or 0 for any.
- * @param[in] _sense     the sense, its sense= or else its lemma, byte for
- *                       byte; `NULL` for any (DS181 A), one written and never
- *                       read only where there is no other (DS191 A).
+ * @param[in] _like      an entry whose sense, its sense= or else its lemma,
+ *                       and whose to= it has, byte for byte (DS181 A, DS206
+ *                       A); `NULL` for any, one written and never read only
+ *                       where there is no other (DS191 A).
  * @return the entry's index, or -1 for none.
  */
 static long
@@ -945,7 +971,7 @@ d_internal_desc_find_live(
     const struct dj_desc_lexicon* _lexicon,
     const char*                   _lemma,
     unsigned                      _category,
-    const char*                   _sense
+    const struct dj_desc_entry*   _like
 )
 {
     // filled before it is read, on the reading path: not zeroed
@@ -985,18 +1011,17 @@ d_internal_desc_find_live(
 
         entry = &_lexicon->entries[_lexicon->items[i].entry];
 
-        // of the category asked, the same lemma, and the sense asked
+        // of the category asked, the same lemma, and the sense and to= asked
         if ( ((_category == 0u) ||
               (entry->category == _category))     &&
              (d_desc_internal_same_word(entry->lemma,
                                         _lemma))  &&
-             ( (_sense == NULL) ||
-               (strcmp((entry->sense != NULL) ? entry->sense
-                                              : entry->lemma,
-                       _sense) == 0) ) )
+             ( (_like == NULL) ||
+               (d_internal_desc_entry_like(entry,
+                                           _like)) ) )
         {
             // read as well as written, or of the sense asked
-            if ( (_sense != NULL) ||
+            if ( (_like != NULL) ||
                  ((entry->flags & D_DESC_FLAG_SAY) == 0u) )
             {
                 return (long)_lexicon->items[i].entry;
@@ -1236,10 +1261,11 @@ d_desc_lexicon_add
 frames do not read, is refused (d_internal_desc_frames_within). One whose lemma
 and category the lexicon holds already is kept (1), or replaced under
 D_DESC_POLICY_REPLACE: the old one is marked dead, not moved; under
-D_DESC_POLICY_SENSE, one of its lemma, category and sense is replaced so, and
-one of another sense is another entry beside it (DS181 A). The new one is
-copied in (d_internal_desc_lexicon_grow), its texts into the lexicon's arena,
-and every form its category has, the entry's own or the rule's, is indexed
+D_DESC_POLICY_SENSE, one of its lemma, category, sense and to= is replaced so,
+and one of another sense, or of another word before its infinitive, is another
+entry beside it (DS181 A, DS206 A). The new one is copied in
+(d_internal_desc_lexicon_grow), its texts into the lexicon's arena, and every
+form its category has, the entry's own or the rule's, is indexed
 (d_internal_desc_index_forms).
 */
 int
@@ -1271,12 +1297,10 @@ d_desc_lexicon_add(
                            _lexicon,
                            _entry->lemma,
                            _entry->category,
-                           (sense) ? ( (_entry->sense != NULL) ? _entry->sense
-                                                               : _entry->lemma )
-                                   : NULL);
+                           (sense) ? _entry : NULL);
 
-    // an entry with the same lemma and category, and the same sense where the
-    // policy asks it
+    // an entry with the same lemma and category, and the same sense and to=
+    // where the policy asks it
     if (there >= 0)
     {
         // kept as it was, unless the policy replaces it

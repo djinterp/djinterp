@@ -32,7 +32,7 @@ static const char* const dj_internal_dss_en_pack[] =
     "version 1",
     "language en",
     "ir 0",
-    "checked eed1ca218563850d",
+    "checked dcc683ff1e88004d",
     "receiver dawk.c-style",
     "extends ITEM POSS",
     "== lexicon",

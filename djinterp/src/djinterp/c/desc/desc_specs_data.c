@@ -102,6 +102,7 @@ static const char* const dj_internal_desc_spec_lex[] =
     "lex-fitem    = lex-ftake [ \"?\" ]",
     "             / lex-fword \">\" lex-fword [ \"!\" [ \"+\" ] / \"+\" [ \"!\" ] ]",
     "lex-ftake    = %s\"obj\" / %s\"that\" / %s\"to\" / %s\"as\" / %s\"comp\"",
+    "             / %s\"ing\"",
     "lex-fword    = 1*( LCALPHA / \"-\" / %x80-D7FF / %xE000-10FFFF )",
     "",
     "lex-refuses  = lex-fword / DQUOTE *SP lex-fword *( 1*SP lex-fword ) *SP DQUOTE",

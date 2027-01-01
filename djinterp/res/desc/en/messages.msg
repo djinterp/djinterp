@@ -45,3 +45,4 @@ about-ones   = That could be about %s; say which.
 say-which    = I do that to one at a time; say which.
 frame-two    = two objects
 frame-comp   = an adjective
+frame-ing    = a verb in -ing

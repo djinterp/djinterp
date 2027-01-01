@@ -708,3 +708,18 @@ je suis désolé
 vous avez apprécié le test
 vous vous demandez
 je m'interroge sur le test
+
+## ce que l'anglais dit avec -ing (DS206 A)
+arrêtez d'empiler 5
+n'arrêtez pas d'empiler 5
+vous avez arrêté d'empiler 5
+vous voulez arrêter d'empiler 5
+arrêtez-vous pour empiler 5
+arrêtez pour empiler 5 => arrêtez-vous pour empiler 5
+finissez d'empiler 5
+vous avez fini d'empiler 5
+continuez à empiler 5
+j'adore empiler 5
+je déteste dépiler
+j'apprécie d'empiler 5
+dites-lui d'arrêter d'empiler 5

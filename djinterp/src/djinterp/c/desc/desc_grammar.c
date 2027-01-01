@@ -15,10 +15,10 @@
 * PREP[>ROLE]..." the phrases any verb with frames may take besides its
 * frames' (DS27 A), a passive line's in a passive clause only (DS32 A). A
 * slot's .framed mode takes a verb with frames only (desc_frames.c), its
-* .takesobj, .takesthat, .takesto, .takesas and .takescomp one with a frame
-* that takes each complement named (DS211 A), a verb
-* slot's .to=WORD a verb whose lexicon line says to=WORD, .to= one whose line
-* says none (DS164 A), its .se=yes, .se=intr, .se= and .se a verb whose
+* .takesobj, .takesthat, .takesto, .takesas, .takescomp and .takesing one with
+* a frame that takes each complement named (DS211 A, DS206 A), a verb slot's
+* .to=WORD a verb whose lexicon line says to=WORD, .to= one whose line says
+* none (DS164 A), its .se=yes, .se=intr, .se= and .se a verb whose
 * line's se= says so, and a pronoun slot's .self is its subject's own, which
 * no meaning holds (DS170 A); its .obj=to and .obj= a verb whose line's obj=
 * says so (DS168 A).
@@ -629,6 +629,7 @@ dj_internal_desc_slot_modes[] =
     { D_DESC_MODE_TAKES_TO,     "takesto"      },
     { D_DESC_MODE_TAKES_AS,     "takesas"      },
     { D_DESC_MODE_TAKES_COMP,   "takescomp"    },
+    { D_DESC_MODE_TAKES_ING,    "takesing"     },
     { 0u,                       NULL           }
 };
 
@@ -2876,6 +2877,7 @@ dj_internal_desc_terminal_modes[] =
     { D_DESC_MODE_TAKES_TO,     ".takesto"      },
     { D_DESC_MODE_TAKES_AS,     ".takesas"      },
     { D_DESC_MODE_TAKES_COMP,   ".takescomp"    },
+    { D_DESC_MODE_TAKES_ING,    ".takesing"     },
     { 0u,                       NULL            }
 };
 

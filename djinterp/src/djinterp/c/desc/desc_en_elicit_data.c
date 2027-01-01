@@ -52,6 +52,7 @@ const char* const dj_desc_en_elicit[] =
     "choice obj+as \"you {base} it as the top\"",
     "choice obj+to_bare \"you {base} it stop\" last",
     "choice obj+comp \"you {base} it full\" last",
+    "choice ing \"you {base} stopping\" last",
     "sets verb.takes obj+to_bare to=bare",
     "ask verb.preps pick \"Which of these can you say?\"",
     "pattern \"{subject} {base} {object?} {prep} {phrase}\"",

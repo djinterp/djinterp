@@ -51,7 +51,7 @@
 * path:      /src/djinterp/c/desc/desc_elicit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_elicit.h"  // corresponding header
 // std
@@ -63,7 +63,8 @@
 #include "./desc_internal.h"  // dj_desc, dj_desc_frame,
                               // d_desc_internal_frame_read
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint16_t, uint32_t
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint16_t,
+                                                       // uint32_t, uint64_t
 
 
 //==============================================================================
@@ -2666,23 +2667,23 @@ d_internal_desc_elicit_adjunct_taken(
 // 5.1    A verb's complements
 //------------------------------------------------------------------------------
 // D_INTERNAL_DESC_ELICIT_COMPLEMENTS
-//   constant: how many complements a frame may have: obj, that, to, as and comp
-// (DS207 A).
-#define D_INTERNAL_DESC_ELICIT_COMPLEMENTS  5u
+//   constant: how many complements a frame may have: obj, that, to, as, comp
+// (DS207 A) and ing (DS206 A).
+#define D_INTERNAL_DESC_ELICIT_COMPLEMENTS  6u
 
 // D_INTERNAL_DESC_ELICIT_COMBOS
-//   constant: how many sets of them there are, each a bit of an unsigned.
-#define D_INTERNAL_DESC_ELICIT_COMBOS       32u
+//   constant: how many sets of them there are, each a bit of 64.
+#define D_INTERNAL_DESC_ELICIT_COMBOS       64u
 
 // D_INTERNAL_DESC_ELICIT_COVERS
 //   constant: how many frames there are, each complement needed, one that may
-// be, or neither: 3 to the fifth.
-#define D_INTERNAL_DESC_ELICIT_COVERS       243u
+// be, or neither: 3 to the sixth.
+#define D_INTERNAL_DESC_ELICIT_COVERS       729u
 
 /**
  * @brief The parts a takes choice's name says: bare for none, or obj, that,
- *        to, as and comp joined by "+", as D_DESC_FRAME_* bits; each may end
- *        in "_" and a variant's name, which a sets line may give a key
+ *        to, as, comp and ing joined by "+", as D_DESC_FRAME_* bits; each may
+ *        end in "_" and a variant's name, which a sets line may give a key
  *        ("to_de", to=de; DS164 A); and se, the subject's own pronoun, no
  *        complement, which a sets line gives se= ("se+to_de"; DS186 A).
  *
@@ -2706,6 +2707,7 @@ d_internal_desc_elicit_parts(
         "to",
         "as",
         "comp",
+        "ing",
         "se"
     };
     static const unsigned    bits[] =
@@ -2715,6 +2717,7 @@ d_internal_desc_elicit_parts(
         D_DESC_FRAME_TO,
         D_DESC_FRAME_AS,
         D_DESC_FRAME_COMP,
+        D_DESC_FRAME_ING,
         0u
     };
     size_t   at   = 0u;
@@ -6334,12 +6337,12 @@ d_internal_desc_elicit_worth(
 static
 int
 d_internal_desc_elicit_search(
-    const unsigned* _lets,
+    const uint64_t* _lets,
     size_t          _n,
-    unsigned        _target,
+    uint64_t        _target,
     size_t          _k,
     size_t          _start,
-    unsigned        _so_far,
+    uint64_t        _so_far,
     size_t*         _pick,
     size_t          _depth
 )
@@ -6387,14 +6390,14 @@ d_internal_desc_elicit_search(
 static
 int
 d_internal_desc_elicit_choose(
-    const unsigned* _lets,
+    const uint64_t* _lets,
     size_t          _n,
-    unsigned        _target,
+    uint64_t        _target,
     size_t          _k,
     size_t*         _pick
 )
 {
-    unsigned most[D_INTERNAL_DESC_ELICIT_COVERS] = { 0 };
+    uint64_t most[D_INTERNAL_DESC_ELICIT_COVERS] = { 0 };
     size_t   from[D_INTERNAL_DESC_ELICIT_COVERS] = { 0 };
     size_t   at[D_INTERNAL_DESC_ELICIT_COMBOS]   = { 0 };
     size_t   m                                   = 0u;
@@ -7051,7 +7054,7 @@ d_internal_desc_elicit_take(
  * @return the bits.
  */
 static
-unsigned
+uint64_t
 d_internal_desc_elicit_accepted(
     const struct dj_desc_elicit* _form
 )
@@ -7062,7 +7065,7 @@ d_internal_desc_elicit_accepted(
     const char*                         said     =
         d_internal_desc_elicit_said(_form,
                                     "verb.takes");
-    unsigned                            accepted = 0u;
+    uint64_t                            accepted = 0u;
 
     // each takes choice said: the sets accepted
     for (size_t c = 0;
@@ -7082,7 +7085,7 @@ d_internal_desc_elicit_accepted(
                                          ch->name.at,
                                          ch->name.n)) )
         {
-            accepted |= 1u << bits;
+            accepted |= (uint64_t)1 << bits;
         }
     }
 
@@ -7102,14 +7105,14 @@ d_internal_desc_elicit_accepted(
 static
 size_t
 d_internal_desc_elicit_cover(
-    unsigned _accepted,
+    uint64_t _accepted,
     unsigned _need[D_INTERNAL_DESC_ELICIT_COMBOS],
     unsigned _may[D_INTERNAL_DESC_ELICIT_COMBOS]
 )
 {
-    unsigned lets[D_INTERNAL_DESC_ELICIT_COVERS] = { 0 };
-    unsigned need[D_INTERNAL_DESC_ELICIT_COVERS] = { 0 };
-    unsigned may[D_INTERNAL_DESC_ELICIT_COVERS]  = { 0 };
+    uint64_t lets[D_INTERNAL_DESC_ELICIT_COVERS] = { 0 };
+    uint8_t  need[D_INTERNAL_DESC_ELICIT_COVERS] = { 0 };
+    uint8_t  may[D_INTERNAL_DESC_ELICIT_COVERS]  = { 0 };
     size_t   n                                   = 0u;
 
     // each need and may
@@ -7117,7 +7120,7 @@ d_internal_desc_elicit_cover(
     {
         for (unsigned m = 0u; m < D_INTERNAL_DESC_ELICIT_COMBOS; ++m)
         {
-            unsigned set = 0u;
+            uint64_t set = 0u;
 
             // a complement both needed and may
             if ((r & m) != 0u)
@@ -7130,15 +7133,15 @@ d_internal_desc_elicit_cover(
             {
                 set |= ( ((x & r) == r) &&
                          ((x & ~(r | m)) == 0u) )
-                       ? (1u << x) : 0u;
+                       ? ((uint64_t)1 << x) : 0u;
             }
 
             // none it lets refused: a frame
             if ((set & ~_accepted) == 0u)
             {
                 lets[n] = set;
-                need[n] = r;
-                may[n]  = m;
+                need[n] = (uint8_t)r;
+                may[n]  = (uint8_t)m;
                 ++n;
             }
         }
@@ -7353,7 +7356,8 @@ d_internal_desc_elicit_frame(
         "that",
         "to",
         "as",
-        "comp"
+        "comp",
+        "ing"
     };
     const char*              preps   =
         d_internal_desc_elicit_said(_form,
@@ -7464,7 +7468,7 @@ d_internal_desc_elicit_frames(
     unsigned       need[D_INTERNAL_DESC_ELICIT_COMBOS] = { 0 };
     unsigned       may[D_INTERNAL_DESC_ELICIT_COMBOS]  = { 0 };
     size_t         at                                  = 0u;
-    const unsigned accepted = d_internal_desc_elicit_accepted(_form);
+    const uint64_t accepted = d_internal_desc_elicit_accepted(_form);
     const unsigned base     = d_internal_desc_elicit_object(_form,
                                                             0)
                               ? D_DESC_FRAME_OBJ : 0u;
@@ -7502,7 +7506,7 @@ d_internal_desc_elicit_frames(
     // each phrase said after a sentence the verb was not said with: a frame
     // of its own, which needs it (DS79 A), once for what it means (DS127 A)
     for (size_t i = 0;
-         ( ((accepted & (1u << base)) == 0u) &&
+         ( ((accepted & ((uint64_t)1 << base)) == 0u) &&
            (i < _form->prep_count) );
          ++i)
     {

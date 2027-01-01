@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_elicit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -627,14 +627,16 @@ d_tests_desc_elicit_after_object(
         { "render", "verb.takes=obj obj+to_bare obj+comp",
           "verb.check=s2 s9 s10",
           " frame=\"obj to?\" frame=\"obj comp?\" ",
-          "\nfound\tdesc reads: you render it to stop; \n", 1 }
+          "\nfound\tdesc reads: you render it to stop; \n", 1 },
+        { "halt", "verb.takes=bare ing", "verb.check=s1 s11",
+          " frame=ing? ", "\n", 0 }
     };
     struct dj_desc* session = d_desc_new(&dj_desc_en);
     int             each    = 1;
 
     (void)d_test_suite_test(_suite,
                             "an infinitive said bare after an object, an "
-                            "adjective after one, and both");
+                            "adjective after one, both, and an -ing form");
 
     // each case: its frames, its to= or none, and what the check finds
     for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i)
@@ -694,7 +696,8 @@ d_tests_desc_elicit_after_object(
     char                            said[4096]  = { 0 };
     static const char               last[]      = "you push it to the box\n"
                                                   "x you push it stop\n"
-                                                  "x you push it full\n";
+                                                  "x you push it full\n"
+                                                  "x you push stopping\n";
     struct dj_desc_elicit* const    form        =
         d_internal_tests_desc_elicit_word(session,
                                           D_DESC_CATEGORY_VERB,

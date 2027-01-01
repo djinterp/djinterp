@@ -1199,3 +1199,30 @@ I gave you the file you saved => I gave you the file that you saved
 tell me the stack's numbers
 show me the stack's size
 tell me the stack's empty => tell me that the stack is empty
+
+## a verb's -ing form after another (DS206 A)
+stop pushing 5
+start pushing 5
+keep pushing 5 onto the stack
+do not stop popping
+I like pushing 5
+I love popping
+I hate it
+I prefer pushing 5
+I enjoy working
+I began pushing 5
+I have finished pushing 5
+have you stopped popping?
+had you finished pushing 5?
+does it keep popping?
+can you stop pushing 5?
+it will stop working
+stop trying to push 5
+start giving me numbers
+stop being empty
+finish pushing 5 and pop
+hasn't it finished loading? => has it not finished loading?
+# and what one stops to do, as before
+stop to push 5
+# a verb that takes none
+x push pushing 5

@@ -5,24 +5,25 @@
 * read, a construction planned for them when its grammar is compiled, and a
 * clause held to them as it is read. A frame says what its verb takes besides
 * its subject - an object, a "that" clause, "to" and a verb, a name as, an
-* adjective after its object (DS207 A) - and the phrases it takes, each a
-* preposition and the role it marks. A clause of a verb with frames reads only
-* as one of them lets: what it takes is the frame's, each phrase is in its
-* frame's role ("push 5 on the stack": (onto stack)), and a phrase the frame
-* does not list is an adjunct, one any verb may take (DS27 A; the grammar's
-* adjunct lines), at its line's cost, or the clause is not read so: the phrase
-* is read with the noun before it, where there is one; but not a phrase its
-* verb's refuses= names (DS37 A). A passive clause takes a passive line's phrase
-* first, its agent, at that line's cost (DS32 A), whatever its verb refuses. A
-* relative clause's verb takes only its frame's phrases, no adjunct (L32 B),
-* each read by a PP slot, so that an adverb after it is the outer clause's. A
-* verb with no frame reads as it did, but takes no phrase in a relative clause
-* (L32 A, until its frames come). A mark with "+" lets what it marks be said
-* first, as an object ("give me the box", DS97 A), in the mark's role: "to>to+",
-* or "for>for+", "get me a number", (for (pronoun I)) (DS117 A), written back as
-* said where it is a pronoun; and a preposition alone after the object, a
-* particle ("take the top off"), is read only by a mark in its own role
-* ("off>off"); neither is ever an adjunct, nor read for a verb with no frames.
+* adjective after its object (DS207 A), another verb's -ing form (DS206 A) -
+* and the phrases it takes, each a preposition and the role it marks. A clause
+* of a verb with frames reads only as one of them lets: what it takes is the
+* frame's, each phrase is in its frame's role ("push 5 on the stack": (onto
+* stack)), and a phrase the frame does not list is an adjunct, one any verb may
+* take (DS27 A; the grammar's adjunct lines), at its line's cost, or the clause
+* is not read so: the phrase is read with the noun before it, where there is
+* one; but not a phrase its verb's refuses= names (DS37 A). A passive clause
+* takes a passive line's phrase first, its agent, at that line's cost (DS32 A),
+* whatever its verb refuses. A relative clause's verb takes only its frame's
+* phrases, no adjunct (L32 B), each read by a PP slot, so that an adverb after
+* it is the outer clause's. A verb with no frame reads as it did, but takes no
+* phrase in a relative clause (L32 A, until its frames come). A mark with "+"
+* lets what it marks be said first, as an object ("give me the box", DS97 A), in
+* the mark's role: "to>to+", or "for>for+", "get me a number", (for (pronoun I))
+* (DS117 A), written back as said where it is a pronoun; and a preposition alone
+* after the object, a particle ("take the top off"), is read only by a mark in
+* its own role ("off>off"); neither is ever an adjunct, nor read for a verb with
+* no frames.
 * Frames are a lexicon line's: a word a lexicon's source gives
 * takes none and hides none, so the session keeps each lookup of a word as a
 * verb or a preposition while its layers stay as they were.
@@ -50,15 +51,15 @@
 
 // D_INTERNAL_DESC_FRAME_TAKES
 //   constant: how many complements a frame may name.
-#define D_INTERNAL_DESC_FRAME_TAKES 5u
+#define D_INTERNAL_DESC_FRAME_TAKES 6u
 
 // dj_internal_desc_frame_takes
 //   constant: the complements a frame names, by their bits' order
-// (D_DESC_FRAME_OBJ to D_DESC_FRAME_COMP).
+// (D_DESC_FRAME_OBJ to D_DESC_FRAME_ING).
 static const char* const
 dj_internal_desc_frame_takes[D_INTERNAL_DESC_FRAME_TAKES] =
 {
-    "obj", "that", "to", "as", "comp"
+    "obj", "that", "to", "as", "comp", "ing"
 };
 
 /**
@@ -116,7 +117,7 @@ d_internal_desc_frame_word(
  *
  * @param[in] _text  the name.
  * @param[in] _size  its size in bytes.
- * @return D_DESC_FRAME_OBJ to D_DESC_FRAME_COMP, or 0.
+ * @return D_DESC_FRAME_OBJ to D_DESC_FRAME_ING, or 0.
  */
 static unsigned
 d_internal_desc_frame_take(
@@ -595,6 +596,10 @@ struct dj_internal_desc_clause
 {
     unsigned                         present;  // its complements
     unsigned                         count;    // how many phrases
+    uint16_t                         to;       // its infinitive's index in the
+                                               // clause, 0 for none
+    int                              doing;    // 1 where that says what
+                                               // English's -ing form does
     int                              relative; // a relative clause's
     int                              passive;  // a passive clause's
     const char*                      refuses;  // its verb's refuses=, or
@@ -874,7 +879,7 @@ d_internal_desc_frames_phrase(
  *
  * @param[in] _session  the session.
  * @param[in] _item     the meaning's item.
- * @return D_DESC_FRAME_OBJ to D_DESC_FRAME_COMP, or 0.
+ * @return D_DESC_FRAME_OBJ to D_DESC_FRAME_ING, or 0.
  */
 static unsigned
 d_internal_desc_frames_complement(
@@ -895,6 +900,37 @@ d_internal_desc_frames_complement(
 
     return d_internal_desc_frame_take(name,
                                       strlen(name));
+}
+
+/**
+ * @brief Notes the complement a clause's item is, if it is one
+ *        (d_internal_desc_frames_complement), and where its infinitive is.
+ *
+ * @param[in]     _session  the session.
+ * @param[in]     _item     the item, as its meaning or its slot says it.
+ * @param[in]     _at       its index in the clause.
+ * @param[in,out] _c        what the clause says.
+ */
+static void
+d_internal_desc_frames_part(
+    const struct dj_desc*           _session,
+    const struct dj_desc_term*      _item,
+    size_t                          _at,
+    struct dj_internal_desc_clause* _c
+)
+{
+    const unsigned bit = d_internal_desc_frames_complement(_session,
+                                                           _item);
+
+    _c->present |= bit;
+
+    // an infinitive: where it is
+    if (bit == D_DESC_FRAME_TO)
+    {
+        _c->to = (uint16_t)_at;
+    }
+
+    return;
 }
 
 /**
@@ -979,8 +1015,10 @@ d_internal_desc_frames_parts(
                 continue;
             }
 
-            _c->present |= d_internal_desc_frames_complement(_session,
-                                                             item);
+            d_internal_desc_frames_part(_session,
+                                        item,
+                                        at,
+                                        _c);
             ++at;
 
             continue;
@@ -1000,8 +1038,10 @@ d_internal_desc_frames_parts(
              ((_x->takes & (1u << item->symbol)) != 0u)  &&
              (filled != NULL) )
         {
-            _c->present |= d_internal_desc_frames_complement(_session,
-                                                             filled);
+            d_internal_desc_frames_part(_session,
+                                        filled,
+                                        at,
+                                        _c);
         }
 
         // a spliced slot stands for as many parts as it was filled with
@@ -1412,9 +1452,67 @@ d_internal_desc_frames_best(
 }
 
 /**
+ * @brief Writes a part's role over in the clause, as a list new in the scratch:
+ *        the role, then what the part has after its own.
+ *
+ * @param[in,out] _session  the session: its scratch.
+ * @param[in,out] _made     the clause, made new.
+ * @param[in]     _at       the part's index in it.
+ * @param[in]     _role     the role.
+ * @param[in]     _size     its size in bytes, under 256.
+ * @return 0, or -1 when the scratch is spent.
+ */
+static int
+d_internal_desc_frames_rename(
+    struct dj_desc*      _session,
+    struct dj_desc_term* _made,
+    size_t               _at,
+    const char*          _role,
+    size_t               _size
+)
+{
+    // filled before it is read: the role, not zeroed
+    char role[256];
+
+    const struct dj_desc_term* was = _made->items[_at];
+    memcpy(role,
+           _role,
+           _size);
+    role[_size] = '\0';
+
+    const struct dj_desc_term* head = d_desc_term_symbol(_session,
+                                                         role);
+    struct dj_desc_term*       mapped =
+        d_desc_internal_term_new(_session->scratch,
+                                 D_DESC_TERM_LIST);
+    const struct dj_desc_term** items = (const struct dj_desc_term**)
+        d_desc_internal_arena_get(_session->scratch,
+                                  sizeof(*items) * (was->count + 1u));
+
+    // a spent arena: no clause
+    if ( (head == NULL)    ||
+         (mapped == NULL)  ||
+         (items == NULL) )
+    {
+        return -1;
+    }
+
+    memcpy((void*)items,
+           (const void*)was->items,
+           sizeof(*items) * was->count);
+    items[0]      = head;
+    *mapped       = *was;
+    mapped->items = items;
+    ((const struct dj_desc_term**)_made->items)[_at] = mapped;
+
+    return 0;
+}
+
+/**
  * @brief Each phrase whose role is not its preposition written over in the
- *        clause, as a list new in the scratch: its role, then what the phrase
- *        has after its preposition, where the phrase was read.
+ *        clause (d_internal_desc_frames_rename), where the phrase was read;
+ *        and an infinitive that says what English's -ing form does (DS206 A),
+ *        (ing CLAUSE).
  *
  * @param[in,out] _session  the session: its scratch.
  * @param[in,out] _made     the clause, made new.
@@ -1428,55 +1526,30 @@ d_internal_desc_frames_map(
     const struct dj_internal_desc_clause* _c
 )
 {
-    // filled before it is read: the role, not zeroed
-    char role[256];
-
     // each phrase whose role is not its preposition is renamed
     for (unsigned k = 0; k < _c->count; ++k)
     {
         const struct dj_internal_desc_phrase* p = &_c->phrases[k];
 
-        if ( (p->role_size == p->head_size) &&
-             (memcmp(p->role,
-                     p->head,
-                     p->head_size) == 0) )
-        {
-            continue;
-        }
-
-        const struct dj_desc_term* was = _made->items[p->at];
-        memcpy(role,
-               p->role,
-               p->role_size);
-        role[p->role_size] = '\0';
-
-        const struct dj_desc_term* head = d_desc_term_symbol(_session,
-                                                             role);
-        struct dj_desc_term*       mapped =
-            d_desc_internal_term_new(_session->scratch,
-                                     D_DESC_TERM_LIST);
-        const struct dj_desc_term** items = (const struct dj_desc_term**)
-            d_desc_internal_arena_get(_session->scratch,
-                                      sizeof(*items) * (was->count + 1u));
-
-        // a spent arena: no clause
-        if ( (head == NULL)    ||
-             (mapped == NULL)  ||
-             (items == NULL) )
+        if ( ( (p->role_size != p->head_size) ||
+               (memcmp(p->role,
+                       p->head,
+                       p->head_size) != 0) ) &&
+             (d_internal_desc_frames_rename(_session,
+                                            _made,
+                                            p->at,
+                                            p->role,
+                                            p->role_size) != 0) )
         {
             return -1;
         }
-
-        memcpy((void*)items,
-               (const void*)was->items,
-               sizeof(*items) * was->count);
-        items[0]      = head;
-        *mapped       = *was;
-        mapped->items = items;
-        ((const struct dj_desc_term**)_made->items)[p->at] = mapped;
     }
 
-    return 0;
+    return (!_c->doing) ? 0 : d_internal_desc_frames_rename(_session,
+                                                            _made,
+                                                            _c->to,
+                                                            "ing",
+                                                            3u);
 }
 
 /**
@@ -1680,7 +1753,7 @@ d_internal_desc_frames_blame(
 
     // the lowest bit of each: what a message names first
     const unsigned extra = _c->present & ~takes;
-    const unsigned lacks = needs & ~_c->present & 0x1Fu;
+    const unsigned lacks = needs & ~_c->present & 0x3Fu;
 
     _why->extra = (uint8_t)(extra & (0u - extra));
     _why->needs = (extra != 0u) ? 0u : (uint8_t)(lacks & (0u - lacks));
@@ -1693,7 +1766,7 @@ d_internal_desc_frames_blame(
     {
         _why->lacking      = lacking;
         _why->lacking_size = lacking_size;
-        _why->needs        = (uint8_t)(others & 0x1Fu);
+        _why->needs        = (uint8_t)(others & 0x3Fu);
     }
 
     return ( (_why->extra != 0u)  ||
@@ -1815,8 +1888,92 @@ d_internal_desc_frames_another(
 }
 
 /**
+ * @brief The line of a clause's verb that was read: the word read, where it is
+ *        the verb the sense names first, its lemma and its sense, on another
+ *        line, which says another word before its infinitive (DS206 A):
+ *        arrêter's with de, "arrêtez d'empiler 5", and not its with pour.
+ *
+ * @param[in] _first  the entry the sense names first.
+ * @param[in] _word   the last verb read, or `NULL`.
+ * @return the word's entry, or else the first.
+ */
+static const struct dj_desc_entry*
+d_internal_desc_frames_line(
+    const struct dj_desc_entry* _first,
+    const struct dj_desc_entry* _word
+)
+{
+    return ( (_word != NULL)                     &&
+             (_word->sense != NULL)              &&
+             (_first->sense != NULL)             &&
+             (_word->frames != NULL)             &&
+             (!d_desc_internal_to_same(_word,
+                                       _first))  &&
+             (strcmp(_word->sense,
+                     _first->sense) == 0)        &&
+             (strcmp(_word->lemma,
+                     _first->lemma) == 0) ) ? _word : _first;
+}
+
+/**
+ * @brief The best of a verb's frames that lets a clause be
+ *        (d_internal_desc_frames_best); or, where none does and the verb says a
+ *        word before its infinitive (to=), the best that takes what English's
+ *        -ing form says where the clause has the infinitive (DS206 A): "vous
+ *        finissez d'empiler 5", finir's frame taking ing and not to, (ing
+ *        (clause push (obj 5))).
+ *
+ * @param[in]     _session  the session.
+ * @param[in]     _verb     the verb, with frames.
+ * @param[in,out] _c        the clause.
+ * @param[out]    _cost     what the adjuncts cost in it.
+ * @return 1 when one fits, else 0.
+ */
+static int
+d_internal_desc_frames_any(
+    const struct dj_desc*           _session,
+    const struct dj_desc_entry*     _verb,
+    struct dj_internal_desc_clause* _c,
+    unsigned*                       _cost
+)
+{
+    const unsigned was  = _c->present;
+    int            fits = 0;
+
+    _c->refuses = _verb->refuses;
+    fits        = d_internal_desc_frames_best(_session,
+                                              _verb->frames,
+                                              _c,
+                                              _cost);
+
+    // none as it is said: its infinitive as what an -ing form says
+    if ( (!fits)                          &&
+         (_verb->to != NULL)              &&
+         ((was & D_DESC_FRAME_TO) != 0u)  &&
+         ((was & D_DESC_FRAME_ING) == 0u) )
+    {
+        _c->present = (was & ~D_DESC_FRAME_TO) | D_DESC_FRAME_ING;
+        _c->doing   = 1;
+        fits        = d_internal_desc_frames_best(_session,
+                                                  _verb->frames,
+                                                  _c,
+                                                  _cost);
+
+        // nor so: as it is said, for what is to blame
+        if (!fits)
+        {
+            _c->present = was;
+            _c->doing   = 0;
+        }
+    }
+
+    return fits;
+}
+
+/**
  * @brief A clause's parts held to its verb's frames: the best that fits
- *        (d_internal_desc_frames_best); else, where the word read is another
+ *        (d_internal_desc_frames_any), of the line of it that was read
+ *        (d_internal_desc_frames_line); else, where the word read is another
  *        of the verb's sense (d_internal_desc_frames_another), the best of its
  *        own; and where none does, the part to blame
  *        (d_internal_desc_frames_refused).
@@ -1839,27 +1996,24 @@ d_internal_desc_frames_held(
     struct dj_desc_refusal*         _why
 )
 {
-    const struct dj_desc_entry* verb = _verb;
+    const struct dj_desc_entry* verb = d_internal_desc_frames_line(_verb,
+                                                                   _word);
     unsigned                    cost = 0u;
-    int                         fits = 0;
-
-    _c->refuses = verb->refuses;
-    fits        = d_internal_desc_frames_best(_session,
-                                              verb->frames,
-                                              _c,
-                                              &cost);
+    int                         fits = d_internal_desc_frames_any(_session,
+                                                                  verb,
+                                                                  _c,
+                                                                  &cost);
 
     // refused by the frames of the sense's first word: the word's own
     if ( (!fits) &&
          (d_internal_desc_frames_another(verb,
                                          _word)) )
     {
-        verb        = _word;
-        _c->refuses = verb->refuses;
-        fits        = d_internal_desc_frames_best(_session,
-                                                  verb->frames,
-                                                  _c,
-                                                  &cost);
+        verb = _word;
+        fits = d_internal_desc_frames_any(_session,
+                                          verb,
+                                          _c,
+                                          &cost);
     }
 
     // a clause none lets be: the part to blame

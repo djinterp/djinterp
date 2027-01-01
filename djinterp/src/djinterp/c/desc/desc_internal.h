@@ -1098,12 +1098,12 @@ d_desc_internal_flag_find(
 // dépiler" and "vous essayez de dépiler" by one line of a clause (DS196 A).
 #define D_DESC_MODE_TO_OF        0x40000u
 
-// D_DESC_MODE_TAKES_OBJ to D_DESC_MODE_TAKES_COMP
+// D_DESC_MODE_TAKES_OBJ to D_DESC_MODE_TAKES_ING
 //   constants: a verb with a frame that takes the complement, and, where a slot
 // names several, one with a frame that takes them all: English's
 // {verb.base.takesobj.takesthat}, tell of "tell me the stack is empty", and
 // not push (DS211 A). They stand in the order of D_DESC_FRAME_OBJ to
-// D_DESC_FRAME_COMP (4.8).
+// D_DESC_FRAME_ING (4.8).
 
 // D_DESC_MODE_TAKES_OBJ
 //   constant: a verb whose frame takes an object.
@@ -1125,11 +1125,16 @@ d_desc_internal_flag_find(
 //   constant: a verb whose frame takes what its object is kept or found as.
 #define D_DESC_MODE_TAKES_COMP   0x800000u
 
+// D_DESC_MODE_TAKES_ING
+//   constant: a verb whose frame takes an -ing form, what one begins, stops or
+// likes doing (DS206 A).
+#define D_DESC_MODE_TAKES_ING    0x1000000u
+
 // D_INTERNAL_DESC_MODE_TAKES
 //   macro: the complements a slot's modes name, as a frame's bits
 // (D_DESC_FRAME_*); 0 for none.
 #define D_INTERNAL_DESC_MODE_TAKES(_mode)                                      \
-    (((unsigned)(_mode) >> 19) & 0x1Fu)
+    (((unsigned)(_mode) >> 19) & 0x3Fu)
 
 // D_INTERNAL_DESC_ASKED
 //   constant: the mark a grammar puts before a clause asked inverted, an
@@ -1639,20 +1644,20 @@ d_desc_internal_grammar_scoped(
 //------------------------------------------------------------------------------
 //   a verb's frames (DS26 A; L31 B, L32 B, L59 B), its lexicon entry's frame=
 // fields: what it takes besides its subject - an object, a "that" clause, "to"
-// and a verb, a name as, an adjective after its object (DS207 A) - and the
-// phrases it takes, each a preposition and the role it marks. A clause of a
-// verb with frames is read only as one of them lets, each phrase in the role
-// its frame gives; one a frame does not list may be an adjunct, a phrase any
-// verb may take (DS27 A; a grammar's adjunct lines), at the cost its line
-// gives. A verb with no frame reads as it did.
+// and a verb, a name as, an adjective after its object (DS207 A), another
+// verb's -ing form (DS206 A) - and the phrases it takes, each a preposition and
+// the role it marks. A clause of a verb with frames is read only as one of them
+// lets, each phrase in the role its frame gives; one a frame does not list may
+// be an adjunct, a phrase any verb may take (DS27 A; a grammar's adjunct
+// lines), at the cost its line gives. A verb with no frame reads as it did.
 // Frames are a lexicon line's: a word a lexicon's source gives takes none and
 // hides none, so a session keeps what it looks up while its layers stay as
 // they were.
 
-// D_DESC_FRAME_OBJ to D_DESC_FRAME_COMP
+// D_DESC_FRAME_OBJ to D_DESC_FRAME_ING
 //   constants: what a frame says its verb takes besides its phrases, a bit
 // each, by the role its construction writes: (obj O), (that C), (to C), (as
-// N) and (comp A).
+// N), (comp A) and (ing C).
 
 // D_DESC_FRAME_OBJ
 //   constant: an object.
@@ -1674,6 +1679,11 @@ d_desc_internal_grammar_scoped(
 //   constant: what its object is kept, left or found as, an adjective after
 // it: "keep the stack empty" (DS207 A).
 #define D_DESC_FRAME_COMP          0x10u
+
+// D_DESC_FRAME_ING
+//   constant: what its subject begins, stops or likes doing, a verb's -ing
+// form: "stop pushing 5" (DS206 A).
+#define D_DESC_FRAME_ING           0x20u
 
 // D_DESC_FRAME_MARKS
 //   constant: the most phrases one frame lists, D_CFG_DESC_FRAME_PHRASES
@@ -2454,6 +2464,22 @@ struct dj_desc_piece
 //   the reader's own matching at a token, for step 5's lattice, and what it
 // says it expected there, for the message of a sentence step 5's parser
 // cannot read.
+
+/**
+ * @brief Whether two verbs say the same word before their infinitive, or
+ *        neither one (DS206 A): two readings of one term a to= parts are two,
+ *        "arrêtez" of "arrêtez d'empiler 5" and of "arrêtez-vous pour empiler
+ *        5", which the infinitive after them tells apart.
+ *
+ * @param[in] _a  a reading's verb, or `NULL` for none.
+ * @param[in] _b  another's, or `NULL`.
+ * @return 1 when they do, else 0.
+ */
+int
+d_desc_internal_to_same(
+    const struct dj_desc_entry* _a,
+    const struct dj_desc_entry* _b
+);
 
 /**
  * @brief What fills a word slot - or takes a number, a text, a word - at a

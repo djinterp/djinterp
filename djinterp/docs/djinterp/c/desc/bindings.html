@@ -508,6 +508,10 @@ the role <code>(by X)</code>. A passive has no
 <li>what is said or known: <code>(that CLAUSE)</code>;</li>
 <li>what is wanted or tried: <code>(to CLAUSE)</code>, where the clause
 has no subject;</li>
+<li>what is begun, stopped or liked, English's <em>-ing</em> form:
+<code>(ing CLAUSE)</code>, with no subject either, &ldquo;stop pushing
+5&rdquo;, where &ldquo;stop to push 5&rdquo; has <code>(to CLAUSE)</code>
+(DS206 A);</li>
 <li>what a thing is taken as: <code>(as X)</code>, as in &ldquo;load it as
 a module&rdquo; (DS75 A).</li>
 </ul></li>
@@ -834,9 +838,14 @@ core's. Do that only to narrow a sense (see R9). A word that is a name
 source SHOULD use <code>sense=</code>. Within one file, two lines of one
 lemma and category are two words where each gives a sense of its own
 (DS181 A): French's <code>verb dire sense=say</code> and <code>verb dire
-sense=tell ... obj=to</code>; a line of one of their senses replaces
-that one, a <code>.lex</code>'s load and split holding entries by lemma,
-category and sense (<code>D_DESC_POLICY_SENSE</code>, C++'s
+sense=tell ... obj=to</code>, and so are two of one sense that say another
+word before their infinitive, each with its own <code>to=</code>:
+<code>verb arrêter sense=stop frame=ing to=de</code>, &quot;arrêtez
+d'empiler 5&quot;, and <code>verb arrêter sense=stop frame=obj? frame=to
+to=pour se=intr</code>, &quot;arrêtez-vous pour empiler 5&quot; (DS206 A). A
+line of one of their senses and its <code>to=</code> replaces that one, a
+<code>.lex</code>'s load and split holding entries by lemma, category, sense
+and <code>to=</code> (<code>D_DESC_POLICY_SENSE</code>, C++'s
 <code>DPolicy::sense</code>).</li>
 <li><strong>L6.</strong> Avoid adjectives that are participles
 ("closed", "sorted", "used"). "the file is closed" would then read as
@@ -861,10 +870,15 @@ takes an object or none, and a phrase with <em>onto</em>, <em>on</em>
 or <em>to</em>, each read as <code>(onto ...)</code>. A complement is
 <code>obj</code>, <code>that</code> (a clause said or known),
 <code>to</code> (&quot;to&quot; and a verb), <code>as</code> (what a thing
-is called) or <code>comp</code> (an adjective after the object, what it
+is called), <code>comp</code> (an adjective after the object, what it
 is kept, left or found as: <code>verb keep ... frame=&quot;obj
 comp&quot;</code>, &quot;keep the stack empty&quot;, <code>(comp (adj
-empty))</code>, DS207 A), with <code>?</code> where it may be left out; a phrase is a
+empty))</code>, DS207 A) or <code>ing</code> (another verb's -ing form, what
+one begins, stops or likes doing: <code>verb stop frame=ing</code>, &quot;stop
+pushing 5&quot;, <code>(ing (clause push (obj 5)))</code>, which French says
+with an infinitive after the verb's <code>to=</code>, &quot;arrêtez d'empiler
+5&quot;, read so where the verb's frames take <code>ing</code> and no
+<code>to</code>, DS206 A), with <code>?</code> where it may be left out; a phrase is a
 preposition and the role it marks, and may be left out, unless a
 <code>!</code> follows it: <code>verb seem frame=to frame=like&gt;like!</code>
 reads &quot;you seem to stop&quot; and &quot;you seem like the box&quot;,
@@ -1039,8 +1053,8 @@ after it is the outer clause's (L32 B).</li>
 <li><code>{verb.base.takesobj.takesthat}</code> reads and writes a verb only
 when one of its frames takes each complement named, here an object and a
 clause: tell, of "tell me the stack is empty", and not push. The others are
-<code>takesto</code>, <code>takesas</code> and <code>takescomp</code>
-(DS211 A).</li>
+<code>takesto</code>, <code>takesas</code>, <code>takescomp</code> and
+<code>takesing</code> (DS211 A, DS206 A).</li>
 <li><code>{verb.state.past.ind@1}</code> reads and writes a verb only
 when its lexicon entry is flagged <code>state</code>, a verb that says a
 state rather than a doing. French's say lines write a state's past in the
@@ -1490,7 +1504,8 @@ too, &quot;vous le {vous}&quot;, and counts a choice's words by their
 after an object, <code>choice obj+to_bare &quot;you {base} it stop&quot;
 last</code> with <code>sets verb.takes obj+to_bare to=bare</code>, and an
 adjective after one, <code>choice obj+comp &quot;you {base} it full&quot;
-last</code> (DS207 A). A choice that ends in <code>last</code> has its
+last</code> (DS207 A), and an -ing form, <code>choice ing &quot;you {base}
+stopping&quot; last</code> (DS206 A). A choice that ends in <code>last</code> has its
 sentence after the others in the check: a row of the review Sheet answers
 by number, so a choice added since its rows were answered is its
 question's last, and its sentence the check's.</li>

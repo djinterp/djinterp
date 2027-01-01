@@ -840,6 +840,15 @@ INF  inf.clitic.comp : {pronoun.acc} {verb.inf} {OCOMP@1} => (clause $2 (obj (pr
 TO   to.bare to=    : {INF}                     => (to $1)
 TO   to.de to=de    : {de|d'} {INF}             => (to $1)
 TO   to.a to=à      : à {INF}                   => (to $1)
+# what one stops to do, "arrêtez-vous pour empiler 5" (DS206 A)
+TO   to.pour to=pour : pour {INF}               => (to $1)
+# what English says with an -ing form, "stop pushing 5", (ing CLAUSE), French
+# writes with the infinitive too (DS206 A), "arrêtez d'empiler 5"; read, it is
+# that where the verb's frames take ing and no to (desc_frames.c): "finissez
+# d'empiler 5", and not "commencez à empiler 5"
+TO   to.ing.bare say to= : {INF}                => (ing $1)
+TO   to.ing.de say to=de : {de|d'} {INF}        => (ing $1)
+TO   to.ing.a say to=à : à {INF}                => (ing $1)
 TO   to.that        : {que|qu'} {CL}            => (that $1)
 OTO  oto.de to=de   : {de|d'} {INF}             => (to $1)
 OTO  oto.a to=à     : à {INF}                   => (to $1)

@@ -388,8 +388,8 @@ verb appliquer sense=apply frame="obj? onto>onto to>to on>onto"
 verb demander sense=ask frame="that? about>about" frame="obj? to? about>about" to=de obj=to
 verb supposer sense=assume frame=obj frame=that
 verb devenir unaccusative je=deviens tu=deviens il=devient nous=devenons vous=devenez ils=deviennent fje=deviendrai participle=devenu sense=become frame=obj
-verb commencer sense=begin frame=obj? frame=to? to=à
-verb commencer say sense=start frame=to? to=à
+verb commencer sense=begin frame=obj? frame=to? frame=ing to=à
+verb commencer say sense=start frame=to? frame=ing to=à
 verb croire state je=crois tu=crois il=croit nous=croyons vous=croyez ils=croient participle=cru sense=believe frame="obj? about>about" frame="that? about>about"
 verb casser sense=break frame="obj? into>into off>off in>into"
 verb apporter sense=bring frame="obj across>across along>along down>down from>from into>into onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto"
@@ -407,7 +407,8 @@ verb comparer sense=compare frame="obj? against>against to>to"
 verb compléter sense=complete frame=obj?
 verb considérer sense=consider frame="obj as?" frame=that
 verb contenir state je=contiens tu=contiens il=contient nous=contenons vous=contenez ils=contiennent fje=contiendrai participle=contenu sense=contain frame=obj
-verb continuer sense=continue frame="obj? along>along beyond>beyond into>into past>past through>through" frame="to? along>along beyond>beyond into>into past>past through>through" to=à
+verb continuer sense=continue frame="obj? along>along beyond>beyond into>into past>past through>through" frame="to? along>along beyond>beyond into>into past>past through>through" frame=ing to=à
+verb continuer say sense=keep frame=ing to=à
 verb maîtriser sense=control frame="obj from>from"
 verb copier sense=copy frame="obj from>from into>into onto>onto over>over to>to in>into on>onto"
 verb compter sense=count frame="obj? as? against>against toward>toward"
@@ -426,13 +427,14 @@ verb échouer sense=fail frame=obj? frame=to? to=à
 verb tomber unaccusative sense=fall frame="against>against down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward in>into on>onto"
 verb remplir sense=fill frame=obj?
 verb trouver sense=find frame="obj for>for" frame=that frame="obj comp"
-verb finir sense=finish frame=obj?
+verb finir sense=finish frame=obj? frame=ing to=de
 verb réparer sense=fix frame="obj onto>onto to>to on>onto"
 verb suivre je=suis tu=suis il=suit nous=suivons vous=suivez ils=suivent participle=suivi sense=follow frame="obj? across>across along>along down>down into>into through>through to>to toward>toward up>up"
 verb oublier sense=forget frame=obj? frame=that? frame=to? to=de
 verb donner sense=give frame="obj as? to>to"
 verb aller unaccusative je=vais tu=vas il=va nous=allons vous=allez ils=vont fje=irai imptu=va sje=aille sense=go frame="to? across>across along>along beyond>beyond down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto" frame="as? across>across along>along beyond>beyond down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto"
 verb grandir sense=grow frame="obj? from>from into>into"
+verb détester state sense=hate frame=obj frame=that frame=to frame=ing
 verb aider sense=help frame="obj? to?" to=à
 verb cacher sense=hide frame="obj? from>from"
 verb tenir state je=tiens tu=tiens il=tient nous=tenons vous=tenez ils=tiennent fje=tiendrai participle=tenu sense=hold frame="obj? against>against over>over to>to"
@@ -444,11 +446,12 @@ verb garder sense=keep frame="obj? for>for from>from off>off" frame="obj as? fro
 verb apprendre je=apprends tu=apprends il=apprend nous=apprenons vous=apprenez ils=apprennent participle=appris participles=appris sense=learn frame="obj? from>from" frame="that? from>from" frame="to? from>from" to=à
 verb quitter sense=leave frame="obj? off>off to>to" frame="obj as? off>off to>to"
 verb laisser sense=leave frame=obj? frame="obj comp"
-verb aimer state sense=like frame=obj frame=that frame=to
-verb apprécier sense=enjoy frame=obj
+verb aimer state sense=like frame=obj frame=that frame=to frame=ing
+verb apprécier sense=enjoy frame=obj frame=ing to=de
 verb limiter sense=limit frame="obj to>to"
 verb écouter sense=listen frame=to>to
 verb regarder sense=look frame="across>across along>along beyond>beyond down>down from>from into>into like>like out>out over>over past>past through>through to>to toward>toward up>up at>to"
+verb adorer state sense=love frame=obj frame=that frame=to frame=ing
 verb perdre sense=lose frame="obj? from>from to>to"
 verb fabriquer sense=make frame="obj for>for from>from into>into"
 verb signifier state sense=mean frame="obj as? to>to" frame="that to>to" frame="obj? to>to"
@@ -468,7 +471,7 @@ verb prendre je=prends tu=prends il=prend nous=prenons vous=prenez ils=prennent 
 verb placer sense=place frame="obj across>across against>against along>along into>into onto>onto over>over in>into on>onto"
 verb prévoir je=prévois tu=prévois il=prévoit nous=prévoyons vous=prévoyez ils=prévoient fje=prévoirai participle=prévu sense=plan frame=obj? frame=to? to=de
 verb indiquer sense=point frame="obj? down>down to>to toward>toward up>up at>to"
-verb préférer state sense=prefer frame="obj to>to" frame="to to>to"
+verb préférer state sense=prefer frame="obj to>to" frame="to to>to" frame=ing
 verb préparer sense=prepare frame="obj? to?" to=à se=intr
 verb empêcher sense=prevent frame=obj
 verb produire je=produis tu=produis il=produit nous=produisons vous=produisez ils=produisent participle=produit sense=produce frame="obj from>from"
@@ -502,7 +505,8 @@ verb dépenser sense=spend frame="obj? from>from"
 verb figurer sense=stand frame="obj? against>against" frame="as? against>against"
 verb démarrer sense=start frame="obj? from>from" frame=from>from
 verb demeurer state sense=stay frame="beyond>beyond off>off past>past" frame="as? beyond>beyond off>off past>past"
-verb arrêter sense=stop frame=obj? frame=to? to=de se=intr
+verb arrêter sense=stop frame=obj? frame=to to=pour se=intr
+verb arrêter sense=stop frame=ing to=de
 verb subdiviser sense=subdivide frame="obj? into>into in>into"
 verb suggérer sense=suggest frame="obj as? to>to" frame="that to>to"
 verb soutenir sense=support frame=obj
@@ -513,7 +517,7 @@ verb enseigner sense=teach frame="obj? that? about>about to>to" frame="obj to? a
 verb raconter sense=tell frame="obj? about>about from>from to>to" frame="obj that? about>about from>from to>to" frame="obj about>about from>from to>to"
 verb tester sense=test frame="obj? against>against" frame="that? against>against"
 verb jeter je=jette tu=jettes il=jette ils=jettent fje=jetterai imptu=jette sense=throw frame="obj? across>across along>along down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up at>to in>into on>onto"
-verb essayer sense=try frame=obj? frame=to? to=de
+verb essayer sense=try frame=obj? frame=to? frame=ing to=de
 verb tourner sense=turn frame="obj? from>from into>into to>to toward>toward"
 verb comprendre je=comprends tu=comprends il=comprend nous=comprenons vous=comprenez ils=comprennent participle=compris participles=compris sense=understand frame=that? frame="obj as?"
 verb utiliser sense=use frame=obj frame="obj as?"

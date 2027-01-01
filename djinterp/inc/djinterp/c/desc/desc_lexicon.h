@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/c/desc/desc_lexicon.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.28
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -495,10 +495,12 @@ struct dj_desc_lexicon;
 #define D_DESC_POLICY_REFUSE     2u
 
 // D_DESC_POLICY_SENSE
-//   constant: the new one replaces one of its lemma, category and sense; one
-// of another sense stays, and the new one is another entry beside it, a word
-// of two senses (French's dire, say and tell: DS181 A). A .lex text is read
-// so, and a split made so.
+//   constant: the new one replaces one of its lemma, category, sense and to=;
+// one of another sense stays, and the new one is another entry beside it, a
+// word of two senses (French's dire, say and tell: DS181 A), and so does one
+// of another to=, a verb that says two things by the word before its
+// infinitive (arrêter de, s'arrêter pour: DS206 A). A .lex text is read so,
+// and a split made so.
 #define D_DESC_POLICY_SENSE      3u
 
 // 2.2    Making and freeing

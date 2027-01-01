@@ -18,8 +18,8 @@
 ; spec takes any lower-case name but those ten; the reader takes only the
 ; language's.
 ;   A verb's frames (DS26 A): frame= says what it takes besides its subject -
-; obj, that, to (and a verb), as or comp (an adjective after its object,
-; DS207 A), each with a "?" where it may be left out - and the phrases it
+; obj, that, to (and a verb), as, comp (an adjective after its object,
+; DS207 A) or ing (another verb's -ing form, DS206 A), each with a "?" where it may be left out - and the phrases it
 ; takes, PREPOSITION>ROLE: frame="obj? onto>onto on>onto", each with a "!"
 ; where the clause must have it: frame=like>like! (DS79 A), and a "+" where
 ; what it marks may be said first, as an object, "give me the box":
@@ -59,7 +59,7 @@
 ; path:      /res/abnf/desc/desc_lex.abnf
 ; link(s):   TBA
 ; author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
-;                                                            revised: 2026.12.28
+;                                                            revised: 2027.01.01
 ;*******************************************************************************
 
 ; ---- the file ----------------------------------------------------------------
@@ -111,6 +111,7 @@ lex-frame    = lex-fitem / DQUOTE *SP [ lex-fitem *( 1*SP lex-fitem ) *SP ]
 lex-fitem    = lex-ftake [ "?" ]
              / lex-fword ">" lex-fword [ "!" [ "+" ] / "+" [ "!" ] ]
 lex-ftake    = %s"obj" / %s"that" / %s"to" / %s"as" / %s"comp"
+             / %s"ing"
 lex-fword    = 1*( LCALPHA / "-" / %x80-D7FF / %xE000-10FFFF )
 
 ; refuses: the phrases any verb may take that this verb does not (DS37 A),

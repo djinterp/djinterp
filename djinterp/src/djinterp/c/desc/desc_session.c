@@ -1740,11 +1740,12 @@ d_internal_desc_refused_marks(
 /**
  * @brief The message that names a frame's complement by its bit's place: an
  *        object, a that-clause, "to" and a verb, a name with as (FRAME_OBJ
- *        on), and an adjective (DS207 A), numbered last.
+ *        on), and an adjective (DS207 A) and an -ing form (DS206 A), numbered
+ *        last.
  *
- * @param[in] _k  the bit's place, 0 to 4.
+ * @param[in] _k  the bit's place, 0 to 5.
  * @return D_DESC_MESSAGE_FRAME_OBJ to D_DESC_MESSAGE_FRAME_AS, or
- *         D_DESC_MESSAGE_FRAME_COMP.
+ *         D_DESC_MESSAGE_FRAME_COMP or D_DESC_MESSAGE_FRAME_ING.
  */
 static unsigned
 d_internal_desc_complement_message(
@@ -1752,7 +1753,7 @@ d_internal_desc_complement_message(
 )
 {
     return (_k < 4u) ? (D_DESC_MESSAGE_FRAME_OBJ + _k)
-                     : D_DESC_MESSAGE_FRAME_COMP;
+                     : (D_DESC_MESSAGE_FRAME_COMP + (_k - 4u));
 }
 
 /**
@@ -1810,7 +1811,7 @@ d_internal_desc_refused_part(
         size_t at = 0u;
 
         // each complement lacked, lowest first, " or " between
-        for (unsigned k = 0u; k < 5u; ++k)
+        for (unsigned k = 0u; k < 6u; ++k)
         {
             // one no frame lacks
             if (!(_r->needs & (1u << k)))
@@ -1852,7 +1853,7 @@ d_internal_desc_refused_part(
     unsigned       k = 0u;
 
     // the complement's message, by its bit's place
-    while ( (k < 4u) &&
+    while ( (k < 5u) &&
             (!(bit & (1u << k))) )
     {
         ++k;

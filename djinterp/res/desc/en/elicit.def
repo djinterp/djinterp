@@ -89,10 +89,11 @@ choice ing "you are {ing} {object?}"
 ask verb.form type "How is it said? {blank}"
 
 # what it takes besides its subject: each choice's name says what its
-# sentence has (bare for none, or obj, that, to, as and comp, an adjective
-# after the object, joined by +, each of which may end in "_" and a
-# variant's name, which a sets line may give a to=: French's to_de, and here
-# to_bare, an infinitive with no "to" after the object; DS164 A, DS207 A).
+# sentence has (bare for none, or obj, that, to, as, comp, an adjective
+# after the object, and ing, another verb's -ing form, DS206 A, joined by +,
+# each of which may end in "_" and a variant's name, which a sets line may
+# give a to=: French's to_de, and here to_bare, an infinitive with no "to"
+# after the object; DS164 A, DS207 A).
 # The review Sheet's rows answer by number (DS42 B), so a choice added since
 # they were answered is the last here, and its sentence the check's last
 ask verb.takes pick "Which of these can you say?"
@@ -106,6 +107,7 @@ choice obj+to "you {base} it to stop"
 choice obj+as "you {base} it as the top"
 choice obj+to_bare "you {base} it stop" last
 choice obj+comp "you {base} it full" last
+choice ing "you {base} stopping" last
 sets verb.takes obj+to_bare to=bare
 
 # the phrases it takes: one choice for each preposition that is not on the

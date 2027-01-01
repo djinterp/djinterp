@@ -3641,6 +3641,50 @@ static const char* const dj_internal_tests_desc_fr_new_read[] =
     NULL
 };
 
+// dj_internal_tests_desc_fr_ing_written
+//   constant: what English says with an -ing form, after the verb's word; what
+// one keeps doing, one goes on doing; and what one stops to do, apart.
+static const char* const dj_internal_tests_desc_fr_ing_written[] =
+{
+    "stop pushing 5",                 "Arrêtez d'empiler 5.",
+    "stop to push 5",                 "Arrêtez-vous pour empiler 5.",
+    "continue pushing 5",             "Continuez à empiler 5.",
+    "keep pushing 5",                 "Continuez à empiler 5.",
+    "start popping",                  "Commencez à dépiler.",
+    "you finished pushing 5",         "Vous avez fini d'empiler 5.",
+    "I like pushing 5",               "J'aime empiler 5.",
+    "I love popping",                 "J'adore dépiler.",
+    "I hate popping",                 "Je déteste dépiler.",
+    "do not stop pushing 5",          "N'arrêtez pas d'empiler 5.",
+    "it will stop pushing 5",         "Il arrêtera d'empiler 5.",
+    "I want to stop pushing 5",       "Je veux arrêter d'empiler 5.",
+    "stop trying to push 5",          "Arrêtez d'essayer d'empiler 5.",
+    "stop the program",               "Arrêtez le programme.",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_ing_read
+//   constant: the same read: as English's -ing form where the verb takes that
+// alone, and as its infinitive where it takes either.
+static const char* const dj_internal_tests_desc_fr_ing_read[] =
+{
+    "arrêtez d'empiler 5",            "stop pushing 5",
+    "arrêtez-vous pour empiler 5",    "stop to push 5",
+    "vous avez arrêté d'empiler 5",   "you stopped pushing 5",
+    "finissez d'empiler 5",           "finish pushing 5",
+    "continuez à empiler 5",          "continue to push 5",
+    "j'adore dépiler",                "I love to pop",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_ing_asked
+//   constant: the same asked inverted.
+static const char* const dj_internal_tests_desc_fr_ing_asked[] =
+{
+    "did you stop pushing 5?",        "Avez-vous arrêté d'empiler 5 ?",
+    NULL
+};
+
 // dj_internal_tests_desc_french_cards
 //   constant: the cards, in the order they were built.
 static const struct dj_tests_desc_french_card
@@ -3697,7 +3741,11 @@ static const struct dj_tests_desc_french_card
     { "sorry, enjoy and wonder (DS127 A)",
       dj_internal_tests_desc_fr_new_written,
       dj_internal_tests_desc_fr_new_read,
-      NULL }
+      NULL },
+    { "what English says with an -ing form (DS206 A)",
+      dj_internal_tests_desc_fr_ing_written,
+      dj_internal_tests_desc_fr_ing_read,
+      dj_internal_tests_desc_fr_ing_asked }
 };
 
 /*
@@ -3774,6 +3822,8 @@ d_tests_desc_french_led_astray(
         "« aimer » ne prend pas « de ».",
         "vous aidez le programme d'empiler 5",
         "« aider » ne prend pas « de » ; il prend « à ».",
+        "vous finissez à empiler 5",
+        "« finir » ne prend pas « à » ; il prend « de ».",
         NULL
     };
     static struct dj_desc_report report;
@@ -4317,7 +4367,8 @@ one told (DS181 A).
   - a lexicon's text of two lines of one lemma and category, each of its own
     sense, holds both, and a third of one of their senses replaces that
     one's; an entry added of another sense under D_DESC_POLICY_KEEP is kept
-    out, as before, and under D_DESC_POLICY_SENSE added beside them
+    out, as before, and under D_DESC_POLICY_SENSE added beside them, as is
+    another of that sense with another to= (DS206 A)
   - English's "tell it to stop", "tell it that the stack is empty", "I told
     you that the stack was empty", "you told me the answer" and "tell me the
     size of the stack" written in French with dire, "Dites-lui d'arrêter.",
@@ -4362,10 +4413,13 @@ d_tests_desc_french_tell(
     struct dj_desc* const         en    = d_desc_new(&dj_desc_en);
     struct dj_desc* const         fr    = d_desc_new(&dj_desc_fr);
     struct dj_desc_entry          entry = { 0 };
+    struct dj_desc_entry          other = { 0 };
 
     entry.lemma    = "dire";
     entry.category = D_DESC_CATEGORY_VERB;
     entry.sense    = "speak";
+    other          = entry;
+    other.to       = "de";
 
     (void)d_test_suite_test(_suite,
                             "a word of two senses: two entries of one lemma "
@@ -4390,7 +4444,15 @@ d_tests_desc_french_tell(
                    (d_desc_lexicon_add(words,
                                        &entry,
                                        D_DESC_POLICY_SENSE) == 0)  &&
-                   (d_desc_lexicon_count(words) == 3u) ));
+                   (d_desc_lexicon_count(words) == 3u)             &&
+                   (d_desc_lexicon_add(words,
+                                       &other,
+                                       D_DESC_POLICY_SENSE) == 0)  &&
+                   (d_desc_lexicon_count(words) == 4u)             &&
+                   (d_desc_lexicon_add(words,
+                                       &other,
+                                       D_DESC_POLICY_SENSE) == 0)  &&
+                   (d_desc_lexicon_count(words) == 4u) ));
 
     (void)d_test_suite_test(_suite,
                             "English's tell written in French with dire, "
@@ -6005,6 +6067,92 @@ d_tests_desc_bare_comp(
     (void)d_test_suite_test(_suite,
                             "a bare infinitive or an adjective after the "
                             "object (DS207 A)");
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_desc_said_back(_suite,
+                                                 en,
+                                                 said));
+    d_desc_free(en);
+
+    return;
+}
+
+/*
+d_tests_desc_ing
+  English's -ing form after a verb whose frames take one (DS206 A).
+  Tests the following:
+  - "stop pushing 5", "start pushing 5", "keep popping", "I like pushing 5",
+    "I have finished pushing 5", "did you stop pushing 5?" and their like read
+    with (ing CLAUSE), as none did but "start pushing 5", an answer then, a
+    start that pushes 5; "stop to push 5" read with (to CLAUSE) as before
+  - what the form itself takes: an infinitive, one given to, an adjective, a
+    count of times, another -ing form
+  - each written back as said
+*/
+static void
+d_tests_desc_ing(
+    struct dj_test_suite* _suite
+)
+{
+    // each sentence, a part of its first reading, and how English writes it
+    static const char* const said[] =
+    {
+        "stop pushing 5",
+        "(command (clause stop (ing (clause push (obj 5)))))",
+        "Stop pushing 5.",
+        "stop to push 5",
+        "(command (clause stop (to (clause push (obj 5)))))",
+        "Stop to push 5.",
+        "start pushing 5",
+        "(command (clause start (ing (clause push (obj 5)))))",
+        "Start pushing 5.",
+        "keep popping",
+        "(clause keep (ing (clause pop)))",
+        "Keep popping.",
+        "I like pushing 5",
+        "(clause like (subj (pronoun I)) (ing",
+        "I like pushing 5.",
+        "it stopped working",
+        "(tense past) (ing (clause work))",
+        "It stopped working.",
+        "I have finished pushing 5",
+        "(aspect perfect) (ing (clause push (obj 5)))",
+        "I have finished pushing 5.",
+        "have you stopped popping?",
+        "(aspect perfect) (ing (clause pop))",
+        "Have you stopped popping?",
+        "did you stop pushing 5?",
+        "(tense past) (ing (clause push (obj 5)))",
+        "Did you stop pushing 5?",
+        "I did not stop pushing 5",
+        "(tense past) (ing (clause push (obj 5))) (not)",
+        "I did not stop pushing 5.",
+        "you can keep popping",
+        "(modal can) (ing (clause pop))",
+        "You can keep popping.",
+        "don't start popping",
+        "(not (clause start (ing (clause pop))))",
+        "Do not start popping.",
+        "stop trying to push 5",
+        "(ing (clause try (to (clause push (obj 5)))))",
+        "Stop trying to push 5.",
+        "start giving me numbers",
+        "(ing (clause give",
+        "Start giving me numbers.",
+        "stop being empty",
+        "(ing (clause be (comp (adj empty))))",
+        "Stop being empty.",
+        "try pushing 5 three times",
+        "(ing (clause push (obj 5) (times (num 3))))",
+        "Try pushing 5 three times.",
+        "I hate that it is empty",
+        "(clause hate (subj (pronoun I)) (that",
+        "I hate it is empty.",
+        NULL
+    };
+    struct dj_desc* const en = d_desc_new(&dj_desc_en);
+
+    (void)d_test_suite_test(_suite,
+                            "an -ing form after a verb (DS206 A)");
     D_TEST_CHECK(_suite,
                  d_internal_tests_desc_said_back(_suite,
                                                  en,
@@ -8027,6 +8175,7 @@ d_tests_desc(
     d_tests_desc_first_last(_suite);
     d_tests_desc_going_used(_suite);
     d_tests_desc_bare_comp(_suite);
+    d_tests_desc_ing(_suite);
     d_tests_desc_writes_only(_suite);
     d_tests_desc_reader(_suite);
     d_tests_desc_fold_classes(_suite);

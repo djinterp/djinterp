@@ -322,6 +322,7 @@ verb begin frame=to? to="à"
 === lex ok: an object and an adjective, and a bare infinitive after an object (DS207 A)
 verb keep frame="obj comp"
 verb make frame="obj to" frame=comp? to=bare
+verb stop frame=obj? frame=ing
 === lex no: comp in capitals
 verb keep frame="obj COMP"
 === lex ok: a verb's se=, yes and intr, bare and quoted: said with its subject's own pronoun (DS170 A)
@@ -840,6 +841,7 @@ sets verb.takes se+to_de se=intr
 ask verb.takes pick "Which of these can you say?"
 choice obj+to_bare "you {base} it stop" last
 choice obj+comp "you {base} it full" at "(comp full)" last
+choice ing "you {base} stopping" last
 sets verb.takes obj+to_bare to=bare
 === elicit no: a choice's "last" before its place
 ask verb.takes pick "Which of these can you say?"

@@ -21,9 +21,10 @@
 # habitual (used to) (DS204 A). VERB is a lemma; S, O and C are things; a ROLE
 # is a preposition's, (on X), (onto X), an adverb's, (adv now), a clause's,
 # (that CLAUSE) for what is said or known, (to CLAUSE) for what is wanted or
-# tried, or a thing's, (as X) for what something is taken as. (wh W) is what a
-# question asks of where, when, why or how; a question asking for a
-# thing has (wh what) or (wh who) where the thing would be, (subj (wh what)).
+# tried, (ing CLAUSE) for what is begun, stopped or liked, or a thing's, (as X)
+# for what something is taken as. (wh W) is what a question asks of where,
+# when, why or how; a question asking for a thing has (wh what) or (wh who)
+# where the thing would be, (subj (wh what)).
 # A passive's subject is what the verb is done to: (obj O) (voice passive),
 # and by whom is (by X). A relative clause's missing part is (gap). The
 # present, the indicative, the active and the affirmative are said by saying
@@ -184,6 +185,10 @@ IMP imp.times.intr rank=-1 : {verb.base} {number} {=time@2} {many ARG} => (claus
 IMP imp.part read   : {verb.base} {PART} {OBJ} {many ARG}   => (clause $1 (obj $3) $2 $4...)
 IMP imp.be          : be {COMP}                      => (clause be (comp $1))
 IMP imp.to          : {verb.base} to {IMP}           => (clause $1 (to $2))
+# an -ing form after a verb (DS206 A): "stop pushing 5", "keep popping", (ing
+# CLAUSE), for a verb with a frame that takes one; "stop to push 5" says
+# otherwise, and is read with to
+IMP imp.ing : {verb.base.takesing} {ING} => (clause $1 (ing $2))
 IMP imp.as          : {verb.base} as {COORD} {many ARG}       => (clause $1 (as $2) $3...)
 IMP imp.obj.as      : {verb.base} {OBJ} as {COORD} {many ARG} => (clause $1 (obj $2) (as $3) $4...)
 # what one has another do, a bare infinitive after the object, for a verb
@@ -281,6 +286,7 @@ Q q.did.not.first.intr read : did not {SUBJ} {verb.base} {many ARG} => (question
 # and before an infinitive, an "as" and a that-clause (DS184 A): "didn't
 # you try to push 5?"
 Q q.did.not.first.to read : did not {SUBJ} {verb.base} to {IMP} => (question (clause $2 (subj $1) (tense past) (to $3) (not)))
+Q q.did.not.first.ing read : did not {SUBJ} {verb.base.takesing} {ING} => (question (clause $2 (subj $1) (tense past) (ing $3) (not)))
 Q q.did.not.first.that read : did not {SUBJ} {verb.base} [that] {CL} => (question (clause $2 (subj $1) (tense past) (that $3) (not)))
 Q q.did.not.first.as read : did not {SUBJ} {verb.base} as {COORD} {many ARG} => (question (clause $2 (subj $1) (tense past) (as $3) $4... (not)))
 Q q.did.not.first.obj.as read : did not {SUBJ} {verb.base} {OBJ} as {COORD} {many ARG} => (question (clause $2 (subj $1) (obj $3) (tense past) (as $4) $5... (not)))
@@ -319,6 +325,7 @@ Q q.perf.prog.past.not.first.intr read : had not {SUBJ} been {verb.ger} {many AR
 Q q.modal.not.first read : {MOD} not {SUBJ} {verb.base} {OBJ} {many ARG} => (question (clause $3 (subj $2) (obj $4) $1 $5... (not)))
 Q q.modal.not.first.intr read : {MOD} not {SUBJ} {verb.base} {many ARG} => (question (clause $3 (subj $2) $1 $4... (not)))
 Q q.modal.not.first.to read : {MOD} not {SUBJ} {verb.base} to {IMP} => (question (clause $3 (subj $2) $1 (to $4) (not)))
+Q q.modal.not.first.ing read : {MOD} not {SUBJ} {verb.base.takesing} {ING} => (question (clause $3 (subj $2) $1 (ing $4) (not)))
 Q q.modal.not.first.that read : {MOD} not {SUBJ} {verb.base} [that] {CL} => (question (clause $3 (subj $2) $1 (that $4) (not)))
 Q q.modal.not.first.as read : {MOD} not {SUBJ} {verb.base} as {COORD} {many ARG} => (question (clause $3 (subj $2) $1 (as $4) $5... (not)))
 Q q.modal.not.first.obj.as read : {MOD} not {SUBJ} {verb.base} {OBJ} as {COORD} {many ARG} => (question (clause $3 (subj $2) (obj $4) $1 (as $5) $6... (not)))
@@ -332,6 +339,7 @@ Q q.be.where.modal.not.first read : {MOD} not {SUBJ} be {ARG} => (question (clau
 Q q.cannot.first read : cannot {SUBJ} {verb.base} {OBJ} {many ARG} => (question (clause $2 (subj $1) (obj $3) (modal can) $4... (not)))
 Q q.cannot.first.intr read : cannot {SUBJ} {verb.base} {many ARG} => (question (clause $2 (subj $1) (modal can) $3... (not)))
 Q q.cannot.first.to read : cannot {SUBJ} {verb.base} to {IMP} => (question (clause $2 (subj $1) (modal can) (to $3) (not)))
+Q q.cannot.first.ing read : cannot {SUBJ} {verb.base.takesing} {ING} => (question (clause $2 (subj $1) (modal can) (ing $3) (not)))
 Q q.cannot.first.that read : cannot {SUBJ} {verb.base} [that] {CL} => (question (clause $2 (subj $1) (modal can) (that $3) (not)))
 Q q.cannot.first.as read : cannot {SUBJ} {verb.base} as {COORD} {many ARG} => (question (clause $2 (subj $1) (modal can) (as $3) $4... (not)))
 Q q.cannot.first.obj.as read : cannot {SUBJ} {verb.base} {OBJ} as {COORD} {many ARG} => (question (clause $2 (subj $1) (obj $3) (modal can) (as $4) $5... (not)))
@@ -353,6 +361,7 @@ Q q.prog.past.not.first.intr read : {=be.past@1} not {SUBJ} {verb.ger} {many ARG
 Q q.going.not.first read : {=be.pres@1} not {SUBJ} going to {verb.base} {OBJ} {many ARG} => (question (clause $2 (subj $1) (obj $3) (aspect prospective) $4... (not)))
 Q q.going.not.first.intr read : {=be.pres@1} not {SUBJ} going to {verb.base} {many ARG} => (question (clause $2 (subj $1) (aspect prospective) $3... (not)))
 Q q.do.not.first.to read : {=do@1} not {SUBJ} {verb.base} to {IMP} => (question (clause $2 (subj $1) (to $3) (not)))
+Q q.do.not.first.ing read : {=do@1} not {SUBJ} {verb.base.takesing} {ING} => (question (clause $2 (subj $1) (ing $3) (not)))
 Q q.do.not.first.that read : {=do@1} not {SUBJ} {verb.base} [that] {CL} => (question (clause $2 (subj $1) (that $3) (not)))
 Q q.do.not.first.as read : {=do@1} not {SUBJ} {verb.base} as {COORD} {many ARG} => (question (clause $2 (subj $1) (as $3) $4... (not)))
 Q q.do.not.first.obj.as read : {=do@1} not {SUBJ} {verb.base} {OBJ} as {COORD} {many ARG} => (question (clause $2 (subj $1) (obj $3) (as $4) $5... (not)))
@@ -367,7 +376,9 @@ Q q.did.not         : did {SUBJ} not {verb.base} {OBJ} {many ARG}    => (questio
 Q q.did.not.intr    : did {SUBJ} not {verb.base} {many ARG}          => (question (clause $2 (subj $1) (tense past) $3... (not)))
 Q q.do.that         : {=do@1} {SUBJ} {verb.base} [that] {CL}         => (question (clause $2 (subj $1) (that $3)))
 Q q.do.to           : {=do@1} {SUBJ} {verb.base} to {IMP}            => (question (clause $2 (subj $1) (to $3)))
+Q q.do.ing : {=do@1} {SUBJ} {verb.base.takesing} {ING} => (question (clause $2 (subj $1) (ing $3)))
 Q q.did.to          : did {SUBJ} {verb.base} to {IMP}                => (question (clause $2 (subj $1) (tense past) (to $3)))
+Q q.did.ing : did {SUBJ} {verb.base.takesing} {ING} => (question (clause $2 (subj $1) (tense past) (ing $3)))
 # the four a verb's frames may list (DS75 A), asked as "to" is (DS80 A)
 Q q.do.as           : {=do@1} {SUBJ} {verb.base} as {COORD} {many ARG}       => (question (clause $2 (subj $1) (as $3) $4...))
 Q q.do.obj.as       : {=do@1} {SUBJ} {verb.base} {OBJ} as {COORD} {many ARG} => (question (clause $2 (subj $1) (obj $3) (as $4) $5...))
@@ -386,6 +397,7 @@ Q q.did.obj.clause read : did {SUBJ} {verb.base.takesobj.takesthat} {OBJ} {CL} =
 # and negated (DS184 A): "did you not try to push 5?", "did you not tell
 # it to stop?"
 Q q.did.not.to       : did {SUBJ} not {verb.base} to {IMP}                    => (question (clause $2 (subj $1) (tense past) (to $3) (not)))
+Q q.did.not.ing : did {SUBJ} not {verb.base.takesing} {ING} => (question (clause $2 (subj $1) (tense past) (ing $3) (not)))
 Q q.did.not.that     : did {SUBJ} not {verb.base} [that] {CL}                 => (question (clause $2 (subj $1) (tense past) (that $3) (not)))
 Q q.did.not.as       : did {SUBJ} not {verb.base} as {COORD} {many ARG}       => (question (clause $2 (subj $1) (tense past) (as $3) $4... (not)))
 Q q.did.not.obj.as   : did {SUBJ} not {verb.base} {OBJ} as {COORD} {many ARG} => (question (clause $2 (subj $1) (obj $3) (tense past) (as $4) $5... (not)))
@@ -397,6 +409,7 @@ Q q.did.not.obj.clause read : did {SUBJ} not {verb.base.takesobj.takesthat} {OBJ
 # and do ... not's, as did ... not's (DS203 A): "do you not want to push
 # 5?", "do you not tell it to stop?"
 Q q.do.not.to : {=do@1} {SUBJ} not {verb.base} to {IMP} => (question (clause $2 (subj $1) (to $3) (not)))
+Q q.do.not.ing : {=do@1} {SUBJ} not {verb.base.takesing} {ING} => (question (clause $2 (subj $1) (ing $3) (not)))
 Q q.do.not.that : {=do@1} {SUBJ} not {verb.base} [that] {CL} => (question (clause $2 (subj $1) (that $3) (not)))
 Q q.do.not.as : {=do@1} {SUBJ} not {verb.base} as {COORD} {many ARG} => (question (clause $2 (subj $1) (as $3) $4... (not)))
 Q q.do.not.obj.as : {=do@1} {SUBJ} not {verb.base} {OBJ} as {COORD} {many ARG} => (question (clause $2 (subj $1) (obj $3) (as $4) $5... (not)))
@@ -409,6 +422,7 @@ Q q.do.not.obj.clause read : {=do@1} {SUBJ} not {verb.base.takesobj.takesthat} {
 # ("can you tell it to stop?", "could you load it as a module?"); and plain
 # "that" asked with "did", as "to" is (DS82 A)
 Q q.modal.to        : {MOD} {SUBJ} {verb.base} to {IMP}                    => (question (clause $3 (subj $2) $1 (to $4)))
+Q q.modal.ing : {MOD} {SUBJ} {verb.base.takesing} {ING} => (question (clause $3 (subj $2) $1 (ing $4)))
 Q q.modal.that      : {MOD} {SUBJ} {verb.base} [that] {CL}                 => (question (clause $3 (subj $2) $1 (that $4)))
 Q q.modal.as        : {MOD} {SUBJ} {verb.base} as {COORD} {many ARG}       => (question (clause $3 (subj $2) $1 (as $4) $5...))
 Q q.modal.obj.as    : {MOD} {SUBJ} {verb.base} {OBJ} as {COORD} {many ARG} => (question (clause $3 (subj $2) (obj $4) $1 (as $5) $6...))
@@ -433,6 +447,7 @@ Q q.be.where.modal  : {MOD} {SUBJ} be {ARG}               => (question (clause b
 Q q.modal.not : {MOD} {SUBJ} not {verb.base} {OBJ} {many ARG} => (question (clause $3 (subj $2) (obj $4) $1 $5... (not)))
 Q q.modal.not.intr : {MOD} {SUBJ} not {verb.base} {many ARG} => (question (clause $3 (subj $2) $1 $4... (not)))
 Q q.modal.not.to : {MOD} {SUBJ} not {verb.base} to {IMP} => (question (clause $3 (subj $2) $1 (to $4) (not)))
+Q q.modal.not.ing : {MOD} {SUBJ} not {verb.base.takesing} {ING} => (question (clause $3 (subj $2) $1 (ing $4) (not)))
 Q q.modal.not.that : {MOD} {SUBJ} not {verb.base} [that] {CL} => (question (clause $3 (subj $2) $1 (that $4) (not)))
 Q q.modal.not.as : {MOD} {SUBJ} not {verb.base} as {COORD} {many ARG} => (question (clause $3 (subj $2) $1 (as $4) $5... (not)))
 Q q.modal.not.obj.as : {MOD} {SUBJ} not {verb.base} {OBJ} as {COORD} {many ARG} => (question (clause $3 (subj $2) (obj $4) $1 (as $5) $6... (not)))
@@ -776,15 +791,50 @@ CL cl.did.not.intr  : {SUBJ} did not {verb.base} {many ARG}             => (clau
 CL cl.that          : {SUBJ} {verb@1} [that] {CL}           => (clause $2 (subj $1) (that $3))
 CL cl.past.that     : {SUBJ} {verb.past} [that] {CL}        => (clause $2 (subj $1) (tense past) (that $3))
 CL cl.to            : {SUBJ} {verb@1} to {IMP}              => (clause $2 (subj $1) (to $3))
+CL cl.ing : {SUBJ} {verb.takesing@1} {ING} => (clause $2 (subj $1) (ing $3))
 CL cl.past.to       : {SUBJ} {verb.past} to {IMP}           => (clause $2 (subj $1) (tense past) (to $3))
+CL cl.past.ing : {SUBJ} {verb.past.takesing} {ING} => (clause $2 (subj $1) (tense past) (ing $3))
 CL cl.do.not.to     : {SUBJ} {=do@1} not {verb.base} to {IMP} => (clause $2 (subj $1) (to $3) (not))
+CL cl.do.not.ing : {SUBJ} {=do@1} not {verb.base.takesing} {ING} => (clause $2 (subj $1) (ing $3) (not))
 CL cl.did.not.to    : {SUBJ} did not {verb.base} to {IMP} => (clause $2 (subj $1) (tense past) (to $3) (not))
+CL cl.did.not.ing : {SUBJ} did not {verb.base.takesing} {ING} => (clause $2 (subj $1) (tense past) (ing $3) (not))
 CL cl.modal.to      : {SUBJ} {MOD} {verb.base} to {IMP}   => (clause $3 (subj $1) $2 (to $4))
+CL cl.modal.ing : {SUBJ} {MOD} {verb.base.takesing} {ING} => (clause $3 (subj $1) $2 (ing $4))
 # negated (DS184 A): "you did not try to push 5", in the past, as "you
 # did not push 5" is; "you cannot try to push 5", "you will not try to push
 # 5"; and likewise with the four and plain "that", below
 CL cl.cannot.to     : {SUBJ} cannot {verb.base} to {IMP}     => (clause $2 (subj $1) (modal can) (to $3) (not))
+CL cl.cannot.ing : {SUBJ} cannot {verb.base.takesing} {ING} => (clause $2 (subj $1) (modal can) (ing $3) (not))
 CL cl.modal.not.to  : {SUBJ} {MOD} not {verb.base} to {IMP} => (clause $3 (subj $1) $2 (to $4) (not))
+CL cl.modal.not.ing : {SUBJ} {MOD} not {verb.base.takesing} {ING} => (clause $3 (subj $1) $2 (ing $4) (not))
+# what is stopped or finished is said most in the perfect: "I have finished
+# pushing 5", "have you stopped popping?" (DS206 A)
+CL cl.perf.ing : {SUBJ} {=have@1} {verb.part.past.takesing} {ING} => (clause $2 (subj $1) (aspect perfect) (ing $3))
+CL cl.perf.not.ing : {SUBJ} {=have@1} not {verb.part.past.takesing} {ING} => (clause $2 (subj $1) (aspect perfect) (ing $3) (not))
+CL cl.perf.past.ing : {SUBJ} had {verb.part.past.takesing} {ING} => (clause $2 (subj $1) (tense past) (aspect perfect) (ing $3))
+CL cl.perf.past.not.ing : {SUBJ} had not {verb.part.past.takesing} {ING} => (clause $2 (subj $1) (tense past) (aspect perfect) (ing $3) (not))
+Q q.perf.ing : {=have@1} {SUBJ} {verb.part.past.takesing} {ING} => (question (clause $2 (subj $1) (aspect perfect) (ing $3)))
+Q q.perf.not.ing : {=have@1} {SUBJ} not {verb.part.past.takesing} {ING} => (question (clause $2 (subj $1) (aspect perfect) (ing $3) (not)))
+Q q.perf.not.first.ing read : {=have@1} not {SUBJ} {verb.part.past.takesing} {ING} => (question (clause $2 (subj $1) (aspect perfect) (ing $3) (not)))
+Q q.perf.past.ing : had {SUBJ} {verb.part.past.takesing} {ING} => (question (clause $2 (subj $1) (tense past) (aspect perfect) (ing $3)))
+Q q.perf.past.not.ing : had {SUBJ} not {verb.part.past.takesing} {ING} => (question (clause $2 (subj $1) (tense past) (aspect perfect) (ing $3) (not)))
+Q q.perf.past.not.first.ing read : had not {SUBJ} {verb.part.past.takesing} {ING} => (question (clause $2 (subj $1) (tense past) (aspect perfect) (ing $3) (not)))
+
+# the clause an -ing form says, as a command's (IMP) is: no subject, what its
+# verb takes after it (DS206 A)
+ING ing.dat  : {verb.ger} {DAT} {OBJ} {many ARG}   => (clause $1 (obj $3) $2 $4...)
+ING ing      : {verb.ger} {many ARG}               => (clause $1 $2...)
+ING ing.obj  : {verb.ger} {OBJ} {many ARG}         => (clause $1 (obj $2) $3...)
+ING ing.times : {verb.ger} {OBJ} {number} {=time@3} {many ARG} => (clause $1 (obj $2) (times (num $3)) $4...)
+ING ing.be   : being {COMP}                        => (clause be (comp $1))
+ING ing.to   : {verb.ger} to {IMP}                 => (clause $1 (to $2))
+ING ing.ing  : {verb.ger.takesing} {ING}           => (clause $1 (ing $2))
+ING ing.as   : {verb.ger} as {COORD} {many ARG}    => (clause $1 (as $2) $3...)
+ING ing.obj.as   : {verb.ger} {OBJ} as {COORD} {many ARG} => (clause $1 (obj $2) (as $3) $4...)
+ING ing.obj.comp : {verb.ger} {OBJ} {OCOMP}        => (clause $1 (obj $2) (comp $3))
+ING ing.obj.bare : {verb.ger.to=bare} {OBJ} {IMP}  => (clause $1 (obj $2) (to $3))
+ING ing.obj.to   : {verb.ger} {OBJ} to {IMP}       => (clause $1 (obj $2) (to $3))
+ING ing.obj.that : {verb.ger} {OBJ} that {CL}      => (clause $1 (obj $2) (that $3))
 # a question under the verb (DS97 A), "I know how big the stack is"
 CL cl.q             : {SUBJ} {verb@1} {EQ}                       => (clause $2 (subj $1) (that $3))
 CL cl.past.q        : {SUBJ} {verb.past} {EQ}                    => (clause $2 (subj $1) (tense past) (that $3))

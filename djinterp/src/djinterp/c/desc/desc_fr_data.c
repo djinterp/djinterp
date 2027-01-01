@@ -1825,6 +1825,8 @@ static const char* const dj_internal_desc_fr_messages[D_DESC_MESSAGES] =
     "deux compl\xC3\xA9ments",
     // frame-comp
     "un adjectif",
+    // frame-ing
+    "un verbe \xC3\xA0 l'infinitif",
 };
 
 // each message's line for an address (DS140 B): a row for each D_DESC_ADDRESS_*,
@@ -1915,6 +1917,8 @@ static const char* const dj_internal_desc_fr_message_ways[D_DESC_ADDRESSES * D_D
     NULL,
     // frame-comp.formal
     NULL,
+    // frame-ing.formal
+    NULL,
     // unknown-word.familiar
     NULL,
     // stopped.familiar
@@ -1999,6 +2003,8 @@ static const char* const dj_internal_desc_fr_message_ways[D_DESC_ADDRESSES * D_D
     NULL,
     // frame-comp.familiar
     NULL,
+    // frame-ing.familiar
+    NULL,
     // unknown-word.infinitive
     NULL,
     // stopped.infinitive
@@ -2082,6 +2088,8 @@ static const char* const dj_internal_desc_fr_message_ways[D_DESC_ADDRESSES * D_D
     // frame-two.infinitive
     NULL,
     // frame-comp.infinitive
+    NULL,
+    // frame-ing.infinitive
     NULL,
 };
 
@@ -2468,8 +2476,8 @@ static const char* const dj_internal_desc_fr_lexicon[] =
     "verb demander sense=ask frame=\"that? about>about\" frame=\"obj? to? about>about\" to=de obj=to",
     "verb supposer sense=assume frame=obj frame=that",
     "verb devenir unaccusative je=deviens tu=deviens il=devient nous=devenons vous=devenez ils=deviennent fje=deviendrai participle=devenu sense=become frame=obj",
-    "verb commencer sense=begin frame=obj? frame=to? to=\xC3\xA0",
-    "verb commencer say sense=start frame=to? to=\xC3\xA0",
+    "verb commencer sense=begin frame=obj? frame=to? frame=ing to=\xC3\xA0",
+    "verb commencer say sense=start frame=to? frame=ing to=\xC3\xA0",
     "verb croire state je=crois tu=crois il=croit nous=croyons vous=croyez ils=croient participle=cru sense=believe frame=\"obj? about>about\" frame=\"that? about>about\"",
     "verb casser sense=break frame=\"obj? into>into off>off in>into\"",
     "verb apporter sense=bring frame=\"obj across>across along>along down>down from>from into>into onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto\"",
@@ -2487,7 +2495,8 @@ static const char* const dj_internal_desc_fr_lexicon[] =
     "verb compl\xC3\xA9ter sense=complete frame=obj?",
     "verb consid\xC3\xA9rer sense=consider frame=\"obj as?\" frame=that",
     "verb contenir state je=contiens tu=contiens il=contient nous=contenons vous=contenez ils=contiennent fje=contiendrai participle=contenu sense=contain frame=obj",
-    "verb continuer sense=continue frame=\"obj? along>along beyond>beyond into>into past>past through>through\" frame=\"to? along>along beyond>beyond into>into past>past through>through\" to=\xC3\xA0",
+    "verb continuer sense=continue frame=\"obj? along>along beyond>beyond into>into past>past through>through\" frame=\"to? along>along beyond>beyond into>into past>past through>through\" frame=ing to=\xC3\xA0",
+    "verb continuer say sense=keep frame=ing to=\xC3\xA0",
     "verb ma\xC3\xAEtriser sense=control frame=\"obj from>from\"",
     "verb copier sense=copy frame=\"obj from>from into>into onto>onto over>over to>to in>into on>onto\"",
     "verb compter sense=count frame=\"obj? as? against>against toward>toward\"",
@@ -2506,13 +2515,14 @@ static const char* const dj_internal_desc_fr_lexicon[] =
     "verb tomber unaccusative sense=fall frame=\"against>against down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward in>into on>onto\"",
     "verb remplir sense=fill frame=obj?",
     "verb trouver sense=find frame=\"obj for>for\" frame=that frame=\"obj comp\"",
-    "verb finir sense=finish frame=obj?",
+    "verb finir sense=finish frame=obj? frame=ing to=de",
     "verb r\xC3\xA9parer sense=fix frame=\"obj onto>onto to>to on>onto\"",
     "verb suivre je=suis tu=suis il=suit nous=suivons vous=suivez ils=suivent participle=suivi sense=follow frame=\"obj? across>across along>along down>down into>into through>through to>to toward>toward up>up\"",
     "verb oublier sense=forget frame=obj? frame=that? frame=to? to=de",
     "verb donner sense=give frame=\"obj as? to>to\"",
     "verb aller unaccusative je=vais tu=vas il=va nous=allons vous=allez ils=vont fje=irai imptu=va sje=aille sense=go frame=\"to? across>across along>along beyond>beyond down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto\" frame=\"as? across>across along>along beyond>beyond down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto\"",
     "verb grandir sense=grow frame=\"obj? from>from into>into\"",
+    "verb d\xC3\xA9tester state sense=hate frame=obj frame=that frame=to frame=ing",
     "verb aider sense=help frame=\"obj? to?\" to=\xC3\xA0",
     "verb cacher sense=hide frame=\"obj? from>from\"",
     "verb tenir state je=tiens tu=tiens il=tient nous=tenons vous=tenez ils=tiennent fje=tiendrai participle=tenu sense=hold frame=\"obj? against>against over>over to>to\"",
@@ -2524,11 +2534,12 @@ static const char* const dj_internal_desc_fr_lexicon[] =
     "verb apprendre je=apprends tu=apprends il=apprend nous=apprenons vous=apprenez ils=apprennent participle=appris participles=appris sense=learn frame=\"obj? from>from\" frame=\"that? from>from\" frame=\"to? from>from\" to=\xC3\xA0",
     "verb quitter sense=leave frame=\"obj? off>off to>to\" frame=\"obj as? off>off to>to\"",
     "verb laisser sense=leave frame=obj? frame=\"obj comp\"",
-    "verb aimer state sense=like frame=obj frame=that frame=to",
-    "verb appr\xC3\xA9" "cier sense=enjoy frame=obj",
+    "verb aimer state sense=like frame=obj frame=that frame=to frame=ing",
+    "verb appr\xC3\xA9" "cier sense=enjoy frame=obj frame=ing to=de",
     "verb limiter sense=limit frame=\"obj to>to\"",
     "verb \xC3\xA9" "couter sense=listen frame=to>to",
     "verb regarder sense=look frame=\"across>across along>along beyond>beyond down>down from>from into>into like>like out>out over>over past>past through>through to>to toward>toward up>up at>to\"",
+    "verb adorer state sense=love frame=obj frame=that frame=to frame=ing",
     "verb perdre sense=lose frame=\"obj? from>from to>to\"",
     "verb fabriquer sense=make frame=\"obj for>for from>from into>into\"",
     "verb signifier state sense=mean frame=\"obj as? to>to\" frame=\"that to>to\" frame=\"obj? to>to\"",
@@ -2548,7 +2559,7 @@ static const char* const dj_internal_desc_fr_lexicon[] =
     "verb placer sense=place frame=\"obj across>across against>against along>along into>into onto>onto over>over in>into on>onto\"",
     "verb pr\xC3\xA9voir je=pr\xC3\xA9vois tu=pr\xC3\xA9vois il=pr\xC3\xA9voit nous=pr\xC3\xA9voyons vous=pr\xC3\xA9voyez ils=pr\xC3\xA9voient fje=pr\xC3\xA9voirai participle=pr\xC3\xA9vu sense=plan frame=obj? frame=to? to=de",
     "verb indiquer sense=point frame=\"obj? down>down to>to toward>toward up>up at>to\"",
-    "verb pr\xC3\xA9" "f\xC3\xA9rer state sense=prefer frame=\"obj to>to\" frame=\"to to>to\"",
+    "verb pr\xC3\xA9" "f\xC3\xA9rer state sense=prefer frame=\"obj to>to\" frame=\"to to>to\" frame=ing",
     "verb pr\xC3\xA9parer sense=prepare frame=\"obj? to?\" to=\xC3\xA0 se=intr",
     "verb emp\xC3\xAA" "cher sense=prevent frame=obj",
     "verb produire je=produis tu=produis il=produit nous=produisons vous=produisez ils=produisent participle=produit sense=produce frame=\"obj from>from\"",
@@ -2582,7 +2593,8 @@ static const char* const dj_internal_desc_fr_lexicon[] =
     "verb figurer sense=stand frame=\"obj? against>against\" frame=\"as? against>against\"",
     "verb d\xC3\xA9marrer sense=start frame=\"obj? from>from\" frame=from>from",
     "verb demeurer state sense=stay frame=\"beyond>beyond off>off past>past\" frame=\"as? beyond>beyond off>off past>past\"",
-    "verb arr\xC3\xAAter sense=stop frame=obj? frame=to? to=de se=intr",
+    "verb arr\xC3\xAAter sense=stop frame=obj? frame=to to=pour se=intr",
+    "verb arr\xC3\xAAter sense=stop frame=ing to=de",
     "verb subdiviser sense=subdivide frame=\"obj? into>into in>into\"",
     "verb sugg\xC3\xA9rer sense=suggest frame=\"obj as? to>to\" frame=\"that to>to\"",
     "verb soutenir sense=support frame=obj",
@@ -2593,7 +2605,7 @@ static const char* const dj_internal_desc_fr_lexicon[] =
     "verb raconter sense=tell frame=\"obj? about>about from>from to>to\" frame=\"obj that? about>about from>from to>to\" frame=\"obj about>about from>from to>to\"",
     "verb tester sense=test frame=\"obj? against>against\" frame=\"that? against>against\"",
     "verb jeter je=jette tu=jettes il=jette ils=jettent fje=jetterai imptu=jette sense=throw frame=\"obj? across>across along>along down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up at>to in>into on>onto\"",
-    "verb essayer sense=try frame=obj? frame=to? to=de",
+    "verb essayer sense=try frame=obj? frame=to? frame=ing to=de",
     "verb tourner sense=turn frame=\"obj? from>from into>into to>to toward>toward\"",
     "verb comprendre je=comprends tu=comprends il=comprend nous=comprenons vous=comprenez ils=comprennent participle=compris participles=compris sense=understand frame=that? frame=\"obj as?\"",
     "verb utiliser sense=use frame=obj frame=\"obj as?\"",
@@ -3827,6 +3839,15 @@ static const char* const dj_internal_desc_fr_grammar[] =
     "TO   to.bare to=    : {INF}                     => (to $1)",
     "TO   to.de to=de    : {de|d'} {INF}             => (to $1)",
     "TO   to.a to=\xC3\xA0      : \xC3\xA0 {INF}                   => (to $1)",
+    "# what one stops to do, \"arr\xC3\xAAtez-vous pour empiler 5\" (DS206 A)",
+    "TO   to.pour to=pour : pour {INF}               => (to $1)",
+    "# what English says with an -ing form, \"stop pushing 5\", (ing CLAUSE), French",
+    "# writes with the infinitive too (DS206 A), \"arr\xC3\xAAtez d'empiler 5\"; read, it is",
+    "# that where the verb's frames take ing and no to (desc_frames.c): \"finissez",
+    "# d'empiler 5\", and not \"commencez \xC3\xA0 empiler 5\"",
+    "TO   to.ing.bare say to= : {INF}                => (ing $1)",
+    "TO   to.ing.de say to=de : {de|d'} {INF}        => (ing $1)",
+    "TO   to.ing.a say to=\xC3\xA0 : \xC3\xA0 {INF}                => (ing $1)",
     "TO   to.that        : {que|qu'} {CL}            => (that $1)",
     "OTO  oto.de to=de   : {de|d'} {INF}             => (to $1)",
     "OTO  oto.a to=\xC3\xA0     : \xC3\xA0 {INF}                   => (to $1)",

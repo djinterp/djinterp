@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_frames.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -774,8 +774,8 @@ struct dj_tests_desc_frame_reading
 // verb refuses, not read with it, another listed one read, and a passive's
 // agent read though "by" is refused (DS37 A); a phrase a frame needs, said,
 // and lacked, the message naming it with what the other frame lacks, and a
-// complement no frame takes (DS79 A); and an adjective after the object no
-// frame takes (DS207 A).
+// complement no frame takes (DS79 A); an adjective after the object no frame
+// takes (DS207 A); and an -ing form one does (DS206 A).
 static const struct dj_tests_desc_frame_reading
     dj_internal_tests_desc_frame_readings[] =
 {
@@ -826,7 +826,11 @@ static const struct dj_tests_desc_frame_reading
     { "you seem the box",             0, 0u,
       "'seem' does not take an object." },
     { "put the box full",             0, 0u,
-      "'put' does not take an adjective." }
+      "'put' does not take an adjective." },
+    { "stop pushing 5 on the stack",  1, 0u,
+      "(clause stop (ing (clause push (obj 5) (onto (np stack" },
+    { "begin to stop pushing 5",      1, 0u,
+      "(to (clause stop (ing (clause push (obj 5)))))" }
 };
 
 /*

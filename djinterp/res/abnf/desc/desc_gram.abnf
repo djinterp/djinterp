@@ -36,8 +36,9 @@
 ; {pronoun.reflexive.self@1}. A verb slot's .obj=to and .obj= take a verb
 ; whose line says obj=to or none (DS168 A). The reader also refuses .se and
 ; .obj= on a slot not a verb's and .self on one not an agreeing pronoun's.
-;   A verb slot's .takesobj, .takesthat, .takesto, .takesas and .takescomp
-; take a verb with a frame that takes each complement named (DS211 A):
+;   A verb slot's .takesobj, .takesthat, .takesto, .takesas, .takescomp and
+; .takesing (DS206 A) take a verb with a frame that takes each complement
+; named (DS211 A):
 ; {verb.base.takesobj.takesthat}, of "tell me it is empty".
 ;   A category's slot with .to and an agreement, {TO.to@2}, takes a part a
 ; line whose to= is that verb's reads (DS196 A); the reader refuses .to on
@@ -219,8 +220,8 @@ g-take       = %s"noun" / %s"name" / %s"adj" / %s"verb" / %s"number"
              / %s"text" / %s"word" / %s"unit" / %s"pronoun" / %s"adv"
              / %s"prep" / %s"modal" / %s"wh"
 ; new, base, silent, framed, state, ordinal, unaccusative, passive, self,
-; clitic, inverted, to, takesobj, takesthat, takesto, takesas and takescomp,
-; and a feature's value, are each a value-name: the reader tells which a mode
+; clitic, inverted, to, takesobj, takesthat, takesto, takesas, takescomp and
+; takesing, and a feature's value, are each a value-name: the reader tells which a mode
 ; is
 g-mode       = value-name
 

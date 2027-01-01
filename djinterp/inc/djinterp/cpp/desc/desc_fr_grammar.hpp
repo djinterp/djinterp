@@ -1143,6 +1143,14 @@ namespace fr {
     static const DConstruction<lang::french> to_de = { "to.de", "TO" };
     // TO to.a to=à : à {INF} => (to $1)
     static const DConstruction<lang::french> to_a = { "to.a", "TO" };
+    // TO to.pour to=pour : pour {INF} => (to $1)
+    static const DConstruction<lang::french> to_pour = { "to.pour", "TO" };
+    // TO to.ing.bare say to= : {INF} => (ing $1)
+    static const DConstruction<lang::french> to_ing_bare = { "to.ing.bare", "TO" };
+    // TO to.ing.de say to=de : {de|d'} {INF} => (ing $1)
+    static const DConstruction<lang::french> to_ing_de = { "to.ing.de", "TO" };
+    // TO to.ing.a say to=à : à {INF} => (ing $1)
+    static const DConstruction<lang::french> to_ing_a = { "to.ing.a", "TO" };
     // TO to.that : {que|qu'} {CL} => (that $1)
     static const DConstruction<lang::french> to_that = { "to.that", "TO" };
     // OTO oto.de to=de : {de|d'} {INF} => (to $1)
