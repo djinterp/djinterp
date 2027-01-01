@@ -22,7 +22,7 @@
 * path:      /src/djinterp/c/filesys/file_stat.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_stat.h"  // corresponding header
 // std
@@ -32,14 +32,14 @@
 // djinterp
 #include "../../../../inc/djinterp/c/filesys/file_common.h"  // D_INTERNAL_FILE_*
 #include "../../../../inc/djinterp/c/dio.h"  // D_INTERNAL_IO_FAULTED
-#include "../../../../inc/djinterp/c/filesys/file_path.h"    // d_path_root_length
+#include "../../../../inc/djinterp/c/filesys/file_path.h"  // d_path_root_length
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_stat.h"  // D_INTERNAL_FILE_STAT_*
 #include "../../../../inc/djinterp/config/cfg_common.h"      // D_CFG_IS_ON
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_common.h"  // D_CFG_FILE_HAS_*
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, int64_t,
-                                                     // uint32_t, uint64_t,
-                                                     // INT32_MAX, UINT32_MAX
+                                                       // uint32_t, uint64_t,
+                                                       // INT32_MAX, UINT32_MAX
 #if D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)
     // posix
     #include <fcntl.h>     // AT_FDCWD, AT_SYMLINK_NOFOLLOW, for statx

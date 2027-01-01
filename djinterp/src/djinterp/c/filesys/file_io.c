@@ -21,7 +21,7 @@
 * path:      /src/djinterp/c/filesys/file_io.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_io.h"  // corresponding header
 // std
@@ -34,15 +34,15 @@
 #include "../../../../inc/djinterp/c/djinterp.h"             // framework root
 #include "../../../../inc/djinterp/c/filesys/file_common.h"  // D_INTERNAL_FILE_*
 #include "../../../../inc/djinterp/c/dio.h"  // D_INTERNAL_IO_FAULTED, d_internal_file_alloc
-#include "../../../../inc/djinterp/c/filesys/file_desc.h"    // d_file_open, d_file_close_fd
-#include "../../../../inc/djinterp/c/filesys/file_open.h"    // d_file_open_stream, d_file_close_stream
+#include "../../../../inc/djinterp/c/filesys/file_desc.h"  // d_file_open, d_file_close_fd
+#include "../../../../inc/djinterp/c/filesys/file_open.h"  // d_file_open_stream, d_file_close_stream
 #include "../../../../inc/djinterp/c/filesys/file_path.h"    // d_path_dirname
-#include "../../../../inc/djinterp/c/filesys/file_seek.h"    // d_file_tell_stream64
+#include "../../../../inc/djinterp/c/filesys/file_seek.h"  // d_file_tell_stream64
 #include "../../../../inc/djinterp/c/filesys/file_stat.h"    // d_file_stat_fd64
-#include "../../../../inc/djinterp/c/filesys/file_sync.h"    // d_internal_file_sync_raw
-#include "../../../../inc/djinterp/c/filesys/file_temp.h"    // d_internal_file_temp_create
+#include "../../../../inc/djinterp/c/filesys/file_sync.h"  // d_internal_file_sync_raw
+#include "../../../../inc/djinterp/c/filesys/file_temp.h"  // d_internal_file_temp_create
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_io.h"  // D_INTERNAL_FILE_READ_*, _WRITE_*
-#include "../../../../inc/djinterp/config/cfg_common.h"      // D_CFG_IS_ON, D_CFG_IS_OFF
+#include "../../../../inc/djinterp/config/cfg_common.h"  // D_CFG_IS_ON, D_CFG_IS_OFF
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_common.h"  // D_CFG_FILE_HAS_*
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t, SIZE_MAX

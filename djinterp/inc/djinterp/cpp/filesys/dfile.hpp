@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/cpp/filesys/dfile.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 #ifndef DJINTERP_FILESYS_DFILE_HPP
@@ -76,8 +76,7 @@
 #include "file_space.hpp"      // DSpaceInfo, space
 #include "file_recursive.hpp"  // walk, remove_all
 #include "file_pipe.hpp"       // DProcess
-#include "file_expected.hpp"   // re_std::expected overloads; inert below
-                               // C++11
+#include "file_expected.hpp"   // re_std::expected overloads, from C++11
 
 
 #endif  // DJINTERP_FILESYS_DFILE_HPP

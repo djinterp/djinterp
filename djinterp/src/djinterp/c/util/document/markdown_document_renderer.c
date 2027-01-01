@@ -9,7 +9,7 @@
 * path:      /src/djinterp/c/util/document/markdown_document_renderer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/document/markdown_document_renderer.h"  // corresponding header
 // std
@@ -288,7 +288,7 @@ d_internal_doc_md_ruled(
                           (equals == 0u)  &&
                           (others == 0u) ) ? 1 : 0 )
                     : ( ( ( (dashes > 0u) &&
-                            (equals == 0u) )  ||
+                            (equals == 0u) ) ||
                           ( (equals > 0u)   &&
                             (dashes == 0u)  &&
                             (others == 0u) ) ) ? 1 : 0 );
@@ -583,7 +583,7 @@ d_internal_doc_md_address(
     while ( (end > *_scheme) &&
             ( (memchr("?!.,:;*_~'\"`]",
                       _text[end - 1u],
-                      13u) != NULL)      ||
+                      13u) != NULL) ||
               ( (_text[end - 1u] == ')') &&
                 (open < 0) ) ) )
     {

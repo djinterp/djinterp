@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/cpp/filesys/file_ops_tests_sa.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -59,7 +59,7 @@ V.    FAILURE                 invalid paths are EINVAL
 #include <cstring>
 // djinterp
 #include "../../../../inc/djinterp/cpp/filesys/file_ops.hpp"
-#include "../../../../inc/djinterp/cpp/filesys/file_dir.hpp"   // create_directory (fixture tool)
+#include "../../../../inc/djinterp/cpp/filesys/file_dir.hpp"  // create_directory (fixture tool)
 
 
 // d_tests_sa_fopen

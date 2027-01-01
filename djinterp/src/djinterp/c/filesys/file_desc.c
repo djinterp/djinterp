@@ -19,7 +19,7 @@
 * path:      /src/djinterp/c/filesys/file_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_desc.h"  // corresponding header
 // std
@@ -496,7 +496,7 @@ d_internal_desc_kept_flags(
     const int kept = _flags & (_O_NOINHERIT | _O_TEXT);
 
     // a translation is named, or the CRT's own is none
-    if ( ((_flags & (_O_BINARY | _O_TEXT)) != 0)  ||
+    if ( ((_flags & (_O_BINARY | _O_TEXT)) != 0) ||
          (d_internal_desc_translation() == _O_BINARY) )
     {
         return kept;
@@ -824,7 +824,7 @@ d_internal_desc_columns(
     CONSOLE_SCREEN_BUFFER_INFO info;
 
     // no handle, or no console behind it
-    if ( (handle == INVALID_HANDLE_VALUE)  ||
+    if ( (handle == INVALID_HANDLE_VALUE) ||
          (!GetConsoleScreenBufferInfo(handle,
                                       &info)) )
     {

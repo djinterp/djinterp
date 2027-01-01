@@ -29,7 +29,7 @@
 * path:      /tests/djinterp/cpp/filesys/file_tests_util.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 // std
@@ -176,7 +176,7 @@ bool fs_test_write(
     std::FILE*    handle;
     ::std::size_t written;
 
-    if ( (!_p.valid())          ||
+    if ( (!_p.valid()) ||
          ((!_data) && (_size)) )
     {
         return false;

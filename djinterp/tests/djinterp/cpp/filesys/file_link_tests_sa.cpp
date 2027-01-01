@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/cpp/filesys/file_link_tests_sa.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -52,7 +52,7 @@ V.    FAILURE                 invalid paths, reading a non-symlink
 #include <cstring>
 // djinterp
 #include "../../../../inc/djinterp/cpp/filesys/file_link.hpp"
-#include "../../../../inc/djinterp/cpp/filesys/file_stat.hpp"   // status / symlink_status cross-check
+#include "../../../../inc/djinterp/cpp/filesys/file_stat.hpp"  // status / symlink_status cross-check
 
 
 // d_tests_sa_fopen

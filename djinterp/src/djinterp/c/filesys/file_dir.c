@@ -22,12 +22,12 @@
 * path:      /src/djinterp/c/filesys/file_dir.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_dir.h"  // corresponding header
 // std
 #include <errno.h>   // errno, and the codes EACCES, EEXIST, EINVAL, EIO,
-                     // ENAMETOOLONG, ENOENT, ENOMEM, ENOTDIR, EOVERFLOW and
+                     // ENAMETOOLONG, ENOENT, ENOMEM, ENOTDIR, EOVERFLOW,
                      // ERANGE
 #include <limits.h>  // INT_MAX
 #include <stddef.h>  // NULL, size_t
@@ -36,15 +36,15 @@
 // djinterp
 #include "../../../../inc/djinterp/c/filesys/file_common.h"  // D_INTERNAL_FILE_*, d_internal_file_alloc
 #include "../../../../inc/djinterp/c/dio.h"  // D_INTERNAL_IO_FAULTED
-#include "../../../../inc/djinterp/c/filesys/file_path.h"    // d_path_root_length
+#include "../../../../inc/djinterp/c/filesys/file_path.h"  // d_path_root_length
 #include "../../../../inc/djinterp/c/filesys/file_ops.h"     // d_file_unlink
-#include "../../../../inc/djinterp/c/filesys/file_stat.h"    // d_file_stat_nofollow64, d_dir_exists
+#include "../../../../inc/djinterp/c/filesys/file_stat.h"  // d_file_stat_nofollow64, d_dir_exists
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_dir.h"  // D_INTERNAL_FILE_DIR_*
 #include "../../../../inc/djinterp/config/cfg_common.h"      // D_CFG_IS_ON
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_common.h"  // D_CFG_FILE_HAS_*
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t,
-                                                     // uint64_t, UINT32_MAX
+                                                       // uint64_t, UINT32_MAX
 #if D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)
     // posix
     #include <dirent.h>    // DIR, fdopendir, readdir, closedir, DT_*
@@ -449,7 +449,7 @@ d_internal_dir_type_by_stat(
 #endif  // D_INTERNAL_FILE_DIR_TYPE_BY_STAT == 1
 
 #if ( ( (D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)) &&                                 \
-        (D_INTERNAL_FILE_WIDE != 1) )                                      ||  \
+        (D_INTERNAL_FILE_WIDE != 1) ) ||                                       \
       (D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)) )
 
 /**

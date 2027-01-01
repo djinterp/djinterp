@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/c/filesys/file_tests_fault.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.26
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 // std
@@ -28,7 +28,7 @@
 #include <string.h>  // memcmp, memset, strcmp
 // djinterp
 #include "../../../../inc/djinterp/c/dio.h"  // the fault hook
-#include "file_tests.h"                     // the suite's helpers
+#include "file_tests.h"                      // the suite's helpers
 
 
 // d_internal_tests_fault_recorder

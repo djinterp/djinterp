@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/cpp/filesys/file_dir.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -89,7 +89,7 @@ TABLE OF CONTENTS
 // std
 #include <cerrno>  // errno, EBADF, EINVAL
 // djinterp
-#include "../djinterp.hpp"          // framework root
+#include "../djinterp.hpp"             // framework root
 #include "file_path.hpp"               // DPath
 #include "file_common.hpp"             // DError, the D_* kit
 #include "file_stat.hpp"               // DFileKind

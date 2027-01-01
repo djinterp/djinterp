@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/cpp/filesys/file_path.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -85,7 +85,7 @@ TABLE OF CONTENTS
 #include "../../c/filesys/file_path.h"                // d_path_* operations
 #include "../../c/dstring.h"                          // dj_string, owned text
 #include "file_common.hpp"                            // DError, the D_* kit
-#include "../../config/cpp/filesys/cfg_file_path.h"  // D_INTERNAL_PATH_*
+#include "../../config/cpp/filesys/cfg_file_path.h"   // D_INTERNAL_PATH_*
 #include "../../env/env.h"                            // D_ENV_LANG_*
 // std
 #if (D_INTERNAL_PATH_THROW == 1)

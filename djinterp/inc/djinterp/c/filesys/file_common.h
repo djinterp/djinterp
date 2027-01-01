@@ -67,7 +67,7 @@
 * path:      /inc/djinterp/c/filesys/file_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -168,7 +168,7 @@ TABLE OF CONTENTS
 #include "../../env/env.h"  // D_ENV_LANG_IS_C99_OR_HIGHER
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // int32_t, int64_t, uint8_t,
-                                              // uint32_t, uint64_t
+                                                // uint32_t, uint64_t
 
 
 //==============================================================================

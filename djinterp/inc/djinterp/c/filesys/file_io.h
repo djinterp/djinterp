@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/c/filesys/file_io.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.30
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -68,12 +68,11 @@ TABLE OF CONTENTS
 #include <stddef.h>  // size_t
 #include <stdio.h>   // FILE
 // djinterp
-#include "../djinterp.h"                         // framework root
-#include "./file_common.h"                       // foundation, dj_off32_t,
-                                                 // dj_off64_t
-#include "./file_open.h"                         // streams: the whole-file
-                                                 // helpers are built on them
-#include "../../config/c/filesys/cfg_file_io.h"  // module configuration
+#include "../djinterp.h"                             // framework root
+#include "./file_common.h"                           // foundation, dj_off32_t,
+                                                     // dj_off64_t
+#include "./file_open.h"                             // streams the helpers use
+#include "../../config/c/filesys/cfg_file_io.h"      // module configuration
 #include "../../config/c/filesys/cfg_file_common.h"  // D_FILE_64_IS_AVAILABLE,
                                                      // D_FILE_WIDTH
 

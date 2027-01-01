@@ -16,7 +16,7 @@
 * path:      /src/djinterp/c/filesys/file_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_common.h"  // corresponding header
 // std
@@ -28,7 +28,7 @@
 #include <string.h>  // memcpy, memset, strlen
 // djinterp
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_common.h"  // D_CFG_FILE_*
-#include "../../../../inc/djinterp/c/text/unicode/utf.h"                // text's codec
+#include "../../../../inc/djinterp/c/text/unicode/utf.h"  // text's codec
 #include "../../../../inc/djinterp/config/cfg_common.h"  // D_CFG_IS_ON, D_CFG_NORM
 #if D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
     // djinterp
@@ -729,7 +729,7 @@ d_internal_file_long_form(
     if ( (_buf[0] == L'\\')         &&
          ( ( (_buf[1] == L'\\') &&
              ( (_buf[2] == L'?') ||
-               (_buf[2] == L'.') ) )                ||
+               (_buf[2] == L'.') ) ) ||
            ( (_buf[1] == L'?') &&
              (_buf[2] == L'?') ) )  &&
          (_buf[3] == L'\\') )

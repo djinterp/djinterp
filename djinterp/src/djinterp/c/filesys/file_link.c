@@ -14,7 +14,7 @@
 * path:      /src/djinterp/c/filesys/file_link.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_link.h"  // corresponding header
 // std
@@ -26,8 +26,8 @@
 #include "../../../../inc/djinterp/c/filesys/file_common.h"  // D_INTERNAL_FILE_*
 #include "../../../../inc/djinterp/c/dio.h"  // D_INTERNAL_IO_FAULTED
 #include "../../../../inc/djinterp/c/filesys/file_dir.h"     // d_dir_entry_path
-#include "../../../../inc/djinterp/c/filesys/file_path.h"    // d_path_dirname, d_path_root_length
-#include "../../../../inc/djinterp/c/filesys/file_stat.h"    // d_dir_exists, d_file_mode_nofollow
+#include "../../../../inc/djinterp/c/filesys/file_path.h"  // d_path_dirname, d_path_root_length
+#include "../../../../inc/djinterp/c/filesys/file_stat.h"  // d_dir_exists, d_file_mode_nofollow
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_link.h"  // D_INTERNAL_FILE_LINK_UNPRIV
 #include "../../../../inc/djinterp/config/cfg_common.h"      // D_CFG_IS_ON
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_common.h"  // D_CFG_FILE_HAS_*
@@ -614,7 +614,7 @@ d_internal_link_is_dir(
 
     // d_internal_file_path_room has set errno, and reported the failure
     if (( (!dir) ||
-         (!full) ))
+          (!full) ))
     {
         d_internal_file_path_release(&dir_held);
         d_internal_file_path_release(&full_held);

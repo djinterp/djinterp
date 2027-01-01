@@ -14,7 +14,7 @@
 * path:      /src/djinterp/c/filesys/file_sync.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_sync.h"  // corresponding header
 // std
@@ -23,9 +23,9 @@
 // djinterp
 #include "../../../../inc/djinterp/c/filesys/file_common.h"  // D_INTERNAL_FILE_*
 #include "../../../../inc/djinterp/c/dio.h"  // D_INTERNAL_IO_FAULTED
-#include "../../../../inc/djinterp/c/filesys/file_desc.h"    // d_file_descriptor_stream
+#include "../../../../inc/djinterp/c/filesys/file_desc.h"  // d_file_descriptor_stream
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_sync.h"  // D_INTERNAL_FILE_SYNC_*
-#include "../../../../inc/djinterp/config/cfg_common.h"      // D_CFG_IS_ON, D_CFG_IS_OFF
+#include "../../../../inc/djinterp/config/cfg_common.h"  // D_CFG_IS_ON, D_CFG_IS_OFF
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_common.h"  // D_CFG_FILE_HAS_*
 #if D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)
     // posix

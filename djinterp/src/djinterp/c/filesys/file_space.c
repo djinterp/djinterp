@@ -14,7 +14,7 @@
 * path:      /src/djinterp/c/filesys/file_space.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_space.h"  // corresponding header
 // std
@@ -29,7 +29,7 @@
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_common.h"  // D_CFG_FILE_HAS_WIN32
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t,
-                                                     // UINT32_MAX
+                                                       // UINT32_MAX
 #if D_CFG_IS_ON(D_CFG_FILE_HAS_STATVFS)
     // posix
     #include <sys/statvfs.h>  // statvfs, struct statvfs
