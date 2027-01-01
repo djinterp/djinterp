@@ -14,7 +14,8 @@
 * families are tabulated under WinAnsiEncoding (matching the /Encoding the
 * foundation emits); Symbol and ZapfDingbats use their own built-in encodings.
 * The Courier family is uniformly 600/1000 em and is computed rather than
-* tabulated. A glyph with no entry in a face contributes 0.
+* tabulated. A glyph with no entry in a face contributes 0. Adobe's notice for
+* its metrics is in docs/adobe_afm_license.txt, and has to go with this file.
 *
 *   Width model. The rendered width of a byte at point size S is:
 *     width = advance_per_1000em[code] * S / 1000
@@ -52,7 +53,7 @@
 * path:      /inc/djinterp/cpp/util/pdf/pdf_metrics.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*

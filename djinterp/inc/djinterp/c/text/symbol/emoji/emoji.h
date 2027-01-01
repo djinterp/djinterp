@@ -12,6 +12,8 @@
 * d_text_emoji_utf8_seq, and the D_EMOJI_UTF8 and D_EMOJI_SEQ macros over them,
 * return a code point or a sequence as a string in a buffer of the calling
 * thread's own.
+*   The names the comments give the characters are Unicode's. Its licence is in
+* docs/unicode_license.txt, and has to go with this file.
 *
 * HOW TO USE
 * ----------
@@ -40,7 +42,7 @@
 * path:      /inc/djinterp/c/text/symbol/emoji/emoji.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.09.22
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*

@@ -7,6 +7,8 @@
 * arrows, brackets and the rest, each written as escaped bytes with its code
 * point beside it, so that a source using them stays ASCII; the table of
 * contents lists the groups.
+*   The names the comments give the characters are Unicode's. Its licence is in
+* docs/unicode_license.txt, and has to go with this file.
 *
 * HOW TO USE
 * ----------
@@ -31,7 +33,7 @@
 * path:      /inc/djinterp/c/text/symbol/math_symbols.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.04.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*

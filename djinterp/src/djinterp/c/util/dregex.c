@@ -16,13 +16,16 @@
 * pass of section 6.  The fast path is untouched and pays nothing for the
 * feature, which is how gawk separates its own matcher from its submatch
 * engine.
+*     Section 7 follows GNU regex's source, function for function. Its notice
+* and its licence are in docs/gnu_regex_license.txt, and have to go with this
+* file.
 *
 *
 * requires:  C99 <--> C23
 * path:      /src/djinterp/c/util/dregex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/util/dregex.h"  // corresponding header
 // std
@@ -2864,6 +2867,10 @@ d_internal_capture(
 // automaton's order decides every choice the walk makes, so it is built to be
 // GNU's node for node: a branch is preferred by the lower node index, and
 // GNU numbers its nodes in postorder.
+//   It was written on 2026-12-22 after regcomp.c and regexec.c as the GNU C
+// Library 2.39 has them, Copyright (C) 2002-2024 Free Software Foundation,
+// Inc., and is under their licence, the LGPL, version 2.1 or later:
+// docs/gnu_regex_license.txt.
 
 // 7.1    The automaton
 //------------------------------------------------------------------------------
