@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/net/c/tcp/tcp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"  // corresponding header
 // std
@@ -21,6 +21,7 @@
 #include <limits.h>  // INT_MAX
 #include <stddef.h>  // offsetof
 #include <string.h>  // memchr, memcpy, memset, strlen
+#include <time.h>    // time_t
 // platform
 #if (D_INTERNAL_TCP_BACKEND == D_ENV_TCP_BACKEND_BSD)
 // posix

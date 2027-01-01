@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/net_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_NET_TESTS_H
@@ -18,7 +18,6 @@
 
 // std
 #include <stdbool.h>  // bool
-#include <stddef.h>   // size_t
 // djinterp
 #include "./net_tests_assert.h"                                     // asserts
 #include "./net_tests_support.h"                                    // doubles

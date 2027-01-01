@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/modules/net/cpp/curl/curl.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.16
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -77,8 +77,6 @@ TABLE OF CONTENTS
     ---------
     1.  Sinks
          1.  DBodySink
-         2.  DVersionChoice
-         3.  DOptions
     2.  The bridge to C
          1.  DStreamState
     3.  Drivers

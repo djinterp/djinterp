@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/modules/net/cpp/smtp/smtp_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./smtp_tests.hpp"  // corresponding header
 
@@ -32,7 +32,6 @@
 
 // std
 #include <cstddef>  // std::size_t
-#include <cstdio>   // std::remove
 #include <cstring>  // std::memcpy
 #include <string>   // std::string
 #include <vector>   // std::vector
@@ -41,10 +40,14 @@
 #include "../../../../../../inc/djinterp/modules/net/c/tls/tls_openssl.h"  // the engine
 #include "../../../../../../inc/djinterp/modules/net/cpp/tcp/tcp.hpp"  // DTcpConnector
 #include "../../c/net_tests_pki.h"                         // certificates
+// re_std
+#include "../../../../../../inc/re_std/cpp/expected/unexpected.hpp"  // re_std::unexpected
+#include "../../../../../../inc/re_std/cpp/string_view/string_view_typedefs.hpp"  // re_std::string_view
 #if (D_MOVE_ENABLED == 1)
     // std
-    #include <memory>   // std::unique_ptr
-    #include <utility>  // std::move
+    #include <memory>       // std::unique_ptr
+    #include <type_traits>  // std::is_same
+    #include <utility>      // std::move
 #endif  // D_MOVE_ENABLED
 
 

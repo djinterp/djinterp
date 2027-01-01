@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_listing.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_listing.h"  // corresponding header
 // std
@@ -26,6 +26,9 @@
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_fact.h"  // dj_ftp_time
 #include "./ftp_internal.h"                                     // text helpers
 #include "./ftp_listing_internal.h"  // listing helpers
+// re_std
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t,
+                                                             // uint32_t
 
 
 //==============================================================================

@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/modules/net/cpp/lmtp/lmtp.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -80,14 +80,13 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_NET_LMTP_HPP
 #define DJINTERP_NET_LMTP_HPP 1
 
-// std
-#include <cstddef>  // std::size_t
-#include <string>   // std::string
 // djinterp
 #include "../../../../cpp/djinterp.hpp"  // framework root
 #include "../net_common.hpp"             // net::DConnection
 #include "../smtp/smtp.hpp"  // the SMTP face, which this holds to LMTP
 #include "./lmtp_options.hpp"            // DClientOptions, DServerOptions
+// re_std
+#include "../../../../../re_std/cpp/string_view/string_view_typedefs.hpp"  // re_std::string_view
 #if (D_MOVE_ENABLED == 1)
     // std
     #include <memory>  // std::unique_ptr, for attach

@@ -20,14 +20,12 @@
 * path:      /tests/djinterp/modules/net/c/lmtp/lmtp_tests_live.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./lmtp_tests.h"  // the suite
 // std
 #include <stdbool.h>  // bool
-#include <stdio.h>    // snprintf
 #include <stdlib.h>   // strtoul
-#include <string.h>   // strlen
 
 
 // dj_tests_lmtp_live

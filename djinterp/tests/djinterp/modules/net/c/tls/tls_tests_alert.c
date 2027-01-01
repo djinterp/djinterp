@@ -10,11 +10,13 @@
 * path:      /tests/djinterp/modules/net/c/tls/tls_tests_alert.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./tls_tests.h"  // corresponding header
 // djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
+// re_std
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 // std
 #include <string.h>  // strcmp
 

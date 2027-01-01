@@ -12,13 +12,13 @@
 * path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_support.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./smtp_tests.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool
 #include <stdio.h>    // snprintf
-#include <string.h>   // memcpy, strcmp, strlen, strncmp
+#include <string.h>   // memcpy, strcmp, strncmp
 
 
 // peers

@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/modules/net/c/sftp/sftp_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./sftp_tests.h"  // corresponding header
 // std
@@ -45,6 +45,11 @@
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh.h"    // d_ssh_*
 #include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"  // dj_tcp_connection
 #include "../net_tests_ssh_toy.h"  // the toy SSH engine
+// re_std
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t,
+                                                             // uint8_t,
+                                                             // uint64_t,
+                                                             // uint16_t
 
 
 // dj_internal_suite

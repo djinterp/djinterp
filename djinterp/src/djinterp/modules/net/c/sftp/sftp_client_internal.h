@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/net/c/sftp/sftp_client_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -31,8 +31,6 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_NET_SFTP_SFTP_CLIENT_INTERNAL_H
 #define DJINTERP_NET_SFTP_SFTP_CLIENT_INTERNAL_H 1
 
-// std
-#include <stddef.h>  // size_t
 // djinterp
 #include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_bytes

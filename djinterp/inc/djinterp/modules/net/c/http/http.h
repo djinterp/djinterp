@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/modules/net/c/http/http.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -118,8 +118,6 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_C_NET_HTTP_H
 #define DJINTERP_C_NET_HTTP_H 1
 
-// std
-#include <stddef.h>  // size_t
 // djinterp
 #include "../../../../c/djinterp.h"          // framework root
 #include "../../../../c/util/sink_common.h"  // dj_pack_text

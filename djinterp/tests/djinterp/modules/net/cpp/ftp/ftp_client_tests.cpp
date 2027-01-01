@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/net/cpp/ftp/ftp_client_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // std
 #include <cstddef>  // std::size_t
@@ -32,8 +32,8 @@
 // djinterp
 #include "../../c/ftps/ftps_tests_support.h"  // the server, the toy engine
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-#include <algorithm>    // std::find, std::min
-#include <type_traits>  // std::is_same, std::is_enum, ...
+#include <algorithm>    // std::min
+#include <type_traits>  // std::is_enum, std::is_copy_constructible
 #endif
 
 namespace ftp  = djinterp::net::ftp;

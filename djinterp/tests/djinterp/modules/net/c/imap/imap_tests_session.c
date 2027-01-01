@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
 // std
@@ -25,6 +25,9 @@
 #include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // connections
 #include "../../../../../../inc/djinterp/modules/net/c/net_memory.h"  // memory streams
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
+// re_std
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t,
+                                                             // uint64_t
 
 
 // dj_tests_imap_session

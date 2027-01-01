@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/modules/net/c/curl/curl_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -43,7 +43,6 @@ TABLE OF CONTENTS
 
 // std
 #include <stdbool.h>  // bool
-#include <stddef.h>   // size_t
 // djinterp
 #include "../../../../../../inc/djinterp/modules/net/c/curl/curl.h"    // module
 #include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"      // peer

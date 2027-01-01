@@ -18,7 +18,7 @@
 * path:      /src/djinterp/modules/net/cpp/smtp/smtp.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/cpp/smtp/smtp.hpp"  // corresponding header
 
@@ -30,6 +30,7 @@
 #include <cstddef>    // std::size_t
 #include <cstdio>     // std::sprintf
 #include <cstring>    // std::memcpy
+#include <memory>     // std::unique_ptr
 #include <new>        // std::nothrow
 #include <string>     // std::string
 #include <vector>     // std::vector
@@ -42,6 +43,9 @@
 #include "../../../../../../inc/djinterp/modules/net/c/tls/tls_openssl.h"  // the engine
 #include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"  // TCP
 #include "../../../../../../inc/djinterp/modules/net/env/tcp/env_tcp.h"  // D_ENV_TCP_HAS_UNIX
+// re_std
+#include "../../../../../../inc/re_std/cpp/expected/unexpected.hpp"  // re_std::unexpected
+#include "../../../../../../inc/re_std/cpp/string_view/string_view_typedefs.hpp"  // re_std::string_view
 
 
 NS_DJINTERP

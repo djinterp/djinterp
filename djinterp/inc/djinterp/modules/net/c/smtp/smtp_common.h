@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/modules/net/c/smtp/smtp_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -101,6 +101,7 @@ TABLE OF CONTENTS
 #include "../../../../c/djinterp.h"  // framework root
 #include "../net_common.h"           // dj_net_error
 #include "../tls/tls.h"              // dj_tls_error
+#include "./smtp_common_codes.h"     // its enums' values
 
 
 D_EXTERN_C_BEGIN
@@ -549,31 +550,33 @@ d_smtp_reply_format(
 // 4.1.1
 // dj_smtp_extension
 //   enum: service extensions the kernel recognizes, as combinable bits.
+// Values: smtp_common_codes.h, 1.
 enum dj_smtp_extension
 {
-    D_SMTP_EXTENSION_NONE                = 0x0000u,
-    D_SMTP_EXTENSION_PIPELINING          = 0x0001u,  // RFC 2920
-    D_SMTP_EXTENSION_SIZE                = 0x0002u,  // RFC 1870
-    D_SMTP_EXTENSION_8BITMIME            = 0x0004u,  // RFC 6152
-    D_SMTP_EXTENSION_STARTTLS            = 0x0008u,  // RFC 3207
-    D_SMTP_EXTENSION_AUTH                = 0x0010u,  // RFC 4954
-    D_SMTP_EXTENSION_ENHANCEDSTATUSCODES = 0x0020u,  // RFC 2034
-    D_SMTP_EXTENSION_SMTPUTF8            = 0x0040u,  // RFC 6531
-    D_SMTP_EXTENSION_CHUNKING            = 0x0080u,  // RFC 3030
-    D_SMTP_EXTENSION_DSN                 = 0x0100u   // RFC 3461
+    D_SMTP_EXTENSION_NONE                = D_SMTP_EXTENSION_NONE_V,
+    D_SMTP_EXTENSION_PIPELINING          = D_SMTP_EXTENSION_PIPELINING_V,
+    D_SMTP_EXTENSION_SIZE                = D_SMTP_EXTENSION_SIZE_V,
+    D_SMTP_EXTENSION_8BITMIME            = D_SMTP_EXTENSION_8BITMIME_V,
+    D_SMTP_EXTENSION_STARTTLS            = D_SMTP_EXTENSION_STARTTLS_V,
+    D_SMTP_EXTENSION_AUTH                = D_SMTP_EXTENSION_AUTH_V,
+    D_SMTP_EXTENSION_ENHANCEDSTATUSCODES = D_SMTP_EXTENSION_ENHANCEDSTATUSCODES_V,
+    D_SMTP_EXTENSION_SMTPUTF8            = D_SMTP_EXTENSION_SMTPUTF8_V,
+    D_SMTP_EXTENSION_CHUNKING            = D_SMTP_EXTENSION_CHUNKING_V,
+    D_SMTP_EXTENSION_DSN                 = D_SMTP_EXTENSION_DSN_V
 };
 
 // 4.1.2
 // dj_smtp_auth
 //   enum: SASL mechanisms, as combinable bits. D_SMTP_AUTH_NONE doubles as
 // "choose the best one offered" where a mechanism is requested.
+// Values: smtp_common_codes.h, 2.
 enum dj_smtp_auth
 {
-    D_SMTP_AUTH_NONE     = 0x00u,
-    D_SMTP_AUTH_PLAIN    = 0x01u,  // RFC 4616
-    D_SMTP_AUTH_LOGIN    = 0x02u,  // draft-murchison-sasl-login
-    D_SMTP_AUTH_CRAM_MD5 = 0x04u,  // RFC 2195
-    D_SMTP_AUTH_XOAUTH2  = 0x08u   // OAuth 2.0 bearer token
+    D_SMTP_AUTH_NONE     = D_SMTP_AUTH_NONE_V,
+    D_SMTP_AUTH_PLAIN    = D_SMTP_AUTH_PLAIN_V,
+    D_SMTP_AUTH_LOGIN    = D_SMTP_AUTH_LOGIN_V,
+    D_SMTP_AUTH_CRAM_MD5 = D_SMTP_AUTH_CRAM_MD5_V,
+    D_SMTP_AUTH_XOAUTH2  = D_SMTP_AUTH_XOAUTH2_V
 };
 
 // 4.1.3

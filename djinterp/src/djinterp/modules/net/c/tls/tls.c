@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/net/c/tls/tls.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"  // corresponding header
 // std
@@ -25,6 +25,11 @@
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_digest.h"  // d_net_digest_*
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_hex.h"  // d_net_hex_*
 #include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // connections
+// re_std
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t,
+                                                             // uint32_t,
+                                                             // uint8_t,
+                                                             // uint16_t
 
 
 //==============================================================================

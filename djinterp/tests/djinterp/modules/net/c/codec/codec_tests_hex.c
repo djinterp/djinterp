@@ -10,11 +10,11 @@
 * path:      /tests/djinterp/modules/net/c/codec/codec_tests_hex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./codec_tests.h"  // the suite
 // std
-#include <string.h>  // memchr, memcmp, memset, strcmp
+#include <string.h>  // memchr, memcmp, strcmp
 // djinterp
 #include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_bytes
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest

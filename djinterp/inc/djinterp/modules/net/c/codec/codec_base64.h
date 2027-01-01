@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/modules/net/c/codec/codec_base64.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -63,6 +63,7 @@ TABLE OF CONTENTS
 #include "../../../../c/djinterp.h"          // framework root
 #include "../../../../c/util/sink_common.h"  // dj_pack_bytes, dj_pack_text
 #include "./codec_common.h"                  // dj_net_codec_error
+#include "./codec_base64_codes.h"            // its enum's values
 
 
 D_EXTERN_C_BEGIN
@@ -79,14 +80,14 @@ D_EXTERN_C_BEGIN
 //   enum: the variants, as bits to combine. With none of them (STANDARD), the
 // encoding is padded and the decoding strict: padding required and exact, no
 // whitespace, and any unused bits in a final partial group accepted, as RFC
-// 4648 section 3.5 allows a decoder to.
+// 4648 section 3.5 allows a decoder to. Values: codec_base64_codes.h, 1.
 enum dj_net_base64_flag
 {
-    D_NET_BASE64_STANDARD  = 0x00u,  // the strict, padded default
-    D_NET_BASE64_UNPADDED  = 0x01u,  // encode no '='; decode with or without
-    D_NET_BASE64_BLANKS    = 0x02u,  // decode: skip space, tab, CR and LF
-    D_NET_BASE64_CANONICAL = 0x04u,  // decode: unused bits must be zero
-    D_NET_BASE64_MODIFIED  = 0x08u   // RFC 3501's alphabet: ',' for '/'
+    D_NET_BASE64_STANDARD  = D_NET_BASE64_STANDARD_V,
+    D_NET_BASE64_UNPADDED  = D_NET_BASE64_UNPADDED_V,
+    D_NET_BASE64_BLANKS    = D_NET_BASE64_BLANKS_V,
+    D_NET_BASE64_CANONICAL = D_NET_BASE64_CANONICAL_V,
+    D_NET_BASE64_MODIFIED  = D_NET_BASE64_MODIFIED_V
 };
 
 

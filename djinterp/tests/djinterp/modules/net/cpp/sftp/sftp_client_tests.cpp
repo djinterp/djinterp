@@ -16,12 +16,11 @@
 * path:      /tests/djinterp/modules/net/cpp/sftp/sftp_client_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // std
 #include <cstddef>  // std::size_t
-#include <cstdlib>  // std::exit
-#include <cstring>  // std::memcmp, std::memset
+#include <cstring>  // std::memcmp, std::strlen
 #include <string>   // std::string
 // POSIX
 #include <fcntl.h>       // open, O_*
@@ -36,6 +35,8 @@
 #include "../../../../../../inc/djinterp/modules/net/cpp/sftp/sftp.hpp"  // sftp::DClient
 #include "../../../../../../inc/djinterp/modules/net/cpp/tcp/tcp.hpp"  // DSocketConnection
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+// re_std
+#include "../../../../../../inc/re_std/cpp/expected/expected.hpp"  // re_std::expected
 
 
 // the clients need a 64-bit integer type; where there is none (ISO strict C++98
@@ -44,7 +45,7 @@
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 // std
-#include <type_traits>  // std::is_same
+#include <type_traits>  // std::is_copy_constructible
 #endif
 
 namespace net  = djinterp::net;

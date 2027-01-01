@@ -75,7 +75,7 @@
 * path:      /inc/djinterp/modules/net/cpp/smtp/smtp.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -439,7 +439,11 @@ struct DFailure
 };
 
 // 1.3.3
-// DReplyResult, DReportResult, DPortResult, DVoidResult, DResult
+// DReplyResult
+// DReportResult
+// DPortResult
+// DVoidResult
+// DResult
 //   type: the value of an operation, or the failure that prevented it: one name
 // for each payload at every level, and from C++11 the alias template DResult<T>
 // as well, which names the same types.

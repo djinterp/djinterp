@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/modules/net/cpp/lmtp/lmtp_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./lmtp_tests.hpp"  // corresponding header
 
@@ -39,6 +39,8 @@
 #include "../../../../../../inc/djinterp/c/filesys/file_temp.h"  // d_dir_temp
 #include "../../../../../../inc/djinterp/c/sync/dmutex.h"  // d_thread_create
 #include "../../../../../../inc/djinterp/modules/net/env/tcp/env_tcp.h"  // D_ENV_TCP_HAS_UNIX
+// re_std
+#include "../../../../../../inc/re_std/cpp/string_view/string_view_typedefs.hpp"  // re_std::string_view
 #if (D_MOVE_ENABLED == 1)
     // std
     #include <type_traits>  // std::is_same

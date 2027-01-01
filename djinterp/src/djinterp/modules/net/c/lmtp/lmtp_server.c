@@ -10,11 +10,9 @@
 * path:      /src/djinterp/modules/net/c/lmtp/lmtp_server.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/lmtp/lmtp_server.h"  // corresponding header
-// std
-#include <stddef.h>  // NULL
 // djinterp
 #include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // dj_net_connection
 #include "../../../../../../inc/djinterp/modules/net/c/smtp/smtp_common.h"  // dj_smtp_dialect

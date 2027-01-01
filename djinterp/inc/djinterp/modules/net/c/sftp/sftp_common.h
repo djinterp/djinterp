@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/modules/net/c/sftp/sftp_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -283,17 +283,17 @@ enum dj_sftp_open_flag
 // 2.1.4
 // dj_sftp_extension
 //   enum: the OpenSSH extensions a server's VERSION packet may announce, as
-// bits of dj_sftp_client's `extensions`.
+// bits of dj_sftp_client's `extensions`. Values: sftp_common_codes.h, 4.
 enum dj_sftp_extension
 {
-    D_SFTP_EXT_POSIX_RENAME = 0x0001,  // posix-rename@openssh.com
-    D_SFTP_EXT_STATVFS      = 0x0002,  // statvfs@openssh.com
-    D_SFTP_EXT_FSTATVFS     = 0x0004,  // fstatvfs@openssh.com
-    D_SFTP_EXT_HARDLINK     = 0x0008,  // hardlink@openssh.com
-    D_SFTP_EXT_FSYNC        = 0x0010,  // fsync@openssh.com
-    D_SFTP_EXT_LSETSTAT     = 0x0020,  // lsetstat@openssh.com
-    D_SFTP_EXT_LIMITS       = 0x0040,  // limits@openssh.com
-    D_SFTP_EXT_EXPAND_PATH  = 0x0080   // expand-path@openssh.com
+    D_SFTP_EXT_POSIX_RENAME = D_SFTP_EXT_POSIX_RENAME_V,
+    D_SFTP_EXT_STATVFS      = D_SFTP_EXT_STATVFS_V,
+    D_SFTP_EXT_FSTATVFS     = D_SFTP_EXT_FSTATVFS_V,
+    D_SFTP_EXT_HARDLINK     = D_SFTP_EXT_HARDLINK_V,
+    D_SFTP_EXT_FSYNC        = D_SFTP_EXT_FSYNC_V,
+    D_SFTP_EXT_LSETSTAT     = D_SFTP_EXT_LSETSTAT_V,
+    D_SFTP_EXT_LIMITS       = D_SFTP_EXT_LIMITS_V,
+    D_SFTP_EXT_EXPAND_PATH  = D_SFTP_EXT_EXPAND_PATH_V
 };
 
 // 2.2    Errors
@@ -302,25 +302,25 @@ enum dj_sftp_extension
 // dj_sftp_error
 //   enum: an operation's outcome. The server's statuses keep their protocol
 // numbers, so a status maps onto an error without a table; the client's own
-// failures start at 0x100.
+// failures start at 0x100. Values: sftp_common_codes.h, 5.
 enum dj_sftp_error
 {
-    D_SFTP_OK                      = 0,
-    D_SFTP_ERROR_EOF               = 1,      // end of file or directory
-    D_SFTP_ERROR_NO_SUCH_FILE      = 2,      // the path does not exist
-    D_SFTP_ERROR_PERMISSION_DENIED = 3,      // the server refused access
-    D_SFTP_ERROR_FAILURE           = 4,      // the server's catch-all
-    D_SFTP_ERROR_BAD_MESSAGE       = 5,      // the server misread a request
-    D_SFTP_ERROR_NO_CONNECTION     = 6,      // the server has no connection
-    D_SFTP_ERROR_CONNECTION_LOST   = 7,      // the connection ended
-    D_SFTP_ERROR_UNSUPPORTED       = 8,      // the server or client cannot
-    D_SFTP_ERROR_INVALID_ARGUMENT  = 0x100,  // an argument is unusable
-    D_SFTP_ERROR_OUT_OF_MEMORY     = 0x101,  // an allocation failed
-    D_SFTP_ERROR_PROTOCOL          = 0x102,  // a malformed or stray packet
-    D_SFTP_ERROR_VERSION           = 0x103,  // the server is older than 3
-    D_SFTP_ERROR_TRANSPORT         = 0x104,  // the stream failed
-    D_SFTP_ERROR_STATE             = 0x105,  // not open, or already open
-    D_SFTP_ERROR_MESSAGE_TOO_LARGE = 0x106   // beyond a packet or buffer
+    D_SFTP_OK                      = D_SFTP_OK_V,
+    D_SFTP_ERROR_EOF               = D_SFTP_ERROR_EOF_V,
+    D_SFTP_ERROR_NO_SUCH_FILE      = D_SFTP_ERROR_NO_SUCH_FILE_V,
+    D_SFTP_ERROR_PERMISSION_DENIED = D_SFTP_ERROR_PERMISSION_DENIED_V,
+    D_SFTP_ERROR_FAILURE           = D_SFTP_ERROR_FAILURE_V,
+    D_SFTP_ERROR_BAD_MESSAGE       = D_SFTP_ERROR_BAD_MESSAGE_V,
+    D_SFTP_ERROR_NO_CONNECTION     = D_SFTP_ERROR_NO_CONNECTION_V,
+    D_SFTP_ERROR_CONNECTION_LOST   = D_SFTP_ERROR_CONNECTION_LOST_V,
+    D_SFTP_ERROR_UNSUPPORTED       = D_SFTP_ERROR_UNSUPPORTED_V,
+    D_SFTP_ERROR_INVALID_ARGUMENT  = D_SFTP_ERROR_INVALID_ARGUMENT_V,
+    D_SFTP_ERROR_OUT_OF_MEMORY     = D_SFTP_ERROR_OUT_OF_MEMORY_V,
+    D_SFTP_ERROR_PROTOCOL          = D_SFTP_ERROR_PROTOCOL_V,
+    D_SFTP_ERROR_VERSION           = D_SFTP_ERROR_VERSION_V,
+    D_SFTP_ERROR_TRANSPORT         = D_SFTP_ERROR_TRANSPORT_V,
+    D_SFTP_ERROR_STATE             = D_SFTP_ERROR_STATE_V,
+    D_SFTP_ERROR_MESSAGE_TOO_LARGE = D_SFTP_ERROR_MESSAGE_TOO_LARGE_V
 };
 
 // 2.3    Records

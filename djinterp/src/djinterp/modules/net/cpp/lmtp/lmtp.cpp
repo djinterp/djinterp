@@ -12,12 +12,18 @@
 * path:      /src/djinterp/modules/net/cpp/lmtp/lmtp.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/cpp/lmtp/lmtp.hpp"  // corresponding header
 
 // the header's 64-bit floor
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
+
+// std
+#include <memory>  // std::unique_ptr
+// re_std
+#include "../../../../../../inc/re_std/cpp/expected/unexpected.hpp"  // re_std::unexpected
+#include "../../../../../../inc/re_std/cpp/string_view/string_view_typedefs.hpp"  // re_std::string_view
 
 
 NS_DJINTERP

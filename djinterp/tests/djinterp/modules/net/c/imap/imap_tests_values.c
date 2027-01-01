@@ -13,11 +13,18 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_values.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
+// std
+#include <stddef.h>  // size_t, NULL
 // djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
+// re_std
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t,
+                                                             // int32_t,
+                                                             // INT64_C,
+                                                             // uint32_t
 
 
 // dj_tests_imap_seqset_case

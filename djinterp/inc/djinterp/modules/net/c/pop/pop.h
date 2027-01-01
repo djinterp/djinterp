@@ -60,7 +60,7 @@
 * path:      /inc/djinterp/modules/net/c/pop/pop.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.25
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -162,6 +162,7 @@ TABLE OF CONTENTS
 #include "../codec/codec_line.h"             // dj_net_line_buffer
 #include "../net_common.h"                   // dj_net_connection, dj_net_error
 #include "../../config/c/cfg_net.h"          // D_INTERNAL_NET_REQUIRE_BACKENDS
+#include "./pop_codes.h"                     // its enums' values
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint8_t,
                                                       // uint32_t, uint64_t
@@ -219,7 +220,8 @@ D_EXTERN_C_BEGIN
 #define D_POP_RESPONSE_MAX           512
 
 // 1.2.3
-// D_POP_KEYWORD_MIN / D_POP_KEYWORD_MAX
+// D_POP_KEYWORD_MIN
+// D_POP_KEYWORD_MAX
 //   constant: the length bounds of a command keyword (RFC 2449 section 3).
 #define D_POP_KEYWORD_MIN            3
 // D_POP_KEYWORD_MAX
@@ -298,25 +300,25 @@ D_EXTERN_C_BEGIN
 // 2.1.1
 // dj_pop_error
 //   enum: the result of every fallible operation in this module. Values are
-// pinned and must not be reordered.
+// pinned and must not be reordered. Values: pop_codes.h, 1.
 enum dj_pop_error
 {
-    D_POP_OK                     = 0,
+    D_POP_OK                     = D_POP_OK_V,
 
     // formal: the exchange is not valid POP3
-    D_POP_ERROR_INVALID_ARGUMENT = 0x001,
-    D_POP_ERROR_MALFORMED        = 0x002,
-    D_POP_ERROR_UNKNOWN_COMMAND  = 0x003,
-    D_POP_ERROR_STATE            = 0x004,
-    D_POP_ERROR_UNSUPPORTED      = 0x005,
-    D_POP_ERROR_LINE_TOO_LONG    = 0x006,
+    D_POP_ERROR_INVALID_ARGUMENT = D_POP_ERROR_INVALID_ARGUMENT_V,
+    D_POP_ERROR_MALFORMED        = D_POP_ERROR_MALFORMED_V,
+    D_POP_ERROR_UNKNOWN_COMMAND  = D_POP_ERROR_UNKNOWN_COMMAND_V,
+    D_POP_ERROR_STATE            = D_POP_ERROR_STATE_V,
+    D_POP_ERROR_UNSUPPORTED      = D_POP_ERROR_UNSUPPORTED_V,
+    D_POP_ERROR_LINE_TOO_LONG    = D_POP_ERROR_LINE_TOO_LONG_V,
 
     // mechanical: the machinery ran short
-    D_POP_ERROR_BUFFER_TOO_SMALL = 0x100,
-    D_POP_ERROR_WOULD_BLOCK      = 0x101,
-    D_POP_ERROR_TRANSPORT        = 0x102,
-    D_POP_ERROR_CLOSED           = 0x103,
-    D_POP_ERROR_SINK             = 0x104
+    D_POP_ERROR_BUFFER_TOO_SMALL = D_POP_ERROR_BUFFER_TOO_SMALL_V,
+    D_POP_ERROR_WOULD_BLOCK      = D_POP_ERROR_WOULD_BLOCK_V,
+    D_POP_ERROR_TRANSPORT        = D_POP_ERROR_TRANSPORT_V,
+    D_POP_ERROR_CLOSED           = D_POP_ERROR_CLOSED_V,
+    D_POP_ERROR_SINK             = D_POP_ERROR_SINK_V
 };
 
 // 2.1.2
@@ -643,26 +645,27 @@ enum dj_pop_resp_code
 // 4.2.1
 // dj_pop_capability
 //   enum: one bit per capability keyword a CAPA response may list. Combined
-// into dj_pop_capabilities.flags.
+// into dj_pop_capabilities.flags. Values: pop_codes.h, 2.
 enum dj_pop_capability
 {
-    D_POP_CAPABILITY_TOP            = 0x0001,
-    D_POP_CAPABILITY_USER           = 0x0002,
-    D_POP_CAPABILITY_SASL           = 0x0004,
-    D_POP_CAPABILITY_RESP_CODES     = 0x0008,
-    D_POP_CAPABILITY_LOGIN_DELAY    = 0x0010,
-    D_POP_CAPABILITY_PIPELINING     = 0x0020,
-    D_POP_CAPABILITY_EXPIRE         = 0x0040,
-    D_POP_CAPABILITY_UIDL           = 0x0080,
-    D_POP_CAPABILITY_IMPLEMENTATION = 0x0100,
-    D_POP_CAPABILITY_STLS           = 0x0200,
-    D_POP_CAPABILITY_UTF8           = 0x0400,
-    D_POP_CAPABILITY_LANG           = 0x0800,
-    D_POP_CAPABILITY_AUTH_RESP_CODE = 0x1000
+    D_POP_CAPABILITY_TOP            = D_POP_CAPABILITY_TOP_V,
+    D_POP_CAPABILITY_USER           = D_POP_CAPABILITY_USER_V,
+    D_POP_CAPABILITY_SASL           = D_POP_CAPABILITY_SASL_V,
+    D_POP_CAPABILITY_RESP_CODES     = D_POP_CAPABILITY_RESP_CODES_V,
+    D_POP_CAPABILITY_LOGIN_DELAY    = D_POP_CAPABILITY_LOGIN_DELAY_V,
+    D_POP_CAPABILITY_PIPELINING     = D_POP_CAPABILITY_PIPELINING_V,
+    D_POP_CAPABILITY_EXPIRE         = D_POP_CAPABILITY_EXPIRE_V,
+    D_POP_CAPABILITY_UIDL           = D_POP_CAPABILITY_UIDL_V,
+    D_POP_CAPABILITY_IMPLEMENTATION = D_POP_CAPABILITY_IMPLEMENTATION_V,
+    D_POP_CAPABILITY_STLS           = D_POP_CAPABILITY_STLS_V,
+    D_POP_CAPABILITY_UTF8           = D_POP_CAPABILITY_UTF8_V,
+    D_POP_CAPABILITY_LANG           = D_POP_CAPABILITY_LANG_V,
+    D_POP_CAPABILITY_AUTH_RESP_CODE = D_POP_CAPABILITY_AUTH_RESP_CODE_V
 };
 
 // 4.2.2
-// D_POP_VALUE_ABSENT / D_POP_EXPIRE_NEVER
+// D_POP_VALUE_ABSENT
+// D_POP_EXPIRE_NEVER
 //   constant: sentinels for dj_pop_capabilities' numeric fields - the
 // capability was not advertised, and EXPIRE NEVER, respectively.
 #define D_POP_VALUE_ABSENT (-1)
@@ -756,14 +759,14 @@ d_pop_capabilities_parse_line(
 // dj_pop_feature
 //   enum: one bit per optional facility this build of the POP modules carries,
 // as resolved by env_pop.h and cfg_pop.h. A server consults it before
-// advertising STLS; a client before offering it.
+// advertising STLS; a client before offering it. Values: pop_codes.h, 3.
 enum dj_pop_feature
 {
-    D_POP_FEATURE_TCP  = 0x01,
-    D_POP_FEATURE_TLS  = 0x02,
-    D_POP_FEATURE_CURL = 0x04,
-    D_POP_FEATURE_SASL = 0x08,
-    D_POP_FEATURE_APOP = 0x10
+    D_POP_FEATURE_TCP  = D_POP_FEATURE_TCP_V,
+    D_POP_FEATURE_TLS  = D_POP_FEATURE_TLS_V,
+    D_POP_FEATURE_CURL = D_POP_FEATURE_CURL_V,
+    D_POP_FEATURE_SASL = D_POP_FEATURE_SASL_V,
+    D_POP_FEATURE_APOP = D_POP_FEATURE_APOP_V
 };
 
 // build query - a constant mask of dj_pop_feature bits

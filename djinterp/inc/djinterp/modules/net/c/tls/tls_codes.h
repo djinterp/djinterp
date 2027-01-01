@@ -2,11 +2,12 @@
 * djinterp [net]                                                     tls_codes.h
 *
 * The values of tls.h's enums, as #defines: dj_tls_version, dj_tls_content_type,
-* dj_tls_alert. Each value is defined and commented here and nowhere else:
-* tls.h's enums take their values from these names, and tls.hpp's mirror them.
-* This file includes nothing and defines nothing but these names, each ending in
-* _V, so a program can take every value without the module, and any value works
-* in #if.
+* dj_tls_alert, dj_tls_error, dj_tls_backend, dj_tls_verify_flag,
+* dj_tls_engine_feature. Each value is defined and commented here and nowhere
+* else: tls.h's enums take their values from these names, and tls.hpp's mirror
+* them. This file includes nothing and defines nothing but these names, each
+* ending in _V, so a program can take every value without the module, and any
+* value works in #if.
 *
 * HOW TO USE
 * ----------
@@ -29,7 +30,7 @@
 * path:      /inc/djinterp/modules/net/c/tls/tls_codes.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -87,6 +88,63 @@ TABLE OF CONTENTS
     33. D_TLS_ALERT_CERTIFICATE_REQUIRED_V
     34. D_TLS_ALERT_GENERAL_ERROR_V
     35. D_TLS_ALERT_NO_APPLICATION_PROTOCOL_V
+4.  dj_tls_error
+    ------------
+    1.  D_TLS_OK_V
+    2.  D_TLS_ERROR_INVALID_ARGUMENT_V
+    3.  D_TLS_ERROR_MALFORMED_V
+    4.  D_TLS_ERROR_NOT_FOUND_V
+    5.  D_TLS_ERROR_UNSUPPORTED_V
+    6.  D_TLS_ERROR_CONFIG_V
+    7.  D_TLS_ERROR_STATE_V
+    8.  D_TLS_ERROR_NOT_TLS_V
+    9.  D_TLS_ERROR_HANDSHAKE_V
+    10. D_TLS_ERROR_VERIFY_V
+    11. D_TLS_ERROR_PROTOCOL_V
+    12. D_TLS_ERROR_TRUNCATED_V
+    13. D_TLS_ERROR_INSECURE_V
+    14. D_TLS_ERROR_BUFFER_TOO_SMALL_V
+    15. D_TLS_ERROR_WOULD_BLOCK_V
+    16. D_TLS_ERROR_TRANSPORT_V
+    17. D_TLS_ERROR_CLOSED_V
+    18. D_TLS_ERROR_WANT_READ_V
+    19. D_TLS_ERROR_OUT_OF_MEMORY_V
+    20. D_TLS_ERROR_BACKEND_V
+5.  dj_tls_backend
+    --------------
+    1.  D_TLS_BACKEND_NONE_V
+    2.  D_TLS_BACKEND_OPENSSL_V
+    3.  D_TLS_BACKEND_MBEDTLS_V
+    4.  D_TLS_BACKEND_GNUTLS_V
+    5.  D_TLS_BACKEND_WOLFSSL_V
+    6.  D_TLS_BACKEND_SCHANNEL_V
+    7.  D_TLS_BACKEND_SECURETRANSPORT_V
+    8.  D_TLS_BACKEND_OTHER_V
+6.  dj_tls_verify_flag
+    ------------------
+    1.  D_TLS_VERIFY_FLAG_NONE_V
+    2.  D_TLS_VERIFY_FLAG_NOT_PERFORMED_V
+    3.  D_TLS_VERIFY_FLAG_NO_CERTIFICATE_V
+    4.  D_TLS_VERIFY_FLAG_UNTRUSTED_V
+    5.  D_TLS_VERIFY_FLAG_SELF_SIGNED_V
+    6.  D_TLS_VERIFY_FLAG_EXPIRED_V
+    7.  D_TLS_VERIFY_FLAG_NOT_YET_VALID_V
+    8.  D_TLS_VERIFY_FLAG_REVOKED_V
+    9.  D_TLS_VERIFY_FLAG_BAD_SIGNATURE_V
+    10. D_TLS_VERIFY_FLAG_WRONG_PURPOSE_V
+    11. D_TLS_VERIFY_FLAG_HOSTNAME_MISMATCH_V
+    12. D_TLS_VERIFY_FLAG_PIN_MISMATCH_V
+    13. D_TLS_VERIFY_FLAG_OTHER_V
+7.  dj_tls_engine_feature
+    ---------------------
+    1.  D_TLS_ENGINE_TLS1_3_V
+    2.  D_TLS_ENGINE_ALPN_V
+    3.  D_TLS_ENGINE_SYSTEM_TRUST_V
+    4.  D_TLS_ENGINE_MEMORY_PEM_V
+    5.  D_TLS_ENGINE_CLIENT_AUTH_V
+    6.  D_TLS_ENGINE_KEYLOG_V
+    7.  D_TLS_ENGINE_HOSTNAME_V
+    8.  D_TLS_ENGINE_LEGACY_V
 */
 
 #ifndef DJINTERP_C_NET_TLS_CODES_H
@@ -373,6 +431,275 @@ TABLE OF CONTENTS
 //   value: no_application_protocol: the server supports none of the ALPN
 // protocols offered (RFC 7301; RFC 9846, 6.2).
 #define D_TLS_ALERT_NO_APPLICATION_PROTOCOL_V          120
+
+
+//==============================================================================
+// 4.  dj_tls_error
+//==============================================================================
+// dj_tls_error's values (tls.h, 2.1.1).
+
+// 4.1
+// D_TLS_OK_V
+//   value: success.
+#define D_TLS_OK_V                      0
+
+// 4.2
+// D_TLS_ERROR_INVALID_ARGUMENT_V
+//   value: an argument is unusable.
+#define D_TLS_ERROR_INVALID_ARGUMENT_V  0x001
+
+// 4.3
+// D_TLS_ERROR_MALFORMED_V
+//   value: data that is not what its format says it is.
+#define D_TLS_ERROR_MALFORMED_V         0x002
+
+// 4.4
+// D_TLS_ERROR_NOT_FOUND_V
+//   value: a search came up empty.
+#define D_TLS_ERROR_NOT_FOUND_V         0x003
+
+// 4.5
+// D_TLS_ERROR_UNSUPPORTED_V
+//   value: the library in use, or this build, cannot do it.
+#define D_TLS_ERROR_UNSUPPORTED_V       0x004
+
+// 4.6
+// D_TLS_ERROR_CONFIG_V
+//   value: a configuration that cannot be used as it stands.
+#define D_TLS_ERROR_CONFIG_V            0x005
+
+// 4.7
+// D_TLS_ERROR_STATE_V
+//   value: a call the session's state does not allow.
+#define D_TLS_ERROR_STATE_V             0x006
+
+// 4.8
+// D_TLS_ERROR_NOT_TLS_V
+//   value: the peer's first bytes are not a TLS record.
+#define D_TLS_ERROR_NOT_TLS_V           0x007
+
+// 4.9
+// D_TLS_ERROR_HANDSHAKE_V
+//   value: the handshake failed.
+#define D_TLS_ERROR_HANDSHAKE_V         0x008
+
+// 4.10
+// D_TLS_ERROR_VERIFY_V
+//   value: the peer's certificate was not accepted.
+#define D_TLS_ERROR_VERIFY_V            0x009
+
+// 4.11
+// D_TLS_ERROR_PROTOCOL_V
+//   value: the peer broke the protocol, or refused after the handshake.
+#define D_TLS_ERROR_PROTOCOL_V          0x00A
+
+// 4.12
+// D_TLS_ERROR_TRUNCATED_V
+//   value: the transport ended before the TLS stream did.
+#define D_TLS_ERROR_TRUNCATED_V         0x00B
+
+// 4.13
+// D_TLS_ERROR_INSECURE_V
+//   value: a protocol version this build refuses as insecure.
+#define D_TLS_ERROR_INSECURE_V          0x00C
+
+// 4.14
+// D_TLS_ERROR_BUFFER_TOO_SMALL_V
+//   value: the buffer given cannot hold the result.
+#define D_TLS_ERROR_BUFFER_TOO_SMALL_V  0x100
+
+// 4.15
+// D_TLS_ERROR_WOULD_BLOCK_V
+//   value: the transport is not ready: call again when it is.
+#define D_TLS_ERROR_WOULD_BLOCK_V       0x101
+
+// 4.16
+// D_TLS_ERROR_TRANSPORT_V
+//   value: the transport failed.
+#define D_TLS_ERROR_TRANSPORT_V         0x102
+
+// 4.17
+// D_TLS_ERROR_CLOSED_V
+//   value: the orderly end: the peer sent close_notify.
+#define D_TLS_ERROR_CLOSED_V            0x103
+
+// 4.18
+// D_TLS_ERROR_WANT_READ_V
+//   value: an engine needs more ciphertext; the kernel's to answer.
+#define D_TLS_ERROR_WANT_READ_V         0x104
+
+// 4.19
+// D_TLS_ERROR_OUT_OF_MEMORY_V
+//   value: an allocation failed.
+#define D_TLS_ERROR_OUT_OF_MEMORY_V     0x105
+
+// 4.20
+// D_TLS_ERROR_BACKEND_V
+//   value: the TLS library failed in a way of its own.
+#define D_TLS_ERROR_BACKEND_V           0x106
+
+
+//==============================================================================
+// 5.  dj_tls_backend
+//==============================================================================
+// dj_tls_backend's values (tls.h, 3.2.2).
+
+// 5.1
+// D_TLS_BACKEND_NONE_V
+//   value: no library.
+#define D_TLS_BACKEND_NONE_V             0
+
+// 5.2
+// D_TLS_BACKEND_OPENSSL_V
+//   value: OpenSSL, or a library with its interface.
+#define D_TLS_BACKEND_OPENSSL_V          1
+
+// 5.3
+// D_TLS_BACKEND_MBEDTLS_V
+//   value: Mbed TLS.
+#define D_TLS_BACKEND_MBEDTLS_V          2
+
+// 5.4
+// D_TLS_BACKEND_GNUTLS_V
+//   value: GnuTLS.
+#define D_TLS_BACKEND_GNUTLS_V           3
+
+// 5.5
+// D_TLS_BACKEND_WOLFSSL_V
+//   value: wolfSSL.
+#define D_TLS_BACKEND_WOLFSSL_V          4
+
+// 5.6
+// D_TLS_BACKEND_SCHANNEL_V
+//   value: Schannel, Windows' own.
+#define D_TLS_BACKEND_SCHANNEL_V         5
+
+// 5.7
+// D_TLS_BACKEND_SECURETRANSPORT_V
+//   value: Secure Transport, Apple's older one.
+#define D_TLS_BACKEND_SECURETRANSPORT_V  6
+
+// 5.8
+// D_TLS_BACKEND_OTHER_V
+//   value: a test's double, or an engine from outside the tree.
+#define D_TLS_BACKEND_OTHER_V            0x7F
+
+
+//==============================================================================
+// 6.  dj_tls_verify_flag
+//==============================================================================
+// dj_tls_verify_flag's values (tls.h, 4.1.2).
+
+// 6.1
+// D_TLS_VERIFY_FLAG_NONE_V
+//   value: every check performed passed.
+#define D_TLS_VERIFY_FLAG_NONE_V               0x0000
+
+// 6.2
+// D_TLS_VERIFY_FLAG_NOT_PERFORMED_V
+//   value: the peer was never authenticated.
+#define D_TLS_VERIFY_FLAG_NOT_PERFORMED_V      0x0001
+
+// 6.3
+// D_TLS_VERIFY_FLAG_NO_CERTIFICATE_V
+//   value: the peer sent no certificate.
+#define D_TLS_VERIFY_FLAG_NO_CERTIFICATE_V     0x0002
+
+// 6.4
+// D_TLS_VERIFY_FLAG_UNTRUSTED_V
+//   value: no trusted authority vouches for the chain.
+#define D_TLS_VERIFY_FLAG_UNTRUSTED_V          0x0004
+
+// 6.5
+// D_TLS_VERIFY_FLAG_SELF_SIGNED_V
+//   value: a certificate signed by its own key, and not trusted.
+#define D_TLS_VERIFY_FLAG_SELF_SIGNED_V        0x0008
+
+// 6.6
+// D_TLS_VERIFY_FLAG_EXPIRED_V
+//   value: a certificate past its last day.
+#define D_TLS_VERIFY_FLAG_EXPIRED_V            0x0010
+
+// 6.7
+// D_TLS_VERIFY_FLAG_NOT_YET_VALID_V
+//   value: a certificate before its first day.
+#define D_TLS_VERIFY_FLAG_NOT_YET_VALID_V      0x0020
+
+// 6.8
+// D_TLS_VERIFY_FLAG_REVOKED_V
+//   value: a certificate its authority has revoked.
+#define D_TLS_VERIFY_FLAG_REVOKED_V            0x0040
+
+// 6.9
+// D_TLS_VERIFY_FLAG_BAD_SIGNATURE_V
+//   value: a signature that does not verify.
+#define D_TLS_VERIFY_FLAG_BAD_SIGNATURE_V      0x0080
+
+// 6.10
+// D_TLS_VERIFY_FLAG_WRONG_PURPOSE_V
+//   value: a certificate not meant for this use.
+#define D_TLS_VERIFY_FLAG_WRONG_PURPOSE_V      0x0100
+
+// 6.11
+// D_TLS_VERIFY_FLAG_HOSTNAME_MISMATCH_V
+//   value: a certificate for another name.
+#define D_TLS_VERIFY_FLAG_HOSTNAME_MISMATCH_V  0x0200
+
+// 6.12
+// D_TLS_VERIFY_FLAG_PIN_MISMATCH_V
+//   value: no pinned key in the chain.
+#define D_TLS_VERIFY_FLAG_PIN_MISMATCH_V       0x0400
+
+// 6.13
+// D_TLS_VERIFY_FLAG_OTHER_V
+//   value: a reason of the library's with no flag of its own.
+#define D_TLS_VERIFY_FLAG_OTHER_V              0x8000
+
+
+//==============================================================================
+// 7.  dj_tls_engine_feature
+//==============================================================================
+// dj_tls_engine_feature's values (tls.h, 9.1.1).
+
+// 7.1
+// D_TLS_ENGINE_TLS1_3_V
+//   value: can negotiate TLS 1.3.
+#define D_TLS_ENGINE_TLS1_3_V        0x0001
+
+// 7.2
+// D_TLS_ENGINE_ALPN_V
+//   value: can offer and select ALPN protocols.
+#define D_TLS_ENGINE_ALPN_V          0x0002
+
+// 7.3
+// D_TLS_ENGINE_SYSTEM_TRUST_V
+//   value: can load the platform's trust store.
+#define D_TLS_ENGINE_SYSTEM_TRUST_V  0x0004
+
+// 7.4
+// D_TLS_ENGINE_MEMORY_PEM_V
+//   value: can load certificates, keys and CAs from memory.
+#define D_TLS_ENGINE_MEMORY_PEM_V    0x0008
+
+// 7.5
+// D_TLS_ENGINE_CLIENT_AUTH_V
+//   value: can present and request client certificates.
+#define D_TLS_ENGINE_CLIENT_AUTH_V   0x0010
+
+// 7.6
+// D_TLS_ENGINE_KEYLOG_V
+//   value: can report key-log lines.
+#define D_TLS_ENGINE_KEYLOG_V        0x0020
+
+// 7.7
+// D_TLS_ENGINE_HOSTNAME_V
+//   value: checks the peer's name itself during the handshake.
+#define D_TLS_ENGINE_HOSTNAME_V      0x0040
+
+// 7.8
+// D_TLS_ENGINE_LEGACY_V
+//   value: can negotiate TLS 1.0 and 1.1.
+#define D_TLS_ENGINE_LEGACY_V        0x0080
 
 
 #endif  // DJINTERP_C_NET_TLS_CODES_H

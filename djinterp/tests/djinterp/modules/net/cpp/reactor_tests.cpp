@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/net/cpp/reactor_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./reactor_tests.hpp"  // corresponding header
 
@@ -22,7 +22,6 @@
 // std
 #include <cstddef>  // std::size_t
 #include <string>   // std::string
-#include <vector>   // std::vector
 // posix
 #include <unistd.h>  // pipe, write, close
 // djinterp

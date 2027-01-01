@@ -13,13 +13,13 @@
 * path:      /tests/djinterp/modules/net/c/ftp/ftp_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./ftp_tests.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool, true, false
 #include <stddef.h>   // size_t
-#include <string.h>   // memcmp, memcpy, memset, strcmp, strlen
+#include <string.h>   // memcmp, memset, strcmp, strlen
 #include <time.h>     // clock_gettime, struct timespec
 // POSIX
 #include <arpa/inet.h>   // htonl
@@ -30,6 +30,11 @@
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp.h"  // d_ftp_*
 #include "./ftp_tests_fake.h"                                      // the fake
 #include "../../../../../../src/djinterp/modules/net/c/ftp/ftp_client_internal.h"  // the client's helpers
+// re_std
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t,
+                                                             // uint64_t,
+                                                             // UINT64_MAX,
+                                                             // uint32_t
 
 
 // dj_internal_suite
