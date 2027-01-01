@@ -8,10 +8,11 @@
 * path:      /src/djinterp/modules/chart/c/chart_time.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/chart/c/chart_time.h"  // its header
 // std
+#include <float.h>  // DBL_EPSILON
 #include <math.h>   // fabs, floor, fmax, log10, pow
 #include <stdio.h>  // snprintf
 
@@ -192,7 +193,13 @@ d_internal_chart_begins(
     const double wide = d_internal_chart_seconds(_period.unit) * each;
     const double from = (_period.unit == D_CHART_WEEKS) ? (DAY * 4.0) : 0.0;
 
-    return ((floor(((_time - from) / wide) + 1e-9) + _on) * wide) + from;
+    // a period's beginning, being a double, may stand as much as its own
+    // rounding before it, and is that period's still
+    const double count = (_time - from) / wide;
+    const double slack = fmax(1e-9,
+                              fabs(count) * DBL_EPSILON);
+
+    return ((floor(count + slack) + _on) * wide) + from;
 }
 
 /*
