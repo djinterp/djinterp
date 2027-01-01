@@ -13,7 +13,7 @@
 * path:      /src/djinterp/tools/dawk/dinclude.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dinclude.h"  // corresponding header
 // std
@@ -101,15 +101,15 @@ d_internal_row(
     size_t at = strlen("#include");
 
     // blanks before the header's name aside
-    while ( (at < _length)          &&
-            ( (_line[at] == ' ')  ||
+    while ( (at < _length) &&
+            ( (_line[at] == ' ') ||
               (_line[at] == '\t') ) )
     {
         ++at;
     }
 
     // a header name opens with < or "
-    if ( (at >= _length)        ||
+    if ( (at >= _length) ||
          ( (_line[at] != '<') &&
            (_line[at] != '"') ) )
     {
@@ -120,7 +120,7 @@ d_internal_row(
 
     size_t end = at + 1u;
 
-    while ( (end < _length)       &&
+    while ( (end < _length) &&
             (_line[end] != close) )
     {
         ++end;
@@ -137,8 +137,8 @@ d_internal_row(
     size_t rest = directive_width;
 
     // blanks after it aside
-    while ( (rest < _length)          &&
-            ( (_line[rest] == ' ')  ||
+    while ( (rest < _length) &&
+            ( (_line[rest] == ' ') ||
               (_line[rest] == '\t') ) )
     {
         ++rest;
@@ -172,7 +172,7 @@ d_internal_row(
     {
         size_t summary_end = _length;
 
-        while ( (summary_end > rest)             &&
+        while ( (summary_end > rest) &&
                 (_line[summary_end - 1u] == ' ') )
         {
             --summary_end;

@@ -17,7 +17,7 @@
 * path:      /src/djinterp/tools/dawk/dline.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dline.h"  // corresponding header
 // std
@@ -27,9 +27,9 @@
 #include <string.h>   // memcmp, memset
 // djinterp
 #include "../../../../inc/djinterp/c/text/text_source.h"  // lines
-#include "../../../../inc/djinterp/tools/dawk/dss.h"      // D_DSS_NO_INDEX
+#include "../../../../inc/djinterp/tools/dawk/dss.h"  // D_DSS_NO_INDEX
 #include "../../../../inc/djinterp/tools/dawk/ext/check/dext_source.h"  // d_ext_source_generated
-#include "./dline_width.h"                                // width tables
+#include "./dline_width.h"  // width tables
 
 
 // D_INTERNAL_DLINE_NUMBER_MAX
@@ -92,7 +92,7 @@ d_internal_in_table(
         }
     }
 
-    return ( (low > 0u)                   &&
+    return ( (low > 0u) &&
              (_cp <= _table[low - 1u][1]) );
 }
 
@@ -148,7 +148,7 @@ d_internal_decode(
         high = (lead == 0xF4u) ? 0x8Fu : 0xBFu;
     }
 
-    if ( (need == 0u)      ||
+    if ( (need == 0u) ||
          (_length <= need) )
     {
         return 0u;
@@ -197,7 +197,7 @@ d_internal_classify(
                               sizeof(dj_internal_dline_zero_width[0]);
 
     // a space or a tab leaves a line blank; anything else does not
-    if ( (_cp != ' ')  &&
+    if ( (_cp != ' ') &&
          (_cp != '\t') )
     {
         _facts->blank = false;
@@ -207,7 +207,7 @@ d_internal_classify(
     {
         _facts->tab = true;
     }
-    else if ( (_cp < 0x20u)     ||
+    else if ( (_cp < 0x20u) ||
               ( (_cp >= 0x7Fu) &&
                 (_cp < 0xA0u) ) )
     {
@@ -345,7 +345,7 @@ d_internal_emit_text(
         // a line end, counted as LF or CR LF
         if (_text[at] == '\n')
         {
-            if ( (at > 0u)                &&
+            if ( (at > 0u) &&
                  (_text[at - 1u] == '\r') )
             {
                 ++crlf;
@@ -361,14 +361,14 @@ d_internal_emit_text(
     size_t end    = _length;
 
     // the terminators the file ends with, a CR of CRLF passed over
-    while ( (end > 0u)                &&
+    while ( (end > 0u) &&
             (_text[end - 1u] == '\n') )
     {
         ++finals;
         --end;
 
         // a line's own CR is no part of it
-        if ( (end > 0u)                &&
+        if ( (end > 0u) &&
              (_text[end - 1u] == '\r') )
         {
             --end;
@@ -378,7 +378,7 @@ d_internal_emit_text(
     const char* eol = "none";
 
     // both kinds: the file's line ends are mixed
-    if ( (lf > 0u)   &&
+    if ( (lf > 0u) &&
          (crlf > 0u) )
     {
         eol = "mixed";
@@ -466,15 +466,15 @@ d_internal_include_end(
 {
     size_t at = 0u;
 
-    while ( (at < _size)             &&
-            ( (_bytes[at] == ' ')  ||
+    while ( (at < _size) &&
+            ( (_bytes[at] == ' ') ||
               (_bytes[at] == '\t') ) )
     {
         ++at;
     }
 
     // a directive starts with #
-    if ( (at >= _size)       ||
+    if ( (at >= _size) ||
          (_bytes[at] != '#') )
     {
         return 0u;
@@ -482,8 +482,8 @@ d_internal_include_end(
 
     ++at;
 
-    while ( (at < _size)             &&
-            ( (_bytes[at] == ' ')  ||
+    while ( (at < _size) &&
+            ( (_bytes[at] == ' ') ||
               (_bytes[at] == '\t') ) )
     {
         ++at;
@@ -500,8 +500,8 @@ d_internal_include_end(
 
     at += 7u;
 
-    while ( (at < _size)             &&
-            ( (_bytes[at] == ' ')  ||
+    while ( (at < _size) &&
+            ( (_bytes[at] == ' ') ||
               (_bytes[at] == '\t') ) )
     {
         ++at;
@@ -521,7 +521,7 @@ d_internal_include_end(
 
     ++at;
 
-    while ( (at < _size)          &&
+    while ( (at < _size) &&
             (_bytes[at] != close) )
     {
         ++at;
@@ -574,15 +574,15 @@ d_internal_emit_include(
     size_t first = end;
     size_t last  = _size;
 
-    while ( (first < last)              &&
-            ( (_bytes[first] == ' ')  ||
+    while ( (first < last) &&
+            ( (_bytes[first] == ' ') ||
               (_bytes[first] == '\t') ) )
     {
         ++first;
     }
 
-    while ( (last > first)                  &&
-            ( (_bytes[last - 1u] == ' ')  ||
+    while ( (last > first) &&
+            ( (_bytes[last - 1u] == ' ') ||
               (_bytes[last - 1u] == '\t') ) )
     {
         --last;
@@ -708,7 +708,7 @@ d_line_build_text(
     // parameter validation first
     if ( (!_tree)                   ||
          (_file == D_DSS_NO_INDEX)  ||
-         ( (!_text)       &&
+         ( (!_text) &&
            (_length > 0u) ) )
     {
         return D_DSS_NO_INDEX;

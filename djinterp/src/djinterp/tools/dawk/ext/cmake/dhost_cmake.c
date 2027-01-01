@@ -13,7 +13,7 @@
 * path:      /src/djinterp/tools/dawk/ext/cmake/dhost_cmake.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/cmake/dhost_cmake.h"  // corresponding header
 // std
@@ -21,9 +21,9 @@
 #include <stdlib.h>  // malloc, realloc, calloc, free
 #include <string.h>  // memcpy, strcmp, strlen
 // djinterp
-#include "../../../../../../inc/djinterp/tools/dawk/dhost.h"                 // dj_awk_host_function
-#include "../../../../../../inc/djinterp/tools/dawk/dvalue.h"                // d_awk_value_text
-#include "../../../../../../inc/djinterp/tools/dawk/ext/cmake/dcmake.h"      // dj_cmake
+#include "../../../../../../inc/djinterp/tools/dawk/dhost.h"  // dj_awk_host_function
+#include "../../../../../../inc/djinterp/tools/dawk/dvalue.h"  // d_awk_value_text
+#include "../../../../../../inc/djinterp/tools/dawk/ext/cmake/dcmake.h"  // dj_cmake
 #include "../../../../../../inc/djinterp/tools/dawk/ext/cmake/dcmake_doc.h"  // dj_cmake_doc
 
 
@@ -151,7 +151,7 @@ d_internal_fail(
         (void)snprintf(_host->error,
                        sizeof(_host->error),
                        "%s",
-                       ( (_why)            &&
+                       ( (_why) &&
                          (_why[0] != '\0') ) ? _why : "failed");
     }
     else if (_host->error[0] == '\0')
@@ -399,7 +399,7 @@ d_internal_lines(
 {
     // each terminator between two items
     for (size_t at = 0;
-         ( (_count > 0u)       &&
+         ( (_count > 0u) &&
            ((at + 1u) < _used) );
          ++at)
     {
@@ -1463,7 +1463,7 @@ d_internal_cmake_find(
 
     // the first so named after the place
     for (size_t at = after;
-         ( (found == 0u)                 &&
+         ( (found == 0u) &&
            (at < records->command_count) );
          ++at)
     {
@@ -1936,7 +1936,7 @@ d_internal_cmake_find_arg(
                                 &length);
 
         failed = (!value);
-        found  = ( (value)               &&
+        found  = ( (value) &&
                    (strcmp(value,
                            wanted) == 0) ) ? (k + 1u) : 0u;
         free(value);

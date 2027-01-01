@@ -287,7 +287,7 @@ d_internal_first_line_width(
     size_t width = 0u;
 
     // the first line only
-    while ( (width < _length)      &&
+    while ( (width < _length) &&
             (_text[width] != '\n') )
     {
         ++width;
@@ -324,7 +324,7 @@ d_internal_kind_attribute(
 
     name += strlen("D_TOKEN_");
 
-    while ( (name[length] != '\0')  &&
+    while ( (name[length] != '\0') &&
             ((length + 1u) < _size) )
     {
         const char c = name[length];
@@ -737,7 +737,7 @@ d_internal_comment_names(
 
     // every place the name stands as a whole word
     for (size_t at = 0u;
-         ( (size > 0u)           &&
+         ( (size > 0u) &&
            (at + size <= length) );
          ++at)
     {
@@ -859,7 +859,7 @@ d_internal_comment_line_is(
         size_t end = at;
 
         // to the line's end
-        while ( (end < size)        &&
+        while ( (end < size) &&
                 (text[end] != '\n') )
         {
             ++end;
@@ -869,7 +869,7 @@ d_internal_comment_line_is(
         size_t last  = end;
 
         // comment punctuation and space on either side of the words
-        while ( (first < last)            &&
+        while ( (first < last) &&
                 ( (text[first] == '/')  ||
                   (text[first] == '*')  ||
                   (text[first] == '!')  ||
@@ -880,7 +880,7 @@ d_internal_comment_line_is(
         }
 
         // its closing slashes, stars and spaces aside
-        while ( (last > first)                &&
+        while ( (last > first) &&
                 ( (text[last - 1u] == '/')  ||
                   (text[last - 1u] == '*')  ||
                   (text[last - 1u] == ' ')  ||
@@ -904,8 +904,8 @@ d_internal_comment_line_is(
             size_t stop = piece;
 
             // to the next ` / `, or the line's end
-            while ( (stop < last)                        &&
-                    ( (stop + 3u > last)               ||
+            while ( (stop < last) &&
+                    ( (stop + 3u > last) ||
                       (memcmp(text + stop,
                               " / ",
                               3u) != 0) ) )
@@ -946,7 +946,7 @@ d_internal_comment_line_is(
                      _name,
                      _length) == 0)              &&
              (text[last - _length - 1u] == '~')  &&
-             ( (last - first == _length + 1u)          ||
+             ( (last - first == _length + 1u) ||
                ( (last - first > _length + 3u)       &&
                  (text[last - _length - 2u] == ':')  &&
                  (text[last - _length - 3u] == ':') ) ) )
@@ -1120,14 +1120,14 @@ d_internal_initialized(
 
         first = false;
 
-        if ( (spelled)          &&
+        if ( (spelled) &&
              (strcmp(spelled,
                      "=") == 0) )
         {
             return true;
         }
 
-        if ( (spelled)              &&
+        if ( (spelled) &&
              ( (strcmp(spelled,
                        ",") == 0) ||
                (strcmp(spelled,
@@ -1270,7 +1270,7 @@ d_internal_emit_directive(
         }
 
         // and its header's
-        if ( (header == D_SYNTAX_NONE)            &&
+        if ( (header == D_SYNTAX_NONE) &&
              (token->kind == D_TOKEN_HEADER_NAME) )
         {
             header = at;
@@ -1340,7 +1340,7 @@ d_internal_emit_directive(
                         d_token_spelling(_build->tokens[at].kind);
 
                     // a function-like macro's parameters end at )
-                    if ( (spelt)            &&
+                    if ( (spelt) &&
                          (strcmp(spelt,
                                  ")") == 0) )
                     {
@@ -1635,7 +1635,7 @@ d_internal_namespace_indents(
              (inner->pp_total == item->pp_total) )
         {
             return ( ((_build->tokens[inner->first].flags &
-                       D_TOKEN_FLAG_LINE_START) != 0u)            &&
+                       D_TOKEN_FLAG_LINE_START) != 0u) &&
                      (_build->tokens[inner->first].span.column >
                       _build->tokens[item->first].span.column) );
         }
@@ -1723,7 +1723,7 @@ d_internal_lift(
     uint32_t at   = _k;
 
     // out through braceless bodies and the scopes that hold them
-    while ( (at != D_SYNTAX_NONE)                &&
+    while ( (at != D_SYNTAX_NONE) &&
             (at < (uint32_t)_build->items.count) )
     {
         const struct dj_syntax_item* const item = &_build->items.items[at];
@@ -1927,7 +1927,7 @@ d_internal_keyword_since(
 
     // the dialect's keyword rows
     for (size_t at = 0u;
-         ( (dialect)                     &&
+         ( (dialect) &&
            (at < dialect->keyword_count) );
          ++at)
     {
@@ -1937,7 +1937,7 @@ d_internal_keyword_since(
              (row->since != D_LEX_NEVER)      &&
              (strcmp(row->text,
                      _build->spelling) == 0)  &&
-             ( (since == 0u)        ||
+             ( (since == 0u) ||
                (row->since < since) ) )
         {
             since = row->since;
@@ -1976,8 +1976,8 @@ d_internal_comment_is_rule(
     size_t            size = token->span.length;
 
     // trailing blanks aside
-    while ( (size > 0u)                   &&
-            ( (text[size - 1u] == ' ')  ||
+    while ( (size > 0u) &&
+            ( (text[size - 1u] == ' ') ||
               (text[size - 1u] == '\r') ) )
     {
         --size;
@@ -1986,13 +1986,13 @@ d_internal_comment_is_rule(
     size_t at = 0u;
 
     // the slashes
-    while ( (at < size)       &&
+    while ( (at < size) &&
             (text[at] == '/') )
     {
         ++at;
     }
 
-    while ( (at < size)       &&
+    while ( (at < size) &&
             (text[at] == ' ') )
     {
         ++at;
@@ -2061,7 +2061,7 @@ d_internal_roman_value(
         }
     }
 
-    return ( (at > 0u)           &&
+    return ( (at > 0u) &&
              (_text[at] == '\0') ) ? total : 0u;
 }
 
@@ -2098,8 +2098,8 @@ d_internal_rule_above(
     size_t                       size = rule->span.length;
 
     // a delimiter ends in the character it is drawn in
-    while ( (size > 1u)                   &&
-            ( (text[size - 1u] == ' ')  ||
+    while ( (size > 1u) &&
+            ( (text[size - 1u] == ' ') ||
               (text[size - 1u] == '\r') ) )
     {
         --size;
@@ -2132,14 +2132,14 @@ d_internal_ordinal_span(
 {
     size_t at = 0u;
 
-    while ( (_size > 0u)                    &&
-            ( (_text[_size - 1u] == ' ')  ||
+    while ( (_size > 0u) &&
+            ( (_text[_size - 1u] == ' ') ||
               (_text[_size - 1u] == '\r') ) )
     {
         --_size;
     }
 
-    while ( (at < _size)       &&
+    while ( (at < _size) &&
             (_text[at] == '/') )
     {
         ++at;
@@ -2147,7 +2147,7 @@ d_internal_ordinal_span(
 
     const size_t slashes = at;
 
-    while ( (at < _size)       &&
+    while ( (at < _size) &&
             (_text[at] == ' ') )
     {
         ++at;
@@ -2155,7 +2155,7 @@ d_internal_ordinal_span(
 
     const size_t first = at;
 
-    while ( (at < _size)                             &&
+    while ( (at < _size) &&
             (isalpha((unsigned char)_text[at]) != 0) )
     {
         ++at;
@@ -2168,15 +2168,15 @@ d_internal_ordinal_span(
          (at == first)       ||
          (at >= _size)       ||
          (_text[at] != '.')  ||
-         ( ((at + 1u) < _size)     &&
+         ( ((at + 1u) < _size) &&
            (_text[at + 1u] != ' ') ) )
     {
         return 0u;
     }
 
     *_out_first = first;
-    *_out_apart = ( ((at + 1u) >= _size)        ||
-                    ( ((at + 2u) < _size)     &&
+    *_out_apart = ( ((at + 1u) >= _size) ||
+                    ( ((at + 2u) < _size) &&
                       (_text[at + 2u] == ' ') ) );
 
     return (at - first);
@@ -2228,7 +2228,7 @@ d_internal_letter_ordinal(
                                                        &apart);
 
     // an ordinal of one letter to a few
-    if ( (length == 0u)                    ||
+    if ( (length == 0u) ||
          (length > D_INTERNAL_ORDINAL_MAX) )
     {
         return 0u;
@@ -2243,7 +2243,7 @@ d_internal_letter_ordinal(
 
     // one letter or a numeral; and with no delimiter above, apart from its
     // name
-    if ( ( (length > 1u)                        &&
+    if ( ( (length > 1u) &&
            (d_internal_roman_value(_out) == 0u) ) ||
          ( (*_out_rule == '\0') &&
            (!apart) ) )
@@ -2449,7 +2449,7 @@ d_internal_comment_marker(
                                          token->span.offset;
     size_t                       size  = token->span.length;
 
-    while ( (size > 0u)                  &&
+    while ( (size > 0u) &&
             ( (text[size - 1u] == ' ')   ||
               (text[size - 1u] == '\r')  ||
               (text[size - 1u] == '/') ) )
@@ -2459,7 +2459,7 @@ d_internal_comment_marker(
 
     size_t at = 0u;
 
-    while ( (at < size)       &&
+    while ( (at < size) &&
             (text[at] == '/') )
     {
         ++at;
@@ -2467,7 +2467,7 @@ d_internal_comment_marker(
 
     const size_t slashes = at;
 
-    while ( (at < size)       &&
+    while ( (at < size) &&
             (text[at] == ' ') )
     {
         ++at;
@@ -2512,7 +2512,7 @@ d_internal_comment_marker(
             dotted = false;
 
             // a period after them
-            if ( (at < size)       &&
+            if ( (at < size) &&
                  (text[at] == '.') )
             {
                 dotted = true;
@@ -2557,7 +2557,7 @@ d_internal_comment_marker(
 
     const size_t after = at;
 
-    while ( (at < size)       &&
+    while ( (at < size) &&
             (text[at] == ' ') )
     {
         ++at;
@@ -2570,7 +2570,7 @@ d_internal_comment_marker(
                                                         _at - 1u))  &&
                             (_build->tokens[_at - 1u].end_line + 1u
                              == token->span.line) );
-    const bool   over   = ( ((size_t)_at + 1u < _build->count)     &&
+    const bool   over   = ( ((size_t)_at + 1u < _build->count) &&
                             (d_internal_comment_is_rule(_build,
                                                         _at + 1u)) );
     const char*  marker = NULL;
@@ -2673,7 +2673,7 @@ d_internal_comment_toc(
     size_t                       at    = 0u;
 
     // the opener and the space after it
-    while ( (at < size)            &&
+    while ( (at < size) &&
             ( (text[at] == '/')   ||
               (text[at] == '*')   ||
               (text[at] == ' ')   ||
@@ -2709,7 +2709,7 @@ d_internal_comment_toc(
         size_t end = at;
 
         // to the line's end
-        while ( (end < size)        &&
+        while ( (end < size) &&
                 (text[end] != '\n') )
         {
             ++end;
@@ -2718,8 +2718,8 @@ d_internal_comment_toc(
         size_t first = at;
 
         // blanks before the text aside
-        while ( (first < end)             &&
-                ( (text[first] == ' ')  ||
+        while ( (first < end) &&
+                ( (text[first] == ' ') ||
                   (text[first] == '\r') ) )
         {
             ++first;
@@ -2732,7 +2732,7 @@ d_internal_comment_toc(
         at = end + 1u;
 
         // the closer's line holds no entry
-        if ( (first < end)        &&
+        if ( (first < end) &&
              (text[first] == '*') )
         {
             continue;
@@ -2777,13 +2777,13 @@ d_internal_comment_toc(
 
         for (size_t which = first; which < scan; ++which)
         {
-            upper = ( (upper)                       &&
+            upper = ( (upper) &&
                       (strchr("IVXLC",
                               text[which]) != NULL) );
-            lower = ( (lower)                       &&
+            lower = ( (lower) &&
                       (strchr("ivx",
                               text[which]) != NULL) );
-            alpha = ( (alpha)                                    &&
+            alpha = ( (alpha) &&
                       (isalpha((unsigned char)text[which]) != 0) );
         }
 
@@ -2794,7 +2794,7 @@ d_internal_comment_toc(
         unsigned value                             = 0u;
 
         if ( ( (upper) ||
-               (lower) )                        &&
+               (lower) ) &&
              (length <= D_INTERNAL_ORDINAL_MAX) )
         {
             memcpy(word,
@@ -3459,15 +3459,15 @@ d_internal_contract(
 
         const size_t word = end - at - 1u;
 
-        if ( ( (word == 6u)      &&
+        if ( ( (word == 6u) &&
                (memcmp(text + at + 1u,
                        "return",
                        6u) == 0) )  ||
-             ( (word == 7u)      &&
+             ( (word == 7u) &&
                (memcmp(text + at + 1u,
                        "returns",
                        7u) == 0) )  ||
-             ( (word == 6u)      &&
+             ( (word == 6u) &&
                (memcmp(text + at + 1u,
                        "retval",
                        6u) == 0) ) )
@@ -3476,7 +3476,7 @@ d_internal_contract(
         }
 
         // only @param names a parameter
-        if ( (word != 5u)      ||
+        if ( (word != 5u) ||
              (memcmp(text + at + 1u,
                      "param",
                      5u) != 0) )
@@ -3485,7 +3485,7 @@ d_internal_contract(
         }
 
         // `[in]`, `[out]` or `[in,out]`, hard against the tag
-        if ( (end < size)       &&
+        if ( (end < size) &&
              (text[end] == '[') )
         {
             while ( (end < size)        &&
@@ -3495,7 +3495,7 @@ d_internal_contract(
                 ++end;
             }
 
-            end += ( (end < size)       &&
+            end += ( (end < size) &&
                      (text[end] == ']') ) ? 1u : 0u;
         }
         else
@@ -3503,7 +3503,7 @@ d_internal_contract(
             ++undirected;
         }
 
-        while ( (end < size)       &&
+        while ( (end < size) &&
                 (text[end] == ' ') )
         {
             ++end;
@@ -3511,7 +3511,7 @@ d_internal_contract(
 
         const size_t name = end;
 
-        while ( (end < size)               &&
+        while ( (end < size) &&
                 ( (text[end] == '_')      ||
                   ( (text[end] >= 'a') &&
                     (text[end] <= 'z') )  ||
@@ -3523,7 +3523,7 @@ d_internal_contract(
             ++end;
         }
 
-        if ( (end > name)                     &&
+        if ( (end > name) &&
              (tags < D_INTERNAL_CONTRACT_MAX) )
         {
             tag_at[tags]     = name;
@@ -3910,12 +3910,12 @@ d_internal_fn_special(
         const int kind = _build->tokens[at].kind;
 
         // a template head's arguments, and an attribute's brackets
-        if ( (kind == D_TOKEN_LESS)         ||
+        if ( (kind == D_TOKEN_LESS) ||
              (kind == D_TOKEN_BRACKET_OPEN) )
         {
             int open = 1;
 
-            while ( (open > 0)    &&
+            while ( (open > 0) &&
                     (++at < name) )
             {
                 const int inner = _build->tokens[at].kind;
@@ -4132,7 +4132,7 @@ d_internal_void_by_name(
 
         if ( (d_internal_directive_is(_build,
                                       at,
-                                      "enable_if"))  ||
+                                      "enable_if")) ||
              (d_internal_directive_is(_build,
                                       at,
                                       "enable_if_t")) )
@@ -4186,7 +4186,7 @@ d_internal_fn_returns(
 
     return ( ( ((item->flags & D_SYNTAX_ITEM_FLAG_RETURNS_VOID) != 0u) &&
                (d_internal_void_outside_angles(_build,
-                                               _k)) )  ||
+                                               _k)) ) ||
              (d_internal_void_by_name(_build,
                                       _k)) )
            ? "void"
@@ -4709,7 +4709,7 @@ d_internal_macro_scopes(
               (item->parent == D_SYNTAX_NONE) );
 
         // a new scope starts with nothing open
-        if ( (k == 0u)              ||
+        if ( (k == 0u) ||
              (item->scope != scope) )
         {
             scope = item->scope;
@@ -5106,7 +5106,7 @@ d_token_node_build(
         }
 
         // a paired closer is represented by its group
-        if ( (d_syntax_is_closer(token->kind))         &&
+        if ( (d_syntax_is_closer(token->kind)) &&
              (build.groups.match[at] != D_SYNTAX_NONE) )
         {
             continue;

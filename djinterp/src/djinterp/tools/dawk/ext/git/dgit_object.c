@@ -25,7 +25,7 @@
 * path:      /src/djinterp/tools/dawk/ext/git/dgit_object.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "./dgit_internal.h"  // corresponding header: dj_git_repo layout
 // std
@@ -307,7 +307,7 @@ d_internal_resolve_path(
 )
 {
     // absolute: as it is
-    if ( (_path[0] == '/')     ||
+    if ( (_path[0] == '/') ||
          ( (_path[0] != '\0') &&
            (_path[1] == ':') ) )
     {
@@ -596,7 +596,7 @@ d_internal_stores(
     }
 
     const char* const named = getenv("GIT_OBJECT_DIRECTORY");
-    char* const       own   = ( (named)            &&
+    char* const       own   = ( (named) &&
                                 (named[0] != '\0') )
                               ? d_git_path_join("",
                                                 named)
@@ -728,7 +728,7 @@ d_internal_index_layout(
 
     // the fanout's room, and version 2's number
     if ( (_pack->idx_length < (head + (2u * _hash))) ||
-         ( (two)                                   &&
+         ( (two) &&
            (d_internal_be32(&_pack->idx[4]) != 2u) ) )
     {
         return false;
@@ -919,7 +919,7 @@ d_internal_packs(
 
     // each index
     for (size_t at = 0u;
-         ( (loaded)     &&
+         ( (loaded) &&
            (at < count) );
          ++at)
     {
@@ -2337,7 +2337,7 @@ d_internal_read_any(
                                     &there)) ||
              (there) )
         {
-            return ( (there)              &&
+            return ( (there) &&
                      (_out->data != NULL) );
         }
 
@@ -2459,7 +2459,7 @@ d_git_repo_has(
                                   _repo->stores[store].path,
                                   _oid);
         struct dj_git_file_info info  = {0};
-        const bool              loose = ( (path)                   &&
+        const bool              loose = ( (path) &&
                                           (d_git_file_info(path,
                                                            &info)) );
 
@@ -2825,7 +2825,7 @@ d_git_repo_parse_commit(
                                   key,
                                   sizeof(key)))
     {
-        tree = ( (tree)                ||
+        tree = ( (tree) ||
                  (strcmp(key,
                          "tree") == 0) );
 
@@ -3086,7 +3086,7 @@ d_git_tree_find(
         d_git_object_release(&tree);
 
         // the entry, a tree when more of the path follows
-        if ( (!found)                    ||
+        if ( (!found) ||
              ( (slash)             &&
                (slash[1] != '\0')  &&
                (entry.mode != 040000u) ) )
@@ -3340,7 +3340,7 @@ d_internal_prefix_search(
 
     // each store
     for (size_t store = 0u;
-         ( (_prefix->found < 2u)        &&
+         ( (_prefix->found < 2u) &&
            (store < _repo->store_count) );
          ++store)
     {
@@ -3586,7 +3586,7 @@ d_internal_midx_chain(
 
     // each layer's name, a line each
     for (char* line = text;
-         ( (line)          &&
+         ( (line) &&
            (*line != '\0') );)
     {
         char* const end  = strchr(line,
@@ -3780,7 +3780,7 @@ d_internal_auto_abbrev(
 
     // every pack's objects
     for (size_t store = 0u;
-         ( (d_internal_stores(_repo))   &&
+         ( (d_internal_stores(_repo)) &&
            (store < _repo->store_count) );
          ++store)
     {

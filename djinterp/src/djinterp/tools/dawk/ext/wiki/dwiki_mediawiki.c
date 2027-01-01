@@ -34,7 +34,7 @@
 * path:      /src/djinterp/tools/dawk/ext/wiki/dwiki_mediawiki.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 // std
 #include <stdio.h>   // snprintf
@@ -418,7 +418,7 @@ d_internal_is_space_or_tab(
     char _c
 )
 {
-    return ( (_c == ' ')  ||
+    return ( (_c == ' ') ||
              (_c == '\t') );
 }
 
@@ -435,7 +435,7 @@ d_internal_is_space(
     char _c
 )
 {
-    return ( (_c != '\0')         &&
+    return ( (_c != '\0') &&
              (strchr(" \t\n\r\f\v",
                      _c) != NULL) );
 }
@@ -755,7 +755,7 @@ d_internal_url_stop(
          (strncmp(_at,
                   "&gt;",
                   4u) == 0)  ||
-         ( (_bare)            &&
+         ( (_bare) &&
            (strncmp(_at,
                     "&nbsp;",
                     6u) == 0) ) )
@@ -877,9 +877,9 @@ d_internal_ends_reference(
     for (size_t at = start + ((hex) ? 1u : 0u); at < _at; ++at)
     {
         // a byte no number of this kind holds
-        if ( ( (hex)                           &&
+        if ( ( (hex) &&
                (!d_internal_is_hex(_text[at])) ) ||
-             ( (!hex)                &&
+             ( (!hex) &&
                ( (_text[at] < '0') ||
                  (_text[at] > '9') ) ) )
         {
@@ -1452,7 +1452,7 @@ d_internal_trimmed(
 )
 {
     // space, tabs and line endings either side
-    while ( (*_start < *_end)            &&
+    while ( (*_start < *_end) &&
             ( (d_internal_is_space_or_tab(_text[*_start]))  ||
               (_text[*_start] == '\n')                      ||
               (_text[*_start] == '\r') ) )
@@ -1461,7 +1461,7 @@ d_internal_trimmed(
     }
 
     // and the space at its end
-    while ( (*_end > *_start)               &&
+    while ( (*_end > *_start) &&
             ( (d_internal_is_space_or_tab(_text[*_end - 1u]))  ||
               (_text[*_end - 1u] == '\n')                      ||
               (_text[*_end - 1u] == '\r') ) )
@@ -1865,7 +1865,7 @@ d_internal_template_kind(
     _named->name_end   = (end > first) ? (at[end - 1u] + 1u) : at[first];
     _named->name       = d_wiki_copy(&name[first],
                                      end - first);
-    _mw->failed        = ( (_mw->failed)   ||
+    _mw->failed        = ( (_mw->failed) ||
                            (!_named->name) );
     free(name);
     free(at);
@@ -2454,7 +2454,7 @@ d_internal_preprocess(
             }
 
             // one `=` where a named argument's could be is that
-            if ( (equals == 0u)                                               ||
+            if ( (equals == 0u) ||
                  ( (equals == 1u)          &&
                    (top)                   &&
                    ( (top->open == '{') ||
@@ -2519,7 +2519,7 @@ d_internal_preprocess(
                 run++;
             }
 
-            const bool   held = ( (dash)     &&
+            const bool   held = ( (dash) &&
                                   (run > 2u) );
             const size_t many = (held) ? (run - 1u) : run;
 
@@ -2532,7 +2532,7 @@ d_internal_preprocess(
                                        count,
                                        sizeof(*stack))) ||
                      (!d_internal_new_piece(&stack[count],
-                                            ( (dash)  &&
+                                            ( (dash) &&
                                               (!held) ) ? '-'
                                                                   : brace,
                                             many,
@@ -2568,10 +2568,10 @@ d_internal_preprocess(
         }
 
         // the close of the top
-        if ( (top)                      &&
-             ( ( (c == '}')         &&
+        if ( (top) &&
+             ( ( (c == '}') &&
                  (top->open == '{') ) ||
-               ( (c == ']')         &&
+               ( (c == ']') &&
                  (top->open == '[') ) ) )
         {
             size_t run = 0;
@@ -2636,7 +2636,7 @@ d_internal_preprocess(
                     break;
                 }
 
-                top->dash = ( (held)  &&
+                top->dash = ( (held) &&
                               (!dash) );
             }
             else
@@ -2650,7 +2650,7 @@ d_internal_preprocess(
 
         // a pipe between a template's parts, or the converter's, and the
         // first `=` of one
-        if ( (top)                  &&
+        if ( (top) &&
              ( (top->open == '{') ||
                (top->open == '-') ) )
         {
@@ -2717,8 +2717,8 @@ d_internal_attribute(
         // the name, after what is no part of a name
         if ( (!d_internal_starts_with(&_text[at],
                                       length,
-                                      _name))           ||
-             ( (at > _from)                           &&
+                                      _name)) ||
+             ( (at > _from) &&
                (!d_internal_is_space(_text[at - 1u])) ) )
         {
             continue;
@@ -2748,7 +2748,7 @@ d_internal_attribute(
         }
 
         const char quote = (start < _to) ? _text[start] : '\0';
-        size_t     end   = start + ( ( (quote == '"')  ||
+        size_t     end   = start + ( ( (quote == '"') ||
                                        (quote == '\'') )
                                          ? 1u : 0u );
 
@@ -2756,7 +2756,7 @@ d_internal_attribute(
 
         // to its close quote, or to space or the `/` of `/>`
         while ( (end < _to) &&
-                ( ( (quote == '"')  ||
+                ( ( (quote == '"') ||
                     (quote == '\'') )
                       ? (_text[end] != quote)
                       : ( (!d_internal_is_space(_text[end])) &&
@@ -2798,7 +2798,7 @@ d_internal_include_only(
 {
     const char* const text   = _mw->text;
     size_t            end_at = _end;
-    const bool        empty  = ( (_open_end >= (_at + 2u))     &&
+    const bool        empty  = ( (_open_end >= (_at + 2u)) &&
                                  (text[_open_end - 2u] == '/') );
     const size_t      close  = (empty)
                                    ? _open_end
@@ -2919,7 +2919,7 @@ d_internal_angle(
         return close;
     }
 
-    const bool   closing = ( ((_at + 1u) < _end)     &&
+    const bool   closing = ( ((_at + 1u) < _end) &&
                              (text[_at + 1u] == '/') );
     const size_t name    = _at + ((closing) ? 2u : 1u);
     const size_t length  = d_internal_tag_name(text,
@@ -3001,7 +3001,7 @@ d_internal_angle(
                                                    sizeof(elements[0]));
 
     // only an extension's open tag begins an element
-    if ( (closing)         ||
+    if ( (closing) ||
          ( (!is_literal) &&
            (!is_element) ) )
     {
@@ -3078,7 +3078,7 @@ d_internal_angle(
     hidden->attributes     = name + length;
     hidden->attributes_end = close_at - 1u;
 
-    const bool   gallery     = ( (length == 7u)                      &&
+    const bool   gallery     = ( (length == 7u) &&
                                  (d_internal_starts_with(&text[name],
                                                          length,
                                                          "gallery")) );
@@ -3104,7 +3104,7 @@ d_internal_angle(
     // an element's content is read on its own, and a gallery's, whose
     // lines hold wikitext
     if ( ( (is_element) ||
-           (gallery) )                    &&
+           (gallery) ) &&
          (_depth < D_INTERNAL_MOST_DEPTH) )
     {
         d_internal_preprocess(_mw,
@@ -3587,7 +3587,7 @@ d_internal_image_part(
                                                               manual,
                                                               2u,
                                                               true)) );
-    const bool               frameless = ( (length == 9u)    &&
+    const bool               frameless = ( (length == 9u) &&
                                            (memcmp(part,
                                                    "frameless",
                                                    9u) == 0) );
@@ -3629,7 +3629,7 @@ d_internal_image_part(
     }
 
     // a size: 200px, x100px, 200x100px
-    while ( (at < length)         &&
+    while ( (at < length) &&
             ( ( (part[at] >= '0') &&
                 (part[at] <= '9') ) ||
               (part[at] == 'x') ) )
@@ -3698,7 +3698,7 @@ d_internal_image_parts(
     // each part, apart by `|` outside links within
     for (size_t at = _from; at <= _to; ++at)
     {
-        const bool two = ( ((at + 1u) < _to)           &&
+        const bool two = ( ((at + 1u) < _to) &&
                            (text[at] == text[at + 1u]) );
 
         // a link within the caption opens
@@ -3900,7 +3900,7 @@ d_internal_page_and_anchor(
     _link->anchor = d_wiki_copy((hash) ? (hash + 1) : "",
                                 (hash) ? strlen(hash + 1) : 0u);
 
-    return ( (_link->page)   &&
+    return ( (_link->page) &&
              (_link->anchor) );
 }
 
@@ -4009,7 +4009,7 @@ d_internal_link_title(
 
     // `[[a|]]` links to nothing, and a URL's protocol makes no link, `//`
     // among them
-    return ( ( (bar == 0u)                    ||
+    return ( ( (bar == 0u) ||
                (_out->close != (title + bar)) ) &&
              (d_internal_protocol(&text[_out->title_start],
                                   span,
@@ -4164,7 +4164,7 @@ d_internal_title_text(
 
     const bool ok = ( (d_internal_percent_decode(&decoded,
                                                  _title,
-                                                 _length))  &&
+                                                 _length)) &&
                       (d_internal_unescape(_out,
                                            decoded.text,
                                            decoded.length)) );
@@ -4238,10 +4238,10 @@ d_internal_valid_page(
                      "/./") == NULL)   &&
              (strstr(_page,
                      "/../") == NULL)  &&
-             ( (length < 2u)       ||
+             ( (length < 2u) ||
                (strcmp(&_page[length - 2u],
                        "/.") != 0) )   &&
-             ( (length < 3u)        ||
+             ( (length < 3u) ||
                (strcmp(&_page[length - 3u],
                        "/..") != 0) ) );
 }
@@ -4272,7 +4272,7 @@ d_internal_whole_url(
         size_t close = at + 1u;
 
         // its hex digits, `:`s and `.`s
-        while ( (close < _length)         &&
+        while ( (close < _length) &&
                 ( (d_internal_is_hex(_text[close]))  ||
                   (_text[close] == ':')              ||
                   (_text[close] == '.') ) )
@@ -4385,10 +4385,10 @@ d_internal_option_target(
     // memory that ran out
     if ( (!_link->target)          ||
          (!_link->label)           ||
-         ( (_scheme > 0u)       &&
-           ( (!_link->page)   ||
+         ( (_scheme > 0u) &&
+           ( (!_link->page) ||
              (!_link->anchor) ) )  ||
-         ( (_scheme == 0u)                      &&
+         ( (_scheme == 0u) &&
            (!d_internal_page_and_anchor(_link)) ) )
     {
         free(_link->target);
@@ -4818,7 +4818,7 @@ d_internal_url_end(
         size_t close = end + 1u;
 
         // its hex digits, `:`s and `.`s
-        while ( (close < length)         &&
+        while ( (close < length) &&
                 ( (d_internal_is_hex(text[close]))  ||
                   (text[close] == ':')              ||
                   (text[close] == '.') ) )
@@ -5142,10 +5142,10 @@ d_internal_url_trail(
     size_t     end    = _end;
 
     // what trails it
-    while ( (end > _at)                      &&
+    while ( (end > _at) &&
             ( (strchr(",;\\.:!?",
                       _text[end - 1u]) != NULL) ||
-              ( (!parens)                &&
+              ( (!parens) &&
                 (_text[end - 1u] == ')') ) ) )
     {
         end--;
@@ -5427,7 +5427,7 @@ d_internal_stream_links(
 
     // each piece
     for (size_t index = 0;
-         ( (!_stream->failed)    &&
+         ( (!_stream->failed) &&
            (index < opens.count) );
          ++index)
     {
@@ -6606,7 +6606,7 @@ d_internal_read_blocks(
                                                                       &last);
 
         // a paragraph, or lines that begin with a space, go on together
-        if ( ( (kind == D_WIKI_PARAGRAPH)    ||
+        if ( ( (kind == D_WIKI_PARAGRAPH) ||
                (kind == D_WIKI_PREFORMATTED) )      &&
              (current != D_WIKI_NONE)               &&
              ((current + 1u) == wiki->block_count)  &&
@@ -6800,7 +6800,7 @@ d_internal_row_cells(
 
     // a line of cells begins with `|` or `!`, but `|}`, `|-` and `|+`
     if ( ( (first != '|') &&
-           (first != '!') )                     ||
+           (first != '!') ) ||
          ( (first == '|')        &&
            ((start + 1u) < end)  &&
            (strchr("}-+",
@@ -6816,7 +6816,7 @@ d_internal_row_cells(
          ++at)
     {
         const bool split = ( ((at + 1u) < end)               &&
-                             ( ( (text[at] == '|')      &&
+                             ( ( (text[at] == '|') &&
                                  (text[at + 1u] == '|') ) ||
                                ( (first == '!')     &&
                                  (text[at] == '!')  &&
@@ -6878,7 +6878,7 @@ d_internal_table_cells(
 
     // each table
     for (size_t index = 0;
-         ( (!_mw->failed)              &&
+         ( (!_mw->failed) &&
            (index < wiki->block_count) );
          ++index)
     {
@@ -7110,7 +7110,7 @@ d_internal_gallery_line(
                                image.link_end);
     }
 
-    _mw->failed = ( (_mw->failed)   ||
+    _mw->failed = ( (_mw->failed) ||
                     (stream.failed) );
     d_internal_free_stream(&stream);
 
@@ -7160,7 +7160,7 @@ d_internal_gallery(
             d_internal_stream_links(&stream);
         }
 
-        _mw->failed = ( (_mw->failed)   ||
+        _mw->failed = ( (_mw->failed) ||
                         (stream.failed) );
         d_internal_free_stream(&stream);
     }
@@ -7222,13 +7222,13 @@ d_internal_read_streams(
         d_internal_stream_links(&stream);
     }
 
-    _mw->failed = ( (_mw->failed)   ||
+    _mw->failed = ( (_mw->failed) ||
                     (stream.failed) );
     d_internal_free_stream(&stream);
 
     // each element's content, and what <includeonly> holds
     for (size_t index = 0;
-         ( (!_mw->failed)              &&
+         ( (!_mw->failed) &&
            (index < _mw->hidden_count) );
          ++index)
     {
@@ -7269,7 +7269,7 @@ d_internal_read_streams(
             d_internal_stream_links(&stream);
         }
 
-        _mw->failed = ( (_mw->failed)   ||
+        _mw->failed = ( (_mw->failed) ||
                         (stream.failed) );
         d_internal_free_stream(&stream);
     }
@@ -7423,7 +7423,7 @@ d_internal_label(
         size_t start = _link->target_start;
 
         // a title shows without its leading `:`
-        while ( (start < _link->target_end)   &&
+        while ( (start < _link->target_end) &&
                 ( (_mw->text[start] == ':') ||
                   (_mw->text[start] == ' ') ) )
         {
@@ -7454,7 +7454,7 @@ d_internal_label(
                             0u);
     _link->label = d_wiki_buffer_take(&shown);
 
-    return ( (ok)                   &&
+    return ( (ok) &&
              (_link->label != NULL) );
 }
 
@@ -7497,7 +7497,7 @@ d_internal_labels(
 
     // the labels
     for (size_t index = 0;
-         ( (!_mw->failed)             &&
+         ( (!_mw->failed) &&
            (index < wiki->link_count) );
          ++index)
     {
@@ -7561,7 +7561,7 @@ d_internal_titles(
 
     // each heading's title
     for (size_t index = 0;
-         ( (!_mw->failed)                &&
+         ( (!_mw->failed) &&
            (index < wiki->heading_count) );
          ++index)
     {
@@ -7605,7 +7605,7 @@ d_internal_redirect(
     size_t                at   = (wiki->bom) ? 3u : 0u;
 
     // space, then #REDIRECT, then perhaps `:`, then space
-    while ( (at < _mw->length)          &&
+    while ( (at < _mw->length) &&
             ( (d_internal_is_space_or_tab(_mw->text[at]))  ||
               (_mw->text[at] == '\n')                      ||
               (_mw->text[at] == '\r') ) )
@@ -7939,7 +7939,7 @@ d_internal_fragment(
             (count < 1024u) )
     {
         const size_t mark  = (odd) ? 0u : d_internal_mark_width(at);
-        const size_t space = ( (odd)       ||
+        const size_t space = ( (odd) ||
                                (mark > 0u) )
                                  ? 0u : d_internal_space_width(at);
 
@@ -7947,7 +7947,7 @@ d_internal_fragment(
         if ( (mark > 0u) ||
              (space > 0u) )
         {
-            run = ( (run)        ||
+            run = ( (run) ||
                     (space > 0u) );
             at += (mark > 0u) ? mark : space;
 
@@ -8061,7 +8061,7 @@ d_internal_anchor_form(
                             "",
                             0u);
 
-    const bool ok = ( (!spaced.failed)               &&
+    const bool ok = ( (!spaced.failed) &&
                       (d_internal_fragment(_out,
                                            spaced.text,
                                            _legacy)) );
@@ -8233,7 +8233,7 @@ d_internal_number(
 
     // each heading, in order
     for (size_t index = 0;
-         ( (ok)                           &&
+         ( (ok) &&
            (index < _wiki->heading_count) );
          ++index)
     {
@@ -8244,13 +8244,13 @@ d_internal_number(
                                 &count,
                                 heading->anchor);
 
-        ok = ( (number != D_WIKI_NONE)        &&
+        ok = ( (number != D_WIKI_NONE) &&
                (d_internal_anchor_form(&legacy,
                                        (heading->title)
                                            ? heading->title : "",
                                        true)) );
 
-        const bool same = ( (ok)                           &&
+        const bool same = ( (ok) &&
                             (strcmp(legacy.text,
                                     heading->anchor) == 0) );
 
@@ -8454,10 +8454,10 @@ d_internal_write_page_link(
     // what would read as another link, or end this one
     if ( (strpbrk(_page,
                   "#|[]{}<>") != NULL)   ||
-         ( (_anchor)                  &&
+         ( (_anchor) &&
            (strpbrk(_anchor,
                     "|[]{}") != NULL) )  ||
-         ( (_label)                   &&
+         ( (_label) &&
            ( (strstr(_label,
                      "[[") != NULL) ||
              (strstr(_label,
@@ -8579,7 +8579,7 @@ d_internal_write_url_link(
         // a URL that is all URL bytes
         for (const char* at = _url; *at != '\0'; ++at)
         {
-            bare = ( (bare)                        &&
+            bare = ( (bare) &&
                      (d_internal_is_url_byte(*at)) );
         }
 
@@ -8710,7 +8710,7 @@ d_internal_write_code(
 
     // <syntaxhighlight> holds its code as it is, so not its own close
     for (const char* at = _code;
-         ( (highlight)   &&
+         ( (highlight) &&
            (*at != '\0') );
          ++at)
     {
@@ -8883,11 +8883,11 @@ d_internal_write_cell(
     // each byte
     for (size_t at = 0; at < _length; ++at)
     {
-        const bool pair = ( (at + 1u < _length)           &&
+        const bool pair = ( (at + 1u < _length) &&
                             (_cell[at + 1u] == _cell[at]) );
 
         // a link's or a template's brackets, opened and closed
-        if ( (pair)                 &&
+        if ( (pair) &&
              ( (_cell[at] == '[') ||
                (_cell[at] == '{') ) )
         {
@@ -9037,8 +9037,8 @@ d_internal_ends_protocol(
     }
 
     // a word of its own, that a protocol's name with its `:` is
-    if ( (start == _colon)                             ||
-         ( (start > _text)                           &&
+    if ( (start == _colon) ||
+         ( (start > _text) &&
            ( (d_internal_is_alnum(start[-1]))  ||
              (start[-1] == '_')                ||
              (((unsigned char)start[-1]) >= 0x80u) ) ) )

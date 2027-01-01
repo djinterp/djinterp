@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/tools/dawk/ext/ninja/test_dninja.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/ninja/dninja.h"  // corresponding header
 // std
@@ -584,7 +584,7 @@ d_tests_reading(void)
                                              s[1].value),
                                "-O2 -g")),
                    "  a continued value: its continuation dropped");
-    d_tests_check( ( (s[1].line == 3u)     &&
+    d_tests_check( ( (s[1].line == 3u) &&
                      (s[1].end_line == 4u) ),
                    "  ...and its lines, 3 to 4");
     d_tests_check( (s[2].kind == D_NINJA_RULE)  &&

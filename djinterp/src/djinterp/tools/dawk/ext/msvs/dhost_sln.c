@@ -19,7 +19,7 @@
 * path:      /src/djinterp/tools/dawk/ext/msvs/dhost_sln.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/msvs/dhost_sln.h"  // corresponding header
 // std
@@ -32,7 +32,7 @@
 #include "../../../../../../inc/djinterp/tools/dawk/ext/msvs/dmsvs_doc.h"  // dj_msvs_doc
 #include "../../../../../../inc/djinterp/c/text/text_source.h"  // d_text_read,
                                                                 // d_text_write
-#include "../../../../../../inc/djinterp/tools/dawk/dvalue.h"              // d_awk_value_text
+#include "../../../../../../inc/djinterp/tools/dawk/dvalue.h"  // d_awk_value_text
 
 
 // D_INTERNAL_FOLDER_TYPE
@@ -160,7 +160,7 @@ d_internal_fail(
     (void)snprintf(_host->error,
                    sizeof(_host->error),
                    "%s",
-                   ( (_why)            &&
+                   ( (_why) &&
                      (_why[0] != '\0') ) ? _why : "failed");
     d_awk_value_set_number(_out,
                            -1.0);
@@ -643,8 +643,8 @@ d_internal_project_id(
                                                       '/');
     const char* const back                  = strrchr(solution,
                                                       '\\');
-    const char* const parts                 = ( (slash)            &&
-                                                ( (!back)        ||
+    const char* const parts                 = ( (slash) &&
+                                                ( (!back) ||
                                                   (slash > back) ) )
                                             ? slash : back;
     char              file[D_INTERNAL_PATH] = {0};
@@ -681,7 +681,7 @@ d_internal_project_id(
                         0u))
         {
             for (size_t at = 0;
-                 ( (!found)                     &&
+                 ( (!found) &&
                    (at < records.element_count) );
                  ++at)
             {
@@ -775,7 +775,7 @@ d_internal_stem(
     (void)snprintf(_out,
                    _capacity,
                    "%.*s",
-                   (int)( ( (dot)        &&
+                   (int)( ( (dot) &&
                             (dot > name) ) ? (size_t)(dot - name)
                                                 : strlen(name) ),
                    name);
@@ -1054,7 +1054,7 @@ d_internal_slnx_add_project(
     const char* const pairs[] = { "Path", _path, "Id", _id };
     const struct dj_msvs_new_element made =
     {
-        "Project", NULL, pairs, ( (_id)            &&
+        "Project", NULL, pairs, ( (_id) &&
                                   (_id[0] != '\0') ) ? 2u : 1u
     };
     const struct dj_msvs* const records = d_msvs_doc_records(_doc);
@@ -1097,7 +1097,7 @@ d_internal_slnx_remove_dependencies(
 
         // the first, within the one project or any
         for (size_t at = 0;
-             ( (found == D_MSVS_NONE)        &&
+             ( (found == D_MSVS_NONE) &&
                (at < records->project_count) );
              ++at)
         {
@@ -1335,7 +1335,7 @@ d_internal_sln_global(
         return true;
     }
 
-    const bool ended = ( (records->length > 0u)                        &&
+    const bool ended = ( (records->length > 0u) &&
                          (records->text[records->length - 1u] == '\n') );
 
     (void)snprintf(text,
@@ -1395,8 +1395,8 @@ d_internal_sln_ensure(
 
     // the configurations first, the projects' after the solution's, and
     // any other before ExtensibilityGlobals, or last
-    if ( (solution)                   ||
-         ( (project)                &&
+    if ( (solution) ||
+         ( (project) &&
            (configs == D_MSVS_NONE) ) )
     {
         at = d_internal_line_end(records,
@@ -1944,7 +1944,7 @@ d_internal_sln_pick(
 
     // each line of the span
     for (size_t line = _start;
-         ( (line < _close)     &&
+         ( (line < _close) &&
            (count < _capacity) );
          line = d_internal_line_end(_records,
                                     line))
@@ -2010,7 +2010,7 @@ d_internal_lines_tidy(
 
         // a section of dependencies with no line left in it
         for (size_t at = 0;
-             ( (span.end == 0u)              &&
+             ( (span.end == 0u) &&
                (at < records->project_count) );
              ++at)
         {
@@ -2332,7 +2332,7 @@ d_internal_sln_remove_config(
 
     // each of the solution's configurations the pattern matches
     for (size_t at = 0;
-         ( (solution != D_MSVS_NONE)           &&
+         ( (solution != D_MSVS_NONE) &&
            (at < records->configuration_count) );
          ++at)
     {
@@ -2547,7 +2547,7 @@ d_internal_sln_new(
                         sizeof(path));
 
     const size_t length = strlen(path);
-    const bool   xml    = ( (length > 5u)                        &&
+    const bool   xml    = ( (length > 5u) &&
                             (d_msvs_compare_paths(&path[length - 5u],
                                                   ".slnx") == 0) );
 
@@ -4064,7 +4064,7 @@ d_internal_sln_add_config_fn(
 
     // every project builds the configuration, its two lines each
     for (size_t at = 0;
-         ( (kept)                                        &&
+         ( (kept) &&
            (at < d_msvs_doc_records(doc)->project_count) );
          ++at)
     {

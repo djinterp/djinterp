@@ -17,7 +17,7 @@
 * path:      /src/djinterp/tools/dawk/ext/msvs/dmsvs.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/msvs/dmsvs.h"  // corresponding header
 // std
@@ -255,7 +255,7 @@ d_internal_lower_guid(
 
     // each letter lowered, the rest as it is
     for (size_t at = 0;
-         ( (guid)        &&
+         ( (guid) &&
            (at < length) );
          ++at)
     {
@@ -710,7 +710,7 @@ d_internal_attributes_problem(
         }
 
         // past the space before `=`
-        while ( (at < _length)          &&
+        while ( (at < _length) &&
                 ( (_text[at] == ' ')   ||
                   (_text[at] == '\t')  ||
                   (_text[at] == '\r')  ||
@@ -729,7 +729,7 @@ d_internal_attributes_problem(
         at++;
 
         // past the space after it
-        while ( (at < _length)          &&
+        while ( (at < _length) &&
                 ( (_text[at] == ' ')   ||
                   (_text[at] == '\t')  ||
                   (_text[at] == '\r')  ||
@@ -739,8 +739,8 @@ d_internal_attributes_problem(
         }
 
         // then a value in quotes of either kind
-        if ( (at >= _length)         ||
-             ( (_text[at] != '"')  &&
+        if ( (at >= _length) ||
+             ( (_text[at] != '"') &&
                (_text[at] != '\'') ) )
         {
             return "an attribute is not name=\"value\"";
@@ -828,7 +828,7 @@ d_internal_pseudo(
     const size_t span = strlen(_name);
 
     // space must come first
-    if ( (at >= _length)         ||
+    if ( (at >= _length) ||
          ( (_text[at] != ' ')   &&
            (_text[at] != '\t')  &&
            (_text[at] != '\r')  &&
@@ -838,7 +838,7 @@ d_internal_pseudo(
     }
 
     // past the space before the pseudo-attribute's name
-    while ( (at < _length)          &&
+    while ( (at < _length) &&
             ( (_text[at] == ' ')   ||
               (_text[at] == '\t')  ||
               (_text[at] == '\r')  ||
@@ -859,7 +859,7 @@ d_internal_pseudo(
     at += span;
 
     // past the space before `=`
-    while ( (at < _length)          &&
+    while ( (at < _length) &&
             ( (_text[at] == ' ')   ||
               (_text[at] == '\t')  ||
               (_text[at] == '\r')  ||
@@ -878,7 +878,7 @@ d_internal_pseudo(
     at++;
 
     // past the space after it
-    while ( (at < _length)          &&
+    while ( (at < _length) &&
             ( (_text[at] == ' ')   ||
               (_text[at] == '\t')  ||
               (_text[at] == '\r')  ||
@@ -888,8 +888,8 @@ d_internal_pseudo(
     }
 
     // then a quoted value
-    if ( (at >= _length)         ||
-         ( (_text[at] != '"')  &&
+    if ( (at >= _length) ||
+         ( (_text[at] != '"') &&
            (_text[at] != '\'') ) )
     {
         return false;
@@ -1038,11 +1038,11 @@ d_internal_declaration_problem(
                           &span))
     {
         // standalone yes or no
-        if ( !( ( (span == 3u)      &&
+        if ( !( ( (span == 3u) &&
                   (memcmp(&_text[value],
                           "yes",
                           3u) == 0) ) ||
-                ( (span == 2u)      &&
+                ( (span == 2u) &&
                   (memcmp(&_text[value],
                           "no",
                           2u) == 0) ) ) )
@@ -1054,7 +1054,7 @@ d_internal_declaration_problem(
     }
 
     // and nothing more but space
-    while ( (at < inner)            &&
+    while ( (at < inner) &&
             ( (_text[at] == ' ')   ||
               (_text[at] == '\t')  ||
               (_text[at] == '\r')  ||
@@ -1221,16 +1221,16 @@ d_internal_document_problem(
                             : ( (byte >= 0xF0u) &&
                                 (byte <= 0xF4u) ) ? 3u
                             :                                          0u;
-        bool         sound  = ( (follow > 0u)                    &&
+        bool         sound  = ( (follow > 0u) &&
                                 ((at + follow) < (_length + 1u)) );
 
         // each continuation byte the lead byte calls for
         for (size_t next = 1;
-             ( (sound)          &&
+             ( (sound) &&
                (next <= follow) );
              ++next)
         {
-            sound = ( ( (at + next) < _length )                              &&
+            sound = ( ( (at + next) < _length ) &&
                       ( ((unsigned char)_text[at + next] & 0xC0u) == 0x80u ) );
         }
 
@@ -1938,7 +1938,7 @@ d_internal_stem(
                                     '.');
 
     return d_internal_copy(name,
-                           ( (dot)        &&
+                           ( (dot) &&
                              (dot > name) )
                            ? (size_t)(dot - name) : strlen(name));
 }
@@ -2014,7 +2014,7 @@ d_internal_read_slnx(
 
     // every element, in document order
     for (size_t at = 0;
-         ( (ok)                       &&
+         ( (ok) &&
            (at < msvs->element_count) );
          ++at)
     {
@@ -2042,7 +2042,7 @@ d_internal_read_slnx(
                                          element,
                                          "BuildType");
 
-            ok = ( (name != NULL)                      &&
+            ok = ( (name != NULL) &&
                    (d_internal_add_text(type ? &types : &platforms,
                                         type ? &type_count : &platform_count,
                                         type ? &type_capacity
@@ -2119,7 +2119,7 @@ d_internal_read_slnx(
                                                            "Name")
                             : d_internal_copy("",
                                               0u);
-        char* const name    = ( (display)            &&
+        char* const name    = ( (display) &&
                                 (display[0] != '\0') )
                             ? d_internal_copy(display,
                                               strlen(display))
@@ -2156,7 +2156,7 @@ d_internal_read_slnx(
 
         // its dependencies, each a project's path
         for (size_t child = element->first_child;
-             ( (ok)                   &&
+             ( (ok) &&
                (child != D_MSVS_NONE) );
              child = msvs->elements[child].next_sibling)
         {
@@ -2173,7 +2173,7 @@ d_internal_read_slnx(
                                              &msvs->elements[child],
                                              "Project");
 
-            ok = ( (depends != NULL)                      &&
+            ok = ( (depends != NULL) &&
                    (d_internal_add_text(&msvs->dependencies,
                                         &msvs->dependency_count,
                                         &_reader->dependency_capacity,
@@ -2207,13 +2207,13 @@ d_internal_read_slnx(
 
     // each build type on each platform, or alone when none is named
     for (size_t type = 0;
-         ( (ok)                &&
+         ( (ok) &&
            (type < type_count) );
          ++type)
     {
         // each platform, or none when none is named
         for (size_t platform = 0;
-             ( (ok)                                       &&
+             ( (ok) &&
                (platform < ((platform_count > 0u) ? platform_count
                                                    : 1u)) );
              ++platform)
@@ -2352,15 +2352,15 @@ d_internal_trimmed(
     size_t to   = _length;
 
     // past the space it begins with
-    while ( (from < to)               &&
-            ( (_line[from] == ' ')  ||
+    while ( (from < to) &&
+            ( (_line[from] == ' ') ||
               (_line[from] == '\t') ) )
     {
         from++;
     }
 
     // back over the space it ends with
-    while ( (to > from)                  &&
+    while ( (to > from) &&
             ( (_line[to - 1u] == ' ')   ||
               (_line[to - 1u] == '\t')  ||
               (_line[to - 1u] == '\r') ) )
@@ -2556,7 +2556,7 @@ d_internal_add_section(
         return false;
     }
 
-    char* const name = ( (open)  &&
+    char* const name = ( (open) &&
                          (close) )
                      ? d_internal_copy(open + 1,
                                        (size_t)(close - open) - 1u)
@@ -2670,7 +2670,7 @@ d_internal_read_sln(
         if ( (line == 1u) &&
              (ends) )
         {
-            msvs->crlf = ( (span > 0u)              &&
+            msvs->crlf = ( (span > 0u) &&
                            (raw[span - 1u] == '\r') );
         }
 
@@ -2712,7 +2712,7 @@ d_internal_read_sln(
 
             // the type, the name, the path and the id, each quoted
             for (size_t part = 0;
-                 ( (whole)     &&
+                 ( (whole) &&
                    (part < 4u) );
                  ++part)
             {
@@ -2948,7 +2948,7 @@ d_internal_read_sln(
         }
         else if ( ( (where == D_INTERNAL_SLN_CONFIGS)  ||
                     (where == D_INTERNAL_SLN_NESTED)   ||
-                    (where == D_INTERNAL_SLN_SECTION) )                &&
+                    (where == D_INTERNAL_SLN_SECTION) ) &&
                   (d_internal_starts(text,
                                      length,
                                      "EndGlobalSection")) )
@@ -2961,7 +2961,7 @@ d_internal_read_sln(
             where          = D_INTERNAL_SLN_TOP;
         }
         else if ( ( (where == D_INTERNAL_SLN_CONFIGS) ||
-                    (where == D_INTERNAL_SLN_NESTED) )  &&
+                    (where == D_INTERNAL_SLN_NESTED) ) &&
                   (memchr(text,
                           '=',
                           length) != NULL) )
@@ -3007,7 +3007,7 @@ d_internal_read_sln(
                         d_internal_lower_guid(right,
                                               span_right);
                     nests[nest_count].name   = NULL;
-                    ok = ( (nests[nest_count].id != NULL)     &&
+                    ok = ( (nests[nest_count].id != NULL) &&
                            (nests[nest_count].parent != NULL) );
                     nest_count++;
                 }
@@ -3028,7 +3028,7 @@ d_internal_read_sln(
                              "not a Visual Studio solution");
     }
 
-    if ( (ok)         &&
+    if ( (ok) &&
          ( (where != D_INTERNAL_SLN_TOP) ||
            (global) ) )
     {
@@ -3042,7 +3042,7 @@ d_internal_read_sln(
 
     // dependencies by id become dependencies by path, where the id is known
     for (size_t which = 0;
-         ( (ok)                             &&
+         ( (ok) &&
            (which < msvs->dependency_count) );
          ++which)
     {
@@ -3072,7 +3072,7 @@ d_internal_read_sln(
 
     // each project's folder: the names of the folders holding it, outward
     for (size_t project = 0;
-         ( (ok)                            &&
+         ( (ok) &&
            (project < msvs->project_count) );
          ++project)
     {
@@ -3107,7 +3107,7 @@ d_internal_read_sln(
 
     // and each folder's path: the folders holding it, then its own name
     for (size_t which = 0;
-         ( (ok)                   &&
+         ( (ok) &&
            (which < folder_count) );
          ++which)
     {
@@ -3155,7 +3155,7 @@ d_internal_read_sln(
     }
 
     for (size_t which = 0;
-         ( (ids)                            &&
+         ( (ids) &&
            (which < msvs->dependency_count) );
          ++which)
     {
@@ -3249,7 +3249,7 @@ d_msvs_read(
 
     size_t first = from;
 
-    while ( (first < _out->length)          &&
+    while ( (first < _out->length) &&
             ( (_out->text[first] == ' ')   ||
               (_out->text[first] == '\t')  ||
               (_out->text[first] == '\r')  ||
@@ -4292,7 +4292,7 @@ d_internal_split(
         }
 
         const size_t span = to - from;
-        const bool   dot  = ( (span == 1u)         &&
+        const bool   dot  = ( (span == 1u) &&
                               (_path[from] == '.') );
         const bool   up   = ( (span == 2u)          &&
                               (_path[from] == '.')  &&
@@ -4379,7 +4379,7 @@ d_msvs_relative(
 
     for (size_t at = common; at < from.count; ++at)
     {
-        sound = ( (sound)                  &&
+        sound = ( (sound) &&
                   (!( (from.lengths[at] == 2u) &&
                       (memcmp(&from.text[from.starts[at]],
                               "..",
@@ -4402,7 +4402,7 @@ d_msvs_relative(
     size_t      used = 0;
 
     for (size_t at = common;
-         ( (out)             &&
+         ( (out) &&
            (at < from.count) );
          ++at)
     {
@@ -4417,7 +4417,7 @@ d_msvs_relative(
     }
 
     for (size_t at = common;
-         ( (out)           &&
+         ( (out) &&
            (at < to.count) );
          ++at)
     {
@@ -4496,7 +4496,7 @@ d_msvs_escape(
         {
             // a byte is escaped where it would not read back as itself
             if ( (references[which].byte == _text[at]) &&
-                 ( (_quote != '\0')                ||
+                 ( (_quote != '\0') ||
                    (!references[which].value_only) ) )
             {
                 reference = references[which].reference;

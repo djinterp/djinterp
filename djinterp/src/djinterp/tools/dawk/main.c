@@ -28,7 +28,7 @@
 * path:      /src/djinterp/tools/dawk/main.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dinterp.h"  // corresponding header
 // std
@@ -39,17 +39,17 @@
 // djinterp
 #include "../../../../inc/djinterp/tools/dawk/dexplain.h"   // d_awk_explain
 #include "../../../../inc/djinterp/tools/dawk/dparse.h"     // d_awk_parse
-#include "../../../../inc/djinterp/tools/dawk/dtree.h"                       // d_awk_source_tree_init
+#include "../../../../inc/djinterp/tools/dawk/dtree.h"  // d_awk_source_tree_init
 #include "../../../../inc/djinterp/tools/dawk/dsettings.h"  // dj_settings
-#include "../../../../inc/djinterp/tools/dawk/ext/cmake/dhost_cmake.h"       // dj_host_cmake
-#include "../../../../inc/djinterp/tools/dawk/ext/git/dhost_git.h"           // dj_host_git
-#include "../../../../inc/djinterp/tools/dawk/ext/msvs/dhost_msvs.h"         // dj_host_msvs
-#include "../../../../inc/djinterp/tools/dawk/ext/msvs/dhost_sln.h"          // dj_host_sln
-#include "../../../../inc/djinterp/tools/dawk/ext/msvs/dhost_vcxproj.h"      // dj_host_vcxproj
-#include "../../../../inc/djinterp/tools/dawk/ext/ninja/dhost_ninja.h"       // dj_host_ninja
+#include "../../../../inc/djinterp/tools/dawk/ext/cmake/dhost_cmake.h"  // dj_host_cmake
+#include "../../../../inc/djinterp/tools/dawk/ext/git/dhost_git.h"  // dj_host_git
+#include "../../../../inc/djinterp/tools/dawk/ext/msvs/dhost_msvs.h"  // dj_host_msvs
+#include "../../../../inc/djinterp/tools/dawk/ext/msvs/dhost_sln.h"  // dj_host_sln
+#include "../../../../inc/djinterp/tools/dawk/ext/msvs/dhost_vcxproj.h"  // dj_host_vcxproj
+#include "../../../../inc/djinterp/tools/dawk/ext/ninja/dhost_ninja.h"  // dj_host_ninja
 #include "../../../../inc/djinterp/tools/dawk/ext/story/dhost_articulate.h"  // d_articulate_driver
-#include "../../../../inc/djinterp/tools/dawk/ext/story/dhost_story.h"       // dj_host_story
-#include "../../../../inc/djinterp/tools/dawk/ext/wiki/dhost_wiki.h"         // dj_host_wiki
+#include "../../../../inc/djinterp/tools/dawk/ext/story/dhost_story.h"  // dj_host_story
+#include "../../../../inc/djinterp/tools/dawk/ext/wiki/dhost_wiki.h"  // dj_host_wiki
 
 
 // D_INTERNAL_ENVIRON
@@ -1160,18 +1160,18 @@ d_internal_install(
         // an extension already installed is not installed again
         for (size_t before = 0; before < which; ++before)
         {
-            repeated = ( (repeated)                                 ||
+            repeated = ( (repeated) ||
                          (strcmp(_options->extensions[before],
                                  _options->extensions[which]) == 0) );
         }
 
         // nor is a part of one also named, which installs it
         for (size_t other = 0;
-             ( (extension->part_of)                &&
+             ( (extension->part_of) &&
                (other < _options->extension_count) );
              ++other)
         {
-            repeated = ( (repeated)                        ||
+            repeated = ( (repeated) ||
                          (strcmp(_options->extensions[other],
                                  extension->part_of) == 0) );
         }

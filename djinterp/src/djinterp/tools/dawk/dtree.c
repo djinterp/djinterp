@@ -17,7 +17,7 @@
 * path:      /src/djinterp/tools/dawk/dtree.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dtree.h"  // corresponding header
 // std
@@ -122,7 +122,7 @@ d_internal_tree_join(
 {
     const size_t dir_length  = strlen(_dir);
     const size_t name_length = strlen(_name);
-    const bool   has_slash   = ( (dir_length > 0)               &&
+    const bool   has_slash   = ( (dir_length > 0) &&
                                  (_dir[dir_length - 1u] == '/') );
     const size_t total       = dir_length + (has_slash ? 0u : 1u)
                              + name_length + 1u;

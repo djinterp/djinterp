@@ -12,7 +12,7 @@
 * path:      /src/djinterp/tools/dawk/dregistry.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dregistry.h"  // corresponding header
 // std
@@ -72,7 +72,7 @@ d_internal_ancestor_attribute(
                                     node->first_attribute + which);
 
             // the nearest node that carries it
-            if ( (attribute)                 &&
+            if ( (attribute) &&
                  (attribute->name == wanted) )
             {
                 return d_node_text(_tree,
@@ -114,7 +114,7 @@ d_registry_derive(
             d_dss_value_at(_sheet,
                            _declaration->first_value + at);
 
-        if ( (value)                               &&
+        if ( (value) &&
              (value->kind == D_DSS_VALUE_FUNCTION) )
         {
             function = value;
@@ -161,7 +161,7 @@ d_registry_derive(
                                                                     _node_index,
                                                                     "name");
 
-        if ( (!file_name)                     ||
+        if ( (!file_name) ||
              (strlen(file_name) >= _out_size) )
         {
             return false;
@@ -182,7 +182,7 @@ d_registry_derive(
                                                                _node_index,
                                                                "path");
 
-        if ( (!path)                             ||
+        if ( (!path) ||
              ((strlen(path) + 15u) >= _out_size) )
         {
             return false;
@@ -220,7 +220,7 @@ d_registry_number(
             d_dss_value_at(_sheet,
                            _declaration->first_value + at);
 
-        if ( (value)                             &&
+        if ( (value) &&
              (value->kind == D_DSS_VALUE_NUMBER) )
         {
             return value->number;
@@ -264,7 +264,7 @@ d_registry_evaluate(
                                           _declaration);
 
     // an absent node has no geometry; only `required` has anything to say
-    if ( (!node->present)          &&
+    if ( (!node->present) &&
          (strcmp(property,
                  "required") != 0) )
     {
@@ -377,7 +377,7 @@ d_registry_repair(
         const size_t run  = node->width;
 
         // the run to replace must be where it was
-        if ( (run == 0)                          ||
+        if ( (run == 0) ||
              ((head + run) > strlen(_line_text)) )
         {
             return false;
@@ -406,7 +406,7 @@ d_registry_repair(
         return true;
     }
 
-    if ( (_want <= 0.0)               ||
+    if ( (_want <= 0.0) ||
          ((size_t)_want >= _out_size) )
     {
         return false;
@@ -417,7 +417,7 @@ d_registry_repair(
     // a rule is a run of stars with a slash at one end; its width is the
     // star count, so a repair is a regeneration rather than a pad
     if ( (strcmp(type,
-                 "rule") == 0)  &&
+                 "rule") == 0) &&
          (strcmp(_property,
                  "width") == 0) )
     {
@@ -470,7 +470,7 @@ d_registry_repair(
         size_t prefix = head;
 
         // the blanks before the run aside
-        while ( (prefix > 0)                     &&
+        while ( (prefix > 0) &&
                 (_line_text[prefix - 1u] == ' ') )
         {
             --prefix;

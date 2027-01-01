@@ -34,7 +34,7 @@
 * path:      /tests/djinterp/tools/dawk/ext/git/test_dgit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_repo.h"  // corresponding header
 // std
@@ -642,7 +642,7 @@ d_tests_config_file(void)
 
     // each entry's key and value, as git config --list gives them
     for (size_t at = 0u;
-         ( (at < 8u)               &&
+         ( (at < 8u) &&
            (at < text.entry_count) );
          ++at)
     {
@@ -1147,7 +1147,7 @@ d_tests_ignoring(void)
 
     // each path, as git decided it
     for (size_t at = 0u;
-         ( (read)                                            &&
+         ( (read) &&
            (at < (sizeof(decisions) / sizeof(decisions[0]))) );
          ++at)
     {
@@ -1324,7 +1324,7 @@ d_tests_attributing(void)
 
     // each path, as git gave it
     for (size_t at = 0u;
-         ( (read)    &&
+         ( (read) &&
            (at < 6u) );
          ++at)
     {
@@ -1401,13 +1401,13 @@ d_tests_keys(void)
     d_git_text_key_parts("remote.origin.url",
                          &section,
                          &subsection);
-    d_tests_check( ( (section == 6u)    &&
+    d_tests_check( ( (section == 6u) &&
                      (subsection == 6u) ),
                    "a key's parts");
     d_git_text_key_parts("core.bare",
                          &section,
                          &subsection);
-    d_tests_check( ( (section == 4u)                 &&
+    d_tests_check( ( (section == 4u) &&
                      (subsection == D_GIT_TEXT_NONE) ),
                    "a key without a subsection");
 
@@ -1852,7 +1852,7 @@ d_tests_config_edits(void)
                        (edit->kept) ? "kept" : "refused");
         d_tests_check(kept == edit->kept,
                       what);
-        d_tests_check( ( (kept)                              ||
+        d_tests_check( ( (kept) ||
                          (d_git_doc_problem(doc)[0] != '\0') ),
                        "a refusal says why");
         (void)snprintf(what,
@@ -3346,7 +3346,7 @@ d_tests_names_of(
                    "%s names its object: %s",
                    _revision,
                    (found) ? "" : d_git_repo_problem(_world->repo));
-    d_tests_check( ( (found)                      &&
+    d_tests_check( ( (found) &&
                      (d_git_repo_same_oid(_world->repo,
                                           &got,
                                           _want)) ),
@@ -3912,7 +3912,7 @@ d_tests_objects(
                                "v1",
                                2u) == 0),
                        "its name");
-        d_tests_check( ( (tag.has_tagger)            &&
+        d_tests_check( ( (tag.has_tagger) &&
                          (tag.tagger.offset == -150) ),
                        "its tagger's zone");
     }
@@ -3982,7 +3982,7 @@ d_tests_refs(
         }
     }
 
-    d_tests_check( ( (listed == 5u)     &&
+    d_tests_check( ( (listed == 5u) &&
                      (refs.count == 5u) ),
                    "the refs, sorted");
 
@@ -5194,9 +5194,9 @@ d_tests_sound(
              (entry->last_line >= _text->line_count)             ||
              (entry->start < _text->lines[entry->line].start)    ||
              (entry->end > _text->lines[entry->last_line].next)  ||
-             ( (entry->section != D_GIT_TEXT_NONE)      &&
+             ( (entry->section != D_GIT_TEXT_NONE) &&
                (entry->section >= _text->section_count) )        ||
-             ( (e > 0u)                                    &&
+             ( (e > 0u) &&
                (entry->start < _text->entries[e - 1u].end) ) )
         {
             *_why = "an entry out of place";
@@ -5228,8 +5228,8 @@ d_tests_same_text(
     const char* const text   = d_git_doc_text(_doc,
                                               &length);
 
-    return ( (length == _length)        &&
-             ( (_length == 0u)        ||
+    return ( (length == _length) &&
+             ( (_length == 0u) ||
                (memcmp(text,
                        _bytes,
                        _length) == 0) ) );
@@ -5307,7 +5307,7 @@ d_tests_corpus_file(
         const struct dj_git_text_line* const record =
             &d_git_doc_records(doc)->lines[at];
         const size_t                         from   =
-            ( (at == 0u)                    &&
+            ( (at == 0u) &&
               (d_git_doc_records(doc)->bom) ) ? 3u
                                                             : record->start;
 
@@ -5520,7 +5520,7 @@ d_tests_corpus_repo(
 
     // each ref that leads somewhere, a revision to walk from
     for (size_t at = 0u;
-         ( (revisions)       &&
+         ( (revisions) &&
            (at < refs.count) );
          ++at)
     {
@@ -5671,7 +5671,7 @@ d_tests_random_text(
     // each piece, and now and then a line's end
     for (size_t at = 0u; at < length; ++at)
     {
-        const char* const piece = ( (_lines)                   &&
+        const char* const piece = ( (_lines) &&
                                     (d_tests_random(5u) == 0u) )
                                   ? "\n"
                                   : pieces[d_tests_random(count)];
@@ -5828,7 +5828,7 @@ d_tests_splice_kept(
 
     // the lines before, from the first
     for (size_t at = 0u;
-         ( (at < _before->count)               &&
+         ( (at < _before->count) &&
            (_before->lines[at].next <= _start) );
          ++at)
     {
@@ -5899,7 +5899,7 @@ d_tests_fresh(
 
     // each line's kind and place
     for (size_t at = 0u;
-         ( (same)                  &&
+         ( (same) &&
            (at < fresh.line_count) );
          ++at)
     {
@@ -6028,7 +6028,7 @@ d_tests_fuzz_text(
 
     // each change, the text begun again when it grows long
     for (size_t round = 0u;
-         ( (doc)          &&
+         ( (doc) &&
            (round < 300u) );
          ++round)
     {
@@ -6326,8 +6326,8 @@ d_tests_oracle_names(
         // named, and shortened if asked
         if ( (!d_git_repo_rev(_repo,
                               _args[at],
-                              &oid))           ||
-             ( (_short)                      &&
+                              &oid)) ||
+             ( (_short) &&
                (!d_git_repo_abbreviate(_repo,
                                        &oid,
                                        0u,
@@ -6439,7 +6439,7 @@ d_tests_oracle_log(
 
     // each argument: an option, or a revision
     for (int at = 0;
-         ( (revisions)   &&
+         ( (revisions) &&
            (at < _count) );
          ++at)
     {
@@ -6478,7 +6478,7 @@ d_tests_oracle_log(
 
     // each commit, a line
     for (size_t at = 0u;
-         ( (walked)          &&
+         ( (walked) &&
            (at < oids.count) );
          ++at)
     {
@@ -7005,7 +7005,7 @@ d_tests_oracle(
                       "ls-tree") == 0) &&
               (_count > 0) )
     {
-        const bool deep = ( (_count > 1)        &&
+        const bool deep = ( (_count > 1) &&
                             (strcmp(_args[0],
                                     "-r") == 0) );
 

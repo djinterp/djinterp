@@ -216,35 +216,35 @@ d_tests_make_story(
     char                 rels[1024] = {0};
     bool                 ok         = (zip != NULL);
 
-    ok = ( (ok)                             &&
+    ok = ( (ok) &&
            (d_tests_add_text(zip,
                              "[Content_Types].xml",
                              "<Types/>\n")) );
-    ok = ( (ok)                                                   &&
+    ok = ( (ok) &&
            (d_tests_add_text(zip,
                              "story/story.xml",
                              _scenes ? dj_internal_story_xml : "<story/>\n")) );
-    ok = ( (ok)                           &&
+    ok = ( (ok) &&
            (d_tests_add_text(zip,
                              "story/_rels/story.xml.rels",
                              dj_internal_story_rels)) );
-    ok = ( (ok)                          &&
+    ok = ( (ok) &&
            (d_tests_add_text(zip,
                              "story/themes/theme1.xml",
                              dj_internal_theme_xml)) );
-    ok = ( (ok)                                                          &&
+    ok = ( (ok) &&
            (d_tests_add_text(zip,
                              "story/slides/slide1.xml",
                              "<sld name=\"Welcome\"><spTree/></sld>\n")) );
-    ok = ( (ok)                                                            &&
+    ok = ( (ok) &&
            (d_tests_add_text(zip,
                              "story/slides/slide2.xml",
                              "<p:sld xmlns:p=\"x\" name=\"Summary\"/>\n")) );
-    ok = ( (ok)                                                           &&
+    ok = ( (ok) &&
            (d_tests_add_text(zip,
                              "story/slides/slide3.xml",
                              "<sld name=\"Objectives &amp; Goals\"/>\n")) );
-    ok = ( (ok)                                                  &&
+    ok = ( (ok) &&
            (d_tests_add_text(zip,
                              "story/slides/slide9.xml",
                              "<sld name=\"Bank question\"/>\n")) );
@@ -254,7 +254,7 @@ d_tests_make_story(
                        "/story/media/AAAA.mp3",
                        "/story/media/IMG1.png",
                        NULL);
-    ok = ( (ok)                     &&
+    ok = ( (ok) &&
            (d_tests_add_text(zip,
                              "story/slides/_rels/slide1.xml.rels",
                              rels)) );
@@ -263,7 +263,7 @@ d_tests_make_story(
                        "../media/CCCC.mp3",
                        "/story/media/DDDD.mp3",
                        NULL);
-    ok = ( (ok)                     &&
+    ok = ( (ok) &&
            (d_tests_add_text(zip,
                              "story/slides/_rels/slide2.xml.rels",
                              rels)) );
@@ -272,7 +272,7 @@ d_tests_make_story(
                        "/story/media/BBBB.mp3",
                        NULL,
                        NULL);
-    ok = ( (ok)                     &&
+    ok = ( (ok) &&
            (d_tests_add_text(zip,
                              "story/slides/_rels/slide3.xml.rels",
                              rels)) );
@@ -281,32 +281,32 @@ d_tests_make_story(
                        "/story/media/DDDD.mp3",
                        NULL,
                        NULL);
-    ok = ( (ok)                     &&
+    ok = ( (ok) &&
            (d_tests_add_text(zip,
                              "story/slideLayouts/_rels/slideLayout1.xml.rels",
                              rels)) );
 
-    ok = ( (ok)                        &&
+    ok = ( (ok) &&
            (d_tests_add_text(zip,
                              "story/media/AAAA.mp3",
                              dj_internal_audio_a)) );
-    ok = ( (ok)                        &&
+    ok = ( (ok) &&
            (d_tests_add_text(zip,
                              "story/media/BBBB.mp3",
                              dj_internal_audio_b)) );
-    ok = ( (ok)                        &&
+    ok = ( (ok) &&
            (d_tests_add_text(zip,
                              "story/media/CCCC.mp3",
                              dj_internal_audio_c)) );
-    ok = ( (ok)                        &&
+    ok = ( (ok) &&
            (d_tests_add_text(zip,
                              "story/media/DDDD.mp3",
                              dj_internal_audio_d)) );
-    ok = ( (ok)                      &&
+    ok = ( (ok) &&
            (d_tests_add_text(zip,
                              "story/media/IMG1.png",
                              "PNG")) );
-    ok = ( (ok)            &&
+    ok = ( (ok) &&
            (d_zip_save(zip,
                        _path,
                        NULL,
@@ -337,7 +337,7 @@ d_tests_write_bytes(
                             "wb");
     bool        ok  = (out != NULL);
 
-    ok = ( (ok)                     &&
+    ok = ( (ok) &&
            (fwrite(_bytes,
                    1u,
                    _length,
@@ -702,15 +702,15 @@ d_tests_replace(
     char* const after  = d_tests_part(out,
                                       "story/slides/slide1.xml");
 
-    d_tests_check(( (b)                    &&
+    d_tests_check(( (b) &&
                     (strcmp(b,
                             dj_internal_new_two) == 0) ),
                   "slide 2's part holds the new bytes");
-    d_tests_check(( (c)                      &&
+    d_tests_check(( (c) &&
                     (strcmp(c,
                             dj_internal_new_three) == 0) ),
                   "slide 3's part holds the new bytes");
-    d_tests_check(( (a)                    &&
+    d_tests_check(( (a) &&
                     (strcmp(a,
                             dj_internal_audio_a) == 0) ),
                   "an unreplaced part is unchanged");
@@ -1435,7 +1435,7 @@ d_tests_write_silence(
     unsigned char* const bytes  = d_tests_silence(_frames,
                                                   _title,
                                                   &length);
-    const bool           ok     = ( (bytes)                       &&
+    const bool           ok     = ( (bytes) &&
                                     (d_tests_write_bytes(_path,
                                                          bytes,
                                                          length)) );
@@ -1660,7 +1660,7 @@ d_tests_slide_xml(
                     "<sldLayerLst>");
 
         for (unsigned k = 0;
-             ( (k < 2u)          &&
+             ( (k < 2u) &&
                (slide->layer[k]) );
              ++k)
         {
@@ -1881,7 +1881,7 @@ d_tests_make_course(
                              buffer)) );
 
     for (size_t at = 0;
-         ( (ok)                      &&
+         ( (ok) &&
            (at < D_TESTS_CLIP_COUNT) );
          ++at)
     {
@@ -1895,7 +1895,7 @@ d_tests_make_course(
                        sizeof(name),
                        "story/media/%s",
                        dj_internal_clips[at].name);
-        ok = ( (bytes)             &&
+        ok = ( (bytes) &&
                (d_zip_add(zip,
                           name,
                           bytes,
@@ -1903,7 +1903,7 @@ d_tests_make_course(
         free(bytes);
     }
 
-    ok = ( (ok)            &&
+    ok = ( (ok) &&
            (d_zip_save(zip,
                        _path,
                        NULL,

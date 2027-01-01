@@ -24,7 +24,7 @@
 * path:      /src/djinterp/tools/dawk/ext/wiki/dwiki_markdown.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 // std
 #include <stdlib.h>  // malloc, realloc, free
@@ -357,7 +357,7 @@ d_internal_is_space_or_tab(
     char _c
 )
 {
-    return ( (_c == ' ')  ||
+    return ( (_c == ' ') ||
              (_c == '\t') );
 }
 
@@ -691,7 +691,7 @@ d_internal_classify(
 
         return ( (d_internal_set_text(&_link->page,
                                       "",
-                                      0u))          &&
+                                      0u)) &&
                  (d_internal_set_text(&_link->anchor,
                                       &target[1],
                                       length - 1u)) );
@@ -741,7 +741,7 @@ d_internal_classify(
             (target[last - 1u] != '/') )
     {
         last--;
-        dotted = ( (dotted)              ||
+        dotted = ( (dotted) ||
                    (target[last] == '.') );
     }
 
@@ -803,7 +803,7 @@ d_internal_classify(
 
     const bool ok = ( (d_internal_percent_decode(&name,
                                                  part,
-                                                 stem))  &&
+                                                 stem)) &&
                       (d_internal_set_text(&_link->page,
                                            name.text,
                                            name.length)) );
@@ -1718,7 +1718,7 @@ d_internal_destination(
                 return false;
             }
 
-            at += ( (_text[at] == '\\')   &&
+            at += ( (_text[at] == '\\') &&
                     ((at + 1u) < _length) ) ? 2u : 1u;
         }
 
@@ -1767,8 +1767,8 @@ d_internal_destination(
     }
 
     // an empty one is allowed only before `)`
-    if ( ( (at == _at)            &&
-           ( (at >= _length)    ||
+    if ( ( (at == _at) &&
+           ( (at >= _length) ||
              (_text[at] != ')') ) ) ||
          (parens != 0u) )
     {
@@ -2391,9 +2391,9 @@ d_internal_tag_space(
 )
 {
     // each space, tab, or line feed allowed
-    while ( (_at < _length)              &&
+    while ( (_at < _length) &&
             ( (d_internal_is_space_or_tab(_text[_at])) ||
-              ( (_lines)             &&
+              ( (_lines) &&
                 (_text[_at] == '\n') ) ) )
     {
         _at++;
@@ -2422,8 +2422,8 @@ d_internal_tag_value(
     size_t at = _at;
 
     // quoted: a quoted value runs to its close
-    if ( (_at < _length)          &&
-         ( (_text[_at] == '"')  ||
+    if ( (_at < _length) &&
+         ( (_text[_at] == '"') ||
            (_text[_at] == '\'') ) )
     {
         const char* const close = memchr(&_text[_at + 1u],
@@ -2493,7 +2493,7 @@ d_internal_tag(
     }
 
     // its letters, digits and `-`
-    while ( (at < _length)         &&
+    while ( (at < _length) &&
             ( (d_internal_is_alnum(_text[at])) ||
               (_text[at] == '-') ) )
     {
@@ -2508,7 +2508,7 @@ d_internal_tag(
                                   at,
                                   _lines);
 
-        return ( (at < _length)     &&
+        return ( (at < _length) &&
                  (_text[at] == '>') ) ? (at + 1u) : 0u;
     }
 
@@ -2676,7 +2676,7 @@ d_internal_html_start(
         return 5;
     }
 
-    const size_t name = ( (left > 1u)    &&
+    const size_t name = ( (left > 1u) &&
                           (at[1] == '/') ) ? 2u : 1u;
 
     // 6: a block's tag, open or closing
@@ -2918,7 +2918,7 @@ d_internal_start_atx(
     if ( (_md->indented)              ||
          (level < 1u)                 ||
          (level > D_WIKI_MOST_LEVEL)  ||
-         ( (after != '\0')                      &&
+         ( (after != '\0') &&
            (!d_internal_is_space_or_tab(after)) ) )
     {
         return 0;
@@ -3368,7 +3368,7 @@ d_internal_start_item(
 
         // a number interrupting a paragraph must be 1
         if ( (_md->nodes[_container].type == D_INTERNAL_PARAGRAPH) &&
-             ( (digits != 1u)         ||
+             ( (digits != 1u) ||
                (_md->text[at] != '1') ) )
         {
             return 0;
@@ -3651,7 +3651,7 @@ d_internal_start_table(
     // each cell :---:, with at least one `|` on the line
     for (size_t at = _md->next_nonspace; at < _md->line_end; ++at)
     {
-        piped = ( (piped)                ||
+        piped = ( (piped) ||
                   (_md->text[at] == '|') );
     }
 
@@ -3668,9 +3668,9 @@ d_internal_start_table(
         size_t at   = cells[2u * index];
         size_t stop = cells[(2u * index) + 1u];
 
-        at   += ( (at < stop)            &&
+        at   += ( (at < stop) &&
                   (_md->text[at] == ':') ) ? 1u : 0u;
-        stop -= ( (stop > at)                   &&
+        stop -= ( (stop > at) &&
                   (_md->text[stop - 1u] == ':') ) ? 1u : 0u;
 
         // a delimiter with no dash
@@ -3701,7 +3701,7 @@ d_internal_start_table(
     // the header has a `|`, or the dashes do, and as many cells
     for (size_t at = header->start; at < header->end; ++at)
     {
-        pipes = ( (pipes)                ||
+        pipes = ( (pipes) ||
                   (_md->text[at] == '|') );
     }
 
@@ -4536,11 +4536,11 @@ d_internal_delimiter_run(
     const bool     after_space  = d_wiki_is_space(after);
     const bool     before_punct = d_wiki_is_punctuation(before);
     const bool     after_punct  = d_wiki_is_punctuation(after);
-    const bool     left         = ( (!after_space)     &&
+    const bool     left         = ( (!after_space) &&
                                     ( (!after_punct)  ||
                                       (before_space)  ||
                                       (before_punct) ) );
-    const bool     right        = ( (!before_space)   &&
+    const bool     right        = ( (!before_space) &&
                                     ( (!before_punct)  ||
                                       (after_space)    ||
                                       (after_punct) ) );
@@ -4564,11 +4564,11 @@ d_internal_delimiter_run(
     // `_` may not open or close within a word
     if (c == '_')
     {
-        run->can_open  = ( (left)             &&
-                           ( (!right)       ||
+        run->can_open  = ( (left) &&
+                           ( (!right) ||
                              (before_punct) ) );
-        run->can_close = ( (right)           &&
-                           ( (!left)       ||
+        run->can_close = ( (right) &&
+                           ( (!left) ||
                              (after_punct) ) );
     }
     else
@@ -4659,7 +4659,7 @@ d_internal_emphasis(
                 &_line->nodes[opener];
 
             const bool odd =
-                ( ( (end->can_open)    ||
+                ( ( (end->can_open) ||
                     (begin->can_close) )        &&
                   ((end->original % 3u) != 0u)  &&
                   (((begin->original + end->original) % 3u) == 0u) );
@@ -4667,7 +4667,7 @@ d_internal_emphasis(
             // an opener of the same byte, by the rule of three
             if ( (begin->c == end->c)  &&
                  (begin->can_open)     &&
-                 ( ( (kind == 2u)                 &&
+                 ( ( (kind == 2u) &&
                      (begin->count == end->count) ) ||
                    ( (kind != 2u) &&
                      (!odd) ) ) )
@@ -4903,8 +4903,8 @@ d_internal_attribute_value(
     size_t to = _at;
 
     // a quoted value, to its close
-    if ( (_at < _close)           &&
-         ( (_text[_at] == '"')  ||
+    if ( (_at < _close) &&
+         ( (_text[_at] == '"') ||
            (_text[_at] == '\'') ) )
     {
         const char quote = _text[_at];
@@ -5548,7 +5548,7 @@ d_internal_check_domain(
         return 0u;
     }
 
-    return ( (_short)    ||
+    return ( (_short) ||
              (dots > 0u) ) ? at : 0u;
 }
 
@@ -5812,7 +5812,7 @@ d_internal_url(
              (d_internal_starts_with(&text[start],
                                      length - start,
                                      schemes[index]))  &&
-             ( (d_internal_is_alnum(text[start + span]))    ||
+             ( (d_internal_is_alnum(text[start + span])) ||
                ((unsigned char)text[start + span] >= 0x80u) ) )
         {
             safe = true;
@@ -5978,7 +5978,7 @@ d_internal_gollum_close(
     // [[, then ]] on the line
     while ( ((close + 1u) < length)  &&
             (text[close] != '\n')    &&
-            ( (text[close] != ']')      ||
+            ( (text[close] != ']') ||
               (text[close + 1u] != ']') ) )
     {
         close++;
@@ -5995,7 +5995,7 @@ d_internal_gollum_close(
     // a `'` before, and none after, escapes it
     if ( (_at > 0u)                &&
          (text[_at - 1u] == '\'')  &&
-         ( ((close + 2u) >= length)   ||
+         ( ((close + 2u) >= length) ||
            (text[close + 2u] != '\'') ) )
     {
         return 0u;
@@ -6104,7 +6104,7 @@ d_internal_gollum_label(
 
     // an image's text is its option alt=
     for (size_t index = 1u;
-         ( (_image)         &&
+         ( (_image) &&
            (index < _count) );
          ++index)
     {
@@ -6246,7 +6246,7 @@ d_internal_gollum(
                                                    parts);
     const bool   image   = d_wiki_is_image(&text[parts[0][0]],
                                            parts[0][1] - parts[0][0]);
-    const size_t which   = ( (image)      ||
+    const size_t which   = ( (image) ||
                              (count < 2u) ) ? 0u : 1u;
     const size_t target  = parts[which][0];
     const size_t span    = parts[which][1] - parts[which][0];
@@ -6424,7 +6424,7 @@ d_internal_inline_link(
                                                NULL);
     }
 
-    return ( (at < length)     &&
+    return ( (at < length) &&
              (text[at] == ')') ) ? (at + 1u) : 0u;
 }
 
@@ -6632,7 +6632,7 @@ d_internal_link_made(
 
     // a link holds no other: every `[` before it opens nothing now
     for (size_t at = 0;
-         ( (!_opener->image)           &&
+         ( (!_opener->image) &&
            (at < _line->bracket_count) );
          ++at)
     {
@@ -6778,8 +6778,8 @@ d_internal_code_span(
                 (void)d_wiki_buffer_add_char(&content,
                                              (text[at] == '\n') ? ' '
                                                                 : text[at]);
-                spaces = ( (spaces)               &&
-                           ( (text[at] == ' ')  ||
+                spaces = ( (spaces) &&
+                           ( (text[at] == ' ') ||
                              (text[at] == '\n') ) );
             }
 
@@ -7469,7 +7469,7 @@ d_internal_read_inline(
                                 "",
                                 0u);
         _md->wiki->headings[_job->heading].title = d_wiki_buffer_take(&title);
-        line.failed = ( (line.failed)                               ||
+        line.failed = ( (line.failed) ||
                         (!_md->wiki->headings[_job->heading].title) );
     }
 
@@ -7635,7 +7635,7 @@ d_internal_is_comment(
     }
 
     // --> at its end, and only one
-    while ( (end > _block->start)                            &&
+    while ( (end > _block->start) &&
             ( (text[end - 1u] == '\n')  ||
               (text[end - 1u] == '\r')  ||
               (d_internal_is_space_or_tab(text[end - 1u])) ) )
@@ -7694,11 +7694,11 @@ d_internal_is_fence_line(
                                            : wiki->length;
 
     // three of one byte
-    if ( ((at + 3u) > end)          ||
+    if ( ((at + 3u) > end) ||
          ( (strncmp(&_md->text[at],
                     "---",
-                    3u) != 0)     &&
-           ( (!_closing)        ||
+                    3u) != 0) &&
+           ( (!_closing) ||
              (strncmp(&_md->text[at],
                       "...",
                       3u) != 0) ) ) )
@@ -7907,7 +7907,7 @@ d_internal_read(
 
     // a comment standing alone, and the links of other HTML blocks
     for (size_t index = 0;
-         ( (!md.failed)                 &&
+         ( (!md.failed) &&
            (index < _wiki->block_count) );
          ++index)
     {
@@ -7932,7 +7932,7 @@ d_internal_read(
 
     // each leaf's inline content, in order
     for (size_t index = 0;
-         ( (!md.failed)           &&
+         ( (!md.failed) &&
            (index < md.job_count) );
          ++index)
     {
@@ -7942,7 +7942,7 @@ d_internal_read(
 
     // a heading never read still has a title
     for (size_t index = 0;
-         ( (!md.failed)                   &&
+         ( (!md.failed) &&
            (index < _wiki->heading_count) );
          ++index)
     {
@@ -8145,14 +8145,14 @@ d_internal_write_destination(
     // bare needs no space or control, and balanced parentheses
     for (const char* at = _url; *at != '\0'; ++at)
     {
-        angle  = ( (angle)                       ||
+        angle  = ( (angle) ||
                    ((unsigned char)*at <= 0x20u) );
         parens += (*at == '(') ? 1 : (*at == ')') ? -1 : 0;
-        angle  = ( (angle)      ||
+        angle  = ( (angle) ||
                    (parens < 0) );
     }
 
-    angle = ( (angle)       ||
+    angle = ( (angle) ||
               (parens != 0) );
 
     // a destination with space, or unbalanced parentheses, in <>
@@ -8227,11 +8227,11 @@ d_internal_write_label(
         }
 
         depth   += (*at == '[') ? 1 : (*at == ']') ? -1 : 0;
-        balanced = ( (balanced)   &&
+        balanced = ( (balanced) &&
                      (depth >= 0) );
     }
 
-    balanced = ( (balanced)   &&
+    balanced = ( (balanced) &&
                  (depth == 0) );
 
     // each byte, a line ending a space
@@ -8251,7 +8251,7 @@ d_internal_write_label(
         if ( (!balanced)       &&
              ( (*at == '[') ||
                (*at == ']') )  &&
-             ( (at == _label)   ||
+             ( (at == _label) ||
                (at[-1] != '\\') ) )
         {
             (void)d_wiki_buffer_add_char(_out,
@@ -8288,10 +8288,10 @@ d_internal_write_page_link(
     const bool            gollum = ( (_page[0] != '\0')              &&
                                      (strpbrk(_page,
                                               "|[]#\n") == NULL)     &&
-                                     ( (!_label)                  ||
+                                     ( (!_label) ||
                                        (strpbrk(_label,
                                                 "|[]\n") == NULL) )  &&
-                                     ( (!_anchor)                 ||
+                                     ( (!_anchor) ||
                                        (strpbrk(_anchor,
                                                 "|[]\n") == NULL) ) );
 
@@ -8381,12 +8381,12 @@ d_internal_write_url_link(
     const char*            _label
 )
 {
-    bool   autolink = ( (_label == NULL)          &&
+    bool   autolink = ( (_label == NULL) &&
                         (d_wiki_has_scheme(_url)) );
 
     // <url> needs no space, control, `<` or `>`
     for (const char* at = _url;
-         ( (autolink)    &&
+         ( (autolink) &&
            (*at != '\0') );
          ++at)
     {
@@ -8497,7 +8497,7 @@ d_internal_write_code(
     const char*            _language
 )
 {
-    const bool   tildes = ( (_language)           &&
+    const bool   tildes = ( (_language) &&
                             (strchr(_language,
                                     '`') != NULL) );
     const char   fence  = (tildes) ? '~' : '`';
@@ -8568,10 +8568,10 @@ d_internal_write_inline_code(
     const size_t length = strlen(_code);
     const size_t run    = d_internal_longest_run(_code,
                                                  '`') + 1u;
-    const bool   pad    = ( (length > 0u)                       &&
+    const bool   pad    = ( (length > 0u) &&
                             ( (_code[0] == '`')            ||
                               (_code[length - 1u] == '`')  ||
-                              ( (_code[0] == ' ')           &&
+                              ( (_code[0] == ' ') &&
                                 (_code[length - 1u] == ' ') ) ) );
 
     // nothing is no code
@@ -8854,7 +8854,7 @@ d_internal_write_escape(
         {
             const char* scan = at;
 
-            escaped = ( (escaped)           ||
+            escaped = ( (escaped) ||
                         (strchr("#+-=",
                                 c) != NULL) );
 
@@ -8865,7 +8865,7 @@ d_internal_write_escape(
             }
 
             // a number then `.` or `)` begins an item: the `.` escaped
-            if ( (scan > at)        &&
+            if ( (scan > at) &&
                  ( (*scan == '.') ||
                    (*scan == ')') ) )
             {

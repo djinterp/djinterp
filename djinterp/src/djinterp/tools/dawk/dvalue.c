@@ -14,7 +14,7 @@
 * path:      /src/djinterp/tools/dawk/dvalue.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dvalue.h"  // corresponding header
 // std
@@ -145,7 +145,7 @@ d_internal_scan(
     *_out_consumed = 0;
 
     // parameter validation first
-    if ( (!_text)       ||
+    if ( (!_text) ||
          (_length == 0) )
     {
         return false;
@@ -163,7 +163,7 @@ d_internal_scan(
     const size_t body = at;
 
     // an optional sign precedes the digits
-    if ( (at < _length)         &&
+    if ( (at < _length) &&
          ( (_text[at] == '+') ||
            (_text[at] == '-') ) )
     {
@@ -182,7 +182,7 @@ d_internal_scan(
     }
 
     // an optional fraction, which may carry the only digits present
-    if ( (at < _length)     &&
+    if ( (at < _length) &&
          (_text[at] == '.') )
     {
         at++;
@@ -205,14 +205,14 @@ d_internal_scan(
     const size_t mantissa = at;
 
     // an exponent counts only when it carries at least one digit
-    if ( (at < _length)         &&
+    if ( (at < _length) &&
          ( (_text[at] == 'e') ||
            (_text[at] == 'E') ) )
     {
         size_t probe = at + 1u;
 
         // the exponent may itself be signed
-        if ( (probe < _length)         &&
+        if ( (probe < _length) &&
              ( (_text[probe] == '+') ||
                (_text[probe] == '-') ) )
         {
@@ -452,7 +452,7 @@ d_awk_number_to_text(
 )
 {
     // parameter validation first
-    if ( (!_buffer)       ||
+    if ( (!_buffer) ||
          (_capacity == 0) )
     {
         return 0;
@@ -680,8 +680,8 @@ d_awk_value_set_string(
 )
 {
     // parameter validation first
-    if ( (!_value)         ||
-         ( (!_text)      &&
+    if ( (!_value) ||
+         ( (!_text) &&
            (_length > 0) ) )
     {
         return false;
@@ -863,7 +863,7 @@ d_awk_value_array_of(
 )
 {
     // parameter validation first
-    if ( (!_value)                        ||
+    if ( (!_value) ||
          (_value->tag != D_AWK_VAL_ARRAY) )
     {
         return NULL;
@@ -1029,7 +1029,7 @@ d_awk_value_text(
     }
 
     // a number is rendered on first use and then cached
-    if ( (!_value->has_text)               &&
+    if ( (!_value->has_text) &&
          (_value->tag == D_AWK_VAL_NUMBER) )
     {
         // report the empty string when the rendering could not be held
@@ -1171,7 +1171,7 @@ d_awk_value_compare(
 )
 {
     // parameter validation first
-    if ( (!_left)  ||
+    if ( (!_left) ||
          (!_right) )
     {
         return (_left == _right) ? 0 : ((_left) ? 1 : -1);
@@ -1188,7 +1188,7 @@ d_awk_value_compare(
                                  (right == D_AWK_VAL_UNINIT) );
 
     // both sides numeric means a numeric comparison
-    if ( (left_numeric)  &&
+    if ( (left_numeric) &&
          (right_numeric) )
     {
         const double a = d_awk_value_number(_left);
@@ -1401,8 +1401,8 @@ d_awk_array_find(
 )
 {
     // parameter validation first
-    if ( (!_array)         ||
-         ( (!_key)       &&
+    if ( (!_array) ||
+         ( (!_key) &&
            (_length > 0) ) )
     {
         return NULL;
@@ -1457,8 +1457,8 @@ d_awk_array_lookup(
     }
 
     // parameter validation first
-    if ( (!_array)         ||
-         ( (!_key)       &&
+    if ( (!_array) ||
+         ( (!_key) &&
            (_length > 0) ) )
     {
         return NULL;
@@ -1548,8 +1548,8 @@ d_awk_array_delete(
 )
 {
     // parameter validation first
-    if ( (!_array)         ||
-         ( (!_key)       &&
+    if ( (!_array) ||
+         ( (!_key) &&
            (_length > 0) ) )
     {
         return false;
@@ -1617,7 +1617,7 @@ d_awk_array_next(
 )
 {
     // parameter validation first
-    if ( (!_array)  ||
+    if ( (!_array) ||
          (!_cursor) )
     {
         return false;
@@ -1678,7 +1678,7 @@ d_awk_subscript_join(
          (_count == 0) )
     {
         // terminate the buffer even when there is nothing to join
-        if ( (_buffer)       &&
+        if ( (_buffer) &&
              (_capacity > 0) )
         {
             _buffer[0] = '\0';
@@ -1700,7 +1700,7 @@ d_awk_subscript_join(
             for (size_t at = 0; at < span; ++at)
             {
                 // write only while the destination has room
-                if ( (_buffer)                   &&
+                if ( (_buffer) &&
                      ((needed + 1u) < _capacity) )
                 {
                     _buffer[needed] = separator[at];
@@ -1713,7 +1713,7 @@ d_awk_subscript_join(
         for (size_t at = 0; at < _lengths[part]; ++at)
         {
             // write only while the destination has room
-            if ( (_buffer)                   &&
+            if ( (_buffer) &&
                  ((needed + 1u) < _capacity) )
             {
                 _buffer[needed] = _parts[part][at];
@@ -1724,7 +1724,7 @@ d_awk_subscript_join(
     }
 
     // terminate whatever fitted
-    if ( (_buffer)       &&
+    if ( (_buffer) &&
          (_capacity > 0) )
     {
         _buffer[(needed < _capacity) ? needed : (_capacity - 1u)] = '\0';

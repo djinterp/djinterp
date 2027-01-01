@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/tools/dawk/test_dparse.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dparse.h"  // corresponding header
 // std
@@ -75,7 +75,7 @@ d_tests_emit(
     va_end(args);
 
     // a truncated rendering still leaves the buffer terminated
-    if ( (written > 0)                                &&
+    if ( (written > 0) &&
          ((size_t)written < (sizeof(dj_internal_out) - dj_internal_used)) )
     {
         dj_internal_used += (size_t)written;
@@ -473,7 +473,7 @@ d_tests_expect(
     }
 
     // trim the separator the loop leaves behind
-    if ( (dj_internal_used > 0)                &&
+    if ( (dj_internal_used > 0) &&
          (dj_internal_out[dj_internal_used - 1u] == ' ') )
     {
         dj_internal_out[--dj_internal_used] = '\0';

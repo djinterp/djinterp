@@ -15,7 +15,7 @@
 * path:      /src/djinterp/tools/dawk/dsettings.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dsettings.h"  // corresponding header
 // std
@@ -299,7 +299,7 @@ d_internal_validate(
 
     // a choice must be one of the listed
     for (size_t at = 0;
-         ( (_def->choices)     &&
+         ( (_def->choices) &&
            (_def->choices[at]) );
          ++at)
     {
@@ -316,7 +316,7 @@ d_internal_validate(
 
     // a ruled-but-unbuilt value is refused by name, never silently ignored
     for (size_t at = 0;
-         ( (_def->unbuilt)     &&
+         ( (_def->unbuilt) &&
            (_def->unbuilt[at]) );
          ++at)
     {
@@ -454,8 +454,8 @@ d_settings_register(
 )
 {
     // settings to register into, and definitions if any are counted
-    if ( (!_settings)     ||
-         ( (!_defs)     &&
+    if ( (!_settings) ||
+         ( (!_defs) &&
            (_count > 0) ) )
     {
         return false;
@@ -468,12 +468,10 @@ d_settings_register(
 
         // a name or alias already taken
         if ( (d_internal_find(_settings,
-                              def->name) != _settings->entry_count)
-             ||
-             ((def->alias) &&
-              (d_internal_find(_settings,
-                               def->alias)
-               != _settings->entry_count)) )
+                              def->name) != _settings->entry_count) ||
+             ( (def->alias) &&
+               (d_internal_find(_settings,
+                                def->alias) != _settings->entry_count) ) )
         {
             return false;
         }
@@ -522,8 +520,8 @@ d_settings_register(
 
         if ( (!d_internal_add_key(_settings,
                                   def->name,
-                                  index))     ||
-             ( (def->alias)                 &&
+                                  index)) ||
+             ( (def->alias) &&
                (!d_internal_add_key(_settings,
                                     def->alias,
                                     index)) ) )
@@ -672,7 +670,7 @@ d_settings_apply(
 
         const char* end = at;
 
-        while ( (*end)        &&
+        while ( (*end) &&
                 (*end != ',') )
         {
             ++end;
@@ -743,7 +741,7 @@ d_settings_text(
     const size_t at = _settings ? d_internal_find(_settings,
                                                   _name) : 0u;
 
-    return ( (_settings)                   &&
+    return ( (_settings) &&
              (at < _settings->entry_count) )
            ? _settings->entries[at].value : NULL;
 }
@@ -779,7 +777,7 @@ d_settings_bool(
     const char* const text = d_settings_text(_settings,
                                              _name);
 
-    return ( (text)                &&
+    return ( (text) &&
              (strcmp(text,
                      "true") == 0) );
 }
@@ -817,7 +815,7 @@ d_settings_source(
     const size_t at = _settings ? d_internal_find(_settings,
                                                   _name) : 0u;
 
-    return ( (_settings)                   &&
+    return ( (_settings) &&
              (at < _settings->entry_count) )
            ? _settings->entries[at].source : D_SETTING_DEFAULT;
 }
@@ -844,7 +842,7 @@ d_settings_def_at(
     size_t                    _at
 )
 {
-    return ( (_settings)                    &&
+    return ( (_settings) &&
              (_at < _settings->entry_count) )
            ? _settings->entries[_at].def : NULL;
 }
@@ -859,7 +857,7 @@ d_settings_value_at(
     size_t                    _at
 )
 {
-    return ( (_settings)                    &&
+    return ( (_settings) &&
              (_at < _settings->entry_count) )
            ? _settings->entries[_at].value : NULL;
 }
@@ -874,7 +872,7 @@ d_settings_source_at(
     size_t                    _at
 )
 {
-    return ( (_settings)                    &&
+    return ( (_settings) &&
              (_at < _settings->entry_count) )
            ? _settings->entries[_at].source : D_SETTING_DEFAULT;
 }
@@ -1047,7 +1045,7 @@ d_settings_describe(
             }
 
             for (size_t u = 0;
-                 ( (def->unbuilt)    &&
+                 ( (def->unbuilt) &&
                    (def->unbuilt[u]) );
                  ++u)
             {

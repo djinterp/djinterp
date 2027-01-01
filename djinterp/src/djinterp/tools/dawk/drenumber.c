@@ -16,7 +16,7 @@
 * path:      /src/djinterp/tools/dawk/drenumber.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/drenumber.h"  // corresponding header
 // std
@@ -326,7 +326,7 @@ d_internal_space(
     char _c
 )
 {
-    return ( (_c == ' ')  ||
+    return ( (_c == ' ') ||
              (_c == '\t') );
 }
 
@@ -372,14 +372,14 @@ d_internal_trimmed(
     size_t end   = _line->length;
 
     // spaces before the text aside
-    while ( (start < end)                          &&
+    while ( (start < end) &&
             (d_internal_space(_line->text[start])) )
     {
         ++start;
     }
 
     // and after it
-    while ( (end > start)                             &&
+    while ( (end > start) &&
             (d_internal_space(_line->text[end - 1u])) )
     {
         --end;
@@ -415,7 +415,7 @@ d_internal_rule(
     size_t            count = 0u;
 
     // the indentation, counted
-    while ( (at < n)                     &&
+    while ( (at < n) &&
             (d_internal_space(text[at])) )
     {
         ++at;
@@ -434,12 +434,12 @@ d_internal_rule(
         }
 
         at += 2u;
-        at += ( (at < n)          &&
+        at += ( (at < n) &&
                 (text[at] == ' ') ) ? 1u : 0u;
     }
 
     // the fill, as far as it runs
-    while ( (at < n)            &&
+    while ( (at < n) &&
             (text[at] == _fill) )
     {
         ++at;
@@ -447,13 +447,13 @@ d_internal_rule(
     }
 
     // nothing but spaces may follow it
-    while ( (at < n)                     &&
+    while ( (at < n) &&
             (d_internal_space(text[at])) )
     {
         ++at;
     }
 
-    return ( (at == n)                             &&
+    return ( (at == n) &&
              (count >= ((_fill == '/') ? 3u : 1u)) );
 }
 
@@ -495,7 +495,7 @@ d_internal_comment_line(
     size_t at = 0u;
 
     // indentation aside
-    while ( (at < _line->length)                &&
+    while ( (at < _line->length) &&
             (d_internal_space(_line->text[at])) )
     {
         ++at;
@@ -571,9 +571,9 @@ d_internal_roman(
                                    ? d_internal_roman_digit(_text[at + 1u])
                                    : 0u;
 
-        upper = ( (upper)                             &&
+        upper = ( (upper) &&
                   (isupper((unsigned char)_text[at])) );
-        lower = ( (lower)                             &&
+        lower = ( (lower) &&
                   (islower((unsigned char)_text[at])) );
 
         // a letter that is no Roman digit
@@ -742,19 +742,19 @@ d_internal_heading(
     size_t at = 0u;
 
     // the marker's letters or digits
-    while ( (at < _length)                      &&
+    while ( (at < _length) &&
             (isalnum((unsigned char)_text[at])) )
     {
         ++at;
     }
 
-    const bool letters = ( (at > 0u)                          &&
+    const bool letters = ( (at > 0u) &&
                            (isalpha((unsigned char)_text[0])) );
     bool       same    = (at > 0u);
 
     // a marker all letters, or all digits
     for (size_t k = 0u;
-         ( (same)   &&
+         ( (same) &&
            (k < at) );
          ++k)
     {
@@ -771,25 +771,25 @@ d_internal_heading(
     }
 
     *_marker = at++;
-    *_second = ( (at < _length)                 &&
+    *_second = ( (at < _length) &&
                  (!d_internal_space(_text[at])) );
 
     // a second part runs to the first blank
-    while ( (at < _length)                 &&
+    while ( (at < _length) &&
             (!d_internal_space(_text[at])) )
     {
         ++at;
     }
 
     // a blank before the name
-    if ( (at >= _length)                ||
+    if ( (at >= _length) ||
          (!d_internal_space(_text[at])) )
     {
         return false;
     }
 
     // blanks before the name aside
-    while ( (at < _length)                &&
+    while ( (at < _length) &&
             (d_internal_space(_text[at])) )
     {
         ++at;
@@ -798,7 +798,7 @@ d_internal_heading(
     size_t end = _length;
 
     // and after it
-    while ( (end > at)                          &&
+    while ( (end > at) &&
             (d_internal_space(_text[end - 1u])) )
     {
         --end;
@@ -830,21 +830,21 @@ d_internal_box_text(
     size_t      n    = _line->length;
 
     // the line's own spaces aside
-    while ( (n > 0u)                  &&
+    while ( (n > 0u) &&
             (d_internal_space(*text)) )
     {
         ++text;
         --n;
     }
 
-    while ( (n > 0u)                         &&
+    while ( (n > 0u) &&
             (d_internal_space(text[n - 1u])) )
     {
         --n;
     }
 
     // a box drawn in slashes: its slashes aside
-    if ( (n >= 3u)         &&
+    if ( (n >= 3u) &&
          (memcmp(text,
                  "///",
                  3u) == 0) )
@@ -852,7 +852,7 @@ d_internal_box_text(
         text += 3;
         n    -= 3u;
 
-        if ( (n >= 3u)         &&
+        if ( (n >= 3u) &&
              (memcmp(text + n - 3u,
                      "///",
                      3u) == 0) )
@@ -860,7 +860,7 @@ d_internal_box_text(
             n -= 3u;
         }
     }
-    else if ( (n >= 2u)         &&
+    else if ( (n >= 2u) &&
               (memcmp(text,
                       "//",
                       2u) == 0) )
@@ -870,14 +870,14 @@ d_internal_box_text(
     }
 
     // then the spaces inside them
-    while ( (n > 0u)                  &&
+    while ( (n > 0u) &&
             (d_internal_space(*text)) )
     {
         ++text;
         --n;
     }
 
-    while ( (n > 0u)                         &&
+    while ( (n > 0u) &&
             (d_internal_space(text[n - 1u])) )
     {
         --n;
@@ -1114,14 +1114,14 @@ d_internal_sub_line(
     // a marker of letters
     if (isalpha((unsigned char)text[at]))
     {
-        while ( (at < n)                           &&
+        while ( (at < n) &&
                 (isalpha((unsigned char)text[at])) )
         {
             ++at;
         }
 
         // a marker ends at its period
-        if ( (at >= n)         ||
+        if ( (at >= n) ||
              (text[at] != '.') )
         {
             return false;
@@ -1135,8 +1135,8 @@ d_internal_sub_line(
         size_t dots = 0u;
 
         // or of digits, with dots between
-        while ( (at < n)                                        &&
-                ( (isdigit((unsigned char)text[at]))          ||
+        while ( (at < n) &&
+                ( (isdigit((unsigned char)text[at])) ||
                   ( (text[at] == '.')                        &&
                     (at + 1u < n)                            &&
                     (isdigit((unsigned char)text[at + 1u]))  &&
@@ -1158,7 +1158,7 @@ d_internal_sub_line(
 
     const size_t gap = at;
 
-    while ( (at < n)                     &&
+    while ( (at < n) &&
             (d_internal_space(text[at])) )
     {
         ++at;
@@ -1166,7 +1166,7 @@ d_internal_sub_line(
 
     size_t end = n;
 
-    while ( (end > at)                         &&
+    while ( (end > at) &&
             (d_internal_space(text[end - 1u])) )
     {
         --end;
@@ -1280,7 +1280,7 @@ d_internal_group_kind(
     // whether every marker is decimal
     for (size_t at = 0u; at < _count; ++at)
     {
-        decimal = ( (decimal)                                 &&
+        decimal = ( (decimal) &&
                     (isdigit((unsigned char)_markers[at][0])) );
     }
 
@@ -1296,13 +1296,13 @@ d_internal_group_kind(
         const unsigned value = d_internal_roman(_markers[at],
                                                 _lengths[at]);
 
-        upper = ( (upper)                                   &&
+        upper = ( (upper) &&
                   (isupper((unsigned char)_markers[at][0])) );
-        lower = ( (lower)                                   &&
+        lower = ( (lower) &&
                   (islower((unsigned char)_markers[at][0])) );
 
         // a marker that is no numeral, or does not rise: letters
-        if ( (value == 0u)   ||
+        if ( (value == 0u) ||
              (value <= last) )
         {
             return D_INTERNAL_GROUP_LETTERS;
@@ -1357,7 +1357,7 @@ d_internal_sub_values(
             {
                 markers[count]   = _doc->subs[k].marker;
                 lengths[count++] = _doc->subs[k].marker_length;
-                boxed            = ( (boxed)               ||
+                boxed            = ( (boxed) ||
                                      (_doc->subs[k].boxed) );
             }
         }
@@ -1517,7 +1517,7 @@ d_internal_toc_entry(
     const size_t      n  = _line->length;
     size_t            at = _from;
 
-    while ( (at < n)                  &&
+    while ( (at < n) &&
             (d_internal_space(t[at])) )
     {
         ++at;
@@ -1525,7 +1525,7 @@ d_internal_toc_entry(
 
     *_marker = at;
 
-    const bool letters = ( (at < n)                        &&
+    const bool letters = ( (at < n) &&
                            (isalpha((unsigned char)t[at])) );
 
     while ( (at < n) &&
@@ -1546,7 +1546,7 @@ d_internal_toc_entry(
 
     const size_t gap = ++at;
 
-    while ( (at < n)                  &&
+    while ( (at < n) &&
             (d_internal_space(t[at])) )
     {
         ++at;
@@ -1580,7 +1580,7 @@ d_internal_toc_shifted(
 {
     size_t lead = 0u;
 
-    while ( (lead < _line->length)     &&
+    while ( (lead < _line->length) &&
             (_line->text[lead] == ' ') )
     {
         ++lead;
@@ -1634,7 +1634,7 @@ d_internal_name_agrees(
              (memcmp(_text,
                      _section->name,
                      n) == 0)  &&
-             ( (_length == n)             ||
+             ( (_length == n) ||
                ( (_length >= n + 2u)  &&
                  (_text[n] == ' ')    &&
                  (_text[n + 1u] == ' ') ) ) );
@@ -1666,7 +1666,7 @@ d_internal_toc_children(
 
     // the indented entries under one section's entry
     for (size_t at = 0u;
-         ( (at < _count)  &&
+         ( (at < _count) &&
            (found < 256u) );
          ++at)
     {
@@ -1886,7 +1886,7 @@ d_internal_toc_section(
                                                    &m,
                                                    &l,
                                                    &t)) );
-        const bool ok    = ( (child)                          &&
+        const bool ok    = ( (child) &&
                              (kind == D_INTERNAL_GROUP_ROMAN) )
                          ? d_internal_toc_child(_out,
                                                 under,
@@ -1940,7 +1940,7 @@ d_internal_toc_convert(
                                (rest) );
 
     for (size_t at = _start + 3u;
-         ( (ok)        &&
+         ( (ok) &&
            (at < _end) );
          ++at)
     {
@@ -1980,7 +1980,7 @@ d_internal_toc_convert(
     }
 
     // the table and the body must name as many
-    if ( (ok)                &&
+    if ( (ok) &&
          (count != numbered) )
     {
         (void)snprintf(dj_internal_why,
@@ -1995,7 +1995,7 @@ d_internal_toc_convert(
 
     // the table's three opening lines, as they were
     for (size_t at = _start;
-         ( (ok)               &&
+         ( (ok) &&
            (at < _start + 3u) );
          ++at)
     {
@@ -2006,7 +2006,7 @@ d_internal_toc_convert(
 
     // each section's entry, written again
     for (size_t e = 0u, s = 0u;
-         ( (ok)        &&
+         ( (ok) &&
            (e < count) );
          ++e, ++s)
     {
@@ -2038,7 +2038,7 @@ d_internal_toc_convert(
                                     _why);
     }
 
-    ok = ( (ok)                                                &&
+    ok = ( (ok) &&
            (d_internal_lines_push(_out,
                                   _lines->items[_end].text,
                                   _lines->items[_end].length)) );
@@ -2191,7 +2191,7 @@ d_internal_write_body(
     size_t k       = 0u;
     bool   ok      = true;
 
-    while ( (ok)                &&
+    while ( (ok) &&
             (k < _lines->count) )
     {
         // the next section at or after this line
@@ -2202,18 +2202,18 @@ d_internal_write_body(
         }
 
         // the next subsection likewise
-        while ( (sub < _doc->sub_count)    &&
+        while ( (sub < _doc->sub_count) &&
                 (_doc->subs[sub].line < k) )
         {
             ++sub;
         }
 
         // the converted table takes the old one's place
-        if ( (_toc)            &&
+        if ( (_toc) &&
              (k == _toc_start) )
         {
             for (size_t at = 0u;
-                 ( (ok)               &&
+                 ( (ok) &&
                    (at < _toc->count) );
                  ++at)
             {
@@ -2292,8 +2292,8 @@ d_internal_item_line(
         return false;
     }
 
-    while ( (at < n)                                     &&
-            ( (isdigit((unsigned char)t[at]))          ||
+    while ( (at < n) &&
+            ( (isdigit((unsigned char)t[at])) ||
               ( (t[at] == '.')  &&
                 (at + 1u < n)   &&
                 (isdigit((unsigned char)t[at + 1u])) ) ) )
@@ -2307,7 +2307,7 @@ d_internal_item_line(
         ++at;
     }
 
-    while ( (at < n)                  &&
+    while ( (at < n) &&
             (d_internal_space(t[at])) )
     {
         ++at;
@@ -2371,7 +2371,7 @@ d_internal_write_entries(
     bool             ok         = true;
 
     for (size_t k = _from;
-         ( (ok)        &&
+         ( (ok) &&
            (k < _stop) );
          ++k)
     {
@@ -2427,13 +2427,13 @@ d_internal_write_entries(
             size_t                               start = 3u;
             size_t                               end   = name->length;
 
-            while ( (start < end)                         &&
+            while ( (start < end) &&
                     (d_internal_space(name->text[start])) )
             {
                 ++start;
             }
 
-            while ( (end > start)                            &&
+            while ( (end > start) &&
                     (d_internal_space(name->text[end - 1u])) )
             {
                 --end;
@@ -2531,7 +2531,7 @@ d_internal_write_toc(
                                          "=================")) );
 
     for (size_t s = 0u;
-         ( (ok)                      &&
+         ( (ok) &&
            (s < _doc->section_count) );
          ++s)
     {
@@ -2564,7 +2564,7 @@ d_internal_write_toc(
                                          _toc)) );
     }
 
-    return ( (ok)                            &&
+    return ( (ok) &&
              (d_internal_lines_printf(_toc,
                                       "*/")) );
 }
@@ -2650,7 +2650,7 @@ d_internal_wants_toc(
                                            : 0u;
 
         if ( (_doc->sections[s].kind == D_INTERNAL_RENUMBER_UNTITLED) ||
-             ( (s > 0u)                                   &&
+             ( (s > 0u) &&
                (_doc->sections[s].value != previous + 1u) ) )
         {
             return false;
@@ -2694,8 +2694,8 @@ d_internal_add_toc(
                                &doc)) )
     {
         // a reading that leaves the file whole now writes no table
-        ok = ( (ok)                                       &&
-               ( (doc.why != NULL)                      ||
+        ok = ( (ok) &&
+               ( (doc.why != NULL) ||
                  (!d_internal_after_first_comment(_out,
                                                   &at)) ) );
         d_internal_doc_free(&doc);
@@ -2710,7 +2710,7 @@ d_internal_add_toc(
 
     // the lines again, the table after the header
     for (size_t k = 0u;
-         ( (ok)              &&
+         ( (ok) &&
            (k < _out->count) );
          ++k)
     {
@@ -2718,7 +2718,7 @@ d_internal_add_toc(
         if (k == at)
         {
             for (size_t t = 0u;
-                 ( (ok)            &&
+                 ( (ok) &&
                    (t < toc.count) );
                  ++t)
             {
@@ -2727,13 +2727,13 @@ d_internal_add_toc(
                                            toc.lengths[t]);
             }
 
-            ok = ( (ok)                        &&
+            ok = ( (ok) &&
                    (d_internal_lines_push(&whole,
                                           "",
                                           0u)) );
         }
 
-        ok = ( (ok)                                      &&
+        ok = ( (ok) &&
                (d_internal_lines_push(&whole,
                                       _out->items[k],
                                       _out->lengths[k])) );
@@ -2848,7 +2848,7 @@ d_internal_convert(
                                                              _doc);
 
     // a table of contents is converted with the body
-    if ( (ok)      &&
+    if ( (ok) &&
          (has_toc) )
     {
         ok = d_internal_toc_convert(_lines,
@@ -2859,7 +2859,7 @@ d_internal_convert(
                                     &_doc->why);
     }
 
-    ok = ( (ok)                          &&
+    ok = ( (ok) &&
            (d_internal_write_body(_lines,
                                   _doc,
                                   (has_toc) ? &toc : NULL,
@@ -2898,7 +2898,7 @@ d_internal_crlf(
     for (size_t at = 0u; at + 1u < _length; ++at)
     {
         // a file with CRLF keeps CRLF
-        if ( (_text[at] == '\r')      &&
+        if ( (_text[at] == '\r') &&
              (_text[at + 1u] == '\n') )
         {
             return true;
@@ -2941,7 +2941,7 @@ d_renumber_text(
     *_length_out = 0u;
     *_why        = NULL;
 
-    if ( (ok)                        &&
+    if ( (ok) &&
          (!d_internal_convert(&lines,
                               _header,
                               &doc,
@@ -2960,8 +2960,8 @@ d_renumber_text(
         ok = (joined != NULL);
 
         // only a text that changed is handed back
-        if ( (joined)                  &&
-             ( (length != _length)   ||
+        if ( (joined) &&
+             ( (length != _length) ||
                (memcmp(joined,
                        _text,
                        length) != 0) ) )
@@ -3031,7 +3031,7 @@ d_internal_header(
     const char* const dot = strrchr(_path,
                                     '.');
 
-    return ( (dot)                     &&
+    return ( (dot) &&
              ( (strcmp(dot,
                        ".h") == 0)    ||
                (strcmp(dot,
@@ -3166,7 +3166,7 @@ d_internal_renumber_file(
     }
     else if (why)
     {
-        _walk->ok = ( (_walk->ok)                    &&
+        _walk->ok = ( (_walk->ok) &&
                       (d_internal_lines_printf(&_walk->said,
                                                "left whole: %s: %s",
                                                _path,
@@ -3178,7 +3178,7 @@ d_internal_renumber_file(
                                              "wb");
 
         // a file that cannot be written
-        if ( (!out)                   ||
+        if ( (!out) ||
              (fwrite(converted,
                      1u,
                      written,
@@ -3190,7 +3190,7 @@ d_internal_renumber_file(
             _walk->ok = false;
         }
 
-        if ( (out)                           &&
+        if ( (out) &&
              (d_file_close_stream(out) != 0) )
         {
             (void)fprintf(_walk->report,
@@ -3200,7 +3200,7 @@ d_internal_renumber_file(
         }
 
         ++_walk->converted;
-        _walk->ok = ( (_walk->ok)                      &&
+        _walk->ok = ( (_walk->ok) &&
                       (d_internal_lines_printf(&_walk->said,
                                                "converted: %s",
                                                _path)) );

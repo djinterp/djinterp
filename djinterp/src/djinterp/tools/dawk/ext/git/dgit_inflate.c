@@ -16,7 +16,7 @@
 * path:      /src/djinterp/tools/dawk/ext/git/dgit_inflate.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "./dgit_internal.h"  // corresponding header
 // std
@@ -700,8 +700,8 @@ d_internal_dynamic_lengths(
                                                              7u)) );
 
         // a repeat of the last needs one, and none runs past the end
-        if ( ( (last)     &&
-               (at == 0u) )           ||
+        if ( ( (last) &&
+               (at == 0u) ) ||
              ((at + repeat) > _count) )
         {
             return false;

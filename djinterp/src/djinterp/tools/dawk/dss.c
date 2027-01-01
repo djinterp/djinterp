@@ -16,7 +16,7 @@
 * path:      /src/djinterp/tools/dawk/dss.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dss.h"  // corresponding header
 // std
@@ -157,7 +157,7 @@ d_internal_intern_text(
 )
 {
     // an id the table never gave reads as empty
-    if ( (!_table->offsets)     ||
+    if ( (!_table->offsets) ||
          (_id >= _table->count) )
     {
         return "";
@@ -247,7 +247,7 @@ d_internal_intern_add(
 )
 {
     // the first insertion sizes the table
-    if ( (_table->bucket_mask == 0)        &&
+    if ( (_table->bucket_mask == 0) &&
          (!d_internal_intern_grow(_table)) )
     {
         return D_DSS_NO_INDEX;
@@ -472,7 +472,7 @@ d_internal_skip(
             ++_parser->line;
             _parser->line_start = (uint32_t)_parser->at;
         }
-        else if ( (c == '#')                              &&
+        else if ( (c == '#') &&
                   (_parser->dialect == D_DSS_DIALECT_DSS) )
         {
             // DSS comments run to the line's end
@@ -1944,7 +1944,7 @@ d_internal_declaration(
 
     // the terminator may be omitted before a closing brace
     if ( (!d_internal_eat(_parser,
-                          ";"))            &&
+                          ";")) &&
          (d_internal_peek(_parser) != '}') )
     {
         return d_internal_fail(_parser,
@@ -2254,7 +2254,7 @@ d_internal_specificity(
                                                                      _selector);
 
     // no selector, or one nested too deep to follow
-    if ( (!selector)    ||
+    if ( (!selector) ||
          (_depth > 64u) )
     {
         return 0u;
@@ -2276,7 +2276,7 @@ d_internal_specificity(
                               compound_index);
 
         for (uint32_t k = 0u;
-             ( (compound)                   &&
+             ( (compound) &&
                (k < compound->simple_count) );
              ++k)
         {
@@ -2378,7 +2378,7 @@ d_dss_bind(
     struct dj_text_intern* _symbols
 )
 {
-    if ( (!_sheet)   ||
+    if ( (!_sheet) ||
          (!_symbols) )
     {
         return false;
@@ -2780,7 +2780,7 @@ d_dss_set_rule_layer(
     uint32_t             _layer
 )
 {
-    if ( (!_sheet)                    ||
+    if ( (!_sheet) ||
          (_at >= _sheet->rules.count) )
     {
         return false;

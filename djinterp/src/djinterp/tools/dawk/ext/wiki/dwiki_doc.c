@@ -18,7 +18,7 @@
 * path:      /src/djinterp/tools/dawk/ext/wiki/dwiki_doc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/wiki/dwiki_doc.h"  // corresponding header
 // std
@@ -221,7 +221,7 @@ d_internal_is_separator(
     char _c
 )
 {
-    return ( (_c == '/')  ||
+    return ( (_c == '/') ||
              (_c == '\\') );
 }
 
@@ -357,7 +357,7 @@ d_internal_make_parents(
         // made, or there already; past a drive's `C:` on Windows
         if ( (made != 0)                       &&
              (!d_internal_is_directory(copy))  &&
-             ( (at < 2u)              ||
+             ( (at < 2u) ||
                (copy[at - 1u] != ':') ) )
         {
             free(copy);
@@ -1293,7 +1293,7 @@ d_internal_next_outside(
                     &last);
 
         // before, or after; an empty one where nothing is cut is before
-        if ( ( (!_after)        &&
+        if ( ( (!_after) &&
                (last <= _start) ) ||
              ( (_after)         &&
                (first >= _end)  &&
@@ -1431,7 +1431,7 @@ d_internal_with_endings(
         // a lone line feed, on a CR LF page, gets its CR
         if ( (_doc->records.crlf)  &&
              (_text[at] == '\n')   &&
-             ( (at == 0u)               ||
+             ( (at == 0u) ||
                (_text[at - 1u] != '\r') ) )
         {
             (void)d_wiki_buffer_add_char(_out,
@@ -1782,8 +1782,8 @@ d_wiki_doc_splice(
     struct dj_internal_candidate candidate = {0};
 
     // parameter validation first
-    if ( (!_doc)            ||
-         ( (!_text)       &&
+    if ( (!_doc) ||
+         ( (!_text) &&
            (_length > 0u) ) )
     {
         return false;
@@ -1844,7 +1844,7 @@ d_internal_raw_is(
                                 &wanted))
     {
         same = ( (wanted.length == (_end - _start)) &&
-                 ( (wanted.length == 0u)        ||
+                 ( (wanted.length == 0u) ||
                    (memcmp(wanted.text,
                            &_text[_start],
                            wanted.length) == 0) ) );
@@ -1959,7 +1959,7 @@ d_internal_two_spans(
     (void)d_wiki_buffer_add_text(&middle,
                                  _b->text);
 
-    const bool ok = ( (!middle.failed)       &&
+    const bool ok = ( (!middle.failed) &&
                       (d_internal_try(_doc,
                                       _a->start,
                                       _b->end,
@@ -2004,8 +2004,8 @@ d_internal_label_change(
 
     // a link that shows its destination has no label
     if ( ( (_link->label_start == D_WIKI_NONE) &&
-           ( (!wiki)                        ||
-             (_link->to == D_WIKI_TO_IMAGE) ) )  ||
+           ( (!wiki) ||
+             (_link->to == D_WIKI_TO_IMAGE) ) ) ||
          (_link->form == D_WIKI_FORM_DEFINITION) )
     {
         return d_internal_fail(_doc,
@@ -2037,8 +2037,8 @@ d_internal_label_change(
         // gollum's label before its page, then `|`
         if ( (!driver->label(_out,
                              _link,
-                             _label))           ||
-             ( (gollum)                       &&
+                             _label)) ||
+             ( (gollum) &&
                (!d_wiki_buffer_add_char(_out,
                                         '|')) ) )
         {
@@ -2148,7 +2148,7 @@ d_internal_link_texts(
                             "",
                             0u);
 
-    return ( (!_change->label_text.failed)  &&
+    return ( (!_change->label_text.failed) &&
              (!_change->target_text.failed) );
 }
 
@@ -2308,7 +2308,7 @@ d_wiki_doc_set_link(
     if ( (!_doc) ||
          (_link >= _doc->records.link_count) )
     {
-        return ( (_doc)                                      &&
+        return ( (_doc) &&
                  (d_internal_fail(_doc,
                                   "no link of that number")) );
     }
@@ -2393,7 +2393,7 @@ d_wiki_doc_unlink(
     if ( (!_doc) ||
          (_link >= _doc->records.link_count) )
     {
-        return ( (_doc)                                      &&
+        return ( (_doc) &&
                  (d_internal_fail(_doc,
                                   "no link of that number")) );
     }
@@ -2456,7 +2456,7 @@ d_wiki_doc_unlink(
     else
     {
         (void)driver->escape(&text,
-                             ( (link.label)            &&
+                             ( (link.label) &&
                                (link.label[0] != '\0') )
                                  ? link.label : link.target);
     }
@@ -2475,7 +2475,7 @@ d_wiki_doc_unlink(
 
     struct dj_internal_candidate candidate = {0};
     const size_t                 before    = _doc->records.link_count;
-    bool                         ok        = ( (!text.failed)               &&
+    bool                         ok        = ( (!text.failed) &&
                                                (d_internal_try(_doc,
                                                                link.start,
                                                                link.end,
@@ -2525,7 +2525,7 @@ d_internal_trimmed_length(
     size_t length = strlen(_text);
 
     // line endings at the end
-    while ( (length > 0u)                    &&
+    while ( (length > 0u) &&
             ( (_text[length - 1u] == '\n') ||
               (_text[length - 1u] == '\r') ) )
     {
@@ -2649,15 +2649,15 @@ d_internal_body_text(
         size_t at = section->body;
 
         // past the space after the heading
-        while ( (at < section->own_end)      &&
-                ( (_doc->text[at] == ' ')  ||
+        while ( (at < section->own_end) &&
+                ( (_doc->text[at] == ' ') ||
                   (_doc->text[at] == '\t') ) )
         {
             at++;
         }
 
-        gap = ( (empty)                          ||
-                ( (at < section->own_end)      &&
+        gap = ( (empty) ||
+                ( (at < section->own_end) &&
                   ( (_doc->text[at] == '\n') ||
                     (_doc->text[at] == '\r') ) ) );
     }
@@ -2705,7 +2705,7 @@ d_wiki_doc_set_body(
     if ( (!_doc) ||
          (_section >= _doc->records.section_count) )
     {
-        return ( (_doc)                                         &&
+        return ( (_doc) &&
                  (d_internal_fail(_doc,
                                   "no section of that number")) );
     }
@@ -2790,7 +2790,7 @@ d_internal_headings_spaced(
         }
 
         // past the next line's space
-        while ( (at < _doc->length)          &&
+        while ( (at < _doc->length) &&
                 ( (_doc->text[at] == ' ')   ||
                   (_doc->text[at] == '\t')  ||
                   (_doc->text[at] == '\r') ) )
@@ -2881,7 +2881,7 @@ d_internal_section_change(
     const long   count = (long)_doc->records.section_count;
 
     d_wiki_buffer_free(&prefix);
-    bool         ok = ( (!text.failed)               &&
+    bool         ok = ( (!text.failed) &&
                         (d_internal_try(_doc,
                                         _start,
                                         _end,
@@ -2977,7 +2977,7 @@ d_wiki_doc_set_section(
     if ( (!_doc) ||
          (_section >= _doc->records.section_count) )
     {
-        return ( (_doc)                                         &&
+        return ( (_doc) &&
                  (d_internal_fail(_doc,
                                   "no section of that number")) );
     }
@@ -3057,7 +3057,7 @@ d_wiki_doc_rename_section(
          (_section == 0u)  ||
          (_section >= _doc->records.section_count) )
     {
-        return ( (_doc)                                         &&
+        return ( (_doc) &&
                  (d_internal_fail(_doc,
                                   "no heading of that number")) );
     }
@@ -3092,7 +3092,7 @@ d_wiki_doc_rename_section(
 
     struct dj_internal_candidate candidate = {0};
 
-    bool ok = ( (!title.failed)              &&
+    bool ok = ( (!title.failed) &&
                 (d_internal_try(_doc,
                                 heading.title_start,
                                 heading.title_end,
@@ -3152,7 +3152,7 @@ d_wiki_doc_insert_section(
          (_before == 0u)  ||
          (_before > _doc->records.section_count) )
     {
-        return ( (_doc)                                         &&
+        return ( (_doc) &&
                  (d_internal_fail(_doc,
                                   "no section of that number")) );
     }
@@ -3194,7 +3194,7 @@ d_wiki_doc_insert_section(
                             "",
                             0u);
 
-    const bool ok = ( (!text.failed)                 &&
+    const bool ok = ( (!text.failed) &&
                       (d_internal_section_change(_doc,
                                                  at,
                                                  at,
@@ -3223,7 +3223,7 @@ d_wiki_doc_remove_section(
     if ( (!_doc) ||
          (_section >= _doc->records.section_count) )
     {
-        return ( (_doc)                                         &&
+        return ( (_doc) &&
                  (d_internal_fail(_doc,
                                   "no section of that number")) );
     }
@@ -3375,7 +3375,7 @@ d_wiki_doc_set_region(
     const size_t                count  = _doc->records.region_count;
     bool                        ok     = ( (d_internal_region_text(
         (_text) ? _text : "",
-        &text))                                                       &&
+        &text)) &&
                                            (d_internal_try(_doc,
                                                            region.content,
                                                            region.close,
@@ -3486,8 +3486,8 @@ d_wiki_doc_add_region(
     size_t next = at;
 
     // what follows it, if not a blank line already, after a blank line
-    while ( (next < _doc->length)          &&
-            ( (_doc->text[next] == ' ')  ||
+    while ( (next < _doc->length) &&
+            ( (_doc->text[next] == ' ') ||
               (_doc->text[next] == '\t') ) )
     {
         next++;
@@ -3536,7 +3536,7 @@ d_wiki_doc_add_region(
     }
 
     const size_t count = _doc->records.region_count;
-    bool         ok    = ( (!text.failed)               &&
+    bool         ok    = ( (!text.failed) &&
                            (d_internal_try(_doc,
                                            at,
                                            at,
@@ -3618,7 +3618,7 @@ d_wiki_doc_remove_region(
                             "",
                             0u);
 
-    bool ok = ( (!text.failed)               &&
+    bool ok = ( (!text.failed) &&
                 (d_internal_try(_doc,
                                 region.begin,
                                 region.end,
@@ -3811,7 +3811,7 @@ d_wiki_doc_set_argument(
          (_key[0] == '\0')  ||
          (_template >= _doc->records.template_count) )
     {
-        return ( (_doc)                                          &&
+        return ( (_doc) &&
                  (d_internal_fail(_doc,
                                   "no template of that number")) );
     }
@@ -3868,7 +3868,7 @@ d_wiki_doc_set_argument(
                 &_doc->records.arguments[tmpl.first_argument + index];
 
             numbered += (given->name_start == D_WIKI_NONE) ? 1u : 0u;
-            lines     = ( (lines)                                     ||
+            lines     = ( (lines) ||
                           (memchr(&_doc->text[given->start],
                                   '\n',
                                   given->end - given->start) != NULL) );
@@ -3908,7 +3908,7 @@ d_wiki_doc_set_argument(
         }
     }
 
-    bool ok = ( (!text.failed)               &&
+    bool ok = ( (!text.failed) &&
                 (d_internal_try(_doc,
                                 start,
                                 end,
@@ -3962,7 +3962,7 @@ d_wiki_doc_remove_argument(
          (!_key)  ||
          (_template >= _doc->records.template_count) )
     {
-        return ( (_doc)                                          &&
+        return ( (_doc) &&
                  (d_internal_fail(_doc,
                                   "no template of that number")) );
     }
@@ -4047,7 +4047,7 @@ d_wiki_doc_save(
     size_t              _capacity
 )
 {
-    const char* const path   = ( (_path)            &&
+    const char* const path   = ( (_path) &&
                                  (_path[0] != '\0') )
                                  ? _path
                                  : (_doc) ? _doc->path : NULL;

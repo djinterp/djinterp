@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/tools/dawk/test_dedit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dedit.h"  // corresponding header
 // std
@@ -81,7 +81,7 @@ d_tests_spell(
 
     // the text, each line end in the spelling asked for
     for (size_t at = 0u;
-         ( (_text[at] != '\0')     &&
+         ( (_text[at] != '\0') &&
            (used + 3u < _out_size) );
          ++at)
     {

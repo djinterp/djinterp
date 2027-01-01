@@ -16,7 +16,7 @@
 * path:      /src/djinterp/tools/dawk/ext/ninja/dninja.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/ninja/dninja.h"  // corresponding header
 // std
@@ -538,8 +538,8 @@ d_internal_comment_at(
                                     _reader->length - p);
 
     // a comment needs its line feed, before any NUL
-    if ( (!feed)          ||
-         ( (nul)        &&
+    if ( (!feed) ||
+         ( (nul) &&
            (nul < feed) ) )
     {
         return _at;
@@ -947,7 +947,7 @@ d_internal_dollar(
     else if (c == '^')
     {
         // a newline, for a file that requires ninja 1.14
-        if ( (_reader->ninja->major < 1)      ||
+        if ( (_reader->ninja->major < 1) ||
              ( (_reader->ninja->major == 1) &&
                (_reader->ninja->minor < 14) ) )
         {
@@ -2251,7 +2251,7 @@ d_ninja_read(
     }
 
     d_internal_place_comments(_out);
-    _out->partial = ( (step < 0)     &&
+    _out->partial = ( (step < 0) &&
                       (reader.begun) );
 
     return (step == 0);
@@ -2526,7 +2526,7 @@ d_internal_escape_byte(
     // a table of the bytes: those with an escape, those with none, and the
     // rest, as they are
     if ( (_c == '$')          ||
-         ( (_path)         &&
+         ( (_path) &&
            ( (_c == ' ') ||
              (_c == ':') ) )  ||
          ( (!_path)     &&
@@ -2550,7 +2550,7 @@ d_internal_escape_byte(
     else if ( (_c == '\n')  ||
               (_c == '\r')  ||
               (_c == '\0')  ||
-              ( (_path)     &&
+              ( (_path) &&
                 (_c == '|') ) )
     {
         return 0u;
@@ -2636,8 +2636,8 @@ d_internal_separator(
     bool _win32
 )
 {
-    return ( (_c == '/')      ||
-             ( (_win32)     &&
+    return ( (_c == '/') ||
+             ( (_win32) &&
                (_c == '\\') ) );
 }
 
@@ -2707,8 +2707,8 @@ d_internal_component(
     const size_t length = (_last) ? (_next - _src) : (_next - _src - 1u);
 
     // a table of the components: empty, `.`, `..`, and any other
-    if ( (length == 0u)           ||
-         ( (length == 1u)       &&
+    if ( (length == 0u) ||
+         ( (length == 1u) &&
            (_path[_src] == '.') ) )
     {
         return _dst;
@@ -2871,7 +2871,7 @@ d_ninja_canonical(
 
     // Windows' backslashes, as ninja keeps them apart and writes `/`
     for (size_t at = 0;
-         ( (_win32)   &&
+         ( (_win32) &&
            (at < dst) );
          ++at)
     {
@@ -2930,10 +2930,10 @@ d_internal_needs_quotes(
     for (size_t at = 0; at < _length; ++at)
     {
         // one the shell would read otherwise
-        if ( ( (_win32)               &&
+        if ( ( (_win32) &&
                ( (_path[at] == ' ') ||
-                 (_path[at] == '"') ) )              ||
-             ( (!_win32)                           &&
+                 (_path[at] == '"') ) ) ||
+             ( (!_win32) &&
                (!d_internal_shell_safe(_path[at])) ) )
         {
             return true;
@@ -2974,7 +2974,7 @@ d_ninja_shell_escape(
 
     out[used] = '"';
     used     += (quote) ? 1u : 0u;
-    out[0]    = ( (quote)   &&
+    out[0]    = ( (quote) &&
                   (!_win32) ) ? '\'' : out[0];
 
     // each byte, a quote of the kind written escaped
@@ -3003,7 +3003,7 @@ d_ninja_shell_escape(
             used += run + 1u;
         }
 
-        run         = ( (_win32)    &&
+        run         = ( (_win32) &&
                         (c == '\\') ) ? (run + 1u) : 0u;
         out[used++] = c;
     }

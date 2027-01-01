@@ -11,7 +11,7 @@
 * path:      /src/djinterp/tools/dawk/dschema.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dschema.h"  // corresponding header
 // std
@@ -136,7 +136,7 @@ d_schema_bind(
 )
 {
     // a schema and a symbol table, or no binding
-    if ( (!_schema)  ||
+    if ( (!_schema) ||
          (!_symbols) )
     {
         return NULL;
@@ -218,7 +218,7 @@ d_schema_lookup(
     uint32_t                        _symbol
 )
 {
-    if ( (!_binding)                  ||
+    if ( (!_binding) ||
          (_symbol >= _binding->limit) )
     {
         return NULL;
@@ -247,7 +247,7 @@ d_schema_evaluate(
                                        _declaration->symbol) : NULL;
 
     // a property no host evaluates is not evaluated
-    if ( (!entry)           ||
+    if ( (!entry) ||
          (!entry->evaluate) )
     {
         if (_out_evaluated)

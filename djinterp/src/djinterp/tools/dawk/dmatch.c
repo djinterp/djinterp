@@ -17,7 +17,7 @@
 * path:      /src/djinterp/tools/dawk/dmatch.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dmatch.h"  // corresponding header
 // std
@@ -325,8 +325,8 @@ d_internal_position(
         }
 
         // only present siblings, of its type when asked
-        if ( (!other->present)               ||
-             ( (_same_type)                &&
+        if ( (!other->present) ||
+             ( (_same_type) &&
                (other->type != node->type) ) )
         {
             continue;
@@ -618,7 +618,7 @@ d_internal_previous_sibling(
                                            _node_index);
 
     // the root has no siblings
-    if ( (!node)                          ||
+    if ( (!node) ||
          (node->parent == D_DSS_NO_INDEX) )
     {
         return D_DSS_NO_INDEX;
@@ -628,7 +628,7 @@ d_internal_previous_sibling(
                                              node->parent);
 
     // the first child has none before it
-    if ( (!parent)                            ||
+    if ( (!parent) ||
          (parent->first_child == _node_index) )
     {
         return D_DSS_NO_INDEX;
@@ -642,7 +642,7 @@ d_internal_previous_sibling(
         struct dj_node* const child = d_node_at(_tree,
                                                 at);
 
-        if ( (!child)                             ||
+        if ( (!child) ||
              (child->next_sibling == _node_index) )
         {
             return at;
@@ -926,7 +926,7 @@ d_internal_forward(
                                           _tree,
                                           at,
                                           compound))  &&
-             ( (last)                           ||
+             ( (last) ||
                (d_internal_forward(_sheet,
                                    _tree,
                                    at,
@@ -974,7 +974,7 @@ d_internal_has(
     const struct dj_dss_selector* const selector = d_dss_selector_at(_sheet,
                                                                      _selector);
 
-    return ( (selector)               &&
+    return ( (selector) &&
              (d_internal_forward(_sheet,
                                  _tree,
                                  _anchor,
@@ -1133,7 +1133,7 @@ d_internal_unsupported_in(
 
     // the head compound, then each step's
     for (uint32_t part = 0;
-         ( (selector)                     &&
+         ( (selector) &&
            (part <= selector->step_count) );
          ++part)
     {
@@ -1276,7 +1276,7 @@ d_internal_subject_type(
 
     // the subject compound's type, if it names one
     for (uint32_t at = 0u;
-         ( (compound)                    &&
+         ( (compound) &&
            (at < compound->simple_count) );
          ++at)
     {
@@ -1330,7 +1330,7 @@ d_match_index_new(
     index->universal  = malloc((index->rule_count + 1u) * sizeof(uint32_t));
 
     // no room for the index
-    if ( (!index->offsets)   ||
+    if ( (!index->offsets) ||
          (!index->universal) )
     {
         d_match_index_free(index);
@@ -1350,7 +1350,7 @@ d_match_index_new(
             bool                            universal = (!symbols);
 
             for (uint32_t which = 0u;
-                 ( (!universal)                   &&
+                 ( (!universal) &&
                    (which < rule->selector_count) );
                  ++which)
             {
@@ -1389,7 +1389,7 @@ d_match_index_new(
                 }
 
                 // a type already filed for this rule, or past the table
-                if ( (seen)                 ||
+                if ( (seen) ||
                      (type >= index->limit) )
                 {
                     continue;
@@ -1493,8 +1493,8 @@ d_match_index_candidates(
     size_t                count    = 0u;
 
     // a two-way merge of ascending lists
-    while ( (count < _capacity)               &&
-            ( (a < size)                    ||
+    while ( (count < _capacity) &&
+            ( (a < size) ||
               (b < _index->universal_count) ) )
     {
         const bool from_bucket = ( (b >= _index->universal_count) ||
@@ -1525,7 +1525,7 @@ d_match_rule_specificity(
     uint32_t best    = 0u;
 
     for (uint32_t at = 0u;
-         ( (_rule)                      &&
+         ( (_rule) &&
            (at < _rule->selector_count) );
          ++at)
     {

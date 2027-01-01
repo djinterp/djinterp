@@ -17,7 +17,7 @@
 * path:      /src/djinterp/tools/dawk/dzip.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dzip.h"  // corresponding header
 // std
@@ -235,7 +235,7 @@ d_internal_read_at(
 )
 {
     // an offset past what fseek can reach, or past the file, is no data
-    if ( (_offset > (unsigned long)LONG_MAX)      ||
+    if ( (_offset > (unsigned long)LONG_MAX) ||
          ((long)_offset > _zip->file_size) )
     {
         return false;
@@ -730,7 +730,7 @@ d_internal_stored(
     _s->in_at += 4u;
 
     // a length its complement does not confirm is a damaged stream
-    if ( (length != (~complement & 0xFFFFu))   ||
+    if ( (length != (~complement & 0xFFFFu)) ||
          ((_s->in_at + length) > _s->in_length) )
     {
         return false;
@@ -821,7 +821,7 @@ d_internal_dynamic(
                                                     4) + 4;
 
     // more codes than DEFLATE defines is a damaged stream
-    if ( (literal_count > D_INTERNAL_MAX_LITERALS)    ||
+    if ( (literal_count > D_INTERNAL_MAX_LITERALS) ||
          (distance_count > D_INTERNAL_MAX_DISTANCES) )
     {
         return false;
@@ -1066,7 +1066,7 @@ d_internal_find_end(
     // the last signature in the window is the record; a comment may hold
     // the signature's bytes, so the search starts from the end
     for (long at = window - 22;
-         ( (found)   &&
+         ( (found) &&
            (at >= 0) );
          --at)
     {
@@ -1160,12 +1160,12 @@ d_internal_read_directory(
     bool   ok = true;
 
     for (unsigned index = 0;
-         ( (ok)              &&
+         ( (ok) &&
            (index < entries) );
          ++index)
     {
         // a record that runs past the directory is a damaged archive
-        if ( ((at + 46u) > size)                                      ||
+        if ( ((at + 46u) > size) ||
              (d_internal_le32(&directory[at]) != D_INTERNAL_ZIP_CENTRAL) )
         {
             ok = false;
@@ -1672,7 +1672,7 @@ d_zip_replace(
     // parameter validation first
     if ( (!_zip)                  ||
          (_index >= _zip->count)  ||
-         ( (!_bytes)     &&
+         ( (!_bytes) &&
            (_length > 0) ) )
     {
         return false;
@@ -1700,7 +1700,7 @@ d_zip_add(
     if ( (!_zip)             ||
          (!_name)            ||
          (_name[0] == '\0')  ||
-         ( (!_bytes)     &&
+         ( (!_bytes) &&
            (_length > 0) )   ||
          (d_zip_find(_zip,
                      _name) != D_ZIP_NONE) )
@@ -1770,7 +1770,7 @@ d_internal_copy_data(
     unsigned char piece[65536] = {0};
 
     // abandon the copy when the data cannot be reached
-    if ( (_offset > (unsigned long)LONG_MAX)                         ||
+    if ( (_offset > (unsigned long)LONG_MAX) ||
          (fseek(_zip->file,
                 (long)_offset,
                 SEEK_SET) != 0) )
@@ -2082,7 +2082,7 @@ d_zip_save(
 
     // each entry, then the directory that lists them
     for (size_t at = 0;
-         ( (ok)               &&
+         ( (ok) &&
            (at < _zip->count) );
          ++at)
     {
@@ -2092,7 +2092,7 @@ d_zip_save(
                                     &offsets[at]);
     }
 
-    ok = ( (ok)                              &&
+    ok = ( (ok) &&
            (d_internal_write_directory(_zip,
                                        offsets,
                                        out)) );

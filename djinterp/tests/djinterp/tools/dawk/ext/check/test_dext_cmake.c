@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/tools/dawk/ext/check/test_dext_cmake.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/check/dext_cmake.h"  // corresponding header
 // std
@@ -625,7 +625,7 @@ d_tests_write(
                             "wb");
     bool        ok  = (out != NULL);
 
-    ok = ( (ok)              &&
+    ok = ( (ok) &&
            (fputs(_text,
                   out) >= 0) );
 
@@ -698,7 +698,7 @@ d_tests_banner(
         // a directory that is there already is made
         if (d_fs_kind_of(path) != D_FS_KIND_DIRECTORY)
         {
-            made = ( (made)                     &&
+            made = ( (made) &&
                      (D_TESTS_MKDIR(path) == 0) );
         }
     }
@@ -711,7 +711,7 @@ d_tests_banner(
                    sizeof(path),
                    "%s/config/testing/djinterp/tools/dawk/CMakeLists.txt",
                    root);
-    d_tests_check(( (made)                &&
+    d_tests_check(( (made) &&
                     (d_tests_write(path,
                                    text)) ),
                   "the file is written");

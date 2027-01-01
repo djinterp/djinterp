@@ -18,7 +18,7 @@
 * path:      /src/djinterp/tools/dawk/ext/msvs/dhost_vcxproj.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/msvs/dhost_vcxproj.h"  // corresponding header
 // std
@@ -31,7 +31,7 @@
 #include "../../../../../../inc/djinterp/tools/dawk/ext/msvs/dmsvs_doc.h"  // dj_msvs_doc
 #include "../../../../../../inc/djinterp/c/text/text_source.h"  // d_text_read,
                                                                 // d_text_write
-#include "../../../../../../inc/djinterp/tools/dawk/dvalue.h"              // d_awk_value_text
+#include "../../../../../../inc/djinterp/tools/dawk/dvalue.h"  // d_awk_value_text
 
 
 // D_INTERNAL_MOST_ATTRIBUTES
@@ -164,7 +164,7 @@ d_internal_fail(
     (void)snprintf(_host->error,
                    sizeof(_host->error),
                    "%s",
-                   ( (_why)            &&
+                   ( (_why) &&
                      (_why[0] != '\0') ) ? _why : "failed");
     d_awk_value_set_number(_out,
                            -1.0);
@@ -1424,7 +1424,7 @@ d_internal_vcxproj_find(
 
     // each element within it, in order, from where the search goes on
     for (size_t at = from;
-         ( (at < records->element_count)       &&
+         ( (at < records->element_count) &&
            (records->elements[at].start < end) );
          ++at)
     {
@@ -1743,8 +1743,8 @@ d_internal_applies(
                                  sizeof(tested));
 
         // a condition on the configuration decides; any other is unknown
-        if ( (condition == D_MSVS_CONFIGURATION)   &&
-             ( (!_config)                        ||
+        if ( (condition == D_MSVS_CONFIGURATION) &&
+             ( (!_config) ||
                (!d_msvs_config_matches(tested,
                                        _config)) ) )
         {
@@ -2273,7 +2273,7 @@ d_internal_add_filter(
     bool ok = true;
 
     for (size_t end = 1u;
-         ( (ok)            &&
+         ( (ok) &&
            (end <= length) );
          ++end)
     {
@@ -2493,9 +2493,9 @@ d_internal_vcxproj_add_item(
                                "no such element");
     }
 
-    const bool filters = ( (filter[0] != '\0')                         &&
+    const bool filters = ( (filter[0] != '\0') &&
                            (d_msvs_doc_kind(at.doc) == D_MSVS_FILTERS) );
-    bool       ok      = ( (!filters)                      ||
+    bool       ok      = ( (!filters) ||
                            (d_internal_add_filter(host,
                                                   at.doc,
                                                   filter)) );
@@ -2702,7 +2702,7 @@ d_internal_add_element(
         const size_t      length = strlen(text);
 
         texts[at_arg] = malloc(length + 1u);
-        ok            = ( (ok)                    &&
+        ok            = ( (ok) &&
                           (texts[at_arg] != NULL) );
 
         if (texts[at_arg])

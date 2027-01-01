@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/tools/dawk/test_dsettings.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dsettings.h"  // corresponding header
 // std
@@ -297,7 +297,7 @@ d_tests_settings_forms(
                                    sizeof(error)),
                   "list applies");
     d_tests_check( ( (d_settings_bool(_settings,
-                                      "fix"))                 &&
+                                      "fix")) &&
                      (d_settings_int(_settings,
                                      "report.refusals") == 2) ),
                    "list values land");

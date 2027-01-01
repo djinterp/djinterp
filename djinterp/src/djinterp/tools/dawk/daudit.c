@@ -12,7 +12,7 @@
 * path:      /src/djinterp/tools/dawk/daudit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/daudit.h"  // corresponding header
 // std
@@ -31,7 +31,7 @@ d_internal_blank(
     char _c
 )
 {
-    return ( (_c == ' ')  ||
+    return ( (_c == ' ') ||
              (_c == '\t') );
 }
 
@@ -60,14 +60,14 @@ d_internal_same_runs(
     for (;;)
     {
         // blanks before the next run, in the one
-        while ( (_a[i] != '\0')           &&
+        while ( (_a[i] != '\0') &&
                 (d_internal_blank(_a[i])) )
         {
             ++i;
         }
 
         // and in the other
-        while ( (_b[j] != '\0')           &&
+        while ( (_b[j] != '\0') &&
                 (d_internal_blank(_b[j])) )
         {
             ++j;
@@ -98,9 +98,9 @@ d_internal_same_runs(
         }
 
         // a run that ends in one line and not the other has been split/joined
-        const bool a_end = ( (_a[i] == '\0')           ||
+        const bool a_end = ( (_a[i] == '\0') ||
                              (d_internal_blank(_a[i])) );
-        const bool b_end = ( (_b[j] == '\0')           ||
+        const bool b_end = ( (_b[j] == '\0') ||
                              (d_internal_blank(_b[j])) );
 
         // runs that end in different places were joined or split
@@ -163,7 +163,7 @@ d_internal_same_fill(
     const char fill = d_internal_fill_char(_before);
 
     // both lines filled, with the same character
-    if ( (fill == '\0')                         ||
+    if ( (fill == '\0') ||
          (d_internal_fill_char(_after) != fill) )
     {
         return false;
@@ -206,13 +206,13 @@ d_internal_same_fill(
                                      fill);
     const char*       end   = first;
 
-    while ( (end)          &&
+    while ( (end) &&
             (*end == fill) )
     {
         ++end;
     }
 
-    return ( (end)                  &&
+    return ( (end) &&
              (strchr(end,
                      fill) == NULL) );
 }
@@ -439,7 +439,7 @@ d_audit_verify(
                                      strlen(_before) - _claim->head
                                      - _claim->run, 0, 0 };
 
-                if ( (!_claim->value)         ||
+                if ( (!_claim->value) ||
                      (!d_internal_matches(_after,
                                           p,
                                           n)) )
@@ -492,7 +492,7 @@ d_audit_verify(
 
                 // what follows the insertion must be blank
                 for (const char* at = rest;
-                     ( (*at)     &&
+                     ( (*at) &&
                        (rest_ok) );
                      ++at)
                 {
@@ -500,7 +500,7 @@ d_audit_verify(
                 }
 
                 // or a one-word comment it replaces
-                if ( (!rest_ok)         &&
+                if ( (!rest_ok) &&
                      (_claim->replaces) )
                 {
                     rest_ok = d_internal_single_word_comment(rest);

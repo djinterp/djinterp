@@ -13,7 +13,7 @@
 * path:      /src/djinterp/tools/dawk/ext/git/dgit_file.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "./dgit_internal.h"  // corresponding header
 // std
@@ -25,8 +25,8 @@
 #if defined(_WIN32)
 // windows
     #include <direct.h>    // _mkdir, _getcwd
-    #include <sys/stat.h>  // struct _stat64, _stat64, _S_IFDIR, _S_IFREG
-                           // (stdio.h's _fseeki64, _ftelli64 besides)
+    #include <sys/stat.h>  // struct _stat64, _stat64, _S_IFDIR, _S_IFREG;
+                           // stdio.h's _fseeki64, _ftelli64 besides
 #else
     #include <sys/stat.h>   // struct stat, lstat, mkdir, S_ISDIR, S_ISREG,
                             // S_ISLNK, S_IXUSR
@@ -133,7 +133,7 @@ d_internal_is_separator(
     char _c
 )
 {
-    return ( (_c == '/')  ||
+    return ( (_c == '/') ||
              (_c == '\\') );
 }
 
@@ -267,7 +267,7 @@ d_internal_make_parents(
         // made, or there already; past a drive's `C:` on Windows
         if ( (made != 0)                       &&
              (!d_internal_is_directory(copy))  &&
-             ( (at < 2u)              ||
+             ( (at < 2u) ||
                (copy[at - 1u] != ':') ) )
         {
             free(copy);

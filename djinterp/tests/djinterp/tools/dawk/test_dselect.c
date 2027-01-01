@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/tools/dawk/test_dselect.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 // djinterp
 #include "../../../../inc/djinterp/tools/dawk/dmatch.h"  // d_match_rule,
@@ -725,7 +725,7 @@ d_tests_select_warnings(void)
                                                      strlen(starred),
                                                      &error);
 
-    d_tests_check( ( (quiet)                           &&
+    d_tests_check( ( (quiet) &&
                      (d_dss_warning_count(quiet) == 0) ),
                    "an explicit `*[` does not warn");
     d_dss_free(quiet);

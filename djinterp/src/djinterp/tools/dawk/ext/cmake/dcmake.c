@@ -13,7 +13,7 @@
 * path:      /src/djinterp/tools/dawk/ext/cmake/dcmake.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/cmake/dcmake.h"  // corresponding header
 // std
@@ -626,7 +626,7 @@ d_internal_unquoted(
         if (byte == '\\')
         {
             // a backslash with nothing after it on its line escapes nothing
-            if ( ((_reader->at + 1u) >= _reader->length)                 ||
+            if ( ((_reader->at + 1u) >= _reader->length) ||
                  (d_internal_newline_length(_reader,
                                             _reader->at + 1u) != 0u) )
             {
@@ -688,7 +688,7 @@ d_internal_unquoted(
             size_t at = _reader->at + 2u;
 
             // the name of a make variable
-            while ( (at < _reader->length)                              &&
+            while ( (at < _reader->length) &&
                     ( ( (_reader->text[at] >= 'A') &&
                         (_reader->text[at] <= 'Z') )  ||
                       ( (_reader->text[at] >= 'a') &&
@@ -764,7 +764,7 @@ d_internal_command(
     const size_t           column = (start - _reader->line_start) + 1u;
 
     // the name is letters, digits and underscores
-    while ( (_reader->at < _reader->length)                         &&
+    while ( (_reader->at < _reader->length) &&
             ( (d_internal_is_name_start(_reader->text[_reader->at])) ||
               ( (_reader->text[_reader->at] >= '0') &&
                 (_reader->text[_reader->at] <= '9') ) ) )
@@ -1183,7 +1183,7 @@ d_cmake_read(
         }
 
         const char byte          = reader.text[reader.at];
-        const bool after_command = ( (_out->command_count > 0u)           &&
+        const bool after_command = ( (_out->command_count > 0u) &&
                                      (reader.command_line == reader.line) );
 
         // a comment, wherever on its line it stands
@@ -1764,8 +1764,8 @@ d_cmake_is_name(
                              (c <= '9') );
 
         // a letter or `_` anywhere, a digit past the first
-        if ( (!alpha)       &&
-             ( (!digit)   ||
+        if ( (!alpha) &&
+             ( (!digit) ||
                (at == 0u) ) )
         {
             return false;
@@ -1825,7 +1825,7 @@ d_internal_fence(
 
         // a closing of this many `=` anywhere in the value
         for (size_t at = 0;
-             ( (!found)                       &&
+             ( (!found) &&
                ((at + equals + 1u) < _length) );
              ++at)
         {
@@ -1884,7 +1884,7 @@ d_cmake_write(
 
         // each byte, plain
         for (size_t at = 0;
-             ( (plain)     &&
+             ( (plain) &&
                (at < span) );
              ++at)
         {
@@ -1947,7 +1947,7 @@ d_cmake_write(
 
         // a CR LF in the value would read back as LF
         for (size_t at = 0;
-             ( (!crlf)            &&
+             ( (!crlf) &&
                ((at + 1u) < span) );
              ++at)
         {

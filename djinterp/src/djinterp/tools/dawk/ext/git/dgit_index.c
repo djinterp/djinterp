@@ -20,7 +20,7 @@
 * path:      /src/djinterp/tools/dawk/ext/git/dgit_index.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "./dgit_internal.h"  // corresponding header: dj_git_repo layout
 // std
@@ -606,7 +606,7 @@ d_internal_index_read(
     }
 
     const char* const        named = getenv("GIT_INDEX_FILE");
-    char* const              path  = ( (named)            &&
+    char* const              path  = ( (named) &&
                                        (named[0] != '\0') )
                                    ? d_git_path_join("",
                                                      named)
@@ -623,7 +623,7 @@ d_internal_index_read(
     index.bytes       = (path) ? (const uint8_t*)d_git_file_read(path,
                                                                  &index.length)
                                : NULL;
-    _repo->index_mtime = ( (path)                   &&
+    _repo->index_mtime = ( (path) &&
                            (d_git_file_info(path,
                                             &info)) )
                          ? info.mtime
@@ -671,7 +671,7 @@ d_git_repo_index_count(
     struct dj_git_repo* _repo
 )
 {
-    return ( (_repo)                        &&
+    return ( (_repo) &&
              (d_internal_index_read(_repo)) )
            ? _repo->entry_count
            : D_GIT_REPO_NONE;
@@ -1161,7 +1161,7 @@ d_internal_home(void)
 {
     const char* const home = getenv("HOME");
 
-    return ( (home)            &&
+    return ( (home) &&
              (home[0] != '\0') ) ? home : getenv("USERPROFILE");
 }
 
@@ -1202,7 +1202,7 @@ d_internal_user_file(
     }
 
     const char* const xdg  = getenv("XDG_CONFIG_HOME");
-    char* const       base = ( (xdg)            &&
+    char* const       base = ( (xdg) &&
                                (xdg[0] != '\0') )
                              ? d_git_path_join("",
                                                xdg)
@@ -1431,13 +1431,13 @@ d_internal_scope_directories(
 
     // the top, then each directory down to the path's
     for (size_t at = 0u;
-         ( (added)         &&
+         ( (added) &&
            (at <= _length) );
          ++at)
     {
         // a directory ends where a `/` is, the top at the start
-        if ( (at > 0u)              &&
-             ( (at == _length)    ||
+        if ( (at > 0u) &&
+             ( (at == _length) ||
                (_path[at] != '/') ) )
         {
             continue;
@@ -1450,7 +1450,7 @@ d_internal_scope_directories(
 
         char* const name  = d_git_path_join((base.text) ? base.text : "",
                                             file);
-        char* const where = ( (name)             &&
+        char* const where = ( (name) &&
                               (_repo->work_tree) )
                             ? d_git_path_join(_repo->work_tree,
                                               name)
@@ -1461,7 +1461,7 @@ d_internal_scope_directories(
               from };
 
         added = ( (name)                              &&
-                  ( (where)                        ||
+                  ( (where) ||
                     (from == D_INTERNAL_FROM_TREE) )  &&
                   (!base.failed)                      &&
                   (d_internal_scope_add(_repo,
@@ -1506,7 +1506,7 @@ d_git_repo_ignored(
     }
 
     size_t length = strlen(_path);
-    bool   dir    = ( (length > 0u)               &&
+    bool   dir    = ( (length > 0u) &&
                       (_path[length - 1u] == '/') );
 
     // a trailing slash says a directory; else the work tree does
@@ -1520,7 +1520,7 @@ d_git_repo_ignored(
                                                     _path);
     struct dj_git_file_info info  = {0};
 
-    dir = ( (dir)                                   ||
+    dir = ( (dir) ||
             ( (where)                   &&
               (d_git_file_info(where,
                                &info))  &&
@@ -1556,7 +1556,7 @@ d_git_repo_ignored(
     d_internal_scopes_point(_repo,
                             &scopes);
 
-    const bool  decided = ( (scoped)                     &&
+    const bool  decided = ( (scoped) &&
                             (d_git_text_ignored(scopes.items,
                                                 scopes.count,
                                                 &query,
@@ -1618,7 +1618,7 @@ d_internal_attribute_source(
                                                 "attr.tree",
                                                 &set);
     const char* const name  = (env) ? env
-                            : ( (set)   &&
+                            : ( (set) &&
                                 (value) )
                             ? value
                             : (!_repo->work_tree) ? "HEAD" : NULL;
@@ -1643,7 +1643,7 @@ d_internal_attribute_source(
                                                &_repo->attr_tree);
     }
 
-    _repo->attr_source_bad = ( (env)                    &&
+    _repo->attr_source_bad = ( (env) &&
                                (!_repo->attr_from_tree) );
     _repo->problem[0]      = '\0';
 
@@ -1750,7 +1750,7 @@ d_git_repo_attributes(
     }
 
     size_t     length = strlen(_path);
-    const bool dir    = ( (length > 0u)               &&
+    const bool dir    = ( (length > 0u) &&
                           (_path[length - 1u] == '/') );
 
     // a trailing slash says a directory
@@ -1856,7 +1856,7 @@ d_internal_gather(
         {
             ++_out->lonelf;
         }
-        else if ( (c == 127u)    ||
+        else if ( (c == 127u) ||
                   ( (c < 32u)    &&
                     (c != '\b')  &&
                     (c != '\t')  &&
@@ -2070,7 +2070,7 @@ d_internal_crlf_action(
 
     // eol's choice, but not for a binary file
     if ( (action != D_INTERNAL_CRLF_BINARY) &&
-         ( (lf)   ||
+         ( (lf) ||
            (crlf) ) )
     {
         action = (action == D_INTERNAL_CRLF_AUTO)
@@ -2087,7 +2087,7 @@ d_internal_crlf_action(
         const char* const eol_value = d_git_repo_config(_repo,
                                                         "core.eol",
                                                         &set);
-        const bool        to_crlf   = ( (auto_crlf > 0)           ||
+        const bool        to_crlf   = ( (auto_crlf > 0) ||
                                         ( (auto_crlf == 0)  &&
                                           (set)             &&
                                           (eol_value)       &&
@@ -2979,11 +2979,11 @@ d_internal_stat_compare(
                            ( (minimal)  ||
                              (!ctime)   ||
                              (_entry->ctime == _info->ctime) )  &&
-                           ( (minimal)                       ||
+                           ( (minimal) ||
                              ( (_entry->ino == _info->ino)  &&
                                (_entry->uid == _info->uid)  &&
                                (_entry->gid == _info->gid) ) ) );
-    const bool racy    = ( (_repo->index_mtime != 0u)            &&
+    const bool racy    = ( (_repo->index_mtime != 0u) &&
                            (_repo->index_mtime <= _entry->mtime) );
     const bool smudged = ( (_entry->size == 0u) &&
                            (!d_git_repo_same_oid(_repo,
@@ -3085,7 +3085,7 @@ d_internal_ignoring_of(
 
     // each name in turn
     for (size_t at = 0u;
-         ( (_value)  &&
+         ( (_value) &&
            (at < 4u) );
          ++at)
     {
@@ -3300,7 +3300,7 @@ d_internal_submodule_changed(
     char* const             dot   = d_git_path_join(_where,
                                                     ".git");
     struct dj_git_file_info info  = {0};
-    const bool              there = ( (dot)                    &&
+    const bool              there = ( (dot) &&
                                       (d_git_file_info(dot,
                                                        &info)) );
 
@@ -3596,7 +3596,7 @@ d_internal_nested_repository(
                                                               ".git")
                                             : NULL;
     struct dj_git_file_info info  = {0};
-    const bool              is    = ( (dot)                    &&
+    const bool              is    = ( (dot) &&
                                       (d_git_file_info(dot,
                                                        &info)) );
 
@@ -3654,7 +3654,7 @@ d_internal_status_append(
 
     // each line moved over
     for (size_t at = 0u;
-         ( (went)              &&
+         ( (went) &&
            (at < _more->count) );
          ++at)
     {
@@ -3716,7 +3716,7 @@ d_internal_names_of(
 {
     char* const where = d_git_path_join(_repo->work_tree,
                                         _directory);
-    const bool  read  = ( (where)              &&
+    const bool  read  = ( (where) &&
                           (d_fs_names(where,
                                       _names,
                                       _count)) );
@@ -3867,7 +3867,7 @@ d_internal_scan_all_name(
     bool                           _ignored
 )
 {
-    const bool ignored = ( (_ignored)       ||
+    const bool ignored = ( (_ignored) ||
                            (_name->ignored) );
 
     // a repository, a directory, or a file
@@ -3882,7 +3882,7 @@ d_internal_scan_all_name(
     }
     else if (_name->dir)
     {
-        return ( ( (ignored)                  &&
+        return ( ( (ignored) &&
                    (!_walk->options->ignored) ) ||
                  (d_internal_scan_all(_walk,
                                       _name->shown.text,
@@ -3953,7 +3953,7 @@ d_internal_scan_all(
 
     // each name but .git
     for (size_t at = 0u;
-         ( (went)       &&
+         ( (went) &&
            (at < count) );
          ++at)
     {
@@ -4274,7 +4274,7 @@ d_internal_walk_tracked(
 
     // each name but .git
     for (size_t at = 0u;
-         ( (went)       &&
+         ( (went) &&
            (at < count) );
          ++at)
     {
@@ -4366,7 +4366,7 @@ d_internal_status_tracked(
     bool   went = true;
 
     // the index and HEAD, merged by path
-    while ( (went)                    &&
+    while ( (went) &&
             ( (at < _repo->entry_count) ||
               (file < _head->count) ) )
     {
@@ -4486,7 +4486,7 @@ d_git_repo_status(
                        _repo,
                        &head,
                        (_options->untracked != D_GIT_UNTRACKED_NO),
-                       _out))                                        &&
+                       _out)) &&
                   ( (_options->untracked == D_GIT_UNTRACKED_NO) ||
                     (d_internal_walk_tracked(&walk,
                                              "")) ) );

@@ -14,7 +14,7 @@
 * path:      /src/djinterp/tools/dawk/ext/msvs/dmsvs_doc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/msvs/dmsvs_doc.h"  // corresponding header
 // std
@@ -226,7 +226,7 @@ d_internal_new(
                                   strlen(_path));
 
     // the text must read as the kind its path names
-    const bool ok = ( (doc->path != NULL)      &&
+    const bool ok = ( (doc->path != NULL) &&
                       (d_msvs_read(&doc->records,
                                    doc->text,
                                    doc->length,
@@ -578,7 +578,7 @@ d_internal_follow(
 
     // an element before the splice is where it was
     for (size_t at = 0;
-         ( (sound)       &&
+         ( (sound) &&
            (at < before) );
          ++at)
     {
@@ -588,7 +588,7 @@ d_internal_follow(
 
     // one after it has moved by what the splice added less what it took
     for (size_t at = 0;
-         ( (sound)      &&
+         ( (sound) &&
            (at < after) );
          ++at)
     {
@@ -667,7 +667,7 @@ d_msvs_doc_splice(
     // the change must lie within the file
     if ( (_start > _end)        ||
          (_end > _doc->length)  ||
-         ( (!_text)       &&
+         ( (!_text) &&
            (_length > 0u) ) )
     {
         return d_internal_say(_doc,
@@ -1489,14 +1489,14 @@ d_internal_new_element_sound(
 
     // every attribute named soundly, with a value
     for (size_t at = 0;
-         ( (sound)                          &&
+         ( (sound) &&
            (at < _element->attribute_count) );
          ++at)
     {
         const char* const name  = _element->attributes[at * 2u];
         const char* const value = _element->attributes[(at * 2u) + 1u];
 
-        sound = ( (value)                       &&
+        sound = ( (value) &&
                   (d_internal_local_name(name)) );
     }
 
@@ -1829,7 +1829,7 @@ d_msvs_doc_insert(
 
     // the new element is the one that starts where it was written
     for (size_t at = 0;
-         ( (ok)                               &&
+         ( (ok) &&
            (at < _doc->records.element_count) );
          ++at)
     {
@@ -1884,8 +1884,8 @@ d_msvs_doc_remove(
     size_t       after  = end;
 
     // past the space after it on its line
-    while ( (after < _doc->length)          &&
-            ( (_doc->text[after] == ' ')  ||
+    while ( (after < _doc->length) &&
+            ( (_doc->text[after] == ' ') ||
               (_doc->text[after] == '\t') ) )
     {
         after++;
@@ -1913,13 +1913,13 @@ d_msvs_doc_remove(
 
     // whether the parent holds anything besides it
     for (size_t at = parent->content_start;
-         ( (only)                     &&
+         ( (only) &&
            (at < parent->content_end) );
          ++at)
     {
         // the parent holds nothing else but space
         only = ( ( (at >= element->start) &&
-                   (at < element->end) )               ||
+                   (at < element->end) ) ||
                  (d_internal_is_space(_doc->text[at])) );
     }
 

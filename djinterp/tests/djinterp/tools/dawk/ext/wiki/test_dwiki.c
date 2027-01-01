@@ -28,7 +28,7 @@
 * path:      /tests/djinterp/tools/dawk/ext/wiki/test_dwiki.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/wiki/dwiki.h"  // corresponding header
 // std
@@ -975,7 +975,7 @@ d_tests_markdown(void)
         d_tests_count_is(wiki.problem_count,
                          0u,
                          "nothing odd");
-        d_tests_check( ( (!wiki.bom)  &&
+        d_tests_check( ( (!wiki.bom) &&
                          (!wiki.crlf) ),
                        "LF, no BOM");
         d_wiki_release(&wiki);
@@ -1023,7 +1023,7 @@ d_tests_markdown(void)
                      D_WIKI_MARKDOWN,
                      "CRLF with a BOM"))
     {
-        d_tests_check( ( (wiki.bom)  &&
+        d_tests_check( ( (wiki.bom) &&
                          (wiki.crlf) ),
                        "CRLF and a BOM are seen");
         d_tests_check( (wiki.heading_count == 1u) &&
@@ -1332,7 +1332,7 @@ d_tests_mediawiki_headings(void)
                        "== a ==\n== A ==\n== a_2 ==\n== b ==\n"
                        "== 0 ==\n== &nbsp; X &nbsp; ==\n",
                        D_WIKI_MEDIAWIKI,
-                       "anchors"))  &&
+                       "anchors")) &&
          (wiki.heading_count == 6u) )
     {
         d_tests_is(wiki.headings[1].anchor,
@@ -2980,7 +2980,7 @@ d_tests_sound_blocks(
         // within the text, in order
         if ( (block->start > block->end)   ||
              (block->end > _wiki->length)  ||
-             ( (at > 0u)                                     &&
+             ( (at > 0u) &&
                (block->start < _wiki->blocks[at - 1u].start) ) )
         {
             return "a block lies outside the text, or out of order";
@@ -3058,7 +3058,7 @@ d_tests_sound_headings(
              (heading->end > _wiki->length)                         ||
              (heading->level < 1u)                                  ||
              (heading->level > D_WIKI_MOST_LEVEL)                   ||
-             ( (at > 0u)                                         &&
+             ( (at > 0u) &&
                (heading->start < _wiki->headings[at - 1u].start) )  ||
              (!heading->title)                                      ||
              (!heading->anchor) )
@@ -3121,7 +3121,7 @@ d_tests_sound_links(
         // within the text, in order, with every text it has
         if ( (link->start > link->end)                        ||
              (link->end > _wiki->length)                      ||
-             ( (at > 0u)                                   &&
+             ( (at > 0u) &&
                (link->start < _wiki->links[at - 1u].start) )  ||
              (!link->target)                                  ||
              (!link->page)                                    ||
@@ -4130,7 +4130,7 @@ d_tests_json(
         const unsigned char c = (unsigned char)_text[at];
 
         // a quote and a backslash escaped
-        if ( (c == '"')  ||
+        if ( (c == '"') ||
              (c == '\\') )
         {
             putchar('\\');

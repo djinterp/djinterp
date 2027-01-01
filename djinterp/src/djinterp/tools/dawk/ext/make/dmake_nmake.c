@@ -27,7 +27,7 @@
 * path:      /src/djinterp/tools/dawk/ext/make/dmake_nmake.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "./dmake_internal.h"  // corresponding header
 // std
@@ -810,7 +810,7 @@ d_make_read_nmake(
 
     // each logical line, while reading goes on
     for (size_t index = 0;
-         ( (read)                 &&
+         ( (read) &&
            (index < lines->count) );
          index++)
     {

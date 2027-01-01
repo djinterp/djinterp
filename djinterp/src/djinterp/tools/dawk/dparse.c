@@ -20,7 +20,7 @@
 * path:      /src/djinterp/tools/dawk/dparse.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dparse.h"  // corresponding header
 // std
@@ -540,7 +540,7 @@ d_internal_check(
     enum dj_awk_token_kind     _kind
 )
 {
-    return ( (!_p->at_end)             &&
+    return ( (!_p->at_end) &&
              (_p->token.kind == _kind) );
 }
 
@@ -772,7 +772,7 @@ d_internal_push(
 )
 {
     // a failed child never reaches the list
-    if ( (!_node)  ||
+    if ( (!_node) ||
          (!_child) )
     {
         return false;
@@ -1047,7 +1047,7 @@ d_internal_check_builtin(
 
     // sub and gsub write their result back through the third argument
     if ( ( (strcmp(_node->text,
-                   "sub") == 0)  ||
+                   "sub") == 0) ||
            (strcmp(_node->text,
                    "gsub") == 0) )  &&
          (_node->count > 2u)        &&
@@ -1115,7 +1115,7 @@ d_internal_primary_body(
                                                    D_AWK_N_STRING);
 
         // abandon the parse when the node could not be held
-        if ( (!node)                      ||
+        if ( (!node) ||
              (!d_internal_set_text(_p,
                                    node)) )
         {
@@ -1137,7 +1137,7 @@ d_internal_primary_body(
                                                    D_AWK_N_REGEX);
 
         // abandon the parse when the node could not be held
-        if ( (!node)                      ||
+        if ( (!node) ||
              (!d_internal_set_text(_p,
                                    node)) )
         {
@@ -1253,7 +1253,7 @@ d_internal_primary_body(
                                                        D_AWK_N_IN);
 
             // abandon the parse when the node could not be held
-            if ( (!node)                   ||
+            if ( (!node) ||
                  (!d_internal_push(_p,
                                    node,
                                    first)) )
@@ -1305,7 +1305,7 @@ d_internal_primary_body(
                                       D_AWK_N_VAR);
 
             // abandon the parse when the array name failed
-            if ( (!node->b)                      ||
+            if ( (!node->b) ||
                  (!d_internal_set_text(_p,
                                        node->b)) )
             {
@@ -1349,7 +1349,7 @@ d_internal_primary_body(
         const size_t        column = _p->token.column;
 
         // abandon the parse when the node could not be held
-        if ( (!node)                      ||
+        if ( (!node) ||
              (!d_internal_set_text(_p,
                                    node)) )
         {
@@ -1430,7 +1430,7 @@ d_internal_primary_body(
                                                    D_AWK_N_CALL);
 
         // abandon the parse when the node could not be held
-        if ( (!node)                      ||
+        if ( (!node) ||
              (!d_internal_set_text(_p,
                                    node)) )
         {
@@ -1496,7 +1496,7 @@ d_internal_primary_body(
                                                    D_AWK_N_VAR);
 
         // abandon the parse when the node could not be held
-        if ( (!name)                      ||
+        if ( (!name) ||
              (!d_internal_set_text(_p,
                                    name)) )
         {
@@ -1666,7 +1666,7 @@ d_internal_postfix(
     }
 
     // a postfix operator applies only to something assignable
-    while ( (d_internal_is_lvalue(node))              &&
+    while ( (d_internal_is_lvalue(node)) &&
             ((d_internal_check(_p,
                                D_AWK_TOK_INCR)) ||
              (d_internal_check(_p,
@@ -1998,7 +1998,7 @@ d_internal_concat_after(
     }
 
     // another operand follows whenever the next token could begin one
-    while ( (!_p->at_end)                            &&
+    while ( (!_p->at_end) &&
             (d_internal_starts_expr(_p->token.kind)) )
     {
         // `in` is a keyword, not the start of an operand
@@ -2175,7 +2175,7 @@ d_internal_relational(
             (!_p->no_gt) ) );
 
     // a single comparison is read, and no more
-    if ( (_p->at_end)     ||
+    if ( (_p->at_end) ||
          (!is_relational) )
     {
         return left;
@@ -2290,7 +2290,7 @@ d_internal_in(
                                                    D_AWK_N_IN);
 
         // abandon the parse when the node could not be held
-        if ( (!node)                  ||
+        if ( (!node) ||
              (!d_internal_push(_p,
                                node,
                                left)) )
@@ -2305,7 +2305,7 @@ d_internal_in(
                                   D_AWK_N_VAR);
 
         // abandon the parse when the array name failed
-        if ( (!node->b)                      ||
+        if ( (!node->b) ||
              (!d_internal_set_text(_p,
                                    node->b)) )
         {
@@ -2413,7 +2413,7 @@ d_internal_ternary(
     node->b = d_internal_ternary(_p);
 
     // abandon the parse when the first arm failed or the colon is missing
-    if ( (!node->b)                            ||
+    if ( (!node->b) ||
          (!d_internal_expect(_p,
                              D_AWK_TOK_COLON)) )
     {
@@ -2698,7 +2698,7 @@ d_internal_statement_body(
                                                    D_AWK_N_IF);
 
         // abandon the parse when the node could not be held
-        if ( (!node)                                ||
+        if ( (!node) ||
              (!d_internal_expect(_p,
                                  D_AWK_TOK_LPAREN)) )
         {
@@ -2710,7 +2710,7 @@ d_internal_statement_body(
         node->a = d_internal_expr(_p);
 
         // abandon the parse when the condition failed or is not closed
-        if ( (!node->a)                             ||
+        if ( (!node->a) ||
              (!d_internal_expect(_p,
                                  D_AWK_TOK_RPAREN)) )
         {
@@ -2760,7 +2760,7 @@ d_internal_statement_body(
                                                    D_AWK_N_WHILE);
 
         // abandon the parse when the node could not be held
-        if ( (!node)                                ||
+        if ( (!node) ||
              (!d_internal_expect(_p,
                                  D_AWK_TOK_LPAREN)) )
         {
@@ -2772,7 +2772,7 @@ d_internal_statement_body(
         node->a = d_internal_expr(_p);
 
         // abandon the parse when the condition failed or is not closed
-        if ( (!node->a)                             ||
+        if ( (!node->a) ||
              (!d_internal_expect(_p,
                                  D_AWK_TOK_RPAREN)) )
         {
@@ -2833,7 +2833,7 @@ d_internal_statement_body(
         node->b = d_internal_expr(_p);
 
         // abandon the parse when the condition failed or is not closed
-        if ( (!node->b)                             ||
+        if ( (!node->b) ||
              (!d_internal_expect(_p,
                                  D_AWK_TOK_RPAREN)) )
         {
@@ -2866,7 +2866,7 @@ d_internal_statement_body(
                                                        D_AWK_N_VAR);
 
             // abandon the parse when the node could not be held
-            if ( (!name)                      ||
+            if ( (!name) ||
                  (!d_internal_set_text(_p,
                                        name)) )
             {
@@ -2897,7 +2897,7 @@ d_internal_statement_body(
                                           D_AWK_N_VAR);
 
                 // abandon the parse when the array name failed
-                if ( (!node->b)                      ||
+                if ( (!node->b) ||
                      (!d_internal_set_text(_p,
                                            node->b)) )
                 {
@@ -3068,7 +3068,7 @@ d_internal_statement_body(
 
         // exit and return take an optional value, which a sign may begin
         // though no operand of a concatenation may
-        if ( ( (kind == D_AWK_N_EXIT)   ||
+        if ( ( (kind == D_AWK_N_EXIT) ||
                (kind == D_AWK_N_RETURN) )  &&
              (!_p->at_end)                 &&
              ( (d_internal_starts_expr(_p->token.kind))  ||
@@ -3097,7 +3097,7 @@ d_internal_statement_body(
                                                    D_AWK_N_VAR);
 
         // abandon the parse when the node could not be held
-        if ( (!name)                      ||
+        if ( (!name) ||
              (!d_internal_set_text(_p,
                                    name)) )
         {
@@ -3243,7 +3243,7 @@ d_internal_block(
                                                D_AWK_N_BLOCK);
 
     // abandon the parse when the node could not be held
-    if ( (!node)                                ||
+    if ( (!node) ||
          (!d_internal_expect(_p,
                              D_AWK_TOK_LBRACE)) )
     {
@@ -3255,7 +3255,7 @@ d_internal_block(
     d_internal_skip_terminators(_p);
 
     // statements accumulate until the closing brace
-    while ( (!_p->at_end)                         &&
+    while ( (!_p->at_end) &&
             (!d_internal_check(_p,
                                D_AWK_TOK_RBRACE)) )
     {
@@ -3476,7 +3476,7 @@ d_internal_function(
     }
 
     // abandon the parse when the list is not closed
-    if ( (_p->failed)                           ||
+    if ( (_p->failed) ||
          (!d_internal_expect(_p,
                              D_AWK_TOK_RPAREN)) )
     {

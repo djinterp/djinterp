@@ -16,7 +16,7 @@
 * path:      /src/djinterp/tools/dawk/dnode.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dnode.h"  // corresponding header
 // std
@@ -134,7 +134,7 @@ d_node_intern(
     }
 
     // the table is made on the first text
-    if ( (_tree->bucket_mask == 0)        &&
+    if ( (_tree->bucket_mask == 0) &&
          (!d_internal_node_rehash(_tree)) )
     {
         return D_DSS_NO_INDEX;
@@ -335,7 +335,7 @@ d_node_tree_clear(
 
         // every bucket empty again
         for (size_t at = 0;
-             ( (_tree->buckets)           &&
+             ( (_tree->buckets) &&
                (at <= _tree->bucket_mask) );
              ++at)
         {
@@ -629,7 +629,7 @@ d_node_at(
     uint32_t             _at
 )
 {
-    if ( (!_tree)                   ||
+    if ( (!_tree) ||
          (_at >= _tree->node_count) )
     {
         return NULL;
@@ -648,7 +648,7 @@ d_node_attribute_at(
     uint32_t                   _at
 )
 {
-    if ( (!_tree)                        ||
+    if ( (!_tree) ||
          (_at >= _tree->attribute_count) )
     {
         return NULL;

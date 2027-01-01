@@ -30,7 +30,7 @@
 * path:      /tests/djinterp/tools/dawk/ext/make/test_dmake.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.21
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/make/dmake.h"  // corresponding header
 // std
@@ -106,12 +106,12 @@ d_tests_lines(
                                                    _text,
                                                    strlen(_text),
                                                    _dialect);
-    bool                 same  = ( (read)                  &&
+    bool                 same  = ( (read) &&
                                    (lines.count == _count) );
 
     // each line's places, while they agree
     for (size_t index = 0;
-         ( (same)           &&
+         ( (same) &&
            (index < _count) );
          index++)
     {
@@ -2170,7 +2170,7 @@ d_tests_fuzz(
 
         // each change, while the file reads
         for (size_t at = 0;
-             ( (doc)         &&
+             ( (doc) &&
                (at < _count) );
              at++)
         {

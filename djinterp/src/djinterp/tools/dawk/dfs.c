@@ -15,7 +15,7 @@
 * path:      /src/djinterp/tools/dawk/dfs.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dfs.h"  // corresponding header
 // std
@@ -181,7 +181,7 @@ d_internal_search_pattern(
 {
     const size_t length    = strlen(_directory);
     const char   last      = _directory[length - 1u];
-    const bool   separated = ( (last == '/')  ||
+    const bool   separated = ( (last == '/') ||
                                (last == '\\') );
 
     char* const pattern = malloc(length + 3u);
@@ -255,7 +255,7 @@ d_fs_names(
         ok = d_internal_names_add(&names,
                                   found.cFileName);
     }
-    while ( (ok)                         &&
+    while ( (ok) &&
             (FindNextFileA(search,
                            &found) != 0) );
 
@@ -444,7 +444,7 @@ d_fs_names(
     bool                     ok    = true;
 
     for (const struct dirent* entry = readdir(stream);
-         ( (ok)    &&
+         ( (ok) &&
            (entry) );
          entry = readdir(stream))
     {
@@ -568,17 +568,17 @@ d_fs_make_directory(
     bool ok = true;
 
     for (size_t at = 1u;
-         ( (ok)          &&
+         ( (ok) &&
            (at < length) );
          ++at)
     {
-        const bool separates = ( (path[at] == '/')      ||
+        const bool separates = ( (path[at] == '/') ||
                                  ( (dj_internal_backslash) &&
                                    (path[at] == '\\') ) );
-        const bool doubled   = ( (path[at - 1u] == '/')      ||
-                                 ( (dj_internal_backslash)  &&
+        const bool doubled   = ( (path[at - 1u] == '/') ||
+                                 ( (dj_internal_backslash) &&
                                    (path[at - 1u] == '\\') ) );
-        const bool root      = ( (at == 2u)       &&
+        const bool root      = ( (at == 2u) &&
                                  (path[1] == ':') );
 
         // each parent in turn, past a root and a doubled separator
@@ -594,7 +594,7 @@ d_fs_make_directory(
         }
     }
 
-    ok = ( (ok)                        &&
+    ok = ( (ok) &&
            (d_internal_make_one(path)) );
     free(path);
 
@@ -622,7 +622,7 @@ d_fs_make_parent(
     for (size_t at = 0; _path[at] != '\0'; ++at)
     {
         // the last separator ends the directory
-        if ( (_path[at] == '/')      ||
+        if ( (_path[at] == '/') ||
              ( (dj_internal_backslash) &&
                (_path[at] == '\\') ) )
         {

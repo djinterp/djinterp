@@ -23,7 +23,7 @@
 * path:      /src/djinterp/tools/dawk/dexplain.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dexplain.h"  // corresponding header
 // std
@@ -700,7 +700,7 @@ d_awk_role_name(
     enum dj_awk_role _role
 )
 {
-    return ( ((int)_role >= 0)          &&
+    return ( ((int)_role >= 0) &&
              (_role < D_AWK_ROLE_COUNT) )
                ? dj_internal_role_names[_role]
                : "unknown";
@@ -1838,7 +1838,7 @@ d_internal_put_string(
     }
 
     for (size_t at = 0u;
-         ( (_length == 1u)                   &&
+         ( (_length == 1u) &&
            (at < D_INTERNAL_COUNT_OF(names)) );
          ++at)
     {
@@ -1962,7 +1962,7 @@ d_internal_regex_test(
 {
     const char* const text   = _node->text;
     const size_t      length = _node->length;
-    const bool        first  = ( (length > 0u)    &&
+    const bool        first  = ( (length > 0u) &&
                                  (text[0] == '^') );
     const bool        last   = ( (length > (first ? 1u : 0u))  &&
                                  (text[length - 1u] == '$')    &&
@@ -2247,7 +2247,7 @@ d_internal_element(
     const struct dj_awk_node*  _node
 )
 {
-    const char* const name   = ( (_node->a)       &&
+    const char* const name   = ( (_node->a) &&
                                  (_node->a->text) ) ? _node->a->text
                                                               : "?";
     const size_t      length = strlen(name);
@@ -2255,7 +2255,7 @@ d_internal_element(
     d_internal_put(_t,
                    name);
     d_internal_put(_t,
-                   ( (length > 0u)              &&
+                   ( (length > 0u) &&
                      (name[length - 1u] == 's') )
                        ? "' entry for "
                        : "'s entry for ");
@@ -2383,7 +2383,7 @@ d_internal_separator(
                          said.length);
     }
 
-    _t->failed = ( (_t->failed)  ||
+    _t->failed = ( (_t->failed) ||
                    (said.failed) );
     d_internal_text_free(&said);
 
@@ -3489,7 +3489,7 @@ d_internal_condition(
         d_internal_put(_t,
                        " has not been seen before (");
         d_internal_put(_t,
-                       ( (element->a)       &&
+                       ( (element->a) &&
                          (element->a->text) )
                            ? element->a->text
                            : "?");
@@ -3828,10 +3828,10 @@ d_internal_is_counting_loop(
 
     *_up = (step->op == D_AWK_TOK_INCR);
 
-    return ( ( (*_up)                         &&
+    return ( ( (*_up) &&
                ( (test->op == D_AWK_TOK_LE) ||
                  (test->op == D_AWK_TOK_LT) ) ) ||
-             ( (!*_up)                        &&
+             ( (!*_up) &&
                ( (test->op == D_AWK_TOK_GE) ||
                  (test->op == D_AWK_TOK_GT) ) ) );
 }
@@ -4067,7 +4067,7 @@ d_internal_expression_statement(
                 d_internal_put(_t,
                                " in the array ");
                 d_internal_put(_t,
-                               ( (_node->a->a)       &&
+                               ( (_node->a->a) &&
                                  (_node->a->a->text) )
                                    ? _node->a->a->text
                                    : "?");
@@ -4301,7 +4301,7 @@ d_internal_embedded(
     d_internal_put_n(_t,
                      inner.data,
                      inner.length);
-    _t->failed = ( (_t->failed)   ||
+    _t->failed = ( (_t->failed) ||
                    (inner.failed) );
     d_internal_text_free(&inner);
 
@@ -6025,7 +6025,7 @@ d_internal_function_item(
 
     // the title names what a call gives it; its working names are said below
     for (size_t at = 0u;
-         ( (at < given)                  &&
+         ( (at < given) &&
            (at < _function->param_count) );
          ++at)
     {
@@ -6053,7 +6053,7 @@ d_internal_function_item(
                        ", given ");
 
         for (size_t at = 0u;
-             ( (at < given)                  &&
+             ( (at < given) &&
                (at < _function->param_count) );
              ++at)
         {
@@ -6794,18 +6794,18 @@ d_internal_format_detail(
                 (strchr("-+ #0",
                         _text[at])) )
         {
-            left = ( (left)             ||
+            left = ( (left) ||
                      (_text[at] == '-') );
-            zero = ( (zero)             ||
+            zero = ( (zero) ||
                      (_text[at] == '0') );
-            plus = ( (plus)             ||
+            plus = ( (plus) ||
                      (_text[at] == '+') );
             at++;
         }
 
         const size_t width_at = at;
 
-        while ( (at < _length)         &&
+        while ( (at < _length) &&
                 ( ( (_text[at] >= '0') &&
                     (_text[at] <= '9') ) ||
                   (_text[at] == '*') ) )
@@ -6822,7 +6822,7 @@ d_internal_format_detail(
         {
             prec_at = ++at;
 
-            while ( (at < _length)         &&
+            while ( (at < _length) &&
                     ( ( (_text[at] >= '0') &&
                         (_text[at] <= '9') ) ||
                       (_text[at] == '*') ) )
@@ -6897,7 +6897,7 @@ d_internal_format_detail(
             d_internal_put(_t,
                            " columns");
             d_internal_put(_t,
-                           ( (zero)  &&
+                           ( (zero) &&
                              (!left) ) ? ", filled with zeros"
                                                  : "");
         }
@@ -8291,7 +8291,7 @@ d_internal_take_error(
         _ex->error_line   = (size_t)strtoul(place + 1,
                                             &rest,
                                             10);
-        _ex->error_column = ( (rest)         &&
+        _ex->error_column = ( (rest) &&
                               (*rest == ':') )
                                 ? (size_t)strtoul(rest + 1,
                                                   NULL,

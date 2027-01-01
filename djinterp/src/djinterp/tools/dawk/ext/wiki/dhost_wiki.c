@@ -14,7 +14,7 @@
 * path:      /src/djinterp/tools/dawk/ext/wiki/dhost_wiki.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/wiki/dhost_wiki.h"  // corresponding header
 // std
@@ -23,9 +23,9 @@
 #include <string.h>  // memcpy, memset, strcmp, strlen, strncmp
 // djinterp
 #include "../../../../../../inc/djinterp/tools/dawk/dfs.h"  // d_fs_names
-#include "../../../../../../inc/djinterp/tools/dawk/dhost.h"               // dj_awk_host_function
-#include "../../../../../../inc/djinterp/tools/dawk/dvalue.h"              // d_awk_value_text
-#include "../../../../../../inc/djinterp/tools/dawk/ext/wiki/dwiki.h"      // dj_wiki
+#include "../../../../../../inc/djinterp/tools/dawk/dhost.h"  // dj_awk_host_function
+#include "../../../../../../inc/djinterp/tools/dawk/dvalue.h"  // d_awk_value_text
+#include "../../../../../../inc/djinterp/tools/dawk/ext/wiki/dwiki.h"  // dj_wiki
 #include "../../../../../../inc/djinterp/tools/dawk/ext/wiki/dwiki_doc.h"  // dj_wiki_doc
 
 
@@ -126,7 +126,7 @@ d_internal_fail(
         (void)snprintf(_host->error,
                        sizeof(_host->error),
                        "%s",
-                       ( (_why)            &&
+                       ( (_why) &&
                          (_why[0] != '\0') ) ? _why : "failed");
     }
     else if (_host->error[0] == '\0')
@@ -3270,7 +3270,7 @@ d_internal_section_change(
     bool                      ok    = false;
 
     // a handle to no page, or text that could not be copied
-    if ( (!doc)      ||
+    if ( (!doc) ||
          ( (_which < 3) &&
            (!text) ) )
     {
@@ -3644,7 +3644,7 @@ d_internal_wiki_add_section(
         }
     }
 
-    const bool ok = ( (level <= D_WIKI_MOST_LEVEL)      &&
+    const bool ok = ( (level <= D_WIKI_MOST_LEVEL) &&
                       (d_wiki_doc_insert_section(doc,
                                                  before,
                                                  level,
@@ -3847,7 +3847,7 @@ d_internal_wiki_remove_region(
     struct dj_wiki_doc* const  doc  = d_internal_page(host,
                                                       _args[0]);
     char* const                name = d_internal_copy_arg(_args[1]);
-    const bool                 keep = ( (_count > 2u)                   &&
+    const bool                 keep = ( (_count > 2u) &&
                                         (d_awk_value_is_true(_args[2])) );
 
     (void)_problem;
@@ -4038,7 +4038,7 @@ d_internal_wiki_heading_text(
 
     const size_t level = d_internal_index(_args[1]);
     char* const  title = d_internal_copy_arg(_args[2]);
-    const bool   ok    = ( (title)                       &&
+    const bool   ok    = ( (title) &&
                            (d_wiki_write_heading(&text,
                                                  dialect,
                                                  level,
@@ -4098,7 +4098,7 @@ d_internal_wiki_link_text(
     char* const page   = d_internal_copy_arg(_args[1]);
     char* const label  = (_count > 2u) ? d_internal_copy_arg(_args[2]) : NULL;
     char* const anchor = (_count > 3u) ? d_internal_copy_arg(_args[3]) : NULL;
-    const bool  ok     = ( (page)                          &&
+    const bool  ok     = ( (page) &&
                            (d_wiki_write_page_link(&text,
                                                    dialect,
                                                    page,
@@ -4563,10 +4563,10 @@ d_internal_wiki_item_text(
     }
 
     const size_t depth   = (_count > 2u) ? d_internal_index(_args[2]) : 1u;
-    const bool   ordered = ( (_count > 3u)                   &&
+    const bool   ordered = ( (_count > 3u) &&
                              (d_awk_value_is_true(_args[3])) );
     char* const  item    = d_internal_copy_arg(_args[1]);
-    const bool   ok      = ( (item)                       &&
+    const bool   ok      = ( (item) &&
                              (d_wiki_write_item(&text,
                                                 dialect,
                                                 item,
@@ -4729,7 +4729,7 @@ d_internal_names(
                                    : d_wiki_page_file(first,
                                                       dialect);
 
-            ok = ( (name)                         &&
+            ok = ( (name) &&
                    (d_wiki_buffer_add_text(&text,
                                            name)) );
             free(name);
@@ -5105,14 +5105,14 @@ d_internal_match(
                  (at[2] != ']')  &&
                  (at[2] != '\0') )
             {
-                matched = ( (matched)             ||
+                matched = ( (matched) ||
                             ( (*_name >= at[0]) &&
                               (*_name <= at[2]) ) );
                 at     += 3;
             }
             else
             {
-                matched = ( (matched)       ||
+                matched = ( (matched) ||
                             (*_name == *at) );
                 at++;
             }
@@ -5132,8 +5132,8 @@ d_internal_match(
                                    _name + 1)) );
     }
 
-    return ( ( (*_pattern == '?')    ||
-               (*_pattern == *_name) )     &&
+    return ( ( (*_pattern == '?') ||
+               (*_pattern == *_name) ) &&
              (d_internal_match(_pattern + 1,
                                _name + 1)) );
 }
@@ -5259,8 +5259,8 @@ d_internal_walk(
     char**       names = NULL;
     size_t       count = 0;
     const size_t span  = strlen(_directory);
-    const bool   slash = ( (span > 0u)                         &&
-                           ( (_directory[span - 1u] == '/')  ||
+    const bool   slash = ( (span > 0u) &&
+                           ( (_directory[span - 1u] == '/') ||
                              (_directory[span - 1u] == '\\') ) );
 
     // a directory that cannot be read holds nothing
@@ -5296,7 +5296,7 @@ d_internal_walk(
                        length + 1u,
                        "%s%s%s",
                        _directory,
-                       ( (slash)      ||
+                       ( (slash) ||
                          (span == 0u) ) ? "" : "/",
                        names[index]);
 
@@ -5383,7 +5383,7 @@ d_internal_listing(
                         (d_awk_value_is_true(_args[deep_at])) );
 
     // a directory or patterns that could not be copied
-    if ( (!directory)    ||
+    if ( (!directory) ||
          ( (_patterned) &&
            (!patterns) ) )
     {

@@ -17,7 +17,7 @@
 * path:      /src/djinterp/tools/dawk/ext/git/dhost_git.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/git/dhost_git.h"  // corresponding header
 // std
@@ -25,11 +25,11 @@
 #include <stdlib.h>  // malloc, realloc, free, getenv
 #include <string.h>  // memcpy, memset, strchr, strcmp, strlen, strncmp, strstr
 // djinterp
-#include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_doc.h"   // dj_git_doc
+#include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_doc.h"  // dj_git_doc
 #include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_repo.h"  // dj_git_repo
 #include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_text.h"  // dj_git_text
-#include "../../../../../../inc/djinterp/tools/dawk/dhost.h"              // dj_awk_host_function
-#include "../../../../../../inc/djinterp/tools/dawk/dvalue.h"             // d_awk_value_text
+#include "../../../../../../inc/djinterp/tools/dawk/dhost.h"  // dj_awk_host_function
+#include "../../../../../../inc/djinterp/tools/dawk/dvalue.h"  // d_awk_value_text
 
 
 //==============================================================================
@@ -185,7 +185,7 @@ d_internal_fail(
         (void)snprintf(_host->error,
                        sizeof(_host->error),
                        "%s",
-                       ( (_why)            &&
+                       ( (_why) &&
                          (_why[0] != '\0') ) ? _why : "failed");
     }
     else if (_host->error[0] == '\0')
@@ -474,7 +474,7 @@ d_internal_add_path(
 
     // each byte, for one that needs quotes
     for (size_t at = 0u;
-         ( (plain)        &&
+         ( (plain) &&
            (at < _length) );
          ++at)
     {
@@ -1083,7 +1083,7 @@ d_internal_git_new(
                                      : NULL;
 
     // the arguments copied
-    if ( (!path)     ||
+    if ( (!path) ||
          ( (_count > 2u) &&
            (!text) ) )
     {
@@ -2438,7 +2438,7 @@ d_internal_query_of(
     memset(&query,
            0,
            sizeof(query));
-    query.directory = ( (length > 0u)               &&
+    query.directory = ( (length > 0u) &&
                         (_path[length - 1u] == '/') );
 
     // the trailing slashes off
@@ -2508,7 +2508,7 @@ d_internal_file_match(
                                                 &query,
                                                 &match);
 
-        *_out_ignored = ( (decided)       &&
+        *_out_ignored = ( (decided) &&
                           (match.ignored) );
 
         return (decided) ? match.pattern : D_GIT_TEXT_NONE;
@@ -3070,7 +3070,7 @@ d_internal_change_config(
                                            : NULL;
     const bool               other = ( (_change != D_INTERNAL_CONFIG_UNSET) &&
                                        (_change != D_INTERNAL_CONFIG_REMOVE) );
-    char* const              value = ( (name)  &&
+    char* const              value = ( (name) &&
                                        (other) )
                                      ? d_internal_copy(_args[2],
                                                        NULL)
@@ -3078,8 +3078,8 @@ d_internal_change_config(
     bool                     ok    = false;
 
     // a file, and the arguments copied
-    if ( (!name)      ||
-         ( (other)  &&
+    if ( (!name) ||
+         ( (other) &&
            (!value) ) )
     {
         free(name);
@@ -3354,7 +3354,7 @@ d_internal_change_entry(
                                      : NULL;
 
     // a file, an entry of it, and a value copied when one is given
-    if ( (!doc)       ||
+    if ( (!doc) ||
          ( (!_remove)     &&
            (_count > 2u)  &&
            (!value) ) )
@@ -4349,7 +4349,7 @@ d_internal_git_repo(
                                "out of memory");
     }
 
-    struct dj_git_repo* const repo = d_git_repo_open(( (path)            &&
+    struct dj_git_repo* const repo = d_git_repo_open(( (path) &&
                                                        (path[0] != '\0') )
                                                      ? path
                                                      : ".",
@@ -4621,7 +4621,7 @@ d_internal_global_file(void)
 
     char* const user  = (home) ? d_internal_join(home,
                                                  ".gitconfig") : NULL;
-    char* const base  = ( (xdg)            &&
+    char* const base  = ( (xdg) &&
                           (xdg[0] != '\0') )
                         ? d_internal_join(xdg,
                                           "git")
@@ -4846,7 +4846,7 @@ d_internal_git_setting(
     const struct dj_git_repo* const repo     = d_internal_repo(host,
                                                                _args[0]);
     const size_t                    index    = d_internal_index(_args[1]);
-    const struct dj_git_setting*    setting  = ( (repo)       &&
+    const struct dj_git_setting*    setting  = ( (repo) &&
                                                  (index > 0u) )
                                              ? d_git_repo_setting(repo,
                                                                   index - 1u)
@@ -5412,7 +5412,7 @@ d_internal_paragraphs(
         size_t            first = at;
 
         // its blanks, to see whether it is a blank line
-        while ( (first < stop)                &&
+        while ( (first < stop) &&
                 ( (_message[first] == ' ')   ||
                   (_message[first] == '\t')  ||
                   (_message[first] == '\r') ) )
@@ -5450,7 +5450,7 @@ d_internal_paragraphs(
     d_git_buffer_free(&subject);
 
     // the blank lines between
-    while ( (at < _length)             &&
+    while ( (at < _length) &&
             ( (_message[at] == '\n')  ||
               (_message[at] == '\r')  ||
               (_message[at] == ' ')   ||
@@ -5933,7 +5933,7 @@ d_internal_git_tree(
     struct dj_host_git* const host   = _user;
     struct dj_git_repo* const repo   = d_internal_repo(host,
                                                        _args[0]);
-    const bool                deep   = ( (_count > 2u)                   &&
+    const bool                deep   = ( (_count > 2u) &&
                                          (d_awk_value_is_true(_args[2])) );
     struct dj_git_oid         oid    = {0};
     struct dj_git_object      tree   = {0};
@@ -6283,8 +6283,8 @@ d_internal_symbolic(
                                    : NULL;
 
     // a repository, and the ref's name copied
-    if ( (!repo)     ||
-         ( (_ref)  &&
+    if ( (!repo) ||
+         ( (_ref) &&
            (!name) ) )
     {
         return d_internal_fail(_host,
@@ -6455,7 +6455,7 @@ d_internal_words(
 
     // each word, its end made the text's
     for (char* at = _text;
-         ( (*_out)       &&
+         ( (*_out) &&
            (*at != '\0') );)
     {
         // blanks between
@@ -6521,7 +6521,7 @@ d_internal_git_log(
     char* const               text    = (repo) ? d_internal_copy(_args[1],
                                                                  NULL)
                                             : NULL;
-    char* const               path    = ( (text)        &&
+    char* const               path    = ( (text) &&
                                           (_count > 3u) )
                                       ? d_internal_copy(_args[3],
                                                         NULL)
@@ -6559,7 +6559,7 @@ d_internal_git_log(
 
     options.revisions    = words;
     options.most         = (_count > 2u) ? d_internal_index(_args[2]) : 0u;
-    options.path         = ( (path)            &&
+    options.path         = ( (path) &&
                              (path[0] != '\0') ) ? path : NULL;
     options.first_parent = ( (_count > 4u) &&
                              (d_awk_value_is_true(_args[4])) );
@@ -6950,7 +6950,7 @@ d_internal_ignore_of(
                                match.pattern_length);
     }
 
-    const size_t pattern = ( (slot)      &&
+    const size_t pattern = ( (slot) &&
                              (slot->doc) )
                            ? d_internal_file_match(slot->doc,
                                                    _path,
@@ -7252,7 +7252,7 @@ d_internal_git_attr(
     struct dj_host_git* const host   = _user;
     char* const               path   = d_internal_copy(_args[1],
                                                        NULL);
-    char* const               name   = ( (path)        &&
+    char* const               name   = ( (path) &&
                                          (_count > 2u) )
                                      ? d_internal_copy(_args[2],
                                                        NULL)
@@ -7307,7 +7307,7 @@ d_internal_git_attr(
 
     // else each, a line
     for (size_t at = 0u;
-         ( (!name)             &&
+         ( (!name) &&
            (at < values.count) );
          ++at)
     {
@@ -7360,7 +7360,7 @@ d_internal_status_options(
 
     // each word, while each is one status takes
     for (size_t at = 0u;
-         ( (ok)         &&
+         ( (ok) &&
            (at < count) );
          ++at)
     {

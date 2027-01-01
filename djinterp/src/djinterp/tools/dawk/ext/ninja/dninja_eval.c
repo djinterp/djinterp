@@ -18,7 +18,7 @@
 * path:      /src/djinterp/tools/dawk/ext/ninja/dninja_eval.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/ninja/dninja_eval.h"  // corresponding header
 // std
@@ -1129,7 +1129,7 @@ d_internal_get_node(
 
     // a table with room to spare, and room for one more node
     if ( ( (((_graph->node_count + 1u) * 2u) > _graph->table_size) &&
-           (!d_internal_rehash(_graph)) )           ||
+           (!d_internal_rehash(_graph)) ) ||
          (!d_internal_grow((void**)&_graph->nodes,
                            &_graph->node_capacity,
                            _graph->node_count,
@@ -1449,7 +1449,7 @@ d_internal_edge_evaluate(
 
     // each piece: text, or a variable looked up in the edge's sense
     for (size_t at = 0;
-         ( (!_env->failed)           &&
+         ( (!_env->failed) &&
            (at < value->piece_count) );
          ++at)
     {
@@ -1521,7 +1521,7 @@ d_internal_cycle(
 
     // each name from it, then the name again
     for (size_t at = from;
-         ( (at < _env->depth)             &&
+         ( (at < _env->depth) &&
            (used < sizeof(_env->problem)) );
          ++at)
     {
@@ -1828,7 +1828,7 @@ d_internal_at_least(
     int                          _minor
 )
 {
-    return ( (_graph->major > _major)      ||
+    return ( (_graph->major > _major) ||
              ( (_graph->major == _major) &&
                (_graph->minor >= _minor) ) );
 }
@@ -1941,7 +1941,7 @@ d_internal_depth(
 
     // the whole text, an int, and not below none: "-0" is none
     if ( (_text[at] != '\0')  ||
-         ( (negative)   &&
+         ( (negative) &&
            (depth != 0) )     ||
          (depth > INT_MAX) )
     {
@@ -2439,7 +2439,7 @@ d_internal_include(
     const size_t env = (_statement->kind == D_NINJA_SUBNINJA)
                            ? d_internal_new_env(_graph,
                                                 _env) : _env;
-    const bool   ok  = ( (env != D_NINJA_NONE)       &&
+    const bool   ok  = ( (env != D_NINJA_NONE) &&
                          (d_internal_load_file(_graph,
                                                path,
                                                text,
@@ -2489,7 +2489,7 @@ d_internal_new_edge(
 
     // each binding, evaluated in the file's scope
     for (size_t at = 0;
-         ( (env != D_NINJA_NONE)           &&
+         ( (env != D_NINJA_NONE) &&
            (at < statement->binding_count) );
          ++at)
     {
@@ -2885,7 +2885,7 @@ d_internal_dyndep(
     // among the inputs
     for (size_t at = 0; at < edge->inputs.count; ++at)
     {
-        input = ( (input)                          ||
+        input = ( (input) ||
                   (edge->inputs.items[at] == node) );
     }
 
@@ -3338,7 +3338,7 @@ d_internal_begin(
         return NULL;
     }
 
-    const char* const version = ( (_options)          &&
+    const char* const version = ( (_options) &&
                                   (_options->version) )
                                     ? _options->version : D_NINJA_VERSION;
 
@@ -3347,9 +3347,9 @@ d_internal_begin(
                              &graph->minor);
     graph->version   = d_internal_copy(version,
                                        strlen(version));
-    graph->win32     = ( (_options)        &&
+    graph->win32     = ( (_options) &&
                          (_options->win32) );
-    graph->directory = ( (_options)            &&
+    graph->directory = ( (_options) &&
                          (_options->directory) )
                            ? d_internal_copy(_options->directory,
                                              strlen(_options->directory))
@@ -3636,7 +3636,7 @@ d_ninja_edge_rule(
     size_t                       _edge
 )
 {
-    return ( (_graph)                     &&
+    return ( (_graph) &&
              (_edge < _graph->edge_count) )
                ? _graph->rules[_graph->edges[_edge].rule].name : "";
 }
@@ -3748,7 +3748,7 @@ d_ninja_edge_pool(
     size_t                       _edge
 )
 {
-    return ( (_graph)                     &&
+    return ( (_graph) &&
              (_edge < _graph->edge_count) )
                ? _graph->pools[_graph->edges[_edge].pool].name : "";
 }
@@ -3763,7 +3763,7 @@ d_ninja_edge_file(
     size_t                       _edge
 )
 {
-    return ( (_graph)                     &&
+    return ( (_graph) &&
              (_edge < _graph->edge_count) )
                ? _graph->files[_graph->edges[_edge].file].path : "";
 }
@@ -3846,7 +3846,7 @@ d_ninja_node_path(
     size_t                       _node
 )
 {
-    return ( (_graph)                     &&
+    return ( (_graph) &&
              (_node < _graph->node_count) )
                ? _graph->nodes[_node].path : "";
 }
@@ -3861,7 +3861,7 @@ d_ninja_node_in_edge(
     size_t                       _node
 )
 {
-    return ( (_graph)                     &&
+    return ( (_graph) &&
              (_node < _graph->node_count) )
                ? _graph->nodes[_node].in_edge : D_NINJA_NONE;
 }
@@ -4008,7 +4008,7 @@ d_ninja_rule_name(
     size_t                       _rule
 )
 {
-    return ( (_graph)                          &&
+    return ( (_graph) &&
              (_rule < _graph->top_rules.count) )
                ? _graph->rules[_graph->top_rules.items[_rule]].name : "";
 }
@@ -4081,7 +4081,7 @@ d_ninja_pool_name(
     size_t                       _pool
 )
 {
-    return ( (_graph)                     &&
+    return ( (_graph) &&
              (_pool < _graph->pool_count) )
                ? _graph->pools[_pool].name : "";
 }
@@ -4096,7 +4096,7 @@ d_ninja_pool_depth(
     size_t                       _pool
 )
 {
-    return ( (_graph)                     &&
+    return ( (_graph) &&
              (_pool < _graph->pool_count) )
                ? _graph->pools[_pool].depth : 0;
 }
@@ -4145,7 +4145,7 @@ d_ninja_file_path(
     size_t                       _file
 )
 {
-    return ( (_graph)                     &&
+    return ( (_graph) &&
              (_file < _graph->file_count) )
                ? _graph->files[_file].path : "";
 }
@@ -4172,7 +4172,7 @@ d_ninja_warning(
     size_t                       _warning
 )
 {
-    return ( (_graph)                           &&
+    return ( (_graph) &&
              (_warning < _graph->warning_count) )
                ? _graph->warnings[_warning] : "";
 }

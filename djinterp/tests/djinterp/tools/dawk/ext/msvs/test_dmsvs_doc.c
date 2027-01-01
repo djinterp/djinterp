@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/tools/dawk/ext/msvs/test_dmsvs_doc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/msvs/dmsvs_doc.h"  // corresponding header
 // std
@@ -996,7 +996,7 @@ d_tests_fuzz_file(
                                  (shapes[at].end <= shapes[touched].end) );
 
             // the touched element, and a parent given a child, may differ
-            if ( (kept)             &&
+            if ( (kept) &&
                  ( (at == touched) ||
                    (at == parent) ) )
             {
@@ -1154,10 +1154,10 @@ main(
 )
 {
     // random changes to real files, when asked for, kept when asked to be
-    if ( (_argc >= 4)                          &&
+    if ( (_argc >= 4) &&
          ( (strcmp(_argv[1],
-                   "--fuzz") == 0)          ||
-           ( (_argc >= 5)                  &&
+                   "--fuzz") == 0) ||
+           ( (_argc >= 5) &&
              (strcmp(_argv[1],
                      "--fuzz-into") == 0) ) ) )
     {

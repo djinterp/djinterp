@@ -18,7 +18,7 @@
 * path:      /src/djinterp/tools/dawk/ext/git/dgit_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_text.h"  // corresponding header
 // std
@@ -436,7 +436,7 @@ d_internal_same_folded(
 {
     // compared byte by byte, letters folded
     for (;
-         ( (*_left)  &&
+         ( (*_left) &&
            (*_right) );
          ++_left, ++_right)
     {
@@ -2693,7 +2693,7 @@ d_git_text_read(
     {
         // each line, as its kind reads it
         for (size_t line = 0u;
-             ( (read)                    &&
+             ( (read) &&
                (line < _out->line_count) );
              ++line)
         {
@@ -3175,7 +3175,7 @@ d_internal_named_class(
                  5u) == 0) )
     {
         return ( (d_internal_is_upper(_tc)) ||
-                 ( (_fold)                    &&
+                 ( (_fold) &&
                    (d_internal_is_lower(_tc)) ) ) ? 1 : 0;
     }
 
@@ -3502,7 +3502,7 @@ d_internal_star_slashes(
                                               _wild->pattern_end);
 
     return ( ( ((_second - _start) < 2) ||
-               (_second[-2] == '/') )                          &&
+               (_second[-2] == '/') ) &&
              ( (after == 0u)   ||
                (after == '/')  ||
                ( (after == '\\') &&
@@ -3555,7 +3555,7 @@ d_internal_star_scan(
             // along the text, but not past a `/` the star cannot take
             while ( ((tc = d_internal_at(_t,
                                          _wild->text_end)) != 0u) &&
-                    ( (_slashes)  ||
+                    ( (_slashes) ||
                       (tc != '/') ) )
             {
                 tc = (fold) ? d_internal_fold(tc) : tc;
@@ -4510,7 +4510,7 @@ d_internal_fill(
 {
     // the highest scope first
     for (size_t scope = _attrs->count;
-         ( (scope-- > 0u)    &&
+         ( (scope-- > 0u) &&
            (!_attrs->failed) );)
     {
         const struct dj_git_text* const text = _attrs->scopes[scope].text;
@@ -4523,7 +4523,7 @@ d_internal_fill(
 
         // its last pattern first
         for (size_t pattern = text->pattern_count;
-             ( (pattern-- > 0u)  &&
+             ( (pattern-- > 0u) &&
                (!_attrs->failed) );)
         {
             // a pattern that matches decides
@@ -4749,7 +4749,7 @@ d_git_text_key(
     {
         const int c = (unsigned char)_key[at];
 
-        dot = ( (dot)      ||
+        dot = ( (dot) ||
                 (c == '.') );
 
         // the section and the name hold a key's bytes; the name begins
@@ -4758,8 +4758,8 @@ d_git_text_key(
              (at > base) )
         {
             // a byte a key does not hold
-            if ( (!d_internal_keychar(c))   ||
-                 ( (at == (base + 1u))    &&
+            if ( (!d_internal_keychar(c)) ||
+                 ( (at == (base + 1u)) &&
                    (!d_internal_alpha(c)) ) )
             {
                 return false;
@@ -4800,7 +4800,7 @@ d_git_text_key_parts(
 
     *_out_section    = (first) ? (size_t)(first - _key)
                                : ( (_key) ? strlen(_key) : 0u );
-    *_out_subsection = ( (first)         &&
+    *_out_subsection = ( (first) &&
                          (last != first) )
                        ? (size_t)(last - first) - 1u
                        : D_GIT_TEXT_NONE;
@@ -4914,7 +4914,7 @@ d_internal_digit_of(
                         (_c <= 'F') ) ? (_c - 'A' + 10)
                     : -1;
 
-    return ( (worth >= 0)              &&
+    return ( (worth >= 0) &&
              ((unsigned)worth < _base) ) ? worth : -1;
 }
 
@@ -5168,7 +5168,7 @@ d_git_text_quote_value(
     const char*  value  = (_value) ? _value : "";
     const size_t length = strlen(value);
     bool         quote  = ( (length > 0u) &&
-                            ( (value[0] == ' ')            ||
+                            ( (value[0] == ' ') ||
                               (value[length - 1u] == ' ') ) );
 
     // a comment's mark, or a `\r`, is safe only in quotes

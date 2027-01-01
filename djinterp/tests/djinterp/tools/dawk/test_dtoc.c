@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/tools/dawk/test_dtoc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dtoc.h"  // corresponding header
 // std
@@ -238,7 +238,7 @@ d_tests_toc_mended(void)
                                        &out,
                                        &mended) == 1u));
     d_tests_toc_check("and without _fix nothing is written",
-                      ( (out == NULL)    &&
+                      ( (out == NULL) &&
                         (mended == 0u) ));
     (void)d_tests_toc_run(missing,
                           true,
@@ -296,7 +296,7 @@ d_tests_toc_mended(void)
                                 "         1.  D_A\n"
                                 "         2.  D_B\n") != NULL) ));
     d_tests_toc_check("its underline counted in characters",
-                      ( (out != NULL)                                  &&
+                      ( (out != NULL) &&
                         (strstr(out,
                                 "\n    ---------------\n") != NULL) ));
     free(out);
@@ -317,7 +317,7 @@ d_tests_toc_mended(void)
                           &out,
                           &mended);
     d_tests_toc_check("CRLF line ends are kept",
-                      ( (out != NULL)                                  &&
+                      ( (out != NULL) &&
                         (strstr(out,
                                 "    1.  Limits\r\n*/\r\n") != NULL) ));
     free(out);
@@ -484,7 +484,7 @@ d_tests_toc_arguments(void)
     findings.count = 3u;
     d_toc_findings_free(&findings);
     d_tests_toc_check("a list freed is left empty",
-                      ( (findings.items == NULL)  &&
+                      ( (findings.items == NULL) &&
                         (findings.count == 0u) ));
     d_toc_findings_free(NULL);
     d_tests_toc_check("a NULL list is safe to free",

@@ -17,7 +17,7 @@
 * path:      /src/djinterp/tools/dawk/ext/make/dmake_doc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/make/dmake_doc.h"  // corresponding header
 // std
@@ -950,7 +950,7 @@ d_internal_build(
 
     // the CRs a CR LF file adds to the text
     for (size_t at = 0;
-         ( (crlf)        &&
+         ( (crlf) &&
            (at < length) );
          at++)
     {
@@ -2303,7 +2303,7 @@ d_internal_as_alone(
 
     // each statement written, against its reading alone
     for (size_t at = 0;
-         ( (same)                       &&
+         ( (same) &&
            (at < alone.statement_count) );
          at++)
     {
@@ -2527,7 +2527,7 @@ d_make_doc_set_statement(
                                                       NULL))            &&
                                          (alone.statement_count == 1u)  &&
                                          ( (alone.statements[0].kind ==
-                                            kind)                       ||
+                                            kind) ||
                                            (alone.statements[0].orphan) ) );
 
     d_make_release(&alone);

@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/tools/dawk/test_dzip.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dzip.h"  // corresponding header
 // std
@@ -176,7 +176,7 @@ d_tests_write(
                             "wb");
     bool        ok  = (out != NULL);
 
-    ok = ( (ok)                     &&
+    ok = ( (ok) &&
            (fwrite(_bytes,
                    1u,
                    _length,
@@ -221,7 +221,7 @@ d_tests_entry_is(
                                        0);
     const bool     same   = ( (read)               &&
                               (length == _length)  &&
-                              ( (_length == 0)         ||
+                              ( (_length == 0) ||
                                 (memcmp(got,
                                         _bytes,
                                         _length) == 0) ) );
@@ -529,7 +529,7 @@ d_tests_reading(
                   (strstr(why,
                           "damaged") != NULL),
                   "a damaged stream is refused");
-    d_tests_check(( (bad)                   &&
+    d_tests_check(( (bad) &&
                     (d_tests_entry_is(bad,
                                       "fixed.xml",
                                       (const unsigned char*)
@@ -607,13 +607,13 @@ d_tests_saving(
                               (const unsigned char*)"x",
                               1u)),
                   "a name taken is refused");
-    d_tests_check(( (zip)                      &&
+    d_tests_check(( (zip) &&
                     (!d_zip_save(zip,
                                  path,
                                  why,
                                  sizeof(why))) ),
                   "the archive is not saved over itself");
-    d_tests_check(( (zip)                     &&
+    d_tests_check(( (zip) &&
                     (d_zip_save(zip,
                                 saved,
                                 why,
@@ -628,7 +628,7 @@ d_tests_saving(
                                            why,
                                            sizeof(why));
 
-    d_tests_check(( (back)                    &&
+    d_tests_check(( (back) &&
                     (d_zip_count(back) == 6u) ),
                   "six entries");
     d_tests_check(d_tests_entry_is(back,
@@ -647,7 +647,7 @@ d_tests_saving(
 
     // every entry not replaced reads as it did
     for (size_t at = 0;
-         ( (same)                  &&
+         ( (same) &&
            (at < d_zip_count(was)) );
          ++at)
     {
@@ -664,7 +664,7 @@ d_tests_saving(
                                  &bytes,
                                  &length,
                                  NULL,
-                                 0))            &&
+                                 0)) &&
                      (d_tests_entry_is(back,
                                        name,
                                        bytes,
@@ -686,7 +686,7 @@ d_tests_saving(
                               (const unsigned char*)"x",
                               1u)),
                   "an empty name is refused");
-    d_tests_check(( (made)         &&
+    d_tests_check(( (made) &&
                     (d_zip_add(made,
                                "a/b.txt",
                                NULL,
@@ -696,7 +696,7 @@ d_tests_saving(
                    sizeof(saved),
                    "%s/made.zip",
                    _work);
-    d_tests_check(( (made)                    &&
+    d_tests_check(( (made) &&
                     (d_zip_save(made,
                                 saved,
                                 why,

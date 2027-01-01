@@ -14,7 +14,7 @@
 * path:      /src/djinterp/tools/dawk/ext/wiki/dwiki.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/wiki/dwiki.h"  // corresponding header
 // std
@@ -527,7 +527,7 @@ d_wiki_entity(
     // a number: &#nnn; or &#xhhh;
     if (_text[1] == '#')
     {
-        const bool hex    = ( (_length > 2u)        &&
+        const bool hex    = ( (_length > 2u) &&
                               ( (_text[2] == 'x') ||
                                 (_text[2] == 'X') ) );
         uint32_t   value  = 0;
@@ -1826,7 +1826,7 @@ d_internal_name_anchors(
 
     // each heading's anchor from its title
     for (size_t index = 0;
-         ( (ok)                           &&
+         ( (ok) &&
            (index < _wiki->heading_count) );
          ++index)
     {
@@ -1836,7 +1836,7 @@ d_internal_name_anchors(
         ok = _driver->anchor(&base,
                              (heading->title) ? heading->title : "");
         heading->anchor = d_wiki_buffer_take(&base);
-        ok = ( (ok)                      &&
+        ok = ( (ok) &&
                (heading->anchor != NULL) );
     }
 
@@ -1844,14 +1844,14 @@ d_internal_name_anchors(
     if ( (!ok) ||
          (_driver->number) )
     {
-        return ( (ok)                     &&
+        return ( (ok) &&
                  (_driver->number(_wiki)) );
     }
 
     // each heading after the first, numbered by those before it that share
     // its anchor, the latest first, as each is numbered in its turn
     for (size_t index = _wiki->heading_count;
-         ( (ok)         &&
+         ( (ok) &&
            (index > 0u) );
          --index)
     {
@@ -2048,7 +2048,7 @@ d_internal_marker(
     at += 4u;
 
     // its close, the last `-->` before the end of its lines
-    while ( (end > at)                   &&
+    while ( (end > at) &&
             ( (text[end - 1u] == '\n')  ||
               (text[end - 1u] == '\r')  ||
               (text[end - 1u] == ' ')   ||
@@ -2069,8 +2069,8 @@ d_internal_marker(
     end -= 3u;
 
     // space before what it says
-    while ( (at < end)             &&
-            ( (text[at] == ' ')  ||
+    while ( (at < end) &&
+            ( (text[at] == ' ') ||
               (text[at] == '\t') ) )
     {
         at++;
@@ -2106,8 +2106,8 @@ d_internal_marker(
     }
 
     // past the space after `dawk:begin` or `dawk:end`
-    while ( (at < end)             &&
-            ( (text[at] == ' ')  ||
+    while ( (at < end) &&
+            ( (text[at] == ' ') ||
               (text[at] == '\t') ) )
     {
         at++;
@@ -2128,8 +2128,8 @@ d_internal_marker(
     *_out_length = at - *_out_name;
 
     // nothing but space after it
-    while ( (at < end)             &&
-            ( (text[at] == ' ')  ||
+    while ( (at < end) &&
+            ( (text[at] == ' ') ||
               (text[at] == '\t') ) )
     {
         at++;
@@ -2749,7 +2749,7 @@ d_wiki_page_name(
     for (size_t at = 0; at < length; ++at)
     {
         // a space written as the dialect writes it in a file's name
-        if ( (name[at] == '-')     ||
+        if ( (name[at] == '-') ||
              ( (named == D_WIKI_MEDIAWIKI) &&
                (name[at] == '_') ) )
         {
@@ -2845,7 +2845,7 @@ d_wiki_page_key(
 
         space = false;
         (void)d_wiki_add_utf8(_out,
-                              ( (first)                        ||
+                              ( (first) ||
                                 (_dialect != D_WIKI_MEDIAWIKI) )
                                   ? d_wiki_lower(character) : character);
         first = false;
@@ -2904,7 +2904,7 @@ d_wiki_anchor(
 {
     const struct dj_wiki_driver* const driver = d_wiki_driver_of(_dialect);
 
-    return ( (driver)                                 &&
+    return ( (driver) &&
              (driver->anchor(_out,
                              (_title) ? _title : "")) );
 }
@@ -2934,7 +2934,7 @@ d_wiki_anchors(
 
     // a heading for each line
     for (const char* line = at;
-         ( (ok)            &&
+         ( (ok) &&
            (*line != '\0') );
          ++count)
     {
@@ -2947,12 +2947,12 @@ d_wiki_anchors(
     page.headings      = calloc(count + 1u,
                                 sizeof(struct dj_wiki_heading));
     page.heading_count = count;
-    ok                 = ( (ok)                    &&
+    ok                 = ( (ok) &&
                            (page.headings != NULL) );
 
     // each line's title
     for (size_t index = 0;
-         ( (ok)            &&
+         ( (ok) &&
            (index < count) );
          ++index)
     {
@@ -2967,13 +2967,13 @@ d_wiki_anchors(
         at                        += length + ((ending) ? 1u : 0u);
     }
 
-    ok = ( (ok)                              &&
+    ok = ( (ok) &&
            (d_internal_name_anchors(&page,
                                     driver)) );
 
     // the anchors, one to a line
     for (size_t index = 0;
-         ( (ok)            &&
+         ( (ok) &&
            (index < count) );
          ++index)
     {
@@ -2998,7 +2998,7 @@ d_wiki_anchors(
                             "",
                             0u);
 
-    return ( (ok)            &&
+    return ( (ok) &&
              (!_out->failed) );
 }
 
@@ -3049,13 +3049,13 @@ d_wiki_write_page_link(
 {
     const struct dj_wiki_driver* const driver = d_wiki_driver_of(_dialect);
 
-    return ( (driver)                                 &&
+    return ( (driver) &&
              (driver->page_link(_out,
                                 (_page) ? _page : "",
-                                ( (_anchor)            &&
+                                ( (_anchor) &&
                                   (_anchor[0] != '\0') )
                                     ? _anchor : NULL,
-                                ( (_label)            &&
+                                ( (_label) &&
                                   (_label[0] != '\0') )
                                     ? _label : NULL)) );
 }
@@ -3074,10 +3074,10 @@ d_wiki_write_url_link(
 {
     const struct dj_wiki_driver* const driver = d_wiki_driver_of(_dialect);
 
-    return ( (driver)                                &&
+    return ( (driver) &&
              (driver->url_link(_out,
                                (_url) ? _url : "",
-                               ( (_label)            &&
+                               ( (_label) &&
                                  (_label[0] != '\0') )
                                    ? _label : NULL)) );
 }
@@ -3096,7 +3096,7 @@ d_wiki_write_image(
 {
     const struct dj_wiki_driver* const driver = d_wiki_driver_of(_dialect);
 
-    return ( (driver)                              &&
+    return ( (driver) &&
              (driver->image(_out,
                             (_source) ? _source : "",
                             (_text) ? _text : "")) );
@@ -3116,10 +3116,10 @@ d_wiki_write_code(
 {
     const struct dj_wiki_driver* const driver = d_wiki_driver_of(_dialect);
 
-    return ( (driver)                               &&
+    return ( (driver) &&
              (driver->code(_out,
                            (_code) ? _code : "",
-                           ( (_language)            &&
+                           ( (_language) &&
                              (_language[0] != '\0') )
                                ? _language : NULL)) );
 }
@@ -3137,7 +3137,7 @@ d_wiki_write_inline_code(
 {
     const struct dj_wiki_driver* const driver = d_wiki_driver_of(_dialect);
 
-    return ( (driver)                                    &&
+    return ( (driver) &&
              (driver->inline_code(_out,
                                   (_code) ? _code : "")) );
 }
@@ -3178,7 +3178,7 @@ d_wiki_write_table(
 {
     const struct dj_wiki_driver* const driver = d_wiki_driver_of(_dialect);
 
-    return ( (driver)                              &&
+    return ( (driver) &&
              (driver->table(_out,
                             (_rows) ? _rows : "")) );
 }
@@ -3196,7 +3196,7 @@ d_wiki_write_escape(
 {
     const struct dj_wiki_driver* const driver = d_wiki_driver_of(_dialect);
 
-    return ( (driver)                               &&
+    return ( (driver) &&
              (driver->escape(_out,
                              (_text) ? _text : "")) );
 }
@@ -3231,7 +3231,7 @@ d_wiki_write_comment(
                                      *at);
 
         // `--` and `-->` broken, as a comment may hold neither
-        if ( (*at == '-')        &&
+        if ( (*at == '-') &&
              ( (at[1] == '-')  ||
                (at[1] == '>')  ||
                (at[1] == '\0') ) )

@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/tools/dawk/test_dvalue.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dvalue.h"  // corresponding header
 // std
@@ -108,7 +108,7 @@ d_tests_numeric_strings(void)
                  cases[at].numeric ? "true" : "false");
 
         d_tests_report( (result == cases[at].numeric) &&
-                        ( (!result)                  ||
+                        ( (!result) ||
                           (value == cases[at].value) ),
                         label );
     }
@@ -528,7 +528,7 @@ d_tests_arrays(void)
                                                   "k40",
                                                   3);
 
-    d_tests_report(( (probe)                             &&
+    d_tests_report(( (probe) &&
                      (d_awk_value_number(probe) == 40.0) ),
                    "values survive rehashing");
 
