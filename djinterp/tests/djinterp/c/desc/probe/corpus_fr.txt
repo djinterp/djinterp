@@ -723,3 +723,6 @@ j'adore empiler 5
 je déteste dépiler
 j'apprécie d'empiler 5
 dites-lui d'arrêter d'empiler 5
+
+## propre, avant le nom (DS217 A)
+la boîte est sur sa propre ligne

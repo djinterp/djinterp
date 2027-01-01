@@ -1226,3 +1226,15 @@ hasn't it finished loading? => has it not finished loading?
 stop to push 5
 # a verb that takes none
 x push pushing 5
+
+## the one whose thing it is, of any determiner and of more than one (DS217 A)
+a program's name is empty
+every parameter's name is empty
+no function's body is empty
+my program's name
+the users' files are empty
+the people's names
+the program's user's name
+the box is on its own line
+his own file
+each of the users' files

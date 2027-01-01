@@ -506,8 +506,10 @@ d_internal_desc_put(
 
 /**
  * @brief A pattern's literal said: one of ,.:;?!) a mark, and so one that
- *        starts with an apostrophe (a possessive's 's: DS91 A); "(" an
- *        opening, "-" a join, anything else a word.
+ *        starts with an apostrophe (a possessive's 's: DS91 A), a lone one
+ *        's after a word that does not end in s ("the people's names", "the
+ *        carts' drivers": DS217 A); "(" an opening, "-" a join, anything
+ *        else a word.
  *
  * @param[in,out] _w       the writer.
  * @param[in]     _symbol  the literal.
@@ -524,9 +526,21 @@ d_internal_desc_put_literal(
     size_t      size = strlen(text);
     unsigned    kind = D_INTERNAL_DESC_SAY_WORD;
 
+    // a plural's apostrophe, after one that does not end in s: 's
+    if ( (size == 1u)                           &&
+         (text[0] == '\'')                      &&
+         (_w->count != 0u)                      &&
+         (_w->said[_w->count - 1u].size != 0u)  &&
+         (_w->said[_w->count - 1u]
+              .text[_w->said[_w->count - 1u].size - 1u] != 's') )
+    {
+        text = "'s";
+        size = 2u;
+    }
+
     // a mark that sticks to the word before it: a stop, or 's
     if ( ( (size == 1u) &&
-           (strchr(",.:;?!)",
+           (strchr(",.:;?!)'",
                    text[0]) != NULL) ) ||
          ( (size > 1u) &&
            (text[0] == '\'') ) )
@@ -4749,10 +4763,12 @@ d_internal_desc_meet_elide(
         }
     }
 
-    // a word ending in an apostrophe glues to the next
+    // a word ending in an apostrophe glues to the next, but not a mark that
+    // is one ("the carts' drivers")
     for (size_t i = 0; i + 1u < _w->count; ++i)
     {
-        if ( (_page->size[i] != 0u) &&
+        if ( (_page->size[i] != 0u)                          &&
+             (_w->said[i].kind != D_INTERNAL_DESC_SAY_MARK)  &&
              (_page->text[i][_page->size[i] - 1u] == '\'') )
         {
             _page->glued[i + 1u] = 1u;

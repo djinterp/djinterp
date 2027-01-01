@@ -1411,6 +1411,8 @@ namespace fr {
     static const DConstruction<lang::french> pre_same = { "pre.same", "PRE" };
     // PRE pre.other : {=autre} => (adj other)
     static const DConstruction<lang::french> pre_other = { "pre.other", "PRE" };
+    // PRE pre.own : {=propre} => (adj own)
+    static const DConstruction<lang::french> pre_own = { "pre.own", "PRE" };
     // PRE pre.long : {=long} => (adj long)
     static const DConstruction<lang::french> pre_long = { "pre.long", "PRE" };
     // PRE pre.first : {=premier} => (adj first)

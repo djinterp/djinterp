@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_lr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.26
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -439,8 +439,8 @@ d_tests_desc_lr_core(
     }
 
     // 29 groups, 12 more where a phrase may go with a relative clause's verb
-    // with frames (L32 B), 2 where "the" is a superlative's (DS62 A), 4 where
-    // "the", "this" or "that" begins a thing's possessive (DS91 A), and 12 of
+    // with frames (L32 B), 2 where "the" is a superlative's (DS62 A), 14 where
+    // a thing said as another's ends or goes on (DS91 A, DS217 A), and 12 of
     // DS97 A's shapes: a receiver said first, 4 where a thing named by its
     // value or a noun before a noun ends or goes on, and 7 where a question's
     // word left in place ends; and 6 of the French line's shapes (DS105 C):
@@ -457,7 +457,7 @@ d_tests_desc_lr_core(
     // more where few, most, none of or not every begins a thing (DS213 A)
     D_TEST_CHECK(_suite,
                  ( (d_desc_lr_failing(lr) == 0u) &&
-                   (declared == 101u) ));
+                   (declared == 111u) ));
     d_desc_lr_free(lr);
     lr = NULL;
 

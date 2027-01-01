@@ -8,7 +8,7 @@ pack dawk.c-style
 version 1
 language en
 ir 0
-checked dcc683ff1e88004d
+checked 5ffe823f623fbf54
 receiver dawk.c-style
 extends ITEM POSS
 lexicon dawk.c-style.lex

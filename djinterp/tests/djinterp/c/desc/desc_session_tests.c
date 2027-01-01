@@ -6162,6 +6162,89 @@ d_tests_desc_ing(
     return;
 }
 
+// dj_tests_desc_kind
+//   struct: a kind of English sentence: what it is, and its sentences, each
+// with a part of its first reading and how English writes it.
+struct dj_tests_desc_kind
+{
+    const char*        what;  // the kind
+    const char* const* said;  // its sentences, NULL after the last
+};
+
+// dj_internal_tests_desc_kind_own
+//   constant: the one whose thing it is, of any determiner and of more than
+// one; and own.
+static const char* const dj_internal_tests_desc_kind_own[] =
+{
+    "a program's name is empty",
+    "(det (poss (np program (det a))))",
+    "A program's name is empty.",
+    "every parameter's name is empty",
+    "(det (poss (np parameter (det every))))",
+    "Every parameter's name is empty.",
+    "no function's body is empty",
+    "(det (poss (np function (det no))))",
+    "No function's body is empty.",
+    "my program's name",
+    "(det (poss (np program (det (poss I)))))",
+    "My program's name.",
+    "the users' files are empty",
+    "(det (poss (np user (det the) (plural)))) (plural)",
+    "The users' files are empty.",
+    "the people's names",
+    "(det (poss (np person (det the) (plural)))) (plural)",
+    "The people's names.",
+    "the program's user's name",
+    "(det (poss (np user (det (poss (np program (det the)))))))",
+    "The program's user's name.",
+    "the box is on its own line",
+    "(on (np line (det (poss it)) (adj own)))",
+    "The box is on its own line.",
+    NULL
+};
+
+// dj_internal_tests_desc_kinds
+//   constant: the kinds of DS217 A, in the order they were built.
+static const struct dj_tests_desc_kind dj_internal_tests_desc_kinds[] =
+{
+    { "the one whose thing it is, of any determiner and of more than one",
+      dj_internal_tests_desc_kind_own }
+};
+
+/*
+d_tests_desc_kinds
+  English that rules and questions meet, read as none of it was (DS217 A).
+  Tests the following:
+  - each kind's sentences, a part of each one's first reading, and each
+    written back as said
+*/
+static void
+d_tests_desc_kinds(
+    struct dj_test_suite* _suite
+)
+{
+    struct dj_desc* const en = d_desc_new(&dj_desc_en);
+
+    // each kind
+    for (size_t i = 0;
+         i < sizeof(dj_internal_tests_desc_kinds) /
+                 sizeof(dj_internal_tests_desc_kinds[0]);
+         ++i)
+    {
+        (void)d_test_suite_test(_suite,
+                                dj_internal_tests_desc_kinds[i].what);
+        D_TEST_CHECK(_suite,
+                     d_internal_tests_desc_said_back(
+                         _suite,
+                         en,
+                         dj_internal_tests_desc_kinds[i].said));
+    }
+
+    d_desc_free(en);
+
+    return;
+}
+
 /*
 d_tests_desc_writes_only
   A session that only writes lasts as one that reads does (DS188 A): a write
@@ -8176,6 +8259,7 @@ d_tests_desc(
     d_tests_desc_going_used(_suite);
     d_tests_desc_bare_comp(_suite);
     d_tests_desc_ing(_suite);
+    d_tests_desc_kinds(_suite);
     d_tests_desc_writes_only(_suite);
     d_tests_desc_reader(_suite);
     d_tests_desc_fold_classes(_suite);
