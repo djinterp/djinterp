@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_min_stack.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -1019,7 +1019,7 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_several[] =
     { "is 6 or 7 not on the stack?",
       "Yes, the stack does not hold 6 or 7." },
     { "is the size not 5 or 6?",
-      "Yes, the size of the stack is not 5 or 6." },
+      "Yes, the size of the stack is neither 5 nor 6." },
     { NULL, NULL }
 };
 

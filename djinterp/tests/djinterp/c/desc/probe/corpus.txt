@@ -1292,3 +1292,28 @@ not all files are open
 not all the files are open => not all files are open
 only users open the file
 push 5 or 6
+
+## two clauses or complements joined, neither, and what one may not be in (DS217 A)
+if the file is open and the box is full, stop
+stop unless it is full or it holds 9 numbers => stop unless it is full or it holds nine numbers
+when the stack is empty or it holds 5, pop
+the file is open and the box is full => the file is open; the box is full
+the box is full but not saved
+the file is saved and open
+the file is open or saved
+the file is neither open nor saved
+the file was neither open nor empty
+the box must be open or hold 9 numbers => the box must be open or hold nine numbers
+it can push and pop
+a file may not be in the box
+it cannot be on the stack
+5 will not be on the stack
+
+## what a thing is saved or read as, and what it is called (DS217 A)
+the error is saved as a file
+it must be read as text
+the file was not saved as text
+is the file saved as text?
+it is called "todo"
+it is named "todo" => it is called "todo"
+it was called the top

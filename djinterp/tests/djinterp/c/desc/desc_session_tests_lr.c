@@ -456,11 +456,12 @@ d_tests_desc_lr_core(
     // question's complement or subject goes on as a list (DS210 A); and 3
     // more where few, most, none of or not every begins a thing (DS213 A);
     // and 104 of a clause about a thing with a not, a modal, the perfect or
-    // one's own doer, and of what is left out; and 14 where a bound, one of
-    // them, not all or only begins a thing (DS217 A)
+    // one's own doer, and of what is left out; 14 where a bound, one of them,
+    // not all or only begins a thing; and 6 where two clauses or complements
+    // are joined (DS217 A)
     D_TEST_CHECK(_suite,
                  ( (d_desc_lr_failing(lr) == 0u) &&
-                   (declared == 229u) ));
+                   (declared == 235u) ));
     d_desc_lr_free(lr);
     lr = NULL;
 

@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/config/c/desc/cfg_desc_session.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.27
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -260,9 +260,10 @@ TABLE OF CONTENTS
 // (D_CFG_ARENA_*) size and grow the regions. Past it the reading stops
 // (D_DESC_BUDGET), and nothing the session holds is changed; a
 // suggestion's trial reading has a budget of its own, as large. 0 means no
-// bound. 4 MiB by default.
+// bound. 8 MiB by default: the chart reader's room for a sentence of 26 words
+// in English's grammar of 1,100 constructions; step 5's parser takes far less.
 #ifndef D_CFG_DESC_BUDGET
-    #define D_CFG_DESC_BUDGET 4194304
+    #define D_CFG_DESC_BUDGET 8388608
 #endif  // D_CFG_DESC_BUDGET
 
 // 1.2.7

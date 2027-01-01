@@ -6321,6 +6321,80 @@ static const char* const dj_internal_tests_desc_kind_many[] =
     NULL
 };
 
+// dj_internal_tests_desc_kind_join
+//   constant: two clauses or complements joined, neither, and what one may not be in.
+static const char* const dj_internal_tests_desc_kind_join[] =
+{
+    "if the file is open and the box is full, stop",
+    "(command (if (and (clause be",
+    "If the file is open and the box is full, stop.",
+    "stop unless it is full or it holds 9 numbers",
+    "(command (unless (or (clause be",
+    "Stop unless it is full or it holds nine numbers.",
+    "when the stack is empty or it holds 5, pop",
+    "(command (when (or (clause be",
+    "When the stack is empty or it holds 5, pop.",
+    "the file is open and the box is full",
+    "(statement (and (clause be",
+    "The file is open; the box is full.",
+    "the box is full but not saved",
+    "(comp (but (adj full) (not (part save))))",
+    "The box is full but not saved.",
+    "the file is saved and open",
+    "(comp (and (part save) (adj open)))",
+    "The file is saved and open.",
+    "the file is open or saved",
+    "(comp (or (adj open) (part save)))",
+    "The file is open or saved.",
+    "the file is neither open nor saved",
+    "(comp (or (adj open) (part save))) (not)",
+    "The file is neither open nor saved.",
+    "the file was neither open nor empty",
+    "(comp (or (adj open) (adj empty))) (tense past) (not)",
+    "The file was neither open nor empty.",
+    "the box must be open or hold 9 numbers",
+    "(same (clause hold (obj (np number (num 9))))",
+    "The box must be open or hold nine numbers.",
+    "it can push and pop",
+    "(modal can)) (same (clause pop))",
+    "It can push and pop.",
+    "a file may not be in the box",
+    "(modal may) (in (np box (det the))) (not)",
+    "A file may not be in the box.",
+    "it cannot be on the stack",
+    "(modal can) (on (np stack (det the))) (not)",
+    "It cannot be on the stack.",
+    NULL
+};
+
+// dj_internal_tests_desc_kind_as
+//   constant: what a thing is saved or read as, and what it is called.
+static const char* const dj_internal_tests_desc_kind_as[] =
+{
+    "the error is saved as a file",
+    "(voice passive) (as (np file (det a)))",
+    "The error is saved as a file.",
+    "it must be read as text",
+    "(modal must) (voice passive) (as (np text))",
+    "It must be read as text.",
+    "the file was not saved as text",
+    "(tense past) (voice passive) (as (np text)) (not)",
+    "The file was not saved as text.",
+    "is the file saved as text?",
+    "(question (clause save (obj (np file (det the))) (voice passive) (as",
+    "Is the file saved as text?",
+    "it is called \"todo\"",
+    "(clause call (obj (pronoun it)) (voice passive) (as \"todo\"))",
+    "It is called \"todo\".",
+    "it is named \"todo\"",
+    "(clause call (obj (pronoun it)) (voice passive) (as \"todo\"))",
+    "It is called \"todo\".",
+    "it was called the top",
+    "(tense past) (voice passive) (as (np top (det the)))",
+    "It was called the top.",
+    NULL
+};
+
 // dj_internal_tests_desc_kinds
 //   constant: the kinds of DS217 A, in the order they were built.
 static const struct dj_tests_desc_kind dj_internal_tests_desc_kinds[] =
@@ -6332,7 +6406,11 @@ static const struct dj_tests_desc_kind dj_internal_tests_desc_kinds[] =
     { "what is left out, said with but, and the one a word of order says",
       dj_internal_tests_desc_kind_but },
     { "how many, said with a bound; some one, only and not all",
-      dj_internal_tests_desc_kind_many }
+      dj_internal_tests_desc_kind_many },
+    { "two clauses or complements joined, neither, and what one may not be in",
+      dj_internal_tests_desc_kind_join },
+    { "what a thing is saved or read as, and what it is called",
+      dj_internal_tests_desc_kind_as }
 };
 
 /*

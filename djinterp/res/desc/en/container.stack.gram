@@ -7,6 +7,9 @@ S     cmd.call    : {=call.base} {OBJ} {NAMED}         => (command (clause call 
 S     cmd.name    : {=name.base} {OBJ} {NAMED}         => (command (clause call (obj $1) (as $2)))
 CL    cl.called   : {SUBJ} {=call.past} {OBJ} {NAMED}  => (clause call (subj $1) (obj $2) (as $3) (tense past))
 CL    cl.named    : {SUBJ} {=name.past} {OBJ} {NAMED}  => (clause call (subj $1) (obj $2) (as $3) (tense past))
+# what it is called, a word not in quotes (DS217 A): "it is named todo"
+CL    cl.is.called : {SUBJ} {=be.pres@1} called {NAMED} => (clause call (obj $1) (voice passive) (as $2))
+CL    cl.is.named read : {SUBJ} {=be.pres@1} named {NAMED} => (clause call (obj $1) (voice passive) (as $2))
 NAMED named       : {name.new}                         => $1
 ITEM  i.name      : {name}                             => $1
 # a name's possessive (DS91 A): "todo's size"

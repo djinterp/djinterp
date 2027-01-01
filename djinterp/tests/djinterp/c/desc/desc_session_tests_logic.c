@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_logic.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.27
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -1189,7 +1189,7 @@ static const struct dj_tests_desc_meant dj_internal_tests_desc_severals[] =
       "No cart may be open and full." },
     { "a cart must not be open or full",
       "(rule (each cart) must-not (or (open (the cart)) (full (the cart))))",
-      "Each cart must not be open or full." },
+      "Each cart must be neither open nor full." },
     // so many of a thing, the thing said once
     { "every cart must hold 3 boxes or 4 boxes",
       "(rule (each cart) must (or (holds (the cart) 3) (holds (the cart) 4)))",

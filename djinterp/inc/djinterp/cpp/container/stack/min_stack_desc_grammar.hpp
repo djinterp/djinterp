@@ -50,6 +50,10 @@ namespace stack {
     static const DConstruction<lang::english> cl_called = { "container.stack:cl.called", "CL" };
     // CL cl.named : {SUBJ} {=name.past} {OBJ} {NAMED} => (clause call (subj $...
     static const DConstruction<lang::english> cl_named = { "container.stack:cl.named", "CL" };
+    // CL cl.is.called : {SUBJ} {=be.pres@1} called {NAMED} => (clause call (o...
+    static const DConstruction<lang::english> cl_is_called = { "container.stack:cl.is.called", "CL" };
+    // CL cl.is.named read : {SUBJ} {=be.pres@1} named {NAMED} => (clause call...
+    static const DConstruction<lang::english> cl_is_named = { "container.stack:cl.is.named", "CL" };
     // NAMED named : {name.new} => $1
     static const DConstruction<lang::english> named = { "container.stack:named", "NAMED" };
     // ITEM i.name : {name} => $1

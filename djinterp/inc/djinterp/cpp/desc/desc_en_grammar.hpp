@@ -49,93 +49,101 @@ namespace en {
     static const DConstruction<lang::english> st_no = { "st.no", "S" };
     // S st.join : {join CL ;} => (statement (and $1...))
     static const DConstruction<lang::english> st_join = { "st.join", "S" };
-    // S st.and read : {CL} , and {CL} => (statement (and $1 $2))
+    // S st.and read : {CL} [,] and {CL} => (statement (and $1 $2))
     static const DConstruction<lang::english> st_and = { "st.and", "S" };
     // S st.but : {CL} , but {CL} => (statement (but $1 $2))
     static const DConstruction<lang::english> st_but = { "st.but", "S" };
     // S st.or : {CL} , or {CL} => (statement (or $1 $2))
     static const DConstruction<lang::english> st_or = { "st.or", "S" };
-    // S st.if : if {CL} , {CL} => (statement (if $1 $2))
+    // S st.or.plain read : {CL} or {CL} => (statement (or $1 $2))
+    static const DConstruction<lang::english> st_or_plain = { "st.or.plain", "S" };
+    // S st.but.plain read : {CL} but {CL} => (statement (but $1 $2))
+    static const DConstruction<lang::english> st_but_plain = { "st.but.plain", "S" };
+    // S st.and.same cost=1 : {CL} and {IMP} => (statement (and $1 (same $2)))
+    static const DConstruction<lang::english> st_and_same = { "st.and.same", "S" };
+    // S st.or.same cost=1 : {CL} or {IMP} => (statement (or $1 (same $2)))
+    static const DConstruction<lang::english> st_or_same = { "st.or.same", "S" };
+    // S st.if : if {CLJ} , {CL} => (statement (if $1 $2))
     static const DConstruction<lang::english> st_if = { "st.if", "S" };
-    // S st.if.late read : {CL} if {CL} => (statement (if $2 $1))
+    // S st.if.late read : {CL} if {CLJ} => (statement (if $2 $1))
     static const DConstruction<lang::english> st_if_late = { "st.if.late", "S" };
-    // S st.when : when {CL} , {CL} => (statement (when $1 $2))
+    // S st.when : when {CLJ} , {CL} => (statement (when $1 $2))
     static const DConstruction<lang::english> st_when = { "st.when", "S" };
-    // S st.when.late read : {CL} when {CL} => (statement (when $2 $1))
+    // S st.when.late read : {CL} when {CLJ} => (statement (when $2 $1))
     static const DConstruction<lang::english> st_when_late = { "st.when.late", "S" };
-    // S st.whenever : whenever {CL} , {CL} => (statement (whenever $1 $2))
+    // S st.whenever : whenever {CLJ} , {CL} => (statement (whenever $1 $2))
     static const DConstruction<lang::english> st_whenever = { "st.whenever", "S" };
-    // S st.whenever.late read : {CL} whenever {CL} => (statement (whenever $2...
+    // S st.whenever.late read : {CL} whenever {CLJ} => (statement (whenever $...
     static const DConstruction<lang::english> st_whenever_late = { "st.whenever.late", "S" };
-    // S st.each.time read : {each|every} time {CL} , {CL} => (statement (when...
+    // S st.each.time read : {each|every} time {CLJ} , {CL} => (statement (whe...
     static const DConstruction<lang::english> st_each_time = { "st.each.time", "S" };
-    // S st.although : although {CL} , {CL} => (statement (although $1 $2))
+    // S st.although : although {CLJ} , {CL} => (statement (although $1 $2))
     static const DConstruction<lang::english> st_although = { "st.although", "S" };
-    // S st.because : {CL} because {CL} => (statement (because $2 $1))
+    // S st.because : {CL} because {CLJ} => (statement (because $2 $1))
     static const DConstruction<lang::english> st_because = { "st.because", "S" };
-    // S st.because.early read : because {CL} , {CL} => (statement (because $1...
+    // S st.because.early read : because {CLJ} , {CL} => (statement (because $...
     static const DConstruction<lang::english> st_because_early = { "st.because.early", "S" };
-    // S st.before : {CL} before {CL} => (statement (before $2 $1))
+    // S st.before : {CL} before {CLJ} => (statement (before $2 $1))
     static const DConstruction<lang::english> st_before = { "st.before", "S" };
-    // S st.after : {CL} after {CL} => (statement (after $2 $1))
+    // S st.after : {CL} after {CLJ} => (statement (after $2 $1))
     static const DConstruction<lang::english> st_after = { "st.after", "S" };
-    // S st.until : {CL} until {CL} => (statement (until $2 $1))
+    // S st.until : {CL} until {CLJ} => (statement (until $2 $1))
     static const DConstruction<lang::english> st_until = { "st.until", "S" };
-    // S st.while : {CL} while {CL} => (statement (while $2 $1))
+    // S st.while : {CL} while {CLJ} => (statement (while $2 $1))
     static const DConstruction<lang::english> st_while = { "st.while", "S" };
-    // S st.unless : {CL} unless {CL} => (statement (unless $2 $1))
+    // S st.unless : {CL} unless {CLJ} => (statement (unless $2 $1))
     static const DConstruction<lang::english> st_unless = { "st.unless", "S" };
-    // S st.before.early read : before {CL} , {CL} => (statement (before $1 $2))
+    // S st.before.early read : before {CLJ} , {CL} => (statement (before $1 $2))
     static const DConstruction<lang::english> st_before_early = { "st.before.early", "S" };
-    // S st.after.early read : after {CL} , {CL} => (statement (after $1 $2))
+    // S st.after.early read : after {CLJ} , {CL} => (statement (after $1 $2))
     static const DConstruction<lang::english> st_after_early = { "st.after.early", "S" };
-    // S st.until.early read : until {CL} , {CL} => (statement (until $1 $2))
+    // S st.until.early read : until {CLJ} , {CL} => (statement (until $1 $2))
     static const DConstruction<lang::english> st_until_early = { "st.until.early", "S" };
-    // S st.while.early read : while {CL} , {CL} => (statement (while $1 $2))
+    // S st.while.early read : while {CLJ} , {CL} => (statement (while $1 $2))
     static const DConstruction<lang::english> st_while_early = { "st.while.early", "S" };
-    // S st.unless.early read : unless {CL} , {CL} => (statement (unless $1 $2))
+    // S st.unless.early read : unless {CLJ} , {CL} => (statement (unless $1 $2))
     static const DConstruction<lang::english> st_unless_early = { "st.unless.early", "S" };
     // S cmd : {IMPS} => (command $1)
     static const DConstruction<lang::english> cmd = { "cmd", "S" };
     // S cmd.not : do not {IMP} => (command (not $1))
     static const DConstruction<lang::english> cmd_not = { "cmd.not", "S" };
-    // S cmd.if : if {CL} , {IMPS} => (command (if $1 $2))
+    // S cmd.if : if {CLJ} , {IMPS} => (command (if $1 $2))
     static const DConstruction<lang::english> cmd_if = { "cmd.if", "S" };
-    // S cmd.if.not : if {CL} , do not {IMP} => (command (if $1 (not $2)))
+    // S cmd.if.not : if {CLJ} , do not {IMP} => (command (if $1 (not $2)))
     static const DConstruction<lang::english> cmd_if_not = { "cmd.if.not", "S" };
-    // S cmd.if.late read : {IMPS} if {CL} => (command (if $2 $1))
+    // S cmd.if.late read : {IMPS} if {CLJ} => (command (if $2 $1))
     static const DConstruction<lang::english> cmd_if_late = { "cmd.if.late", "S" };
-    // S cmd.when : when {CL} , {IMPS} => (command (when $1 $2))
+    // S cmd.when : when {CLJ} , {IMPS} => (command (when $1 $2))
     static const DConstruction<lang::english> cmd_when = { "cmd.when", "S" };
-    // S cmd.whenever : whenever {CL} , {IMPS} => (command (whenever $1 $2))
+    // S cmd.whenever : whenever {CLJ} , {IMPS} => (command (whenever $1 $2))
     static const DConstruction<lang::english> cmd_whenever = { "cmd.whenever", "S" };
-    // S cmd.whenever.late read : {IMPS} whenever {CL} => (command (whenever $...
+    // S cmd.whenever.late read : {IMPS} whenever {CLJ} => (command (whenever ...
     static const DConstruction<lang::english> cmd_whenever_late = { "cmd.whenever.late", "S" };
-    // S cmd.each.time read : {each|every} time {CL} , {IMPS} => (command (whe...
+    // S cmd.each.time read : {each|every} time {CLJ} , {IMPS} => (command (wh...
     static const DConstruction<lang::english> cmd_each_time = { "cmd.each.time", "S" };
-    // S cmd.unless : {IMPS} unless {CL} => (command (unless $2 $1))
+    // S cmd.unless : {IMPS} unless {CLJ} => (command (unless $2 $1))
     static const DConstruction<lang::english> cmd_unless = { "cmd.unless", "S" };
-    // S cmd.until : {IMPS} until {CL} => (command (until $2 $1))
+    // S cmd.until : {IMPS} until {CLJ} => (command (until $2 $1))
     static const DConstruction<lang::english> cmd_until = { "cmd.until", "S" };
-    // S cmd.before : {IMPS} before {CL} => (command (before $2 $1))
+    // S cmd.before : {IMPS} before {CLJ} => (command (before $2 $1))
     static const DConstruction<lang::english> cmd_before = { "cmd.before", "S" };
-    // S cmd.after : {IMPS} after {CL} => (command (after $2 $1))
+    // S cmd.after : {IMPS} after {CLJ} => (command (after $2 $1))
     static const DConstruction<lang::english> cmd_after = { "cmd.after", "S" };
-    // S cmd.while : {IMPS} while {CL} => (command (while $2 $1))
+    // S cmd.while : {IMPS} while {CLJ} => (command (while $2 $1))
     static const DConstruction<lang::english> cmd_while = { "cmd.while", "S" };
-    // S cmd.because : {IMPS} because {CL} => (command (because $2 $1))
+    // S cmd.because : {IMPS} because {CLJ} => (command (because $2 $1))
     static const DConstruction<lang::english> cmd_because = { "cmd.because", "S" };
-    // S cmd.because.early read : because {CL} , {IMPS} => (command (because $...
+    // S cmd.because.early read : because {CLJ} , {IMPS} => (command (because ...
     static const DConstruction<lang::english> cmd_because_early = { "cmd.because.early", "S" };
-    // S cmd.unless.early read : unless {CL} , {IMPS} => (command (unless $1 $2))
+    // S cmd.unless.early read : unless {CLJ} , {IMPS} => (command (unless $1 ...
     static const DConstruction<lang::english> cmd_unless_early = { "cmd.unless.early", "S" };
-    // S cmd.until.early read : until {CL} , {IMPS} => (command (until $1 $2))
+    // S cmd.until.early read : until {CLJ} , {IMPS} => (command (until $1 $2))
     static const DConstruction<lang::english> cmd_until_early = { "cmd.until.early", "S" };
-    // S cmd.before.early read : before {CL} , {IMPS} => (command (before $1 $2))
+    // S cmd.before.early read : before {CLJ} , {IMPS} => (command (before $1 ...
     static const DConstruction<lang::english> cmd_before_early = { "cmd.before.early", "S" };
-    // S cmd.after.early read : after {CL} , {IMPS} => (command (after $1 $2))
+    // S cmd.after.early read : after {CLJ} , {IMPS} => (command (after $1 $2))
     static const DConstruction<lang::english> cmd_after_early = { "cmd.after.early", "S" };
-    // S cmd.while.early read : while {CL} , {IMPS} => (command (while $1 $2))
+    // S cmd.while.early read : while {CLJ} , {IMPS} => (command (while $1 $2))
     static const DConstruction<lang::english> cmd_while_early = { "cmd.while.early", "S" };
     // S cmd.never read : never {IMP} => (command (not $1))
     static const DConstruction<lang::english> cmd_never = { "cmd.never", "S" };
@@ -193,6 +201,18 @@ namespace en {
     static const DConstruction<lang::english> answer_yes = { "answer.yes", "S" };
     // S answer.no : no => (answer (no))
     static const DConstruction<lang::english> answer_no = { "answer.no", "S" };
+    // CLJ clj : {CL} => $1
+    static const DConstruction<lang::english> clj = { "clj", "CLJ" };
+    // CLJ clj.and : {CL} [,] and {CL} => (and $1 $2)
+    static const DConstruction<lang::english> clj_and = { "clj.and", "CLJ" };
+    // CLJ clj.or : {CL} [,] or {CL} => (or $1 $2)
+    static const DConstruction<lang::english> clj_or = { "clj.or", "CLJ" };
+    // CLJ clj.but read : {CL} [,] but {CL} => (and $1 $2)
+    static const DConstruction<lang::english> clj_but = { "clj.but", "CLJ" };
+    // CLJ clj.and.same cost=1 : {CL} and {IMP} => (and $1 (same $2))
+    static const DConstruction<lang::english> clj_and_same = { "clj.and.same", "CLJ" };
+    // CLJ clj.or.same cost=1 : {CL} or {IMP} => (or $1 (same $2))
+    static const DConstruction<lang::english> clj_or_same = { "clj.or.same", "CLJ" };
     // IMPS imps : {IMP} => $1
     static const DConstruction<lang::english> imps = { "imps", "IMPS" };
     // IMPS imps.and : {list IMP and} => (and $1...)
@@ -1049,6 +1069,18 @@ namespace en {
     static const DConstruction<lang::english> cl_be_modal_perf_not = { "cl.be.modal.perf.not", "CL" };
     // CL cl.be.no-longer : {SUBJ} {=be.pres@1} no longer {COMP} => (clause be...
     static const DConstruction<lang::english> cl_be_no_longer = { "cl.be.no-longer", "CL" };
+    // CL cl.be.neither : {SUBJ} {=be.pres@1} neither {CITEM} nor {CITEM} => (...
+    static const DConstruction<lang::english> cl_be_neither = { "cl.be.neither", "CL" };
+    // CL cl.be.neither.done : {SUBJ} {=be.pres@1} neither {CITEM} nor {DONE} ...
+    static const DConstruction<lang::english> cl_be_neither_done = { "cl.be.neither.done", "CL" };
+    // CL cl.be.neither.past : {SUBJ} {=be.past@1} neither {CITEM} nor {CITEM}...
+    static const DConstruction<lang::english> cl_be_neither_past = { "cl.be.neither.past", "CL" };
+    // CL cl.be.neither.past.done : {SUBJ} {=be.past@1} neither {CITEM} nor {D...
+    static const DConstruction<lang::english> cl_be_neither_past_done = { "cl.be.neither.past.done", "CL" };
+    // CL cl.be.neither.modal : {SUBJ} {MOD} be neither {CITEM} nor {CITEM} =>...
+    static const DConstruction<lang::english> cl_be_neither_modal = { "cl.be.neither.modal", "CL" };
+    // CL cl.be.neither.modal.done : {SUBJ} {MOD} be neither {CITEM} nor {DONE...
+    static const DConstruction<lang::english> cl_be_neither_modal_done = { "cl.be.neither.modal.done", "CL" };
     // CL cl.be.where : {SUBJ} {=be.pres@1} {ARG} => (clause be (subj $1) $2)
     static const DConstruction<lang::english> cl_be_where = { "cl.be.where", "CL" };
     // CL cl.be.where.adv : {SUBJ} {=be.pres@1} {ARG} {adv} => (clause be (sub...
@@ -1061,6 +1093,10 @@ namespace en {
     static const DConstruction<lang::english> cl_be_where_past_not = { "cl.be.where.past.not", "CL" };
     // CL cl.be.where.modal : {SUBJ} {MOD} be {ARG} => (clause be (subj $1) $2...
     static const DConstruction<lang::english> cl_be_where_modal = { "cl.be.where.modal", "CL" };
+    // CL cl.be.where.modal.not : {SUBJ} {MOD} not be {ARG} => (clause be (sub...
+    static const DConstruction<lang::english> cl_be_where_modal_not = { "cl.be.where.modal.not", "CL" };
+    // CL cl.be.where.cannot : {SUBJ} cannot be {ARG} => (clause be (subj $1) ...
+    static const DConstruction<lang::english> cl_be_where_cannot = { "cl.be.where.cannot", "CL" };
     // CL cl.be.where.perf : {SUBJ} {=have@1} been {ARG} => (clause be (subj $...
     static const DConstruction<lang::english> cl_be_where_perf = { "cl.be.where.perf", "CL" };
     // CL cl.be.where.perf.not : {SUBJ} {=have@1} not been {ARG} => (clause be...
@@ -1491,6 +1527,38 @@ namespace en {
     static const DConstruction<lang::english> cl_pass_cannot = { "cl.pass.cannot", "CL" };
     // CL cl.pass.modal.not : {SUBJ} {MOD} not be {verb.part.past} {many ARG} ...
     static const DConstruction<lang::english> cl_pass_modal_not = { "cl.pass.modal.not", "CL" };
+    // CL cl.pass.as : {SUBJ} {=be.pres@1} {verb.part.past.takesas} as {COORD}...
+    static const DConstruction<lang::english> cl_pass_as = { "cl.pass.as", "CL" };
+    // CL cl.pass.as.not : {SUBJ} {=be.pres@1} not {verb.part.past.takesas} as...
+    static const DConstruction<lang::english> cl_pass_as_not = { "cl.pass.as.not", "CL" };
+    // CL cl.pass.past.as : {SUBJ} {=be.past@1} {verb.part.past.takesas} as {C...
+    static const DConstruction<lang::english> cl_pass_past_as = { "cl.pass.past.as", "CL" };
+    // CL cl.pass.past.as.not : {SUBJ} {=be.past@1} not {verb.part.past.takesa...
+    static const DConstruction<lang::english> cl_pass_past_as_not = { "cl.pass.past.as.not", "CL" };
+    // CL cl.pass.modal.as : {SUBJ} {MOD} be {verb.part.past.takesas} as {COOR...
+    static const DConstruction<lang::english> cl_pass_modal_as = { "cl.pass.modal.as", "CL" };
+    // CL cl.pass.modal.as.not : {SUBJ} {MOD} not be {verb.part.past.takesas} ...
+    static const DConstruction<lang::english> cl_pass_modal_as_not = { "cl.pass.modal.as.not", "CL" };
+    // CL cl.pass.perf.as : {SUBJ} {=have@1} been {verb.part.past.takesas} as ...
+    static const DConstruction<lang::english> cl_pass_perf_as = { "cl.pass.perf.as", "CL" };
+    // Q q.pass.as : {=be.pres@1} {SUBJ} {verb.part.past.takesas} as {COORD} {...
+    static const DConstruction<lang::english> q_pass_as = { "q.pass.as", "Q" };
+    // Q q.pass.past.as : {=be.past@1} {SUBJ} {verb.part.past.takesas} as {COO...
+    static const DConstruction<lang::english> q_pass_past_as = { "q.pass.past.as", "Q" };
+    // Q q.pass.modal.as : {MOD} {SUBJ} be {verb.part.past.takesas} as {COORD}...
+    static const DConstruction<lang::english> q_pass_modal_as = { "q.pass.modal.as", "Q" };
+    // CL cl.pass.called : {SUBJ} {=be.pres@1} called {COORD} => (clause call ...
+    static const DConstruction<lang::english> cl_pass_called = { "cl.pass.called", "CL" };
+    // CL cl.pass.named read : {SUBJ} {=be.pres@1} named {COORD} => (clause ca...
+    static const DConstruction<lang::english> cl_pass_named = { "cl.pass.named", "CL" };
+    // CL cl.pass.past.called : {SUBJ} {=be.past@1} called {COORD} => (clause ...
+    static const DConstruction<lang::english> cl_pass_past_called = { "cl.pass.past.called", "CL" };
+    // CL cl.pass.past.named read : {SUBJ} {=be.past@1} named {COORD} => (clau...
+    static const DConstruction<lang::english> cl_pass_past_named = { "cl.pass.past.named", "CL" };
+    // CL cl.pass.modal.called : {SUBJ} {MOD} be called {COORD} => (clause cal...
+    static const DConstruction<lang::english> cl_pass_modal_called = { "cl.pass.modal.called", "CL" };
+    // CL cl.pass.modal.named read : {SUBJ} {MOD} be named {COORD} => (clause ...
+    static const DConstruction<lang::english> cl_pass_modal_named = { "cl.pass.modal.named", "CL" };
     // CL cl.pass.no-longer : {SUBJ} {=be.pres@1} no longer {verb.part.past} {...
     static const DConstruction<lang::english> cl_pass_no_longer = { "cl.pass.no-longer", "CL" };
     // CL cl.pass.perf : {SUBJ} {=have@1} been {verb.part.past} {many ARG} => ...
@@ -1693,6 +1761,30 @@ namespace en {
     static const DConstruction<lang::english> cc_and = { "cc.and", "CCOORD" };
     // CCOORD cc.or : {list CITEM or} => (or $1...)
     static const DConstruction<lang::english> cc_or = { "cc.or", "CCOORD" };
+    // CCOORD cc.but : {CITEM} but {CITEM} => (but $1 $2)
+    static const DConstruction<lang::english> cc_but = { "cc.but", "CCOORD" };
+    // CCOORD cc.but.not : {CITEM} but not {CITEM} => (but $1 (not $2))
+    static const DConstruction<lang::english> cc_but_not = { "cc.but.not", "CCOORD" };
+    // CCOORD cc.and.done : {CITEM} and {DONE} => (and $1 $2)
+    static const DConstruction<lang::english> cc_and_done = { "cc.and.done", "CCOORD" };
+    // CCOORD cc.or.done : {CITEM} or {DONE} => (or $1 $2)
+    static const DConstruction<lang::english> cc_or_done = { "cc.or.done", "CCOORD" };
+    // CCOORD cc.but.done : {CITEM} but {DONE} => (but $1 $2)
+    static const DConstruction<lang::english> cc_but_done = { "cc.but.done", "CCOORD" };
+    // CCOORD cc.but.not.done : {CITEM} but not {DONE} => (but $1 (not $2))
+    static const DConstruction<lang::english> cc_but_not_done = { "cc.but.not.done", "CCOORD" };
+    // CCOORD cc.done.and : {DONE} and {CITEM} => (and $1 $2)
+    static const DConstruction<lang::english> cc_done_and = { "cc.done.and", "CCOORD" };
+    // CCOORD cc.done.or : {DONE} or {CITEM} => (or $1 $2)
+    static const DConstruction<lang::english> cc_done_or = { "cc.done.or", "CCOORD" };
+    // CCOORD cc.done.but.not : {DONE} but not {CITEM} => (but $1 (not $2))
+    static const DConstruction<lang::english> cc_done_but_not = { "cc.done.but.not", "CCOORD" };
+    // CCOORD cc.done.and.done : {DONE} and {DONE} => (and $1 $2)
+    static const DConstruction<lang::english> cc_done_and_done = { "cc.done.and.done", "CCOORD" };
+    // CCOORD cc.done.or.done : {DONE} or {DONE} => (or $1 $2)
+    static const DConstruction<lang::english> cc_done_or_done = { "cc.done.or.done", "CCOORD" };
+    // DONE done : {verb.part.past} => (part $1)
+    static const DConstruction<lang::english> done = { "done", "DONE" };
     // CCOORD cc.either read : either {CITEM} or {CITEM} => (or $1 $2)
     static const DConstruction<lang::english> cc_either = { "cc.either", "CCOORD" };
     // CCOORD cc.colon : {NPC} => $1
