@@ -29,6 +29,20 @@ struct d_counter
         return;
     }
 
+    void settle()
+    {
+        D_TRY
+        {
+            reset();
+        }
+        D_CATCH_ALL
+        {
+            m_count = 1;
+        }
+
+        return;
+    }
+
     int m_count;
 };
 

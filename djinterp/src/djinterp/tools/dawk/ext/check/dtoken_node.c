@@ -17,7 +17,7 @@
 * path:      /src/djinterp/tools/dawk/ext/check/dtoken_node.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/check/dtoken_node.h"  // corresponding header
 // std
@@ -84,14 +84,18 @@
 // 1.1.7
 // dj_internal_scope_open, dj_internal_scope_close, dj_internal_scope_macros
 //   table: djinterp's namespace macros, for parse to read as a namespace's
-// opening and closing in C++.  c/djinterp_cpp.h defines D_NAMESPACE, NS_END
-// and the framework's own; a module defines its own beside its code, as
+// opening and closing in C++, and its linkage macros, which it reads so in
+// both languages.  c/djinterp_cpp.h defines D_NAMESPACE, NS_END and the
+// framework's own; a module defines its own beside its code, as
 // net_common.hpp does NS_NET, so a module that adds one adds it here too.
+// Each is an item of its own, so the definition after it begins at its own
+// first line.
 // The list is djinterp's; a sheet setting can give another project its own
 // when one needs it (ruled 2026.11.11).
 static const char* const dj_internal_scope_open[] =
 {
     "D_NAMESPACE",
+    "D_EXTERN_C_BEGIN",
     // c/djinterp_cpp.h
     "NS_CONCEPTS",  "NS_CONTAINER", "NS_CSS",       "NS_DB",
     "NS_DJINTERP",  "NS_EXCEPTION", "NS_HTML",      "NS_INTERNAL",
@@ -110,6 +114,7 @@ static const char* const dj_internal_scope_open[] =
 static const char* const dj_internal_scope_close[] =
 {
     "NS_END",
+    "D_EXTERN_C_END",
     NULL
 };
 static const struct dj_syntax_options dj_internal_scope_macros =
@@ -2851,6 +2856,90 @@ d_internal_comment_toc(
 }
 
 /**
+ * @brief Reports whether two tokens are spelled alike.
+ *
+ * @param[in] _build  the build.
+ * @param[in] _a      one token's index.
+ * @param[in] _b      the other's.
+ * @return true when their byte ranges hold the same text, false otherwise.
+ */
+static
+bool
+d_internal_same_spelling(
+    const struct dj_internal_build* _build,
+    uint32_t                        _a,
+    uint32_t                        _b
+)
+{
+    const struct dj_token* const a = &_build->tokens[_a];
+    const struct dj_token* const b = &_build->tokens[_b];
+
+    return ( (a->span.length == b->span.length) &&
+             (memcmp(_build->source->text + a->span.offset,
+                     _build->source->text + b->span.offset,
+                     a->span.length) == 0) );
+}
+
+/**
+ * @brief Reports whether a token in a macro's definition is one of the
+ *        macro's own parameters, whose name the macro's caller gives.
+ *
+ * @param[in] _build  the build.
+ * @param[in] _at     the token's index, inside a directive.
+ * @return true when the directive is a `#define` whose parenthesis touches
+ *         the macro's name and lists a parameter with the token's spelling;
+ *         false otherwise.
+ */
+static
+bool
+d_internal_is_macro_parameter(
+    const struct dj_internal_build* _build,
+    uint32_t                        _at
+)
+{
+    const unsigned both  = D_TOKEN_FLAG_IN_DIRECTIVE |
+                           D_TOKEN_FLAG_MACRO_NAME;
+    uint32_t       macro = _at;
+
+    // back to the name the directive defines, inside the directive alone
+    while ( (macro > 0u) &&
+            ((_build->tokens[macro].flags & both) == D_TOKEN_FLAG_IN_DIRECTIVE) )
+    {
+        --macro;
+    }
+
+    // its name, its `(`, and a `define` before it
+    if ( ((_build->tokens[macro].flags & both) != both)           ||
+         (macro == 0u)                                            ||
+         (macro + 1u >= _at)                                      ||
+         (!d_internal_directive_is(_build,
+                                   macro - 1u,
+                                   "define"))                     ||
+         (_build->tokens[macro + 1u].kind != D_TOKEN_PAREN_OPEN)  ||
+         ((_build->tokens[macro + 1u].flags & D_TOKEN_FLAG_LEADING_SPACE)
+          != 0u) )
+    {
+        return false;
+    }
+
+    for (uint32_t at = macro + 2u;
+         ( (at < _at) &&
+           (_build->tokens[at].kind != D_TOKEN_PAREN_CLOSE) );
+         ++at)
+    {
+        if ( (_build->tokens[at].kind == D_TOKEN_IDENTIFIER) &&
+             (d_internal_same_spelling(_build,
+                                       at,
+                                       _at)) )
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
  * @brief Emits the node for any token that is neither a group nor a directive.
  *
  * @param[in,out] _build   the build.
@@ -2942,6 +3031,17 @@ d_internal_emit_leaf(
                                    "case",
                                    d_internal_case_of(_build->spelling,
                                                       length));
+
+        // in a macro's body, a name that its caller gives
+        if ( ((token->flags & D_TOKEN_FLAG_IN_DIRECTIVE) != 0u) &&
+             (d_internal_is_macro_parameter(_build,
+                                            _at)) )
+        {
+            (void)d_node_set_attribute(tree,
+                                       node,
+                                       "parameter",
+                                       NULL);
+        }
     }
 
     // a comment carries its form
@@ -3585,31 +3685,6 @@ d_internal_fn_no_return(
 }
 
 /**
- * @brief Reports whether two tokens are spelled alike.
- *
- * @param[in] _build  the build.
- * @param[in] _a      one token's index.
- * @param[in] _b      the other's.
- * @return true when their byte ranges hold the same text, false otherwise.
- */
-static
-bool
-d_internal_same_spelling(
-    const struct dj_internal_build* _build,
-    uint32_t                        _a,
-    uint32_t                        _b
-)
-{
-    const struct dj_token* const a = &_build->tokens[_a];
-    const struct dj_token* const b = &_build->tokens[_b];
-
-    return ( (a->span.length == b->span.length) &&
-             (memcmp(_build->source->text + a->span.offset,
-                     _build->source->text + b->span.offset,
-                     a->span.length) == 0) );
-}
-
-/**
  * @brief Steps back over a template argument list that ends at a token.
  *
  * @param[in] _build  the build.
@@ -3657,16 +3732,125 @@ d_internal_before_angles(
 }
 
 /**
+ * @brief Reports whether a name is a macro of djinterp's, as D_CONSTEXPR and
+ *        D_INLINE are where they stand for a specifier.
+ *
+ * @param[in] _build  the build.
+ * @param[in] _at     the token's index.
+ * @return true for an identifier that begins with `D_` and has no small
+ *         letter; false for any other token.
+ */
+static
+bool
+d_internal_is_project_macro(
+    const struct dj_internal_build* _build,
+    uint32_t                        _at
+)
+{
+    const struct dj_token* const token = &_build->tokens[_at];
+    const char* const            text  = _build->source->text +
+                                         token->span.offset;
+
+    return ( (token->kind == D_TOKEN_IDENTIFIER)  &&
+             (token->span.length > 2u)            &&
+             (text[0] == 'D')                     &&
+             (text[1] == '_')                     &&
+             (strcmp(d_internal_case_of(text,
+                                        token->span.length),
+                     "upper") == 0) );
+}
+
+/**
+ * @brief Finds the name of the class a member stands in.
+ *
+ * @param[in] _build  the build.
+ * @param[in] _k      the member's item index.
+ * @return the index of the class's name, or D_SYNTAX_NONE for an item in no
+ *         class's body.
+ *
+ * The name is the last one between the class's own keyword and what ends its
+ * head: its body, its base list, a specialization's arguments, or `final`.
+ */
+static
+uint32_t
+d_internal_class_name(
+    const struct dj_internal_build* _build,
+    uint32_t                        _k
+)
+{
+    const uint32_t body  = _build->items.items[_k].scope;
+    const uint32_t owner = (body == D_SYNTAX_NONE)
+                         ? D_SYNTAX_NONE
+                         : _build->items.item_of[body];
+
+    // at file scope, or in what is no item's body
+    if ( (owner == D_SYNTAX_NONE) ||
+         (_build->items.items[owner].body != body) )
+    {
+        return D_SYNTAX_NONE;
+    }
+
+    const uint32_t scope = _build->groups.parent[body];
+    uint32_t       name  = D_SYNTAX_NONE;
+    bool           keyed = false;
+
+    for (uint32_t at = _build->items.items[owner].first; at < body; ++at)
+    {
+        const int kind = _build->tokens[at].kind;
+
+        // the head's own tokens: a group's are the group's
+        if (_build->groups.parent[at] != scope)
+        {
+            continue;
+        }
+
+        // the class's keyword, the last of them where a template head has
+        // its own
+        if ( (kind == D_TOKEN_KW_STRUCT)  ||
+             (kind == D_TOKEN_KW_CLASS)   ||
+             (kind == D_TOKEN_KW_UNION) )
+        {
+            keyed = true;
+            name  = D_SYNTAX_NONE;
+
+            continue;
+        }
+
+        // past the name: its arguments, its bases, or `final`; before the
+        // keyword a `<` opens the template head and ends nothing
+        if ( (name != D_SYNTAX_NONE) &&
+             ( (kind == D_TOKEN_LESS)   ||
+               (kind == D_TOKEN_COLON)  ||
+               (d_internal_directive_is(_build,
+                                        at,
+                                        "final")) ) )
+        {
+            break;
+        }
+
+        if ( (keyed) &&
+             (kind == D_TOKEN_IDENTIFIER) )
+        {
+            name = at;
+        }
+    }
+
+    return name;
+}
+
+/**
  * @brief Reports whether a C++ function is a constructor or a destructor,
  *        which has no return type.
  *
  * @param[in] _build  the build.
  * @param[in] _k      the function's item index.
  * @return true when the name follows `~`; when the class that qualifies it
- *         has its spelling (`d_holder<Type>::d_holder`); or when the head
- *         before it holds no type: a template head, and the specifiers that
- *         may stand before a constructor, alone. An operator is never one: a
- *         conversion function returns what it names.
+ *         has its spelling (`d_holder<Type>::d_holder`), or the class it
+ *         stands in does; or when the head before it holds no type: a
+ *         template head, and the specifiers that may stand before a
+ *         constructor, alone, whether a keyword or a macro of djinterp's
+ *         spells them. An operator is never one: a conversion function
+ *         returns what it names.
  */
 static
 bool
@@ -3709,6 +3893,18 @@ d_internal_fn_special(
         }
     }
 
+    const uint32_t around = d_internal_class_name(_build,
+                                                  _k);
+
+    // `d_holder` in the body of d_holder
+    if ( (around != D_SYNTAX_NONE) &&
+         (d_internal_same_spelling(_build,
+                                   around,
+                                   name)) )
+    {
+        return true;
+    }
+
     for (uint32_t at = item->first; at < name; ++at)
     {
         const int kind = _build->tokens[at].kind;
@@ -3741,7 +3937,9 @@ d_internal_fn_special(
              (kind != D_TOKEN_KW_INLINE)     &&
              (kind != D_TOKEN_KW_CONSTEXPR)  &&
              (kind != D_TOKEN_KW_CONSTEVAL)  &&
-             (kind != D_TOKEN_KW_FRIEND) )
+             (kind != D_TOKEN_KW_FRIEND)     &&
+             (!d_internal_is_project_macro(_build,
+                                           at)) )
         {
             return false;
         }
@@ -3800,6 +3998,164 @@ d_internal_void_outside_angles(
 }
 
 /**
+ * @brief Reports whether an enable_if in a function's head gives `void`.
+ *
+ * @param[in] _build  the build.
+ * @param[in] _at     the index of the name `enable_if` or `enable_if_t`.
+ * @param[in] _end    the head's end: the function's name.
+ * @return true when the type it gives, the second of its arguments, is `void`
+ *         or is left out, which is the same, and nothing after it makes that
+ *         a pointer to `void` or a member of something else; false otherwise.
+ *
+ * A `<` that compares stands in parentheses in such a condition, as the guide
+ * writes one, so each `<` outside them opens a list.
+ */
+static
+bool
+d_internal_enable_if_void(
+    const struct dj_internal_build* _build,
+    uint32_t                        _at,
+    uint32_t                        _end
+)
+{
+    const uint32_t scope = _build->groups.parent[_at];
+    uint32_t       given = D_SYNTAX_NONE;
+    uint32_t       past  = D_SYNTAX_NONE;
+    size_t         names = 0u;
+    int            open  = 0;
+
+    for (uint32_t at = _at + 1u; at < _end; ++at)
+    {
+        const int kind = _build->tokens[at].kind;
+
+        // a group's tokens are its own
+        if ( (_build->groups.parent[at] != scope) ||
+             (kind == D_TOKEN_COMMENT) )
+        {
+            continue;
+        }
+
+        open += (kind == D_TOKEN_LESS)        ? 1
+              : (kind == D_TOKEN_GREATER)     ? -1
+              : (kind == D_TOKEN_SHIFT_RIGHT) ? -2
+                                              : 0;
+
+        // the list is closed
+        if (open <= 0)
+        {
+            past = at + 1u;
+
+            break;
+        }
+
+        // the comma before the type it gives
+        if ( (open == 1) &&
+             (kind == D_TOKEN_COMMA) )
+        {
+            given = at;
+            names = 0u;
+        }
+        else if (given != D_SYNTAX_NONE)
+        {
+            names += (kind == D_TOKEN_KW_VOID) ? 1u : 2u;
+        }
+    }
+
+    // a list that did not close, or a type other than `void`
+    if ( (past == D_SYNTAX_NONE) ||
+         ( (given != D_SYNTAX_NONE) &&
+           (names != 1u) ) )
+    {
+        return false;
+    }
+
+    for (uint32_t at = past; at < _end; ++at)
+    {
+        const int kind = _build->tokens[at].kind;
+
+        // `::type`, and nothing else, may follow it
+        if ( (kind != D_TOKEN_COMMENT)  &&
+             (kind != D_TOKEN_SCOPE)    &&
+             (!d_internal_directive_is(_build,
+                                       at,
+                                       "type")) )
+        {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+/**
+ * @brief Reports whether a function's head spells `void` in another way: as
+ *        an enable_if that gives it, or as Windows' own `VOID`.
+ *
+ * @param[in] _build  the build.
+ * @param[in] _k      the function's item index.
+ * @return true when it does; false otherwise. Only the head's own tokens
+ *         outside every template argument list are read.
+ */
+static
+bool
+d_internal_void_by_name(
+    const struct dj_internal_build* _build,
+    uint32_t                        _k
+)
+{
+    const struct dj_syntax_item* const item = &_build->items.items[_k];
+    const uint32_t                     end  =
+        (item->name != D_SYNTAX_NONE) ? item->name : item->last;
+    int                                open = 0;
+
+    for (uint32_t at = item->first; at < end; ++at)
+    {
+        const int kind = _build->tokens[at].kind;
+
+        // only the declaration's own tokens
+        if (_build->groups.parent[at] != item->scope)
+        {
+            continue;
+        }
+
+        open += (kind == D_TOKEN_LESS)        ? 1
+              : (kind == D_TOKEN_GREATER)     ? -1
+              : (kind == D_TOKEN_SHIFT_RIGHT) ? -2
+                                              : 0;
+        open  = (open < 0) ? 0 : open;
+
+        // template arguments name no return type
+        if (open > 0)
+        {
+            continue;
+        }
+
+        if ( (d_internal_directive_is(_build,
+                                      at,
+                                      "enable_if"))  ||
+             (d_internal_directive_is(_build,
+                                      at,
+                                      "enable_if_t")) )
+        {
+            return d_internal_enable_if_void(_build,
+                                             at,
+                                             end);
+        }
+
+        // <windows.h>'s name for it, before a callback's WINAPI, and no
+        // pointer to it
+        if (d_internal_directive_is(_build,
+                                    at,
+                                    "VOID"))
+        {
+            return (_build->tokens[at + 1u].kind != D_TOKEN_STAR);
+        }
+    }
+
+    return false;
+}
+
+/**
  * @brief Says what a function gives back.
  *
  * @param[in] _build  the build.
@@ -3807,7 +4163,8 @@ d_internal_void_outside_angles(
  * @return `none` for a function that never returns, and for a C++
  *         constructor or destructor, which has nothing to give back; `void`
  *         when parse found a `void` return type that stands outside every
- *         template argument list; `value` otherwise.
+ *         template argument list, or the head spells one another way;
+ *         `value` otherwise.
  */
 static
 const char*
@@ -3827,9 +4184,11 @@ d_internal_fn_returns(
         return "none";
     }
 
-    return ( ((item->flags & D_SYNTAX_ITEM_FLAG_RETURNS_VOID) != 0u) &&
-             (d_internal_void_outside_angles(_build,
-                                             _k)) )
+    return ( ( ((item->flags & D_SYNTAX_ITEM_FLAG_RETURNS_VOID) != 0u) &&
+               (d_internal_void_outside_angles(_build,
+                                               _k)) )  ||
+             (d_internal_void_by_name(_build,
+                                      _k)) )
            ? "void"
            : "value";
 }
@@ -4530,8 +4889,9 @@ d_internal_release(
 /**
  * @brief Recognizes a grouped build's items.
  *
- * In C++, djinterp's namespace macros open and close namespaces as the
- * keyword does, so parse is told their spellings (dj_internal_scope_macros).
+ * djinterp's namespace macros open and close namespaces as the keyword does,
+ * and its linkage macros open and close an `extern "C"`, so parse is told
+ * their spellings (dj_internal_scope_macros).
  *
  * @param[in,out] _build  the build, lexed and grouped.
  * @return true when the items were recognized, false if memory ran out.
@@ -4546,9 +4906,7 @@ d_internal_recognize(
                                      _build->count,
                                      &_build->groups,
                                      _build->source->text,
-                                     (d_internal_is_cpp(_build))
-                                         ? &dj_internal_scope_macros
-                                         : NULL,
+                                     &dj_internal_scope_macros,
                                      &_build->items);
 }
 

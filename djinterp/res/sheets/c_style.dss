@@ -36,16 +36,16 @@
 #  tests/ only and the source under test reads by that name - malloc,
 #  calloc, realloc, free and aligned_alloc here.
 #
-#  Exempt too, because the guide's Macro Names makes it the one
-#  lower-case macro: a width alias, `#define d_stat_t d_stat64_t` -
-#  object-like, d_-spelled, and naming a twin that ends in 32 or 64
+#  Exempt too, as the one lower-case macro: a width alias,
+#  `#define dj_stat_t dj_stat64_t` - object-like, spelled d_ for a
+#  function or dj_ for a type, and naming a twin that ends in 32 or 64
 #  (before a `_t`, for a type).
 #
 #  A compound selector may not be broken across lines: whitespace inside
 #  one is a descendant combinator, and `identifier[a] [b]` asks for a
 #  `[b]` inside an identifier.  The parser warns about exactly that
 #  shape; break only at a combinator, so this line runs long.
-file directive[name=define]:not([guarded])[macro!=WIN32_LEAN_AND_MEAN][macro!=NOMINMAX][macro!=LZMA_API_STATIC][macro!=DTEST_SPEC_MODE]:not([macro^="d_"]:not([function-like]):has(> identifier:not([macro]):is([text$="32"], [text$="64"], [text$="32_t"], [text$="64_t"])))
+file directive[name=define]:not([guarded])[macro!=WIN32_LEAN_AND_MEAN][macro!=NOMINMAX][macro!=LZMA_API_STATIC][macro!=DTEST_SPEC_MODE]:not(:is([macro^="d_"], [macro^="dj_"]):not([function-like]):has(> identifier:not([macro]):is([text$="32"], [text$="64"], [text$="32_t"], [text$="64_t"])))
     > identifier[macro]:not([text^="D_"], [text^="DJINTERP_"], [text^="NS_"], [text^="_"], [text="malloc"], [text="calloc"], [text="realloc"], [text="free"], [text="aligned_alloc"]) {
     violation: "a macro djinterp defines is D_-prefixed";
     severity:  warn;
@@ -58,19 +58,21 @@ file directive[name=define]:not([guarded])[macro!=WIN32_LEAN_AND_MEAN][macro!=NO
 #  guide's, D and PascalCase (ruled 2026.12.05), so only C is judged
 #  here.  The subject is the tag's name; `:has(+ group)` asks that a
 #  body follow it, so `struct stat st;`, which uses someone else's tag,
-#  is not matched.
+#  is not matched.  `parameter` marks a name in a macro's body that the
+#  macro's caller gives, `struct _name { ... }`, which is judged where it
+#  is given.
 file[lang=c] keyword[text=struct]
-    + identifier:not([text^="dj_"]):has(+ group[open="{"]) {
+    + identifier:not([text^="dj_"]):not([parameter]):has(+ group[open="{"]) {
     violation: "a struct djinterp defines is dj_-prefixed";
     severity:  warn;
 }
 file[lang=c] keyword[text=union]
-    + identifier:not([text^="dj_"]):has(+ group[open="{"]) {
+    + identifier:not([text^="dj_"]):not([parameter]):has(+ group[open="{"]) {
     violation: "a union djinterp defines is dj_-prefixed";
     severity:  warn;
 }
 file[lang=c] keyword[text=enum]
-    + identifier:not([text^="dj_"]):has(+ group[open="{"]) {
+    + identifier:not([text^="dj_"]):not([parameter]):has(+ group[open="{"]) {
     violation: "an enum djinterp defines is dj_-prefixed";
     severity:  warn;
 }
@@ -162,8 +164,10 @@ file fn-def[returns=void][ends!=return] {
 #  A typedef may name a function-pointer type, a portability alias or
 #  a scalar abstraction; it may not hide a struct, union or enum.  A
 #  function-pointer type whose function returns an enum or a struct,
-#  its two groups of parentheses side by side, hides neither.
-file typedef[hides]:not(:has(> group[open="("] + group[open="("])) {
+#  its two groups of parentheses side by side, hides neither.  The rule
+#  is the C guide's alone: a C++ type's name says as much without its
+#  keyword, and a header that holds at C++98 has no `using` to write.
+file[lang=c] typedef[hides]:not(:has(> group[open="("] + group[open="("])) {
     violation: "a typedef may not hide a struct, union or enum";
     severity:  warn;
 }
@@ -346,8 +350,9 @@ file > comment[form=line] + directive[corresponding]:not([blank-before]) {
 #  the build does not assume, so the sheet stands in for it.  Names the
 #  project declares are checked, and names it #defines - except a
 #  fallback (`guarded`) and the four configuration macros the platform
-#  reads by exactly these reserved names.
-file identifier[declarator]:is([text*="__"], [text^="_A"], [text^="_B"], [text^="_C"], [text^="_D"], [text^="_E"], [text^="_F"], [text^="_G"], [text^="_H"], [text^="_I"], [text^="_J"], [text^="_K"], [text^="_L"], [text^="_M"], [text^="_N"], [text^="_O"], [text^="_P"], [text^="_Q"], [text^="_R"], [text^="_S"], [text^="_T"], [text^="_U"], [text^="_V"], [text^="_W"], [text^="_X"], [text^="_Y"], [text^="_Z"]) {
+#  reads by exactly these reserved names, and a hook a sanitizer calls by
+#  its own, __asan_default_options or __lsan_default_suppressions.
+file identifier[declarator]:not([text$="_default_options"]):not([text$="_default_suppressions"]):is([text*="__"], [text^="_A"], [text^="_B"], [text^="_C"], [text^="_D"], [text^="_E"], [text^="_F"], [text^="_G"], [text^="_H"], [text^="_I"], [text^="_J"], [text^="_K"], [text^="_L"], [text^="_M"], [text^="_N"], [text^="_O"], [text^="_P"], [text^="_Q"], [text^="_R"], [text^="_S"], [text^="_T"], [text^="_U"], [text^="_V"], [text^="_W"], [text^="_X"], [text^="_Y"], [text^="_Z"]) {
     violation: "a name djinterp declares is not reserved";
     severity:  warn;
 }
@@ -359,10 +364,8 @@ file directive[name=define]:not([guarded])[macro!=_POSIX_C_SOURCE][macro!=_WIN32
 #  ── assertions ────────────────────────────────────────────────────
 #  "Give every static assertion a message."  A top-level comma in the
 #  argument group is what separates a message from the condition; a
-#  comma nested deeper sits in a group of its own.  Where the call reads
-#  as a declaration - D_STATIC_ASSERT in a class - the comma ends a
-#  parameter, and two parameters are the condition and the message.
-file :is(keyword[kind=kw-static-assert], keyword[kind=kw-static-assert-reserved], identifier[text=static_assert], identifier[text=D_STATIC_ASSERT]) + group[open="("]:not(:has(> punctuator[kind=comma])):not(:has(> param + param)) {
+#  comma nested deeper sits in a group of its own.
+file :is(keyword[kind=kw-static-assert], keyword[kind=kw-static-assert-reserved], identifier[text=static_assert], identifier[text=D_STATIC_ASSERT]) + group[open="("]:not(:has(> punctuator[kind=comma])) {
     violation: "a static assertion carries a message";
     severity:  warn;
 }
@@ -464,37 +467,38 @@ file:is([path$=".h"], [path$=".hpp"]) fn-decl + comment[line-start]:not([blank-b
 #  "After the last #include, use exactly two empty lines before the
 #  first function comment.  No other location in a .c file should
 #  contain two consecutive empty lines."  The C++ guide says the same of
-#  a .cpp file.  The includes run on past an #include through the
-#  conditionals that choose among them and the category comments that
-#  head their groups - a line comment directly above a directive - so
-#  what follows the last of those is judged.  An #endif directly after
+#  a .cpp file.  Only what no #include follows is judged.  The includes
+#  run on past an #include through the conditionals that choose among
+#  them and the category comments that head their groups - a line comment
+#  directly above a directive - so what follows the last of those is
+#  judged.  An #endif directly after
 #  an #include closes the includes' own conditional, and a second one
 #  the conditional around it, and what follows them is judged the same
 #  way.  An include's comment may go on in line
 #  comments under it, the guides' "additional-line" form: a line comment
 #  directly below, with no directive after it, continues the include,
 #  up to three of them, and what follows the last is judged.
-file:is([path$=".c"], [path$=".cpp"]) > directive[name=include] + :not(directive):not(comment[form=line]:has(+ directive)):not(comment[form=line]:not([blank-before]):not(:has(+ directive))):not([blank-before=2]) {
+file:is([path$=".c"], [path$=".cpp"]) > directive[name=include] + :not(directive):not(comment[form=line]:has(+ directive)):not(comment[form=line]:not([blank-before]):not(:has(+ directive))):not([blank-before=2]):not(:has(... directive[name=include])) {
     violation: "exactly two empty lines follow the last #include";
     severity:  warn;
     repair:    blank-before 2;
 }
-file:is([path$=".c"], [path$=".cpp"]) > directive[name=include] + comment[form=line]:not([blank-before]):not(:has(+ directive)) + :not(directive):not(comment[form=line]:has(+ directive)):not(comment[form=line]:not([blank-before]):not(:has(+ directive))):not([blank-before=2]) {
+file:is([path$=".c"], [path$=".cpp"]) > directive[name=include] + comment[form=line]:not([blank-before]):not(:has(+ directive)) + :not(directive):not(comment[form=line]:has(+ directive)):not(comment[form=line]:not([blank-before]):not(:has(+ directive))):not([blank-before=2]):not(:has(... directive[name=include])) {
     violation: "exactly two empty lines follow the last #include";
     severity:  warn;
     repair:    blank-before 2;
 }
-file:is([path$=".c"], [path$=".cpp"]) > directive[name=include] + comment[form=line]:not([blank-before]):not(:has(+ directive)) + comment[form=line]:not([blank-before]):not(:has(+ directive)) + :not(directive):not(comment[form=line]:has(+ directive)):not(comment[form=line]:not([blank-before]):not(:has(+ directive))):not([blank-before=2]) {
+file:is([path$=".c"], [path$=".cpp"]) > directive[name=include] + comment[form=line]:not([blank-before]):not(:has(+ directive)) + comment[form=line]:not([blank-before]):not(:has(+ directive)) + :not(directive):not(comment[form=line]:has(+ directive)):not(comment[form=line]:not([blank-before]):not(:has(+ directive))):not([blank-before=2]):not(:has(... directive[name=include])) {
     violation: "exactly two empty lines follow the last #include";
     severity:  warn;
     repair:    blank-before 2;
 }
-file:is([path$=".c"], [path$=".cpp"]) > directive[name=include] + comment[form=line]:not([blank-before]):not(:has(+ directive)) + comment[form=line]:not([blank-before]):not(:has(+ directive)) + comment[form=line]:not([blank-before]):not(:has(+ directive)) + :not(directive):not(comment[form=line]:has(+ directive)):not(comment[form=line]:not([blank-before]):not(:has(+ directive))):not([blank-before=2]) {
+file:is([path$=".c"], [path$=".cpp"]) > directive[name=include] + comment[form=line]:not([blank-before]):not(:has(+ directive)) + comment[form=line]:not([blank-before]):not(:has(+ directive)) + comment[form=line]:not([blank-before]):not(:has(+ directive)) + :not(directive):not(comment[form=line]:has(+ directive)):not(comment[form=line]:not([blank-before]):not(:has(+ directive))):not([blank-before=2]):not(:has(... directive[name=include])) {
     violation: "exactly two empty lines follow the last #include";
     severity:  warn;
     repair:    blank-before 2;
 }
-file:is([path$=".c"], [path$=".cpp"]) > :is(directive[name=include] + directive[name=endif], directive[name=include] + directive[name=endif] + directive[name=endif]) + :not(directive):not(comment[form=line]:has(+ directive)):not([blank-before=2]) {
+file:is([path$=".c"], [path$=".cpp"]) > :is(directive[name=include] + directive[name=endif], directive[name=include] + directive[name=endif] + directive[name=endif]) + :not(directive):not(comment[form=line]:has(+ directive)):not([blank-before=2]):not(:has(... directive[name=include])) {
     violation: "exactly two empty lines follow the last #include";
     severity:  warn;
     repair:    blank-before 2;
@@ -531,8 +535,11 @@ file:is([path$=".c"], [path$=".cpp"]) > directive[corresponding]:not(:has(> comm
 #  A #define directly after another, no line between, is one iterative
 #  block ("one comment for the entire block is sufficient"); a fallback
 #  (`guarded`) is documented above its #ifndef, as the config skeleton
-#  shows.
-file directive[name=define]:not([documented]):not([guarded]):not(directive[name=define] + directive[name=define]:not([blank-before])) {
+#  shows.  A macro set for the include after it, as a feature macro is -
+#  DTEST_SPEC_MODE in a test runner, the row macro an X-macro file reads
+#  - is documented where it is read, so one that stands right before an
+#  include, or its group's comment, is let be, alone or last of a run.
+file directive[name=define]:not([documented]):not([guarded]):not(directive[name=define] + directive[name=define]:not([blank-before])):not(:has(+ directive[name=include])):not(:has(+ comment[form=line] + directive[name=include])) {
     violation: "a #define carries a // NAME comment above it";
     severity:  warn;
 }

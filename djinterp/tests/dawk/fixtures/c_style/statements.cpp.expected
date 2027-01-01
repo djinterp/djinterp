@@ -7,3 +7,4 @@ tests/dawk/fixtures/c_style/statements.cpp:16:9: an if-statement is followed by 
 tests/dawk/fixtures/c_style/statements.cpp:19:5: a file-local definition carries its contract, or a comment opening with its name
 tests/dawk/fixtures/c_style/statements.cpp:22:9: a return statement is preceded by an empty line
 tests/dawk/fixtures/c_style/statements.cpp:25:5: a file-local definition carries its contract, or a comment opening with its name
+tests/dawk/fixtures/c_style/statements.cpp:32:5: a file-local definition carries its contract, or a comment opening with its name

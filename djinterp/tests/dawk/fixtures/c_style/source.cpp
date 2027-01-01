@@ -69,6 +69,24 @@ d_source::declared() const
 }
 
 /*
+d_source_hook
+  negative: a definition after a linkage carries the comment that names it.
+*/
+extern "C"
+int
+d_source_hook()
+{
+    return 3;
+}
+
+extern "C"
+int
+d_source_bare_hook()
+{
+    return 4;
+}
+
+/*
 d_source::~d_source
   negative: a destructor with its class and its tilde.
 */

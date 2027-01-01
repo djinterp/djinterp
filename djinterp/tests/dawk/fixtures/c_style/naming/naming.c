@@ -14,6 +14,13 @@ struct bad_tag
     int member;
 };
 
+// D_DECLARE_PAIR
+//   macro: negative: a tag its caller gives is judged where it is given;
+// positive: one the macro spells itself.
+#define D_DECLARE_PAIR(_name)                                                  \
+    struct _name { int first; int second; };                                   \
+    struct bad_pair { struct _name pair; }
+
 // bad_union
 //   union: positive -- no d_ prefix.
 union bad_union

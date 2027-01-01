@@ -18,3 +18,15 @@ d_reserved_param(
 {
     return _fine;
 }
+
+/*
+__lsan_default_suppressions
+  negative: a hook a sanitizer calls by this name.
+*/
+const char*
+__lsan_default_suppressions(
+    void
+)
+{
+    return "leak:d_reserved_param";
+}

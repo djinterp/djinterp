@@ -12,6 +12,10 @@
     #define d_file_stat d_file_stat32
 #endif  // D_FILE_WIDTH == 64
 
+// negative: a type's alias is spelled dj_, as the type is
+// dj_stat_t
+#define dj_stat_t dj_stat64_t
+
 // positive: lower-case, but naming no twin
 // d_not_an_alias
 #define d_not_an_alias d_something_else

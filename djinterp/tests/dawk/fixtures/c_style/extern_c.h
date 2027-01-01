@@ -15,5 +15,14 @@ d_extern_c_fixture(
 }
 #endif
 
+D_EXTERN_C_BEGIN
+
+// dj_extern_c_hidden
+//   type: positive -- hides a struct, and D_EXTERN_C_BEGIN, on a line of its
+//   own, is no part of it.
+typedef struct dj_extern_c_shown dj_extern_c_hidden;
+
+D_EXTERN_C_END
+
 
 #endif  // D_EXTERN_C_FIXTURE
