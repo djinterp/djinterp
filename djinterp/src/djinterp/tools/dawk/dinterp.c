@@ -3998,14 +3998,37 @@ d_internal_call_host(
 
 #ifdef UINTPTR_MAX
 /**
+ * @brief Says where the stack stands, to within a frame.
+ *
+ * @return an address in it.
+ *
+ * GCC and Clang are asked for the frame's own address, since a local's is not
+ * always in the stack: the address sanitizer may keep it in a place of its own,
+ * to see it used after its function returned. Elsewhere it is a local's.
+ */
+static
+uintptr_t
+d_internal_stack_here(void)
+{
+#if defined(__GNUC__)
+    return (uintptr_t)__builtin_frame_address(0);
+#else
+    volatile char   marker = 0;
+    const uintptr_t here   = (uintptr_t)&marker;
+
+    return here;
+#endif  // __GNUC__
+}
+
+/**
  * @brief Tells whether this run has used more stack than its budget.
  *
  * @param[in] _in  the interpreter.
  * @return true when the run has used more than its stack budget; false
- *         otherwise, and when the run set no marker.
+ *         otherwise, and when the run has not said where it began.
  *
- * The distance from the marker set when the run began to a local of this
- * call is how much stack the run has consumed, whichever way the stack
+ * The distance from where the stack stood when the run began to where it
+ * stands now is how much of it the run has consumed, whichever way the stack
  * grows.
  */
 static
@@ -4014,11 +4037,10 @@ d_internal_stack_spent(
     const struct dj_awk_interp* _in
 )
 {
-    volatile char   marker = 0;
-    const uintptr_t here   = (uintptr_t)&marker;
-    const uintptr_t used   = (here < _in->stack_base)
-                           ? (_in->stack_base - here)
-                           : (here - _in->stack_base);
+    const uintptr_t here = d_internal_stack_here();
+    const uintptr_t used = (here < _in->stack_base)
+                         ? (_in->stack_base - here)
+                         : (here - _in->stack_base);
 
     return ( (_in->stack_base != 0) &&
              (used > _in->stack_budget) );
@@ -8276,9 +8298,7 @@ d_awk_interp_run(
 
 #ifdef UINTPTR_MAX
     // every call this run makes is measured from here
-    volatile char marker = 0;
-
-    _interp->stack_base = (uintptr_t)&marker;
+    _interp->stack_base = d_internal_stack_here();
 #endif
 
     for (size_t at = 0; at < _interp->program->rule_count; ++at)
