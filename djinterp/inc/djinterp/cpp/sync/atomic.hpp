@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/cpp/sync/atomic.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -87,8 +87,8 @@ TABLE OF CONTENTS
 #include "./concurrency_strategy_tags.hpp"  // DAtomicStrategyTag
 #include "./sync_common.hpp"                // D_NONMOVABLE
 // re_std
-#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t
-                                                    // uintptr_t
+#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,
+                                                    // uint64_t, uintptr_t
 
 
 NS_DJINTERP
@@ -668,10 +668,10 @@ private:
 // atomically-updated unit. Used to solve the ABA problem
 // in lock-free data structures.
 //
-// On 64-bit platforms, packs the stamp into the upper 16
-// bits of the pointer (assumes 48-bit virtual addresses).
-// On 32-bit platforms, uses a 64-bit CAS with separate
-// fields.
+// Both are in one word of 64 bits: the stamp in the upper
+// 16, above a pointer of 48 bits or fewer. A 32-bit
+// platform's pointer has room to spare, and its compare and
+// exchange is of 64 bits too.
 
 // DAtomicStampedPtr
 //   class: a pointer and a version stamp updated atomically as one unit,
@@ -691,6 +691,7 @@ public:
     // 4.1    Construction
     //--------------------------------------------------------------------------
     using stamp_type = re_std::uint16_t;
+    using word_type  = re_std::uint64_t;
 
     /**
      * @brief Constructs a null pointer, stamp 0.
@@ -789,10 +790,10 @@ public:
         std::memory_order _failure = std::memory_order_acquire
     ) noexcept
     {
-        re_std::uintptr_t expected = pack(_expected_ptr,
-                                          _expected_stamp);
-        re_std::uintptr_t desired = pack(_desired_ptr,
-                                         _desired_stamp);
+        word_type       expected = pack(_expected_ptr,
+                                        _expected_stamp);
+        const word_type desired  = pack(_desired_ptr,
+                                        _desired_stamp);
 
         bool ok = m_packed.compare_exchange_weak(expected,
                                                  desired,
@@ -822,41 +823,43 @@ private:
      * @return the word.
      */
     static
-    re_std::uintptr_t pack(
+    word_type pack(
         Type*      _ptr,
         stamp_type _stamp
     ) noexcept
     {
-        re_std::uintptr_t raw =
-            reinterpret_cast<re_std::uintptr_t>(_ptr);
+        const word_type raw = reinterpret_cast<re_std::uintptr_t>(_ptr);
 
         // upper 16 bits for stamp (48-bit VA assumption)
         return (raw & 0x0000FFFFFFFFFFFF) |
-               (static_cast<re_std::uintptr_t>(_stamp)
+               (static_cast<word_type>(_stamp)
                    << 48);
     }
 
     /**
      * @brief The pointer a packed word holds, sign-extended from 48 bits to its
-     *        canonical form.
+     *        canonical form. On ARM64 it is as it stands: a program's addresses
+     *        there may take all 48 bits, and have zeros above them.
      *
      * @param[in] _packed  the word.
      * @return the pointer.
      */
     static
     Type* unpack_ptr(
-        re_std::uintptr_t _packed
+        word_type _packed
     ) noexcept
     {
-        // sign-extend from 48 bits for canonical form
-        re_std::uintptr_t raw = _packed & 0x0000FFFFFFFFFFFF;
+        word_type raw = _packed & 0x0000FFFFFFFFFFFF;
 
-        if (raw & (static_cast<re_std::uintptr_t>(1) << 47))
+    #if (D_ENV_ARCH_TYPE != D_ENV_ARCH_TYPE_ARM64)
+        // sign-extend from 48 bits for canonical form
+        if ((raw >> 47) != 0u)
         {
             raw |= 0xFFFF000000000000;
         }
+    #endif  // D_ENV_ARCH_TYPE != D_ENV_ARCH_TYPE_ARM64
 
-        return reinterpret_cast<Type*>(raw);
+        return reinterpret_cast<Type*>(static_cast<re_std::uintptr_t>(raw));
     }
 
     /**
@@ -867,14 +870,14 @@ private:
      */
     static
     stamp_type unpack_stamp(
-        re_std::uintptr_t _packed
+        word_type _packed
     ) noexcept
     {
         return static_cast<stamp_type>(
             _packed >> 48);
     }
 
-    std::atomic<re_std::uintptr_t> m_packed;
+    std::atomic<word_type> m_packed;
 };
 
 NS_END  // djinterp
