@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/tools/ui/ui_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "ui_tests.hpp"  // corresponding header
 
@@ -112,9 +112,9 @@ const struct dj_test_block_spec BLOCKS[] =
 
 }  // namespace
 
-// d_tests_ui_module
+// dj_tests_ui_module
 //   constant: the suite, as a module of DTest's C face.
-const struct dj_test_module_spec d_tests_ui_module =
+const struct dj_test_module_spec dj_tests_ui_module =
 {
     "ui",
     "djinterp::ui (inc/djinterp/tools/ui)",

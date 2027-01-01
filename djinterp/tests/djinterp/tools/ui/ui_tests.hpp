@@ -12,7 +12,7 @@
 *
 * HOW TO USE
 * ----------
-*   The leaf's runner hands d_tests_ui_module to d_test_run_modules; each
+*   The leaf's runner hands dj_tests_ui_module to d_test_run_modules; each
 * test can be run alone, as a dj_test_case_spec's function.
 *
 * OPTIONS
@@ -29,7 +29,7 @@
 * path:      /tests/djinterp/tools/ui/ui_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_UI_UI_TESTS_HPP
@@ -242,9 +242,9 @@ tests_scene_projection();
 }  // namespace testing
 }  // namespace djinterp
 
-// d_tests_ui_module
+// dj_tests_ui_module
 //   constant: the suite, as a module of DTest's C face.
-extern const struct dj_test_module_spec d_tests_ui_module;
+extern const struct dj_test_module_spec dj_tests_ui_module;
 
 
 #endif  // DJINTERP_TESTS_UI_UI_TESTS_HPP
