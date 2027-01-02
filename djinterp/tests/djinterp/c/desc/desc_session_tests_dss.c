@@ -4,22 +4,23 @@
 *   A style sheet told in sentences (dss_desc.h; DS100 A), tested with a few of
 * the C sheet's words: each sentence the rule it makes, its selectors and its
 * one sentence; a rule of several things, and one told in several ways; what is
-* no rule of a sheet, and why; a sheet's text, its rules counted, its lines
-* between them and how they are reported; words that do not read; and a language
-* the sheet has no words in.
+* no rule of a sheet, and why; a rule told with its repair, and a way that does
+* not reach; a sheet's text, its rules counted, its lines between them and how
+* they are reported; words that do not read; and a language the sheet has no
+* words in.
 *
 *
 * requires:  C17
 * path:      /tests/djinterp/c/desc/desc_session_tests_dss.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.27
-*                                                            revised: 2026.12.27
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
 #include <stddef.h>  // NULL, size_t
 #include <stdio.h>   // snprintf
-#include <string.h>  // strlen, strstr
+#include <string.h>  // memset, strlen, strstr
 // djinterp
 #include "../../../../inc/djinterp/c/desc/desc_en.h"             // English
 #include "../../../../inc/djinterp/c/desc/desc_fr.h"             // French
@@ -54,7 +55,7 @@ static const char dj_internal_tests_desc_words[] =
     "fact sections : :has(> comment[section])\n"
     "fact documented fails : [undocumented]\n"
     "fact blank-after fails : + * | :not([blank])\n"
-    "fact blank-after fails : + comment + * | :not([blank])\n"
+    "fact blank-after fails unrepaired : + comment + * | :not([blank])\n"
     "\tfact chained : [chained]\r\n"
     "fact chained : [linked]\n"
     "fact opens-block : [level]\n";
@@ -210,6 +211,113 @@ static const struct dj_tests_desc_ruled dj_internal_tests_desc_ruleds[] =
       "No function may be void and static.",
       "file fn-def[returns=void][static]", NULL }
 };
+
+// dj_internal_tests_desc_mended
+//   constant: the sheet of two rules with a repair, one of them told in a way
+// it does not reach, and one without.
+static const char dj_internal_tests_desc_mended[] =
+    "#  An empty line must come after each declaration.\n"
+    "file fn-decl + *:not([blank]) {\n"
+    "    violation: \"An empty line must come after each declaration.\";\n"
+    "    severity:  warn;\n"
+    "    repair:    blank-before 1;\n"
+    "}\n"
+    "file fn-decl + comment + *:not([blank]) {\n"
+    "    violation: \"An empty line must come after each declaration.\";\n"
+    "    severity:  warn;\n"
+    "}\n"
+    "#  Each if-statement must have braces.\n"
+    "file statement[kind=if] > statement {\n"
+    "    violation: \"Each if-statement must have braces.\";\n"
+    "    severity:  warn;\n"
+    "    repair:    blank-before 1;\n"
+    "}\n"
+    "#  No function may be void.\n"
+    "file fn-def[returns=void] {\n"
+    "    violation: \"No function may be void.\";\n"
+    "    severity:  warn;\n"
+    "}\n";
+
+/*
+d_tests_desc_dss_repairs
+  A rule told with its repair.
+  Tests the following:
+  - a rule's repair, and a way it does not reach apart
+  - a repair too long to keep
+*/
+static void
+d_tests_desc_dss_repairs(
+    struct dj_test_suite* _suite
+)
+{
+    struct dj_tests_desc_sheet s = { 0 };
+    char                       longer[200] = { 0 };
+
+    memset(longer,
+           'x',
+           sizeof(longer) - 1u);
+    (void)d_test_suite_test(_suite,
+                            "a rule's repair, and a way it does not reach "
+                            "apart (DS219 A)");
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_desc_sheet_open(&s));
+
+    // two with a repair, and one after it is taken away
+    if (s.sheet != NULL)
+    {
+        D_TEST_CHECK(_suite,
+                     d_dss_desc_repair(s.sheet,
+                                       "blank-before 1") == D_DESC_OK);
+        D_TEST_CHECK(_suite,
+                     d_dss_desc_tell(s.sheet,
+                                     "an empty line must come after every "
+                                     "declaration",
+                                     NULL,
+                                     0u) == D_DESC_OK);
+        D_TEST_CHECK(_suite,
+                     d_dss_desc_tell(s.sheet,
+                                     "an if-statement must have braces",
+                                     NULL,
+                                     0u) == D_DESC_OK);
+        D_TEST_CHECK(_suite,
+                     d_dss_desc_repair(s.sheet,
+                                       NULL) == D_DESC_OK);
+        D_TEST_CHECK(_suite,
+                     d_dss_desc_tell(s.sheet,
+                                     "no function may be void",
+                                     NULL,
+                                     0u) == D_DESC_OK);
+        D_TEST_CHECK_TEXT(_suite,
+                          "the sheet",
+                          d_test_text_cstr(d_dss_desc_text(s.sheet)),
+                          d_test_text_cstr(dj_internal_tests_desc_mended));
+    }
+
+    (void)d_test_suite_test(_suite,
+                            "a repair too long to keep");
+
+    // refused, and none
+    if (s.sheet != NULL)
+    {
+        const size_t had = strlen(d_dss_desc_text(s.sheet));
+
+        D_TEST_CHECK(_suite,
+                     d_dss_desc_repair(s.sheet,
+                                       longer) == D_DESC_REFUSED);
+        D_TEST_CHECK(_suite,
+                     d_dss_desc_tell(s.sheet,
+                                     "no function may be static",
+                                     NULL,
+                                     0u) == D_DESC_OK);
+        D_TEST_CHECK(_suite,
+                     strstr(d_dss_desc_text(s.sheet) + had,
+                            "repair:") == NULL);
+    }
+
+    d_internal_tests_desc_sheet_close(&s);
+
+    return;
+}
 
 /*
 d_tests_desc_dss_rules
@@ -508,6 +616,7 @@ d_tests_desc_dss(
     (void)d_test_suite_block(_suite,
                              "dss_desc");
     d_tests_desc_dss_rules(_suite);
+    d_tests_desc_dss_repairs(_suite);
     d_tests_desc_dss_refused(_suite);
 
     return;

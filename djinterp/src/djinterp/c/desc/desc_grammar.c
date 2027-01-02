@@ -2765,10 +2765,12 @@ d_internal_desc_left(
     struct dj_internal_desc_compile* _c
 )
 {
-    struct dj_desc_grammar*   g = &_c->session->grammar;
-    struct dj_desc_category_set  reach[D_DESC_CATEGORIES_MOST];
-    struct dj_desc_category_set  alone[D_DESC_CATEGORIES_MOST];
-    struct dj_desc_category_set  empty = { { 0u } };
+    struct dj_desc_grammar*     g     = &_c->session->grammar;
+    struct dj_desc_category_set empty = { { 0u } };
+
+    // what each category may begin with, and what it may read alone; none yet
+    struct dj_desc_category_set reach[D_DESC_CATEGORIES_MOST] = { { { 0u } } };
+    struct dj_desc_category_set alone[D_DESC_CATEGORIES_MOST] = { { { 0u } } };
 
     // a run of nothing refused
     if (d_internal_desc_empties(_c,
@@ -2776,14 +2778,6 @@ d_internal_desc_left(
     {
         return -1;
     }
-
-    // no category reaches any yet
-    memset(reach,
-           0,
-           sizeof(reach));
-    memset(alone,
-           0,
-           sizeof(alone));
 
     // each construction that reads: what it may begin with
     for (size_t i = 0; i < g->count; ++i)

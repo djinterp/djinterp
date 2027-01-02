@@ -10,7 +10,7 @@
 * path:      /src/djinterp/tools/dawk/dss_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.27
-*                                                            revised: 2026.12.28
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dss_desc.h"  // corresponding header
 
@@ -158,6 +158,7 @@ struct dj_internal_dss_word
     const char* test;   // the test, or the kind's selector
     int         fact;   // 1 for a fact, 0 for a kind
     int         fails;  // 1 where it says when the fact is not so
+    int         let;    // 1 where a rule's repair does not reach what it finds
 };
 
 struct dj_dss_words
@@ -230,8 +231,8 @@ d_internal_dss_words_trim(
 }
 
 /**
- * @brief A line read: "kind NAME : SELECTOR", or "fact NAME [of KIND] [fails] :
- *        [PATH |] TEST".
+ * @brief A line read: "kind NAME : SELECTOR", or "fact NAME [of KIND] [fails]
+ *        [unrepaired] : [PATH |] TEST".
  *
  * @param[in,out] _line  the line.
  * @param[out]    _word  what it says.
@@ -273,6 +274,15 @@ d_internal_dss_words_line(
     {
         _word->fails = 1;
         next         = d_internal_dss_words_next(&_line);
+    }
+
+    // where a repair does not reach
+    if ( (_word->fact) &&
+         (strcmp(next,
+                 "unrepaired") == 0) )
+    {
+        _word->let = 1;
+        next       = d_internal_dss_words_next(&_line);
     }
 
     // a way to the node tested, before a "|" alone
@@ -373,7 +383,7 @@ d_dss_words_new(
             (void)snprintf(_why,
                            _capacity,
                            "line %u: \"kind NAME : SELECTOR\", or \"fact NAME "
-                           "[of KIND] [fails] : [PATH |] TEST\"",
+                           "[of KIND] [fails] [unrepaired] : [PATH |] TEST\"",
                            number);
             d_dss_words_free(w);
 
@@ -489,15 +499,18 @@ d_internal_dss_words_find(
 
 // dj_internal_dss_saying
 //   struct: what saying a rule needs: the session, the words, the kind the rule
-// is of, and why it is not said.
+// is of, where the selectors a repair does not reach go, and why it is not
+// said.
 struct dj_internal_dss_saying
 {
-    struct dj_desc*            session;  // the session
-    const struct dj_dss_words* words;    // the sheet's words
-    const char*                kind;     // the rule's kind
-    const char*                key;      // the message that says why it is not
-                                         // said
-    char                       what[64]; // of what, or ""
+    struct dj_desc*              session;  // the session
+    const struct dj_dss_words*   words;    // the sheet's words
+    const char*                  kind;     // the rule's kind
+    struct dj_internal_dss_text* let;      // those a repair does not reach, or
+                                           // NULL where the rule has none
+    const char*                  key;      // the message that says why it is
+                                           // not said
+    char                         what[64]; // of what, or ""
 };
 
 /**
@@ -1154,7 +1167,8 @@ d_internal_dss_say_unlike(
  * @brief What breaks a rule in one of the ways its kind is told: a selector for
  *        each way its fact is told, of the node that way tests; or one of the
  *        kind's node, where its fact is several, or is told so by several ways
- *        and must be so.
+ *        and must be so. A way a repair does not reach goes with the others
+ *        like it, where the rule has a repair.
  *
  * @param[in,out] _s     the saying.
  * @param[in]     _rule  the rule.
@@ -1209,19 +1223,23 @@ d_internal_dss_say_broken(
          f = d_internal_dss_words_more(_s->words,
                                        f))
     {
-        d_internal_dss_text_put(_out,
-                                (_out->size != 0u) ? ",\n" : "");
-        d_internal_dss_text_put(_out,
+        struct dj_internal_dss_text* const out =
+            ( (f->let) &&
+              (_s->let != NULL) ) ? _s->let : _out;
+
+        d_internal_dss_text_put(out,
+                                (out->size != 0u) ? ",\n" : "");
+        d_internal_dss_text_put(out,
                                 _node);
-        d_internal_dss_text_put(_out,
+        d_internal_dss_text_put(out,
                                 (f->path[0] != '\0') ? " " : "");
-        d_internal_dss_text_put(_out,
+        d_internal_dss_text_put(out,
                                 f->path);
         ok = d_internal_dss_say_test(_s,
                                      f,
                                      what,
                                      swap,
-                                     _out);
+                                     out);
     }
 
     return ok;
@@ -1318,6 +1336,7 @@ struct dj_dss_desc
     struct dj_internal_dss_text text;         // the sheet's
     size_t                      count;        // how many rules it has
     char                        severity[16]; // those told now are reported so
+    char                        repair[96];   // and mended so, or ""
     struct dj_desc_report       report;       // how a sentence told read
     struct dj_desc_reply        reply;        // what was said back
 };
@@ -1356,19 +1375,65 @@ d_internal_dss_desc_quoted(
 }
 
 /**
+ * @brief Selectors added to the sheet as a rule of it, with what is said of a
+ *        match, how it is reported, and how it is mended.
+ *
+ * @param[in,out] _d          the sheet: the severity.
+ * @param[in]     _selectors  the selectors; "" adds nothing.
+ * @param[in]     _said       what is said of a match.
+ * @param[in]     _repair     the repair, or "" for none.
+ */
+static void
+d_internal_dss_desc_block(
+    struct dj_dss_desc* _d,
+    const char*         _selectors,
+    const char*         _said,
+    const char*         _repair
+)
+{
+    // no selectors: no rule
+    if (_selectors[0] == '\0')
+    {
+        return;
+    }
+
+    d_internal_dss_text_put(&_d->text,
+                            _selectors);
+    d_internal_dss_text_put(&_d->text,
+                            " {\n    violation: ");
+    d_internal_dss_desc_quoted(&_d->text,
+                               _said);
+    d_internal_dss_text_put(&_d->text,
+                            ";\n    severity:  ");
+    d_internal_dss_text_put(&_d->text,
+                            _d->severity);
+    d_internal_dss_text_put(&_d->text,
+                            (_repair[0] != '\0') ? ";\n    repair:    " : "");
+    d_internal_dss_text_put(&_d->text,
+                            _repair);
+    d_internal_dss_text_put(&_d->text,
+                            ";\n}\n");
+
+    return;
+}
+
+/**
  * @brief A rule added to the sheet: its sentence, its selectors, and what is
  *        said of a match, the sentence without its conditions.
  *
  * @param[in,out] _d          the sheet.
  * @param[in]     _rule       the rule.
- * @param[in]     _selectors  its selectors.
+ * @param[in]     _selectors  its selectors, those its repair reaches, or ""
+ *                            for none.
+ * @param[in]     _let        those its repair does not reach, or "".
  * @return D_DESC_OK, or D_DESC_NO_MEMORY.
  */
 static int
 d_internal_dss_desc_add(
     struct dj_dss_desc*        _d,
     const struct dj_desc_term* _rule,
-    const char*                _selectors
+    const char*                _selectors,
+    const char*                _let
 )
 {
     const struct dj_desc_term* bare = d_desc_term_list(_d->session,
@@ -1389,24 +1454,20 @@ d_internal_dss_desc_add(
                             said);
     d_internal_dss_text_put(&_d->text,
                             "\n");
-    d_internal_dss_text_put(&_d->text,
-                            _selectors);
     (void)d_desc_logic_say(_d->session,
                            _d->receiver.logic,
                            bare,
                            NULL,
                            said,
                            sizeof(said));
-    d_internal_dss_text_put(&_d->text,
-                            " {\n    violation: ");
-    d_internal_dss_desc_quoted(&_d->text,
-                               said);
-    d_internal_dss_text_put(&_d->text,
-                            ";\n    severity:  ");
-    d_internal_dss_text_put(&_d->text,
-                            _d->severity);
-    d_internal_dss_text_put(&_d->text,
-                            ";\n}\n");
+    d_internal_dss_desc_block(_d,
+                              _selectors,
+                              said,
+                              _d->repair);
+    d_internal_dss_desc_block(_d,
+                              _let,
+                              said,
+                              "");
     ++_d->count;
 
     return _d->text.spent ? D_DESC_NO_MEMORY : D_DESC_OK;
@@ -1466,6 +1527,7 @@ d_internal_dss_desc_accept(
     struct dj_dss_desc* const     d         =
         (struct dj_dss_desc*)_context;
     struct dj_internal_dss_text   selectors = { NULL, 0u, 0u, 0 };
+    struct dj_internal_dss_text   let       = { NULL, 0u, 0u, 0 };
     struct dj_internal_dss_saying s = { 0 };
     int                           status    = D_DESC_REFUSED;
 
@@ -1475,6 +1537,7 @@ d_internal_dss_desc_accept(
     s.session = _session;
     s.words   = d->words;
     s.kind    = "";
+    s.let     = (d->repair[0] != '\0') ? &let : NULL;
     s.key     = "not-rule";
 
     // a rule, as selectors
@@ -1490,7 +1553,8 @@ d_internal_dss_desc_accept(
                       : d_internal_dss_desc_add(
                             d,
                             _meaning,
-                            d_internal_dss_text_of(&selectors));
+                            d_internal_dss_text_of(&selectors),
+                            d_internal_dss_text_of(&let));
         _reply->say[0] = d_desc_logic_meaning(_session,
                                               d->receiver.logic,
                                               _meaning);
@@ -1506,6 +1570,7 @@ d_internal_dss_desc_accept(
     }
 
     d_internal_dss_text_free(&selectors);
+    d_internal_dss_text_free(&let);
 
     return status;
 }
@@ -1768,6 +1833,27 @@ d_dss_desc_severity(
                    (_severity != NULL) ? _severity : "warn");
 
     return;
+}
+
+/*
+d_dss_desc_repair
+  A copy; one longer than its room is none, as half of one would be another.
+*/
+int
+d_dss_desc_repair(
+    struct dj_dss_desc* _sheet,
+    const char*         _repair
+)
+{
+    const size_t size = (_repair != NULL) ? strlen(_repair) : 0u;
+    const int    fits = (size < sizeof(_sheet->repair));
+
+    memcpy(_sheet->repair,
+           (size != 0u) ? _repair : "",
+           fits ? size : 0u);
+    _sheet->repair[fits ? size : 0u] = '\0';
+
+    return fits ? D_DESC_OK : D_DESC_REFUSED;
 }
 
 /*

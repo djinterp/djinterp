@@ -24,7 +24,7 @@ DIRS="inc/djinterp/config/env
 inc/djinterp/c/util/macro
 src/djinterp/c/container"
 TESTS=tests/djinterp/c/container/array
-LET_BE='a file-local function is d_internal_|a function over 100 lines'
+LET_BE='Each file-local C function must|No function may have more than 100 lines'
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 fail=0

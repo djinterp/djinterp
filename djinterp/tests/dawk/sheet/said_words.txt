@@ -1,0 +1,9 @@
+#  said_words.txt - a few words for the sentences beside them, which hold dsheet
+#  to what it takes and to what it refuses (run_sheet.cmake).
+kind function : file fn-def
+kind return   : file statement[kind=return]
+fact void     : [returns=void]
+fact static   : [static]
+fact blank-before of return fails            : :not([blank-before]):is(statement + *)
+# under a comment: no repair of the return's puts the line there
+fact blank-before of return fails unrepaired : :not([blank-before]):is(comment + *)

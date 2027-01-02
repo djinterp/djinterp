@@ -2432,15 +2432,19 @@ thing, and what its words do not say is refused, and why</td>
 </tr>
 <tr class="odd">
 <td>its sentences</td>
-<td><code>res/sheets/c_style_en.txt</code>, a rule each; <code>dsheet</code>
-makes <code>c_style_en.dss</code> of them, which <code>dcheck</code>
-reads</td>
+<td><code>res/sheets/c_style_en.txt</code>, a rule each, with why it is
+one and how <code>dcheck --fix</code> mends what breaks it;
+<code>dsheet</code> makes <code>c_style.dss</code> of them, which
+<code>dcheck</code> reads and no one edits. A rule that a sentence would say
+no plainer, as the eight about columns, is written there as a sheet has
+it</td>
 </tr>
 <tr class="even">
 <td>T1</td>
 <td><code>desc_session_tests_dss.c</code>, each sentence with its selectors;
-and <code>tests/dawk/sheets_same.c</code>, which holds each rule to the one
-written by hand that it says: both find the same places</td>
+<code>run_sheet.cmake</code>, which holds <code>c_style.dss</code> to what
+its sentences make; and the fixtures of <code>tests/dawk</code>, each with
+what the sheet finds in it</td>
 </tr>
 </tbody>
 </table>

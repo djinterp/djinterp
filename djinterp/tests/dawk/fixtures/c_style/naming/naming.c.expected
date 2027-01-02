@@ -1,20 +1,21 @@
-tests/dawk/fixtures/c_style/naming/naming.c:12:8: a struct djinterp defines is dj_-prefixed
-tests/dawk/fixtures/c_style/naming/naming.c:20:1: a function-like macro outside c/util/macro/ needs a reason
-tests/dawk/fixtures/c_style/naming/naming.c:22:12: a struct djinterp defines is dj_-prefixed
-tests/dawk/fixtures/c_style/naming/naming.c:26:7: a union djinterp defines is dj_-prefixed
-tests/dawk/fixtures/c_style/naming/naming.c:34:6: an enum djinterp defines is dj_-prefixed
-tests/dawk/fixtures/c_style/naming/naming.c:63:9: a macro djinterp defines is D_-prefixed
-tests/dawk/fixtures/c_style/naming/naming.c:67:1: a typedef may not hide a struct, union or enum
-tests/dawk/fixtures/c_style/naming/naming.c:75:18: a name djinterp declares is dj_-prefixed, but a function's
-tests/dawk/fixtures/c_style/naming/naming.c:79:12: a name djinterp declares is dj_-prefixed, but a function's
-tests/dawk/fixtures/c_style/naming/naming.c:84:12: a file-local variable is dj_internal_
-tests/dawk/fixtures/c_style/naming/naming.c:92:12: a file-local variable is dj_internal_
-tests/dawk/fixtures/c_style/naming/naming.c:104:9: a parameter's name begins with one underscore
-tests/dawk/fixtures/c_style/naming/naming.c:114:1: a void function ends with an explicit return
-tests/dawk/fixtures/c_style/naming/naming.c:124:18: an object's name does not begin D_, a macro's prefix
-tests/dawk/fixtures/c_style/naming/naming.c:133:18: a file-local table is dj_internal_, whatever its case
-tests/dawk/fixtures/c_style/naming/naming.c:138:1: a file-local table is dj_internal_, whatever its case
-tests/dawk/fixtures/c_style/naming/naming.c:142:13: a file-local table is dj_internal_, whatever its case
-tests/dawk/fixtures/c_style/naming/naming.c:195:1: a file-local function is d_internal_
-tests/dawk/fixtures/c_style/naming/naming.c:210:1: a file-local function is d_internal_
-tests/dawk/fixtures/c_style/naming/naming.c:225:1: a file-local function is d_internal_
+tests/dawk/fixtures/c_style/naming/naming.c:12:8: Each struct that djinterp defines must start with "dj_".
+tests/dawk/fixtures/c_style/naming/naming.c:20:1: Each function-like define must be in "c/util/macro/".
+tests/dawk/fixtures/c_style/naming/naming.c:22:12: Each struct that djinterp defines must start with "dj_".
+tests/dawk/fixtures/c_style/naming/naming.c:26:7: Each union that djinterp defines must start with "dj_".
+tests/dawk/fixtures/c_style/naming/naming.c:34:6: Each enum that djinterp defines must start with "dj_".
+tests/dawk/fixtures/c_style/naming/naming.c:63:9: Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".
+tests/dawk/fixtures/c_style/naming/naming.c:67:1: No C typedef may hide a struct, a union, or an enum.
+tests/dawk/fixtures/c_style/naming/naming.c:75:18: No name may start with "d_".
+tests/dawk/fixtures/c_style/naming/naming.c:79:12: No name may start with "d_".
+tests/dawk/fixtures/c_style/naming/naming.c:84:12: Each file-local variable that is not a table must start with "dj_internal_".
+tests/dawk/fixtures/c_style/naming/naming.c:92:12: Each file-local variable that is not a table must start with "dj_internal_".
+tests/dawk/fixtures/c_style/naming/naming.c:104:9: Each parameter must start with "_".
+tests/dawk/fixtures/c_style/naming/naming.c:114:1: Each void function must end with a return.
+tests/dawk/fixtures/c_style/naming/naming.c:124:18: No object may start with "D_".
+tests/dawk/fixtures/c_style/naming/naming.c:133:18: Each file-local table must start with "dj_internal_".
+tests/dawk/fixtures/c_style/naming/naming.c:138:1: Each file-local table must start with "dj_internal_".
+tests/dawk/fixtures/c_style/naming/naming.c:142:13: Each file-local table must start with "dj_internal_".
+tests/dawk/fixtures/c_style/naming/naming.c:195:1: Each file-local C function must start with "d_internal_".
+tests/dawk/fixtures/c_style/naming/naming.c:210:1: Each C function that djinterp defines must start with "d_".
+tests/dawk/fixtures/c_style/naming/naming.c:210:1: Each file-local C function must start with "d_internal_".
+tests/dawk/fixtures/c_style/naming/naming.c:225:1: Each file-local C function must start with "d_internal_".

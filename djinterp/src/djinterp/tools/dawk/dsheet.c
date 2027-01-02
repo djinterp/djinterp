@@ -8,9 +8,13 @@
 *   Each line of SENTENCES is a rule in plain English, "every parameter must
 * start with "_"", which desc reads and dss_desc.h says as selectors; the
 * sheet it makes is read by dcheck as any sheet is. "advise: " before a rule
-* has it only advise. A line that starts with "@" or with "#=" goes into the
-* sheet as it is, and any other that starts with "#" is a comment, which stays
-* where it is. An empty line between two rules is one in the sheet.
+* has it only advise, and a line under it that starts with "repair: " says how
+* what breaks it is mended, as a sheet's repair does. A rule that a sentence
+* would say no plainer is written as a sheet has it (DS219 A): from a line that
+* starts with "file", as each selector of a sheet does, to one that ends with
+* "}", it goes into the sheet as it is, and so does a line that starts with "@".
+* One that starts with "#" is a comment, why a rule is one, and stays where it
+* is. An empty line between two rules is one in the sheet.
 *   What the sentences' words are in a file's tree is said in FILE: by default
 * the sentences' own name with ".words" for its language and its extension,
 * c_style.words for c_style_en.txt.
@@ -26,7 +30,7 @@
 * path:      /src/djinterp/tools/dawk/dsheet.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.27
-*                                                            revised: 2026.12.28
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dss_desc.h"  // corresponding header
 
@@ -42,6 +46,14 @@
 // D_INTERNAL_DSHEET_ADVISE
 //   constant: what is before a rule that only advises.
 #define D_INTERNAL_DSHEET_ADVISE "advise: "
+
+// D_INTERNAL_DSHEET_REPAIR
+//   constant: what a line under a rule starts with that says its repair.
+#define D_INTERNAL_DSHEET_REPAIR "repair:"
+
+// D_INTERNAL_DSHEET_MENDED
+//   constant: how long a repair may be, with its NUL; a longer one is refused.
+#define D_INTERNAL_DSHEET_MENDED 256
 
 // D_INTERNAL_DSHEET_WHY
 //   constant: how long why a sentence is refused may be.
@@ -172,77 +184,236 @@ d_internal_dsheet_words(
     return words;
 }
 
+// dj_internal_dsheet
+//   struct: a sheet being made: the sheet, the file of sentences, and where in
+// it the next line is.
+struct dj_internal_dsheet
+{
+    struct dj_dss_desc* sheet;   // the sheet
+    const char*         path;    // the file, for what is said
+    unsigned long       number;  // the line's number
+    int                 gap;     // 1 where an empty line goes before the next
+    int                 ruled;   // 1 under a rule, where its repair may stand
+    int                 block;   // 1 inside a rule written as a sheet has it
+};
+
 /**
- * @brief A line of a file of sentences put in the sheet: a rule told, or a line
- *        that goes into it as it is.
+ * @brief Whether a line starts a rule written as a sheet has it: with "file",
+ *        which each of a sheet's selectors starts with and no sentence does.
  *
- * @param[in,out] _sheet   the sheet.
- * @param[in,out] _line    the line, NUL-ended.
- * @param[in,out] _gap     1 where an empty line goes before the next thing.
- * @param[in]     _path    the file, for what is said.
- * @param[in]     _number  the line's number.
- * @return D_DESC_OK, or why it is no rule, said.
+ * @param[in] _line  the line, from its first character that is no white space.
+ * @return 1 when it does, else 0.
  */
 static int
-d_internal_dsheet_line(
-    struct dj_dss_desc* _sheet,
-    char*               _line,
-    int*                _gap,
-    const char*         _path,
-    unsigned long       _number
+d_internal_dsheet_selects(
+    const char* _line
 )
 {
-    char         why[D_INTERNAL_DSHEET_WHY] = { 0 };
-    const char*  said   = _line + strspn(_line,
-                                         " \t");
-    const int    as_is  = ( (said[0] == '@') ||
-                            (strncmp(said,
-                                     "#=",
-                                     2u) == 0) );
+    return ( (strncmp(_line,
+                      "file",
+                      4u) == 0) &&
+             (strchr(" [:>{,",
+                     _line[4]) != NULL) ) ? 1 : 0;
+}
+
+/**
+ * @brief The repair a line says, "repair: own-line".
+ *
+ * @param[in]  _line    the line, and what is after it in the file; `NULL` for
+ *                      the file's end.
+ * @param[out] _repair  the repair; "" for a line that says none.
+ * @param[in]  _size    _repair's size in bytes.
+ * @return 1 when the line says one, else 0.
+ */
+static int
+d_internal_dsheet_mended(
+    const char* _line,
+    char*       _repair,
+    size_t      _size
+)
+{
+    const size_t name = strlen(D_INTERNAL_DSHEET_REPAIR);
+    const char*  at   = (_line != NULL) ? _line + strspn(_line,
+                                                         " \t") : "";
+    size_t       size = 0u;
+
+    _repair[0] = '\0';
+
+    // another line
+    if (strncmp(at,
+                D_INTERNAL_DSHEET_REPAIR,
+                name) != 0)
+    {
+        return 0;
+    }
+
+    at   += name;
+    at   += strspn(at,
+                   " \t");
+    size  = strcspn(at,
+                    "\n");
+
+    // without the white space at its end
+    while ( (size > 0u) &&
+            (strchr(" \t\r",
+                    at[size - 1u]) != NULL) )
+    {
+        --size;
+    }
+
+    (void)snprintf(_repair,
+                   _size,
+                   "%.*s",
+                   (int)size,
+                   at);
+
+    return 1;
+}
+
+/**
+ * @brief A line that goes into the sheet, after the empty line before it: a
+ *        rule told, or one that goes into it as it is.
+ *
+ * @param[in,out] _made   the sheet being made.
+ * @param[in]     _said   the line.
+ * @param[in]     _as_is  1 for one that goes in as it is.
+ * @param[in]     _next   what is after it in the file, or `NULL`.
+ * @param[out]    _why    why it is no rule; D_INTERNAL_DSHEET_WHY bytes.
+ * @return D_DESC_OK, or why it is no rule.
+ */
+static int
+d_internal_dsheet_add(
+    struct dj_internal_dsheet* _made,
+    const char*                _said,
+    int                        _as_is,
+    const char*                _next,
+    char*                      _why
+)
+{
+    char         repair[D_INTERNAL_DSHEET_MENDED] = { 0 };
     const size_t before = strlen(D_INTERNAL_DSHEET_ADVISE);
-    const int    advise = (strncmp(said,
+    const int    advise = (strncmp(_said,
                                    D_INTERNAL_DSHEET_ADVISE,
                                    before) == 0);
     int          status = D_DESC_OK;
 
-    // an empty line, once something is in the sheet; a comment stays here
-    if ( (said[0] == '\0') ||
-         ( (said[0] == '#') &&
-           (!as_is) ) )
+    // the empty line before it
+    if (_made->gap)
     {
-        *_gap |= ( (said[0] == '\0') &&
-                   (d_dss_desc_text(_sheet)[0] != '\0') );
+        status     = d_dss_desc_line(_made->sheet,
+                                     "");
+        _made->gap = 0;
+    }
+
+    // as it is
+    if (_as_is)
+    {
+        return (status != D_DESC_OK) ? status
+                                     : d_dss_desc_line(_made->sheet,
+                                                       _said);
+    }
+
+    // a rule: how it is reported, and mended
+    (void)d_internal_dsheet_mended(_next,
+                                   repair,
+                                   sizeof(repair));
+    d_dss_desc_severity(_made->sheet,
+                        advise ? "advise" : NULL);
+
+    // a repair too long to keep
+    if (d_dss_desc_repair(_made->sheet,
+                          repair) != D_DESC_OK)
+    {
+        (void)snprintf(_why,
+                       D_INTERNAL_DSHEET_WHY,
+                       "its repair is too long");
+
+        return D_DESC_REFUSED;
+    }
+
+    return (status != D_DESC_OK) ? status
+                                 : d_dss_desc_tell(_made->sheet,
+                                                   _said + (advise ? before
+                                                                   : 0u),
+                                                   _why,
+                                                   D_INTERNAL_DSHEET_WHY);
+}
+
+/**
+ * @brief A line of a file of sentences: a rule, a rule's repair, a line of the
+ *        sheet, a comment, or an empty line.
+ *
+ * @param[in,out] _made  the sheet being made.
+ * @param[in]     _line  the line, NUL-ended.
+ * @param[in]     _next  what is after it in the file, or `NULL`.
+ * @return D_DESC_OK, or why it is no rule, said.
+ */
+static int
+d_internal_dsheet_line(
+    struct dj_internal_dsheet* _made,
+    const char*                _line,
+    const char*                _next
+)
+{
+    char         why[D_INTERNAL_DSHEET_WHY]       = { 0 };
+    char         repair[D_INTERNAL_DSHEET_MENDED] = { 0 };
+    const char*  said   = _line + strspn(_line,
+                                         " \t");
+    const size_t size   = strlen(said);
+    const int    opens  = ( (!_made->block) &&
+                            (d_internal_dsheet_selects(said)) );
+    const int    inside = ( (_made->block) ||
+                            (opens) );
+    const int    ruled  = _made->ruled;
+    int          status = D_DESC_REFUSED;
+
+    _made->ruled = 0;
+
+    // an empty line, once something is in the sheet; a comment stays here
+    if ( (!inside) &&
+         ( (size == 0u) ||
+           (said[0] == '#') ) )
+    {
+        _made->gap |= ( (size == 0u) &&
+                        (d_dss_desc_text(_made->sheet)[0] != '\0') );
 
         return D_DESC_OK;
     }
 
-    // the empty line before it
-    if (*_gap)
+    // a repair, which its rule has taken, or which is under none
+    if ( (!inside) &&
+         (d_internal_dsheet_mended(said,
+                                   repair,
+                                   sizeof(repair))) )
     {
-        status = d_dss_desc_line(_sheet,
-                                 "");
-        *_gap  = 0;
+        status = ruled ? D_DESC_OK : D_DESC_REFUSED;
+        (void)snprintf(why,
+                       sizeof(why),
+                       "a repair stands under its rule");
     }
-
-    d_dss_desc_severity(_sheet,
-                        advise ? "advise" : NULL);
-    why[0] = '\0';
-    status = (status != D_DESC_OK) ? status
-             : as_is               ? d_dss_desc_line(_sheet,
-                                                     said)
-                                   : d_dss_desc_tell(_sheet,
-                                                     said + (advise ? before
-                                                                    : 0u),
-                                                     why,
-                                                     sizeof(why));
+    else
+    {
+        // a rule as a sheet has it, to its "}"; or a line that is one's
+        status       = d_internal_dsheet_add(_made,
+                                             inside ? _line : said,
+                                             ( (inside) ||
+                                               (said[0] == '@') ),
+                                             _next,
+                                             why);
+        _made->block = ( (inside) &&
+                         ( (size == 0u) ||
+                           (said[size - 1u] != '}') ) );
+        _made->ruled = ( (!inside) &&
+                         (said[0] != '@') );
+    }
 
     // no rule: where, and why
     if (status != D_DESC_OK)
     {
         (void)fprintf(stderr,
                       "%s:%lu: %s\n    %s\n",
-                      _path,
-                      _number,
+                      _made->path,
+                      _made->number,
                       (why[0] != '\0') ? why : "not a rule, or no memory",
                       said);
     }
@@ -265,9 +436,11 @@ d_internal_dsheet_lines(
     const char*         _path
 )
 {
-    unsigned long number = 0u;
-    unsigned long bad    = 0u;
-    int           gap    = 0;
+    struct dj_internal_dsheet made = { 0 };
+    unsigned long             bad  = 0u;
+
+    made.sheet = _sheet;
+    made.path  = _path;
 
     // each line
     while (_text != NULL)
@@ -286,12 +459,24 @@ d_internal_dsheet_lines(
         }
 
         _text[size] = '\0';
-        bad        += (d_internal_dsheet_line(_sheet,
+        ++made.number;
+        bad        += (d_internal_dsheet_line(&made,
                                               _text,
-                                              &gap,
-                                              _path,
-                                              ++number) != D_DESC_OK);
+                                              (end != NULL) ? end + 1
+                                                            : NULL) !=
+                       D_DESC_OK);
         _text       = (end != NULL) ? end + 1 : NULL;
+    }
+
+    // a rule that does not end
+    if (made.block)
+    {
+        (void)fprintf(stderr,
+                      "%s:%lu: a rule of selectors has no \"}\" at a line's "
+                      "end\n",
+                      _path,
+                      made.number);
+        ++bad;
     }
 
     return bad;
@@ -321,7 +506,8 @@ d_internal_dsheet_write(
     {
         ok = (fprintf(file,
                       "#  Made by dsheet from %s, a sentence each rule: say "
-                      "one there,\n#  and make this again.\n\n%s",
+                      "one there,\n#  where why it is a rule is said too, and "
+                      "make this again.\n\n%s",
                       d_internal_dsheet_name(_from),
                       d_dss_desc_text(_sheet)) >= 0);
     }

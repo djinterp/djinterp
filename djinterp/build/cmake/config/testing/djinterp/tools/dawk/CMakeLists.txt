@@ -29,11 +29,10 @@
 # repositories with: a library of their own, tested alone, over every file
 # of git's and every repository under the tree, with random changes to the
 # files - and, where git and a shell are found, against git.
-#   And the C sheet said in sentences (DS100 A of desc's decisions): dsheet,
-# which makes a sheet of a file of them with desc, whose units are a library
-# of their own here; the sheet kept beside the sentences, held to what they
-# make; and that sheet held to the one written by hand, a rule by a rule, over
-# the fixtures.
+#   And the C sheet said in sentences (DS100 A and DS219 A of desc's
+# decisions): dsheet, which makes a sheet of a file of them with desc, whose
+# units are a library of their own here; and the sheet kept beside the
+# sentences, held to what they make.
 #   Every unit reaches its headers by a path relative to itself, so no target
 # here has an include directory at all.
 #   dawk itself, the interpreter with its extensions, is built where the C
@@ -60,7 +59,7 @@
 # path:      /build/cmake/config/testing/djinterp/tools/dawk/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-#                                                            revised: 2026.12.30
+#                                                            revised: 2027.01.01
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -452,9 +451,6 @@ djinterp_dawk_program(dcheck "${_tool}/dcheck.c")
 # the harnesses: a sheet over one file, with and without the cascade
 djinterp_dawk_program(rules "${_mine}/rules.c")
 djinterp_dawk_program(lint  "${_mine}/lint.c")
-
-# two sheets held to each other, a rule by a rule
-djinterp_dawk_program(sheets_same "${_mine}/sheets_same.c")
 
 # a sheet made of a file of sentences, with desc's library
 add_executable(djinterp_dawk_dsheet "${_tool}/dsheet.c")
@@ -894,21 +890,9 @@ foreach(_sheet IN LISTS _sheets)
              COMMAND djinterp_dawk_test_dss "${_sheet}")
 endforeach()
 
-# the C sheet of sentences: what its sentences make, and each rule of it that
-# is one of the sheet written by hand's held to that over its fixtures
+# the C sheet is what its sentences make
 djinterp_dawk_script(djinterp_dawk_sheet run_sheet.cmake
     "-DDSHEET=$<TARGET_FILE:djinterp_dawk_dsheet>")
-
-file(GLOB_RECURSE _pages CONFIGURE_DEPENDS
-     RELATIVE "${DJINTERP_DAWK_ROOT}"
-     "${_mine}/fixtures/c_style/*.c"
-     "${_mine}/fixtures/c_style/*.cpp"
-     "${_mine}/fixtures/c_style/*.h"
-     "${_mine}/fixtures/c_style/*.hpp")
-add_test(NAME djinterp_dawk_sheets_same
-         COMMAND djinterp_dawk_sheets_same
-                 res/sheets/c_style.dss res/sheets/c_style_en.dss ${_pages}
-         WORKING_DIRECTORY "${DJINTERP_DAWK_ROOT}")
 
 # every rule fixture against its golden, and every rule against a fixture
 djinterp_dawk_script(djinterp_dawk_rules run_rules.cmake

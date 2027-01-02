@@ -1,194 +1,440 @@
 ########################################################################
 #  c_style_en.txt - djinterp's C style rules, each said as one sentence.
 #
-#  dsheet makes c_style_en.dss of it, which dcheck reads as any sheet
-#  (DS100 A of desc's decisions).  A line is a rule, "advise: " before
-#  one that only advises; a line that starts with "@" goes into the
-#  sheet as it is; and a line that starts with "#=" names the rule of
-#  c_style.dss, the sheet written by hand, that the sentence after it
-#  says: each finds the same (tests/dawk/sheets_same.c).  What may be
-#  said is in res/desc/en/dawk.c-style.logic, and what each word is in a
-#  file's tree in c_style.words.
+#  This is where a rule is written. dsheet makes c_style.dss of it, the
+#  sheet dcheck reads, which is never edited by hand (DS219 A of desc's
+#  decisions):
 #
-#  c_style.dss says why each rule is one, and what it lets pass; its
-#  column rules, which a sentence would say no plainer, stay there.
+#      dsheet res/sheets/c_style_en.txt res/sheets/c_style.dss
+#
+#  Every rule comes from the style guides; none is invented. What is
+#  reported of a file is the rule's sentence, without what it says after
+#  "unless".
+#
+#  A line is a rule, "advise: " before one that only advises. A line
+#  under it that starts with "repair: " says how dcheck --fix mends what
+#  breaks it. A rule that a sentence would say no plainer, as those of
+#  columns are, is written as a sheet has it, from a line that starts
+#  with "file" to one that ends with "}". A line that starts with "@"
+#  goes into the sheet as it is. One that starts with "#" is a comment:
+#  why the rule under it is one, and what it lets pass.
+#
+#  What a sentence may say is in res/desc/en/dawk.c-style.logic, and what
+#  each of its words is in a file's tree, in c_style.words: that is where
+#  a name that is let pass is listed.  Every rule is scoped to a file, so
+#  the sheet may be run over a mixed tree without judging C++ by C's
+#  conventions.
 ########################################################################
 
 @set source.tree true;
 @set source.files all;
 
 #  ── names ────────────────────────────────────────────────────────────
-
-#= a macro djinterp defines is D_-prefixed
+#  Macros djinterp defines are D_-prefixed.  Let pass, because another
+#  header owns the spelling: an include guard, spelled DJINTERP_ from the
+#  path; a reserved name, which begins with `_`, as `_POSIX_C_SOURCE`
+#  must; a fallback - `#ifndef X_OK` then `#define X_OK 1`; the
+#  configuration macros other libraries' headers read by exactly those
+#  names (djinterp does not define their names: c_style.words lists
+#  them); and DTEST_SPEC_MODE, which a test runner defines for the test
+#  framework's header to read by that name.  Only `#define` is checked:
+#  `#ifdef _WIN32` tests someone else's.
+#
+#  Let pass also (ruled 2026.12.20): a white-box test's stand-in for a
+#  standard function, named exactly for it, which the guides allow under
+#  tests/ only and the source under test reads by that name.
+#
+#  And, as the one lower-case macro, a width alias,
+#  `#define dj_stat_t dj_stat64_t` - object-like, spelled d_ for a
+#  function or dj_ for a type, and naming a twin that ends in 32 or 64
+#  (before a `_t`, for a type).
 every macro that djinterp defines must start with "D_", "DJINTERP_", "NS_" or "_" unless it is an alias or a stand-in
 
-#= a struct djinterp defines is dj_-prefixed
+#  A struct, union or enum djinterp defines is dj_-prefixed: "dj is for
+#  everything except macro and function names" (the owner, 2026-12-08);
+#  "C types keep their dj_", the C++ guide says, and the C guide's own
+#  examples spell `struct dj_counter_ref`.  A C++ type is the C++
+#  guide's, D and PascalCase (ruled 2026.12.05), so only C is judged
+#  here.  One that is only used, `struct stat st;`, is someone else's
+#  tag; and a name in a macro's body that the macro's caller gives,
+#  `struct _name { ... }`, is judged where it is given.
 every struct that djinterp defines must start with "dj_"
 
-#= a union djinterp defines is dj_-prefixed
 every union that djinterp defines must start with "dj_"
 
-#= an enum djinterp defines is dj_-prefixed
 every enum that djinterp defines must start with "dj_"
 
-#= a name djinterp declares is dj_-prefixed, but a function's
+#  "dj is for everything except macro and function names" (the owner,
+#  2026-12-08): a macro is D_, a function d_, and any other name that
+#  takes the project's prefix - a variable, a typedef, a member - takes
+#  dj_.  A name a macro makes, as D_LOG_CODES_DECLARE makes
+#  d_log_grade_net_<name>, is never declared in the text and is not seen.
 no name may start with "d_" unless it is a function
 
-#= an object's name does not begin D_, a macro's prefix
+#  D_ is a macro's prefix, and an enumerator's, which is written as a
+#  macro is.  An object is neither: a file-local one takes dj_internal_,
+#  a table among them (ruled 2026.12.09), and a named constant is all
+#  capitals without D_, so that it is told from a macro where it is used
+#  (the C guide's Prefixes).  Not judged: an enumerator; a name that
+#  starts its line, which is a macro's use the parser joins to the
+#  declaration after it (`D_EXTERN_C_BEGIN`); and a name a `(` follows,
+#  a macro's call (`typedef D_ATOMIC_PTR_TYPE(void) dj_atomic_ptr;`).  An
+#  object whose name starts its line, under its type, goes unseen.
 no object may start with "D_"
 
-#= a file-local table is dj_internal_, whatever its case
+#  A file-local variable takes dj_internal_, a table among them (ruled
+#  2026.12.09), whatever its case: capitals are a named constant's, a
+#  single value's, never a table's (the guides' reading of 2026.12.14).
+#  One that is misnamed, d_'s anywhere and D_'s where it does not start
+#  its line, is left to the two rules above, so that a name is reported
+#  once.
 every file-local table must start with "dj_internal_" unless it is misnamed
 
-#= a file-local variable is dj_internal_
 every file-local variable that is not a table must start with "dj_internal_" unless it is misnamed or a constant
 
-#= a file-local function is d_internal_
+#  A file-local function, one with internal linkage (static, D_STATIC or
+#  D_STATIC_INLINE at file scope), takes d_internal_, as a file-local
+#  variable takes dj_internal_ (the C guide's Prefixes).  A function a
+#  module's sources share through its internal header has external
+#  linkage and keeps d_<module>_internal_: it is not static, and is not
+#  seen.  The name is read where the function is defined, so that one
+#  declared ahead of its definition is reported once.  A test, a file
+#  under tests/ or a runner under build/cmake/config/testing/ (ruled
+#  2026-11-11), is let be: the testing guide names a test's functions
+#  d_tests_, its D_STATIC_INLINE spec provider among them
+#  (d_tests_bar_spec).  A fixture under tests/dawk/fixtures stands for
+#  code outside tests, so it is judged.  A run over a folder under tests/
+#  reads each path from below the folder's first two directories, so
+#  there the root, tests or tests/<name>, says that a file is a test.
 every file-local C function must start with "d_internal_" unless it is a test
 
-#= a parameter's name begins with one underscore
+#  A parameter's name has a single leading underscore, a parameter's of a
+#  function pointer's too; a type or a macro in the parameter is no name
+#  of its.
 every parameter must start with "_"
 
-#  a rule that c_style.dss does not have, the first said and not written (DS100 A)
+#  The first rule said so and not written by hand (DS100 A): main is the
+#  one function C names.  Two kinds of function are not djinterp's to
+#  name: the wasm module's C library, which is named as the standard has
+#  it, and one the linker's --wrap calls in the place of another.
 every C function that djinterp defines must start with "d_" unless it is main
 
 #  ── functions ────────────────────────────────────────────────────────
-
-#= a void function ends with an explicit return
+#  A void function ends with an explicit `return;`.
 every void function must end with a return
 
-#= a typedef may not hide a struct, union or enum
+#  A typedef may name a function-pointer type, a portability alias or a
+#  scalar abstraction; it may not hide a struct, union or enum.  A
+#  function-pointer type whose function returns an enum or a struct, its
+#  two groups of parentheses side by side, hides neither.  The rule is
+#  the C guide's alone: a C++ type's name says as much without its
+#  keyword, and a header that holds at C++98 has no `using` to write.
 no C typedef may hide a struct, a union or an enum
 
-#= a parameter does not begin under the first
+#  Aligned parameters begin under the first one.
 every parameter must begin under the first parameter
 
-#= a declaration puts each parameter on its own line
+#  "One shape: the definition minus its body (ruled 2026.11.17)": each
+#  parameter on its own line, four spaces in, after the line the `(`
+#  ends; "a function without parameters is written name(void); on the
+#  name's line", and `()` with it.  A class's member keeps its return
+#  type on the name's line, its parameters below it as at namespace
+#  scope.  Two kinds of declaration are no function's: a macro's use,
+#  D_STATIC_ASSERT(...) or D_DELETED_FN(...), its name in capitals; and a
+#  function pointer whose type is a typedef's name, `size_t
+#  (*count)(...)`, which reads as a function named `size_t`, its two
+#  groups of parentheses side by side.  Once per function, not once per
+#  parameter.
 every declaration of a function that has parameters must put each parameter on a separate line
 
-#= a definition puts each parameter on its own line
-every definition that no macro makes must put each parameter on a separate line unless it does not have parameters
+every definition must put each parameter on a separate line unless a macro makes it or it does not have parameters
+    repair: one-per-line
 
-#= a conditional inside a function body
+#  The guide forbids an #if whose two arms have different control flow;
+#  which arms differ is not decidable over tokens, so this flags every
+#  conditional in a body - a superset of the rule - and is a place to
+#  look, not a violation.
 advise: no function may hold a conditional
 
-#= a function over 100 lines
+#  The size tripwires: signals that need a reason, not prohibitions.
+#  "Length: 100 lines, excluding the comment block; none for a test", a
+#  test being "a file under tests/, or a runner under
+#  build/cmake/config/testing/" (ruled 2026-11-11).  The length counts
+#  from the return type to the closing brace.  A body that is one switch,
+#  with at most a return after it, is a dispatch table, which the guides
+#  let run long (decision 57, ruled 2026.10.11); anything else in the
+#  body, a conditional around the switch included, keeps the tripwire.
+#  "Parameters have no limit" (decision 116), so no rule counts them.
 advise: no function may have more than 100 lines unless it is a test or a dispatch table
 
-#= a function nested past 4 levels
 advise: no function may nest more than 4 levels
 
-#  ── statements ───────────────────────────────────────────────────────
+#  ── columns ──────────────────────────────────────────────────────────
+#  Four spaces per structural level: a body, a member list, a braceless
+#  body and the statements under a `case` each add one.  An `extern "C"`
+#  block opened outside any conditional is a body and adds one; one opened
+#  inside a conditional - a C header's `#ifdef __cplusplus` guard - adds
+#  none, nor does D_EXTERN_C_BEGIN (ruled 2026.11.16).  A namespace adds
+#  one when its first item is indented - its contents stand where that
+#  item does.  Items inside a conditional are left to the rule above, and
+#  aligned parameters carry no level, so neither is measured here.
+#  "Access specifiers stand on the class's own column", a level out from
+#  the members they head.  An `if` whose header an #if splits reads as
+#  two ifs, the second the first's body, so what it holds has a level one
+#  too deep; the conditional rule reports that shape, and it is not
+#  measured here either.
+#
+#  A selector is not broken in the middle: white space inside one means
+#  "inside of", and `identifier[a] [b]` asks for a `[b]` inside an
+#  identifier.  The parser warns about exactly that shape.
+file *[line-start][level=0][pp-depth=0]:not(label[kind=access]):not(statement[kind=if]:has(> directive) *) { start-column: 1; repair: shift; }
+file *[line-start][level=1][pp-depth=0]:not(label[kind=access]):not(statement[kind=if]:has(> directive) *) { start-column: 5; repair: shift; }
+file *[line-start][level=2][pp-depth=0]:not(label[kind=access]):not(statement[kind=if]:has(> directive) *) { start-column: 9; repair: shift; }
+file *[line-start][level=3][pp-depth=0]:not(label[kind=access]):not(statement[kind=if]:has(> directive) *) { start-column: 13; repair: shift; }
+file *[line-start][level=4][pp-depth=0]:not(label[kind=access]):not(statement[kind=if]:has(> directive) *) { start-column: 17; repair: shift; }
+file *[line-start][level=5][pp-depth=0]:not(label[kind=access]):not(statement[kind=if]:has(> directive) *) { start-column: 21; repair: shift; }
+file *[line-start][level=6][pp-depth=0]:not(label[kind=access]):not(statement[kind=if]:has(> directive) *) { start-column: 25; repair: shift; }
+file label[kind=access][line-start][level=1][pp-depth=0] { start-column: 1; repair: shift; }
 
-#= an if-statement's body is braced
+#  ── statements ───────────────────────────────────────────────────────
+#  "No bracketless if-statements (always use brackets)."  The guide names
+#  only `if`, so loops are left alone until it says otherwise.  An `if`
+#  that holds a conditional is one whose header an #if splits - `if (a)`
+#  / `#else` / `if (b)` / `#endif` / `{` - and there the second header
+#  reads as the first one's body; the conditional rule already reports
+#  that shape.
 every if-statement must have braces unless it holds a conditional
 
-#= an opening brace is on its own line
+#  "All opening braces { on their own line."  A brace that opens a block
+#  is a function's, a control statement's or an aggregate's; an
+#  initializer's or a compound literal's is an expression's.
+#  `extern "C" {` is let pass: it is the linkage form the converted env
+#  headers use (decisions register, section 1.1), since D_EXTERN_C_BEGIN
+#  is not yet defined below djinterp.h.  So is a chain, until its shape
+#  is ruled on: a table of ifs, three or more in a row each on one line
+#  (`if (_kind == 1) { return 10; }`).  Laid out one by one with an empty
+#  line under each, it would be neither the table it is nor the guide's
+#  form.  The if-statement rule below leaves its rows alone for the same
+#  reason.  Two such ifs are no table, and are laid out.
 every brace that opens a block must start its line unless it opens an extern block or a chain
+    repair: own-line
 
-#= an #endif closing #ifdef or #ifndef names its symbol
+#  "In header files, every #endif that closes an #ifdef or #ifndef block
+#  must identify the controlling symbol in a trailing comment."
 every endif of a header that closes an ifdef or an ifndef must name its symbol
+    repair: trailing-comment symbol
 
-#= an include of djinterp.h is summarized // framework root
+#  ── includes ─────────────────────────────────────────────────────────
+#  "An include of djinterp.h or djinterp.hpp, regardless of its relative
+#  path, must use the exact summary `// framework root`."  djinterp.c's
+#  include of its own header is its corresponding header, and that rule
+#  wins there (decisions register, #33).
 every include of the framework root must say "// framework root" unless it is in "/djinterp.c"
 
-#= fixed-width integers come from re_std: dstdint.h in C, cstdint.hpp in C++
+#  "The fixed-width integers come from re_std.  A C file includes
+#  re_std's cstdint/dstdint.h and a C++ file cstdint/cstdint.hpp, never
+#  <stdint.h>, <cstdint>, <inttypes.h> or <cinttypes>."  dstdint.h itself
+#  is the one file let pass, and it lives under re_std/.
 no file may include "stdint.h", "inttypes.h", "cstdint" or "cinttypes" unless it is in "re_std/"
 
-#= djinterp's includes come before re_std's
+#  The re_std includes stand "in a `// re_std` group of its own right
+#  after the `// djinterp` group", so that djinterp's configuration is
+#  read first.  An include under a conditional is a language's own face
+#  and is left alone.  A re_std include is out of its group when another
+#  group's category comment, a line comment directly above an include,
+#  stands between the `// re_std` comment and it.  A line that the summary
+#  above goes on to is no category.
 no include of djinterp may follow an include of re_std unless it is conditional or corresponding
 
-#= re_std's includes sit in a // re_std group
 every include of re_std must be in the group of re_std
 
-#= no category comment above the corresponding include
+#  "Do not place an include-category comment between the source banner and
+#  the corresponding include."
 no corresponding include may have a comment above it
 
-#= a name djinterp declares is not reserved
+#  ── reserved names ───────────────────────────────────────────────────
+#  A leading underscore then a capital, or a double underscore anywhere,
+#  is reserved "for any use"; -Wreserved-identifier needs clang, which the
+#  build does not assume, so the sheet stands in for it.  Names the
+#  project declares are checked, and names it #defines - except a
+#  fallback, the configuration macros the platform reads by exactly these
+#  reserved names, and a hook a sanitizer calls by its own,
+#  __asan_default_options or __lsan_default_suppressions.
 no name that djinterp declares may be reserved
 
-#= a macro djinterp defines is not reserved
 no macro that djinterp defines may be reserved
 
-#= a static assertion carries a message
+#  ── assertions ───────────────────────────────────────────────────────
+#  "Give every static assertion a message."
 every assertion must carry a message
 
-#= a static assertion is spelled D_STATIC_ASSERT
+#  "Spell it D_STATIC_ASSERT(condition, message), from the root" - in both
+#  guides, since it "reads the same in both languages and at every level,
+#  which neither standard spelling does from C99."  The root's own
+#  #defines spell the standard forms, inside the directive.
 every assertion must say "D_STATIC_ASSERT" unless it is in a macro
 
-#= a return statement is preceded by an empty line
+#  ── empty lines ──────────────────────────────────────────────────────
+#  "Return statements should be preceded by an empty line."  A return
+#  opening its block has nothing to be set apart from - nor has one right
+#  after a `case` label, or one that is a braceless body (which the brace
+#  rule reports) - and a comment directly above a return takes the empty
+#  line for both.  That empty line belongs above the comment, where no
+#  repair stated for the return could put it, so that one is unrepaired
+#  (c_style.words).  A directive that opens a branch - #if, #ifdef,
+#  #ifndef, #elif, #else - opens the return's block too; an #endif closes
+#  one, and a return under it is set apart as under any statement.
 an empty line must come before every return
+    repair: blank-before 1
 
-#= an if-statement is followed by an empty line
+#  "if-statements should be followed by an empty line, unless the next
+#  line contains another closing bracket."  An else chain belongs to its
+#  if, and a closing brace is no sibling of the statement.  A directive
+#  that ends the if's branch - #elif, #else, #endif - is a closing
+#  bracket of its own; an #if is not, and is set apart like a statement.
+#  A comment on the if's last line is part of that line, so what stands
+#  under the line is judged.
 an empty line must come after every if-statement unless it is in a chain
+    repair: blank-before 1
 
-#= a variable is initialized in its declaration
-every local variable must be initialized unless it is static or excused
-
-#= one empty line between two declarations
+#  "One empty line between declarations - every function declaration is
+#  separated from the next by one empty line, within a group as between
+#  groups (ruled 2026.11.10 and 2026.11.17).  A declaration's own comment
+#  block sits directly above it, with no empty line between them."  So
+#  what follows a declaration with no empty line between is reported;
+#  more than one is the empty-lines rule's.  A class's members are the
+#  guide's own example of the opposite, one under the next, and are let
+#  be.
 an empty line must come after every declaration of a header
+    repair: blank-before 1
 
-#= exactly two empty lines follow the last #include
+#  "After the last #include, use exactly two empty lines before the first
+#  function comment.  No other location in a .c file should contain two
+#  consecutive empty lines."  The C++ guide says the same of a .cpp file.
+#  The includes run on past an #include through the conditionals that
+#  choose among them and the category comments that head their groups - a
+#  line comment directly above a directive - so what follows the last of
+#  those is judged.  An #endif directly after an #include closes the
+#  includes' own conditional, and a second one the conditional around it,
+#  and what follows them is judged the same way.  An include's comment
+#  may go on in line comments under it, the guides' "additional-line"
+#  form, up to three of them, and what follows the last is judged.
 two empty lines must follow the last include of every source
+    repair: blank-before 2
 
-#= two consecutive empty lines only after the last #include
+#  Advice until ruled: the tree puts two empty lines between function
+#  definitions about 1,200 times, recently converted files included,
+#  against the guide's letter.  The guides' other places for two are not
+#  advised against: before a section's opening //==== delimiter, and
+#  before the #endif that ends a file (ruled 2026.12.20).
 advise: no source may have two empty lines together
 
-#= a source's first include is its corresponding header
+#  ── variables ────────────────────────────────────────────────────────
+#  "Initialize a variable in its declaration; do not declare it
+#  uninitialized and assign to it later."  In C++ a `(` or `{` right
+#  after the name or its bounds initializes it.  A member of a struct or
+#  union a function defines for itself is no variable, and is let be.
+#  So, by ruling #111, are a static local, which the language
+#  zero-initializes, and a buffer filled before it is read, which is
+#  excused by saying so: "// filled before it is read" after it, or a
+#  line opening so above it.  So is a constexpr object, which no language
+#  lets go uninitialized.  In C++ two more are excused: a
+#  using-declaration, which names what is declared elsewhere and declares
+#  no variable; and a const object, which C++ refuses to leave
+#  uninitialized, so that one without an initializer is built by its
+#  default constructor (`const smtp::DServerOptions options;`).  A
+#  pointer to const is not const itself, and is still read.
+every local variable must be initialized unless it is static or excused
+
+#  ── a source's corresponding header ──────────────────────────────────
+#  "The corresponding header is the first include" ... "write
+#  // corresponding header".  It is the include whose header shares the
+#  file's stem; a file with none (a main, a test) is not judged.
 every source that has a corresponding header must include it first
 
-#= the corresponding header is summarized // corresponding header
 every corresponding include of a source must say "// corresponding header"
+    repair: trailing-comment "corresponding header" unmeasured
 
-#= a #define carries a // NAME comment above it
+#  ── brief comments ───────────────────────────────────────────────────
+#  "All #define statements ... should consist of the following format":
+#  `// NAME`, then `//   macro: ...`.  A #define directly after another,
+#  no line between, is one iterative block ("one comment for the entire
+#  block is sufficient"); a fallback is documented above its #ifndef, as
+#  the config skeleton shows.  A macro set for the include after it, as a
+#  feature macro is - DTEST_SPEC_MODE in a test runner, the row macro an
+#  X-macro file reads - is documented where it is read, so one that
+#  stands right before an include, or its group's comment, is let be,
+#  alone or last of a run.
 every define must have a comment that names it unless it is guarded or grouped
 
-#= a definition carries a comment opening with its name
+#  "In the source, on the definition - the mechanism": a comment that
+#  opens with the function's name.
 every definition of a source that is not file-local must have a comment that names it
 
-#= a file-local definition carries its contract, or a comment opening with its name
+#  A file-local function has no header for its contract, which "goes
+#  above the function's first declaration in the source file, in the same
+#  Doxygen form ... one block above it carries both" where the definition
+#  comes first (File-local functions).  File-local is internal linkage:
+#  "static, D_STATIC or D_STATIC_INLINE at file scope" (Prefixes,
+#  2026.12.17), D_STATIC the macro a module's tests turn off; in C++,
+#  "either static or in an unnamed namespace, and the rule is the same
+#  for both".  A member defined in its class's body is its own
+#  declaration, and carries its contract there.  So each of these carries
+#  that block, or, with its contract on a declaration above, the comment
+#  opening with its name.
 every file-local definition of a source must have a contract or a comment that names it
 
-#= a declaration names its parameters
+#  "Include parameter names, not just types" (Function Declarations, rule
+#  2, in both guides).  `(void)` and `...` have no name to give; an
+#  upper-case name is a macro's call that reads as a declaration -
+#  `D_STATIC_ASSERT(cond, "message");` - and its arguments are no
+#  parameters; nor are a function pointer's `(*name)`, when its type is a
+#  typedef's name.
 every declaration of a function must name its parameters
 
-#= a second label in one function
+#  "One label per function for cleanup.  Several unwind labels means the
+#  function is doing several things" (Control Transfer).  Every named
+#  label after a function's first is reported.
 no function may have two labels
 
-#= a contract gives every parameter its @param
+#  ── contracts ────────────────────────────────────────────────────────
+#  "In the header, on the declaration - the contract": a Doxygen block
+#  directly above the function.  A function with no block, or with a
+#  plain comment, is not judged here.  Each parameter has its @param,
+#  which gives its direction, [in], [out] or [in,out]; a stranger is a
+#  @param that names no parameter; and the return is described where
+#  there is one, and only there.
 every contract must describe every parameter
 
-#= a @param marks its direction: [in], [out] or [in,out]
 every contract must give the direction of every parameter
 
-#= a @param names a parameter of the function below it
 no contract may describe a stranger
 
-#= a contract says what the function returns
 every contract of a function with a value must describe the return
 
-#= a void function's contract omits @return
 no contract of a void function may describe a return
 
 #  ── directives and sections ──────────────────────────────────────────
-
-#= a function-like macro outside c/util/macro/ needs a reason
+#  "Outside that directory [c/util/macro/], a function-like macro needs a
+#  reason that survives review."  No sheet can judge the reason, so every
+#  such macro is listed for the review, as advice.
 advise: every function-like define must be in "c/util/macro/"
 
-#= a header divided into sections carries a table of contents
+#  "A header divided into sections carries a table of contents", and the
+#  table and the sections are numbered alike: "decimal, never Roman
+#  numerals", to four levels, the fourth numbered too, where it was
+#  lettered.  A list counted in letters is not one counted in Roman
+#  numerals, though C, I, L, V and X are both, and an ordinal in two
+#  parts is read by its first run of numeral letters.
 every header that has sections must have a table of contents
 
-#= a table of contents is numbered in decimal, never in Roman numerals
 no table of contents may have roman numerals
 
-#= a table of contents numbers its fourth level
 the fourth level of every table of contents must have numbers
 
-#= no blank line inside a table of contents
 no table of contents may hold an empty line
 
-#= a section is numbered in decimal, never in Roman numerals
 no section may have roman numerals
 
-#= no empty line after a subsection delimiter
+#  "Use zero empty lines after the //--- delimiter."
 no delimiter may have an empty line under it

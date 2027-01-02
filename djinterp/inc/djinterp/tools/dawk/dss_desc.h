@@ -21,18 +21,20 @@
 *     fact starts : [text^=$2]
 *     fact starts of function : > identifier[declarator] | [text^=$2]
 *     fact braced of if fails : > statement |
+*     fact blank-before fails unrepaired : :is(comment + *)
 *
 *   A kind is the nodes of it. A fact is a test, of the thing itself, or, after
 * a path to it and a "|", of a node by it, which is then the one a rule
 * reports; "of KIND" is the fact as that kind's things have it, and stands
 * before the line for every kind; "fails" says where it is not so, for a fact
-* that is told by its absence. $2 is the fact's second argument, a text in
-* quotes or a number with how it stands to it: [lines$2] is [lines>100]. Of
-* several, "D_" or "NS_", each is tested.
+* that is told by its absence; "unrepaired" that what the line finds is not to
+* be mended as the rule's repair says, which would put it wrong. $2 is the
+* fact's second argument, a text in quotes or a number with how it stands to it:
+* [lines$2] is [lines>100]. Of several, "D_" or "NS_", each is tested.
 *
 * HOW TO USE
 * ----------
-*   dsheet makes a sheet of a file of sentences, res/sheets/c_style_en.dss of
+*   dsheet makes a sheet of a file of sentences, res/sheets/c_style.dss of
 * c_style_en.txt. From C, a sheet is told its rules, a sentence each, as any
 * desc receiver is told what it does; then its text is a sheet's, for dcheck to
 * read:
@@ -44,7 +46,8 @@
 *
 * OPTIONS
 * -------
-*   A rule's severity, for those told after it is set: d_dss_desc_severity.
+*   A rule's severity, and its repair, for those told after it is set:
+* d_dss_desc_severity and d_dss_desc_repair.
 *
 * CONFIGURATION
 * -------------
@@ -56,7 +59,7 @@
 * path:      /inc/djinterp/tools/dawk/dss_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.27
-*                                                            revised: 2026.12.27
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -217,6 +220,23 @@ void
 d_dss_desc_severity(
     struct dj_dss_desc* _sheet,
     const char*         _severity
+);
+
+/**
+ * @brief How what breaks a rule told from now on is mended, as a sheet's
+ *        "repair" says it: "own-line", "blank-before 1". What a fact's line
+ *        says is unrepaired is a rule of its own, without it.
+ *
+ * @param[in,out] _sheet   the sheet.
+ * @param[in]     _repair  the repair, without its name or its ";"; `NULL` or ""
+ *                         for none.
+ * @return D_DESC_OK, or D_DESC_REFUSED for one longer than a sheet keeps, 95
+ *         bytes, which is then none.
+ */
+int
+d_dss_desc_repair(
+    struct dj_dss_desc* _sheet,
+    const char*         _repair
 );
 
 // 2.3    Reading it

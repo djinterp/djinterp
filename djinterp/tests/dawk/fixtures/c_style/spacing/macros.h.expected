@@ -1,5 +1,5 @@
-tests/dawk/fixtures/c_style/spacing/macros.h:9:1: no empty line after a subsection delimiter
-tests/dawk/fixtures/c_style/spacing/macros.h:13:1: a #define carries a // NAME comment above it
-tests/dawk/fixtures/c_style/spacing/macros.h:29:1: a function-like macro outside c/util/macro/ needs a reason
-tests/dawk/fixtures/c_style/spacing/macros.h:43:1: one empty line between two declarations
-tests/dawk/fixtures/c_style/spacing/macros.h:45:1: one empty line between two declarations
+tests/dawk/fixtures/c_style/spacing/macros.h:9:1: No delimiter may have an empty line under it.
+tests/dawk/fixtures/c_style/spacing/macros.h:13:1: Each define must have a comment that names it.
+tests/dawk/fixtures/c_style/spacing/macros.h:29:1: Each function-like define must be in "c/util/macro/".
+tests/dawk/fixtures/c_style/spacing/macros.h:43:1: An empty line must come after each declaration that is in a header.
+tests/dawk/fixtures/c_style/spacing/macros.h:45:1: An empty line must come after each declaration that is in a header.

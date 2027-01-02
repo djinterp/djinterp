@@ -9,18 +9,19 @@
 #
 #  kind NAME : SELECTOR
 #      the nodes of the kind.
-#  fact NAME [of KIND] [fails] : [PATH |] TEST
+#  fact NAME [of KIND] [fails] [unrepaired] : [PATH |] TEST
 #      what a node is tested for, $2 the fact's second argument, a text
 #      or a number with how it stands to it.  "of KIND" says it of that
 #      kind's things and goes before the line of each kind; "fails"
-#      where it is not so, for what is told by its absence; and a PATH
-#      goes from the thing to the node tested, which is then the one a
-#      rule reports.  Several lines of one name, kind and sense are
-#      several ways it may be so.
+#      where it is not so, for what is told by its absence; "unrepaired"
+#      that what the line finds is not to be mended by the rule's repair;
+#      and a PATH goes from the thing to the node tested, which is then
+#      the one a rule reports.  Several lines of one name, kind and sense
+#      are several ways it may be so.
 #
 #  A test is a compound selector: `:is(... *)` holds one that looks above
 #  or before the node.  A line may be long: a selector may not be broken
-#  in the middle of a compound (c_style.dss says why).
+#  in the middle of a compound (c_style_en.txt says why).
 ########################################################################
 
 # ---- kinds -------------------------------------------------------------------
@@ -66,11 +67,13 @@ fact file-local              : :is(file[lang=c] > declaration:has(> keyword[text
 
 # ---- names -------------------------------------------------------------------
 # what djinterp defines: not a macro another header owns the spelling of, as
-# c_style.dss says of each, nor a function of the wasm module's C library, which
-# is named as the standard has it, nor one the linker's --wrap calls in the
-# place of another, which it names __wrap_ and the other
+# c_style_en.txt says of each; nor a function of the wasm module's C library,
+# which is named as the standard has it, nor one the linker's --wrap calls in
+# the place of another, which it names __wrap_ and the other, nor a hook a
+# sanitizer calls by its own name, nor one whose name a macro makes, nor a
+# member, which is a C++ type's in a C header (DS219 A)
 fact ours of macro           : :not(directive[guarded] > *):not([text="WIN32_LEAN_AND_MEAN"], [text="NOMINMAX"], [text="LZMA_API_STATIC"], [text="DTEST_SPEC_MODE"], [text="_POSIX_C_SOURCE"], [text="_WIN32_WINNT"], [text="_CRT_SECURE_NO_WARNINGS"], [text="_TIMESPEC_DEFINED"])
-fact ours of function        : :not(file[path*="/wasm/c/libc/"] *):not(:has(> identifier[declarator][text^="__wrap_"]))
+fact ours of function        : :not(file[path*="/wasm/c/libc/"] *):not(:has(> identifier[declarator]:is([text^="__wrap_"], [text$="_default_options"], [text$="_default_suppressions"], [case=upper]))):not(declaration fn-def)
 # nor a hook a sanitizer calls by its own name, __lsan_default_suppressions
 fact ours of name            : :not([text$="_default_options"]):not([text$="_default_suppressions"])
 fact ours                    :
@@ -132,7 +135,9 @@ fact starts-line             : [line-start]
 fact extern                  : :is(keyword[text=extern] + string + *)
 fact opens-chain             : :is(statement[kind=if]:not([end-line-start]):has(+ statement[kind=if]:not([end-line-start]) + statement[kind=if]:not([end-line-start])) > *, statement[kind=if]:not([end-line-start]) + statement[kind=if]:not([end-line-start]):has(+ statement[kind=if]:not([end-line-start])) > *, statement[kind=if]:not([end-line-start]) + statement[kind=if]:not([end-line-start]) + statement[kind=if]:not([end-line-start]) > *)
 fact blank-before of return fails : :not([blank-before]):is(:not(comment):not(punctuator):not(label):not(group):not(directive:is([name=if], [name=ifdef], [name=ifndef], [name=elif], [name=elifdef], [name=elifndef], [name=else])) + *)
-fact blank-before of return fails : :not([blank-before]):is(:not(comment):not(punctuator):not(label):not(group):not(directive:is([name=if], [name=ifdef], [name=ifndef], [name=elif], [name=elifdef], [name=elifndef], [name=else])) + comment:not([blank-before]) + *)
+# under a comment: the empty line goes above it, where no repair of the return's
+# would put it
+fact blank-before of return fails unrepaired : :not([blank-before]):is(:not(comment):not(punctuator):not(label):not(group):not(directive:is([name=if], [name=ifdef], [name=ifndef], [name=elif], [name=elifdef], [name=elifndef], [name=else])) + comment:not([blank-before]) + *)
 fact blank-after of if fails : + * | :not(punctuator):not(comment:not([line-start])):not(directive:is([name=elif], [name=elifdef], [name=elifndef], [name=else], [name=endif])):not([blank-before])
 fact blank-after of if fails : + comment:not([line-start]) + * | :not(punctuator):not(directive:is([name=elif], [name=elifdef], [name=elifndef], [name=else], [name=endif])):not([blank-before])
 fact blank-after of declaration fails : + fn-decl | :not([blank-before]):not(declaration fn-decl)

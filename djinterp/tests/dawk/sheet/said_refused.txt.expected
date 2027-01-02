@@ -1,0 +1,7 @@
+tests/dawk/sheet/said_refused.txt:1: a repair stands under its rule
+    repair: blank-before 1
+tests/dawk/sheet/said_refused.txt:4: a repair stands under its rule
+    repair: blank-before 1
+tests/dawk/sheet/said_refused.txt:5: I don't know the word 'juggle'.
+    no function may juggle
+tests/dawk/sheet/said_refused.txt:8: a rule of selectors has no "}" at a line's end
