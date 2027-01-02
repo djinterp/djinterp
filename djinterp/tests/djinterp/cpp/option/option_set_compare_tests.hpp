@@ -46,7 +46,7 @@
 * path:      /tests/djinterp/cpp/option/option_set_compare_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -100,6 +100,12 @@ struct DCmpExpanderAb
     using expanded_t = std::tuple<DOption<cmp_key::a>, DOption<cmp_key::b>>;
 };
 
+// passthrough marker: contributes nothing
+struct DCmpMarker
+{
+    using expanded_t = std::tuple<>;
+};
+
 // DCmpVal
 //   a local compile-time value carrier, meant to sit in an option's args as
 // DOption<K, DCmpVal<V>>.  Stands in for whatever value carrier a real caller
@@ -108,11 +114,17 @@ template<auto _V>
 struct DCmpVal
 {};
 
+// multi-expander: contributes options for keys a and b, each with a value
+struct DCmpExpanderValues
+{
+    using expanded_t = std::tuple<DOption<cmp_key::a, DCmpVal<5>>,
+                                  DOption<cmp_key::b, DCmpVal<10>>>;
+};
+
 // extract_cmp_val
 //   a self-contained unary extractor in the {DValueAbsent | DValuePresent<V>}
 // interface: DValuePresent<V> when the option leads with DCmpVal<V>, else
-// DValueAbsent.  The primary handles every other operand - crucially including
-// DLookupNotFound, which option_set_value_eq feeds it on a key miss.
+// DValueAbsent, which the primary gives for every other option.
 template<typename _Opt>
 struct extract_cmp_val
 {
@@ -144,6 +156,7 @@ bool keylist_equal();
 bool congruity_key();
 bool congruity_type();
 bool congruity_type_stronger_than_key();
+bool congruity_type_expander();
 
 // - IV.  value carriers -
 bool carriers_value_absent();
@@ -156,6 +169,7 @@ bool value_eq_value_differs();
 bool value_eq_keys_differ();
 bool value_eq_absent_carrier();
 bool value_eq_empty();
+bool value_eq_expander();
 
 // ===========================================================================
 // III. BLOCK PROVIDERS
