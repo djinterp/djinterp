@@ -15,7 +15,7 @@
 * path:      /src/djinterp/c/event/event_table_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/event/event_table_common.h"  // corresponding header
 // std
@@ -314,6 +314,8 @@ d_internal_event_table_find_zombie(
     return D_EVENT_INDEX_NONE;
 }
 
+#if ( (D_INTERNAL_EVENT_TABLE_ORDERED_ITERATION == 1) ||                       \
+      (D_INTERNAL_EVENT_TABLE_MERGE == 1) )
 /**
  * @brief Whether the live entries' ids rise with their slot index.
  *
@@ -421,6 +423,7 @@ d_internal_event_table_next_in_order(
 
     return best;
 }
+#endif  // D_INTERNAL_EVENT_TABLE_ORDERED_ITERATION == 1 || MERGE == 1
 
 /**
  * @brief The next live letter of one word in bind order.
