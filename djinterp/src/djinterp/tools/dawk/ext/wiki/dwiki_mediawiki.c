@@ -34,7 +34,7 @@
 * path:      /src/djinterp/tools/dawk/ext/wiki/dwiki_mediawiki.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-*                                                            revised: 2026.12.31
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 // std
 #include <stdio.h>   // snprintf
@@ -2809,13 +2809,15 @@ d_internal_include_only(
                                                                11u,
                                                                &end_at);
     const size_t      inner  = (close == D_WIKI_NONE) ? _end : close;
+    const size_t      after  = (empty)                ? _open_end
+                             : (close == D_WIKI_NONE) ? _end
+                             :                          end_at;
 
     struct dj_internal_hidden* const hidden =
         d_internal_hide(_mw,
                         D_INTERNAL_INCLUDED,
                         _at,
-                        (empty) ? _open_end
-                                : (close == D_WIKI_NONE) ? _end : end_at);
+                        after);
 
     // memory that ran out
     if (!hidden)
@@ -2830,7 +2832,7 @@ d_internal_include_only(
     hidden->name        = _at + 1u;
     hidden->name_length = 11u;
 
-    // what it holds, read apart
+    // what it holds, read apart; `hidden` is no more once more is kept
     if ( (!empty) &&
          (_depth < D_INTERNAL_MOST_DEPTH) )
     {
@@ -2840,7 +2842,7 @@ d_internal_include_only(
                               _depth + 1u);
     }
 
-    return hidden->end;
+    return after;
 }
 
 /**

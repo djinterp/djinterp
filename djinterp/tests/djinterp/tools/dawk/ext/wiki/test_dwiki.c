@@ -28,7 +28,7 @@
 * path:      /tests/djinterp/tools/dawk/ext/wiki/test_dwiki.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-*                                                            revised: 2026.12.31
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/wiki/dwiki.h"  // corresponding header
 // std
@@ -4419,6 +4419,105 @@ d_tests_dump(
 // main
 //==============================================================================
 
+/**
+ * @brief Reads a page of a text, a piece said over and over, and a text after
+ *        it.
+ *
+ * @param[out] _wiki     receives the page; released by the caller.
+ * @param[out] _text     receives its text, which the page borrows; freed by
+ *                       the caller after it.
+ * @param[in]  _dialect  the page's dialect.
+ * @param[in]  _first    what the page begins with.
+ * @param[in]  _piece    the piece.
+ * @param[in]  _count    how often it is said.
+ * @param[in]  _last     what the page ends with.
+ * @return true when it was read; false otherwise, which is a failed check.
+ */
+static
+bool
+d_tests_read_long(
+    struct dj_wiki*        _wiki,
+    struct dj_wiki_buffer* _text,
+    enum dj_wiki_dialect   _dialect,
+    const char*            _first,
+    const char*            _piece,
+    size_t                 _count,
+    const char*            _last
+)
+{
+    char problem[128] = {0};
+
+    memset(_wiki,
+           0,
+           sizeof(*_wiki));
+    memset(_text,
+           0,
+           sizeof(*_text));
+    (void)d_wiki_buffer_add_text(_text,
+                                 _first);
+
+    for (size_t at = 0; at < _count; ++at)
+    {
+        (void)d_wiki_buffer_add_text(_text,
+                                     _piece);
+    }
+
+    (void)d_wiki_buffer_add_text(_text,
+                                 _last);
+
+    const bool read = ( (!_text->failed) &&
+                        (d_wiki_read(_wiki,
+                                     _text->text,
+                                     _text->length,
+                                     _dialect,
+                                     problem,
+                                     sizeof(problem))) );
+
+    d_tests_check(read,
+                  "a long page reads");
+
+    return read;
+}
+
+/*
+d_tests_long_pages
+  Pages with more of one thing than a page is likely to have.
+  Tests the following:
+  - what follows an <includeonly> that holds 1,000 comments is read from
+    where it ends
+*/
+static
+void
+d_tests_long_pages(void)
+{
+    struct dj_wiki        wiki = {0};
+    struct dj_wiki_buffer text = { NULL, 0u, 0u, false };
+
+    puts("long pages");
+
+    // the record of the element moves as those within it are kept
+    if (d_tests_read_long(&wiki,
+                          &text,
+                          D_WIKI_MEDIAWIKI,
+                          "<includeonly>",
+                          "<!-- c -->",
+                          1000u,
+                          "</includeonly>[[After]] it"))
+    {
+        d_tests_count_is(wiki.link_count,
+                         1u,
+                         "includeonly: one link after it");
+        d_tests_count_is((wiki.link_count > 0u) ? wiki.links[0].start : 0u,
+                         text.length - strlen("[[After]] it"),
+                         "includeonly: and where it is");
+    }
+
+    d_wiki_release(&wiki);
+    d_wiki_buffer_free(&text);
+
+    return;
+}
+
 /*
 main
   The unit checks; with --corpus every page under the directories, with
@@ -4512,6 +4611,7 @@ main(
     d_tests_writing_markdown();
     d_tests_writing_mediawiki();
     d_tests_toc();
+    d_tests_long_pages();
     d_tests_documents( (_argc > 1) ? _argv[1] : ".");
 
     printf("\n%d checks, %d failed\n",
