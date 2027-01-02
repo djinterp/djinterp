@@ -3783,6 +3783,56 @@ static const char* const dj_internal_tests_desc_fr_asked_asked[] =
     NULL
 };
 
+// dj_internal_tests_desc_fr_perfect_written
+//   constant: the perfect and the progressive, in each tense and after a
+// modal (DS222 A).
+static const char* const dj_internal_tests_desc_fr_perfect_written[] =
+{
+    "you have pushed 5",              "Vous avez empilé 5.",
+    "you had not pushed 5",           "Vous n'aviez pas empilé 5.",
+    "had it stopped?",                "Est-ce qu'il s'était arrêté ?",
+    "you would have pushed 5",        "Vous auriez empilé 5.",
+    "you must have pushed 5",         "Vous devez avoir empilé 5.",
+    "if the stack had been empty, I would have pushed 5",
+    "Si la pile avait été vide, j'aurais empilé 5.",
+    "the stack has been empty",       "La pile a été vide.",
+    "5 had been pushed",              "5 avait été empilé.",
+    "5 is being pushed",              "5 est en train d'être empilé.",
+    "you were not pushing 5",         "Vous n'étiez pas en train d'empiler 5.",
+    "you will be pushing 5",          "Vous serez en train d'empiler 5.",
+    "you have been pushing 5",        "Vous avez été en train d'empiler 5.",
+    "I am trying to push 5",          "Je suis en train d'essayer d'empiler 5.",
+    "had you finished pushing 5?", "Est-ce que vous aviez fini d'empiler 5 ?",
+    "who has pushed 5?",              "Qui a empilé 5 ?",
+    "which numbers have been pushed?", "Quels nombres ont été empilés ?",
+    "the numbers that I have not pushed",
+    "Les nombres que je n'ai pas empilés.",
+    "you might pop",                  "Vous pourriez dépiler.",
+    "the stack used to be empty",     "La pile était vide.",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_perfect_read
+//   constant: the same read.
+static const char* const dj_internal_tests_desc_fr_perfect_read[] =
+{
+    "j'avais empilé 5",               "I had pushed 5",
+    "la pile a été vide",             "the stack has been empty",
+    "vous étiez en train d'empiler 5", "you were pushing 5",
+    "vous l'aviez empilé",            "you had pushed it",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_perfect_asked
+//   constant: the same asked inverted.
+static const char* const dj_internal_tests_desc_fr_perfect_asked[] =
+{
+    "had you pushed 5?",              "Aviez-vous empilé 5 ?",
+    "had the stack been empty?",      "La pile avait-elle été vide ?",
+    "is 5 being pushed?",             "5 est-il en train d'être empilé ?",
+    NULL
+};
+
 // dj_internal_tests_desc_french_cards
 //   constant: the cards, in the order they were built.
 static const struct dj_tests_desc_french_card
@@ -3851,7 +3901,11 @@ static const struct dj_tests_desc_french_card
     { "who, what, which, how many, when and where, and a clause about a noun, in each form (DS222 A)",
       dj_internal_tests_desc_fr_asked_written,
       dj_internal_tests_desc_fr_asked_read,
-      dj_internal_tests_desc_fr_asked_asked }
+      dj_internal_tests_desc_fr_asked_asked },
+    { "the perfect and the progressive, in each tense and after a modal (DS222 A)",
+      dj_internal_tests_desc_fr_perfect_written,
+      dj_internal_tests_desc_fr_perfect_read,
+      dj_internal_tests_desc_fr_perfect_asked }
 };
 
 /*

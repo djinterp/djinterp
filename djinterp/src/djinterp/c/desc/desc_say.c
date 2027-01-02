@@ -4069,8 +4069,8 @@ d_internal_desc_say_alternative(
 }
 
 /**
- * @brief Whether an alternative is the elided form of a choice's first, French's
- *        "n'" of {ne|n'}: the first is said for it, which the orthography
+ * @brief Whether an alternative is the elided form of a choice's first,
+ *        French's "n'" of {ne|n'}: the first is said for it, which the orthography
  *        elides where the word after it begins so ("n'est", "ne sont").
  *
  * @param[in] _w   the writer.

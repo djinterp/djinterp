@@ -778,3 +778,28 @@ quand avez-vous empilé 5 ? => quand est-ce que vous avez empilé 5 ?
 combien y en a-t-il ? => combien ?
 qu'est-ce qui n'a pas été supprimé ?
 quel est le nombre au sommet ?
+
+## le parfait et ce qui est en train, à chaque temps (DS222 A)
+vous avez empilé 5
+vous n'aviez pas empilé 5
+est-ce qu'il s'était arrêté ?
+vous auriez empilé 5
+vous devez avoir empilé 5
+si la pile avait été vide, j'aurais empilé 5
+la pile a été vide
+5 avait été empilé
+5 est en train d'être empilé
+vous n'étiez pas en train d'empiler 5
+vous serez en train d'empiler 5
+vous avez été en train d'empiler 5
+je suis en train d'essayer d'empiler 5
+est-ce que vous aviez fini d'empiler 5 ?
+qui a empilé 5 ?
+quels nombres ont été empilés ?
+les nombres que je n'ai pas empilés
+vous pourriez dépiler
+j'avais empilé 5
+vous étiez en train d'empiler 5
+vous l'aviez empilé
+vous l'aurez aidé à empiler 5
+il y avait eu 5
