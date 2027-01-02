@@ -721,13 +721,252 @@ d_internal_desc_items(
     return term;
 }
 
-/*
-d_internal_desc_fit
-  A slot binds; a list fits item by item, its splices taking runs; anything else
-must equal the term.
-*/
+/**
+ * @brief A term fitted to a clause with its gap filled, or with a part more
+ *        (D_INTERNAL_DESC_FILL, D_INTERNAL_DESC_ADD; DS222 A): one of the
+ *        term's parts is what fills it, or the part, and the clause is the term
+ *        with a gap there, or without it.
+ *
+ * @param[in,out] _w        the writer.
+ * @param[in]     _x        the construction.
+ * @param[in]     _meaning  (fill CLAUSE X) or (add CLAUSE PART).
+ * @param[in]     _term     the term.
+ * @param[in,out] _bound    each slot's part.
+ * @return 1 when it fits, else 0.
+ */
 static int
-d_internal_desc_fit(
+d_internal_desc_fit_made(
+    struct dj_internal_desc_writer*    _w,
+    const struct dj_desc_construction* _x,
+    const struct dj_desc_term*         _meaning,
+    const struct dj_desc_term*         _term,
+    const struct dj_desc_term**        _bound
+)
+{
+    const int add = (_meaning->items[0]->symbol == _w->session->sym.add);
+
+    // no clause
+    if (!d_desc_term_is(_w->session,
+                        _term,
+                        "clause"))
+    {
+        return 0;
+    }
+
+    // each part of the clause
+    for (size_t i = 2u; i < _term->count; ++i)
+    {
+        const struct dj_desc_term* const part = _term->items[i];
+        const struct dj_desc_term*       was[D_CFG_DESC_SLOTS] = { 0 };
+        const struct dj_desc_term*       rest = NULL;
+        // what fills a gap is a subject or an object
+        const int                        may  =
+            ( (add)                     ||
+              (d_desc_term_is(_w->session,
+                              part,
+                              "subj"))  ||
+              (d_desc_term_is(_w->session,
+                              part,
+                              "obj")) );
+
+        memcpy((void*)was,
+               (const void*)_bound,
+               sizeof(was));
+
+        // the part, or what it says; and the rest of the clause
+        if ( (may)                                                &&
+             (d_internal_desc_fit(_w,
+                                  _x,
+                                  _meaning->items[2],
+                                  add ? part : part->items[1],
+                                  _bound))                        &&
+             ((rest = d_desc_internal_clause_less(_w->session,
+                                                  _term,
+                                                  i,
+                                                  add)) != NULL)  &&
+             (d_internal_desc_fit(_w,
+                                  _x,
+                                  _meaning->items[1],
+                                  rest,
+                                  _bound)) )
+        {
+            return 1;
+        }
+
+        memcpy((void*)_bound,
+               (const void*)was,
+               sizeof(was));
+    }
+
+    return 0;
+}
+
+/**
+ * @brief A clause fitted to a loose line's (DS222 A): each of the line's parts
+ *        finds the first of the clause's not yet taken that it fits, a slot's
+ *        one its category could say, and the rest are its splice's, as they
+ *        stand.
+ *
+ * @param[in,out] _w        the writer.
+ * @param[in]     _x        the construction.
+ * @param[in]     _meaning  its clause.
+ * @param[in]     _term     the clause.
+ * @param[in,out] _bound    each slot's part.
+ * @return 1 when it fits, else 0.
+ */
+static int
+d_internal_desc_fit_loose(
+    struct dj_internal_desc_writer*    _w,
+    const struct dj_desc_construction* _x,
+    const struct dj_desc_term*         _meaning,
+    const struct dj_desc_term*         _term,
+    const struct dj_desc_term**        _bound
+)
+{
+    const struct dj_desc_term* rest[64] = { 0 };
+    const struct dj_desc_term* splice   = NULL;
+    uint64_t                   taken    = 0u;
+    size_t                     n        = 0u;
+
+    // the verb, and no more parts than can be counted
+    if ( (_term->count < 2u)   ||
+         (_term->count > 64u)  ||
+         (!d_internal_desc_fit(_w,
+                               _x,
+                               _meaning->items[1],
+                               _term->items[1],
+                               _bound)) )
+    {
+        return 0;
+    }
+
+    // each of the line's parts
+    for (size_t i = 2u; i < _meaning->count; ++i)
+    {
+        const struct dj_desc_term* const part = _meaning->items[i];
+        const int                        slot =
+            (part->kind == D_DESC_TERM_SLOT);
+        const struct dj_desc_elem* const e    =
+            slot ? d_internal_desc_slot_elem(&_w->session->grammar,
+                                             _x,
+                                             part->symbol) : NULL;
+        int                              found = 0;
+
+        // what is left is its
+        if ( (slot) &&
+             ((part->flags & D_DESC_TERM_FLAG_SPLICE) != 0u) )
+        {
+            splice = part;
+
+            continue;
+        }
+
+        // the first of the clause's that it fits
+        for (size_t j = 2u;
+             ( (!found) &&
+               (j < _term->count) );
+             ++j)
+        {
+            found = ( ((taken & ((uint64_t)1u << j)) == 0u)  &&
+                      ( (e == NULL) ||
+                        (d_internal_desc_could_say(
+                             _w,
+                             e->take,
+                             _term->items[j])) )             &&
+                      (d_internal_desc_fit(_w,
+                                           _x,
+                                           part,
+                                           _term->items[j],
+                                           _bound)) );
+            taken |= found ? ((uint64_t)1u << j) : 0u;
+        }
+
+        if (!found)
+        {
+            return 0;
+        }
+    }
+
+    // the rest, as they stand
+    for (size_t j = 2u; j < _term->count; ++j)
+    {
+        if ((taken & ((uint64_t)1u << j)) == 0u)
+        {
+            rest[n++] = _term->items[j];
+        }
+    }
+
+    if (splice == NULL)
+    {
+        return (n == 0u) ? 1 : 0;
+    }
+
+    _bound[splice->symbol] = d_internal_desc_items(_w,
+                                                   rest,
+                                                   n);
+
+    return (_bound[splice->symbol] != NULL) ? 1 : 0;
+}
+
+/**
+ * @brief A clause as a loose line says it, its parts in the line's order, for
+ *        its verb's frames (d_desc_internal_frames_let).
+ *
+ * @param[in,out] _w      the writer.
+ * @param[in]     _x      the construction, its meaning a clause.
+ * @param[in]     _bound  each slot's part.
+ * @return the clause, or `NULL` when the scratch is spent.
+ */
+static const struct dj_desc_term*
+d_internal_desc_loose_said(
+    struct dj_internal_desc_writer*   _w,
+    const struct dj_desc_construction* _x,
+    const struct dj_desc_term* const* _bound
+)
+{
+    const struct dj_desc_term* items[64] = { 0 };
+    size_t                     n         = 0u;
+
+    // each of the line's parts: a splice's items, a slot's part, or the part
+    // as the line names it
+    for (size_t i = 0u; i < _x->meaning->count; ++i)
+    {
+        const struct dj_desc_term* const part = _x->meaning->items[i];
+        const struct dj_desc_term* const said =
+            (part->kind == D_DESC_TERM_SLOT) ? _bound[part->symbol] : part;
+        const int                        many =
+            ( (part->kind == D_DESC_TERM_SLOT) &&
+              ((part->flags & D_DESC_TERM_FLAG_SPLICE) != 0u) );
+
+        // each item of a splice, or the one
+        for (size_t k = 0u;
+             ( (said != NULL)                   &&
+               (k < (many ? said->count : 1u))  &&
+               (n < 64u) );
+             ++k)
+        {
+            items[n++] = many ? said->items[k] : said;
+        }
+    }
+
+    return d_internal_desc_items(_w,
+                                 items,
+                                 n);
+}
+
+/**
+ * @brief A list fitted item by item, its splices taking runs: all that are left
+ *        when last, else as many as the slot's category could say.
+ *
+ * @param[in,out] _w        the writer.
+ * @param[in]     _x        the construction.
+ * @param[in]     _meaning  its meaning, or a part of it, a list.
+ * @param[in]     _term     the list it meets.
+ * @param[in,out] _bound    each slot's part.
+ * @return 1 when it fits, else 0.
+ */
+static int
+d_internal_desc_fit_items(
     struct dj_internal_desc_writer*    _w,
     const struct dj_desc_construction* _x,
     const struct dj_desc_term*         _meaning,
@@ -739,38 +978,7 @@ d_internal_desc_fit(
     size_t                       j = 0;
     unsigned                     k = 0u;
 
-    if (_term == NULL)
-    {
-        return 0;
-    }
-
-    // a slot binds the term, or must equal what it bound
-    if (_meaning->kind == D_DESC_TERM_SLOT)
-    {
-        k = _meaning->symbol;
-
-        if (_bound[k] != NULL)
-        {
-            return d_desc_term_equal(_bound[k],
-                                     _term);
-        }
-
-        _bound[k] = _term;
-
-        return 1;
-    }
-
-    if (_meaning->kind != D_DESC_TERM_LIST)
-    {
-        return d_desc_term_equal(_meaning,
-                                 _term);
-    }
-
-    if (_term->kind != D_DESC_TERM_LIST)
-    {
-        return 0;
-    }
-
+    // each of the meaning's items
     for (size_t i = 0; i < _meaning->count; ++i)
     {
         const struct dj_desc_term* part = _meaning->items[i];
@@ -833,6 +1041,86 @@ d_internal_desc_fit(
     }
 
     return (j == _term->count) ? 1 : 0;
+}
+
+/*
+d_internal_desc_fit
+  A slot binds; a list fits item by item, its splices taking runs; a clause with
+its gap filled, or a part more, and a loose line's clause, each its own way
+(DS222 A); anything else must equal the term.
+*/
+static int
+d_internal_desc_fit(
+    struct dj_internal_desc_writer*    _w,
+    const struct dj_desc_construction* _x,
+    const struct dj_desc_term*         _meaning,
+    const struct dj_desc_term*         _term,
+    const struct dj_desc_term**        _bound
+)
+{
+    if (_term == NULL)
+    {
+        return 0;
+    }
+
+    // a slot binds the term, or must equal what it bound
+    if (_meaning->kind == D_DESC_TERM_SLOT)
+    {
+        // what it bound before
+        if (_bound[_meaning->symbol] != NULL)
+        {
+            return d_desc_term_equal(_bound[_meaning->symbol],
+                                     _term);
+        }
+
+        _bound[_meaning->symbol] = _term;
+
+        return 1;
+    }
+
+    if (_meaning->kind != D_DESC_TERM_LIST)
+    {
+        return d_desc_term_equal(_meaning,
+                                 _term);
+    }
+
+    if (_term->kind != D_DESC_TERM_LIST)
+    {
+        return 0;
+    }
+
+    // a clause with its gap filled, or a part more
+    if ( (_meaning->count == 3u)                           &&
+         (_meaning->items[0]->kind == D_DESC_TERM_SYMBOL)  &&
+         ( (_meaning->items[0]->symbol == _w->session->sym.fill) ||
+           (_meaning->items[0]->symbol == _w->session->sym.add) ) )
+    {
+        return d_internal_desc_fit_made(_w,
+                                        _x,
+                                        _meaning,
+                                        _term,
+                                        _bound);
+    }
+
+    // a loose line's clause
+    if ( (_x->loose != 0u)          &&
+         (_meaning == _x->meaning)  &&
+         (d_desc_term_is(_w->session,
+                         _term,
+                         "clause")) )
+    {
+        return d_internal_desc_fit_loose(_w,
+                                         _x,
+                                         _meaning,
+                                         _term,
+                                         _bound);
+    }
+
+    return d_internal_desc_fit_items(_w,
+                                     _x,
+                                     _meaning,
+                                     _term,
+                                     _bound);
 }
 
 
@@ -3207,7 +3495,7 @@ d_internal_desc_turned_word(
  *        verb, and its subject's pronoun after that, "vous n'êtes pas" as
  *        "n'êtes-vous pas"; a noun, or a word no hyphen joins, stays, and its
  *        own pronoun is said there, "la pile est vide" as "la pile est-elle
- *        vide".
+ *        vide". What is asked of it may stand between, "pourquoi" (DS222 A).
  *
  * @param[in,out] _w     the writer: the clause its last words.
  * @param[in]     _at    the clause's first word, the mark before it.
@@ -3228,16 +3516,28 @@ d_internal_desc_turned(
     struct dj_internal_desc_said        pronoun = { 0 };
     struct dj_desc_elem                 own     = { 0 };
     const size_t                        finite  = _turn->finite;
+    size_t                              mark    = _at;
+
+    // back to the mark, before what is asked of the clause: "pourquoi"
+    while ( (mark > 0u) &&
+            (strcmp(said[mark - 1u].text,
+                    D_INTERNAL_DESC_ASKED) != 0) )
+    {
+        --mark;
+    }
 
     // no mark before it, no finite verb, or one asked another way
-    if ( (_at == 0u)                           ||
-         (strcmp(said[_at - 1u].text,
-                 D_INTERNAL_DESC_ASKED) != 0)  ||
-         (finite == 0u)                        ||
+    if ( (mark == 0u)    ||
+         (finite == 0u)  ||
          (_turn->never) )
     {
         return 0;
     }
+
+    // what is between them, where the mark was
+    memmove(&said[mark - 1u],
+            &said[mark],
+            (_at - mark) * sizeof(said[0]));
 
     hyphen.text = "-";
     hyphen.size = 1u;
@@ -3346,7 +3646,8 @@ d_internal_desc_say_inverted(
  * @brief Whether a category's slot says a part, by its number and person: one
  *        said .sg or .pl a part of that number only (DS123 B: "la pile est-
  *        elle", "les nombres sont-ils"), one said .3 a part of that person
- *        only (DS189 A: "le programme empile-t-il", and I not so).
+ *        only (DS189 A: "le programme empile-t-il", and I not so); a clause,
+ *        said in the slot's, of any.
  *
  * @param[in,out] _w     the writer.
  * @param[in]     _e     the slot's element.
@@ -3364,6 +3665,14 @@ d_internal_desc_category_takes(
                                                PERSON);
     const dj_desc_features person = _e->want & dim;
     dj_desc_features       have   = 0u;
+
+    // a clause has no number of its own: its verb takes the slot's (DS222 A)
+    if (d_desc_term_is(_w->session,
+                       _term,
+                       "clause"))
+    {
+        return 1;
+    }
 
     // another number than the one it says
     if ( ( (_e->mode & D_DESC_MODE_SINGULAR) &&
@@ -3783,10 +4092,10 @@ d_internal_desc_say_elided(
         _w->session->language->orthography.elisions;
 
     // the first itself, or either no word
-    if ( (_lo == _e->lo)                     ||
-         (_lo >= _e->hi)                     ||
-         (first->type != D_DESC_ELEM_LIT)    ||
-         (said->type != D_DESC_ELEM_LIT)     ||
+    if ( (_lo == _e->lo)                   ||
+         (_lo >= _e->hi)                   ||
+         (first->type != D_DESC_ELEM_LIT)  ||
+         (said->type != D_DESC_ELEM_LIT)   ||
          (pair == NULL) )
     {
         return 0;
@@ -4194,11 +4503,16 @@ d_internal_desc_say_fits(
         return 0;
     }
 
-    return d_desc_internal_frames_let(_w->session,
-                                      _x,
-                                      _bound,
-                                      said,
-                                      _w->verb.entry);
+    return d_desc_internal_frames_let(
+               _w->session,
+               _x,
+               _bound,
+               ( (_x->loose != 0u) &&
+                 (_x->clause == 1u) ) ? d_internal_desc_loose_said(_w,
+                                                                   _x,
+                                                                   _bound)
+                                      : said,
+               _w->verb.entry);
 }
 
 /**

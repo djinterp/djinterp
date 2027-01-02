@@ -765,8 +765,8 @@ d_internal_desc_fill(
  * @param[in,out] _r        the reading.
  * @param[in]     _meaning  the meaning, a list.
  * @param[in]     _slots    the slots' terms.
- * @return the term, or `NULL` for a slot not filled, more than 96 items, or a
- *         spent scratch.
+ * @return the term, or `NULL` for a slot not filled, more than 96 items, a
+ *         (fill ...) of no gap, or a spent scratch.
  */
 static struct dj_desc_term*
 d_internal_desc_fill_list(
@@ -824,6 +824,19 @@ d_internal_desc_fill_list(
         }
 
         items[count++] = filled;
+    }
+
+    // a clause with its gap filled, or a part more (DS222 A)
+    if ( (count == 3u)                           &&
+         (items[0]->kind == D_DESC_TERM_SYMBOL)  &&
+         ( (items[0]->symbol == _r->session->sym.fill) ||
+           (items[0]->symbol == _r->session->sym.add) ) )
+    {
+        return d_desc_internal_clause_made(_r->session,
+                                           items[1],
+                                           items[2],
+                                           items[0]->symbol ==
+                                               _r->session->sym.add);
     }
 
     struct dj_desc_term* term = d_desc_internal_term_new(_r->session->scratch,
@@ -4802,6 +4815,26 @@ d_internal_desc_features_of(
     dj_desc_features features =
         (_x->lead < _x->slots) ? _s->features[_x->lead] : _s->lemmas;
 
+    // a clause with no subject said: its finite verb's, the auxiliary's where
+    // it has one (DS222 A)
+    if (_x->gapped != 0u)
+    {
+        const dj_desc_features person = D_DESC_DIM(language,
+                                                   PERSON);
+
+        features = _s->lemmas;
+
+        // the first slot with a person, where no lemma has one
+        for (size_t k = 0;
+             ( (k < _x->slots) &&
+               ((features & person) == 0u) );
+             ++k)
+        {
+            features = ((_s->features[k] & person) != 0u) ? _s->features[k]
+                                                          : features;
+        }
+    }
+
     // a number leading: singular and the third person
     if ( (_x->lead < _x->slots) &&
          (d_internal_desc_takes_number(_r,
@@ -4895,6 +4928,61 @@ d_internal_desc_led_astray(
 }
 
 /**
+ * @brief A meaning just made held to its clause's verb's frames
+ *        (d_desc_internal_frames_fit), and a loose line's clause put in a
+ *        clause's order (DS222 A).
+ *
+ * @param[in,out] _r      the reading.
+ * @param[in]     _x      the construction.
+ * @param[in]     _s      the way it was read.
+ * @param[in,out] _made   the meaning, or `NULL`.
+ * @param[in,out] _added  the cost, the frame's added.
+ * @param[out]    _why    the refusal.
+ * @return 0 when they let it be, or it has no clause; 1 when not; -1 when the
+ *         scratch is spent.
+ */
+static int
+d_internal_desc_held(
+    struct dj_internal_desc_reader*      _r,
+    const struct dj_desc_construction*   _x,
+    const struct dj_internal_desc_state* _s,
+    struct dj_desc_term*                 _made,
+    unsigned*                            _added,
+    struct dj_desc_refusal*              _why
+)
+{
+    int fits = 0;
+
+    // no clause to hold
+    if ( (_made == NULL) ||
+         (_x->clause == 0u) )
+    {
+        return 0;
+    }
+
+    fits = d_desc_internal_frames_fit(_r->session,
+                                      _x,
+                                      _s->slot,
+                                      _s->verb,
+                                      _made,
+                                      _added,
+                                      _why);
+
+    // a loose line's parts, in a clause's order
+    if ( (fits == 0)        &&
+         (_x->loose != 0u)  &&
+         (_x->clause == 1u) )
+    {
+        d_desc_internal_clause_order(
+            _r->session,
+            (const struct dj_desc_term**)_made->items,
+            _made->count);
+    }
+
+    return fits;
+}
+
+/**
  * @brief What a construction read whole means, from one way of reading it: its
  *        meaning with the slots filled (a list made new carries the span it
  *        read, _at to the way's token); its features and its number
@@ -4970,15 +5058,12 @@ d_internal_desc_complete(
 
         // a clause its verb's frames hold (desc_frames.c)
         struct dj_desc_refusal why = { 0 };
-        const int              fits = ( (made == NULL) ||
-                                        (_x->clause == 0u) ) ? 0
-            : d_desc_internal_frames_fit(_r->session,
-                                         _x,
-                                         _s->slot,
-                                         _s->verb,
-                                         made,
-                                         _added,
-                                         &why);
+        const int              fits = d_internal_desc_held(_r,
+                                                           _x,
+                                                           _s,
+                                                           made,
+                                                           _added,
+                                                           &why);
 
         // what the frames refused, kept where it ends furthest, for the
         // message when nothing reads

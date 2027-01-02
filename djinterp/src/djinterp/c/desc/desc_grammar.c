@@ -1818,7 +1818,7 @@ d_internal_desc_spelled(
 static const struct
 {
     const char* text;   // the attribute: "address=familiar"
-    uint8_t     field;  // 0 address, 1 asking, 2 unbound, 3 number
+    uint8_t     field;  // 0 address, 1 asking, 2 unbound, 3 number, 4 loose
     uint8_t     value;  // what the field is set to
 }
 dj_internal_desc_ways[] =
@@ -1831,6 +1831,7 @@ dj_internal_desc_ways[] =
     { "unbound",            2u, 1u                             },
     { "number=sg",          3u, 1u                             },
     { "number=pl",          3u, 2u                             },
+    { "loose",              4u, 1u                             },
     { NULL,                 0u, 0u                             }
 };
 
@@ -1839,7 +1840,8 @@ dj_internal_desc_ways[] =
  *        infinitive, and asking=marked or inverted (DS123 B), a line written
  *        only where the style asks for that way; unbound (DS128 A), a line
  *        written only where no noun was written before it in the sentence;
- *        number=sg or pl (DS151 A), the number of what it makes.
+ *        number=sg or pl (DS151 A), the number of what it makes; and loose
+ *        (DS222 A), a line whose clause's parts are in an order of its own.
  *
  * @param[in,out] _c     the compiling.
  * @param[in,out] _x     the construction.
@@ -1864,8 +1866,9 @@ d_internal_desc_attribute_way(
                      dj_internal_desc_ways[i].text,
                      _size) == 0) )
         {
-            uint8_t* const fields[4] = { &_x->address, &_x->asking,
-                                         &_x->unbound, &_x->number };
+            uint8_t* const fields[5] = { &_x->address, &_x->asking,
+                                         &_x->unbound, &_x->number,
+                                         &_x->loose };
             uint8_t* const field     = fields[dj_internal_desc_ways[i].field];
 
             *field = dj_internal_desc_ways[i].value;
@@ -2321,6 +2324,22 @@ d_internal_desc_meaning(
                                _size);
 
         return -1;
+    }
+
+    // a clause with a gap of its own
+    if (d_desc_term_is(_c->session,
+                       m,
+                       "clause"))
+    {
+        // each of its parts, for (HEAD (gap))
+        for (size_t i = 2u; i < m->count; ++i)
+        {
+            _x->gapped |= ( (m->items[i]->kind == D_DESC_TERM_LIST)  &&
+                            (m->items[i]->count == 2u)               &&
+                            (d_desc_term_is(_c->session,
+                                            m->items[i]->items[1],
+                                            "gap")) ) ? 1u : 0u;
+        }
     }
 
     const unsigned fixed = d_internal_desc_fixed(m);

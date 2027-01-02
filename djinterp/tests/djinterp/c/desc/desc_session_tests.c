@@ -3717,6 +3717,72 @@ static const char* const dj_internal_tests_desc_fr_phrase_read[] =
     NULL
 };
 
+// dj_internal_tests_desc_fr_asked_written
+//   constant: who, what, which, how many, when and where, and a clause about
+// a noun, in each form (DS222 A).
+static const char* const dj_internal_tests_desc_fr_asked_written[] =
+{
+    "who wrote the file?",            "Qui a écrit le fichier ?",
+    "what was on the stack?",         "Qu'est-ce qui était sur la pile ?",
+    "who is the owner?",              "Qui est le propriétaire ?",
+    "which test fails?",              "Quel test échoue ?",
+    "which files did you open?",
+    "Quels fichiers est-ce que vous avez ouverts ?",
+    "how many files did you open?",
+    "Combien de fichiers est-ce que vous avez ouverts ?",
+    "how many tests failed?",         "Combien de tests ont échoué ?",
+    "what had you pushed?",           "Qu'est-ce que vous aviez empilé ?",
+    "what was deleted?",              "Qu'est-ce qui a été supprimé ?",
+    "who did not push 5?",            "Qui n'a pas empilé 5 ?",
+    "what size is it?",               "De quelle taille est-elle ?",
+    "how full is the stack?", "À quel point est-ce que la pile est pleine ?",
+    "when was the file saved?",
+    "Quand est-ce que le fichier a été sauvegardé ?",
+    "why is the stack empty?",        "Pourquoi est-ce que la pile est vide ?",
+    "where was the file?",            "Où était le fichier ?",
+    "what was the top?",              "Quel était le sommet ?",
+    "whose stack is empty?",          "La pile de qui est vide ?",
+    "the files that were saved are big",
+    "Les fichiers qui ont été sauvegardés sont grands.",
+    "the boxes that do not hold 5",   "Les boîtes qui ne tiennent pas 5.",
+    "the numbers that you pushed onto the stack",
+    "Les nombres que vous avez empilés sur la pile.",
+    "the stack whose top is 5 is empty",
+    "La pile dont le sommet est 5 est vide.",
+    "the place where I pushed 5 is here", "L'endroit où j'ai empilé 5 est ici.",
+    "the number on top of the stack is 5",
+    "Le nombre au sommet de la pile est 5.",
+    "which one?",                     "Lequel ?",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_asked_read
+//   constant: the same read.
+static const char* const dj_internal_tests_desc_fr_asked_read[] =
+{
+    "qui a empilé 5 ?",               "who pushed 5?",
+    "qui êtes-vous ?",                "who are you?",
+    "quels fichiers avez-vous ouverts ?", "which files did you open?",
+    "combien de nombres contient la pile ?",
+    "how many numbers does the stack contain?",
+    "quelle taille a la pile ?",      "what size is the stack?",
+    "quand avez-vous empilé 5 ?",     "when did you push 5?",
+    "combien y en a-t-il ?",          "how many are there?",
+    "qu'est-ce qui n'a pas été supprimé ?", "what was not deleted?",
+    "quel est le nombre au sommet ?", "what is the number on top?",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_asked_asked
+//   constant: the same asked inverted.
+static const char* const dj_internal_tests_desc_fr_asked_asked[] =
+{
+    "which file did you open?",       "Quel fichier avez-vous ouvert ?",
+    "why did the test fail?",         "Pourquoi le test a-t-il échoué ?",
+    "what do you hold?",              "Que tenez-vous ?",
+    NULL
+};
+
 // dj_internal_tests_desc_french_cards
 //   constant: the cards, in the order they were built.
 static const struct dj_tests_desc_french_card
@@ -3781,7 +3847,11 @@ static const struct dj_tests_desc_french_card
     { "the phrases any verb may take, at a thing à and at a person chez (DS221 A)",
       dj_internal_tests_desc_fr_phrase_written,
       dj_internal_tests_desc_fr_phrase_read,
-      NULL }
+      NULL },
+    { "who, what, which, how many, when and where, and a clause about a noun, in each form (DS222 A)",
+      dj_internal_tests_desc_fr_asked_written,
+      dj_internal_tests_desc_fr_asked_read,
+      dj_internal_tests_desc_fr_asked_asked }
 };
 
 /*

@@ -331,6 +331,31 @@ d_internal_desc_knobs(
     return;
 }
 
+/**
+ * @brief Makes the symbols the engine knows a session's by: symbol 0, the empty
+ *        name, so that no real name is 0; and what heads a clause with its gap
+ *        filled, or with a part more (DS222 A).
+ *
+ * @param[in,out] _session  the session.
+ */
+static void
+d_internal_desc_symbols(
+    struct dj_desc* _session
+)
+{
+    (void)d_desc_symbol(_session,
+                        "",
+                        0);
+    _session->sym.fill = d_desc_symbol(_session,
+                                       D_INTERNAL_DESC_FILL,
+                                       sizeof(D_INTERNAL_DESC_FILL) - 1u);
+    _session->sym.add  = d_desc_symbol(_session,
+                                       D_INTERNAL_DESC_ADD,
+                                       sizeof(D_INTERNAL_DESC_ADD) - 1u);
+
+    return;
+}
+
 /*
 d_desc_new
   A language with no layout is refused: the engine reads no features without
@@ -387,10 +412,7 @@ d_desc_new(
         return NULL;
     }
 
-    // symbol 0 is the empty name, so no real name is 0
-    (void)d_desc_symbol(session,
-                        "",
-                        0);
+    d_internal_desc_symbols(session);
     (void)d_desc_internal_grammar_category(session,
                                            "S",
                                            1);
@@ -2648,6 +2670,13 @@ d_internal_desc_fold_rank(
 
     const char* tag = d_desc_symbol_text(_session,
                                          _item->items[0]->symbol);
+
+    // where the noun a clause is about is, (where (gap)), as what is asked
+    if (strcmp(tag,
+               "where") == 0)
+    {
+        tag = "wh";
+    }
 
     // each tag of the order
     for (k = 0u; dj_internal_desc_fold_order[k] != NULL; ++k)

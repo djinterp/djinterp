@@ -1244,6 +1244,14 @@ struct dj_desc_construction
                                             // (DS163 A); in writing, what
                                             // agrees with the slot it
                                             // fills takes it (DS167 A)
+    uint8_t                      loose;     // loose: 1: its clause's parts
+                                            // are put in the order a clause
+                                            // has them as it is read, and
+                                            // found in any as it is written
+                                            // (DS222 A)
+    uint8_t                      gapped;    // 1: its meaning is a clause with
+                                            // a (gap) of its own, which a
+                                            // (fill ...) fills (DS222 A)
     uint8_t                      led;       // 1: the line says to=, the word
                                             // its infinitive is said after
                                             // (DS196 A)
@@ -1275,6 +1283,18 @@ struct dj_desc_construction
                                             // what the verb takes, a bit each
                                             // (DS196 A)
 };
+
+// D_INTERNAL_DESC_FILL
+//   constant: what heads a meaning made of a clause with its gap filled (DS222
+// A): (fill $1 X), the clause $1 with X where its (gap) is: French's "qui"
+// and a clause with no subject, (question (fill $1 (wh who))).
+#define D_INTERNAL_DESC_FILL "fill"
+
+// D_INTERNAL_DESC_ADD
+//   constant: what heads a meaning made of a clause with a part more (DS222
+// A): (add $2 (wh $1)), the clause $2 with the part in its place among the
+// others, "quand" and a clause.
+#define D_INTERNAL_DESC_ADD  "add"
 
 // D_DESC_CATEGORIES_MOST
 //   constant: the most categories a grammar has (D_CFG_DESC_CATEGORIES).
@@ -1931,6 +1951,43 @@ const struct dj_desc_term*
 d_desc_internal_frames_clause(
     const struct dj_desc_construction* _x,
     const struct dj_desc_term*         _term
+);
+
+/**
+ * @brief A clause with its gap filled, or with a part more in its place
+ *        (D_INTERNAL_DESC_FILL, D_INTERNAL_DESC_ADD; DS222 A).
+ *
+ * @param[in,out] _session  the session: its symbols and scratch.
+ * @param[in]     _clause   the clause.
+ * @param[in]     _part     what fills its gap; or the part, (HEAD ...).
+ * @param[in]     _add      1 for a part more, 0 to fill the gap.
+ * @return the clause, made new; `NULL` for a term that is none, one with no
+ *         gap, or one that has the part, and when the scratch is spent.
+ */
+struct dj_desc_term*
+d_desc_internal_clause_made(
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _clause,
+    const struct dj_desc_term* _part,
+    int                        _add
+);
+
+/**
+ * @brief A clause as d_desc_internal_clause_made was given it: one of its parts
+ *        taken out, or what the part is replaced by a gap.
+ *
+ * @param[in,out] _session  the session: its symbols and scratch.
+ * @param[in]     _clause   the clause.
+ * @param[in]     _at       the part's index in it.
+ * @param[in]     _add      1 to take the part out, 0 to leave a gap in it.
+ * @return the clause, made new, or `NULL` when the scratch is spent.
+ */
+const struct dj_desc_term*
+d_desc_internal_clause_less(
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _clause,
+    size_t                     _at,
+    int                        _add
 );
 
 /**
@@ -2798,6 +2855,7 @@ struct dj_desc_symbols
     uint32_t statement, question, command, clause, np, name, det, the;
     uint32_t plural, num, and_, or_, either, quantity, pronoun, apposition;
     uint32_t comma, semicolon, colon, open, close, a, an;
+    uint32_t fill, add;  // D_INTERNAL_DESC_FILL, D_INTERNAL_DESC_ADD
 };
 
 // dj_desc_seen

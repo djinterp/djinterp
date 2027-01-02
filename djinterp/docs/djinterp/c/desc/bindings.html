@@ -991,7 +991,7 @@ names none.</li>
 construction a line</h3>
 <pre><code>line     = CAT SP NAME [SP TONE] [SP USE] [SP &quot;rank=&quot; N] [SP &quot;cost=&quot; N]
            [SP &quot;address=&quot; ADDRESS] [SP &quot;asking=&quot; ASKING] [SP &quot;unbound&quot;]
-           [SP &quot;number=&quot; (sg | pl)] [SP &quot;to=&quot; [WORD]]
+           [SP &quot;number=&quot; (sg | pl)] [SP &quot;to=&quot; [WORD]] [SP &quot;loose&quot;]
            SP? &quot;:&quot; pattern &quot;=&gt;&quot; meaning
 CAT      = an upper-case category: S, Q, CL, IMP, NP, ...
 TONE     = terse | plain | elegant
@@ -1328,6 +1328,22 @@ core's.</td>
 <td>An <code>open</code> line, an <code>adjunct</code> line and an
 <code>expect</code> line each name one thing at least; a line of the
 keyword alone is refused, with what it lacks.</td>
+</tr>
+<tr class="even">
+<td>G14</td>
+<td>A meaning may say a clause by another (DS222 A).
+<code>(fill $1 X)</code> is the clause <code>$1</code> with <code>X</code>
+where its <code>(gap)</code> is, and <code>(add $2 (wh $1))</code> the
+clause <code>$2</code> with the part in its place among the others. French
+asks who by <code>qui {VP.3.sg} =&gt; (question (fill $1 (wh who)))</code>,
+<code>VP</code> being a clause with no subject said, <code>(subj
+(gap))</code>, and when by <code>quand est-ce que</code> and any clause. A
+clause with a gap has its finite verb's person and number, and a phrase any
+verb may take costs one more in it. What is written fits them the other way:
+the subject or the object that <code>X</code> says is taken out, a gap left.
+A line marked <code>loose</code> says its clause's parts in an order of its
+own: they are put in a clause's order as it is read, and found in any as it
+is written.</td>
 </tr>
 <tr class="even">
 <td>G14</td>

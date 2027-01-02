@@ -602,6 +602,7 @@ struct dj_internal_desc_clause
                                                // English's -ing form does
     int                              relative; // a relative clause's
     int                              passive;  // a passive clause's
+    int                              gapped;   // one with a gap (DS222 A)
     const char*                      refuses;  // its verb's refuses=, or
                                                // NULL (DS37 A)
     struct dj_internal_desc_phrase   phrases[D_INTERNAL_DESC_CLAUSE_PHRASES];
@@ -2151,7 +2152,11 @@ d_internal_desc_frames_held(
                                               _why);
     }
 
-    *_added += cost;
+    // a phrase any verb may take costs one more where the clause has a gap: of
+    // "la pile qui contient 5 avant le test" and the clause it is in, that
+    // one's (DS222 A)
+    *_added += cost + ( ( (_c->gapped) &&
+                          (cost != 0u) ) ? 1u : 0u );
 
     return 0;
 }
@@ -2197,6 +2202,7 @@ d_desc_internal_frames_fit(
 
     c.relative = (_x->clause & D_DESC_CLAUSE_RELATIVE) != 0u;
     c.passive  = (_x->clause & D_DESC_CLAUSE_PASSIVE) != 0u;
+    c.gapped   = _x->gapped != 0u;
 
     if ( (made == NULL)                    ||
          (made->kind != D_DESC_TERM_LIST)  ||
@@ -2305,6 +2311,201 @@ d_desc_internal_frames_clause(
     return ( (clause->kind != D_DESC_TERM_LIST)  ||
              (clause->count < 2u)                ||
              (clause->items[1]->kind != D_DESC_TERM_SYMBOL) ) ? NULL : clause;
+}
+
+/**
+ * @brief A list copied in the scratch, its items the same but one.
+ *
+ * @param[in,out] _session  the session: its scratch.
+ * @param[in]     _list     the list.
+ * @param[in]     _at       the item's index.
+ * @param[in]     _item     what stands there in the copy.
+ * @return the copy, or `NULL` when the scratch is spent.
+ */
+static struct dj_desc_term*
+d_internal_desc_frames_with(
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _list,
+    size_t                     _at,
+    const struct dj_desc_term* _item
+)
+{
+    struct dj_desc_term*        copy =
+        d_desc_internal_term_new(_session->scratch,
+                                 D_DESC_TERM_LIST);
+    const struct dj_desc_term** items = (const struct dj_desc_term**)
+        d_desc_internal_arena_get(_session->scratch,
+                                  sizeof(*items) * (_list->count + 1u));
+
+    // a spent arena: no copy
+    if ( (copy == NULL) ||
+         (items == NULL) )
+    {
+        return NULL;
+    }
+
+    memcpy((void*)items,
+           (const void*)_list->items,
+           sizeof(*items) * _list->count);
+    items[_at]  = _item;
+    *copy       = *_list;
+    copy->items = items;
+
+    return copy;
+}
+
+/*
+d_desc_internal_clause_made
+  The first part that is (HEAD (gap)) with what fills it in its place; or the
+clause with the part after the others, then put in its place
+(d_desc_internal_clause_order), where no part of its has the same head.
+*/
+struct dj_desc_term*
+d_desc_internal_clause_made(
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _clause,
+    const struct dj_desc_term* _part,
+    int                        _add
+)
+{
+    size_t at = 2u;
+
+    // no clause, or no part
+    if ( (_part == NULL)              ||
+         (!d_desc_term_is(_session,
+                          _clause,
+                          "clause"))  ||
+         ( (_add) &&
+           ( (_part->kind != D_DESC_TERM_LIST) ||
+             (_part->count == 0u) ) ) )
+    {
+        return NULL;
+    }
+
+    // each part of the clause, for the gap, or for one of the same head
+    while ( (at < _clause->count) &&
+            ( _add ? (_clause->items[at]->kind != D_DESC_TERM_LIST)  ||
+                     (_clause->items[at]->items[0]->symbol !=
+                      _part->items[0]->symbol)
+                   : (_clause->items[at]->kind != D_DESC_TERM_LIST)  ||
+                     (_clause->items[at]->count != 2u)               ||
+                     (!d_desc_term_is(_session,
+                                      _clause->items[at]->items[1],
+                                      "gap")) ) )
+    {
+        ++at;
+    }
+
+    // no gap to fill, or the part there already
+    if ((at < _clause->count) == (_add != 0))
+    {
+        return NULL;
+    }
+
+    // what fills it, in its place
+    if (!_add)
+    {
+        const struct dj_desc_term* const filled =
+            d_internal_desc_frames_with(_session,
+                                        _clause->items[at],
+                                        1u,
+                                        _part);
+
+        return (filled == NULL) ? NULL
+                                : d_internal_desc_frames_with(_session,
+                                                              _clause,
+                                                              at,
+                                                              filled);
+    }
+
+    struct dj_desc_term* const  made  =
+        d_desc_internal_term_new(_session->scratch,
+                                 D_DESC_TERM_LIST);
+    const struct dj_desc_term** items = (const struct dj_desc_term**)
+        d_desc_internal_arena_get(_session->scratch,
+                                  sizeof(*items) * (_clause->count + 1u));
+
+    // a spent arena: no clause
+    if ( (made == NULL) ||
+         (items == NULL) )
+    {
+        return NULL;
+    }
+
+    memcpy((void*)items,
+           (const void*)_clause->items,
+           sizeof(*items) * _clause->count);
+    items[_clause->count] = _part;
+    *made                 = *_clause;
+    made->items           = items;
+    made->count           = (uint16_t)(_clause->count + 1u);
+    d_desc_internal_clause_order(_session,
+                                 items,
+                                 made->count);
+
+    return made;
+}
+
+/*
+d_desc_internal_clause_less
+  The other parts as they stand; or the part with (gap) where what fills it
+was.
+*/
+const struct dj_desc_term*
+d_desc_internal_clause_less(
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _clause,
+    size_t                     _at,
+    int                        _add
+)
+{
+    // a gap in the part
+    if (!_add)
+    {
+        const struct dj_desc_term* const gap  = d_desc_term_symbol(_session,
+                                                                   "gap");
+        const struct dj_desc_term* const list =
+            (gap != NULL) ? d_desc_term_list(_session,
+                                             &gap,
+                                             1u) : NULL;
+        const struct dj_desc_term* const part =
+            (list != NULL) ? d_internal_desc_frames_with(_session,
+                                                         _clause->items[_at],
+                                                         1u,
+                                                         list) : NULL;
+
+        return (part == NULL) ? NULL
+                              : d_internal_desc_frames_with(_session,
+                                                            _clause,
+                                                            _at,
+                                                            part);
+    }
+
+    struct dj_desc_term* const  made  =
+        d_desc_internal_term_new(_session->scratch,
+                                 D_DESC_TERM_LIST);
+    const struct dj_desc_term** items = (const struct dj_desc_term**)
+        d_desc_internal_arena_get(_session->scratch,
+                                  sizeof(*items) * _clause->count);
+
+    // a spent arena: no clause
+    if ( (made == NULL) ||
+         (items == NULL) )
+    {
+        return NULL;
+    }
+
+    memcpy((void*)items,
+           (const void*)_clause->items,
+           sizeof(*items) * _at);
+    memcpy((void*)(items + _at),
+           (const void*)(_clause->items + _at + 1u),
+           sizeof(*items) * (_clause->count - _at - 1u));
+    *made       = *_clause;
+    made->items = items;
+    made->count = (uint16_t)(_clause->count - 1u);
+
+    return made;
 }
 
 /*
@@ -2532,47 +2733,6 @@ d_internal_desc_frames_marker(
     }
 
     return (first == _role) ? 0u : first;
-}
-
-/**
- * @brief A list copied in the scratch, its items the same but one.
- *
- * @param[in,out] _session  the session: its scratch.
- * @param[in]     _list     the list.
- * @param[in]     _at       the item's index.
- * @param[in]     _item     what stands there in the copy.
- * @return the copy, or `NULL` when the scratch is spent.
- */
-static struct dj_desc_term*
-d_internal_desc_frames_with(
-    struct dj_desc*            _session,
-    const struct dj_desc_term* _list,
-    size_t                     _at,
-    const struct dj_desc_term* _item
-)
-{
-    struct dj_desc_term*        copy =
-        d_desc_internal_term_new(_session->scratch,
-                                 D_DESC_TERM_LIST);
-    const struct dj_desc_term** items = (const struct dj_desc_term**)
-        d_desc_internal_arena_get(_session->scratch,
-                                  sizeof(*items) * (_list->count + 1u));
-
-    // a spent arena: no copy
-    if ( (copy == NULL) ||
-         (items == NULL) )
-    {
-        return NULL;
-    }
-
-    memcpy((void*)items,
-           (const void*)_list->items,
-           sizeof(*items) * _list->count);
-    items[_at]  = _item;
-    *copy       = *_list;
-    copy->items = items;
-
-    return copy;
 }
 
 /**

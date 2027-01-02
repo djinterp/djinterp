@@ -743,3 +743,38 @@ vous arrêtez à la fin => vous vous arrêtez à la fin
 empilez 5 sans le programme
 attendez jusqu'aux tests
 il y a 5 à la fin
+
+## qui, quoi, lequel, combien, quand et où, et ce qu'on dit d'un nom (DS222 A)
+qui a écrit le fichier ?
+qu'est-ce qui était sur la pile ?
+qui est le propriétaire ?
+quel test échoue ?
+quels fichiers est-ce que vous avez ouverts ?
+combien de fichiers est-ce que vous avez ouverts ?
+combien de tests ont échoué ?
+qu'est-ce que vous aviez empilé ?
+qu'est-ce qui a été supprimé ?
+qui n'a pas empilé 5 ?
+de quelle taille est-elle ?
+À quel point est-ce que la pile est pleine ?
+quand est-ce que le fichier a été sauvegardé ?
+pourquoi est-ce que la pile est vide ?
+où était le fichier ?
+quel était le sommet ?
+la pile de qui est vide ?
+les fichiers qui ont été sauvegardés sont grands
+les boîtes qui ne sont pas vides
+les nombres que vous avez empilés sur la pile
+la pile dont le sommet est 5 est vide
+l'endroit où j'ai empilé 5 est ici
+le nombre au sommet de la pile est 5
+lequel ?
+qui a empilé 5 ?
+qui êtes-vous ?
+quels fichiers avez-vous ouverts ? => quels fichiers est-ce que vous avez ouverts ?
+combien de nombres contient la pile ? => combien de nombres est-ce que la pile contient ?
+quelle taille a la pile ? => de quelle taille est la pile ?
+quand avez-vous empilé 5 ? => quand est-ce que vous avez empilé 5 ?
+combien y en a-t-il ? => combien ?
+qu'est-ce qui n'a pas été supprimé ?
+quel est le nombre au sommet ?
