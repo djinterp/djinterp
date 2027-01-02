@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/cpp/meta/concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.03.21
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -116,6 +116,8 @@ TABLE OF CONTENTS
 #include <tuple>        // std::tuple_size, std::tuple
 #include <type_traits>  // std::is_*, std::remove_cvref_t, ...
 #include <utility>      // std::declval
+// djinterp
+#include "./trait_detect.hpp"  // trait_detect_static_member,
 
 
 //==============================================================================
@@ -237,13 +239,21 @@ D_ENV_PP_VARIADIC_QUIET_END
 
 // D_CONCEPT_HAS_STATIC_MEMBER
 //   macro: emits a concept that is satisfied when `Type` has a static
-// member named MEMBER (of any kind). Concept analog of
-// D_TYPE_TRAIT_HAS_STATIC_MEMBER. Renamed from D_CONCEPT_DETECT_STATIC.
+// member named MEMBER, data or function, or an enumerator of that name.
+// Concept analog of D_TYPE_TRAIT_HAS_STATIC_MEMBER, and like it names the
+// member by its address, which refuses a field and a non-static function.
+// Renamed from D_CONCEPT_DETECT_STATIC.
 #define D_CONCEPT_HAS_STATIC_MEMBER(CONCEPT_NAME, MEMBER)                     \
-    template<typename Type>                                                  \
-    concept CONCEPT_NAME = requires {                                         \
-        Type::MEMBER;                                                        \
-    };
+    template<typename Type>                                                   \
+    concept CONCEPT_NAME =                                                    \
+        ( (requires {                                                         \
+              typename ::djinterp::internal::trait_detect_static_member<      \
+                  decltype(&Type::MEMBER)>::type;                             \
+          }) ||                                                               \
+          (requires {                                                         \
+              typename ::djinterp::internal::trait_detect_enumerator<         \
+                  decltype((Type::MEMBER))>::type;                            \
+          }) );
 
 // D_CONCEPT_HAS_BINARY_OP
 //   macro: emits a concept that is satisfied when two (const) `Type` operands
@@ -697,16 +707,28 @@ concept sizeable = requires(const Type& _t)
     requires std::convertible_to<typename Type::size_type, std::size_t>;
 };
 
+NS_INTERNAL
+
+    // names_max_size_c
+    //   concept: satisfied if `Type` has a static member `max_size`.
+    D_CONCEPT_HAS_STATIC_MEMBER(names_max_size_c,
+                                max_size)
+
+NS_END  // internal
+
 // has_max_size_c
 //   concept: satisfied if `Type` has a size_type alias and a max_size
 // static member convertible to it.
 // Parallels djinterp::has_max_size.
 template<typename Type>
-concept has_max_size_c = requires
-{
-    typename Type::size_type;
-    { Type::max_size } -> std::convertible_to<typename Type::size_type>;
-};
+concept has_max_size_c =
+    ( (internal::names_max_size_c<Type>) &&
+      (requires
+       {
+           typename Type::size_type;
+           { Type::max_size } ->
+               std::convertible_to<typename Type::size_type>;
+       }) );
 
 // bounded_c
 //   concept: satisfied if `Type` satisfies the unary concept-like predicate

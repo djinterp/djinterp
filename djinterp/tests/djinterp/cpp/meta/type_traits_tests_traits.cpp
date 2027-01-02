@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/cpp/meta/type_traits_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.29
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 // std
 #include <cstddef>      // std::size_t
@@ -60,6 +60,15 @@ struct has_max_size_wrong_type_t
 {
     using size_type = std::size_t;
     static constexpr const int max_size = 1024;
+};
+
+// has_max_size_field_t
+//   subject: max_size is `const size_type`, but a field of each object and not
+// a constant of the class. Negative case.
+struct has_max_size_field_t
+{
+    using size_type = std::size_t;
+    const size_type max_size;
 };
 
 // no_max_size_t
@@ -150,6 +159,8 @@ D_STATIC_ASSERT(has_max_size<has_max_size_wrong_type_t>::value == false,
                 "identity)");
 D_STATIC_ASSERT(has_max_size<no_max_size_t>::value == false,
                 "has_max_size: no max_size -> false");
+D_STATIC_ASSERT(has_max_size<has_max_size_field_t>::value == false,
+                "has_max_size: a field -> false");
 D_STATIC_ASSERT(has_max_size<int>::value == false,
                 "has_max_size<int> -> false");
 

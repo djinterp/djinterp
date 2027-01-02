@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/cpp/meta/type_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.03.09
-*                                                            revised: 2026.12.31
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -1285,14 +1285,14 @@ D_TYPE_TRAIT_TRUE(follows_rule_of_zero,
     typename std::enable_if<std::is_trivially_destructible<Type>::value>::type)
 
 // has_max_size
-//   trait: determines if a type has both a `size_type` alias, and a
-// `max_size` constexpr corresponding to that particular type.
+//   trait: determines if a type has both a `size_type` alias, and a static
+// constant `max_size` of that particular type. The member is named by its
+// address, which for a field is not a plain pointer.
 D_TYPE_TRAIT_TRUE(has_max_size,
                   typename Type::size_type,
-                  decltype(Type::max_size),
                   typename std::enable_if<std::is_same<
-        decltype(Type::max_size),
-        const typename Type::size_type
+        decltype(&Type::max_size),
+        const typename Type::size_type*
                   >::value>::type)
 
 // has_nested_template_type

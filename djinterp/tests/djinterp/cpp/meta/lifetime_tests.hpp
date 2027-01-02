@@ -40,6 +40,8 @@
 *        wins even when it declares the bottom value `none`.
 *
 *   THE FIXTURE VOCABULARY (normal mode only)
+*     opt_field / opt_method
+*                     types whose `lifetime_category` is not static: no opt-in.
 *     opt_ct / opt_rt / opt_both / opt_none
 *                     types declaring each of the four values via a
 *                     `lifetime_category` member.  opt_rt and opt_none are also
@@ -66,7 +68,7 @@
 * path:      /tests/djinterp/cpp/meta/lifetime_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_LIFETIME_TESTS_
@@ -177,6 +179,19 @@ struct opt_both
 struct opt_none
 {
     static constexpr DLifetime::value lifetime_category = DLifetime::none;
+};
+
+// opt_field / opt_method
+//   structs: a member named lifetime_category that is not static declares
+// nothing about the type.
+struct opt_field
+{
+    DLifetime::value lifetime_category;
+};
+
+struct opt_method
+{
+    DLifetime::value lifetime_category() const;
 };
 
 

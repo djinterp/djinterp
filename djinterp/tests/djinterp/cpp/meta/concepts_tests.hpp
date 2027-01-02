@@ -44,7 +44,7 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.29
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -527,6 +527,16 @@ struct bounded_container
     }
 };
 
+// max_size_field
+//   helper: a `max_size` that each object has, and not the class.  Negative
+// case for has_max_size_c.
+struct max_size_field
+{
+    using size_type = std::size_t;
+
+    size_type max_size;
+};
+
 // no_size_member
 //   helper: has size_type but no size() method.  Negative case for
 // `sizeable`.
@@ -744,6 +754,24 @@ struct method_haver
 // templates section, so it doubles as a negative fixture there.
 struct method_lacker
 {};
+
+// kstatic_field / kstatic_method / kstatic_enumerator
+//   helpers: a `kStatic` that is a field, a member function and an enumerator,
+// of which D_CONCEPT_HAS_STATIC_MEMBER admits the last alone.
+struct kstatic_field
+{
+    int kStatic;
+};
+
+struct kstatic_method
+{
+    int kStatic() const;
+};
+
+struct kstatic_enumerator
+{
+    enum { kStatic = 42 };
+};
 
 }  // namespace fixtures
 #endif  // !DTEST_SPEC_MODE  (fixtures)

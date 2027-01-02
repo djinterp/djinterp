@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_macros.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.29
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 // djinterp
@@ -97,6 +97,9 @@ concepts_tests_macros()
 
     using fixtures::method_haver;
     using fixtures::method_lacker;
+    using fixtures::kstatic_enumerator;
+    using fixtures::kstatic_field;
+    using fixtures::kstatic_method;
 
     // - D_CONCEPT_HAS_METHOD ------------------------------------------------
     D_CHECK_IS    (has_foo<method_haver>);
@@ -137,6 +140,10 @@ concepts_tests_macros()
     D_CHECK_IS_NOT(has_kStatic<method_lacker>);
     D_CHECK_IS_NOT(has_missing_static<method_haver>);
     D_CHECK_IS_NOT(has_kStatic<int>);
+    //   a field and a member function are not static; an enumerator counts
+    D_CHECK_IS_NOT(has_kStatic<kstatic_field>);
+    D_CHECK_IS_NOT(has_kStatic<kstatic_method>);
+    D_CHECK_IS    (has_kStatic<kstatic_enumerator>);
 
     return verdict;
 }

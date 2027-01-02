@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/meta/lifetime_tests_opt_in.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.28
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 // std
 #include <string>       // std::string
@@ -48,6 +48,7 @@ tests_opt_in_absent_is_false
   - it is false for a scalar
   - it is false for a literal type without the member
   - it is false for a non-literal type without the member
+  - it is false where the member is a field, or a member function
   - it derives from std::false_type in the negative case
 */
 bool
@@ -57,6 +58,8 @@ tests_opt_in_absent_is_false()
     D_LT_CHECK(!has_lifetime_category<DLiteralNoopt>::value);
     D_LT_CHECK(!has_lifetime_category<nonliteral>::value);
     D_LT_CHECK(!has_lifetime_category<std::string>::value);
+    D_LT_CHECK(!has_lifetime_category<opt_field>::value);
+    D_LT_CHECK(!has_lifetime_category<opt_method>::value);
 
     D_LT_CHECK(std::is_base_of<std::false_type,
                                has_lifetime_category<int> >::value);

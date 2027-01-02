@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_container.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.29
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 // std
@@ -49,6 +49,7 @@ concepts_tests_container()
 
     using fixtures::sized_container;
     using fixtures::bounded_container;
+    using fixtures::max_size_field;
     using fixtures::no_size_member;
     using fixtures::no_size_type;
     using fixtures::trivial_class;
@@ -97,6 +98,7 @@ concepts_tests_container()
     D_CHECK_IS    (has_max_size_c<bounded_container>);
     D_CHECK_IS_NOT(has_max_size_c<sized_container>);       // no max_size
     D_CHECK_IS_NOT(has_max_size_c<no_size_type>);          // no size_type
+    D_CHECK_IS_NOT(has_max_size_c<max_size_field>);        // not static
     D_CHECK_IS_NOT(has_max_size_c<int>);
 
     // -------------------------------------------------------------------

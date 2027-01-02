@@ -48,7 +48,7 @@
 * path:      /tests/djinterp/cpp/meta/type_traits_tests_macros_member.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.29
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 // std
 #include <cstddef>      // std::size_t
@@ -107,6 +107,24 @@ struct DContainerLike
 // case for every macro tested here.
 struct DBareClass
 {};
+
+// has_magic_field / has_magic_method / has_magic_enumerator
+//   subjects: a member named `magic` that is not static, as a field and as a
+// function, and one that is an enumerator.
+struct has_magic_field
+{
+    int magic;
+};
+
+struct has_magic_method
+{
+    int magic() const;
+};
+
+struct has_magic_enumerator
+{
+    enum { magic = 42 };
+};
 
 // has_value_type_no_methods
 //   subject: typedef exists but push_back / erase do not. Negative case
@@ -234,9 +252,9 @@ D_STATIC_ASSERT(has_element_t_alias<has_value_type_no_methods>::value == false,
 //==============================================================================
 // 4.  D_TYPE_TRAIT_HAS_STATIC_MEMBER  (compile-time)
 //==============================================================================
-//   Detection via `decltype(_Type::MEMBER_NAME)`. Per the macro comments,
-// only validates that the name resolves at class scope - does not
-// constrain the member type.
+//   Detection by the member's address, or by an enumerator's value. Per the
+// macro comments, a field and a member function are refused, and the member's
+// type is not constrained.
 
 D_TYPE_TRAIT_HAS_STATIC_MEMBER(has_magic_static,
                                magic)
@@ -247,6 +265,12 @@ D_STATIC_ASSERT(has_magic_static<DBareClass>::value == false,
                 "D_TYPE_TRAIT_HAS_STATIC_MEMBER: no static -> false");
 D_STATIC_ASSERT(has_magic_static<int>::value == false,
                 "D_TYPE_TRAIT_HAS_STATIC_MEMBER: builtin int -> false");
+D_STATIC_ASSERT(has_magic_static<has_magic_field>::value == false,
+                "D_TYPE_TRAIT_HAS_STATIC_MEMBER: a field -> false");
+D_STATIC_ASSERT(has_magic_static<has_magic_method>::value == false,
+                "D_TYPE_TRAIT_HAS_STATIC_MEMBER: a member function -> false");
+D_STATIC_ASSERT(has_magic_static<has_magic_enumerator>::value == true,
+                "D_TYPE_TRAIT_HAS_STATIC_MEMBER: an enumerator -> true");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     D_STATIC_ASSERT(has_magic_static_v<DContainerLike>  == true,
@@ -385,6 +409,16 @@ type_traits_tests_macros_member()
     record_assertion(verdict,
                      has_magic_static<DBareClass>::value == false,
                      "D_TYPE_TRAIT_HAS_STATIC_MEMBER: absent");
+    record_assertion(verdict,
+                     has_magic_static<has_magic_field>::value == false,
+                     "D_TYPE_TRAIT_HAS_STATIC_MEMBER: a field is not static");
+    record_assertion(
+        verdict,
+        has_magic_static<has_magic_method>::value == false,
+        "D_TYPE_TRAIT_HAS_STATIC_MEMBER: a member function is not static");
+    record_assertion(verdict,
+                     has_magic_static<has_magic_enumerator>::value == true,
+                     "D_TYPE_TRAIT_HAS_STATIC_MEMBER: an enumerator counts");
 
     // ---- MEMBER_TYPE_OR ----
     record_assertion(

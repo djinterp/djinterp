@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/cpp/meta/trait_detect_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.01
-*                                                            revised: 2026.12.29
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../inc/djinterp/cpp/meta/trait_detect.hpp"  // the engines
 // std
@@ -54,6 +54,28 @@ NS_INTERNAL
 
         static
         int make();
+    };
+
+    // an enumerator has no address, and is a member of its class all the same
+    struct parity_static_enum
+    {
+        enum { count = 1, make = 2 };
+    };
+
+    // a field, a bit-field and a member function are no static members; where
+    // Microsoft's extensions are on, decltype takes the function's name alone
+    struct parity_field
+    {
+        int count;
+        int make : 3;
+    };
+
+    struct parity_member_function
+    {
+        int count() const;
+        int make(
+            int _value
+        );
     };
 
     struct parity_method
@@ -399,9 +421,15 @@ D_INTERNAL_PARITY_CHECK(has_value_type, int, 0)
 D_INTERNAL_PARITY_CHECK(has_ref_type, djinterp::internal::parity_type, 1)
 D_INTERNAL_PARITY_CHECK(has_ref_type, djinterp::internal::parity_none, 0)
 
-// static members, data and function
+// static members, data, function and enumerator, and the members that are not
 D_INTERNAL_PARITY_CHECK(has_count, djinterp::internal::parity_static, 1)
 D_INTERNAL_PARITY_CHECK(has_make, djinterp::internal::parity_static, 1)
+D_INTERNAL_PARITY_CHECK(has_count, djinterp::internal::parity_static_enum, 1)
+D_INTERNAL_PARITY_CHECK(has_make, djinterp::internal::parity_static_enum, 1)
+D_INTERNAL_PARITY_CHECK(has_count, djinterp::internal::parity_field, 0)
+D_INTERNAL_PARITY_CHECK(has_make, djinterp::internal::parity_field, 0)
+D_INTERNAL_PARITY_CHECK(has_count, djinterp::internal::parity_member_function, 0)
+D_INTERNAL_PARITY_CHECK(has_make, djinterp::internal::parity_member_function, 0)
 D_INTERNAL_PARITY_CHECK(has_count, djinterp::internal::parity_none, 0)
 D_INTERNAL_PARITY_CHECK(has_make, int, 0)
 
