@@ -24,7 +24,7 @@
 * path:      /src/djinterp/tools/dawk/ext/wiki/dwiki_markdown.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.31
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 // std
 #include <stdlib.h>  // malloc, realloc, free
@@ -44,6 +44,11 @@
 // D_INTERNAL_MOST_LABEL
 //   constant: the longest a link's label may be.
 #define D_INTERNAL_MOST_LABEL 999u
+
+// D_INTERNAL_PARENS_MAX
+//   constant: the most parentheses a destination may have open at once, which
+// is cmark-gfm's.
+#define D_INTERNAL_PARENS_MAX 32u
 
 
 //==============================================================================
@@ -100,15 +105,6 @@ struct dj_internal_node
 };
 
 // 1.1.3
-// dj_internal_reference
-//   struct: a definition, by its label as labels compare.
-struct dj_internal_reference
-{
-    char*  key;
-    size_t link;
-};
-
-// 1.1.4
 // dj_internal_job
 //   struct: a leaf whose inline content is read once every block is: its
 //   record, and its heading's when it is one.
@@ -119,10 +115,11 @@ struct dj_internal_job
     size_t columns;
 };
 
-// 1.1.5
+// 1.1.4
 // dj_internal_md
 //   struct: the reader: the page, the block tree, the line being read and
-//   where in it, the definitions, and the leaves left to read inline.
+//   where in it, the definitions, and the leaves left to read inline.  A
+//   definition is its label, as labels compare, and its link's index plus one.
 struct dj_internal_md
 {
     struct dj_wiki*               wiki;
@@ -145,9 +142,7 @@ struct dj_internal_md
     size_t                        indent;
     bool                          indented;
     bool                          blank;
-    struct dj_internal_reference* references;
-    size_t                        reference_count;
-    size_t                        reference_capacity;
+    struct dj_wiki_keys           references;
     struct dj_internal_job*       jobs;
     size_t                        job_count;
     size_t                        job_capacity;
@@ -274,10 +269,27 @@ struct dj_internal_html_tag
 };
 
 // 1.2.8
+// dj_internal_close
+//   enum: what closes the inline HTML that no `>` alone does.
+enum dj_internal_close
+{
+    D_INTERNAL_CLOSE_COMMENT = 0,    // -->
+    D_INTERNAL_CLOSE_INSTRUCTION,    // ?>
+    D_INTERNAL_CLOSE_CDATA,          // ]]>
+    D_INTERNAL_CLOSE_DECLARATION,    // > after <!X
+    D_INTERNAL_CLOSE_COUNT
+};
+
+// 1.2.9
 // dj_internal_line
 //   struct: a leaf's inline content being read: the joined text and its
 //   pieces, the nodes and their decoded text, the brackets and delimiter
 //   runs open, and the links whose labels wait.
+//     `missing` is, for each of dj_internal_close, where its text was sought
+//   from and not found, plus one; 0 before that.  `gollum` is what the last
+//   search for a `]]` saw: where it began, where it stopped, and where the
+//   last `][` between was, plus one.  Both spare a line of openings that
+//   nothing closes a search to its end for each.
 struct dj_internal_line
 {
     struct dj_internal_md*      md;
@@ -297,6 +309,8 @@ struct dj_internal_line
     struct dj_internal_waiting* waiting;
     size_t                      waiting_count;
     size_t                      waiting_capacity;
+    size_t                      missing[D_INTERNAL_CLOSE_COUNT];
+    size_t                      gollum[3];
     bool                        failed;
 };
 
@@ -1666,7 +1680,8 @@ d_internal_label_length(
 
 /**
  * @brief Reads a link's destination at `_at`: in <...>, or bytes with no space
- *        and balanced parentheses.
+ *        and balanced parentheses, as many as 32 one inside another, as
+ *        cmark-gfm reads them.
  *
  * @param[in]  _text       the text.
  * @param[in]  _length     the text's length.
@@ -1743,6 +1758,12 @@ d_internal_destination(
         {
             parens++;
             at++;
+
+            // no more than cmark-gfm counts
+            if (parens > D_INTERNAL_PARENS_MAX)
+            {
+                return false;
+            }
         }
         else if (c == ')')
         {
@@ -1879,17 +1900,13 @@ d_internal_find_reference(
         return D_WIKI_NONE;
     }
 
-    // the first definition of it
-    for (size_t index = 0; index < _md->reference_count; ++index)
-    {
-        // the definition of the label
-        if (strcmp(_md->references[index].key,
-                   key.text) == 0)
-        {
-            found = _md->references[index].link;
+    const size_t* const link = d_wiki_keys_find(&_md->references,
+                                                key.text);
 
-            break;
-        }
+    // its definition's link, counted from one
+    if (link)
+    {
+        found = *link - 1u;
     }
 
     d_wiki_buffer_free(&key);
@@ -2105,19 +2122,19 @@ d_internal_definition_keep(
         return false;
     }
 
-    // the first definition of a label is the one it names
-    if ( (d_internal_find_reference(md,
-                                    &text[_parts->label_from],
-                                    length)
-              == D_WIKI_NONE) &&
-         (d_internal_grow((void**)&md->references,
-                          &md->reference_capacity,
-                          md->reference_count,
-                          sizeof(struct dj_internal_reference))) )
+    size_t* const named = d_wiki_keys_at(&md->references,
+                                         _key->text);
+
+    // memory that ran out
+    if (!named)
     {
-        md->references[md->reference_count].key  = d_wiki_buffer_take(_key);
-        md->references[md->reference_count].link = index;
-        md->reference_count++;
+        return false;
+    }
+
+    // the first definition of a label is the one it names
+    if (*named == 0u)
+    {
+        *named = index + 1u;
     }
 
     return true;
@@ -5368,12 +5385,61 @@ d_internal_autolink(
 }
 
 /**
+ * @brief Where inline HTML that began before `_from` is closed.
+ *
+ * @param[in,out] _line   the inline content, which is told of a text not found.
+ * @param[in]     _from   where to look from.
+ * @param[in]     _which  what closes it.
+ * @return where its close ends; 0 for none.
+ */
+static
+size_t
+d_internal_html_close(
+    struct dj_internal_line* _line,
+    size_t                   _from,
+    enum dj_internal_close   _which
+)
+{
+    static const char* const closes[D_INTERNAL_CLOSE_COUNT] =
+    {
+        "-->", "?>", "]]>", ">"
+    };
+
+    const char* const text   = _line->joined.text;
+    const size_t      length = _line->joined.length;
+    const char* const close  = closes[_which];
+    const size_t      size   = strlen(close);
+
+    // none was there from further back
+    if ( (_line->missing[_which] > 0u) &&
+         ((_from + 1u) >= _line->missing[_which]) )
+    {
+        return 0u;
+    }
+
+    for (size_t at = _from; (at + size) <= length; ++at)
+    {
+        // its first byte, then all of it
+        if ( (text[at] == close[0]) &&
+             (strncmp(&text[at],
+                      close,
+                      size) == 0) )
+        {
+            return at + size;
+        }
+    }
+
+    _line->missing[_which] = _from + 1u;
+
+    return 0u;
+}
+
+/**
  * @brief Inline HTML at `_at`: a tag, a comment, an instruction, a declaration,
  *        CDATA.
  *
- * @param[in] _text    the text.
- * @param[in] _length  the text's length.
- * @param[in] _at      where to read.
+ * @param[in,out] _line  the inline content.
+ * @param[in]     _at    where to read.
  * @return where it ends; 0 for none.
  *
  * Long as each kind of inline HTML is recognised in turn: a comment, an
@@ -5382,13 +5448,14 @@ d_internal_autolink(
 static
 size_t
 d_internal_raw_html(
-    const char* _text,
-    size_t      _length,
-    size_t      _at
+    struct dj_internal_line* _line,
+    size_t                   _at
 )
 {
-    const char* const at   = &_text[_at];
-    const size_t      left = _length - _at;
+    const char* const text   = _line->joined.text;
+    const size_t      length = _line->joined.length;
+    const char* const at     = &text[_at];
+    const size_t      left   = length - _at;
 
     // a comment: <!-->, <!--->, or <!-- ... -->
     if (d_internal_starts_with(at,
@@ -5412,18 +5479,9 @@ d_internal_raw_html(
         }
 
         // else to its `-->`
-        for (size_t scan = 4u; (scan + 2u) < left; ++scan)
-        {
-            // the comment's close
-            if (strncmp(&at[scan],
-                        "-->",
-                        3u) == 0)
-            {
-                return _at + scan + 3u;
-            }
-        }
-
-        return 0u;
+        return d_internal_html_close(_line,
+                                     _at + 4u,
+                                     D_INTERNAL_CLOSE_COMMENT);
     }
 
     // an instruction: <? ... ?>
@@ -5431,18 +5489,9 @@ d_internal_raw_html(
                                left,
                                "<?"))
     {
-        // to the `?>`
-        for (size_t scan = 2u; (scan + 1u) < left; ++scan)
-        {
-            // the instruction's close
-            if ( (at[scan] == '?') &&
-                 (at[scan + 1u] == '>') )
-            {
-                return _at + scan + 2u;
-            }
-        }
-
-        return 0u;
+        return d_internal_html_close(_line,
+                                     _at + 2u,
+                                     D_INTERNAL_CLOSE_INSTRUCTION);
     }
 
     // CDATA: <![CDATA[ ... ]]>
@@ -5451,19 +5500,9 @@ d_internal_raw_html(
                   "<![CDATA[",
                   9u) == 0) )
     {
-        // to the `]]>`
-        for (size_t scan = 9u; (scan + 2u) < left; ++scan)
-        {
-            // the section's close
-            if (strncmp(&at[scan],
-                        "]]>",
-                        3u) == 0)
-            {
-                return _at + scan + 3u;
-            }
-        }
-
-        return 0u;
+        return d_internal_html_close(_line,
+                                     _at + 9u,
+                                     D_INTERNAL_CLOSE_CDATA);
     }
 
     // a declaration: <!X ... >
@@ -5471,15 +5510,13 @@ d_internal_raw_html(
          (at[1] == '!')  &&
          (d_internal_is_alpha(at[2])) )
     {
-        const char* const close = memchr(&at[2],
-                                         '>',
-                                         left - 2u);
-
-        return (close) ? ((size_t)(close - _text) + 1u) : 0u;
+        return d_internal_html_close(_line,
+                                     _at + 2u,
+                                     D_INTERNAL_CLOSE_DECLARATION);
     }
 
-    return d_internal_tag(_text,
-                          _length,
+    return d_internal_tag(text,
+                          length,
                           _at,
                           true);
 }
@@ -5913,10 +5950,13 @@ d_internal_email(
             continue;
         }
 
-        // one `@`
+        // one `@`, and no other after it
         if (c == '@')
         {
-            ats++;
+            if (++ats > 1u)
+            {
+                return 0u;
+            }
         }
         else if ( (c == '.')             &&
                   ((end + 1u) < length)  &&
@@ -5933,7 +5973,6 @@ d_internal_email(
 
     // a domain with a dot, ending in a letter or a dot
     if ( ((end - _at) < 2u)  ||
-         (ats != 1u)         ||
          (dots == 0u)        ||
          ( (!d_internal_is_alpha(text[end - 1u])) &&
            (text[end - 1u] != '.') ) )
@@ -5960,34 +5999,50 @@ d_internal_email(
  *        something between, not escaped by a `'` before it, and with no `][`
  *        within it.
  *
- * @param[in] _line  the inline content.
- * @param[in] _at    where to read.
+ * @param[in,out] _line  the inline content, which keeps what the search saw.
+ * @param[in]     _at    where to read.
  * @return where its `]]` is; 0 for none.
  */
 static
 size_t
 d_internal_gollum_close(
-    const struct dj_internal_line* _line,
-    size_t                         _at
+    struct dj_internal_line* _line,
+    size_t                   _at
 )
 {
     const char* const text   = _line->joined.text;
     const size_t      length = _line->joined.length;
-    size_t            close  = _at + 2u;
+    const size_t      inner  = _at + 2u;
 
-    // [[, then ]] on the line
-    while ( ((close + 1u) < length)  &&
-            (text[close] != '\n')    &&
-            ( (text[close] != ']') ||
-              (text[close + 1u] != ']') ) )
+    // a search from further back saw what one from here would
+    if ( (inner < _line->gollum[0]) ||
+         (inner > _line->gollum[1]) )
     {
-        close++;
+        size_t stop  = inner;
+        size_t split = 0;
+
+        // [[, then ]] on the line, and where a `][` is before it
+        while ( ((stop + 1u) < length)  &&
+                (text[stop] != '\n')    &&
+                ( (text[stop] != ']') ||
+                  (text[stop + 1u] != ']') ) )
+        {
+            split = ( (text[stop] == ']') &&
+                      (text[stop + 1u] == '[') ) ? (stop + 1u) : split;
+            stop++;
+        }
+
+        _line->gollum[0] = inner;
+        _line->gollum[1] = stop;
+        _line->gollum[2] = split;
     }
+
+    const size_t close = _line->gollum[1];
 
     // a `]]` that closes it, with something between
     if ( ((close + 1u) >= length)  ||
          (text[close] != ']')      ||
-         (close == (_at + 2u)) )
+         (close == inner) )
     {
         return 0u;
     }
@@ -6002,17 +6057,7 @@ d_internal_gollum_close(
     }
 
     // `][` within it: not Gollum's
-    for (size_t scan = _at + 2u; (scan + 1u) < close; ++scan)
-    {
-        // `][` is not Gollum's
-        if ( (text[scan] == ']') &&
-             (text[scan + 1u] == '[') )
-        {
-            return 0u;
-        }
-    }
-
-    return close;
+    return (_line->gollum[2] > inner) ? 0u : close;
 }
 
 /**
@@ -6889,8 +6934,7 @@ d_internal_angle(
         return auto_end;
     }
 
-    const size_t html_end = d_internal_raw_html(text,
-                                                length,
+    const size_t html_end = d_internal_raw_html(_line,
                                                 _at);
 
     // HTML, perhaps a link
@@ -7955,13 +7999,7 @@ d_internal_read(
         }
     }
 
-    // each definition's key
-    for (size_t index = 0; index < md.reference_count; ++index)
-    {
-        free(md.references[index].key);
-    }
-
-    free(md.references);
+    d_wiki_keys_free(&md.references);
     free(md.jobs);
     free(md.nodes);
 

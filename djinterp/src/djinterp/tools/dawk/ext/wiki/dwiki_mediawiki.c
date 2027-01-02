@@ -155,6 +155,7 @@ struct dj_internal_mw
     size_t*                           shut;
     size_t                            shut_count;
     size_t                            shut_capacity;
+    struct dj_wiki_keys               unclosed;
     bool                              failed;
 };
 
@@ -1317,6 +1318,81 @@ d_internal_find_close_tag(
     }
 
     return D_WIKI_NONE;
+}
+
+/**
+ * @brief Where `</name>` closes an element, as d_internal_find_close_tag finds
+ *        it; a name that nothing closes is kept, and not sought again from
+ *        there on.
+ *
+ * @param[in,out] _mw       the reader.
+ * @param[in]     _end      where the text ends.
+ * @param[in]     _at       where to read.
+ * @param[in]     _name     the element's name.
+ * @param[in]     _length   its length.
+ * @param[out]    _out_end  receives where the close ends.
+ * @return where it begins; D_WIKI_NONE for none, and when memory runs out, the
+ *         reader failed.
+ */
+static
+size_t
+d_internal_element_close(
+    struct dj_internal_mw* _mw,
+    size_t                 _end,
+    size_t                 _at,
+    const char*            _name,
+    size_t                 _length,
+    size_t*                _out_end
+)
+{
+    size_t* missing = NULL;
+
+    // only a search to the page's end tells of every later one
+    if (_end == _mw->length)
+    {
+        struct dj_wiki_buffer key = { NULL, 0u, 0u, false };
+
+        for (size_t index = 0; index < _length; ++index)
+        {
+            (void)d_wiki_buffer_add_char(&key,
+                                         d_internal_lower(_name[index]));
+        }
+
+        missing = (key.failed) ? NULL
+                               : d_wiki_keys_at(&_mw->unclosed,
+                                                key.text);
+        d_wiki_buffer_free(&key);
+
+        // memory that ran out
+        if (!missing)
+        {
+            _mw->failed = true;
+
+            return D_WIKI_NONE;
+        }
+
+        // none was there from further back
+        if ( (*missing > 0u) &&
+             ((_at + 1u) >= *missing) )
+        {
+            return D_WIKI_NONE;
+        }
+    }
+
+    const size_t close = d_internal_find_close_tag(_mw->text,
+                                                   _end,
+                                                   _at,
+                                                   _name,
+                                                   _length,
+                                                   _out_end);
+
+    if ( (missing) &&
+         (close == D_WIKI_NONE) )
+    {
+        *missing = _at + 1u;
+    }
+
+    return close;
 }
 
 // forward declarations
@@ -3038,12 +3114,12 @@ d_internal_angle(
     }
 
     size_t       end_at = 0;
-    const size_t close  = d_internal_find_close_tag(text,
-                                                    _end,
-                                                    close_at,
-                                                    &text[name],
-                                                    length,
-                                                    &end_at);
+    const size_t close  = d_internal_element_close(_mw,
+                                                   _end,
+                                                   close_at,
+                                                   &text[name],
+                                                   length,
+                                                   &end_at);
 
     // an open tag never closed is text, as MediaWiki makes it
     if (close == D_WIKI_NONE)
@@ -5044,7 +5120,9 @@ d_internal_external_links(
     bool                       _image
 )
 {
-    const char* const text = _stream->joined.text;
+    const char* const text   = _stream->joined.text;
+    size_t            sought = 0;
+    size_t            close  = 0;
 
     // each `[` followed by a protocol
     for (size_t at = _from; at < _to; ++at)
@@ -5094,10 +5172,16 @@ d_internal_external_links(
                                           : d_internal_zs_width(&text[label]);
         }
 
-        const size_t close = d_internal_label_end(_stream,
-                                                  label,
-                                                  _to,
-                                                  _image);
+        // a search from further back ended where one from here would
+        if ( (label < sought) ||
+             (label > close) )
+        {
+            sought = label;
+            close  = d_internal_label_end(_stream,
+                                          label,
+                                          _to,
+                                          _image);
+        }
 
         // a `]` that closes it, within the template it began in
         if ( (close < _to)         &&
@@ -7775,6 +7859,7 @@ d_internal_read(
     free(mw.headings);
     free(mw.reach);
     free(mw.shut);
+    d_wiki_keys_free(&mw.unclosed);
 
     return !mw.failed;
 }
@@ -8094,71 +8179,26 @@ d_internal_anchor(
 }
 
 /**
- * @brief Whether a key is among those kept, `_count` of them; a key made of the
- *        key given and `_2`, `_3`, ... when `_number` is not 0.
- *
- * @param[in] _keys    the keys.
- * @param[in] _count   how many there are.
- * @param[in] _key     the key.
- * @param[in] _number  the number made with it; 0 for none.
- * @return true if so; false otherwise.
- */
-static
-bool
-d_internal_key_kept(
-    char* const* _keys,
-    size_t       _count,
-    const char*  _key,
-    size_t       _number
-)
-{
-    char         suffix[32] = {0};
-    const size_t length     = strlen(_key);
-
-    (void)snprintf(suffix,
-                   sizeof(suffix),
-                   "_%zu",
-                   _number);
-
-    // each key kept
-    for (size_t index = 0; index < _count; ++index)
-    {
-        // the key, and the number after it when there is one
-        if ( (strncmp(_keys[index],
-                      _key,
-                      length) == 0) &&
-             (strcmp(&_keys[index][length],
-                     (_number > 0u) ? suffix : "")
-                  == 0) )
-        {
-            return true;
-        }
-    }
-
-    return false;
-}
-
-/**
  * @brief Keeps a key, lower case, or one made of it and the first number from 2
  *        that makes it a key not kept; gives that number, 0 for none, and
  *        D_WIKI_NONE for memory that ran out.
  *
- * @param[in,out] _keys   the keys; replaced when they grow.
- * @param[in,out] _count  how many there are.
- * @param[in]     _key    the key.
+ * @note The number kept with a key is the last that was made with it, 1 before
+ *       any: as no key goes, every number before that is taken.
+ *
+ * @param[in,out] _keys  the keys.
+ * @param[in]     _key   the key.
  * @return the number; 0 for none; D_WIKI_NONE when memory runs out.
  */
 static
 size_t
 d_internal_keep_key(
-    char**      _keys,
-    size_t*     _count,
-    const char* _key
+    struct dj_wiki_keys* _keys,
+    const char*          _key
 )
 {
-    struct dj_wiki_buffer key        = { NULL, 0u, 0u, false };
-    size_t                number     = 0;
-    char                  suffix[32] = {0};
+    struct dj_wiki_buffer key    = { NULL, 0u, 0u, false };
+    size_t                number = 0;
 
     // the key, in lower case as PHP's strtolower makes it
     for (const char* at = _key; *at != '\0'; ++at)
@@ -8171,41 +8211,49 @@ d_internal_keep_key(
                             "",
                             0u);
 
+    size_t* kept = (key.failed) ? NULL
+                                : d_wiki_keys_at(_keys,
+                                                 key.text);
+
     // a key kept already: the first number that makes another
-    if ( (!key.failed) &&
-         (d_internal_key_kept(_keys,
-                              *_count,
-                              key.text,
-                              0u)) )
+    if ( (kept) &&
+         (*kept > 0u) )
     {
-        number = 2u;
+        const size_t length = key.length;
 
-        // the first number from 2 no key kept has
-        while (d_internal_key_kept(_keys,
-                                   *_count,
-                                   key.text,
-                                   number))
+        number = *kept;
+
+        do
         {
-            number++;
-        }
+            char suffix[32] = {0};
 
-        (void)snprintf(suffix,
-                       sizeof(suffix),
-                       "_%zu",
-                       number);
-        (void)d_wiki_buffer_add_text(&key,
-                                     suffix);
+            number++;
+            (void)snprintf(suffix,
+                           sizeof(suffix),
+                           "_%zu",
+                           number);
+            key.length = length;
+            (void)d_wiki_buffer_add_text(&key,
+                                         suffix);
+        } while ( (!key.failed) &&
+                  (d_wiki_keys_find(_keys,
+                                    key.text)) );
+
+        *kept = number;
+        kept  = (key.failed) ? NULL
+                             : d_wiki_keys_at(_keys,
+                                              key.text);
     }
 
-    _keys[*_count] = d_wiki_buffer_take(&key);
+    d_wiki_buffer_free(&key);
 
     // memory that ran out
-    if (!_keys[*_count])
+    if (!kept)
     {
         return D_WIKI_NONE;
     }
 
-    (*_count)++;
+    *kept = 1u;
 
     return number;
 }
@@ -8228,10 +8276,8 @@ d_internal_number(
     struct dj_wiki* _wiki
 )
 {
-    char** const keys  = calloc((2u * _wiki->heading_count) + 1u,
-                                sizeof(char*));
-    size_t       count = 0;
-    bool         ok    = (keys != NULL);
+    struct dj_wiki_keys keys = { NULL, 0u, 0u };
+    bool                ok   = true;
 
     // each heading, in order
     for (size_t index = 0;
@@ -8242,8 +8288,7 @@ d_internal_number(
         struct dj_wiki_heading* const heading = &_wiki->headings[index];
         struct dj_wiki_buffer         legacy  = { NULL, 0u, 0u, false };
         const size_t                  number  =
-            d_internal_keep_key(keys,
-                                &count,
+            d_internal_keep_key(&keys,
                                 heading->anchor);
 
         ok = ( (number != D_WIKI_NONE) &&
@@ -8260,13 +8305,10 @@ d_internal_number(
         // that is the anchor is no form of its own, kept once as `0`
         if ( (ok) &&
              ( (!same) ||
-               (!d_internal_key_kept(keys,
-                                     count,
-                                     "0",
-                                     0u)) ) )
+               (!d_wiki_keys_find(&keys,
+                                  "0")) ) )
         {
-            ok = (d_internal_keep_key(keys,
-                                      &count,
+            ok = (d_internal_keep_key(&keys,
                                       (same) ? "0"
                                              : legacy.text)
                       != D_WIKI_NONE);
@@ -8295,13 +8337,7 @@ d_internal_number(
         }
     }
 
-    // the keys go
-    for (size_t index = 0; index < count; ++index)
-    {
-        free(keys[index]);
-    }
-
-    free(keys);
+    d_wiki_keys_free(&keys);
 
     return ok;
 }

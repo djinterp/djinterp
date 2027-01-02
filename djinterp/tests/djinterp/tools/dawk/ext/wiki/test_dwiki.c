@@ -4485,6 +4485,11 @@ d_tests_long_pages
   Tests the following:
   - what follows an <includeonly> that holds 1,000 comments is read from
     where it ends
+  - 20,000 headings of one title are told apart as each dialect does it, and
+    each is its own section's
+  - 20,000 openings that nothing closes are text
+  - 20,000 uses of a definition lead where it does
+  - a destination has as many parentheses open as cmark-gfm allows, 32
 */
 static
 void
@@ -4514,6 +4519,134 @@ d_tests_long_pages(void)
 
     d_wiki_release(&wiki);
     d_wiki_buffer_free(&text);
+
+    static const struct
+    {
+        enum dj_wiki_dialect dialect;
+        const char*          piece;
+        const char*          second;
+        const char*          last;
+    }
+    same[2] =
+    {
+        { D_WIKI_MARKDOWN,  "## Fixed\n\n",     "fixed-1", "fixed-19999" },
+        { D_WIKI_MEDIAWIKI, "== Fixed ==\na\n", "Fixed_2", "Fixed_20000" }
+    };
+
+    // a changelog's headings, all of one title
+    for (size_t at = 0; at < 2u; ++at)
+    {
+        if ( (d_tests_read_long(&wiki,
+                                &text,
+                                same[at].dialect,
+                                "",
+                                same[at].piece,
+                                20000u,
+                                ""))         &&
+             (wiki.heading_count == 20000u)  &&
+             (wiki.section_count == 20001u) )
+        {
+            d_tests_is(wiki.headings[1].anchor,
+                       same[at].second,
+                       "one title: the second's anchor");
+            d_tests_is(wiki.headings[19999].anchor,
+                       same[at].last,
+                       "one title: the last's anchor");
+            d_tests_count_is(wiki.sections[19999].end,
+                             wiki.sections[20000].start,
+                             "one title: a section ends at the next");
+        }
+
+        d_wiki_release(&wiki);
+        d_wiki_buffer_free(&text);
+    }
+
+    static const struct
+    {
+        enum dj_wiki_dialect dialect;
+        const char*          piece;
+    }
+    open[7] =
+    {
+        { D_WIKI_MARKDOWN,  "<!-- " },
+        { D_WIKI_MARKDOWN,  "<?a " },
+        { D_WIKI_MARKDOWN,  "<![CDATA[a " },
+        { D_WIKI_MARKDOWN,  "[[a " },
+        { D_WIKI_MARKDOWN,  "[](" },
+        { D_WIKI_MEDIAWIKI, "<nowiki>a " },
+        { D_WIKI_MEDIAWIKI, "[[a|" }
+    };
+
+    for (size_t at = 0; at < 7u; ++at)
+    {
+        if (d_tests_read_long(&wiki,
+                              &text,
+                              open[at].dialect,
+                              "a ",
+                              open[at].piece,
+                              20000u,
+                              "\n"))
+        {
+            d_tests_count_is(wiki.link_count,
+                             0u,
+                             open[at].piece);
+        }
+
+        d_wiki_release(&wiki);
+        d_wiki_buffer_free(&text);
+    }
+
+    // one definition, and its uses
+    if (d_tests_read_long(&wiki,
+                          &text,
+                          D_WIKI_MARKDOWN,
+                          "[a]: https://example.org/\n[a]: other\n\n",
+                          "[A] ",
+                          20000u,
+                          "\n"))
+    {
+        d_tests_count_is(wiki.link_count,
+                         20002u,
+                         "definitions: two, and each use of the first");
+        d_tests_is(wiki.links[wiki.link_count - 1u].target,
+                   "https://example.org/",
+                   "definitions: the first is the one it names");
+    }
+
+    d_wiki_release(&wiki);
+    d_wiki_buffer_free(&text);
+
+    // as many parentheses as cmark-gfm allows, and one more
+    for (size_t open_count = 32u; open_count <= 33u; ++open_count)
+    {
+        char page[80] = {0};
+
+        memcpy(page,
+               "[a](",
+               4u);
+        memset(&page[4],
+               '(',
+               open_count);
+        memset(&page[4u + open_count],
+               ')',
+               open_count + 1u);
+
+        if (d_tests_read_long(&wiki,
+                              &text,
+                              D_WIKI_MARKDOWN,
+                              page,
+                              "",
+                              0u,
+                              "\n"))
+        {
+            d_tests_count_is(wiki.link_count,
+                             (open_count == 32u) ? 1u : 0u,
+                             "a destination's parentheses");
+        }
+
+        d_wiki_release(&wiki);
+        d_wiki_buffer_free(&text);
+    }
 
     return;
 }

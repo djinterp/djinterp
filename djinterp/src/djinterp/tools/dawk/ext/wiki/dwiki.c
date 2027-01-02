@@ -14,7 +14,7 @@
 * path:      /src/djinterp/tools/dawk/ext/wiki/dwiki.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.31
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/wiki/dwiki.h"  // corresponding header
 // std
@@ -234,6 +234,153 @@ d_wiki_copy(
     copy[_length] = '\0';
 
     return copy;
+}
+
+/**
+ * @brief The slot a text is in, or the empty one where it would be.
+ *
+ * @param[in] _slots     the slots, one of them empty at least.
+ * @param[in] _capacity  how many there are, a power of two.
+ * @param[in] _text      the text.
+ * @return the slot's index.
+ */
+static
+size_t
+d_internal_key_slot(
+    const struct dj_wiki_key* _slots,
+    size_t                    _capacity,
+    const char*               _text
+)
+{
+    size_t hash = 2166136261u;
+
+    // FNV-1a, a byte at a time
+    for (const char* at = _text; *at != '\0'; ++at)
+    {
+        hash = (hash ^ (unsigned char)*at) * 16777619u;
+    }
+
+    size_t slot = (hash ^ (hash >> 15)) & (_capacity - 1u);
+
+    // one after another from there, to the text or an empty one
+    while ( (_slots[slot].text) &&
+            (strcmp(_slots[slot].text,
+                    _text) != 0) )
+    {
+        slot = (slot + 1u) & (_capacity - 1u);
+    }
+
+    return slot;
+}
+
+/*
+d_wiki_keys_at
+  The table is kept under three quarters full, and doubles as it fills.
+*/
+size_t*
+d_wiki_keys_at(
+    struct dj_wiki_keys* _keys,
+    const char*          _text
+)
+{
+    // room for one more first, whether or not it is needed
+    if (((_keys->count + 1u) * 4u) > (_keys->capacity * 3u))
+    {
+        const size_t capacity = (_keys->capacity > 0u) ? (_keys->capacity * 2u)
+                                                       : 16u;
+        struct dj_wiki_key* const slots = calloc(capacity,
+                                                 sizeof(*slots));
+
+        // memory that ran out
+        if (!slots)
+        {
+            return NULL;
+        }
+
+        for (size_t index = 0; index < _keys->capacity; ++index)
+        {
+            // each text to its place among more
+            if (_keys->slots[index].text)
+            {
+                slots[d_internal_key_slot(slots,
+                                          capacity,
+                                          _keys->slots[index].text)] =
+                    _keys->slots[index];
+            }
+        }
+
+        free(_keys->slots);
+        _keys->slots    = slots;
+        _keys->capacity = capacity;
+    }
+
+    struct dj_wiki_key* const slot =
+        &_keys->slots[d_internal_key_slot(_keys->slots,
+                                          _keys->capacity,
+                                          _text)];
+
+    // a text new to the table
+    if (!slot->text)
+    {
+        slot->text = d_wiki_copy(_text,
+                                 strlen(_text));
+
+        // memory that ran out
+        if (!slot->text)
+        {
+            return NULL;
+        }
+
+        _keys->count++;
+    }
+
+    return &slot->number;
+}
+
+/*
+d_wiki_keys_find
+  An empty table has no slot to look in.
+*/
+const size_t*
+d_wiki_keys_find(
+    const struct dj_wiki_keys* _keys,
+    const char*                _text
+)
+{
+    // nothing is in an empty table
+    if (_keys->capacity == 0u)
+    {
+        return NULL;
+    }
+
+    const struct dj_wiki_key* const slot =
+        &_keys->slots[d_internal_key_slot(_keys->slots,
+                                          _keys->capacity,
+                                          _text)];
+
+    return (slot->text) ? &slot->number : NULL;
+}
+
+/*
+d_wiki_keys_free
+  Each text, then the slots.
+*/
+void
+d_wiki_keys_free(
+    struct dj_wiki_keys* _keys
+)
+{
+    for (size_t index = 0; index < _keys->capacity; ++index)
+    {
+        free(_keys->slots[index].text);
+    }
+
+    free(_keys->slots);
+    memset(_keys,
+           0,
+           sizeof(*_keys));
+
+    return;
 }
 
 
@@ -1848,26 +1995,27 @@ d_internal_name_anchors(
                  (_driver->number(_wiki)) );
     }
 
-    // each heading after the first, numbered by those before it that share
-    // its anchor, the latest first, as each is numbered in its turn
-    for (size_t index = _wiki->heading_count;
-         ( (ok) &&
-           (index > 0u) );
-         --index)
-    {
-        struct dj_wiki_heading* const heading = &_wiki->headings[index - 1u];
-        size_t                        repeats = 0;
+    struct dj_wiki_keys seen = { NULL, 0u, 0u };
 
-        // how many before it had the same anchor
-        for (size_t before = 0; before < (index - 1u); ++before)
+    // each heading, numbered by those before it whose title gives its anchor
+    for (size_t index = 0;
+         ( (ok) &&
+           (index < _wiki->heading_count) );
+         ++index)
+    {
+        struct dj_wiki_heading* const heading = &_wiki->headings[index];
+        size_t* const                 count   = d_wiki_keys_at(&seen,
+                                                               heading->anchor);
+
+        // memory that ran out
+        if (!count)
         {
-            // the same anchor before it
-            if (strcmp(_wiki->headings[before].anchor,
-                       heading->anchor) == 0)
-            {
-                repeats++;
-            }
+            ok = false;
+
+            break;
         }
+
+        const size_t repeats = (*count)++;
 
         // a repeated anchor, numbered as its dialect numbers it
         if (repeats > 0u)
@@ -1889,6 +2037,8 @@ d_internal_name_anchors(
             ok              = (heading->anchor != NULL);
         }
     }
+
+    d_wiki_keys_free(&seen);
 
     return ok;
 }
@@ -1956,7 +2106,9 @@ d_internal_make_sections(
         at++;
     }
 
-    // each section ends where the next at its level or above begins
+    // the one each section is read in, 0 where it is none's
+    size_t holder = 0;
+
     for (size_t index = 0; index < count; ++index)
     {
         struct dj_wiki_section* const section = &_wiki->sections[index];
@@ -1967,40 +2119,25 @@ d_internal_make_sections(
                                 : _wiki->length;
 
         section->own_end = next;
-        section->end     = _wiki->length;
+        section->end     = (index == 0u) ? next : _wiki->length;
 
-        // the lead ends at the first heading
-        if (index == 0u)
+        // a section ends where the next at its level or above begins
+        while ( (holder > 0u) &&
+                (_wiki->sections[holder].level >= section->level) )
         {
-            section->end = next;
+            struct dj_wiki_section* const ended = &_wiki->sections[holder];
 
-            continue;
+            ended->end = section->start;
+            holder     = (ended->parent == D_WIKI_NONE) ? 0u : ended->parent;
         }
 
-        // the first after it at its level or above
-        for (size_t after = index + 1u; after < count; ++after)
+        // the nearest before it at a level above, which reaches it, holds it
+        if (holder > 0u)
         {
-            // the next section of its level or higher ends it
-            if (_wiki->sections[after].level <= section->level)
-            {
-                section->end = _wiki->sections[after].start;
-
-                break;
-            }
+            section->parent = holder;
         }
 
-        // the last before it at a level above that reaches it holds it
-        for (size_t before = index - 1u; before > 0u; --before)
-        {
-            // the nearest before it of a higher level that holds it
-            if ( (_wiki->sections[before].level < section->level) &&
-                 (_wiki->sections[before].end >= section->end) )
-            {
-                section->parent = before;
-
-                break;
-            }
-        }
+        holder = index;
     }
 
     return true;

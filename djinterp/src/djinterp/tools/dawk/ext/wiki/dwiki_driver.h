@@ -15,7 +15,7 @@
 * path:      /src/djinterp/tools/dawk/ext/wiki/dwiki_driver.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -25,11 +25,15 @@ TABLE OF CONTENTS
     -----
     1.  Drivers
          1.  dj_wiki_driver
+    2.  Keys
+         1.  dj_wiki_key
+         2.  dj_wiki_keys
 2.  OPERATIONS
     ----------
     1.  The drivers
     2.  Records
-    3.  Characters
+    3.  Keys
+    4.  Characters
 */
 
 #ifndef DJINTERP_TOOLS_DAWK_EXT_WIKI_DWIKI_DRIVER_H
@@ -102,6 +106,29 @@ struct dj_wiki_driver
     bool   (*label)(struct dj_wiki_buffer*     _out,
                     const struct dj_wiki_link* _link,
                     const char*               _label);
+};
+
+// 1.2    Keys
+//------------------------------------------------------------------------------
+// 1.2.1
+// dj_wiki_key
+//   struct: a text and the number kept for it; an empty slot's text is NULL.
+struct dj_wiki_key
+{
+    char*  text;
+    size_t number;
+};
+
+// 1.2.2
+// dj_wiki_keys
+//   struct: a table of texts, each with a number, found by its hash, so that
+//   a page of thousands of headings or definitions is not gone through for
+//   each of them.  All zero is an empty table; `capacity` is a power of two.
+struct dj_wiki_keys
+{
+    struct dj_wiki_key* slots;
+    size_t              capacity;
+    size_t              count;
 };
 
 
@@ -265,7 +292,47 @@ d_wiki_new_link(
     size_t               _end
 );
 
-// 2.3    Characters
+// 2.3    Keys
+//------------------------------------------------------------------------------
+/**
+ * @brief The number kept for a text, 0 where the text is new to the table,
+ *        which then holds it.
+ *
+ * @param[in,out] _keys  the table.
+ * @param[in]     _text  the text, copied when it is new.
+ * @return the number, to read or to write, until the next text is added; NULL
+ *         when memory runs out.
+ */
+size_t*
+d_wiki_keys_at(
+    struct dj_wiki_keys* _keys,
+    const char*          _text
+);
+
+/**
+ * @brief The number kept for a text, where the table holds it.
+ *
+ * @param[in] _keys  the table.
+ * @param[in] _text  the text.
+ * @return the number; NULL where the table does not hold the text.
+ */
+const size_t*
+d_wiki_keys_find(
+    const struct dj_wiki_keys* _keys,
+    const char*                _text
+);
+
+/**
+ * @brief Frees a table's texts, and leaves it empty.
+ *
+ * @param[in,out] _keys  the table.
+ */
+void
+d_wiki_keys_free(
+    struct dj_wiki_keys* _keys
+);
+
+// 2.4    Characters
 //------------------------------------------------------------------------------
 // d_wiki_utf8 reads the character at `_text`, of `_length` bytes left,
 // giving how many bytes it takes; a byte that begins no character is read
